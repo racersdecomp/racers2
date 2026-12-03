@@ -73,7 +73,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
 	}
 
 	m_supervisor = (cCheckPointSupervisor*) FUN_004a37f0(&p_desc->m_parentName, 1, &mask);
-	m_supervisor->FUN_004bc580(this);
+	m_supervisor->RegisterCheckPoint(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb00
@@ -151,7 +151,7 @@ static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
 // FUNCTION: LEGORACERS2 0x4bbb70
-int cCheckPoint::FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
+int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GateDistSq(*FUN_inline_GetPos(*racer->cObject::m_unk0x54), m_gate.m_centre);
@@ -265,7 +265,7 @@ void cCheckPointSupervisor::ShutDownObject()
 void cCheckPointSupervisor::ResetCheckPointSystem()
 {
 	for (int i = 0; i < m_racerCount; i++) {
-		m_racers[i].FUN_004bcb10();
+		m_racers[i].ResetInfo();
 	}
 
 	m_finished = 0;
@@ -332,7 +332,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					if (*next) {
 						float dist;
 						cCheckPoint* cp = m_checkPoints[*next - 1];
-						if (cp->FUN_004bbb70(racer, p_time, &dist)) {
+						if (cp->DoObjectToCPCheck(racer, p_time, &dist)) {
 							racer->CurrentCPIndex = *next;
 							crossed = 1;
 							racer->m_flags |= 1;
@@ -362,7 +362,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 				dir.m_z -= pos->m_z;
 				cCheckPointObjectInfo* state = racer;
 				state->NearestCPDirNormalised = 0;
-				state->m_progress = FUN_004bc7a0(from, best, state->m_distance, crossed);
+				state->m_progress = CalculateLapLinePos(from, best, state->m_distance, crossed);
 
 				if (crossed && best == m_start) {
 					racer->IncrementLap(m_laps, m_loop);
@@ -428,7 +428,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4bc580
-void cCheckPointSupervisor::FUN_004bc580(cCheckPoint* p_checkPoint)
+void cCheckPointSupervisor::RegisterCheckPoint(cCheckPoint* p_checkPoint)
 {
 	m_checkPoints[p_checkPoint->m_index - 1] = p_checkPoint;
 }
@@ -478,7 +478,7 @@ cCheckPointObjectInfo* cCheckPointSupervisor::RegisterObject(cGeneralMobile* p_r
 }
 
 // FUNCTION: LEGORACERS2 0x4bc690
-void cCheckPointSupervisor::FUN_004bc690(cGeneralMobile* p_old, cGeneralMobile* p_new)
+void cCheckPointSupervisor::ChangeRegisteredObject(cGeneralMobile* p_old, cGeneralMobile* p_new)
 {
 	cCheckPointObjectInfo* racer = FUN_inline_Find(p_old);
 	if (racer) {
@@ -490,7 +490,7 @@ void cCheckPointSupervisor::FUN_004bc690(cGeneralMobile* p_old, cGeneralMobile* 
 }
 
 // FUNCTION: LEGORACERS2 0x4bc700
-void cCheckPointSupervisor::FUN_004bc700()
+void cCheckPointSupervisor::ResetTimers()
 {
 	for (int i = 0; i < m_racerCount; i++) {
 		cLapTimer* timer = m_racers[i].m_timer;
@@ -504,7 +504,7 @@ void cCheckPointSupervisor::FUN_004bc700()
 }
 
 // FUNCTION: LEGORACERS2 0x4bc760
-void cCheckPointSupervisor::FUN_004bc760()
+void cCheckPointSupervisor::StartTimers()
 {
 	for (int i = 0; i < m_racerCount; i++) {
 		cLapTimer* timer = m_racers[i].m_timer;
@@ -515,7 +515,7 @@ void cCheckPointSupervisor::FUN_004bc760()
 }
 
 // FUNCTION: LEGORACERS2 0x4bc7a0
-float cCheckPointSupervisor::FUN_004bc7a0(int p_from, int p_to, float p_dist, int p_crossed)
+float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_dist, int p_crossed)
 {
 	float progress;
 
@@ -606,7 +606,7 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 }
 
 // FUNCTION: LEGORACERS2 0x4bca80
-Vector* cCheckPointObjectInfo::FUN_004bca80()
+Vector* cCheckPointObjectInfo::GetCPDir()
 {
 	if (!NearestCPDirNormalised) {
 		if (m_distance > 0.001f) {
@@ -628,7 +628,7 @@ Vector* cCheckPointObjectInfo::FUN_004bca80()
 }
 
 // FUNCTION: LEGORACERS2 0x4bcb10
-void cCheckPointObjectInfo::FUN_004bcb10()
+void cCheckPointObjectInfo::ResetInfo()
 {
 	if (m_racer) {
 		FUN_inline_UpdatePos();

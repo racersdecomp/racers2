@@ -208,7 +208,7 @@ int cNetworkControl::VTable0x18(float p_time)
 			int index = FUN_inline_FindPlayer(id);
 			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;
-				if (m_players[index].m_unk0x2c <= gpControlInterface->FUN_004b8570() - offset) {
+				if (m_players[index].m_unk0x2c <= gpControlInterface->GetRealTimeInputFrame() - offset) {
 					FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
 					m_players[index].m_unk0x2c = -1;
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);

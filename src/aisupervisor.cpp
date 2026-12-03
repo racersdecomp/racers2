@@ -608,7 +608,7 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 	if (g_unk0x554450 != 3) {
 		m_unk0x88->ChangeRegisteredObject(p_a, p_b);
 		if (g_unk0x554450 == 4) {
-			FUN_inline_AIMode()->m_unk0x64->FUN_004bc690(p_a, p_b);
+			FUN_inline_AIMode()->m_unk0x64->ChangeRegisteredObject(p_a, p_b);
 		}
 	}
 	m_unk0x1e8 = p_b;

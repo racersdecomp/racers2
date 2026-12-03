@@ -500,7 +500,7 @@ void cGameLoopTimeController::ResetTimer(int p_a)
 	m_lastUsec = 0;
 	m_lastSec = 0;
 	gpTimer()->VTable0x14();
-	gpControlInterface->FUN_004b7c70(p_a);
+	gpControlInterface->Restart(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840

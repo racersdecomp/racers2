@@ -198,7 +198,7 @@ int cRaceManager::VTable0x18(float p_time)
 		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
-		m_unk0x64->FUN_004bc700();
+		m_unk0x64->ResetTimers();
 		v = m_unk0x60;
 		FUN_inline_GetFrameTimer()->ResetTimer(v);
 		return 1;
@@ -209,8 +209,8 @@ int cRaceManager::VTable0x18(float p_time)
 				gpInputSystem->VTable0x00(1);
 			}
 
-			m_unk0x64->FUN_004bc700();
-			m_unk0x64->FUN_004bc760();
+			m_unk0x64->ResetTimers();
+			m_unk0x64->StartTimers();
 			m_state = (gpRaceData->m_unk0x08 == 8) + 2;
 			m_time = 0;
 			g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 4);

@@ -42,7 +42,7 @@ cController::~cController()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c50
-void cControlInterface::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame)
+void cControlInterface::Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame)
 {
 	m_ticksPerFrame = p_ticksPerFrame;
 	m_rate = p_rate;
@@ -51,7 +51,7 @@ void cControlInterface::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPe
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c70
-int cControlInterface::FUN_004b7c70(int p_keep)
+int cControlInterface::Restart(int p_keep)
 {
 	HANDLE token = VTable0x08();
 	while (!token) {
@@ -111,7 +111,7 @@ void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7da0
-void cController::FUN_004b7da0(const sControllerBinding* p_binding)
+void cController::AddNewMapping(const sControllerBinding* p_binding)
 {
 	ControlMappings[NumMappings] = *p_binding;
 	NumMappings++;
@@ -124,7 +124,7 @@ cControllerInputDevice* cController::GetRealDevice()
 		return NULL;
 	}
 
-	sControllerBinding* binding = FUN_004b7e30(0);
+	sControllerBinding* binding = GetMapping(0);
 	if (m_unk0x168) {
 		return m_unk0x168;
 	}
@@ -142,7 +142,7 @@ cControllerInputDevice* cController::GetRealDevice()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e30
-sControllerBinding* cController::FUN_004b7e30(int p_index)
+sControllerBinding* cController::GetMapping(int p_index)
 {
 	return &ControlMappings[p_index];
 }
@@ -161,7 +161,7 @@ sControllerState* cController::GetData(unsigned int p_frame)
 // 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
-sControllerState* cController::FUN_004b7eb0()
+sControllerState* cController::GetLastUsedData()
 {
 	if (m_history == NULL) {
 		return &m_state;
@@ -283,7 +283,7 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 // FUNCTION: LEGORACERS2 0x4b8220
 void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding)
 {
-	GetController(p_owner, p_device, 0, 1)->FUN_004b7da0(p_binding);
+	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
@@ -362,7 +362,7 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 }
 
 // FUNCTION: LEGORACERS2 0x4b8460
-void cControlInterface::FUN_004b8460(sControllerTime* p_time)
+void cControlInterface::GetTime(sControllerTime* p_time)
 {
 	cMDTimer* timer = gpTimer();
 	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
@@ -391,14 +391,14 @@ void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, u
 	time.m_game.m_usec = 0;
 	time.m_ticks = 0;
 	time.m_gameTicks = 0;
-	FUN_004b8460(&time);
+	GetTime(&time);
 	*p_sec = time.m_game.m_sec;
 	*p_usec = time.m_game.m_usec;
 	*p_ticks = time.m_gameTicks;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8570
-unsigned int cControlInterface::FUN_004b8570()
+unsigned int cControlInterface::GetRealTimeInputFrame()
 {
 	unsigned int ticks;
 	unsigned int usec;
@@ -415,7 +415,7 @@ int cControlInterface::PollInputDevices(int p_force)
 		return 0;
 	}
 
-	unsigned int frame = FUN_004b8570();
+	unsigned int frame = GetRealTimeInputFrame();
 	int newFrames;
 	int count;
 	unsigned int first;
@@ -474,7 +474,7 @@ int cControlInterface::PollInputDevices(int p_force)
 
 // Samples p_record's bindings into p_record->m_state (2061 bytes; rewritten from the original's block map, L4b).
 // Returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
-// (FUN_004b7eb0, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
+// (GetLastUsedData, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
 // as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
 // gpControlInterface->m_paused is set. For each binding it finds the device (m_unk0x168, else by
 // m_deviceType) and switches on m_inputType: 0 - 5 read the analogue value (device vtable +0x0c;
@@ -554,7 +554,7 @@ static inline float FUN_inline_ControllerAbsBits(float p_x)
 int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 {
 	cControlInterface* mgr = this;
-	sControllerState latest = *p_record->FUN_004b7eb0();
+	sControllerState latest = *p_record->GetLastUsedData();
 	float frames = (float) p_frames;
 	float rampStep = frames * m_unk0x20;
 	float returnStep = frames * m_unk0x24;
@@ -581,7 +581,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	}
 
 	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
-		sControllerBinding* binding = p_record->FUN_004b7e30(n);
+		sControllerBinding* binding = p_record->GetMapping(n);
 		cControllerInputDevice* device = p_record->m_unk0x168;
 		if (!device) {
 			switch (binding->m_deviceType) {
@@ -833,7 +833,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 	}
 
 	if (p_paused == 1) {
-		FUN_004b8460(&m_pauseTime);
+		GetTime(&m_pauseTime);
 	}
 	else {
 		sControllerTime now;
@@ -843,7 +843,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 		now.m_game.m_usec = 0;
 		now.m_ticks = 0;
 		now.m_gameTicks = 0;
-		FUN_004b8460(&now);
+		GetTime(&now);
 
 		// time spent paused = now - the time the pause started
 		unsigned int usec = now.m_real.m_usec - m_pauseTime.m_real.m_usec;
@@ -867,7 +867,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 // FUNCTION: LEGORACERS2 0x4b9030
 void cControlInterface::StartRetry()
 {
-	FUN_004b8460(&m_unk0x9c);
+	GetTime(&m_unk0x9c);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
@@ -930,7 +930,7 @@ void cControlInterface::LoadController(int p_a, const char* p_name)
 		int header[4];
 		file.FUN_004a2290(header, 0x10, 1);
 		if (header[0] == 0x12344321 && header[1] == 1 && header[2] == m_numRecords) {
-			FUN_004b7c70(0);
+			Restart(0);
 			for (int i = 0; i < m_numRecords; i++) {
 				int flag;
 				file.FUN_004a2290(&flag, 4, 1);
@@ -951,7 +951,7 @@ void cControlInterface::LoadController(int p_a, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9280
-int cControlInterface::FUN_004b9280()
+int cControlInterface::ReplayAllowed()
 {
 	int ok = 1;
 	for (int i = 0; i < m_numRecords; i++) {

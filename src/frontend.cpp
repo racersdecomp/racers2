@@ -2172,7 +2172,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			}
 		}
 		if (gpRaceData->m_unk0x08 != 3 && gpRaceData->m_unk0x08 != 4 && gpRaceData->m_unk0x00 != 2 &&
-			gpControlInterface->FUN_004b9280() != 0) {
+			gpControlInterface->ReplayAllowed() != 0) {
 			m_texts[2]->FUN_004b3b10(0x62, 0, 0);
 		}
 		int id = 7;

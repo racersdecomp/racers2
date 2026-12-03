@@ -1421,7 +1421,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		break;
 	}
 	default: {
-		delta = *m_unk0x68->FUN_004bca80();
+		delta = *m_unk0x68->GetCPDir();
 		dist = m_unk0x68->m_distance;
 		targetIndex = m_unk0x68->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];

@@ -22,7 +22,7 @@ int InitialiseEngine()
 		return 0;
 	}
 
-	gpControlInterface->FUN_004b7c50(g_unk0x579140, GetApp()->GetVersionNum());
+	gpControlInterface->Initialise(g_unk0x579140, GetApp()->GetVersionNum());
 	return 1;
 }
 

@@ -79,9 +79,9 @@ struct sInputEvent {
 class cControlSink {
 public:
 	// A view of cController (controller.h); sInputEvent is its sControllerBinding.
-	void FUN_004b7da0(sInputEvent* p_event)
+	void AddNewMapping(sInputEvent* p_event)
 	{
-		((cController*) this)->FUN_004b7da0((const sControllerBinding*) p_event);
+		((cController*) this)->AddNewMapping((const sControllerBinding*) p_event);
 	}
 
 	char m_unk0x00[0x14];

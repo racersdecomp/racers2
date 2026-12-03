@@ -174,7 +174,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		event.m_unk0x04 = 0;
 		event.m_unk0x10 = m_unk0x08 ? 3 : 0;
 		event.m_unk0x14 = 0;
-		p_sink->FUN_004b7da0(&event);
+		p_sink->AddNewMapping(&event);
 	}
 	else {
 		int* pair = &m_unk0x0c[0][1];
@@ -194,7 +194,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 			}
 
 			event.m_unk0x14 = *pair;
-			p_sink->FUN_004b7da0(&event);
+			p_sink->AddNewMapping(&event);
 			i++;
 			pair += 2;
 		} while (i < 2);
@@ -222,7 +222,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 			break;
 		}
 
-		p_sink->FUN_004b7da0(&event);
+		p_sink->AddNewMapping(&event);
 		i++;
 		pair += 2;
 	} while (i < 9);
@@ -239,7 +239,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	event.m_unk0x14 = value;
 	event.m_unk0x00 = 3;
 	event.m_unk0x10 = 6;
-	p_sink->FUN_004b7da0(&event);
+	p_sink->AddNewMapping(&event);
 }
 
 inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)

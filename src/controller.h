@@ -128,11 +128,11 @@ public:
 
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
-	void FUN_004b7da0(const sControllerBinding* p_binding);           // add binding
+	void AddNewMapping(const sControllerBinding* p_binding);           // add binding
 	cControllerInputDevice* GetRealDevice();                           // device of the first binding
-	sControllerBinding* FUN_004b7e30(int p_index);                     // binding
+	sControllerBinding* GetMapping(int p_index);                     // binding
 	sControllerState* GetData(unsigned int p_frame);              // recorded state
-	sControllerState* FUN_004b7eb0();                                  // latest state
+	sControllerState* GetLastUsedData();                                  // latest state
 	void AddNewData(const sControllerState* p_state, unsigned int p_from, unsigned int p_to); // record
 
 	volatile int m_valid;                        // 0x00 cleared when the history wraps; match-only: volatile keeps the load before == 1 in 0x4b90b0
@@ -249,23 +249,23 @@ struct sUnk0x54a330Data {
 // VTABLE: LEGORACERS2 0x535f84
 class cControlInterface : public sUnk0x54a330Data {
 public:
-	int FUN_004b9280(); // (w/g36 frontend.cpp)
+	int ReplayAllowed(); // (w/g36 frontend.cpp)
 	virtual int VTable0x00();              // 0x4b9500 start
 	virtual void VTable0x04();             // 0x4b9560 stop
 	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0
 	virtual void VTable0x0c(HANDLE p_mutex); // 0x4b94e0 unlock
 
-	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
-	int FUN_004b7c70(int p_keep);
+	void Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame);
+	int Restart(int p_keep);
 	void FUN_004b7d40();
 	cController* GetController(void* p_owner, int p_device, int p_create, int p_record);
 	void ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(void* p_owner, int p_device, int p_record, int p_defaults);
 	void AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding);
 	void ReadController(void* p_owner, sControllerState* p_state, int p_device, int p_live);
-	void FUN_004b8460(sControllerTime* p_time);
+	void GetTime(sControllerTime* p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
-	unsigned int FUN_004b8570();
+	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void StartRetry();                                  // restart the interval timer (not in this unit)
