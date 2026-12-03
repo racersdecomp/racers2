@@ -85,13 +85,13 @@ public:
 	void InitialiseObject();                           // slot 4 (0x43e100): create the body
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
-	int VTable0x50() { return sizeof(*this); }     // 0x445f30 (shared)
+	int GetObjectSize() { return sizeof(*this); }     // 0x445f30 (shared)
 	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them
 	// with cLegoRacer's bodies; the copies fold into cLegoRacer's.
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
-	Vector* VTable0x54() { return &m_unk0x14c; }
+	Vector* GetPosition() { return &m_unk0x14c; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
-	Quaternion* VTable0x58() { return &m_unk0x158; }
+	Quaternion* GetOrientation() { return &m_unk0x158; }
 	void SetOrientation(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
@@ -113,9 +113,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void TurboBoost(float p_a) {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x74(int p_flag) {}
+	void StopPlayerMoving(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x78() {}
+	void KillPlayerMotion() {}
 	void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void HitRacerWithWeapon(int p_a, float p_b, int* p_c) {}

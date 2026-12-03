@@ -22,7 +22,7 @@ cLegoRacer2Application::LoadConfigFile() 0x49b5d0
 cLegoRacer2Application::SaveConfigFile() 0x49b780
 cLegoRacer2Application::VTable0x44() -  # Placeholder virtual functions (unannotated, see above). cLegoRacer2Application slots whose functions (0x479030, 0x486a70) are shared with other classes.
 cMobilePhysics::VTable0x00(int) -  # cMobilePhysics's virtual functions that are not inline (placeholders, unannotated).
-cLegoWeapon::VTable0x54() -  # 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
+cLegoWeapon::GetVersionNumber() -  # 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
 cStoryManager::FUN_004111b0(cGoldenBrick*) 0x4111b0  # Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands. cStoryManager::FUN_004111b0 (gameprogress.cpp in worktree g15): returns 1 when the brick is not yet in the save game. Returns 0 here, so no brick is created until the real one is linked in.
 cScrollingMenu::cScrollingMenu(int) 0x4609e0
 cScrollingMenu::~cScrollingMenu() 0x460a50
@@ -119,7 +119,7 @@ CUnknown::NonDelegatingRelease() 0x4a04f0
 g_unk0x554470 0x554470
 ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
 ?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
-cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
+cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::GetObjectSize (frontend.cpp; this slot points at the same folded body): unannotated.
 cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
 cCircularThing::cCircularThing() 0x4122d0
 cWeaponPickupBandRenderer::Initialise() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).

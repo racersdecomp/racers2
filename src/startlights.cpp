@@ -678,7 +678,7 @@ int cStartOfRace::VTable0x18(float p_time)
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 			player->VTable0x7c(0);
-			player->VTable0x74(1);
+			player->StopPlayerMoving(1);
 		}
 
 		m_lights->Begin(0);

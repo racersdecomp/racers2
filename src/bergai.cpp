@@ -145,7 +145,7 @@ void cLegoBergRacer::ChangeBergMode(int p_state)
 // FUNCTION: LEGORACERS2 0x43e4a0
 void cLegoBergRacer::SetDefaultMode()
 {
-	Quaternion rot = *VTable0x58();
+	Quaternion rot = *GetOrientation();
 	m_body->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
 	FUN_0043e500();

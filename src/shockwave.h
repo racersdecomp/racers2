@@ -161,9 +161,9 @@ public:
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650
 	// FUNCTION: LEGORACERS2 0x489b40
-	virtual int VTable0x50() { return sizeof(cWeaponShockwave); }
+	virtual int GetObjectSize() { return sizeof(cWeaponShockwave); }
 	// FUNCTION: LEGORACERS2 0x489b50
-	virtual float VTable0x54()
+	virtual float GetVersionNumber()
 	{
 		float r = m_ShockFireTime;
 		r += m_ShockBuildTime;

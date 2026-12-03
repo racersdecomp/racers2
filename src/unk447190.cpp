@@ -48,7 +48,7 @@ cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4472f0
-int cLegoNormalRacer::VTable0x50()
+int cLegoNormalRacer::GetObjectSize()
 {
 	return 0x208;
 }
@@ -209,7 +209,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		}
 		if (m_unk0x204) {
 			Matrix m;
-			m.FUN_004a4d30(VTable0x58());
+			m.FUN_004a4d30(GetOrientation());
 			Vector aim;
 			aim.m_x = 0.0f;
 			aim.m_y = -0.39f;
@@ -221,7 +221,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			aim.FUN_004a4e00(m);
 			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
-			Vector* base = VTable0x54();
+			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
@@ -311,14 +311,14 @@ static inline void SetCarFlag(cUnk0x1f8Obj* p_car, unsigned int p_mask, int p_on
 }
 
 // FUNCTION: LEGORACERS2 0x447b20
-void cLegoNormalRacer::VTable0x74(int p_on)
+void cLegoNormalRacer::StopPlayerMoving(int p_on)
 {
 	SetCarFlag(m_unk0x1f8, 2, p_on);
 	SetCarFlag(m_unk0x1f8, 4, p_on);
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
-void cLegoNormalRacer::VTable0x78()
+void cLegoNormalRacer::KillPlayerMotion()
 {
 	m_unk0x1f8->DamageChassis(g_unk0x5790d0 * 4.0f);
 }

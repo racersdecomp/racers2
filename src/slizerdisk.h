@@ -117,7 +117,7 @@ public:
 	int VTable0x24();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x48b8c0
-	int VTable0x50() { return sizeof(cWeaponSlizer); }
+	int GetObjectSize() { return sizeof(cWeaponSlizer); }
 	void ActivateWeapon(int p_a);
 	void UseWeapon();
 	void DeactivateWeapon();

@@ -131,9 +131,9 @@ public:
 	int VTable0x34(sContact* p_contact);  // body slot 0x34: 0x485990
 	void Body0x3c(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
 	// FUNCTION: LEGORACERS2 0x483ac0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x483ad0
-	virtual float VTable0x54() { return m_CorkBuildTime + m_CorkFireTime; }
+	virtual float GetVersionNumber() { return m_CorkBuildTime + m_CorkFireTime; }
 
 	static const float m_CorkBuildTime; // PS2 names
 	static const float m_CorkFireTime;

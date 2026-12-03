@@ -113,7 +113,7 @@ public:
 	cLegoNormalRacer(sObjectDesc* p_desc);
 
 	virtual void InitialiseObject();
-	virtual int VTable0x50();
+	virtual int GetObjectSize();
 	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
 	virtual void SetPosition(Vector* p_a, int p_b);  // 0x447a40
@@ -122,8 +122,8 @@ public:
 	virtual void HitThePits(float p_a);            // 0x447c10
 	virtual void TurboBoost(float p_a);            // 0x447bb0
 	virtual void SetDefaultMode();                     // 0x447920
-	virtual void VTable0x74(int p_a);              // 0x447b20
-	virtual void VTable0x78();                     // 0x447b70
+	virtual void StopPlayerMoving(int p_a);              // 0x447b20
+	virtual void KillPlayerMotion();                     // 0x447b70
 	virtual void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (same code as cLegoMechRacer's)
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x447e50
 

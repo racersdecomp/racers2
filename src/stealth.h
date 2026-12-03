@@ -25,8 +25,8 @@ public:
 	void ShutDownObject();
 	int VTable0x18(float p_time);
 	// FUNCTION: LEGORACERS2 0x48db80
-	int VTable0x50() { return sizeof(cWeaponStealth); }
-	float VTable0x54();
+	int GetObjectSize() { return sizeof(cWeaponStealth); }
+	float GetVersionNumber();
 	void ActivateWeapon(int p_a);
 	void UseWeapon();
 	void DeactivateWeapon();

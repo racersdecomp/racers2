@@ -95,7 +95,7 @@ void sUnk0x448750::SetAxis(int p_index, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4487a0
-int cLegoRacer::VTable0x50()
+int cLegoRacer::GetObjectSize()
 {
 	return sizeof(*this);
 }
@@ -442,9 +442,9 @@ int cLegoRacer::VTable0x18(float p_time)
 				}
 			}
 			else {
-				Vector* position = VTable0x54();
+				Vector* position = GetPosition();
 				m_unk0x11c->m_unk0x46514 = *position;
-				Quaternion* rotation = VTable0x58();
+				Quaternion* rotation = GetOrientation();
 				m_unk0x11c->m_unk0x46520 = *rotation;
 				m_unk0x11c->GenerateGhostDataForFrame();
 				unsigned int flags = m_unk0x120->m_unk0x38;
@@ -596,10 +596,10 @@ void cLegoRacer::SetRacerControl(int p_mode)
 void cLegoRacer::FreezePlayer(int p_flag)
 {
 	if (p_flag) {
-		VTable0x78();
+		KillPlayerMotion();
 	}
 	VTable0x7c(p_flag);
-	VTable0x74(p_flag);
+	StopPlayerMoving(p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4496d0

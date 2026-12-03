@@ -31,8 +31,8 @@ public:
 	void ShutDownObject() { ((cThePits*) this)->cThePits::ShutDownObject(); }
 	int VTable0x18(float p_dt);
 	// FUNCTION: LEGORACERS2 0x481400
-	virtual int VTable0x50() { return sizeof(*this); }
-	virtual float VTable0x54(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)
+	virtual int GetObjectSize() { return sizeof(*this); }
+	virtual float GetVersionNumber(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)
 	virtual void ActivateWeapon(int p_a);
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void UseWeapon() {}

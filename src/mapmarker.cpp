@@ -216,7 +216,7 @@ void cHUD::UpdateMap()
 	}
 	else {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->VTable0x54();
+			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, &screen);
 			cHUDManager* mgr = m_manager; // match-only: G9

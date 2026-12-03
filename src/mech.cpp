@@ -47,7 +47,7 @@ cLegoMechRacer::cLegoMechRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x445f30
-int cLegoMechRacer::VTable0x50()
+int cLegoMechRacer::GetObjectSize()
 {
 	return sizeof(*this);
 }
@@ -191,7 +191,7 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 // FUNCTION: LEGORACERS2 0x4463b0
 void cLegoMechRacer::SetDefaultMode()
 {
-	Quaternion rot = *VTable0x58();
+	Quaternion rot = *GetOrientation();
 	m_unk0x1f4->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
 	FUN_00446410();
