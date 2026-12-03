@@ -20,8 +20,8 @@ extern float g_unk0x5790cc;
 #include "weapondesc.h"
 #include "objflags.h"
 
-inline Vector* cWeaponOwner::FUN_0043e9b0() { return (Vector*) ((cLegoBergRacer*) this)->FUN_0043e9b0(); }
-inline Vector* cWeaponOwner::FUN_0043e9c0() { return (Vector*) ((cLegoBergRacer*) this)->FUN_0043e9c0(); }
+inline Vector* cWeaponOwner::GetLastGroundContact() { return (Vector*) ((cLegoBergRacer*) this)->GetLastGroundContact(); }
+inline Vector* cWeaponOwner::GetSurfaceNormal() { return (Vector*) ((cLegoBergRacer*) this)->GetSurfaceNormal(); }
 
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp
 // thunk + initialiser pairs 0x485a30 / 0x485a40, 0x485a50 / 0x485a60, 0x485a80 / 0x485a90 belong to
@@ -416,8 +416,8 @@ int cWeaponIcespikes::DropASpike()
 	}
 
 	Vector position = *owner->VTable0x54();
-	Vector spikePos = *owner->FUN_0043e9b0();
-	Vector direction = *owner->FUN_0043e9c0();
+	Vector spikePos = *owner->GetLastGroundContact();
+	Vector direction = *owner->GetSurfaceNormal();
 	Vector delta = position;
 	delta -= spikePos;
 

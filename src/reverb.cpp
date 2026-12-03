@@ -175,11 +175,11 @@ int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vec
 // FUNCTION: LEGORACERS2 0x43d720
 cReverbAreaManager::cReverbAreaManager(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 {
-	FUN_0043d750();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x43d750
-void cReverbAreaManager::FUN_0043d750()
+void cReverbAreaManager::Reset()
 {
 	m_numAreas = 0;
 	m_unk0x7c = 0.0f;
@@ -361,7 +361,7 @@ void cReverbAreaManager::CameraHasJumped(int p_index, const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dc30
-void cReverbAreaManager::FUN_0043dc30()
+void cReverbAreaManager::ListenerHasCutToNewPosition()
 {
 	m_unk0xb4 = 1;
 }
@@ -398,7 +398,7 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dcd0
-int FUN_0043dcd0()
+int GetReverbType()
 {
 	if (g_unk0x5544bc != 0) {
 		return g_unk0x5544bc->m_currentEffect;

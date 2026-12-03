@@ -456,7 +456,7 @@ public:
 	void ModeInitCarBuilder();
 	void ModeInitOnFoot();
 	void ModeInitStanding();
-	void FUN_0044fe60(const Vector* p_vec);
+	void TellMiniFigAboutCarHit(const Vector* p_vec);
 	void ModeInitNoAnimation();
 	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
@@ -468,8 +468,8 @@ public:
 
 	void TriggerShield(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);
-	void FUN_00451280();
-	void FUN_00451290();
+	void ResetForcedTexture();
+	void ResetForcedMaterial();
 
 	int m_state;                  // 0x58
 	cMiniFigCar* m_unk0x5c;       // 0x5c

@@ -1651,7 +1651,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	FUN_004af2f0(1)->VTable0x70((String24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
 	FUN_004af2f0(1)->VTable0x28(0.0f, 0.0f);
 	if (g_unk0x5544bc) {
-		g_unk0x5544bc->FUN_0043d750();
+		g_unk0x5544bc->Reset();
 	}
 
 	FUN_004a6020(0.0f);

@@ -580,7 +580,7 @@ void cBrickManager::PositionSelectedBrick(const Vector* p_pos, int p_offset)
 			m_currentBrick->MoveThisBrick(&m_currentBrick->m_offset);
 		}
 
-		FUN_00402770(p_pos, &m_cells[m_current]);
+		GetGridPosFromWorldPos(p_pos, &m_cells[m_current]);
 	}
 }
 
@@ -674,7 +674,7 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 }
 
 // FUNCTION: LEGORACERS2 0x402050
-int cBrickManager::FUN_00402050()
+int cBrickManager::GetCurrentBrickUniqueID()
 {
 	if (m_current < 0) {
 		return -1;
@@ -756,7 +756,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector* p_pos, int p_fla
 			pos = *p_pos;
 		} else {
 			sBrickCell cell;
-			FUN_00402770(p_pos, &cell);
+			GetGridPosFromWorldPos(p_pos, &cell);
 			FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, p_flag);
 			GetWorldPosFromGridPos(&pos, &cell);
 		}
@@ -764,7 +764,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector* p_pos, int p_fla
 		PositionSelectedBrick(&pos, 1);
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
-			FUN_00402770(p_pos, &cell);
+			GetGridPosFromWorldPos(p_pos, &cell);
 			int rot = m_currentBrick->m_unk0xd0;
 			int brick = m_currentBrick->m_unk0xcc;
 			int result = FindBestGridPos(brick, rot, &cell, 1);
@@ -868,7 +868,7 @@ void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, i
 }
 
 // FUNCTION: LEGORACERS2 0x402770
-void cBrickManager::FUN_00402770(const Vector* p_pos, sBrickCell* p_cell)
+void cBrickManager::GetGridPosFromWorldPos(const Vector* p_pos, sBrickCell* p_cell)
 {
 	Vector rel = *p_pos;
 	rel -= m_origin;
@@ -1180,7 +1180,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
 	m_saved.m_chassis = FUN_inline_Unk554470()->m_unk0x6c->GetChassisIndexFromChassisName(&name);
-	FUN_004031e0(&m_saved);
+	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
 		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
 		file.Write(&m_saved, 0x2f4);
@@ -1189,7 +1189,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4031e0
-void cBrickManager::FUN_004031e0(sBrickCreationWrapper* p_car)
+void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 {
 	Vector lo;
 	Vector hi;

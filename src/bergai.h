@@ -96,14 +96,14 @@ public:
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
 	void ChangeBergMode(int p_state);
-	void FUN_0043e500();
+	void InitModeStanding();
 	void ModeStanding(float p_time);
 	void FUN_0043e5b0();
 	void ModeRunning(float p_time);
 	void SetupFootsteps();
 	void ShutdownFootsteps();
-	void* FUN_0043e9b0();
-	void* FUN_0043e9c0();
+	void* GetLastGroundContact();
+	void* GetSurfaceNormal();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
 	void SetPosition(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

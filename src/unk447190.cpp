@@ -179,7 +179,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
 				if (p_time != 0.0f) {
 					Vector dir;
-					m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
+					m_unk0x1f4->FUN_inline_Fig()->TellMiniFigAboutCarHit(&dir);
 					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
 					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);

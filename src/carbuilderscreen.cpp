@@ -982,7 +982,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 2:
 		((cBrickManager*) m_object)->Update(p_time, (sBrickInput*) &input);
 		if (input.m_pressed & 1) {
-			int brick = ((cBrickManager*) m_object)->FUN_00402050();
+			int brick = ((cBrickManager*) m_object)->GetCurrentBrickUniqueID();
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
 				sound = 7;
 				if (m_object->m_unk0x68 >= 0x14) {

@@ -573,7 +573,7 @@ public:
 };
 class cGfG5544bc { // the object at 0x5544bc
 public:
-	void FUN_0043d750();
+	void Reset();
 };
 // g_unk0x5544cc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544cc is a view.
 // g_unk0x5544bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544bc is a view.

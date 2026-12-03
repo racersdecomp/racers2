@@ -32,7 +32,7 @@ cPS2SoundInterface* g_soundManager;
 int g_unk0x549f50 = 1;
 
 HWND FUN_004ee6d0();
-int FUN_0043dcd0();
+int GetReverbType();
 
 // FUN_inline_FloatToInt (rounds with the FPU mode): maths.h.
 
@@ -55,7 +55,7 @@ cPS2SoundInterface* FUN_004af2f0(int p_create)
 {
 	if (!g_soundManager && p_create == 1) {
 		g_soundHwnd = FUN_004ee6d0();
-		g_soundManager = new cPS2SoundInterface(FUN_0043dcd0());
+		g_soundManager = new cPS2SoundInterface(GetReverbType());
 
 		if (g_unk0x549f50) {
 			g_unk0x549f50 = 0;

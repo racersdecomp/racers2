@@ -176,8 +176,8 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	m_unk0x170 = 0;
-	FUN_00451280();
-	FUN_00451290();
+	ResetForcedTexture();
+	ResetForcedMaterial();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
@@ -652,7 +652,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
-void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
+void cLegoMiniFig::TellMiniFigAboutCarHit(const Vector* p_vec)
 {
 	Vector dir = *p_vec;
 	if (dir.m_z > 0.0f) {
@@ -1137,13 +1137,13 @@ void cLegoMiniFig::FUN_00451270(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x451280
-void cLegoMiniFig::FUN_00451280()
+void cLegoMiniFig::ResetForcedTexture()
 {
 	m_unk0x180.m_unk0x00 = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x451290
-void cLegoMiniFig::FUN_00451290()
+void cLegoMiniFig::ResetForcedMaterial()
 {
 	m_unk0x188 = -1;
 }
@@ -1252,8 +1252,8 @@ void cLegoMiniFig::UpdateShield()
 			m_unk0x170 = 0.0f;
 		}
 
-		FUN_00451280();
-		FUN_00451290();
+		ResetForcedTexture();
+		ResetForcedMaterial();
 	}
 }
 

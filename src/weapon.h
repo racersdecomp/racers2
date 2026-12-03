@@ -37,8 +37,8 @@ public:
 		unsigned char m_unk0x01;
 	};
 	sUnk0x44a4f0* GetControlData(int p_a) { return (sUnk0x44a4f0*) ((cLegoRacer*) this)->GetControlData(p_a); } // (aisupervisor.h)
-	Vector* FUN_0043e9b0();
-	Vector* FUN_0043e9c0();
+	Vector* GetLastGroundContact();
+	Vector* GetSurfaceNormal();
 
 	char m_unk0x58[0x60 - 0x58];
 	int m_unk0x60;           // 0x60 collision body (corkscrew.cpp)
