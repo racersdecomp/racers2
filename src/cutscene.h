@@ -154,8 +154,8 @@ public:
 	void FreezePlayer(int p_a) { ((cUnk0xe0*) this)->FreezePlayer(p_a); }
 	void SetModeDriving(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
 	void SetModeStanding(); // likewise
-	void FUN_0044a4c0(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
-	void FUN_0044a4e0(); // likewise
+	void BeginCutScene(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
+	void EndCutScene(); // likewise
 	void SetIgnoreControllerInputs(int p_a) { ((cUnk0xe0*) this)->SetIgnoreControllerInputs(p_a); }
 
 	int m_unk0x58;        // 0x58 player index

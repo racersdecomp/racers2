@@ -252,8 +252,8 @@ void cLegoRacer::InitialiseObject()
 	m_unk0x1a8 = 0.0f;
 	m_unk0x1ac = 0.0f;
 	m_unk0x1b0 = 1.0f;
-	FUN_0044ad10();
-	FUN_0044ad30();
+	ResetForcedTexture();
+	ResetForcedMaterial();
 	if (m_unk0x88 != 0) {
 		m_unk0x8c->InitialiseObject();
 		unsigned int& flags = m_unk0x8c->m_flags;
@@ -349,7 +349,7 @@ void cLegoRacer::InitialiseObject()
 	g_unk0x56ec48 = 0.0f;
 	g_unk0x56ec4c = 0;
 	if (m_unk0x11c != 0) {
-		m_unk0x11c->FUN_0044a5c0((sAIReplayTarget*) this);
+		m_unk0x11c->ResetGhostCar((sAIReplayTarget*) this);
 	}
 	if (m_unk0x68 != 1) {
 		AF(int, 0x1f0) = 0;
@@ -465,7 +465,7 @@ int cLegoRacer::VTable0x18(float p_time)
 	}
 	UpdateShield();
 	AF(cAITilt, 0xf8).FUN_0044cbe0();
-	FUN_0044a1b0(p_time);
+	CheckRage(p_time);
 	if (m_unk0x19c > 0.0f) {
 		m_unk0x19c = m_unk0x19c - p_time;
 		if (m_unk0x19c < 0.0f) {
@@ -853,7 +853,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 }
 
 // FUNCTION: LEGORACERS2 0x44a160
-void cLegoRacer::FUN_0044a160(float p_time)
+void cLegoRacer::UpdateRage(float p_time)
 {
 	p_time = p_time + m_unk0x190;
 	m_unk0x190 = p_time;
@@ -867,7 +867,7 @@ void cLegoRacer::FUN_0044a160(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a1b0
-void cLegoRacer::FUN_0044a1b0(float p_time)
+void cLegoRacer::CheckRage(float p_time)
 {
 	if (m_unk0x198 != 0.0f) {
 		if (m_unk0x190 != 0.0f && m_unk0x194 == 0.0f) {
@@ -948,7 +948,7 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x44a4c0
-void cLegoRacer::FUN_0044a4c0()
+void cLegoRacer::BeginCutScene()
 {
 	int old = m_unk0xdc;
 	m_unk0xdc = 5;
@@ -956,7 +956,7 @@ void cLegoRacer::FUN_0044a4c0()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4e0
-void cLegoRacer::FUN_0044a4e0()
+void cLegoRacer::EndCutScene()
 {
 	m_unk0xdc = m_unk0xe0;
 }
@@ -1005,7 +1005,7 @@ cRacerGhostCar::cRacerGhostCar(unsigned int p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5c0
-void cRacerGhostCar::FUN_0044a5c0(sAIReplayTarget* p_object)
+void cRacerGhostCar::ResetGhostCar(sAIReplayTarget* p_object)
 {
 	m_unk0x00 = 0;
 	m_unk0x08 = 0;
@@ -1233,14 +1233,14 @@ void cLegoRacer::SetForcedMaterial(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x44ad10
-void cLegoRacer::FUN_0044ad10()
+void cLegoRacer::ResetForcedTexture()
 {
 	m_unk0x1c4 = -1;
 	*(short*) &m_unk0x1c8 = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad30
-void cLegoRacer::FUN_0044ad30()
+void cLegoRacer::ResetForcedMaterial()
 {
 	m_unk0x1cc = -1;
 }
@@ -1309,8 +1309,8 @@ void cLegoRacer::UpdateShield()
 		m_unk0x1a8 = m_unk0x1a8 - g_unk0x5790d0;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;
-			FUN_0044ad10();
-			FUN_0044ad30();
+			ResetForcedTexture();
+			ResetForcedMaterial();
 		}
 	}
 }

@@ -21,8 +21,8 @@ inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) 
 // The target is the AI object (cLegoNormalRacer, unk447190.h).
 inline void cCutsceneTarget::SetModeDriving() { ((cLegoNormalRacer*) this)->SetModeDriving(); }
 inline void cCutsceneTarget::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
-inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0(); }
-inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
+inline void cCutsceneTarget::BeginCutScene() { ((cLegoRacer*) this)->BeginCutScene(); }
+inline void cCutsceneTarget::EndCutScene() { ((cLegoRacer*) this)->EndCutScene(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
 // String24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
@@ -486,7 +486,7 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 			m_time = startTime;
 			p_target->SetIgnoreControllerInputs(1);
 			p_target->VTable0x74(1);
-			p_target->FUN_0044a4c0();
+			p_target->BeginCutScene();
 		}
 		else {
 			m_time = 0;
@@ -525,7 +525,7 @@ void cEventList::DeActivate()
 		m_unk0x60->SetIgnoreControllerInputs(0);
 		m_unk0x60->VTable0x74(0);
 		m_unk0x60->FreezePlayer(0);
-		m_unk0x60->FUN_0044a4e0();
+		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
 			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 		}

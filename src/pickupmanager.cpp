@@ -172,7 +172,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x4900a0
-void cWeaponsManager::FUN_004900a0(int p_a)
+void cWeaponsManager::RegisterPickup(int p_a)
 {
 	if (m_unk0x394 < 0x40) {
 		m_unk0x398[m_unk0x394] = p_a;
@@ -197,7 +197,7 @@ int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
 		return 0;
 	}
 
-	FUN_004906a0(p_racer, p_type);
+	WeaponInstantAllocator(p_racer, p_type);
 	return 1;
 }
 
@@ -223,7 +223,7 @@ cPickupItem* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490170
-void cWeaponsManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::WeaponIsActive(cPickupItem* p_item, cObject* p_racer)
 {
 	m_pairs[m_pairCount].m_owner = p_racer;
 	m_pairs[m_pairCount].m_item = p_item;
@@ -231,7 +231,7 @@ void cWeaponsManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
-void cWeaponsManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsInactive(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -253,7 +253,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x490210
-void cWeaponsManager::FUN_00490210(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsStolen(cPickupItem* p_item, int p_unused)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -264,7 +264,7 @@ void cWeaponsManager::FUN_00490210(cPickupItem* p_item, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x490250
-void cWeaponsManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -373,7 +373,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 {
 	float weights[7];
 	cPickupItem* found;
-	FUN_004906f0(weights, (sPickupRacer*) p_racer);
+	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
 	cRandom* random = GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
@@ -419,7 +419,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4906a0
-void cWeaponsManager::FUN_004906a0(cObject* p_racer, int p_type)
+void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cPickupItem* item = m_items[i];
@@ -431,7 +431,7 @@ void cWeaponsManager::FUN_004906a0(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4906f0
-void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
+void cWeaponsManager::FindProbabilitySpread(float* p_out, sPickupRacer* p_racer)
 {
 	int i;
 	// The pointer loop has two value-numbering temps more than `p_out[i]`, which puts `p_out + 12` at

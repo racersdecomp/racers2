@@ -100,7 +100,7 @@ void cWeaponPickup::InitialiseObject()
 
 	cGeneralStatic::InitialiseObject();
 	cObject::m_unk0x50 = 1.0f;
-	g_unk0x5544a4->FUN_004900a0((int) this);
+	g_unk0x5544a4->RegisterPickup((int) this);
 	m_flags = (m_flags & 0xffe05fff) | 0x4000;
 	m_child->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));

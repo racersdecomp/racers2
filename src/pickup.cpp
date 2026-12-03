@@ -80,7 +80,7 @@ void cLegoWeapon::ActivateWeapon(int p_a)
 	m_state = 2;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cWeaponOwner*) p_a;
-	g_unk0x5544a4->FUN_00490170((cPickupItem*) this, (cObject*) p_a);
+	g_unk0x5544a4->WeaponIsActive((cPickupItem*) this, (cObject*) p_a);
 	if (m_flags & 4) {
 		m_flags &= ~4;
 	}
@@ -96,7 +96,7 @@ void cLegoWeapon::FUN_004814f0()
 void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
-	g_unk0x5544a4->FUN_004901b0((cPickupItem*) this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsInactive((cPickupItem*) this, (int) m_unk0x190);
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
@@ -112,7 +112,7 @@ int cLegoWeapon::StealWeapon()
 	}
 
 	m_state = 1;
-	g_unk0x5544a4->FUN_00490210((cPickupItem*) this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsStolen((cPickupItem*) this, (int) m_unk0x190);
 	return 1;
 }
 
@@ -122,7 +122,7 @@ void cLegoWeapon::StealWeaponFinish(int p_a)
 	if (m_state == 1) {
 		m_state = 3;
 		m_unk0x190 = (cWeaponOwner*) p_a;
-		g_unk0x5544a4->FUN_00490250((cPickupItem*) this, (cObject*) p_a);
+		g_unk0x5544a4->GiveRacerStolenWeapon((cPickupItem*) this, (cObject*) p_a);
 	}
 }
 

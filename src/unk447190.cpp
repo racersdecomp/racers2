@@ -183,7 +183,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
 					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
-					FUN_0044a160(0.2f);
+					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
 					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);

@@ -138,19 +138,19 @@ public:
 	// FUNCTION: LEGORACERS2 0x48fe60
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void FUN_004900a0(int p_a);
+	void RegisterPickup(int p_a);
 	int GiveRacerAWeapon(cObject* p_racer);
 	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
 	cPickupItem* DoesRacerHaveAWeapon(cObject* p_racer);
-	void FUN_00490170(cPickupItem* p_item, cObject* p_racer);
-	void FUN_004901b0(cPickupItem* p_item, int p_unused);
-	void FUN_00490210(cPickupItem* p_item, int p_unused);
-	void FUN_00490250(cPickupItem* p_item, cObject* p_racer);
+	void WeaponIsActive(cPickupItem* p_item, cObject* p_racer);
+	void WeaponIsInactive(cPickupItem* p_item, int p_unused);
+	void WeaponIsStolen(cPickupItem* p_item, int p_unused);
+	void GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer);
 	void CreateAllWeaponsForThisGame();
 	void FUN_00490570();
 	int WeaponBlackBoxAllocator(cObject* p_racer);
-	void FUN_004906a0(cObject* p_racer, int p_type);
-	void FUN_004906f0(float* p_out, sPickupRacer* p_racer);
+	void WeaponInstantAllocator(cObject* p_racer, int p_type);
+	void FindProbabilitySpread(float* p_out, sPickupRacer* p_racer);
 	void DeActivateAllWeapons();
 	void RenderPickupBand(cObject* p_object);
 	void RenderBonusPickup(cObject* p_object);

@@ -172,7 +172,7 @@ struct sAIReplayEntry {
 class cRacerGhostCar {
 public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
-	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
+	void ResetGhostCar(sAIReplayTarget* p_object);  // restart
 	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
 	void GenerateGhostDataForFrame();                           // record one frame
 	void GhostLapChecker(int p_save);                 // finish recording
@@ -376,10 +376,10 @@ public:
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
 	void StartSequenceInitiated();
-	void FUN_0044a160(float p_time);
-	void FUN_0044a1b0(float p_time);
-	void FUN_0044a4c0();
-	void FUN_0044a4e0();
+	void UpdateRage(float p_time);
+	void CheckRage(float p_time);
+	void BeginCutScene();
+	void EndCutScene();
 	sAIInput* GetControlData(int p_flag);
 	sAIAnalog* GetEdgeControlData(int p_flag);
 	void SetIgnoreControllerInputs(int p_flag);
@@ -388,8 +388,8 @@ public:
 	void FUN_0044abd0(int p_index);
 	void SetForcedTexture(sAIVoiceRecord* p_record);
 	void SetForcedMaterial(int p_value);
-	void FUN_0044ad10();
-	void FUN_0044ad30();
+	void ResetForcedTexture();
+	void ResetForcedMaterial();
 	void InitialiseShield();
 	void ShutdownShield();
 	void UpdateShield();
