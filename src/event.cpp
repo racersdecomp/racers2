@@ -14,7 +14,7 @@ cSoundEvent::cSoundEvent(sEventDesc* p_desc) : cEvent(0, p_desc), m_unk0x10(p_de
 }
 
 // FUNCTION: LEGORACERS2 0x480430
-void cSoundEvent::VTable0x00()
+void cSoundEvent::Execute()
 {
 	m_list->FUN_0047fe40(m_unk0x10);
 }
@@ -57,7 +57,7 @@ cCinematicEvent::cCinematicEvent(sEventDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480540
-void cCinematicEvent::VTable0x00()
+void cCinematicEvent::Execute()
 {
 	cCinematicDirector* camera = Instance();
 	int v = ((sEventPlayerRec*) gpRaceData)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
@@ -75,7 +75,7 @@ void cCinematicEvent::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4805d0
-void cCinematicEvent::VTable0x04()
+void cCinematicEvent::Initialise()
 {
 	if (m_shot.m_unk0x58 == 0.0f) {
 		m_shot.m_unk0x58 = m_list->GetNextEventTime(m_time, 1) - m_time;
@@ -218,7 +218,7 @@ cTextBoxEvent::cTextBoxEvent(sEventDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4808d0
-void cTextBoxEvent::VTable0x04()
+void cTextBoxEvent::Initialise()
 {
 	if (m_unk0x2c < 0.0f) {
 		m_unk0x2c = m_list->GetNextEventTime(m_time, 2) - m_unk0x2c;
@@ -238,7 +238,7 @@ void cTextBoxEvent::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4809b0
-void cTextBoxEvent::VTable0x00()
+void cTextBoxEvent::Execute()
 {
 	if (m_unk0x10 == -1) {
 		m_unk0x10 = 0x3d;
@@ -255,7 +255,7 @@ cAnimationEvent::cAnimationEvent(sEventDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480a30
-void cAnimationEvent::VTable0x00()
+void cAnimationEvent::Execute()
 {
 	m_unk0x10->SetNextAnim(&m_name, m_unk0x30, m_unk0x2c);
 }
@@ -273,7 +273,7 @@ cExpressionEvent::cExpressionEvent(sEventDesc* p_desc) : cEvent(4, p_desc), m_un
 }
 
 // FUNCTION: LEGORACERS2 0x480ab0
-void cExpressionEvent::VTable0x00()
+void cExpressionEvent::Execute()
 {
 	m_unk0x10->SetNextExpression(m_unk0x14, m_unk0x18);
 }
@@ -290,7 +290,7 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480b20
-void cActorPositionEvent::VTable0x00()
+void cActorPositionEvent::Execute()
 {
 	m_unk0x10->FUN_0047c940((const Vector*) ((char*) m_unk0x14 + 0x58));
 	m_unk0x10->SetOrientation((const Quaternion*) ((char*) m_unk0x14 + 0x64));
@@ -302,7 +302,7 @@ cActorMotionEvent::cActorMotionEvent(sEventDesc* p_desc) : cEvent(6, p_desc), m_
 }
 
 // FUNCTION: LEGORACERS2 0x480b90
-void cActorMotionEvent::VTable0x00()
+void cActorMotionEvent::Execute()
 {
 	m_unk0x10->StartMotion(m_unk0x14);
 }
@@ -313,7 +313,7 @@ cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0
 }
 
 // FUNCTION: LEGORACERS2 0x480bf0
-void cActorLinkEvent::VTable0x00()
+void cActorLinkEvent::Execute()
 {
 	m_unk0x10->FUN_0047c9c0((cCamTarget*) m_unk0x14, &m_unk0x18);
 }
@@ -324,7 +324,7 @@ cEvent0x5333dc::cEvent0x5333dc(sEventDesc* p_desc) : cEvent(8, p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480c40
-void cEvent0x5333dc::VTable0x00()
+void cEvent0x5333dc::Execute()
 {
 	m_list->EnterYesNoState();
 }
@@ -335,7 +335,7 @@ cScreenFadeEvent::cScreenFadeEvent(sEventDesc* p_desc) : cEvent(9, p_desc), m_un
 }
 
 // FUNCTION: LEGORACERS2 0x480c80
-void cScreenFadeEvent::VTable0x00()
+void cScreenFadeEvent::Execute()
 {
 	g_unk0x5544a0->m_unk0x58->ScreenFade(m_unk0x10, 0);
 }
@@ -346,7 +346,7 @@ cCameraShakeEvent::cCameraShakeEvent(sEventDesc* p_desc) : cEvent(10, p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480cd0
-void cCameraShakeEvent::VTable0x00()
+void cCameraShakeEvent::Execute()
 {
 	g_unk0x55449c->m_unk0x68->StartGlobalShake(1.0f, 10.0f, 0);
 }
@@ -357,7 +357,7 @@ cEvent0x53340c::cEvent0x53340c(sEventDesc* p_desc) : cEvent(12, p_desc), m_unk0x
 }
 
 // FUNCTION: LEGORACERS2 0x480d30
-void cEvent0x53340c::VTable0x00()
+void cEvent0x53340c::Execute()
 {
 	cEventMobile* mobile = m_unk0x10;
 	float v = m_unk0x14;
@@ -371,7 +371,7 @@ cMobileMotionEvent::cMobileMotionEvent(sEventDesc* p_desc) : cEvent(14, p_desc),
 }
 
 // FUNCTION: LEGORACERS2 0x480d90
-void cMobileMotionEvent::VTable0x00()
+void cMobileMotionEvent::Execute()
 {
 	m_list->StartSplineLinker(m_unk0x10, m_unk0x14, m_unk0x18, m_unk0x1c, m_unk0x20);
 }
@@ -388,7 +388,7 @@ cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(13, p_de
 }
 
 // FUNCTION: LEGORACERS2 0x480e00
-void cMobilePositionEvent::VTable0x00()
+void cMobilePositionEvent::Execute()
 {
 	m_unk0x10->FUN_inline_Body()->VTable0x20((char*) m_unk0x14 + 0x58);
 	m_unk0x10->FUN_inline_Body()->VTable0x24((char*) m_unk0x14 + 0x64);
@@ -406,7 +406,7 @@ cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(17, p_desc), m_unk0x10(p
 }
 
 // FUNCTION: LEGORACERS2 0x480e80
-void cJibberEvent::VTable0x00()
+void cJibberEvent::Execute()
 {
 	g_unk0x554490->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
 }
@@ -417,7 +417,7 @@ cRenderSleepEvent::cRenderSleepEvent(sEventDesc* p_desc) : cEvent(18, p_desc), m
 }
 
 // FUNCTION: LEGORACERS2 0x480ed0
-void cRenderSleepEvent::VTable0x00()
+void cRenderSleepEvent::Execute()
 {
 	sFlagBits* flags = (sFlagBits*) &m_unk0x10->m_flags;
 	unsigned int on = m_unk0x14 != 0;
@@ -441,7 +441,7 @@ cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cE
 }
 
 // FUNCTION: LEGORACERS2 0x480f70
-void cSmokeEvent::VTable0x00()
+void cSmokeEvent::Execute()
 {
 	g_unk0x55449c->m_unk0x58->MakeSmokeCloud(&m_unk0x10->m_pos);
 }
@@ -452,7 +452,7 @@ cEvent0x53346c::cEvent0x53346c(sEventDesc* p_desc) : cEvent(19, p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480fc0
-void cEvent0x53346c::VTable0x00()
+void cEvent0x53346c::Execute()
 {
 	m_list->EnterSparkyMenuState();
 }
@@ -463,7 +463,7 @@ cMobileFadeEvent::cMobileFadeEvent(sEventDesc* p_desc) : cEvent(15, p_desc), m_u
 }
 
 // FUNCTION: LEGORACERS2 0x481010
-void cMobileFadeEvent::VTable0x00()
+void cMobileFadeEvent::Execute()
 {
 	m_unk0x10->SetFading(m_unk0x14);
 }

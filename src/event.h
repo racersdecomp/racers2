@@ -38,9 +38,9 @@ class cEvent {
 public:
 	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}
 
-	virtual void VTable0x00() = 0; // run
+	virtual void Execute() = 0; // run
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x04() {}
+	virtual void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -56,7 +56,7 @@ public:
 class cSoundEvent : public cEvent {
 public:
 	cSoundEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	int m_unk0x10; // 0x10
 };
@@ -67,8 +67,8 @@ public:
 class cCinematicEvent : public cEvent {
 public:
 	cCinematicEvent(sEventDesc* p_desc);
-	void VTable0x00();
-	void VTable0x04();
+	void Execute();
+	void Initialise();
 	void VTable0x08();
 	void VTable0x0c(float p_scale);
 
@@ -87,8 +87,8 @@ public:
 class cTextBoxEvent : public cEvent {
 public:
 	cTextBoxEvent(sEventDesc* p_desc);
-	void VTable0x00();
-	void VTable0x04();
+	void Execute();
+	void Initialise();
 
 	int m_unk0x10;   // 0x10
 	String24 m_name;  // 0x14
@@ -100,7 +100,7 @@ public:
 class cAnimationEvent : public cEvent {
 public:
 	cAnimationEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 	void VTable0x0c(float p_scale);
 
 	cEventActor* m_unk0x10; // 0x10
@@ -114,7 +114,7 @@ public:
 class cExpressionEvent : public cEvent {
 public:
 	cExpressionEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 	void VTable0x0c(float p_scale);
 
 	cEventActor* m_unk0x10; // 0x10
@@ -127,7 +127,7 @@ public:
 class cActorPositionEvent : public cEvent {
 public:
 	cActorPositionEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
 	cEventObject* m_unk0x14; // 0x14
@@ -138,7 +138,7 @@ public:
 class cActorMotionEvent : public cEvent {
 public:
 	cActorMotionEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
 	int m_unk0x14;          // 0x14
@@ -149,7 +149,7 @@ public:
 class cActorLinkEvent : public cEvent {
 public:
 	cActorLinkEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
 	int m_unk0x14;          // 0x14
@@ -161,7 +161,7 @@ public:
 class cEvent0x5333dc : public cEvent {
 public:
 	cEvent0x5333dc(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 };
 
 // Type 9.
@@ -169,7 +169,7 @@ public:
 class cScreenFadeEvent : public cEvent {
 public:
 	cScreenFadeEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	int m_unk0x10; // 0x10
 };
@@ -179,7 +179,7 @@ public:
 class cCameraShakeEvent : public cEvent {
 public:
 	cCameraShakeEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 };
 
 // Type 0xc.
@@ -187,7 +187,7 @@ public:
 class cEvent0x53340c : public cEvent {
 public:
 	cEvent0x53340c(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventMobile* m_unk0x10; // 0x10
 	float m_unk0x14;         // 0x14
@@ -198,7 +198,7 @@ public:
 class cMobileMotionEvent : public cEvent {
 public:
 	cMobileMotionEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 	void VTable0x0c(float p_scale);
 
 	int m_unk0x10;   // 0x10
@@ -213,7 +213,7 @@ public:
 class cMobilePositionEvent : public cEvent {
 public:
 	cMobilePositionEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventMobile* m_unk0x10; // 0x10
 	cEventObject* m_unk0x14; // 0x14
@@ -224,7 +224,7 @@ public:
 class cJibberEvent : public cEvent {
 public:
 	cJibberEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	int m_unk0x10; // 0x10
 };
@@ -234,7 +234,7 @@ public:
 class cRenderSleepEvent : public cEvent {
 public:
 	cRenderSleepEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventMobile* m_unk0x10; // 0x10
 	int m_unk0x14;           // 0x14
@@ -245,7 +245,7 @@ public:
 class cSmokeEvent : public cEvent {
 public:
 	cSmokeEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cEventObject* m_unk0x10; // 0x10
 };
@@ -255,7 +255,7 @@ public:
 class cEvent0x53346c : public cEvent {
 public:
 	cEvent0x53346c(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 };
 
 // Type 0xf.
@@ -263,7 +263,7 @@ public:
 class cMobileFadeEvent : public cEvent {
 public:
 	cMobileFadeEvent(sEventDesc* p_desc);
-	void VTable0x00();
+	void Execute();
 
 	cObject* m_unk0x10; // 0x10
 	int m_unk0x14;      // 0x14

@@ -130,13 +130,13 @@ void cEventList::InitialiseObject()
 
 		for (i = 0; i < m_numEvents; i++) {
 			if (m_events[i]->m_type != 2) {
-				m_events[i]->VTable0x04();
+				m_events[i]->Initialise();
 			}
 		}
 
 		for (i = 0; i < m_numEvents; i++) {
 			if (m_events[i]->m_type == 2) {
-				m_events[i]->VTable0x04();
+				m_events[i]->Initialise();
 			}
 		}
 
@@ -309,7 +309,7 @@ void cEventList::FlushPositionEvents()
 	while (m_nextEvent < m_numEvents) {
 		cEvent* event = m_events[m_nextEvent];
 		if (event->m_type == 5) {
-			event->VTable0x00();
+			event->Execute();
 		}
 
 		m_nextEvent++;
@@ -332,7 +332,7 @@ void cEventList::ExecutePendingEvents()
 				break;
 			}
 
-			event->VTable0x00();
+			event->Execute();
 			m_nextEvent++;
 		}
 
@@ -363,7 +363,7 @@ void cEventList::ExecutePendingEvents()
 		while (m_nextEvent < m_numEvents) {
 			cEvent* event = m_events[m_nextEvent];
 			m_nextEvent++;
-			event->VTable0x00();
+			event->Execute();
 		}
 	}
 
