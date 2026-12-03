@@ -21,7 +21,7 @@ cUnk0x5370a4* GetPlatformSpecificAccelerator()
 }
 
 // FUNCTION: LEGORACERS2 0x4f5dd0
-int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
+int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 {
 	Matrix rots[64];
 	Vector trans[64];

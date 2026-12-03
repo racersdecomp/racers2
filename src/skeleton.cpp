@@ -106,7 +106,7 @@ void cSkeleton::PreRenderFunc()
 	unsigned int flags = (m_unk0x18c |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
-			if (!GetPlatformSpecificAccelerator()->VTable0x04((cRenderSkin*) m_unk0x284)) {
+			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender((cRenderSkin*) m_unk0x284)) {
 				m_unk0x284->ProcessBlendVertices();
 				m_unk0x284->FUN_004e82b0();
 			}

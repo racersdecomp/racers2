@@ -10,7 +10,7 @@ class cUnk0x5370a4 {
 public:
 	virtual ~cUnk0x5370a4() {}
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x04(cRenderSkin*) { return 0; } // 0x403900
+	virtual int SkeletalPreRender(cRenderSkin*) { return 0; } // 0x403900
 };
 
 // VTABLE: LEGORACERS2 0x53709c
@@ -20,7 +20,7 @@ public:
 	// function of the local static in GetPlatformSpecificAccelerator (0x4f5dc0); the implicit one comes after it.
 	~cPS2PlatformSpecificAccelerator() {}
 
-	virtual int VTable0x04(cRenderSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
+	virtual int SkeletalPreRender(cRenderSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
 cUnk0x5370a4* GetPlatformSpecificAccelerator();
