@@ -81,7 +81,7 @@ void cSpecialCharManager::Initialise()
 		glyph->m_texture.m_texture = -1;
 		glyph->m_aspect = gdef->m_aspect * 0.75f;
 		glyph->m_size = gdef->m_size;
-		FUN_004c4eb0(glyph);
+		AddSpecialCharIcon(glyph);
 	}
 
 	sSpecialString* str = m_stringStore;
@@ -99,7 +99,7 @@ void cSpecialCharManager::Initialise()
 			do {
 				*dst++ = *text;
 			} while (*text++ != 0);
-			FUN_004c4f00(str);
+			AddSpecialCharString(str);
 		}
 	}
 
@@ -147,7 +147,7 @@ void cSpecialCharManager::UnloadTextures()
 
 	tex.m_texture = -1;
 	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
-		g_renderer->UnloadTexture(FUN_004c4ef0(i), 1);
+		g_renderer->UnloadTexture(GetSpecialCharIconTextureIndex(i), 1);
 		SetNewSpecialCharIconTexture(i, &tex);
 	}
 }
@@ -161,5 +161,5 @@ void cSpecialCharManager::SetPlayerName(const wchar_t* p_text, int p_index)
 	do {
 		*dst++ = *src;
 	} while (*src++ != 0);
-	FUN_004c4f20(p_index, str);
+	SetNewSpecialCharString(p_index, str);
 }

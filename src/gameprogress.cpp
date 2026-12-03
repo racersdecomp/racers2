@@ -835,7 +835,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 		const char* movie = g_progressMovies[p_world];
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
-		g_unk0x554470->FUN_00429790(movie);
+		g_unk0x554470->SetVideoToPlay(movie);
 		if (m_raceBits.HasWorldBeenVisited(p_world)) {
 			m_unk0x1de8 = 2;
 		} else {

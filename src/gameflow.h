@@ -628,8 +628,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);
-	int FUN_00427e90();
-	int FUN_00427ea0();
+	int IsYesNoSubMenuActive();
+	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this
 	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
@@ -664,13 +664,13 @@ public:
 	void ReturnAmbientLight(cObject** p_out, int p_unused);
 	int GetDirectionalLight(cObject** p_out);
 	void ReturnDirectionalLight(cObject** p_out, int p_id);
-	void FUN_00429370();
+	void LoadGame();
 	void FUN_004293b0();
 	void FUN_004293d0();
 	void SetScreenResolution(int p_value);
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
-	void FUN_00429790(const char* p_name);
+	void SetVideoToPlay(const char* p_name);
 
 	void UpdateMenu(int p_a, float p_time);
 	void UpdateLoadSave(float p_time);
@@ -684,7 +684,7 @@ public:
 	void SetNewLanguage(int p_index);
 	void DestroyStuffNeededForCDCheck();
 	void StartTheRace(int p_a);
-	void FUN_0042a870();
+	void FindAndStoreAvailableScreenReses();
 	void ResetCameraViewport();
 	void FUN_0042ab00();
 

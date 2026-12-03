@@ -14,8 +14,8 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
-inline int cUnk0x554470::FUN_00427e90() { return ((cSecondaryManager*) this)->FUN_00427e90(); }
-inline int cUnk0x554470::FUN_00427ea0() { return ((cSecondaryManager*) this)->FUN_00427ea0(); }
+inline int cUnk0x554470::IsYesNoSubMenuActive() { return ((cSecondaryManager*) this)->IsYesNoSubMenuActive(); }
+inline int cUnk0x554470::GetLastYesNoSubMenuResult() { return ((cSecondaryManager*) this)->GetLastYesNoSubMenuResult(); }
 inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The target is the AI object (cLegoNormalRacer, unk447190.h).
@@ -270,8 +270,8 @@ int cEventList::ProcessStateYesNo(float p_time)
 {
 	UpdateActors(p_time);
 	cUnk0x554470* state = FUN_inline_Unk554470();
-	if (state->FUN_00427e90() == 0) {
-		if (state->FUN_00427ea0() != 0) {
+	if (state->IsYesNoSubMenuActive() == 0) {
+		if (state->GetLastYesNoSubMenuResult() != 0) {
 			m_state = 2;
 			m_unk0xa3c = 2;
 		}
@@ -668,7 +668,7 @@ void cEventList::SetSpeed(float p_speed)
 	int i;
 	m_unk0xa14 = p_speed;
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicDirector::Instance()->FUN_0045bca0(id, p_speed);
+	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	g_unk0x572b58 = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
 		m_sounds[i].m_sound->VTable0x1c(p_speed);

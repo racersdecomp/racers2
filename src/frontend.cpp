@@ -3316,7 +3316,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				if (m_unk0x204 != 1 && m_unk0x204 != 2) {
-					g_unk0x554470->FUN_00429370();
+					g_unk0x554470->LoadGame();
 				} else {
 					g_unk0x554470->FUN_004293b0();
 				}
@@ -3406,7 +3406,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_unk0x204 = 4;
-				g_unk0x554470->FUN_00429370();
+				g_unk0x554470->LoadGame();
 			} else {
 				FinishMenu(1);
 				m_unk0x1d8 = 4;

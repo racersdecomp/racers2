@@ -6,7 +6,7 @@
 // 0x4c4e90 / 0x4c4ea0: maths.h initialiser thunk (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4c4eb0
-void cSpecialCharManager::FUN_004c4eb0(sSpecialGlyph* p_glyph)
+void cSpecialCharManager::AddSpecialCharIcon(sSpecialGlyph* p_glyph)
 {
 	m_glyphs[m_numGlyphs] = p_glyph;
 	m_numGlyphs++;
@@ -19,20 +19,20 @@ void cSpecialCharManager::SetNewSpecialCharIconTexture(int p_glyph, const sGlyph
 }
 
 // FUNCTION: LEGORACERS2 0x4c4ef0
-int cSpecialCharManager::FUN_004c4ef0(int p_glyph)
+int cSpecialCharManager::GetSpecialCharIconTextureIndex(int p_glyph)
 {
 	return m_glyphs[p_glyph]->m_texture.m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f00
-void cSpecialCharManager::FUN_004c4f00(sSpecialString* p_string)
+void cSpecialCharManager::AddSpecialCharString(sSpecialString* p_string)
 {
 	m_strings[m_numStrings] = p_string;
 	m_numStrings++;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f20
-void cSpecialCharManager::FUN_004c4f20(int p_index, sSpecialString* p_string)
+void cSpecialCharManager::SetNewSpecialCharString(int p_index, sSpecialString* p_string)
 {
 	m_strings[p_index] = p_string;
 }
@@ -102,7 +102,7 @@ float cSpecialCharManager::FUN_004c5090(int p_glyph, cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x4c50b0
-int cSpecialCharManager::FUN_004c50b0(const wchar_t* p_text, int* p_length)
+int cSpecialCharManager::GetSpecialCharIconIndex(const wchar_t* p_text, int* p_length)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		sSpecialGlyph* glyph = m_glyphs[i];
@@ -115,7 +115,7 @@ int cSpecialCharManager::FUN_004c50b0(const wchar_t* p_text, int* p_length)
 }
 
 // FUNCTION: LEGORACERS2 0x4c5100
-sSpecialGlyph* cSpecialCharManager::FUN_004c5100(int p_glyph)
+sSpecialGlyph* cSpecialCharManager::GetSpecialCharIconCode(int p_glyph)
 {
 	return m_glyphs[p_glyph];
 }

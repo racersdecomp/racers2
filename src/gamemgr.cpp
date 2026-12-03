@@ -740,7 +740,7 @@ void cGameManager::DestroyWorld()
 	}
 
 	FUN_0047e3b0();
-	cCinematicDirector::FUN_0045ba70();
+	cCinematicDirector::Delete();
 	DestroyInGameManagers();
 	DestroyCameras();
 	DestroyEverPresentThings(0);

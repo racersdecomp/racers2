@@ -149,7 +149,7 @@ void cSecondaryManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	FUN_0042ab00();
-	FUN_0042a870();
+	FindAndStoreAvailableScreenReses();
 
 	if (GetApp()->VTable0x7c()) {
 		if (pNVRResource == 0) {
@@ -590,13 +590,13 @@ void cSecondaryManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, in
 }
 
 // FUNCTION: LEGORACERS2 0x427e90
-int cSecondaryManager::FUN_00427e90()
+int cSecondaryManager::IsYesNoSubMenuActive()
 {
 	return ((cGfMenuF*) g_unk0x5544a8)->m_unk0x208;
 }
 
 // FUNCTION: LEGORACERS2 0x427ea0
-int cSecondaryManager::FUN_00427ea0()
+int cSecondaryManager::GetLastYesNoSubMenuResult()
 {
 	return ((cGfMenuF*) g_unk0x5544a8)->m_unk0x210;
 }
@@ -1409,7 +1409,7 @@ void cSecondaryManager::ReturnDirectionalLight(cObject** p_out, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x429370
-void cSecondaryManager::FUN_00429370()
+void cSecondaryManager::LoadGame()
 {
 	m_unk0x58 = 4;
 	m_unk0x5c = 1;
@@ -1558,7 +1558,7 @@ void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x429790
-void cSecondaryManager::FUN_00429790(const char* p_name)
+void cSecondaryManager::SetVideoToPlay(const char* p_name)
 {
 	char* base = g_unk0x553888;
 	GfSave()->GetLR2DirectoryPath(&base, 0);
@@ -2015,7 +2015,7 @@ void RequestExitGame()
 }
 
 // FUNCTION: LEGORACERS2 0x42a870
-void cSecondaryManager::FUN_0042a870()
+void cSecondaryManager::FindAndStoreAvailableScreenReses()
 {
 	m_unk0x4bc = 0;
 	int count = ((cGfDisplayView*) gpRenderer)->GetModeCount();

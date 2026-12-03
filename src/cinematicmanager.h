@@ -157,9 +157,9 @@ struct cCinematicOperator {
 struct cCinematicDirectorImp {
 	void FUN_0045bb90();
 	void SortShotList();
-	void FUN_0045c010(int p_slot);
+	void SelectObjectBoundShot(int p_slot);
 	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);
-	cCinematicCamera* FUN_0045bdd0(sCineEntry* p_entry);
+	cCinematicCamera* FindCameraForShot(sCineEntry* p_entry);
 	void FUN_0045c100(int p_slot);
 	void FUN_0045c160(sCineEntry* p_entry);
 	int RangeForDistanceSquared(float p_value);
@@ -190,10 +190,10 @@ public:
 	virtual void ShutDownObject();
 
 	static cCinematicDirector* Instance();
-	static void FUN_0045ba70();
-	void FUN_0045bb60(cCinematicCamera* p_camera);
+	static void Delete();
+	void RegisterCamera(cCinematicCamera* p_camera);
 	void SetViewportState(int p_slot, int p_mode);
-	void FUN_0045bca0(int p_slot, float p_value);
+	void SetViewportReplaySpeed(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
 	int UpdateObject(int p_arg);
 	virtual int VTable0x18(float p_time) { return UpdateObject(*(int*) &p_time); } // 0x45bcf0

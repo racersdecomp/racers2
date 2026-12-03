@@ -503,7 +503,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 				goto next;
 			}
 
-			int glyph = glyphs->FUN_004c50b0(src, &length);
+			int glyph = glyphs->GetSpecialCharIconIndex(src, &length);
 			if (glyph > -1) {
 				m_markers[m_numMarkers] = dst - m_text;
 				m_numMarkers++;
@@ -585,7 +585,7 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* name = glyphs->FUN_004c5100(*src - 0xd903)->m_name;
+			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_name;
 			while (*name) {
 				*dst = *name;
 				name++;

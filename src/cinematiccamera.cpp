@@ -80,7 +80,7 @@ void cCinematicCamera::InitialiseObject()
 	if (!(m_flags & 0x800000)) {
 		if (m_unk0xa0 == 0) {
 			cCinematicDirector* manager = cCinematicDirector::Instance();
-			manager->FUN_0045bb60(this);
+			manager->RegisterCamera(this);
 		}
 
 		char* space = strrchr(m_name.m_name, ' ');
