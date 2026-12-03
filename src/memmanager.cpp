@@ -68,7 +68,7 @@ cMemorySystem::cMemorySystem()
 	m_useCrt = 0;
 	gpCurr = NULL;
 
-	unsigned int size = GetApp()->VTable0x4c();
+	unsigned int size = GetApp()->memGetHeapSize();
 
 	m_heap = NULL;
 	sMemBlock* mem;

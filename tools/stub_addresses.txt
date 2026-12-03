@@ -18,8 +18,8 @@ cHudWidget::cHudWidget(int) 0x4196f0
 cWeaponIcespikes::ActivateWeapon(int) -  # 0x488b00 is cWeaponOilslick::ActivateWeapon (oilslick.cpp).
 cInputManager::VTable0x04() 0x4aed30
 cLegoRacer2Application::SetDisplayMode(const sDisplayMode*, int) 0x49b5a0
-cLegoRacer2Application::VTable0x00() 0x49b5d0
-cLegoRacer2Application::VTable0x04() 0x49b780
+cLegoRacer2Application::LoadConfigFile() 0x49b5d0
+cLegoRacer2Application::SaveConfigFile() 0x49b780
 cLegoRacer2Application::VTable0x44() -  # Placeholder virtual functions (unannotated, see above). cLegoRacer2Application slots whose functions (0x479030, 0x486a70) are shared with other classes.
 cMobilePhysics::VTable0x00(int) -  # cMobilePhysics's virtual functions that are not inline (placeholders, unannotated).
 cLegoWeapon::VTable0x54() -  # 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).

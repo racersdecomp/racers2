@@ -373,7 +373,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					drawn++;
 				}
 
-				if (GetApp()->VTable0x34()) {
+				if (GetApp()->DrawOverdrawMap()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -398,7 +398,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				FUN_inline_FlushCache(0);
 			}
 			else {
-				if (GetApp()->VTable0x34()) {
+				if (GetApp()->DrawOverdrawMap()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -411,7 +411,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				g_overlayManager.RenderOverlay(0);
 			}
 
-			if (GetApp()->VTable0x34()) {
+			if (GetApp()->DrawOverdrawMap()) {
 				FUN_DrawDebugBars();
 			}
 		}

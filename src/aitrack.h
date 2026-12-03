@@ -222,7 +222,7 @@ public:
 	cAISection(sObjectDesc* p_desc); // 0x4b5680
 
 	// FUNCTION: LEGORACERS2 0x4b56d0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // copy the description, register with the supervisor
 
@@ -252,7 +252,7 @@ public:
 	virtual ~cAIQuad();           // 0x4b5a50 (deleting destructor 0x4b5860)
 
 	// FUNCTION: LEGORACERS2 0x4b5850
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // development builds: build the model
 	void ShutDownObject();      // development builds: release it
@@ -295,7 +295,7 @@ public:
 	int VTable0x18(float p_time) { return 0; } // 0x4047a0
 
 	// FUNCTION: LEGORACERS2 0x4b6050
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();                                       // 0x4b6060: copy the description, clear the tables
 	void FUN_004b60c0(cAISection* p_section);                  // register a section

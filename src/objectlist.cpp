@@ -222,7 +222,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 		}
 	}
 	else if (!p_capacity) {
-		p_capacity = GetApp()->VTable0x64();
+		p_capacity = GetApp()->GetMaxcObjects();
 	}
 
 	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");

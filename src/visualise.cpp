@@ -47,10 +47,10 @@ sColour vizColour(0x80, 0x80, 0x80, 0xff);
 sVec3Init vizCameraPos(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6843e8
-int g_unk0x6843e8 = GetApp()->VTable0x5c();
+int g_unk0x6843e8 = GetApp()->GetvizMaxIndices();
 
 // GLOBAL: LEGORACERS2 0x6844a8
-int g_unk0x6844a8 = GetApp()->VTable0x60();
+int g_unk0x6844a8 = GetApp()->GetvizMaxVertices();
 
 // GLOBAL: LEGORACERS2 0x684490
 vzVertexPack g_unk0x684490;
