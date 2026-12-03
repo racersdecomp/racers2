@@ -134,7 +134,7 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
 	void ShutDownObject();
-	void VTable0x3c(const String24* p_name, void* p_data); // event handler
+	void ProcessMessage(const String24* p_name, void* p_data); // event handler
 	// FUNCTION: LEGORACERS2 0x48fe60
 	virtual int VTable0x50() { return sizeof(*this); }
 

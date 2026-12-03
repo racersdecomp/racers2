@@ -233,7 +233,7 @@ int cWeaponPickup::VTable0x34(sContact* p_contact)
 	if (this == other) {
 		other = hit->m_b->m_owner;
 	}
-	other->VTable0x3c(&g_hitAPickup, this);
+	other->ProcessMessage(&g_hitAPickup, this);
 	return 1;
 }
 

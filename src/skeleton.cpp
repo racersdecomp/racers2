@@ -101,7 +101,7 @@ void cSkeleton::FUN_004c1e10(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1e70
-void cSkeleton::VTable0x2c()
+void cSkeleton::PreRenderFunc()
 {
 	unsigned int flags = (m_unk0x18c |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {

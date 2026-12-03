@@ -292,7 +292,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 		cOcclusionDeterminer* map = g_unk0x67bafc;
 		if (map != 0) {
 			for (i = 0; i < g_objectCount; i++) {
-				g_objectList[i]->VTable0x48((int) map);
+				g_objectList[i]->LinkToOcclusion((int) map);
 			}
 		}
 

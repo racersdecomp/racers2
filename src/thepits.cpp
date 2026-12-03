@@ -51,7 +51,7 @@ int cThePits::VTable0x34(sContact* p_contact)
 	}
 
 	float value = 0.3f;
-	other->VTable0x3c(&g_pitSurfaceContact, &value);
+	other->ProcessMessage(&g_pitSurfaceContact, &value);
 	return 1;
 }
 

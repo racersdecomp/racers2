@@ -1396,7 +1396,7 @@ int cLegoSkeleton::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x451960
-void cLegoSkeleton::VTable0x3c(const String24* p_name, void* p_value_arg)
+void cLegoSkeleton::ProcessMessage(const String24* p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
 	if (p_name->FUN_inline_Equals(&g_pitSurfaceContact)) {
@@ -1407,13 +1407,13 @@ void cLegoSkeleton::VTable0x3c(const String24* p_name, void* p_value_arg)
 	else if (p_name->FUN_inline_Equals(&LRMSG_HitRacer)) {
 		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
 		if (car) {
-			car->VTable0x3c(&LRMSG_HitRacer, p_value);
+			car->ProcessMessage(&LRMSG_HitRacer, p_value);
 		}
 	}
 	else if (p_name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
-		m_unk0x39c->m_unk0x5c->VTable0x3c(&g_hitAGoldenBrick, p_value);
+		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitAGoldenBrick, p_value);
 	}
 	else if (p_name->FUN_inline_Equals(&g_hitABonusVortex)) {
-		m_unk0x39c->m_unk0x5c->VTable0x3c(&g_hitABonusVortex, p_value);
+		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitABonusVortex, p_value);
 	}
 }

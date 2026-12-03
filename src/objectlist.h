@@ -68,7 +68,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x28() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x2c() {}
+	virtual void PreRenderFunc() {}
 	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
 	                             // its address because cUnk0x54 has an int VTable0x30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -76,12 +76,12 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x38() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x3c(const String24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
+	virtual void ProcessMessage(const String24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x40() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int VTable0x44(int, int) { return 0; }
-	virtual void VTable0x48(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
+	virtual void LinkToOcclusion(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x4c(int) {}
 

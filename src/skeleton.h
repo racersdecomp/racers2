@@ -90,7 +90,7 @@ public:
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
-	void VTable0x2c();
+	void PreRenderFunc();
 	int VTable0x40(); // 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
 
 	void FUN_004c1e10(int p_on);

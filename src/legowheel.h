@@ -89,7 +89,7 @@ public:
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0
 	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
 	virtual int VTable0x24();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)
-	virtual void VTable0x3c(const String24* p_name, void* p_data); // slot 15: 0x44c100
+	virtual void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x44c100
 	// FUNCTION: LEGORACERS2 0x44b350
 	virtual int VTable0x50() { return sizeof(*this); } // slot 20
 	virtual void VTable0x10(int p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)

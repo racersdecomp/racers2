@@ -1161,7 +1161,7 @@ void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4439f0
-void cLegoCar::VTable0x3c(const String24* p_name, void* p_data)
+void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
 {
 	int p_value = (int) p_data;
 	String24* name = (String24*) p_name;
@@ -1753,7 +1753,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			}
 			if (mode == 6 && FUN_inline_At<int>(m_unk0x1bc, 0x68) == 1) {
 				if (touching) {
-					other->m_owner->VTable0x3c(&LRMSG_HitRacer, 0);
+					other->m_owner->ProcessMessage(&LRMSG_HitRacer, 0);
 				}
 				else {
 					FUN_inline_CarGame()->VTable0x70(speed);
@@ -1786,7 +1786,7 @@ int cLegoCar::VTable0x34(sContact* p_contact)
 	if (this == other) {
 		other = contact->m_b->m_owner;
 	}
-	other->VTable0x3c(&LRMSG_HitRacer, (void*) params);
+	other->ProcessMessage(&LRMSG_HitRacer, (void*) params);
 	return 0;
 }
 

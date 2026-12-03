@@ -501,7 +501,7 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 		return 1;
 	}
 
-	other->VTable0x3c(&g_hitAnIceSpike, FUN_inline_Crystal());
+	other->ProcessMessage(&g_hitAnIceSpike, FUN_inline_Crystal());
 	FUN_inline_Crystal()->ShatterSpike();
 	return 0;
 }

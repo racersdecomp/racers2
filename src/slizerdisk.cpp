@@ -546,7 +546,7 @@ void cWeaponSlizer::Body0x3c(int p_a, int p_b)
 		if (other == this) {
 			other = contact->m_shapeB->m_owner;
 		}
-		other->VTable0x3c(&g_hitBySlizer, this);
+		other->ProcessMessage(&g_hitBySlizer, this);
 	}
 	if (m_unk0x184 == 4) {
 		if (++m_unk0x1d8 == 0x32) {

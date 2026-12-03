@@ -595,7 +595,7 @@ def main():
         emit('cache hit (%s) %s\n' % (kind, w.obj))
 
     def build(w):
-        if failed:
+        if failed and not os.environ.get("LR2_PBUILD_KEEPGOING"):
             return
         if w.prebuilt:   # committed object (e.g. third_party/xiph/ogg/prebuilt): link it as is, no compiler
             try:   # a copy needs no compile slot: done in the --restore-only pass too

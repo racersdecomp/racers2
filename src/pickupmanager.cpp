@@ -148,7 +148,7 @@ int cWeaponsManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cWeaponsManager::VTable0x3c(const String24* p_name, void* p_data)
+void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 {
 	String24* name = (String24*) p_name;
 	int* data = (int*) p_data;

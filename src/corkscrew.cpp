@@ -804,7 +804,7 @@ int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
 		other = p_contact->m_shapeB->m_owner;
 	}
 
-	other->VTable0x3c(&g_hitByCorkScrew, this);
+	other->ProcessMessage(&g_hitByCorkScrew, this);
 
 	if (other->m_unk0x54->VTable0x00(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed

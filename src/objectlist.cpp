@@ -181,7 +181,7 @@ void cObject::UnlinkFromParent(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a30e0
-void cObject::VTable0x48(int p_a)
+void cObject::LinkToOcclusion(int p_a)
 {
 	if (m_unk0x48 && m_unk0x48->m_unk0x08) {
 		float tmp = m_unk0x48->m_unk0x08->m_radius;

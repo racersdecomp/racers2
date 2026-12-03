@@ -633,7 +633,7 @@ int cWeaponBloodhound::AttackTarget()
 	float distSq = toAim.FUN_inline_LengthSqZyx();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
-		m_unk0x4cc->VTable0x3c(&LRMSG_HitByBloodhound, this);
+		m_unk0x4cc->ProcessMessage(&LRMSG_HitByBloodhound, this);
 	}
 	return 0;
 }
@@ -709,7 +709,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	}
 	if (other == gpRaceData->m_unk0x48 || other->m_unk0x54->VTable0x04() == 0 || other->m_unk0x54->VTable0x04() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
-		other->VTable0x3c(&LRMSG_HitByBloodhound, MISSILE);
+		other->ProcessMessage(&LRMSG_HitByBloodhound, MISSILE);
 	}
 #undef MISSILE
 }

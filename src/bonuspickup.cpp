@@ -232,7 +232,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 	}
 
 	if (other->m_unk0x54->VTable0x00(0)) {
-		other->VTable0x3c(&g_hitABonusPickup, this);
+		other->ProcessMessage(&g_hitABonusPickup, this);
 		return 1;
 	}
 

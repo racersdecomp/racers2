@@ -313,7 +313,7 @@ void cLegoMechRacer::VTable0x80(int p_a, float p_b, int* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4466c0
-void cMechBody::VTable0x3c(const String24* p_name, void* p_data)
+void cMechBody::ProcessMessage(const String24* p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
 	if (driver && driver->m_unk0x64 == 2) {
