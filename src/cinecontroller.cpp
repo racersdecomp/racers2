@@ -35,7 +35,7 @@ int cCinematicGameInterfaceLR2::VTable0x10(int p_slot)
 // Fill p_entries with one candidate shot per player: the player's car is the followed object, the
 // priority comes from the AI object (at least 8 for the player the slot belongs to).
 // FUNCTION: LEGORACERS2 0x45c380
-int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entries)
+int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, void* p_entries)
 {
 	float extra = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	sCineEntry* entry = (sCineEntry*) p_entries;

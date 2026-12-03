@@ -15,7 +15,7 @@ public:
 	virtual void VTable0x08() = 0;
 	virtual int VTable0x0c() = 0;
 	virtual int VTable0x10(int p_slot) = 0;
-	virtual int VTable0x14(int p_slot, int p_count, void* p_entries) = 0;
+	virtual int BuildShotList(int p_slot, int p_count, void* p_entries) = 0;
 };
 
 // The game's implementation (unit 0x45c230, see cinecontroller.cpp; PS2 cCinematicGameInterfaceLR2).
@@ -29,7 +29,7 @@ public:
 	virtual void VTable0x08(); // 0x479030 (shared)
 	virtual int VTable0x0c();
 	virtual int VTable0x10(int p_slot);
-	virtual int VTable0x14(int p_slot, int p_count, void* p_entries);
+	virtual int BuildShotList(int p_slot, int p_count, void* p_entries);
 
 	int m_unk0x04; // 0x04
 };

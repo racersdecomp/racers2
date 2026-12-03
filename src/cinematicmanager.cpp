@@ -263,7 +263,7 @@ void cCinematicDirectorImp::SortShotList()
 // FUNCTION: LEGORACERS2 0x45c010
 void cCinematicDirectorImp::FUN_0045c010(int p_slot)
 {
-	m_sortedCount = m_unk0x000->VTable0x14(p_slot, 0x10, m_entries);
+	m_sortedCount = m_unk0x000->BuildShotList(p_slot, 0x10, m_entries);
 	SortShotList();
 	for (int i = 0; i < m_sortedCount; i++) {
 		sCineEntry* entry = m_sorted[i];
