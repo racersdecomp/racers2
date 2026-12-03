@@ -58,7 +58,7 @@ public:
 	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
 	// FUNCTION: LEGORACERS2 0x4e6730
 	virtual int GetObjectSize() { return sizeof(cContactForceController); }
-	void FUN_004fbe50();                                           // empty the list
+	void ClearAll();                                           // empty the list
 	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint
 	int VTable0x24();  // 0x4fbf50: slot 2 of every constraint

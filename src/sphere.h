@@ -8,7 +8,7 @@
 struct scSphere {
 	int Intersect(const scSphere* p_other);                                         // sphere vs sphere, adds a contact
 	int RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact* p_contact); // ray hit, adds the contact
-	float FUN_00509920(const Vector* p_origin, const Vector* p_dir) const;                    // nearest ray hit distance
+	float FindCollisionDepth(const Vector* p_origin, const Vector* p_dir) const;                    // nearest ray hit distance
 	void Transform(const cUnk0x4f50e0* p_placement);                               // centre to world space
 
 	Vector m_centre;      // 0x00

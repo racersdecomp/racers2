@@ -130,7 +130,7 @@ int cForceContact::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe50
-void cContactForceController::FUN_004fbe50()
+void cContactForceController::ClearAll()
 {
 	m_count = 0;
 }

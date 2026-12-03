@@ -40,7 +40,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	g_unk0x5790d4 = t;
 	FUN_004e6aa0();
 	int count = RespondToCollisions((scCollisionManager**) &p_time);
-	g_forceList.FUN_004fbe50();
+	g_forceList.ClearAll();
 	g_forceList.AddContacts((sContact*) *(int*) &p_time, count);
 
 	int i;

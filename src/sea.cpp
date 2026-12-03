@@ -255,7 +255,7 @@ void cSea::VTable0x34(int p_a)
 		}
 	}
 
-	FUN_004fe600();
+	FlushVertexBatch();
 	m_unk0x1c4->VTable0x08(1, 0);
 	m_unk0x1c0->VTable0x08(1);
 	m_unk0x1c4->VTable0x10(0);
@@ -263,7 +263,7 @@ void cSea::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4fe600
-void cSea::FUN_004fe600()
+void cSea::FlushVertexBatch()
 {
 	if (m_unk0x21c > 0) {
 		m_unk0x1c4->VTable0x08(1, 0);
@@ -299,7 +299,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	}
 
 	if (m_unk0x214 + grid->m_vertices > m_unk0x218 || m_unk0x21c + 2 + grid->m_indices > m_unk0x220) {
-		FUN_004fe600();
+		FlushVertexBatch();
 	}
 
 	Vector pos;

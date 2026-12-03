@@ -153,7 +153,7 @@ public:
 	virtual void Render();           // 0x4fe440 queue for drawing
 	virtual void VTable0x34(int p_a);      // 0x4fe480 draw
 
-	void FUN_004fe600();                   // flush the batch
+	void FlushVertexBatch();                   // flush the batch
 	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch
 	void CreateRequiredGrids();                   // find the cells
 

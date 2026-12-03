@@ -40,7 +40,7 @@ public:
 	sGridCell* m_cellArr;  // 0x20
 };
 
-int FUN_00508970(int p_x, int p_z);
+int ProcessRayVoxel(int p_x, int p_z);
 
 // SIZE 0x4c
 class cMobilePhysics;
