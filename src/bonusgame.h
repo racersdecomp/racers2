@@ -87,23 +87,23 @@ public:
 	virtual void ShutDownObject();             // 0x496e10
 	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
 	virtual int VTable0x50() { return 0x15c; } // (in the first derived unit)
-	virtual void VTable0x54(int p_flag);     // 0x496f00
-	virtual void VTable0x58();               // 0x497090
-	virtual void VTable0x5c(int p_a);        // 0x4971d0
-	virtual void VTable0x60();               // 0x497f50
-	virtual void VTable0x64();               // 0x498070
-	virtual void VTable0x68(cBonusPickup* p_pickup) = 0;
-	virtual void VTable0x6c();               // 0x4975b0
+	virtual void Begin(int p_flag);     // 0x496f00
+	virtual void Restart();               // 0x497090
+	virtual void QuitBonus(int p_a);        // 0x4971d0
+	virtual void LoadTextures();               // 0x497f50
+	virtual void FreeTextures();               // 0x498070
+	virtual void ProcessPickup(cBonusPickup* p_pickup) = 0;
+	virtual void DropAllPickups();               // 0x4975b0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x70(int) {}          // 0x403930
 	// FUNCTION: LEGORACERS2 0x4954b0
 	virtual float VTable0x74() { return g_unk0x5790cc; }
-	virtual void VTable0x78();               // 0x4974f0
-	virtual int VTable0x7c(float p_time);    // 0x4973c0
-	virtual void VTable0x80();               // 0x497c80
-	virtual void VTable0x84();               // 0x497d80
-	virtual void VTable0x88();               // 0x497ee0
-	virtual void VTable0x8c();               // 0x498120
+	virtual void DropPickup();               // 0x4974f0
+	virtual int StateActive(float p_time);    // 0x4973c0
+	virtual void InitCarriedHUDItems();               // 0x497c80
+	virtual void UpdateMapHUDItems();               // 0x497d80
+	virtual void UpdateCarriedHUDItems();               // 0x497ee0
+	virtual void LoadPickups();               // 0x498120
 
 	void CheckForNewRecordTime();
 	int StateIntro(float p_time);
@@ -177,7 +177,7 @@ public:
 // source probably had a common class for it; the name is a guess.
 class cBonusCollectGame : public cBonusGameManager {
 public:
-	virtual void VTable0x68(cBonusPickup* p_pickup);
+	virtual void ProcessPickup(cBonusPickup* p_pickup);
 };
 
 cBonusGameManager* FUN_00496760(int p_type);

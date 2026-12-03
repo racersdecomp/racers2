@@ -11,9 +11,9 @@ public:
 	void Render() {}
 	cCarCrazeBonusGame();          // 0x4982c0
 	virtual ~cCarCrazeBonusGame(); // 0x498300 (body), 0x4982e0 (deleting)
-	virtual void VTable0x54(int p_flag);
-	virtual void VTable0x58();
-	virtual void VTable0x60();
+	virtual void Begin(int p_flag);
+	virtual void Restart();
+	virtual void LoadTextures();
 };
 
 #endif // BONUSXALAX_H

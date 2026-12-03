@@ -11,7 +11,7 @@ CBaseObject::CBaseObject(const char*) -  # DirectShow base classes (strmbase) ca
 CBaseObject::~CBaseObject() 0x4a03f0
 cAnimPlayer::cAnimPlayer(int) 0x4f6840
 cAnimPlayer::~cAnimPlayer() 0x4f68a0
-cMarsBonusGame::VTable0x60() -  # Slot 0x60 of cMarsBonusGame is cCarCrazeBonusGame::VTable0x60 (0x4983b0) in the original.
+cMarsBonusGame::LoadTextures() -  # Slot 0x60 of cMarsBonusGame is cCarCrazeBonusGame::LoadTextures (0x4983b0) in the original.
 cCinematicGameInterfaceLR2::VTable0x04() -  # Slots 1 and 2 of cCinematicGameInterfaceLR2 are the shared empty function 0x479030.
 cController::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as cSecondaryEffectsManager::Render (secondaryfxmanager.cpp); these copies are folded into it in the original.
 cHudWidget::cHudWidget(int) 0x4196f0

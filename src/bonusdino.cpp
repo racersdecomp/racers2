@@ -24,9 +24,9 @@ cAdventurersBonusGame::~cAdventurersBonusGame()
 }
 
 // FUNCTION: LEGORACERS2 0x4954f0
-void cAdventurersBonusGame::VTable0x54(int p_flag)
+void cAdventurersBonusGame::Begin(int p_flag)
 {
-	cBonusGameManager::VTable0x54(p_flag);
+	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 270.0f;
@@ -43,9 +43,9 @@ void cAdventurersBonusGame::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x495540
-void cAdventurersBonusGame::VTable0x58()
+void cAdventurersBonusGame::Restart()
 {
-	cBonusGameManager::VTable0x58();
+	cBonusGameManager::Restart();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 270.0f;
@@ -62,9 +62,9 @@ void cAdventurersBonusGame::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x495590
-void cAdventurersBonusGame::VTable0x60()
+void cAdventurersBonusGame::LoadTextures()
 {
-	cBonusGameManager::VTable0x60();
+	cBonusGameManager::LoadTextures();
 
 	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);

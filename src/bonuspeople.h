@@ -12,15 +12,15 @@ public:
 	cSandyBonusGame();          // 0x4985e0
 	virtual ~cSandyBonusGame(); // 0x498630 (body), 0x498610 (deleting)
 	void Render();                  // 0x499450 (cObject slot 0x30)
-	virtual void VTable0x54(int p_flag);  // 0x498640
-	virtual void VTable0x58();            // 0x4986b0
-	virtual void VTable0x60();            // 0x498720
+	virtual void Begin(int p_flag);  // 0x498640
+	virtual void Restart();            // 0x4986b0
+	virtual void LoadTextures();            // 0x498720
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x68(cBonusPickup* p_pickup) {} // 0x403930
-	virtual void VTable0x6c();            // 0x499410
-	virtual int VTable0x7c(float p_time); // 0x498770
-	virtual void VTable0x84();            // 0x498e70
-	virtual void VTable0x8c();            // 0x498db0
+	virtual void ProcessPickup(cBonusPickup* p_pickup) {} // 0x403930
+	virtual void DropAllPickups();            // 0x499410
+	virtual int StateActive(float p_time); // 0x498770
+	virtual void UpdateMapHUDItems();            // 0x498e70
+	virtual void LoadPickups();            // 0x498db0
 
 	void StateDrivingSolo(float p_time);
 	void StateDrivingWithPassenger(float p_time);

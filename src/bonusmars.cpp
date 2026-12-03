@@ -23,9 +23,9 @@ cMarsBonusGame::~cMarsBonusGame()
 }
 
 // FUNCTION: LEGORACERS2 0x498470
-void cMarsBonusGame::VTable0x54(int p_flag)
+void cMarsBonusGame::Begin(int p_flag)
 {
-	cBonusGameManager::VTable0x54(p_flag);
+	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 240.0f;
@@ -41,9 +41,9 @@ void cMarsBonusGame::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4984c0
-void cMarsBonusGame::VTable0x58()
+void cMarsBonusGame::Restart()
 {
-	cBonusGameManager::VTable0x58();
+	cBonusGameManager::Restart();
 
 	if (m_unk0x7c) {
 		m_unk0x58 = 10;
@@ -58,7 +58,7 @@ void cMarsBonusGame::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x4984f0
-void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
+void cBonusCollectGame::ProcessPickup(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->IgnoreRacerCollision()) {
@@ -73,9 +73,9 @@ void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
 // between this unit's maths.h initialisers and its first function (initpairs aligns per gap between matched functions).
 // Same code as cCarCrazeBonusGame::VTable0x60 (0x4983b0): the original's cMarsBonusGame vtable points at it.
 // FUNCTION: LEGORACERS2 0x4983b0 FOLDED
-void cMarsBonusGame::VTable0x60()
+void cMarsBonusGame::LoadTextures()
 {
-	cBonusGameManager::VTable0x60();
+	cBonusGameManager::LoadTextures();
 
 	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);

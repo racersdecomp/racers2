@@ -40,9 +40,9 @@ cArcticBonusGame::~cArcticBonusGame()
 }
 
 // FUNCTION: LEGORACERS2 0x4956d0
-void cArcticBonusGame::VTable0x54(int p_flag)
+void cArcticBonusGame::Begin(int p_flag)
 {
-	cBonusGameManager::VTable0x54(p_flag);
+	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 300.0f;
@@ -59,9 +59,9 @@ void cArcticBonusGame::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x495730
-void cArcticBonusGame::VTable0x58()
+void cArcticBonusGame::Restart()
 {
-	cBonusGameManager::VTable0x58();
+	cBonusGameManager::Restart();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 300.0f;
@@ -78,16 +78,16 @@ void cArcticBonusGame::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x495780
-void cArcticBonusGame::VTable0x60()
+void cArcticBonusGame::LoadTextures()
 {
-	cBonusGameManager::VTable0x60();
+	cBonusGameManager::LoadTextures();
 
 	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
-void cArcticBonusGame::VTable0x68(cBonusPickup* p_pickup)
+void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->IgnoreRacerCollision()) {
@@ -110,7 +110,7 @@ float cArcticBonusGame::VTable0x74()
 }
 
 // FUNCTION: LEGORACERS2 0x495850
-int cArcticBonusGame::VTable0x7c(float p_time)
+int cArcticBonusGame::StateActive(float p_time)
 {
 	m_unk0x64 -= p_time;
 	if (m_unk0x64 < 0.0f) {
@@ -134,7 +134,7 @@ int cArcticBonusGame::VTable0x7c(float p_time)
 			m_unk0x6c -= p_time;
 			if (m_unk0x6c < 0.0f) {
 				m_unk0x6c = k_unk0x5343d8;
-				VTable0x78();
+				DropPickup();
 			}
 		}
 	}
@@ -153,7 +153,7 @@ int cArcticBonusGame::VTable0x7c(float p_time)
 			break;
 		case 1:
 			if (m_unk0x160 > k_unk0x53446c) {
-				VTable0x6c();
+				DropAllPickups();
 				FUN_004a6020(m_unk0x15c);
 				g_unk0x554490->FUN_00460050(0);
 				m_unk0x164 = 2;

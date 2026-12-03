@@ -60,9 +60,9 @@ cSandyBonusGame::~cSandyBonusGame()
 }
 
 // FUNCTION: LEGORACERS2 0x498640
-void cSandyBonusGame::VTable0x54(int p_flag)
+void cSandyBonusGame::Begin(int p_flag)
 {
-	cBonusGameManager::VTable0x54(p_flag);
+	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 240.0f;
@@ -84,9 +84,9 @@ void cSandyBonusGame::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4986b0
-void cSandyBonusGame::VTable0x58()
+void cSandyBonusGame::Restart()
 {
-	cBonusGameManager::VTable0x58();
+	cBonusGameManager::Restart();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 240.0f;
@@ -108,16 +108,16 @@ void cSandyBonusGame::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x498720
-void cSandyBonusGame::VTable0x60()
+void cSandyBonusGame::LoadTextures()
 {
-	cBonusGameManager::VTable0x60();
+	cBonusGameManager::LoadTextures();
 
 	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770
-int cSandyBonusGame::VTable0x7c(float p_time)
+int cSandyBonusGame::StateActive(float p_time)
 {
 	float time = p_time + m_unk0x1fc;
 	m_unk0x204 = -1;
@@ -325,7 +325,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498db0
-void cSandyBonusGame::VTable0x8c()
+void cSandyBonusGame::LoadPickups()
 {
 	m_unk0xd8 = 0;
 
@@ -351,7 +351,7 @@ void cSandyBonusGame::VTable0x8c()
 }
 
 // FUNCTION: LEGORACERS2 0x498e70
-void cSandyBonusGame::VTable0x84()
+void cSandyBonusGame::UpdateMapHUDItems()
 {
 	int i = 0;
 	float posBuf[2];
@@ -537,7 +537,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 }
 
 // FUNCTION: LEGORACERS2 0x499410
-void cSandyBonusGame::VTable0x6c()
+void cSandyBonusGame::DropAllPickups()
 {
 	if (m_unk0x200 == 1) {
 		m_unk0xe8->VTable0x34();

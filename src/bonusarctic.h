@@ -11,12 +11,12 @@ public:
 	void Render() {}
 	cArcticBonusGame();          // 0x495680
 	virtual ~cArcticBonusGame(); // 0x4956c0 (body), 0x4956a0 (deleting)
-	virtual void VTable0x54(int p_flag);
-	virtual void VTable0x58();
-	virtual void VTable0x60();
-	virtual void VTable0x68(cBonusPickup* p_pickup);
+	virtual void Begin(int p_flag);
+	virtual void Restart();
+	virtual void LoadTextures();
+	virtual void ProcessPickup(cBonusPickup* p_pickup);
 	virtual float VTable0x74();
-	virtual int VTable0x7c(float p_time);
+	virtual int StateActive(float p_time);
 
 	float m_unk0x15c; // 0x15c
 	float m_unk0x160; // 0x160

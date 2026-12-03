@@ -177,7 +177,7 @@ void cBonusGameManager::ShutDownObject()
 	sound->VTable0x3c(m_unk0xe8);
 	sound->VTable0x3c(m_unk0xe4);
 	m_unk0x100->Free();
-	VTable0x64();
+	FreeTextures();
 }
 
 // FUNCTION: LEGORACERS2 0x496e70
@@ -189,7 +189,7 @@ int cBonusGameManager::VTable0x18(float p_time)
 	case 1:
 		return StatePressWhenReady(p_time);
 	case 2:
-		return VTable0x7c(p_time);
+		return StateActive(p_time);
 	case 3:
 		return StateEndPause(p_time);
 	case 4:
@@ -211,7 +211,7 @@ inline void FUN_inline_BonusHud(int p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x496f00
-void cBonusGameManager::VTable0x54(int p_flag)
+void cBonusGameManager::Begin(int p_flag)
 {
 	FUN_inline_BonusHud(2, c_unk0x534558);
 	FUN_004af2f0(1)->VTable0x2c(0);
@@ -259,7 +259,7 @@ void cBonusGameManager::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x497090
-void cBonusGameManager::VTable0x58()
+void cBonusGameManager::Restart()
 {
 	g_unk0x5543f8.StopMusic();
 	g_unk0x554480->ClearAllHUDs();
@@ -279,7 +279,7 @@ void cBonusGameManager::VTable0x58()
 	g_unk0x5543f8.ReinitialiseObjectsAndManagers();
 	InitMapHUDItems();
 	InitScoreHUDItems();
-	VTable0x80();
+	InitCarriedHUDItems();
 	g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
 	m_unk0xf8 = 1;
 	m_unk0x158 = 0;
@@ -288,7 +288,7 @@ void cBonusGameManager::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x4971d0
-void cBonusGameManager::VTable0x5c(int p_a)
+void cBonusGameManager::QuitBonus(int p_a)
 {
 	g_unk0x5543f8.StopMusic();
 	g_unk0x554480->ClearAllHUDs();
@@ -368,7 +368,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4973c0
-int cBonusGameManager::VTable0x7c(float p_time)
+int cBonusGameManager::StateActive(float p_time)
 {
 	m_unk0x64 = m_unk0x64 - p_time;
 	if (m_unk0x64 < g_unk0x54934c[m_unk0xf0]) {
@@ -397,7 +397,7 @@ int cBonusGameManager::VTable0x7c(float p_time)
 			m_unk0x6c = m_unk0x6c - p_time;
 			if (m_unk0x6c < 0.0f) {
 				m_unk0x6c = c_unk0x53456c;
-				VTable0x78();
+				DropPickup();
 			}
 		}
 	}
@@ -405,7 +405,7 @@ int cBonusGameManager::VTable0x7c(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4974f0
-void cBonusGameManager::VTable0x78()
+void cBonusGameManager::DropPickup()
 {
 	cBonusPickup** pickups = m_unk0x98;
 	cBonusPickup* pickup;
@@ -441,7 +441,7 @@ inline float FUN_inline_BonusRandom(cRandomFloat* p_random)
 }
 
 // FUNCTION: LEGORACERS2 0x4975b0
-void cBonusGameManager::VTable0x6c()
+void cBonusGameManager::DropAllPickups()
 {
 	m_unk0xe8->VTable0x34();
 
@@ -608,10 +608,10 @@ void cBonusGameManager::SetUpHUD(sBonusHudSetup* p_setup)
 	m_unk0x11c = p_setup->m_unk0x18;
 	m_unk0x108 = p_setup->m_unk0x04;
 	m_unk0x124 = p_setup->m_unk0x1c;
-	VTable0x60();
+	LoadTextures();
 	InitMapHUDItems();
 	InitScoreHUDItems();
-	VTable0x80();
+	InitCarriedHUDItems();
 }
 
 // FUNCTION: LEGORACERS2 0x497b10
@@ -628,7 +628,7 @@ void cBonusGameManager::InitMapHUDItems()
 	m_unk0x140 = bounds->GetPmin(&extent)->m_z;
 	m_unk0x144 = 1.0f / (bounds->GetPmax(&extent)->m_x - m_unk0x13c);
 	m_unk0x148 = 1.0f / (bounds->GetPmax(&extent)->m_z - m_unk0x140);
-	VTable0x8c();
+	LoadPickups();
 }
 
 // FUNCTION: LEGORACERS2 0x497be0
@@ -653,7 +653,7 @@ struct sBonusSpriteStep {
 };
 
 // FUNCTION: LEGORACERS2 0x497c80
-void cBonusGameManager::VTable0x80()
+void cBonusGameManager::InitCarriedHUDItems()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
@@ -681,7 +681,7 @@ void cBonusGameManager::FUN_00497d20()
 }
 
 // FUNCTION: LEGORACERS2 0x497d80
-void cBonusGameManager::VTable0x84()
+void cBonusGameManager::UpdateMapHUDItems()
 {
 	float screen[2];
 	Matrix m;
@@ -720,7 +720,7 @@ void cBonusGameManager::VTable0x84()
 }
 
 // FUNCTION: LEGORACERS2 0x497ee0
-void cBonusGameManager::VTable0x88()
+void cBonusGameManager::UpdateCarriedHUDItems()
 {
 	int i = 0;
 	if (0 < m_unk0x78) {
@@ -744,7 +744,7 @@ void cBonusGameManager::VTable0x88()
 }
 
 // FUNCTION: LEGORACERS2 0x497f50
-void cBonusGameManager::VTable0x60()
+void cBonusGameManager::LoadTextures()
 {
 	m_unk0x14c = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
 	m_unk0x150 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
@@ -768,7 +768,7 @@ void cBonusGameManager::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x498070
-void cBonusGameManager::VTable0x64()
+void cBonusGameManager::FreeTextures()
 {
 	if (m_unk0x128 != 0) {
 		g_renderer->UnloadTexture(m_unk0x14c, 1);
@@ -784,12 +784,12 @@ void cBonusGameManager::VTable0x64()
 void cBonusGameManager::FUN_00498100()
 {
 	FUN_00497d20();
-	VTable0x84();
-	VTable0x88();
+	UpdateMapHUDItems();
+	UpdateCarriedHUDItems();
 }
 
 // FUNCTION: LEGORACERS2 0x498120
-void cBonusGameManager::VTable0x8c()
+void cBonusGameManager::LoadPickups()
 {
 	m_unk0xd8 = 0;
 	while (1) {
