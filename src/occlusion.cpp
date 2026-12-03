@@ -229,7 +229,7 @@ inline float FUN_inline_OccAbs(float p_x)
 inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 {
 	int width = p_width >> p_level;
-	FUN_004a5df0(width);
+	Power2Shift(width);
 	return (((p_height >> p_level) * width) + 3) >> 2;
 }
 
@@ -265,9 +265,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
-	m_log2Height = FUN_004a5df0(p_terrain->m_tilesY);
-	int lx = FUN_004a5df0(p_terrain->m_tilesX); // match-only: names the first log2
-	m_unk0xf4 = lx - FUN_004a5df0(m_width);
+	m_log2Height = Power2Shift(p_terrain->m_tilesY);
+	int lx = Power2Shift(p_terrain->m_tilesX); // match-only: names the first log2
+	m_unk0xf4 = lx - Power2Shift(m_width);
 	m_unk0xec = p_terrain->m_tilesY - 1;
 
 	m_visibleList = 0;
@@ -368,7 +368,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 			m_offset -= m_half;
 		}
 
-		m_numLevels = FUN_004a5df0(smaller) + 1;
+		m_numLevels = Power2Shift(smaller) + 1;
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
@@ -393,7 +393,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 				int w = m_width;
 				row->m_cells = cells;
 				row->m_level = (unsigned char) level;
-				row->m_log2Width = (char) FUN_004a5df0(w >> row->m_level);
+				row->m_log2Width = (char) Power2Shift(w >> row->m_level);
 				row++;
 				cells += m_levelBytes[level];
 			}
@@ -402,7 +402,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		int width = m_width;
 		m_unk0xb4 = m_rowsBase + m_width * m_height * m_numLevels;
 		m_unk0xb0 = m_unk0xb4;
-		m_log2Width = FUN_004a5df0(width);
+		m_log2Width = Power2Shift(width);
 		int height = m_height;
 		for (i = 0; i < m_numLevels; i++) {
 			m_grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");

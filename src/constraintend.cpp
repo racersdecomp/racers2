@@ -131,7 +131,7 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
 	Vector offset = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
 	Matrix skew;
-	skew.FUN_004a5080(offset);
+	skew.CreateSkewSymTransSquared(offset);
 	p_out->GetMatMul(body->m_unk0xd8, skew);
 
 	float invMass = body->m_unk0x124;

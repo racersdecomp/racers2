@@ -206,7 +206,7 @@ void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 void cMobilePhysics::StoreCurrentInvI()
 {
 	Matrix tmp;
-	tmp.FUN_004a52c0(m_unk0x114, m_matrix);
+	tmp.TransposedDiagMatMul(m_unk0x114, m_matrix);
 	m_unk0xd8.GetMatMul(m_matrix, tmp);
 }
 

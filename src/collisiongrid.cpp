@@ -328,7 +328,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	rel->m_pos.m_y = placementB->m_pos.m_y - placementA->m_pos.m_y;
 	rel->m_pos.m_z = placementB->m_pos.m_z - placementA->m_pos.m_z;
 	rel->m_pos.TransposedMatMul(placementA->m_rot);
-	rel->m_rot.FUN_004a4f00(placementA->m_rot, placementB->m_rot);
+	rel->m_rot.GetMatMulTransposedFirst(placementA->m_rot, placementB->m_rot);
 
 	int first = m_count;
 	scShape* shapeA = &m_a->m_model->m_unk0x04;

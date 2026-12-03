@@ -857,13 +857,13 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 	if (size >= (int) limit) {
 		size = limit;
 	}
-	size = FUN_004a5dc0(size);
+	size = Power2(size);
 	*p_width = size;
 	size = *p_height;
 	if (size >= (int) limit) {
 		size = limit;
 	}
-	size = FUN_004a5dc0(size);
+	size = Power2(size);
 	*p_height = size;
 	int side = size;
 	if (m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {

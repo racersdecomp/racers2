@@ -576,7 +576,7 @@ struct cRenderGroup {
 	cRenderGroup() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
 #endif
 	~cRenderGroup();
-	cRenderGroup& FUN_004a9300(const cRenderGroup& p_other, const Vector& p_offset);
+	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
 	sUnk0x08* FUN_inline_FindLayer(int p_id)
@@ -617,7 +617,7 @@ struct cRenderGroup {
 // SIZE 0x14
 struct sModelGroup {
 	sModelGroup();
-	void FUN_004a7c60();
+	void Delete();
 
 	int m_unk0x00;        // 0x00
 	int m_unk0x04;        // 0x04
@@ -788,8 +788,8 @@ struct cModelResources {
 	void Reset();
 	int GetTexture(int p_index);
 	int GetMaterial(int p_index);
-	void FUN_004a9810(int p_index, int p_id);
-	void FUN_004a9830(int p_index, int p_id);
+	void SetTexture(int p_index, int p_id);
+	void SetMaterial(int p_index, int p_id);
 
 	short* m_ids;   // 0x00
 	short NumTextureIndices; // 0x04
@@ -865,7 +865,7 @@ public:
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
 	int ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size);
 	void ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk);
-	void FUN_004a9020();
+	void FinaliseRenderGroups();
 	cModel& FUN_004a9070(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
 	void SetShadowable(int p_a, int p_b, int p_c);
@@ -912,7 +912,7 @@ public:
 // One loaded model and the name it was loaded under.
 // SIZE 0x88
 struct sModelCacheEntry {
-	int FUN_004a7900(const char* p_name);
+	int IsModelSame(const char* p_name);
 	void StoreNewRecord(cModel* p_model, const char* p_name);
 
 	void FUN_inline_Clear()

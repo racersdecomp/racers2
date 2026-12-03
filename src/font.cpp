@@ -247,7 +247,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	float w = image.m_width;
 	float root = (float) sqrt(w * image.m_height);
 	TextureSize = FUN_inline_FloatToInt(root);
-	int pow2 = FUN_004a5dc0(TextureSize);
+	int pow2 = Power2(TextureSize);
 	if (TextureSize < (pow2 >> 3) + (pow2 >> 1)) {
 		TextureSize = pow2 >> 1;
 	}

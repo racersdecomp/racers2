@@ -149,15 +149,15 @@ struct sPackedQuat {
 struct Matrix {
 	Matrix& FUN_004a4d30(const Quaternion* p_rot);                            // from quaternion
 	Matrix& GetMatMul(const Matrix& p_a, const Matrix& p_b);  // this = a * b
-	Matrix& FUN_004a4f00(const Matrix& p_a, const Matrix& p_b);  // this = transpose(a) * b
+	Matrix& GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b);  // this = transpose(a) * b
 	Matrix& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
 	Matrix& Transpose(const Matrix& p_m);                          // this = transpose(m)
-	Matrix& FUN_004a5080(const Vector& p_v);                              // -[v]x^2 (point inertia)
+	Matrix& CreateSkewSymTransSquared(const Vector& p_v);                              // -[v]x^2 (point inertia)
 	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m
 	Matrix& Invert(const Matrix& p_m);                          // this = inverse(m)
-	float FUN_004a5250() const;                                             // determinant
+	float Determinant() const;                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
-	Matrix& FUN_004a52c0(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
+	Matrix& TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
 
 	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
 
@@ -172,8 +172,8 @@ struct Matrix {
 };
 
 void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int p_normalise);
-int FUN_004a5dc0(int p_n);
-int FUN_004a5df0(int p_n);
+int Power2(int p_n);
+int Power2Shift(int p_n);
 void InitSineTable(float* p_table, int p_count);
 
 // The shared 256-entry sine table (bss 0x578cc0, directly after this unit's DOUBLE_PI at 0x578cbc)
