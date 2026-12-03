@@ -720,7 +720,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			}
 			if (menu->m_unk0x1dc != 0) {
 				hasExtra = 1;
-				menu->FUN_004230d0((float*) &extraMin, (float*) &extraMax);
+				menu->GetMenuBounds((float*) &extraMin, (float*) &extraMax);
 			}
 			*p_dim = menu->m_unk0x1ec;
 			break;

@@ -506,7 +506,7 @@ int cSecondaryManager::VTable0x18(float p_time)
 				}
 				else {
 					g_unk0x554484->NotifySecondariesHaveFinished();
-					menu->FUN_0041dd30();
+					menu->ClearMenuStack();
 					FinishFrontEnd(1);
 					m_unk0x58 = 9;
 				}
