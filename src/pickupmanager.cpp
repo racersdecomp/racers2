@@ -107,7 +107,7 @@ void cWeaponsManager::InitialiseObject()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
-		m_fxA.VTable0x00();
+		m_fxA.Initialise();
 		m_fxB.Initialise();
 		m_count = 0;
 		CreateAllWeaponsForThisGame();
@@ -136,13 +136,13 @@ void cWeaponsManager::ShutDownObject()
 	cObject::ShutDownObject();
 	FUN_00490570();
 	m_fxB.Shutdown();
-	m_fxA.VTable0x10();
+	m_fxA.Shutdown();
 }
 
 // FUNCTION: LEGORACERS2 0x48ff80
 int cWeaponsManager::VTable0x18(float p_time)
 {
-	m_fxA.VTable0x04();
+	m_fxA.Update();
 	m_fxB.Update();
 	return 1;
 }
@@ -518,7 +518,7 @@ static inline void FUN_inline_PickupNext(cVertexBufferView* p_vb)
 }
 
 // FUNCTION: LEGORACERS2 0x490830
-void cWeaponPickupBandRenderer::VTable0x00()
+void cWeaponPickupBandRenderer::Initialise()
 {
 	m_unk0x10 = 0;
 	m_unk0x18 = sVec3C(0.0f, 0.0f, 0.0f);
@@ -609,11 +609,11 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
 	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
 	FUN_inline_Renderer()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
-	VTable0x04();
+	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x490dc0
-void cWeaponPickupBandRenderer::VTable0x10()
+void cWeaponPickupBandRenderer::Shutdown()
 {
 	if (m_unk0xbc) {
 		delete m_unk0xbc;
@@ -631,7 +631,7 @@ void cWeaponPickupBandRenderer::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x490e50
-int cWeaponPickupBandRenderer::VTable0x04()
+int cWeaponPickupBandRenderer::Update()
 {
 	m_unk0x10 += m_unk0x14;
 	if (m_unk0x10 >= 0x1680000) {

@@ -53,12 +53,12 @@ class cWeaponPickupBandRenderer {
 public:
 	cWeaponPickupBandRenderer() : m_unk0x08(-1), m_unk0x0c(-1), m_unk0x54(0), m_unk0x70(-1), m_unk0x74(-1), m_unk0xbc(0) {}
 
-	virtual void VTable0x00();             // 0x490830: load the textures
-	virtual int VTable0x04();              // 0x490e50
+	virtual void Initialise();             // 0x490830: load the textures
+	virtual int Update();              // 0x490e50
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
 	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
-	virtual void VTable0x10();             // 0x490dc0: shut down
+	virtual void Shutdown();             // 0x490dc0: shut down
 
 	// Two rings of the same shape: the band (material, texture, angle ... at 0x08) and the shell
 	// (the same fields at 0x70). The euler angles turn by the speed each update, the colour is
