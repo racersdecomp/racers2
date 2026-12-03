@@ -1413,7 +1413,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 		Vector direction = delta;
-		dist = direction.FUN_004a4c80();
+		dist = direction.Normalise();
 		targetIndex = 1;
 		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
@@ -1533,7 +1533,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		offset *= along;
 		forward -= offset;
 		if ((forward.m_x * forward.m_x + forward.m_z * forward.m_z) + forward.m_y * forward.m_y > 0.001f) {
-			forward.FUN_004a4c80();
+			forward.Normalise();
 		}
 		else {
 			forward.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
@@ -1556,7 +1556,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		up.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 		if (up.m_z * up.m_z + up.m_x * up.m_x > 0.001f) {
-			up.FUN_004a4c80();
+			up.Normalise();
 		}
 		else {
 			up = sVec3C(0.0f, 0.0f, 1.0f);
@@ -1592,7 +1592,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
 			float len = length; // match-only: both later reads go through the copy (keeps the sqrt result on the FPU stack, fst)
 			if (len > 0.001f) {
-				flight.FUN_004a4c80();
+				flight.Normalise();
 			}
 			else {
 				flight = sVec3C(0.0f, 0.0f, 0.0f);
@@ -1614,7 +1614,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		forward -= *FUN_inline_Mobile(pCPArrow)->GetPos();
 		forward.m_y = 0.0f;
 		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
-			forward.FUN_004a4c80();
+			forward.Normalise();
 		}
 		else {
 			forward = sVec3C(0.0f, 0.0f, 1.0f);

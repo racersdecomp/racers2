@@ -12,7 +12,7 @@ cCollisionShell::cCollisionShell(scOBox* p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
 	m_unk0x04.Reset();
-	m_unk0x04.FUN_004f9490(0, 1, 0, 0);
+	m_unk0x04.Allocate(0, 1, 0, 0);
 	ResetBoundingBox(p_box);
 }
 

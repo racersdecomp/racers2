@@ -554,7 +554,7 @@ void cCharacterBuilderManager::SetUpLights()
 	for (; (int) &def->m_direction < (int) &s_characterLights[2].m_direction; def++, i++) {
 		if (m_unk0x273c[i] == -1) {
 			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(&m_unk0x2734[i]);
-			def->m_direction.FUN_004a4c80();
+			def->m_direction.Normalise();
 			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
 			light->m_params.m_diffuse = def->m_diffuse;
 			light->m_params.m_specular = def->m_specular;

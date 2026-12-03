@@ -38,7 +38,7 @@ cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 {
 	m_dir = m_end;
 	m_dir -= m_start;
-	m_dir.FUN_004a4c80();
+	m_dir.Normalise();
 	m_curve.m_type = *(int*) &p_desc->m_placement.m_rot.m_w;
 	m_curve.m_offset = p_desc->m_placement.m_unk0x20;
 	m_curve.m_amplitude = p_desc->m_placement.m_unk0x24;
@@ -297,7 +297,7 @@ void PerpendicularVector(Vector* p_out, const Vector* p_axis)
 	along.m_z = scale * p_axis->m_z;
 	*p_out = *(Vector*) unit;
 	*p_out -= along;
-	p_out->FUN_004a4c80();
+	p_out->Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x478b60

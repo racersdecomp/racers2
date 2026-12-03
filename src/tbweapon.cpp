@@ -491,7 +491,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_y = -((float) cos(g_unk0x576a48 * fi) * p_radius);
 				pos.m_z = -((float) cos((float) j * g_unk0x576f20) * ring);
 				vb->VTable0x78(&pos);
-				pos.FUN_004a4c80();
+				pos.Normalise();
 				vb->VTable0x80(&pos);
 				sTBUV uv;
 				uv.m_u = u;

@@ -19,7 +19,7 @@ public:
 	void End();            // like ShutDown
 	void GrabOverlays(int p_fade);  // create the sprites of one set (1: the fading copy, 0: the main set + centre)
 	void ReturnOverlays(int p_centre, int p_main, int p_fade);  // free the sprites of the given sets
-	void FUN_00412770(float p_time);
+	void Update(float p_time);
 	void CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale); // icon position and scale at an angle
 	void SetUpFadeIcons(eMenuType p_old);   // copy the main set into the fading set
 	void SwitchOnOff(int p_enable);

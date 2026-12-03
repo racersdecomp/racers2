@@ -1523,7 +1523,7 @@ void cCarBuilderManager::SetUpLights()
 		void** ptr = &m_ptrs3[i];
 		if (((int*) ptr)[3] == -1) {
 			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight((cObject**) ptr);
-			((Vector*) lt->m_dir)->FUN_004a4c80();
+			((Vector*) lt->m_dir)->Normalise();
 			cHudLight* light = (cHudLight*) *ptr;
 			light->m_params.m_ambient = *(sHudVec4*) lt->m_a;
 			light->m_params.m_diffuse = *(sHudVec4*) lt->m_b;

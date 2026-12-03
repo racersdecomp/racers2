@@ -18,7 +18,7 @@ float g_sineTable[256];
 int g_sineTableReady;
 
 // FUNCTION: LEGORACERS2 0x4a4c80
-float Vector::FUN_004a4c80()
+float Vector::Normalise()
 {
 	float len = sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
 	if (len == 0.0f) {
@@ -477,7 +477,7 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 		axis = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	else {
-		axis.FUN_004a4c80();
+		axis.Normalise();
 	}
 
 	m_w = c;
@@ -491,7 +491,7 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 {
 	Vector axis = *p_axis;
 	if (p_normalise) {
-		axis.FUN_004a4c80();
+		axis.Normalise();
 	}
 
 	float half = p_angle * 0.5f;

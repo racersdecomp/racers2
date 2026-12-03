@@ -586,7 +586,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 		dir += FUN_inline_WaterSub(pts[2], pts[0]);
 	}
 
-	dir.FUN_004a4c80();
+	dir.Normalise();
 	float curveWidth = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
 	dir = sVec3C(dir.m_z, 0.0f, -dir.m_x);
 	dir *= curveWidth * 0.5f;

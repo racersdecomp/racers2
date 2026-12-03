@@ -757,7 +757,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			lift.m_x = up.m_x * s + lift.m_x;
 			lift.m_y = up.m_y * s + lift.m_y;
 			lift.m_z = up.m_z * s + lift.m_z;
-			lift.FUN_004a4c80();
+			lift.Normalise();
 		}
 	}
 	if (!(FUN_inline_AIAbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AIAbsBits(lift.m_y - forward.m_y) > 0.0001f)

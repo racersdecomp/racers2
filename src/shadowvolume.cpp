@@ -164,7 +164,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 								Vector b = *v1;
 								b -= *v2;
 								face->m_normal.FUN_inline_Cross(a, b);
-								face->m_normal.FUN_004a4c80();
+								face->m_normal.Normalise();
 								face->m_flag = 1;
 								numFaces++;
 							}
@@ -636,7 +636,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			fwd.m_x = matrix.FUN_inline_Get(2);
 			fwd.m_y = 0;
 			fwd.m_z = matrix.FUN_inline_Get(8);
-			fwd.FUN_004a4c80();
+			fwd.Normalise();
 			Vector side;
 			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
 			Vector corners[4];

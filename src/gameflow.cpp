@@ -761,7 +761,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 	}
 
 	m_unk0x84->Update(p_time);
-	m_unk0x88->FUN_00412770(p_time);
+	m_unk0x88->Update(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x428270

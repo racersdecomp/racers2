@@ -270,7 +270,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 							dir = *(Vector*) vertices->VTable0x5c(i);
 							dir.m_y = 0.0f;
 							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
-								dir.FUN_004a4c80();
+								dir.Normalise();
 							}
 							else {
 								dir = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);

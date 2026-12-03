@@ -549,7 +549,7 @@ void FUN_004d1800(Vector* p_tangent, Vector* p_up)
 	c.FUN_inline_Cross(*p_tangent, *p_up);
 	p_up->FUN_inline_Cross(c, *p_tangent);
 	if (p_up->FUN_inline_LengthSqZyx() != 0.0f) {
-		p_up->FUN_004a4c80();
+		p_up->Normalise();
 	}
 	else {
 		*p_up = saved;
@@ -875,7 +875,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
 	else {
-		side.FUN_004a4c80();
+		side.Normalise();
 	}
 	side *= 0.5f;
 

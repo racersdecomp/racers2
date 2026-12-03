@@ -458,7 +458,7 @@ int cWeaponNemesis::VTable0x24()
 				d.m_y = 0.0f;
 				d.m_z = -d.m_x;
 				d.m_x = tx;
-				d.FUN_004a4c80();
+				d.Normalise();
 				sTorForce force;
 				force.m_kind = 0;
 				force.m_mag = mag * 0.8f;

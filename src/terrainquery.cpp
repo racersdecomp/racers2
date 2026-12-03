@@ -229,7 +229,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 			/ (float) ny,
 		zero
 	);
-	n.FUN_004a4c80();
+	n.Normalise();
 	*p_b = n;
 	FUN_inline_ToWorld(terrain, p_a, p_b);
 	return 1;

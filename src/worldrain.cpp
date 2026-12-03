@@ -680,7 +680,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		side = sVec3C(0.0f, -1.0f, 0.0f);
 	}
-	side.FUN_004a4c80();
+	side.Normalise();
 
 	float s = m_speed < 0.5f ? m_speed : 0.5f;
 	d.m_y = 0.0f;

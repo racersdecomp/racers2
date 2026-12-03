@@ -811,7 +811,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		for (i = 0; i < 8; i++) {
 			if (list[i] != 0) {
 				cAISection* candidate = m_sections[list[i] - 1];
-				((Vector*) p_dir)->FUN_004a4c80();
+				((Vector*) p_dir)->Normalise();
 				Vector dir;
 				float x;
 				float z;
@@ -1192,7 +1192,7 @@ void cAIObject::PerceiveEnvironment()
 		forward = sVec3C(0.0f, 0.0f, 1.0f);
 	}
 	else {
-		forward.FUN_004a4c80();
+		forward.Normalise();
 	}
 
 	int count = m_nearCount;
@@ -1241,12 +1241,12 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 	}
 
 	Vector velocity = m_car->m_unk0xc0;
-	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.FUN_004a4c80() < 1.0f) {
+	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.Normalise() < 1.0f) {
 		return 255.0f;
 	}
 
 	float dot = velocity.m_y * offset.m_y + velocity.m_z * offset.m_z + velocity.m_x * offset.m_x;
-	float length = offset.FUN_004a4c80();
+	float length = offset.Normalise();
 	if (dot < 0.0f) {
 		return 255.0f;
 	}
@@ -1265,7 +1265,7 @@ int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
 	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
 	Vector direction = *p_pos;
-	direction.FUN_004a4c80();
+	direction.Normalise();
 	Vector left;
 	Vector right;
 	right = direction;

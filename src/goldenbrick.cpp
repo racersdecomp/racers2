@@ -434,7 +434,7 @@ void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis
 {
 	Vector v = p_axis;
 	p_angle = p_angle * 0.5f;
-	v.FUN_004a4c80();
+	v.Normalise();
 	v *= (float) sin(p_angle);
 	Quaternion q;
 	*(Vector*) &q = v;

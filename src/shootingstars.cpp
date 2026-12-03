@@ -194,7 +194,7 @@ int cShootingStars::VTable0x18(float p_time)
 					p -= star->m_pos;
 					Vector side;
 					side.FUN_inline_Cross(p, out);
-					side.FUN_004a4c80();
+					side.Normalise();
 					side *= 5.0f;
 
 					p = star->m_pos;

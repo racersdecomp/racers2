@@ -183,7 +183,7 @@ int cMechAIObject::VTable0x18(float p_time)
 			m_speed = 0.0f;
 		}
 		else {
-			m_speed = m_vel.FUN_004a4c80();
+			m_speed = m_vel.Normalise();
 		}
 	}
 
@@ -333,8 +333,8 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 		fwd = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
-	fwd.FUN_004a4c80();
-	target.FUN_004a4c80();
+	fwd.Normalise();
+	target.Normalise();
 	float dot = FUN_inline_MechDot(target, fwd);
 	if (dot > 1.0f) {
 		dot = 1.0f;
@@ -353,7 +353,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 
-	fwd.FUN_004a4c80();
+	fwd.Normalise();
 	float side = FUN_inline_MechDot(target, fwd);
 	if (side < 0.0f) {
 		steer = -steer;
@@ -371,7 +371,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 
 		Vector perp;
 		FUN_inline_MechPerp(perp, qdir);
-		perp.FUN_004a4c80();
+		perp.Normalise();
 		float lat = FUN_inline_MechDot(perp, fwd);
 		float dist;
 		float w0 = quad->m_width0;
@@ -468,7 +468,7 @@ void cAIObject::FUN_0045a4e0()
 			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 		}
 
-		float dist = m_dir.FUN_004a4c80();
+		float dist = m_dir.Normalise();
 		float width = (quad->m_width0 < (double) quad->m_width1) ? quad->m_width0 : quad->m_width1;
 		if (dist < width) {
 			m_state = 1;
@@ -603,7 +603,7 @@ int cMechAIObject::FUN_0045a8c0()
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 	perp.FUN_inline_Cross(up, tp);
-	perp.FUN_004a4c80();
+	perp.Normalise();
 	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((c_pi * (1.0f / 180.0f)) * g_unk50) : (c_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
@@ -673,7 +673,7 @@ int cMechAIObject::FUN_0045ab70()
 			axis.m_z = 0.0f;
 			Vector perp;
 			perp.FUN_inline_Cross(axis, diff);
-			perp.FUN_004a4c80();
+			perp.Normalise();
 			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(&fwd, &axis, (d * 0.5f) * angle, 0);

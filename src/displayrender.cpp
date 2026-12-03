@@ -1223,7 +1223,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		dir.m_x = (float) sin(g_unk0x67bd60);
 		dir.m_y = 1.0f;
 		dir.m_z = (float) cos(g_unk0x67bd60);
-		dir.FUN_004a4c80();
+		dir.Normalise();
 		g_unk0x67bd60 += 0.02f;
 		Vector up;
 		up.m_y = 1.0f;
@@ -1305,7 +1305,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		dir.m_x = (float) sin(g_unk0x67bd64);
 		dir.m_y = 1.0f;
 		dir.m_z = (float) cos(g_unk0x67bd64);
-		dir.FUN_004a4c80();
+		dir.Normalise();
 		g_unk0x67bd64 += 0.002f;
 		dir.FUN_004a4e00(world);
 		if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {

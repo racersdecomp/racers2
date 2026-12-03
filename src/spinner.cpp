@@ -30,7 +30,7 @@ cSpinner::cSpinner(sObjectDesc* p_desc)
 void cSpinner::CalculateRotationQuat()
 {
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
-	m_axis.FUN_004a4c80();
+	m_axis.Normalise();
 
 	// Quaternion (stubs.h) does not derive from Vector yet, hence the casts.
 	float half = m_angle * 0.5f;

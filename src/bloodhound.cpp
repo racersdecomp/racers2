@@ -600,9 +600,9 @@ int cWeaponBloodhound::TrackTarget()
 	dir = node->m_dir;
 	Vector cross;
 	cross.FUN_inline_Cross(m_unk0x1dc, dir);
-	cross.FUN_004a4c80();
+	cross.Normalise();
 	m_unk0x1dc.FUN_inline_Cross(dir, cross);
-	m_unk0x1dc.FUN_004a4c80();
+	m_unk0x1dc.Normalise();
 	// rt6: the original's grouping (race culprit)
 	BhAddTwice(aim, m_unk0x1dc);
 	BhAddTwice(aim, dir);
@@ -648,7 +648,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	Vector dir = *p_target;
 	Vector* mine = GetPos();
 	dir -= *mine;
-	dir.FUN_004a4c80();
+	dir.Normalise();
 	float dot = dir.FUN_inline_Dot(fwd);
 	float cosLimit;
 	float sinLimit;
@@ -663,10 +663,10 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		// Turn limit: rotate the heading towards the target by the limit angle only.
 		Vector side;
 		side.FUN_inline_Cross(fwd, dir);
-		side.FUN_004a4c80();
+		side.Normalise();
 		Vector bend;
 		bend.FUN_inline_Cross(side, fwd);
-		bend.FUN_004a4c80();
+		bend.Normalise();
 		fwd *= cosLimit;
 		bend *= sinLimit;
 		fwd += bend;

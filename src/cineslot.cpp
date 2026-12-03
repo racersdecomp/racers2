@@ -399,7 +399,7 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	Vector target = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
 	Vector dir = target;
 	dir -= eye;
-	dir.FUN_004a4c80();
+	dir.Normalise();
 	// match-only: back is first referenced after dir.m_x, so the x product loads back first and y / z load dir first (X16).
 	float back;
 	eye.m_x = dir.m_x * (back = m_unk0x18) + eye.m_x;
@@ -546,7 +546,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 	v->m_x = (m_unk0xe8.m_x - m_unk0xdc.m_x) * c_cineTwo * p_dt + v->m_x;
 	m_unk0xdc.m_y = (m_unk0xe8.m_y - m_unk0xdc.m_y) * c_cineTwo * p_dt + m_unk0xdc.m_y;
 	m_unk0xdc.m_z = (m_unk0xe8.m_z - m_unk0xdc.m_z) * c_cineTwo * p_dt + m_unk0xdc.m_z;
-	v->FUN_004a4c80();
+	v->Normalise();
 	m_unk0xc0.m_x = p_dt * ((m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8) + m_unk0xc0.m_x;
 	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;

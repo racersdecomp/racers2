@@ -64,7 +64,7 @@ public:
 	cDirectionalLight(sObjectDesc* p_desc)
 		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
 	{
-		m_direction.FUN_004a4c80();
+		m_direction.Normalise();
 	}
 	cDirectionalLight(sObjectDesc* p_desc, const struct sLightInit* p_init);
 
@@ -94,7 +94,7 @@ inline cLightData::cLightData(const sLightInit* p_init)
 inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightInit* p_init)
 	: cObject(9, p_desc, 0), cLightData(p_init), m_direction(p_init->m_direction)
 {
-	m_direction.FUN_004a4c80();
+	m_direction.Normalise();
 }
 
 // VTABLE: LEGORACERS2 0x52f914 cPointLight
@@ -121,7 +121,7 @@ public:
 		  m_direction(((sLightDesc*) p_desc)->m_unk0x80), m_unk0xac(((sLightDesc*) p_desc)->m_unk0x70),
 		  m_unk0xbc(((sLightDesc*) p_desc)->m_unk0x8c)
 	{
-		m_direction.FUN_004a4c80();
+		m_direction.Normalise();
 	}
 
 	void FUN_004befe0();

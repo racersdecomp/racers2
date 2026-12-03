@@ -52,7 +52,7 @@ scShape::scShape()
 scShape::scShape(int p_source)
 {
 	Reset();
-	FUN_004f9490(0, 0, 0, 1);
+	Allocate(0, 0, 0, 1);
 	scTerrain* owner = m_unk0x04;
 	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
@@ -166,7 +166,7 @@ Vector* scShape::FUN_004f9340(Vector* p_out)
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
-// File-local views for the `new` expressions of FUN_004f9490: the original's element and object
+// File-local views for the `new` expressions of Allocate: the original's element and object
 // constructors are inline (the sphere array keeps the dead count of its emptied constructor loop).
 struct sHullSphereNew : public sUnk0x14 {
 	sHullSphereNew() {}
@@ -208,7 +208,7 @@ struct sHullOwnerNew : public scTerrain {
 };
 
 // FUNCTION: LEGORACERS2 0x4f9490
-void scShape::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
+void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 {
 	this->~scShape();
 

@@ -1532,7 +1532,7 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
 		if (FUN_004d6050(quad, g_unk0x67bae0, &g_unk0x67baf0.m_x, g_unk0x67b864, g_unk0x67b84c, g_unk0x67b848)) {
 			g_unk0x67ba68 = 1;
-			((Vector*) g_unk0x67b848)->FUN_004a4c80();
+			((Vector*) g_unk0x67b848)->Normalise();
 			return 0;
 		}
 	}

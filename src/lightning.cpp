@@ -246,7 +246,7 @@ int cLightningThread::Update()
 	step -= desc->m_start;
 	Vector dir = step;
 	step *= 1.0f / (float) desc->m_numPoints;
-	dir.FUN_004a4c80();
+	dir.Normalise();
 
 	desc = m_desc;
 	Vector pos = desc->m_start;
@@ -284,9 +284,9 @@ int cLightningThread::Update()
 	FUN_inline_PickRef(ref, dir);
 
 	m_unk0x790.FUN_inline_Cross(ref, dir);
-	m_unk0x790.FUN_004a4c80();
+	m_unk0x790.Normalise();
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
-	m_unk0x79c.FUN_004a4c80();
+	m_unk0x79c.Normalise();
 
 	FUN_inline_BoltColumn(m_unk0x7d4, 0, m_unk0x790);
 	FUN_inline_BoltColumn(m_unk0x7d4, 1, dir);

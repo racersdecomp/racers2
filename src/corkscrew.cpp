@@ -479,7 +479,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		m_unk0x1ac.m_y = (m_unk0x1b8.m_y - m_unk0x1ac.m_y) * p_time * 10.0f + m_unk0x1ac.m_y;
 		m_unk0x1ac.m_z = (m_unk0x1b8.m_z - m_unk0x1ac.m_z) * p_time * 10.0f + m_unk0x1ac.m_z;
 		Vector* dir = &m_unk0x1ac;
-		dir->FUN_004a4c80();
+		dir->Normalise();
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
@@ -487,12 +487,12 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
 		dir->FUN_004a4e00(mat);
-		dir->FUN_004a4c80();
+		dir->Normalise();
 
 		sVec3C col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector side;
 		side.FUN_inline_Cross(*dir, col);
-		side.FUN_004a4c80();
+		side.Normalise();
 
 		Vector up;
 		up.FUN_inline_Cross(side, *dir);
@@ -739,7 +739,7 @@ int cWeaponCorkScrew::VTable0x24()
 			Vector target = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(target, *(Vector*) ((char*) m_unk0x208 + 0x194), -back);
 			target -= m_pos;
-			target.FUN_004a4c80();
+			target.Normalise();
 
 			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 

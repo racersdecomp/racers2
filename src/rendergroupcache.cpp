@@ -782,7 +782,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 				normal.m_y = -(cosf(angle) * p_radius);
 				normal.m_z = -(cosf(j * azimuthStep) * ringRadius);
 				vertices->VTable0x78(&normal);
-				normal.FUN_004a4c80();
+				normal.Normalise();
 				vertices->VTable0x80(&normal);
 				uv[0] = (j / fsegments) * p_vscale;
 				uv[1] = (float) ring / frings;

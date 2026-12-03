@@ -183,7 +183,7 @@ int cAIController::VTable0x18(float p_time)
 			m_speed = 0.0f;
 		}
 		else {
-			m_speed = m_vel.FUN_004a4c80();
+			m_speed = m_vel.Normalise();
 		}
 	}
 
@@ -335,8 +335,8 @@ void cAIController::FUN_00453a60(float p_time)
 		fwd = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
-	fwd.FUN_004a4c80();
-	target.FUN_004a4c80();
+	fwd.Normalise();
+	target.Normalise();
 	float dot = FUN_inline_AIDot(target, fwd);
 	if (dot > 1.0f) {
 		dot = 1.0f;
@@ -355,7 +355,7 @@ void cAIController::FUN_00453a60(float p_time)
 		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 
-	fwd.FUN_004a4c80();
+	fwd.Normalise();
 	float side = FUN_inline_AIDot(target, fwd);
 	if (side < 0.0f) {
 		steer = -steer;
@@ -373,7 +373,7 @@ void cAIController::FUN_00453a60(float p_time)
 
 		Vector perp;
 		FUN_inline_AIPerp(perp, qdir);
-		perp.FUN_004a4c80();
+		perp.Normalise();
 		float lat = FUN_inline_AIDot(perp, fwd);
 		float w0 = quad->m_width0;
 		float w1 = quad->m_width1;
@@ -562,7 +562,7 @@ int cAIController::FUN_004541f0()
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 	perp.FUN_inline_Cross(up, tp);
-	perp.FUN_004a4c80();
+	perp.Normalise();
 	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((c_pi * (1.0f / 180.0f)) * g_unk50) : (c_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
@@ -632,7 +632,7 @@ int cAIController::FUN_004544a0()
 			axis.m_z = 0.0f;
 			Vector perp;
 			perp.FUN_inline_Cross(axis, diff);
-			perp.FUN_004a4c80();
+			perp.Normalise();
 			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(&fwd, &axis, (d * 0.5f) * angle, 0);

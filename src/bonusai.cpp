@@ -122,7 +122,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 				m_unk0x264 = 0;
 			}
 			else {
-				m_unk0x264 = velocity.FUN_004a4c80();
+				m_unk0x264 = velocity.Normalise();
 			}
 			if (m_unk0x260 != 3) {
 				ChaseStuff();
@@ -218,8 +218,8 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	heading.FUN_004a4c80();
-	target.FUN_004a4c80();
+	heading.Normalise();
+	target.Normalise();
 	float steer = FUN_inline_BonusDot(target, heading);
 	if (steer > 1.0f) {
 		steer = 1.0f;
@@ -238,7 +238,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
-	heading.FUN_004a4c80();
+	heading.Normalise();
 	if (FUN_inline_BonusDot(target, heading) < 0.0f) {
 		steer = -steer;
 	}
@@ -249,7 +249,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		heading.m_y = 0.0f;
 		Vector side;
 		FUN_inline_BonusPerp(side, node->m_dir);
-		side.FUN_004a4c80();
+		side.Normalise();
 		float lateral = FUN_inline_BonusDot(side, heading);
 		if (lateral >= 0.0f) {
 			float t = lateral / node->m_unk0x18;
@@ -299,7 +299,7 @@ void cBonusAIObject::Recovering()
 	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float len = m_unk0x278.FUN_004a4c80();
+	float len = m_unk0x278.Normalise();
 	float limit = (node->m_unk0x18 < (double) node->m_unk0x1c) ? node->m_unk0x18 : node->m_unk0x1c;
 	if (len < limit) {
 		m_unk0x260 = 1;
@@ -329,7 +329,7 @@ void cBonusAIObject::Following(float p_time)
 	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float len = m_unk0x278.FUN_004a4c80();
+	float len = m_unk0x278.Normalise();
 	if (m_unk0x25c < len) {
 		m_unk0x258 -= p_time;
 	}

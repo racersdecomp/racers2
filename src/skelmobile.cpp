@@ -147,7 +147,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	float dot = d.FUN_inline_Dot(m_unk0x2ac);
 	Vector e = d;
 	if (dot != 0.0f && (float) sqrt(e.FUN_00431ef0(e)) != 0.0f) {
-		e.FUN_004a4c80();
+		e.Normalise();
 		e *= dot;
 		d -= e;
 	}

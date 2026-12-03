@@ -277,7 +277,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 						}
 
 						dir = d;
-						dir.FUN_004a4c80();
+						dir.Normalise();
 						dir.m_x = dir.m_x * weight;
 						dir.m_y = dir.m_y * weight;
 						dir.m_z = dir.m_z * weight;
@@ -317,7 +317,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 			sum = fallback;
 		}
 
-		sum.FUN_004a4c80();
+		sum.Normalise();
 		Vector* state = (Vector*) (p_state + 1);
 		*state = sum;
 		m_lightDir = sum;

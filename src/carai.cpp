@@ -348,7 +348,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
 			// velocity length-squared below (matching_rules X15).
 			sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
-			up.FUN_004a4c80();
+			up.Normalise();
 			if (up.m_y > 0.95f) {
 				m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
 				m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
@@ -382,7 +382,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			m_unk0x2cc = 0.0f;
 		}
 		else {
-			float speed = velocity.FUN_004a4c80();
+			float speed = velocity.Normalise();
 			facing = velocity;
 			m_unk0x2cc = speed;
 		}
@@ -615,8 +615,8 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
 		axis = sVec3C(0.0f, 0.0f, 1.0f);
 	}
-	axis.FUN_004a4c80();
-	target.FUN_004a4c80();
+	axis.Normalise();
+	target.Normalise();
 	float dot = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
 	if (dot > 1.0f) {
 		dot = 1.0f;
@@ -633,7 +633,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
 		axis = sVec3C(1.0f, 0.0f, 0.0f);
 	}
-	axis.FUN_004a4c80();
+	axis.Normalise();
 	float side = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
 	if (steer < 0.2f) {
 		m_unk0x2e0 += p_time;
@@ -660,7 +660,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			cross = sVec3C(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			cross.FUN_004a4c80();
+			cross.Normalise();
 		}
 		float lat = (axis.m_z * cross.m_z + axis.m_x * cross.m_x) + axis.m_y * cross.m_y;
 		float right1c = node->m_unk0x1c;
@@ -849,7 +849,7 @@ void cCarAIObject::Recovering()
 		if (FUN_inline_LenSq3(tv.m_x, tv.m_y, tv.m_z) < 0.001f) {
 			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 		}
-		float dist = m_unk0x278.FUN_004a4c80();
+		float dist = m_unk0x278.Normalise();
 		float smaller = __min(n[6], n[7]);
 		if (dist < smaller) {
 			m_unk0x2c8 = 1;
@@ -888,7 +888,7 @@ void cCarAIObject::Following(float p_time)
 	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float len = target->FUN_004a4c80();
+	float len = target->Normalise();
 	if (len > m_unk0x2c4 || m_unk0x304 != 0) {
 		m_unk0x2c0 = m_unk0x2c0 - p_time;
 	}
@@ -1045,7 +1045,7 @@ int cCarAIObject::DoObstacleAvoid()
 		side = sVec3C(0.0f, 1.0f, 0.0f);
 	}
 	else {
-		side.FUN_004a4c80();
+		side.Normalise();
 	}
 	float angle;
 	if (side.FUN_inline_Dot(aim) < 0.0f) {
@@ -1094,19 +1094,19 @@ int cCarAIObject::DoCarInteraction()
 	m_unk0x2ec = *velocity;
 	Vector own = *velocity;
 	if (own.FUN_inline_LengthSq() > 0.001f) {
-		own.FUN_004a4c80();
+		own.Normalise();
 	}
 	Vector theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
 	float relative = m_unk0x2cc - own.FUN_inline_Dot(theirs);
 	if (theirs.FUN_inline_LengthSq() >= 0.001f) {
-		theirs.FUN_004a4c80();
+		theirs.Normalise();
 	}
 	if (r < 1.0) {
 		Vector position = *m_unk0x58->m_body.VTable0x14();
 		other -= position;
-		float dist = other.FUN_004a4c80();
+		float dist = other.Normalise();
 		cRandom* rnd = GetRandomWrapper();
 		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
@@ -1232,7 +1232,7 @@ int cCarAIObject::DoPowerupCollect()
 			t = sVec3C(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			t.FUN_004a4c80();
+			t.Normalise();
 		}
 		float vz = t.m_z * d.m_z;
 		float v = vz + t.m_x * d.m_x;
@@ -1339,7 +1339,7 @@ void cCarAIObject::PinkMe()
 		d.m_x = d.m_x - own->m_x;
 		d.m_y = d.m_y - own->m_y;
 		d.m_z = d.m_z - own->m_z;
-		d.FUN_004a4c80();
+		d.Normalise();
 		d *= radius;
 		position += d;
 	}
@@ -1697,7 +1697,7 @@ void cCarAIObject::StandardProjectileUsage()
 			forward = unit;
 		}
 		else {
-			forward.FUN_004a4c80();
+			forward.Normalise();
 		}
 
 		// Is one of them nearly straight ahead?
@@ -1709,7 +1709,7 @@ void cCarAIObject::StandardProjectileUsage()
 				toOther = unit;
 			}
 			else {
-				toOther.FUN_004a4c80();
+				toOther.Normalise();
 			}
 			float dot = toOther.m_x * forward.m_x + (toOther.m_y * forward.m_y + toOther.m_z * forward.m_z);
 			if (dot > 1.0f) {
@@ -1753,7 +1753,7 @@ void cCarAIObject::BeginCutScene(Vector* p_pos, Vector* p_dir)
 	m_unk0x288 = *p_pos;
 	m_unk0x294.m_y = 0.0f;
 	m_unk0x288.m_y = 0.0f;
-	dir.FUN_004a4c80();
+	dir.Normalise();
 	dir.m_x *= 15.0f;
 	dir.m_z *= 15.0f;
 	m_unk0x294 -= dir;
@@ -1785,7 +1785,7 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float dist = target->FUN_004a4c80();
+	float dist = target->Normalise();
 	m_unk0x5c.SetBit0(1);
 	m_unk0x5c.SetBit1(0);
 	m_unk0x5c.SetBit2(0);

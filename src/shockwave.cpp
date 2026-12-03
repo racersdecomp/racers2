@@ -572,7 +572,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 
 		sVec3C unit;
 		unit = v;
-		unit.FUN_004a4c80();
+		unit.Normalise();
 		unit *= 3.0f;
 		v -= unit;
 		float k = 1.0f / (p_b / p_a);

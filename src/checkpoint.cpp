@@ -586,7 +586,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 						to.m_x -= from.m_x;
 						to.m_y -= from.m_y;
 						to.m_z -= from.m_z;
-						to.FUN_004a4c80();
+						to.Normalise();
 						vizAddCylinder(&from, &to, 0.2f, (float) sqrt(distSq));
 					}
 				}

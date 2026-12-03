@@ -291,7 +291,7 @@ inline void FUN_inline_Vec2SetX(sVec2& p_v, float p_x)
 }
 
 /// FUNCTION: LEGORACERS2 0x412770
-void cCircularThing::FUN_00412770(float p_time)
+void cCircularThing::Update(float p_time)
 {
 	if (m_enabled && m_TexturesLoaded) {
 		cMenuManager* frontEnd = g_unk0x5544a8;

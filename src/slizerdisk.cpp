@@ -399,14 +399,14 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		m_unk0x1b0.m_x = (m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time * 1e+01f + m_unk0x1b0.m_x;
 		m_unk0x1b0.m_y = (m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time * 1e+01f + m_unk0x1b0.m_y;
 		m_unk0x1b0.m_z = (m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time * 1e+01f + m_unk0x1b0.m_z;
-		dir->FUN_004a4c80();
+		dir->Normalise();
 		float s = (float) sin(m_unk0x198f);
 		float c = (float) cos(m_unk0x198f);
 		Vector w;
 		w.m_z = -(s * dir->m_y);
 		w.m_x = c * dir->m_y;
 		w.m_y = s * dir->m_z - c * dir->m_x;
-		w.FUN_004a4c80();
+		w.Normalise();
 		Matrix mat;
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
@@ -507,7 +507,7 @@ int cWeaponSlizer::VTable0x24()
 			float push = -depth;
 			FUN_inline_SdAddScaled(push, bodyPos, m_unk0x1dc->m_unk0x194);
 			bodyPos -= m_pos;
-			bodyPos.FUN_004a4c80();
+			bodyPos.Normalise();
 			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
 			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back (res1, x87 rule FP-A1).
 			m_unk0x1c0.m_x = bodyPos.m_x * (push = m_unk0x1bc);
@@ -648,7 +648,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	side.m_z = up.m_x * m_unk0xc0.m_y - up.m_y * m_unk0xc0.m_x;
 	side.m_x = up.m_y * m_unk0xc0.m_z - up.m_z * m_unk0xc0.m_y;
 	side.m_y = up.m_z * m_unk0xc0.m_x - up.m_x * m_unk0xc0.m_z;
-	side.FUN_004a4c80();
+	side.Normalise();
 	side *= 1.8f;
 	trail->m_unk0x00 = m_pos;
 	trail->m_unk0x24 = side;
@@ -887,11 +887,11 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	Vector side;
 	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
-	side.FUN_004a4c80();
+	side.Normalise();
 	float facing = side.FUN_inline_Dot(*p_dir);
 	m_unk0x194 = *p_dir;
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
-	m_unk0x194.FUN_004a4c80();
+	m_unk0x194.Normalise();
 	m_pos = *p_pos;
 	FUN_inline_DiskAddScaled(m_pos, m_unk0x194, 2.0f);
 	m_rot.CreateReorientationQuat(up, m_unk0x194);

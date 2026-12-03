@@ -940,7 +940,7 @@ int cLegoCar::VTable0x24()
 			sum = FUN_inline_At<Vector>(params, 0x104);
 		}
 		else if (touching > 1) {
-			sum.FUN_004a4c80();
+			sum.Normalise();
 		}
 		params = m_unk0x1bc;
 		FUN_inline_At<Vector>(params, 0x104) = sum;
@@ -1732,7 +1732,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		Vector vel = m_unk0xc0;
 		float len = FUN_inline_CarLenV(vel);
 		if (len >= 0.001f) {
-			normal.FUN_004a4c80();
+			normal.Normalise();
 			float inv;
 			vel.m_x *= (inv = 1.0f / len);
 			vel.m_y *= inv;

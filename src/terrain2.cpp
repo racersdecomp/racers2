@@ -538,7 +538,7 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 	sVec3C edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
 	sVec3C edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
 	p_out->FUN_inline_Cross(edgeZ, edgeX);
-	p_out->FUN_004a4c80();
+	p_out->Normalise();
 	if (p_out->m_y < 0.0f) {
 		Fatal("Negative y?");
 	}
@@ -1017,7 +1017,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
 					normal.m_y = (float) point->m_unk0x03 * 127.0f;
 					normal.m_z = (float) point->m_unk0x04 * 127.0f;
-					normal.FUN_004a4c80();
+					normal.Normalise();
 					vb->VTable0x80(&normal);
 					float uv[2];
 					uv[0] = (float) indexCount / m_width;

@@ -107,7 +107,7 @@ public:
 	void Reset();
 	Vector* FUN_004f91f0(Vector* p_out); // minimum corner
 	Vector* FUN_004f9340(Vector* p_out); // maximum corner
-	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
+	void Allocate(int p_a, int p_b, int p_c, int p_d);
 	int FUN_004f96a0(scShape* p_other);                          // contacts with another model
 	int FUN_004f97f0(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
 	int FUN_004f9d50(scOBox* p_box);                            // contacts with a box

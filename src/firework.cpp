@@ -287,7 +287,7 @@ int cFireWork::VTable0x04()
 						dir.m_x = (float) sin(angle2) * s1;
 						dir.m_y = -(float) cos(angle1);
 						dir.m_z = -((float) cos(angle2) * s1);
-						dir.FUN_004a4c80();
+						dir.Normalise();
 						*(sColour*) &(*slot)->m_blue = colour;
 						(*slot)->m_pos = m_rocketPos;
 						(*slot)->m_vel = dir;
@@ -330,7 +330,7 @@ int cFireWork::VTable0x04()
 
 		w -= *rp;
 		float length = FUN_inline_FireWorkLength(w.m_x, w.m_y, w.m_z);
-		w.FUN_004a4c80();
+		w.Normalise();
 		float travelled = 0.0f;
 		if (0.0f < length) {
 			float step = length * 0.25f;

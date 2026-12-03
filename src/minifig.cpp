@@ -855,7 +855,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 		dir.m_z = 1.0f;
 	}
 
-	dir.FUN_004a4c80();
+	dir.Normalise();
 	m_unk0x64->m_unk0x2b8 = dir;
 	m_unk0x64->m_unk0x18c |= 0x60000;
 	Vector up;

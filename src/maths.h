@@ -26,7 +26,7 @@ struct sPackedQuat;
 class Vector {
 public:
 	float FUN_00431ef0(const Vector& p_other) const;                   // dot product, not in this unit
-	float FUN_004a4c80();                                             // normalise, returns the old length
+	float Normalise();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
 	Vector& FUN_004a4e00(const Matrix& p_m);                        // this = m * this

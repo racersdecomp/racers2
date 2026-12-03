@@ -59,7 +59,7 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	m_unk0x70 = pos;
 	m_unk0x70 += m_unk0x64;
 	m_unk0x64.m_y = 0;
-	m_unk0x64.FUN_004a4c80();
+	m_unk0x64.Normalise();
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
@@ -118,7 +118,7 @@ int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
 	float lengthSq = delta.FUN_inline_LengthSq();
 	if (lengthSq <= g_unk0x5322e8 && lengthSq >= g_unk0x5322ec) {
 		delta.m_y = 0;
-		delta.FUN_004a4c80();
+		delta.Normalise();
 		if (delta.FUN_inline_Dot(m_unk0x64) >= 0) {
 			return 1;
 		}

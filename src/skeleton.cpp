@@ -366,7 +366,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	parentInv.m_z = -parentInv.m_z;
 	matrix.FUN_004a4d30(&parentInv);
 	target.FUN_004a4e00(matrix);
-	target.FUN_004a4c80();
+	target.Normalise();
 
 	result.CreateLineOfSightOri(target, sVec3C(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
 
