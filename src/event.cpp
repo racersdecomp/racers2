@@ -182,7 +182,7 @@ cEventBuffer* cCinematicEvent::MakePath(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x480800
-void cCinematicEvent::VTable0x08()
+void cCinematicEvent::Shutdown()
 {
 	if (m_shot.m_unk0x4c && m_unk0x78) {
 		if (m_shot.m_unk0x4c) {
@@ -204,7 +204,7 @@ void cCinematicEvent::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x480860
-void cCinematicEvent::VTable0x0c(float p_scale)
+void cCinematicEvent::Stretch(float p_scale)
 {
 	m_shot.m_unk0x54 = p_scale * m_shot.m_unk0x54;
 	m_shot.m_unk0x58 = p_scale * m_shot.m_unk0x58;
@@ -261,7 +261,7 @@ void cAnimationEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480a50
-void cAnimationEvent::VTable0x0c(float p_scale)
+void cAnimationEvent::Stretch(float p_scale)
 {
 	m_unk0x2c = p_scale * m_unk0x2c;
 	m_unk0x30 = m_unk0x30 / p_scale;
@@ -279,7 +279,7 @@ void cExpressionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ad0
-void cExpressionEvent::VTable0x0c(float p_scale)
+void cExpressionEvent::Stretch(float p_scale)
 {
 	m_unk0x18 = p_scale * m_unk0x18;
 }
@@ -377,7 +377,7 @@ void cMobileMotionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480db0
-void cMobileMotionEvent::VTable0x0c(float p_scale)
+void cMobileMotionEvent::Stretch(float p_scale)
 {
 	m_unk0x20 = m_unk0x20 / p_scale;
 }

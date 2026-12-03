@@ -133,7 +133,7 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time); // 0x43a480: the state machine
 	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); } // 0x4954a0 (shared)
+	virtual int GetObjectSize() { return sizeof(*this); } // 0x4954a0 (shared)
 
 	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = p_spot
 	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = 0

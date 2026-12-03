@@ -140,7 +140,7 @@ void cCinematicOperator::FUN_0045c990()
 // FUNCTION: LEGORACERS2 0x45c9e0
 void cCinematicOperator::FUN_0045c9e0()
 {
-	if (m_entry.m_unk0x50->VTable0x54()) {
+	if (m_entry.m_unk0x50->HasTrackSpline()) {
 		m_unk0xf8 = m_entry.m_unk0x50->FUN_0045b660(m_entry.m_unk0x34->VTable0x14());
 		m_unk0xfc = m_entry.m_unk0x48->FUN_0045dc60();
 		m_unk0xf4 = m_unk0xf8 = m_unk0xfc * m_unk0xf8;
@@ -421,7 +421,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
-	if (m_entry.m_unk0x50->VTable0x54() != 0) {
+	if (m_entry.m_unk0x50->HasTrackSpline() != 0) {
 		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
 		float param = (m_unk0xf4 - m_unk0xf8) * p_dt;
 		param = param + param + m_unk0xf8;

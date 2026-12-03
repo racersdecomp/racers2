@@ -105,10 +105,10 @@ void cCinematicDirector::FUN_0045bb60(cCinematicCamera* p_camera)
 // FUNCTION: LEGORACERS2 0x45bb90
 void cCinematicDirectorImp::FUN_0045bb90()
 {
-	m_slotCount = m_unk0x000->VTable0x0c();
+	m_slotCount = m_unk0x000->GetNumViewports();
 	cCinematicOperator* slot = m_slots;
 	for (int i = 0; i < m_slotCount; i++, slot++) {
-		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->VTable0x10(i);
+		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->GetViewportCamera(i);
 		slot->m_entry = g_unk0x56fa28;
 		slot->m_unk0x00 = 0;
 	}

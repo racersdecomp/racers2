@@ -13,8 +13,8 @@ public:
 	virtual ~cCinematicGameInterface() {}
 	virtual void VTable0x04() = 0;
 	virtual void VTable0x08() = 0;
-	virtual int VTable0x0c() = 0;
-	virtual int VTable0x10(int p_slot) = 0;
+	virtual int GetNumViewports() = 0;
+	virtual int GetViewportCamera(int p_slot) = 0;
 	virtual int BuildShotList(int p_slot, int p_count, void* p_entries) = 0;
 };
 
@@ -27,8 +27,8 @@ public:
 	virtual ~cCinematicGameInterfaceLR2() {}
 	virtual void VTable0x04(); // 0x479030 (shared; cinecontroller.cpp)
 	virtual void VTable0x08(); // 0x479030 (shared)
-	virtual int VTable0x0c();
-	virtual int VTable0x10(int p_slot);
+	virtual int GetNumViewports();
+	virtual int GetViewportCamera(int p_slot);
 	virtual int BuildShotList(int p_slot, int p_count, void* p_entries);
 
 	int m_unk0x04; // 0x04

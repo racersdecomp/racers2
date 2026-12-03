@@ -21,13 +21,13 @@ cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()
 }
 
 // FUNCTION: LEGORACERS2 0x45c360
-int cCinematicGameInterfaceLR2::VTable0x0c()
+int cCinematicGameInterfaceLR2::GetNumViewports()
 {
 	return gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
-int cCinematicGameInterfaceLR2::VTable0x10(int p_slot)
+int cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
 {
 	return g_unk0x5544dc[p_slot];
 }

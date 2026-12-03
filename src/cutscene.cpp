@@ -182,7 +182,7 @@ void cEventList::ShutDownObject()
 	}
 
 	for (i = m_numEvents - 1; i >= 0; i--) {
-		m_events[i]->VTable0x08();
+		m_events[i]->Shutdown();
 	}
 
 	for (i = m_numEvents - 1; i >= 0; i--) {
@@ -793,7 +793,7 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 		float time = event->m_time;
 		while (time < p_to) {
 			FUN_inline_SetEventTime(event->m_time, (time - p_from) * scale + p_from);
-			event->VTable0x0c(scale);
+			event->Stretch(scale);
 			i++;
 			slot++;
 			if (i >= m_numEvents) {
