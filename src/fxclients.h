@@ -51,12 +51,12 @@ struct sFxVector : public Vector {
 class cEffectRenderer {
 public:
 	cEffectRenderer() {}
-	virtual void VTable0x00() = 0;
-	virtual int VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c(int p_a) = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
+	virtual void Initialise() = 0;
+	virtual int Update() = 0;
+	virtual void Render() = 0;
+	virtual void RenderDirectly(int p_a) = 0;
+	virtual void Shutdown() = 0;
+	virtual void Reinitialise() = 0;
 };
 
 // Common base of the clients in this unit (PS2 cExplosionRenderer). 0x4718c0 is slot 4 of every vtable here.
@@ -65,12 +65,12 @@ class cFxClient : public cEffectRenderer {
 public:
 	// FUNCTION: LEGORACERS2 0x473aa0
 	cFxClient() : m_unk0x04(0) {} // out of line where it is not inlined
-	virtual void VTable0x00() = 0;        // init
-	virtual int VTable0x04() = 0;         // update
-	virtual void VTable0x08() = 0;        // queue for drawing
-	virtual void VTable0x0c(int p_a) = 0; // draw
-	virtual void VTable0x10() { VTable0x14(); } // 0x4718c0
-	virtual void VTable0x14() = 0;        // shut down
+	virtual void Initialise() = 0;        // init
+	virtual int Update() = 0;         // update
+	virtual void Render() = 0;        // queue for drawing
+	virtual void RenderDirectly(int p_a) = 0; // draw
+	virtual void Shutdown() { Reinitialise(); } // 0x4718c0
+	virtual void Reinitialise() = 0;        // shut down
 
 	int m_unk0x04; // 0x04
 };
@@ -80,12 +80,12 @@ public:
 // VTABLE: LEGORACERS2 0x532de0
 class cExplosionFireball : public cFxClient {
 public:
-	void VTable0x00();                    // 0x471180
-	int VTable0x04();                     // 0x4711b0
-	void VTable0x08();                    // 0x471280
+	void Initialise();                    // 0x471180
+	int Update();                     // 0x4711b0
+	void Render();                    // 0x471280
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x0c(int p_a) {}
-	void VTable0x14();                    // 0x471190
+	void RenderDirectly(int p_a) {}
+	void Reinitialise();                    // 0x471190
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
@@ -107,11 +107,11 @@ public:
 // VTABLE: LEGORACERS2 0x532dc8
 class cExplosionHotFragments : public cFxClient {
 public:
-	void VTable0x00();                    // 0x471450
-	int VTable0x04();                     // 0x4714d0
-	void VTable0x08();                    // 0x4715d0
-	void VTable0x0c(int p_a);             // 0x4716e0
-	void VTable0x14();                    // 0x471480
+	void Initialise();                    // 0x471450
+	int Update();                     // 0x4714d0
+	void Render();                    // 0x4715d0
+	void RenderDirectly(int p_a);             // 0x4716e0
+	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
 	void Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
@@ -156,15 +156,15 @@ class cExplosionBlastRing : public cFxClient {
 public:
 	cExplosionBlastRing(); // 0x473b80 (fxclients.cpp)
 
-	void VTable0x00();                    // 0x471b80
-	int VTable0x04();                     // 0x471bc0
-	void VTable0x08();                    // 0x471c30
+	void Initialise();                    // 0x471b80
+	int Update();                     // 0x471bc0
+	void Render();                    // 0x471c30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x0c(int p_a) {}
+	void RenderDirectly(int p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x10() {}
+	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x14() {}
+	void Reinitialise() {}
 
 	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, Vector* p_follow);
@@ -249,12 +249,12 @@ public:
 	// FUNCTION: LEGORACERS2 0x473be0
 	cExplosionSmokingDebris() {} // out of line in cExplosionManager::Initialise
 
-	void VTable0x00();                    // 0x472110
-	int VTable0x04();                     // 0x4721b0
-	void VTable0x08();                    // 0x472490
-	void VTable0x0c(int p_a);             // 0x4724d0
-	void VTable0x10();                    // 0x4725a0
-	void VTable0x14();                    // 0x472120
+	void Initialise();                    // 0x472110
+	int Update();                     // 0x4721b0
+	void Render();                    // 0x472490
+	void RenderDirectly(int p_a);             // 0x4724d0
+	void Shutdown();                    // 0x4725a0
+	void Reinitialise();                    // 0x472120
 
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
@@ -286,13 +286,13 @@ public:
 // VTABLE: LEGORACERS2 0x532d80
 class cExplosionScreenFlash : public cFxClient {
 public:
-	void VTable0x00();                    // 0x472e30
-	int VTable0x04();                     // 0x472f80
-	void VTable0x08();                    // 0x472ff0
+	void Initialise();                    // 0x472e30
+	int Update();                     // 0x472f80
+	void Render();                    // 0x472ff0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x0c(int p_a) {}
-	void VTable0x10();                    // 0x4730d0
-	void VTable0x14();                    // 0x472f70
+	void RenderDirectly(int p_a) {}
+	void Shutdown();                    // 0x4730d0
+	void Reinitialise();                    // 0x472f70
 
 	void Initiate(unsigned int p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range);
 

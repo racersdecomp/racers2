@@ -70,20 +70,20 @@ struct sFxCamera {
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
 // FUNCTION: LEGORACERS2 0x471180
-void cExplosionFireball::VTable0x00()
+void cExplosionFireball::Initialise()
 {
 	m_node = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x471190
-void cExplosionFireball::VTable0x14()
+void cExplosionFireball::Reinitialise()
 {
 	g_unk0x67a318.FreeParticle(m_node);
 	m_node = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4711b0
-int cExplosionFireball::VTable0x04()
+int cExplosionFireball::Update()
 {
 	sFxTex tex;
 	tex.m_tex = 0;
@@ -114,7 +114,7 @@ int cExplosionFireball::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x471280
-void cExplosionFireball::VTable0x08()
+void cExplosionFireball::Render()
 {
 	if (m_node != 0) {
 		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_pos);
@@ -166,12 +166,12 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
 		m_node->m_unk0x00 = *(Vector*) &zero;
 		*(float*) &m_node->m_unk0x44 = -0.005f;
-		VTable0x04();
+		Update();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x471450
-void cExplosionHotFragments::VTable0x00()
+void cExplosionHotFragments::Initialise()
 {
 	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
@@ -182,7 +182,7 @@ void cExplosionHotFragments::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x471480
-void cExplosionHotFragments::VTable0x14()
+void cExplosionHotFragments::Reinitialise()
 {
 	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
@@ -203,7 +203,7 @@ struct sFxVec : Vector {
 };
 
 // FUNCTION: LEGORACERS2 0x4714d0
-int cExplosionHotFragments::VTable0x04()
+int cExplosionHotFragments::Update()
 {
 	m_time = m_time + 1.0f;
 	if (m_time >= m_duration) {
@@ -235,7 +235,7 @@ static inline float FUN_inline_FxLen3(float p_x, double p_a, double p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4715d0
-void cExplosionHotFragments::VTable0x08()
+void cExplosionHotFragments::Render()
 {
 	if (m_count > 0) {
 		const Vector& pos = m_pos;
@@ -269,7 +269,7 @@ struct sFxColour {
 };
 
 // FUNCTION: LEGORACERS2 0x4716e0
-void cExplosionHotFragments::VTable0x0c(int p_a)
+void cExplosionHotFragments::RenderDirectly(int p_a)
 {
 	sFxColour colours[16];
 	float half = m_duration * 0.25f;
@@ -416,7 +416,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	}
 
 	m_count = i;
-	VTable0x04();
+	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x473b80
@@ -425,7 +425,7 @@ cExplosionBlastRing::cExplosionBlastRing()
 }
 
 // FUNCTION: LEGORACERS2 0x471b80
-void cExplosionBlastRing::VTable0x00()
+void cExplosionBlastRing::Initialise()
 {
 	for (int i = 0; i < 24; i++) {
 		sFxTrailQuad* quad = &m_quads[i];
@@ -443,7 +443,7 @@ void cExplosionBlastRing::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x471bc0
-int cExplosionBlastRing::VTable0x04()
+int cExplosionBlastRing::Update()
 {
 	m_unk0xa94 = m_unk0xaa0 + m_unk0xa94;
 	m_unk0xaac += m_unk0xab0;
@@ -463,7 +463,7 @@ int cExplosionBlastRing::VTable0x04()
 #define FX_TRAIL_POS (*(Vector*) ((char*) this + 0xa88))
 
 // FUNCTION: LEGORACERS2 0x471c30
-void cExplosionBlastRing::VTable0x08()
+void cExplosionBlastRing::Render()
 {
 	Vector points[50];
 	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
@@ -606,10 +606,10 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 		m_unk0xabc = p_col1;
 		m_unk0xac0 = p_col2;
 	}
-	VTable0x04();
+	Update();
 }
 // FUNCTION: LEGORACERS2 0x472110
-void cExplosionSmokingDebris::VTable0x00()
+void cExplosionSmokingDebris::Initialise()
 {
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
@@ -617,7 +617,7 @@ void cExplosionSmokingDebris::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x472120
-void cExplosionSmokingDebris::VTable0x14()
+void cExplosionSmokingDebris::Reinitialise()
 {
 	for (int i = 0; i < 110; i++) {
 		g_unk0x67a318.FreeParticle(m_nodes[i]);
@@ -645,7 +645,7 @@ static inline cFxHostPart* HostPart(cBoulderObject* p_host)
 }
 
 // FUNCTION: LEGORACERS2 0x4721b0
-int cExplosionSmokingDebris::VTable0x04()
+int cExplosionSmokingDebris::Update()
 {
 	float a;
 	float b;
@@ -738,14 +738,14 @@ int cExplosionSmokingDebris::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x472490
-void cExplosionSmokingDebris::VTable0x08()
+void cExplosionSmokingDebris::Render()
 {
 	int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(m_host->FUN_inline_GetPos());
 	((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, key);
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
-void cExplosionSmokingDebris::VTable0x0c(int p_a)
+void cExplosionSmokingDebris::RenderDirectly(int p_a)
 {
 	((cRenderer*) gpRenderer)->VTable0x124(5);
 	int i = 0;
@@ -792,7 +792,7 @@ void cExplosionSmokingDebris::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
-void cExplosionSmokingDebris::VTable0x10()
+void cExplosionSmokingDebris::Shutdown()
 {
 	for (int i = 0; i < 110; i++) {
 		g_unk0x67a318.FreeParticle(m_nodes[i]);
@@ -908,7 +908,7 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 	}
 
 	m_unk0x1e8 = *p_pos;
-	VTable0x04();
+	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x472900
@@ -1108,7 +1108,7 @@ struct sFxSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x472e30
-void cExplosionScreenFlash::VTable0x00()
+void cExplosionScreenFlash::Initialise()
 {
 	sFxSpriteDesc desc;
 	desc.m_color = 0xffff8000;
@@ -1123,13 +1123,13 @@ void cExplosionScreenFlash::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x472f70
-void cExplosionScreenFlash::VTable0x14()
+void cExplosionScreenFlash::Reinitialise()
 {
 	m_sprite->SetVisibility(0);
 }
 
 // FUNCTION: LEGORACERS2 0x472f80
-int cExplosionScreenFlash::VTable0x04()
+int cExplosionScreenFlash::Update()
 {
 	if (m_alpha > 0.0f) {
 		m_sprite->SetAlpha((unsigned char) FUN_inline_FxFloatToInt(m_alpha * 255.0f));
@@ -1143,7 +1143,7 @@ int cExplosionScreenFlash::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x472ff0
-void cExplosionScreenFlash::VTable0x08()
+void cExplosionScreenFlash::Render()
 {
 	sFxCamera* camera = (sFxCamera*) gpCurrentCamera;
 	if (camera->m_unk0x1cc != 0) {
@@ -1173,7 +1173,7 @@ void cExplosionScreenFlash::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4730d0
-void cExplosionScreenFlash::VTable0x10()
+void cExplosionScreenFlash::Shutdown()
 {
 	m_sprite->Free();
 }

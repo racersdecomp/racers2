@@ -103,17 +103,17 @@ struct sBoulderDesc {
 class cFxIdleA : public cFxClient {
 public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x00() {}
+	void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x04() { return 0; }
+	int Update() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x08() {}
+	void Render() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x0c(int p_a) {}
+	void RenderDirectly(int p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x10() {}
+	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x14() {}
+	void Reinitialise() {}
 };
 
 // A sibling of cFxIdleA, not a subclass: the original's pool 0x6c element construction stores only this vptr
@@ -122,17 +122,17 @@ public:
 class cFxIdleB : public cFxClient {
 public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x00() {}
+	void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x04() { return 0; }
+	int Update() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x08() {}
+	void Render() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x0c(int p_a) {}
+	void RenderDirectly(int p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x10() {}
+	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x14() {}
+	void Reinitialise() {}
 };
 
 // Own-unit constants.
@@ -149,7 +149,7 @@ cExplosionManager::cExplosionManager()
 void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 {
 	for (int i = 0; i < p_count; i++) {
-		p_pool->FUN_00473b30(i)->VTable0x14();
+		p_pool->FUN_00473b30(i)->Reinitialise();
 	}
 }
 
@@ -174,7 +174,7 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p
 		p_pool->m_used = 1003;
 	}
 	for (int i = 0; i < p_pool->m_count; i++) {
-		p_pool->FUN_00473b30(i)->VTable0x00();
+		p_pool->FUN_00473b30(i)->Initialise();
 	}
 }
 
@@ -341,7 +341,7 @@ int cExplosionManager::FUN_00473bf0()
 	if (cur < end) {
 		sFxActive* last = end - 1;
 		do {
-			if (cur->m_item->VTable0x04() == 0) {
+			if (cur->m_item->Update() == 0) {
 				sFxPool* pool = cur->m_pool;
 				cur->m_item->m_unk0x04 = 0;
 				pool->m_used--;
@@ -365,7 +365,7 @@ void cExplosionManager::FUN_00473c60()
 	sFxActive* cur = m_unk0x00;
 	sFxActive* end = cur + m_unk0x08;
 	for (; cur < end; cur++) {
-		cur->m_item->VTable0x08();
+		cur->m_item->Render();
 	}
 }
 
@@ -414,7 +414,7 @@ inline void sFxPool::FUN_00473ec0()
 {
 	if (m_data != 0) {
 		for (int i = m_count - 1; i >= 0; i--) {
-			FUN_00473b30(i)->VTable0x10();
+			FUN_00473b30(i)->Shutdown();
 		}
 		operator delete(m_data);
 		m_data = 0;
