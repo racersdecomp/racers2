@@ -115,7 +115,7 @@ void cKillSphere::InitialiseObject()
 			}
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
-			sup->FUN_004b5510(this);
+			sup->AddSphere(this);
 			cObject::InitialiseObject();
 			return;
 		}
@@ -135,7 +135,7 @@ void cKillSphere::ShutDownObject()
 	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
-			supervisor->FUN_004b5570(this);
+			supervisor->RemoveSphere(this);
 		}
 	}
 }
@@ -191,7 +191,7 @@ void cKillBox::InitialiseObject()
 			}
 
 			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
-			supervisor->FUN_004b5540(this);
+			supervisor->AddBox(this);
 		}
 	}
 
@@ -207,7 +207,7 @@ void cKillBox::ShutDownObject()
 	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
-			supervisor->FUN_004b5590(this);
+			supervisor->RemoveBox(this);
 		}
 	}
 
@@ -302,7 +302,7 @@ void cKillSphereSupervisor::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5510
-void cKillSphereSupervisor::FUN_004b5510(cKillSphere* p_sphere)
+void cKillSphereSupervisor::AddSphere(cKillSphere* p_sphere)
 {
 	for (int i = 0; i < 0x40; i++) {
 		if (!m_spheres[i]) {
@@ -313,7 +313,7 @@ void cKillSphereSupervisor::FUN_004b5510(cKillSphere* p_sphere)
 }
 
 // FUNCTION: LEGORACERS2 0x4b5540
-void cKillSphereSupervisor::FUN_004b5540(cKillBox* p_box)
+void cKillSphereSupervisor::AddBox(cKillBox* p_box)
 {
 	for (int i = 0; i < 0x40; i++) {
 		if (!m_boxes[i]) {
@@ -324,7 +324,7 @@ void cKillSphereSupervisor::FUN_004b5540(cKillBox* p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4b5570
-void cKillSphereSupervisor::FUN_004b5570(cKillSphere* p_sphere)
+void cKillSphereSupervisor::RemoveSphere(cKillSphere* p_sphere)
 {
 	for (int i = 0; i < 0x40; i++) {
 		if (m_spheres[i] == p_sphere) {
@@ -334,7 +334,7 @@ void cKillSphereSupervisor::FUN_004b5570(cKillSphere* p_sphere)
 }
 
 // FUNCTION: LEGORACERS2 0x4b5590
-void cKillSphereSupervisor::FUN_004b5590(cKillBox* p_box)
+void cKillSphereSupervisor::RemoveBox(cKillBox* p_box)
 {
 	for (int i = 0; i < 0x40; i++) {
 		if (m_boxes[i] == p_box) {
@@ -416,7 +416,7 @@ void cAISection::InitialiseObject()
 		}
 
 		m_supervisor = (cAISupervisor*) FUN_004a37f0(&desc->m_parentName, 1, &mask);
-		m_supervisor->FUN_004b60c0(this);
+		m_supervisor->RegisterAISection(this);
 	}
 }
 
@@ -648,7 +648,7 @@ void cAISupervisor::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4b60c0
-void cAISupervisor::FUN_004b60c0(cAISection* p_section)
+void cAISupervisor::RegisterAISection(cAISection* p_section)
 {
 	m_sections[p_section->m_index - 1] = p_section;
 }

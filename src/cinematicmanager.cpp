@@ -163,7 +163,7 @@ int cCinematicDirector::UpdateObject(int p_arg)
 		case 1:
 			m_unk0x58->m_unk0xc14 = 0;
 			result = 1;
-			switch (m_unk0x58->m_slots[i].FUN_0045cab0(p_arg)) {
+			switch (m_unk0x58->m_slots[i].UpdateShot(p_arg)) {
 			case 1:
 				m_unk0x58->m_unk0xc14 = 1;
 			case 2:
@@ -172,7 +172,7 @@ int cCinematicDirector::UpdateObject(int p_arg)
 			break;
 		case 2:
 			result = 1;
-			m_unk0x58->m_slots[i].FUN_0045cab0(p_arg);
+			m_unk0x58->m_slots[i].UpdateShot(p_arg);
 			break;
 		}
 	}

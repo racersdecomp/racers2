@@ -131,7 +131,7 @@ void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
-void cOverlay::FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
+void cOverlay::SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
 		m_desc.m_mat.m_texture = p_texture;
@@ -424,13 +424,13 @@ void cOverlayManager::RenderOverlay(int p_front)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
-void cOverlayManager::FUN_004b3880(int p_unk)
+void cOverlayManager::RegisterLocalisationManager(int p_unk)
 {
 	m_unk0x24948 = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3890
-void cOverlayManager::FUN_004b3890(int p_unk)
+void cOverlayManager::UnregisterLocalisationManager(int p_unk)
 {
 	if (m_unk0x24948 == p_unk) {
 		m_unk0x24948 = 0;
@@ -438,7 +438,7 @@ void cOverlayManager::FUN_004b3890(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38b0
-void cOverlayManager::FUN_004b38b0(int p_unk)
+void cOverlayManager::RegisterSpecialCharManager(int p_unk)
 {
 	m_unk0x2494c = p_unk;
 }
@@ -727,7 +727,7 @@ void cTextString::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f10
-int cTextString::FUN_004b3f10()
+int cTextString::GetNumChars()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {

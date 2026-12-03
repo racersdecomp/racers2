@@ -739,7 +739,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	}
 	p_sprite->SetPosition(&pos);
 	p_sprite->SetSize(&size);
-	p_sprite->FUN_004b3000(&uv0, &uv1, -1);
+	p_sprite->SetTexture(&uv0, &uv1, -1);
 	p_sprite->SetVisibility(1);
 }
 // GLOBAL: LEGORACERS2 0x532724

@@ -125,7 +125,7 @@ struct cOverlay {
 	void SetSize(const sVec2* p_size);                               // negative components are kept
 	void GetSize(sVec2* p_size);
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
-	void FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
+	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetColour(const unsigned int* p_color);
 	void SetAlpha(unsigned char p_alpha);
@@ -250,7 +250,7 @@ public:
 	float GetScale();                                        // scale
 	float GetStringHeight();                                        // height
 	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
-	int FUN_004b3f10();                                          // length
+	int GetNumChars();                                          // length
 	void GetStringBounds(sVec2* p_min, sVec2* p_max);               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
@@ -291,9 +291,9 @@ public:
 	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw
-	void FUN_004b3880(int p_unk);
-	void FUN_004b3890(int p_unk);
-	void FUN_004b38b0(int p_unk);
+	void RegisterLocalisationManager(int p_unk);
+	void UnregisterLocalisationManager(int p_unk);
+	void RegisterSpecialCharManager(int p_unk);
 
 	cOverlay m_sprites[300];          // 0x00058
 	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778

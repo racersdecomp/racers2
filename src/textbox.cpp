@@ -174,7 +174,7 @@ int cTextBox::VTable0x18(float p_dt)
 		pos.m_y += (float) (shown + 1) * lineHeight;
 		m_lineTexts[next]->SetPosition(&pos, -1);
 		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0, 0);
-		int length = m_lineTexts[next]->FUN_004b3f10();
+		int length = m_lineTexts[next]->GetNumChars();
 		m_wait = (float) length * m_baseSpeed;
 		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0x10, m_baseSpeed / m_speed);
 		m_last = next;

@@ -224,7 +224,7 @@ void cGameManager::InitialiseObject()
 		m_unk0x74 = new cLocalisationStringsManager;
 		m_unk0x74->Initialise(g_unk0x55dfe0, g_unk0x53e3c4[0], 9);
 		m_unk0x74->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
-		g_overlayManager.FUN_004b3880((int) m_unk0x74);
+		g_overlayManager.RegisterLocalisationManager((int) m_unk0x74);
 		SetDefaultPlayerNames();
 		m_unk0xcc = (cGmObj0xcc*) new cLegoFontManager;
 		FUN_inline_GmEmpty(m_unk0xcc);
@@ -490,7 +490,7 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0x74) {
-		g_overlayManager.FUN_004b3890((int) m_unk0x74);
+		g_overlayManager.UnregisterLocalisationManager((int) m_unk0x74);
 		m_unk0x74->Destroy();
 		FUN_inline_GmDelete(m_unk0x74);
 		m_unk0x74 = 0;

@@ -90,11 +90,11 @@ struct cCinematicOperator {
 
 	void FUN_0045c920();
 	void FUN_0045c990();
-	void FUN_0045c9e0();
+	void InitShotPathObject();
 	void InitializeShot();
-	int FUN_0045cab0(float p_dt);
+	int UpdateShot(float p_dt);
 	// The manager passes its argument through unchanged (the same dword).
-	int FUN_0045cab0(int p_arg) { return FUN_0045cab0(*(float*) &p_arg); }
+	int UpdateShot(int p_arg) { return UpdateShot(*(float*) &p_arg); }
 	int TimeCondition(float p_dt);
 	void SetZoom(float p_dist);
 	float FUN_0045cbe0(float p_unused);
@@ -115,12 +115,12 @@ struct cCinematicOperator {
 	int FUN_0045d270(float p_dt);
 	int UpdateShotPathObject(float p_dt);
 	int UpdateShotPathPath(float p_dt);
-	float FUN_0045d460(cCineTarget* p_target);
+	float GetBoundingRadius(cCineTarget* p_target);
 	void UpdateCamTargetPosition(float p_dt);
-	void FUN_0045d5c0();
+	void InitializeCamTargetPosition();
 	void GetObjectBoundCameraPosition(Vector* p_out, float p_dt);
 	void DoFirstPersonView();
-	int FUN_0045da90(const Vector* p_pos);
+	int ObjectStaticRayCast(const Vector* p_pos);
 	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
 
 	int m_unk0x00;                // 0x00 mode

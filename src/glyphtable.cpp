@@ -106,7 +106,7 @@ void cSpecialCharManager::Initialise()
 	for (i = 0; i < 2; i++) {
 		SetPlayerName(gpGameData->m_controls.m_names[i].m_chars, i);
 	}
-	g_overlayManager.FUN_004b38b0((int) this);
+	g_overlayManager.RegisterSpecialCharManager((int) this);
 }
 
 // FUNCTION: LEGORACERS2 0x433640

@@ -122,10 +122,10 @@ public:
 	void InitialiseObject();      // clear the lists
 	void ShutDownObject();      // shut down every volume
 
-	void FUN_004b5510(cKillSphere* p_sphere);  // add
-	void FUN_004b5540(cKillBox* p_box);        // add
-	void FUN_004b5570(cKillSphere* p_sphere);  // remove
-	void FUN_004b5590(cKillBox* p_box);        // remove
+	void AddSphere(cKillSphere* p_sphere);  // add
+	void AddBox(cKillBox* p_box);        // add
+	void RemoveSphere(cKillSphere* p_sphere);  // remove
+	void RemoveBox(cKillBox* p_box);        // remove
 	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
@@ -298,7 +298,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();                                       // 0x4b6060: copy the description, clear the tables
-	void FUN_004b60c0(cAISection* p_section);                  // register a section
+	void RegisterAISection(cAISection* p_section);                  // register a section
 	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
 	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
 	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
