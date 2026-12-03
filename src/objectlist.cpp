@@ -398,7 +398,7 @@ void cObjectList::ReInitialiseAllObjects()
 
 	ReallocList(0);
 	EnsureHeirarchyOrder();
-	pCollisionSystem->VTable0x18();
+	pCollisionSystem->ClearAll();
 	ResetPhysicsValues();
 
 	for (i = 0; i < g_objectCount; i++) {

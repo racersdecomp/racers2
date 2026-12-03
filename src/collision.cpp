@@ -9,7 +9,7 @@
 // methods, then slots 1, 2, 3 and 7.
 
 // FUNCTION: LEGORACERS2 0x4f4c50
-void ciCollisionSystem::VTable0x18()
+void ciCollisionSystem::ClearAll()
 {
 	scNodePtr* node = pPartitioner->m_unk0x08->m_head;
 	while (node) {
@@ -20,7 +20,7 @@ void ciCollisionSystem::VTable0x18()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4c80
-void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
 		p_body->FUN_004d8300(p_a, (const Vector*) p_b, p_c);
@@ -28,7 +28,7 @@ void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, i
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ca0
-void ciCollisionSystem::VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
 		p_body->FUN_004d7ff0((const Vector*) p_a, (const Matrix*) p_b, &p_c);
@@ -108,7 +108,7 @@ int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0** p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int ciCollisionSystem::VTable0x04(scCollisionManager** p_out)
+int ciCollisionSystem::FindCollision(scCollisionManager** p_out)
 {
 	pPartitioner->Intersect();
 	*p_out = pCollisionManager;
@@ -116,13 +116,13 @@ int ciCollisionSystem::VTable0x04(scCollisionManager** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70
-int ciCollisionSystem::VTable0x08(Vector* p_centre, float p_radius, int p_a)
+int ciCollisionSystem::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
 {
 	return pPartitioner->GetClosestMobiles(p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
-int ciCollisionSystem::VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result)
+int ciCollisionSystem::RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result)
 {
 	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }

@@ -470,7 +470,7 @@ int cWeaponNemesis::VTable0x24()
 		}
 	}
 	Vector* centre = &m_unk0x198;
-	int count = pCollisionSystem->VTable0x08(centre, g_unk0x533830, (int) g_unk0x575698);
+	int count = pCollisionSystem->GetClosestMobiles(centre, g_unk0x533830, (int) g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
 		int left = count;

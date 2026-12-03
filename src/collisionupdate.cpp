@@ -181,7 +181,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 		return 0;
 	}
 
-	int count = sys->VTable0x04(p_out);
+	int count = sys->FindCollision(p_out);
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	sContact* c;

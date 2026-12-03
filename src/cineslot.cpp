@@ -618,7 +618,7 @@ int cCinematicOperator::FUN_0045da90(const Vector* p_pos)
 	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
 	ciCollisionSystem* collision = pCollisionSystem;
-	if (collision->VTable0x0c(const_cast<Vector*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
+	if (collision->RayIntersect(const_cast<Vector*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}
 	return 0;

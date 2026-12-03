@@ -35,12 +35,12 @@ struct sUnk0x4f4eb0 {
 class cUnk0x535fc0 {
 public:
 	virtual ~cUnk0x535fc0() {} // 0x4b96d0 (scalar deleting destructor)
-	virtual int VTable0x04(scCollisionManager** p_out) = 0;
-	virtual int VTable0x08(Vector* p_centre, float p_radius, int p_a) = 0;
-	virtual int VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result) = 0;
-	virtual void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
-	virtual void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
-	virtual void VTable0x18() = 0;
+	virtual int FindCollision(scCollisionManager** p_out) = 0;
+	virtual int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a) = 0;
+	virtual int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result) = 0;
+	virtual void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
+	virtual void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
+	virtual void ClearAll() = 0;
 	virtual float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon) = 0;
 
 	int m_unk0x04; // 0x04
@@ -50,9 +50,9 @@ public:
 // SIZE 0x08
 class ciCollisionSystem : public cUnk0x535fc0 {
 public:
-	void VTable0x18();
-	void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c);
-	void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c);
+	void ClearAll();
+	void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c);
+	void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
 	cCollisionObject* AddInternal(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
@@ -60,9 +60,9 @@ public:
 	void DisableObjectInternal(cCollisionObject* p_body);
 	void FUN_004f4e00(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
-	int VTable0x04(scCollisionManager** p_out);
-	int VTable0x08(Vector* p_centre, float p_radius, int p_a);
-	int VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
+	int FindCollision(scCollisionManager** p_out);
+	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
+	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
 	float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
 	void GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
 
