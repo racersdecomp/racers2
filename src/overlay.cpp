@@ -414,7 +414,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			if ((text->m_flags & 2) && text->m_text[0]) {
-				text->VTable0x08(&state);
+				text->Render(&state);
 			}
 		}
 	}
@@ -645,7 +645,7 @@ void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 		m_desc.m_flags = (m_desc.m_flags & ~3) | p_align;
 	}
 
-	float width = VTable0x00();
+	float width = CalcStringWidth();
 	m_width = width;
 	if (m_desc.m_flags & 1) {
 		m_desc.m_x -= width * 0.5f;
@@ -699,7 +699,7 @@ void cTextString::SetScale(float p_scale)
 		m_desc.m_flags |= 8;
 	}
 
-	m_width = VTable0x00();
+	m_width = CalcStringWidth();
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ea0
@@ -790,7 +790,7 @@ struct sTextGlyphQuad {
 // positions) come from g_unk0x679b74. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
 // FUNCTION: LEGORACERS2 0x4b3fd0
-void cTextString::VTable0x08(sOverlayRenderState* p_state)
+void cTextString::Render(sOverlayRenderState* p_state)
 {
 	sTextGlyphQuad quad;
 	cFont* font = m_desc.m_font;
@@ -954,7 +954,7 @@ void cTextString::VTable0x04(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4b44e0
-float cTextString::VTable0x00()
+float cTextString::CalcStringWidth()
 {
 	const wchar_t* text = m_text;
 	cSpecialCharManager* glyphs = g_unk0x679b74;
