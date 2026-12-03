@@ -36,7 +36,7 @@ void cCollisionSFXManager::InitialiseObject()
 			sFileName file(path);
 			String24 sample(name);
 			sSoundDesc desc(sample, file, m_name);
-			sound->VTable0x34(&desc, this, 0);
+			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);
 			m_voices[i] = sound->VTable0x44(this, &voiceName);

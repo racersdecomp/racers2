@@ -79,9 +79,9 @@ void cWeaponShockwave::InitialiseObject()
 		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
 		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
 		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
-		sm->VTable0x34((sSoundDesc*) &SFXCharge, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXFire, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXRumble, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXCharge, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXFire, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXRumble, this, 0);
 		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
 		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);

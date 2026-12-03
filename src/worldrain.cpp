@@ -355,7 +355,7 @@ void cWorldRain::Initialise()
 	sSoundDesc* descs = &thunderDescs.m_a;
 	String24* names = &s_nameTable.m_a;
 	for (i = 0; i < 3; i++) {
-		sound->VTable0x34(&descs[i], (cObject*) (void*) this, 0);
+		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
 		m_sounds[i] = voice;
 		voice->VTable0x08(0x100);

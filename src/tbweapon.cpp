@@ -179,9 +179,9 @@ void cWeaponThunderBall::InitialiseObject()
 		static sInitSoundEffect fireDesc(m_name, fireName, fireFile);
 		static sInitSoundEffect dropDesc(m_name, dropName, dropFile);
 		static sInitSoundEffect chargeDesc(m_name, chargeName, chargeFile);
-		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &dropDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &fireDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &dropDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &chargeDesc, this, 0);
 		m_fire = sm->VTable0x44(this, &fireName);
 		m_fire->VTable0x18(1.0f, 1.0f);
 		m_fire->VTable0x1c(1.0f);

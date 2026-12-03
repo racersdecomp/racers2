@@ -472,7 +472,7 @@ void cPS2SoundInterface::FUN_004af980()
 }
 
 // FUNCTION: LEGORACERS2 0x4aff40
-void cPS2SoundInterface::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unused)
+void cPS2SoundInterface::SfxAddSound(sSoundDesc* p_desc, cObject* p_owner, int p_unused)
 {
 	cSoundVoice* voice = FUN_004b0320();
 	if (!voice) {

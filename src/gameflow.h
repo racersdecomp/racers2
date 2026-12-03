@@ -638,7 +638,7 @@ public:
 	int VTable0x18(float p_time); // slot 6: the per frame update
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x427060
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void LoadSounds(int p_a);
 	void RemoveSounds();

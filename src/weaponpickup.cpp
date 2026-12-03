@@ -83,7 +83,7 @@ void cWeaponPickup::InitialiseObject()
 		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sSoundDesc desc(s_name, s_file, m_name);
-		sound->VTable0x34(&desc, this, zero);
+		sound->SfxAddSound(&desc, this, zero);
 		m_sound = sound->VTable0x44(this, &s_name);
 		m_sound->VTable0x18(1.0f, 1.0f);
 		m_sound->VTable0x1c(1.0f);

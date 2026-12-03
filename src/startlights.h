@@ -106,7 +106,7 @@ public:
 	void ShutDownObject();        // 0x40f790
 	void Render();        // vtable+0x30 (0x410330)
 	// FUNCTION: LEGORACERS2 0x40f390
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
@@ -154,7 +154,7 @@ public:
 	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_004107b0();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)

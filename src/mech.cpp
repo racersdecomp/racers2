@@ -345,12 +345,12 @@ void cLegoMechRacer::SetupFootsteps()
 	static sSoundDesc BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sSoundDesc BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
 	static sSoundDesc BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	sound->VTable0x34(&BlueSound1, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound2, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound3, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound4, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound5, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound6, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound1, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound2, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound3, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound4, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound5, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound6, m_unk0x1f4, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &String24("Thud"));
 	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &String24("Piston"));
 	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel"));

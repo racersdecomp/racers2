@@ -447,7 +447,7 @@ void cHUD::InitialiseObject()
 	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
 	static sSoundDesc s_desc(sample, s_file, m_name, 0);
 
-	sound->VTable0x34(&s_desc, this, 0);
+	sound->SfxAddSound(&s_desc, this, 0);
 	m_unk0x1fc = sound->VTable0x44(this, &sample);
 }
 

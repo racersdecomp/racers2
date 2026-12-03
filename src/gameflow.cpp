@@ -350,7 +350,7 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 			sFileName file(g_unk0x53ed54[i]);
 			sGfSoundDesc desc(m_name, g_secSounds[i], file);
 			desc.m_unk0x114 = 1;
-			sound->VTable0x34((sSoundDesc*) &desc, this, 0);
+			sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
 			m_unk0x154[i] = sound->VTable0x44(this, &g_secSounds[i]);
 		}
 	}
