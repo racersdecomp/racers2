@@ -117,13 +117,13 @@ void cWeaponStealth::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponStealth::VTable0x58(int p_a)
+void cWeaponStealth::ActivateWeapon(int p_a)
 {
-	cWeapon::VTable0x58(p_a);
+	cWeapon::ActivateWeapon(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x48e030
-void cWeaponStealth::VTable0x5c()
+void cWeaponStealth::UseWeapon()
 {
 	m_unk0x184 = 5;
 	m_unk0x188 = 0;
@@ -138,7 +138,7 @@ void cWeaponStealth::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x48e090
-void cWeaponStealth::VTable0x60()
+void cWeaponStealth::DeactivateWeapon()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -149,7 +149,7 @@ void cWeaponStealth::VTable0x60()
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	if (m_unk0x190) {
 		m_unk0x190->m_unk0x70 = 0;
 		m_unk0x190->m_unk0x80 = 1;
@@ -172,7 +172,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 			p_time = FUN_0048e360(m_unk0x19c, m_unk0x1a0, m_unk0x194 * g_unk0x5766d8);
 			if (m_unk0x194 > g_unk0x533d60[0].m_value) {
 				p_time = 0;
-				VTable0x60();
+				DeactivateWeapon();
 				if (m_unk0x1a4) {
 					m_unk0x1a4->StealWeaponFinish((int) m_unk0x190);
 				}

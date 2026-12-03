@@ -238,9 +238,9 @@ struct sTbColor {
 };
 
 // FUNCTION: LEGORACERS2 0x48f060
-void cWeaponThunderBall::VTable0x58(int p_a)
+void cWeaponThunderBall::ActivateWeapon(int p_a)
 {
-	cWeapon::VTable0x58(p_a);
+	cWeapon::ActivateWeapon(p_a);
 	m_radius = 2.0f;
 	*(unsigned int*) &m_blastColor0 = *(unsigned int*) &sTbColor(0xff, 0x80, 0x80, 0x80);
 	*(unsigned int*) &m_blastColor1 = *(unsigned int*) &sTbColor(0xff, 0x10, 0x10, 0x80);
@@ -249,7 +249,7 @@ void cWeaponThunderBall::VTable0x58(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x48f0d0
-void cWeaponThunderBall::VTable0x5c()
+void cWeaponThunderBall::UseWeapon()
 {
 	int& state = m_unk0x184; // match-only (Q6)
 	state = 5;
@@ -279,7 +279,7 @@ void cWeaponThunderBall::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x48f190
-void cWeaponThunderBall::VTable0x60()
+void cWeaponThunderBall::DeactivateWeapon()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -287,7 +287,7 @@ void cWeaponThunderBall::VTable0x60()
 			m_flags |= 0x2000000;
 		}
 	}
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	m_state = 0;
 }
 
@@ -356,7 +356,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			m_radiusSpeed = speed * g_unk0x533f40;
 		}
 		if (m_radius > 50.0f) {
-			VTable0x60();
+			DeactivateWeapon();
 		}
 		m_fade = 1.0f - m_radius * 0.02f;
 		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));

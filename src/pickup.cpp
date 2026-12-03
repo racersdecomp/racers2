@@ -75,7 +75,7 @@ int cLegoWeapon::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4814b0
-void cLegoWeapon::VTable0x58(int p_a)
+void cLegoWeapon::ActivateWeapon(int p_a)
 {
 	m_state = 2;
 	m_timer = g_unk0x533498;
@@ -93,7 +93,7 @@ void cLegoWeapon::FUN_004814f0()
 }
 
 // FUNCTION: LEGORACERS2 0x481500
-void cLegoWeapon::VTable0x60()
+void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
 	g_unk0x5544a4->FUN_004901b0((cPickupItem*) this, (int) m_unk0x190);

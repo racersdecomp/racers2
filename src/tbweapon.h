@@ -205,9 +205,9 @@ public:
 	static const int m_NumVectors;
 	static const float m_GV_UDelta;
 	static const float m_GV_VDelta;
-	virtual void VTable0x58(int p_a);  // 0x48f060
-	virtual void VTable0x5c();      // 0x48f0d0
-	virtual void VTable0x60();      // 0x48f190
+	virtual void ActivateWeapon(int p_a);  // 0x48f060
+	virtual void UseWeapon();      // 0x48f0d0
+	virtual void DeactivateWeapon();      // 0x48f190
 
 	int FUN_0048f710(int p_state, int p_value);
 	void GenerateVertices(float p_radius, int p_mode);

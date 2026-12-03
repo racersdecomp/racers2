@@ -98,8 +98,8 @@ public:
 		total += m_GrowTime;
 		return total;
 	}
-	void VTable0x5c();
-	void VTable0x60();
+	void UseWeapon();
+	void DeactivateWeapon();
 
 	// The phase lengths (PS2 class statics, .rodata, in this order; the car AI reads m_ReleaseTime).
 	static const float m_GrowTime;    // 0x533834

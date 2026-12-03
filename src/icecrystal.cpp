@@ -175,12 +175,12 @@ void cWeaponIcespikes::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
-void cWeaponIcespikes::VTable0x5c()
+void cWeaponIcespikes::UseWeapon()
 {
 	m_unk0x184 = 4;
 
 	if (!DropASpike()) {
-		VTable0x60();
+		DeactivateWeapon();
 		return;
 	}
 
@@ -203,9 +203,9 @@ void cWeaponIcespikes::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x486030
-void cWeaponIcespikes::VTable0x60()
+void cWeaponIcespikes::DeactivateWeapon()
 {
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
@@ -300,7 +300,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			m_unk0x9d8 = (1.0f - frac) * g_unk0x53374c;
 
 			if (time > g_unk0x533744) {
-				VTable0x60();
+				DeactivateWeapon();
 			}
 			break;
 		}
@@ -315,7 +315,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			}
 
 			if (time > g_unk0x533748) {
-				VTable0x60();
+				DeactivateWeapon();
 			}
 
 			float fade = 2.0f - (2.0f / g_unk0x533744) * m_unk0x18c;
@@ -514,9 +514,9 @@ int cWeaponIcespikes::VTable0x20()
 
 // Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponIcespikes::VTable0x58(int p_a)
+void cWeaponIcespikes::ActivateWeapon(int p_a)
 {
-	cLegoWeapon::VTable0x58(p_a);
+	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;
 }
 

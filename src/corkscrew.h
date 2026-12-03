@@ -137,9 +137,9 @@ public:
 
 	static const float m_CorkBuildTime; // PS2 names
 	static const float m_CorkFireTime;
-	virtual void VTable0x58(int p_owner); // 0x4846c0: take the kart (a cWeaponOwner*)
-	virtual void VTable0x5c();       // 0x484750
-	virtual void VTable0x60();       // 0x484960
+	virtual void ActivateWeapon(int p_owner); // 0x4846c0: take the kart (a cWeaponOwner*)
+	virtual void UseWeapon();       // 0x484750
+	virtual void DeactivateWeapon();       // 0x484960
 
 	void AddFurrow(Vector* p_pos, int p_flag);
 	void StopFurrow();

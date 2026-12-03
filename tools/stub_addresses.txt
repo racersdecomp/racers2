@@ -15,7 +15,7 @@ cMarsBonusGame::LoadTextures() -  # Slot 0x60 of cMarsBonusGame is cCarCrazeBonu
 cCinematicGameInterfaceLR2::VTable0x04() -  # Slots 1 and 2 of cCinematicGameInterfaceLR2 are the shared empty function 0x479030.
 cController::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as cSecondaryEffectsManager::Render (secondaryfxmanager.cpp); these copies are folded into it in the original.
 cHudWidget::cHudWidget(int) 0x4196f0
-cWeaponIcespikes::VTable0x58(int) -  # 0x488b00 is cWeaponOilslick::VTable0x58 (oilslick.cpp).
+cWeaponIcespikes::ActivateWeapon(int) -  # 0x488b00 is cWeaponOilslick::ActivateWeapon (oilslick.cpp).
 cInputManager::VTable0x04() 0x4aed30
 cLegoRacer2Application::SetDisplayMode(const sDisplayMode*, int) 0x49b5a0
 cLegoRacer2Application::VTable0x00() 0x49b5d0

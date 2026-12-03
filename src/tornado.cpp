@@ -249,7 +249,7 @@ void cWeaponNemesis::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x487730
-void cWeaponNemesis::VTable0x5c()
+void cWeaponNemesis::UseWeapon()
 {
 	m_unk0x184 = 5;
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
@@ -287,7 +287,7 @@ void cWeaponNemesis::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x487860
-void cWeaponNemesis::VTable0x60()
+void cWeaponNemesis::DeactivateWeapon()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -298,7 +298,7 @@ void cWeaponNemesis::VTable0x60()
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	m_unk0x459c->VTable0x38();
 }
 
@@ -392,7 +392,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 			m_unk0x194 = p_time + m_unk0x194;
 			m_unk0x1a4 = m_unk0x1a4 - p_time * m_unk0x1a8;
 			if (m_unk0x194 > m_FadeTime) {
-				VTable0x60();
+				DeactivateWeapon();
 			}
 			break;
 		default:

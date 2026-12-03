@@ -220,9 +220,9 @@ void cWeaponBloodhound::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x482180
-void cWeaponBloodhound::VTable0x58(int p_a)
+void cWeaponBloodhound::ActivateWeapon(int p_a)
 {
-	cWeapon::VTable0x58(p_a);
+	cWeapon::ActivateWeapon(p_a);
 	BhField<int>(this, 0xf4) = BhField<int>(m_unk0x190, 0x60);
 	m_unk0x4cc = 0;
 	m_unk0x188 = 1;
@@ -241,7 +241,7 @@ static inline float FUN_inline_BhLen(const Vector& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x4821d0
-void cWeaponBloodhound::VTable0x5c()
+void cWeaponBloodhound::UseWeapon()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
@@ -280,7 +280,7 @@ void cWeaponBloodhound::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x482380
-void cWeaponBloodhound::VTable0x60()
+void cWeaponBloodhound::DeactivateWeapon()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -297,7 +297,7 @@ void cWeaponBloodhound::VTable0x60()
 		m_unk0x1e8 = -1;
 	}
 	m_unk0x4cc = 0;
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 }
 
 // FUNCTION: LEGORACERS2 0x482400
@@ -382,7 +382,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 	case 5:
 		((cBhEffects*) g_unk0x55449c->m_unk0x64)->Initiate(&m_pos, 1.5f, 3);
 		m_unk0x4ec->VTable0x34();
-		VTable0x60();
+		DeactivateWeapon();
 	}
 	cRandom* rnd = GetRandomWrapper();
 	float rand = rnd->m_float1.FUN_inline_Next();

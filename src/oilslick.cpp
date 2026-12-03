@@ -70,14 +70,14 @@ void cWeaponOilslick::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponOilslick::VTable0x58(int p_a)
+void cWeaponOilslick::ActivateWeapon(int p_a)
 {
-	cLegoWeapon::VTable0x58(p_a);
+	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x488b20
-void cWeaponOilslick::VTable0x5c()
+void cWeaponOilslick::UseWeapon()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
@@ -86,14 +86,14 @@ void cWeaponOilslick::VTable0x5c()
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
 
 	if (!FUN_00488d90()) {
-		VTable0x60();
+		DeactivateWeapon();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x488b70
-void cWeaponOilslick::VTable0x60()
+void cWeaponOilslick::DeactivateWeapon()
 {
-	cLegoWeapon::VTable0x60();
+	cLegoWeapon::DeactivateWeapon();
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
@@ -130,7 +130,7 @@ int cWeaponOilslick::VTable0x18(float p_dt)
 				col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(p_dt);
 				FUN_inline_SetQuadColour(&m_quad, col);
 				if (m_timer >= k_unk0x533910) {
-					VTable0x60();
+					DeactivateWeapon();
 				}
 			}
 			break;

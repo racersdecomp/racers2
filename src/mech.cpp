@@ -323,7 +323,7 @@ void cMechBody::ProcessMessage(const String24* p_name, void* p_data)
 
 		if (p_name->FUN_inline_Equals(&g_hitBySlizer)) {
 			m_unk0x2a4->HitRacerWithWeapon(5, 0.0f, 0);
-			((cLegoWeapon*) p_data)->VTable0x60();
+			((cLegoWeapon*) p_data)->DeactivateWeapon();
 		}
 
 		if (p_name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {

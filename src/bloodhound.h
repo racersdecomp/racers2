@@ -123,9 +123,9 @@ public:
 	float VTable0x54() { return m_LaunchTime; }
 
 	static const float m_LaunchTime; // PS2 name
-	void VTable0x58(int p_a);
-	void VTable0x5c();
-	void VTable0x60();
+	void ActivateWeapon(int p_a);
+	void UseWeapon();
+	void DeactivateWeapon();
 	int VTable0x64(int* p_out);
 
 	void CheckForTargettingChange(int p_direction);

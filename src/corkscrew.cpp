@@ -265,9 +265,9 @@ void cWeaponCorkScrew::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
-void cWeaponCorkScrew::VTable0x58(int p_owner)
+void cWeaponCorkScrew::ActivateWeapon(int p_owner)
 {
-	cWeapon::VTable0x58(p_owner);
+	cWeapon::ActivateWeapon(p_owner);
 	int owner = m_unk0x190->m_unk0x60;
 	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
 	int* slot = &CS_I32(0xf4);
@@ -290,7 +290,7 @@ void cWeaponCorkScrew::VTable0x58(int p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x484750
-void cWeaponCorkScrew::VTable0x5c()
+void cWeaponCorkScrew::UseWeapon()
 {
 	m_unk0x184 = 4;
 	m_unk0x19c = 0.0f;
@@ -339,7 +339,7 @@ void cWeaponCorkScrew::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x484960
-void cWeaponCorkScrew::VTable0x60()
+void cWeaponCorkScrew::DeactivateWeapon()
 {
 	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
@@ -384,7 +384,7 @@ void cWeaponCorkScrew::VTable0x60()
 		*sensorFlags |= 2;
 	}
 
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	m_unk0x5ac[1]->VTable0x38();
 	m_unk0x5ac[3]->VTable0x38();
 	m_unk0x1a0 = 0;
@@ -530,7 +530,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			StopFurrow();
-			VTable0x60();
+			DeactivateWeapon();
 			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
 

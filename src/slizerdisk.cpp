@@ -172,9 +172,9 @@ void cWeaponSlizer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48baa0
-void cWeaponSlizer::VTable0x58(int p_a)
+void cWeaponSlizer::ActivateWeapon(int p_a)
 {
-	cWeapon::VTable0x58(p_a);
+	cWeapon::ActivateWeapon(p_a);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
 	InitTrailParticles();
@@ -182,7 +182,7 @@ void cWeaponSlizer::VTable0x58(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x48bae0
-void cWeaponSlizer::VTable0x5c()
+void cWeaponSlizer::UseWeapon()
 {
 	m_unk0x184 = 5;
 	m_unk0x194 = 0;
@@ -323,7 +323,7 @@ float cWeaponSlizer::GetLaunchRotation()
 }
 
 // FUNCTION: LEGORACERS2 0x48bf10
-void cWeaponSlizer::VTable0x60()
+void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
@@ -357,7 +357,7 @@ void cWeaponSlizer::VTable0x60()
 	}
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	FreeTrailParticles();
 	m_unk0x2cac->VTable0x38();
 }
@@ -418,7 +418,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (m_unk0x194f > g_unk0x533bdc) {
-			VTable0x60();
+			DeactivateWeapon();
 		}
 		cObject* kart = (cObject*) m_unk0x190->m_unk0x1e8;
 		Vector* kartPos = ((cMobilePhysics*) ((char*) kart + 0x58))->GetPos();
@@ -427,7 +427,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		d -= *kartPos;
 		float distSq = d.FUN_inline_LengthSqZyx();
 		if (distSq > 1000000.0f) {
-			VTable0x60();
+			DeactivateWeapon();
 		}
 		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
 		m_unk0x1bc = g_unk0x533bd4 - (g_unk0x576488 * g_unk0x576358) * t;
@@ -550,7 +550,7 @@ void cWeaponSlizer::Body0x3c(int p_a, int p_b)
 	}
 	if (m_unk0x184 == 4) {
 		if (++m_unk0x1d8 == 0x32) {
-			VTable0x60();
+			DeactivateWeapon();
 		} else {
 			m_unk0x2cb0->VTable0x34();
 		}

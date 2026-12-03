@@ -118,9 +118,9 @@ public:
 	void Render();
 	// FUNCTION: LEGORACERS2 0x48b8c0
 	int VTable0x50() { return sizeof(cWeaponSlizer); }
-	void VTable0x58(int p_a);
-	void VTable0x5c();
-	void VTable0x60();
+	void ActivateWeapon(int p_a);
+	void UseWeapon();
+	void DeactivateWeapon();
 
 	float GetLaunchRotation();
 	void Launch();            // launch the disk

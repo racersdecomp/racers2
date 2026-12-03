@@ -27,9 +27,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x48db80
 	int VTable0x50() { return sizeof(cWeaponStealth); }
 	float VTable0x54();
-	void VTable0x58(int p_a);
-	void VTable0x5c();
-	void VTable0x60();
+	void ActivateWeapon(int p_a);
+	void UseWeapon();
+	void DeactivateWeapon();
 
 	void ProcessMessage(const String24* p_event, void* p_data);
 	float FUN_0048e360(float p_a, float p_b, float p_t);

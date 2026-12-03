@@ -169,9 +169,9 @@ public:
 		r += m_ShockBuildTime;
 		return r;
 	}
-	virtual void VTable0x58(int p_a);  // 0x48e020 (stealth's copy, folded)
-	virtual void VTable0x5c();     // 0x48a260
-	virtual void VTable0x60();     // 0x48a2b0
+	virtual void ActivateWeapon(int p_a);  // 0x48e020 (stealth's copy, folded)
+	virtual void UseWeapon();     // 0x48a260
+	virtual void DeactivateWeapon();     // 0x48a2b0
 
 	void FUN_0048a730();           // tell the other karts
 	float CalculateRingColour(float p_a); // ring colour for a radius (does not use this)

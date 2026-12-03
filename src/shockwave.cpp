@@ -128,7 +128,7 @@ void cWeaponShockwave::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48a260
-void cWeaponShockwave::VTable0x5c()
+void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
@@ -141,7 +141,7 @@ void cWeaponShockwave::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x48a2b0
-void cWeaponShockwave::VTable0x60()
+void cWeaponShockwave::DeactivateWeapon()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -150,7 +150,7 @@ void cWeaponShockwave::VTable0x60()
 		}
 	}
 
-	cWeapon::VTable0x60();
+	cWeapon::DeactivateWeapon();
 	m_sparks.VTable0x10();
 }
 
@@ -241,7 +241,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 
 			m_unk0x6a4 = p_time + m_unk0x6a4;
 			if (m_unk0x6a4 >= m_ShockFireTime) {
-				VTable0x60();
+				DeactivateWeapon();
 				break;
 			}
 
@@ -697,7 +697,7 @@ void cShockwaveParticles::VTable0x10()
 
 // Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponShockwave::VTable0x58(int p_a)
+void cWeaponShockwave::ActivateWeapon(int p_a)
 {
-	cWeapon::VTable0x58(p_a);
+	cWeapon::ActivateWeapon(p_a);
 }
