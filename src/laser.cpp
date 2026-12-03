@@ -101,7 +101,7 @@ void cLaserEffect::InitialiseObject()
 			sLaserRing ringB;
 			ringA.Build(&centreA, &m_dir, m_unk0xb4);
 			ringB.Build(&centreB, &m_dir, m_unk0xb4);
-			m_bolts[i].FUN_00478890(ringA.m_pts, ringB.m_pts, &m_color);
+			m_bolts[i].Build(ringA.m_pts, ringB.m_pts, &m_color);
 		}
 
 		if (m_unk0xac == 0) {
@@ -144,7 +144,7 @@ int cLaserEffect::VTable0x18(float p_time)
 		}
 		cQuadRing* bolt = m_bolts;
 		for (int i = 0; i < m_count; i++, bolt++) {
-			bolt->FUN_004787b0(intensity);
+			bolt->SetAlpha(intensity);
 		}
 	}
 	else {
@@ -161,7 +161,7 @@ int cLaserEffect::VTable0x18(float p_time)
 			if (intensity < 0) {
 				intensity = m_count - 1;
 			}
-			m_bolts[intensity].FUN_004787b0(alpha);
+			m_bolts[intensity].SetAlpha(alpha);
 			alpha -= m_unk0xac;
 			if (alpha < 15) {
 				alpha = 15;
@@ -181,7 +181,7 @@ void cLaserEffect::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4787b0
-void cQuadRing::FUN_004787b0(unsigned char p_alpha)
+void cQuadRing::SetAlpha(unsigned char p_alpha)
 {
 	for (int i = 0; i < 8; i++) {
 		Quad(i)->m_verts[0].m_color.m_a = p_alpha;
@@ -206,7 +206,7 @@ void cQuadRing::Render()
 sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void cQuadRing::FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
+void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
 {
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {

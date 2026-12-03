@@ -503,7 +503,7 @@ void cCarBuilderManager::DestroyWheelModels()
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0
-int cCarBuilderManager::FUN_00467ea0(int p_index)
+int cCarBuilderManager::GetStoredWheelModel(int p_index)
 {
 	return (int) m_wheelModels[p_index];
 }
@@ -512,7 +512,7 @@ extern int g_unk0x53ee34[];
 extern int g_unk0x53ee48[];
 
 // FUNCTION: LEGORACERS2 0x467eb0
-void cCarBuilderManager::FUN_00467eb0()
+void cCarBuilderManager::LoadPreBuiltCars()
 {
 	m_countA = 0;
 	m_countB = 0;
@@ -592,7 +592,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
-	FUN_00467eb0();
+	LoadPreBuiltCars();
 
 	int limit = m_countA + 8;
 	int numTotal = m_countB + m_countA;

@@ -34,7 +34,7 @@ struct sSkidUV {
 // One quad as uploaded to the vertex buffer.
 // SIZE 0x64
 struct sSkidQuad {
-	int FUN_00479bc0(cRenderGroup* p_mesh); // PS2 SetQuad(cRenderGroup*)
+	int SetQuad(cRenderGroup* p_mesh); // PS2 SetQuad(cRenderGroup*)
 
 	int m_id;               // 0x00 first vertex index
 	Vector m_pos[4];         // 0x04
@@ -145,7 +145,7 @@ public:
 
 	void Reset(); // after the effects manager's init (not decompiled)
 
-	int FUN_0047a770();
+	int GetNewQuadIndex();
 	int FUN_0047a780(int p_a, int p_b, int p_c, int p_d);
 	int FUN_0047a810();
 	void AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color);

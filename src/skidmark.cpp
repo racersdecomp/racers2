@@ -6,7 +6,7 @@
 // Static initialiser: 0x479bb0 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x479bc0
-int sSkidQuad::FUN_00479bc0(cRenderGroup* p_mesh)
+int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 {
 	Vector edge = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
 	if (edge.FUN_inline_LengthSq() < 0.0001f) {
@@ -100,7 +100,7 @@ void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const s
 	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 1;
 	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_index = p_skid->FUN_0047a770();
+	m_index = p_skid->GetNewQuadIndex();
 }
 
 // A texture coordinate pair built in place (the original builds each one in a stack temporary).
@@ -142,7 +142,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		m_a = p_quad->m_pos[2];
 		*(unsigned int*) &m_color = p_quad->m_color[2];
 		m_age = t;
-		m_index = p_skid->FUN_0047a770();
+		m_index = p_skid->GetNewQuadIndex();
 		return 1;
 	}
 	p_quad->m_id = m_index;
@@ -329,7 +329,7 @@ void cEffectSkidmarks::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x47a770
-int cEffectSkidmarks::FUN_0047a770()
+int cEffectSkidmarks::GetNewQuadIndex()
 {
 	return m_mask & m_counter++;
 }
@@ -369,7 +369,7 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vecto
 	sSkidQuad quad;
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
-			if (quad.FUN_00479bc0(m_mesh)) {
+			if (quad.SetQuad(m_mesh)) {
 				int n = FUN_0047a810();
 				m_mesh->FUN_inline_SetNumPrims(n * 2);
 				m_mesh->FUN_inline_SetNumVertices(n << 2);

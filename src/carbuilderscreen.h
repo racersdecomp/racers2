@@ -106,8 +106,8 @@ public:
 	void SetUpMiniFig();
 	void SetUpLights();
 	void DestroyWheelModels();
-	int FUN_00467ea0(int p_index);
-	void FUN_00467eb0();
+	int GetStoredWheelModel(int p_index);
+	void LoadPreBuiltCars();
 	void DestroyPreBuiltCars();
 	void FUN_00467f80(int p_slot);
 	void End();

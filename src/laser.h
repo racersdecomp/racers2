@@ -61,8 +61,8 @@ struct sLaserQuad {
 struct cQuadRing {
 	cQuadRing() {}
 
-	void FUN_004787b0(unsigned char p_alpha);
-	void FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color);
+	void SetAlpha(unsigned char p_alpha);
+	void Build(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color);
 	void Render();
 
 	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)

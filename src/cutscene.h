@@ -193,7 +193,7 @@ public:
 	void Start();
 	void End();
 	void UpdateActors(float p_time);
-	void FUN_0047fe40(int p_slot);
+	void StartSound(int p_slot);
 	void ProcessFastForward(float* p_time);
 	void SetSpeed(float p_speed);
 	void EnterYesNoState();
@@ -202,7 +202,7 @@ public:
 	cObject* GetActorSkeleton(int p_i);
 	int IsRunning();
 	unsigned int FUN_004801e0();
-	int FUN_00480200();
+	int HasValidTriggerObject();
 	void PushEvents(float p_after, float p_delta);
 	void StretchEvents(float p_from, float p_to, float p_new);
 	int FindEventWithTime(float p_time);

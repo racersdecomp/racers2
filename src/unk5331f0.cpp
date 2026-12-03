@@ -233,7 +233,7 @@ void cTriggerManager::SetFFEffectEnabled(int p_active)
 }
 
 // FUNCTION: LEGORACERS2 0x47e7c0
-void cTriggerManager::FUN_0047e7c0(float p_pitch)
+void cTriggerManager::SetFFSoundPitch(float p_pitch)
 {
 	m_voice->VTable0x1c(p_pitch);
 }

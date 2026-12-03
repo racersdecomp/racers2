@@ -16,7 +16,7 @@ cSoundEvent::cSoundEvent(sEventDesc* p_desc) : cEvent(0, p_desc), m_unk0x10(p_de
 // FUNCTION: LEGORACERS2 0x480430
 void cSoundEvent::Execute()
 {
-	m_list->FUN_0047fe40(m_unk0x10);
+	m_list->StartSound(m_unk0x10);
 }
 
 // FUNCTION: LEGORACERS2 0x480440
@@ -228,7 +228,7 @@ void cTextBoxEvent::Initialise()
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
 	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
-	f = FUN_0045fe80((const short*) out) * f;
+	f = mywcslen((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);

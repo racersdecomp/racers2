@@ -128,7 +128,7 @@ public:
 	void ShutDownObject();
 
 	void SetFFEffectEnabled(int p_active);
-	void FUN_0047e7c0(float p_pitch);
+	void SetFFSoundPitch(float p_pitch);
 
 	int m_unk0x58;                  // 0x58
 	void* m_unk0x5c;                // 0x5c

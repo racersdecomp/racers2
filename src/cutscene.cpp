@@ -599,7 +599,7 @@ void cEventList::UpdateActors(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47fe40
-void cEventList::FUN_0047fe40(int p_slot)
+void cEventList::StartSound(int p_slot)
 {
 	m_sounds[p_slot].m_sound->VTable0x34();
 }
@@ -674,7 +674,7 @@ void cEventList::SetSpeed(float p_speed)
 		m_sounds[i].m_sound->VTable0x1c(p_speed);
 	}
 
-	FUN_0047e360()->FUN_0047e7c0(p_speed);
+	FUN_0047e360()->SetFFSoundPitch(p_speed);
 	g_unk0x554490->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
@@ -749,7 +749,7 @@ unsigned int cEventList::FUN_004801e0()
 }
 
 // FUNCTION: LEGORACERS2 0x480200
-int cEventList::FUN_00480200()
+int cEventList::HasValidTriggerObject()
 {
 	return m_unk0x68 != 0;
 }
