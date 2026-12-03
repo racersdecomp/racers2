@@ -436,7 +436,7 @@ public:
 	void InitialiseShield();
 	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
-	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50
+	virtual int GetObjectSize() { return sizeof(*this); } // vtable+0x50
 
 	void PickHead(int p_a);
 	void PickTorso(int p_a, int p_b);

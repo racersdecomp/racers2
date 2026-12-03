@@ -331,7 +331,7 @@ public:
 	void InitialiseObject(); // 0x432ec0: create the HUDs
 	void ShutDownObject(); // 0x433000
 	// FUNCTION: LEGORACERS2 0x432e80
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
 	void FUN_0042d5f0(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)

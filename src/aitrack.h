@@ -93,7 +93,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b6f30
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // register with the supervisor, or build the corner mesh
 	void ShutDownObject();      // unregister / free the mesh

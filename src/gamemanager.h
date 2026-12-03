@@ -273,7 +273,7 @@ public:
 	virtual int VTable0x18(float p_time);    // slot 6: 0x4082a0
 	virtual void ShutDownObject();             // slot 7: 0x407f40
 	// FUNCTION: LEGORACERS2 0x4071c0
-	virtual int VTable0x50() { return 0x9be0; } // slot 20
+	virtual int GetObjectSize() { return 0x9be0; } // slot 20
 
 	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
 
