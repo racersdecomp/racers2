@@ -825,7 +825,8 @@ public:
 	Vector FUN_inline_Offset(const Vector* p_offset)
 	{
 		Vector result;
-		result.m_x = m_pos.m_x + p_offset->m_x;
+		result.m_x = m_pos.m_x;
+		result.m_x += p_offset->m_x;
 		result.m_y = p_offset->m_y + m_pos.m_y;
 		result.m_z = p_offset->m_z + m_pos.m_z;
 		return result;

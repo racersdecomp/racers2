@@ -57,6 +57,11 @@ static inline sUnk0x08* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_id)
 	return FUN_inline_FindLayer0(&p_mesh->m_layers, p_id);
 }
 
+static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
+{
+	p_renderer->m_unk0x7c->VTable0x00(0, p_inst, p_mesh, p_light);
+}
+
 // FUNCTION: LEGORACERS2 0x4a7250
 void cModel::Render(cRenderObject* p_inst)
 {
@@ -98,12 +103,12 @@ void cModel::Render(cRenderObject* p_inst)
 			for (; mesh < end; mesh++, offset++) {
 				pos = inst->FUN_inline_Offset(offset);
 				int light = ((cRenderer*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->GetZOrder(&pos));
-				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
+				FUN_inline_Draw((cRenderer*) gpRenderer, p_inst, mesh, light);
 			}
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
+				FUN_inline_Draw((cRenderer*) gpRenderer, p_inst, mesh, unk);
 			}
 		}
 	}
@@ -113,7 +118,7 @@ void cModel::Render(cRenderObject* p_inst)
 
 		for (; mesh < end; mesh++) {
 			if (((cRenderer*) gpRenderer)->GetMaterial(mesh->m_unk0x04)->m_unk0x48) {
-				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
+				FUN_inline_Draw((cRenderer*) gpRenderer, p_inst, mesh, unk);
 			}
 			else {
 				sUnk0x08* layer = FUN_inline_FindLayerM(mesh, 0);
