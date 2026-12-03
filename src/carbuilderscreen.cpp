@@ -606,11 +606,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	i = 1;
 	do {
 		if (i != 2) {
-			m_menuB.FUN_00461be0(i, p_b);
+			m_menuB.SetCurrList(i, p_b);
 		}
 		i++;
 	} while (i <= 8);
-	m_menuB.FUN_00461be0(0xb, p_b);
+	m_menuB.SetCurrList(0xb, p_b);
 	m_menuA.Show();
 	m_menuB.Show(m_unk0x279c, 1);
 	m_menuB.HideText();

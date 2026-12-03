@@ -128,17 +128,17 @@ public:
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int VTable0x6c() { return m_unk0x2a4; }
 
-	void FUN_00458d70();
+	void UpdateLockedState();
 	void DoWeaponUsage(cAIEntity* p_aux);
 	void UseThunderball(int p_flag);
 	void UseSlizer(int p_flag);
-	void FUN_00458fc0(int p_flag);
+	void UseBloodhound(int p_flag);
 	void UseCorkscrew(int p_flag);
-	void FUN_00459040(int p_flag);
+	void UseStealth(int p_flag);
 	void UseNemesis(int p_flag);
-	void FUN_00459160(int p_flag);
+	void UseShockwave(int p_flag);
 	void StandardProjectileUsage();
-	int FUN_00458680();   // ignores this
+	int IsTrackAIIsCrapAt();   // ignores this
 	void IAmStuckHelpMe();
 	void DoRageUsage();
 	void DoMoveToPoint(float p_time);
@@ -159,7 +159,7 @@ public:
 	float ApproxCollisionPredict(Vector* p_pos, float p_radius) { return ((sAIAgent*) this)->ApproxCollisionPredict(p_pos, p_radius); }
 	int FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
 	void Following(float p_time);
-	void FUN_00459460();
+	void MrHatesHatesYouAll();
 
 	cCarAICar* m_unk0x58;            // 0x58
 	sAIInput m_unk0x5c;                // 0x5c
