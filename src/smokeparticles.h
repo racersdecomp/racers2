@@ -31,8 +31,8 @@ public:
 	void Initialise();        // 0x470110 slot 0: load the texture, no particles
 	int VTable0x04();         // 0x470190 slot 1: update
 	void VTable0x08();        // 0x470390 slot 2: draw (registers VTable0x0c with the renderer)
-	void VTable0x0c(int p_a); // 0x4703b0 slot 3: the renderer's draw callback
-	void VTable0x10();        // 0x470140 slot 4: free the particles and the texture
+	void RenderDirectly(int p_a); // 0x4703b0 slot 3: the renderer's draw callback
+	void Shutdown();        // 0x470140 slot 4: free the particles and the texture
 
 	int StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color); // add a particle
 	void MakeSmokeCloud(Vector* p_center);                                 // ring of 64 particles

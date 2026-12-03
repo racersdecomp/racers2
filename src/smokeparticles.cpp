@@ -54,7 +54,7 @@ void cEffectCarSmoke::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x470140
-void cEffectCarSmoke::VTable0x10()
+void cEffectCarSmoke::Shutdown()
 {
 	cParticle** slot = m_particles;
 	for (int i = m_count; i > 0; i--) {
@@ -144,7 +144,7 @@ void cEffectCarSmoke::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4703b0
-void cEffectCarSmoke::VTable0x0c(int p_a)
+void cEffectCarSmoke::RenderDirectly(int p_a)
 {
 	cParticle** slot = m_particles;
 

@@ -29,7 +29,7 @@ void cEffectFlares::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x476f70
-void cEffectFlares::VTable0x10()
+void cEffectFlares::Shutdown()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {

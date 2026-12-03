@@ -54,7 +54,7 @@ void cEffectDustPuffs::FreeAllParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x470810
-void cEffectDustPuffs::VTable0x10()
+void cEffectDustPuffs::Shutdown()
 {
 	FreeAllParticles();
 	g_unk0x67a318.UnregisterRenderer(this);
@@ -129,7 +129,7 @@ void cEffectDustPuffs::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
-void cEffectDustPuffs::VTable0x0c(int p_a)
+void cEffectDustPuffs::RenderDirectly(int p_a)
 {
 	FUN_inline_EffectView()->VTable0x124(5);
 

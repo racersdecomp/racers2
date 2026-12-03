@@ -71,8 +71,8 @@ public:
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x0c(int p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
-	virtual void VTable0x10() = 0;        // shut down
+	virtual void RenderDirectly(int p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
+	virtual void Shutdown() = 0;        // shut down
 };
 
 // 32-bit particle colour (0xAARRGGBB). profile.h's sColor names the bytes r, g, b, a.

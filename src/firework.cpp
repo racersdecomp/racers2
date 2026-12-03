@@ -114,7 +114,7 @@ void cFireWork::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x474d20
-void cFireWork::VTable0x10()
+void cFireWork::Shutdown()
 {
 	sFireWorkNode** slot = m_particles;
 	cPS2SoundInterface* sm = FUN_004af2f0(1);
@@ -512,7 +512,7 @@ void cFireWork::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x475900
-void cFireWork::VTable0x0c(int p_a)
+void cFireWork::RenderDirectly(int p_a)
 {
 	sFireWorkNode** slot = m_particles;
 	FUN_inline_EffectView()->VTable0x124(5);
@@ -592,7 +592,7 @@ void cFireWorkManager::FUN_00475ab0()
 void cFireWorkManager::FUN_00475ad0()
 {
 	for (int i = 0; i < 4; i++) {
-		m_FireWorkSubManagers[i]->VTable0x10();
+		m_FireWorkSubManagers[i]->Shutdown();
 	}
 }
 

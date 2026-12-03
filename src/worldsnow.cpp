@@ -476,7 +476,7 @@ void cWorldSnow::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x46e3a0
-void cWorldSnow::VTable0x0c(int p_a)
+void cWorldSnow::RenderDirectly(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
@@ -520,7 +520,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x46e5c0
-void cWorldSnow::VTable0x10()
+void cWorldSnow::Shutdown()
 {
 	int i;
 	for (i = 0; i < 15; i++) {
@@ -658,7 +658,7 @@ void cWorldSnowManager::ShutDownObject()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
-		m_snow[i]->VTable0x10();
+		m_snow[i]->Shutdown();
 		if (m_snow[i] != 0) {
 			delete m_snow[i];
 		}

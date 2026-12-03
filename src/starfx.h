@@ -67,8 +67,8 @@ public:
 	void Initialise();        // 0x47a9e0 initialise
 	int VTable0x04();         // 0x47aa60 update
 	void VTable0x08();        // 0x47aba0 draw
-	void VTable0x0c(int p_a); // 0x47abc0 draw (sprites)
-	void VTable0x10();        // 0x47aa10 shut down
+	void RenderDirectly(int p_a); // 0x47abc0 draw (sprites)
+	void Shutdown();        // 0x47aa10 shut down
 
 	void StartSparkle(const Vector* p_pos); // spawn a star
 

@@ -16,8 +16,8 @@ public:
 	void Initialise();        // init
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
-	void VTable0x0c(int p_a); // draw
-	void VTable0x10();        // shut down
+	void RenderDirectly(int p_a); // draw
+	void Shutdown();        // shut down
 
 	// End of the live range of slots (at most 512 after m_head).
 	unsigned int FUN_inline_End()

@@ -184,8 +184,8 @@ public:
 	void Initialise();        // 0x475ce0 init (not decompiled)
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
-	void VTable0x0c(int p_a); // draw
-	void VTable0x10();        // shut down
+	void RenderDirectly(int p_a); // draw
+	void Shutdown();        // shut down
 
 	void Reset();
 	int IsFlameVertical(Vector p_dir);                           // direction is too steep

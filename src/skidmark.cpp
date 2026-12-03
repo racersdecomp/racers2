@@ -304,7 +304,7 @@ void cEffectSkidmarks::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
-void cEffectSkidmarks::VTable0x10()
+void cEffectSkidmarks::Shutdown()
 {
 	if (!IsInitialised()) {
 		Fatal("Skidmark Effect already shut down.");
@@ -408,7 +408,7 @@ void cEffectSkidmarks::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
-void cEffectSkidmarks::VTable0x0c(int)
+void cEffectSkidmarks::RenderDirectly(int)
 {
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);

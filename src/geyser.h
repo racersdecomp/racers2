@@ -58,8 +58,8 @@ public:
 	void Initialise();        // 0x4775a0 init
 	int VTable0x04();         // 0x477830 update
 	void VTable0x08();        // 0x477f20 queue for drawing
-	void VTable0x0c(int p_a); // 0x477f50 draw
-	void VTable0x10();        // 0x4777a0 shut down
+	void RenderDirectly(int p_a); // 0x477f50 draw
+	void Shutdown();        // 0x4777a0 shut down
 
 	void GetParticles(const Vector* p_pos, sGeyserColor p_color, float p_strength); // start
 

@@ -104,8 +104,8 @@ public:
 	int VTable0x04();          // 0x48aa00 update
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x08() {}       // queue (empty)
-	void VTable0x0c(int p_a);  // 0x48aa10 draw one ring
-	void VTable0x10();         // 0x48ab40 shut down
+	void RenderDirectly(int p_a);  // 0x48aa10 draw one ring
+	void Shutdown();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
 	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
@@ -131,8 +131,8 @@ public:
 	int VTable0x04() { return 1; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x08() {}       // queue (empty)
-	void VTable0x0c(int p_a);  // 0x48b330 draw
-	void VTable0x10();         // 0x48b440 shut down
+	void RenderDirectly(int p_a);  // 0x48b330 draw
+	void Shutdown();         // 0x48b440 shut down
 
 	void FUN_0048ae20(float p_a, float p_b);  // create the sparks
 	int Update(float p_t, float p_total); // update them

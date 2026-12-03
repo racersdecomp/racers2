@@ -53,8 +53,8 @@ public:
 	void Initialise();        // 0x46da20 init
 	int VTable0x04();         // 0x46dcd0 update
 	void VTable0x08();        // 0x46e340 queue for drawing
-	void VTable0x0c(int p_a); // 0x46e3a0 draw
-	void VTable0x10();        // 0x46e5c0 shut down
+	void RenderDirectly(int p_a); // 0x46e3a0 draw
+	void Shutdown();        // 0x46e5c0 shut down
 
 	void FUN_0046e650(Vector* p_out); // random flake velocity
 	void SetupParticles();             // scatter all flakes around the camera

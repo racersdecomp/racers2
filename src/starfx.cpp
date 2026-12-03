@@ -11,7 +11,7 @@ void cEffectSparkles::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x47aa10
-void cEffectSparkles::VTable0x10()
+void cEffectSparkles::Shutdown()
 {
 	cParticle** node = m_nodes;
 	for (int i = m_count; i > 0; i--, node++) {
@@ -79,7 +79,7 @@ void cEffectSparkles::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x47abc0
-void cEffectSparkles::VTable0x0c(int)
+void cEffectSparkles::RenderDirectly(int)
 {
 	cParticle** slot = m_nodes;
 	((cRendererView*) gpRenderer)->VTable0x124(5);

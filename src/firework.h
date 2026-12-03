@@ -61,8 +61,8 @@ public:
 	void Initialise();        // 0x474350 init
 	int VTable0x04();         // 0x474e70 update
 	void VTable0x08();        // 0x4758d0 queue for drawing
-	void VTable0x0c(int p_a); // 0x475900 draw
-	void VTable0x10();        // 0x474d20 shut down
+	void RenderDirectly(int p_a); // 0x475900 draw
+	void Shutdown();        // 0x474d20 shut down
 
 	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail
 	void FUN_004759a0(Vector* p_pos);  // launch from a position

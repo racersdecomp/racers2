@@ -622,7 +622,7 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x46cba0
-void cWorldRain::VTable0x0c(int p_a)
+void cWorldRain::RenderDirectly(int p_a)
 {
 	Matrix* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
 	Vector fwd;
@@ -786,7 +786,7 @@ void cWorldRain::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x46d2d0
-void cWorldRain::VTable0x10()
+void cWorldRain::Shutdown()
 {
 	int i;
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
@@ -912,7 +912,7 @@ void cWorldRainManager::ShutDownObject()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
-		m_rain[i]->VTable0x10();
+		m_rain[i]->Shutdown();
 		if (m_rain[i] != 0) {
 			delete m_rain[i];
 		}

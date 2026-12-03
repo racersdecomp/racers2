@@ -140,8 +140,8 @@ public:
 	void Initialise();        // 0x47a3f0 initialise
 	int VTable0x04();         // 0x47a8d0 update: counts frames
 	void VTable0x08();        // 0x47a8e0 draw
-	void VTable0x0c(int p_a); // 0x47a920 draw (cork)
-	void VTable0x10();        // 0x47a6d0 shut down
+	void RenderDirectly(int p_a); // 0x47a920 draw (cork)
+	void Shutdown();        // 0x47a6d0 shut down
 
 	void Reset(); // after the effects manager's init (not decompiled)
 

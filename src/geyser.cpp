@@ -67,7 +67,7 @@ void cGeyserObject::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x4777a0
-void cGeyserObject::VTable0x10()
+void cGeyserObject::Shutdown()
 {
 	for (int i = 0; i < 0x80; i++) {
 		g_unk0x67a318.FreeParticle(pParticles[i]);
@@ -266,7 +266,7 @@ void cGeyserObject::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x477f50
-void cGeyserObject::VTable0x0c(int p_a)
+void cGeyserObject::RenderDirectly(int p_a)
 {
 	int first = 0;
 
@@ -318,7 +318,7 @@ void cEffectGeyser::FUN_00478030()
 void cEffectGeyser::FUN_00478050()
 {
 	for (int i = 7; i >= 0; i--) {
-		m_Geysers[i]->VTable0x10();
+		m_Geysers[i]->Shutdown();
 	}
 }
 

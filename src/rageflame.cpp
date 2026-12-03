@@ -135,7 +135,7 @@ void cEffectFlameTrails::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x475fe0
-void cEffectFlameTrails::VTable0x10()
+void cEffectFlameTrails::Shutdown()
 {
 	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
@@ -255,7 +255,7 @@ struct sRageLights {
 };
 
 // FUNCTION: LEGORACERS2 0x476220
-void cEffectFlameTrails::VTable0x0c(int p_a)
+void cEffectFlameTrails::RenderDirectly(int p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
 	sRageLights lights;

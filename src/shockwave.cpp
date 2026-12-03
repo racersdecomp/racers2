@@ -123,8 +123,8 @@ void cWeaponShockwave::ShutDownObject()
 	sm->VTable0x3c(m_unk0x6b4);
 	sm->VTable0x3c(m_unk0x6b0);
 	g_renderer->UnloadTexture(m_unk0x5b0, 1);
-	m_ring.VTable0x10();
-	m_sparks.VTable0x10();
+	m_ring.Shutdown();
+	m_sparks.Shutdown();
 }
 
 // FUNCTION: LEGORACERS2 0x48a260
@@ -151,7 +151,7 @@ void cWeaponShockwave::DeactivateWeapon()
 	}
 
 	cWeapon::DeactivateWeapon();
-	m_sparks.VTable0x10();
+	m_sparks.Shutdown();
 }
 
 // FUNCTION: LEGORACERS2 0x48a2f0
@@ -210,7 +210,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 				sColour spark;
 				*(unsigned int*) &spark = 0xffffff00;
 				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
-				m_sparks.VTable0x10();
+				m_sparks.Shutdown();
 				m_unk0x6b4->VTable0x34();
 				break;
 			}
@@ -392,7 +392,7 @@ struct sShockLights {
 };
 
 // FUNCTION: LEGORACERS2 0x48aa10
-void cShockwaveRing::VTable0x0c(int p_a)
+void cShockwaveRing::RenderDirectly(int p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
 	sShockLights lights;
@@ -412,7 +412,7 @@ void cShockwaveRing::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x48ab40
-void cShockwaveRing::VTable0x10()
+void cShockwaveRing::Shutdown()
 {
 	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
@@ -544,7 +544,7 @@ static inline void ShockScale(Vector& p_v, const float& p_s)
 void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 {
 	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	VTable0x10();
+	Shutdown();
 	m_count = 0;
 	sVec3C v(0.0f, 0.0f, 0.0f);
 	m_unk0x400 = v;
@@ -665,7 +665,7 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x48b330
-void cShockwaveParticles::VTable0x0c(int p_a)
+void cShockwaveParticles::RenderDirectly(int p_a)
 {
 	Vector delta = m_unk0x400;
 	sShockNode** node = m_nodes;
@@ -685,7 +685,7 @@ void cShockwaveParticles::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x48b440
-void cShockwaveParticles::VTable0x10()
+void cShockwaveParticles::Shutdown()
 {
 	for (int i = 0; i < m_count; i++) {
 		g_unk0x67a318.FreeParticle(m_nodes[i]);

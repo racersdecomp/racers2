@@ -71,27 +71,27 @@ void cEffectsManager::ShutDownObject()
 {
 	m_unk0x64->Shutdown();
 	delete m_unk0x64;
-	m_unk0x88->VTable0x10();
+	m_unk0x88->Shutdown();
 	delete m_unk0x88;
-	m_unk0x84->VTable0x10();
+	m_unk0x84->Shutdown();
 	delete m_unk0x84;
 	m_unk0x80->FUN_00475ad0();
 	delete m_unk0x80;
 	m_unk0x7c->FUN_00478050();
 	delete m_unk0x7c;
-	m_unk0x78->VTable0x10();
+	m_unk0x78->Shutdown();
 	delete m_unk0x78;
-	m_unk0x74->VTable0x10();
+	m_unk0x74->Shutdown();
 	delete m_unk0x74;
-	m_unk0x70->VTable0x10();
+	m_unk0x70->Shutdown();
 	delete m_unk0x70;
-	m_unk0x6c->VTable0x10();
+	m_unk0x6c->Shutdown();
 	delete m_unk0x6c;
 	m_unk0x68->FUN_00479030b();
 	delete m_unk0x68;
-	m_unk0x60->VTable0x10();
+	m_unk0x60->Shutdown();
 	delete m_unk0x60;
-	m_unk0x58->VTable0x10();
+	m_unk0x58->Shutdown();
 	delete m_unk0x58;
 	delete m_unk0x5c;
 
