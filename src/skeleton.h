@@ -138,7 +138,7 @@ public:
 class cRegisterSkeleton : public cObjectFactory {
 public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x08() { return 1; }
+	int GetVersionNum() { return 1; }
 	cRegisterSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4c2d90

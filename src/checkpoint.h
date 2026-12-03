@@ -156,7 +156,7 @@ public:
 		return new cCheckPointSupervisor(p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-	int VTable0x08() { return 3; } // 0x4ba110 (shared)
+	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
 	// FUNCTION: LEGORACERS2 0x4bcc70
 	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{

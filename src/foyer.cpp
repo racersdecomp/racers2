@@ -76,7 +76,7 @@ const int AllStates[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
 cRegisterFoyerStartPos g_foyerStartPosFactory = cRegisterFoyerStartPos("cFoyerStartPos");
 
 // FUNCTION: LEGORACERS2 0x43a2a0
-int cFoyerStartPos::VTable0x50()
+int cFoyerStartPos::GetObjectSize()
 {
 	return sizeof(*this);
 }

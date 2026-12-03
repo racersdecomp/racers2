@@ -167,7 +167,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4f8290
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterSheet(p_desc); }
 	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
-	virtual int VTable0x08() { return 2; }                            // 0x49a730
+	virtual int GetVersionNum() { return 2; }                            // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4f82c0
 	virtual int ConvertInitDataToNewFormat(void* p_descV, int* p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
 	{

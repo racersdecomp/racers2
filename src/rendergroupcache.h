@@ -51,7 +51,7 @@ public:
 	cRenderGroupCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
 
 	virtual void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key) = 0; // add
-	virtual void VTable0x04() = 0;                                         // flush
+	virtual void Render() = 0;                                         // flush
 
 	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
 	void Shutdown();
@@ -73,7 +73,7 @@ public:
 class cRenderGroupCacheA : public cRenderGroupCache {
 public:
 	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd770
-	void VTable0x04();                                           // 0x4bd870
+	void Render();                                           // 0x4bd870
 };
 
 // Groups by key in first-use order (the order table holds the list heads, the lookup table
@@ -82,7 +82,7 @@ public:
 class cRenderGroupCacheB : public cRenderGroupCache {
 public:
 	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd7c0
-	void VTable0x04();                                           // 0x4bd8c0
+	void Render();                                           // 0x4bd8c0
 };
 
 // A single list (m_order[0]); the key is ignored.
@@ -90,7 +90,7 @@ public:
 class cRenderGroupCacheC : public cRenderGroupCache {
 public:
 	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd830
-	void VTable0x04();                                           // 0x4bd900, not decompiled yet
+	void Render();                                           // 0x4bd900, not decompiled yet
 };
 
 // An object a render group entry of type 4 or 5 calls (slots 0xc and 0x34 take the entry's last pointer).

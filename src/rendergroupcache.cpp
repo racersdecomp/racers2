@@ -78,7 +78,7 @@ void cRenderGroupCacheA::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 void cRenderGroupCacheB::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 {
 	if (m_count >= m_capacity) {
-		VTable0x04();
+		Render();
 	}
 
 	sRenderGroupEntry* entry = &m_entries[m_count];
@@ -112,7 +112,7 @@ void cRenderGroupCacheC::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd870
-void cRenderGroupCacheA::VTable0x04()
+void cRenderGroupCacheA::Render()
 {
 	sRenderGroupEntry** bucket = &m_lookup[m_tableSize - 1];
 	if (m_count > 0) {
@@ -125,7 +125,7 @@ void cRenderGroupCacheA::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd8c0
-void cRenderGroupCacheB::VTable0x04()
+void cRenderGroupCacheB::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	if (m_count > 0) {
@@ -150,7 +150,7 @@ inline int FUN_inline_HasShadow(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::VTable0x04()
+void cRenderGroupCacheC::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	sRenderGroupEntry* entry;

@@ -183,7 +183,7 @@ public:
 	virtual const char* GetName() { return m_name.m_name; }
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) = 0;        // create
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x08() { return 0; }                                      // 0x403910
+	virtual int GetVersionNum() { return 0; }                                      // 0x403910
 	// FUNCTION: LEGORACERS2 0x40eca0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
 

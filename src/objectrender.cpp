@@ -212,7 +212,7 @@ static inline void FUN_inline_FlushCache(int p_index)
 	display->VTable0x124(0);
 	display->m_unk0x4c8 = 0;
 	display->m_unk0x4cc = 0;
-	display->m_caches[p_index]->VTable0x04();
+	display->m_caches[p_index]->Render();
 	if (display->m_unk0x4c8 != 0) {
 		display->VTable0x124(0xe);
 	}

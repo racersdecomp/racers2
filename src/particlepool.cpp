@@ -41,7 +41,7 @@ void cParticleManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3b0
-int cParticleManager::VTable0x50()
+int cParticleManager::GetObjectSize()
 {
 	return 0xac;
 }

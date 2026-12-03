@@ -15,7 +15,7 @@ public:
 
 	// Returns sizeof(*this); every subclass overrides it (0x40ed40 here).
 	// FUNCTION: LEGORACERS2 0x40ed40
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	Vector m_pos; // 0x58
 };

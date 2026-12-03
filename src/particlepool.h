@@ -122,7 +122,7 @@ public:
 	int VTable0x18(float p_time);        // vtable+0x18
 	void ShutDownObject();                 // vtable+0x1c
 	void Render();                  // vtable+0x30
-	virtual int VTable0x50();            // vtable+0x50
+	virtual int GetObjectSize();            // vtable+0x50
 
 	void RegisterRenderer(cUnk0x67a318Client* p_client);
 	void UnregisterRenderer(cUnk0x67a318Client* p_client);

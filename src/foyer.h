@@ -85,7 +85,7 @@ public:
 		m_slot = *(int*) &p_desc->m_placement.m_unk0x1c;
 	}
 
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	Quaternion m_rot; // 0x64
 	int m_slot;  // 0x74
@@ -98,7 +98,7 @@ class cFoyerStartPos : public cPosRotObject {
 public:
 	cFoyerStartPos(sObjectDesc* p_desc) : cPosRotObject(p_desc) {}
 
-	int VTable0x50();
+	int GetObjectSize();
 	void InitialiseObject();
 	void ShutDownObject();
 };
