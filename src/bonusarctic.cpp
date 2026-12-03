@@ -104,7 +104,7 @@ void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
 }
 
 // FUNCTION: LEGORACERS2 0x495830
-float cArcticBonusGame::VTable0x74()
+float cArcticBonusGame::BonusGameGravity()
 {
 	return k_unk0x54927c[m_unk0x78] * m_unk0x15c;
 }

@@ -789,7 +789,7 @@ struct sPickupFxColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x491650
-void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
+void cBonusPickupRenderer::RenderDirectly(cObject* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float intensity = 1.0f - fade;

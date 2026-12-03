@@ -15,7 +15,7 @@ public:
 	virtual void Restart();
 	virtual void LoadTextures();
 	virtual void ProcessPickup(cBonusPickup* p_pickup);
-	virtual float VTable0x74();
+	virtual float BonusGameGravity();
 	virtual int StateActive(float p_time);
 
 	float m_unk0x15c; // 0x15c

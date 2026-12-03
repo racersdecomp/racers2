@@ -99,7 +99,7 @@ public:
 	virtual int Update();              // 0x4914b0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void VTable0x0c(cObject* p_object); // 0x491650
+	virtual void RenderDirectly(cObject* p_object); // 0x491650
 	virtual void Shutdown();             // 0x491460
 
 	int m_unk0x04;                         // 0x04

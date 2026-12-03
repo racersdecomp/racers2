@@ -67,7 +67,7 @@ cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x454d80
-void cBonusAIObject::VTable0x50()
+void cBonusAIObject::ResetObject()
 {
 	m_unk0x70 = 1600.0f;
 	if (m_unk0x60->m_unk0x58 > 0) {

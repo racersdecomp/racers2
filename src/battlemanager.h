@@ -27,7 +27,7 @@ public:
 	void InitialiseObject() { cObject::InitialiseObject(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int VTable0x18(float p_dt);               // slot 6, 0x4060b0: the state machine
 	// FUNCTION: LEGORACERS2 0x406070
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void UpdateBattleInfo();                  // score and rank the players
 	cHudCar* FUN_004067e0(cObject* p_car); // the other player (the last one that is not p_car)

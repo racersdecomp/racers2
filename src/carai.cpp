@@ -176,7 +176,7 @@ cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 void cCarAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	VTable0x50();
+	ResetObject();
 }
 
 // An object is a car when the type byte in its flags is 3.
@@ -202,7 +202,7 @@ static inline float FUN_inline_AIParam(int p_car, int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x455d80
-void cCarAIObject::VTable0x50()
+void cCarAIObject::ResetObject()
 {
 	if (FUN_inline_IsCar(m_unk0x58)) {
 		F(int, 0x324) = AT(int, m_unk0x58->m_unk0x1bc, 0x64) == 5;

@@ -112,15 +112,15 @@ public:
 
 	virtual void InitialiseObject();                 // 0x455d60
 	virtual int VTable0x18(float p_time);        // 0x4560f0
-	virtual void VTable0x50();                   // 0x455d80
+	virtual void ResetObject();                   // 0x455d80
 	// FUNCTION: LEGORACERS2 0x455ce0
-	virtual int VTable0x54() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual void SwitchingToAIControl();                   // 0x458cf0
 	virtual void StartSequenceInitiated();                   // 0x456010
 	virtual void PinkMe();                   // 0x4586b0 (puts the car back on the track)
 	virtual void BeginCutScene(Vector* p_a, Vector* p_b); // 0x4594f0
 	// FUNCTION: LEGORACERS2 0x455cf0
-	virtual void VTable0x68()
+	virtual void EndCutScene()
 	{
 		m_unk0x2c8 = 1;
 		m_unk0x26c = 0;

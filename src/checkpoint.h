@@ -105,7 +105,7 @@ public:
 	~cCheckPointSupervisor();
 
 	// FUNCTION: LEGORACERS2 0x4bbff0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();
 	void ShutDownObject();
