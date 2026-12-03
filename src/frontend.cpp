@@ -40,7 +40,7 @@ inline int sFeNetState::StartServer() { return ((cNetworkControl*) this)->StartS
 inline void sFeNetState::StartTheRace() { ((cNetworkControl*) this)->StartTheRace(); }
 inline void sFeNetState::StartClient() { ((cNetworkControl*) this)->StartClient(); }
 inline void sFeNetState::SendPingResponse() { ((cNetworkControl*) this)->SendPingResponse(); }
-inline void sFeNetState::FUN_00493970() { ((cNetworkControl*) this)->FUN_00493970(); }
+inline void sFeNetState::NeitherServerNorClient() { ((cNetworkControl*) this)->NeitherServerNorClient(); }
 inline int sFeNetState::ConnectToServer(int p_a) { return ((cNetworkControl*) this)->ConnectToServer(p_a); }
 inline void sFeNetState::ServerStartingPreRace() { ((cNetworkControl*) this)->ServerStartingPreRace(); }
 inline void sPageMode::Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b)
@@ -1554,7 +1554,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_unk0x00 = 2;
 		gpRaceData->m_unk0x08 = -1;
 		SetActivePlayers(1);
-		FE_NET->FUN_00493970();
+		FE_NET->NeitherServerNorClient();
 		break;
 	case 0x15:
 		m_unk0x1ec = 1;

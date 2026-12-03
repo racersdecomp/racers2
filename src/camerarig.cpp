@@ -146,7 +146,7 @@ void cScriptActor::SetSkeleton(sCamOwner* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x47c270
-void cScriptActor::FUN_0047c270()
+void cScriptActor::SetFaceTexturesRequired()
 {
 	m_unk0x24 = 1;
 }
@@ -193,7 +193,7 @@ void cScriptActor::StartScript()
 // FUNCTION: LEGORACERS2 0x47c370
 void cScriptActor::EndScript()
 {
-	FUN_0047c930();
+	StopMotion();
 
 	cUnk0x4c55f0* display = m_owner->m_display;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
@@ -345,16 +345,16 @@ void cScriptActor::StartMotion(int p_spline)
 }
 
 // FUNCTION: LEGORACERS2 0x47c930
-void cScriptActor::FUN_0047c930()
+void cScriptActor::StopMotion()
 {
 	m_camera->FUN_004d65a0();
 }
 
 // FUNCTION: LEGORACERS2 0x47c940
-void cScriptActor::FUN_0047c940(const Vector* p_pos)
+void cScriptActor::SetPosition(const Vector* p_pos)
 {
 	m_following = 0;
-	FUN_0047c930();
+	StopMotion();
 	m_owner->m_host.FUN_SetPos(p_pos);
 }
 
@@ -373,12 +373,12 @@ void cScriptActor::SetOrientation(const Quaternion* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0
-void cScriptActor::FUN_0047c9c0(cCamTarget* p_target, const Vector* p_offset)
+void cScriptActor::LinkToMobile(cCamTarget* p_target, const Vector* p_offset)
 {
 	m_target = p_target;
 	m_offset = *p_offset;
 	m_following = 1;
-	FUN_0047c930();
+	StopMotion();
 }
 
 // FUNCTION: LEGORACERS2 0x47ca00

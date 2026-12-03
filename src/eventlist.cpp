@@ -227,7 +227,7 @@ void cEventList::KeywordActor()
 			desc.m_unk0x0c = GetValue(4);
 			desc.m_unk0x10 = GetFloat();
 			if (actor != 0) {
-				desc.m_actor->FUN_0047c270();
+				desc.m_actor->SetFaceTexturesRequired();
 			}
 
 			__NewEvent(new cEvent0x480a70((sEventDesc*) &desc));

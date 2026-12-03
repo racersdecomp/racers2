@@ -151,7 +151,7 @@ struct sFeNetState {
 	int ConnectToServer(int p_a);
 	int StartServer();
 	void ServerStartingPreRace();
-	void FUN_00493970();
+	void NeitherServerNorClient();
 	void StartClient();
 };
 #define FE_NET ((sFeNetState*) g_unk0x5544b0)

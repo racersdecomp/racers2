@@ -292,7 +292,7 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc)
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::Execute()
 {
-	m_unk0x10->FUN_0047c940((const Vector*) ((char*) m_unk0x14 + 0x58));
+	m_unk0x10->SetPosition((const Vector*) ((char*) m_unk0x14 + 0x58));
 	m_unk0x10->SetOrientation((const Quaternion*) ((char*) m_unk0x14 + 0x64));
 }
 
@@ -315,7 +315,7 @@ cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0
 // FUNCTION: LEGORACERS2 0x480bf0
 void cActorLinkEvent::Execute()
 {
-	m_unk0x10->FUN_0047c9c0((cCamTarget*) m_unk0x14, &m_unk0x18);
+	m_unk0x10->LinkToMobile((cCamTarget*) m_unk0x14, &m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x480c10

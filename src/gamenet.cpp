@@ -83,7 +83,7 @@ void cNetworkControl::FUN_004936d0()
 }
 
 // FUNCTION: LEGORACERS2 0x493740
-void FUN_00493740(int p_id, int p_frames)
+void DeadPlayerCallbackPassthrough(int p_id, int p_frames)
 {
 	if (FUN_inline_Session() != 0) {
 		FUN_inline_Session()->DeadPlayerCallback(p_id, p_frames);
@@ -116,7 +116,7 @@ int cNetworkControl::StartServer()
 		gpNetworkManager->VTable0x58("TESTNAME");
 		m_chat.ClearLines();
 		m_chat.ClearEditLine();
-		gpNetworkManager->VTable0x04(FUN_00493740);
+		gpNetworkManager->VTable0x04(DeadPlayerCallbackPassthrough);
 	}
 
 	return result;
@@ -138,7 +138,7 @@ int cNetworkControl::StartClient()
 	gpNetworkManager->VTable0x1c();
 	m_clientState = 1;
 	m_countdown = 5.0f;
-	FUN_00493990();
+	UpdateServerList();
 	gpNetworkManager->VTable0x04(0);
 	return 1;
 }
@@ -157,14 +157,14 @@ void cNetworkControl::SendPingResponse()
 }
 
 // FUNCTION: LEGORACERS2 0x493970
-void cNetworkControl::FUN_00493970()
+void cNetworkControl::NeitherServerNorClient()
 {
 	m_mode = 3;
 	FUN_inline_Unk554470()->m_unk0x8c->End();
 }
 
 // FUNCTION: LEGORACERS2 0x493990
-void cNetworkControl::FUN_00493990()
+void cNetworkControl::UpdateServerList()
 {
 	m_maxSessions = 5;
 	gpNetworkManager->VTable0x24(m_sessions, &m_maxSessions);
@@ -192,7 +192,7 @@ int cNetworkControl::VTable0x18(float p_time)
 	g_unk0x578070 += p_time;
 	if (m_state == 7 && (m_mode == 1 || m_mode == 2)) {
 		gpNetworkManager->VTable0x54();
-		m_pool.FUN_00495390();
+		m_pool.UpdateTrackers();
 	}
 
 	if (m_timer >= 0.0f) {
@@ -315,7 +315,7 @@ void cNetworkControl::ProcessClient(float p_time)
 			m_countdown = 5.0f;
 		}
 
-		FUN_00493990();
+		UpdateServerList();
 		return;
 	case 2: {
 		state = gpNetworkManager->VTable0x44();
@@ -718,7 +718,7 @@ void cNetworkControl::GetMyDataFromGameManager()
 }
 
 // FUNCTION: LEGORACERS2 0x494cd0
-sNetName* cNetworkControl::FUN_00494cd0(int p_index)
+sNetName* cNetworkControl::GetPlayerName(int p_index)
 {
 	if ((m_players[p_index].m_flags & 1) == 0 || p_index >= m_numPlayers) {
 		return 0;
