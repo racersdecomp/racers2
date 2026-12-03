@@ -134,12 +134,12 @@ class cControllerConfig : public cHudWidget {
 public:
 	cControllerConfig();                                                     // 0x415760
 
-	virtual void VTable0x00();                                          // 0x416130 slot 0
-	virtual void VTable0x04(cFont* p_font);                                   // 0x4157f0 slot 1
-	virtual void VTable0x08();                                          // 0x4158b0 slot 2
-	virtual void VTable0x0c();                                          // 0x415a60 slot 3
-	virtual int VTable0x10(int* p_out, sEdgeControlData* p_input);                    // 0x415ae0 slot 4
-	virtual void VTable0x14(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
+	virtual void FindMenuItemBounds();                                          // 0x416130 slot 0
+	virtual void Initialise(cFont* p_font);                                   // 0x4157f0 slot 1
+	virtual void ShutDown();                                          // 0x4158b0 slot 2
+	virtual void End();                                          // 0x415a60 slot 3
+	virtual int Update(int* p_out, sEdgeControlData* p_input);                    // 0x415ae0 slot 4
+	virtual void SetClipWindow(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
 	const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index); // 0x415570

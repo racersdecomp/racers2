@@ -387,32 +387,32 @@ void cMenuManager::CreateUbiquitousMenuItems()
 
 	page = new cDial;
 	pMenuItems[0] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cYesNo;
 	pMenuItems[1] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cPostRaceInfo;
 	pMenuItems[2] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	m_unk0x20c = new cYesNo;
-	m_unk0x20c->VTable0x04(font);
+	m_unk0x20c->Initialise(font);
 }
 
 // FUNCTION: LEGORACERS2 0x41c810
 void cMenuManager::DestroyUbiquitousMenuItems()
 {
 	if (m_unk0x20c) {
-		m_unk0x20c->VTable0x08();
+		m_unk0x20c->ShutDown();
 		delete m_unk0x20c;
 		m_unk0x20c = 0;
 	}
 
 	for (int i = 2; i >= 0; i--) {
 		if (pMenuItems[i]) {
-			pMenuItems[i]->VTable0x08();
+			pMenuItems[i]->ShutDown();
 			delete pMenuItems[i];
 			pMenuItems[i] = 0;
 		}
@@ -429,45 +429,45 @@ void cMenuManager::CreateSecondaryOnlyMenuItems()
 	for (i = 3; i < 7; i++) {
 		page = new cSlider;
 		pMenuItems[i] = page;
-		page->VTable0x04(font);
+		page->Initialise(font);
 	}
 
 	page = new cOnOff;
 	pMenuItems[7] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cNumberSelect;
 	pMenuItems[8] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cStringSelect;
 	pMenuItems[9] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cMiniFigSelect;
 	pMenuItems[10] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new cCarSelect;
 	pMenuItems[11] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = new sPageFlag;
 	pMenuItems[12] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	page = (sPageMode*) new cControllerConfig;
 	pMenuItems[13] = page;
-	page->VTable0x04(font);
+	page->Initialise(font);
 
 	for (i = 14; i < 17; i++) {
 		page = new cLobbyDetailsDisplay;
 		pMenuItems[i] = page;
-		page->VTable0x04(font);
+		page->Initialise(font);
 	}
 
 	pMenuItems[17] = new cLeagueTracks;
-	pMenuItems[17]->VTable0x04(font);
+	pMenuItems[17]->Initialise(font);
 }
 
 // FUNCTION: LEGORACERS2 0x41cab0
@@ -475,7 +475,7 @@ void cMenuManager::DestroySecondaryOnlyMenuItems()
 {
 	for (int i = 17; i >= 3; i--) {
 		if (pMenuItems[i]) {
-			pMenuItems[i]->VTable0x08();
+			pMenuItems[i]->ShutDown();
 			delete pMenuItems[i];
 			pMenuItems[i] = 0;
 		}
@@ -537,7 +537,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
 		result = 0;
-		int r = m_unk0x20c->VTable0x10(&choice, &rect);
+		int r = m_unk0x20c->Update(&choice, &rect);
 		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
 		if (accept || (rect.m_pressed & 0x202) != 0) {
 			if (accept) {
@@ -547,7 +547,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 				m_unk0x210 = 0;
 				choice = 1;
 			}
-			m_unk0x20c->VTable0x0c();
+			m_unk0x20c->End();
 			int mode = m_unk0x214;
 			m_unk0x208 = 0;
 			m_unk0x214 = -1;
@@ -2300,7 +2300,7 @@ void cMenuManager::RemoveMenu(int p_flag)
 	}
 	for (i = 0; i < 18; i++) {
 		if (pMenuItems[i]) {
-			pMenuItems[i]->VTable0x0c();
+			pMenuItems[i]->End();
 		}
 	}
 }
@@ -2873,7 +2873,7 @@ int cMenuManager::SelectMenuItem()
 						slot++;
 					}
 					int changed;
-					((cLeagueTracks*) pMenuItems[17])->VTable0x10(&changed, &sFeInputClear());
+					((cLeagueTracks*) pMenuItems[17])->Update(&changed, &sFeInputClear());
 				} else {
 					list->SetControlsActive(1);
 					SetControlsActive(0);
@@ -2940,7 +2940,7 @@ int cMenuManager::SelectMenuItem()
 					g_unk0x53ee64[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c]];
 				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
-				((cLeagueTracks*) pMenuItems[17])->VTable0x10(&changed2, &sFeInputClear());
+				((cLeagueTracks*) pMenuItems[17])->Update(&changed2, &sFeInputClear());
 			}
 			if (gpRaceData->m_unk0x1a6c >= 10) {
 				Selected(m_depth) = 0;
@@ -3632,7 +3632,7 @@ int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit,
 				rect.m_buttons = 0;
 			}
 			changed = -1;
-			switch (item->VTable0x10(&changed, &rect)) {
+			switch (item->Update(&changed, &rect)) {
 			case 1:
 				if (Level(m_depth).m_transient == 0) {
 					PopMenu(1, 1);
@@ -3664,7 +3664,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 		switch (m_screen) {
 		case 0x1a: {
 			cMenuItem* item = pMenuItems[17];
-			if (item->VTable0x10((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
+			if (item->Update((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
 				SelectMenuItem();
 			}
 			if ((int) p_input != -1) {
@@ -3681,7 +3681,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 			cMenuItem** page = &pMenuItems[14];
 			for (int i = 3; i != 0; i--, page++) {
 				if ((*page)->m_active) {
-					(*page)->VTable0x10((int*) &p_input, (sEdgeControlData*) input);
+					(*page)->Update((int*) &p_input, (sEdgeControlData*) input);
 				}
 			}
 			if ((m_unk0x1e0 & 1) &&
@@ -4107,7 +4107,7 @@ void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
 	for (i = 0; i < 18; i++) {
 		cMenuItem* page = pMenuItems[i];
 		if (page && page->m_active && page->m_unk0x24 == 0 && page->m_unk0x1c == 0 && page->m_unk0x20 == 0) {
-			page->VTable0x14(p_min, p_max);
+			page->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -4122,7 +4122,7 @@ void cMenuManager::SetTabClipWindow(const sVec2* p_min, const sVec2* p_max)
 	m_sprite->SetClipWindow(p_min, p_max);
 	cMenuItem* page = pMenuItems[17];
 	if (page && page->m_active) {
-		page->VTable0x14(p_min, p_max);
+		page->SetClipWindow(p_min, p_max);
 	}
 }
 

@@ -251,12 +251,12 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			cursor->GetCursorPosition(&m_mouse);
 			GetMouseActiveChar(&m_hoverRow, &m_hoverCol, cursor);
 		}
-		VTable0x00();
+		FindMenuItemBounds();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x424b10
-void cNameEntry::VTable0x0c()
+void cNameEntry::End()
 {
 	cOverlay** sprite = &m_sprites[2];
 	int i;
@@ -288,7 +288,7 @@ void cNameEntry::VTable0x0c()
 		}
 	}
 
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x424bb0
@@ -366,7 +366,7 @@ void cNameEntry::HighlightUnderString(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x424d70
-int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
+int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	int row = m_row;
@@ -754,9 +754,9 @@ void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cur
 }
 
 // FUNCTION: LEGORACERS2 0x425560
-void cNameEntry::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cNameEntry::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	int i;
 	for (i = 0; i < 8; i++) {
 		if (m_nameText[i] != 0) {
@@ -781,7 +781,7 @@ void cNameEntry::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x425610
-void cNameEntry::VTable0x00()
+void cNameEntry::FindMenuItemBounds()
 {
 	m_boundsMin = sVec2(1.0f, 1.0f);
 	m_boundsMax = sVec2(0.0f, 0.0f);

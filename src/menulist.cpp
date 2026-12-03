@@ -43,7 +43,7 @@ cLeagueTracks::cLeagueTracks()
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cLeagueTracks::VTable0x04(cFont* p_font)
+void cLeagueTracks::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
@@ -92,11 +92,11 @@ void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 		cursor->GetCursorPosition((sVec2*) &m_mouse);
 		GetMouseActiveOption(&m_hover, cursor);
 	}
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x416da0
-void cLeagueTracks::VTable0x0c()
+void cLeagueTracks::End()
 {
 	for (int i = 9; i >= 0; i--) {
 		if (m_values[i]) {
@@ -108,11 +108,11 @@ void cLeagueTracks::VTable0x0c()
 			m_labels[i] = 0;
 		}
 	}
-	cMenuBase::VTable0x0c();
+	cMenuBase::End();
 }
 
 // FUNCTION: LEGORACERS2 0x416df0
-int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
+int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 {
 	*p_out = -1;
 	int active = m_active;
@@ -312,9 +312,9 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x417300
-void cLeagueTracks::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cLeagueTracks::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuBase::VTable0x14(p_min, p_max);
+	cMenuBase::SetClipWindow(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]) {
 			m_labels[i]->SetClipWindow(p_min, p_max);
@@ -326,7 +326,7 @@ void cLeagueTracks::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x417350
-void cLeagueTracks::VTable0x00()
+void cLeagueTracks::FindMenuItemBounds()
 {
 	*(sVec2*) &m_boundsMin = sVec2(1.0f, 1.0f);
 	*(sVec2*) &m_boundsMax = sVec2(0.0f, 0.0f);
@@ -379,5 +379,5 @@ void cLeagueTracks::SetNewPosition(const sVec2* p_pos)
 		right.m_y = left.m_y;
 	}
 	SetTrackStrings();
-	VTable0x00();
+	FindMenuItemBounds();
 }

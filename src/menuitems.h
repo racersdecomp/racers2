@@ -112,17 +112,17 @@ public:
 	void RemoveArrowOverlays();                                                                   // free the brackets
 	int UpdateArrows(sEdgeControlData* p_input, int p_axis);                             // -1 / 0 / 1 from input
 
-	virtual void VTable0x00();                                              // 0x419a30: bounds
+	virtual void FindMenuItemBounds();                                              // 0x419a30: bounds
 	// Initialise on the PS2, multidef there (an in-class definition); kept apart from the derived items'
 	// out-of-line copies (0x416b80) because an inline COMDAT folds only with inline ones.
 	// FUNCTION: LEGORACERS2 0x419720
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }
+	virtual void Initialise(cFont* p_font) { m_font = p_font; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                            // 0x4038d0
-	virtual void VTable0x0c();                                              // 0x419760: shut down
+	virtual void ShutDown() {}                                            // 0x4038d0
+	virtual void End();                                              // 0x419760: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);       // 0x419a00: clip
+	virtual int Update(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);       // 0x419a00: clip
 
 	cOverlay* m_brackets[2]; // 0x04
 	int m_active;                  // 0x0c
@@ -148,13 +148,13 @@ public:
 	void Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step);
 	void SetDotPosition();                                        // place the knob
 
-	virtual void VTable0x00();                                   // 0x41a170
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41a170
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x419fa0
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x419ff0
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41a120
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x419fa0
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x419ff0
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41a120
 
 	float m_value;               // 0x48
 	float m_step;                // 0x4c
@@ -179,13 +179,13 @@ public:
 	int FindNearestNotchValue(float p_value, float* p_out); // nearest step
 	void SetMessageText();                      // set the label
 
-	virtual void VTable0x00();                                   // 0x41aab0
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41aab0
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x41a760
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41a810
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41aa50
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x41a760
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41a810
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41aa50
 
 	sVec2 m_pos;                  // 0x48
 	float m_width;                // 0x50
@@ -208,13 +208,13 @@ public:
 	void Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
 	void FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max); // bounds over both states
 
-	virtual void VTable0x00();                                   // 0x41b000
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41b000
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x41ae40
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41ae70
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41afd0
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x41ae40
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41ae70
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41afd0
 
 	int m_state;          // 0x48
 	cTextString* m_text; // 0x4c
@@ -232,13 +232,13 @@ public:
 		int p_textB, float p_width, int p_d, int p_wrap);
 	void GetMouseActiveOption(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
 
-	virtual void VTable0x00();                                   // 0x41b780
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41b780
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x41b510
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41b550
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41b740
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x41b510
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41b550
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41b740
 
 	int m_selected;               // 0x48
 	cTextString* m_texts[5];     // 0x4c
@@ -255,13 +255,13 @@ public:
 	void FUN_0041b840();                                  // format m_value into m_digits
 	void Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
-	virtual void VTable0x00();                                   // 0x41bae0
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41bae0
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x41ba00
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41ba30
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41bab0
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x41ba00
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41ba30
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41bab0
 
 	int m_min;            // 0x48
 	int m_max;            // 0x4c
@@ -281,13 +281,13 @@ public:
 	void Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
-	virtual void VTable0x00();                                   // 0x41bef0
-	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
+	virtual void FindMenuItemBounds();                                   // 0x41bef0
+	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                 // 0x479030
-	virtual void VTable0x0c();                                   // 0x41be00
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41be30
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41bec0
+	virtual void ShutDown() {}                                 // 0x479030
+	virtual void End();                                   // 0x41be00
+	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41be30
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41bec0
 
 	int m_labels[10];     // 0x48
 	int m_numbers[10];    // 0x70

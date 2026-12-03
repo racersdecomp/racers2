@@ -24,13 +24,13 @@ public:
 	wchar_t* FUN_00425460();                                                            // the name once done
 	void GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cursor);                  // key under the pointer
 
-	virtual void VTable0x00();                                              // 0x425610: bounds
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }             // 0x416b80
+	virtual void FindMenuItemBounds();                                              // 0x425610: bounds
+	virtual void Initialise(cFont* p_font) { m_font = p_font; }             // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                            // 0x479030
-	virtual void VTable0x0c();                                              // 0x424b10: shut down
-	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input);   // 0x424d70
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);       // 0x425560: clip
+	virtual void ShutDown() {}                                            // 0x479030
+	virtual void End();                                              // 0x424b10: shut down
+	virtual int Update(int* p_changed, sEdgeControlData* p_input);   // 0x424d70
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);       // 0x425560: clip
 
 	wchar_t m_name[10];            // 0x48
 	cTextString* m_nameText[8];   // 0x5c

@@ -55,7 +55,7 @@ void cMenuItem::FUN_00419740()
 }
 
 // FUNCTION: LEGORACERS2 0x419760
-void cMenuItem::VTable0x0c()
+void cMenuItem::End()
 {
 	m_id = -1;
 	m_active = 0;
@@ -212,7 +212,7 @@ int cMenuItem::UpdateArrows(sEdgeControlData* p_input, int p_axis)
 }
 
 // FUNCTION: LEGORACERS2 0x419a00
-void cMenuItem::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cMenuItem::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	for (int i = 0; i < 2; i++) {
 		if (m_brackets[i]) {
@@ -222,7 +222,7 @@ void cMenuItem::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x419a30
-void cMenuItem::VTable0x00()
+void cMenuItem::FindMenuItemBounds()
 {
 	sPoint2 max;
 	m_boundsMin = sVec2(1.0f, 1.0f);
@@ -364,11 +364,11 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	sVec2 bracketPos = *(sVec2*) &m_x;
 	bracketPos.m_y += c_volumeBracketY;
 	SetUpArrowOverlays(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x419fa0
-void cDial::VTable0x0c()
+void cDial::End()
 {
 	RemoveArrowOverlays();
 	if (m_text) {
@@ -385,11 +385,11 @@ void cDial::VTable0x0c()
 		sprite++;
 		i--;
 	} while (i);
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x419ff0
-int cDial::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cDial::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	float old = m_value;
@@ -436,9 +436,9 @@ void cDial::SetDotPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
-void cDial::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cDial::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
 		m_text->SetClipWindow(p_min, p_max);
 	}
@@ -454,9 +454,9 @@ void cDial::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x41a170
-void cDial::VTable0x00()
+void cDial::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	cTextString* text = m_text;
 	sPoint2 pos;
 	pos = *(sPoint2*) &text->m_desc.m_x;
@@ -617,11 +617,11 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
 	float halfWidth = half; // match-only (deep11, ilsolve E13 copy): one more x87 value pseudo before the push
 	SetUpArrowOverlays(&center, halfWidth, -1, 1.0f);
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x41a760
-void cSlider::VTable0x0c()
+void cSlider::End()
 {
 	RemoveArrowOverlays();
 	cTextString** text = &m_texts[2];
@@ -644,7 +644,7 @@ void cSlider::VTable0x0c()
 		sprite--;
 		i--;
 	} while (i);
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x41a7c0
@@ -657,7 +657,7 @@ void cSlider::SetSliderPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
-int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	float value = m_value;
@@ -745,9 +745,9 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41aa50
-void cSlider::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cSlider::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 3;
 	do {
@@ -769,9 +769,9 @@ void cSlider::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x41aab0
-void cSlider::VTable0x00()
+void cSlider::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	int i = 0;
 	cTextString** item = m_texts;
 	do {
@@ -883,7 +883,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b10(label, 1, 0);
-	VTable0x00();
+	FindMenuItemBounds();
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
@@ -896,22 +896,22 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	bracketPos = pos;
 	bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
 	SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, 1.0f);
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x41ae40
-void cOnOff::VTable0x0c()
+void cOnOff::End()
 {
 	RemoveArrowOverlays();
 	if (m_text) {
 		m_text->Free();
 		m_text = 0;
 	}
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x41ae70
-int cOnOff::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
@@ -960,18 +960,18 @@ void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x41afd0
-void cOnOff::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cOnOff::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
 		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41b000
-void cOnOff::VTable0x00()
+void cOnOff::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	sPoint2 min;
 	sPoint2 max;
 	FindMaxOnOffStringBounds((sVec2*) &min, (sVec2*) &max);
@@ -1118,11 +1118,11 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 		cursor->GetCursorPosition(&m_mouse);
 		GetMouseActiveOption(&m_hover, cursor);
 	}
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x41b510
-void cYesNo::VTable0x0c()
+void cYesNo::End()
 {
 	RemoveArrowOverlays();
 	cTextString** text = &m_texts[4];
@@ -1135,12 +1135,12 @@ void cYesNo::VTable0x0c()
 		text--;
 		i--;
 	} while (i);
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 
 // FUNCTION: LEGORACERS2 0x41b550
-int cYesNo::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int old = m_selected;
@@ -1210,9 +1210,9 @@ void cYesNo::GetMouseActiveOption(int* p_out, cMouseControl* p_cursor)
 }
 
 // FUNCTION: LEGORACERS2 0x41b740
-void cYesNo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cYesNo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 5;
 	do {
@@ -1225,9 +1225,9 @@ void cYesNo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x41b780
-void cYesNo::VTable0x00()
+void cYesNo::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	cTextString** text = m_texts;
 	int i = 5;
 	do {
@@ -1298,29 +1298,29 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b70(m_digits, 1, 0);
 	if (m_min < m_max) {
-		VTable0x00();
+		FindMenuItemBounds();
 		sPoint2 pos;
 		pos = m_boundsMin;
 		pos += m_boundsMax;
 		pos *= 0.5f;
 		SetUpArrowOverlays((sVec2*) &pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
 	}
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x41ba00
-void cNumberSelect::VTable0x0c()
+void cNumberSelect::End()
 {
 	RemoveArrowOverlays();
 	if (m_text) {
 		m_text->Free();
 		m_text = 0;
 	}
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x41ba30
-int cNumberSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cNumberSelect::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
@@ -1356,18 +1356,18 @@ int cNumberSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41bab0
-void cNumberSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cNumberSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
 		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41bae0
-void cNumberSelect::VTable0x00()
+void cNumberSelect::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	int saved = m_value;
 	m_value = m_max;
 	FUN_0041b840();
@@ -1444,7 +1444,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 	m_text->SetScale(m_scale);
 	SetText(m_selected);
 	m_text->SetPosition(p_pos, -1);
-	VTable0x00();
+	FindMenuItemBounds();
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
@@ -1459,22 +1459,22 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 		bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
 		SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, m_scale);
 	}
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x41be00
-void cStringSelect::VTable0x0c()
+void cStringSelect::End()
 {
 	RemoveArrowOverlays();
 	if (m_text) {
 		m_text->Free();
 		m_text = 0;
 	}
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x41be30
-int cStringSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cStringSelect::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
@@ -1505,18 +1505,18 @@ int cStringSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41bec0
-void cStringSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cStringSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
 		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41bef0
-void cStringSelect::VTable0x00()
+void cStringSelect::FindMenuItemBounds()
 {
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	for (int i = 0; i < m_count; i++) {
 		SetText(i);
 		sPoint2 pos;
@@ -1552,37 +1552,37 @@ void cStringSelect::VTable0x00()
 // bodies, folded with cLeagueTracks::VTable0x04 into 0x416b80.
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cDial::VTable0x04(cFont* p_font)
+void cDial::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cSlider::VTable0x04(cFont* p_font)
+void cSlider::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cOnOff::VTable0x04(cFont* p_font)
+void cOnOff::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cYesNo::VTable0x04(cFont* p_font)
+void cYesNo::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cNumberSelect::VTable0x04(cFont* p_font)
+void cNumberSelect::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b80 FOLDED
-void cStringSelect::VTable0x04(cFont* p_font)
+void cStringSelect::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }

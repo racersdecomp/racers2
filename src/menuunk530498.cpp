@@ -95,11 +95,11 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 		break;
 	}
 	}
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x426660
-void cPostRaceInfo::VTable0x0c()
+void cPostRaceInfo::End()
 {
 	cTextString** text = &m_texts[5];
 	int i = 6;
@@ -111,13 +111,13 @@ void cPostRaceInfo::VTable0x0c()
 		text--;
 		i--;
 	} while (i);
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x426690
-void cPostRaceInfo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cPostRaceInfo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 6;
 	do {
@@ -130,7 +130,7 @@ void cPostRaceInfo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4266d0
-void cPostRaceInfo::VTable0x00()
+void cPostRaceInfo::FindMenuItemBounds()
 {
 	m_boundsMin = sVec2(1.0f, 1.0f);
 	m_boundsMax = sVec2(0.0f, 0.0f);

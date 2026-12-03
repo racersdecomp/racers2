@@ -61,7 +61,7 @@ cCarSelect::cCarSelect()
 }
 
 // FUNCTION: LEGORACERS2 0x42b710
-void cCarSelect::VTable0x04(cFont* p_font)
+void cCarSelect::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 	cHudView* view = new cHudView;
@@ -70,7 +70,7 @@ void cCarSelect::VTable0x04(cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x42b770
-void cCarSelect::VTable0x08()
+void cCarSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
@@ -104,14 +104,14 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 	m_view->m_unk0x04 = (int) g_unk0x554470->m_unk0x74;
 	SetUpViewPort(&m_pos, &m_size);
 	if (!m_unk0x48) {
-		VTable0x00();
+		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
 		SetUpArrowOverlays((const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x42b900
@@ -132,7 +132,7 @@ void cCarSelect::SetCurrCar(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
-int cCarSelect::VTable0x10(int* p_out, sEdgeControlData* p_input)
+int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
@@ -176,13 +176,13 @@ int cCarSelect::VTable0x10(int* p_out, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x42baa0
-void cCarSelect::VTable0x0c()
+void cCarSelect::End()
 {
 	if (!m_unk0x48) {
 		RemoveArrowOverlays();
 	}
 
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
@@ -193,11 +193,11 @@ void cCarSelect::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
-void cCarSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cCarSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	float* min = (float*) p_min;
 	float* max = (float*) p_max;
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	sHudVec2 size = *(sHudVec2*) max;
 	size.m_x = size.m_x - min[0];
 	size.m_y = size.m_y - min[1];
@@ -213,11 +213,11 @@ void cCarSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x42bb90
-void cCarSelect::VTable0x00()
+void cCarSelect::FindMenuItemBounds()
 {
 	sHudVec2 min;
 	sHudVec2 max;
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	min.m_x = (float) gpDisplayChars->m_width;
 	max.m_x = (float) gpDisplayChars->m_height;
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {

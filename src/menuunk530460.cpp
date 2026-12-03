@@ -135,7 +135,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		m_texts[9]->SetPosition(&labelPos, -1);
 		m_texts[9]->SetScale(k_unk0x530438);
 
-		VTable0x00();
+		FindMenuItemBounds();
 
 		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + MenuTabOffset.m_x;
 		sVec2 centre = m_sprite->m_desc.m_rect[0];
@@ -173,11 +173,11 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	}
 	}
 
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x425d70
-void cLobbyDetailsDisplay::VTable0x0c()
+void cLobbyDetailsDisplay::End()
 {
 	if (m_sprite) {
 		m_sprite->Free();
@@ -193,11 +193,11 @@ void cLobbyDetailsDisplay::VTable0x0c()
 		text--;
 		i--;
 	} while (i);
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x425dc0
-int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sEdgeControlData* p_input)
+int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	int i;
 	int k;
@@ -377,7 +377,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x426330
-void cLobbyDetailsDisplay::VTable0x00()
+void cLobbyDetailsDisplay::FindMenuItemBounds()
 {
 	sPoint2 p;
 	switch (m_state) {

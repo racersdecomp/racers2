@@ -61,13 +61,13 @@ class cLeagueTracks : public cMenuBase {
 public:
 	cLeagueTracks();
 
-	virtual void VTable0x00();                                  // 0x417350: recompute the bounds
-	virtual void VTable0x04(cFont* p_font);                     // 0x416b80
+	virtual void FindMenuItemBounds();                                  // 0x417350: recompute the bounds
+	virtual void Initialise(cFont* p_font);                     // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                                // 0x479030 (a ret)
-	virtual void VTable0x0c();                                  // 0x416da0: free the texts
-	virtual int VTable0x10(int* p_out, sMenuInput* p_input);    // 0x416df0: update
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x417300: clip
+	virtual void ShutDown() {}                                // 0x479030 (a ret)
+	virtual void End();                                  // 0x416da0: free the texts
+	virtual int Update(int* p_out, sMenuInput* p_input);    // 0x416df0: update
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max); // 0x417300: clip
 
 	void Begin(int p_a, sVec2* p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);

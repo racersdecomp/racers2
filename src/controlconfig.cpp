@@ -454,26 +454,26 @@ cControllerConfig::cControllerConfig()
 }
 
 // FUNCTION: LEGORACERS2 0x4157f0
-void cControllerConfig::VTable0x04(cFont* p_font)
+void cControllerConfig::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 	m_list1 = new cHudChoiceList;
-	m_list1->VTable0x04(p_font);
+	m_list1->Initialise(p_font);
 	m_list2 = new cHudChoiceList;
-	m_list2->VTable0x04(p_font);
+	m_list2->Initialise(p_font);
 }
 
 // FUNCTION: LEGORACERS2 0x4158b0
-void cControllerConfig::VTable0x08()
+void cControllerConfig::ShutDown()
 {
 	if (m_list2 != 0) {
-		m_list2->VTable0x08();
+		m_list2->ShutDown();
 		delete m_list2;
 		m_list2 = 0;
 	}
 
 	if (m_list1 != 0) {
-		m_list1->VTable0x08();
+		m_list1->ShutDown();
 		delete m_list1;
 		m_list1 = 0;
 	}
@@ -512,19 +512,19 @@ void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig
 		}
 	}
 
-	VTable0x00();
+	FindMenuItemBounds();
 	SetUpOptions();
 }
 
 // FUNCTION: LEGORACERS2 0x415a60
-void cControllerConfig::VTable0x0c()
+void cControllerConfig::End()
 {
 	if (m_list2 != 0) {
-		m_list2->VTable0x0c();
+		m_list2->End();
 	}
 
 	if (m_list1 != 0) {
-		m_list1->VTable0x0c();
+		m_list1->End();
 	}
 
 	cTextString** bind = &m_binds[10];
@@ -543,11 +543,11 @@ void cControllerConfig::VTable0x0c()
 		}
 	}
 
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
+int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 {
 	sCtlInput* input = (sCtlInput*) p_input;
 	int device = 0;
@@ -702,7 +702,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 	}
 
 	if (m_selected == 0) {
-		m_list1->VTable0x10(p_out, p_input);
+		m_list1->Update(p_out, p_input);
 		if (*p_out != -1) {
 			int selected = m_list1->m_selected;
 			int j = 0;
@@ -745,7 +745,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 	}
 
 	if (m_selected == 1) {
-		m_list2->VTable0x10(p_out, p_input);
+		m_list2->Update(p_out, p_input);
 		if (*p_out != -1) {
 			m_config.m_unk0x08 = m_list2->m_selected == 0;
 		}
@@ -830,9 +830,9 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControllerConfig::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cControllerConfig::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
@@ -848,16 +848,16 @@ void cControllerConfig::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	}
 
 	if (m_list1 != 0 && m_list1->m_active != 0) {
-		m_list1->VTable0x14(p_min, p_max);
+		m_list1->SetClipWindow(p_min, p_max);
 	}
 
 	if (m_list2 != 0 && m_list2->m_active != 0) {
-		m_list2->VTable0x14(p_min, p_max);
+		m_list2->SetClipWindow(p_min, p_max);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x416130
-void cControllerConfig::VTable0x00()
+void cControllerConfig::FindMenuItemBounds()
 {
 	m_unk0x38 = sVec2(1.0f, 1.0f);
 	m_unk0x40 = sVec2(0.0f, 0.0f);
@@ -941,12 +941,12 @@ void cControllerConfig::SetUpOptions()
 	}
 
 	if (m_list1->m_active != 0) {
-		m_list1->VTable0x0c();
+		m_list1->End();
 	}
 
 	m_list1->Begin(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
 	if (m_list2->m_active != 0) {
-		m_list2->VTable0x0c();
+		m_list2->End();
 	}
 
 	sCtlPair* pairs;

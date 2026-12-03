@@ -11,12 +11,12 @@ class cCarSelect : public cHudWidget {
 public:
 	cCarSelect();                                           // 0x42b690
 
-	virtual void VTable0x00();                                 // 0x42bb90 slot 0
-	virtual void VTable0x04(cFont* p_font);                          // 0x42b710 slot 1
-	virtual void VTable0x08();                                 // 0x42b770 slot 2
-	virtual void VTable0x0c();                                 // 0x42baa0 slot 3
-	virtual int VTable0x10(int* p_out, sEdgeControlData* p_a);               // 0x42b990 slot 4
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
+	virtual void FindMenuItemBounds();                                 // 0x42bb90 slot 0
+	virtual void Initialise(cFont* p_font);                          // 0x42b710 slot 1
+	virtual void ShutDown();                                 // 0x42b770 slot 2
+	virtual void End();                                 // 0x42baa0 slot 3
+	virtual int Update(int* p_out, sEdgeControlData* p_a);               // 0x42b990 slot 4
+	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042b900(sHudModel* p_model);

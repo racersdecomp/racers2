@@ -57,7 +57,7 @@ cMiniFigSelect::cMiniFigSelect()
 }
 
 // FUNCTION: LEGORACERS2 0x42c4b0
-void cMiniFigSelect::VTable0x08()
+void cMiniFigSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
@@ -98,14 +98,14 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_sprite->ChangeMiniFigMode(6);
 	m_sprite->m_unk0x64->m_unk0x58.VTable0x20(&g_unk0x56ba60);
 	if (!m_unk0x48) {
-		VTable0x00();
+		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
 		SetUpArrowOverlays((const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
-	VTable0x00();
+	FindMenuItemBounds();
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
@@ -123,7 +123,7 @@ void cMiniFigSelect::FUN_0042c6b0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_input)
+int cMiniFigSelect::Update(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
@@ -166,13 +166,13 @@ int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x42c7a0
-void cMiniFigSelect::VTable0x0c()
+void cMiniFigSelect::End()
 {
 	if (!m_unk0x48) {
 		RemoveArrowOverlays();
 	}
 
-	cMenuItem::VTable0x0c();
+	cMenuItem::End();
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
@@ -197,11 +197,11 @@ void cMiniFigSelect::FUN_0042c810(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
-void cMiniFigSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cMiniFigSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	float* min = (float*) p_min;
 	float* max = (float*) p_max;
-	cMenuItem::VTable0x14(p_min, p_max);
+	cMenuItem::SetClipWindow(p_min, p_max);
 	sHudVec2 size = *(sHudVec2*) max;
 	size.m_x = size.m_x - min[0];
 	size.m_y = size.m_y - min[1];
@@ -217,11 +217,11 @@ void cMiniFigSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
-void cMiniFigSelect::VTable0x00()
+void cMiniFigSelect::FindMenuItemBounds()
 {
 	sHudVec2 min;
 	sHudVec2 max;
-	cMenuItem::VTable0x00();
+	cMenuItem::FindMenuItemBounds();
 	min.m_x = (float) gpDisplayChars->m_width;
 	max.m_x = (float) gpDisplayChars->m_height;
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
