@@ -59,7 +59,7 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x4d7360
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSplineLinker((sSplineLinkerDesc*) p_desc); }
-	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
+	int ConvertInitDataToNewFormat(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
 #endif // SPLINELINKER_H

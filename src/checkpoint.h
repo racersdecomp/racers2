@@ -158,7 +158,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
 	// FUNCTION: LEGORACERS2 0x4bcc70
-	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
@@ -181,7 +181,7 @@ public:
 		return new cCheckPoint((sCheckPointDesc*) p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4bcd10
-	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c || *p_size != 0x3c || p_bufferSize < 0xfc) {
 			return 0;

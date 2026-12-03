@@ -185,7 +185,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                                      // 0x403910
 	// FUNCTION: LEGORACERS2 0x40eca0
-	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
+	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
 
 	String24 m_name; // 0x04
 };

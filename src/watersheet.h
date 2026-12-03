@@ -169,7 +169,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 	virtual int VTable0x08() { return 2; }                            // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4f82c0
-	virtual int VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
+	virtual int ConvertInitDataToNewFormat(void* p_descV, int* p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
 	{
 		sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
 		if (p_mode != 1 || p_avail < 0x1d4) {

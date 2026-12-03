@@ -202,7 +202,7 @@ cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSpli
 cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a30
-int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_command, unsigned int p_dV)
+int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, int* p_bV, int p_command, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;

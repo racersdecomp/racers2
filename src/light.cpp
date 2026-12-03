@@ -11,7 +11,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ff9c0
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cDirectionalLight(p_desc); }
 	// FUNCTION: LEGORACERS2 0x4ffa90
-	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c == 0 && *p_size == 0x80) {
 			*p_size = 0x70;
@@ -88,7 +88,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x500150
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAmbientLight(p_desc); }
 	// FUNCTION: LEGORACERS2 0x5001a0
-	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c == 0 && *p_size == 4 && p_bufferSize >= 0x38) {
 			sAmbientLightDesc* desc = (sAmbientLightDesc*) p_buffer;
