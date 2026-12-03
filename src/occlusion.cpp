@@ -1286,7 +1286,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 		for (int tileX = 0; tileX < m_tilesPerCell; tileX++) {
 			int width;
 			int height;
-			p_terrain->FUN_004ca880(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
+			p_terrain->GetGridVertices(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
 			for (int row = 0; row < height - 1; row++) {
 				for (int step = 0; step < width - 1; step++) {
 					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step);

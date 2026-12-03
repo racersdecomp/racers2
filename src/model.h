@@ -392,7 +392,7 @@ public:
 	void RenderLink(sRenderGroupEntry* p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void FUN_004be330();
-	void FUN_004be5b0(cObject* p_object);
+	void AddTerrainToShadowList(cObject* p_object);
 	void InitialiseProjectedShadows();
 	void ShutdownProjectedShadows();
 	void RenderShadowTexture(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
@@ -414,7 +414,7 @@ public:
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
 	void FUN_004c0ec0(int p_id);
 	void UnloadMaterial(int p_id);
-	void FUN_004be5e0(cObject* p_object);
+	void RemoveTerrainFromShadowList(cObject* p_object);
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
 	void SetDelayedTextureLoading(int p_flag);
 

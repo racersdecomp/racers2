@@ -55,7 +55,7 @@ public:
 
 	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
 	void Shutdown();
-	void FUN_004bd710();
+	void Clear();
 
 	sRenderGroupEntry** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries
 	sRenderGroupEntry** m_order;   // 0x08 "order table", m_tableSize + 1 entries

@@ -337,7 +337,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				cDisplay* display = RENDER_DISPLAY;
 				for (j = 0; j < 3; j++) {
-					display->m_caches[j]->FUN_004bd710();
+					display->m_caches[j]->Clear();
 				}
 
 				for (j = 0; j < g_objectCount; j++) {

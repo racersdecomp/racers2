@@ -32,7 +32,7 @@ struct sVizVertex {
 	float m_z; // 0x08
 };
 
-int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount);
+int VizCubeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount);
 
 // Vertex buffer the batches write to: cVertexBuffer (d3dbuffer.h, vtable 0x535488).
 typedef cVertexBuffer cVizVertexBuffer;
@@ -44,7 +44,7 @@ public:
 	virtual int VTable0x04(int p_a, int p_count, int p_c);
 	virtual void VTable0x08(int p_a, int p_b);
 
-	void FUN_00502a90(short* p_indices, int p_count, int p_base, int p_stride, int p_flip); // 0x502a90
+	void StackTriangles(short* p_indices, int p_count, int p_base, int p_stride, int p_flip); // 0x502a90
 
 	int m_unk0x04;       // 0x04
 	char m_unk0x08[0x0c]; // 0x08
@@ -83,7 +83,7 @@ public:
 class vzVertexPack : public cVizBatch {
 public:
 	void Build(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
-	int FUN_00502c90(int p_count);
+	int Overflow(int p_count);
 
 	cVizVertexBuffer* FUN_inline_Buffer() { return (cVizVertexBuffer*) m_buffer; }
 };
@@ -91,7 +91,7 @@ public:
 class vzTrianglePack : public cVizBatch {
 public:
 	void Build(int p_a, int p_count, int p_flip);
-	int FUN_00502cc0(int p_count);
+	int Overflow(int p_count);
 
 	cVizIndexBuffer* FUN_inline_Buffer() { return (cVizIndexBuffer*) m_buffer; }
 };

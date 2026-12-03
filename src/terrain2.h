@@ -46,7 +46,7 @@ struct sTerrainEdgeFlags {
 
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
 struct sMapGrid {
-	void FUN_004cb100(sMapGrid* p_next);               // 0x4cb100
+	void CreateMipEdgeData(sMapGrid* p_next);               // 0x4cb100
 	void SetMipEdges(const sTerrainEdgeFlags* p_flags); // 0x4cb340
 
 	sTerrainPoint* m_data;    // 0x00
@@ -65,7 +65,7 @@ struct sMapGrid {
 };
 
 void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
-void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
+void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
@@ -186,7 +186,7 @@ public:
 	void SetupDynamicMipDists();
 	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y);
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y);
-	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
+	void GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
 	void GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
@@ -195,7 +195,7 @@ public:
 	void ReadTerrainData();
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
-	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
+	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
 	virtual void VTable0x0c(sSurface* p_out, int p_pos, int p_radius);         // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);

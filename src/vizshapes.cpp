@@ -106,7 +106,7 @@ int g_unk0x6fc184;
 
 
 // FUNCTION: LEGORACERS2 0x501e70
-int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
+int VizCubeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
 	static sVizVertex s_vertices[8] = {
 		sVizVertex(-1.0f, -1.0f, -1.0f),
@@ -254,7 +254,7 @@ int VizArrowGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* 
 	int i;
 
 	VizConeGeneric(coneVertices, &coneVertexCount, coneIndices, &coneIndexCount);
-	FUN_00501e70(boxVertices, &boxVertexCount, boxIndices, &boxIndexCount);
+	VizCubeGeneric(boxVertices, &boxVertexCount, boxIndices, &boxIndexCount);
 	*p_vertexCount = 0;
 	for (i = 0; i < coneVertexCount; i++) {
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
@@ -374,7 +374,7 @@ int VizCylinderGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned shor
 
 // Each shape builds its tables when the program starts.
 // GLOBAL: LEGORACERS2 0x6fb5a0
-int g_unk0x6fb5a0 = FUN_00501e70((sVizVertex*) g_unk0x54bab4, &g_unk0x6fc170, (unsigned short*) g_unk0x54bab8, &g_unk0x6fc174);
+int g_unk0x6fb5a0 = VizCubeGeneric((sVizVertex*) g_unk0x54bab4, &g_unk0x6fc170, (unsigned short*) g_unk0x54bab8, &g_unk0x6fc174);
 
 // GLOBAL: LEGORACERS2 0x6fbf60
 int g_unk0x6fbf60 = VizCylinderGeneric((sVizVertex*) g_unk0x54baa4, &g_unk0x6fc160, (unsigned short*) g_unk0x54baa8, &g_unk0x6fc164);
@@ -441,14 +441,14 @@ void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
 	if (p_count + m_count <= FUN_inline_Buffer()->m_unk0x04 / 3) {
 		if (FUN_inline_Buffer()->VTable0x04(0, (p_count + m_count) * 3, 1) == 1) {
-			FUN_inline_Buffer()->FUN_00502a90((short*) m_data, m_count, p_a, m_stride, p_flip);
+			FUN_inline_Buffer()->StackTriangles((short*) m_data, m_count, p_a, m_stride, p_flip);
 			FUN_inline_Buffer()->VTable0x08(1, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x502a90
-void cVizIndexBuffer::FUN_00502a90(short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
+void cVizIndexBuffer::StackTriangles(short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
 {
 	if (p_count > 0) {
 		short* indices = p_indices + 1;
@@ -513,13 +513,13 @@ void vzPhysics::FUN_00502c40(Vector* p_vector)
 }
 
 // FUNCTION: LEGORACERS2 0x502c90
-int vzVertexPack::FUN_00502c90(int p_count)
+int vzVertexPack::Overflow(int p_count)
 {
 	return m_count + p_count > FUN_inline_Buffer()->VTable0x30();
 }
 
 // FUNCTION: LEGORACERS2 0x502cc0
-int vzTrianglePack::FUN_00502cc0(int p_count)
+int vzTrianglePack::Overflow(int p_count)
 {
 	return m_count + p_count > FUN_inline_Buffer()->m_unk0x04 / 3;
 }

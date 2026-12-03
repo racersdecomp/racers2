@@ -458,7 +458,7 @@ typedef cGameManager cGfSaveSystem;
 // slots used here).
 class cGfDisplayView {
 public:
-	// 0x4bec30 (set the detail level): call it as cDisplay::FUN_004bec30 (display.h).
+	// 0x4bec30 (set the detail level): call it as cDisplay::SetOptions (display.h).
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;
 	virtual int VTable0x08(int p_a) = 0; // 0x8

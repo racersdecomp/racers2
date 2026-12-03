@@ -37,7 +37,7 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 	FUN_inline_ZeroMemory(m_lookup, (m_tableSize + 1) * 4);
 
 	m_count = 1;
-	FUN_004bd710();
+	Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x4bd6d0
@@ -51,7 +51,7 @@ void cRenderGroupCache::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd710
-void cRenderGroupCache::FUN_004bd710()
+void cRenderGroupCache::Clear()
 {
 	if (m_count > 0) {
 		FUN_inline_ZeroMemory(m_lookup, m_tableSize * 4);
@@ -136,7 +136,7 @@ void cRenderGroupCacheB::Render()
 			} while (entry);
 		}
 
-		FUN_004bd710();
+		Clear();
 	}
 }
 
@@ -649,7 +649,7 @@ cBGRA cRenderer::FUN_004be460(int p_hue, int p_saturation, int p_value)
 
 // Appends an object to the renderer's list.
 // FUNCTION: LEGORACERS2 0x4be5b0
-void cRenderer::FUN_004be5b0(cObject* p_object)
+void cRenderer::AddTerrainToShadowList(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
@@ -659,7 +659,7 @@ void cRenderer::FUN_004be5b0(cObject* p_object)
 
 // Removes an object from the renderer's list, shifting the rest down.
 // FUNCTION: LEGORACERS2 0x4be5e0
-void cRenderer::FUN_004be5e0(cObject* p_object)
+void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 {
 	int i = 0;
 	sSimpleList* list = m_unk0x4c4;
@@ -833,7 +833,7 @@ extern float g_unk0x549bd8;
 extern int g_unk0x58a170;
 
 // FUNCTION: LEGORACERS2 0x4bec30
-void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
+void cDisplay::SetOptions(int p_level, int p_b, int p_c)
 {
 	m_unk0x4d0 = p_level;
 	m_unk0x4d4 = p_b;

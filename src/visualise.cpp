@@ -137,12 +137,12 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 		int vertexCount = buffer->m_vertexCount;
 		int triangleCount = buffer->m_triangleCount;
 
-		if (g_unk0x684490.FUN_00502c90(vertexCount)) {
+		if (g_unk0x684490.Overflow(vertexCount)) {
 			GetApp()->VTable0x88("visualisation vertex buffer full");
 			return;
 		}
 
-		if (g_unk0x6844b0.FUN_00502cc0(triangleCount)) {
+		if (g_unk0x6844b0.Overflow(triangleCount)) {
 			GetApp()->VTable0x88("visualisation triangle buffer full");
 			return;
 		}
