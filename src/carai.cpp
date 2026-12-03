@@ -272,7 +272,7 @@ void cCarAIObject::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x456010
-void cCarAIObject::VTable0x5c()
+void cCarAIObject::StartSequenceInitiated()
 {
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
 	cRandom* random = GetRandomWrapper();
@@ -406,7 +406,7 @@ int cCarAIObject::VTable0x18(float p_time)
 													 (float*) m_unk0x58->m_body.VTable0x14());
 			limit = m_unk0x68->m_unk0xa4;
 			if (m_unk0x58->m_body.VTable0x14()->m_y < limit - 100.0f) {
-				VTable0x60();
+				PinkMe();
 			}
 		}
 	}
@@ -1285,7 +1285,7 @@ void cCarAIObject::IAmStuckHelpMe()
 		none.m_z = 0.0f;
 		m_unk0x208.CreateLineOfSightOri(dir, none, up, 0);
 		m_unk0x318 = 1;
-		VTable0x60();
+		PinkMe();
 		m_unk0x2c8 = 1;
 		m_unk0x2d8 = 0;
 	}
@@ -1306,7 +1306,7 @@ int cCarAIObject::FUN_00458680()
 }
 
 // FUNCTION: LEGORACERS2 0x4586b0
-void cCarAIObject::VTable0x60()
+void cCarAIObject::PinkMe()
 {
 	Vector position;
 	Quaternion rotation;
@@ -1464,7 +1464,7 @@ void cCarAIObject::DoRageUsage()
 }
 
 // FUNCTION: LEGORACERS2 0x458cf0
-void cCarAIObject::VTable0x58()
+void cCarAIObject::SwitchingToAIControl()
 {
 	if (m_unk0x60->m_unk0x58 > 0) {
 		if (m_unk0x68 != 0) {
@@ -1746,7 +1746,7 @@ void cCarAIObject::FUN_00459460()
 }
 
 // FUNCTION: LEGORACERS2 0x4594f0
-void cCarAIObject::VTable0x64(Vector* p_pos, Vector* p_dir)
+void cCarAIObject::BeginCutScene(Vector* p_pos, Vector* p_dir)
 {
 	Vector dir = *p_dir;
 	m_unk0x294 = *p_pos;
