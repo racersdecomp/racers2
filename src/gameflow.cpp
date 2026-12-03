@@ -1155,7 +1155,7 @@ void cSecondaryManager::ChooseCars()
 			else {
 				if (((sGfRace*) gpRaceData)->m_unk0x04) {
 					cStoryManager* save = g_unk0x554484;
-					player->m_color = *(sCharacterInfo*) save->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
+					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, (int*) player->m_unk0x334);
 					if (((sGfRace*) gpRaceData)->m_unk0x08 == 4 && ((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						player->m_car = *(sGfCarData*) m_unk0x180[0x2d];
 					}

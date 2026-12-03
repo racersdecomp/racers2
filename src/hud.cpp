@@ -806,7 +806,7 @@ void cHUD::SetUpCarUpgrades()
 				break;
 			}
 			char buffer[16];
-			sprintf(buffer, "%d", count.FUN_00410f50(key));
+			sprintf(buffer, "%d", count.GetNumCarBonuses(key));
 			m_texts[index]->FUN_004b3b70(buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;

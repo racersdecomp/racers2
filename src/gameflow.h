@@ -232,7 +232,7 @@ public:
 	void NotifySecondariesHaveFinished();
 	int* GetCarCreationData(int p_a, int p_b);
 	void StartLoadedAdventure();
-	int* FUN_00410c10(int p_a, void* p_out);
+	int* GetCharacter(int p_a, void* p_out);
 };
 // g_unk0x554484: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfProfile is a view.
 

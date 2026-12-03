@@ -45,7 +45,7 @@ void cStoryManager::SetDefaultValues()
 	m_numPlayers = gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
-		FUN_00410b60(&gpGameData->m_controls.m_names[i], i);
+		SetPlayerName(&gpGameData->m_controls.m_names[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		sSaveVec4 colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
@@ -75,7 +75,7 @@ void cStoryManager::SetDefaultValues()
 }
 
 // FUNCTION: LEGORACERS2 0x410b60
-void cStoryManager::FUN_00410b60(const sSaveName* p_name, int p_index)
+void cStoryManager::SetPlayerName(const sSaveName* p_name, int p_index)
 {
 	*(sSaveName*) &m_names[p_index] = *p_name;
 }
@@ -100,7 +100,7 @@ sSaveRecord* cStoryManager::GetCarCreationData(int p_world, int p_race)
 }
 
 // FUNCTION: LEGORACERS2 0x410c10
-sSaveVec4* cStoryManager::FUN_00410c10(int p_index, int* p_value)
+sSaveVec4* cStoryManager::GetCharacter(int p_index, int* p_value)
 {
 	*p_value = m_values[p_index];
 	return &m_colours[p_index];
@@ -131,7 +131,7 @@ void cGoldenBrickAwards::AwardAll()
 {
 	for (int i = 0; i < 5; i++) {
 		for (int j = 0; j < 3; j++) {
-			if (!FUN_00410dc0(i, j)) {
+			if (!HasGoldenBrickHidden(i, j)) {
 				AwardGoldenBrickHidden(i, j);
 			}
 		}
@@ -165,7 +165,7 @@ int cGoldenBrickAwards::AwardAllHidden()
 	int n = 0;
 	for (int i = 0; i < 5; i++) {
 		for (int j = 0; j < 3; j++) {
-			if (FUN_00410dc0(i, j)) {
+			if (HasGoldenBrickHidden(i, j)) {
 				n++;
 			}
 		}
@@ -198,7 +198,7 @@ void cGoldenBrickAwards::AwardGoldenBrickHidden(int p_world, int p_brick)
 }
 
 // FUNCTION: LEGORACERS2 0x410dc0
-int cGoldenBrickAwards::FUN_00410dc0(int p_world, int p_brick)
+int cGoldenBrickAwards::HasGoldenBrickHidden(int p_world, int p_brick)
 {
 	char bits = m_sets[1] >> (p_world * 3 + p_brick);
 	if (bits & 1) {
@@ -284,7 +284,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 // FUNCTION: LEGORACERS2 0x410f10
 void cCarUpgradeAwards::FUN_00410f10(int p_world)
 {
-	int count = FUN_00410f50(p_world);
+	int count = GetNumCarBonuses(p_world);
 	if (count < 10) {
 		int shift = p_world * 5;
 		m_bits = (m_bits & ~(0xf << shift)) | (((count + 1) & 0xf) << shift);
@@ -292,7 +292,7 @@ void cCarUpgradeAwards::FUN_00410f10(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int cCarUpgradeAwards::FUN_00410f50(int p_world)
+int cCarUpgradeAwards::GetNumCarBonuses(int p_world)
 {
 	return (m_bits >> (p_world * 5)) & 0xf;
 }
@@ -306,7 +306,7 @@ float cCarUpgradeAwards::GetUpgradeValue(int p_world)
 	if (HasCarUpgrade(p_world)) {
 		bonus = 0.2f;
 	}
-	int count = FUN_00410f50(p_world);
+	int count = GetNumCarBonuses(p_world);
 	return count * c_medalCountScale + bonus;
 }
 
@@ -333,7 +333,7 @@ void cStoryManager::FUN_004110e0()
 // FUNCTION: LEGORACERS2 0x411110
 void cStoryManager::SetStoryRaceDifficulty()
 {
-	int n = m_raceBits.FUN_0040b070(gpRaceData->m_unk0x0c);
+	int n = m_raceBits.GetWorldUnlockOrder(gpRaceData->m_unk0x0c);
 	float difficulty = n * 0.14f + 0.3f;
 	if (n == 0 && gpRaceData->m_unk0x10 == 1) {
 		difficulty = 0.15f;
@@ -352,7 +352,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 }
 
 // FUNCTION: LEGORACERS2 0x4111b0
-int cStoryManager::FUN_004111b0(cSaveTracked* p_obj)
+int cStoryManager::RegisterGoldenBrick(cSaveTracked* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
@@ -371,7 +371,7 @@ int cStoryManager::FUN_004111b0(cSaveTracked* p_obj)
 	if (i < 0) {
 		return 0;
 	}
-	int unlocked = m_unlocks.FUN_00410dc0(gpRaceData->m_unk0x0c, i);
+	int unlocked = m_unlocks.HasGoldenBrickHidden(gpRaceData->m_unk0x0c, i);
 	if (!unlocked) {
 		m_tracked[i] = p_obj;
 	}
@@ -379,7 +379,7 @@ int cStoryManager::FUN_004111b0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411230
-void cStoryManager::FUN_00411230(cSaveTracked* p_obj)
+void cStoryManager::UnregisterGoldenBrick(cSaveTracked* p_obj)
 {
 	for (int i = 0; i < 3; i++) {
 		if (m_tracked[i] == p_obj) {
@@ -416,7 +416,7 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 0);
 	int bonus1 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 1);
 	if (bonus0 || bonus1) {
-		bonus = bits.FUN_0040b1e0(gpRaceData->m_unk0x0c);
+		bonus = bits.GetBonusUnlockOrder(gpRaceData->m_unk0x0c);
 	}
 	int found = 0;
 	int unlocked = 0;
@@ -482,18 +482,18 @@ int cStoryManager::NotifyBonusGameWon()
 		return 0;
 	}
 	int bit = state->m_unk0x10 - 1;
-	if (m_raceBits.FUN_0040b220(state->m_unk0x0c, bit)) {
+	if (m_raceBits.IsBonusCompleted(state->m_unk0x0c, bit)) {
 		return 0;
 	}
-	m_raceBits.FUN_0040b200(gpRaceData->m_unk0x0c, bit);
+	m_raceBits.SetBonusCompleted(gpRaceData->m_unk0x0c, bit);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4114f0
-void cStoryManager::FUN_004114f0(int p_world)
+void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
-	if (medals->FUN_00410f50(p_world) < 10) {
+	if (medals->GetNumCarBonuses(p_world) < 10) {
 		medals->FUN_00410f10(p_world);
 	}
 }
@@ -633,7 +633,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_unk0x0c == 0) {
-				FUN_00410b60(&gpGameData->m_controls.m_names[i], i);
+				SetPlayerName(&gpGameData->m_controls.m_names[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_slots[i].m_unk0x324, gpRaceData->m_slots[i].m_unk0x334, i);
 			}
 			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_unk0x0c);
@@ -760,8 +760,8 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 				} else {
 					goto done;
 				}
-				m_unk0x1e24.FUN_0040b360(v);
-				gpGameData->m_trackFlags.FUN_0040b3d0(&m_unk0x1e24.m_flags);
+				m_unk0x1e24.UnlockCar(v);
+				gpGameData->m_trackFlags.Merge(&m_unk0x1e24.m_flags);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10)) {
@@ -810,7 +810,7 @@ int cStoryManager::FUN_00411cb0(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411d40
-void cStoryManager::FUN_00411d40(int* p_stage, int* p_b)
+void cStoryManager::GetFoyerTarget(int* p_stage, int* p_b)
 {
 	if (gpRaceData->m_unk0x0c == 0) {
 		int stage = m_unk0x1de4;
@@ -860,7 +860,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 }
 
 // FUNCTION: LEGORACERS2 0x411e90
-void cStoryManager::FUN_00411e90(int p_trigger)
+void cStoryManager::SetTargetJumpPoint(int p_trigger)
 {
 	if (p_trigger >= 9 && p_trigger <= 12) {
 		m_unk0x1dec = p_trigger;

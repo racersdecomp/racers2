@@ -113,10 +113,10 @@ struct sTableEntry {
 // the entries (the -1 puts entry 0 at the object's address).
 class cBestTimes {
 public:
-	void FUN_0040af60(int p_a, int p_b, const sTableEntry* p_entry);
+	void SetBestLapTime(int p_a, int p_b, const sTableEntry* p_entry);
 	void SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry);
 	sTableEntry* GetBestLapTime(int p_a, int p_b);
-	sTableEntry* FUN_0040afe0(int p_a, int p_b);
+	sTableEntry* GetBestBonusTime(int p_a, int p_b);
 };
 
 // Set of unlocked things, 0x20 bytes, at 0x350 of the Game Manager: two bit masks and a list of
@@ -126,7 +126,7 @@ struct cTrackLockData {
 	cTrackLockData() { FUN_0040b000(); }
 	void FUN_0040b000(); // reset
 	void UnlockAllBonuses();
-	int FUN_0040b070(int p_id);          // index of p_id in the list, or -1
+	int GetWorldUnlockOrder(int p_id);          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b);
@@ -134,9 +134,9 @@ struct cTrackLockData {
 	int HasWorldBeenVisited(unsigned int p_bit);
 	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b);
-	int FUN_0040b1e0(int p_a);
-	void FUN_0040b200(int p_a, int p_b);
-	int FUN_0040b220(int p_a, int p_b);
+	int GetBonusUnlockOrder(int p_a);
+	void SetBonusCompleted(int p_a, int p_b);
+	int IsBonusCompleted(int p_a, int p_b);
 	void Merge(const cTrackLockData* p_other); // merge
 	void FUN_0040b2c0(int p_a, int p_b);
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
@@ -164,9 +164,9 @@ struct cCarLockData {
 	cCarLockData() { LockAll(); }
 	void LockAll(); // reset
 	void UnlockAll();
-	void FUN_0040b360(int p_id);
-	int FUN_0040b390(int p_id);
-	void FUN_0040b3d0(const unsigned int* p_other);
+	void UnlockCar(int p_id);
+	int IsCarUnlocked(int p_id);
+	void Merge(const unsigned int* p_other);
 
 	unsigned int m_flags; // 0x00
 };
@@ -282,7 +282,7 @@ public:
 	void FUN_00479030();
 
 	void InitialiseGameData();  // reset the whole manager
-	void FUN_0040abc0();  // reset the race state
+	void InitialiseRaceData();  // reset the race state
 	void InitialiseInitRaceData();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
 	void RegisterMaterialAnimators();  // register the animated material callbacks (materialfx.cpp; ignores this)
 	void FUN_0045f6c0();  // unregister them

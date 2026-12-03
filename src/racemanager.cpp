@@ -229,7 +229,7 @@ int cRaceManager::VTable0x18(float p_time)
 				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
 
 				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->FUN_0040af60(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, &copy);
+				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, &copy);
 			}
 		}
 

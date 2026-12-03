@@ -491,7 +491,7 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, m_unk0x7c);
+	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_unk0x0c, m_unk0x7c);
 	int bits = *(int*) &record->m_unk0x14;
 	float time = *(float*) &bits;
 	float limit = m_unk0x68 - m_unk0x64;

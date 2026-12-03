@@ -219,7 +219,7 @@ void cGameManager::InitialiseObject()
 		}
 
 		InitialiseGameData();
-		FUN_0040abc0();
+		InitialiseRaceData();
 		InitialiseInitRaceData();
 		m_unk0x74 = new cLocalisationStringsManager;
 		m_unk0x74->Initialise(g_unk0x55dfe0, g_unk0x53e3c4[0], 9);

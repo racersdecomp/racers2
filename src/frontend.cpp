@@ -894,7 +894,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at = *(sVec2*) p_pos;
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y = at.m_y + 0.16666667f;
-			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, p_c);
+			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_unk0x0c, p_c);
 			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cTextString* text = m_texts[9];
@@ -1906,7 +1906,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
-					if (flags->FUN_0040b390(id) != 0) {
+					if (flags->IsCarUnlocked(id) != 0) {
 						blob->FUN_0042b900((sHudModel*) table[id]);
 						total++;
 					}
@@ -3432,7 +3432,7 @@ int cMenuManager::SelectMenuItem()
 				kind = 10;
 				break;
 			}
-			g_unk0x554484->FUN_00411e90(kind);
+			g_unk0x554484->SetTargetJumpPoint(kind);
 			FinishMenu(1);
 			m_unk0x1d8 = 4;
 		} else {
@@ -3441,7 +3441,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x30:
 		if (item >= 0 && item <= 2) {
-			g_unk0x554484->FUN_004114f0(item);
+			g_unk0x554484->AwardCarBonus(item);
 			if (gpRaceData->m_players[0] != 0) {
 				gpRaceData->m_players[0]->FUN_0044abd0(5);
 			}
