@@ -129,7 +129,7 @@ void cGoldenBrick::InitialiseObject()
 			}
 		}
 		else {
-			FUN_00439b50(0);
+			SwitchVisOnOff(0);
 		}
 
 		m_spawnTimer = 0.0f;
@@ -266,7 +266,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 			if (m_fade > 1.0f) {
 				m_state = 0;
 				m_fade = 1.0f;
-				FUN_00439b50(0);
+				SwitchVisOnOff(0);
 				return 0;
 			}
 			break;
@@ -413,7 +413,7 @@ int cGoldenBrick::VTable0x34(sContact* p_contact)
 void cGoldenBrick::FUN_0043c140(int p_collected)
 {
 	if (p_collected != 0) {
-		FUN_00439b50(1);
+		SwitchVisOnOff(1);
 		m_state = 2;
 		m_fade = 1.0f;
 	}

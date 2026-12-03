@@ -69,7 +69,7 @@ public:
 	int CanHaveShield() { return ((cLegoRacer*) this)->CanHaveShield(); }
 	void TriggerShield(float p_a) { ((cLegoRacer*) this)->TriggerShield(p_a); }
 	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); } // controller input
-	void FUN_00447c60(float p_time);
+	void DoWheelie(float p_time);
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index

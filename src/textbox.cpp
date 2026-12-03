@@ -46,7 +46,7 @@ wchar_t g_unk0x56c030[0x100];
 // GLOBAL: LEGORACERS2 0x56c234
 wchar_t g_unk0x56c234[0x40];
 
-// The three control codes that FUN_00438ac0 replaces (strings at 0x541b28).
+// The three control codes that CheckForButtonString replaces (strings at 0x541b28).
 // GLOBAL: LEGORACERS2 0x541b1c
 static const char* g_unk0x541b1c[3] = {"~~ACC", "~~BRK", "~~REV"};
 
@@ -474,7 +474,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 
 		if (src[0] == '~' && !inMacro) {
 			const wchar_t* text = 0;
-			int length = FUN_00438ac0(src, &text);
+			int length = CheckForButtonString(src, &text);
 			if (length != 0) {
 				inMacro = 1;
 				saved = src + length;
@@ -651,7 +651,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 }
 
 // FUNCTION: LEGORACERS2 0x438ac0
-int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
+int cTextBox::CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out)
 {
 	// The count of the control codes, named: its uses fold, the constant itself stays in .rdata (0x530a0c, after
 	// the unit's named floats; arc3). The name is not known (PS2 folds it; no dead data in Text Box.cpp).

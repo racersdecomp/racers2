@@ -236,7 +236,7 @@ int cFoyerManager::VTable0x18(float p_time)
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
 			if (m_hotSpots[i]) {
-				if (m_hotSpots[i]->FUN_0043c330(((cLegoRacer*) m_unk0x64)->GetPosition())) {
+				if (m_hotSpots[i]->CheckObjectActivation(((cLegoRacer*) m_unk0x64)->GetPosition())) {
 					spot = m_hotSpots[i]->m_index;
 					break;
 				}

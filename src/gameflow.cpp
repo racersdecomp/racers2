@@ -190,7 +190,7 @@ void cSecondaryManager::InitialiseObject()
 	m_unk0x6c = new cGfScreen6c;
 
 	m_unk0x80 = new cGfMenuA;
-	m_unk0x80->FUN_004267e0();
+	m_unk0x80->Initialise();
 
 	// match-only: the original's `new cGfMenuB` calls a constructor folded with sName24's; a
 	// new-expression whose value is that constructor's return gives the same null-checked result.

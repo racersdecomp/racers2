@@ -360,7 +360,7 @@ void cLegoNormalRacer::FUN_00447c50(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c60
-void cLegoNormalRacer::FUN_00447c60(float p_a)
+void cLegoNormalRacer::DoWheelie(float p_a)
 {
 	m_unk0x1fc = p_a + m_unk0x1fc;
 }

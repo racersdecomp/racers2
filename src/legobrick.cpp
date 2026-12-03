@@ -781,7 +781,7 @@ void cLegoCarBrick::FUN_0043ffe0()
 }
 
 // FUNCTION: LEGORACERS2 0x440060
-int cLegoCarBrick::FUN_00440060()
+int cLegoCarBrick::GetInitPosition()
 {
 	return (int) m_unk0x190;
 }

@@ -207,7 +207,7 @@ public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
 	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); }
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
-	void FUN_0044cbe0() { ((sUnk0x44cbe0*) this)->FUN_0044cbe0(); }
+	void Update() { ((sUnk0x44cbe0*) this)->Update(); }
 
 	float m_unk0x00;
 	float m_unk0x04;
@@ -506,7 +506,7 @@ public:
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
 
 	void ChangeMechMode(int p_mode);
-	void FUN_00446410();
+	void InitModeStanding();
 	void ModeStanding(float p_time);
 	void FUN_004464c0();
 	void ModeRunning(float p_time);

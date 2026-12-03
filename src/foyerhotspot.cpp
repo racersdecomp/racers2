@@ -24,7 +24,7 @@ void cFoyerHotSpot::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43c330
-int cFoyerHotSpot::FUN_0043c330(const Vector* p_pos)
+int cFoyerHotSpot::CheckObjectActivation(const Vector* p_pos)
 {
 	Vector d = *p_pos;
 	d -= m_pos;

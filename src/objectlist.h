@@ -92,7 +92,7 @@ public:
 	void CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d);
 	void DeleteRenderObject();
 	int IsVisible();  // objectrender.cpp: visibility test, also sets the fade
-	void FUN_00439b50(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
+	void SwitchVisOnOff(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 

@@ -217,7 +217,7 @@ void cBonusVortex::InitialiseObject()
 		m_whisp[i] = VortexRand(rnd, c_pi + c_pi);
 	}
 
-	FUN_00439b50(active);
+	SwitchVisOnOff(active);
 	if (active != 0) {
 		m_active = 1;
 	}
@@ -301,7 +301,7 @@ int cBonusVortex::VTable0x34(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x439b50
-void cObject::FUN_00439b50(int p_param)
+void cObject::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);
 	if (((m_flags >> 1) & 1) != set) {

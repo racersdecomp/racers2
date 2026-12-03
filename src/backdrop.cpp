@@ -23,7 +23,7 @@ cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4267e0
-void cSecondaryBackGroundManager::FUN_004267e0()
+void cSecondaryBackGroundManager::Initialise()
 {
 	m_mode = 0;
 	m_fading = 0;

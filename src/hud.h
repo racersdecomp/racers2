@@ -44,7 +44,7 @@ public:
 	void InitialiseHUDPositions();
 	void GetHUDPosFileName(sFileName* p_name);
 	void ReadHUDPositionsFromFile(sFileName* p_name);
-	float FUN_0042dcb0(const char* p_str); // parse a decimal number (does not use this)
+	float ConvertStringToFloat(const char* p_str); // parse a decimal number (does not use this)
 	sVec2* GetHUDPosition(int p_index);
 
 	sHudPos m_pos[0x49]; // 0x000
@@ -334,7 +334,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
-	void FUN_0042d5f0(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
+	void CalcMapPosition(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
 	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0

@@ -78,7 +78,7 @@ public:
 
 	void FUN_0043ffe0();               // clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
-	int FUN_00440060();                // the layout entry
+	int GetInitPosition();                // the layout entry
 	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)

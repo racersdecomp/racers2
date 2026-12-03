@@ -177,7 +177,7 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 {
 	switch (p_mode) {
 	case 6:
-		FUN_00446410();
+		InitModeStanding();
 		break;
 	case 7:
 		FUN_004464c0();
@@ -194,11 +194,11 @@ void cLegoMechRacer::SetDefaultMode()
 	Quaternion rot = *GetOrientation();
 	m_unk0x1f4->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
-	FUN_00446410();
+	InitModeStanding();
 }
 
 // FUNCTION: LEGORACERS2 0x446410
-void cLegoMechRacer::FUN_00446410()
+void cLegoMechRacer::InitModeStanding()
 {
 	m_unk0xdc = 6;
 }

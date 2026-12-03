@@ -11,7 +11,7 @@
 class cSecondaryBackGroundManager {
 public:
 	cSecondaryBackGroundManager();
-	void FUN_004267e0();                   // reset
+	void Initialise();                   // reset
 	void ShutDown();                   // release the texture table
 	void Update(float p_dt);         // update
 	void Begin();                   // create the sprites

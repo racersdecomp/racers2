@@ -131,7 +131,7 @@ public:
 	void SetModeDriving();
 	void SetModeStanding();
 	void FUN_00447c50(float p_a);
-	void FUN_00447c60(float p_a);
+	void DoWheelie(float p_a);
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();
 

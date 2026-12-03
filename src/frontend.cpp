@@ -4240,7 +4240,7 @@ int cMenuManager::GetNameEntryString(int p_id, int* p_out)
 	for (int i = 12; i < 13; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			int value = (int) ((sPageFlag*) item)->FUN_00425460();
+			int value = (int) ((sPageFlag*) item)->GetName();
 			*p_out = value;
 			return value != 0;
 		}

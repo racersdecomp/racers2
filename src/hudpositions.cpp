@@ -108,7 +108,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 					}
 				}
 				else if (token[0] >= '0' && token[0] <= '9') {
-					float value = FUN_0042dcb0(token);
+					float value = ConvertStringToFloat(token);
 
 					if (count == 0) {
 						m_pos[index].m_x = value;
@@ -139,7 +139,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x42dcb0
-float cHUDPositions::FUN_0042dcb0(const char* p_str)
+float cHUDPositions::ConvertStringToFloat(const char* p_str)
 {
 	float whole = 0.0f;
 	char c = *p_str;

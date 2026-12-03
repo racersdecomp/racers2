@@ -464,7 +464,7 @@ int cLegoRacer::VTable0x18(float p_time)
 		}
 	}
 	UpdateShield();
-	AF(cAITilt, 0xf8).FUN_0044cbe0();
+	AF(cAITilt, 0xf8).Update();
 	CheckRage(p_time);
 	if (m_unk0x19c > 0.0f) {
 		m_unk0x19c = m_unk0x19c - p_time;
