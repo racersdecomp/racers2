@@ -819,6 +819,12 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	return 1;
 }
 
+static inline void AddPausedTime(sControllerTimeVal& t, unsigned int& ticks, int dsec, unsigned int d)
+{
+	t.m_sec += dsec;
+	ticks += d;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8f40
 void cControlInterface::FUN_004b8f40(int p_paused)
 {
@@ -853,8 +859,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 			m_pausedTime.m_sec++;
 		}
 
-		m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
-		m_pausedTime.m_sec += dsec;
+		AddPausedTime(m_pausedTime, m_pausedTicks, dsec, now.m_ticks - m_pauseTime.m_ticks);
 	}
 	m_paused = p_paused;
 }
