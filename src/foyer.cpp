@@ -189,8 +189,8 @@ int cFoyerManager::VTable0x18(float p_time)
 		}
 
 		cFoyerStartPos* start = m_startPos[slot];
-		((cLegoRacer*) m_unk0x64)->VTable0x5c(&start->m_pos, 1);
-		((cLegoRacer*) m_unk0x64)->VTable0x60(&start->m_rot, 1);
+		((cLegoRacer*) m_unk0x64)->SetPosition(&start->m_pos, 1);
+		((cLegoRacer*) m_unk0x64)->SetOrientation(&start->m_rot, 1);
 		g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0x64);
 		SetTargetPos(1);
 		m_unk0x150 = 0;

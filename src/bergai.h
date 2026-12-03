@@ -92,8 +92,8 @@ public:
 	Vector* VTable0x54() { return &m_unk0x14c; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
 	Quaternion* VTable0x58() { return &m_unk0x158; }
-	void VTable0x60(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
-	void VTable0x70();                             // slot 28 (0x43e4a0)
+	void SetOrientation(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
+	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
 	void ChangeBergMode(int p_state);
 	void FUN_0043e500();
@@ -105,20 +105,20 @@ public:
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
-	void VTable0x5c(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
+	void SetPosition(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x64() {}
+	void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x68(float p_a) {}
+	void HitThePits(float p_a) {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x6c(float p_a) {}
+	void TurboBoost(float p_a) {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x74(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x78() {}
 	void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	void VTable0x80(int p_a, float p_b, int* p_c) {}
+	void HitRacerWithWeapon(int p_a, float p_b, int* p_c) {}
 
 	cBergBody* m_body;    // 0x1f4
 	cUnk0x1e4Anim* m_anim; // 0x1f8

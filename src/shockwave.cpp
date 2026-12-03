@@ -283,7 +283,7 @@ void cWeaponShockwave::FUN_0048a730()
 		for (int i = 0; i < count; i++) {
 			cLegoRacer* kart = (cLegoRacer*) gpRaceData->m_karts[i];
 			if ((cWeaponOwner*) kart != m_unk0x190) {
-				kart->VTable0x80(m_unk0x180, 0.0f, 0);
+				kart->HitRacerWithWeapon(m_unk0x180, 0.0f, 0);
 			}
 		}
 	}

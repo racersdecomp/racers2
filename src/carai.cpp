@@ -1364,8 +1364,8 @@ void cCarAIObject::VTable0x60()
 	else {
 		cLegoRacer* ai = (cLegoRacer*) car->m_unk0x1bc;
 		driver = (char*) ai;
-		ai->VTable0x5c(&position, 0);
-		ai->VTable0x60(&rotation, 0);
+		ai->SetPosition(&position, 0);
+		ai->SetOrientation(&rotation, 0);
 		car->m_body.VTable0x20(&position);
 		car->m_body.VTable0x24(&rotation);
 		car->DamageChassis(g_unk0x5790d0 * 4.0f);

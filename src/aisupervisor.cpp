@@ -326,8 +326,8 @@ void cLegoRacer::InitialiseObject()
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
 		}
-		VTable0x5c(&position, 1);
-		VTable0x60((Quaternion*) ((char*) start + 100), 1);
+		SetPosition(&position, 1);
+		SetOrientation((Quaternion*) ((char*) start + 100), 1);
 		if (mode == 4) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_unk0x1e8;
 			m_unk0x120 = (sAIState*) FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
@@ -437,8 +437,8 @@ int cLegoRacer::VTable0x18(float p_time)
 			if (replay->m_unk0x46530 == 2) {
 				if (replay->m_unk0x00 == 1) {
 					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
-					VTable0x5c(&m_unk0x11c->m_unk0x46514, 1);
-					VTable0x60(&m_unk0x11c->m_unk0x46520, 1);
+					SetPosition(&m_unk0x11c->m_unk0x46514, 1);
+					SetOrientation(&m_unk0x11c->m_unk0x46520, 1);
 				}
 			}
 			else {
@@ -928,17 +928,17 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
-		VTable0x80(4, 255.0f, 0);
+		HitRacerWithWeapon(4, 255.0f, 0);
 	}
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
-		VTable0x80(5, 0.0f, 0);
+		HitRacerWithWeapon(5, 0.0f, 0);
 		((cAIDriver*) p_data)->VTable0x60();
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
-		VTable0x80(3, 170.0f, 0);
+		HitRacerWithWeapon(3, 170.0f, 0);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
-		VTable0x80(9, 200.0f, 0);
+		HitRacerWithWeapon(9, 200.0f, 0);
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
 		if (m_unk0x68 == 1) {

@@ -343,7 +343,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 		m_fire->VTable0x34();
 		m_charge->VTable0x38();
 		if (m_phase == 2) {
-			((cLegoRacer*) m_unk0x190)->VTable0x80(6, 255.0f, 0);
+			((cLegoRacer*) m_unk0x190)->HitRacerWithWeapon(6, 255.0f, 0);
 		}
 		m_unk0x184 = 4;
 		m_state = 4;
@@ -446,9 +446,9 @@ int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
 				float amount = (float) p_value;
 				m_hit[i] = 1;
 				if (p_state < 3) {
-					other->VTable0x80(6, amount + amount, 0);
+					other->HitRacerWithWeapon(6, amount + amount, 0);
 				} else {
-					other->VTable0x80(6, amount, 0);
+					other->HitRacerWithWeapon(6, amount, 0);
 				}
 				result = 1;
 			}

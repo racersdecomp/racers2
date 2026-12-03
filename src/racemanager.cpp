@@ -1025,7 +1025,7 @@ void cRaceManager::EndRace(int p_flag)
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 		cLegoRacer* racer = FUN_inline_Racer(i);
-		racer->VTable0x70();
+		racer->SetDefaultMode();
 		FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
@@ -1155,9 +1155,9 @@ void cRaceManager::StopRacersAndWeapons()
 	g_unk0x5544a4->DeActivateAllWeapons();
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		cLegoRacer* racer = FUN_inline_Racer(i);
-		racer->VTable0x64();
+		racer->RepairRacer();
 		racer->FreezePlayer(1);
-		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
+		racer->SetPosition(&sVec3Temp(0, 0, 0), 1);
 	}
 }
 

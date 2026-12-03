@@ -90,7 +90,7 @@ void cLegoNormalRacer::InitialiseObject()
 		m_unk0x90 = name;
 	}
 	cLegoRacer::InitialiseObject();
-	VTable0x70();
+	SetDefaultMode();
 }
 
 
@@ -234,7 +234,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x447920
-void cLegoNormalRacer::VTable0x70()
+void cLegoNormalRacer::SetDefaultMode()
 {
 	SetModeDriving();
 }
@@ -273,7 +273,7 @@ void cLegoNormalRacer::SetModeStanding()
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cLegoNormalRacer::VTable0x5c(Vector* p_pos, int p_b)
+void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_pos);
 	m_unk0x1f4->ForceMinifigPosition(p_pos);
@@ -288,7 +288,7 @@ void cLegoNormalRacer::VTable0x5c(Vector* p_pos, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cLegoNormalRacer::VTable0x60(Quaternion* p_rot, int p_b)
+void cLegoNormalRacer::SetOrientation(Quaternion* p_rot, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_rot);
 	if (p_b) {
@@ -324,7 +324,7 @@ void cLegoNormalRacer::VTable0x78()
 }
 
 // FUNCTION: LEGORACERS2 0x447b90
-void cLegoNormalRacer::VTable0x64()
+void cLegoNormalRacer::RepairRacer()
 {
 	if (m_unk0xdc != 1) {
 		SetModeDriving();
@@ -333,7 +333,7 @@ void cLegoNormalRacer::VTable0x64()
 }
 
 // FUNCTION: LEGORACERS2 0x447bb0
-void cLegoNormalRacer::VTable0x6c(float p_boost)
+void cLegoNormalRacer::TurboBoost(float p_boost)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
 	car->m_unk0x1f4 = p_boost + car->m_unk0x1f4;
@@ -345,7 +345,7 @@ void cLegoNormalRacer::VTable0x6c(float p_boost)
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
-void cLegoNormalRacer::VTable0x68(float p_amount)
+void cLegoNormalRacer::HitThePits(float p_amount)
 {
 	m_unk0x1f8->NotifyPitFix(p_amount);
 	if (m_unk0x1a4 == 0.0f) {
@@ -451,7 +451,7 @@ static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& 
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
 // is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
 // FUNCTION: LEGORACERS2 0x447e50
-void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
+void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 {
 	if (m_unk0x19c <= 0.0f) {
 		switch (p_a) {

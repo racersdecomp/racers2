@@ -758,7 +758,7 @@ int cStartOfRace::VTable0x18(float p_time)
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				float boostTime = *(float*) ((char*) player + 0x124);
 				if (boostTime > 0.0f) {
-					player->VTable0x6c(boostTime);
+					player->TurboBoost(boostTime);
 				}
 			}
 

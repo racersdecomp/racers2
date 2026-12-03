@@ -83,7 +83,7 @@ void cLegoBergRacer::InitialiseObject()
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_body->InitialiseWalkingValues(0, 0);
 	cLegoRacer::InitialiseObject();
-	VTable0x70();
+	SetDefaultMode();
 	m_body->m_unk0x48->SetFading(0);
 }
 
@@ -120,8 +120,8 @@ int cLegoBergRacer::VTable0x18(float p_time)
 	}
 	m_body->SteerWalkerSkeletonByAngle(turn);
 	m_body->MoveWalkerSkeleton(3.5f, 0);
-	VTable0x5c(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14(), 1);
-	VTable0x60(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c(), 1);
+	SetPosition(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14(), 1);
+	SetOrientation(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c(), 1);
 	return result;
 }
 
@@ -143,7 +143,7 @@ void cLegoBergRacer::ChangeBergMode(int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x43e4a0
-void cLegoBergRacer::VTable0x70()
+void cLegoBergRacer::SetDefaultMode()
 {
 	Quaternion rot = *VTable0x58();
 	m_body->SetForwardDirFromQuat(&rot);
@@ -214,7 +214,7 @@ void cLegoBergRacer::ModeRunning(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoBergRacer::VTable0x60(Quaternion* p_rot, int p_update)
+void cLegoBergRacer::SetOrientation(Quaternion* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
@@ -269,7 +269,7 @@ void* cLegoBergRacer::FUN_0043e9c0()
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
-void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
+void cLegoBergRacer::SetPosition(Vector* p_pos, int p_flag)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
 	if (p_flag) {

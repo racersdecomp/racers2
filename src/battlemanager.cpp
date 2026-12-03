@@ -306,7 +306,7 @@ void cBattleManager::EndBattle(int p_flag)
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-		FUN_inline_Player(i)->VTable0x70();
+		FUN_inline_Player(i)->SetDefaultMode();
 		FUN_inline_Player(i)->FreezePlayer(1);
 	}
 

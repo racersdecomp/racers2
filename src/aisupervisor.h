@@ -357,16 +357,16 @@ public:
 	// rotation
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
 	virtual Quaternion* VTable0x58() { return &m_unk0x158; }
-	virtual void VTable0x5c(Vector* p_pos, int p_flag) = 0;
-	virtual void VTable0x60(Quaternion* p_rot, int p_flag) = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
-	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
-	virtual void VTable0x70() = 0;
+	virtual void SetPosition(Vector* p_pos, int p_flag) = 0;
+	virtual void SetOrientation(Quaternion* p_rot, int p_flag) = 0;
+	virtual void RepairRacer() = 0;
+	virtual void HitThePits(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
+	virtual void TurboBoost(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
+	virtual void SetDefaultMode() = 0;
 	virtual void VTable0x74(int p_flag) = 0;
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c(int p_flag) = 0;
-	virtual void VTable0x80(int p_a, float p_b, int* p_c) = 0;
+	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c) = 0;
 
 	cLegoRacer(sObjectDesc* p_desc);
 
@@ -489,21 +489,21 @@ public:
 	virtual int VTable0x18(float p_time);          // 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
 	virtual int VTable0x50();                      // 0x445f30
-	virtual void VTable0x5c(Vector* p_pos, int p_flag); // 0x446640
-	virtual void VTable0x60(Quaternion* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
+	virtual void SetPosition(Vector* p_pos, int p_flag); // 0x446640
+	virtual void SetOrientation(Quaternion* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x64() {}
+	virtual void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x68(float) {}
+	virtual void HitThePits(float) {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x6c(float) {}
-	virtual void VTable0x70();                     // 0x4463b0
+	virtual void TurboBoost(float) {}
+	virtual void SetDefaultMode();                     // 0x4463b0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x74(int) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x78() {}
 	virtual void VTable0x7c(int p_flag);           // 0x446630
-	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x4466b0
+	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
 
 	void ChangeMechMode(int p_mode);
 	void FUN_00446410();
