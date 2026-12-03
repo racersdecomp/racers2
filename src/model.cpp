@@ -23,7 +23,8 @@ int g_unk0x58a170;
 
 inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 {
-	return gpCurrentCamera->m_unk0x270[0].IsSphereClipped(p_pos, p_radius);
+	cCamera* camera = gpCurrentCamera;
+	return camera->m_unk0x270[0].IsSphereClipped(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
