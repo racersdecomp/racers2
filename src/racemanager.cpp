@@ -215,9 +215,8 @@ int cRaceManager::VTable0x18(float p_time)
 		sGameState* gs = gpRaceData;
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
 			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
-			sGameSettings* st = gpGameData;
 			int track = gs->m_unk0x10;
-			sTableEntry* entry = st->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, track);
+			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, track);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
