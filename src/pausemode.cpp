@@ -48,7 +48,7 @@ void cPauseMode::ProcessPause()
 	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
-		m_listener->VTable0x08(m_pauseArg);
+		m_listener->BeginPauseMode(m_pauseArg);
 	}
 
 	gpControlInterface->FUN_004b8f40(1);
@@ -63,7 +63,7 @@ void cPauseMode::ProcessUnpause()
 	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
-		m_listener->VTable0x0c();
+		m_listener->EndPauseMode();
 	}
 
 	gpControlInterface->FUN_004b8f40(0);

@@ -39,9 +39,9 @@ public:
 	cLegoPauseController() {}
 
 	virtual void VTable0x00();         // 0x40b670
-	virtual void VTable0x04();         // 0x40b680
-	virtual void VTable0x08(int p_a);  // 0x40b6f0
-	virtual void VTable0x0c();         // 0x40b850
+	virtual void ShutDown();         // 0x40b680
+	virtual void BeginPauseMode(int p_a);  // 0x40b6f0
+	virtual void EndPauseMode();         // 0x40b850
 	virtual void VTable0x10(float p_dt); // 0x40b6a0
 };
 

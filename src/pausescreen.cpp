@@ -107,7 +107,7 @@ void cLegoPauseController::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x40b680
-void cLegoPauseController::VTable0x04()
+void cLegoPauseController::ShutDown()
 {
 	if (m_sprite != 0) {
 		m_sprite->Free();
@@ -173,7 +173,7 @@ struct sPauseSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x40b6f0
-void cLegoPauseController::VTable0x08(int p_a)
+void cLegoPauseController::BeginPauseMode(int p_a)
 {
 	FUN_004bb9a0(p_a);
 	m_unk0x14 = 0;
@@ -206,7 +206,7 @@ cUnk0x40b840::cUnk0x40b840()
 }
 
 // FUNCTION: LEGORACERS2 0x40b850
-void cLegoPauseController::VTable0x0c()
+void cLegoPauseController::EndPauseMode()
 {
 	g_unk0x5544bc->FUN_0043dbc0();
 	if (m_sprite != 0) {
