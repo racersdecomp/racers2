@@ -306,7 +306,7 @@ void cBonusAIObject::Recovering()
 	}
 	m_unk0x2ac = g_unk0x5790d4 + m_unk0x2ac;
 	if (m_unk0x2ac > 5.0f) {
-		VTable0x60();
+		PinkMe();
 	}
 	m_unk0x5c.SetBit0(1);
 	m_unk0x5c.SetBit1(0);
@@ -393,7 +393,7 @@ void cBonusAIObject::ChaseStuff()
 }
 
 // FUNCTION: LEGORACERS2 0x455900
-void cBonusAIObject::VTable0x60()
+void cBonusAIObject::PinkMe()
 {
 	Vector pos;
 	pos.m_x = 0.0f;

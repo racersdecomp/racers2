@@ -179,7 +179,7 @@ public:
 	virtual void VTable0x58() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x5c() {}
-	virtual void VTable0x60();
+	virtual void PinkMe();
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int p_a, int p_b) {}
 	virtual void VTable0x68();   // 0x4534b0
