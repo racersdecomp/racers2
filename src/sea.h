@@ -106,7 +106,7 @@ struct sSeaCorners {
 	Vector m_points[8];
 };
 
-// Description FUN_004c0770 of the renderer takes to create the water material: all zero except a
+// Description LoadMaterial of the renderer takes to create the water material: all zero except a
 // flag. 0x58 bytes on the stack.
 // A D3DCOLORVALUE built in place (the original assigns each colour from a temporary).
 struct sSeaColourValue {

@@ -470,7 +470,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 		return 0;
 	}
 
-	FUN_inline_Renderer()->FUN_004c14f0(1);
+	FUN_inline_Renderer()->SetDelayedTextureLoading(1);
 	model->ReadModel(p_name, &file, p_unique, p_unk);
 
 	int regenerate = 0;
@@ -552,7 +552,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	file.Size();
-	FUN_inline_Renderer()->FUN_004c14f0(0);
+	FUN_inline_Renderer()->SetDelayedTextureLoading(0);
 	model->FUN_004a9020();
 
 	if (regenerate) {
@@ -811,7 +811,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&params, 0x1c, 1);
 			material.Convert(params);
 		}
-		int id = g_renderer->FUN_004c0770(&material, 1);
+		int id = g_renderer->LoadMaterial(&material, 1);
 		m_resources.FUN_004a9830(i, id);
 	}
 

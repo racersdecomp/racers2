@@ -135,17 +135,17 @@ public:
 	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // 0x4954a0 (shared)
 
-	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = p_spot
-	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = 0
-	void FUN_0043a440(cFoyerStartPos* p_pos); // m_startPos[p_pos->m_slot] = p_pos (slot in range)
-	void FUN_0043a460(cFoyerStartPos* p_pos); // clear it
+	void RegisterHotSpot(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = p_spot
+	void UnregisterHotSpot(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = 0
+	void RegisterStartPos(cFoyerStartPos* p_pos); // m_startPos[p_pos->m_slot] = p_pos (slot in range)
+	void UnregisterStartPos(cFoyerStartPos* p_pos); // clear it
 
 	static void FUN_inline_SetMode(int p_mode, float p_time); // inline, foyer.cpp
 
 	void Begin();
 	void EndFoyer();
 	void QuitFoyer();
-	void FUN_0043aac0(int p_a);
+	void GoToWorld(int p_a);
 	void GoToRace(int p_a);
 	void GoToBonus(int p_a, int p_b);
 	void DoScreenFade(int p_a);
@@ -153,7 +153,7 @@ public:
 	int GetTargetPos(Vector* p_out);
 	void SetTargetPos(int p_a);
 	void SetFoyerTargetTrigger(int p_i);
-	void FUN_0043ad10(int p_i);
+	void SetFoyerTargetHotSpot(int p_i);
 	void LoadJumpPointScripts(int p_a);
 	void DestroyJumpPointScripts(int p_a);
 	void GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_b, int p_c);

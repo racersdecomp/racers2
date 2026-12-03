@@ -140,7 +140,7 @@ void cWaterSheet::InitialiseObject()
 	m_unk0xb8 = (sWaterSheetSample*) operator new(m_unk0x74 << 3);
 	FUN_inline_WsMemSet(m_unk0xb8, 0, m_unk0x74 << 3);
 	m_desc.m_material.m_unk0x48 = m_desc.m_material.m_unk0x44 < 0.01f ? 0 : 1;
-	m_unk0xa8 = g_renderer->FUN_004c0770(&m_desc.m_material, 1);
+	m_unk0xa8 = g_renderer->LoadMaterial(&m_desc.m_material, 1);
 	m_unk0xd0 = new cRenderGroup;
 	m_unk0xb0 = -1;
 	m_unk0xac = -1;

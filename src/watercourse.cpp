@@ -151,7 +151,7 @@ void cWaterCourse::InitialiseObject()
 	m_frame = 0;
 
 	m_segments = new cWaterCourseGrid[count];
-	m_material = ((cRenderer*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
+	m_material = ((cRenderer*) gpRenderer)->LoadMaterial(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}

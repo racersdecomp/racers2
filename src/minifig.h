@@ -102,7 +102,7 @@ struct sMiniFigFlags {
 class cLegoMiniFig;
 class cMiniFigCar;
 
-// Description of the shield effect of a character (passed to the renderer's FUN_004c0770).
+// Description of the shield effect of a character (passed to the renderer's LoadMaterial).
 // SIZE 0x58
 struct sMiniFigShieldDesc {
 	sMiniFigShieldDesc()

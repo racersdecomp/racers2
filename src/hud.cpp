@@ -2288,7 +2288,7 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_power = 10.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 7;
-	m_unk0x18c = g_renderer->FUN_004c0770(&material, 1);
+	m_unk0x18c = g_renderer->LoadMaterial(&material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0

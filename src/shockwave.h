@@ -66,7 +66,7 @@ public:
 	virtual void VTable0x90(int p_a, const float* p_uv);  // set texture coordinates
 };
 
-// Material description handed to the renderer's FUN_004c0770 (0x60 bytes; the fields the ring
+// Material description handed to the renderer's LoadMaterial (0x60 bytes; the fields the ring
 // sets are the only ones known).
 struct sShockMaterial {
 	float m_unk0x00[12]; // 0x00

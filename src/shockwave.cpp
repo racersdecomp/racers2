@@ -315,7 +315,7 @@ void cShockwaveRing::Initialise()
 	mat.m_unk0x48 = 4;
 
 	m_count = 0;
-	m_material = g_renderer->FUN_004c0770(&mat, 0);
+	m_material = g_renderer->LoadMaterial(&mat, 0);
 	m_tex = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	m_mesh->FUN_inline_SetNumVertices(99);

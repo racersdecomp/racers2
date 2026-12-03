@@ -471,7 +471,7 @@ public:
 	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
-	int FUN_004bffd0(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
+	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();

@@ -38,7 +38,7 @@ cTextureObject* cDisplay::VTable0x118(char* p_name, int p_load)
 		if ((m_unk0xc7a30[i].m_flags & 1) == 0) {
 			cMultiFrameTexture* sequence = (cMultiFrameTexture*) &m_unk0xc7a30[i];
 			sequence->m_unk0x06 |= 3;
-			sequence->FUN_004c0070(p_name);
+			sequence->Initialise(p_name);
 			if (p_load != 0) {
 				sequence->VTable0x04();
 			}

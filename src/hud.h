@@ -108,7 +108,7 @@ public:
 	int m_unk0x188;               // 0x188
 };
 
-// The effect description FUN_004c0770 of the renderer takes (the arrow's particle / light).
+// The effect description LoadMaterial of the renderer takes (the arrow's particle / light).
 // SIZE 0x58
 struct sHudArrowEffect {
 	float m_vec[4][4];   // 0x00

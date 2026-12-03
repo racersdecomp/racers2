@@ -1206,7 +1206,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_unk0x44 = 0.5f;
 	desc.m_unk0x48 = 1;
 	desc.FUN_004c04e0("SHIELD");
-	m_unk0x17c = g_renderer->FUN_004c0770(&desc, 1);
+	m_unk0x17c = g_renderer->LoadMaterial(&desc, 1);
 	m_unk0x178 = g_renderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;

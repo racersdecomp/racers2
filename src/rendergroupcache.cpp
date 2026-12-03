@@ -449,7 +449,7 @@ int cRenderer::FUN_004be050(sMaterialParams* p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.Convert(*p_params);
-	return FUN_004c0770(&desc, p_shared);
+	return LoadMaterial(&desc, p_shared);
 }
 
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
@@ -546,7 +546,7 @@ void cRenderer::FUN_004be330()
 
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) != 0) {
-			if (FUN_004c0ae0(i, 1) != 0) {
+			if (GetTextureBind(i, 1) != 0) {
 				UnloadTexture(i, 1);
 			}
 			else {
@@ -711,7 +711,7 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_power = 0.0f;
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 6;
-		m_unk0x4b8 = FUN_004c0770(&desc, 0);
+		m_unk0x4b8 = LoadMaterial(&desc, 0);
 		m_unk0x4bc = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		ShadowMaterialIndex = new cRenderGroup;

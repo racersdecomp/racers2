@@ -130,7 +130,7 @@ void cWeaponThunderBall::InitialiseObject()
 		material.m_emissive = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_unk0x48 = 2;
-		m_material = g_renderer->FUN_004c0770(&material, 0);
+		m_material = g_renderer->LoadMaterial(&material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);

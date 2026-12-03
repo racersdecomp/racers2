@@ -10,14 +10,14 @@ cRegisterFoyerHotSpot g_foyerHotSpotFactory = cRegisterFoyerHotSpot("cFoyerHotSp
 void cFoyerHotSpot::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	g_unk0x55447c->FUN_0043a410(this);
+	g_unk0x55447c->RegisterHotSpot(this);
 }
 
 // FUNCTION: LEGORACERS2 0x43c310
 void cFoyerHotSpot::ShutDownObject()
 {
 	if (g_unk0x55447c) {
-		g_unk0x55447c->FUN_0043a420(this);
+		g_unk0x55447c->UnregisterHotSpot(this);
 	}
 
 	cObject::ShutDownObject();

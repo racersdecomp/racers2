@@ -26,20 +26,20 @@ public:
 	cMultiFrameTexture(); // inline, below
 
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
-	virtual int VTable0x00(char* p_name) { return FUN_004c0070(p_name); }
+	virtual int VTable0x00(char* p_name) { return Initialise(p_name); }
 	virtual int VTable0x04() { return Load(); }
 	virtual void VTable0x08() { FUN_004c03c0(); }
-	virtual void VTable0x0c() { FUN_004c0450(); }
+	virtual void VTable0x0c() { Remove(); }
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x10() { return 1; }
 	virtual void VTable0x14(unsigned int p_pos) { FUN_004c04a0(p_pos); }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x18() { return 0; }
 
-	int FUN_004c0070(char* p_name); // init (vtable slot 0)
+	int Initialise(char* p_name); // init (vtable slot 0)
 	int Load(); // load the .IFL file (vtable slot 1)
 	void FUN_004c03c0();
-	void FUN_004c0450();
+	void Remove();
 	void FUN_004c04a0(unsigned int p_pos);
 
 	short m_frames[0x40];    // 0x88

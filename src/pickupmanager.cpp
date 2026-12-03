@@ -540,7 +540,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 1;
-	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x08 = g_renderer->LoadMaterial(&material, 0);
 	m_unk0x58 = g_renderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = g_renderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new cRenderGroup;
@@ -605,7 +605,7 @@ void cWeaponPickupBandRenderer::Initialise()
 
 	FUN_inline_Renderer()->VTable0x48(m_unk0x54);
 	material.m_unk0x48 = 2;
-	m_unk0x70 = FUN_inline_Renderer()->FUN_004c0770(&material, 0);
+	m_unk0x70 = FUN_inline_Renderer()->LoadMaterial(&material, 0);
 	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
 	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
 	FUN_inline_Renderer()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
@@ -711,7 +711,7 @@ void cBonusPickupRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.5f;
 	material.m_unk0x48 = 2;
-	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x04 = g_renderer->LoadMaterial(&material, 0);
 	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
 	g_renderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);

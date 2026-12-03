@@ -157,7 +157,7 @@ struct sMaterialColourValue {
 	float m_a;
 };
 
-// Material description handed to the renderer's FUN_004c0770 (create a material): a
+// Material description handed to the renderer's LoadMaterial (create a material): a
 // D3DMATERIAL8 (0x44 bytes) followed by the opacity, the blend flag, a name and a callback. The
 // callers build it on the stack (0x58 bytes); the inline constructor clears the three fields
 // 0x4be050 clears.
@@ -400,23 +400,23 @@ public:
 	sUnk0x4c06d0* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int FUN_004be050(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
-	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
-	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
+	int LoadMaterial(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
+	cTextureObject* CreateMultiFrameTexture(char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	cBGRA FUN_004be460(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
-	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
+	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
-	sModelTextureEntry* FUN_004c0ae0(int p_id, unsigned int p_flags);
+	sModelTextureEntry* GetTextureBind(int p_id, unsigned int p_flags);
 	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object);
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
 	void FUN_004c0ec0(int p_id);
 	void UnloadMaterial(int p_id);
 	void FUN_004be5e0(cObject* p_object);
-	int FUN_004c0770(void* p_desc, int p_a) { return FUN_004c0770((sMaterialInfo*) p_desc, p_a); } // game callers
-	void FUN_004c14f0(int p_flag);
+	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
+	void SetDelayedTextureLoading(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
 	cUnk0x549dfcSub* m_unk0x7c; // 0x7c

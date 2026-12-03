@@ -118,7 +118,7 @@ void cSea::InitialiseObject()
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
-	m_unk0x1d8 = ((cRenderer*) gpRenderer)->FUN_004c0770((sMaterialInfo*) &material, 1);
+	m_unk0x1d8 = ((cRenderer*) gpRenderer)->LoadMaterial((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
 	m_unk0x1dc = g_renderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);

@@ -85,7 +85,7 @@ int cFoyerStartPos::GetObjectSize()
 void cFoyerStartPos::InitialiseObject()
 {
 	if (g_unk0x55447c) {
-		g_unk0x55447c->FUN_0043a440(this);
+		g_unk0x55447c->RegisterStartPos(this);
 	}
 
 	cObject::InitialiseObject();
@@ -95,7 +95,7 @@ void cFoyerStartPos::InitialiseObject()
 void cFoyerStartPos::ShutDownObject()
 {
 	if (g_unk0x55447c) {
-		g_unk0x55447c->FUN_0043a460(this);
+		g_unk0x55447c->UnregisterStartPos(this);
 	}
 
 	cObject::ShutDownObject();
@@ -145,19 +145,19 @@ void cFoyerManager::Begin()
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
-void cFoyerManager::FUN_0043a410(cFoyerHotSpot* p_spot)
+void cFoyerManager::RegisterHotSpot(cFoyerHotSpot* p_spot)
 {
 	m_hotSpots[p_spot->m_index] = p_spot;
 }
 
 // FUNCTION: LEGORACERS2 0x43a420
-void cFoyerManager::FUN_0043a420(cFoyerHotSpot* p_spot)
+void cFoyerManager::UnregisterHotSpot(cFoyerHotSpot* p_spot)
 {
 	m_hotSpots[p_spot->m_index] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43a440
-void cFoyerManager::FUN_0043a440(cFoyerStartPos* p_pos)
+void cFoyerManager::RegisterStartPos(cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {
@@ -166,7 +166,7 @@ void cFoyerManager::FUN_0043a440(cFoyerStartPos* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43a460
-void cFoyerManager::FUN_0043a460(cFoyerStartPos* p_pos)
+void cFoyerManager::UnregisterStartPos(cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {
@@ -300,7 +300,7 @@ int cFoyerManager::VTable0x18(float p_time)
 		case 8: {
 			int result = scene->m_unk0xa3c;
 			if (result == 2) {
-				FUN_0043aac0(m_unk0x60 - 8);
+				GoToWorld(m_unk0x60 - 8);
 			}
 			else if (result == 3) {
 				g_unk0x554484->AtJumpPointNotTeleporting();
@@ -409,7 +409,7 @@ void cFoyerManager::QuitFoyer()
 }
 
 // FUNCTION: LEGORACERS2 0x43aac0
-void cFoyerManager::FUN_0043aac0(int p_a)
+void cFoyerManager::GoToWorld(int p_a)
 {
 	m_state = 5;
 	m_unk0xe0 = p_a;
@@ -480,7 +480,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 			}
 
 			if (other != -1) {
-				FUN_0043ad10(other);
+				SetFoyerTargetHotSpot(other);
 				return;
 			}
 		}
@@ -504,7 +504,7 @@ void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad10
-void cFoyerManager::FUN_0043ad10(int p_index)
+void cFoyerManager::SetFoyerTargetHotSpot(int p_index)
 {
 	cFoyerHotSpot* spot = m_hotSpots[p_index];
 	if (spot) {
