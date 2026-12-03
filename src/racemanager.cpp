@@ -72,6 +72,13 @@ inline sRaceCarState* FUN_inline_RaceState(int p_index)
 	return (sRaceCarState*) FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
+// The best race time of car p_index.
+inline float FUN_inline_RaceTime(int p_index)
+{
+	float t = FUN_inline_RaceState(p_index)->m_unk0x40->m_unk0x6c;
+	return t;
+}
+
 // The description cStartOfRace is created from: the object description head and nothing
 // more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
 // and the constructor takes a pointer to one). Being a separate object copied from the head
@@ -214,9 +221,8 @@ int cRaceManager::VTable0x18(float p_time)
 		AdjustDynamicCatchup();
 		sGameState* gs = gpRaceData;
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
-			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
-			int track = gs->m_unk0x10;
-			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, track);
+			float time = FUN_inline_RaceTime(0);
+			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, gs->m_unk0x10);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
