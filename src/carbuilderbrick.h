@@ -24,7 +24,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50 (0x403970)
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
-	cModel* FUN_004037e0();                                // previous unit: current model
+	cModel* GetModelPointer();                                // previous unit: current model
 	void MoveThisBrick(const Vector* p_delta);                      // previous unit: move by
 	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to
 

@@ -45,7 +45,7 @@ void cLegoBrickObject::InitialiseObject()
 	m_unk0xc8 = 0;
 	m_unk0xdc = 0;
 	m_offset = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_origModel = m_model = FUN_004037e0();
+	m_origModel = m_model = GetModelPointer();
 	Deactivate();
 }
 

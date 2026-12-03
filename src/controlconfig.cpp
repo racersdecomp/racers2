@@ -618,7 +618,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 		}
 
-		if (FUN_00416aa0(pressed, kind, type) != 0 || pressed >= count ||
+		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
 		    pressed == ((sCtlTimer*) g_unk0x554470->m_unk0x78)->GetPauseButton(type)) {
 			if (input->m_buttons == 0 && input->m_nav == 0) {
 				return 0;
@@ -1193,7 +1193,7 @@ void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
-int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type)
+int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type)
 {
 	if (p_type != tJoystick) {
 		int i;

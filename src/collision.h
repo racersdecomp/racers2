@@ -53,12 +53,12 @@ public:
 	void ClearAll();
 	void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c);
-	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
+	cUnk0x4fa8f0* FixUpPointersInternal(cUnk0x4fa8f0* p_buffer);
 	cCollisionObject* AddInternal(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
 	int DeleteInternal(cCollisionObject** p_body);                  // delete
 	void DisableObjectInternal(cCollisionObject* p_body);
-	void FUN_004f4e00(cCollisionObject* p_body);
+	void EnableObjectInternal(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
 	int FindCollision(scCollisionManager** p_out);
 	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);

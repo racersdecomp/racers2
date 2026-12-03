@@ -150,7 +150,7 @@ public:
 	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
 	void FUN_00416a80(sCtlConfig* p_out);
-	int FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type);
+	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type);
 
 	float m_posX;                 // 0x48
 	float m_posY;                 // 0x4c

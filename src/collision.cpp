@@ -36,7 +36,7 @@ void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, int p_a, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cc0
-cUnk0x4fa8f0* ciCollisionSystem::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
+cUnk0x4fa8f0* ciCollisionSystem::FixUpPointersInternal(cUnk0x4fa8f0* p_buffer)
 {
 	if (!p_buffer) {
 		return 0;
@@ -88,7 +88,7 @@ void ciCollisionSystem::DisableObjectInternal(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e00
-void ciCollisionSystem::FUN_004f4e00(cCollisionObject* p_body)
+void ciCollisionSystem::EnableObjectInternal(cCollisionObject* p_body)
 {
 	if (p_body) {
 		p_body->Enable();

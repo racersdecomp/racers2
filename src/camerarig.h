@@ -113,11 +113,11 @@ public:
 	virtual void ShutDownObject() {} // 0x1c
 
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
-	void FUN_004d64d0(int p_a, sCamOwner* p_owner)
+	void SetSplineAndSkeleton(int p_a, sCamOwner* p_owner)
 	{
-		((cSplineSkeleton*) this)->FUN_004d64d0((cSplineObject*) p_a, (cObject*) (void*) p_owner);
+		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, (cObject*) (void*) p_owner);
 	}
-	void FUN_004d6530() { ((cSplineSkeleton*) this)->FUN_004d6530(); }
+	void StartMotion() { ((cSplineSkeleton*) this)->StartMotion(); }
 	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); }
 
 	int m_unk0x04;

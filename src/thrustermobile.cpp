@@ -86,11 +86,11 @@ void cThrusterMobile::InitialiseObject()
 		GetEffectPosition(&pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
+		((cSteamPoint*) m_unk0x184)->AttachToObject((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		GetEffectPosition(&pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
+		((cSteamPoint*) m_unk0x188)->AttachToObject((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		if (GetEffectPosition(&pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
 			unsigned char* engine = (unsigned char*) &m_unk0x194;

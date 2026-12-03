@@ -78,7 +78,7 @@ void sContact::SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobileP
 cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->FUN_004f4cc0(p_buffer);
+	return pCollisionSystem->FixUpPointersInternal(p_buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9810
@@ -98,7 +98,7 @@ void FUN_004b9830(cCollisionObject* p_body)
 // FUNCTION: LEGORACERS2 0x4b9850
 void FUN_004b9850(int p_a)
 {
-	pCollisionSystem->FUN_004f4e00((cCollisionObject*) p_a);
+	pCollisionSystem->EnableObjectInternal((cCollisionObject*) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870

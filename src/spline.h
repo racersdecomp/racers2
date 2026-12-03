@@ -16,7 +16,7 @@ public:
 	cCubicSpline(int p_type, float p_param); // 0x4d15e0
 
 	void CreateBasisMatrix(); // fill m_m / m_d from m_type and m_param
-	void FUN_004d17d0(); // fill m_d from m_m
+	void CreateFirstDerivative(); // fill m_d from m_m
 
 	float m_m[16]; // 0x00 4 rows of cubic coefficients (constant, t, t^2, t^3)
 	float m_d[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
@@ -60,7 +60,7 @@ public:
 	void GetNormal(Vector* p_out, int p_index, float p_t);              // the up vector
 	void MakeSectionVertices(int* p_cursor, int p_index);                        // add the model samples of a segment
 	float CalculateSplineLength();                                                 // m_length from the real segment lengths
-	float FUN_004d1a70();                                                 // m_length from the stored lengths
+	float ReCalculateSplineLength();                                                 // m_length from the stored lengths
 	float CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
 	float GetPointAtDistance(Vector* p_out, float p_distance, int* p_index);     // point at a distance along the spline
 	void MakeInitialVertices(int* p_cursor);                                     // the start cap of the model

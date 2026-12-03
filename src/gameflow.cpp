@@ -204,7 +204,7 @@ void cSecondaryManager::InitialiseObject()
 	FUN_inline_Empty(m_unk0x8c);
 
 	m_unk0x17c = new cGfMenuE;
-	m_unk0x17c->FUN_004175d0();
+	m_unk0x17c->Initialise();
 	FUN_00429400();
 }
 

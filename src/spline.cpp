@@ -527,11 +527,11 @@ void cCubicSpline::CreateBasisMatrix()
 	}
 	}
 
-	FUN_004d17d0();
+	CreateFirstDerivative();
 }
 
 // FUNCTION: LEGORACERS2 0x4d17d0
-void cCubicSpline::FUN_004d17d0()
+void cCubicSpline::CreateFirstDerivative()
 {
 	for (int i = 0; i < 16; i += 4) {
 		m_d[i] = 0.0f;
@@ -606,7 +606,7 @@ float cSpline::CalculateSplineLength()
 }
 
 // FUNCTION: LEGORACERS2 0x4d1a70
-float cSpline::FUN_004d1a70()
+float cSpline::ReCalculateSplineLength()
 {
 	float total = 0.0f;
 	int count = m_count;

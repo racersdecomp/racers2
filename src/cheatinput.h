@@ -34,7 +34,7 @@ public:
 	cLegoCheatDetector() { Clear(); }
 	// the current time: 0x434150, declared on cPauseMode (pausemode.h) - the same code
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
-	void FUN_004175d0();                    // set up the patterns
+	void Initialise();                    // set up the patterns
 	void Clear();                    // clear the history
 	void Update(cSecondaryControls* p_input);
 	void StoreButtonPress(int p_key, int p_stick); // add a press

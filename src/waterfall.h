@@ -101,7 +101,7 @@ public:
 	void FreeParticles();
 	void FindWaterfallEdges(int p_unused);
 	void UpdateModel();
-	void FUN_004cf1f0(float p_distance, int* p_segment, float* p_fraction);
+	void GetEdgePosition(float p_distance, int* p_segment, float* p_fraction);
 	void CreateWaterSplashes();
 	void UpdateWaterSplashes();
 	void CreateWaterDrops();
@@ -170,7 +170,7 @@ public:
 	void Render();           // slot 12 (0x4d0890): queue for drawing
 	void VTable0x34(int p_a);      // slot 13 (0x4d0940): draw the particles
 
-	void FUN_004d09d0(cUnk0x54* p_object, const Vector* p_offset); // attach to the physics part of an object
+	void AttachToObject(cUnk0x54* p_object, const Vector* p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
 	sSteamPointDesc m_desc;               // 0x058
