@@ -252,6 +252,8 @@ def main():
         if not PH.match(tok) or (not tok.startswith(('FUN_', 'VTable0x'))):
             continue
         pcls, meth = ps2_parts(r)
+        if tok.startswith('VTable0x') and cls and not t.declares(cls, tok):
+            continue   # already renamed (idempotent re-run) or no longer declared
         picked = a.all or (cls in a.cls) or (r['our_unit'] in a.unit) or (
             tok.startswith('VTable0x') and family_root(t, cls, tok) in a.root)
         sk = skip_all if picked else (lambda *x: None)
@@ -299,7 +301,8 @@ def main():
             continue
         if owners:
             c = owners[0]
-            if t.class_has_member(c, new):
+            near = {c} | t.ancestors(c) | {x for x in t.classes if c in t.ancestors(x)}
+            if any(t.class_has_member(x, new) for x in near):
                 if not a.allow_overloads:
                     skip('COLLISION', tok, '%s::%s already declared' % (c, new))
                     continue
@@ -315,6 +318,21 @@ def main():
                 for tk in toks:
                     plan.pop(tk, None)
                 skip('OVERLOAD', ' '.join(toks), '-> %s::%s' % (c, new))
+    # tokens with the same new name whose classes are related (same, base, derived) would overload/hide each other
+    if not a.allow_overloads:
+        own = {}
+        for tok in plan:
+            own[tok] = [c for c in t.classes if t.declares(c, tok)]
+        toks = sorted(plan)
+        for i, x in enumerate(toks):
+            for y in toks[i + 1:]:
+                if x in plan and y in plan and plan[x] == plan[y]:
+                    rel = any(c1 == c2 or c1 in t.ancestors(c2) or c2 in t.ancestors(c1)
+                              for c1 in own[x] for c2 in own[y])
+                    if rel:
+                        skip('OVERLOAD', '%s %s' % (x, y), '-> %s (related classes)' % plan[x])
+                        plan.pop(x)
+                        plan.pop(y)
     # ---- vtable families
     fam_plans = []
     for root, tok in sorted(sel_fam_slots):
