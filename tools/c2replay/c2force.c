@@ -2,6 +2,10 @@
      w<hit>:<reg>=<hex>           at that hit of the breakpoint set the register (eax ebx ecx edx esi edi)
      w<hit>:abs+<hexaddr>=<hex>   at that hit write the 32-bit value at the absolute address
      w<hit>:mcx+<hexoff>=<hex>    at that hit write the 32-bit value at [ecx+off] (max mbx mcx mdx msi mdi; spl1)
+     L<hit>                      at that hit walk c2's instruction list of the function record in ecx (local pass entry
+                                 0x107336f4: first = [[[ecx+8]]+0x1c], next = +0) and print "REC idx addr w0..w11"
+     M<hit>:<x>:<w>              at that hit unlink list record x and relink it after record w (indexes as printed by L;
+                                 +0 = next; +0xc = prev is fixed too when every record links back) (xr4, ilreorder)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
    Register name "abs" = 0 (absolute addresses: abs+0x10799620:4); up to six derefs: [[[reg+a]+b]+c]+off:n.
@@ -22,11 +26,23 @@
 typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } DUMP;
 #define MAXW 16
 typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; } WR;
-typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW]; } BP;
+typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
+                 int lhit; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
+static HANDLE hp;
+#define MAXREC 4000
+static DWORD recs[MAXREC];
+static int nrec;
+static DWORD rd(DWORD a) { DWORD v = 0, n; ReadProcessMemory(hp, (void*) a, &v, 4, &n); return v; }
+static void wr32(DWORD a, DWORD v) { DWORD n, old = rd(a); WriteProcessMemory(hp, (void*) a, &v, 4, &n); printf("WRITE list %lx %lx %lx\n", a, old, v); }
+static void walk(DWORD fr) {
+    DWORD p = rd(rd(rd(fr + 8)) + 0x1c);
+    nrec = 0;
+    while (p && nrec < MAXREC) { recs[nrec++] = p; p = rd(p); }
+}
+static int hasprev(void) { int i; for (i = 1; i < nrec; i++) if (rd(recs[i] + 0xc) != recs[i - 1]) return 0; return nrec > 1; }
 static DWORD slots[10];
 static BP bps[MAXBP];
 static int nbp;
-static HANDLE hp;
 typedef HANDLE (WINAPI *OT)(DWORD, BOOL, DWORD);
 static OT pOpenThread;
 
@@ -76,6 +92,11 @@ int main(int argc, char** argv) {
                 memset(w, 0, sizeof *w); w->hit = atoi(t + 1); strncpy(w->reg, q, 3);
                 if (!strcmp(w->reg, "abs") || w->reg[0] == 'm') w->addr = strtoul(q + 4, 0, 16);
                 w->val = strtoul(strchr(t, '=') + 1, 0, 16);
+            }
+            else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
+            else if (t[0] == 'M' && strchr(t, ':') && b->nm < MAXW) {
+                char* q = strchr(t, ':'); b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(q + 1);
+                b->mw[b->nm] = atoi(strchr(q + 1, ':') + 1); b->nm++;
             }
             else if (t[0] == 's' && t[2] == '=') { b->sslot = t[1] - '0' + 1; strncpy(b->sreg, t + 3, 3); b->shit = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }
             else if (strchr(t, ':') || strchr(t, '[')) { if (b->nd < MAXD) parsedump(&b->d[b->nd++], t); }
@@ -138,6 +159,27 @@ int main(int argc, char** argv) {
                             if (r) { old = *r; *r = w->val; }
                         }
                         printf("WRITE %08lx %d %s%lx %lx %lx\n", a, b->hits, w->reg, w->addr, old, w->val);
+                    }
+                    if (b->lhit == b->hits) {
+                        walk(c.Ecx);
+                        printf("LIST %d records prev-linked=%d\n", nrec, hasprev());
+                        for (k = 0; k < nrec; k++) {
+                            DWORD buf[12]; memset(buf, 0, sizeof buf); ReadProcessMemory(hp, (void*) recs[k], buf, sizeof buf, &n);
+                            printf("REC %d %lx", k, recs[k]); for (j = 0; j < 12; j++) printf(" %lx", buf[j]); printf("\n");
+                        }
+                    }
+                    for (k = 0; k < b->nm; k++) {
+                        int x = b->mx[k], wi = b->mw[k], pv;
+                        if (b->mhit[k] != b->hits) continue;
+                        walk(c.Ecx); pv = hasprev();
+                        if (x <= 0 || x >= nrec || wi < 0 || wi >= nrec || wi == x || wi == x - 1) { printf("MOVE bad %d %d of %d\n", x, wi, nrec); continue; }
+                        wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
+                        if (pv && x + 1 < nrec) wr32(recs[x + 1] + 0xc, recs[x - 1]);
+                        wr32(recs[x], wi + 1 < nrec ? recs[wi + 1] : 0);
+                        if (pv) wr32(recs[x] + 0xc, recs[wi]);
+                        if (pv && wi + 1 < nrec) wr32(recs[wi + 1] + 0xc, recs[x]);
+                        wr32(recs[wi], recs[x]);
+                        printf("MOVE %d after %d prev=%d\n", x, wi, pv);
                     }
                     WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);
                     b->armed = 0;
