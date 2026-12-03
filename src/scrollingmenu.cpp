@@ -1352,9 +1352,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 	float x = p_x + 0.5f;
 	sMenuItem* startItem = p_item;
 	float step = c_unk0x5326a4 + c_unk0x5326b0;
-	float startX = x;
-	float savedX = startX; // match-only: b332/ilsolve copy for restart read
 	int dir = m_table[p_row][ROW_DIR];
+	float startX = x;
 	int backward = 0;
 	int done = 0;
 
@@ -1362,7 +1361,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 		if (x > -0.1f && x < 1.1f) {
 			float size = c_unk0x5326a4;
 			if (0.5f - c_unk0x5326ac <= x && x <= c_unk0x5326ac + 0.5f) {
-				size = (((c_unk0x5326ac - FUN_inline_Abs(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
+				size = (((c_unk0x5326ac - FUN_inline_AbsBits(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
 			}
 			if (p_item->m_unk0x34 == 0) {
 				cOverlay* sprite = m_sprites[m_numSprites];
@@ -1546,7 +1545,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 		}
 		backward = 1;
 		p_item = startItem;
-		x = savedX;
+		x = startX;
 	back:
 		if (p_item == 0) {
 			if (backward) {
