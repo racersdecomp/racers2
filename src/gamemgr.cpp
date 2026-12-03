@@ -1317,7 +1317,7 @@ void cGameManager::LoadTrack()
 	ResetCameraViewports();
 	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	if (m_unk0x58 == 4) {
-		m_unk0x7c->FUN_0040eb40();
+		m_unk0x7c->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
 
 	FUN_004af2f0(1)->VTable0x38();
@@ -1330,7 +1330,7 @@ void cGameManager::DestroyTrack()
 	char name[0x14];
 
 	if (m_unk0x7c) {
-		m_unk0x7c->FUN_0040eb50();
+		m_unk0x7c->RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
 
 	CachePlayerExpressions(0);

@@ -28,7 +28,7 @@ struct sUniqueBrickUnk0x28 {
 // One brick of the list.
 // SIZE 0x13c
 struct sUniqueBrick {
-	int m_unk0x00;                       // 0x00 cleared by FUN_004047b0; nonzero when the brick is in use?
+	int m_unk0x00;                       // 0x00 cleared by AddName; nonzero when the brick is in use?
 	sFileName m_name;                    // 0x04
 	int m_unk0x84;                       // 0x84
 	int m_category;                      // 0x88
@@ -94,9 +94,9 @@ public:
 	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
 
 	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
-	void FUN_004047b0(sBrickInfo* p_info);
+	void AddName(sBrickInfo* p_info);
 	sFileName* GetName(int p_id, int* p_category);
-	int FUN_00404870(const char* p_name);
+	int GetUniqueIDFromName(const char* p_name);
 	int IsBlockActive(int p_id);
 	float GetBrickScale(int p_id);
 	int GetBrickOriIndex(int p_id);
@@ -106,11 +106,11 @@ public:
 	int FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot); // marks the bricks listed in a file
 	void RotateUniqueModel(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
 	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
-	void FUN_00405820(sUniqueBrick* p_brick);             // bounding box of rotation 0
+	void CentreUniqueModel(sUniqueBrick* p_brick);             // bounding box of rotation 0
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
 	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
 	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
-	void FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
+	void SetWorldMask(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
 	void InitialiseUniqueModelBlocks(int p_a); // next unit
 	void ShutDownUniqueModelBlocks();        // next unit
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)

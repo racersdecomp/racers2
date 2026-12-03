@@ -179,7 +179,7 @@ void cLegoBrickObject::Deactivate()
 }
 
 // FUNCTION: LEGORACERS2 0x403da0
-void cLegoBrickObject::FUN_00403da0()
+void cLegoBrickObject::SelectBrick()
 {
 	m_state |= 0x20;
 }
@@ -211,7 +211,7 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector* p_target, const 
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
-void cLegoBrickObject::FUN_00403ea0(const Vector* p_target, const Vector* p_from, int p_unk)
+void cLegoBrickObject::SetNewWireframeEffectPos(const Vector* p_target, const Vector* p_from, int p_unk)
 {
 	m_target = *p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;

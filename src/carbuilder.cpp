@@ -171,7 +171,7 @@ void cBrickManager::InitialiseObject()
 	m_uniqueBricks = *(cLegoUniqueBlocks**) ((char*) FUN_inline_Unk554470() + 0x74);
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
+			m_uniqueBricks->SetWorldMask(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
 		}
 	}
 
@@ -310,7 +310,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 			int placedFit = FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			Vector pos;
 			GetWorldPosFromGridPos(&pos, &placed);
-			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
+			m_currentBrick->SetNewWireframeEffectPos(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
 		}
 
 		if (result == -1) {
@@ -568,7 +568,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
 	}
 
-	m_currentBrick->FUN_00403da0();
+	m_currentBrick->SelectBrick();
 }
 
 // FUNCTION: LEGORACERS2 0x401db0

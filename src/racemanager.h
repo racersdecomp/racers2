@@ -77,8 +77,8 @@ struct cRaceManager : public cObject {
 	int PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 	void StopRacersAndWeapons();
 	void SetCinematicsEnabled(int p_a);
-	void FUN_0040eb40();
-	void FUN_0040eb50();
+	void LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
+	void RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 
 	int m_state;                             // 0x58
 	float m_time;                            // 0x5c

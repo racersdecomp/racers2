@@ -1268,7 +1268,7 @@ void cHUD::UpdateRacePosition()
 		int index;
 		if (gpRaceData->m_unk0x08 == 3) {
 			cBattleManager* bm = g_unk0x554478;
-			index = bm->FUN_00406980(m_unk0x64);
+			index = bm->GetFightPosition(m_unk0x64);
 		}
 		else {
 			index = m_unk0x68->m_place;
@@ -1409,7 +1409,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case 3: {
-		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
+		cHudCar* target = g_unk0x554478->GetOpponent(m_unk0x64);
 		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 		Vector direction = delta;

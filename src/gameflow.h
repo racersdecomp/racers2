@@ -408,7 +408,7 @@ typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
 	void Sleep();
-	void FUN_00406dc0();
+	void ResetTimer();
 };
 // g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
 // g_unk0x5544c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c0 is a view.

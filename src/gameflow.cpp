@@ -423,7 +423,7 @@ int cSecondaryManager::VTable0x18(float p_time)
 	m_unk0x78->ReadSecondaryControllerData(-1);
 	m_unk0x7c->Update(&m_unk0x78->MouseControlData);
 	if (m_unk0x78->AnyControllerActivity()) {
-		g_unk0x5544c0->FUN_00406dc0();
+		g_unk0x5544c0->ResetTimer();
 	}
 
 	switch (m_unk0x58) {

@@ -42,7 +42,7 @@ int cDemoManager::VTable0x18(float p_dt)
 	case 1:
 		return StateCountdown(p_dt);
 	case 3:
-		return FUN_00406cd0(*(int*) &p_dt);
+		return StateMenu(*(int*) &p_dt);
 	case 2:
 		return StateActive(p_dt);
 	case 0:
@@ -89,7 +89,7 @@ int cDemoManager::StateActive(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406cd0 FOLDED
-int cDemoManager::FUN_00406cd0(int p_a)
+int cDemoManager::StateMenu(int p_a)
 {
 	return 1;
 }
@@ -132,7 +132,7 @@ void cDemoManager::StartTimer()
 }
 
 // FUNCTION: LEGORACERS2 0x406dc0
-void cDemoManager::FUN_00406dc0()
+void cDemoManager::ResetTimer()
 {
 	m_timer = g_attractDelay;
 }

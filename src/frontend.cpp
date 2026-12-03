@@ -2422,7 +2422,7 @@ int cMenuManager::SelectMenuItem()
 	case 1:
 		switch (item) {
 		case 0:
-			if (demos->FUN_00406cd0(1) != 0) {
+			if (demos->StateMenu(1) != 0) {
 				PushMenu(tMenuOnePlayer, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2430,7 +2430,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 1:
-			if (demos->FUN_00406cd0(3) != 0) {
+			if (demos->StateMenu(3) != 0) {
 				PushMenu(tMenuSplitScreen, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2600,7 +2600,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			if (demos->FUN_00406cd0(item + 1) != 0) {
+			if (demos->StateMenu(item + 1) != 0) {
 				m_unk0x21c = item + 1;
 				PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
 			} else {
@@ -2678,7 +2678,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			if (demos->FUN_00406cd0(1) != 0) {
+			if (demos->StateMenu(1) != 0) {
 				gpRaceData->m_unk0x08 = 2;
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
@@ -2774,7 +2774,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			if (demos->FUN_00406cd0(item + 1) != 0) {
+			if (demos->StateMenu(item + 1) != 0) {
 				m_unk0x21c = item + 1;
 				PushMenu(tMenuBuilder, tMenuControlSameAsParent, 0);
 			} else {
@@ -2846,7 +2846,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x1a:
 		switch (item) {
 		case 0:
-			if (demos->FUN_00406cd0(3) != 0) {
+			if (demos->StateMenu(3) != 0) {
 				m_unk0x214 = 2;
 				StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
 			} else {
@@ -3003,7 +3003,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			gpGameData->m_unk0x7f9c = kind;
 			if (gpRaceData->m_unk0x08 == 3) {
-				if (demos->FUN_00406cd0(1) != 0) {
+				if (demos->StateMenu(1) != 0) {
 					m_unk0x21c = 1;
 					PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 				} else {
@@ -3072,7 +3072,7 @@ int cMenuManager::SelectMenuItem()
 					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a70[0];
 				}
 				RestartMenu(tMenuControlSecondaries, tMenuLeague);
-			} else if (demos->FUN_00406cd0(1) != 0) {
+			} else if (demos->StateMenu(1) != 0) {
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3088,7 +3088,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 		case 1:
 			gpRaceData->m_unk0x10 = item + 1;
-			if (demos->FUN_00406cd0(1) != 0) {
+			if (demos->StateMenu(1) != 0) {
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3139,7 +3139,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 2) {
 				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
-					if (demos->FUN_00406cd0(2) != 0) {
+					if (demos->StateMenu(2) != 0) {
 						m_unk0x21c = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
@@ -3163,7 +3163,7 @@ int cMenuManager::SelectMenuItem()
 				int flag = 1;
 				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
 					flag = 0;
-					if (demos->FUN_00406cd0(2) != 0) {
+					if (demos->StateMenu(2) != 0) {
 						m_unk0x21c = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
@@ -3180,7 +3180,7 @@ int cMenuManager::SelectMenuItem()
 						PushMenu(tMenuChooseSession, tMenuControlSameAsParent, 0);
 					}
 				} else if (flag != 0) {
-					if (demos->FUN_00406cd0(m_unk0x218 | 1) != 0) {
+					if (demos->StateMenu(m_unk0x218 | 1) != 0) {
 						m_unk0x218 = m_unk0x218 | 1;
 						FinishMenu(1);
 						m_unk0x1d8 = 1;
@@ -3201,7 +3201,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x23:
 		switch (item) {
 		case 0:
-			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 7;
 			} else {
@@ -3237,7 +3237,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x24:
 		switch (item) {
 		case 0:
-			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 7;
 			} else {
@@ -3270,7 +3270,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x25:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				if (demos->FUN_00406cd0(m_unk0x218) != 0) {
+				if (demos->StateMenu(m_unk0x218) != 0) {
 					FinishMenu(1);
 					m_unk0x1d8 = 8;
 				} else {
@@ -3342,7 +3342,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x29:
 		switch (item) {
 		case 1:
-			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 8;
 			} else {
@@ -3351,7 +3351,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 0:
-			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 9;
 			} else {

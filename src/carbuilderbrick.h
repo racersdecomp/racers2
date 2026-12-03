@@ -6,7 +6,7 @@
 #include "modelinstance.h"
 
 // A brick (or wheel, see CreateALegoBrick) shown in the car builder. It can be hidden, highlighted and
-// animated up and down between two heights (StartFadingWireframeEffect / FUN_00403ea0). The methods at
+// animated up and down between two heights (StartFadingWireframeEffect / SetNewWireframeEffectPos). The methods at
 // 0x4037b0 - 0x403850 are in the previous unit. The name is a guess.
 // SIZE 0x104
 // VTABLE: LEGORACERS2 0x52f368 cObject
@@ -30,10 +30,10 @@ public:
 
 	void Activate();
 	void Deactivate();
-	void FUN_00403da0();
+	void SelectBrick();
 	void DeselectBrick();
 	void StartFadingWireframeEffect(const Vector* p_target, const Vector* p_from, int p_unk);
-	void FUN_00403ea0(const Vector* p_target, const Vector* p_from, int p_unk);
+	void SetNewWireframeEffectPos(const Vector* p_target, const Vector* p_from, int p_unk);
 	void EndFadingWireframeEffect();
 
 	// The position (cUnk0x54 slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).

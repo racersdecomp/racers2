@@ -1173,13 +1173,13 @@ void cRaceManager::SetCinematicsEnabled(int p_enabled)
 }
 
 // FUNCTION: LEGORACERS2 0x40eb40
-void cRaceManager::FUN_0040eb40()
+void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_unk0x6c->m_lights->LoadStartSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x40eb50
-void cRaceManager::FUN_0040eb50()
+void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_unk0x6c->m_lights->FUN_0040fb70();
 }
