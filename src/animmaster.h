@@ -56,12 +56,12 @@ public:
 	void SetManualParameters(int p_track, float p_speed, float p_weight, int p_unused);
 	void SetManualSpeed(int p_track, float p_speed);
 	void SetAnimBlend(float p_weight, int p_track);
-	float FUN_004c5700(int p_track);                       // weight
+	float GetAnimBlend(int p_track);                       // weight
 	void SetManualBlend(float p_weight);                     // cross-fade tracks 0 and 1
 	void ProcessActiveAnims(float p_dt, int p_flag);             // advance the tracks
 	void ResetAnimations();
 	void BlendActiveAnims(int p_flag);                         // blend the tracks into the owner
-	void FUN_004c58c0(int p_flag, cAnimPlayer* p_track);    // apply a pose (0: the blended one)
+	void ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track);    // apply a pose (0: the blended one)
 	void BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag); // m_pose = blend
 	void ProcessAutoAnimation(float p_dt);                         // start the run loop
 

@@ -75,7 +75,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4c1820
 	virtual int GetObjectSize() { return sizeof(cLapTimer); }
 
-	int FUN_004c1930(); // end of lap: record it, returns nonzero for a new best
+	int NewLap(); // end of lap: record it, returns nonzero for a new best
 
 	void FUN_inline_Reset() // the checkpoint supervisor's restart
 	{
@@ -112,7 +112,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(cLapTimerManager); }
 
 	cLapTimer* GetLapTimer(int p_maxLaps, int p_maxBest); // get a free timer
-	void FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
+	void RequestLapTimesMemStore(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
 
 	cLapTimer* m_timers[8]; // 0x58
 	float* m_pool;          // 0x78

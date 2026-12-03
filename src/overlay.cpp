@@ -889,7 +889,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 				drawn = 1;
 			}
 			else {
-				drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
+				drawn = m_desc.m_font->GetCharacter(c, (sOverlaySpriteDesc*) &quad, &width);
 			}
 
 			if (drawn == 1) {

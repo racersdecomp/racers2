@@ -66,7 +66,7 @@ public:
 	float RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
 	void GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
 
-	int* FUN_004b9900(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
+	int* ChangeShell(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
 	int FUN_004047a0(sUnk0x4f4eb0* p_object); // shared "return 0" function in the game code
 };
 

@@ -641,9 +641,9 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	}
 
 	if (blend > 0.0f) {
-		float weight0 = anim->FUN_004c5700(0);
+		float weight0 = anim->GetAnimBlend(0);
 		float rest = 1.0f - blend;
-		float weight1 = anim->FUN_004c5700(1) * rest;
+		float weight1 = anim->GetAnimBlend(1) * rest;
 		anim->SetAnimBlend(rest * weight0, 0);
 		anim->SetAnimBlend(weight1, 1);
 	}

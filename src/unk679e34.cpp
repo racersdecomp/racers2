@@ -44,7 +44,7 @@ void InitCollisionSystem()
 	}
 }
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::FUN_004b96f0(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
+void sContact::SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {
@@ -131,7 +131,7 @@ void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 
 // A thiscall method of ciCollisionSystem that ignores this (callers load pCollisionSystem into ecx).
 // FUNCTION: LEGORACERS2 0x4b9900
-int* ciCollisionSystem::FUN_004b9900(int* p_out, int p_value)
+int* ciCollisionSystem::ChangeShell(int* p_out, int p_value)
 {
 	// The original's early exit keeps its own `ret 8` (the `return 0` block existed when the jump optimiser ran,
 	// see notes/vc6_layout.md C): the function returns the pointer. Callers ignore the value.

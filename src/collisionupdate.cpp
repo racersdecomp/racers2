@@ -192,7 +192,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
-				c->FUN_004b96f0(0, a, b);
+				c->SwapObjects(0, a, b);
 				b = a;
 				a = (cMobilePhysics*) c->m_shapeA;
 			}

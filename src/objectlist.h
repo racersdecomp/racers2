@@ -122,9 +122,9 @@ public:
 
 	void ReallocList(unsigned int p_capacity);
 	void AddObjectToList(cObject* p_object);
-	void FUN_004a3350(cObject* p_object);
+	void RemoveObjectFromList(cObject* p_object);
 	void EnsureHeirarchyOrder();
-	void FUN_004a34a0();
+	void ValidatePhysicalAndCollidables();
 	void InitialiseAllObjects();
 	void ReInitialiseAllObjects();
 	void UpdateAllObjects(float p_time);

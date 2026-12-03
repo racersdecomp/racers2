@@ -151,42 +151,42 @@ void cBodypartManager::InitialiseObject()
 			switch (list) {
 			case 1:
 				FUN_0045dfd0(word, " torso.TGA");
-				m_unk0x464[i].m_name.FUN_004a23e0(word);
+				m_unk0x464[i].m_name.SetName(word);
 				m_unk0x464[i].m_texture = -1;
 				break;
 			case 2:
 				FUN_0045dfd0(word, " legs.TGA");
-				m_unk0x46c[i].m_name.FUN_004a23e0(word);
+				m_unk0x46c[i].m_name.SetName(word);
 				m_unk0x46c[i].m_texture = -1;
 				break;
 			case 3:
 				FUN_0045dfd0(word, " face.TGA");
-				m_unk0x478[i].m_name.FUN_004a23e0(word);
+				m_unk0x478[i].m_name.SetName(word);
 				m_unk0x478[i].m_texture = -1;
 				break;
 			case 4:
 				FUN_0045dfd0(word, ".MD2");
-				m_unk0x480[i].m_name.FUN_004a23e0(word);
+				m_unk0x480[i].m_name.SetName(word);
 				m_unk0x480[i].m_flags = 0;
 				break;
 			case 5:
 				FUN_0045dfd0(word, " torso.TGA");
-				m_unk0x488[i].m_name.FUN_004a23e0(word);
+				m_unk0x488[i].m_name.SetName(word);
 				m_unk0x488[i].m_texture = -1;
 				break;
 			case 6:
 				FUN_0045dfd0(word, ".MD2");
-				m_unk0x490[i].m_name.FUN_004a23e0(word);
+				m_unk0x490[i].m_name.SetName(word);
 				m_unk0x490[i].m_flags = 0;
 				break;
 			case 7:
 				FUN_0045dfd0(word, " torso.TGA");
-				m_unk0x498[i].m_name.FUN_004a23e0(word);
+				m_unk0x498[i].m_name.SetName(word);
 				m_unk0x498[i].m_texture = -1;
 				break;
 			default:
 				FUN_0045dfd0(word, ".MD2");
-				m_unk0x45c[i].m_name.FUN_004a23e0(word);
+				m_unk0x45c[i].m_name.SetName(word);
 				m_unk0x45c[i].m_flags = 0;
 				if (store) {
 					m_unk0x45c[i].m_flags = 1;

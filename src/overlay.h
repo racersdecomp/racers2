@@ -196,7 +196,7 @@ struct cFont {
 	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
-	int FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
+	int GetCharacter(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
 	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
 
 	int m_id;                       // 0x00

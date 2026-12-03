@@ -65,7 +65,7 @@ const unsigned char g_unk0x54a69c[0x31] = {
 // p_rows lines of p_cols pixels, starting at p_data and stepping by p_rowStep and p_colStep
 // pixels. Returns the index of the first line that has a pixel, or -1.
 // FUNCTION: LEGORACERS2 0x4c3460
-int FUN_004c3460(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
+int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
 {
 	int line = 0;
 
@@ -134,19 +134,19 @@ fill_done:
 	}
 }
 
-// match-only: the glyph scans go through two inline wrappers of FUN_004c3460 (FindFirstPixelInCharacter).
+// match-only: the glyph scans go through two inline wrappers of FindFirstPixelInCharacter (FindFirstPixelInCharacter).
 // The original's frame and loads need (fx37): the cell scans read the cell pointer through a reference
 // (the compiler stores it to its home and reloads it for the push), the strip scans read the bit depth
 // through a reference to the surface (reloaded from the surface instead of the value just copied in).
 // The real helper names / shapes are unknown; the PS2 build calls FindFirstPixelInCharacter directly.
 inline int FontScanCell(int p_bpp, unsigned char* const& p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
 {
-	return FUN_004c3460(p_bpp, p_data, p_rowStep, p_rows, p_colStep, p_cols);
+	return FindFirstPixelInCharacter(p_bpp, p_data, p_rowStep, p_rows, p_colStep, p_cols);
 }
 
 inline int FontScanStrip(const sFontSurface& p_surf, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
 {
-	return FUN_004c3460(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
+	return FindFirstPixelInCharacter(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
@@ -413,7 +413,7 @@ sFontTga::sFontTga()
 // Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
 // position must already be set) for character p_char and returns its width.
 // FUNCTION: LEGORACERS2 0x4c3db0
-int cFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
+int cFont::GetCharacter(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {
 	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
 

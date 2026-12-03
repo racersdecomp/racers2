@@ -1968,7 +1968,7 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	SetShellSize();
-	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
+	pCollisionSystem->ChangeShell((int*) m_unk0x08, (int) m_unk0x14);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);
 }
@@ -1980,7 +1980,7 @@ void cCarShellManager::DeleteBricks()
 	FUN_004b9890(&m_unk0x14);
 	FatalIfShutdown();
 	FUN_004b9870(&m_unk0x10);
-	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
+	pCollisionSystem->ChangeShell((int*) m_unk0x08, m_unk0x0c);
 	m_unk0x14 = 0;
 	m_items = 0;
 	m_count = 0;

@@ -83,7 +83,7 @@ cLapTimer::~cLapTimer()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1930
-int cLapTimer::FUN_004c1930()
+int cLapTimer::NewLap()
 {
 	float time = m_lap.m_sec + m_lap.m_frac;
 	int best = 0;
@@ -182,7 +182,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 	for (; i < 8; i++, p++) {
 		cLapTimer* timer = *p;
 		if (((timer->m_flags >> 2) & 4) | (timer->m_flags & 4)) {
-			FUN_004c1c50(timer, p_maxLaps, p_maxBest);
+			RequestLapTimesMemStore(timer, p_maxLaps, p_maxBest);
 			timer->m_total.m_frac = 0;
 			timer->m_total.m_sec = 0;
 			timer->m_lap.m_frac = 0;
@@ -198,7 +198,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1c50
-void cLapTimerManager::FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
+void cLapTimerManager::RequestLapTimesMemStore(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
 {
 	if (p_maxLaps > 0) {
 		p_timer->m_laps = m_pool + m_poolUsed;

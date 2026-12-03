@@ -973,7 +973,7 @@ void cSoundSample::FUN_004b0a40()
 {
 	m_unk0x84 = 0;
 	m_refCount = 0;
-	m_name.FUN_004a23e0(g_unk0x553888);
+	m_name.SetName(g_unk0x553888);
 	m_unk0x88 = 0;
 	m_unk0x8c = 0;
 	m_unk0x90 = 0;

@@ -87,7 +87,7 @@ cObject::~cObject()
 		}
 	}
 
-	cObjectList::GetpObjList()->FUN_004a3350(this);
+	cObjectList::GetpObjList()->RemoveObjectFromList(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2f10
@@ -287,7 +287,7 @@ void cObjectList::AddObjectToList(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3350
-void cObjectList::FUN_004a3350(cObject* p_object)
+void cObjectList::RemoveObjectFromList(cObject* p_object)
 {
 	unsigned int i;
 	for (i = 0; i < g_objectCount; i++) {
@@ -340,7 +340,7 @@ void cObjectList::EnsureHeirarchyOrder()
 }
 
 // FUNCTION: LEGORACERS2 0x4a34a0
-void cObjectList::FUN_004a34a0()
+void cObjectList::ValidatePhysicalAndCollidables()
 {
 	g_physicalCount = 0;
 	g_collidableCount = 0;
@@ -608,7 +608,7 @@ void AppMainLoop()
 		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
-			list->FUN_004a34a0();
+			list->ValidatePhysicalAndCollidables();
 		}
 
 		list->FUN_004e6a00();
@@ -632,7 +632,7 @@ void AppMainLoop()
 	gPauseMode.UpdatePauseMode();
 
 	if (g_objectListsValid != 1) {
-		list->FUN_004a34a0();
+		list->ValidatePhysicalAndCollidables();
 	}
 
 	list->RenderAllObjects(dt);

@@ -655,7 +655,7 @@ void cCheckPointObjectInfo::IncrementLap(int p_laps, int p_loop)
 {
 	if (m_lap > 0) {
 		m_flags |= 4;
-		if (m_timer->FUN_004c1930()) {
+		if (m_timer->NewLap()) {
 			m_flags |= 8;
 		}
 	}
