@@ -50,7 +50,7 @@ public:
 	cCinematicCamera(sObjectDesc* p_desc);
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual int VTable0x50(const Vector* p_pos); // in range and in front of the camera
+	virtual int CanFilmPosition(const Vector* p_pos); // in range and in front of the camera
 	// FUNCTION: LEGORACERS2 0x45b3c0
 	virtual int VTable0x54() { return m_unk0x80 != 0; }
 
@@ -85,7 +85,7 @@ class cCinematicNullCamera : public cCinematicCamera {
 public:
 	cCinematicNullCamera();
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
-	virtual int VTable0x50(const Vector* p_pos) { return 1; } // 0x49a640
+	virtual int CanFilmPosition(const Vector* p_pos) { return 1; } // 0x49a640
 	virtual int VTable0x54() { return 0; }                    // 0x403910
 };
 

@@ -181,7 +181,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 		g_unk0x5544bc->FUN_0043dc30();
 	}
 	m_unk0x04->FUN_004ba9f0();
-	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->VTable0x50(&m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
+	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(&m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
 		p_dt = p_dt + m_unk0x78;
 		m_unk0x78 = p_dt;
 		if (p_dt < m_entry.m_unk0x54) {

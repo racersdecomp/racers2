@@ -111,7 +111,7 @@ void cCinematicCamera::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45b4c0
-int cCinematicCamera::VTable0x50(const Vector* p_pos)
+int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
 {
 	Vector delta = *p_pos;
 	delta -= m_unk0x58;
