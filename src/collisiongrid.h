@@ -35,7 +35,7 @@ public:
 	float m_size;          // 0x0c
 	float m_invCellSize;   // 0x10 cells per unit
 	int m_cells;           // 0x14 cells per side
-	int m_shift;           // 0x18 log2 of m_cells (FUN_004f90e0)
+	int m_shift;           // 0x18 log2 of m_cells (FindPowerOfTwo)
 	scNodeBuffer* m_pool;     // 0x1c
 	sGridCell* m_cellArr;  // 0x20
 };
@@ -81,7 +81,7 @@ public:
 };
 
 extern scCollisionManager* pCollisionManager;
-int FUN_004f90e0(int p_n);
+int FindPowerOfTwo(int p_n);
 void FUN_004f8da0(
 	float p_x0,
 	float p_z0,

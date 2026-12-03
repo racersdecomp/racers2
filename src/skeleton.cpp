@@ -108,7 +108,7 @@ void cSkeleton::PreRenderFunc()
 		if (m_unk0x284) {
 			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender((cRenderSkin*) m_unk0x284)) {
 				m_unk0x284->ProcessBlendVertices();
-				m_unk0x284->FUN_004e82b0();
+				m_unk0x284->UpdateModel();
 			}
 		}
 		m_unk0x18c &= ~0x2000;
@@ -153,7 +153,7 @@ void cSkeleton::InitialiseObject()
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
 		for (int i = m_unk0x190; i > 0; i--) {
-			bones->FUN_004f60f0(entry, this);
+			bones->Initialise(entry, this);
 			bones++;
 			entry += 0x10;
 		}

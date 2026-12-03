@@ -23,7 +23,7 @@ struct sSkelQuat : public Quaternion {
 };
 
 // FUNCTION: LEGORACERS2 0x4f60f0
-void cBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
+void cBone::Initialise(const short* p_entry, cSkeleton* p_owner)
 {
 	m_owner = p_owner;
 	m_index = p_entry[0];

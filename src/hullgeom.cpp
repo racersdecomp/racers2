@@ -28,7 +28,7 @@ void FUN_004f9170(float* p_min, float* p_v);
 void FUN_004f91b0(float* p_max, float* p_v);
 
 // FUNCTION: LEGORACERS2 0x4f90e0
-int FUN_004f90e0(int p_mask)
+int FindPowerOfTwo(int p_mask)
 {
 	int bit = -1;
 	int i = 0;

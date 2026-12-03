@@ -147,7 +147,7 @@ scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector* p_center, fl
 	m_origin = *p_center;
 	m_origin.m_x -= p_halfSize;
 	m_origin.m_z -= p_halfSize;
-	m_shift = FUN_004f90e0(p_cells);
+	m_shift = FindPowerOfTwo(p_cells);
 	m_pool = p_pool;
 	m_cellArr = new sGridCell[m_cells * m_cells];
 }

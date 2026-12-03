@@ -765,7 +765,7 @@ public:
 	cRenderSkin(cModel* p_model, cFile* p_file);
 	~cRenderSkin();
 	void ProcessBlendVertices();
-	void FUN_004e82b0();
+	void UpdateModel();
 
 	sSkinOwner* m_unk0x00;    // 0x00 the skeleton
 	cModel* m_model;          // 0x04

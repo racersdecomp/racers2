@@ -444,7 +444,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	}
 
 	TimeBar_Stop(finish);
-	FUN_004e8830();
+	vizReset();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab1c0

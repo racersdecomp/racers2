@@ -112,7 +112,7 @@ public:
 	int FUN_004f97f0(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
 	int FUN_004f9d50(scOBox* p_box);                            // contacts with a box
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out); // ray test
-	int FUN_004fa930(int p_base);                                    // unpack (hullnode.cpp)
+	int Read(int p_base);                                    // unpack (hullnode.cpp)
 	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out);           // contacts with a box
 
@@ -137,7 +137,7 @@ public:
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int Read(int p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int* p_count); // create the sub-bodies
-	cUnk0x4f50e0* FUN_004fa8b0(unsigned int p_index);                   // placement of a sub-body
+	cUnk0x4f50e0* GetPhysics(unsigned int p_index);                   // placement of a sub-body
 
 	cUnk0x4f50e0* m_unk0x00;    // 0x00 placements
 	int* m_unk0x04;             // 0x04 model index of each sub-body
@@ -249,7 +249,7 @@ public:
 	void Disable();
 	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
-	void FUN_004d8300(int p_index, const Vector* p_pos, int p_unused);
+	void UpdateBox(int p_index, const Vector* p_pos, int p_unused);
 	void GetOBox(scOBox* p_box); // world-space bounding box
 	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
 

@@ -100,9 +100,9 @@ public:
 	cUnk0x4d6b00(sObjectDesc* p_desc);
 	// = cSplineLinker (splinelinker.h, engine)
 	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void FUN_004d7270(int p_a, int p_b, int p_c, float p_d)
+	void StartMotion(int p_a, int p_b, int p_c, float p_d)
 	{
-		((cSplineLinker*) this)->FUN_004d7270((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
+		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
 	}
 	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
 };

@@ -714,7 +714,7 @@ void cEventList::StartSplineLinker(int p_index, int p_a, int p_b, int p_c, float
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->FUN_004d7270(p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();

@@ -14,7 +14,7 @@ class cUnk0x284 {
 public:
 	// = cRenderSkin (model.h, engine)
 	void ProcessBlendVertices() { ((cRenderSkin*) this)->ProcessBlendVertices(); }
-	void FUN_004e82b0() { ((cRenderSkin*) this)->FUN_004e82b0(); }
+	void UpdateModel() { ((cRenderSkin*) this)->UpdateModel(); }
 
 	int m_unk0x00;
 	int m_unk0x04;
@@ -48,7 +48,7 @@ class cSkeleton;
 // classes by the linker).
 struct cBone {
 	cBone(); // the shared empty constructor 0x409190 (skeleton.cpp)
-	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
+	void Initialise(const short* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 
 	cSkeleton* m_owner;   // 0x00

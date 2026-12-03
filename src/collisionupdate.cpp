@@ -108,7 +108,7 @@ void cObjectList::MoveAllObjects(float p_time)
 
 // Fills a body record for the impulse solver.
 // FUNCTION: LEGORACERS2 0x4e6a00
-void cObjectList::FUN_004e6a00()
+void cObjectList::StoreOldPQ()
 {
 	unsigned int count = g_physicalCount;
 	cObject** list = g_physicalList;

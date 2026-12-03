@@ -104,7 +104,7 @@ void cRenderSkin::ProcessBlendVertices()
 }
 
 // FUNCTION: LEGORACERS2 0x4e82b0
-void cRenderSkin::FUN_004e82b0()
+void cRenderSkin::UpdateModel()
 {
 	cRenderGroup* mesh = m_model->m_groups->m_meshes;
 	sBlendVertex* vertex = m_vertices;

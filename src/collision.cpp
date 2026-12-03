@@ -23,7 +23,7 @@ void ciCollisionSystem::ClearAll()
 void ciCollisionSystem::UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d8300(p_a, (const Vector*) p_b, p_c);
+		p_body->UpdateBox(p_a, (const Vector*) p_b, p_c);
 	}
 }
 

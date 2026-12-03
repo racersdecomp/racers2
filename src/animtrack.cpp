@@ -210,7 +210,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 
 
 // FUNCTION: LEGORACERS2 0x4f6dc0
-void cAnimPlayer::FUN_004f6dc0()
+void cAnimPlayer::ResetAnim()
 {
 	m_pose.m_frame = 0.0f;
 }

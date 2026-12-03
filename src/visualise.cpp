@@ -157,7 +157,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8830
-void FUN_004e8830()
+void vizReset()
 {
 	if (vizEnabled()) {
 		FUN_004e8b80(1);

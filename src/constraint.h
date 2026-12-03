@@ -65,7 +65,7 @@ inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
 	}
 }
 
-// A body and a point on it, as passed to cMaterialPoint::FUN_004cdd70.
+// A body and a point on it, as passed to cMaterialPoint::InitialiseWR.
 struct sUnk0x4cdd70Attach {
 	cUnk0x54RigidView* m_body; // 0x00
 	Vector m_point;             // 0x04
@@ -76,7 +76,7 @@ struct sUnk0x4cdd70Attach {
 struct cMaterialPoint {
 	cMaterialPoint() : m_body(0), m_local(0, 0, 0), m_static(1) {}
 
-	void FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
+	void InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
 	void Initialise(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
 	void GetWorldPos(Vector* p_out);                                     // world position of the point
 	void CacheWorldRelPos();                                                 // update m_unk0x1c

@@ -236,7 +236,7 @@ void cAnimMaster::ResetAnimations()
 {
 	for (int i = 0; i < 4; i++) {
 		if (m_tracks[i]->m_anim) {
-			m_tracks[i]->FUN_004f6dc0();
+			m_tracks[i]->ResetAnim();
 		}
 	}
 

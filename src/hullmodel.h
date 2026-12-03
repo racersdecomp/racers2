@@ -131,7 +131,7 @@ extern scTriangle* pTrianglesArray;
 struct scMesh {
 	void Reset();
 	void FUN_004fb050();
-	void FUN_004fb080(int p_numVerts, int p_numTris);
+	void Allocate(int p_numVerts, int p_numTris);
 	int FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg);
 	int FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg);
 	int FUN_004fb2c0(float* p_sphere, int p_arg);

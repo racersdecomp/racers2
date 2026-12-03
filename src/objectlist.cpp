@@ -611,7 +611,7 @@ void AppMainLoop()
 			list->ValidatePhysicalAndCollidables();
 		}
 
-		list->FUN_004e6a00();
+		list->StoreOldPQ();
 		list->MoveAllObjects(time);
 		TimeBar_Stop(handle);
 
