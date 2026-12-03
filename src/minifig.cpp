@@ -1294,7 +1294,7 @@ cUnk0x54 g_unk0x56f638;
 cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
 
 // FUNCTION: LEGORACERS2 0x451640
-void cLegoSkeleton::VTable0x10(int p_contact_arg)
+void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (g_unk0x572f94 == 0) {

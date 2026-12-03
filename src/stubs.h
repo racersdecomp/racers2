@@ -93,7 +93,7 @@ public:
 	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
 	virtual void VTable0x0c(sSurface* p_out, int, int); // 0x0c: 0x4a6460 (mobilebody.cpp), copy of the surface m_unk0x58
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x10(int) {}                  // 0x10: 0x403930
+	virtual void CollisionEffectCallBack(int) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
 	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950

@@ -258,8 +258,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				c->m_unk0x48 &= 0x40;
 			}
 			else {
-				a->VTable0x10((int) c);
-				b->VTable0x10((int) c);
+				a->CollisionEffectCallBack((int) c);
+				b->CollisionEffectCallBack((int) c);
 				if (c->m_unk0x48 == 1) {
 					sUnk0x4fc050Body bodyA;
 					sUnk0x4fc050Body bodyB;

@@ -231,7 +231,7 @@ public:
 	void ProcessSounds();  // STUB, 943 bytes
 	void SetFeedback(float p_a); // 0x445640
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
-	virtual void VTable0x10(int p_a);            // slot 4: 0x445990, contact response
+	virtual void CollisionEffectCallBack(int p_a);            // slot 4: 0x445990, contact response
 	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
 	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
 	virtual void VTable0x4c();                   // slot 19: 0x4449a0

@@ -92,7 +92,7 @@ public:
 	virtual void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x44c100
 	// FUNCTION: LEGORACERS2 0x44b350
 	virtual int VTable0x50() { return sizeof(*this); } // slot 20
-	virtual void VTable0x10(int p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
+	virtual void CollisionEffectCallBack(int p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
 	virtual int VTable0x34(sContact* p_contact);      // cMobilePhysics slot 0x34: 0x44c040
 	virtual void VTable0x38(int p_contact);           // cMobilePhysics slot 0x38: 0x44bf50
 

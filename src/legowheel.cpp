@@ -599,7 +599,7 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
 // FUNCTION: LEGORACERS2 0x44c630
-void cLegoWheel::VTable0x10(int p_contact_arg)
+void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 {
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {

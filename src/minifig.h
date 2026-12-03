@@ -235,7 +235,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); } // 0x445ee0
 
 	// Body slot 4 (0x451640): compiled with this = the body, like the original.
-	virtual void VTable0x10(int p_contact);
+	virtual void CollisionEffectCallBack(int p_contact);
 
 	void FUN_00451800(float p_speed);
 
