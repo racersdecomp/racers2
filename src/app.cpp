@@ -220,7 +220,7 @@ int UserFunc_GetFileSysMode()
 }
 
 // FUNCTION: LEGORACERS2 0x49adb0
-float cLegoRacer2Application::VTable0x0c()
+float cLegoRacer2Application::GetVersionNumber()
 {
 	return 0.901f;
 }

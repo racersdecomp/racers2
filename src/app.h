@@ -44,7 +44,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}                       // 0x04: save settings
 	virtual ~cApplication() {}                                 // 0x08
-	virtual float VTable0x0c() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
+	virtual float GetVersionNumber() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void __cdecl VTable0x10(String24* p_name) {} // 0x10
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -117,7 +117,7 @@ public:
 
 	void VTable0x00();                                                           // 0x49b5d0, not in this unit
 	void VTable0x04();                                                           // 0x49b780, not in this unit
-	float VTable0x0c();                                                          // 0x49adb0
+	float GetVersionNumber();                                                          // 0x49adb0
 	const char* GetName();                                                       // 0x49a7d0
 	int VTable0x34();                                                            // 0x49a6a0
 	int VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);   // 0x493550, not in this unit

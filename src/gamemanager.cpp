@@ -14,7 +14,7 @@
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::InitialiseGameData()
 {
-	m_unk0x130.m_unk0x00 = GetApp()->VTable0x0c();
+	m_unk0x130.m_unk0x00 = GetApp()->GetVersionNumber();
 	m_unk0x80e4 = 0xf00cf00c;
 
 	sPlayerName name;
