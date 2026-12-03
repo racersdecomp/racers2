@@ -165,7 +165,13 @@ int main(int argc, char** argv) {
                         printf("LIST %d records prev-linked=%d\n", nrec, hasprev());
                         for (k = 0; k < nrec; k++) {
                             DWORD buf[12]; memset(buf, 0, sizeof buf); ReadProcessMemory(hp, (void*) recs[k], buf, sizeof buf, &n);
-                            printf("REC %d %lx", k, recs[k]); for (j = 0; j < 12; j++) printf(" %lx", buf[j]); printf("\n");
+                            printf("REC %d %lx", k, recs[k]); for (j = 0; j < 12; j++) printf(" %lx", buf[j]);
+                            for (j = 6; j < 8; j++) {   /* the operand nodes at +0x18 and +0x1c */
+                                DWORD o[6]; int q; memset(o, 0, sizeof o);
+                                if (buf[j]) ReadProcessMemory(hp, (void*) buf[j], o, sizeof o, &n);
+                                printf(" |"); for (q = 0; q < 6; q++) printf(" %lx", o[q]);
+                            }
+                            printf("\n");
                         }
                     }
                     for (k = 0; k < b->nm; k++) {
