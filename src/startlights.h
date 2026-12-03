@@ -110,8 +110,8 @@ public:
 
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
-	float FUN_00410280();
-	void FUN_0040fb70();
+	float CalcCurrPossStartLinePower();
+	void RemoveStartSounds();
 	void Begin(int p_a);
 	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 

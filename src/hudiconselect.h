@@ -29,10 +29,10 @@ public:
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void FUN_0042c670(sHudIconEntry* p_entry);
+	void AddMiniFig(sHudIconEntry* p_entry);
 	void FUN_0042c6b0(int p_index);
 	void FUN_0042c810(int p_index);
-	int FUN_0042ca10(sHudIconEntry* p_out);
+	int GetMiniFigInfo(sHudIconEntry* p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size);

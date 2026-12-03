@@ -1181,5 +1181,5 @@ void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrr
 // FUNCTION: LEGORACERS2 0x40eb50
 void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
-	m_unk0x6c->m_lights->FUN_0040fb70();
+	m_unk0x6c->m_lights->RemoveStartSounds();
 }

@@ -1836,10 +1836,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				rec[1] = windowStart1 + j;
 				rec[2] = windowStart2 + j;
 				rec[3] = windowStart3 + j;
-				choice->FUN_0042c670((sHudIconEntry*) rec);
+				choice->AddMiniFig((sHudIconEntry*) rec);
 			}
 			for (int off = 0; off < 0x20; off += 0x10) {
-				choice->FUN_0042c670((sHudIconEntry*) ((char*) gpGameData + 0x7f6c + off));
+				choice->AddMiniFig((sHudIconEntry*) ((char*) gpGameData + 0x7f6c + off));
 			}
 			choice->FUN_0042c6b0(gpGameData->m_unk0x7f8c[~m_unk0x218 & 1]);
 		}
@@ -1889,7 +1889,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				if (n > 0) {
 					total += n;
 					do {
-						blob->FUN_0042b900((sHudModel*) *model);
+						blob->AddCar((sHudModel*) *model);
 						model++;
 						n--;
 					} while (n != 0);
@@ -1899,7 +1899,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				char* rec = (char*) gpGameData + 0x94c;
 				total += 0x28;
 				for (int n = 0x28; n != 0; n--) {
-					blob->FUN_0042b900((sHudModel*) rec);
+					blob->AddCar((sHudModel*) rec);
 					rec += 0x2f4;
 				}
 				cCarLockData* flags = &gpGameData->m_trackFlags;
@@ -1907,7 +1907,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (flags->IsCarUnlocked(id) != 0) {
-						blob->FUN_0042b900((sHudModel*) table[id]);
+						blob->AddCar((sHudModel*) table[id]);
 						total++;
 					}
 				}
@@ -1935,7 +1935,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
 			choice->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 0, 1);
-			choice->FUN_0042c670((sHudIconEntry*) &player->m_unk0x324);
+			choice->AddMiniFig((sHudIconEntry*) &player->m_unk0x324);
 			choice->FUN_0042c6b0(0);
 			choice->m_unk0x1c = 1;
 		}
@@ -1945,7 +1945,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
-			blob->FUN_0042b900((sHudModel*) player->m_unk0x20);
+			blob->AddCar((sHudModel*) player->m_unk0x20);
 			blob->SetCurrCar(0);
 			blob->m_unk0x1c = 1;
 		}
@@ -4205,7 +4205,7 @@ int cMenuManager::GetMiniFigInfo(int p_id, int p_value)
 	for (int i = 10; i < 11; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			result = ((cMiniFigSelect*) item)->FUN_0042ca10((sHudIconEntry*) p_value);
+			result = ((cMiniFigSelect*) item)->GetMiniFigInfo((sHudIconEntry*) p_value);
 			break;
 		}
 	}
@@ -4223,7 +4223,7 @@ int cMenuManager::GetCCData(int p_id, int* p_out)
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->FUN_0042bc90((sHudModel**) &blob);
+			int result = ((cCarSelect*) item)->GetCCData((sHudModel**) &blob);
 			if (blob == 0) {
 				return result;
 			}

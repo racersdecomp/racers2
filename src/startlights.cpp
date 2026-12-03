@@ -365,7 +365,7 @@ void cStartLightsManager::LoadStartSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x40fb70
-void cStartLightsManager::FUN_0040fb70()
+void cStartLightsManager::RemoveStartSounds()
 {
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
 
@@ -587,7 +587,7 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x410280
-float cStartLightsManager::FUN_00410280()
+float cStartLightsManager::CalcCurrPossStartLinePower()
 {
 	if (m_unk0x98 == -1) {
 		return -1.0f;
@@ -742,7 +742,7 @@ int cStartOfRace::VTable0x18(float p_time)
 			float* boostTime = (float*) ((char*) player + 0x124);
 			if (*boostTime == 0.0f) {
 				if (player->GetControlData(0)->m_flags & 1) {
-					*boostTime = m_lights->FUN_00410280();
+					*boostTime = m_lights->CalcCurrPossStartLinePower();
 				}
 			}
 			else {

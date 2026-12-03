@@ -518,7 +518,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
 	m_unk0x6c = camera;
-	FUN_004302c0(camera->m_unk0x1c8);
+	SetOverlayCameraType(camera->m_unk0x1c8);
 	arrow = pCPArrow;
 	if (arrow) {
 		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
@@ -855,7 +855,7 @@ void cHUD::SetUpCarUpgrades()
 }
 
 // FUNCTION: LEGORACERS2 0x4302c0
-void cHUD::FUN_004302c0(int p_value)
+void cHUD::SetOverlayCameraType(int p_value)
 {
 	int i;
 	for (i = 0; i < 0x3b; i++) {
@@ -2304,7 +2304,7 @@ void cGreenHudArrowThing::Render()
 	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
 		if (IsVisible() == 1) {
 			if (m_unk0x190 == 1) {
-				FUN_00433400(0);
+				SetZTesting(0);
 				Vector* centre = &m_unk0x48->m_bounds->m_centre;
 				Vector saved = *centre;
 				Matrix matrix;
@@ -2318,14 +2318,14 @@ void cGreenHudArrowThing::Render()
 				*centre = saved;
 				return;
 			}
-			FUN_00433400(1);
+			SetZTesting(1);
 			m_unk0x48->Render();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x433400
-void cGreenHudArrowThing::FUN_00433400(int p_a)
+void cGreenHudArrowThing::SetZTesting(int p_a)
 {
 	cModel* model = m_unk0x48->m_unk0x08;
 	int groups = model->m_numGroups;

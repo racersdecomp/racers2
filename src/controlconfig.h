@@ -114,7 +114,7 @@ struct sCtlResources {
 
 // View of the timer at *0x554470 + 0x78.
 struct sCtlTimer {
-	int FUN_0042b370(eDeviceType p_type);
+	int GetPauseButton(eDeviceType p_type);
 };
 
 // View of the object at *0x5544a8.

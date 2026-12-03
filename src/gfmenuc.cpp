@@ -134,7 +134,7 @@ cCircularThing::cCircularThing()
 }
 
 // FUNCTION: LEGORACERS2 0x412300
-void cCircularThing::FUN_00412300()
+void cCircularThing::Initialise()
 {
 	m_TexturesLoaded = 0;
 	m_enabled = 0;
@@ -162,7 +162,7 @@ void cCircularThing::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x412390
-void cCircularThing::FUN_00412390()
+void cCircularThing::Begin()
 {
 	if (!m_TexturesLoaded) {
 		m_TexturesLoaded = 1;

@@ -115,7 +115,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 }
 
 // FUNCTION: LEGORACERS2 0x42b900
-void cCarSelect::FUN_0042b900(sHudModel* p_model)
+void cCarSelect::AddCar(sHudModel* p_model)
 {
 	m_models[m_count] = p_model;
 	m_count = m_count + 1;
@@ -246,7 +246,7 @@ void cCarSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cCarSelect::FUN_0042bc90(sHudModel** p_out)
+int cCarSelect::GetCCData(sHudModel** p_out)
 {
 	*p_out = m_models[m_current];
 	return m_current;

@@ -210,7 +210,7 @@ public:
 	void InitialiseObject();  // 0x433160
 	void ShutDownObject();  // 0x4332b0
 	void Render();   // 0x4332d0
-	void FUN_00433400(int p_a);
+	void SetZTesting(int p_a);
 
 	int m_unk0x18c; // 0x18c
 	int m_unk0x190; // 0x190
@@ -237,7 +237,7 @@ public:
 
 	void StartHUD(cHudCar* p_car); // 0x42f490: attach to a car
 	void EndHUD();               // 0x42f600
-	void FUN_004302c0(int p_value);    // 0x4302c0
+	void SetOverlayCameraType(int p_value);    // 0x4302c0
 	void SetUpCarUpgrades();               // 0x430090: show the lap / position text of all three players
 	int UpdateLap();                // 0x4309c0
 	void UpdateMap();               // 0x42d6e0, not in this unit

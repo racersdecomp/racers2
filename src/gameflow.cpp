@@ -198,7 +198,7 @@ void cSecondaryManager::InitialiseObject()
 	m_unk0x84->Initialise();
 
 	m_unk0x88 = new cCircularThing;
-	m_unk0x88->FUN_00412300();
+	m_unk0x88->Initialise();
 
 	m_unk0x8c = new cGfMenuD;
 	FUN_inline_Empty(m_unk0x8c);
@@ -1768,7 +1768,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		progress->FUN_00502a10(0.95f);
 		progress->Update(0);
 		m_unk0x80->Begin();
-		m_unk0x88->FUN_00412390();
+		m_unk0x88->Begin();
 		LoadLanguageStrings();
 	}
 
