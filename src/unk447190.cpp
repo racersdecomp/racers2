@@ -254,7 +254,7 @@ void cLegoNormalRacer::SetModeOnFoot()
 // FUNCTION: LEGORACERS2 0x447990
 void cLegoNormalRacer::SetModeDriving()
 {
-	m_unk0x1f8->FUN_00444580(1.0f);
+	m_unk0x1f8->RepairChassis(1.0f);
 	m_unk0x1f8->EnableCar();
 	m_unk0x1f4->ChangeMiniFigMode(1);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f8);

@@ -228,7 +228,7 @@ void cBodypartManager::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x44d870
-const sFileName* cBodypartManager::FUN_0044d870(int p_index, int p_kind)
+const sFileName* cBodypartManager::GetHeadModelName(int p_index, int p_kind)
 {
 	if (p_kind == 1) {
 		return &m_unk0x480[p_index].m_name;
@@ -240,7 +240,7 @@ const sFileName* cBodypartManager::FUN_0044d870(int p_index, int p_kind)
 }
 
 // FUNCTION: LEGORACERS2 0x44d8c0
-int cBodypartManager::FUN_0044d8c0(int p_index, int p_kind)
+int cBodypartManager::GetTorsoTextureID(int p_index, int p_kind)
 {
 	if (p_kind == 1) {
 		return m_unk0x488[p_index].m_texture;
@@ -252,7 +252,7 @@ int cBodypartManager::FUN_0044d8c0(int p_index, int p_kind)
 }
 
 // FUNCTION: LEGORACERS2 0x44d920
-int cBodypartManager::FUN_0044d920(int p_index)
+int cBodypartManager::GetLegTextureID(int p_index)
 {
 	return m_unk0x46c[p_index].m_texture;
 }
@@ -287,7 +287,7 @@ void cBodypartManager::ClearHeadCache()
 }
 
 // FUNCTION: LEGORACERS2 0x44da70
-cModel* cBodypartManager::FUN_0044da70(int p_index)
+cModel* cBodypartManager::GetHeadModel(int p_index)
 {
 	if (m_unk0x45c[p_index].m_flags & 2) {
 		return m_unk0x45c[p_index].m_model;

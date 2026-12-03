@@ -285,7 +285,7 @@ public:
 	void InitialiseRaceData();  // reset the race state
 	void InitialiseInitRaceData();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
 	void RegisterMaterialAnimators();  // register the animated material callbacks (materialfx.cpp; ignores this)
-	void FUN_0045f6c0();  // unregister them
+	void UnregisterMaterialAnimators();  // unregister them
 	int FUN_0040a6d0();   // ask for the save path (ignores this)
 	void ReinitialiseObjectsAndManagers();
 	void DestroyCameras();
@@ -321,8 +321,8 @@ public:
 	void DestroyTrack();
 	// Unit 0x45e930 (not decompiled; the car / AI code calls them on the manager).
 	void RemoveFromShieldAnimator(class cRenderObject* p_model);
-	void FUN_0045edf0(int p_a, class cMobilePhysics* p_b, int p_c);
-	void FUN_0045ee30(int p_a);
+	void AddToTankTrackAnimator(int p_a, class cMobilePhysics* p_b, int p_c);
+	void RemoveFromTankTrackAnimator(int p_a);
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);
 

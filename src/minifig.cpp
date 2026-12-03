@@ -132,7 +132,7 @@ void cLegoMiniFig::InitialiseObject()
 		desc->m_name = *(String24*) &m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
 		m_unk0x64->m_flags |= 0x400000;
-		sFileName model = *db->FUN_0044d870(m_unk0x84, m_unk0x80);
+		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		g_unk0x56f530.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
 		m_unk0x68->m_flags |= 0x400000;
@@ -370,7 +370,7 @@ void cLegoMiniFig::PickHead(int p_head)
 	}
 
 	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->FUN_0044da70(p_head);
+	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->GetHeadModel(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
@@ -378,7 +378,7 @@ void cLegoMiniFig::PickHead(int p_head)
 void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
 	cBodypartManager* db = g_unk0x554494;
-	int texture = db->FUN_0044d8c0(p_torso, p_variant);
+	int texture = db->GetTorsoTextureID(p_torso, p_variant);
 	cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
 	model->ReplaceTexture(m_unk0x98, texture);
 	m_unk0x98 = texture;
@@ -387,7 +387,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 // FUNCTION: LEGORACERS2 0x44f610
 void cLegoMiniFig::PickLegs(int p_legs)
 {
-	int texture = g_unk0x554494->FUN_0044d920(p_legs);
+	int texture = g_unk0x554494->GetLegTextureID(p_legs);
 	m_unk0x64->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0x9c, texture);
 	m_unk0x9c = texture;
 }

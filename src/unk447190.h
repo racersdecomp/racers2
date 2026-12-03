@@ -53,7 +53,7 @@ public:
 	void CalcWheeliePosOffset(Vector* p_a, Quaternion* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
 	void DisableCar() { FUN_inline_Car()->DisableCar(); }
 	void EnableCar() { FUN_inline_Car()->EnableCar(); }
-	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
+	void RepairChassis(float p_a) { FUN_inline_Car()->RepairChassis(p_a); }
 	void RepairTheCarTotally() { FUN_inline_Car()->RepairTheCarTotally(); }
 	void NotifyPitFix(float p_a) { FUN_inline_Car()->NotifyPitFix(p_a); }
 

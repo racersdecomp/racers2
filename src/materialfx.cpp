@@ -357,7 +357,7 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 
 // SHAFTS: a flickering emissive colour (a new random amplitude each cycle).
 // FUNCTION: LEGORACERS2 0x45e9e0
-int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
+int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static float s_step = (c_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	static sMatFxColour s_colour;
@@ -450,7 +450,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a scrolling texture: model instance, body, texture id.
 // FUNCTION: LEGORACERS2 0x45edf0
-void cGameManager::FUN_0045edf0(int p_model, cMobilePhysics* p_body, int p_param)
+void cGameManager::AddToTankTrackAnimator(int p_model, cMobilePhysics* p_body, int p_param)
 {
 	int count = g_unk0x570c2c;
 	if (count != 0x10) {
@@ -465,7 +465,7 @@ void cGameManager::FUN_0045edf0(int p_model, cMobilePhysics* p_body, int p_param
 
 // Removes the scrolling textures of a model instance.
 // FUNCTION: LEGORACERS2 0x45ee30
-void cGameManager::FUN_0045ee30(int p_model)
+void cGameManager::RemoveFromTankTrackAnimator(int p_model)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c2c; i++) {
@@ -609,18 +609,18 @@ void cGameManager::RegisterMaterialAnimators()
 	g_renderer->RegisterMaterialAnimator("CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
 	g_renderer->RegisterMaterialAnimator("SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
 	g_renderer->RegisterMaterialAnimator("MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("SHAFTS", (tMaterialCallback) FUN_0045e9e0);
+	g_renderer->RegisterMaterialAnimator("SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
 	g_renderer->RegisterMaterialAnimator("TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
 	g_renderer->RegisterMaterialAnimator("PORTAL", (tMaterialCallback) PortalMaterialAnimator);
 }
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
-void cGameManager::FUN_0045f6c0()
+void cGameManager::UnregisterMaterialAnimators()
 {
 	g_renderer->FUN_004c1150((tMaterialCallback) PortalMaterialAnimator);
 	g_renderer->FUN_004c1150((tMaterialCallback) TankTrackMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e9e0);
+	g_renderer->FUN_004c1150((tMaterialCallback) ShaftsMaterialAnimator);
 	g_renderer->FUN_004c1150((tMaterialCallback) MechShieldMaterialAnimator);
 	g_renderer->FUN_004c1150((tMaterialCallback) ShieldMaterialAnimator);
 	g_renderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator2);

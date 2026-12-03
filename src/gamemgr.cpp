@@ -361,7 +361,7 @@ void cGameManager::ShutDownObject()
 		delete list;
 	}
 
-	FUN_0045f6c0();
+	UnregisterMaterialAnimators();
 	if (m_unk0x9bdc) {
 		m_unk0x9bdc->ShutDownObject();
 		delete m_unk0x9bdc;

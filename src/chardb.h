@@ -75,13 +75,13 @@ public:
 	int VTable0x18(float p_time) { return 0; } // slot 6: 0x4047a0
 	virtual int VTable0x50();                  // slot 20: 0x407f30, the size (0x49c)
 
-	const sFileName* FUN_0044d870(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
-	int FUN_0044d8c0(int p_index, int p_kind);             // torso texture
-	int FUN_0044d920(int p_index);                         // legs texture
+	const sFileName* GetHeadModelName(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
+	int GetTorsoTextureID(int p_index, int p_kind);             // torso texture
+	int GetLegTextureID(int p_index);                         // legs texture
 	int GetFaceTextureID(int p_group, int p_index);            // face texture
 	void CacheAllHeadsThatNeedIt();                                   // load the human head models
 	void ClearHeadCache();                                   // release them
-	cModel* FUN_0044da70(int p_index);                     // loaded head model or 0
+	cModel* GetHeadModel(int p_index);                     // loaded head model or 0
 	int GetHeadID(const char* p_name, int* p_result);   // find a head
 	int GetTorsoID(const char* p_name, int* p_result);   // find a torso
 	int GetLegsID(const char* p_name);                  // find legs

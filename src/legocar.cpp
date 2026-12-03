@@ -881,7 +881,7 @@ int cLegoCar::VTable0x18(float p_time)
 		}
 	}
 	SndCalcBestWheelSpeed();
-	FUN_00444310();
+	SndCalcBestWheelSlip();
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (orig calls 0x479030 here)
 	SetFeedback(speed);
 	params = m_unk0x1bc;
@@ -1389,7 +1389,7 @@ void cLegoCar::SndCalcBestWheelSpeed()
 }
 
 // FUNCTION: LEGORACERS2 0x444310
-void cLegoCar::FUN_00444310()
+void cLegoCar::SndCalcBestWheelSlip()
 {
 	if (m_unk0x204) {
 		m_unk0x260 = 0;
@@ -1481,7 +1481,7 @@ void cLegoCar::DisableCar()
 		FUN_inline_SetBit4(thisWheel);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
 	}
-	FUN_00445160();
+	StopSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x444440
@@ -1519,7 +1519,7 @@ void cLegoCar::FUN_00444530(float p_amount)
 }
 
 // FUNCTION: LEGORACERS2 0x444580
-void cLegoCar::FUN_00444580(float p_amount)
+void cLegoCar::RepairChassis(float p_amount)
 {
 	m_unk0x2bc = p_amount + m_unk0x2bc;
 }
@@ -1559,7 +1559,7 @@ void cLegoCar::FixCar(float p_amount)
 			if (m_unk0x2b8 < p_amount + m_unk0x2bc) {
 				step = m_unk0x2b8 - m_unk0x2bc;
 			}
-			FUN_00444580(step);
+			RepairChassis(step);
 			p_amount = p_amount - step;
 		}
 		if (p_amount != 0.0f) {
@@ -1596,7 +1596,7 @@ void cLegoCar::PutWheelsBackOn()
 }
 
 // FUNCTION: LEGORACERS2 0x4447e0
-void cLegoCar::FUN_004447e0()
+void cLegoCar::PlayDetatchBrickSound()
 {
 	m_voices[7]->VTable0x34();
 }
@@ -1895,7 +1895,7 @@ void cLegoCar::ProcessSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x445160
-void cLegoCar::FUN_00445160()
+void cLegoCar::StopSounds()
 {
 	m_voices[0]->VTable0x38();
 	m_voices[1]->VTable0x38();
@@ -2225,10 +2225,10 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 			sUnk0x4c06d0* material = g_renderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_enable == 1) {
-					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
+					g_unk0x5543f8.AddToTankTrackAnimator((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
 				else {
-					g_unk0x5543f8.FUN_0045ee30((int) p_model);
+					g_unk0x5543f8.RemoveFromTankTrackAnimator((int) p_model);
 				}
 				return;
 			}
