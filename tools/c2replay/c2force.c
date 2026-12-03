@@ -94,6 +94,9 @@ int main(int argc, char** argv) {
                 w->val = strtoul(strchr(t, '=') + 1, 0, 16);
             }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
+            else if (t[0] == 'D' && strchr(t, ':') && b->nm < MAXW) {   /* D<hit>:<x> = unlink record x (mw -1) */
+                b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(strchr(t, ':') + 1); b->mw[b->nm] = -1; b->nm++;
+            }
             else if (t[0] == 'M' && strchr(t, ':') && b->nm < MAXW) {
                 char* q = strchr(t, ':'); b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(q + 1);
                 b->mw[b->nm] = atoi(strchr(q + 1, ':') + 1); b->nm++;
@@ -160,7 +163,27 @@ int main(int argc, char** argv) {
                         }
                         printf("WRITE %08lx %d %s%lx %lx %lx\n", a, b->hits, w->reg, w->addr, old, w->val);
                     }
-                    if (b->lhit == b->hits) {
+                    for (k = 0; k < b->nm; k++) {
+                        int x = b->mx[k], wi = b->mw[k], pv;
+                        if (b->mhit[k] != b->hits) continue;
+                        walk(c.Ecx); pv = hasprev();
+                        if (wi == -1) {   /* D: unlink only */
+                            if (x <= 0 || x >= nrec) { printf("DROP bad %d of %d\n", x, nrec); continue; }
+                            wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
+                            if (pv && x + 1 < nrec) wr32(recs[x + 1] + 0xc, recs[x - 1]);
+                            printf("DROP %d prev=%d\n", x, pv);
+                            continue;
+                        }
+                        if (x <= 0 || x >= nrec || wi < 0 || wi >= nrec || wi == x || wi == x - 1) { printf("MOVE bad %d %d of %d\n", x, wi, nrec); continue; }
+                        wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
+                        if (pv && x + 1 < nrec) wr32(recs[x + 1] + 0xc, recs[x - 1]);
+                        wr32(recs[x], wi + 1 < nrec ? recs[wi + 1] : 0);
+                        if (pv) wr32(recs[x] + 0xc, recs[wi]);
+                        if (pv && wi + 1 < nrec) wr32(recs[wi + 1] + 0xc, recs[x]);
+                        wr32(recs[wi], recs[x]);
+                        printf("MOVE %d after %d prev=%d\n", x, wi, pv);
+                    }
+                    if (b->lhit == b->hits) {   /* list dump AFTER the moves/drops (so a list of a moved list can be taken) */
                         walk(c.Ecx);
                         printf("LIST %d records prev-linked=%d\n", nrec, hasprev());
                         for (k = 0; k < nrec; k++) {
@@ -173,19 +196,6 @@ int main(int argc, char** argv) {
                             }
                             printf("\n");
                         }
-                    }
-                    for (k = 0; k < b->nm; k++) {
-                        int x = b->mx[k], wi = b->mw[k], pv;
-                        if (b->mhit[k] != b->hits) continue;
-                        walk(c.Ecx); pv = hasprev();
-                        if (x <= 0 || x >= nrec || wi < 0 || wi >= nrec || wi == x || wi == x - 1) { printf("MOVE bad %d %d of %d\n", x, wi, nrec); continue; }
-                        wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
-                        if (pv && x + 1 < nrec) wr32(recs[x + 1] + 0xc, recs[x - 1]);
-                        wr32(recs[x], wi + 1 < nrec ? recs[wi + 1] : 0);
-                        if (pv) wr32(recs[x] + 0xc, recs[wi]);
-                        if (pv && wi + 1 < nrec) wr32(recs[wi + 1] + 0xc, recs[x]);
-                        wr32(recs[wi], recs[x]);
-                        printf("MOVE %d after %d prev=%d\n", x, wi, pv);
                     }
                     WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);
                     b->armed = 0;
