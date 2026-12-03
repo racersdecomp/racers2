@@ -87,7 +87,7 @@ void cLegoWeapon::ActivateWeapon(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4814f0
-void cLegoWeapon::FUN_004814f0()
+void cLegoWeapon::SelectWeapon()
 {
 	m_state = 3;
 }

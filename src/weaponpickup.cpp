@@ -198,7 +198,7 @@ void cWeaponPickup::SetStatus(int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x489850
-void cWeaponPickup::FUN_00489850()
+void cWeaponPickup::PlayPickupSound()
 {
 	m_sound->VTable0x34();
 }

@@ -30,9 +30,9 @@ extern const float g_unk0x533728;
 #include <math.h>
 #include <string.h>
 #include "bgra.h"
-inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0(); }
+inline void cPickupItem::SelectWeapon() { ((cLegoWeapon*) this)->SelectWeapon(); }
 inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
-inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
+inline void cPickupWeaponUser::PlayPickupSound() { ((cWeaponPickup*) this)->PlayPickupSound(); }
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
 // (float globals). The jmp thunks in front of them are compiler generated.
@@ -154,7 +154,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
-			((cPickupWeaponUser*) data[1])->FUN_00489850();
+			((cPickupWeaponUser*) data[1])->PlayPickupSound();
 			((cPickupWeaponUser*) data[1])->SetStatus(3);
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
@@ -163,7 +163,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 		cPickupItem* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
 			if (item->m_state == 2) {
-				item->FUN_004814f0();
+				item->SelectWeapon();
 			} else if (item->m_state == 3) {
 				item->VTable0x5c();
 			}

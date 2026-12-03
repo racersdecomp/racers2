@@ -42,7 +42,7 @@ public:
 
 	void SleepWeaponCollision();
 	void WakeWeaponCollision();
-	void FUN_004814f0();
+	void SelectWeapon();
 	int StealWeapon();
 	void StealWeaponFinish(int p_a);
 

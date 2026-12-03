@@ -51,7 +51,7 @@ public:
 	static cActorFactory* Instance(); // GetMemorySys
 
 	void* NewActor(int p_which); // acquire
-	void FUN_0047b670(int p_which);  // release
+	void DeleteActor(int p_which);  // release
 	int NewSparky();              // slot 1: sparky
 	cStaticChar* NewBossMech();     // slot 2
 	int NewAlienQueen();              // slot 3: rigel

@@ -84,7 +84,7 @@ public:
 	virtual void DeactivateWeapon();           // 0x488b70
 	void Render();                 // slot 12: 0x488d60
 
-	int FUN_00488d90();
+	int DropASplat();
 
 	int m_unk0x194;      // 0x194: texture handle
 	sOilQuad m_quad;     // 0x198

@@ -85,7 +85,7 @@ void cWeaponOilslick::UseWeapon()
 
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
 
-	if (!FUN_00488d90()) {
+	if (!DropASplat()) {
 		DeactivateWeapon();
 	}
 }
@@ -171,7 +171,7 @@ void cWeaponOilslick::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x488d90
-int cWeaponOilslick::FUN_00488d90()
+int cWeaponOilslick::DropASplat()
 {
 	Vector n;
 	Vector hit;

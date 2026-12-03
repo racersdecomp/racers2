@@ -489,7 +489,7 @@ void cWeaponIcespikes::ShatterSpike()
 }
 
 // FUNCTION: LEGORACERS2 0x486a20
-int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
+int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
 {
 	cObject* other = p_contact->m_unk0x28->m_unk0x04;
 
@@ -522,5 +522,5 @@ void cWeaponIcespikes::ActivateWeapon(int p_a)
 
 int cWeaponIcespikes::VTable0x34(sContact* p_contact)
 {
-	return ((cIceCrystalBody*) FUN_inline_MobileBody())->FUN_00486a20((sIceContact*) p_contact);
+	return ((cIceCrystalBody*) FUN_inline_MobileBody())->PreventCollisionImpulse((sIceContact*) p_contact);
 }

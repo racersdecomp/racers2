@@ -78,7 +78,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
-	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::FUN_00486a20
+	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
 
 	void InitialiseObject();           // slot 4: 0x485d40
 	int VTable0x18(float p_time);  // slot 6: 0x486080
@@ -108,7 +108,7 @@ public:
 // of the cMobilePhysics vtable 0x533764. Declared separately so that its this-pointer matches.
 class cIceCrystalBody : public cMobilePhysics {
 public:
-	int FUN_00486a20(sIceContact* p_contact);
+	int PreventCollisionImpulse(sIceContact* p_contact);
 
 	inline cWeaponIcespikes* FUN_inline_Crystal() { return (cWeaponIcespikes*) ((char*) this - 0x58); }
 };

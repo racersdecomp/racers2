@@ -18,7 +18,7 @@ public:
 	Vector* GetPoint(float p_t);
 	void SetLastCPPosition();
 	void SetSpline(cObject* p_spline);
-	float FUN_0045dc60();
+	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, void* p_unk);
 
 	cUnk0x4d1d90* m_unk0x00; // 0x00
@@ -56,7 +56,7 @@ public:
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
-	void FUN_0045b5d0(cUnk0x45b5d0Obj* p_target);
+	void SetTrackSpline(cUnk0x45b5d0Obj* p_target);
 	float FUN_0045b660(const Vector* p_pos);
 
 	Vector m_unk0x58;           // 0x58

@@ -65,7 +65,7 @@ public:
 	void Shutdown();        // 0x474d20 shut down
 
 	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail
-	void FUN_004759a0(Vector* p_pos);  // launch from a position
+	void GetParticles(Vector* p_pos);  // launch from a position
 
 	Vector m_pos;                       // 0x04 launch position
 	Vector m_rocketPos;                 // 0x10

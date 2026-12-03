@@ -50,7 +50,7 @@ public:
 
 	void SetStatus(int p_state);
 	void UpdateFloatingBrick(float p_dt);
-	void FUN_00489850();
+	void PlayPickupSound();
 
 	int m_state;      // 0xb4
 	float m_timer;    // 0xb8

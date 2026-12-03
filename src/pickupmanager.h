@@ -18,7 +18,7 @@ class cWeaponsManager;
 // Weapon pickup / racer side of 0x4896e0 / 0x489850 (not decompiled).
 class cPickupWeaponUser {
 public:
-	void FUN_00489850();
+	void PlayPickupSound();
 	void SetStatus(int p_a);
 };
 
@@ -31,7 +31,7 @@ public:
 	virtual void VTable0x5c();
 	virtual void VTable0x60();
 
-	void FUN_004814f0();
+	void SelectWeapon();
 
 	char m_unk0x58[0x180 - 0x58]; // 0x58
 	int m_type;                   // 0x180 1 - 7

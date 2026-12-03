@@ -127,7 +127,7 @@ void cScriptActor::Shutdown()
 	}
 
 	if (m_mode) {
-		cActorFactory::Instance()->FUN_0047b670(m_mode);
+		cActorFactory::Instance()->DeleteActor(m_mode);
 	}
 
 	m_camera->ShutDownObject();

@@ -142,7 +142,7 @@ void cCinematicOperator::InitShotPathObject()
 {
 	if (m_entry.m_unk0x50->HasTrackSpline()) {
 		m_unk0xf8 = m_entry.m_unk0x50->FUN_0045b660(m_entry.m_unk0x34->VTable0x14());
-		m_unk0xfc = m_entry.m_unk0x48->FUN_0045dc60();
+		m_unk0xfc = m_entry.m_unk0x48->GetLength();
 		m_unk0xf4 = m_unk0xf8 = m_unk0xfc * m_unk0xf8;
 	}
 }

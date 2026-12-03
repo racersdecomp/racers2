@@ -50,7 +50,7 @@ void cCinematicSpline::SetSpline(cObject* p_spline)
 }
 
 // FUNCTION: LEGORACERS2 0x45dc60
-float cCinematicSpline::FUN_0045dc60()
+float cCinematicSpline::GetLength()
 {
 	return m_unk0x00->m_length;
 }

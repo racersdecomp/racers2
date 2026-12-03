@@ -96,7 +96,7 @@ void cCinematicCamera::InitialiseObject()
 		sprintf(buffer, "cine_track%i", index);
 		cObject* track = FUN_004a37f0(&String24(buffer), 0, 0);
 		if (track) {
-			FUN_0045b5d0((cUnk0x45b5d0Obj*) track);
+			SetTrackSpline((cUnk0x45b5d0Obj*) track);
 		}
 	}
 
@@ -141,7 +141,7 @@ cCinematicSpline* cCinematicCamera::FUN_0045b5c0()
 }
 
 // FUNCTION: LEGORACERS2 0x45b5d0
-void cCinematicCamera::FUN_0045b5d0(cUnk0x45b5d0Obj* p_target)
+void cCinematicCamera::SetTrackSpline(cUnk0x45b5d0Obj* p_target)
 {
 	m_unk0x80 = p_target;
 	m_unk0x84 = p_target->m_unk0x58->m_unk0x00;
