@@ -78,7 +78,7 @@ class Tree:
         for m in self.masked.values():
             for mo in re.finditer(r'\btypedef\s+(?:class\s+|struct\s+)?([cs][A-Z]\w*)\s+([cs][A-Z]\w*)\s*;', m):
                 self.alias[mo.group(2)] = mo.group(1)
-        pat = re.compile(r'\b(?:class|struct)\s+(\w+)\s*(?::\s*([^{;]*?))?\s*\{')
+        pat = re.compile(r'\b(?:class|struct)\s+(?:__declspec\s*\([^)]*\)\s*)?(\w+)\s*(?::\s*([^{;]*?))?\s*\{')
         for p, m in self.masked.items():
             for mo in pat.finditer(m):
                 name = mo.group(1)
@@ -294,6 +294,9 @@ def main():
         if not any(re.search(r'\b' + tok + r'\b', m) for m in t.masked.values()):
             skip('NOTFOUND', tok)
             continue
+        if any(body_has_static(t, c, tok) for c in owners) or body_has_static(t, None, tok):
+            skip('STATICS', tok, 'function-local static in the body (D10: .bss order)')
+            continue
         if owners:
             c = owners[0]
             if t.class_has_member(c, new):
@@ -316,6 +319,10 @@ def main():
     fam_plans = []
     for root, tok in sorted(sel_fam_slots):
         fam = family_members(t, root, tok)
+        unk = sorted({b for c in fam | t.ancestors(root) for b in t.bases.get(c, ()) if b not in t.classes})
+        if unk:
+            skip('UNKNOWNBASE', '%s@%s' % (tok, root), 'base class not parsed: ' + ','.join(unk))
+            continue
         mi = [c for c in fam if multi_root(t, c, tok)]
         if mi:
             skip('MULTIBASE', '%s@%s' % (tok, root), 'two bases declare the slot: ' + ','.join(sorted(mi)))
@@ -330,7 +337,15 @@ def main():
             skip('SPLIT', '%s@%s' % (tok, root), ','.join('%s:%d' % kv for kv in names.items()))
             continue
         new = next(iter(names))
-        bad = [c for c in fam if t.class_has_member(c, new)]
+        near = set(fam)
+        for c in fam:
+            near |= t.ancestors(c)
+        near |= {c for c in t.classes if t.ancestors(c) & fam}
+        bad = [c for c in sorted(near) if t.class_has_member(c, new)]
+        st = [c for c in sorted(fam) if body_has_static(t, c, tok)]
+        if st:
+            skip('STATICS', '%s@%s' % (tok, root), 'function-local static in %s (D10: .bss order)' % ','.join(st))
+            continue
         if bad:
             skip('COLLISION', '%s@%s' % (tok, root), '%s already in %s' % (new, ','.join(bad)))
             continue
@@ -405,6 +420,31 @@ def family_root(t, cls, tok):
     return sorted(tops)[0] if tops else cls
 
 
+def body_has_static(t, cls, tok):
+    """True when the definition of method tok (of class cls, or any class when cls is None) contains a function-local static"""
+    rx = re.compile(r'static(?!_cast)')
+    for p, m in t.masked.items():
+        if tok not in m:
+            continue
+        for c, meth, s0, e0 in function_bodies(m):
+            if meth == tok and (cls is None or t.alias.get(c, c) == cls) and rx.search(m[s0:e0]):
+                return True
+        if cls is not None:
+            for cp, s0, e0 in t.classes.get(cls, ()):
+                if cp != p:
+                    continue
+                for mo in re.finditer(r'' + tok + r'\s*\([^;{}]*\)[^;{}]*\{', m[s0:e0]):
+                    b = s0 + mo.end() - 1
+                    if rx.search(m[b:match_brace(m, b)]):
+                        return True
+        else:
+            for mo in re.finditer(r'' + tok + r'\s*\([^;{}]*\)[^;{}]*\{', m):
+                b = mo.end() - 1
+                if rx.search(m[b:match_brace(m, b)]):
+                    return True
+    return False
+
+
 def multi_root(t, cls, tok):
     """True when cls declares tok and two unrelated ancestors declare it too (two bases = two different slots)"""
     decl = [anc for anc in t.ancestors(cls) if t.declares(anc, tok)]
@@ -438,12 +478,13 @@ def rename_family(t, files, fam, tok, new):
             continue
         m = mask(text)
         spans = []
-        for c in fam:
+        desc = set(fam) | {c for c in t.classes if t.ancestors(c) & fam}
+        for c in desc:
             for cp, s, e in t.classes.get(c, ()):
                 if cp == p:
                     spans.append((s, e))
         for c, meth, s, e in function_bodies(m):
-            if t.alias.get(c, c) in fam:
+            if t.alias.get(c, c) in desc:
                 spans.append((s, e))
                 # the declarator `cX::VTable0xNN(` handled below
         names = set(fam) | {k for k, v in t.alias.items() if v in fam}
@@ -482,6 +523,25 @@ def rename_family(t, files, fam, tok, new):
 ERR = re.compile(r"^(?P<file>[^\(\n]+)\((?P<line>\d+)\) : error C(?P<code>2039|2065): '(?P<id>VTable0x[0-9a-fA-F]+|FUN_[0-9a-fA-F]{8}|[A-Za-z_]\w*)'(?: : (?:is not a member of|undeclared identifier)(?: '(?P<cls>\w+)')?)?")
 
 
+def enclosing_class(t, path, line):
+    key = None
+    for k in t.masked:
+        if os.path.normcase(k) == os.path.normcase(os.path.abspath(path)):
+            key = k
+    if not key:
+        return None
+    m = t.masked[key]
+    off = sum(len(x) + 1 for x in m.split(chr(10))[:line - 1])
+    for c, meth, s, e in function_bodies(m):
+        if s <= off <= e:
+            return t.alias.get(c, c)
+    for c, lst in t.classes.items():
+        for cp, s, e in lst:
+            if cp == key and s <= off <= e:
+                return c
+    return None
+
+
 def fix_calls(t, a):
     """resolve `p->OldName(` call sites from the compile log: C2039 'Old' is not a member of 'cFoo' -> the family name"""
     # the old->new map is rebuilt from the ledger the last --apply printed in the log's neighbour file
@@ -505,6 +565,8 @@ def fix_calls(t, a):
         if not os.path.isabs(path):
             path = os.path.join(ROOT, path)
         cands = set()
+        if cls is None and mo.group('id').startswith('VTable'):
+            cls = enclosing_class(t, path, int(mo.group('line')))
         for tk, new, fam in fams:
             if tk == tok and (cls is None or cls in fam or fam & t.ancestors(cls)):
                 cands.add(new)
