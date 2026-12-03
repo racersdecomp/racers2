@@ -697,7 +697,7 @@ public:
 	sShadowInfo* FUN_004c6d60(sShadowInfo* p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
-	void FUN_004c7740(Vector* p_out);                                // the four corners of the projected shadow
+	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
 
 	char* m_unk0x00; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
 	char* m_unk0x04; // 0x04 face normals (Vector each), "Shadow face info"

@@ -28,7 +28,7 @@ public:
 	int GetString(int p_index, wchar_t** p_string);                                 // GetString by index
 	int FUN_004b7910(const char* p_key, wchar_t** p_string);                           // GetString by key
 	void SetFileExtension(int p_language);                                                 // set m_fileName's extension
-	void FUN_004b7a60();                                                               // build m_lookup
+	void SetUpOrderLookupTable();                                                               // build m_lookup
 
 	char (*m_extensions)[4];       // 0x00 "Localisation - File extension array space"
 	int m_NumFiles;            // 0x04

@@ -14,7 +14,7 @@
 #include "objectlist.h"
 #include "soundmanager.h"
 #include "unk554490.h"
-#include "window.h" // FUN_004b4a60 / FUN_004b4a80 (command-line switches)
+#include "window.h" // FUN_004b4a60 / GetForceFeedbackDevice (command-line switches)
 
 class cWalkerSkeleton; // skelmobile.h
 typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)

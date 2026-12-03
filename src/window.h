@@ -11,7 +11,7 @@ ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background);
 int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen);
 char* FUN_004b49e0(char* p_str, const char* p_sub); // case-insensitive strstr
 int FUN_004b4a60(const char* p_switch);              // is the switch on the command line?
-int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
+int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
 int FUN_004b4b30(const char* p_switch); // integer value of a switch, 0 if absent
 int FUN_004b4b80(HWND p_wnd);           // window width
 int FUN_004b4bb0(HWND p_wnd);           // window height

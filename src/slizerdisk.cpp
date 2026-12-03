@@ -178,7 +178,7 @@ void cWeaponSlizer::ActivateWeapon(int p_a)
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
 	InitTrailParticles();
-	FUN_0048c9f0();
+	InitTrailPolys();
 }
 
 // FUNCTION: LEGORACERS2 0x48bae0
@@ -603,7 +603,7 @@ void cWeaponSlizer::InitTrailParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x48c9f0
-void cWeaponSlizer::FUN_0048c9f0()
+void cWeaponSlizer::InitTrailPolys()
 {
 	for (int i = 0; i < 0x40; i++) {
 		m_unk0x2a4[i].m_unk0x34 = 0;

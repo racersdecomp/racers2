@@ -297,7 +297,7 @@ float cCar::GetEngineTorque(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4c8010
-float cCar::FUN_004c8010(float p_a)
+float cCar::GetSteerAngle(float p_a)
 {
 	return p_a * m_unk0x190;
 }

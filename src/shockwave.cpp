@@ -234,7 +234,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 
 				m_unk0x6a8 = p_time + m_unk0x6a8;
 				if (m_unk0x6a8 >= m_NextShockTime) {
-					FUN_0048a730();
+					ShockThemCars();
 					m_unk0x6a8 = m_unk0x6a8 - m_NextShockTime;
 				}
 			}
@@ -276,7 +276,7 @@ void cWeaponShockwave::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x48a730
-void cWeaponShockwave::FUN_0048a730()
+void cWeaponShockwave::ShockThemCars()
 {
 	int count = gpRaceData->m_count;
 	if (count > 0) {

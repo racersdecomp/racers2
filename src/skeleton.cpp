@@ -78,7 +78,7 @@ int cSkeleton::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1e10
-void cSkeleton::FUN_004c1e10(int p_on)
+void cSkeleton::SetSkeletonDisplayOff(int p_on)
 {
 	if (p_on) {
 		if ((m_flags & 8) != 8) {

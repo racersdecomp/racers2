@@ -169,7 +169,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 		switch (m_unk0x188) {
 		case 2:
 			m_unk0x194 += p_time;
-			p_time = FUN_0048e360(m_unk0x19c, m_unk0x1a0, m_unk0x194 * g_unk0x5766d8);
+			p_time = CalcFadeValue(m_unk0x19c, m_unk0x1a0, m_unk0x194 * g_unk0x5766d8);
 			if (m_unk0x194 > g_unk0x533d60[0].m_value) {
 				p_time = 0;
 				DeactivateWeapon();
@@ -217,7 +217,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 			if (m_unk0x198 <= 6) {
 				p_time = (g_unk0x576920 * m_unk0x194 - g_unk0x533d60[m_unk0x198].m_time) /
 					(g_unk0x533d60[m_unk0x198 + 1].m_time - g_unk0x533d60[m_unk0x198].m_time);
-				m_unk0x190->m_unk0x70 = FUN_0048e360(m_unk0x19c, m_unk0x1a0, p_time);
+				m_unk0x190->m_unk0x70 = CalcFadeValue(m_unk0x19c, m_unk0x1a0, p_time);
 			}
 			break;
 		}
@@ -227,7 +227,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48e360
-float cWeaponStealth::FUN_0048e360(float p_from, float p_to, float p_t)
+float cWeaponStealth::CalcFadeValue(float p_from, float p_to, float p_t)
 {
 	return (float) sin((p_t - 0.5f) * g_pi) * ((p_to - p_from) * 0.5f) + (p_from + p_to) * 0.5f;
 }

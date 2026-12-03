@@ -173,7 +173,7 @@ public:
 	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);  // 0x4c4cb0
 	int RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2); // 0x4d6160 (occlusion.cpp)
 	int BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	void FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
+	void BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
 	void BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	int GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
 	void CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y);   // normal at a cell

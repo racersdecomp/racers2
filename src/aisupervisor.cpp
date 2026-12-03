@@ -319,7 +319,7 @@ void cLegoRacer::InitialiseObject()
 			sprintf(name, "Guard Pos %i", m_unk0x58);
 		}
 		if (FUN_004b4a60("/startpos") != 0) {
-			FUN_004b4a80("/startpos", name, 0x17);
+			GetForceFeedbackDevice("/startpos", name, 0x17);
 		}
 		cObject* start = FUN_004a37f0(&String24(name), 1, 0);
 		Vector position = *(Vector*) ((char*) start + 0x58);

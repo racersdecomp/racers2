@@ -359,7 +359,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			DeactivateWeapon();
 		}
 		m_fade = 1.0f - m_radius * 0.02f;
-		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
+		RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		return r;
 	case 2: {
 		Vector vel;
@@ -390,7 +390,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
 			body->UpdateVelAndw();
-			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
+			hit = RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge; // match-only: loaded before the test
 		if (m_time < 2.0f) {
@@ -432,7 +432,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48f710
-int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
+int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 {
 	int result = 0;
 	int count = gpRaceData->m_count;

@@ -240,7 +240,7 @@ void cBonusGameManager::Begin(int p_flag)
 
 	if (FUN_004b4a60("/script")) {
 		char script[0x20];
-		FUN_004b4a80("/script", script, 0x1f);
+		GetForceFeedbackDevice("/script", script, 0x1f);
 		m_unk0xf4 = FUN_0047f990(script);
 	}
 

@@ -126,7 +126,7 @@ public:
 	void Launch();            // launch the disk
 	void UpdateTrail(float p_time); // advance the trail
 	void InitTrailParticles();
-	void FUN_0048c9f0();
+	void InitTrailPolys();
 	void FreeTrailParticles();
 	void LoadSounds();
 	void FreeSounds();

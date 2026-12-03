@@ -135,7 +135,7 @@ public:
 // The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 
 int FUN_004b4a60(const char* p_switch);
-int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
+int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
 class cEventList;
 cEventList* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its

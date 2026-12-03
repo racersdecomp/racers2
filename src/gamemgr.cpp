@@ -758,7 +758,7 @@ char* cGameManager::GetWorldName(int p_level)
 	char name[0x40];
 
 	if (FUN_004b4a60("/levelname")) {
-		FUN_004b4a80("/levelname", name, 0x40);
+		GetForceFeedbackDevice("/levelname", name, 0x40);
 	}
 	else {
 		switch (p_level) {

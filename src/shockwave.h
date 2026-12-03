@@ -173,7 +173,7 @@ public:
 	virtual void UseWeapon();     // 0x48a260
 	virtual void DeactivateWeapon();     // 0x48a2b0
 
-	void FUN_0048a730();           // tell the other karts
+	void ShockThemCars();           // tell the other karts
 	float CalculateRingColour(float p_a); // ring colour for a radius (does not use this)
 
 	// The phase lengths (PS2 class statics, .rodata, in this order).

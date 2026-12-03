@@ -802,7 +802,7 @@ int cStartOfRace::GetStartOfRaceScript()
 	char buf[16];
 
 	if (FUN_004b4a60("/script")) {
-		FUN_004b4a80("/script", buf, 0xf);
+		GetForceFeedbackDevice("/script", buf, 0xf);
 		return (int) FUN_0047f990(buf);
 	}
 
