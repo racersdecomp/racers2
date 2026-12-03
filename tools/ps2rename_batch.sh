@@ -24,6 +24,9 @@ for i in $(seq 1 60); do
   e=$(grep -c "error C" build/build.log)
   if [ "$e" = 0 ]; then break; fi
   r=$(python tools/ps2rename.py --fix-log build/build.log --apply | tail -1)
+  if [ "$r" = "FIXED 0 call sites" ] && grep -q "Permission denied" build/build.log && [ "${retry:-0}" -lt 4 ]; then
+    retry=$(( ${retry:-0} + 1 )); sleep 5; continue   # transient: the compiler could not write an object file
+  fi
   if [ "$r" = "FIXED 0 call sites" ]; then
     echo "GATE FAIL: unresolved compile errors:"; grep "error C" build/build.log | head -5; exit 1
   fi
