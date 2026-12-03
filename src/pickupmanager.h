@@ -95,12 +95,12 @@ class cBonusPickupRenderer {
 public:
 	cBonusPickupRenderer() : m_unk0x04(-1), m_unk0x08(-1), m_unk0x74(0) {}
 
-	virtual void VTable0x00();             // 0x491220
-	virtual int VTable0x04();              // 0x4914b0
+	virtual void Initialise();             // 0x491220
+	virtual int Update();              // 0x4914b0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
 	virtual void VTable0x0c(cObject* p_object); // 0x491650
-	virtual void VTable0x10();             // 0x491460
+	virtual void Shutdown();             // 0x491460
 
 	int m_unk0x04;                         // 0x04
 	int m_unk0x08;                         // 0x08

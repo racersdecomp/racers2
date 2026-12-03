@@ -108,7 +108,7 @@ void cWeaponsManager::InitialiseObject()
 	int i;
 	if (!(m_flags & 0x800000)) {
 		m_fxA.VTable0x00();
-		m_fxB.VTable0x00();
+		m_fxB.Initialise();
 		m_count = 0;
 		CreateAllWeaponsForThisGame();
 	}
@@ -135,7 +135,7 @@ void cWeaponsManager::ShutDownObject()
 
 	cObject::ShutDownObject();
 	FUN_00490570();
-	m_fxB.VTable0x10();
+	m_fxB.Shutdown();
 	m_fxA.VTable0x10();
 }
 
@@ -143,7 +143,7 @@ void cWeaponsManager::ShutDownObject()
 int cWeaponsManager::VTable0x18(float p_time)
 {
 	m_fxA.VTable0x04();
-	m_fxB.VTable0x04();
+	m_fxB.Update();
 	return 1;
 }
 
@@ -696,7 +696,7 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 
 
 // FUNCTION: LEGORACERS2 0x491220
-void cBonusPickupRenderer::VTable0x00()
+void cBonusPickupRenderer::Initialise()
 {
 	sMaterialInfo material;
 	m_angle = 0xb40000;
@@ -730,11 +730,11 @@ void cBonusPickupRenderer::VTable0x00()
 	}
 
 	g_renderer->VTable0x48(m_unk0x74);
-	VTable0x04();
+	Update();
 }
 
 // FUNCTION: LEGORACERS2 0x491460
-void cBonusPickupRenderer::VTable0x10()
+void cBonusPickupRenderer::Shutdown()
 {
 	if (m_unk0x74) {
 		delete m_unk0x74;
@@ -746,7 +746,7 @@ void cBonusPickupRenderer::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4914b0
-int cBonusPickupRenderer::VTable0x04()
+int cBonusPickupRenderer::Update()
 {
 	m_angle += m_angleSpeed;
 	if (m_angle >= 0x1680000) {
