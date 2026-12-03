@@ -667,7 +667,7 @@ int cWeaponPickupBandRenderer::Update()
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
 // FUNCTION: LEGORACERS2 0x491040
-void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
+void cWeaponPickupBandRenderer::RenderDirectly(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;

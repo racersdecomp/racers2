@@ -57,7 +57,7 @@ public:
 	virtual int Update();              // 0x490e50
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
+	virtual void RenderDirectly(cObject* p_object); // 0x491040: draw
 	virtual void Shutdown();             // 0x490dc0: shut down
 
 	// Two rings of the same shape: the band (material, texture, angle ... at 0x08) and the shell
@@ -136,7 +136,7 @@ public:
 	void ShutDownObject();
 	void ProcessMessage(const String24* p_name, void* p_data); // event handler
 	// FUNCTION: LEGORACERS2 0x48fe60
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_004900a0(int p_a);
 	int GiveRacerAWeapon(cObject* p_racer);

@@ -138,7 +138,7 @@ inline void FUN_inline_AddScaled(Vector* p_v, const Vector* p_dir, float p_scale
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
+float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;

@@ -228,7 +228,7 @@ public:
 	~cTextString() {}
 
 	virtual float CalcStringWidth();                                 // 0x4b44e0: width
-	virtual void VTable0x04(float p_dt);                        // 0x4b43d0: update
+	virtual void Update(float p_dt);                        // 0x4b43d0: update
 	virtual void Render(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
 
 	void ReInitialise(int p_id, const sOverlayTextDesc* p_desc); // init

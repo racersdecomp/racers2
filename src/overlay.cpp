@@ -219,7 +219,7 @@ int cOverlayManager::VTable0x18(float p_time)
 	cTextString* text = m_texts;
 	for (int i = 0; i < 200; i++, text++) {
 		if (text->m_flags & 1) {
-			text->VTable0x04(p_time);
+			text->Update(p_time);
 		}
 	}
 
@@ -927,7 +927,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x4b43d0
-void cTextString::VTable0x04(float p_dt)
+void cTextString::Update(float p_dt)
 {
 	if (!(m_desc.m_flags & 0x70) || !(m_flags & 2)) {
 		return;
