@@ -9,6 +9,9 @@ tool runs c2 (from a c2replay capture) under tools/c2replay/c2force.c with a bre
   python tools/ilreorder.py DIR --fn 0x4b8f40 --move 41:37      # relink record 41 after record 37, run c2, score
   python tools/ilreorder.py DIR --fn 0x4b8f40 --move 41:37 --move 50:44 --keep
 
+  python tools/ilreorder.py DIR --fn 0x4b8f40 --merge 68       # merge copy record 68 (dst = src) into its readers
+  python tools/ilreorder.py DIR --fn 0x4b8f40 --list --tree     # also dump the operand trees of every record
+
 DIR is a c2replay capture (python tools/c2replay.py capture src/x.cpp). Indexes are those printed by --list of the
 same capture. --nth picks which local-pass entry of the function (default 1, the first). A move with nothing
 moved (the control) must give the reference object: run --move 0:0 to check (it is refused by c2force and so is a
@@ -109,17 +112,19 @@ def scan_moves(recs, window, allops=False, drops=False):
                 mv.append(('M', x, w))
             if drops:
                 mv.append(('D', x, None))
+                if recs[x]['op'] == 1:
+                    mv.append(('G', x, None))
         i = j + 1
-    mv.sort(key=lambda m: (0 if m[0] == 'D' else abs(m[2] - m[1]), m[1]))   # nearest first (time-boxed scans)
+    mv.sort(key=lambda m: (0 if m[0] in 'DG' else abs(m[2] - m[1]), m[1]))   # nearest first (time-boxed scans)
     return mv
 
 
 def act_str(m, ghit):
-    return 'D%d:%d' % (ghit, m[1]) if m[0] == 'D' else 'M%d:%d:%d' % (ghit, m[1], m[2])
+    return '%s%d:%d' % (m[0], ghit, m[1]) if m[0] in 'DG' else 'M%d:%d:%d' % (ghit, m[1], m[2])
 
 
 def move_name(m):
-    return 'D%d' % m[1] if m[0] == 'D' else '%d:%d' % (m[1], m[2])
+    return '%s%d' % (m[0], m[1]) if m[0] in 'DG' else '%d:%d' % (m[1], m[2])
 
 
 def scan(a, u, name, ghit):
@@ -131,7 +136,8 @@ def scan(a, u, name, ghit):
     addr = int(a.fn, 16)
     sc = C.Score()
     base = sc.score(addr, u.meta['unit'], os.path.join(u.dir, 'ref.obj'))
-    acc = [('M', int(m.split(':')[0]), int(m.split(':')[1])) for m in a.move] + [('D', int(x), None) for x in a.drop]
+    acc = [('M', int(m.split(':')[0]), int(m.split(':')[1])) for m in a.move] + [('D', int(x), None) for x in a.drop] + \
+        [('G', int(x), None) for x in a.merge]
     lock = threading.Lock()
     if acc:   # a starting chain: score it
         rc, obj, lines, w = run(a.dir, ghit, [act_str(m, ghit) for m in acc], 'ilscan0', objname='ilscan0.obj')
@@ -189,6 +195,9 @@ def scan(a, u, name, ghit):
         for m, score, others, note in wins:
             x = byidx.get(m[1])
             y = byidx.get(m[2]) if m[0] == 'M' else None
+            if x is None:
+                print('WIN %-8s %.2f -> %.2f others %d' % (move_name(m), base, score, others))
+                continue
             print('WIN %-8s %.2f -> %.2f others %d | x op %x line %d%s' % (
                 move_name(m), base, score, others, x['op'], x['line'],
                 '' if y is None else ' | after op %x line %d' % (y['op'], y['line'])))
@@ -211,9 +220,13 @@ def main():
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--move', action='append', default=[], help='X:W = relink record X after record W')
     ap.add_argument('--drop', action='append', default=[], help='X = unlink record X (delete it from the list)')
+    ap.add_argument('--merge', action='append', default=[],
+                    help='X = merge copy record X: unlink it and rewrite later reads of its dst to its src')
+    ap.add_argument('--tree', action='store_true', help='--list: also print operand trees (TREE lines)')
     ap.add_argument('--scan', action='store_true', help='try every single move inside each run of movable records')
     ap.add_argument('--window', type=int, default=8, help='--scan: max distance |W-X| (default 8)')
-    ap.add_argument('--drops', action='store_true', help='--scan: also try unlinking each movable record')
+    ap.add_argument('--drops', action='store_true',
+                    help='--scan: also try unlinking (D) each movable record and merging (G) each copy record')
     ap.add_argument('--allops', action='store_true', help='--scan: treat every non-label/branch record as movable')
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--time', type=int, default=0, help='--scan: stop starting moves after this many seconds (per round)')
@@ -232,18 +245,21 @@ def main():
     if a.scan:
         return scan(a, u, name, ghit)
     if a.list:
-        rc, obj, lines, w = run(a.dir, ghit, ['L%d' % ghit], 'illist')
+        pre = ['M%d:%s' % (ghit, m) for m in a.move] + ['D%d:%s' % (ghit, x) for x in a.drop] + \
+            ['G%d:%s' % (ghit, x) for x in a.merge]
+        rc, obj, lines, w = run(a.dir, ghit, pre + ['L%d' % ghit] + (['T%d' % ghit] if a.tree else []), 'illist')
         print('%s: local pass entries %s (using hit %d); logging run %s' % (
             name, hits[name], ghit, 'identical' if hits.get('_identical') else 'NOT identical'))
         for ln in lines:
-            if ln.startswith(('LIST', 'REC')):
+            if ln.startswith(('LIST', 'REC', 'TREE', 'MERGE', 'MREW', 'MOVE', 'DROP')):
                 print(ln)
         shutil.rmtree(w, ignore_errors=True)
         return 0
-    acts = ['M%d:%s' % (ghit, m) for m in a.move] + ['D%d:%s' % (ghit, x) for x in a.drop]
+    acts = ['M%d:%s' % (ghit, m) for m in a.move] + ['D%d:%s' % (ghit, x) for x in a.drop] + \
+        ['G%d:%s' % (ghit, x) for x in a.merge]
     rc, obj, lines, w = run(a.dir, ghit, acts, 'ilmove')
     for ln in lines:
-        if ln.startswith(('MOVE', 'DROP')):
+        if ln.startswith(('MOVE', 'DROP', 'MERGE', 'MREW')):
             print(ln)
     if rc or not obj:
         print('c2 FAILED rc %s' % rc)
@@ -252,7 +268,7 @@ def main():
     sc = C.Score() if addr is not None else None
     changed, others, score = F.judge(C, M, u, name, obj, addr, sc)
     print('%s moves %s: function %s%s, other functions changed %d, whole object %s' % (
-        name, ' '.join(a.move + ['D' + x for x in a.drop]) or '(none)', 'CHANGED' if changed else 'same',
+        name, ' '.join(a.move + ['D' + x for x in a.drop] + ['G' + x for x in a.merge]) or '(none)', 'CHANGED' if changed else 'same',
         '' if score is None else ' (score %.2f)' % score, others,
         'identical' if C.same_obj(os.path.join(u.dir, 'ref.obj'), obj) else 'differs'))
     if a.keep:

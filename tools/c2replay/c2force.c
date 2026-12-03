@@ -6,6 +6,12 @@
                                  0x107336f4: first = [[[ecx+8]]+0x1c], next = +0) and print "REC idx addr w0..w11"
      M<hit>:<x>:<w>              at that hit unlink list record x and relink it after record w (indexes as printed by L;
                                  +0 = next; +0xc = prev is fixed too when every record links back) (xr4, ilreorder)
+     D<hit>:<x>                  unlink record x only (xr5; no operand rewrite)
+     G<hit>:<x>                  MERGE (xr6): record x is a copy `dst = src` (+0x18 src node, +0x1c dst node); unlink it
+                                 and overwrite every later operand node (record slots +0x14..+0x20 and their +0 chains)
+                                 that names the same value as dst (kind and +0x14 symbol equal) with src's node words.
+                                 Logged as "MERGE x sym S rewrites N" + one "MREW rec node" line per rewrite.
+     T<hit>                      with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
    Register name "abs" = 0 (absolute addresses: abs+0x10799620:4); up to six derefs: [[[reg+a]+b]+c]+off:n.
@@ -27,7 +33,7 @@ typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } 
 #define MAXW 16
 typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; } WR;
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
-                 int lhit; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
+                 int lhit; int thit; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -40,6 +46,26 @@ static void walk(DWORD fr) {
     while (p && nrec < MAXREC) { recs[nrec++] = p; p = rd(p); }
 }
 static int hasprev(void) { int i; for (i = 1; i < nrec; i++) if (rd(recs[i] + 0xc) != recs[i - 1]) return 0; return nrec > 1; }
+static int vnode(DWORD p) { DWORD k; if (p < 0x10000) return 0; k = rd(p + 4); return k >= 0x100 && k < 0x1c0; }
+static void ptree(DWORD p, int dep) {
+    int q; if (!vnode(p) || dep > 6) { printf(" -"); return; }
+    printf(" {%lx:", p); for (q = 1; q < 6; q++) printf(" %lx", rd(p + 4 * q));
+    if (rd(p)) { printf(" >"); ptree(rd(p), dep + 1); }
+    printf("}");
+}
+static int nrew;
+static void mrew(DWORD p, DWORD dst, DWORD src, int ri, int dep) {
+    int q;
+    if (!vnode(p) || dep > 6) return;
+    if (p != dst && p != src && rd(p + 4) == rd(dst + 4) && rd(p + 0x14) == rd(dst + 0x14)) {   /* +0xc is a def count on defs (0 on uses): not compared */
+        DWORD n0 = rd(p);
+        for (q = 1; q < 6; q++) wr32(p + 4 * q, rd(src + 4 * q));
+        if (!vnode(n0) && rd(src)) wr32(p, rd(src));   /* src carries a child (memory operand): share it */
+        printf("MREW %d %lx\n", ri, p); nrew++;
+        return;
+    }
+    mrew(rd(p), dst, src, ri, dep + 1);
+}
 static DWORD slots[10];
 static BP bps[MAXBP];
 static int nbp;
@@ -94,6 +120,10 @@ int main(int argc, char** argv) {
                 w->val = strtoul(strchr(t, '=') + 1, 0, 16);
             }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
+            else if (t[0] == 'T' && t[1] >= '0' && t[1] <= '9') b->thit = atoi(t + 1);
+            else if (t[0] == 'G' && strchr(t, ':') && b->nm < MAXW) {   /* G<hit>:<x> = merge copy record x (mw -2) */
+                b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(strchr(t, ':') + 1); b->mw[b->nm] = -2; b->nm++;
+            }
             else if (t[0] == 'D' && strchr(t, ':') && b->nm < MAXW) {   /* D<hit>:<x> = unlink record x (mw -1) */
                 b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(strchr(t, ':') + 1); b->mw[b->nm] = -1; b->nm++;
             }
@@ -167,6 +197,19 @@ int main(int argc, char** argv) {
                         int x = b->mx[k], wi = b->mw[k], pv;
                         if (b->mhit[k] != b->hits) continue;
                         walk(c.Ecx); pv = hasprev();
+                        if (wi == -2) {   /* G: merge copy record x into its readers */
+                            DWORD src, dst; int r2, o;
+                            if (x <= 0 || x >= nrec) { printf("MERGE bad %d of %d\n", x, nrec); continue; }
+                            src = rd(recs[x] + 0x18); dst = rd(recs[x] + 0x1c);
+                            if (!vnode(src) || !vnode(dst)) { printf("MERGE bad nodes %d\n", x); continue; }
+                            nrew = 0;
+                            for (r2 = x + 1; r2 < nrec; r2++)
+                                for (o = 0x14; o <= 0x20; o += 4) mrew(rd(recs[r2] + o), dst, src, r2, 0);
+                            wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
+                            if (pv && x + 1 < nrec) wr32(recs[x + 1] + 0xc, recs[x - 1]);
+                            printf("MERGE %d sym %lx rewrites %d prev=%d\n", x, rd(dst + 0x14), nrew, pv);
+                            continue;
+                        }
                         if (wi == -1) {   /* D: unlink only */
                             if (x <= 0 || x >= nrec) { printf("DROP bad %d of %d\n", x, nrec); continue; }
                             wr32(recs[x - 1], x + 1 < nrec ? recs[x + 1] : 0);
@@ -195,6 +238,11 @@ int main(int argc, char** argv) {
                                 printf(" |"); for (q = 0; q < 6; q++) printf(" %lx", o[q]);
                             }
                             printf("\n");
+                            if (b->thit == b->hits) {
+                                int o; printf("TREE %d", k);
+                                for (o = 0x14; o <= 0x20; o += 4) { printf(" |%x", o); ptree(rd(recs[k] + o), 0); }
+                                printf("\n");
+                            }
                         }
                     }
                     WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);
