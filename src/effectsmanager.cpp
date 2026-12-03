@@ -104,7 +104,7 @@ int cEffectsManager::VTable0x18(float p_time)
 	m_unk0x5c->Update();
 	m_unk0x58->VTable0x04();
 	m_unk0x60->VTable0x04();
-	m_unk0x64->FUN_00473bf0();
+	m_unk0x64->Update();
 	m_unk0x68->Update(p_time);
 	m_unk0x6c->VTable0x04();
 	m_unk0x70->VTable0x04();

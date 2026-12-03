@@ -19,9 +19,9 @@ public:
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void FUN_0042b900(sHudModel* p_model);
+	void AddCar(sHudModel* p_model);
 	void SetCurrCar(int p_index);
-	int FUN_0042bc90(sHudModel** p_out);
+	int GetCCData(sHudModel** p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size);

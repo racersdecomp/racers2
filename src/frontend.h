@@ -151,7 +151,7 @@ struct sFeNetState {
 	int ConnectToServer(int p_a);
 	int StartServer();
 	void ServerStartingPreRace();
-	void FUN_00493970();
+	void NeitherServerNorClient();
 	void StartClient();
 };
 #define FE_NET ((sFeNetState*) g_unk0x5544b0)
@@ -232,7 +232,7 @@ public:
 	void InitialiseObject();
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x41c3f0 FOLDED
-	virtual int VTable0x50() { return sizeof(cMenuManager); }
+	virtual int GetObjectSize() { return sizeof(cMenuManager); }
 
 	sFrontEndLevel& Level(int p_i) { return m_stack[p_i - 1]; }
 
@@ -254,11 +254,11 @@ public:
 	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, float* p_size);
 	void PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
-	void FUN_0041dd30();
+	void ClearMenuStack();
 	void FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item);
 	void StartNewRootMenu(eMenuType p_screen);
 	void RestartMenu(eMenuControllers p_flag, eMenuType p_screen);
-	int FUN_0041de40();
+	int CanCancelMenu();
 	void FinishMenu(int p_flag);
 	void CreateMenu(eMenuType p_screen, int p_selected);
 	static void FUN_00420bd0();
@@ -272,16 +272,16 @@ public:
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);
 	void FUN_00422fa0(int p_flag);
-	void FUN_00422fd0(int p_style);
+	void SetActivePlayers(int p_style);
 	void FUN_00422ff0(int p_style);
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
-	void FUN_00423060();
+	void FindNumMenuOptions();
 	int FindMenuMaxStringWidth(float* p_pos, float* p_size);
-	void FUN_004230d0(float* p_pos, float* p_size);
+	void GetMenuBounds(float* p_pos, float* p_size);
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();
-	int FUN_00423200();
+	int GetGrannyMenuType();
 	int GetRootMenuType();
 	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
 	float FUN_00423540(float p_a, float p_b);
@@ -289,16 +289,16 @@ public:
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max);
 	void SetTabClipWindow(const sVec2* p_min, const sVec2* p_max);
-	float FUN_00423770(int p_id);
+	float GetDialValue(int p_id);
 	float GetSliderValue(int p_id);
-	int FUN_004237e0(int p_id);
-	int FUN_00423810(int p_id);
-	int FUN_00423840(int p_id);
-	int FUN_00423870(int p_id);
+	int GetOnOffValue(int p_id);
+	int GetYesNoValue(int p_id);
+	int GetNumberValue(int p_id);
+	int GetStringValue(int p_id);
 	int GetMiniFigInfo(int p_id, int p_value);
 	int GetCCData(int p_id, int* p_out);
 	int GetNameEntryString(int p_id, int* p_out);
-	int FUN_00423980(int p_id, int p_value);
+	int GetControllerConfigMapping(int p_id, int p_value);
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
 	int m_depth;                  // 0x198 number of levels

@@ -50,7 +50,7 @@ struct scTriangle {
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
-	int FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
+	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
@@ -112,7 +112,7 @@ struct sUnk0x4faea0Arg {
 class cTerrain2;
 
 struct sUnk0x5069e0Obj {
-	void FUN_005069e0(sUnk0x4faea0Arg* p_out);
+	void GetBoundingSphere(sUnk0x4faea0Arg* p_out);
 };
 
 // Result of a ray cast; only the fields used here are known.
@@ -131,7 +131,7 @@ extern scTriangle* pTrianglesArray;
 struct scMesh {
 	void Reset();
 	void FUN_004fb050();
-	void FUN_004fb080(int p_numVerts, int p_numTris);
+	void Allocate(int p_numVerts, int p_numTris);
 	int FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg);
 	int FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg);
 	int FUN_004fb2c0(float* p_sphere, int p_arg);

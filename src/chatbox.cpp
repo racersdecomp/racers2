@@ -113,7 +113,7 @@ void cChatHandler::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x495100
-sChatLine* cChatHandler::FUN_00495100(int p_offset)
+sChatLine* cChatHandler::GetChatLine(int p_offset)
 {
 	int index = m_current + 1 + p_offset;
 	if (index >= 10) {
@@ -123,14 +123,14 @@ sChatLine* cChatHandler::FUN_00495100(int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x495130
-cChatHandler* cChatHandler::FUN_00495130(unsigned int* p_canAdd)
+cChatHandler* cChatHandler::GetEditLine(unsigned int* p_canAdd)
 {
 	*p_canAdd = (unsigned int) (m_lines[0].m_length < 0x12);
 	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x495150
-void cChatHandler::FUN_00495150()
+void cChatHandler::AddMyLine()
 {
 	struct {
 		int m_flag;
@@ -179,7 +179,7 @@ void cChatHandler::Update()
 			break;
 		case 10:
 		case 13:
-			FUN_00495150();
+			AddMyLine();
 			break;
 		case 8:
 			if (m_lines[0].m_length > 0) {
@@ -213,7 +213,7 @@ int* cPacketTracker::GetTracker()
 }
 
 // FUNCTION: LEGORACERS2 0x495390
-void cPacketTracker::FUN_00495390()
+void cPacketTracker::UpdateTrackers()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (m_used[i]) {

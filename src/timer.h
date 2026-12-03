@@ -20,7 +20,7 @@ public:
 	virtual __int64 VTable0x10();                                    // microseconds since the last call
 	virtual void VTable0x14();                                       // reset
 	// FUNCTION: LEGORACERS2 0x4b2b50
-	virtual __int64 VTable0x18() { return 0; }
+	virtual __int64 GetVFrame() { return 0; }
 	virtual int VTable0x1c();                                        // CPU speed score (m_speed)
 
 	__int64 FUN_004b2c00(); // read the time stamp counter

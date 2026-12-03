@@ -64,7 +64,7 @@ struct cRaceManager : public cObject {
 	int VTable0x18(float p_time);  // 0x40bb20: the race state machine
 	void ShutDownObject();           // 0x40baf0: destroy the start lights manager
 	// FUNCTION: LEGORACERS2 0x40ba00
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void AdjustDynamicDifficulty();           // adjust the saved rubber banding value by how the human did
 	void AdjustDynamicCatchup();           // rubber banding of the cars
@@ -77,8 +77,8 @@ struct cRaceManager : public cObject {
 	int PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 	void StopRacersAndWeapons();
 	void SetCinematicsEnabled(int p_a);
-	void FUN_0040eb40();
-	void FUN_0040eb50();
+	void LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
+	void RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 
 	int m_state;                             // 0x58
 	float m_time;                            // 0x5c

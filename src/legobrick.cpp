@@ -480,7 +480,7 @@ static inline void FUN_inline_ClearBrickDone(unsigned int& p_state)
 void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 {
 	cLegoCar* car = m_unk0x58;
-	car->FUN_004447e0();
+	car->PlayDetatchBrickSound();
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
@@ -781,7 +781,7 @@ void cLegoCarBrick::FUN_0043ffe0()
 }
 
 // FUNCTION: LEGORACERS2 0x440060
-int cLegoCarBrick::FUN_00440060()
+int cLegoCarBrick::GetInitPosition()
 {
 	return (int) m_unk0x190;
 }

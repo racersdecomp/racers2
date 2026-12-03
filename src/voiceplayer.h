@@ -110,7 +110,7 @@ public:
 	cNPCTextManager(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
 	~cNPCTextManager();                                   // 0x45fa50 (deleting destructor 0x45fa30)
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); } // slot 0x50, 0x45fa20 (PS2 GetObjectSize multidef)
+	virtual int GetObjectSize() { return sizeof(*this); } // slot 0x50, 0x45fa20 (PS2 GetObjectSize multidef)
 	void InitialiseObject();                               // slot 4 (0x45fa60)
 	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)
 
@@ -125,7 +125,7 @@ public:
 	void FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg);
 	void FUN_00460050(int p_id);
 	void FUN_00460070();
-	int* FUN_004600a0(int p_speaker, int* p_count);       // does not use this
+	int* GetNPCList(int p_speaker, int* p_count);       // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this
 	void LoadNPCs(int p_speaker);
 	void DestroyNPCs(int p_speaker);
@@ -138,6 +138,6 @@ public:
 	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles
 };
 
-int FUN_0045fe80(const short* p_text);
+int mywcslen(const short* p_text);
 
 #endif // VOICEPLAYER_H

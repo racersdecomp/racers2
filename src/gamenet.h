@@ -195,7 +195,7 @@ public:
 	int VTable0x18(float p_time);                  // 0x493a40
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x493680
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_004936d0();
 	void DeadPlayerCallback(int p_id, int p_frames);
@@ -203,8 +203,8 @@ public:
 	void StartTheRace();
 	int StartClient();
 	void SendPingResponse();
-	void FUN_00493970();
-	void FUN_00493990();
+	void NeitherServerNorClient();
+	void UpdateServerList();
 	int ConnectToServer(int p_index);
 	void ProcessServer(float p_time);
 	void ReceiveRaceInformation(int p_to);
@@ -221,7 +221,7 @@ public:
 	void LoadingComplete();
 	void BroadcastSyncPulse();
 	void GetMyDataFromGameManager();
-	sNetName* FUN_00494cd0(int p_index);
+	sNetName* GetPlayerName(int p_index);
 	void NetworkRacerFinished(int p_id);
 	int CanEndRace();
 	void ThatsItManGameOverManGameOver();

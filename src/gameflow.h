@@ -232,7 +232,7 @@ public:
 	void NotifySecondariesHaveFinished();
 	int* GetCarCreationData(int p_a, int p_b);
 	void StartLoadedAdventure();
-	int* FUN_00410c10(int p_a, void* p_out);
+	int* GetCharacter(int p_a, void* p_out);
 };
 // g_unk0x554484: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfProfile is a view.
 
@@ -408,7 +408,7 @@ typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
 	void Sleep();
-	void FUN_00406dc0();
+	void ResetTimer();
 };
 // g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
 // g_unk0x5544c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c0 is a view.
@@ -458,7 +458,7 @@ typedef cGameManager cGfSaveSystem;
 // slots used here).
 class cGfDisplayView {
 public:
-	// 0x4bec30 (set the detail level): call it as cDisplay::FUN_004bec30 (display.h).
+	// 0x4bec30 (set the detail level): call it as cDisplay::SetOptions (display.h).
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;
 	virtual int VTable0x08(int p_a) = 0; // 0x8
@@ -573,7 +573,7 @@ public:
 };
 class cGfG5544bc { // the object at 0x5544bc
 public:
-	void FUN_0043d750();
+	void Reset();
 };
 // g_unk0x5544cc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544cc is a view.
 // g_unk0x5544bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544bc is a view.
@@ -628,8 +628,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);
-	int FUN_00427e90();
-	int FUN_00427ea0();
+	int IsYesNoSubMenuActive();
+	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this
 	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
@@ -638,7 +638,7 @@ public:
 	int VTable0x18(float p_time); // slot 6: the per frame update
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x427060
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void LoadSounds(int p_a);
 	void RemoveSounds();
@@ -664,13 +664,13 @@ public:
 	void ReturnAmbientLight(cObject** p_out, int p_unused);
 	int GetDirectionalLight(cObject** p_out);
 	void ReturnDirectionalLight(cObject** p_out, int p_id);
-	void FUN_00429370();
+	void LoadGame();
 	void FUN_004293b0();
 	void FUN_004293d0();
 	void SetScreenResolution(int p_value);
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
-	void FUN_00429790(const char* p_name);
+	void SetVideoToPlay(const char* p_name);
 
 	void UpdateMenu(int p_a, float p_time);
 	void UpdateLoadSave(float p_time);
@@ -684,7 +684,7 @@ public:
 	void SetNewLanguage(int p_index);
 	void DestroyStuffNeededForCDCheck();
 	void StartTheRace(int p_a);
-	void FUN_0042a870();
+	void FindAndStoreAvailableScreenReses();
 	void ResetCameraViewport();
 	void FUN_0042ab00();
 

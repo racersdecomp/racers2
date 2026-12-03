@@ -40,9 +40,9 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x00() {}                       // 0x00: load settings (cLegoRacer2Application: LR2.cfg)
+	virtual void LoadConfigFile() {}                       // 0x00: load settings (cLegoRacer2Application: LR2.cfg)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x04() {}                       // 0x04: save settings
+	virtual void SaveConfigFile() {}                       // 0x04: save settings
 	virtual ~cApplication() {}                                 // 0x08
 	virtual float GetVersionNumber() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -62,7 +62,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x30() { return 0; }             // 0x30
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x34() { return 0; }             // 0x34
+	virtual int DrawOverdrawMap() { return 0; }             // 0x34
 	virtual int VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // 0x38: window message hook
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x3c() { return 0; }             // 0x3c
@@ -72,15 +72,15 @@ public:
 	virtual void VTable0x44() {}                       // 0x44
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x48() {}                       // 0x48
-	virtual int VTable0x4c();                          // 0x4c: heap size for cMemorySystem
-	virtual int VTable0x50();                          // 0x50
+	virtual int memGetHeapSize();                          // 0x4c: heap size for cMemorySystem
+	virtual int memGetMaxMallocs();                          // 0x50
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x54() { return 1; }             // 0x54
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}                       // 0x58
-	virtual int VTable0x5c();                          // 0x5c
-	virtual int VTable0x60();                          // 0x60
-	virtual int VTable0x64();                          // 0x64: cObjectList capacity
+	virtual int GetvizMaxIndices();                          // 0x5c
+	virtual int GetvizMaxVertices();                          // 0x60
+	virtual int GetMaxcObjects();                          // 0x64: cObjectList capacity
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x68() { return 0; }             // 0x68
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -89,7 +89,7 @@ public:
 	// In-class: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
 	// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
-	virtual int VTable0x74() { return 2; }             // 0x74
+	virtual int GetVersionNum() { return 2; }             // 0x74
 	virtual float GetSecondsPerFrame();                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x7c() { return 0; }             // 0x7c
@@ -115,21 +115,21 @@ class cLegoRacer2Application : public cApplication {
 public:
 	cLegoRacer2Application();
 
-	void VTable0x00();                                                           // 0x49b5d0, not in this unit
-	void VTable0x04();                                                           // 0x49b780, not in this unit
+	void LoadConfigFile();                                                           // 0x49b5d0, not in this unit
+	void SaveConfigFile();                                                           // 0x49b780, not in this unit
 	float GetVersionNumber();                                                          // 0x49adb0
 	const char* GetName();                                                       // 0x49a7d0
-	int VTable0x34();                                                            // 0x49a6a0
+	int DrawOverdrawMap();                                                            // 0x49a6a0
 	int VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);   // 0x493550, not in this unit
 	int VTable0x3c();                                                            // 0x49a7f0
 	void VTable0x44();                                                           // 0x479030, not in this unit
 	void VTable0x48();                                                           // 0x479030, not in this unit
-	int VTable0x4c();                                                            // 0x49a7e0
-	int VTable0x50();                                                            // 0x49a7b0
-	int VTable0x64();                                                            // 0x49a7c0
+	int memGetHeapSize();                                                            // 0x49a7e0
+	int memGetMaxMallocs();                                                            // 0x49a7b0
+	int GetMaxcObjects();                                                            // 0x49a7c0
 	int GetPhysicsFPS();                                                          // 0x49a690
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x74() { return 1; }                                               // 0x403920
+	int GetVersionNum() { return 1; }                                               // 0x403920
 	int VTable0x7c();                                                            // 0x486a70, not in this unit
 	void SetDisplayMode(const sDisplayMode* p_mode, int p_save);                 // 0x49b5a0, not in this unit
 	void RenderingOptions();                                                     // 0x49a800
@@ -144,13 +144,13 @@ inline int cApplication::VTable0x20(MSG* p_msg)
 }
 
 // FUNCTION: LEGORACERS2 0x49a650
-inline int cApplication::VTable0x5c()
+inline int cApplication::GetvizMaxIndices()
 {
 	return 0xffff;
 }
 
 // FUNCTION: LEGORACERS2 0x49a660
-inline int cApplication::VTable0x60()
+inline int cApplication::GetvizMaxVertices()
 {
 	return 0x8000;
 }
@@ -168,7 +168,7 @@ inline int cLegoRacer2Application::GetPhysicsFPS()
 }
 
 // FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-inline int cLegoRacer2Application::VTable0x34()
+inline int cLegoRacer2Application::DrawOverdrawMap()
 {
 	return m_unk0x10;
 }
@@ -188,19 +188,19 @@ inline int cApplication::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LP
 }
 
 // FUNCTION: LEGORACERS2 0x49a6f0
-inline int cApplication::VTable0x4c()
+inline int cApplication::memGetHeapSize()
 {
 	return 0x1c00000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a700
-inline int cApplication::VTable0x50()
+inline int cApplication::memGetMaxMallocs()
 {
 	return 0x2000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a710
-inline int cApplication::VTable0x64()
+inline int cApplication::GetMaxcObjects()
 {
 	return 0x400;
 }

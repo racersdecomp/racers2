@@ -227,7 +227,7 @@ void cEventList::KeywordActor()
 			desc.m_unk0x0c = GetValue(4);
 			desc.m_unk0x10 = GetFloat();
 			if (actor != 0) {
-				desc.m_actor->FUN_0047c270();
+				desc.m_actor->SetFaceTexturesRequired();
 			}
 
 			__NewEvent(new cEvent0x480a70((sEventDesc*) &desc));
@@ -453,7 +453,7 @@ void cEventList::KeywordSetSound()
 	sSoundDesc desc(entry->m_name, entry->m_file, String24(g_unk0x553888));
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
-	sound->VTable0x34(&desc, entry->m_obj, 0);
+	sound->SfxAddSound(&desc, entry->m_obj, 0);
 	entry->m_sound = sound->VTable0x44(entry->m_obj, &entry->m_name);
 }
 

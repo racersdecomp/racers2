@@ -99,7 +99,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 		brick->m_unk0x00 = 1;
 		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, &category), 1, 0, 1);
 		brick->m_unk0x84 = i;
-		FUN_00405820(brick);
+		CentreUniqueModel(brick);
 		cModel* model = FUN_inline_Variants(brick)[0].m_model;
 		for (int v = 1; v < 4; v++) {
 			if (p_turn && (g_brickMask[i] & (1 << v)) && category) {
@@ -175,7 +175,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 	do {
 		done = FUN_00404450(&cursor, end, &info, 1);
 		if (info.m_name.m_name[0]) {
-			int id = FUN_00404870(info.m_name.m_name);
+			int id = GetUniqueIDFromName(info.m_name.m_name);
 			if (id > -1) {
 				if (p_mask) {
 					p_mask[id] |= 0xf;
@@ -193,7 +193,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 
 // Marks the bricks of the three lists of a world.
 // FUNCTION: LEGORACERS2 0x404f90
-void cLegoUniqueBlocks::FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
+void cLegoUniqueBlocks::SetWorldMask(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
 {
 	FUN_00404e70(p_generic->m_name, 0, p_world);
 	FUN_00404e70(p_list->m_name, 0, p_world);
@@ -463,7 +463,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 
 // The bounding box of rotation 0 over every vertex of every mesh.
 // FUNCTION: LEGORACERS2 0x405820
-void cLegoUniqueBlocks::FUN_00405820(sUniqueBrick* p_brick)
+void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBrick* p_brick)
 {
 	Vector min;
 	Vector max;

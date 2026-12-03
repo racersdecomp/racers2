@@ -47,10 +47,10 @@ sColour vizColour(0x80, 0x80, 0x80, 0xff);
 sVec3Init vizCameraPos(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6843e8
-int g_unk0x6843e8 = GetApp()->VTable0x5c();
+int g_unk0x6843e8 = GetApp()->GetvizMaxIndices();
 
 // GLOBAL: LEGORACERS2 0x6844a8
-int g_unk0x6844a8 = GetApp()->VTable0x60();
+int g_unk0x6844a8 = GetApp()->GetvizMaxVertices();
 
 // GLOBAL: LEGORACERS2 0x684490
 vzVertexPack g_unk0x684490;
@@ -137,12 +137,12 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 		int vertexCount = buffer->m_vertexCount;
 		int triangleCount = buffer->m_triangleCount;
 
-		if (g_unk0x684490.FUN_00502c90(vertexCount)) {
+		if (g_unk0x684490.Overflow(vertexCount)) {
 			GetApp()->VTable0x88("visualisation vertex buffer full");
 			return;
 		}
 
-		if (g_unk0x6844b0.FUN_00502cc0(triangleCount)) {
+		if (g_unk0x6844b0.Overflow(triangleCount)) {
 			GetApp()->VTable0x88("visualisation triangle buffer full");
 			return;
 		}
@@ -157,7 +157,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8830
-void FUN_004e8830()
+void vizReset()
 {
 	if (vizEnabled()) {
 		FUN_004e8b80(1);

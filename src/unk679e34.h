@@ -18,6 +18,6 @@ void FUN_004b9830(cCollisionObject* p_body);
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
 cUnk0x4fa8f0* FUN_004b98b0(int p_source);
 void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d);
-// FUN_004b9900: ciCollisionSystem::FUN_004b9900 (collision.h)
+// ChangeShell: ciCollisionSystem::ChangeShell (collision.h)
 
 #endif // UNK679E34_H

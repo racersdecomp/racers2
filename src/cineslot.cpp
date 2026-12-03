@@ -91,7 +91,7 @@ typedef float (cCinematicOperator::*tCineFov)(float);
 // GLOBAL: LEGORACERS2 0x5324e0
 const tCineInit g_cineInitTable[10] = { &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030,
 	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c920, &cCinematicOperator::FUN_0045c990, &cCinematicOperator::FUN_00479030,
-	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c9e0, &cCinematicOperator::FUN_00479030 };
+	&cCinematicOperator::FUN_00479030, &cCinematicOperator::InitShotPathObject, &cCinematicOperator::FUN_00479030 };
 // GLOBAL: LEGORACERS2 0x532508
 const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::FUN_0045d270, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
 	&cCinematicOperator::UpdateShotFixedPath, &cCinematicOperator::UpdateShotObjectStatic, &cCinematicOperator::UpdateShotObjectObject, &cCinematicOperator::UpdateShotObjectPath,
@@ -138,11 +138,11 @@ void cCinematicOperator::FUN_0045c990()
 }
 
 // FUNCTION: LEGORACERS2 0x45c9e0
-void cCinematicOperator::FUN_0045c9e0()
+void cCinematicOperator::InitShotPathObject()
 {
-	if (m_entry.m_unk0x50->VTable0x54()) {
+	if (m_entry.m_unk0x50->HasTrackSpline()) {
 		m_unk0xf8 = m_entry.m_unk0x50->FUN_0045b660(m_entry.m_unk0x34->VTable0x14());
-		m_unk0xfc = m_entry.m_unk0x48->FUN_0045dc60();
+		m_unk0xfc = m_entry.m_unk0x48->GetLength();
 		m_unk0xf4 = m_unk0xf8 = m_unk0xfc * m_unk0xf8;
 	}
 }
@@ -151,8 +151,8 @@ void cCinematicOperator::FUN_0045c9e0()
 void cCinematicOperator::InitializeShot()
 {
 	(this->*g_cineInitTable[m_entry.m_unk0x00])();
-	m_unk0x14 = FUN_0045d460(m_entry.m_unk0x34);
-	m_unk0x18 = FUN_0045d460(m_entry.m_unk0x14);
+	m_unk0x14 = GetBoundingRadius(m_entry.m_unk0x34);
+	m_unk0x18 = GetBoundingRadius(m_entry.m_unk0x14);
 	float halfTime = m_entry.m_unk0x54 * 0.5f;
 	m_unk0x78 = 0;
 	m_unk0x90 = 1;
@@ -160,11 +160,11 @@ void cCinematicOperator::InitializeShot()
 	m_unk0x88 = 1.0f / halfTime;
 	m_unk0x7c = 1.0f / m_entry.m_unk0x54;
 	m_unk0x80 = 1.0f / m_entry.m_unk0x58;
-	FUN_0045d5c0();
+	InitializeCamTargetPosition();
 }
 
 // FUNCTION: LEGORACERS2 0x45cab0
-int cCinematicOperator::FUN_0045cab0(float p_dt)
+int cCinematicOperator::UpdateShot(float p_dt)
 {
 	p_dt = p_dt * m_unk0x8c;
 	return (this->*g_cineUpdateTable[m_entry.m_unk0x00])(p_dt);
@@ -178,7 +178,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 		m_unk0x90 = 0;
 		object->FUN_inline_Sub()->VTable0x40();
 		object->m_unk0x348 = 2;
-		g_unk0x5544bc->FUN_0043dc30();
+		g_unk0x5544bc->ListenerHasCutToNewPosition();
 	}
 	m_unk0x04->FUN_004ba9f0();
 	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(&m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
@@ -369,7 +369,7 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 		UpdateCamTargetPosition(p_dt);
 		Vector pos;
 		GetObjectBoundCameraPosition(&pos, p_dt);
-		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && FUN_0045da90(&pos)) {
+		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && ObjectStaticRayCast(&pos)) {
 			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
 			m_entry.m_unk0x18 = 8;
 			m_unk0x90 = 1;
@@ -421,7 +421,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
-	if (m_entry.m_unk0x50->VTable0x54() != 0) {
+	if (m_entry.m_unk0x50->HasTrackSpline() != 0) {
 		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
 		float param = (m_unk0xf4 - m_unk0xf8) * p_dt;
 		param = param + param + m_unk0xf8;
@@ -452,7 +452,7 @@ int cCinematicOperator::UpdateShotPathPath(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d460
-float cCinematicOperator::FUN_0045d460(cCineTarget* p_target)
+float cCinematicOperator::GetBoundingRadius(cCineTarget* p_target)
 {
 	if (p_target != 0) {
 		return p_target->m_unk0x04->m_unk0x50;
@@ -506,7 +506,7 @@ static inline int FUN_inline_CineMoving(const Vector& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x45d5c0
-void cCinematicOperator::FUN_0045d5c0()
+void cCinematicOperator::InitializeCamTargetPosition()
 {
 	if (m_entry.m_unk0x34 != 0) {
 		m_unk0xa0 = *m_entry.m_unk0x34->VTable0x14();
@@ -613,7 +613,7 @@ struct sCineHit {
 };
 
 // FUNCTION: LEGORACERS2 0x45da90
-int cCinematicOperator::FUN_0045da90(const Vector* p_pos)
+int cCinematicOperator::ObjectStaticRayCast(const Vector* p_pos)
 {
 	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;

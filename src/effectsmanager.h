@@ -202,7 +202,7 @@ public:
 	cExplosionManager();                              // 0x4731f0
 	void ReinitialiseElements(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
 	void Initialise(); // after the manager's init
-	int FUN_00473bf0();  // update
+	int Update();  // update
 	void FUN_00473c60(); // draw
 	void Shutdown(); // shut down
 	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0

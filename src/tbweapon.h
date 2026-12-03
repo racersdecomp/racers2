@@ -190,9 +190,9 @@ public:
 	void Render();            // slot 12: 0x48fbf0 queue for drawing
 	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw
 	// FUNCTION: LEGORACERS2 0x48e510
-	virtual int VTable0x50() { return sizeof(cWeaponThunderBall); }
+	virtual int GetObjectSize() { return sizeof(cWeaponThunderBall); }
 	// FUNCTION: LEGORACERS2 0x48e520
-	virtual float VTable0x54() { return m_ThunderBuildTime + m_ThunderFireTime; }
+	virtual float GetVersionNumber() { return m_ThunderBuildTime + m_ThunderFireTime; }
 
 	static const float m_ThunderBuildTime; // PS2 names
 	static const float m_ThunderFireTime;
@@ -209,7 +209,7 @@ public:
 	virtual void UseWeapon();      // 0x48f0d0
 	virtual void DeactivateWeapon();      // 0x48f190
 
-	int FUN_0048f710(int p_state, int p_value);
+	int RadiusCollisionCheck(int p_state, int p_value);
 	void GenerateVertices(float p_radius, int p_mode);
 
 	int m_unk0x194;               // 0x194

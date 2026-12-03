@@ -109,7 +109,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
-void cMiniFigSelect::FUN_0042c670(sHudIconEntry* p_entry)
+void cMiniFigSelect::AddMiniFig(sHudIconEntry* p_entry)
 {
 	m_entries[m_count] = *p_entry;
 	m_count = m_count + 1;
@@ -250,7 +250,7 @@ void cMiniFigSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42ca10
-int cMiniFigSelect::FUN_0042ca10(sHudIconEntry* p_out)
+int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry* p_out)
 {
 	*p_out = m_entries[m_current];
 	return m_current;

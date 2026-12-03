@@ -48,7 +48,7 @@ cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4472f0
-int cLegoNormalRacer::VTable0x50()
+int cLegoNormalRacer::GetObjectSize()
 {
 	return 0x208;
 }
@@ -179,11 +179,11 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
 				if (p_time != 0.0f) {
 					Vector dir;
-					m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
+					m_unk0x1f4->FUN_inline_Fig()->TellMiniFigAboutCarHit(&dir);
 					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
 					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
-					FUN_0044a160(0.2f);
+					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
 					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);
@@ -209,7 +209,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		}
 		if (m_unk0x204) {
 			Matrix m;
-			m.FUN_004a4d30(VTable0x58());
+			m.FUN_004a4d30(GetOrientation());
 			Vector aim;
 			aim.m_x = 0.0f;
 			aim.m_y = -0.39f;
@@ -221,7 +221,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			aim.FUN_004a4e00(m);
 			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
-			Vector* base = VTable0x54();
+			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
@@ -254,7 +254,7 @@ void cLegoNormalRacer::SetModeOnFoot()
 // FUNCTION: LEGORACERS2 0x447990
 void cLegoNormalRacer::SetModeDriving()
 {
-	m_unk0x1f8->FUN_00444580(1.0f);
+	m_unk0x1f8->RepairChassis(1.0f);
 	m_unk0x1f8->EnableCar();
 	m_unk0x1f4->ChangeMiniFigMode(1);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f8);
@@ -311,14 +311,14 @@ static inline void SetCarFlag(cUnk0x1f8Obj* p_car, unsigned int p_mask, int p_on
 }
 
 // FUNCTION: LEGORACERS2 0x447b20
-void cLegoNormalRacer::VTable0x74(int p_on)
+void cLegoNormalRacer::StopPlayerMoving(int p_on)
 {
 	SetCarFlag(m_unk0x1f8, 2, p_on);
 	SetCarFlag(m_unk0x1f8, 4, p_on);
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
-void cLegoNormalRacer::VTable0x78()
+void cLegoNormalRacer::KillPlayerMotion()
 {
 	m_unk0x1f8->DamageChassis(g_unk0x5790d0 * 4.0f);
 }
@@ -360,7 +360,7 @@ void cLegoNormalRacer::FUN_00447c50(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c60
-void cLegoNormalRacer::FUN_00447c60(float p_a)
+void cLegoNormalRacer::DoWheelie(float p_a)
 {
 	m_unk0x1fc = p_a + m_unk0x1fc;
 }

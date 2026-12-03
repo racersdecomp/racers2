@@ -41,7 +41,7 @@ const char* g_unk0x54978c = "LR2.cfg";
 // FUNCTION: LEGORACERS2 0x49a610
 cLegoRacer2Application::cLegoRacer2Application()
 {
-	VTable0x00();
+	LoadConfigFile();
 }
 
 // SYNTHETIC: LEGORACERS2 0x49a6b0
@@ -57,13 +57,13 @@ cApplication* GetApp()
 // 0x49a7a0: compiler-generated destructor thunk for GameApp, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x49a7b0
-int cLegoRacer2Application::VTable0x50()
+int cLegoRacer2Application::memGetMaxMallocs()
 {
 	return 0x6d60;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7c0
-int cLegoRacer2Application::VTable0x64()
+int cLegoRacer2Application::GetMaxcObjects()
 {
 	return 1500;
 }
@@ -75,7 +75,7 @@ const char* cLegoRacer2Application::GetName()
 }
 
 // FUNCTION: LEGORACERS2 0x49a7e0
-int cLegoRacer2Application::VTable0x4c()
+int cLegoRacer2Application::memGetHeapSize()
 {
 	return 0x1900000;
 }
@@ -258,7 +258,7 @@ static char s_tag[MAX_PATH];
 void cLegoWorld::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		int size = GetApp()->VTable0x64() * sizeof(cObject*);
+		int size = GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
@@ -524,7 +524,7 @@ void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_sa
 	m_mode = *p_mode;
 
 	if (p_save) {
-		VTable0x04();
+		SaveConfigFile();
 	}
 }
 
@@ -556,7 +556,7 @@ struct sModeInit : sDisplayMode {
 // Loads the display mode from <user directory>\<g_unk0x549788>\LR2.cfg: a 16-byte record (magic,
 // width, height, bits per pixel). Defaults to 640x480x16 when the file is missing or invalid.
 // FUNCTION: LEGORACERS2 0x49b5d0
-void cLegoRacer2Application::VTable0x00()
+void cLegoRacer2Application::LoadConfigFile()
 {
 	m_mode = sModeInit(640, 480, 16);
 
@@ -589,7 +589,7 @@ void cLegoRacer2Application::VTable0x00()
 
 // Saves the display mode to LR2.cfg (creating the directory first).
 // FUNCTION: LEGORACERS2 0x49b780
-void cLegoRacer2Application::VTable0x04()
+void cLegoRacer2Application::SaveConfigFile()
 {
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 

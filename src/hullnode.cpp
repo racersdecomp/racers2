@@ -14,12 +14,12 @@ int cUnk0x4fa8f0::Read(int p_base)
 		return 0;
 	}
 
-	int end = m_unk0x04.FUN_004fa930(p_base + 0x50);
+	int end = m_unk0x04.Read(p_base + 0x50);
 	return m_unk0x38.Read(end);
 }
 
 // FUNCTION: LEGORACERS2 0x4fa930
-int scShape::FUN_004fa930(int p_base)
+int scShape::Read(int p_base)
 {
 	if (m_unk0x00) {
 		m_unk0x00 = (scAABBtree*) p_base;

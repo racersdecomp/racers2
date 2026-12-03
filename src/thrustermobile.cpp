@@ -86,11 +86,11 @@ void cThrusterMobile::InitialiseObject()
 		GetEffectPosition(&pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
+		((cSteamPoint*) m_unk0x184)->AttachToObject((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		GetEffectPosition(&pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
+		((cSteamPoint*) m_unk0x188)->AttachToObject((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		if (GetEffectPosition(&pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
 			unsigned char* engine = (unsigned char*) &m_unk0x194;
@@ -142,7 +142,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 		cTextureObject* texture = g_renderer->VTable0x114(id);
 		sFileName file(texture->m_name);
 		String24 base;
-		file.FUN_004a2420(&base);
+		file.GetSmallerName(&base);
 		if (strcmp(p_name, base.m_name) == 0) {
 			cVertexBufferView* verts = mesh->m_unk0x0c;
 			int n = verts->VTable0x30();

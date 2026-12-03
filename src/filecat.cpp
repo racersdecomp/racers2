@@ -143,14 +143,14 @@ char* sFileName::GetFileExtension()
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
-void sFileName::FUN_004a23e0(const char* p_name)
+void sFileName::SetName(const char* p_name)
 {
 	memset(m_name, 0, sizeof(m_name));
 	strcpy(m_name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2420
-void sFileName::FUN_004a2420(String24* p_out)
+void sFileName::GetSmallerName(String24* p_out)
 {
 	char* name = strrchr(m_name, '\\');
 	if (!name) {

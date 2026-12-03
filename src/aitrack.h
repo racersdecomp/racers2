@@ -93,7 +93,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b6f30
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // register with the supervisor, or build the corner mesh
 	void ShutDownObject();      // unregister / free the mesh
@@ -122,10 +122,10 @@ public:
 	void InitialiseObject();      // clear the lists
 	void ShutDownObject();      // shut down every volume
 
-	void FUN_004b5510(cKillSphere* p_sphere);  // add
-	void FUN_004b5540(cKillBox* p_box);        // add
-	void FUN_004b5570(cKillSphere* p_sphere);  // remove
-	void FUN_004b5590(cKillBox* p_box);        // remove
+	void AddSphere(cKillSphere* p_sphere);  // add
+	void AddBox(cKillBox* p_box);        // add
+	void RemoveSphere(cKillSphere* p_sphere);  // remove
+	void RemoveBox(cKillBox* p_box);        // remove
 	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
@@ -222,7 +222,7 @@ public:
 	cAISection(sObjectDesc* p_desc); // 0x4b5680
 
 	// FUNCTION: LEGORACERS2 0x4b56d0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // copy the description, register with the supervisor
 
@@ -252,7 +252,7 @@ public:
 	virtual ~cAIQuad();           // 0x4b5a50 (deleting destructor 0x4b5860)
 
 	// FUNCTION: LEGORACERS2 0x4b5850
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();      // development builds: build the model
 	void ShutDownObject();      // development builds: release it
@@ -295,10 +295,10 @@ public:
 	int VTable0x18(float p_time) { return 0; } // 0x4047a0
 
 	// FUNCTION: LEGORACERS2 0x4b6050
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void InitialiseObject();                                       // 0x4b6060: copy the description, clear the tables
-	void FUN_004b60c0(cAISection* p_section);                  // register a section
+	void RegisterAISection(cAISection* p_section);                  // register a section
 	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
 	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
 	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
@@ -344,7 +344,7 @@ public:
 		return new cAISupervisor(p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-	int VTable0x08() { return 3; } // 0x4ba110 (shared)
+	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
 	// FUNCTION: LEGORACERS2 0x4b6cb0
 	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
 	{

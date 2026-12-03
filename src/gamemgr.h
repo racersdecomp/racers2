@@ -374,7 +374,7 @@ public:
 void RequestExitGame();
 // Instance: stubs_g6.h (inline, cCinematicDirector::Instance).
 void FUN_0047e3b0();
-void FUN_0045ba70();
+void Delete();
 
 // A car (the pointers at 0xf0).
 class cGmCar {

@@ -176,7 +176,7 @@ cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 void cCarAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	VTable0x50();
+	ResetObject();
 }
 
 // An object is a car when the type byte in its flags is 3.
@@ -202,7 +202,7 @@ static inline float FUN_inline_AIParam(int p_car, int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x455d80
-void cCarAIObject::VTable0x50()
+void cCarAIObject::ResetObject()
 {
 	if (FUN_inline_IsCar(m_unk0x58)) {
 		F(int, 0x324) = AT(int, m_unk0x58->m_unk0x1bc, 0x64) == 5;
@@ -336,7 +336,7 @@ int cCarAIObject::VTable0x18(float p_time)
 	if (F(int, 0x324) != 0) {
 		F(float, 0x31c) += p_time;
 		if (F(float, 0x31c) > m_unk0x320) {
-			FUN_00459460();
+			MrHatesHatesYouAll();
 		}
 	}
 	m_unk0x2d4 += p_time;
@@ -444,7 +444,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			ExaminePerception();
 		}
 		else {
-			FUN_00458d70();
+			UpdateLockedState();
 		}
 	}
 	switch (m_unk0x2c8) {
@@ -455,7 +455,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		m_unk0x2c0 = m_unk0x2c0 - p_time;
 		if (m_unk0x2c0 < 0.0f) {
 			F(float, 0x2d8) = k_unk0x53207c + 1.0f;
-			if (FUN_00458680() != 0) {
+			if (IsTrackAIIsCrapAt() != 0) {
 				IAmStuckHelpMe();
 			}
 		}
@@ -1292,7 +1292,7 @@ void cCarAIObject::IAmStuckHelpMe()
 }
 
 // FUNCTION: LEGORACERS2 0x458680
-int cCarAIObject::FUN_00458680()
+int cCarAIObject::IsTrackAIIsCrapAt()
 {
 	if (FUN_inline_AIGame()->m_unk0x08 != 6) {
 		return 0;
@@ -1486,7 +1486,7 @@ void cCarAIObject::SwitchingToAIControl()
 }
 
 // FUNCTION: LEGORACERS2 0x458d70
-void cCarAIObject::FUN_00458d70()
+void cCarAIObject::UpdateLockedState()
 {
 	int ok = 1;
 	if (m_unk0x2c8 == 1 || m_unk0x2c8 == 3) {
@@ -1518,10 +1518,10 @@ void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 			UseNemesis(big);
 			return;
 		case 2:
-			FUN_00459160(big);
+			UseShockwave(big);
 			return;
 		case 3:
-			FUN_00458fc0(big);
+			UseBloodhound(big);
 			return;
 		case 4:
 			UseCorkscrew(big);
@@ -1533,7 +1533,7 @@ void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 			UseThunderball(big);
 			return;
 		case 7:
-			FUN_00459040(big);
+			UseStealth(big);
 		}
 	}
 }
@@ -1582,7 +1582,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x458fc0
-void cCarAIObject::FUN_00458fc0(int p_flag)
+void cCarAIObject::UseBloodhound(int p_flag)
 {
 	m_unk0x5c.SetBit3(1);
 	*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
@@ -1600,7 +1600,7 @@ void cCarAIObject::UseCorkscrew(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x459040
-void cCarAIObject::FUN_00459040(int p_flag)
+void cCarAIObject::UseStealth(int p_flag)
 {
 	if (p_flag == 0) {
 		m_unk0x5c.SetBit3(1);
@@ -1645,7 +1645,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x459160
-void cCarAIObject::FUN_00459160(int p_flag)
+void cCarAIObject::UseShockwave(int p_flag)
 {
 	m_unk0x5c.SetBit3(1);
 	*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
@@ -1728,7 +1728,7 @@ void cCarAIObject::StandardProjectileUsage()
 }
 
 // FUNCTION: LEGORACERS2 0x459460
-void cCarAIObject::FUN_00459460()
+void cCarAIObject::MrHatesHatesYouAll()
 {
 	if ((char) (m_unk0x58->m_flags >> 13) == 3) {
 		sCarAIEventRecord rec;

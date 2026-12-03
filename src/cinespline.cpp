@@ -38,7 +38,7 @@ void cCinematicSpline::SetLastCPPosition()
 	pos += off;
 	*reinterpret_cast<Vector*>(reinterpret_cast<char*>(spline->m_points) + last * 0x20) = pos;
 	spline->CalculateCurveLength(last - 1, 1.0f, 0, 1);
-	spline->FUN_004d1a70();
+	spline->ReCalculateSplineLength();
 }
 
 // FUNCTION: LEGORACERS2 0x45dc40
@@ -50,7 +50,7 @@ void cCinematicSpline::SetSpline(cObject* p_spline)
 }
 
 // FUNCTION: LEGORACERS2 0x45dc60
-float cCinematicSpline::FUN_0045dc60()
+float cCinematicSpline::GetLength()
 {
 	return m_unk0x00->m_length;
 }

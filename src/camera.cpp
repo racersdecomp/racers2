@@ -268,7 +268,7 @@ int cCamera::VTable0x20()
 			case 0:
 				return LookFromObjectCentre(target);
 			case 1:
-				return FUN_004bab60(target);
+				return CameraOnPole(target);
 			case 3:
 				return FlyCamera();
 			case 2:
@@ -325,7 +325,7 @@ void cCamera::VTable0x68(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bab60
-int cCamera::FUN_004bab60(cMobilePhysics* p_target)
+int cCamera::CameraOnPole(cMobilePhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);

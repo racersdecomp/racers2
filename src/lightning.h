@@ -126,10 +126,10 @@ public:
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0; // create an index buffer
 
 	// Non-virtual renderer methods (declared on model.h's cRenderer / effectsmanager.h).
-	// create a material (0x4c0770, m1's cRenderer::FUN_004c0770)
-	int FUN_004c0770(const struct sLightningMaterial* p_desc, int p_unk)
+	// create a material (0x4c0770, m1's cRenderer::LoadMaterial)
+	int LoadMaterial(const struct sLightningMaterial* p_desc, int p_unk)
 	{
-		return ((cRenderer*) this)->FUN_004c0770((sMaterialInfo*) p_desc, p_unk);
+		return ((cRenderer*) this)->LoadMaterial((sMaterialInfo*) p_desc, p_unk);
 	}
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
@@ -149,7 +149,7 @@ public:
 	virtual void VTable0x00(int p_type, int p_a, void* p_item, int p_b) = 0; // queue an item
 };
 
-// Material description handed to the renderer's FUN_004c0770: four zeroed vectors, four 1.0 values
+// Material description handed to the renderer's LoadMaterial: four zeroed vectors, four 1.0 values
 // (diffuse white?), 0, 0 and the constant 4. 0x58 bytes.
 struct sLightningMaterial {
 	sLightningMaterial() { for (int i = 0; i < 22; i++) m_dw[i] = 0; }

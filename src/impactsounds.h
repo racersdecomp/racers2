@@ -21,10 +21,10 @@ public:
 	int VTable0x18(float p_time) { return 0; } // 0x4047a0 in the original: xor eax, eax; ret 4
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x43ca00
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void StartCollSFX(int p_index, const Vector* p_pos, float p_speed);
-	float FUN_0043cd30(float p_speed);
+	float CalculateImpactVolume(float p_speed);
 
 	int m_count;                  // 0x58
 	cSoundVoice* m_voices[0x20];  // 0x5c

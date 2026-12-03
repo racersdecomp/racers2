@@ -59,7 +59,7 @@ cCinematicDirector* cCinematicDirector::Instance()
 }
 
 // FUNCTION: LEGORACERS2 0x45ba70
-void cCinematicDirector::FUN_0045ba70()
+void cCinematicDirector::Delete()
 {
 	if (g_unk0x56f988) {
 		g_unk0x56f988->ShutDownObject();
@@ -94,7 +94,7 @@ void cCinematicDirector::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45bb60
-void cCinematicDirector::FUN_0045bb60(cCinematicCamera* p_camera)
+void cCinematicDirector::RegisterCamera(cCinematicCamera* p_camera)
 {
 	if (m_unk0x58->m_cameraCount < 0x40) {
 		m_unk0x58->m_cameras[m_unk0x58->m_cameraCount] = p_camera;
@@ -105,10 +105,10 @@ void cCinematicDirector::FUN_0045bb60(cCinematicCamera* p_camera)
 // FUNCTION: LEGORACERS2 0x45bb90
 void cCinematicDirectorImp::FUN_0045bb90()
 {
-	m_slotCount = m_unk0x000->VTable0x0c();
+	m_slotCount = m_unk0x000->GetNumViewports();
 	cCinematicOperator* slot = m_slots;
 	for (int i = 0; i < m_slotCount; i++, slot++) {
-		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->VTable0x10(i);
+		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->GetViewportCamera(i);
 		slot->m_entry = g_unk0x56fa28;
 		slot->m_unk0x00 = 0;
 	}
@@ -141,7 +141,7 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x45bca0
-void cCinematicDirector::FUN_0045bca0(int p_slot, float p_value)
+void cCinematicDirector::SetViewportReplaySpeed(int p_slot, float p_value)
 {
 	m_unk0x58->m_slots[p_slot].m_unk0x8c = p_value;
 }
@@ -163,16 +163,16 @@ int cCinematicDirector::UpdateObject(int p_arg)
 		case 1:
 			m_unk0x58->m_unk0xc14 = 0;
 			result = 1;
-			switch (m_unk0x58->m_slots[i].FUN_0045cab0(p_arg)) {
+			switch (m_unk0x58->m_slots[i].UpdateShot(p_arg)) {
 			case 1:
 				m_unk0x58->m_unk0xc14 = 1;
 			case 2:
-				m_unk0x58->FUN_0045c010(i);
+				m_unk0x58->SelectObjectBoundShot(i);
 			}
 			break;
 		case 2:
 			result = 1;
-			m_unk0x58->m_slots[i].FUN_0045cab0(p_arg);
+			m_unk0x58->m_slots[i].UpdateShot(p_arg);
 			break;
 		}
 	}
@@ -194,7 +194,7 @@ int cCinematicDirectorImp::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 // it) and is nearest to it. Stores the quantised distances of the winner (to the object / to the
 // look-ahead point) in m_unk0xc18 / m_unk0xc1c.
 // FUNCTION: LEGORACERS2 0x45bdd0
-cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
+cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 {
 	float bestDist = g_unk0x5322e8;
 	float bestAhead = g_unk0x5322e8;
@@ -261,7 +261,7 @@ void cCinematicDirectorImp::SortShotList()
 }
 
 // FUNCTION: LEGORACERS2 0x45c010
-void cCinematicDirectorImp::FUN_0045c010(int p_slot)
+void cCinematicDirectorImp::SelectObjectBoundShot(int p_slot)
 {
 	m_sortedCount = m_unk0x000->BuildShotList(p_slot, 0x10, m_entries);
 	SortShotList();
@@ -273,7 +273,7 @@ void cCinematicDirectorImp::FUN_0045c010(int p_slot)
 
 		cCinematicCamera* camera = entry->m_unk0x50;
 		if (!camera) {
-			camera = FUN_0045bdd0(entry);
+			camera = FindCameraForShot(entry);
 		}
 		if (camera) {
 			entry->m_unk0x50 = camera;

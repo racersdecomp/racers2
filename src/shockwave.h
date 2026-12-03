@@ -66,7 +66,7 @@ public:
 	virtual void VTable0x90(int p_a, const float* p_uv);  // set texture coordinates
 };
 
-// Material description handed to the renderer's FUN_004c0770 (0x60 bytes; the fields the ring
+// Material description handed to the renderer's LoadMaterial (0x60 bytes; the fields the ring
 // sets are the only ones known).
 struct sShockMaterial {
 	float m_unk0x00[12]; // 0x00
@@ -161,9 +161,9 @@ public:
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650
 	// FUNCTION: LEGORACERS2 0x489b40
-	virtual int VTable0x50() { return sizeof(cWeaponShockwave); }
+	virtual int GetObjectSize() { return sizeof(cWeaponShockwave); }
 	// FUNCTION: LEGORACERS2 0x489b50
-	virtual float VTable0x54()
+	virtual float GetVersionNumber()
 	{
 		float r = m_ShockFireTime;
 		r += m_ShockBuildTime;
@@ -173,7 +173,7 @@ public:
 	virtual void UseWeapon();     // 0x48a260
 	virtual void DeactivateWeapon();     // 0x48a2b0
 
-	void FUN_0048a730();           // tell the other karts
+	void ShockThemCars();           // tell the other karts
 	float CalculateRingColour(float p_a); // ring colour for a radius (does not use this)
 
 	// The phase lengths (PS2 class statics, .rodata, in this order).

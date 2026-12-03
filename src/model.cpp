@@ -268,7 +268,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7900
-int sModelCacheEntry::FUN_004a7900(const char* p_name)
+int sModelCacheEntry::IsModelSame(const char* p_name)
 {
 	if (!GetApp()->VTable0x14()) {
 		return stricmp(p_name, m_name) == 0;
@@ -306,7 +306,7 @@ cModel* cModelCache::GetLoadedModelPointer(const char* p_name)
 			return 0;
 		}
 
-		if (m_entries[i].FUN_004a7900(p_name)) {
+		if (m_entries[i].IsModelSame(p_name)) {
 			return m_entries[i].m_model;
 		}
 	}
@@ -390,7 +390,7 @@ cModel::~cModel()
 
 	if (m_groups) {
 		for (int i = m_numGroups - 1; i >= 0; i--) {
-			m_groups[i].FUN_004a7c60();
+			m_groups[i].Delete();
 		}
 
 		delete m_groups;
@@ -405,7 +405,7 @@ cModel::~cModel()
 }
 
 // FUNCTION: LEGORACERS2 0x4a7c60
-void sModelGroup::FUN_004a7c60()
+void sModelGroup::Delete()
 {
 	if (m_meshes) {
 		delete[] m_meshes;
@@ -470,7 +470,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 		return 0;
 	}
 
-	FUN_inline_Renderer()->FUN_004c14f0(1);
+	FUN_inline_Renderer()->SetDelayedTextureLoading(1);
 	model->ReadModel(p_name, &file, p_unique, p_unk);
 
 	int regenerate = 0;
@@ -552,8 +552,8 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	file.Size();
-	FUN_inline_Renderer()->FUN_004c14f0(0);
-	model->FUN_004a9020();
+	FUN_inline_Renderer()->SetDelayedTextureLoading(0);
+	model->FinaliseRenderGroups();
 
 	if (regenerate) {
 		MyPrintf("Regenerate Collision for Model %s.", p_name);
@@ -794,7 +794,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	file->FUN_004a2290(&numMaterials, 4, 1);
 	m_resources.Initialise(numBitmaps, numMaterials);
 	for (i = 0; i < numBitmaps; i++) {
-		m_resources.FUN_004a9810(i, indices[i]);
+		m_resources.SetTexture(i, indices[i]);
 	}
 
 	cMemorySystem::GetMemorySys()->Free(indices);
@@ -811,8 +811,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&params, 0x1c, 1);
 			material.Convert(params);
 		}
-		int id = g_renderer->FUN_004c0770(&material, 1);
-		m_resources.FUN_004a9830(i, id);
+		int id = g_renderer->LoadMaterial(&material, 1);
+		m_resources.SetMaterial(i, id);
 	}
 
 	// Old-format files default the geometry tag. The tag test ends before the streamed-geometry test (two ifs, fx44): c2
@@ -1045,7 +1045,7 @@ sModelGroup::sModelGroup() : m_numMeshes(0), m_unk0x0c(0), m_meshes(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9020
-void cModel::FUN_004a9020()
+void cModel::FinaliseRenderGroups()
 {
 	for (int i = 0; i < m_numGroups; i++) {
 		cRenderGroup* mesh = m_groups[i].m_meshes;
@@ -1119,7 +1119,7 @@ static inline cVertexBufferView* FUN_inline_NewVertexBufferLike(cVertexBufferVie
 }
 
 // FUNCTION: LEGORACERS2 0x4a9300
-cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const Vector& p_offset)
+cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset)
 {
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
@@ -1175,7 +1175,7 @@ cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 	offset.m_x = 0.0f;
 	offset.m_y = 0.0f;
 	offset.m_z = 0.0f;
-	return FUN_004a9300(p_other, offset);
+	return CopyWithOffset(p_other, offset);
 }
 
 // FUNCTION: LEGORACERS2 0x4a95b0
@@ -1282,13 +1282,13 @@ int cModelResources::GetMaterial(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9810
-void cModelResources::FUN_004a9810(int p_index, int p_id)
+void cModelResources::SetTexture(int p_index, int p_id)
 {
 	m_ids[p_index] = (short) p_id;
 }
 
 // FUNCTION: LEGORACERS2 0x4a9830
-void cModelResources::FUN_004a9830(int p_index, int p_id)
+void cModelResources::SetMaterial(int p_index, int p_id)
 {
 	m_ids[NumTextureIndices + p_index] = (short) p_id;
 }

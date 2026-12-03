@@ -26,7 +26,7 @@ void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4037e0
-cModel* cLegoBrickObject::FUN_004037e0()
+cModel* cLegoBrickObject::GetModelPointer()
 {
 	return m_unk0x48->m_unk0x08;
 }

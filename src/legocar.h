@@ -69,7 +69,7 @@ public:
 	int CanHaveShield() { return ((cLegoRacer*) this)->CanHaveShield(); }
 	void TriggerShield(float p_a) { ((cLegoRacer*) this)->TriggerShield(p_a); }
 	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); } // controller input
-	void FUN_00447c60(float p_time);
+	void DoWheelie(float p_time);
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
@@ -244,7 +244,7 @@ public:
 	void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void PutWheelsBackOn(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
-	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
+	void PlayDetatchBrickSound(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
 	void SpeedBoost(float p_a);
 	void GetBackWheelPos(Vector* p_out);
 	void GetBackWheelOffset(Vector* p_out);
@@ -253,13 +253,13 @@ public:
 	void DisableCar();
 	void EnableCar();
 	void SndCalcBestWheelSpeed();
-	void FUN_00444310();
-	void FUN_00445160();
+	void SndCalcBestWheelSlip();
+	void StopSounds();
 	float GetSurfaceGrip();
 	void FUN_00444530(float p_a);
 	void RepairTheCarTotally();
 	void NotifyPitFix(float p_a);
-	void FUN_00444580(float p_a);
+	void RepairChassis(float p_a);
 	void FixCar(float p_a);
 	void DamageCar(float p_a);
 	void PinkEffectRepair();

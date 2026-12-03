@@ -21,7 +21,7 @@ public:
 	void HighlightActiveChars(int p_on);                                                        // highlight the selected key
 	void HighlightUnderString(int p_on);                                                        // highlight the cursor
 	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys
-	wchar_t* FUN_00425460();                                                            // the name once done
+	wchar_t* GetName();                                                            // the name once done
 	void GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cursor);                  // key under the pointer
 
 	virtual void FindMenuItemBounds();                                              // 0x425610: bounds

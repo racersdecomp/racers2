@@ -33,7 +33,7 @@ public:
 
 	void FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time); // follow the spline
 	void SetDistOffsetReal(float p_a);
-	void FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
+	void StartMotion(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
 	void StopMotion();
 
 	String24 m_name;               // 0x58

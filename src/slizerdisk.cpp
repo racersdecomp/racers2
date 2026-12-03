@@ -178,7 +178,7 @@ void cWeaponSlizer::ActivateWeapon(int p_a)
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
 	InitTrailParticles();
-	FUN_0048c9f0();
+	InitTrailPolys();
 }
 
 // FUNCTION: LEGORACERS2 0x48bae0
@@ -603,7 +603,7 @@ void cWeaponSlizer::InitTrailParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x48c9f0
-void cWeaponSlizer::FUN_0048c9f0()
+void cWeaponSlizer::InitTrailPolys()
 {
 	for (int i = 0; i < 0x40; i++) {
 		m_unk0x2a4[i].m_unk0x34 = 0;
@@ -734,10 +734,10 @@ sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc("SL_EXPLODE", "game data\\soun
 void cWeaponSlizer::LoadSounds()
 {
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
-	sm->VTable0x34((sSoundDesc*) &g_unk0x576228, this, 0);
-	sm->VTable0x34((sSoundDesc*) &g_unk0x576370, this, 0);
-	sm->VTable0x34((sSoundDesc*) &g_unk0x5760f8, this, 0);
-	sm->VTable0x34((sSoundDesc*) &g_unk0x576580, this, 0);
+	sm->SfxAddSound((sSoundDesc*) &g_unk0x576228, this, 0);
+	sm->SfxAddSound((sSoundDesc*) &g_unk0x576370, this, 0);
+	sm->SfxAddSound((sSoundDesc*) &g_unk0x5760f8, this, 0);
+	sm->SfxAddSound((sSoundDesc*) &g_unk0x576580, this, 0);
 	m_unk0x2cac = sm->VTable0x44(this, &String24("SL_FLY"));
 	m_unk0x2cb0 = sm->VTable0x44(this, &String24("SL_BOUNCE"));
 	m_unk0x2ca8 = sm->VTable0x44(this, &String24("SL_FIRE"));

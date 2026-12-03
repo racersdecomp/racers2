@@ -357,15 +357,15 @@ void cStartLightsManager::LoadStartSounds()
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
 		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
 		static sSoundDesc EffectGo(nameGo, FilenameGo, m_name, 0);
-		sound->VTable0x34(&Effect321, this, 0);
-		sound->VTable0x34(&EffectGo, this, 0);
+		sound->SfxAddSound(&Effect321, this, 0);
+		sound->SfxAddSound(&EffectGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);
 		m_unk0xa4 = sound->VTable0x44(this, &nameGo);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40fb70
-void cStartLightsManager::FUN_0040fb70()
+void cStartLightsManager::RemoveStartSounds()
 {
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
 
@@ -587,7 +587,7 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x410280
-float cStartLightsManager::FUN_00410280()
+float cStartLightsManager::CalcCurrPossStartLinePower()
 {
 	if (m_unk0x98 == -1) {
 		return -1.0f;
@@ -678,7 +678,7 @@ int cStartOfRace::VTable0x18(float p_time)
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 			player->VTable0x7c(0);
-			player->VTable0x74(1);
+			player->StopPlayerMoving(1);
 		}
 
 		m_lights->Begin(0);
@@ -742,7 +742,7 @@ int cStartOfRace::VTable0x18(float p_time)
 			float* boostTime = (float*) ((char*) player + 0x124);
 			if (*boostTime == 0.0f) {
 				if (player->GetControlData(0)->m_flags & 1) {
-					*boostTime = m_lights->FUN_00410280();
+					*boostTime = m_lights->CalcCurrPossStartLinePower();
 				}
 			}
 			else {
@@ -802,7 +802,7 @@ int cStartOfRace::GetStartOfRaceScript()
 	char buf[16];
 
 	if (FUN_004b4a60("/script")) {
-		FUN_004b4a80("/script", buf, 0xf);
+		GetForceFeedbackDevice("/script", buf, 0xf);
 		return (int) FUN_0047f990(buf);
 	}
 

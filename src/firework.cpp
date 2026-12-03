@@ -62,11 +62,11 @@ void cFireWork::Initialise()
 	static sInitSoundEffect SFXExplode2(String24("NON C OBJECT"), explode2Name, SFXFile4);
 	static sInitSoundEffect SFXCrackle(String24("NON C OBJECT"), crackleName, SFXFile5);
 
-	sm->VTable0x34((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &SFXExplode1, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &SFXExplode2, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &SFXCrackle, (cObject*) this, 0);
+	sm->SfxAddSound((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
+	sm->SfxAddSound((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
+	sm->SfxAddSound((sSoundDesc*) &SFXExplode1, (cObject*) this, 0);
+	sm->SfxAddSound((sSoundDesc*) &SFXExplode2, (cObject*) this, 0);
+	sm->SfxAddSound((sSoundDesc*) &SFXCrackle, (cObject*) this, 0);
 
 	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
 	m_voices[0]->VTable0x18(1.0f, 1.0f);
@@ -534,7 +534,7 @@ void cFireWork::RenderDirectly(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
-void cFireWork::FUN_004759a0(Vector* p_pos)
+void cFireWork::GetParticles(Vector* p_pos)
 {
 	m_state = 0;
 	m_pos = *p_pos;
@@ -627,7 +627,7 @@ void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 	for (int i = 0; i < 4; i++, p++) {
 		if ((*p)->m_state == 0) {
 			(*p)->m_delay = p_delay;
-			(*p)->FUN_004759a0(p_pos);
+			(*p)->GetParticles(p_pos);
 			return;
 		}
 	}

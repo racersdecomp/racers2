@@ -35,17 +35,17 @@ public:
 	float m_size;          // 0x0c
 	float m_invCellSize;   // 0x10 cells per unit
 	int m_cells;           // 0x14 cells per side
-	int m_shift;           // 0x18 log2 of m_cells (FUN_004f90e0)
+	int m_shift;           // 0x18 log2 of m_cells (FindPowerOfTwo)
 	scNodeBuffer* m_pool;     // 0x1c
 	sGridCell* m_cellArr;  // 0x20
 };
 
-int FUN_00508970(int p_x, int p_z);
+int ProcessRayVoxel(int p_x, int p_z);
 
 // SIZE 0x4c
 class cMobilePhysics;
 struct sContact {
-	void FUN_004b96f0(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
+	void SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
 	Vector m_unk0x00;            // 0x00
 	Vector m_unk0x0c;            // 0x0c
 	Vector m_unk0x18;            // 0x18
@@ -81,7 +81,7 @@ public:
 };
 
 extern scCollisionManager* pCollisionManager;
-int FUN_004f90e0(int p_n);
+int FindPowerOfTwo(int p_n);
 void FUN_004f8da0(
 	float p_x0,
 	float p_z0,

@@ -87,7 +87,7 @@ cObject::~cObject()
 		}
 	}
 
-	cObjectList::GetpObjList()->FUN_004a3350(this);
+	cObjectList::GetpObjList()->RemoveObjectFromList(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2f10
@@ -156,7 +156,7 @@ void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
 	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && p_parent->m_unk0x54) {
-		m_unk0x54->FUN_004a6bb0(p_parent->m_unk0x54, p_flag);
+		m_unk0x54->LinkToParentPhysics(p_parent->m_unk0x54, p_flag);
 	}
 
 	m_parent = p_parent;
@@ -222,7 +222,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 		}
 	}
 	else if (!p_capacity) {
-		p_capacity = GetApp()->VTable0x64();
+		p_capacity = GetApp()->GetMaxcObjects();
 	}
 
 	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");
@@ -287,7 +287,7 @@ void cObjectList::AddObjectToList(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3350
-void cObjectList::FUN_004a3350(cObject* p_object)
+void cObjectList::RemoveObjectFromList(cObject* p_object)
 {
 	unsigned int i;
 	for (i = 0; i < g_objectCount; i++) {
@@ -340,7 +340,7 @@ void cObjectList::EnsureHeirarchyOrder()
 }
 
 // FUNCTION: LEGORACERS2 0x4a34a0
-void cObjectList::FUN_004a34a0()
+void cObjectList::ValidatePhysicalAndCollidables()
 {
 	g_physicalCount = 0;
 	g_collidableCount = 0;
@@ -500,7 +500,7 @@ void cGameLoopTimeController::ResetTimer(int p_a)
 	m_lastUsec = 0;
 	m_lastSec = 0;
 	gpTimer()->VTable0x14();
-	gpControlInterface->FUN_004b7c70(p_a);
+	gpControlInterface->Restart(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840
@@ -608,10 +608,10 @@ void AppMainLoop()
 		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
-			list->FUN_004a34a0();
+			list->ValidatePhysicalAndCollidables();
 		}
 
-		list->FUN_004e6a00();
+		list->StoreOldPQ();
 		list->MoveAllObjects(time);
 		TimeBar_Stop(handle);
 
@@ -632,7 +632,7 @@ void AppMainLoop()
 	gPauseMode.UpdatePauseMode();
 
 	if (g_objectListsValid != 1) {
-		list->FUN_004a34a0();
+		list->ValidatePhysicalAndCollidables();
 	}
 
 	list->RenderAllObjects(dt);

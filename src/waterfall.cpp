@@ -469,7 +469,7 @@ void cWaterFall::UpdateModel()
 
 // Finds the segment of the path at the given distance from its start and the fraction along it.
 // FUNCTION: LEGORACERS2 0x4cf1f0
-void cWaterFall::FUN_004cf1f0(float p_distance, int* p_segment, float* p_fraction)
+void cWaterFall::GetEdgePosition(float p_distance, int* p_segment, float* p_fraction)
 {
 	if (p_distance < 0.0f) {
 		p_distance = 0.0f;
@@ -531,7 +531,7 @@ void cWaterFall::CreateWaterSplashes()
 			node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
-				FUN_004cf1f0(position, &segment, &fraction);
+				GetEdgePosition(position, &segment, &fraction);
 				pos = m_points[segment + 1].m_pos;
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
@@ -572,7 +572,7 @@ void cWaterFall::CreateWaterSplashes()
 			cParticle* node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
-				FUN_004cf1f0(position, &segment, &fraction);
+				GetEdgePosition(position, &segment, &fraction);
 				pos = m_points[segment + 1].m_pos;
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
@@ -1089,7 +1089,7 @@ void cSteamPoint::VTable0x34(int p_a)
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const Vector* p_offset)
+void cSteamPoint::AttachToObject(cUnk0x54* p_object, const Vector* p_offset)
 {
 	m_attached = p_object;
 	m_desc.m_offset = *p_offset;

@@ -130,7 +130,7 @@ void cWeaponThunderBall::InitialiseObject()
 		material.m_emissive = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_unk0x48 = 2;
-		m_material = g_renderer->FUN_004c0770(&material, 0);
+		m_material = g_renderer->LoadMaterial(&material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
@@ -179,9 +179,9 @@ void cWeaponThunderBall::InitialiseObject()
 		static sInitSoundEffect fireDesc(m_name, fireName, fireFile);
 		static sInitSoundEffect dropDesc(m_name, dropName, dropFile);
 		static sInitSoundEffect chargeDesc(m_name, chargeName, chargeFile);
-		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &dropDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &fireDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &dropDesc, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &chargeDesc, this, 0);
 		m_fire = sm->VTable0x44(this, &fireName);
 		m_fire->VTable0x18(1.0f, 1.0f);
 		m_fire->VTable0x1c(1.0f);
@@ -359,7 +359,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			DeactivateWeapon();
 		}
 		m_fade = 1.0f - m_radius * 0.02f;
-		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
+		RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		return r;
 	case 2: {
 		Vector vel;
@@ -390,7 +390,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
 			body->UpdateVelAndw();
-			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
+			hit = RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge; // match-only: loaded before the test
 		if (m_time < 2.0f) {
@@ -432,7 +432,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48f710
-int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
+int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 {
 	int result = 0;
 	int count = gpRaceData->m_count;

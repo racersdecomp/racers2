@@ -147,7 +147,7 @@ scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector* p_center, fl
 	m_origin = *p_center;
 	m_origin.m_x -= p_halfSize;
 	m_origin.m_z -= p_halfSize;
-	m_shift = FUN_004f90e0(p_cells);
+	m_shift = FindPowerOfTwo(p_cells);
 	m_pool = p_pool;
 	m_cellArr = new sGridCell[m_cells * m_cells];
 }
@@ -240,7 +240,7 @@ int scPartitionerStatic::FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_fro
 		m_size,
 		m_cells,
 		m_cells,
-		FUN_00508970
+		ProcessRayVoxel
 	);
 
 	return g_unk0x6fd7c00a;
@@ -258,7 +258,7 @@ inline cCollisionObject** FUN_inline_FindBody(cCollisionObject** p_begin, cColli
 }
 
 // FUNCTION: LEGORACERS2 0x508970
-int FUN_00508970(int p_x, int p_z)
+int ProcessRayVoxel(int p_x, int p_z)
 {
 	for (scNodePtr* node = g_unk0x6fdfd00v->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
 		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
@@ -328,7 +328,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	rel->m_pos.m_y = placementB->m_pos.m_y - placementA->m_pos.m_y;
 	rel->m_pos.m_z = placementB->m_pos.m_z - placementA->m_pos.m_z;
 	rel->m_pos.TransposedMatMul(placementA->m_rot);
-	rel->m_rot.FUN_004a4f00(placementA->m_rot, placementB->m_rot);
+	rel->m_rot.GetMatMulTransposedFirst(placementA->m_rot, placementB->m_rot);
 
 	int first = m_count;
 	scShape* shapeA = &m_a->m_model->m_unk0x04;

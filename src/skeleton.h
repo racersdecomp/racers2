@@ -14,7 +14,7 @@ class cUnk0x284 {
 public:
 	// = cRenderSkin (model.h, engine)
 	void ProcessBlendVertices() { ((cRenderSkin*) this)->ProcessBlendVertices(); }
-	void FUN_004e82b0() { ((cRenderSkin*) this)->FUN_004e82b0(); }
+	void UpdateModel() { ((cRenderSkin*) this)->UpdateModel(); }
 
 	int m_unk0x00;
 	int m_unk0x04;
@@ -48,7 +48,7 @@ class cSkeleton;
 // classes by the linker).
 struct cBone {
 	cBone(); // the shared empty constructor 0x409190 (skeleton.cpp)
-	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
+	void Initialise(const short* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 
 	cSkeleton* m_owner;   // 0x00
@@ -93,7 +93,7 @@ public:
 	void PreRenderFunc();
 	int VTable0x40(); // 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
 
-	void FUN_004c1e10(int p_on);
+	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
 	void SetExternalForce(const Vector* p_vec);
 	void FUN_004c2770(float p_angle);
@@ -138,7 +138,7 @@ public:
 class cRegisterSkeleton : public cObjectFactory {
 public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x08() { return 1; }
+	int GetVersionNum() { return 1; }
 	cRegisterSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4c2d90

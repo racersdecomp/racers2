@@ -437,7 +437,7 @@ void cLightning::InitialiseObject()
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
 	m_unk0x20b4 = 1;
-	m_unk0x20a8 = ((cRenderer*) gpRenderer)->FUN_004c0770(&material, 0);
+	m_unk0x20a8 = ((cRenderer*) gpRenderer)->LoadMaterial(&material, 0);
 	m_unk0x20ac = ((cLightningRenderer*) gpRenderer)
 					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
 	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)

@@ -30,9 +30,9 @@ extern const float g_unk0x533728;
 #include <math.h>
 #include <string.h>
 #include "bgra.h"
-inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0(); }
+inline void cPickupItem::SelectWeapon() { ((cLegoWeapon*) this)->SelectWeapon(); }
 inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
-inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
+inline void cPickupWeaponUser::PlayPickupSound() { ((cWeaponPickup*) this)->PlayPickupSound(); }
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
 // (float globals). The jmp thunks in front of them are compiler generated.
@@ -154,7 +154,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
-			((cPickupWeaponUser*) data[1])->FUN_00489850();
+			((cPickupWeaponUser*) data[1])->PlayPickupSound();
 			((cPickupWeaponUser*) data[1])->SetStatus(3);
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
@@ -163,7 +163,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 		cPickupItem* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
 			if (item->m_state == 2) {
-				item->FUN_004814f0();
+				item->SelectWeapon();
 			} else if (item->m_state == 3) {
 				item->VTable0x5c();
 			}
@@ -172,7 +172,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x4900a0
-void cWeaponsManager::FUN_004900a0(int p_a)
+void cWeaponsManager::RegisterPickup(int p_a)
 {
 	if (m_unk0x394 < 0x40) {
 		m_unk0x398[m_unk0x394] = p_a;
@@ -197,7 +197,7 @@ int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
 		return 0;
 	}
 
-	FUN_004906a0(p_racer, p_type);
+	WeaponInstantAllocator(p_racer, p_type);
 	return 1;
 }
 
@@ -223,7 +223,7 @@ cPickupItem* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490170
-void cWeaponsManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::WeaponIsActive(cPickupItem* p_item, cObject* p_racer)
 {
 	m_pairs[m_pairCount].m_owner = p_racer;
 	m_pairs[m_pairCount].m_item = p_item;
@@ -231,7 +231,7 @@ void cWeaponsManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
-void cWeaponsManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsInactive(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -253,7 +253,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x490210
-void cWeaponsManager::FUN_00490210(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsStolen(cPickupItem* p_item, int p_unused)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -264,7 +264,7 @@ void cWeaponsManager::FUN_00490210(cPickupItem* p_item, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x490250
-void cWeaponsManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -373,7 +373,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 {
 	float weights[7];
 	cPickupItem* found;
-	FUN_004906f0(weights, (sPickupRacer*) p_racer);
+	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
 	cRandom* random = GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
@@ -419,7 +419,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4906a0
-void cWeaponsManager::FUN_004906a0(cObject* p_racer, int p_type)
+void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cPickupItem* item = m_items[i];
@@ -431,7 +431,7 @@ void cWeaponsManager::FUN_004906a0(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4906f0
-void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
+void cWeaponsManager::FindProbabilitySpread(float* p_out, sPickupRacer* p_racer)
 {
 	int i;
 	// The pointer loop has two value-numbering temps more than `p_out[i]`, which puts `p_out + 12` at
@@ -540,7 +540,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 1;
-	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x08 = g_renderer->LoadMaterial(&material, 0);
 	m_unk0x58 = g_renderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = g_renderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new cRenderGroup;
@@ -605,7 +605,7 @@ void cWeaponPickupBandRenderer::Initialise()
 
 	FUN_inline_Renderer()->VTable0x48(m_unk0x54);
 	material.m_unk0x48 = 2;
-	m_unk0x70 = FUN_inline_Renderer()->FUN_004c0770(&material, 0);
+	m_unk0x70 = FUN_inline_Renderer()->LoadMaterial(&material, 0);
 	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
 	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
 	FUN_inline_Renderer()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
@@ -667,7 +667,7 @@ int cWeaponPickupBandRenderer::Update()
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
 // FUNCTION: LEGORACERS2 0x491040
-void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
+void cWeaponPickupBandRenderer::RenderDirectly(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
@@ -711,7 +711,7 @@ void cBonusPickupRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.5f;
 	material.m_unk0x48 = 2;
-	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x04 = g_renderer->LoadMaterial(&material, 0);
 	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
 	g_renderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
@@ -789,7 +789,7 @@ struct sPickupFxColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x491650
-void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
+void cBonusPickupRenderer::RenderDirectly(cObject* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float intensity = 1.0f - fade;

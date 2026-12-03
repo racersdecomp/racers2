@@ -7,7 +7,7 @@
 // thunk) / 0x4cdd60: the compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cdd70
-void cMaterialPoint::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static)
+void cMaterialPoint::InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_static)
 {
 	if (!p_attach) {
 		m_body = 0;
@@ -30,7 +30,7 @@ void cMaterialPoint::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_stat
 void cMaterialPoint::Initialise(const sUnk0x4cdd70Attach* p_attach)
 {
 	if (p_attach) {
-		FUN_004cdd70(p_attach, 0);
+		InitialiseWR(p_attach, 0);
 		if (m_static) {
 			m_local.FUN_004a4e00(*m_body->VTable0x18());
 			m_local += *m_body->VTable0x14();
@@ -131,7 +131,7 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
 	Vector offset = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
 	Matrix skew;
-	skew.FUN_004a5080(offset);
+	skew.CreateSkewSymTransSquared(offset);
 	p_out->GetMatMul(body->m_unk0xd8, skew);
 
 	float invMass = body->m_unk0x124;

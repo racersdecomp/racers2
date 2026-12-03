@@ -14,7 +14,7 @@ const float c_fadeDefaultTime = 0.75f;
 // FUNCTION: LEGORACERS2 0x478be0
 void cEffectScreenFades::FUN_00478be0()
 {
-	FUN_00478d00();
+	ReturnOverlay();
 }
 
 // FUNCTION: LEGORACERS2 0x478bf0
@@ -38,7 +38,7 @@ void cEffectScreenFades::GetOverlay()
 }
 
 // FUNCTION: LEGORACERS2 0x478d00
-void cEffectScreenFades::FUN_00478d00()
+void cEffectScreenFades::ReturnOverlay()
 {
 	if (m_sprite) {
 		m_sprite->Free();
@@ -78,7 +78,7 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 {
 	switch (p_mode) {
 	case 0:
-		FUN_00478d00();
+		ReturnOverlay();
 		m_mode = 0;
 		return;
 	case 1:

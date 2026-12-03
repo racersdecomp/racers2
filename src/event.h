@@ -42,9 +42,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}
+	virtual void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x0c(float p_scale) {}
+	virtual void Stretch(float p_scale) {}
 
 	int m_type;        // 0x04
 	float m_time;      // 0x08
@@ -69,8 +69,8 @@ public:
 	cCinematicEvent(sEventDesc* p_desc);
 	void Execute();
 	void Initialise();
-	void VTable0x08();
-	void VTable0x0c(float p_scale);
+	void Shutdown();
+	void Stretch(float p_scale);
 
 	cUnk0x54* MakePhysics(cObject* p_object);
 	cEventBuffer* MakePath(int p_a);
@@ -101,7 +101,7 @@ class cAnimationEvent : public cEvent {
 public:
 	cAnimationEvent(sEventDesc* p_desc);
 	void Execute();
-	void VTable0x0c(float p_scale);
+	void Stretch(float p_scale);
 
 	cEventActor* m_unk0x10; // 0x10
 	String24 m_name;         // 0x14
@@ -115,7 +115,7 @@ class cExpressionEvent : public cEvent {
 public:
 	cExpressionEvent(sEventDesc* p_desc);
 	void Execute();
-	void VTable0x0c(float p_scale);
+	void Stretch(float p_scale);
 
 	cEventActor* m_unk0x10; // 0x10
 	int m_unk0x14;          // 0x14
@@ -199,7 +199,7 @@ class cMobileMotionEvent : public cEvent {
 public:
 	cMobileMotionEvent(sEventDesc* p_desc);
 	void Execute();
-	void VTable0x0c(float p_scale);
+	void Stretch(float p_scale);
 
 	int m_unk0x10;   // 0x10
 	int m_unk0x14;   // 0x14

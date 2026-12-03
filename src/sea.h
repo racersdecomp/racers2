@@ -106,7 +106,7 @@ struct sSeaCorners {
 	Vector m_points[8];
 };
 
-// Description FUN_004c0770 of the renderer takes to create the water material: all zero except a
+// Description LoadMaterial of the renderer takes to create the water material: all zero except a
 // flag. 0x58 bytes on the stack.
 // A D3DCOLORVALUE built in place (the original assigns each colour from a temporary).
 struct sSeaColourValue {
@@ -153,7 +153,7 @@ public:
 	virtual void Render();           // 0x4fe440 queue for drawing
 	virtual void VTable0x34(int p_a);      // 0x4fe480 draw
 
-	void FUN_004fe600();                   // flush the batch
+	void FlushVertexBatch();                   // flush the batch
 	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch
 	void CreateRequiredGrids();                   // find the cells
 
@@ -200,7 +200,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ff880
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSea(p_desc); }
 	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
-	virtual int VTable0x08() { return 2; }                                                              // 0x49a730
+	virtual int GetVersionNum() { return 2; }                                                              // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4ff8b0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 	{

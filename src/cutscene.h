@@ -100,9 +100,9 @@ public:
 	cUnk0x4d6b00(sObjectDesc* p_desc);
 	// = cSplineLinker (splinelinker.h, engine)
 	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void FUN_004d7270(int p_a, int p_b, int p_c, float p_d)
+	void StartMotion(int p_a, int p_b, int p_c, float p_d)
 	{
-		((cSplineLinker*) this)->FUN_004d7270((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
+		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
 	}
 	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
 };
@@ -154,8 +154,8 @@ public:
 	void FreezePlayer(int p_a) { ((cUnk0xe0*) this)->FreezePlayer(p_a); }
 	void SetModeDriving(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
 	void SetModeStanding(); // likewise
-	void FUN_0044a4c0(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
-	void FUN_0044a4e0(); // likewise
+	void BeginCutScene(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
+	void EndCutScene(); // likewise
 	void SetIgnoreControllerInputs(int p_a) { ((cUnk0xe0*) this)->SetIgnoreControllerInputs(p_a); }
 
 	int m_unk0x58;        // 0x58 player index
@@ -193,7 +193,7 @@ public:
 	void Start();
 	void End();
 	void UpdateActors(float p_time);
-	void FUN_0047fe40(int p_slot);
+	void StartSound(int p_slot);
 	void ProcessFastForward(float* p_time);
 	void SetSpeed(float p_speed);
 	void EnterYesNoState();
@@ -202,7 +202,7 @@ public:
 	cObject* GetActorSkeleton(int p_i);
 	int IsRunning();
 	unsigned int FUN_004801e0();
-	int FUN_00480200();
+	int HasValidTriggerObject();
 	void PushEvents(float p_after, float p_delta);
 	void StretchEvents(float p_from, float p_to, float p_new);
 	int FindEventWithTime(float p_time);

@@ -73,9 +73,9 @@ public:
 		return 1;
 	}
 	// FUNCTION: LEGORACERS2 0x4c1820
-	virtual int VTable0x50() { return sizeof(cLapTimer); }
+	virtual int GetObjectSize() { return sizeof(cLapTimer); }
 
-	int FUN_004c1930(); // end of lap: record it, returns nonzero for a new best
+	int NewLap(); // end of lap: record it, returns nonzero for a new best
 
 	void FUN_inline_Reset() // the checkpoint supervisor's restart
 	{
@@ -109,10 +109,10 @@ public:
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	void ShutDownObject();           // vtable+0x1c: destroy the timers
 	// FUNCTION: LEGORACERS2 0x4c1a50
-	virtual int VTable0x50() { return sizeof(cLapTimerManager); }
+	virtual int GetObjectSize() { return sizeof(cLapTimerManager); }
 
 	cLapTimer* GetLapTimer(int p_maxLaps, int p_maxBest); // get a free timer
-	void FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
+	void RequestLapTimesMemStore(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
 
 	cLapTimer* m_timers[8]; // 0x58
 	float* m_pool;          // 0x78

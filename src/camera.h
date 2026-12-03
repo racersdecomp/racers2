@@ -268,7 +268,7 @@ public:
 	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
 	int LookFromObjectCentre(cMobilePhysics* p_target);
-	int FUN_004bab60(cMobilePhysics* p_target);
+	int CameraOnPole(cMobilePhysics* p_target);
 	int CameraBackAbove(cMobilePhysics* p_target);
 	int FlyCamera();
 	int PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target);

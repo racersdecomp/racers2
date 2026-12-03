@@ -41,7 +41,7 @@ public:
 	virtual void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
 	virtual void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
 	virtual void ClearAll() = 0;
-	virtual float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon) = 0;
+	virtual float RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon) = 0;
 
 	int m_unk0x04; // 0x04
 };
@@ -53,20 +53,20 @@ public:
 	void ClearAll();
 	void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c);
-	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
+	cUnk0x4fa8f0* FixUpPointersInternal(cUnk0x4fa8f0* p_buffer);
 	cCollisionObject* AddInternal(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
 	int DeleteInternal(cCollisionObject** p_body);                  // delete
 	void DisableObjectInternal(cCollisionObject* p_body);
-	void FUN_004f4e00(cCollisionObject* p_body);
+	void EnableObjectInternal(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
 	int FindCollision(scCollisionManager** p_out);
 	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
 	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
-	float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
+	float RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
 	void GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
 
-	int* FUN_004b9900(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
+	int* ChangeShell(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
 	int FUN_004047a0(sUnk0x4f4eb0* p_object); // shared "return 0" function in the game code
 };
 

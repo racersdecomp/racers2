@@ -41,7 +41,7 @@ public:
 
 	cGoldenBrick(sObjectDesc* p_desc); // 0x43b4e0, out of line (called from the factory)
 
-	// Slot 4 of the cObject vtable (0x43b550): clears the render flags (FUN_00439b50) or, when the
+	// Slot 4 of the cObject vtable (0x43b550): clears the render flags (SwitchVisOnOff) or, when the
 	// brick is still in the world, builds the model instance, the shard models, the rotations and
 	// the particle slots. Ends with cGeneralStatic::InitialiseObject.
 	void InitialiseObject();
@@ -73,7 +73,7 @@ public:
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
 	void RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model);
-	// FUN_00439b50 (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
+	// SwitchVisOnOff (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
 	int m_state;                 // 0xb4
 	float m_fade;                // 0xb8 1 = fully shown

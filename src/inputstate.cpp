@@ -40,13 +40,13 @@ void cSecondaryControls::Initialise()
 	int device;
 
 	if (gpInputSystem->VTable0x10(0, tJoystick)) {
-		FUN_0042b1e0(0);
+		SetControllerActive(0);
 	}
 	if (gpInputSystem->VTable0x10(1, tJoystick)) {
-		FUN_0042b1e0(1);
+		SetControllerActive(1);
 	}
 	if (gpInputSystem->VTable0x10(0, tKeyboard)) {
-		FUN_0042b1e0(2);
+		SetControllerActive(2);
 	}
 
 	for (device = 0; device < 4; device++) {
@@ -133,7 +133,7 @@ void cSecondaryControls::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x42b1e0
-cSecondaryControls& cSecondaryControls::FUN_0042b1e0(int p_device)
+cSecondaryControls& cSecondaryControls::SetControllerActive(int p_device)
 {
 	m_enabled |= 1 << p_device;
 	return *this;
@@ -209,7 +209,7 @@ unsigned int cSecondaryControls::ReadButtons()
 }
 
 // FUNCTION: LEGORACERS2 0x42b370
-int cSecondaryControls::FUN_0042b370(eDeviceType p_set)
+int cSecondaryControls::GetPauseButton(eDeviceType p_set)
 {
 	const int* table = g_inputKeysB;
 	int n = 6;

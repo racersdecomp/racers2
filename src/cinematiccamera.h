@@ -18,7 +18,7 @@ public:
 	Vector* GetPoint(float p_t);
 	void SetLastCPPosition();
 	void SetSpline(cObject* p_spline);
-	float FUN_0045dc60();
+	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, void* p_unk);
 
 	cUnk0x4d1d90* m_unk0x00; // 0x00
@@ -52,11 +52,11 @@ public:
 	virtual void ShutDownObject();
 	virtual int CanFilmPosition(const Vector* p_pos); // in range and in front of the camera
 	// FUNCTION: LEGORACERS2 0x45b3c0
-	virtual int VTable0x54() { return m_unk0x80 != 0; }
+	virtual int HasTrackSpline() { return m_unk0x80 != 0; }
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
-	void FUN_0045b5d0(cUnk0x45b5d0Obj* p_target);
+	void SetTrackSpline(cUnk0x45b5d0Obj* p_target);
 	float FUN_0045b660(const Vector* p_pos);
 
 	Vector m_unk0x58;           // 0x58
@@ -86,7 +86,7 @@ public:
 	cCinematicNullCamera();
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int CanFilmPosition(const Vector* p_pos) { return 1; } // 0x49a640
-	virtual int VTable0x54() { return 0; }                    // 0x403910
+	virtual int HasTrackSpline() { return 0; }                    // 0x403910
 };
 
 #endif // CINEMATICCAMERA_H

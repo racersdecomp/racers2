@@ -151,7 +151,7 @@ void cWaterCourse::InitialiseObject()
 	m_frame = 0;
 
 	m_segments = new cWaterCourseGrid[count];
-	m_material = ((cRenderer*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
+	m_material = ((cRenderer*) gpRenderer)->LoadMaterial(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
@@ -528,9 +528,9 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 	// The counter starts after the two stores, and the binomial is one local divided in place (not one expression):
 	// both decide the frame (the counter's float copy below the locals, the binomial in a dead parameter's slot).
 	for (int i = 0; i < n + 1; i++) {
-		float binomial = FUN_0050d860(n);
-		binomial /= FUN_0050d860(i);
-		binomial /= FUN_0050d860(n - i);
+		float binomial = Factorial(n);
+		binomial /= Factorial(i);
+		binomial /= Factorial(n - i);
 		float weight = binomial * (float) pow(p_t, i);
 		weight *= (float) pow(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.

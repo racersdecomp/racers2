@@ -285,7 +285,7 @@ void cMenuBox::Update(float p_time)
 		return;
 	}
 	if (kind == tMenuBoxModeMenu) {
-		page = FUN_00418fd0(&m_NextMenuBoxType, &m_NextTabActive);
+		page = GetNextMenuType(&m_NextMenuBoxType, &m_NextTabActive);
 		if (page != m_unk0x64 && g_unk0x5544a8->m_unk0x1a4 != 0) {
 			m_unk0x64 = page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
@@ -650,7 +650,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 }
 
 // FUNCTION: LEGORACERS2 0x418fd0
-int cMenuBox::FUN_00418fd0(int* p_style, int* p_extra)
+int cMenuBox::GetNextMenuType(int* p_style, int* p_extra)
 {
 	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
 	int page = menu->m_target;
@@ -720,7 +720,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			}
 			if (menu->m_unk0x1dc != 0) {
 				hasExtra = 1;
-				menu->FUN_004230d0((float*) &extraMin, (float*) &extraMax);
+				menu->GetMenuBounds((float*) &extraMin, (float*) &extraMax);
 			}
 			*p_dim = menu->m_unk0x1ec;
 			break;

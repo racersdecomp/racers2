@@ -222,7 +222,7 @@ void cSplineLinker::SetDistOffsetReal(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7270
-void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_speed)
+void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_speed)
 {
 	if (p_flag) {
 		m_unk0x9c = 4;

@@ -13,9 +13,9 @@
 class cCircularThing {
 public:
 	cCircularThing();                     // 0x4122d0
-	void FUN_00412300();            // reset the state (not the sprites)
+	void Initialise();            // reset the state (not the sprites)
 	void ShutDown();            // free the sprites and the circular menu graphics
-	void FUN_00412390();            // load the circular menu graphics
+	void Begin();            // load the circular menu graphics
 	void End();            // like ShutDown
 	void GrabOverlays(int p_fade);  // create the sprites of one set (1: the fading copy, 0: the main set + centre)
 	void ReturnOverlays(int p_centre, int p_main, int p_fade);  // free the sprites of the given sets

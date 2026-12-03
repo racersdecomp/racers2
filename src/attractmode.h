@@ -35,11 +35,11 @@ public:
 
 	int StateCountdown(float p_dt);  // state 1: count down the timer
 	int StateActive(float p_dt);  // state 2: show or hide the prompt
-	int FUN_00406cd0(int p_a);  // state 3 (a folded `return 1`; the front-end calls it with an int)
+	int StateMenu(int p_a);  // state 3 (a folded `return 1`; the front-end calls it with an int)
 	void StartDemoRace();           // start the next demo
 	void Sleep();           // go to state 0
 	void StartTimer();           // go to state 1
-	void FUN_00406dc0();           // restart the timer
+	void ResetTimer();           // restart the timer
 
 	int m_state;        // 0x58
 	int m_demoIndex;    // 0x5c next entry of the demo table, 0 - 4

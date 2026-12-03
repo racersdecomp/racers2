@@ -35,7 +35,7 @@ void sUnk0x44cb90::FUN_0044cb90()
 }
 
 // FUNCTION: LEGORACERS2 0x44cbe0
-void sUnk0x44cbe0::FUN_0044cbe0()
+void sUnk0x44cbe0::Update()
 {
 	if (m_owner->m_unk0xf4 == 100) {
 		m_owner->m_flags |= 4;

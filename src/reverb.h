@@ -94,7 +94,7 @@ class cReverbAreaManager : public cObject {
 public:
 	cReverbAreaManager(sObjectDesc* p_desc);
 
-	void FUN_0043d750();
+	void Reset();
 	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);
 	int IsOutsideAllAreas(cObject* p_listener);
 	int FUN_0043d870(int p_index, Vector p_pos);
@@ -104,7 +104,7 @@ public:
 	void EnterPauseMode();
 	void FUN_0043dbc0();
 	void CameraHasJumped(int p_index, const Vector* p_pos);
-	void FUN_0043dc30();
+	void ListenerHasCutToNewPosition();
 	cReverbArea* GetReverbArea(const Vector* p_pos);
 
 	int m_numAreas;               // 0x58
@@ -152,12 +152,12 @@ public:
 
 inline cReverbArea::~cReverbArea()
 {
-	g_unk0x5544bc->FUN_0043d750();
+	g_unk0x5544bc->Reset();
 }
 
 inline cReverbGateway::~cReverbGateway()
 {
-	g_unk0x5544bc->FUN_0043d750();
+	g_unk0x5544bc->Reset();
 }
 
 // The body is split into two inline members (match-only shapes, cmp8): the original calls the Vector operators
@@ -252,6 +252,6 @@ public:
 };
 
 // Current reverb effect (the manager's, else the default); called by the sound manager.
-int FUN_0043dcd0();
+int GetReverbType();
 
 #endif // REVERB_H

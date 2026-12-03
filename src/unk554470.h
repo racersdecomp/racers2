@@ -13,8 +13,8 @@ class cNetSound;          // gamenet.h
 class cUnk0x554470 {
 public:
 	int FUN_inline_GetState() { return m_unk0x58; }
-	int FUN_00427e90(); // cSecondaryManager methods (gameflow.h; inline in cutscene.cpp)
-	int FUN_00427ea0();
+	int IsYesNoSubMenuActive(); // cSecondaryManager methods (gameflow.h; inline in cutscene.cpp)
+	int GetLastYesNoSubMenuResult();
 	void SetRaceData() { FUN_inline_Hud()->SetRaceData(); } // (bonusgame.cpp)
 	void StartYesNoSubMenu(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f) { FUN_inline_Hud()->StartYesNoSubMenu((int) p_a, p_b, p_c, p_d, p_e, p_f); }
 

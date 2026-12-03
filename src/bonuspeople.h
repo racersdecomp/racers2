@@ -30,7 +30,7 @@ public:
 	void MakeThePassengerSitDown();
 	void MakeThePassengerStandUpAgain();
 	void PutThePassengerByTheStopSign();
-	void FUN_00499280();
+	void RemoveMinifigAndUpdateScore();
 	void PingThePassengerOutOfTheTaxi();
 
 	cBonusPerson* m_unk0x15c[16];   // 0x15c: drop-off targets

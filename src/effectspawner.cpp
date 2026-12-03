@@ -281,7 +281,7 @@ void cExplosionManager::Initialise()
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
-			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
+			sm->SfxAddSound((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
 			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
 			FUN_inline_SetVoice(item->m_sound, 0x180);
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
@@ -315,7 +315,7 @@ void cExplosionManager::Initialise()
 		if (cur < end) {
 			sFxActive* last = end - 1;
 			do {
-				// The pool is read before the item store, as in FUN_00473bf0 (fx38: 84.99 -> 85.32).
+				// The pool is read before the item store, as in Update (fx38: 84.99 -> 85.32).
 				pool = cur->m_pool;
 				cur->m_item->m_unk0x04 = 0;
 				pool->m_used--;
@@ -334,7 +334,7 @@ void cExplosionManager::Initialise()
 // inline constructors the compiler emits here: see fxclients.h.)
 
 // FUNCTION: LEGORACERS2 0x473bf0
-int cExplosionManager::FUN_00473bf0()
+int cExplosionManager::Update()
 {
 	sFxActive* cur = m_unk0x00;
 	sFxActive* end = cur + m_unk0x08;

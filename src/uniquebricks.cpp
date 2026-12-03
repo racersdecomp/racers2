@@ -43,7 +43,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	do {
 		done = FUN_00404450(&cursor, end, &info, 0);
 		if (info.m_name.m_name[0]) {
-			FUN_004047b0(&info);
+			AddName(&info);
 		}
 	} while (!done);
 
@@ -237,7 +237,7 @@ int cLegoUniqueBlocks::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4047b0
-void cLegoUniqueBlocks::FUN_004047b0(sBrickInfo* p_info)
+void cLegoUniqueBlocks::AddName(sBrickInfo* p_info)
 {
 	int i = m_count;
 	m_bricks[i].m_unk0x00 = 0;
@@ -262,7 +262,7 @@ sFileName* cLegoUniqueBlocks::GetName(int p_id, int* p_category)
 }
 
 // FUNCTION: LEGORACERS2 0x404870
-int cLegoUniqueBlocks::FUN_00404870(const char* p_name)
+int cLegoUniqueBlocks::GetUniqueIDFromName(const char* p_name)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (!strcmp(m_bricks[i].m_name.m_name, p_name)) {

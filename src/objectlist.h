@@ -92,7 +92,7 @@ public:
 	void CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d);
 	void DeleteRenderObject();
 	int IsVisible();  // objectrender.cpp: visibility test, also sets the fade
-	void FUN_00439b50(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
+	void SwitchVisOnOff(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
@@ -122,9 +122,9 @@ public:
 
 	void ReallocList(unsigned int p_capacity);
 	void AddObjectToList(cObject* p_object);
-	void FUN_004a3350(cObject* p_object);
+	void RemoveObjectFromList(cObject* p_object);
 	void EnsureHeirarchyOrder();
-	void FUN_004a34a0();
+	void ValidatePhysicalAndCollidables();
 	void InitialiseAllObjects();
 	void ReInitialiseAllObjects();
 	void UpdateAllObjects(float p_time);
@@ -133,7 +133,7 @@ public:
 
 	void MoveAllObjects(float p_time);
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
-	void FUN_004e6a00();
+	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void FUN_004e7ae0(int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp

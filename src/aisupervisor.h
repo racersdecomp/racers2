@@ -172,7 +172,7 @@ struct sAIReplayEntry {
 class cRacerGhostCar {
 public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
-	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
+	void ResetGhostCar(sAIReplayTarget* p_object);  // restart
 	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
 	void GenerateGhostDataForFrame();                           // record one frame
 	void GhostLapChecker(int p_save);                 // finish recording
@@ -207,7 +207,7 @@ public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
 	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); }
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
-	void FUN_0044cbe0() { ((sUnk0x44cbe0*) this)->FUN_0044cbe0(); }
+	void Update() { ((sUnk0x44cbe0*) this)->Update(); }
 
 	float m_unk0x00;
 	float m_unk0x04;
@@ -236,7 +236,7 @@ struct sAIShieldDesc {
 // The renderer at 0x549dfc as the shield code uses it.
 class cAIRenderer {
 public:
-	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->FUN_004c0770(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
+	int LoadMaterial(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->LoadMaterial(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
 	int LoadTexture(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
 	{
 		return ((cRenderer*) this)->LoadTexture(p_path, p_a, p_b, p_c, p_d);
@@ -350,21 +350,21 @@ public:
 	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
 	virtual void ProcessMessage(const String24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
-	virtual int VTable0x50();                      // 0x4487a0: size
+	virtual int GetObjectSize();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
-	virtual Vector* VTable0x54() { return &m_unk0x14c; }
+	virtual Vector* GetPosition() { return &m_unk0x14c; }
 	// rotation
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
-	virtual Quaternion* VTable0x58() { return &m_unk0x158; }
+	virtual Quaternion* GetOrientation() { return &m_unk0x158; }
 	virtual void SetPosition(Vector* p_pos, int p_flag) = 0;
 	virtual void SetOrientation(Quaternion* p_rot, int p_flag) = 0;
 	virtual void RepairRacer() = 0;
 	virtual void HitThePits(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
 	virtual void TurboBoost(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
 	virtual void SetDefaultMode() = 0;
-	virtual void VTable0x74(int p_flag) = 0;
-	virtual void VTable0x78() = 0;
+	virtual void StopPlayerMoving(int p_flag) = 0;
+	virtual void KillPlayerMotion() = 0;
 	virtual void VTable0x7c(int p_flag) = 0;
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c) = 0;
 
@@ -376,10 +376,10 @@ public:
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
 	void StartSequenceInitiated();
-	void FUN_0044a160(float p_time);
-	void FUN_0044a1b0(float p_time);
-	void FUN_0044a4c0();
-	void FUN_0044a4e0();
+	void UpdateRage(float p_time);
+	void CheckRage(float p_time);
+	void BeginCutScene();
+	void EndCutScene();
 	sAIInput* GetControlData(int p_flag);
 	sAIAnalog* GetEdgeControlData(int p_flag);
 	void SetIgnoreControllerInputs(int p_flag);
@@ -388,8 +388,8 @@ public:
 	void FUN_0044abd0(int p_index);
 	void SetForcedTexture(sAIVoiceRecord* p_record);
 	void SetForcedMaterial(int p_value);
-	void FUN_0044ad10();
-	void FUN_0044ad30();
+	void ResetForcedTexture();
+	void ResetForcedMaterial();
 	void InitialiseShield();
 	void ShutdownShield();
 	void UpdateShield();
@@ -488,7 +488,7 @@ public:
 	virtual void InitialiseObject();                   // 0x445f40
 	virtual int VTable0x18(float p_time);          // 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
-	virtual int VTable0x50();                      // 0x445f30
+	virtual int GetObjectSize();                      // 0x445f30
 	virtual void SetPosition(Vector* p_pos, int p_flag); // 0x446640
 	virtual void SetOrientation(Quaternion* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -499,14 +499,14 @@ public:
 	virtual void TurboBoost(float) {}
 	virtual void SetDefaultMode();                     // 0x4463b0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x74(int) {}
+	virtual void StopPlayerMoving(int) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x78() {}
+	virtual void KillPlayerMotion() {}
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
 
 	void ChangeMechMode(int p_mode);
-	void FUN_00446410();
+	void InitModeStanding();
 	void ModeStanding(float p_time);
 	void FUN_004464c0();
 	void ModeRunning(float p_time);

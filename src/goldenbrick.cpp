@@ -93,7 +93,7 @@ int cGoldenBrick::VTable0x50()
 void cGoldenBrick::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		if (((cStoryManager*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
+		if (((cStoryManager*) g_unk0x554484)->RegisterGoldenBrick((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
 			m_inst = new cRenderObject(this, g_unk0x553888);
@@ -129,7 +129,7 @@ void cGoldenBrick::InitialiseObject()
 			}
 		}
 		else {
-			FUN_00439b50(0);
+			SwitchVisOnOff(0);
 		}
 
 		m_spawnTimer = 0.0f;
@@ -176,7 +176,7 @@ void cGoldenBrick::ShutDownObject()
 	}
 
 	if (g_unk0x554484) {
-		((cStoryManager*) g_unk0x554484)->FUN_00411230((cSaveTracked*) this);
+		((cStoryManager*) g_unk0x554484)->UnregisterGoldenBrick((cSaveTracked*) this);
 	}
 }
 
@@ -266,7 +266,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 			if (m_fade > 1.0f) {
 				m_state = 0;
 				m_fade = 1.0f;
-				FUN_00439b50(0);
+				SwitchVisOnOff(0);
 				return 0;
 			}
 			break;
@@ -413,7 +413,7 @@ int cGoldenBrick::VTable0x34(sContact* p_contact)
 void cGoldenBrick::FUN_0043c140(int p_collected)
 {
 	if (p_collected != 0) {
-		FUN_00439b50(1);
+		SwitchVisOnOff(1);
 		m_state = 2;
 		m_fade = 1.0f;
 	}

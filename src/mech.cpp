@@ -47,7 +47,7 @@ cLegoMechRacer::cLegoMechRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x445f30
-int cLegoMechRacer::VTable0x50()
+int cLegoMechRacer::GetObjectSize()
 {
 	return sizeof(*this);
 }
@@ -177,7 +177,7 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 {
 	switch (p_mode) {
 	case 6:
-		FUN_00446410();
+		InitModeStanding();
 		break;
 	case 7:
 		FUN_004464c0();
@@ -191,14 +191,14 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 // FUNCTION: LEGORACERS2 0x4463b0
 void cLegoMechRacer::SetDefaultMode()
 {
-	Quaternion rot = *VTable0x58();
+	Quaternion rot = *GetOrientation();
 	m_unk0x1f4->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
-	FUN_00446410();
+	InitModeStanding();
 }
 
 // FUNCTION: LEGORACERS2 0x446410
-void cLegoMechRacer::FUN_00446410()
+void cLegoMechRacer::InitModeStanding()
 {
 	m_unk0xdc = 6;
 }
@@ -345,12 +345,12 @@ void cLegoMechRacer::SetupFootsteps()
 	static sSoundDesc BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sSoundDesc BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
 	static sSoundDesc BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	sound->VTable0x34(&BlueSound1, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound2, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound3, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound4, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound5, m_unk0x1f4, 0);
-	sound->VTable0x34(&BlueSound6, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound1, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound2, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound3, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound4, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound5, m_unk0x1f4, 0);
+	sound->SfxAddSound(&BlueSound6, m_unk0x1f4, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &String24("Thud"));
 	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &String24("Piston"));
 	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel"));

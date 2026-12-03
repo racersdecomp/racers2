@@ -488,6 +488,10 @@ def rename_family(t, files, fam, tok, new):
     n = 0
     for p, text in list(files.items()):
         if not p.endswith(('.h', '.cpp')):
+            mg = re.compile(r'\?%s@(%s)@@' % (tok, '|'.join(map(re.escape, fam))))
+            if mg.search(text):
+                files[p] = text = mg.sub(lambda m: '?%s@%s@@' % (new, m.group(1)), text)
+                n += 1
             if re.search(r'\b(%s)::%s\b' % ('|'.join(map(re.escape, fam)), tok), text):
                 nt = re.sub(r'\b(%s)::%s\b' % ('|'.join(map(re.escape, fam)), tok),
                             lambda m: m.group(1) + '::' + new, text)

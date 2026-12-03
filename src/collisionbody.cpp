@@ -80,7 +80,7 @@ void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, in
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->FUN_004d8090(
 				&m_placement,
-				m_model->m_unk0x38.FUN_004fa8b0(m_children[i]->m_unk0x88 & 0x7fffffff),
+				m_model->m_unk0x38.GetPhysics(m_children[i]->m_unk0x88 & 0x7fffffff),
 				p_c
 			);
 		}
@@ -150,7 +150,7 @@ int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, s
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
-void cCollisionObject::FUN_004d8300(int p_index, const Vector* p_pos, int p_unused)
+void cCollisionObject::UpdateBox(int p_index, const Vector* p_pos, int p_unused)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
 		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = *p_pos;

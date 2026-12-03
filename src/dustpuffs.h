@@ -27,7 +27,7 @@ public:
 		return tail - head < 0x200 ? tail : head + 0x200;
 	}
 
-	int FUN_004707b0(); // is initialised
+	int IsInitialised(); // is initialised
 	void FreeAllParticles(); // remove all puffs
 	int UpdateParticle(cParticle* p_node); // update one puff, 0 when it has expired
 	void MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)

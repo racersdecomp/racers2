@@ -212,7 +212,7 @@ static inline void FUN_inline_FlushCache(int p_index)
 	display->VTable0x124(0);
 	display->m_unk0x4c8 = 0;
 	display->m_unk0x4cc = 0;
-	display->m_caches[p_index]->VTable0x04();
+	display->m_caches[p_index]->Render();
 	if (display->m_unk0x4c8 != 0) {
 		display->VTable0x124(0xe);
 	}
@@ -337,7 +337,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				cDisplay* display = RENDER_DISPLAY;
 				for (j = 0; j < 3; j++) {
-					display->m_caches[j]->FUN_004bd710();
+					display->m_caches[j]->Clear();
 				}
 
 				for (j = 0; j < g_objectCount; j++) {
@@ -373,7 +373,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					drawn++;
 				}
 
-				if (GetApp()->VTable0x34()) {
+				if (GetApp()->DrawOverdrawMap()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -398,7 +398,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				FUN_inline_FlushCache(0);
 			}
 			else {
-				if (GetApp()->VTable0x34()) {
+				if (GetApp()->DrawOverdrawMap()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -411,7 +411,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				g_overlayManager.RenderOverlay(0);
 			}
 
-			if (GetApp()->VTable0x34()) {
+			if (GetApp()->DrawOverdrawMap()) {
 				FUN_DrawDebugBars();
 			}
 		}
@@ -444,7 +444,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	}
 
 	TimeBar_Stop(finish);
-	FUN_004e8830();
+	vizReset();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab1c0

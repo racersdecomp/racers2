@@ -118,9 +118,9 @@ public:
 	int VTable0x24();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x4819d0
-	int VTable0x50() { return sizeof(cWeaponBloodhound); }
+	int GetObjectSize() { return sizeof(cWeaponBloodhound); }
 	// FUNCTION: LEGORACERS2 0x4819e0
-	float VTable0x54() { return m_LaunchTime; }
+	float GetVersionNumber() { return m_LaunchTime; }
 
 	static const float m_LaunchTime; // PS2 name
 	void ActivateWeapon(int p_a);

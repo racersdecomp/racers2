@@ -112,7 +112,7 @@ Matrix& Matrix::GetMatMul(const Matrix& p_a, const Matrix& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4f00
-Matrix& Matrix::FUN_004a4f00(const Matrix& p_a, const Matrix& p_b)
+Matrix& Matrix::GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b)
 {
 	for (int i = 0; i < 3; i++) {
 		float a0 = p_a.m_m[0][i];
@@ -164,7 +164,7 @@ Matrix& Matrix::Transpose(const Matrix& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5080
-Matrix& Matrix::FUN_004a5080(const Vector& p_v)
+Matrix& Matrix::CreateSkewSymTransSquared(const Vector& p_v)
 {
 	float xx = p_v.m_x * p_v.m_x;
 	float yy = p_v.m_y * p_v.m_y;
@@ -196,7 +196,7 @@ Matrix& Matrix::FUN_004a5110(const Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a5150
 Matrix& Matrix::Invert(const Matrix& p_m)
 {
-	float det = p_m.FUN_004a5250();
+	float det = p_m.Determinant();
 	float inv = 0.0f;
 	if (det != 0.0f) {
 		inv = 1.0f / det;
@@ -216,7 +216,7 @@ Matrix& Matrix::Invert(const Matrix& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5250
-float Matrix::FUN_004a5250() const
+float Matrix::Determinant() const
 {
 	float det = ((m_m[1][1] * m_m[2][2]) - (m_m[1][2] * m_m[2][1])) * m_m[0][0];
 	det += ((m_m[1][2] * m_m[2][0]) - (m_m[1][0] * m_m[2][2])) * m_m[0][1];
@@ -233,7 +233,7 @@ void Matrix::CreateReorientationMatrix(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a52c0
-Matrix& Matrix::FUN_004a52c0(const Vector& p_v, const Matrix& p_m)
+Matrix& Matrix::TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m)
 {
 	const float* v = &p_v.m_x;
 	for (int i = 0; i < 3; i++) {
@@ -508,7 +508,7 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 }
 
 // FUNCTION: LEGORACERS2 0x4a5dc0
-int FUN_004a5dc0(int p_n)
+int Power2(int p_n)
 {
 	for (int i = 0; i < 32; i++) {
 		if (p_n <= 1 << i) {
@@ -519,7 +519,7 @@ int FUN_004a5dc0(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5df0
-int FUN_004a5df0(int p_n)
+int Power2Shift(int p_n)
 {
 	int i = 0;
 	if (p_n) {

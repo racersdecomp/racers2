@@ -209,7 +209,7 @@ void cAnimMaster::SetAnimBlend(float p_weight, int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c5700
-float cAnimMaster::FUN_004c5700(int p_track)
+float cAnimMaster::GetAnimBlend(int p_track)
 {
 	return m_tracks[p_track]->m_weight;
 }
@@ -236,7 +236,7 @@ void cAnimMaster::ResetAnimations()
 {
 	for (int i = 0; i < 4; i++) {
 		if (m_tracks[i]->m_anim) {
-			m_tracks[i]->FUN_004f6dc0();
+			m_tracks[i]->ResetAnim();
 		}
 	}
 
@@ -269,7 +269,7 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 	}
 
 	if (count == 1) {
-		FUN_004c58c0(p_flag, active[0]);
+		ApplyFrameToSkeleton(p_flag, active[0]);
 		return;
 	}
 
@@ -285,11 +285,11 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 		}
 	}
 
-	FUN_004c58c0(p_flag, 0);
+	ApplyFrameToSkeleton(p_flag, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4c58c0
-void cAnimMaster::FUN_004c58c0(int p_flag, cAnimPlayer* p_track)
+void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 {
 	m_owner->m_flags |= 1;
 	sAnimBone* bones = m_owner->m_bones;

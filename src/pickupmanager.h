@@ -18,7 +18,7 @@ class cWeaponsManager;
 // Weapon pickup / racer side of 0x4896e0 / 0x489850 (not decompiled).
 class cPickupWeaponUser {
 public:
-	void FUN_00489850();
+	void PlayPickupSound();
 	void SetStatus(int p_a);
 };
 
@@ -31,7 +31,7 @@ public:
 	virtual void VTable0x5c();
 	virtual void VTable0x60();
 
-	void FUN_004814f0();
+	void SelectWeapon();
 
 	char m_unk0x58[0x180 - 0x58]; // 0x58
 	int m_type;                   // 0x180 1 - 7
@@ -57,7 +57,7 @@ public:
 	virtual int Update();              // 0x490e50
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
+	virtual void RenderDirectly(cObject* p_object); // 0x491040: draw
 	virtual void Shutdown();             // 0x490dc0: shut down
 
 	// Two rings of the same shape: the band (material, texture, angle ... at 0x08) and the shell
@@ -99,7 +99,7 @@ public:
 	virtual int Update();              // 0x4914b0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void VTable0x0c(cObject* p_object); // 0x491650
+	virtual void RenderDirectly(cObject* p_object); // 0x491650
 	virtual void Shutdown();             // 0x491460
 
 	int m_unk0x04;                         // 0x04
@@ -136,21 +136,21 @@ public:
 	void ShutDownObject();
 	void ProcessMessage(const String24* p_name, void* p_data); // event handler
 	// FUNCTION: LEGORACERS2 0x48fe60
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void FUN_004900a0(int p_a);
+	void RegisterPickup(int p_a);
 	int GiveRacerAWeapon(cObject* p_racer);
 	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
 	cPickupItem* DoesRacerHaveAWeapon(cObject* p_racer);
-	void FUN_00490170(cPickupItem* p_item, cObject* p_racer);
-	void FUN_004901b0(cPickupItem* p_item, int p_unused);
-	void FUN_00490210(cPickupItem* p_item, int p_unused);
-	void FUN_00490250(cPickupItem* p_item, cObject* p_racer);
+	void WeaponIsActive(cPickupItem* p_item, cObject* p_racer);
+	void WeaponIsInactive(cPickupItem* p_item, int p_unused);
+	void WeaponIsStolen(cPickupItem* p_item, int p_unused);
+	void GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer);
 	void CreateAllWeaponsForThisGame();
 	void FUN_00490570();
 	int WeaponBlackBoxAllocator(cObject* p_racer);
-	void FUN_004906a0(cObject* p_racer, int p_type);
-	void FUN_004906f0(float* p_out, sPickupRacer* p_racer);
+	void WeaponInstantAllocator(cObject* p_racer, int p_type);
+	void FindProbabilitySpread(float* p_out, sPickupRacer* p_racer);
 	void DeActivateAllWeapons();
 	void RenderPickupBand(cObject* p_object);
 	void RenderBonusPickup(cObject* p_object);

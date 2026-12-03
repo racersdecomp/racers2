@@ -14,15 +14,15 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
-inline int cUnk0x554470::FUN_00427e90() { return ((cSecondaryManager*) this)->FUN_00427e90(); }
-inline int cUnk0x554470::FUN_00427ea0() { return ((cSecondaryManager*) this)->FUN_00427ea0(); }
+inline int cUnk0x554470::IsYesNoSubMenuActive() { return ((cSecondaryManager*) this)->IsYesNoSubMenuActive(); }
+inline int cUnk0x554470::GetLastYesNoSubMenuResult() { return ((cSecondaryManager*) this)->GetLastYesNoSubMenuResult(); }
 inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The target is the AI object (cLegoNormalRacer, unk447190.h).
 inline void cCutsceneTarget::SetModeDriving() { ((cLegoNormalRacer*) this)->SetModeDriving(); }
 inline void cCutsceneTarget::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
-inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0(); }
-inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
+inline void cCutsceneTarget::BeginCutScene() { ((cLegoRacer*) this)->BeginCutScene(); }
+inline void cCutsceneTarget::EndCutScene() { ((cLegoRacer*) this)->EndCutScene(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
 // String24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
@@ -182,7 +182,7 @@ void cEventList::ShutDownObject()
 	}
 
 	for (i = m_numEvents - 1; i >= 0; i--) {
-		m_events[i]->VTable0x08();
+		m_events[i]->Shutdown();
 	}
 
 	for (i = m_numEvents - 1; i >= 0; i--) {
@@ -270,8 +270,8 @@ int cEventList::ProcessStateYesNo(float p_time)
 {
 	UpdateActors(p_time);
 	cUnk0x554470* state = FUN_inline_Unk554470();
-	if (state->FUN_00427e90() == 0) {
-		if (state->FUN_00427ea0() != 0) {
+	if (state->IsYesNoSubMenuActive() == 0) {
+		if (state->GetLastYesNoSubMenuResult() != 0) {
 			m_state = 2;
 			m_unk0xa3c = 2;
 		}
@@ -486,7 +486,7 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 			m_time = startTime;
 			p_target->SetIgnoreControllerInputs(1);
 			p_target->VTable0x74(1);
-			p_target->FUN_0044a4c0();
+			p_target->BeginCutScene();
 		}
 		else {
 			m_time = 0;
@@ -525,7 +525,7 @@ void cEventList::DeActivate()
 		m_unk0x60->SetIgnoreControllerInputs(0);
 		m_unk0x60->VTable0x74(0);
 		m_unk0x60->FreezePlayer(0);
-		m_unk0x60->FUN_0044a4e0();
+		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
 			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 		}
@@ -599,7 +599,7 @@ void cEventList::UpdateActors(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47fe40
-void cEventList::FUN_0047fe40(int p_slot)
+void cEventList::StartSound(int p_slot)
 {
 	m_sounds[p_slot].m_sound->VTable0x34();
 }
@@ -668,13 +668,13 @@ void cEventList::SetSpeed(float p_speed)
 	int i;
 	m_unk0xa14 = p_speed;
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicDirector::Instance()->FUN_0045bca0(id, p_speed);
+	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	g_unk0x572b58 = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
 		m_sounds[i].m_sound->VTable0x1c(p_speed);
 	}
 
-	FUN_0047e360()->FUN_0047e7c0(p_speed);
+	FUN_0047e360()->SetFFSoundPitch(p_speed);
 	g_unk0x554490->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
@@ -714,7 +714,7 @@ void cEventList::StartSplineLinker(int p_index, int p_a, int p_b, int p_c, float
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->FUN_004d7270(p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();
@@ -749,7 +749,7 @@ unsigned int cEventList::FUN_004801e0()
 }
 
 // FUNCTION: LEGORACERS2 0x480200
-int cEventList::FUN_00480200()
+int cEventList::HasValidTriggerObject()
 {
 	return m_unk0x68 != 0;
 }
@@ -793,7 +793,7 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 		float time = event->m_time;
 		while (time < p_to) {
 			FUN_inline_SetEventTime(event->m_time, (time - p_from) * scale + p_from);
-			event->VTable0x0c(scale);
+			event->Stretch(scale);
 			i++;
 			slot++;
 			if (i >= m_numEvents) {

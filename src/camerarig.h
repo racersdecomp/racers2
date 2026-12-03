@@ -113,11 +113,11 @@ public:
 	virtual void ShutDownObject() {} // 0x1c
 
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
-	void FUN_004d64d0(int p_a, sCamOwner* p_owner)
+	void SetSplineAndSkeleton(int p_a, sCamOwner* p_owner)
 	{
-		((cSplineSkeleton*) this)->FUN_004d64d0((cSplineObject*) p_a, (cObject*) (void*) p_owner);
+		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, (cObject*) (void*) p_owner);
 	}
-	void FUN_004d6530() { ((cSplineSkeleton*) this)->FUN_004d6530(); }
+	void StartMotion() { ((cSplineSkeleton*) this)->StartMotion(); }
 	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); }
 
 	int m_unk0x04;
@@ -139,14 +139,14 @@ public:
 	void SetNextAnim(String24* p_name, float p_a, float p_b);
 	void SetNextExpression(int p_state, float p_length);
 	void StartMotion(int p_a);
-	void FUN_0047c930();
-	void FUN_0047c940(const Vector* p_pos);
+	void StopMotion();
+	void SetPosition(const Vector* p_pos);
 	void SetOrientation(const Quaternion* p_rot);
-	void FUN_0047c9c0(cCamTarget* p_target, const Vector* p_offset);
+	void LinkToMobile(cCamTarget* p_target, const Vector* p_offset);
 	void SetupPodiumActor();
 
 	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
-	void FUN_0047c270(); // out of line (called by the event list, eventlist.cpp)
+	void SetFaceTexturesRequired(); // out of line (called by the event list, eventlist.cpp)
 
 	sCamOwner* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player

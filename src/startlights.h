@@ -21,7 +21,7 @@ public:
 	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	Quaternion m_rot; // 0x64
 };
@@ -106,12 +106,12 @@ public:
 	void ShutDownObject();        // 0x40f790
 	void Render();        // vtable+0x30 (0x410330)
 	// FUNCTION: LEGORACERS2 0x40f390
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
-	float FUN_00410280();
-	void FUN_0040fb70();
+	float CalcCurrPossStartLinePower();
+	void RemoveStartSounds();
 	void Begin(int p_a);
 	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 
@@ -135,7 +135,7 @@ public:
 // The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 
 int FUN_004b4a60(const char* p_switch);
-int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
+int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
 class cEventList;
 cEventList* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
@@ -154,7 +154,7 @@ public:
 	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_004107b0();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)

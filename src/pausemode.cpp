@@ -29,14 +29,14 @@ void cPauseMode::UnregisterPMController(cPauseModeController* p_listener)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb760
-void cPauseMode::FUN_004bb760(int p_a)
+void cPauseMode::PauseGame(int p_a)
 {
 	m_pauseRequested = 1;
 	m_pauseArg = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb780
-void cPauseMode::FUN_004bb780(int p_a)
+void cPauseMode::UnpauseGame(int p_a)
 {
 	m_unpauseRequested = 1;
 	m_unpauseArg = p_a;
@@ -131,7 +131,7 @@ int cPauseMode::FUN_004bb910()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb970
-void cPauseMode::FUN_004bb970()
+void cPauseMode::CleanupPossiblePauseLock()
 {
 	m_pauseRequested = 0;
 }

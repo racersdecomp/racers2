@@ -36,7 +36,7 @@ void cCollisionSFXManager::InitialiseObject()
 			sFileName file(path);
 			String24 sample(name);
 			sSoundDesc desc(sample, file, m_name);
-			sound->VTable0x34(&desc, this, 0);
+			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);
 			m_voices[i] = sound->VTable0x44(this, &voiceName);
@@ -64,7 +64,7 @@ void cCollisionSFXManager::ShutDownObject()
 void cCollisionSFXManager::StartCollSFX(int p_index, const Vector* p_pos, float p_speed)
 {
 	if (p_index > 0 && p_index <= m_count) {
-		float volume = FUN_0043cd30(p_speed);
+		float volume = CalculateImpactVolume(p_speed);
 		if (volume >= 0.001f) {
 			p_index--;
 			FUN_004af2f0(1);
@@ -76,7 +76,7 @@ void cCollisionSFXManager::StartCollSFX(int p_index, const Vector* p_pos, float 
 }
 
 // FUNCTION: LEGORACERS2 0x43cd30
-float cCollisionSFXManager::FUN_0043cd30(float p_speed)
+float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 {
 	float t = (p_speed - g_minImpactSpeed) / (g_maxImpactSpeed - g_minImpactSpeed);
 	if (t > 1.0f) {

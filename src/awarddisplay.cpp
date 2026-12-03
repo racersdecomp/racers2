@@ -70,7 +70,7 @@ int cAwardDisplay::IsAwardOn()
 	case 4:
 	case 5:
 	case 6:
-		return first.FUN_00410dc0(gpRaceData->m_unk0x0c, m_type - 4);
+		return first.HasGoldenBrickHidden(gpRaceData->m_unk0x0c, m_type - 4);
 	case 7:
 		break;
 	default:

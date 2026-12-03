@@ -22,7 +22,7 @@ struct cGoldenBrickAwards {
 	void AwardGoldenBrickRace(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
 	int HasGoldenBrickRace(int p_a, int p_b);  // test it
 	void AwardGoldenBrickHidden(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
-	int FUN_00410dc0(int p_a, int p_b);  // test it
+	int HasGoldenBrickHidden(int p_a, int p_b);  // test it
 
 	int m_sets[2]; // 0x00 set A, 0x04 set B
 };
@@ -40,7 +40,7 @@ struct cCarUpgradeAwards {
 	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
 	int GetNumCarUpgrades();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
-	int FUN_00410f50(int p_i);    // count i
+	int GetNumCarBonuses(int p_i);    // count i
 	float GetUpgradeValue(int p_i);  // count * 0.08 plus 0.2 when the flag is set
 
 	int m_bits; // 0x00
@@ -148,20 +148,20 @@ class cStoryManager : public sSaveData {
 public:
 	cStoryManager();                                  // 0x410fc0
 	void SetDefaultValues();                          // reset to a new game
-	void FUN_00410b60(const sSaveName* p_name, int p_i);
+	void SetPlayerName(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
 	sSaveRecord* GetCarCreationData(int p_a, int p_b);
-	sSaveVec4* FUN_00410c10(int p_i, int* p_value);
+	sSaveVec4* GetCharacter(int p_i, int* p_value);
 	void FUN_004110e0();
 	void SetStoryRaceDifficulty();
-	int FUN_004111b0(cSaveTracked* p_obj);
-	void FUN_00411230(cSaveTracked* p_obj);
+	int RegisterGoldenBrick(cSaveTracked* p_obj);
+	void UnregisterGoldenBrick(cSaveTracked* p_obj);
 	void GoldenBrickCollected(cSaveTracked* p_obj);
 	int FUN_004112b0(cSaveTracked* p_obj);
 	void BonusVortexActivated(cSaveTracked* p_obj);
 	int NotifyBonusGameWon();
-	void FUN_004114f0(int p_i);
+	void AwardCarBonus(int p_i);
 	void SetNewUnlockedTracks();
 	void ResetStoryData();
 	void StartLoadedAdventure();                          // restore the backup
@@ -175,10 +175,10 @@ public:
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int FUN_00411cb0(int p_i);
-	void FUN_00411d40(int* p_a, int* p_b);
+	void GetFoyerTarget(int* p_a, int* p_b);
 	void TeleportToWorld(int p_i);
 	void AtJumpPointNotTeleporting();
-	void FUN_00411e90(int p_i);
+	void SetTargetJumpPoint(int p_i);
 	int ActivateCheat(int p_i);
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34

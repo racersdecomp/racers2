@@ -48,8 +48,8 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time); // 0x4d65d0, not decompiled
 
-	void FUN_004d64d0(cSplineObject* p_spline, cObject* p_target);
-	void FUN_004d6530();
+	void SetSplineAndSkeleton(cSplineObject* p_spline, cObject* p_target);
+	void StartMotion();
 	void FUN_004d65a0();
 	void ResetAnimParams();
 

@@ -131,7 +131,7 @@ void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
-void cOverlay::FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
+void cOverlay::SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
 		m_desc.m_mat.m_texture = p_texture;
@@ -219,7 +219,7 @@ int cOverlayManager::VTable0x18(float p_time)
 	cTextString* text = m_texts;
 	for (int i = 0; i < 200; i++, text++) {
 		if (text->m_flags & 1) {
-			text->VTable0x04(p_time);
+			text->Update(p_time);
 		}
 	}
 
@@ -424,13 +424,13 @@ void cOverlayManager::RenderOverlay(int p_front)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
-void cOverlayManager::FUN_004b3880(int p_unk)
+void cOverlayManager::RegisterLocalisationManager(int p_unk)
 {
 	m_unk0x24948 = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3890
-void cOverlayManager::FUN_004b3890(int p_unk)
+void cOverlayManager::UnregisterLocalisationManager(int p_unk)
 {
 	if (m_unk0x24948 == p_unk) {
 		m_unk0x24948 = 0;
@@ -438,7 +438,7 @@ void cOverlayManager::FUN_004b3890(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38b0
-void cOverlayManager::FUN_004b38b0(int p_unk)
+void cOverlayManager::RegisterSpecialCharManager(int p_unk)
 {
 	m_unk0x2494c = p_unk;
 }
@@ -503,7 +503,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 				goto next;
 			}
 
-			int glyph = glyphs->FUN_004c50b0(src, &length);
+			int glyph = glyphs->GetSpecialCharIconIndex(src, &length);
 			if (glyph > -1) {
 				m_markers[m_numMarkers] = dst - m_text;
 				m_numMarkers++;
@@ -585,7 +585,7 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* name = glyphs->FUN_004c5100(*src - 0xd903)->m_name;
+			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_name;
 			while (*name) {
 				*dst = *name;
 				name++;
@@ -727,7 +727,7 @@ void cTextString::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f10
-int cTextString::FUN_004b3f10()
+int cTextString::GetNumChars()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
@@ -889,7 +889,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 				drawn = 1;
 			}
 			else {
-				drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
+				drawn = m_desc.m_font->GetCharacter(c, (sOverlaySpriteDesc*) &quad, &width);
 			}
 
 			if (drawn == 1) {
@@ -927,7 +927,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x4b43d0
-void cTextString::VTable0x04(float p_dt)
+void cTextString::Update(float p_dt)
 {
 	if (!(m_desc.m_flags & 0x70) || !(m_flags & 2)) {
 		return;

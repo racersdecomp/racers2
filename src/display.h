@@ -471,7 +471,7 @@ public:
 	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
-	int FUN_004bffd0(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
+	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
@@ -822,7 +822,7 @@ public:
 	virtual void SetUnk0x810(int p_value);                              // 0x180: 0x4ac100
 	virtual int GetUnk0x7ec();                                          // 0x184: 0x4ac110
 	virtual void VTable0x188(int p_value);                              // 0x188: 0x4dc510
-	void FUN_004bec30(int p_level, int p_b, int p_c);                    // 0x4bec30: set the detail level and what depends on it
+	void SetOptions(int p_level, int p_b, int p_c);                    // 0x4bec30: set the detail level and what depends on it
 	virtual int VTable0x18c();                                          // 0x18c: 0x4dc250
 	virtual int VTable0x190();                                          // 0x190: 0x4aeb70
 	virtual int VTable0x194();                                          // 0x194: 0x4aec60 (texture memory in MB)

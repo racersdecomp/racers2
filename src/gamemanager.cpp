@@ -99,7 +99,7 @@ void cGameManager::InitialiseGameData()
 }
 
 // FUNCTION: LEGORACERS2 0x40abc0
-void cGameManager::FUN_0040abc0()
+void cGameManager::InitialiseRaceData()
 {
 	m_unk0x80ec = 0;
 	m_unk0x80fc = 1;
@@ -174,7 +174,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		event.m_unk0x04 = 0;
 		event.m_unk0x10 = m_unk0x08 ? 3 : 0;
 		event.m_unk0x14 = 0;
-		p_sink->FUN_004b7da0(&event);
+		p_sink->AddNewMapping(&event);
 	}
 	else {
 		int* pair = &m_unk0x0c[0][1];
@@ -194,7 +194,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 			}
 
 			event.m_unk0x14 = *pair;
-			p_sink->FUN_004b7da0(&event);
+			p_sink->AddNewMapping(&event);
 			i++;
 			pair += 2;
 		} while (i < 2);
@@ -222,7 +222,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 			break;
 		}
 
-		p_sink->FUN_004b7da0(&event);
+		p_sink->AddNewMapping(&event);
 		i++;
 		pair += 2;
 	} while (i < 9);
@@ -239,7 +239,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	event.m_unk0x14 = value;
 	event.m_unk0x00 = 3;
 	event.m_unk0x10 = 6;
-	p_sink->FUN_004b7da0(&event);
+	p_sink->AddNewMapping(&event);
 }
 
 inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)
@@ -278,7 +278,7 @@ sPlayerName* sPlayerName::FUN_0040af30(const wchar_t* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x40af60
-void cBestTimes::FUN_0040af60(int p_world, int p_race, const sTableEntry* p_entry)
+void cBestTimes::SetBestLapTime(int p_world, int p_race, const sTableEntry* p_entry)
 {
 	((sTableEntry*) this)[p_race + p_world * 5 - 1] = *p_entry;
 }
@@ -296,7 +296,7 @@ sTableEntry* cBestTimes::GetBestLapTime(int p_world, int p_race)
 }
 
 // FUNCTION: LEGORACERS2 0x40afe0
-sTableEntry* cBestTimes::FUN_0040afe0(int p_world, int p_index)
+sTableEntry* cBestTimes::GetBestBonusTime(int p_world, int p_index)
 {
 	return &((sTableEntry*) this)[p_index + 0x32 + p_world * 2];
 }
@@ -335,7 +335,7 @@ void cTrackLockData::UnlockAllBonuses()
 }
 
 // FUNCTION: LEGORACERS2 0x40b070
-int cTrackLockData::FUN_0040b070(int p_id)
+int cTrackLockData::GetWorldUnlockOrder(int p_id)
 {
 	int i;
 	for (i = 0; i < 5; i++) {
@@ -404,19 +404,19 @@ int cTrackLockData::IsBonusUnlocked(int p_world, int p_bonus)
 }
 
 // FUNCTION: LEGORACERS2 0x40b1e0
-int cTrackLockData::FUN_0040b1e0(int p_world)
+int cTrackLockData::GetBonusUnlockOrder(int p_world)
 {
 	return ((int) m_unk0x04 >> (p_world * 3 + 2)) & 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40b200
-void cTrackLockData::FUN_0040b200(int p_world, int p_index)
+void cTrackLockData::SetBonusCompleted(int p_world, int p_index)
 {
 	m_unk0x04 |= 1 << (p_index + 0xf + p_world * 2);
 }
 
 // FUNCTION: LEGORACERS2 0x40b220
-int cTrackLockData::FUN_0040b220(int p_world, int p_index)
+int cTrackLockData::IsBonusCompleted(int p_world, int p_index)
 {
 	return (m_unk0x04 & (1 << (p_index + 0xf + p_world * 2))) != 0;
 }
@@ -494,7 +494,7 @@ void cCarLockData::UnlockAll()
 }
 
 // FUNCTION: LEGORACERS2 0x40b360
-void cCarLockData::FUN_0040b360(int p_id)
+void cCarLockData::UnlockCar(int p_id)
 {
 	int bit;
 	if (p_id != 0xf) {
@@ -511,7 +511,7 @@ void cCarLockData::FUN_0040b360(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x40b390
-int cCarLockData::FUN_0040b390(int p_id)
+int cCarLockData::IsCarUnlocked(int p_id)
 {
 	int bit = -1;
 	switch (p_id) {
@@ -528,7 +528,7 @@ int cCarLockData::FUN_0040b390(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x40b3d0
-void cCarLockData::FUN_0040b3d0(const unsigned int* p_other)
+void cCarLockData::Merge(const unsigned int* p_other)
 {
 	m_flags |= *p_other;
 }

@@ -156,9 +156,9 @@ void cBonusGameManager::InitialiseObject()
 		s_timerDesc.m_unk0xd8 = 0;
 
 		cSoundInterface* sound = FUN_004af2f0(1);
-		sound->VTable0x34(&s_scoreDesc, this, 0);
-		sound->VTable0x34(&s_guardDesc, this, 0);
-		sound->VTable0x34(&s_timerDesc, this, 0);
+		sound->SfxAddSound(&s_scoreDesc, this, 0);
+		sound->SfxAddSound(&s_guardDesc, this, 0);
+		sound->SfxAddSound(&s_timerDesc, this, 0);
 		m_unk0xe4 = sound->VTable0x44(this, &String24("BONUS_SCORE"));
 		m_unk0xe8 = sound->VTable0x44(this, &String24("BONUS_GUARD"));
 		m_unk0xec = sound->VTable0x44(this, &String24("TIMER_WARN"));
@@ -240,7 +240,7 @@ void cBonusGameManager::Begin(int p_flag)
 
 	if (FUN_004b4a60("/script")) {
 		char script[0x20];
-		FUN_004b4a80("/script", script, 0x1f);
+		GetForceFeedbackDevice("/script", script, 0x1f);
 		m_unk0xf4 = FUN_0047f990(script);
 	}
 
@@ -491,7 +491,7 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, m_unk0x7c);
+	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_unk0x0c, m_unk0x7c);
 	int bits = *(int*) &record->m_unk0x14;
 	float time = *(float*) &bits;
 	float limit = m_unk0x68 - m_unk0x64;

@@ -8,7 +8,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
-inline int sCtlTimer::FUN_0042b370(eDeviceType p_type) { return ((cSecondaryControls*) this)->FUN_0042b370(p_type); }
+inline int sCtlTimer::GetPauseButton(eDeviceType p_type) { return ((cSecondaryControls*) this)->GetPauseButton(p_type); }
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
@@ -618,8 +618,8 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 		}
 
-		if (FUN_00416aa0(pressed, kind, type) != 0 || pressed >= count ||
-		    pressed == ((sCtlTimer*) g_unk0x554470->m_unk0x78)->FUN_0042b370(type)) {
+		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
+		    pressed == ((sCtlTimer*) g_unk0x554470->m_unk0x78)->GetPauseButton(type)) {
 			if (input->m_buttons == 0 && input->m_nav == 0) {
 				return 0;
 			}
@@ -1193,7 +1193,7 @@ void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
-int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type)
+int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type)
 {
 	if (p_type != tJoystick) {
 		int i;

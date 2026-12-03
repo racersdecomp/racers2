@@ -210,14 +210,14 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 	switch (m_state) {
 	case 2:
 		for (; k < 10; k++) {
-			const wchar_t* line = (const wchar_t*) session->m_chat.FUN_00495100(k);
+			const wchar_t* line = (const wchar_t*) session->m_chat.GetChatLine(k);
 			m_texts[k]->FUN_004b3980(line, 8, 0);
 		}
 
 		return 0;
 	case 1:
 		const wchar_t* chat;
-		chat = (const wchar_t*) session->m_chat.FUN_00495130((unsigned int*) &n);
+		chat = (const wchar_t*) session->m_chat.GetEditLine((unsigned int*) &n);
 		m_texts[0]->FUN_004b3980(chat, 8, 0);
 		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
@@ -247,7 +247,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		break;
 	case 0: {
 		for (k = 0; k < 8; k++) {
-			sNetName* name = session->FUN_00494cd0(k);
+			sNetName* name = session->GetPlayerName(k);
 			if (name) {
 				m_texts[i++]->FUN_004b3980((const wchar_t*) name, 1, 0);
 			}

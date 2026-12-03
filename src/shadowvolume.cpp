@@ -640,7 +640,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			Vector side;
 			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
 			Vector corners[4];
-			shadow->FUN_004c7740(corners);
+			shadow->GetCorners(corners);
 			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14); // match-only: the orig reuses up's slots
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
@@ -822,7 +822,7 @@ void sShadowInfo::SetNoOffset()
 // The four corners of the projected shadow quad, in a strip order, around the centre (x and z) with
 // the half extents m_unk0x14 / m_unk0x18.
 // FUNCTION: LEGORACERS2 0x4c7740
-void sShadowInfo::FUN_004c7740(Vector* p_out)
+void sShadowInfo::GetCorners(Vector* p_out)
 {
 	Vector* p = p_out;
 	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;

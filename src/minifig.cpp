@@ -132,7 +132,7 @@ void cLegoMiniFig::InitialiseObject()
 		desc->m_name = *(String24*) &m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
 		m_unk0x64->m_flags |= 0x400000;
-		sFileName model = *db->FUN_0044d870(m_unk0x84, m_unk0x80);
+		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		g_unk0x56f530.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
 		m_unk0x68->m_flags |= 0x400000;
@@ -176,8 +176,8 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	m_unk0x170 = 0;
-	FUN_00451280();
-	FUN_00451290();
+	ResetForcedTexture();
+	ResetForcedMaterial();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
@@ -370,7 +370,7 @@ void cLegoMiniFig::PickHead(int p_head)
 	}
 
 	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->FUN_0044da70(p_head);
+	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->GetHeadModel(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
@@ -378,7 +378,7 @@ void cLegoMiniFig::PickHead(int p_head)
 void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
 	cBodypartManager* db = g_unk0x554494;
-	int texture = db->FUN_0044d8c0(p_torso, p_variant);
+	int texture = db->GetTorsoTextureID(p_torso, p_variant);
 	cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
 	model->ReplaceTexture(m_unk0x98, texture);
 	m_unk0x98 = texture;
@@ -387,7 +387,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 // FUNCTION: LEGORACERS2 0x44f610
 void cLegoMiniFig::PickLegs(int p_legs)
 {
-	int texture = g_unk0x554494->FUN_0044d920(p_legs);
+	int texture = g_unk0x554494->GetLegTextureID(p_legs);
 	m_unk0x64->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0x9c, texture);
 	m_unk0x9c = texture;
 }
@@ -415,14 +415,14 @@ void cLegoMiniFig::PickFace(int p_face)
 void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
-		m_unk0x64->FUN_004c1e10(1);
+		m_unk0x64->SetSkeletonDisplayOff(1);
 		m_unk0x68->FUN_inline_Flags()->FUN_inline_Show();
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
-		m_unk0x64->FUN_004c1e10(0);
+		m_unk0x64->SetSkeletonDisplayOff(0);
 		m_unk0x68->FUN_inline_Flags()->FUN_inline_Hide();
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
@@ -641,9 +641,9 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	}
 
 	if (blend > 0.0f) {
-		float weight0 = anim->FUN_004c5700(0);
+		float weight0 = anim->GetAnimBlend(0);
 		float rest = 1.0f - blend;
-		float weight1 = anim->FUN_004c5700(1) * rest;
+		float weight1 = anim->GetAnimBlend(1) * rest;
 		anim->SetAnimBlend(rest * weight0, 0);
 		anim->SetAnimBlend(weight1, 1);
 	}
@@ -652,7 +652,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
-void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
+void cLegoMiniFig::TellMiniFigAboutCarHit(const Vector* p_vec)
 {
 	Vector dir = *p_vec;
 	if (dir.m_z > 0.0f) {
@@ -1093,8 +1093,8 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	String24* owner = &m_unk0x64->m_name;
 	static sSoundDesc Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
 	static sSoundDesc Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
-	sound->VTable0x34(&Step1, m_unk0x64, 0);
-	sound->VTable0x34(&Step2, m_unk0x64, 0);
+	sound->SfxAddSound(&Step1, m_unk0x64, 0);
+	sound->SfxAddSound(&Step2, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
 	steps->m_voices[1] = sound->VTable0x44(m_unk0x64, &String24("MFStep2"));
 	steps->m_voices[0]->VTable0x18(0.5f, 0.5f);
@@ -1137,13 +1137,13 @@ void cLegoMiniFig::FUN_00451270(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x451280
-void cLegoMiniFig::FUN_00451280()
+void cLegoMiniFig::ResetForcedTexture()
 {
 	m_unk0x180.m_unk0x00 = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x451290
-void cLegoMiniFig::FUN_00451290()
+void cLegoMiniFig::ResetForcedMaterial()
 {
 	m_unk0x188 = -1;
 }
@@ -1206,7 +1206,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_unk0x44 = 0.5f;
 	desc.m_unk0x48 = 1;
 	desc.FUN_004c04e0("SHIELD");
-	m_unk0x17c = g_renderer->FUN_004c0770(&desc, 1);
+	m_unk0x17c = g_renderer->LoadMaterial(&desc, 1);
 	m_unk0x178 = g_renderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;
@@ -1252,8 +1252,8 @@ void cLegoMiniFig::UpdateShield()
 			m_unk0x170 = 0.0f;
 		}
 
-		FUN_00451280();
-		FUN_00451290();
+		ResetForcedTexture();
+		ResetForcedMaterial();
 	}
 }
 

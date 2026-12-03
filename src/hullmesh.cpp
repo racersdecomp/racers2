@@ -34,7 +34,7 @@ void scMesh::FUN_004fb050()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb080
-void scMesh::FUN_004fb080(int p_numVerts, int p_numTris)
+void scMesh::Allocate(int p_numVerts, int p_numTris)
 {
 	FUN_004fb050();
 	m_tris = new scTriangle[p_numTris];

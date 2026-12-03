@@ -137,7 +137,7 @@ public:
 	void RotateSelectedBrick(int p_step);
 	void ClearBrickManager();
 	int GetCurrentChassisSeatPos(Vector* p_out, int p_absolute);
-	int FUN_00402050();
+	int GetCurrentBrickUniqueID();
 	void InitialiseGrid();
 	void ClearGrid();
 	void ShutDownGrid();
@@ -147,7 +147,7 @@ public:
 	void FlagCoveredBricks(int p_brick, int p_rot, sBrickCell* p_cell, int p_add);
 	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
 	void GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out);
-	void FUN_00402770(const Vector* p_pos, sBrickCell* p_cell);
+	void GetGridPosFromWorldPos(const Vector* p_pos, sBrickCell* p_cell);
 	void GetWorldPosFromGridPos(Vector* p_pos, sBrickCell* p_cell);
 	void AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell);
 	void RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_cell);
@@ -155,7 +155,7 @@ public:
 	int FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
 	int CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell);
 	void StoreOutCarCreationData(int p_save);
-	void FUN_004031e0(sBrickCreationWrapper* p_car);
+	void CalcCarBounds(sBrickCreationWrapper* p_car);
 	void CreateEscapeList();
 
 	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.

@@ -79,7 +79,7 @@ void* cActorFactory::NewActor(int p_which)
 }
 
 // FUNCTION: LEGORACERS2 0x47b670
-void cActorFactory::FUN_0047b670(int p_which)
+void cActorFactory::DeleteActor(int p_which)
 {
 	switch (p_which) {
 	case 1:

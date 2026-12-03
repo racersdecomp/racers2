@@ -140,7 +140,7 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 	}
 
 	m_strings = (wchar_t*) p;
-	FUN_004b7a60();
+	SetUpOrderLookupTable();
 }
 
 // FUNCTION: LEGORACERS2 0x4b78c0
@@ -199,7 +199,7 @@ void cLocalisationStringsManager::SetFileExtension(int p_language)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7a60
-void cLocalisationStringsManager::FUN_004b7a60()
+void cLocalisationStringsManager::SetUpOrderLookupTable()
 {
 	char* key = m_records;
 	for (int i = 0; i < m_numStrings; i++, key += m_StringLookupEntrySize) {

@@ -79,9 +79,9 @@ void cWeaponShockwave::InitialiseObject()
 		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
 		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
 		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
-		sm->VTable0x34((sSoundDesc*) &SFXCharge, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXFire, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXRumble, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXCharge, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXFire, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXRumble, this, 0);
 		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
 		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);
@@ -234,7 +234,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 
 				m_unk0x6a8 = p_time + m_unk0x6a8;
 				if (m_unk0x6a8 >= m_NextShockTime) {
-					FUN_0048a730();
+					ShockThemCars();
 					m_unk0x6a8 = m_unk0x6a8 - m_NextShockTime;
 				}
 			}
@@ -276,7 +276,7 @@ void cWeaponShockwave::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x48a730
-void cWeaponShockwave::FUN_0048a730()
+void cWeaponShockwave::ShockThemCars()
 {
 	int count = gpRaceData->m_count;
 	if (count > 0) {
@@ -315,7 +315,7 @@ void cShockwaveRing::Initialise()
 	mat.m_unk0x48 = 4;
 
 	m_count = 0;
-	m_material = g_renderer->FUN_004c0770(&mat, 0);
+	m_material = g_renderer->LoadMaterial(&mat, 0);
 	m_tex = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	m_mesh->FUN_inline_SetNumVertices(99);

@@ -249,8 +249,8 @@ public:
 	void AddItem(sItemDesc* p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
-	void FUN_00463550(sMenuBox* p_box, Vector* p_out);
-	void FUN_004637f0(Quaternion& p_out, int p_degrees);
+	void FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out);
+	void CalculateRotationQuat(Quaternion& p_out, int p_degrees);
 	void EndBuild();
 	void Show(int p_a, int p_b);
 	void Hide();
@@ -267,7 +267,7 @@ public:
 	void MakeSureCurrentItemIsEnabled();
 	int GetCurrentSelection(sMenuSelection* p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
-	void FUN_00461be0(int p_row, int p_dir);
+	void SetCurrList(int p_row, int p_dir);
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);
 	int CheckMouseActivation(class cMouseControl* p_in);
 	int FUN_00461de0(float p_dt);
@@ -301,9 +301,9 @@ public:
 			}
 		}
 	}
-	sMenuItem* FUN_004621b0();
-	void FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_mask);
-	sMenuItem* FUN_00462310(int p_row, int p_id, int p_dir);
+	sMenuItem* GetNewItem();
+	void NewLinkedListEntry(int p_row, sMenuItem* p_item, unsigned int p_mask);
+	sMenuItem* FindTierItemWithId(int p_row, int p_id, int p_dir);
 	void InitIconOverlays();
 	void InitIconObjects();
 	void InitIconCarDisplays();

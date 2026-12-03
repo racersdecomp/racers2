@@ -83,14 +83,14 @@ const sComboStep* g_cheatSequences[16] = {
 };
 
 // The command line switch tested by cLegoCheatDetector::ActivateCheat. It must directly follow the sequence
-// table: FUN_004175d0 uses its address as the table's end (defined here, after the table, so that our
+// table: Initialise uses its address as the table's end (defined here, after the table, so that our
 // .data has the same adjacency; standalone build, notes/workers/sb1.md).
 // GLOBAL: LEGORACERS2 0x53ecc8
 char g_cheatSwitch[] = "fol";
 int FUN_004b4a60(const char* p_switch); // is a command line switch present
 
 // FUNCTION: LEGORACERS2 0x4175d0
-void cLegoCheatDetector::FUN_004175d0()
+void cLegoCheatDetector::Initialise()
 {
 	// Both bounds strength-reduce to &g_cheatSequences[16], i.e. the address of g_cheatSwitch.
 	for (int i = 0; i < 16; i++) {

@@ -698,7 +698,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x425460
-wchar_t* cNameEntry::FUN_00425460()
+wchar_t* cNameEntry::GetName()
 {
 	if (m_done != 0) {
 		return m_name;

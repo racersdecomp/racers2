@@ -37,7 +37,7 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 	FUN_inline_ZeroMemory(m_lookup, (m_tableSize + 1) * 4);
 
 	m_count = 1;
-	FUN_004bd710();
+	Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x4bd6d0
@@ -51,7 +51,7 @@ void cRenderGroupCache::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd710
-void cRenderGroupCache::FUN_004bd710()
+void cRenderGroupCache::Clear()
 {
 	if (m_count > 0) {
 		FUN_inline_ZeroMemory(m_lookup, m_tableSize * 4);
@@ -78,7 +78,7 @@ void cRenderGroupCacheA::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 void cRenderGroupCacheB::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 {
 	if (m_count >= m_capacity) {
-		VTable0x04();
+		Render();
 	}
 
 	sRenderGroupEntry* entry = &m_entries[m_count];
@@ -112,7 +112,7 @@ void cRenderGroupCacheC::VTable0x00(void* p_a, void* p_b, void* p_c, int p_key)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd870
-void cRenderGroupCacheA::VTable0x04()
+void cRenderGroupCacheA::Render()
 {
 	sRenderGroupEntry** bucket = &m_lookup[m_tableSize - 1];
 	if (m_count > 0) {
@@ -125,7 +125,7 @@ void cRenderGroupCacheA::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd8c0
-void cRenderGroupCacheB::VTable0x04()
+void cRenderGroupCacheB::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	if (m_count > 0) {
@@ -136,7 +136,7 @@ void cRenderGroupCacheB::VTable0x04()
 			} while (entry);
 		}
 
-		FUN_004bd710();
+		Clear();
 	}
 }
 
@@ -150,7 +150,7 @@ inline int FUN_inline_HasShadow(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::VTable0x04()
+void cRenderGroupCacheC::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	sRenderGroupEntry* entry;
@@ -449,7 +449,7 @@ int cRenderer::FUN_004be050(sMaterialParams* p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.Convert(*p_params);
-	return FUN_004c0770(&desc, p_shared);
+	return LoadMaterial(&desc, p_shared);
 }
 
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
@@ -546,7 +546,7 @@ void cRenderer::FUN_004be330()
 
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) != 0) {
-			if (FUN_004c0ae0(i, 1) != 0) {
+			if (GetTextureBind(i, 1) != 0) {
 				UnloadTexture(i, 1);
 			}
 			else {
@@ -649,7 +649,7 @@ cBGRA cRenderer::FUN_004be460(int p_hue, int p_saturation, int p_value)
 
 // Appends an object to the renderer's list.
 // FUNCTION: LEGORACERS2 0x4be5b0
-void cRenderer::FUN_004be5b0(cObject* p_object)
+void cRenderer::AddTerrainToShadowList(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
@@ -659,7 +659,7 @@ void cRenderer::FUN_004be5b0(cObject* p_object)
 
 // Removes an object from the renderer's list, shifting the rest down.
 // FUNCTION: LEGORACERS2 0x4be5e0
-void cRenderer::FUN_004be5e0(cObject* p_object)
+void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 {
 	int i = 0;
 	sSimpleList* list = m_unk0x4c4;
@@ -711,7 +711,7 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_power = 0.0f;
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 6;
-		m_unk0x4b8 = FUN_004c0770(&desc, 0);
+		m_unk0x4b8 = LoadMaterial(&desc, 0);
 		m_unk0x4bc = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		ShadowMaterialIndex = new cRenderGroup;
@@ -833,7 +833,7 @@ extern float g_unk0x549bd8;
 extern int g_unk0x58a170;
 
 // FUNCTION: LEGORACERS2 0x4bec30
-void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
+void cDisplay::SetOptions(int p_level, int p_b, int p_c)
 {
 	m_unk0x4d0 = p_level;
 	m_unk0x4d4 = p_b;

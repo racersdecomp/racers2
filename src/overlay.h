@@ -125,7 +125,7 @@ struct cOverlay {
 	void SetSize(const sVec2* p_size);                               // negative components are kept
 	void GetSize(sVec2* p_size);
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
-	void FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
+	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetColour(const unsigned int* p_color);
 	void SetAlpha(unsigned char p_alpha);
@@ -196,7 +196,7 @@ struct cFont {
 	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
-	int FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
+	int GetCharacter(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
 	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
 
 	int m_id;                       // 0x00
@@ -228,7 +228,7 @@ public:
 	~cTextString() {}
 
 	virtual float CalcStringWidth();                                 // 0x4b44e0: width
-	virtual void VTable0x04(float p_dt);                        // 0x4b43d0: update
+	virtual void Update(float p_dt);                        // 0x4b43d0: update
 	virtual void Render(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
 
 	void ReInitialise(int p_id, const sOverlayTextDesc* p_desc); // init
@@ -250,7 +250,7 @@ public:
 	float GetScale();                                        // scale
 	float GetStringHeight();                                        // height
 	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
-	int FUN_004b3f10();                                          // length
+	int GetNumChars();                                          // length
 	void GetStringBounds(sVec2* p_min, sVec2* p_max);               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
@@ -283,7 +283,7 @@ public:
 
 	int VTable0x18(float p_time); // update the texts
 	// FUNCTION: LEGORACERS2 0x4b3320
-	virtual int VTable0x50() { return sizeof(cOverlayManager); }
+	virtual int GetObjectSize() { return sizeof(cOverlayManager); }
 
 	cOverlay* GetOverlay(const sOverlaySpriteDesc* p_desc);     // allocate
 	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
@@ -291,9 +291,9 @@ public:
 	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw
-	void FUN_004b3880(int p_unk);
-	void FUN_004b3890(int p_unk);
-	void FUN_004b38b0(int p_unk);
+	void RegisterLocalisationManager(int p_unk);
+	void UnregisterLocalisationManager(int p_unk);
+	void RegisterSpecialCharManager(int p_unk);
 
 	cOverlay m_sprites[300];          // 0x00058
 	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778

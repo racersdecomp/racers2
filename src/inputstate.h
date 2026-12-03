@@ -47,14 +47,14 @@ public:
 		MouseControlData.FUN_00427470();
 	}
 	void Initialise();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
-	cSecondaryControls& FUN_0042b1e0(int p_device);    // enable a device
+	cSecondaryControls& SetControllerActive(int p_device);    // enable a device
 	int IsControllerActive(int p_device);             // is a device enabled
 	void ReadSecondaryControllerData(int p_mask);              // poll the devices in the mask
 	sEdgeControlData* GetEdgeControlData(int p_device);
 	int AnyControllerActivity();                         // any input from an enabled device
 	int KeyboardPauseButtonPressed();                         // bit 6 of device 2's pressed buttons after polling
 	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
-	int FUN_0042b370(eDeviceType p_set);     // a count from one of two key tables
+	int GetPauseButton(eDeviceType p_set);     // a count from one of two key tables
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices
 	sEdgeControlData m_devices[4]; // 0x04

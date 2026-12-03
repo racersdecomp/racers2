@@ -121,7 +121,7 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 		sUnk0x4cdd70Attach attach;
 		attach.m_point = point;
 		attach.m_body = body;
-		m_ends[i].FUN_004cdd70(&attach, 0);
+		m_ends[i].InitialiseWR(&attach, 0);
 	}
 }
 

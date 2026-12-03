@@ -134,7 +134,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		rec->m_unk0x0c = vertex->m_unk0x0c;
 		FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 		rec->m_unk0x18 = rec->m_unk0x0c;
-		rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+		rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
 		return 1;
 	}
 
@@ -175,7 +175,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 	rec->m_unk0x0c = vertex->m_unk0x0c;
 	FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
 	return 1;
 }
 
@@ -434,7 +434,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	float len = -sqrtf(lenSq);
 	rec->m_unk0x0c *= 1.0f / len;
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x0c);
+	rec->m_unk0x24 = ((scSphere*) p_sphere)->FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x0c);
 	return 1;
 }
 
@@ -694,7 +694,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
 				sContact* rec = FUN_inline_AddTri(&p_coll, this);
 				if (rec != 0) {
-					p_box.FUN_005054d0((float*) &axis, (float*) rec);
+					p_box.FindMax((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
 					rec->m_unk0x0c = axis;
 					rec->m_unk0x18 = axis;
@@ -749,7 +749,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
-			p_box.FUN_005054d0((float*) &axis, (float*) &corner);
+			p_box.FindMax((float*) &axis, (float*) &corner);
 			const float* A = (const float*) &p_box + axisIdx * 3 + 3;
 			Vector cr;
 			cr.FUN_inline_Cross(axis, *(const Vector*) A);
@@ -849,7 +849,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 {
 	float x;
 	sSatAxis axes[13];
-	if (!FUN_0050cdb0(p_box, axes)) {
+	if (!FastOverlap(p_box, axes)) {
 		return 0;
 	}
 
@@ -976,7 +976,7 @@ struct sHullSatAxis : public sSatAxis {
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
 // FUNCTION: LEGORACERS2 0x50cdb0
-int scTriangle::FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const
+int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 {
 	const Vector* A0 = &p_box.m_axis[0];
 	float d = m_d;

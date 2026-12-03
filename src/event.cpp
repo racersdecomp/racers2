@@ -16,7 +16,7 @@ cSoundEvent::cSoundEvent(sEventDesc* p_desc) : cEvent(0, p_desc), m_unk0x10(p_de
 // FUNCTION: LEGORACERS2 0x480430
 void cSoundEvent::Execute()
 {
-	m_list->FUN_0047fe40(m_unk0x10);
+	m_list->StartSound(m_unk0x10);
 }
 
 // FUNCTION: LEGORACERS2 0x480440
@@ -182,7 +182,7 @@ cEventBuffer* cCinematicEvent::MakePath(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x480800
-void cCinematicEvent::VTable0x08()
+void cCinematicEvent::Shutdown()
 {
 	if (m_shot.m_unk0x4c && m_unk0x78) {
 		if (m_shot.m_unk0x4c) {
@@ -204,7 +204,7 @@ void cCinematicEvent::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x480860
-void cCinematicEvent::VTable0x0c(float p_scale)
+void cCinematicEvent::Stretch(float p_scale)
 {
 	m_shot.m_unk0x54 = p_scale * m_shot.m_unk0x54;
 	m_shot.m_unk0x58 = p_scale * m_shot.m_unk0x58;
@@ -228,7 +228,7 @@ void cTextBoxEvent::Initialise()
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
 	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
-	f = FUN_0045fe80((const short*) out) * f;
+	f = mywcslen((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);
@@ -261,7 +261,7 @@ void cAnimationEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480a50
-void cAnimationEvent::VTable0x0c(float p_scale)
+void cAnimationEvent::Stretch(float p_scale)
 {
 	m_unk0x2c = p_scale * m_unk0x2c;
 	m_unk0x30 = m_unk0x30 / p_scale;
@@ -279,7 +279,7 @@ void cExpressionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ad0
-void cExpressionEvent::VTable0x0c(float p_scale)
+void cExpressionEvent::Stretch(float p_scale)
 {
 	m_unk0x18 = p_scale * m_unk0x18;
 }
@@ -292,7 +292,7 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc)
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::Execute()
 {
-	m_unk0x10->FUN_0047c940((const Vector*) ((char*) m_unk0x14 + 0x58));
+	m_unk0x10->SetPosition((const Vector*) ((char*) m_unk0x14 + 0x58));
 	m_unk0x10->SetOrientation((const Quaternion*) ((char*) m_unk0x14 + 0x64));
 }
 
@@ -315,7 +315,7 @@ cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0
 // FUNCTION: LEGORACERS2 0x480bf0
 void cActorLinkEvent::Execute()
 {
-	m_unk0x10->FUN_0047c9c0((cCamTarget*) m_unk0x14, &m_unk0x18);
+	m_unk0x10->LinkToMobile((cCamTarget*) m_unk0x14, &m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x480c10
@@ -377,7 +377,7 @@ void cMobileMotionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480db0
-void cMobileMotionEvent::VTable0x0c(float p_scale)
+void cMobileMotionEvent::Stretch(float p_scale)
 {
 	m_unk0x20 = m_unk0x20 / p_scale;
 }

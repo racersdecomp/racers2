@@ -135,7 +135,7 @@ void cTriggerManager::InitialiseObject()
 		cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
-		sound->VTable0x34((sSoundDesc*) &g_unk0x572bf0, this, 0);
+		sound->SfxAddSound((sSoundDesc*) &g_unk0x572bf0, this, 0);
 		m_voice = sound->VTable0x44(this, &String24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
@@ -233,7 +233,7 @@ void cTriggerManager::SetFFEffectEnabled(int p_active)
 }
 
 // FUNCTION: LEGORACERS2 0x47e7c0
-void cTriggerManager::FUN_0047e7c0(float p_pitch)
+void cTriggerManager::SetFFSoundPitch(float p_pitch)
 {
 	m_voice->VTable0x1c(p_pitch);
 }

@@ -360,9 +360,9 @@ void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
 {
 	int link = p_desc->m_link;
 	int row = p_desc->m_row;
-	sMenuItem* item = FUN_004621b0();
+	sMenuItem* item = GetNewItem();
 
-	FUN_004621e0(row, item, p_mask);
+	NewLinkedListEntry(row, item, p_mask);
 
 	if (p_desc->m_texture != 0) {
 		item->m_unk0x28 = g_renderer->LoadTexture(p_desc->m_texture, 0, -1, 1, 1);
@@ -999,7 +999,7 @@ void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 			item = ((sMenuItem*) ((int*) this)[index + ROW_CUR])->m_next[p_dir];
 		}
 		else {
-			item = FUN_00462310(p_row, p_id, p_dir);
+			item = FindTierItemWithId(p_row, p_id, p_dir);
 		}
 
 		((int*) this)[index + ROW_CUR] = (int) item;
@@ -1011,7 +1011,7 @@ void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x461be0
-void cScrollingMenu::FUN_00461be0(int p_row, int p_dir)
+void cScrollingMenu::SetCurrList(int p_row, int p_dir)
 {
 	if (((int*) this)[p_row * 0x1d + p_dir + ROW_COUNT] != 0) {
 		m_table[p_row][ROW_DIR] = p_dir;
@@ -1151,13 +1151,13 @@ float g_unk0x570c7c = 1.0f / c_unk0x5326ac;
 sVec2 g_unk0x570c60(0.0537f, 0.1224f);
 
 // FUNCTION: LEGORACERS2 0x4621b0
-sMenuItem* cScrollingMenu::FUN_004621b0()
+sMenuItem* cScrollingMenu::GetNewItem()
 {
 	return &m_items[m_numItems++];
 }
 
 // FUNCTION: LEGORACERS2 0x4621e0
-void cScrollingMenu::FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_mask)
+void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, unsigned int p_mask)
 {
 	int dir;
 
@@ -1201,7 +1201,7 @@ void cScrollingMenu::FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_m
 }
 
 // FUNCTION: LEGORACERS2 0x462310
-sMenuItem* cScrollingMenu::FUN_00462310(int p_row, int p_id, int p_dir)
+sMenuItem* cScrollingMenu::FindTierItemWithId(int p_row, int p_id, int p_dir)
 {
 	int index = p_row * 0x1d + p_dir;
 	int i = 0;
@@ -1404,7 +1404,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
 				body->SetPos(&pos);
 				Quaternion quat;
-				FUN_004637f0(quat, p_item->m_unk0x50);
+				CalculateRotationQuat(quat, p_item->m_unk0x50);
 				body->SetRot(&quat);
 				FUN_inline_ShowObject(obj);
 
@@ -1412,7 +1412,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				if (index != -1) {
 					sCarBuilderEntry* entry = &ChassisTable[index];
 					cCarBuilderManager* cb = g_unk0x554470->m_unk0x6c; // match-only: names the chain load
-					int wheel = cb->FUN_00467ea0(entry->m_type);
+					int wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
 						*(Vector*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
@@ -1493,7 +1493,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cCamera* camera = m_camera;
 				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
 				Vector center;
-				FUN_00463550((sMenuBox*) p_item->m_unk0x30, &center);
+				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, &center);
 				Vector w = v;
 				float s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1510,7 +1510,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
-				FUN_004637f0(quat, p_item->m_unk0x50);
+				CalculateRotationQuat(quat, p_item->m_unk0x50);
 				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
 			}
 
@@ -1732,7 +1732,7 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x463550
-void cScrollingMenu::FUN_00463550(sMenuBox* p_box, Vector* p_out)
+void cScrollingMenu::FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out)
 {
 	*p_out = p_box->m_a;
 	p_out->m_x = p_box->m_b.m_x + p_out->m_x;
@@ -1868,7 +1868,7 @@ inline void FUN_inline_MenuAxisAngle(Quaternion& p_q, const Vector& p_axis, floa
 }
 
 // FUNCTION: LEGORACERS2 0x4637f0
-void cScrollingMenu::FUN_004637f0(Quaternion& p_out, int p_degrees)
+void cScrollingMenu::CalculateRotationQuat(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;

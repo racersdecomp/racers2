@@ -144,7 +144,7 @@ void cHUDManager::CalcMapParameters()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHUDManager::FUN_0042d5f0(const Vector* p_pos, sVec2* p_out)
+void cHUDManager::CalcMapPosition(const Vector* p_pos, sVec2* p_out)
 {
 	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
 	p_out->m_x = m_scaleX * p_out->m_x;
@@ -200,7 +200,7 @@ void cHUD::UpdateMap()
 					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
 					Vector pos = *racer->m_racer->GetPos();
 					sVec2 screen;
-					m_manager->FUN_0042d5f0(&pos, &screen);
+					m_manager->CalcMapPosition(&pos, &screen);
 					cHUDManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
 					screen += *mgr->m_positions.GetHUDPosition(0xe);
 					dot->SetPosition(&screen);
@@ -216,9 +216,9 @@ void cHUD::UpdateMap()
 	}
 	else {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->VTable0x54();
+			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
 			sVec2 screen;
-			m_manager->FUN_0042d5f0(&pos, &screen);
+			m_manager->CalcMapPosition(&pos, &screen);
 			cHUDManager* mgr = m_manager; // match-only: G9
 			screen += *mgr->m_positions.GetHUDPosition(0x3a);
 			m_sprites[0x12 + i]->SetPosition(&screen);

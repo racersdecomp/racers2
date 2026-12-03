@@ -115,10 +115,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		static sSoundDesc s_hitDesc(explode, s_hitFile, m_name);
 		static sSoundDesc s_drillDesc(drill, s_drillFile, m_name);
 
-		sound->VTable0x34(&s_launchDesc, this, 0);
-		sound->VTable0x34(&s_flyDesc, this, 0);
-		sound->VTable0x34(&s_hitDesc, this, 0);
-		sound->VTable0x34(&s_drillDesc, this, 0);
+		sound->SfxAddSound(&s_launchDesc, this, 0);
+		sound->SfxAddSound(&s_flyDesc, this, 0);
+		sound->SfxAddSound(&s_hitDesc, this, 0);
+		sound->SfxAddSound(&s_drillDesc, this, 0);
 
 		m_unk0x5ac[0] = sound->VTable0x44(this, &launch);
 		m_unk0x5ac[0]->VTable0x18(1.0f, 1.0f);

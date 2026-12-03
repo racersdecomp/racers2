@@ -66,7 +66,7 @@ void cSplineSkeleton::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d64d0
-void cSplineSkeleton::FUN_004d64d0(cSplineObject* p_spline, cObject* p_target)
+void cSplineSkeleton::SetSplineAndSkeleton(cSplineObject* p_spline, cObject* p_target)
 {
 	m_spline = p_spline;
 	m_target = p_target;
@@ -77,7 +77,7 @@ void cSplineSkeleton::FUN_004d64d0(cSplineObject* p_spline, cObject* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x4d6530
-void cSplineSkeleton::FUN_004d6530()
+void cSplineSkeleton::StartMotion()
 {
 	if (m_target && m_spline) {
 		float distance = *(float*) &m_unk0xb4 * m_length * 0.01f;

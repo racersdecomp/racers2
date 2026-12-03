@@ -503,7 +503,7 @@ void cCarBuilderManager::DestroyWheelModels()
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0
-int cCarBuilderManager::FUN_00467ea0(int p_index)
+int cCarBuilderManager::GetStoredWheelModel(int p_index)
 {
 	return (int) m_wheelModels[p_index];
 }
@@ -512,7 +512,7 @@ extern int g_unk0x53ee34[];
 extern int g_unk0x53ee48[];
 
 // FUNCTION: LEGORACERS2 0x467eb0
-void cCarBuilderManager::FUN_00467eb0()
+void cCarBuilderManager::LoadPreBuiltCars()
 {
 	m_countA = 0;
 	m_countB = 0;
@@ -592,7 +592,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
-	FUN_00467eb0();
+	LoadPreBuiltCars();
 
 	int limit = m_countA + 8;
 	int numTotal = m_countB + m_countA;
@@ -606,11 +606,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	i = 1;
 	do {
 		if (i != 2) {
-			m_menuB.FUN_00461be0(i, p_b);
+			m_menuB.SetCurrList(i, p_b);
 		}
 		i++;
 	} while (i <= 8);
-	m_menuB.FUN_00461be0(0xb, p_b);
+	m_menuB.SetCurrList(0xb, p_b);
 	m_menuA.Show();
 	m_menuB.Show(m_unk0x279c, 1);
 	m_menuB.HideText();
@@ -982,7 +982,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 2:
 		((cBrickManager*) m_object)->Update(p_time, (sBrickInput*) &input);
 		if (input.m_pressed & 1) {
-			int brick = ((cBrickManager*) m_object)->FUN_00402050();
+			int brick = ((cBrickManager*) m_object)->GetCurrentBrickUniqueID();
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
 				sound = 7;
 				if (m_object->m_unk0x68 >= 0x14) {

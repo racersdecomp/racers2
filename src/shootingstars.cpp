@@ -76,7 +76,7 @@ void cShootingStars::InitialiseObject()
 	material.m_emissive = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
-	m_material = g_renderer->FUN_004c0770(&material, 1);
+	m_material = g_renderer->LoadMaterial(&material, 1);
 
 	m_mesh = new cRenderGroup;
 	int count = m_params.m_count;

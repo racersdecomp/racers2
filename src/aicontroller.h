@@ -88,13 +88,13 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int, int) {}   // 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
-	virtual void VTable0x68()
+	virtual void EndCutScene()
 	{
 		m_unk0x260 = 1;
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int VTable0x6c() { return m_unk0x2a4; } // 0x455d10 (folded)
+	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // 0x455d10 (folded)
 
 	void FUN_0045a4e0();                   // state 7 handling (defined in the cMechAIObject unit, mechai.cpp)
 

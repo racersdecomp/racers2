@@ -127,10 +127,10 @@ void cWeaponNemesis::InitialiseObject()
 		static sInitSoundEffect SFXLoop(m_name, SFXName2, SFXFile2);
 		static sInitSoundEffect SFXFade(m_name, SFXName3, SFXFile3);
 		static sInitSoundEffect SFXDrop(m_name, SFXName4, SFXFile4);
-		sm->VTable0x34((sSoundDesc*) &SFXGrow, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXLoop, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXFade, this, 0);
-		sm->VTable0x34((sSoundDesc*) &SFXDrop, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXGrow, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXLoop, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXFade, this, 0);
+		sm->SfxAddSound((sSoundDesc*) &SFXDrop, this, 0);
 		m_unk0x4598 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x459c = sm->VTable0x44(this, &SFXName2);
 		m_unk0x45a0 = sm->VTable0x44(this, &SFXName3);

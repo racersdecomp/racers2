@@ -308,7 +308,7 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 	float angle = 0.0f;
 	cCar* car = FUN_004cca50();
 	if (car) {
-		angle = car->FUN_004c8010(m_unk0x1f8);
+		angle = car->GetSteerAngle(m_unk0x1f8);
 	}
 
 	if (p_relative) {

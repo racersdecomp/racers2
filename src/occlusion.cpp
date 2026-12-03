@@ -229,7 +229,7 @@ inline float FUN_inline_OccAbs(float p_x)
 inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 {
 	int width = p_width >> p_level;
-	FUN_004a5df0(width);
+	Power2Shift(width);
 	return (((p_height >> p_level) * width) + 3) >> 2;
 }
 
@@ -265,9 +265,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
-	m_log2Height = FUN_004a5df0(p_terrain->m_tilesY);
-	int lx = FUN_004a5df0(p_terrain->m_tilesX); // match-only: names the first log2
-	m_unk0xf4 = lx - FUN_004a5df0(m_width);
+	m_log2Height = Power2Shift(p_terrain->m_tilesY);
+	int lx = Power2Shift(p_terrain->m_tilesX); // match-only: names the first log2
+	m_unk0xf4 = lx - Power2Shift(m_width);
 	m_unk0xec = p_terrain->m_tilesY - 1;
 
 	m_visibleList = 0;
@@ -368,7 +368,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 			m_offset -= m_half;
 		}
 
-		m_numLevels = FUN_004a5df0(smaller) + 1;
+		m_numLevels = Power2Shift(smaller) + 1;
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
@@ -393,7 +393,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 				int w = m_width;
 				row->m_cells = cells;
 				row->m_level = (unsigned char) level;
-				row->m_log2Width = (char) FUN_004a5df0(w >> row->m_level);
+				row->m_log2Width = (char) Power2Shift(w >> row->m_level);
 				row++;
 				cells += m_levelBytes[level];
 			}
@@ -402,7 +402,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		int width = m_width;
 		m_unk0xb4 = m_rowsBase + m_width * m_height * m_numLevels;
 		m_unk0xb0 = m_unk0xb4;
-		m_log2Width = FUN_004a5df0(width);
+		m_log2Width = Power2Shift(width);
 		int height = m_height;
 		for (i = 0; i < m_numLevels; i++) {
 			m_grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
@@ -673,7 +673,7 @@ int cOcclusionDeterminer::GetGridCluster(int p_x, int p_y)
 
 // Grid callback of the line walk in SetupVisibleGridList: finds the highest box top along the line.
 // FUNCTION: LEGORACERS2 0x4d3e60
-int __cdecl FUN_004d3e60(int p_x, int p_y)
+int __cdecl ExitGridCheck(int p_x, int p_y)
 {
 	int shift = g_unk0x67b854->m_unk0xf4;
 	cTerrain2* terrain = g_unk0x67b854->m_terrain;
@@ -717,7 +717,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 				sVec2 delta;
 				delta.m_x = (float) ((corner & 1) + gx) - px;
 				delta.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
-				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, FUN_004d3e60);
+				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, ExitGridCheck);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
@@ -877,7 +877,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	static int ClipFlagsAnd;
 	ClipFlagsOr = 0;
 	ClipFlagsAnd = -1;
-	p_info->FUN_004d5cd0((float*) Corners.m_corner);
+	p_info->SetupCorners((float*) Corners.m_corner);
 	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
 		for (i = 0; i < frustum->m_count; i++) {
 			float dist = DIST(frustum->m_normals[i], frustum->m_points[i], pCorner);
@@ -1091,7 +1091,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 
 // Hit test of one of the quads against a point; see CreateStaticInformation2.
 // FUNCTION: LEGORACERS2 0x4d4ec0
-int __cdecl FUN_004d4ec0(int p_x, int p_y)
+int __cdecl InvisibleGridCheck(int p_x, int p_y)
 {
 	sTerrainTile* tile = gpTerrain->GetGridInfo(p_x, p_y);
 	if ((TILE_TYPE(tile) & 0xfe) != 0xe && g_unk0x67ba6c < 0x20) {
@@ -1138,7 +1138,7 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
 					dir -= start;
 					Rasterise(start.m_x, start.m_z, dir.m_x, dir.m_z, p_terrain->m_tilesX,
-						p_terrain->m_tilesY, FUN_004d4ec0);
+						p_terrain->m_tilesY, InvisibleGridCheck);
 				}
 			}
 
@@ -1286,7 +1286,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 		for (int tileX = 0; tileX < m_tilesPerCell; tileX++) {
 			int width;
 			int height;
-			p_terrain->FUN_004ca880(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
+			p_terrain->GetGridVertices(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
 			for (int row = 0; row < height - 1; row++) {
 				for (int step = 0; step < width - 1; step++) {
 					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step);
@@ -1434,7 +1434,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 }
 
 // FUNCTION: LEGORACERS2 0x4d5cd0
-void cOcclusionGridInfo::FUN_004d5cd0(float* p_out)
+void cOcclusionGridInfo::SetupCorners(float* p_out)
 {
 	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
 	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);

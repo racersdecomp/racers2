@@ -35,7 +35,7 @@ struct sUnk0x44cbe0Owner {
 
 // Countdown with a fade value; sets and clears bit 2 of the owner's flags while it runs.
 struct sUnk0x44cbe0 {
-	void FUN_0044cbe0(); // update
+	void Update(); // update
 
 	float m_timer;              // 0x00
 	float m_fade;               // 0x04

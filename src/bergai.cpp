@@ -136,7 +136,7 @@ int cBergBody::VTable0x44(int p_a, int p_b)
 void cLegoBergRacer::ChangeBergMode(int p_state)
 {
 	if (p_state != 10) {
-		FUN_0043e500();
+		InitModeStanding();
 	} else {
 		FUN_0043e5b0();
 	}
@@ -145,14 +145,14 @@ void cLegoBergRacer::ChangeBergMode(int p_state)
 // FUNCTION: LEGORACERS2 0x43e4a0
 void cLegoBergRacer::SetDefaultMode()
 {
-	Quaternion rot = *VTable0x58();
+	Quaternion rot = *GetOrientation();
 	m_body->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
-	FUN_0043e500();
+	InitModeStanding();
 }
 
 // FUNCTION: LEGORACERS2 0x43e500
-void cLegoBergRacer::FUN_0043e500()
+void cLegoBergRacer::InitModeStanding()
 {
 	m_unk0xdc = 9;
 }
@@ -233,7 +233,7 @@ void cLegoBergRacer::SetupFootsteps()
 	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sSoundDesc BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
-	sound->VTable0x34(&BergSound1, m_body, 0);
+	sound->SfxAddSound(&BergSound1, m_body, 0);
 	voice->m_voice = sound->VTable0x44(m_body, &String24("Thud"));
 	voice->m_unk0x04 = 1;
 	voice->m_voice->VTable0x18(0.5f, 0.5f);
@@ -257,13 +257,13 @@ void cLegoBergRacer::ShutdownFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x43e9b0
-void* cLegoBergRacer::FUN_0043e9b0()
+void* cLegoBergRacer::GetLastGroundContact()
 {
 	return (char*) m_body + 0x2dc;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
-void* cLegoBergRacer::FUN_0043e9c0()
+void* cLegoBergRacer::GetSurfaceNormal()
 {
 	return (char*) m_body + 0x2ac;
 }

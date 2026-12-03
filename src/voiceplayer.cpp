@@ -320,7 +320,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
-int FUN_0045fe80(const short* p_text)
+int mywcslen(const short* p_text)
 {
 	int n = 0;
 	while (*p_text++ != 0) {
@@ -342,7 +342,7 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
-	int length = FUN_0045fe80((short*) text);
+	int length = mywcslen((short*) text);
 	if ((float) length * speed > p_time - 0.5f) {
 		m_manager->FUN_00439050((p_time - 0.5f) / (float) length);
 	}
@@ -383,7 +383,7 @@ void cNPCTextManager::FUN_00460070()
 }
 
 // FUNCTION: LEGORACERS2 0x4600a0
-int* cNPCTextManager::FUN_004600a0(int p_speaker, int* p_count)
+int* cNPCTextManager::GetNPCList(int p_speaker, int* p_count)
 {
 	int* list;
 	*p_count = 0;
@@ -420,7 +420,7 @@ int* cNPCTextManager::FUN_004600a0(int p_speaker, int* p_count)
 unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 {
 	int count;
-	int* list = FUN_004600a0(p_speaker, &count);
+	int* list = GetNPCList(p_speaker, &count);
 	unsigned int mask = 0;
 	for (int i = 0; i < count; i++, list++) {
 		int bit = g_unk0x543730[*list * 5];
@@ -451,7 +451,7 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_unk0x5436e0[bit].m_stem, i);
 				}
 				sVoiceSoundDesc desc(m_name, sample, file);
-				sound->VTable0x34((sSoundDesc*) &desc, this, 0);
+				sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
 				i++;
 			} while (i - 1 < count);
 		}

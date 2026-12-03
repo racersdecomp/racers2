@@ -198,7 +198,7 @@ int cRaceManager::VTable0x18(float p_time)
 		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
-		m_unk0x64->FUN_004bc700();
+		m_unk0x64->ResetTimers();
 		v = m_unk0x60;
 		FUN_inline_GetFrameTimer()->ResetTimer(v);
 		return 1;
@@ -209,8 +209,8 @@ int cRaceManager::VTable0x18(float p_time)
 				gpInputSystem->VTable0x00(1);
 			}
 
-			m_unk0x64->FUN_004bc700();
-			m_unk0x64->FUN_004bc760();
+			m_unk0x64->ResetTimers();
+			m_unk0x64->StartTimers();
 			m_state = (gpRaceData->m_unk0x08 == 8) + 2;
 			m_time = 0;
 			g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 4);
@@ -229,7 +229,7 @@ int cRaceManager::VTable0x18(float p_time)
 				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
 
 				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->FUN_0040af60(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, &copy);
+				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, &copy);
 			}
 		}
 
@@ -1173,13 +1173,13 @@ void cRaceManager::SetCinematicsEnabled(int p_enabled)
 }
 
 // FUNCTION: LEGORACERS2 0x40eb40
-void cRaceManager::FUN_0040eb40()
+void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_unk0x6c->m_lights->LoadStartSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x40eb50
-void cRaceManager::FUN_0040eb50()
+void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
-	m_unk0x6c->m_lights->FUN_0040fb70();
+	m_unk0x6c->m_lights->RemoveStartSounds();
 }

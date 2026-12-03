@@ -10,7 +10,7 @@
 // initialiser of this unit's copy of DOUBLE_PI (0x6ff024), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x50d860
-float FUN_0050d860(int p_n)
+float Factorial(int p_n)
 {
 	float f = 1.0f;
 	int i;
@@ -32,7 +32,7 @@ void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector& p_out)
 	int degree = p_count - 1;
 	p_out = zero;
 	for (; i < degree + 1; i++) {
-		float coef = FUN_0050d860(degree) / FUN_0050d860(i) / FUN_0050d860(degree - i);
+		float coef = Factorial(degree) / Factorial(i) / Factorial(degree - i);
 		// Two statements: the original evaluates pow(p_t, i) first, (coef * A) * B. One expression
 		// `coef * A * B` is reordered by c2 to (coef * B) * A (rule FP-A2, res1; fp2 FP-P2).
 		float w = coef * (float) pow(p_t, i);

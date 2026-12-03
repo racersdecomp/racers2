@@ -447,7 +447,7 @@ void cHUD::InitialiseObject()
 	// Built with m_unk0xd8 = 0, like the start-light sounds (0x40f7e0).
 	static sSoundDesc s_desc(sample, s_file, m_name, 0);
 
-	sound->VTable0x34(&s_desc, this, 0);
+	sound->SfxAddSound(&s_desc, this, 0);
 	m_unk0x1fc = sound->VTable0x44(this, &sample);
 }
 
@@ -518,7 +518,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
 	m_unk0x6c = camera;
-	FUN_004302c0(camera->m_unk0x1c8);
+	SetOverlayCameraType(camera->m_unk0x1c8);
 	arrow = pCPArrow;
 	if (arrow) {
 		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
@@ -806,7 +806,7 @@ void cHUD::SetUpCarUpgrades()
 				break;
 			}
 			char buffer[16];
-			sprintf(buffer, "%d", count.FUN_00410f50(key));
+			sprintf(buffer, "%d", count.GetNumCarBonuses(key));
 			m_texts[index]->FUN_004b3b70(buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
@@ -855,7 +855,7 @@ void cHUD::SetUpCarUpgrades()
 }
 
 // FUNCTION: LEGORACERS2 0x4302c0
-void cHUD::FUN_004302c0(int p_value)
+void cHUD::SetOverlayCameraType(int p_value)
 {
 	int i;
 	for (i = 0; i < 0x3b; i++) {
@@ -1268,7 +1268,7 @@ void cHUD::UpdateRacePosition()
 		int index;
 		if (gpRaceData->m_unk0x08 == 3) {
 			cBattleManager* bm = g_unk0x554478;
-			index = bm->FUN_00406980(m_unk0x64);
+			index = bm->GetFightPosition(m_unk0x64);
 		}
 		else {
 			index = m_unk0x68->m_place;
@@ -1409,7 +1409,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case 3: {
-		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
+		cHudCar* target = g_unk0x554478->GetOpponent(m_unk0x64);
 		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 		Vector direction = delta;
@@ -1421,7 +1421,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		break;
 	}
 	default: {
-		delta = *m_unk0x68->FUN_004bca80();
+		delta = *m_unk0x68->GetCPDir();
 		dist = m_unk0x68->m_distance;
 		targetIndex = m_unk0x68->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
@@ -2288,7 +2288,7 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_power = 10.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 7;
-	m_unk0x18c = g_renderer->FUN_004c0770(&material, 1);
+	m_unk0x18c = g_renderer->LoadMaterial(&material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
@@ -2304,7 +2304,7 @@ void cGreenHudArrowThing::Render()
 	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
 		if (IsVisible() == 1) {
 			if (m_unk0x190 == 1) {
-				FUN_00433400(0);
+				SetZTesting(0);
 				Vector* centre = &m_unk0x48->m_bounds->m_centre;
 				Vector saved = *centre;
 				Matrix matrix;
@@ -2318,14 +2318,14 @@ void cGreenHudArrowThing::Render()
 				*centre = saved;
 				return;
 			}
-			FUN_00433400(1);
+			SetZTesting(1);
 			m_unk0x48->Render();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x433400
-void cGreenHudArrowThing::FUN_00433400(int p_a)
+void cGreenHudArrowThing::SetZTesting(int p_a)
 {
 	cModel* model = m_unk0x48->m_unk0x08;
 	int groups = model->m_numGroups;

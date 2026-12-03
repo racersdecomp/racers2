@@ -219,12 +219,12 @@ void cGameManager::InitialiseObject()
 		}
 
 		InitialiseGameData();
-		FUN_0040abc0();
+		InitialiseRaceData();
 		InitialiseInitRaceData();
 		m_unk0x74 = new cLocalisationStringsManager;
 		m_unk0x74->Initialise(g_unk0x55dfe0, g_unk0x53e3c4[0], 9);
 		m_unk0x74->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
-		g_overlayManager.FUN_004b3880((int) m_unk0x74);
+		g_overlayManager.RegisterLocalisationManager((int) m_unk0x74);
 		SetDefaultPlayerNames();
 		m_unk0xcc = (cGmObj0xcc*) new cLegoFontManager;
 		FUN_inline_GmEmpty(m_unk0xcc);
@@ -361,7 +361,7 @@ void cGameManager::ShutDownObject()
 		delete list;
 	}
 
-	FUN_0045f6c0();
+	UnregisterMaterialAnimators();
 	if (m_unk0x9bdc) {
 		m_unk0x9bdc->ShutDownObject();
 		delete m_unk0x9bdc;
@@ -490,7 +490,7 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0x74) {
-		g_overlayManager.FUN_004b3890((int) m_unk0x74);
+		g_overlayManager.UnregisterLocalisationManager((int) m_unk0x74);
 		m_unk0x74->Destroy();
 		FUN_inline_GmDelete(m_unk0x74);
 		m_unk0x74 = 0;
@@ -740,7 +740,7 @@ void cGameManager::DestroyWorld()
 	}
 
 	FUN_0047e3b0();
-	cCinematicDirector::FUN_0045ba70();
+	cCinematicDirector::Delete();
 	DestroyInGameManagers();
 	DestroyCameras();
 	DestroyEverPresentThings(0);
@@ -758,7 +758,7 @@ char* cGameManager::GetWorldName(int p_level)
 	char name[0x40];
 
 	if (FUN_004b4a60("/levelname")) {
-		FUN_004b4a80("/levelname", name, 0x40);
+		GetForceFeedbackDevice("/levelname", name, 0x40);
 	}
 	else {
 		switch (p_level) {
@@ -1317,7 +1317,7 @@ void cGameManager::LoadTrack()
 	ResetCameraViewports();
 	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	if (m_unk0x58 == 4) {
-		m_unk0x7c->FUN_0040eb40();
+		m_unk0x7c->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
 
 	FUN_004af2f0(1)->VTable0x38();
@@ -1330,7 +1330,7 @@ void cGameManager::DestroyTrack()
 	char name[0x14];
 
 	if (m_unk0x7c) {
-		m_unk0x7c->FUN_0040eb50();
+		m_unk0x7c->RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
 
 	CachePlayerExpressions(0);

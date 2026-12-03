@@ -23,7 +23,7 @@ void ciCollisionSystem::ClearAll()
 void ciCollisionSystem::UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d8300(p_a, (const Vector*) p_b, p_c);
+		p_body->UpdateBox(p_a, (const Vector*) p_b, p_c);
 	}
 }
 
@@ -36,7 +36,7 @@ void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, int p_a, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cc0
-cUnk0x4fa8f0* ciCollisionSystem::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
+cUnk0x4fa8f0* ciCollisionSystem::FixUpPointersInternal(cUnk0x4fa8f0* p_buffer)
 {
 	if (!p_buffer) {
 		return 0;
@@ -88,7 +88,7 @@ void ciCollisionSystem::DisableObjectInternal(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e00
-void ciCollisionSystem::FUN_004f4e00(cCollisionObject* p_body)
+void ciCollisionSystem::EnableObjectInternal(cCollisionObject* p_body)
 {
 	if (p_body) {
 		p_body->Enable();
@@ -138,7 +138,7 @@ inline void FUN_inline_AddScaled(Vector* p_v, const Vector* p_dir, float p_scale
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
+float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;

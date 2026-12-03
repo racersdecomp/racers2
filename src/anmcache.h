@@ -70,7 +70,7 @@ public:
 	~cAnimPlayer();              // 0x4f68a0
 	void Activate(sAnmEntry* p_anim, float p_a, float p_b); // start an animation
 	void UpdateAnim(float p_dt, int p_flag);                   // advance
-	void FUN_004f6dc0();
+	void ResetAnim();
 
 	int m_anim;       // 0x00 nonzero while playing
 	sAnmEntry* m_entry; // 0x04 the animation being played

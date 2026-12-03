@@ -35,7 +35,7 @@ int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 int scTerrain::Intersect(sUnk0x5069e0Obj* p_shape, int p_b)
 {
 	sUnk0x4faea0Arg local;
-	p_shape->FUN_005069e0(&local);
+	p_shape->GetBoundingSphere(&local);
 	if (!FUN_004fae40(&local)) {
 		return 0;
 	}
@@ -46,7 +46,7 @@ int scTerrain::Intersect(sUnk0x5069e0Obj* p_shape, int p_b)
 // FUNCTION: LEGORACERS2 0x4faef0
 void scTerrain::Build(cTerrain2* p_owner)
 {
-	m_mesh.FUN_004fb080(0x5a, 0x90);
+	m_mesh.Allocate(0x5a, 0x90);
 	m_mesh.m_numVerts = 0x5a;
 	m_unk0x00 = p_owner;
 	m_mesh.m_numTris = 0x90;

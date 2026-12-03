@@ -45,7 +45,7 @@ public:
 	virtual void DamageChassis(float p_value);
 
 	float GetEngineTorque(float p_a, float p_b);
-	float FUN_004c8010(float p_a);
+	float GetSteerAngle(float p_a);
 	float GetBrakeTorqueMagnitude(float p_a);
 	int DetachWheels();
 

@@ -291,7 +291,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 		if (!m_unk0x1b0->IsRunning()) {
 			m_unk0xe0->FreezePlayer(0);
 			m_unk0x200 = 0;
-			FUN_00499280();
+			RemoveMinifigAndUpdateScore();
 			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 			return;
 		}
@@ -316,7 +316,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 
 			m_unk0xe0->FreezePlayer(0);
 			m_unk0x200 = 0;
-			FUN_00499280();
+			RemoveMinifigAndUpdateScore();
 			return;
 		}
 
@@ -479,7 +479,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 }
 
 // FUNCTION: LEGORACERS2 0x499280
-void cSandyBonusGame::FUN_00499280()
+void cSandyBonusGame::RemoveMinifigAndUpdateScore()
 {
 	Vector origin;
 

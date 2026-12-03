@@ -266,7 +266,7 @@ void cBattleManager::UpdateBattleInfo()
 }
 
 // FUNCTION: LEGORACERS2 0x4067e0
-cHudCar* cBattleManager::FUN_004067e0(cObject* p_car)
+cHudCar* cBattleManager::GetOpponent(cObject* p_car)
 {
 	cHudCar* other = 0;
 
@@ -336,7 +336,7 @@ void cBattleManager::QuitBattle()
 }
 
 // FUNCTION: LEGORACERS2 0x406980
-int cBattleManager::FUN_00406980(cObject* p_car)
+int cBattleManager::GetFightPosition(cObject* p_car)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		if ((cObject*) gpRaceData->m_players[i] == p_car) {

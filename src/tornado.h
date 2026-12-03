@@ -89,9 +89,9 @@ public:
 	int VTable0x24();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x486c30
-	int VTable0x50() { return sizeof(cWeaponNemesis); }
+	int GetObjectSize() { return sizeof(cWeaponNemesis); }
 	// FUNCTION: LEGORACERS2 0x486c40
-	float VTable0x54()
+	float GetVersionNumber()
 	{
 		float total = m_FadeTime;
 		total += m_ReleaseTime;

@@ -333,7 +333,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 // Builds the two triangles of every cell of the (p_nx x p_nz) patch BuildCollisionVertices left in the
 // hull's mesh, skipping the cells whose far corner is a hole.
 // FUNCTION: LEGORACERS2 0x4c4970
-void cTerrain2::FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused)
+void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, float p_unused)
 {
 	int stride = p_nz + 2;
 	scTriangle* tri = p_hull->m_mesh.m_tris;
@@ -445,7 +445,7 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 		return;
 	}
 
-	FUN_004c4970(p_hull, nx, nz, p_minY);
+	BuildCollisionTriangles(p_hull, nx, nz, p_minY);
 }
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.

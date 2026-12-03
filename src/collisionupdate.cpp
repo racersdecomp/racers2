@@ -40,7 +40,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	g_unk0x5790d4 = t;
 	FUN_004e6aa0();
 	int count = RespondToCollisions((scCollisionManager**) &p_time);
-	g_forceList.FUN_004fbe50();
+	g_forceList.ClearAll();
 	g_forceList.AddContacts((sContact*) *(int*) &p_time, count);
 
 	int i;
@@ -108,7 +108,7 @@ void cObjectList::MoveAllObjects(float p_time)
 
 // Fills a body record for the impulse solver.
 // FUNCTION: LEGORACERS2 0x4e6a00
-void cObjectList::FUN_004e6a00()
+void cObjectList::StoreOldPQ()
 {
 	unsigned int count = g_physicalCount;
 	cObject** list = g_physicalList;
@@ -192,7 +192,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
-				c->FUN_004b96f0(0, a, b);
+				c->SwapObjects(0, a, b);
 				b = a;
 				a = (cMobilePhysics*) c->m_shapeA;
 			}

@@ -47,7 +47,7 @@ void cScriptTrigger::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_cutscene1 = FUN_0047f820((const char*) &m_name1);
-		if (!m_cutscene1->FUN_00480200()) {
+		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
 		}
 

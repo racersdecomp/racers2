@@ -102,7 +102,7 @@ struct sMiniFigFlags {
 class cLegoMiniFig;
 class cMiniFigCar;
 
-// Description of the shield effect of a character (passed to the renderer's FUN_004c0770).
+// Description of the shield effect of a character (passed to the renderer's LoadMaterial).
 // SIZE 0x58
 struct sMiniFigShieldDesc {
 	sMiniFigShieldDesc()
@@ -436,7 +436,7 @@ public:
 	void InitialiseShield();
 	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
-	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50
+	virtual int GetObjectSize() { return sizeof(*this); } // vtable+0x50
 
 	void PickHead(int p_a);
 	void PickTorso(int p_a, int p_b);
@@ -456,7 +456,7 @@ public:
 	void ModeInitCarBuilder();
 	void ModeInitOnFoot();
 	void ModeInitStanding();
-	void FUN_0044fe60(const Vector* p_vec);
+	void TellMiniFigAboutCarHit(const Vector* p_vec);
 	void ModeInitNoAnimation();
 	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
@@ -468,8 +468,8 @@ public:
 
 	void TriggerShield(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);
-	void FUN_00451280();
-	void FUN_00451290();
+	void ResetForcedTexture();
+	void ResetForcedMaterial();
 
 	int m_state;                  // 0x58
 	cMiniFigCar* m_unk0x5c;       // 0x5c

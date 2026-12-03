@@ -24,7 +24,7 @@ void cEffectDustPuffs::Initialise()
 	}
 
 	// Original line 47 of Dust Puffs.cpp.
-	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !FUN_004707b0(), "Object Already Initialised");
+	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !IsInitialised(), "Object Already Initialised");
 
 	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
 	m_head = 0;
@@ -33,7 +33,7 @@ void cEffectDustPuffs::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
-int cEffectDustPuffs::FUN_004707b0()
+int cEffectDustPuffs::IsInitialised()
 {
 	return m_texture != -1;
 }
