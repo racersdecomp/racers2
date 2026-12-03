@@ -673,7 +673,7 @@ int cOcclusionDeterminer::GetGridCluster(int p_x, int p_y)
 
 // Grid callback of the line walk in SetupVisibleGridList: finds the highest box top along the line.
 // FUNCTION: LEGORACERS2 0x4d3e60
-int __cdecl FUN_004d3e60(int p_x, int p_y)
+int __cdecl ExitGridCheck(int p_x, int p_y)
 {
 	int shift = g_unk0x67b854->m_unk0xf4;
 	cTerrain2* terrain = g_unk0x67b854->m_terrain;
@@ -717,7 +717,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 				sVec2 delta;
 				delta.m_x = (float) ((corner & 1) + gx) - px;
 				delta.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
-				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, FUN_004d3e60);
+				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, ExitGridCheck);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
@@ -877,7 +877,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	static int ClipFlagsAnd;
 	ClipFlagsOr = 0;
 	ClipFlagsAnd = -1;
-	p_info->FUN_004d5cd0((float*) Corners.m_corner);
+	p_info->SetupCorners((float*) Corners.m_corner);
 	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
 		for (i = 0; i < frustum->m_count; i++) {
 			float dist = DIST(frustum->m_normals[i], frustum->m_points[i], pCorner);
@@ -1091,7 +1091,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 
 // Hit test of one of the quads against a point; see CreateStaticInformation2.
 // FUNCTION: LEGORACERS2 0x4d4ec0
-int __cdecl FUN_004d4ec0(int p_x, int p_y)
+int __cdecl InvisibleGridCheck(int p_x, int p_y)
 {
 	sTerrainTile* tile = gpTerrain->GetGridInfo(p_x, p_y);
 	if ((TILE_TYPE(tile) & 0xfe) != 0xe && g_unk0x67ba6c < 0x20) {
@@ -1138,7 +1138,7 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
 					dir -= start;
 					Rasterise(start.m_x, start.m_z, dir.m_x, dir.m_z, p_terrain->m_tilesX,
-						p_terrain->m_tilesY, FUN_004d4ec0);
+						p_terrain->m_tilesY, InvisibleGridCheck);
 				}
 			}
 
@@ -1434,7 +1434,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 }
 
 // FUNCTION: LEGORACERS2 0x4d5cd0
-void cOcclusionGridInfo::FUN_004d5cd0(float* p_out)
+void cOcclusionGridInfo::SetupCorners(float* p_out)
 {
 	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
 	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);

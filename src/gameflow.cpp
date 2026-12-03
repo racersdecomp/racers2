@@ -643,14 +643,14 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 7:
 		if (g_unk0x679fe0) {
-			gPauseMode.FUN_004bb780(1);
+			gPauseMode.UnpauseGame(1);
 		}
 
 		idle = 1;
 		break;
 	case 8:
 		if (g_unk0x679fe0) {
-			gPauseMode.FUN_004bb780(0);
+			gPauseMode.UnpauseGame(0);
 		}
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
@@ -670,7 +670,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 9:
 		if (g_unk0x679fe0) {
-			gPauseMode.FUN_004bb780(0);
+			gPauseMode.UnpauseGame(0);
 		}
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
@@ -715,7 +715,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 0xc:
 		if (g_unk0x679fe0) {
-			gPauseMode.FUN_004bb780(0);
+			gPauseMode.UnpauseGame(0);
 		}
 
 		((cGfG554474*) g_unk0x554474)->RestartRace(1);
@@ -723,7 +723,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 0xd:
 		if (g_unk0x679fe0) {
-			gPauseMode.FUN_004bb780(0);
+			gPauseMode.UnpauseGame(0);
 		}
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {

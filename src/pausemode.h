@@ -16,8 +16,8 @@ class cPauseModeController;
 // sObjectDescHeader (the 0x34-byte head of sObjectDesc): objectlist.h.
 
 // Pause handling: the only instance is gPauseMode, named "Global Pause Mode". Its vtable
-// (0x5360d0) has no overrides of cObject's. Pause / unpause requests (FUN_004bb760 /
-// FUN_004bb780) are applied on the next UpdatePauseMode, which cObjectList's frame function calls
+// (0x5360d0) has no overrides of cObject's. Pause / unpause requests (PauseGame /
+// UnpauseGame) are applied on the next UpdatePauseMode, which cObjectList's frame function calls
 // once per frame. The real class name is unknown.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x5360d0
@@ -27,14 +27,14 @@ public:
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener
 	void UnregisterPMController(cPauseModeController* p_listener); // clear the listener (argument unused)
-	void FUN_004bb760(int p_a);                   // request pause
-	void FUN_004bb780(int p_a);                   // request unpause
+	void PauseGame(int p_a);                   // request pause
+	void UnpauseGame(int p_a);                   // request unpause
 	void ProcessPause();                          // pause now
 	void ProcessUnpause();                          // unpause now
 	void UpdatePauseMode();                          // per-frame update
 	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
 	int FUN_004bb910();                           // timer still running
-	void FUN_004bb970();                          // cancel a pause request
+	void CleanupPossiblePauseLock();                          // cancel a pause request
 
 	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
 

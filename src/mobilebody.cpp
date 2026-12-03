@@ -381,7 +381,7 @@ void cUnk0x54::TryToSleep()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6bb0
-void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
+void cUnk0x54::LinkToParentPhysics(cUnk0x54* p_other, int p_flag)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (p_flag == 0) {
@@ -437,7 +437,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
-Vector* cMobilePhysics::FUN_004a6e00()
+Vector* cMobilePhysics::GetAttachedPos()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
 	Vector rel = m_unk0x7c;
@@ -524,7 +524,7 @@ static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaterni
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
-void cMobilePhysics::FUN_004a7130(const Quaternion* p_rot)
+void cMobilePhysics::SetAttachedQ(const Quaternion* p_rot)
 {
 	m_unk0x88 = *m_unk0xa4->GetRot();
 	FUN_inline_Conjugate(m_unk0x88, m_unk0x88).FUN_004a5500(*p_rot);

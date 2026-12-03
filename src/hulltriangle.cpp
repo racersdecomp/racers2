@@ -694,7 +694,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
 				sContact* rec = FUN_inline_AddTri(&p_coll, this);
 				if (rec != 0) {
-					p_box.FUN_005054d0((float*) &axis, (float*) rec);
+					p_box.FindMax((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
 					rec->m_unk0x0c = axis;
 					rec->m_unk0x18 = axis;
@@ -749,7 +749,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
-			p_box.FUN_005054d0((float*) &axis, (float*) &corner);
+			p_box.FindMax((float*) &axis, (float*) &corner);
 			const float* A = (const float*) &p_box + axisIdx * 3 + 3;
 			Vector cr;
 			cr.FUN_inline_Cross(axis, *(const Vector*) A);

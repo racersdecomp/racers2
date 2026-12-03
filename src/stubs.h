@@ -137,7 +137,7 @@ public:
 
 
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)
-	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
+	void LinkToParentPhysics(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();
 	void GetRelativeAttachedPos(Vector* p_out);
 	void UnlinkFromParentPhysics(int p_flag);

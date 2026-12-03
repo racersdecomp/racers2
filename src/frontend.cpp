@@ -1172,7 +1172,7 @@ void cMenuManager::FinishMenu(int p_flag)
 	m_state = 1;
 	m_timer = 0;
 	m_target = tMenuTypeInvalid;
-	gPauseMode.FUN_004bb970();
+	gPauseMode.CleanupPossiblePauseLock();
 }
 
 // GLOBAL: LEGORACERS2 0x5302b0

@@ -19,7 +19,7 @@ struct cRenderGroup;
 // m_half the half extents.
 // SIZE 0x20
 struct cOcclusionGridInfo {
-	void FUN_004d5cd0(float* p_out);                      // the 8 corners, 0x4d5cd0
+	void SetupCorners(float* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
 	Vector m_centre;     // 0x00

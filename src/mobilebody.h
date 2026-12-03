@@ -30,7 +30,7 @@ struct sUnk0x535398Desc {
 // constructor inlines cUnk0x54's (stores 0x531c3c, then 0x535398), and the derived vtables keep
 // cUnk0x54's slot 0x0c (0x4a6460). The inline functions are the copies at 0x42f190 - 0x42f350,
 // which the camera constructor inlines. cObject::m_unk0x54 of other objects points at bodies like
-// this one. A body can be attached to a parent body (m_unk0xa4, set by cUnk0x54::FUN_004a6bb0):
+// this one. A body can be attached to a parent body (m_unk0xa4, set by cUnk0x54::LinkToParentPhysics):
 // then it has no motion of its own, its position / rotation are relative to the parent and
 // GetPos / GetMatrix / GetRot compute the world values into function statics.
 // SIZE 0x128
@@ -93,17 +93,17 @@ public:
 	void FUN_004a6710();                   // sleep test
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
-	Vector* FUN_004a6e00();                 // world position of an attached body (static result)
+	Vector* GetAttachedPos();                 // world position of an attached body (static result)
 	Matrix* GetAttachedMat();             // world matrix of an attached body (static result)
 	Quaternion* GetAttachedQ();                 // world rotation of an attached body (static result)
 	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
-	void FUN_004a7130(const Quaternion* p_rot); // set the rotation of an attached body
+	void SetAttachedQ(const Quaternion* p_rot); // set the rotation of an attached body
 
 	// The body itself. Called on an object that derives from cMobilePhysics, it adjusts `this` without the null
 	// check a pointer conversion gets.
 	cMobilePhysics* FUN_inline_MobileBody() { return this; }
 	Vector& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
-	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
+	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : GetAttachedPos(); }
 	Quaternion* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
 
 	Vector m_unk0x5c;                    // 0x5c position stored by VTable0x40
@@ -137,7 +137,7 @@ inline Vector* cMobilePhysics::GetPos()
 	if (!m_unk0xa4) {
 		return &m_pos;
 	}
-	return FUN_004a6e00();
+	return GetAttachedPos();
 }
 
 // FUNCTION: LEGORACERS2 0x42f2d0
@@ -177,7 +177,7 @@ inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
 	else {
-		FUN_004a7130(p_rot);
+		SetAttachedQ(p_rot);
 	}
 }
 

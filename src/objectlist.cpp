@@ -156,7 +156,7 @@ void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
 	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && p_parent->m_unk0x54) {
-		m_unk0x54->FUN_004a6bb0(p_parent->m_unk0x54, p_flag);
+		m_unk0x54->LinkToParentPhysics(p_parent->m_unk0x54, p_flag);
 	}
 
 	m_parent = p_parent;

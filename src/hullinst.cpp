@@ -35,7 +35,7 @@ int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 int scTerrain::Intersect(sUnk0x5069e0Obj* p_shape, int p_b)
 {
 	sUnk0x4faea0Arg local;
-	p_shape->FUN_005069e0(&local);
+	p_shape->GetBoundingSphere(&local);
 	if (!FUN_004fae40(&local)) {
 		return 0;
 	}

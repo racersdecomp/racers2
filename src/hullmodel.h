@@ -112,7 +112,7 @@ struct sUnk0x4faea0Arg {
 class cTerrain2;
 
 struct sUnk0x5069e0Obj {
-	void FUN_005069e0(sUnk0x4faea0Arg* p_out);
+	void GetBoundingSphere(sUnk0x4faea0Arg* p_out);
 };
 
 // Result of a ray cast; only the fields used here are known.

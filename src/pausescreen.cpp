@@ -93,7 +93,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 			goto done;
 		}
 
-		gPauseMode.FUN_004bb760((int) player);
+		gPauseMode.PauseGame((int) player);
 		result = 1;
 	}
 done:
