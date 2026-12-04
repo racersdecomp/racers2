@@ -14,12 +14,15 @@ static const float c_pi = 3.1415927f;
 // (1000 - ctor - InitQuad) / 2 - 178 must be 44..88, i.e. ctor + InitQuad <= 556 IL (XR13b). The corner
 // sign pairs sit in <= 40 IL helpers, which are inlined free and keep the operator calls; this is what
 // brings the sum to 556 (XR14a). notes/vc6_inlining.md.
+// match-only (XR17a): corner 0 comes in as a reference argument, so its address is computed at the inline site
+// (before the Matrix call, as in the original). The first copy goes through the member (a store through the
+// reference would be a may-alias of the m_pos load); 2+ later uses must go through the reference.
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
 	  m_radiusSq(-1.0f)
 {
-	FUN_inline_InitQuad(p_desc);
+	FUN_inline_InitQuad(p_desc, m_corners[0]);
 
 	if (p_desc->m_parentName.m_name[0]) {
 		unsigned char group = p_desc->m_flags >> 5;
@@ -49,7 +52,7 @@ inline void FUN_inline_AddSub(Vector& p_a, Vector& p_b, const Vector& p_d)
 	p_b -= p_d;
 }
 
-inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
+inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc, Vector& p_c0)
 {
 	Matrix m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
@@ -65,15 +68,15 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	m_normal *= -1.0f;
 
 	m_corners[0] = m_pos;
-	m_corners[0] += c1;
-	m_corners[1] = m_corners[0];
-	FUN_inline_SubAdd(m_corners[0], m_corners[1], c0);
+	p_c0 += c1;
+	m_corners[1] = p_c0;
+	FUN_inline_SubAdd(p_c0, m_corners[1], c0);
 	m_corners[2] = m_pos;
 	m_corners[2] -= c1;
 	m_corners[3] = m_corners[2];
 	FUN_inline_AddSub(m_corners[2], m_corners[3], c0);
 
-	Vector t = m_corners[0];
+	Vector t = p_c0;
 	t -= m_pos;
 	t *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;

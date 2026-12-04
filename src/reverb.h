@@ -39,7 +39,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int VTable0x18(float) { return 1; }
 
-	void FUN_inline_InitQuad(sObjectDesc* p_desc);
+	void FUN_inline_InitQuad(sObjectDesc* p_desc, Vector& p_c0);
 	int FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 	int Contains(const Vector* p_pos);
 
