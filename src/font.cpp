@@ -268,8 +268,9 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_flags.m_unk0 = img.m_flags.m_unk0;
 	surf.m_bpp = img.m_bpp;
 	surf.m_data = bitmap;
-	surf.m_width = (short) TextureSize;
-	surf.m_height = (short) TextureSize;
+	int ts = TextureSize;
+	surf.m_width = ts;
+	surf.m_height = ts;
 	m_numGlyphs = image.m_width / p_cellWidth;
 	surf.m_levels = 1;
 
