@@ -812,13 +812,13 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	p_y >>= shift;
 	unsigned int state; // read unassigned when there are no levels, as in the original
 	int i;
-	for (i = m_numLevels - 1; i >= 0; i--) {
+	for (i = m_numLevels - 1; i > -1; i--) {
 		state = m_grid[i][((p_y >> i) << (m_log2Width - i)) + (x >> i)].m_state;
 		if (state != 8) {
 			break;
 		}
 	}
-	if (i < 0) {
+	if (i <= -1) {
 		i = 0;
 	}
 	if (state != 4) {
