@@ -64,7 +64,7 @@ int cCamera::VTable0x54()
 	return m_unk0x180->VTable0x40();
 }
 
-// FUNCTION: LEGORACERS2 0x4ba130
+// FUNCTION: LEGORACERS2 0x4ba130 FOLDED
 float cCamera::VTable0x58()
 {
 	return 0.0f;
