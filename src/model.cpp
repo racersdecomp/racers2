@@ -175,11 +175,11 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 	}
 
 	sModelGroup* group;
-	if (index >= m_numGroups) {
-		group = &m_groups[m_numGroups - 1];
+	if (index < m_numGroups) {
+		group = &m_groups[index];
 	}
 	else {
-		group = &m_groups[index];
+		group = &m_groups[m_numGroups - 1];
 	}
 
 	((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
