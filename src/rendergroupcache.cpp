@@ -195,6 +195,19 @@ void cRenderGroupCacheC::Render()
 	}
 }
 
+// Selects the render pipeline: leaving the current one (0xe), then entering the new one
+// unless it is the default (0). PS2: cPS2Renderer::SetRenderPipeline.
+static inline void SetRenderPipeline(cRenderer* p_renderer, int p_mode)
+{
+	if (p_renderer->m_unk0x4c8 != p_mode) {
+		p_renderer->m_unk0x4c8 = p_mode;
+		p_renderer->VTable0x124(0xe);
+		if (p_mode != 0) {
+			p_renderer->VTable0x124(p_mode);
+		}
+	}
+}
+
 // Draws one render group entry: the entry's type selects what its two pointers are (0: a mesh and
 // its model instance; 1: an instance drawn as a whole; 2 / 3: renderer objects; 4 / 5: an object
 // and an argument).
@@ -213,10 +226,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		inst = (cRenderObject*) p_entry->m_unk0x0c;
 		mesh = (cRenderGroup*) p_entry->m_unk0x08;
 		((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = ~(inst->m_flags >> 3) & 1;
-		if (m_unk0x4c8 != 0) {
-			m_unk0x4c8 = 0;
-			VTable0x124(0xe);
-		}
+		SetRenderPipeline(this, 0);
 
 		if (m_unk0x4cc != inst) {
 			m_unk0x4cc = inst;
@@ -232,7 +242,8 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 				return;
 			}
 
-			sUnk0x4c06d0* material = GetMaterial(mesh->FUN_inline_GetMaterial());
+			int matIndex = mesh->FUN_inline_GetMaterial();
+			sUnk0x4c06d0* material = GetMaterial(matIndex);
 			int oldBlend = material->m_unk0x48;
 			float oldOpacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
@@ -249,7 +260,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 
 		sModelMeshLayers savedLayers;
-		if (*(int*) &inst->m_fade != 0) {
+		if (inst->IsFading()) {
 			material = GetMaterial(mesh->FUN_inline_GetMaterial());
 			oldBlend = material->m_unk0x48;
 			oldOpacity = material->m_unk0x44;
@@ -279,17 +290,15 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			mesh->FUN_inline_SetMaterial(newMaterial);
 		}
 
-		if (inst->m_unk0xac.m_unk0x00 != -1) {
+		if (inst->HasLayer()) {
 			savedLayers = mesh->m_layers;
-			mesh->m_layers.m_mask = 0;
-			mesh->m_layers.m_count = 0;
-			mesh->m_layers.m_unk0x07 = 1;
+			mesh->m_layers.FUN_inline_Reset(1);
 			mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
 			VTable0x80(mesh);
 		}
 
 		VTable0x4c(mesh);
-		if (inst->m_unk0xac.m_unk0x00 != -1) {
+		if (inst->HasLayer()) {
 			mesh->m_layers = savedLayers;
 		}
 
@@ -297,7 +306,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			mesh->FUN_inline_SetMaterial(savedMaterial);
 		}
 
-		if (*(int*) &inst->m_fade != 0) {
+		if (inst->IsFading()) {
 			material->m_unk0x48 = oldBlend;
 			material->m_unk0x44 = oldOpacity;
 		}
@@ -310,10 +319,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			float dist = inst->m_dist;
 			float radius = model->m_radius;
 			inst->m_unk0xbc = VTable0x58(radius, dist);
-			if (m_unk0x4c8 != 0) {
-				m_unk0x4c8 = 0;
-				VTable0x124(0xe);
-			}
+			SetRenderPipeline(this, 0);
 
 			model->RenderDirectly(inst);
 			m_unk0x4cc = inst;
@@ -321,11 +327,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 		case 2: {
 			object = (cRenderGroupObject*) p_entry->m_unk0x08;
-			if (m_unk0x4c8 != 5) {
-				m_unk0x4c8 = 5;
-				VTable0x124(0xe);
-				VTable0x124(5);
-			}
+			SetRenderPipeline(this, 5);
 
 			m_unk0x4cc = 0;
 			VTable0x14c(object);
@@ -333,10 +335,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 		case 4: {
 			object = (cRenderGroupObject*) p_entry->m_unk0x08;
-			if (m_unk0x4c8 != 0) {
-				m_unk0x4c8 = 0;
-				VTable0x124(0xe);
-			}
+			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
 			object->VTable0x0c(p_entry->m_unk0x0c);
@@ -345,11 +344,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 		case 3: {
 			object = (cRenderGroupObject*) p_entry->m_unk0x08;
-			if (m_unk0x4c8 != 7) {
-				m_unk0x4c8 = 7;
-				VTable0x124(0xe);
-				VTable0x124(7);
-			}
+			SetRenderPipeline(this, 7);
 
 			m_unk0x4cc = 0;
 			VTable0x140(object);
@@ -357,10 +352,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 		case 5: {
 			object = (cRenderGroupObject*) p_entry->m_unk0x08;
-			if (m_unk0x4c8 != 0) {
-				m_unk0x4c8 = 0;
-				VTable0x124(0xe);
-			}
+			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
 			object->VTable0x34(p_entry->m_unk0x0c);
