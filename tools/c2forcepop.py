@@ -8,6 +8,12 @@
         SITE ins|pop: at that hit write the 32-bit HEX into the range record at +OFF (c = priority -> list order,
         3c = benefit; negative values as two's complement, e.g. ffffff38 = -200), then score the function against
         the original. --log also prints the insert/pop log of the forced run. --keep copies the object to ./forced.obj (disassemble a function of it with capstone).
+  python tools/c2forcepop.py DIR 0xADDR ids [--all]
+        (xr21) the RANGE-ID ALLOCATOR of the function in event order: FREE (FUN_10724a85 entry: record pushed on the LIFO
+        free list DAT_107ae038 when edx == 0; caller), REUSE (0x107237ef: FUN_10723758 pops the newest free record and
+        keeps its id), NEW (0x10723771: fresh id from DAT_1079d74c), DONE (0x107237e3: the range made, caller), plus the
+        priority-list INS/POP lines. Each with id, symbol kind/number and the constant value. Shows which piece of a split
+        took a recycled id and which a fresh one. --all: every function of the unit (default: only 0xADDR).
 Use: test "what would the frame / registers be if range X lost (or won) its register in round 1" without a source
 form. A forced record is not checked by c2 (the code stays valid: only the allocator's choice changes).
 """
@@ -20,6 +26,11 @@ import c2replay_il as IL
 
 POP = 0x1072fdff
 INS = 0x10731d21
+FREE = 0x10724a85      # ecx = range record, edx = 0 -> pushed on the free list; [esp] = caller
+REUSE = 0x107237ef     # esi = record popped from the free list (old id kept); edi = symbol
+NEW = 0x10723771       # free list empty: a fresh record + id follows
+DONE = 0x107237e3      # esi = the new range; [esp+8] = caller of FUN_10723758
+SYMD = lambda r: '%s+0x1c:1 [%s+0]+4:1 [%s+0]+0x1c:1 [[%s+0]+0x28]+0x18:1 %s+0x28:2' % (r, r, r, r, r)
 d, fn, mode = sys.argv[1], sys.argv[2], sys.argv[3]
 u = IL.Unit(d)
 name = F.fn_name(u, fn)
@@ -28,7 +39,14 @@ bp = os.path.join(d2, 'fp-bp-%d.txt' % os.getpid())
 log = os.path.join(d2, 'fp-log-%d.txt' % os.getpid())
 with open(bp, 'w') as f:
     f.write('%x [ecx+0x18]+0:24\n' % F.FN_START)
-    if mode == 'log':
+    if mode == 'ids':
+        f.write('%x %s esp+0:1\n' % (FREE, SYMD('ecx')))
+        f.write('%x %s esp+0:1\n' % (REUSE, SYMD('esi')))
+        f.write('%x\n' % NEW)
+        f.write('%x %s esp+8:1\n' % (DONE, SYMD('esi')))
+        f.write('%x esi+0x1c:1 esi+0xc:1 esi+0x40:1\n' % POP)
+        f.write('%x ecx+0x1c:1 ecx+0xc:1 ecx+0x40:1\n' % INS)
+    elif mode == 'log':
         f.write('%x esi+0x1c:1 esi+0xc:1 esi+0x3c:1 esi+0x24:1 [esi+0]+4:1 esi+0x28:2\n' % POP)
         f.write('%x ecx+0x1c:1 ecx+0xc:1 ecx+0x3c:1 ecx+0x24:1 [ecx+0]+4:1 ecx+0x28:2\n' % INS)
     else:
@@ -58,7 +76,33 @@ if mode == 'log' or '--log' in sys.argv:
             sv = lambda x: x - (1 << 32) if x >> 31 else x
             print(('pop' if addr == POP else 'ins') + ' hit %5d rec %x id %x pri %d ben %d refs %d kind %x blk %x..%x' % (
                 hit, r, ds[0][0], sv(ds[1][0]), sv(ds[2][0]), ds[3][0], ds[4][0] & 0xff, ds[5][0], ds[5][1]) + (' avail %x' % ds[6][0] if len(ds) > 6 else ''))
-if mode != 'log':
+if mode == 'ids':
+    cur = None
+    allf = '--all' in sys.argv
+    sv = lambda x: x - (1 << 32) if x >> 31 else x
+    def sd(ds, i):
+        idv, kind, num, cval, blk = ds[i][0], ds[i + 1][0] & 0xff, ds[i + 2][0], ds[i + 3][0], ds[i + 4]
+        d = ('const %08x' % cval) if kind == 0xd else 'k%x#%x' % (kind, num)
+        return 'id %3x %-16s blk %x..%x' % (idv, d, blk[0], blk[1])
+    for addr, hit, regs, ds in ev:
+        if addr == F.FN_START:
+            cur = b''.join(struct.pack('<I', x) for x in ds[0]).split(b'\0')[0].decode('latin-1')
+            if allf:
+                print('== ' + cur)
+            continue
+        if cur != name and not allf:
+            continue
+        if addr == FREE:
+            print('FREE  %s caller %x%s' % (sd(ds, 0), ds[5][0], '' if regs['edx'] == 0 else ' (edx=%x: not pushed)' % regs['edx']))
+        elif addr == REUSE:
+            print('REUSE %s' % sd(ds, 0))
+        elif addr == NEW:
+            print('NEW')
+        elif addr == DONE:
+            print('DONE  %s caller %x' % (sd(ds, 0), ds[5][0]))
+        elif addr in (POP, INS):
+            print('%s   id %3x pri %d k40 %x hit %d' % ('pop' if addr == POP else 'ins', ds[0][0], sv(ds[1][0]), ds[2][0], hit))
+if mode not in ('log', 'ids'):
     print('writes', len(wr), 'rc', rc)
     if not rc and obj:
         sc = C.Score()
