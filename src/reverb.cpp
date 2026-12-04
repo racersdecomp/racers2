@@ -8,6 +8,85 @@ static const float c_pi = 3.1415927f;
 #include "gamestatics.h"
 #include "checkpoint.h"
 
+// The body is split into two inline members (match-only shapes, cmp8). MakeGameObj's budget is 1000 (clamp of
+// 2 x its IL); the quad set-up gets a nested share of half what is left, because one more candidate site (the
+// area's AddGateway) follows it. The original inlines the normal's Set (44 IL) and calls its `*=` (45), so
+// (1000 - ctor - InitQuad) / 2 - 178 must be 44..88, i.e. ctor + InitQuad <= 556 IL (XR13b). The corner
+// sign pairs sit in <= 40 IL helpers, which are inlined free and keep the operator calls; this is what
+// brings the sum to 556 (XR14a). notes/vc6_inlining.md.
+inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
+	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
+	  m_radiusSq(-1.0f)
+{
+	FUN_inline_InitQuad(p_desc);
+
+	if (p_desc->m_parentName.m_name[0]) {
+		unsigned char group = p_desc->m_flags >> 5;
+		((cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &cLayerMask(group)))->FUN_inline_AddGateway(this);
+	}
+}
+
+// match-only (XR14a: <= 40 IL, so never charged against the ctor's budget)
+inline void FUN_inline_SubAdd(Vector& p_a, Vector& p_b, const Vector& p_d)
+{
+	p_a -= p_d;
+	p_b += p_d;
+}
+
+inline void FUN_inline_AddSub(Vector& p_a, Vector& p_b, const Vector& p_d)
+{
+	p_a += p_d;
+	p_b -= p_d;
+}
+
+inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
+{
+	Matrix m;
+	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
+
+	Vector c0;
+	c0.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
+	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
+	Vector c1;
+	c1.FUN_inline_Set(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
+	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
+
+	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
+	m_normal *= -1.0f;
+
+	m_corners[0] = m_pos;
+	m_corners[0] += c1;
+	m_corners[1] = m_corners[0];
+	FUN_inline_SubAdd(m_corners[0], m_corners[1], c0);
+	m_corners[2] = m_pos;
+	m_corners[2] -= c1;
+	m_corners[3] = m_corners[2];
+	FUN_inline_AddSub(m_corners[2], m_corners[3], c0);
+
+	Vector t = m_corners[0];
+	t -= m_pos;
+	t *= 1.5f;
+	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
+}
+
+// VTABLE: LEGORACERS2 0x5311e8
+class cRegisterReverbGateway : public cObjectFactory {
+public:
+	cRegisterReverbGateway(const char* p_name) : cObjectFactory(p_name) {}
+
+	// FUNCTION: LEGORACERS2 0x43cf40
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cReverbGateway(p_desc);
+	}
+};
+
+
 // Static initialisers: 0x43cd60/0x43cd70 (2 pi, from maths.h), 0x43cd80/0x43cd90, 0x43cda0/0x43cdb0
 // and 0x43cdd0/0x43cde0 (gamestatics.h), 0x43cea0/0x43ceb0 (cReverbArea factory), 0x43cf10/0x43cf20
 // (cReverbGateway factory), 0x43dcf0/0x43dd00 (cReverbInit factory).

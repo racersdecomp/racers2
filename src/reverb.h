@@ -160,55 +160,6 @@ inline cReverbGateway::~cReverbGateway()
 	g_unk0x5544bc->Reset();
 }
 
-// The body is split into two inline members (match-only shapes, cmp8): the original calls the Vector operators
-// from the normal's `*=` on - a nested-share cut (I2): the quad set-up gets half of the ctor's budget because one
-// more candidate site (the area's AddGateway) follows it. Ours still calls the normal's Set as well: its share
-// is ~40-45 IL short there (inlprobe: < 48 before the Set; the original inlines Set and calls `*=`). Writing c1
-// field by field closes the cut but changes c1's code (85.1 vs 83.5), so it is not used. notes/vc6_inlining.md.
-inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
-	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
-	  m_radiusSq(-1.0f)
-{
-	FUN_inline_InitQuad(p_desc);
-
-	if (p_desc->m_parentName.m_name[0]) {
-		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &cLayerMask(group));
-		area->FUN_inline_AddGateway(this);
-	}
-}
-
-// match-only
-inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
-{
-	Matrix m;
-	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
-
-	sVec3C c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
-	sVec3C c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
-	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
-
-	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
-	m_normal *= -1.0f;
-
-	m_corners[0] = m_pos;
-	m_corners[0] += c1;
-	m_corners[1] = m_corners[0];
-	m_corners[0] -= c0;
-	m_corners[1] += c0;
-	m_corners[2] = m_pos;
-	m_corners[2] -= c1;
-	m_corners[3] = m_corners[2];
-	m_corners[2] += c0;
-	m_corners[3] -= c0;
-
-	Vector t = m_corners[0];
-	t -= m_pos;
-	t *= 1.5f;
-	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
-}
 
 // VTABLE: LEGORACERS2 0x5311d8
 class cRegisterReverbArea : public cObjectFactory {
@@ -226,21 +177,6 @@ public:
 	}
 };
 
-// VTABLE: LEGORACERS2 0x5311e8
-class cRegisterReverbGateway : public cObjectFactory {
-public:
-	cRegisterReverbGateway(const char* p_name) : cObjectFactory(p_name) {}
-
-	// FUNCTION: LEGORACERS2 0x43cf40
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
-	{
-		if ((p_desc->m_flags & 4) != 4) {
-			p_desc->m_flags |= 4;
-		}
-
-		return new cReverbGateway(p_desc);
-	}
-};
 
 // VTABLE: LEGORACERS2 0x531298
 class cRegisterReverbInit : public cObjectFactory {
