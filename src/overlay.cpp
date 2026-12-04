@@ -366,7 +366,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				continue;
 			}
 
-			if (!(sprite->m_flags & 2)) {
+			if ((sprite->m_flags & 2) == 0) {
 				continue;
 			}
 
