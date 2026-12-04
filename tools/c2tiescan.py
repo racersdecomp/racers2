@@ -45,7 +45,7 @@ def ties(lines):
             comp = sorted(j for j, (p, k, h) in q.items() if p == pri and k == k40)
             if comp:
                 out.append((int(t[8]), i, pri, k40, [(j, q[j][2]) for j in comp]))
-        elif t[0] == 'FREE' and '(edx' not in l:
+        elif t[0] == 'FREE':
             q.pop(int(t[2], 16), None)
     return out
 

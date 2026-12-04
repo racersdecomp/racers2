@@ -10,7 +10,7 @@
         the original. --log also prints the insert/pop log of the forced run. --keep copies the object to ./forced.obj (disassemble a function of it with capstone).
   python tools/c2forcepop.py DIR 0xADDR ids [--all]
         (xr21) the RANGE-ID ALLOCATOR of the function in event order: FREE (FUN_10724a85 entry: record pushed on the LIFO
-        free list DAT_107ae038 when edx == 0; caller), REUSE (0x107237ef: FUN_10723758 pops the newest free record and
+        free list DAT_107ae038, always; edx != 0 first unlinks it from 0x1079d864; caller), REUSE (0x107237ef: FUN_10723758 pops the newest free record and
         keeps its id), NEW (0x10723771: fresh id from DAT_1079d74c), DONE (0x107237e3: the range made, caller), plus the
         priority-list INS/POP lines. Each with id, symbol kind/number and the constant value. Shows which piece of a split
         took a recycled id and which a fresh one. --all: every function of the unit (default: only 0xADDR).
@@ -26,7 +26,7 @@ import c2replay_il as IL
 
 POP = 0x1072fdff
 INS = 0x10731d21
-FREE = 0x10724a85      # ecx = range record, edx = 0 -> pushed on the free list; [esp] = caller
+FREE = 0x10724a85      # ecx = range record, always pushed on the LIFO free list (edx != 0: unlinked from 0x1079d864 first); [esp] = caller
 REUSE = 0x107237ef     # esi = record popped from the free list (old id kept); edi = symbol
 NEW = 0x10723771       # free list empty: a fresh record + id follows
 DONE = 0x107237e3      # esi = the new range; [esp+8] = caller of FUN_10723758
@@ -93,7 +93,7 @@ if mode == 'ids':
         if cur != name and not allf:
             continue
         if addr == FREE:
-            print('FREE  %s caller %x%s' % (sd(ds, 0), ds[5][0], '' if regs['edx'] == 0 else ' (edx=%x: not pushed)' % regs['edx']))
+            print('FREE  %s caller %x%s' % (sd(ds, 0), ds[5][0], '' if regs['edx'] == 0 else ' (edx=%x: unlinked from 0x1079d864 first)' % regs['edx']))
         elif addr == REUSE:
             print('REUSE %s' % sd(ds, 0))
         elif addr == NEW:
