@@ -347,11 +347,13 @@ int cCarAIObject::VTable0x18(float p_time)
 			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 			// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
 			// velocity length-squared below (matching_rules X15).
+			{ // match-only: block scope for up (escaped, ALIAS hits) drops it from the points-to lists of the body loads (xr30)
 			sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 			up.Normalise();
 			if (up.m_y > 0.95f) {
 				m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
 				m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
+			}
 			}
 		}
 		else {
