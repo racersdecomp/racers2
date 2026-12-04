@@ -147,6 +147,8 @@ public:
 	void SetForcedTexture(const sUnk0x08* p_state);
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac
 	void SetFading(int p_a);
+	int IsFading() { return *(int*) &m_fade != 0; }
+	int HasLayer() { return m_unk0xac.m_unk0x00 != -1; }
 
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);
