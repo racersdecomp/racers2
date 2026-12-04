@@ -69,6 +69,9 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 {
 	int prev = 2;
 	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
+	sContact* rec;
+	sHullVertex* vertex;
+	{ // match-only: block scope for rel/edge keeps them out of the points-to lists of the m_verts loads (xr29)
 	Vector rel = p_sphere.m_centre;
 	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
 	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
@@ -109,8 +112,6 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 	float rz = rel.m_z;
 	float ry = rel.m_y;
 	float dot = edge.m_z * rz + edge.m_y * ry + edge.m_x * rel.m_x;
-	sContact* rec;
-	sHullVertex* vertex;
 	if (dot < 0.0f) {
 		float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
 		if (r2 > p_sphere.m_radiusSq) {
@@ -169,6 +170,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		edge.m_y = edge.m_y * rem;
 		edge.m_z = edge.m_z * rem;
 		return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
+	}
 	}
 
 	FUN_inline_SetTriangle(rec, this);
