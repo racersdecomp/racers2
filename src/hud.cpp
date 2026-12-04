@@ -922,8 +922,9 @@ int cHUD::VTable0x18(float p_time)
 		}
 		for (i = 0; i < 0x3b; i++) {
 			if (m_sprites[i]) {
+				int a = FUN_inline_FloatToInt(p_time * 255.0f);
 				if (i != 0x22) {
-					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 255.0f));
+					m_sprites[i]->SetAlpha(a);
 				}
 				else {
 					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 128.0f));
