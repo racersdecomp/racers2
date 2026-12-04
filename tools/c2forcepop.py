@@ -7,7 +7,7 @@
   python tools/c2forcepop.py DIR 0xADDR force SITE:HIT:OFF=HEX [...] [--keep]
         SITE ins|pop: at that hit write the 32-bit HEX into the range record at +OFF (c = priority -> list order,
         3c = benefit; negative values as two's complement, e.g. ffffff38 = -200), then score the function against
-        the original. --keep copies the object to ./forced.obj (disassemble a function of it with capstone).
+        the original. --log also prints the insert/pop log of the forced run. --keep copies the object to ./forced.obj (disassemble a function of it with capstone).
 Use: test "what would the frame / registers be if range X lost (or won) its register in round 1" without a source
 form. A forced record is not checked by c2 (the code stays valid: only the allocator's choice changes).
 """
@@ -40,12 +40,15 @@ with open(bp, 'w') as f:
             off, val = rest.split('=')
             a = POP if site == 'pop' else INS
             ws.append((a, 'w%s:%s+%s=%s' % (hit, 'msi' if a == POP else 'mcx', off, val)))
+        lg = {POP: 'esi+0x1c:1 esi+0xc:1 esi+0x3c:1 esi+0x24:1 [esi+0]+4:1 esi+0x28:2',
+              INS: 'ecx+0x1c:1 ecx+0xc:1 ecx+0x3c:1 ecx+0x24:1 [ecx+0]+4:1 ecx+0x28:2'}
         for a in (POP, INS):
-            if any(x == a for x, _ in ws):
-                f.write('%x %s\n' % (a, ' '.join(t for x, t in ws if x == a)))
+            items = ([lg[a]] if '--log' in sys.argv else []) + [t for x, t in ws if x == a]
+            if items:
+                f.write('%x %s\n' % (a, ' '.join(items)))
 rc, obj, out, w = C.run(d2, wrap=[F.debugger(C), bp], env_extra={'DBG_OUT': log}, tag='fp', timeout=1800)
 ev, wr = F.parse_log(log) if os.path.exists(log) else ([], [])
-if mode == 'log':
+if mode == 'log' or '--log' in sys.argv:
     cur = None
     for addr, hit, regs, ds in ev:
         if addr == F.FN_START:
@@ -55,7 +58,7 @@ if mode == 'log':
             sv = lambda x: x - (1 << 32) if x >> 31 else x
             print(('pop' if addr == POP else 'ins') + ' hit %5d rec %x id %x pri %d ben %d refs %d kind %x blk %x..%x' % (
                 hit, r, ds[0][0], sv(ds[1][0]), sv(ds[2][0]), ds[3][0], ds[4][0] & 0xff, ds[5][0], ds[5][1]) + (' avail %x' % ds[6][0] if len(ds) > 6 else ''))
-else:
+if mode != 'log':
     print('writes', len(wr), 'rc', rc)
     if not rc and obj:
         sc = C.Score()
