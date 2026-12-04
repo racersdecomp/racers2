@@ -1907,6 +1907,12 @@ def analyse(addr, verbose=False, quiet=False):
                 else:
                     out[p] = nb
             return out
+        # The window's closing barrier (block-end / jump) always issues last: nothing can be scheduled after it,
+        # so a target order that places a node past it (an original instruction the window mapping put after
+        # the end, e.g. a loop-counter store the original's window kept) is not a crossing. Pin it last.
+        # (xr24: 0x4bda20 window 21 `mov [sym480] <- 4` was a false CROSS-BARRIER; the real cause was alias.)
+        if final and w['nodes'][final[-1]]['f3a'] & 8 and final[-1] in target:
+            target = [p for p in target if p != final[-1]] + [final[-1]]
         sf, st = sides(final), sides(target)
         crossed = [p for p in final if p in sf and sf[p] != st.get(p)]
         if crossed:
