@@ -666,10 +666,11 @@ void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 	int count = list->m_count;
 	for (; i < count; i++) {
 		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
-			list->m_count--;
-			if (i < list->m_count) {
+			int& mc = list->m_count;
+			mc--;
+			if (i < mc) {
 				int size = list->m_elemSize;
-				int bytes = (list->m_count - i) * size;
+				int bytes = (mc - i) * size;
 				char* dst = size * i + list->m_data;
 				char* src = size * i + list->m_data + size;
 				if (bytes > 0) {
