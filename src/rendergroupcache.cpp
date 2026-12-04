@@ -118,7 +118,7 @@ void cRenderGroupCacheA::Render()
 	if (m_count > 0) {
 		for (; bucket >= m_lookup; bucket--) {
 			for (sRenderGroupEntry* entry = *bucket; entry; entry = entry->m_next) {
-				g_renderer->RenderLink(entry);
+				g_renderer->RenderLink(*entry);
 			}
 		}
 	}
@@ -131,7 +131,7 @@ void cRenderGroupCacheB::Render()
 	if (m_count > 0) {
 		for (sRenderGroupEntry* entry = *head; entry; entry = *++head) {
 			do {
-				g_renderer->RenderLink(entry);
+				g_renderer->RenderLink(*entry);
 				entry = entry->m_next;
 			} while (entry);
 		}
@@ -212,7 +212,7 @@ static inline void SetRenderPipeline(cRenderer* p_renderer, int p_mode)
 // its model instance; 1: an instance drawn as a whole; 2 / 3: renderer objects; 4 / 5: an object
 // and an argument).
 // FUNCTION: LEGORACERS2 0x4bda20
-void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
+void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 {
 	cRenderObject* inst;
 	cRenderGroup* mesh;
@@ -222,9 +222,9 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 	int savedMaterial;
 	cRenderGroupObject* object;
 
-	if (p_entry->m_unk0x00 == 0) {
-		inst = (cRenderObject*) p_entry->m_unk0x0c;
-		mesh = (cRenderGroup*) p_entry->m_unk0x08;
+	if (p_entry.m_unk0x00 == 0) {
+		inst = (cRenderObject*) p_entry.m_unk0x0c;
+		mesh = (cRenderGroup*) p_entry.m_unk0x08;
 		((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = ~(inst->m_flags >> 3) & 1;
 		SetRenderPipeline(this, 0);
 
@@ -312,9 +312,9 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 		}
 	}
 	else {
-		switch ((int) p_entry->m_unk0x00) {
+		switch ((int) p_entry.m_unk0x00) {
 		case 1: {
-			inst = (cRenderObject*) p_entry->m_unk0x0c;
+			inst = (cRenderObject*) p_entry.m_unk0x0c;
 			cModel* model = inst->m_unk0x08;
 			float dist = inst->m_dist;
 			float radius = model->m_radius;
@@ -326,7 +326,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 2: {
-			object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry.m_unk0x08;
 			SetRenderPipeline(this, 5);
 
 			m_unk0x4cc = 0;
@@ -334,16 +334,16 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 4: {
-			object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry.m_unk0x08;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			object->VTable0x0c(p_entry->m_unk0x0c);
+			object->VTable0x0c(p_entry.m_unk0x0c);
 			m_unk0x4c8 = 0;
 			break;
 		}
 		case 3: {
-			object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry.m_unk0x08;
 			SetRenderPipeline(this, 7);
 
 			m_unk0x4cc = 0;
@@ -351,11 +351,11 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 5: {
-			object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry.m_unk0x08;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			object->VTable0x34(p_entry->m_unk0x0c);
+			object->VTable0x34(p_entry.m_unk0x0c);
 			break;
 		}
 		}

@@ -389,7 +389,7 @@ public:
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
 	int FUN_004bdf00(Vector* p_pos);
-	void RenderLink(sRenderGroupEntry* p_entry); // draw one render group entry
+	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void FUN_004be330();
 	void AddTerrainToShadowList(cObject* p_object);
