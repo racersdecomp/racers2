@@ -11,7 +11,8 @@
   python tools/c2forcepop.py DIR 0xADDR ids [--all]
         (xr21) the RANGE-ID ALLOCATOR of the function in event order: FREE (FUN_10724a85 entry: record pushed on the LIFO
         free list DAT_107ae038, always; edx != 0 first unlinks it from 0x1079d864; caller), REUSE (0x107237ef: FUN_10723758 pops the newest free record and
-        keeps its id), NEW (0x10723771: fresh id from DAT_1079d74c), DONE (0x107237e3: the range made, caller), plus the
+        keeps its id), NEW (0x10723771: fresh id from DAT_1079d74c), DONE (0x107237e3: the range made, caller), (xr22) for free-walk FREEs (caller 1072f5e5, FUN_1072f55d)
+        the constant-hash bucket (ebx - 0x1079d750)/4 and the operand kind byte, plus the
         priority-list INS/POP lines. Each with id, symbol kind/number and the constant value. Shows which piece of a split
         took a recycled id and which a fresh one. --all: every function of the unit (default: only 0xADDR).
 Use: test "what would the frame / registers be if range X lost (or won) its register in round 1" without a source
@@ -40,7 +41,7 @@ log = os.path.join(d2, 'fp-log-%d.txt' % os.getpid())
 with open(bp, 'w') as f:
     f.write('%x [ecx+0x18]+0:24\n' % F.FN_START)
     if mode == 'ids':
-        f.write('%x %s esp+0:1\n' % (FREE, SYMD('ecx')))
+        f.write('%x %s esp+0:1 [[ecx+0]+0x28]+8:1\n' % (FREE, SYMD('ecx')))
         f.write('%x %s esp+0:1\n' % (REUSE, SYMD('esi')))
         f.write('%x\n' % NEW)
         f.write('%x %s esp+8:1\n' % (DONE, SYMD('esi')))
@@ -93,7 +94,8 @@ if mode == 'ids':
         if cur != name and not allf:
             continue
         if addr == FREE:
-            print('FREE  %s caller %x%s' % (sd(ds, 0), ds[5][0], '' if regs['edx'] == 0 else ' (edx=%x: unlinked from 0x1079d864 first)' % regs['edx']))
+            wk = (' bkt %2d opk %x' % ((regs['ebx'] - 0x1079d750) // 4, ds[6][0] & 0xff)) if ds[5][0] == 0x1072f5e5 else ''
+            print('FREE  %s caller %x%s%s' % (sd(ds, 0), ds[5][0], wk, '' if regs['edx'] == 0 else ' (edx=%x: unlinked from 0x1079d864 first)' % regs['edx']))
         elif addr == REUSE:
             print('REUSE %s' % sd(ds, 0))
         elif addr == NEW:
