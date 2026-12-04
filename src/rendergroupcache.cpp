@@ -259,51 +259,55 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			return;
 		}
 
-		sModelMeshLayers savedLayers;
-		if (inst->IsFading()) {
-			material = GetMaterial(mesh->FUN_inline_GetMaterial());
-			oldBlend = material->m_unk0x48;
-			oldOpacity = material->m_unk0x44;
-			material->m_unk0x48 = 1;
-			// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
-			// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
-			float opacity;
-			if (oldBlend == 1) {
-				// FOLD-LATE: read the fade back through opacity (orig `fld [fade]; fsubr 1.0`, load shared by both arms)
-				opacity = inst->m_fade;
-				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
-			}
-			else {
-				opacity = inst->m_fade;
+		// savedLayers lives in its own block up to the material restore (xr28: the copies then schedule as in
+		// the original, 97.42 -> 99.74; same scope lever as 0x45ce20, vc6_scheduling 7.4).
+		{
+			sModelMeshLayers savedLayers;
+			if (inst->IsFading()) {
+				material = GetMaterial(mesh->FUN_inline_GetMaterial());
+				oldBlend = material->m_unk0x48;
+				oldOpacity = material->m_unk0x44;
+				material->m_unk0x48 = 1;
+				// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
+				// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
+				float opacity;
+				if (oldBlend == 1) {
+					// FOLD-LATE: read the fade back through opacity (orig `fld [fade]; fsubr 1.0`, load shared by both arms)
+					opacity = inst->m_fade;
+					opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
+				}
+				else {
+					opacity = inst->m_fade;
+				}
+
+				material->m_unk0x44 = opacity;
 			}
 
-			material->m_unk0x44 = opacity;
-		}
+			if ((inst->m_flags & 0x20) == 0x20) {
+				VTable0x4c(mesh);
+			}
 
-		if ((inst->m_flags & 0x20) == 0x20) {
+			int newMaterial = inst->m_unk0xa8;
+			if (newMaterial != -1) {
+				savedMaterial = mesh->FUN_inline_GetMaterial();
+				mesh->FUN_inline_SetMaterial(newMaterial);
+			}
+
+			if (inst->HasLayer()) {
+				savedLayers = mesh->m_layers;
+				mesh->m_layers.FUN_inline_Reset(1);
+				mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
+				VTable0x80(mesh);
+			}
+
 			VTable0x4c(mesh);
-		}
+			if (inst->HasLayer()) {
+				mesh->m_layers = savedLayers;
+			}
 
-		int newMaterial = inst->m_unk0xa8;
-		if (newMaterial != -1) {
-			savedMaterial = mesh->FUN_inline_GetMaterial();
-			mesh->FUN_inline_SetMaterial(newMaterial);
-		}
-
-		if (inst->HasLayer()) {
-			savedLayers = mesh->m_layers;
-			mesh->m_layers.FUN_inline_Reset(1);
-			mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
-			VTable0x80(mesh);
-		}
-
-		VTable0x4c(mesh);
-		if (inst->HasLayer()) {
-			mesh->m_layers = savedLayers;
-		}
-
-		if (newMaterial != -1) {
-			mesh->FUN_inline_SetMaterial(savedMaterial);
+			if (newMaterial != -1) {
+				mesh->FUN_inline_SetMaterial(savedMaterial);
+			}
 		}
 
 		if (inst->IsFading()) {
