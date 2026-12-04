@@ -173,7 +173,7 @@ def main():
     ap.add_argument('--free', action='store_true', help='batched mode: print every block free set and region join')
     ap.add_argument('--memrefs', action='store_true', help='reference lines of pieces that end without a register')
     ap.add_argument('--no-blocks', action='store_true')
-    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N',
+    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
                          'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
     a = ap.parse_args()
@@ -183,10 +183,11 @@ def main():
         tmp0 = rp.compile_unit(a.unit, a.variant)
         acts = []
         for f in a.force:
-            want, _, val = f.partition(':pri=')
+            field, off = ('benefit', '3c') if ':ben=' in f else ('priority', 'c')
+            want, _, val = f.partition(':ben=' if field == 'benefit' else ':pri=')
             hit, rec, old = find_insert(tmp0, filt, want)
-            acts.append(' w%d:mcx+c=%x' % (hit, int(val) & 0xffffffff))
-            print('# FORCE %s: priority %d -> %s (list insertion hit %d, record %x)' % (want, old, val, hit, rec))
+            acts.append(' w%d:mcx+%s=%x' % (hit, off, int(val) & 0xffffffff))
+            print('# FORCE %s: %s (pri %d) -> %s (list insertion hit %d, record %x)' % (want, field, old, val, hit, rec))
         shutil.rmtree(tmp0, ignore_errors=True)
         os.environ['REGPRIO_LI'] = ''.join(acts)
         os.environ['REGPRIO_DBG'] = 'force'
