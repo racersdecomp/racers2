@@ -642,6 +642,8 @@ sMaterial* cMaterialList::FUN_004e27c0(int p_id)
 // The material builder for the first group of material ids: sets up the passes, the render state
 // lists and the stage values of a material for the description's texture mask p_desc->m_tex.m_mask.
 // Returns 1 when a material was built (FUN_004e5f30 validates it on the device).
+// The per-case locals `id` and `caps` emit no code; they are front-end IL (xr11, XR11b): +45 and +25 IL raise the
+// inliner budget (2 * IL size) so 53 of the sRenderState(int,int,int) array inits stay out of line, as in the original.
 // FUNCTION: LEGORACERS2 0x4e2850
 int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 {
@@ -667,7 +669,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+		int id = GetMaterialId(&p_desc->m_tex);
+		material = FUN_004e27c0(id);
 		material->m_numPasses = 1;
 		FUN_004e5eb0(material, 0, s_0067ca78, 9);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
@@ -689,7 +692,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067ca50[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+		int id = GetMaterialId(&p_desc->m_tex);
+		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cd10, 10);
 		FUN_004e5eb0(material, 1, s_0067ca50, 1);
@@ -712,13 +716,15 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067cd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+		int id = GetMaterialId(&p_desc->m_tex);
+		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067c040, 9);
 		FUN_004e5eb0(material, 1, s_0067cd00, 1);
 		material->m_passes[0].FUN_004e4ea0(9, 0);
 		material->m_passes[1].m_unk0x2c = 0;
-		if (g_display.VTable0x0e8() == 0) {
+		int caps = g_display.VTable0x0e8();
+		if (caps == 0) {
 			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
@@ -794,7 +800,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(18, 2, 7),
 				sRenderState(60, -1),
 			};
-			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+			int id = GetMaterialId(&p_desc->m_tex);
+			material = FUN_004e27c0(id);
 			material->m_numPasses = 1;
 			FUN_004e5eb0(material, 0, s_0067c120, 0x3f);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
@@ -873,7 +880,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067ca68[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+			int id = GetMaterialId(&p_desc->m_tex);
+			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067c610, 0x40);
 			FUN_004e5eb0(material, 1, s_0067ca68, 1);
@@ -953,14 +961,16 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067c600[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+			int id = GetMaterialId(&p_desc->m_tex);
+			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067d668, 0x3f);
 			FUN_004e5eb0(material, 1, s_0067c600, 1);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			if (g_display.VTable0x0e8() == 0) {
+			int caps = g_display.VTable0x0e8();
+			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
@@ -997,14 +1007,16 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(145, 0),
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+			int id = GetMaterialId(&p_desc->m_tex);
+			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067bd78, 0x12);
 			FUN_004e5eb0(material, 1, s_0067c560, 3);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			if (g_display.VTable0x0e8() == 0) {
+			int caps = g_display.VTable0x0e8();
+			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
@@ -1042,7 +1054,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(145, 0),
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+		int id = GetMaterialId(&p_desc->m_tex);
+		material = FUN_004e27c0(id);
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067da98, 0xc);
 		FUN_004e5eb0(material, 1, s_0067c0d0, 5);
@@ -1050,7 +1063,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
-		if (g_display.VTable0x0e8() == 0) {
+		int caps = g_display.VTable0x0e8();
+		if (caps == 0) {
 			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
@@ -1113,14 +1127,16 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067db58[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
+			int id = GetMaterialId(&p_desc->m_tex);
+			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067cf38, 0x2f);
 			FUN_004e5eb0(material, 1, s_0067db58, 1);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			if (g_display.VTable0x0e8() == 0) {
+			int caps = g_display.VTable0x0e8();
+			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {
