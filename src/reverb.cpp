@@ -27,6 +27,15 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	}
 }
 
+// match-only (XR16a): the original stores the scale to a stack temporary and multiplies from memory; a
+// const float& helper (<= 40 IL, free) does that. operator*=(float) keeps it on the FPU stack instead.
+inline void FUN_inline_Scale(Vector& p_v, const float& p_s)
+{
+	p_v.m_x *= p_s;
+	p_v.m_y *= p_s;
+	p_v.m_z *= p_s;
+}
+
 // match-only (XR14a: <= 40 IL, so never charged against the ctor's budget)
 inline void FUN_inline_SubAdd(Vector& p_a, Vector& p_b, const Vector& p_d)
 {
@@ -47,10 +56,10 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 
 	Vector c0;
 	c0.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
+	FUN_inline_Scale(c0, p_desc->m_placement.m_unk0x1c * 0.5f);
 	Vector c1;
 	c1.FUN_inline_Set(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
-	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
+	FUN_inline_Scale(c1, p_desc->m_placement.m_unk0x20 * 0.5f);
 
 	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
 	m_normal *= -1.0f;
