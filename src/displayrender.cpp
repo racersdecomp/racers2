@@ -608,9 +608,9 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			FUN_004de990(p_call);
 		}
 		sMaterial* material = m_materialList.FUN_004e24c0(mask);
-		int count = material->m_numPasses;
-		if (count > 0) {
+		if (material->m_numPasses > 0) {
 			sRenderPass* pass = material->m_passes;
+			int count = material->m_numPasses;
 			do {
 				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
 					FUN_inline_DrawCall(this, p_call, indices);
