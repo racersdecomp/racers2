@@ -1161,6 +1161,12 @@ def solve(f, addr, depth=2, kmax=3, show=8):
     for g, nm, fr in res[:show]:
         print('  %3d/%d votes cnt-bad %d%s  <- %s' % (g, len(want), fr[1], '' if fr[0] == m0['frame'] else
                                                      ' (frame 0x%x)' % fr[0], nm))
+    if any(re.search(r'[+-]\d', r[1]) for r in res[:show]):
+        # fr4 (rule DUP-ARM): the counts are FRAME-TIME references, taken before c2 cross-jumps identical arms.
+        print('#   hint (DUP-ARM, fr4): compare --orig `orig refs` with `fin`. If they are EQUAL for an object the solve '
+              'wants +N on, the\n#   original had a statement naming it written in TWO arms that were merged later '
+              '(`if (a) { if (b) T else E } else E`:\n#   python tools/duparm.py UNIT.cpp 0xADDR --run); -N on an '
+              'object = OUR source writes a statement twice (TM1 device: drop it).')
     merges = [r for r in res if r[1].startswith('MERGE')]
     if merges and merges[0] not in res[:show]:
         print('#   best object merges (one variable for two non-interfering objects):')
