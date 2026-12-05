@@ -393,10 +393,10 @@ void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, 
 	}
 
 	Vector up = p_up;
-	Vector* pd = &dir; // match-only: pointer scale with the factor embedded (FP-A1), as 0x4525b0 (x87k1)
-	pd->m_x *= (len = 1.0f / len);
-	pd->m_y *= len;
-	pd->m_z *= len;
+	Vector* pd = &dir; // match-only: pointer scale, factor re-evaluated per piece (CSE temp ranks over z, not y) (x87t1)
+	pd->m_x *= 1.0f / len;
+	pd->m_y *= 1.0f / len;
+	pd->m_z *= 1.0f / len;
 	CreateDirectionOri(dir, up, p_flag);
 }
 
