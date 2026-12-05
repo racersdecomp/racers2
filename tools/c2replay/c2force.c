@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
                         WR* w = &b->w[k]; DWORD old = 0, *r = 0;
                         if (w->hit != b->hits) continue;
                         if (w->reg[0] == 'm') {   /* memory at register + offset: mcx+c = [ecx+0xc] */
-                            DWORD rb = w->reg[1] == 'a' ? c.Eax : w->reg[1] == 'b' ? c.Ebx : w->reg[1] == 'c' ? c.Ecx :
+                            DWORD rb = w->reg[1] == 'a' ? c.Eax : (w->reg[1] == 'b' && w->reg[2] == 'p') ? c.Ebp /* mbp (fr1) */ : w->reg[1] == 'b' ? c.Ebx : w->reg[1] == 'c' ? c.Ecx :
                                        w->reg[1] == 's' ? c.Esi : w->reg[2] == 'i' ? c.Edi : c.Edx;
                             ReadProcessMemory(hp, (void*) (rb + w->addr), &old, 4, &n);
                             WriteProcessMemory(hp, (void*) (rb + w->addr), &w->val, 4, &n);
