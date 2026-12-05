@@ -255,11 +255,12 @@ void cCarAIObject::ResetObject()
 		entry->m_unk0x08 = 0;
 	}
 	m_unk0x1f4 = 0;
-	m_unk0x240 = FUN_inline_AIParam(m_unk0x2a8, 0) * FUN_inline_AIGame()->m_unk0x20;
-	m_unk0x244 = FUN_inline_AIParam(m_unk0x2a8, 1);
-	F(float, 0x248) = FUN_inline_AIParam(m_unk0x2a8, 2);
-	m_unk0x24c = FUN_inline_AIParam(m_unk0x2a8, 3) * FUN_inline_AIGame()->m_unk0x20;
-	m_unk0x250 = FUN_inline_AIParam(m_unk0x2a8, 4);
+	int p = m_unk0x2a8;
+	m_unk0x240 = FUN_inline_AIParam(p, 0) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x244 = FUN_inline_AIParam(p, 1);
+	F(float, 0x248) = FUN_inline_AIParam(p, 2);
+	m_unk0x24c = FUN_inline_AIParam(p, 3) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x250 = FUN_inline_AIParam(p, 4);
 	m_unk0x5c.m_unk0x02 = 0;
 	m_unk0x5c.m_unk0x03 = 0;
 	m_unk0x5c.SetBit0(0);
