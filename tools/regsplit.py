@@ -105,6 +105,7 @@ def second_parse(tmp, filt):
     nblk = defaultdict(list)
     refs = defaultdict(list)
     cev = []          # (round, 'FOLD' / 'C-DEFER', id, newpri)
+    bhits = []        # (round, blk, breakpoint hit number, [regs]) of every EV_BFREE (fr1, --nofree)
     bfree = []        # (round, seq of ('free', blk, [regs]) / ('join', blk, region))
     active = False
     for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
@@ -143,9 +144,10 @@ def second_parse(tmp, filt):
             cev.append((rnd, 'C-DEFER', ds[0][0], rp.s32(int(regs.get('edi', '0'), 16))))
         elif addr == EV_BFREE and len(ds) > 1 and ds[0]:
             bfree.append((rnd, 'free', ds[0][0] & 0xffff, regset(ds[1])))
+            bhits.append((rnd, ds[0][0] & 0xffff, int(re.sub(r'\D', '', head[2]) or 0), regset(ds[1])))
         elif addr == EV_JOIN and ds and ds[0]:
             bfree.append((rnd, 'join', ds[0][0] & 0xffff, int(regs.get('edi', '0'), 16)))
-    return dict(blocks=nblk, refs=refs, cev=cev, bfree=bfree, base=base)
+    return dict(blocks=nblk, refs=refs, cev=cev, bfree=bfree, base=base, bhits=bhits)
 
 
 def span(lines):
@@ -176,9 +178,34 @@ def main():
     ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
                          'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
+    ap.add_argument('--nofree', action='append', default=[], metavar='BLK:ROUND',
+                    help='WHAT-IF in the real c2 (fr1): in the batched split logged in priority round ROUND, block BLK '
+                         'is given NO free register (the free set tested at 0x10721877 is emptied), so every starved '
+                         'range live there is cut INSIDE it (FUN_1074d3c2): its references there become one-block '
+                         'reload pieces. ROUND = the Rn of the SPLIT line; BLK:* = the first batch that visits BLK')
     a = ap.parse_args()
     os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '') + ';' + extra_bp()).strip(';')
     filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
+    if a.nofree:
+        tmp0 = rp.compile_unit(a.unit, a.variant)
+        sec0 = second_parse(tmp0, filt)
+        shutil.rmtree(tmp0, ignore_errors=True)
+        acts = []
+        for spec in a.nofree:
+            b, _, r = spec.partition(':')
+            cand = [h for h in sec0['bhits'] if h[1] == int(b) and (r in ('', '*') or h[0] == int(r))]
+            if not cand:
+                sys.exit('--nofree %s: block not visited by a batched split in that round (rounds with it: %s)' %
+                         (spec, sorted({h[0] for h in sec0['bhits'] if h[1] == int(b)})))
+            rnd0, blk0, hit0, regs0 = cand[0]
+            acts.append(' w%d:mbp+0=0' % hit0)
+            print('# NOFREE blk %d round %d: free set {%s} -> NONE (0x%x hit %d)' %
+                  (blk0, rnd0, ','.join(regs0), EV_BFREE, hit0))
+        os.environ['REGSPLIT_BFREE_W'] = ''.join(acts)
+        os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '').replace(
+            '%x ebx+0x6c:1 [ebp+0]+0:3' % EV_BFREE, '%x ebx+0x6c:1 [ebp+0]+0:3' % EV_BFREE + ''.join(acts)))
+        os.environ['REGPRIO_DBG'] = 'force'
+        os.environ['REGPRIO_KEEP'] = '1'
     if a.force:
         tmp0 = rp.compile_unit(a.unit, a.variant)
         acts = []
@@ -193,10 +220,22 @@ def main():
         os.environ['REGPRIO_DBG'] = 'force'
         os.environ['REGPRIO_KEEP'] = '1'
     tmp = rp.compile_unit(a.unit, a.variant)
-    if a.force:
+    if a.force or a.nofree:
         wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
         print('# %d write(s) done: %s' % (len(wr), '; '.join(wr)))
         print('# forced listing: %s' % os.path.join(tmp, 'u.asm'))
+        if re.match(r'^0x[0-9a-fA-F]+$', a.fn):     # fr1: the forced object's score, as cmp.sh would print it
+            try:
+                import contextlib
+                import io
+                import objscore
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    sr = objscore.score(os.path.join(tmp, 'u.obj'), a.unit, [int(a.fn, 16)])
+                for ad, r, b, _ in sr:
+                    print('# FORCED SCORE 0x%x %s (build %s)' % (ad, 'n/a' if r is None else '%.2f%%' % (100 * r),
+                                                                'n/a' if b is None else '%.2f%%' % (100 * b)))
+            except Exception as ex:   # pylint: disable=broad-except
+                print('# forced score unavailable: %r' % ex)
     res = rp.parse(tmp, filt)
     sec = second_parse(tmp, filt)
     if not os.environ.get('REGPRIO_KEEP'):
