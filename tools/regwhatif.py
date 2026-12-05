@@ -1552,16 +1552,35 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             continue
         n = nodes[k]
         P('# CONTRIBUTIONS %s (pri %d = sum of terms; ben %d; refs %d)' % (n.desc, n.pri, n.ben, n.refs))
-        for x in rnd['refs'].get(k, []):
-            b, d, w, N = blocks[x['bi']]
+        # xr55: c2 counts a range's references (FUN_10724b25 0x1072508d / 0x107252fe) only in the priority pass of the
+        # round that CREATED it; later rounds re-run the per-block terms from the stored costs without recounting. So
+        # a range that survives into round r has no refs in rounds[r]: show its counted references from the latest
+        # earlier round that has them (block numbers / N_b of THAT round), then the per-block terms of THIS round.
+        rr, rblocks = rnd, blocks
+        if not rnd['refs'].get(k):
+            for q in range(s['r'] - 1, -1, -1):
+                if log['rounds'][q]['refs'].get(k):
+                    rr, rblocks = log['rounds'][q], log['rounds'][q]['blocks']
+                    P('   (references counted in round %d, not recounted in round %d: blk/N_b below are round %d\'s)'
+                      % (q + 1, s['r'] + 1, q + 1))
+                    break
+        for x in rr['refs'].get(k, []):
+            b, d, w, N = rblocks[x['bi']]
             ln = base + x['line'] - 1
             P('   %s:%-5d blk %3d(d%d) N_b %2d cost %d term %+4d  %-4s %-34s %s' % (
                 os.path.basename(unit), ln, b, d, N, x['cost'], N * w * x['cost'], x['kind'],
                 il.get(x['ptr'], '?')[:34], srcl[ln - 1].strip()[:60] if 0 < ln <= len(srcl) else ''))
-        thru = [(blocks[bi][0], -blocks[bi][3] * blocks[bi][2]) for bi, kind, amt, cost in rnd['terms'].get(k, [])
-                if kind == 't']
+        tr, tq = rnd, s['r']
+        if not rnd['terms'].get(k):                # a range of a later round: its terms are in its creating round
+            tr, tq = rr, rr['idx']
+        terms, tb = tr['terms'].get(k, []), tr['blocks']
+        thru = [(tb[bi][0], -tb[bi][3] * tb[bi][2]) for bi, kind, amt, cost in terms if kind == 't']
         if thru:
             P('   live through without reference: ' + ' '.join('blk %d %+d' % t for t in thru))
+        if terms:                                  # xr55: per-block terms (r ref, t live-through, d dies); sum = pri
+            P('   round %d per-block terms (sum %+d): ' % (tq + 1, sum(t[2] for t in terms)) + ' '.join(
+                'blk %d(d%d,N%d)%s%+d' % (tb[bi][0], tb[bi][1], tb[bi][3], kind, amt)
+                for bi, kind, amt, cost in terms))
     # --blk: every counted reference of every range in the named blocks (rpw1)
     for want in sorted(REFS_BLK):
         rows = []
