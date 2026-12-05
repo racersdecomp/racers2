@@ -86,7 +86,7 @@ struct sSnowFlakeColor {
 };
 
 struct sSnowLensColor {
-	sSnowLensColor(unsigned char p_v)
+	sSnowLensColor(int p_v)
 	{
 		m_c[0] = p_v;
 		m_c[1] = p_v;
@@ -451,7 +451,7 @@ slots:
 			}
 		}
 
-		s->m_sprite->SetColour((unsigned int*) &sSnowLensColor((unsigned char) s->m_life));
+		s->m_sprite->SetColour((unsigned int*) &sSnowLensColor(s->m_life));
 	}
 
 	return 1;
