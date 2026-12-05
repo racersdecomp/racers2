@@ -770,7 +770,10 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 			sHullVertex tmp;
 			float cry = cr.m_y;
-			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom);
+			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom;
+			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
+			float* pt = &t;
+			tmp.FUN_0050c9b0(vb, va, *pt);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}
