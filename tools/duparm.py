@@ -552,6 +552,8 @@ def run_fscore(unit, addrs, spec, jobs):
         m = re.match(r'^(\S+)\s+(0x[0-9a-f]+)\s+([\d.]+)%', ln)
         if m:
             rows.setdefault(m.group(2), {})[m.group(1)] = float(m.group(3))
+    if not rows:
+        sys.exit('duparm: fscore returned no scores (refused?):\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-6:]))
     return rows
 
 
@@ -624,6 +626,11 @@ def main():
             spec = os.path.join(a.out, name + '_spec.py')
             write_spec(spec, allv)
             rows = run_fscore(u, addrs, spec, a.jobs)
+            if not rows:
+                rows = run_fscore(u, addrs, spec, a.jobs)             # one retry (a transient refusal)
+            if not rows:
+                open(os.path.join(a.out, name + '.err'), 'w').write('fscore returned no scores')
+                continue
             # a variant only counts for the function it edits
             rows = {ad: {k: v for k, v in d.items() if k == 'base' or k in per_addr.get(ad, ())}
                     for ad, d in rows.items()}

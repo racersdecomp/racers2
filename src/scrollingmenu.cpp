@@ -1036,10 +1036,14 @@ void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 			}
 
 			item->m_mask = p_set ? item->m_mask | bit : item->m_mask & ~bit;
+			// DUP-TAIL (fr8): the advance is written in both arms
+			item = item->m_next[p_dir];
+			i++;
 		}
-
-		item = item->m_next[p_dir];
-		i++;
+		else {
+			item = item->m_next[p_dir];
+			i++;
+		}
 	}
 }
 

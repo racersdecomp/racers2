@@ -161,17 +161,23 @@ int cTexture::VTable0x04()
 		}
 		else {
 			int result;
+			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
 			if (m_unk0x8c == 3) {
 				result = FUN_004bf920(m_name, &image);
+				if (result != 1) {
+					return 0;
+				}
+				g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
+				image.FUN_004f59c0();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
+				if (result != 1) {
+					return 0;
+				}
+				g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
+				image.FUN_004f59c0();
 			}
-			if (result != 1) {
-				return 0;
-			}
-			g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
-			image.FUN_004f59c0();
 		}
 	}
 	return 1;
