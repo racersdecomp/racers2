@@ -139,7 +139,8 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		return 1;
 	}
 
-	float proj = dot * dot * (1.0f / lenSq);
+	float dotSq = dot * dot;
+	float proj = dotSq * (1.0f / lenSq);
 	if (proj > lenSq) {
 		rel.m_x -= edge.m_x;
 		rel.m_y -= edge.m_y;
