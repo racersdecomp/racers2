@@ -289,7 +289,7 @@ inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
 }
 
 // FUNCTION: LEGORACERS2 0x479ac0
-void cShootingStars::VTable0x34(int p_unused)
+void cShootingStars::RenderDirectly(int p_unused)
 {
 	if ((unsigned short) m_mesh->m_unk0x00 > 0) {
 		Vector pos;

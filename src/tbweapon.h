@@ -188,7 +188,7 @@ public:
 	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x48f1d0
 	void ShutDownObject();            // slot 7: 0x48efc0
 	void Render();            // slot 12: 0x48fbf0 queue for drawing
-	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw
+	void RenderDirectly(int p_a);       // VTable0x34: slot 13: 0x48fc80 draw
 	// FUNCTION: LEGORACERS2 0x48e510
 	virtual int GetObjectSize() { return sizeof(cWeaponThunderBall); }
 	// FUNCTION: LEGORACERS2 0x48e520

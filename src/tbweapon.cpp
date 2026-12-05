@@ -578,7 +578,7 @@ void cWeaponThunderBall::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x48fc80
-void cWeaponThunderBall::VTable0x34(int p_a)
+void cWeaponThunderBall::RenderDirectly(int p_a)
 {
 	Matrix rot;
 	rot.RotAnglesToMatrix(m_angle);

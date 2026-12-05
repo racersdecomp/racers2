@@ -7,6 +7,13 @@
 #include "eventnames.h"
 #include "maths.h"
 
+// The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
+enum eMechMode {
+	c_mechModeStanding = 6,
+	c_mechModeRunning = 7,
+	c_mechModeJumping = 8
+};
+
 // Unit 0x445bd0 - 0x447190. 0x445bd0 / 0x445be0 are the maths.h initialiser; the following 5-byte-thunk + initialiser
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
@@ -138,13 +145,13 @@ int cLegoMechRacer::UpdateObject(float p_time)
 	}
 
 	switch (m_unk0xdc) {
-	case 6:
+	case c_mechModeStanding:
 		ModeStanding(p_time);
 		break;
-	case 7:
+	case c_mechModeRunning:
 		ModeRunning(p_time);
 		break;
-	case 8:
+	case c_mechModeJumping:
 		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
 		break;
 	}
@@ -176,13 +183,13 @@ int cMechBody::SpecialCameraControl(int p_a, int p_b)
 void cLegoMechRacer::ChangeMechMode(int p_mode)
 {
 	switch (p_mode) {
-	case 6:
+	case c_mechModeStanding:
 		InitModeStanding();
 		break;
-	case 7:
+	case c_mechModeRunning:
 		FUN_004464c0();
 		break;
-	case 8:
+	case c_mechModeJumping:
 		InitModeJumping();
 		break;
 	}

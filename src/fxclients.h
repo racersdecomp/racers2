@@ -216,7 +216,7 @@ public:
 	cBoulderObject(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
-	void VTable0x34(int p_a);  // 0x472e20: release the model instance
+	void RenderDirectly(int p_a);  // VTable0x34: 0x472e20: release the model instance
 	// A contact with something that refuses (body slot 0x3c). In the class body: the original
 	// emits it in the inline flush after the constructor, before ??_G (b274).
 	// FUNCTION: LEGORACERS2 0x473ae0

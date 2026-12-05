@@ -206,7 +206,7 @@ public:
 	virtual int UpdateObject(float p_time);  // VTable0x18: 0x500e60: scroll the textures
 	virtual void ShutDownObject();           // 0x500d40: release everything
 	virtual void Render();           // 0x501230: draw (slot 0x30)
-	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments
+	virtual void RenderDirectly(int p_unused); // VTable0x34: 0x501270: draw the segments
 
 	void GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float* p_width, float p_t); // point on the curve
 	void GetCurveNormal(float p_t, Vector* p_edges);                                         // left and right edge

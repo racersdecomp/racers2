@@ -1046,7 +1046,7 @@ void cBoulderObject::Render()
 		view->m_unk0xbc = ((cRenderer*) gpRenderer)->VTable0x58(radius, distance);
 		((cUnk0x48View*) m_unk0x48)->m_unk0xd4 = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
-			VTable0x34(0);
+			RenderDirectly(0);
 		} else {
 			int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(FUN_inline_GetPos());
 			((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, key);
@@ -1055,7 +1055,7 @@ void cBoulderObject::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x472e20
-void cBoulderObject::VTable0x34(int p_a)
+void cBoulderObject::RenderDirectly(int p_a)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
 	inst->m_model->RenderDirectly((cRenderObject*) inst);

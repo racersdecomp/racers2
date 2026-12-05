@@ -154,7 +154,7 @@ void cCinematicDirector::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45bcf0
-int cCinematicDirector::UpdateObject(int p_arg)
+int cCinematicDirector::UpdateObject(float p_time)
 {
 	int i;
 	int result = 0;
@@ -163,7 +163,7 @@ int cCinematicDirector::UpdateObject(int p_arg)
 		case 1:
 			m_unk0x58->m_unk0xc14 = 0;
 			result = 1;
-			switch (m_unk0x58->m_slots[i].UpdateShot(p_arg)) {
+			switch (m_unk0x58->m_slots[i].UpdateShot(p_time)) {
 			case 1:
 				m_unk0x58->m_unk0xc14 = 1;
 			case 2:
@@ -172,7 +172,7 @@ int cCinematicDirector::UpdateObject(int p_arg)
 			break;
 		case 2:
 			result = 1;
-			m_unk0x58->m_slots[i].UpdateShot(p_arg);
+			m_unk0x58->m_slots[i].UpdateShot(p_time);
 			break;
 		}
 	}

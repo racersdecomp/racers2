@@ -54,7 +54,7 @@ public:
 	// Slot 12 (0x43bce0): draws the six shards, then queues the sprites (VTable0x34) with the renderer.
 	void Render();
 	// Slot 13 (0x43bee0): the render queue callback; draws the dust sprites (cObject::VTable0x34(int)).
-	void VTable0x34(int p_a);
+	void RenderDirectly(int p_a); // VTable0x34
 	// Slot 20 (0x43b540): returns 0x128.
 	virtual int VTable0x50();
 

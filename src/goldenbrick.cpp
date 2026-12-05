@@ -342,7 +342,7 @@ void cGoldenBrick::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x43bee0
-void cGoldenBrick::VTable0x34(int p_a)
+void cGoldenBrick::RenderDirectly(int p_a)
 {
 	FUN_inline_EffectView()->VTable0x124(5);
 

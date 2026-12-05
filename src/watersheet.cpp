@@ -441,7 +441,7 @@ void cWaterSheet::Render()
 		}
 
 		if (m_desc.m_material.m_unk0x48 == 0) {
-			VTable0x34(0);
+			RenderDirectly(0);
 		}
 		else {
 			int key = GetZOrder();
@@ -458,7 +458,7 @@ int cWaterSheet::GetZOrder()
 }
 
 // FUNCTION: LEGORACERS2 0x4f81d0
-void cWaterSheet::VTable0x34(int p_a)
+void cWaterSheet::RenderDirectly(int p_a)
 {
 	int result[4] = {-1, 0, 0, 0};
 	g_renderer->VTable0x2c(&m_desc.m_rot, &m_desc.m_pos);

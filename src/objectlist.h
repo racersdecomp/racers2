@@ -72,7 +72,7 @@ public:
 	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
 	                             // its address because cUnk0x54 has an int VTable0x30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x34(int) {}
+	virtual void RenderDirectly(int) {} // VTable0x34
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x38() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED

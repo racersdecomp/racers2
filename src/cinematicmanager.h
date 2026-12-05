@@ -94,7 +94,6 @@ struct cCinematicOperator {
 	void InitializeShot();
 	int UpdateShot(float p_dt);
 	// The manager passes its argument through unchanged (the same dword).
-	int UpdateShot(int p_arg) { return UpdateShot(*(float*) &p_arg); }
 	int TimeCondition(float p_dt);
 	void SetZoom(float p_dist);
 	float FUN_0045cbe0(float p_unused);
@@ -195,8 +194,7 @@ public:
 	void SetViewportState(int p_slot, int p_mode);
 	void SetViewportReplaySpeed(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
-	int UpdateObject(int p_arg);
-	virtual int UpdateObject(float p_time) { return UpdateObject(*(int*) &p_time); } // VTable0x18: 0x45bcf0
+	virtual int UpdateObject(float p_time); // VTable0x18: 0x45bcf0
 	int GetViewportState(int p_slot);
 
 	cCinematicDirectorImp* m_unk0x58; // 0x58
