@@ -111,13 +111,49 @@ def defs_by_class(texts):
     return out
 
 
+VTANN = re.compile(r'//\s*VTABLE:\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)[ \t]*([A-Za-z_]\w*)?')
+
+
+def load_vtables(texts):
+    """class -> [(slots, label)] from `// VTABLE: LEGORACERS2 0xADDR [base]` annotations and vtables.csv"""
+    slots = {}
+    path = os.path.join(SHARED, 'ghidra_out2', 'vtables.csv')
+    if os.path.exists(path):
+        for ln in open(path).read().splitlines()[1:]:
+            a, _, fs = ln.split(',')
+            slots[int(a, 16)] = [int(x, 16) for x in fs.split(';') if x]
+    out = collections.defaultdict(list)
+    for raw in texts.values():
+        for m in VTANN.finditer(raw):
+            cm = re.search(r'\b(?:class|struct)\s+([A-Za-z_]\w*)\s*[:{]', raw[m.end():m.end() + 2000])
+            if cm and int(m.group(1), 16) in slots:
+                out[cm.group(1)].append((slots[int(m.group(1), 16)], m.group(2)))
+    return out
+
+
+def slot_roots(model, vts, defs, c, tok, roots):
+    """multiple inheritance by vtable slot: the root whose vtable (c's binary vtable for that base) holds c's own
+    definition of tok at slot offset 0xNN. None when tok is not VTable0xNN or the vtables do not decide."""
+    if not tok.startswith('VTable0x') or not defs.get((c, tok)) or not vts.get(c):
+        return None
+    i, mine = int(tok[8:], 16) // 4, set(defs[(c, tok)])
+    hit = set()
+    for fs, label in vts[c]:
+        if i >= len(fs) or fs[i] not in mine:
+            continue
+        for r in roots:
+            if label == r or (label and r in model.chain(label)):
+                hit.add(r)
+    return sorted(hit) if len(hit) == 1 else None
+
+
 BUILTIN = {'int', 'float', 'char', 'void', 'long', 'short', 'double', 'const', 'unsigned', 'signed', 'bool'}
 
 
 def _norm_params(ps):
     out = []
     for a in ps.split(','):
-        a = re.sub(r'=.*', '', a).strip()
+        a = re.sub(r'\b(?:struct|class|enum)\s+', '', re.sub(r'=.*', '', a)).strip()
         a = re.sub(r'\s*([*&])\s*', r' \1 ', a).split()
         if len(a) > 1 and re.match(r'^[A-Za-z_]\w*$', a[-1]) and a[-1] not in BUILTIN:
             a = a[:-1]
@@ -161,6 +197,7 @@ def plan(texts, tier, only=None, verbose=False):
     model.alias = alias
     fn, cmap = load_ps2()
     defs = defs_by_class(texts)
+    vts = load_vtables(texts)
     held, _ = load_skip_lists()
     classes = set(model.decl) | set(model.bases)
     children = collections.defaultdict(set)
@@ -201,6 +238,8 @@ def plan(texts, tier, only=None, verbose=False):
                 # multiple inheritance: the declaration overrides the root(s) whose parameter list it repeats
                 mine = sig.get((c, tok))
                 hit = [r for r in roots if mine is not None and sig.get((r, tok)) == mine]
+                if len(hit) != 1:
+                    hit = slot_roots(model, vts, defs, c, tok, roots) or hit
                 if len(hit) == 1:
                     roots = hit
                 else:
