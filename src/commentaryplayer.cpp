@@ -403,7 +403,7 @@ inline int FUN_inline_VorbisFtoi(double p_f)
 
 // Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
 // p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
-inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm)
+inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm, int& ch)
 {
 	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
 		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
@@ -423,7 +423,7 @@ inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_si
 		if (bout >= p_this->m_unk0x42f4) {
 			bout = p_this->m_unk0x42f4;
 		}
-		for (int ch = 0; ch < p_this->m_info.channels; ch++) {
+		for (ch = 0; ch < p_this->m_info.channels; ch++) {
 			float* src = pcm[ch];
 			short* out = &p_this->m_pcm[ch];
 			for (int n = bout; n > 0; n--) {
@@ -452,7 +452,9 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 	int done = 0;
 	bool full = false;
 	float** pcmA;
-	float** pcmB;
+	// One channel counter for both decode loops and pcmB scoped to the page loop: the frame
+	// allocator ranks a stack object by its total reference count (vc6_layout FR-12).
+	int ch;
 
 	// Packets left in the stream from the previous call come first.
 	while (ogg_stream_packetpeek(&m_stream, NULL) == 1) {
@@ -463,7 +465,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 		if (result < 0) {
 			continue;
 		}
-		FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA);
+		FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA, ch);
 		if (full) {
 			return done;
 		}
@@ -479,6 +481,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 			if (result >= 0) {
 				ogg_stream_pagein(&m_stream, &m_page);
 				while (1) {
+					float** pcmB;
 					result = ogg_stream_packetout(&m_stream, &m_packet);
 					if (result == 0) {
 						break;
@@ -486,7 +489,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 					if (result < 0) {
 						continue;
 					}
-					FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB);
+					FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB, ch);
 					if (full) {
 						return done;
 					}

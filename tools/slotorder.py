@@ -79,7 +79,7 @@ def bp_text():
     return ('%x [ecx+0x18]+0:24\n' % tp.FN_START +
             '%x ecx+0x34:1\n' % B_3BF8 +
             '%x ecx+0x34:1\n' % B_EA65 +
-            '%x ecx+0:1\n' % B_REF +
+            '%x ecx+0:1 ebx+0:5 esp+0:1\n' % B_REF +
             '%x esi+0:21 [esi+0]+0:8 [[esi+0]+0x18]+0:8\n' % B_L +
             '%x %s\n' % (B_INT, ' '.join(it)) +
             '%x ecx+0x34:1 abs+0x107ac108:1 abs+0x1079f230:1 abs+0x107ac0f4:1\n' % B_PACK +
@@ -121,7 +121,7 @@ def compile_unit(unit, variant=None):
 
 
 def new_fn(name):
-    return dict(name=name, path=None, flags=0, refs=[], L=[], interf={}, nsym=0, ev=[], off=[], fpo=1, cur0=0,
+    return dict(name=name, path=None, flags=0, refs=[], refins=[], L=[], interf={}, nsym=0, ev=[], off=[], fpo=1, cur0=0,
                 bias=0, align=4, sort=None, sorted=None, undo=False)
 
 
@@ -151,6 +151,11 @@ def parse(tmp, filt=None):
             cur['flags'] = ds[0][0] if ds and ds[0] else 0
         elif addr == B_REF:
             cur['refs'].append(regs['ecx'])
+            ins = ds[1] if len(ds) > 1 and len(ds[1]) >= 5 else [0] * 5
+            ret = ds[2][0] if len(ds) > 2 and ds[2] else 0
+            # fr2: the instruction that holds this reference (ebx = instruction record: +4 opcode, +0x10 source line);
+            # return address 0x10733edf = USE operand loop, else DEF operand loop of FUN_10733e75
+            cur['refins'].append((regs.get('ebx', 0), ins[1] & 0xffff, ins[4] & 0xffff, 'u' if ret == 0x10733edf else 'd'))
         elif addr == B_L and len(ds) >= 3 and len(ds[0]) >= 21:
             rec, fe, nm = ds[0], ds[1], ds[2]
             kind = rec[1] & 0xff
@@ -422,6 +427,8 @@ def report(f, a):
         by = dict((o['rec'], o) for o in f['L'])
         seq = [by[r]['name'] for r in f['refs'] if r in by]
         print('#   reference walk (%d): %s' % (len(seq), ' '.join('%d:%s' % (i, n) for i, n in enumerate(seq))))
+    if getattr(a, 'walk', False) or getattr(a, 'phantom', False):
+        walk_report(f, m, a)
     if a.interf:
         by = name_of(f)
         for o in f['L']:
@@ -711,6 +718,93 @@ def off_of(f, m, name):
         if o['name'] in (name, '_' + name):
             return m['off'].get(o['idx'])
     return None
+
+
+def walk_report(f, m, a):
+    """fr2 --walk / --phantom: every frame-time reference with the instruction that holds it (opcode, source line,
+    use / def), and per object the references that are NOT in the final listing any more (PHANTOM: counted by
+    FUN_10733e75 when the frame was packed, deleted later by the jump optimiser / copy elimination / peepholes) or
+    that the listing has in addition (LATE)."""
+    import schedlog
+    by = dict((o['rec'], o) for o in f['L'])
+    rows = []
+    for i, r in enumerate(f['refs']):
+        if r not in by or i >= len(f['refins']):
+            continue
+        ins, op, line, ud = f['refins'][i]
+        rows.append((len(rows), by[r], ins, op, line, ud))
+    opn = lambda op: schedlog.OPN.get(op, 'op%x' % op)
+    if a.walk:
+        print('#   WALK (frame-time references in FUN_10733e75 order; idx:object opcode/use-def @source line; | = next instruction):')
+        out, last = [], None
+        for i, o, ins, op, line, ud in rows:
+            if ins != last:
+                out.append('| L%d %s' % (line, opn(op)))
+                last = ins
+            out.append('%d:%s/%s' % (i, o['name'], ud))
+        print('    ' + ' '.join(out).replace('| ', '\n    ').lstrip())
+    if not a.phantom:
+        return
+    asm = f.get('asm') or ''
+    body = re.search(r'^(\S*)\s+PROC NEAR[^\n]*; (?:%s)\b.*?^\1\s+ENDP' % '|'.join(
+        re.escape(x) for x in [f['name']]), asm, re.S | re.M) or \
+        re.search(r'^(%s)\s+PROC.*?^\1\s+ENDP' % re.escape(f['name']), asm, re.S | re.M)
+    if not body:
+        print('#   PHANTOM: function body not found in the /FAs listing')
+        return
+    head = asm[:body.start()].rsplit('_TEXT\tSEGMENT', 1)[-1]
+    eq = dict((mm.group(1), int(mm.group(2))) for mm in re.finditer(r'^(\S*\$\S*) = (-?\d+)', head, re.M))
+    fin = {}                                   # (listing symbol) -> {line: [mnemonics]}
+    line = 0
+    base = None
+    for ln in body.group(0).split('\n'):
+        mm = re.match(r'; (\d+)\s+:', ln)
+        if mm:
+            if base is None:                   # c2's line field is relative: the function's `{` line is 1
+                base = int(mm.group(1)) - 1
+            line = int(mm.group(1)) - base
+            continue
+        mi = re.match(r'\t(\w+)\t(.*)', ln)
+        if not mi:
+            continue
+        for sym in re.findall(r'((?:[_?@\w]+\$\w*)|(?:\$T\d+))\[e[sb]p', mi.group(2)):
+            fin.setdefault(sym, {}).setdefault(line, []).append(mi.group(1))
+        for num in re.findall(r'(-?\d+)\+\[e[sb]p', mi.group(2)):     # unnamed spill temporaries: `-12+[esp+32]`
+            eq.setdefault('tmp%s' % num, int(num))
+            fin.setdefault('tmp%s' % num, {}).setdefault(line, []).append(mi.group(1))
+    top = -m['frame'] if f['fpo'] else 0
+    # frame-time side: (offset) -> {line: [ops]} per object; listing side keyed by its equate offset
+    print('#   PHANTOM check (frame-time references of FUN_10733e75 against the final /FAs listing, per stack offset and source line).')
+    print('#   PHANTOM = counted when the frame was packed but gone from the final code; LATE = only in the final code.')
+    foff = {}
+    goff = dict((i, g['off']) for g in m['groups'] for i in g['members'])
+    for i, o, ins, op, line, ud in rows:
+        off = goff.get(o['idx'])
+        foff.setdefault(off, {}).setdefault(line, []).append('%s:%s/%s' % (o['name'], opn(op), ud))
+    loff = {}
+    for sym, d in fin.items():
+        off = eq.get(sym)
+        if off is None:
+            continue
+        for line, ops in d.items():
+            loff.setdefault(off, {}).setdefault(line, []).extend('%s:%s' % (sym, x) for x in ops)
+    tot_f = tot_l = 0
+    for off in sorted(set(foff) | set(loff), key=lambda x: (x is None, x)):
+        fd, ld = foff.get(off, {}), loff.get(off, {})
+        nf, nl = sum(map(len, fd.values())), sum(map(len, ld.values()))
+        tot_f += nf
+        tot_l += nl
+        diffs = []
+        for line in sorted(set(fd) | set(ld)):
+            a1, b1 = fd.get(line, []), ld.get(line, [])
+            if len(a1) != len(b1) and nf != nl:
+                diffs.append('      L%-5d %s %+d   frame-time: %s   final: %s' % (
+                    line, 'PHANTOM' if len(a1) > len(b1) else 'LATE   ', len(a1) - len(b1), ' '.join(a1) or '-', ' '.join(b1) or '-'))
+        print('    off %s  frame-time %3d  final %3d%s' % ('%5d' % off if off is not None else '    ?', nf, nl,
+                                                          '' if nf == nl else '   <-- %+d %s' % (nf - nl, 'PHANTOM' if nf > nl else 'LATE')))
+        for d in diffs:
+            print(d)
+    print('#   total frame-time %d, final %d' % (tot_f, tot_l))
 
 
 def listing_offsets(asm, fn):
@@ -1049,6 +1143,8 @@ def main():
     ap.add_argument('--fn')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--refs', action='store_true', help='print the reference walk (positions for --add NAME@N)')
+    ap.add_argument('--walk', action='store_true', help='fr2: reference walk with the instruction (opcode, line, use/def)')
+    ap.add_argument('--phantom', action='store_true', help='fr2: frame-time references missing from the final listing')
     ap.add_argument('--interf', action='store_true', help='print each object\'s interference set')
     ap.add_argument('--orig', action='store_true', help='print the original function\'s slots (needs --fn 0xADDR)')
     ap.add_argument('--add', action='append', default=[])
@@ -1069,6 +1165,10 @@ def main():
     filt = tp.fn_filter(a.unit, a.fn) if a.fn else None      # fails on a wrong unit before the compile
     tmp = compile_unit(a.unit, a.variant)
     fns = parse(tmp, filt)
+    if a.phantom:
+        asm_text = open(os.path.join(tmp, 'u.asm'), encoding='latin-1').read()
+        for f in fns:
+            f['asm'] = asm_text
     if len(fns) > 1 and a.fn and a.fn.startswith('0x'):    # overloads: only the one annotated at that address
         import regwhatif as rw
         addr = int(a.fn, 16)
@@ -1086,6 +1186,19 @@ def main():
             ok, why, m = check(f)
             n += 1
             k += ok
+            if a.phantom:
+                import io
+                import contextlib
+                buf = io.StringIO()
+                a.walk = False
+                with contextlib.redirect_stdout(buf):
+                    walk_report(f, m, a)
+                hits = [x for x in buf.getvalue().splitlines() if '<--' in x or 'PHANTOM +' in x or 'LATE  ' in x]
+                if hits:
+                    print('PH %s' % f['name'][:90])
+                    for x in hits:
+                        print(x)
+                continue
             print('%-3s %-70s objs %3d total %4d %s%s %s' % ('ok' if ok else 'NO', f['name'][:70], len(f['L']), m['total'],
                                                            'SORT ' if m['sorted'] else '', 'UNDO' if m['undo'] else '', why))
         print('# model == compiler: %d/%d functions with stack objects' % (k, n))
