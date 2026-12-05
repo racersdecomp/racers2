@@ -31,10 +31,11 @@ void cCinematicSpline::SetLastCPPosition()
 	pos.m_y += 2.0f;
 	Vector dir;
 	dir.FUN_inline_Set(m.FUN_inline_Get(2), m.FUN_inline_Get(5), m.FUN_inline_Get(8));
+	float ox = dir.m_x * -7.0f;
+	float oy = 2.0f - dir.m_y * 7.0f;
+	float oz = dir.m_z * -7.0f;
 	Vector off;
-	off.m_x = dir.m_x * -7.0f;
-	off.m_y = 2.0f - dir.m_y * 7.0f;
-	off.m_z = dir.m_z * -7.0f;
+	off.FUN_inline_Set(ox, oy, oz);
 	pos += off;
 	*reinterpret_cast<Vector*>(reinterpret_cast<char*>(spline->m_points) + last * 0x20) = pos;
 	spline->CalculateCurveLength(last - 1, 1.0f, 0, 1);
