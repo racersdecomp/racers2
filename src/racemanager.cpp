@@ -848,7 +848,9 @@ void cCredits::InitText()
 	}
 
 	float fps = (float) (int) g_unk0x579140;
-	m_unk0x2e8 = -((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f) / (fps * g_k0x52f798));
+	// Double parens around (+ 0.5f) emit two op_59 / 0x162 fp-pseudos; FUN_107657b0 only bypasses the inner
+	// one, blocking fld [fps] on the outer 0x162 so pop esi schedules right after fadd [0.5] as in the original.
+	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
