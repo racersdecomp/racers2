@@ -240,11 +240,20 @@ def analyse(unit, addr, tmp=None, verbose=False, srcfile=None, target_src=None):
             P('VERDICT NO-CHANGE: no register pair differs in the alignment (the residue is not register choice)')
             return res
         dregs = {a for a, b in mism}
+        # a range whose register differs somewhere and whose line vote is unknown OR contested (several registers
+        # voted: its references share source lines with other ranges, e.g. all inside one inline header line) has
+        # no trustworthy target: the majority can simply be ours (cs1: 0x4fb080 votes esi:6 edi:2 on one line).
+        def _vague(s2, k):
+            t = s2['tgt'].get(k, (None, Counter(), ''))
+            return t[0] is None or len(t[1]) > 1
         unk = sorted({n.desc for s2 in segs for k, n in s2['nodes'].items() if n.reg in REG and
-                      REG[n.reg] in dregs and s2['tgt'].get(k, (None,))[0] is None})
+                      REG[n.reg] in dregs and _vague(s2, k)})
         scr = all(a in ('eax', 'ecx', 'edx') and b in ('eax', 'ecx', 'edx') for a, b in mism)
         res['verdict'] = 'CMPSWAP' if lc[0] == 'CMPSWAP' else 'UNKNOWN-TARGET' if unk else 'LOCAL-' + lc[0]
-        res['detail'] = ('scratch-only ' if scr else 'mixed ') + ', '.join('%s->%s x%d' % (a, b, c) for (a, b), c in mism.most_common(3)) + ' lines %d-%d' % lc[2:]
+        # a->b xN with b->a xN on ONE source line: two operands / reloads in the other order (x87 operand order,
+        # reload order at a block exit), or a tie of ranges whose refs share that line (cs1: 0x477830 0x4da240 order; 0x4fb080 tie)
+        sym = all(mism[(b, a)] == c for (a, b), c in mism.items()) and lc[2] == lc[3] and lc[2]
+        res['detail'] = ('ONE-LINE-SWAP (operand/reload order or an inline-line tie) ' if sym else '') + ('scratch-only ' if scr else 'mixed ') +', '.join('%s->%s x%d' % (a, b, c) for (a, b), c in mism.most_common(3)) + ' lines %d-%d' % lc[2:]
         if lc[0] == 'CMPSWAP':
             P('VERDICT CMPSWAP: ' + lc[1])
         elif unk:
