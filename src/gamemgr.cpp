@@ -1250,10 +1250,10 @@ void cGameManager::LoadTrack()
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
 		cGmCpSupervisor* cp = (cGmCpSupervisor*) FUN_004a37f0(&cpName, 1, 0);
-		m_unk0x7c->m_unk0x64 = (cCheckPointSupervisor*) cp;
 		int type = g_gmData->m_unk0x08;
 		cp->m_unk0x60 = g_gmData->m_unk0x14;
 		cp->m_unk0x64 = (type == 5);
+		m_unk0x7c->m_unk0x64 = (cCheckPointSupervisor*) cp;
 		if (g_gmData->m_unk0x08 == 6) {
 			g_unk0x554484->SetStoryRaceDifficulty();
 		}
