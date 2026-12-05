@@ -99,6 +99,35 @@ def regpairs(A, B):
     return pairs
 
 
+FCOMM = re.compile(r'^(fadd|fmul) (dword|qword) ptr (\[.*\])$')
+FLD = re.compile(r'^fld (dword|qword) ptr (\[.*\])$')
+
+
+def commnorm(L):
+    """canonicalise x87 commutative operand order: fld A; fadd B == fld B; fadd A (same width)"""
+    out = list(L)
+    i = 0
+    while i < len(out) - 1:
+        a, b = FLD.match(out[i]), FCOMM.match(out[i + 1])
+        if a and b and a.group(1) == b.group(2):
+            x, y = sorted([a.group(2), b.group(3)])
+            out[i] = 'fld %s ptr %s' % (a.group(1), x)
+            out[i + 1] = '%s %s ptr %s' % (b.group(1), b.group(2), y)
+            i += 2
+        else:
+            i += 1
+    return out
+
+
+def strict_reg(dO, dR):
+    """True when some aligned differing pair is identical after register normalisation (a real register difference)"""
+    for a, b in zip(dO, dR):
+        a, b = symnorm(a), symnorm(b)
+        if a != b and regnorm(a) == regnorm(b):
+            return True
+    return False
+
+
 def reg_mechanism(pairs):
     out = set()
     for a, b in pairs:
@@ -131,8 +160,16 @@ def classify(e):
     # slot-only: slot-normalise but keep registers (esp/ebp-based displacement only)
     slot_only = lambda x: re.sub(r'\[(esp|ebp)( [-+] (?:0x[0-9a-f]+|\d+))?\]', r'[\1 S]', x)
     shape = None
+    # ORDER FIRST (2026-12-05): a pure permutation also lines up position-by-position as a register/slot rename
+    # (swap `mov ebx,[s1]; mov ebp,[s2]` -> regnorm+slotnorm equal), and an x87 commutative operand swap
+    # (fld A; fadd B <-> fld B; fadd A) lines up as a base-register swap. Test those explanations before renames.
+    ca_, cb_ = collections.Counter(As), collections.Counter(Bs)
     if As == Bs:
         shape = 'naming-only'
+    elif ca_ == cb_:
+        shape = 'instruction scheduling'
+    elif commnorm(As) == commnorm(Bs) or collections.Counter(commnorm(As)) == collections.Counter(commnorm(Bs)):
+        shape = 'x87 operand order / FPU-stack value'
     elif ra == rb:
         shape = 'register-only'
     elif [slot_only(x) for x in As] == [slot_only(x) for x in Bs]:
@@ -190,9 +227,12 @@ def classify(e):
             'register reload / load-op split / spill', 'reg-reg copy coalescing', 'register choice (unspecified)'}
     SLOTF = {'slot-only (partial)', 'stack temporaries'}
     SCHF = {'instruction scheduling'}
+    # scheduling shapes: the register/slot renames are what a different order produces (the allocator colours in
+    # schedule order), so triage's per-cluster register labels are consequences, not causes -> not admitted.
     FAM = {'naming-only': set(), 'register-only': REGF, 'slot-only': SLOTF, 'register+slot only': REGF | SLOTF,
-           'instruction scheduling': SCHF, 'scheduling+register': REGF | SCHF,
-           'scheduling+register+slot': REGF | SCHF | SLOTF}
+           'instruction scheduling': SCHF, 'scheduling+register': SCHF,
+           'scheduling+register+slot': SCHF,
+           'x87 operand order / FPU-stack value': {'x87 operand order / FPU-stack value'}}
     for k in allc:
         if k == 'symbol':
             continue
@@ -203,6 +243,8 @@ def classify(e):
             continue   # the whole-function shape already explains the diff; triage's cluster label is a restatement
         if shape in ('register-only', 'register+slot only') and any(x in cls for x in ('scratch-register rotation', 'callee-saved role swap', 'callee/scratch role mix')) and c in ('register choice (unspecified)',):
             continue
+        if c in REGF and not strict_reg(dO, dR):
+            continue   # triage called it a register swap but no aligned pair differs only by register (addressing / order)
         add(c, 'triage')
     # symbol: naming vs function-local static vs real operand-symbol difference
     if 'symbol' in allc:
