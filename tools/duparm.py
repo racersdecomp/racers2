@@ -176,9 +176,15 @@ def block_end(src, i, limit):
     return -1
 
 
-def gen(src, lo, hi, prefix='', hdr=None):
+ALL_CLASSES = ('and', 'or', 'tail', 'tailn', 'undup', 'a', 'b', 'c', 'd', 'e', 'f')
+
+
+def gen(src, lo, hi, prefix='', hdr=None, classes=ALL_CLASSES):
     """variants for every if / else inside src[lo:hi] (hi = index of the function's closing brace)."""
     out = {}
+    cl = set(classes)
+    # class e: long tails (more than 6 statements, nested braces allowed)
+    max_stmts, max_len, brace_ok = (30, 2500, True) if 'e' in cl else (6, 600, False)
 
     def add(name, old, new):
         if src.count(old) != 1:
@@ -205,7 +211,8 @@ def gen(src, lo, hi, prefix='', hdr=None):
             Tn = src[b0:b1 + 1]
             if e > 0 and not re.search(r'\b(?:return|break|continue|goto)\b[^;{}]*;\s*\}$', Tn):
                 S = src[b1 + 1:e].strip()
-                if (S and '{' not in S and len(S) <= 400 and S.count(';') <= 5 and 'case ' not in S
+                if ('tailn' in cl and S and (brace_ok or '{' not in S) and len(S) <= max_len - 200
+                        and S.count(';') <= max_stmts - 1 and 'case ' not in S
                         and (re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi)):
                     ln = src.count('\n', 0, i0) + 1
                     stop = '' if re.search(r'\breturn\b[^;]*;\s*$', S) else '\nreturn;'
@@ -228,16 +235,17 @@ def gen(src, lo, hi, prefix='', hdr=None):
         e = block_end(src, c1 + 1, hi)
         if e > 0:
             S = src[c1 + 1:e].strip()
-            plain = S and '{' not in S and len(S) <= 600 and S.count(';') <= 6 and 'case ' not in S
+            plain = (S and (brace_ok or '{' not in S) and len(S) <= max_len and S.count(';') <= max_stmts
+                     and 'case ' not in S)
             leaves = re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi
-            if plain:
+            if plain and 'tail' in cl:
                 # `tail` = the tail leaves the function; `tailb` = it runs on to the end of an inner block (the two
                 # copies are still cross-jumped: both arms end with the same instructions and the same successor).
                 new = 'if (%s) {%s\n%s\n} else {%s\n%s\n}\n' % (cond, T[1:-1].rstrip(), S, E[1:-1].rstrip(), S)
                 add(('tail%d' if leaves else 'tailb%d') % line, src[i0:e], new)
                 # partial tails: only the first k statements of S go into the arms
                 cuts = [j for j, ch in enumerate(S) if ch == ';' and S.count('(', 0, j) == S.count(')', 0, j)]
-                for k in range(1, min(len(cuts), 3)):
+                for k in range(1, min(len(cuts), 9 if 'e' in cl else 3)):
                     head, rest = S[:cuts[k - 1] + 1], S[cuts[k - 1] + 1:]
                     if re.match(r'\s*(?:return|break|continue|goto)\b', head.split(';')[-2] if ';' in head else head):
                         break
@@ -252,21 +260,220 @@ def gen(src, lo, hi, prefix='', hdr=None):
         while (k < min(len(tl), len(el)) and tl[-1 - k].strip() == el[-1 - k].strip()
                and tl[-1 - k].strip().endswith(';') and '{' not in tl[-1 - k] and '}' not in tl[-1 - k]):
             k += 1
-        if 0 < k < min(len(tl), len(el)):
+        if 'undup' in cl and 0 < k < min(len(tl), len(el)):
             common = '\n'.join(tl[len(tl) - k:])
             add('undup%d' % line, src[i0:c1 + 1], 'if (%s) {\n%s\n} else {\n%s\n}\n%s\n' % (
                 cond, '\n'.join(tl[:len(tl) - k]), '\n'.join(el[:len(el) - k]), common))
         op, parts = split_top(cond)
-        if op is None or len(parts) < 2:
+        if op is None or len(parts) < 2 or not ({'and', 'or'} & cl):
             continue
         old = src[i0:c1 + 1]
         for k in range(1, len(parts)):
             a = (' %s ' % op).join(parts[:k])
             b = (' %s ' % op).join(parts[k:])
             if op == '&&':
-                add('and%d_%d' % (line, k), old, 'if (%s) { if (%s) %s else %s } else %s' % (a, b, T, E, E))
-            else:
+                if 'and' in cl:
+                    add('and%d_%d' % (line, k), old, 'if (%s) { if (%s) %s else %s } else %s' % (a, b, T, E, E))
+            elif 'or' in cl:
                 add('or%d_%d' % (line, k), old, 'if (%s) %s else if (%s) %s else %s' % (a, T, b, T, E))
+    out.update(gen_extra(src, lo, hi, prefix, hdr, cl, max_stmts, max_len, brace_ok))
+    return out
+
+
+LEAVES = re.compile(r'\b(?:return|goto)\b[^;{}]*;\s*\}?\s*$')
+KW_LOOP = re.compile(r'\b(for|while|switch|do)\b')
+
+
+def parse_arm(src, i, limit):
+    """(start, end) of the statement at i: a braced block (end = its `}`) or a plain one-line statement (end = its
+    `;`); None for anything else (nested if / loops without braces)."""
+    i = skip_ws(src, i)
+    if i >= limit:
+        return None
+    if src[i] == '{':
+        j = match_close(src, i, '{', '}')
+        return (i, j) if 0 < j < limit else None
+    if re.match(r'(?:if|else|for|while|do|switch|case|default)\b', src[i:i + 8]):
+        return None
+    depth = 0
+    j = i
+    while j < limit:
+        c = src[j]
+        if c in '([':
+            depth += 1
+        elif c in ')]':
+            depth -= 1
+        elif c in '{}':
+            return None
+        elif c == ';' and depth == 0:
+            return i, j
+        j += 1
+    return None
+
+
+def shallow_breaks(src, b0, b1):
+    """indexes of the `break;` statements in the block src[b0..b1] that belong to it (not to a nested loop / switch);
+    None if a nested loop has no braces."""
+    out = []
+    i = b0 + 1
+    while i < b1:
+        m = re.compile(r'\b(for|while|switch|do|break)\b').search(src, i, b1)
+        if not m:
+            break
+        w = m.group(1)
+        if w == 'break':
+            if re.match(r'break\s*;', src[m.start():m.start() + 12]):
+                out.append(m.start())
+            i = m.end()
+        elif w == 'do':
+            q = skip_ws(src, m.end())
+            if src[q] != '{':
+                return None
+            i = match_close(src, q, '{', '}') + 1
+        else:
+            p0 = skip_ws(src, m.end())
+            if src[p0] != '(':
+                i = m.end()
+                continue
+            p1 = match_close(src, p0, '(', ')')
+            q = skip_ws(src, p1 + 1)
+            if src[q] == ';':
+                i = q + 1
+            elif src[q] == '{':
+                i = match_close(src, q, '{', '}') + 1
+            else:
+                return None
+    return out
+
+
+def gen_extra(src, lo, hi, prefix, hdr, cl, max_stmts, max_len, brace_ok):
+    """classes a (early-return forms), b (tail after an else-less if, unbraced / inner-block), c (loop test at top and
+    bottom), d (switch arms sharing a tail)."""
+    out = {}
+
+    def add(name, old, new):
+        if src.count(old) != 1:
+            return
+        out[prefix + name] = [(hdr, old, new) if hdr else (old, new)]
+
+    def ok_tail(S):
+        return (S and (brace_ok or '{' not in S) and len(S) <= max_len and S.count(';') <= max_stmts
+                and 'case ' not in S and 'default:' not in S)
+
+    for m in re.finditer(r'\bif\s*\(', src[lo:hi]):
+        i0 = lo + m.start()
+        if re.search(r'\belse\s*$', src[max(lo, i0 - 8):i0]):
+            continue                                       # else-if chain
+        p0 = lo + m.end() - 1
+        p1 = match_close(src, p0, '(', ')')
+        arm = parse_arm(src, p1 + 1, hi) if p1 > 0 else None
+        if not arm:
+            continue
+        a0, a1 = arm
+        e0 = skip_ws(src, a1 + 1)
+        if src.startswith('else', e0) and not (src[e0 + 4].isalnum() or src[e0 + 4] == '_'):
+            continue                                       # has an else: classes and / or / tail own those
+        cond = src[p0 + 1:p1]
+        T = src[a0:a1 + 1]
+        Tin = T[1:-1] if T[0] == '{' else T
+        e = block_end(src, a1 + 1, hi)
+        if e < 0:
+            continue
+        S = src[a1 + 1:e].strip()
+        line = src.count('\n', 0, i0) + 1
+        old = src[i0:e]
+        if not ok_tail(S):
+            continue
+        arm_leaves = bool(LEAVES.search(Tin.rstrip() + ' ')) if T[0] == '{' else bool(re.match(r'\s*(?:return|goto)\b', T))
+        if arm_leaves:
+            if 'a' in cl:
+                # the arm returns: the rest of the block is the (implicit) else arm
+                add('aelse%d' % line, old, 'if (%s) { %s\n} else {\n%s\n}\n' % (cond, Tin.strip(), S))
+                add('aflip%d' % line, old, 'if (!(%s)) {\n%s\n} else { %s\n}\n' % (cond, S, Tin.strip()))
+        elif 'b' in cl:
+            # the arm falls into the tail: write the tail at the end of the arm too (unbraced arms, tails that end
+            # an inner block rather than the function)
+            leaves = re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi
+            if T[0] != '{' or not leaves:
+                stop = '' if leaves and re.search(r'\breturn\b', S) else ('\nreturn;' if e == hi else '')
+                add('btail%d' % line, old, 'if (%s) { %s\n%s%s\n}\n%s\n' % (cond, Tin.strip(), S, stop, S))
+
+    if 'c' in cl:
+        for m in re.finditer(r'\b(while|for)\s*\(', src[lo:hi]):
+            i0 = lo + m.start()
+            before = src[max(lo, i0 - 40):i0].rstrip()
+            if before and before[-1] not in ';{}' and not before.endswith('*/'):
+                continue                                   # else / unbraced-if body, labels, do { } while
+            p0 = lo + m.end() - 1
+            p1 = match_close(src, p0, '(', ')')
+            if p1 < 0:
+                continue
+            b0 = skip_ws(src, p1 + 1)
+            if b0 >= hi or src[b0] != '{':
+                continue
+            b1 = match_close(src, b0, '{', '}')
+            if b1 < 0:
+                continue
+            B = src[b0 + 1:b1]
+            head = src[p0 + 1:p1]
+            line = src.count('\n', 0, i0) + 1
+            old = src[i0:b1 + 1]
+            if m.group(1) == 'while':
+                add('while%d' % line, old, 'if (%s) { do {%s} while (%s); }' % (head, B, head))
+            else:
+                parts = []
+                last = 0
+                depth = 0
+                for j, ch in enumerate(head):
+                    if ch in '([':
+                        depth += 1
+                    elif ch in ')]':
+                        depth -= 1
+                    elif ch == ';' and depth == 0:
+                        parts.append(head[last:j].strip())
+                        last = j + 1
+                parts.append(head[last:].strip())
+                if len(parts) != 3 or not parts[1] or re.search(r'\bcontinue\b', B):
+                    continue
+                init, c, step = parts
+                add('for%d' % line, old, '%s;\nif (%s) { do {%s%s; } while (%s); }' % (init, c, B, step, c)
+                    if init else 'if (%s) { do {%s%s; } while (%s); }' % (c, B, step, c))
+
+    if 'd' in cl:
+        for m in re.finditer(r'\bswitch\s*\(', src[lo:hi]):
+            i0 = lo + m.start()
+            p0 = lo + m.end() - 1
+            p1 = match_close(src, p0, '(', ')')
+            b0 = skip_ws(src, p1 + 1) if p1 > 0 else -1
+            if b0 < 0 or b0 >= hi or src[b0] != '{':
+                continue
+            b1 = match_close(src, b0, '{', '}')
+            if b1 < 0:
+                continue
+            e = block_end(src, b1 + 1, hi)
+            S = src[b1 + 1:e].strip() if e > 0 else ''
+            brks = shallow_breaks(src, b0, b1)
+            line = src.count('\n', 0, i0) + 1
+            if brks and ok_tail(S) and (re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi):
+                # every arm that breaks ends with the shared tail instead
+                body = src[b0:b1 + 1]
+                new = body
+                for q in reversed(brks):
+                    q -= b0
+                    new = new[:q] + '{ ' + S + (' return;' if not re.search(r'\breturn\b', S) else '') + ' }' + new[q + 6:]
+                add('swtail%d' % line, src[i0:e], src[i0:b0] + new + '\n')
+            if brks and len(brks) >= 2 and re.search(r'\bdefault\s*:', src[b0:b1]):
+                # inverse: the statement every arm ends with (just before its break) is written once after the switch
+                lines = []
+                for q in brks:
+                    k = src.rfind(';', b0, q - 1)
+                    k0 = max(src.rfind(';', b0, k) , src.rfind('{', b0, k), src.rfind(':', b0, k)) + 1
+                    lines.append((k0, k + 1, src[k0:k + 1].strip()))
+                if len({x[2] for x in lines}) == 1 and lines[0][2] and 'return' not in lines[0][2]:
+                    body = src[b0:b1 + 1]
+                    for k0, k1, _ in reversed(lines):
+                        body = body[:k0 - b0] + body[k1 - b0:]
+                    add('swundup%d' % line, src[i0:b1 + 1], src[i0:b0] + body + '\n' + lines[0][2])
     return out
 
 
@@ -293,13 +500,13 @@ def header_inlines(cache={}):
                     b0 = skip_ws(s, b0 + 5)
                 if b0 < len(s) and s[b0] == '{':
                     b1 = match_close(s, b0, '{', '}')
-                    if b1 > 0 and 'else' in s[b0:b1]:
+                    if b1 > 0 and re.search(r'\b(?:else|if|while|for|switch)\b', s[b0:b1]):
                         cache[name] = (fn, s, b0, b1)
         cache.setdefault('', None)
     return cache
 
 
-def variants_for(src, addr, inlines=True):
+def variants_for(src, addr, inlines=True, classes=ALL_CLASSES):
     span = function_span(src, addr)
     if not span:
         return {}
@@ -307,14 +514,24 @@ def variants_for(src, addr, inlines=True):
     bs = body_span(src, lo, hi)
     if not bs:
         return {}
-    out = gen(src, bs[0] + 1, bs[1])
+    cl = set(classes)
+    out = gen(src, bs[0] + 1, bs[1], classes=cl)
     if inlines:
-        # bodies in headers that this function calls (one level): the inline's blocks are this function's blocks
+        # bodies in headers that this function calls: the inline's blocks are this function's blocks.
+        # Class f: also the inlines those inlines call (two levels; `h2_<outer>_<inner>_...`).
         hi_map = header_inlines()
+        seen = set()
         for name in sorted(set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', src[bs[0]:bs[1]]))):
             h = hi_map.get(name)
             if h:
-                out.update(gen(h[1], h[2] + 1, h[3], prefix='h_%s_' % name, hdr=h[0]))
+                seen.add(name)
+                out.update(gen(h[1], h[2] + 1, h[3], prefix='h_%s_' % name, hdr=h[0], classes=cl))
+                if 'f' in cl:
+                    for n2 in sorted(set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', h[1][h[2]:h[3]]))):
+                        h2 = hi_map.get(n2)
+                        if h2 and n2 != name and n2 not in seen:
+                            out.update(gen(h2[1], h2[2] + 1, h2[3], prefix='h2_%s_%s_' % (name, n2), hdr=h2[0],
+                                           classes=cl))
     return out
 
 
@@ -376,6 +593,7 @@ def main():
     ap.add_argument('--spec')
     ap.add_argument('--run', action='store_true')
     ap.add_argument('--jobs', type=int, default=2)
+    ap.add_argument('--classes', default=','.join(ALL_CLASSES), help='comma list of variant classes: ' + ','.join(ALL_CLASSES))
     ap.add_argument('--sweep')
     ap.add_argument('--out', default=os.path.join(ROOT, 'build', 'duparm'))
     a = ap.parse_args()
@@ -397,7 +615,7 @@ def main():
             allv = {}
             per_addr = {}
             for ad in addrs:
-                v = variants_for(src, ad)
+                v = variants_for(src, ad, classes=a.classes.split(','))
                 per_addr[ad] = set(v)
                 allv.update(v)
             if not allv:
@@ -422,7 +640,7 @@ def main():
     src = open(a.unit, errors='replace').read()
     allv = {}
     for ad in a.addrs:
-        allv.update(variants_for(src, ad))
+        allv.update(variants_for(src, ad, classes=a.classes.split(',')))
     spec = a.spec or os.path.join(a.out, os.path.basename(a.unit)[:-4] + '_spec.py')
     write_spec(spec, allv)
     print('# %d variant(s) -> %s' % (len(allv), spec))
