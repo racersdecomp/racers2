@@ -116,7 +116,9 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 		int i = 0;
 		while (i < (m_MaxFileSize + 3) >> 2) {
 			i++;
-			*dst++ = *src++;
+			*dst = *src;
+			src++;
+			dst++;
 		}
 	}
 	else {
