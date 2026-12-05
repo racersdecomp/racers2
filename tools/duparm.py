@@ -196,7 +196,21 @@ def gen(src, lo, hi, prefix='', hdr=None):
             continue
         b1 = match_close(src, b0, '{', '}')
         e0 = skip_ws(src, b1 + 1)
-        if b1 < 0 or not src.startswith('else', e0) or (src[e0 + 4].isalnum() or src[e0 + 4] == '_'):
+        if b1 < 0:
+            continue
+        if not src.startswith('else', e0) or (src[e0 + 4].isalnum() or src[e0 + 4] == '_'):
+            # tailn: an if WITHOUT else whose arm falls into the following statements S (which leave the function):
+            # `if (c) { T } S; return r;` -> `if (c) { T S; return r; } S; return r;`  (the arm repeats the tail)
+            e = block_end(src, b1 + 1, hi)
+            Tn = src[b0:b1 + 1]
+            if e > 0 and not re.search(r'\b(?:return|break|continue|goto)\b[^;{}]*;\s*\}$', Tn):
+                S = src[b1 + 1:e].strip()
+                if (S and '{' not in S and len(S) <= 400 and S.count(';') <= 5 and 'case ' not in S
+                        and (re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi)):
+                    ln = src.count('\n', 0, i0) + 1
+                    stop = '' if re.search(r'\breturn\b[^;]*;\s*$', S) else '\nreturn;'
+                    add('tailn%d' % ln, src[i0:e], 'if (%s) {%s\n%s%s\n}\n%s\n' % (src[p0 + 1:p1], Tn[1:-1].rstrip(),
+                                                                                   S, stop, S))
             continue
         c0 = skip_ws(src, e0 + 4)
         if src[c0] != '{':
@@ -230,6 +244,18 @@ def gen(src, lo, hi, prefix='', hdr=None):
                     new = 'if (%s) {%s\n%s\n} else {%s\n%s\n}\n%s\n' % (cond, T[1:-1].rstrip(), head, E[1:-1].rstrip(),
                                                                        head, rest)
                     add('tail%dp%d' % (line, k), src[i0:e], new)
+        # undup: the INVERSE. Both arms end with the same plain statements in our source: write them once after the
+        # if / else (slotorder --solve `X-N`, or a value that needs a LOWER priority).
+        tl = [x for x in T[1:-1].split('\n') if x.strip()]
+        el = [x for x in E[1:-1].split('\n') if x.strip()]
+        k = 0
+        while (k < min(len(tl), len(el)) and tl[-1 - k].strip() == el[-1 - k].strip()
+               and tl[-1 - k].strip().endswith(';') and '{' not in tl[-1 - k] and '}' not in tl[-1 - k]):
+            k += 1
+        if 0 < k < min(len(tl), len(el)):
+            common = '\n'.join(tl[len(tl) - k:])
+            add('undup%d' % line, src[i0:c1 + 1], 'if (%s) {\n%s\n} else {\n%s\n}\n%s\n' % (
+                cond, '\n'.join(tl[:len(tl) - k]), '\n'.join(el[:len(el) - k]), common))
         op, parts = split_top(cond)
         if op is None or len(parts) < 2:
             continue
