@@ -3704,13 +3704,16 @@ struct sFeWideName {
 	void FUN_inline_Clear() { m_chars[0] = 0; }
 	void FUN_inline_Set(const wchar_t* p_text)
 	{
-		int i = 0;
-		wchar_t ch;
-		do {
-			ch = p_text[i];
-			m_chars[i] = ch;
-			i++;
-		} while (ch != 0);
+		wchar_t* dst = m_chars;
+		const wchar_t* src = p_text;
+
+		while (*src != 0) {
+			*dst = *src;
+			dst++;
+			src++;
+		}
+
+		*dst = *src;
 	}
 	void FUN_inline_Set(const char* p_text)
 	{
