@@ -768,30 +768,30 @@ int cLegoCar::VTable0x18(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = (float) sqrt(((Vector*) ((char*) this + 0x118))->FUN_inline_LengthSq());
+	// match-only: the length through its own float local (the copy shifts the frame and register rounds, 99.01 -> 99.41).
+	float len = (float) sqrt(((Vector*) ((char*) this + 0x118))->FUN_inline_LengthSq());
+	float speed = len;
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_unk0x190;
-	float oldSpeed = m_unk0x18c;
-	// The original's listing is default-then-override here (product stored, then zeroed when the flag is
-	// set, m_unk0x18c read after it); that spelling fixes this block but flips the frame packing (input vs
-	// speed slots) and scores 87.27 (b349). Kept as if / else until a slot lever is found.
+	m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}
-	else {
-		m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;
-	}
+	float oldSpeed = m_unk0x18c;
+	// match-only: oldForward read at the end of each arm (one read after the if/else gives other const-0/const-1 ranges, 88.54 -> 99.01).
+	float oldForward;
 	if ((m_unk0x1ac & 2) == 2) {
 		m_unk0x18c = 0.0f;
+		oldForward = FUN_inline_At<float>(this, 0x1f4);
 	}
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
 		m_unk0x1a0 = limit;
-		// The original rounds (forward + 1) * limit to a float local before the product with f12.
-		float t = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
+		// The original rounds (forward + 1) * limit into f13 (same slot) before the product with f12.
+		f13 = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
 		// match-only: the two products as their own locals keep the -0.1 constant (one expression is folded to a subtraction).
 		float fwd = (float) ((input.m_bits >> 2) & 1) * 0.1f;
 		float back = (float) (input.m_bits & 1) * -0.1f;
@@ -806,7 +806,7 @@ int cLegoCar::VTable0x18(float p_time)
 		else {
 			m_unk0x214 &= 0xfffffffb;
 		}
-		f13 = f12 * t;
+		f13 = f12 * f13;
 		float w = ((grip * f12) * f3) * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
@@ -825,8 +825,8 @@ int cLegoCar::VTable0x18(float p_time)
 		if (f1 > 0.0f && m_unk0x18c != 0.0f) {
 			m_unk0x1bc->DoWheelie(p_time);
 		}
+		oldForward = FUN_inline_At<float>(this, 0x1f4);
 	}
-	float oldForward = FUN_inline_At<float>(this, 0x1f4);
 	FUN_inline_At<float>(this, 0x1f4) = FUN_inline_At<float>(this, 0x1f4) - g_unk0x531580 * p_time;
 	if (FUN_inline_At<float>(this, 0x1f4) < 0.0f) {
 		FUN_inline_At<float>(this, 0x1f4) = 0.0f;
@@ -871,8 +871,8 @@ int cLegoCar::VTable0x18(float p_time)
 			m_unk0x2ac = 0.0f;
 			m_voices[5]->VTable0x38();
 		}
-		f13 = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
-		m_voices[5]->VTable0x18(f13, f13);
+		float v = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
+		m_voices[5]->VTable0x18(v, v);
 	}
 	if (FUN_inline_At<float>(this, 0x22c) > 0.0f) {
 		FUN_inline_At<float>(this, 0x22c) = FUN_inline_At<float>(this, 0x22c) - p_time;
