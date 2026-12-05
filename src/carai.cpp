@@ -341,33 +341,37 @@ int cCarAIObject::VTable0x18(float p_time)
 	}
 	m_unk0x2d4 += p_time;
 	F(float, 0x23c) = F(float, 0x23c) - p_time;
-	if (F(float, 0x23c) < 0.0f && FUN_inline_IsCar(m_unk0x58) && AT(int, m_unk0x58, 0x1d8) == 4
-		&& (AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4) == 0) {
-		if (g_unk0x554450 != 4) {
-			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-			// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
-			// velocity length-squared below (matching_rules X15).
-			{ // match-only: block scope for up (escaped, ALIAS hits) drops it from the points-to lists of the body loads (xr30)
-			sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
-			up.Normalise();
-			if (up.m_y > 0.95f) {
-				m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
-				m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
+	if (F(float, 0x23c) < 0.0f && FUN_inline_IsCar(m_unk0x58)) {
+		unsigned int flags = AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4;
+		int mode = AT(int, m_unk0x58, 0x1d8);
+		if (mode == 4 && !flags) {
+			// match-only: the second (dead) use of flags keeps `and ecx,4; test ecx,ecx` before the first branch (BITFOLD-1, xr62)
+			if (g_unk0x554450 != 4 && !flags) {
+				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
+				// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
+				// velocity length-squared below (matching_rules X15).
+				{ // match-only: block scope for up (escaped, ALIAS hits) drops it from the points-to lists of the body loads (xr30)
+				sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+				up.Normalise();
+				if (up.m_y > 0.95f) {
+					m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
+					m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
+				}
+				}
 			}
+			else {
+				sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
+				m_unk0x1fc = node->m_pos;
+				Vector dir = node->m_dir;
+				if (m_unk0x2b0 == 0) {
+					dir.m_x = -dir.m_x;
+					dir.m_y = -dir.m_y;
+					dir.m_z = -dir.m_z;
+				}
+				m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
 			}
+			F(float, 0x23c) = 2.0f;
 		}
-		else {
-			sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
-			m_unk0x1fc = node->m_pos;
-			Vector dir = node->m_dir;
-			if (m_unk0x2b0 == 0) {
-				dir.m_x = -dir.m_x;
-				dir.m_y = -dir.m_y;
-				dir.m_z = -dir.m_z;
-			}
-			m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
-		}
-		F(float, 0x23c) = 2.0f;
 	}
 	if (++F(int, 0x1f8) & 1) {
 		Matrix* matrix = m_unk0x58->m_body.VTable0x18();
