@@ -156,7 +156,8 @@ void cRenderGroupCacheC::Render()
 	sRenderGroupEntry* entry;
 	if (g_renderer->m_unk0x4d0 >= 3 && m_count > 0) {
 		if (g_renderer->VTable0x190() == 1) {
-			for (entry = *head; entry; entry = *++head) {
+			while (*head) {
+				entry = *head;
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_unk0x0c;
 					if (!FUN_inline_HasShadow(inst->m_unk0x08)) {
@@ -165,11 +166,13 @@ void cRenderGroupCacheC::Render()
 
 					entry = entry->m_next;
 				} while (entry);
+				head++;
 			}
 
 			g_renderer->VTable0x124(3);
 			head = m_order;
-			for (entry = *head; entry; entry = *++head) {
+			while (*head) {
+				entry = *head;
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_unk0x0c;
 					cModel* model = inst->m_unk0x08;
@@ -179,6 +182,7 @@ void cRenderGroupCacheC::Render()
 
 					entry = entry->m_next;
 				} while (entry);
+				head++;
 			}
 
 			g_renderer->VTable0x154();
