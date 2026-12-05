@@ -15,6 +15,7 @@ static const float c_pi = 3.1415927f;
 #include "random.h"
 
 #include <math.h>
+#include <string.h>
 
 // Unit 0x439380 - 0x43a0d0. Static initialisers (in this order): 0x439380/0x439390 (DOUBLE_PI, 0x56c348,
 // from maths.h), 0x4393a0/0x4393b0, 0x4393d0/0x4393e0, 0x439400 - 0x439520 (the colours),
@@ -178,11 +179,10 @@ void cBonusVortex::InitialiseObject()
 		sOilQuad* q = &m_cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
 			q->m_unk0x0c = m_coneTex[i];
-			q->m_v[0].m_uv[0].m_x = 0.0f;
+			memset(&q->m_v[0].m_uv[0], 0, 8);
 			q->m_v[1].m_uv[0].m_x = 1.0f;
 			q->m_v[2].m_uv[0].m_x = 0.0f;
 			q->m_v[3].m_uv[0].m_x = 1.0f;
-			q->m_v[0].m_uv[0].m_y = 0.0f;
 			q->m_v[1].m_uv[0].m_y = 0.0f;
 			q->m_v[2].m_uv[0].m_y = 1.0f;
 			q->m_v[3].m_uv[0].m_y = 1.0f;
