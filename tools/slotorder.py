@@ -7,6 +7,9 @@ usage:
                             [--scan NAME,NAME,...]
                             [--variant SPEC.py NAME]
   python tools/slotorder.py src/unit.cpp --all            # one line per function: does the model reproduce the frame?
+  python tools/slotorder.py src/unit.cpp --fn 0xADDR --walk      # the reference walk itself: line, opcode, object, use/def
+  python tools/slotorder.py src/unit.cpp --fn 0xADDR --phantom   # frame-time references vs the final /FAs listing (fr2)
+  python tools/slotorder.py src/unit.cpp --all --phantom         # PH blocks: every function with a phantom / late reference
   python tools/slotorder.py --selftest [real]
 
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
@@ -23,6 +26,11 @@ patched compiler) and reads c2's frame allocator FUN_10733bf8 (notes/vc6_layout.
      = count x 1000 / size, descending: small hot groups go to the bottom of the frame whatever their size.
   4. offsets: FPO frame: groups from the last to the first, allocated downward -> group 0 at [esp+0]. ebp frame (inline
      asm, alloca ...): group 0 first = at the top ([ebp-n]).
+--phantom (fr2, 2026-12-05): the counts are taken when the frame is packed, BEFORE the last peephole passes, so an
+object can rank by references that are not in the final code (PHANTOM) - an __asm instruction (opcode 0x191) defines
+every address-taken local in scope once per asm instruction; `fstp m` + `fld m` later becomes one `fst m`; identical
+arm stores are cross-jumped; `mov r,m / add / mov m,r` becomes `inc m`. An object that is ONE memory symbol at function
+scope counts the SUM of all its uses (vc6_layout.md FR-12): compare per-offset final counts of the original with ours.
 The tool prints the measured inputs (L with sizes / counts / names, interference), replays 1-4 in Python and checks the
 result against the offsets the compiler chose (`model == compiler`). --add / --drop then replay the model with one
 reference more / less on an object (position in the reference walk: first, last or after the N-th reference of the
