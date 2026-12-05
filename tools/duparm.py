@@ -216,9 +216,20 @@ def gen(src, lo, hi, prefix='', hdr=None):
             S = src[c1 + 1:e].strip()
             plain = S and '{' not in S and len(S) <= 600 and S.count(';') <= 6 and 'case ' not in S
             leaves = re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi
-            if plain and leaves:
+            if plain:
+                # `tail` = the tail leaves the function; `tailb` = it runs on to the end of an inner block (the two
+                # copies are still cross-jumped: both arms end with the same instructions and the same successor).
                 new = 'if (%s) {%s\n%s\n} else {%s\n%s\n}\n' % (cond, T[1:-1].rstrip(), S, E[1:-1].rstrip(), S)
-                add('tail%d' % line, src[i0:e], new)
+                add(('tail%d' if leaves else 'tailb%d') % line, src[i0:e], new)
+                # partial tails: only the first k statements of S go into the arms
+                cuts = [j for j, ch in enumerate(S) if ch == ';' and S.count('(', 0, j) == S.count(')', 0, j)]
+                for k in range(1, min(len(cuts), 3)):
+                    head, rest = S[:cuts[k - 1] + 1], S[cuts[k - 1] + 1:]
+                    if re.match(r'\s*(?:return|break|continue|goto)\b', head.split(';')[-2] if ';' in head else head):
+                        break
+                    new = 'if (%s) {%s\n%s\n} else {%s\n%s\n}\n%s\n' % (cond, T[1:-1].rstrip(), head, E[1:-1].rstrip(),
+                                                                       head, rest)
+                    add('tail%dp%d' % (line, k), src[i0:e], new)
         op, parts = split_top(cond)
         if op is None or len(parts) < 2:
             continue
