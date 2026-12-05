@@ -521,6 +521,7 @@ void cWaterFall::CreateWaterSplashes()
 	float step;
 	cParticle* node;
 	Vector pos;
+	float rate;
 
 	position = 0.0f;
 	i = 0;
@@ -540,11 +541,10 @@ void cWaterFall::CreateWaterSplashes()
 				node->m_unk0x10 = pos;
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
-				float rate = (1000.0f / g_unk0x579114) * 0.001f;
+				rate = (1000.0f / g_unk0x579114) * 0.001f;
 				cRandom* rnd = GetRandomWrapper();
 				float random = rnd->m_float1.rand();
-				rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
-				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
+				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
 				float rise;
 				if (i & 1) {
 					rnd = GetRandomWrapper();
@@ -583,7 +583,7 @@ void cWaterFall::CreateWaterSplashes()
 				cRandom* rnd = GetRandomWrapper();
 				float value = (rnd->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
-				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
+				rate = (1000.0f / g_unk0x579114) * 0.0025f;
 				rnd = GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);

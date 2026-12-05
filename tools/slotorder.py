@@ -969,6 +969,27 @@ def solve(f, addr, depth=2, kmax=3, show=8):
         if o['kind'] != 5 and m0['off'].get(o['idx']) in tgt:
             cur[o['rec']] = m0['off'][o['idx']]
     full = sum(sum(v.values()) for x, v in tgt.items() if any(c == x for c in cur.values()))
+    # fr5: COUNT check. The votes only say "some member of our group lands on the voted slot"; two different packings
+    # can satisfy them (0x4882e0: `_quad+1@first` got 52/52 with -72 holding 5 references against the original's 6).
+    # So every candidate is also checked slot by slot: sum of the (unedited) frame-time counts of the <= 4-byte
+    # objects landing on a slot against the ORIGINAL's final-code count of that dword. A phantom reference (--phantom)
+    # makes a constant mismatch: compare a candidate's `cnt-bad` with the `now` value.
+    oslots, oebp, _ofr = orig_slots(addr)
+    ocnt = dict(((e + 4) if oebp else e, v[0]) for e, v in oslots.items())
+    small = [o for o in f['L'] if o['kind'] != 5 and o['size'] <= 4]
+    bigoffs = set()
+    for o in f['L']:
+        if o['kind'] != 5 and o['size'] > 4 and m0['off'].get(o['idx']) is not None:
+            bigoffs.update(range(m0['off'][o['idx']], m0['off'][o['idx']] + o['size'], 4))
+
+    def cntbad(m, alias=None):
+        pred = {}
+        for o in small:
+            r2 = (alias or {}).get(o['rec'], o['rec'])
+            y = m['off'].get(by[r2]['idx'])
+            if y is not None and y < 0:
+                pred[y] = pred.get(y, 0) + o['refs']
+        return sum(1 for y, c in pred.items() if y not in bigoffs and ocnt.get(y, 0) != c)
     print('#   SOLVE 0x%x: our slot -> original slot(s) with votes (aligned final listings; a split = the group\'s members '
           'sit in different slots in the original):' % addr)
     for x in sorted(tgt):
@@ -989,10 +1010,13 @@ def solve(f, addr, depth=2, kmax=3, show=8):
             r2 = (alias or {}).get(r, r)
             land.setdefault(x, set()).add(m['off'].get(by[r2]['idx']))
         good = sum(sum(tgt[x].get(y, 0) for y in ys) for x, ys in land.items())
+        m['cntbad'] = cntbad(m, alias)
         return good, m
-    base, _ = score(seq0)
+    base, _mb = score(seq0)
+    bad0 = _mb['cntbad']
     want = range(full)
-    print('#   votes covered now: %d of %d' % (base, full))
+    print('#   votes covered now: %d of %d; slots whose count differs from the original now: %d (cnt-bad; a candidate '
+          'that does not lower it is a different packing that merely satisfies the votes)' % (base, full, bad0))
     if base == len(want):
         print('#   nothing to solve: every mapped object already sits at the original offset')
         return
@@ -1053,7 +1077,7 @@ def solve(f, addr, depth=2, kmax=3, show=8):
             continue
         for nm, e in edits(o['rec']):
             g, m = score(apply(seq0, e))
-            singles.append((g, nm, ('ref', e), m['frame']))
+            singles.append((g, nm, ('ref', e), (m['frame'], m['cntbad'])))
     objs_all = list(f['L'])
     if len(objs_all) <= 80:
         for i1, a1 in enumerate(objs_all):
@@ -1066,7 +1090,7 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                 e = ('itf', (a1['idx'], a2['idx'], not now))
                 g, m = score(seq0, toggled(f['interf'], *e[1]))
                 singles.append((g, '%s %s ~ %s' % ('UNINTERF' if now else 'INTERF', label(a1['rec']), label(a2['rec'])),
-                                e, m['frame']))
+                                e, (m['frame'], m['cntbad'])))
 
     # FIRST-USE what-if (frc1, FR-3 ties): move the first reference of one object to just before the first reference
     # of another same-size object (counts unchanged): a tie in the size class is decided by walk order (a statement /
@@ -1090,7 +1114,7 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                     continue
                 g, m = score(s1)
                 singles.append((g, 'FIRST %s<%s' % (label(a1['rec']), label(a2['rec'])),
-                                ('first', (a1['rec'], a2['rec'])), m['frame']))
+                                ('first', (a1['rec'], a2['rec'])), (m['frame'], m['cntbad'])))
 
     def apply2(seq, itf, e):
         if e[0] == 'first':
@@ -1109,7 +1133,7 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                 s2, i2 = apply2(s1, i1, e2)
                 g, m = score(s2, i2)
                 if g > base:
-                    res.append((g, nm1 + ' ' + nm2, m['frame']))
+                    res.append((g, nm1 + ' ' + nm2, (m['frame'], m['cntbad'])))
     # MERGE what-if: two same-size objects that do not interfere written as ONE variable (union of references and
     # interference; the walk keeps every reference where it was). FR-1: plain re-spellings rarely change counts,
     # merges / splits of objects do (ilr1 0x4cf2b0, il_targets 0x44b3d0).
@@ -1127,15 +1151,16 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                 itf.setdefault(k, set()).add(a1['idx'])
             g, m = score(seq, itf, {a2['rec']: a1['rec']})
             if g > base:
-                res.append((g, 'MERGE %s = %s' % (label(a1['rec']), label(a2['rec'])), m['frame']))
-    res = sorted(set(res), key=lambda t: (-t[0], t[1].count(' '), t[1]))
+                res.append((g, 'MERGE %s = %s' % (label(a1['rec']), label(a2['rec'])), (m['frame'], m['cntbad'])))
+    res = sorted(set(res), key=lambda t: (-t[0], t[2][1], t[1].count(' '), t[1]))
     if not res:
         print('#   no change of <= %d references on %s object%s improves it (interference as measured: a new or merged '
               'object, a scope or an aggregate is needed)' % (kmax, 'one' if depth < 2 else 'one or two',
                                                               '' if depth < 2 else 's'))
         return
     for g, nm, fr in res[:show]:
-        print('  %3d/%d votes%s  <- %s' % (g, len(want), '' if fr == m0['frame'] else ' (frame 0x%x)' % fr, nm))
+        print('  %3d/%d votes cnt-bad %d%s  <- %s' % (g, len(want), fr[1], '' if fr[0] == m0['frame'] else
+                                                     ' (frame 0x%x)' % fr[0], nm))
     if any(re.search(r'[+-]\d', r[1]) for r in res[:show]):
         # fr4 (rule DUP-ARM): the counts are FRAME-TIME references, taken before c2 cross-jumps identical arms.
         print('#   hint (DUP-ARM, fr4): compare --orig `orig refs` with `fin`. If they are EQUAL for an object the solve '
@@ -1146,7 +1171,8 @@ def solve(f, addr, depth=2, kmax=3, show=8):
     if merges and merges[0] not in res[:show]:
         print('#   best object merges (one variable for two non-interfering objects):')
         for g, nm, fr in merges[:4]:
-            print('  %3d/%d votes%s  <- %s' % (g, len(want), '' if fr == m0['frame'] else ' (frame 0x%x)' % fr, nm))
+            print('  %3d/%d votes cnt-bad %d%s  <- %s' % (g, len(want), fr[1], '' if fr[0] == m0['frame'] else
+                                                     ' (frame 0x%x)' % fr[0], nm))
     if not merges:
         print('#   no merge of two non-interfering same-size objects improves it')
 
