@@ -624,7 +624,7 @@ void cWeaponNemesis::Render()
 		// match-only: the vertex positions are copied as Vector structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x1dc[k * 16];
-			for (j = 0; j < 16; j++) {
+			for (j = 0; j < 16; j++, quad++) {
 				sTornadoQuad* q = quad;
 				int next = j + 1;
 				if (next >= 16) {
@@ -637,7 +637,6 @@ void cWeaponNemesis::Render()
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
-				quad++;
 			}
 		}
 		for (k = 0; k < 7; k++) {
