@@ -28,11 +28,14 @@ void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector& p_out)
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	int i = 0;
 	int degree = p_count - 1;
 	p_out = zero;
-	for (; i < degree + 1; i++) {
-		float coef = Factorial(degree) / Factorial(i) / Factorial(degree - i);
+	for (int i = 0; i < degree + 1; i++) {
+		// One reassigned local: its four references make it the first object packed, so it takes
+		// p_count's dead slot and i (set after p_out's last read) takes p_out's.
+		float coef = Factorial(degree);
+		coef /= Factorial(i);
+		coef /= Factorial(degree - i);
 		// Two statements: the original evaluates pow(p_t, i) first, (coef * A) * B. One expression
 		// `coef * A * B` is reordered by c2 to (coef * B) * A (rule FP-A2, res1; fp2 FP-P2).
 		float w = coef * (float) pow(p_t, i);
