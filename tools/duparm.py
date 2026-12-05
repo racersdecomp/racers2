@@ -21,7 +21,12 @@ original's; regwhatif wants a long-lived value (this) a few points lower with ev
 Variants generated per if / else found inside the function (text between its FUNCTION marker and the next one):
   and<line>_<k>   `if (a1 && .. && an) T else E`   ->  `if (a1..ak) { if (ak+1..an) T else E } else E`   (E twice)
   or<line>_<k>    `if (a1 || .. || an) T else E`   ->  `if (a1..ak) T else if (ak+1..an) T else E`       (T twice)
-  ret<line>_<k>   `if (a1 && .. && an) T` followed by nothing but `return ..;` / the end is NOT touched (no arm).
+  tail<line>      `if (c) T else E  S; return r;`  ->  `if (c) { T S; return r; } else { E S; return r; }`   (DUP-TAIL:
+                  the statements after the if / else, when they leave the function, at the end of BOTH arms).
+                  0x507910 scList32::Add: the key's priority 10 -> >= 27 (it must be popped before the hoisted
+                  m_end temporary at 26; measured with regsplit --force), 88.12 -> 100.
+  h_<inline>_...  the same variants inside the body of every header inline the function calls (one level): the
+                  inline's blocks are the caller's blocks when the registers are chosen.
 --run scores them with tools/fscore.py and prints the variants that differ from base, best first. --sweep does this
 for every address of LIST (grouped per unit) and writes DIR/<unit>.txt + DIR/summary.txt.
 Only the text is rewritten: every variant has the same statements in the same order, so behaviour is unchanged."""
@@ -131,12 +136,55 @@ def function_span(src, addr):
     return None
 
 
-def variants_for(src, addr):
-    span = function_span(src, addr)
-    if not span:
-        return {}
-    lo, hi = span
+def body_span(src, lo, hi):
+    """(index of the body's `{`, index of its `}`) of the first function definition at / after lo, or None."""
+    b0 = src.find('{', lo, hi)
+    if b0 < 0:
+        return None
+    b1 = match_close(src, b0, '{', '}')
+    if b1 < 0:
+        return None
+    return b0, b1
+
+
+def block_end(src, i, limit):
+    """index of the `}` that closes the block containing position i (scan forward), or -1."""
+    depth = 0
+    n = min(len(src), limit + 1)
+    while i < n:
+        c = src[i]
+        if c == '"' or c == "'":
+            q = c
+            i += 1
+            while i < n and src[i] != q:
+                if src[i] == '\\':
+                    i += 1
+                i += 1
+        elif src.startswith('//', i):
+            j = src.find('\n', i)
+            i = n if j < 0 else j
+        elif src.startswith('/*', i):
+            j = src.find('*/', i)
+            i = n if j < 0 else j + 1
+        elif c == '{':
+            depth += 1
+        elif c == '}':
+            if depth == 0:
+                return i
+            depth -= 1
+        i += 1
+    return -1
+
+
+def gen(src, lo, hi, prefix='', hdr=None):
+    """variants for every if / else inside src[lo:hi] (hi = index of the function's closing brace)."""
     out = {}
+
+    def add(name, old, new):
+        if src.count(old) != 1:
+            return
+        out[prefix + name] = [(hdr, old, new) if hdr else (old, new)]
+
     for m in re.finditer(r'\bif\s*\(', src[lo:hi]):
         i0 = lo + m.start()
         p0 = lo + m.end() - 1
@@ -157,24 +205,79 @@ def variants_for(src, addr):
         if c1 < 0 or c1 >= hi:
             continue
         cond = src[p0 + 1:p1]
+        T = src[b0:b1 + 1]
+        E = src[c0:c1 + 1]
+        line = src.count('\n', 0, i0) + 1
+        # DUP-TAIL: the statements after the if / else, up to the end of the block, written at the end of BOTH arms.
+        # Only when that tail leaves the function (ends in `return`, or the block is the function body) and is a
+        # few plain statements. 0x507910: key priority 10 -> >= 27, 88.12 -> 100.
+        e = block_end(src, c1 + 1, hi)
+        if e > 0:
+            S = src[c1 + 1:e].strip()
+            plain = S and '{' not in S and len(S) <= 600 and S.count(';') <= 6 and 'case ' not in S
+            leaves = re.search(r'\breturn\b[^;]*;\s*$', S) or e == hi
+            if plain and leaves:
+                new = 'if (%s) {%s\n%s\n} else {%s\n%s\n}\n' % (cond, T[1:-1].rstrip(), S, E[1:-1].rstrip(), S)
+                add('tail%d' % line, src[i0:e], new)
         op, parts = split_top(cond)
         if op is None or len(parts) < 2:
             continue
-        T = src[b0:b1 + 1]
-        E = src[c0:c1 + 1]
         old = src[i0:c1 + 1]
-        if src.count(old) != 1:
-            continue
-        line = src.count('\n', 0, i0) + 1
         for k in range(1, len(parts)):
             a = (' %s ' % op).join(parts[:k])
             b = (' %s ' % op).join(parts[k:])
             if op == '&&':
-                new = 'if (%s) { if (%s) %s else %s } else %s' % (a, b, T, E, E)
-                out['and%d_%d' % (line, k)] = [(old, new)]
+                add('and%d_%d' % (line, k), old, 'if (%s) { if (%s) %s else %s } else %s' % (a, b, T, E, E))
             else:
-                new = 'if (%s) %s else if (%s) %s else %s' % (a, T, b, T, E)
-                out['or%d_%d' % (line, k)] = [(old, new)]
+                add('or%d_%d' % (line, k), old, 'if (%s) %s else if (%s) %s else %s' % (a, T, b, T, E))
+    return out
+
+
+def header_inlines(cache={}):
+    """{function name: (header file name, header text, body `{` index, body `}` index)} for bodies in src/*.h"""
+    if not cache:
+        d = os.path.join(ROOT, 'src')
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith('.h'):
+                continue
+            try:
+                s = open(os.path.join(d, fn), errors='replace').read()      # text mode, as fscore reads it
+            except OSError:
+                continue
+            for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', s):
+                name = m.group(1)
+                if name in ('if', 'while', 'for', 'switch', 'return', 'sizeof', 'defined') or name in cache:
+                    continue
+                p1 = match_close(s, m.end() - 1, '(', ')')
+                if p1 < 0:
+                    continue
+                b0 = skip_ws(s, p1 + 1)
+                if s.startswith('const', b0):
+                    b0 = skip_ws(s, b0 + 5)
+                if b0 < len(s) and s[b0] == '{':
+                    b1 = match_close(s, b0, '{', '}')
+                    if b1 > 0 and 'else' in s[b0:b1]:
+                        cache[name] = (fn, s, b0, b1)
+        cache.setdefault('', None)
+    return cache
+
+
+def variants_for(src, addr, inlines=True):
+    span = function_span(src, addr)
+    if not span:
+        return {}
+    lo, hi = span
+    bs = body_span(src, lo, hi)
+    if not bs:
+        return {}
+    out = gen(src, bs[0] + 1, bs[1])
+    if inlines:
+        # bodies in headers that this function calls (one level): the inline's blocks are this function's blocks
+        hi_map = header_inlines()
+        for name in sorted(set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', src[bs[0]:bs[1]]))):
+            h = hi_map.get(name)
+            if h:
+                out.update(gen(h[1], h[2] + 1, h[3], prefix='h_%s_' % name, hdr=h[0]))
     return out
 
 

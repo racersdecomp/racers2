@@ -85,7 +85,8 @@ public:
 	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 
-	// Add p_key in order; returns 0 when full (or a duplicate in a unique list).
+	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
+	// stores the key and returns by itself.
 	int FUN_inline_Insert(int p_key)
 	{
 		int value;
@@ -100,6 +101,9 @@ public:
 			int next = m_head.m_next;
 			m_head.m_next = 0;
 			m_entries[0].m_next = next;
+			m_entries[m_count].m_value = p_key;
+			m_count++;
+			return 1;
 		}
 		else {
 			sScEntry* entry = &m_entries[m_head.m_next];
@@ -124,11 +128,10 @@ public:
 			int next = prev->m_next;
 			prev->m_next = count;
 			m_entries[m_count].m_next = next;
+			m_entries[m_count].m_value = p_key;
+			m_count++;
+			return 1;
 		}
-
-		m_entries[m_count].m_value = p_key;
-		m_count++;
-		return 1;
 	}
 
 	void Clear()
