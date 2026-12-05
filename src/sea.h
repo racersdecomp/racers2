@@ -148,7 +148,7 @@ public:
 	virtual void InitialiseObject();           // 0x4fde10 initialise
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; } // 0x403910 (cObject returns 1)
-	virtual int VTable0x18(float p_time);  // 0x4fe3b0 update the waves
+	virtual int UpdateObject(float p_time);  // VTable0x18: 0x4fe3b0 update the waves
 	virtual void ShutDownObject();           // 0x4fe320 shut down
 	virtual void Render();           // 0x4fe440 queue for drawing
 	virtual void VTable0x34(int p_a);      // 0x4fe480 draw

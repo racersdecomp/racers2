@@ -15,7 +15,7 @@ class cMechAIObject : public cAIObject {
 public:
 	cMechAIObject(sObjectDesc* p_desc); // 0x459910
 
-	virtual int VTable0x18(float p_time); // 0x459ad0
+	virtual int UpdateObject(float p_time); // VTable0x18: 0x459ad0
 	virtual void VTable0x50();            // 0x4599a0
 	// FUNCTION: LEGORACERS2 0x459940
 	virtual int VTable0x54() { return sizeof(*this); }

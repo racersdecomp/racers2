@@ -111,7 +111,7 @@ public:
 	virtual ~cCarAIObject() { s_count--; } // 0x455d20 (scalar deleting destructor)
 
 	virtual void InitialiseObject();                 // 0x455d60
-	virtual int VTable0x18(float p_time);        // 0x4560f0
+	virtual int UpdateObject(float p_time);        // VTable0x18: 0x4560f0
 	virtual void ResetObject();                   // 0x455d80
 	// FUNCTION: LEGORACERS2 0x455ce0
 	virtual int GetObjectSize() { return sizeof(*this); }
@@ -126,7 +126,7 @@ public:
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int VTable0x6c() { return m_unk0x2a4; }
+	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // VTable0x6c
 
 	void UpdateLockedState();
 	void DoWeaponUsage(cAIEntity* p_aux);

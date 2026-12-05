@@ -155,9 +155,9 @@ void cWeaponShockwave::DeactivateWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x48a2f0
-int cWeaponShockwave::VTable0x18(float p_time)
+int cWeaponShockwave::UpdateObject(float p_time)
 {
-	int r = cWeapon::VTable0x18(p_time);
+	int r = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
 		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
 		Vector pos = *(Vector*) (body + 0x9c);
@@ -352,7 +352,7 @@ void cShockwaveRing::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
-int cShockwaveRing::VTable0x04()
+int cShockwaveRing::Update()
 {
 	m_count = 0;
 	return 1;

@@ -347,7 +347,7 @@ struct sAIQuat : public Quaternion {
 class cLegoRacer : public cObject {
 public:
 	virtual void InitialiseObject();                   // 0x448980 (not done)
-	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
+	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
 	virtual void ProcessMessage(const String24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int GetObjectSize();                      // 0x4487a0: size
@@ -486,7 +486,7 @@ class cLegoMechRacer : public cLegoRacer {
 public:
 	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
 	virtual void InitialiseObject();                   // 0x445f40
-	virtual int VTable0x18(float p_time);          // 0x4461e0
+	virtual int UpdateObject(float p_time);          // VTable0x18: 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
 	virtual int GetObjectSize();                      // 0x445f30
 	virtual void SetPosition(Vector* p_pos, int p_flag); // 0x446640

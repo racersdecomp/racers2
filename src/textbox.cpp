@@ -112,7 +112,7 @@ void cTextBox::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x437ac0
-int cTextBox::VTable0x18(float p_dt)
+int cTextBox::UpdateObject(float p_dt)
 {
 	if (m_active == 0) {
 		return 0;

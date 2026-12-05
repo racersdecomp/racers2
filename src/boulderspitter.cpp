@@ -57,7 +57,7 @@ void cBoulderSpitter::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x46f840
-int cBoulderSpitter::VTable0x18(float p_time)
+int cBoulderSpitter::UpdateObject(float p_time)
 {
 	sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
 

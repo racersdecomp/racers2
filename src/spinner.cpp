@@ -97,7 +97,7 @@ void cSpinner::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7680
-int cSpinner::VTable0x18(float p_dt)
+int cSpinner::UpdateObject(float p_dt)
 {
 	if (m_parent) {
 		cSpinnerBodyView* body = FUN_inline_Body();

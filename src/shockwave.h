@@ -101,9 +101,9 @@ public:
 	cShockwaveRing() : m_mesh(0), m_count(0) {}
 
 	void Initialise();         // 0x48a7a0 init
-	int VTable0x04();          // 0x48aa00 update
+	int Update();          // VTable0x04: 0x48aa00 update
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x08() {}       // queue (empty)
+	void Render() {}       // VTable0x08: queue (empty)
 	void RenderDirectly(int p_a);  // 0x48aa10 draw one ring
 	void Shutdown();         // 0x48ab40 shut down
 
@@ -128,9 +128,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Initialise() {}       // init (empty)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x04() { return 1; }
+	int Update() { return 1; } // VTable0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x08() {}       // queue (empty)
+	void Render() {}       // VTable0x08: queue (empty)
 	void RenderDirectly(int p_a);  // 0x48b330 draw
 	void Shutdown();         // 0x48b440 shut down
 
@@ -157,7 +157,7 @@ public:
 	cWeaponShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
 
 	void InitialiseObject();           // slot 4: 0x489b60
-	int VTable0x18(float p_time);  // slot 6: 0x48a2f0
+	int UpdateObject(float p_time);  // VTable0x18: slot 6: 0x48a2f0
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650
 	// FUNCTION: LEGORACERS2 0x489b40

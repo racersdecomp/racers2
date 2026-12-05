@@ -68,8 +68,8 @@ public:
 class cUnk0x67a318Client {
 public:
 	virtual void Initialise() = 0;        // init
-	virtual int VTable0x04() = 0;         // update
-	virtual void VTable0x08() = 0;        // queue for drawing
+	virtual int Update() = 0;         // VTable0x04: update
+	virtual void Render() = 0;        // VTable0x08: queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RenderDirectly(int p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
 	virtual void Shutdown() = 0;        // shut down
@@ -119,7 +119,7 @@ public:
 	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 
 	void InitialiseObject();                 // vtable+0x10
-	int VTable0x18(float p_time);        // vtable+0x18
+	int UpdateObject(float p_time);        // VTable0x18: vtable+0x18
 	void ShutDownObject();                 // vtable+0x1c
 	void Render();                  // vtable+0x30
 	virtual int GetObjectSize();            // vtable+0x50

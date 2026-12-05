@@ -872,7 +872,7 @@ void cHUD::SetOverlayCameraType(int p_value)
 
 
 // FUNCTION: LEGORACERS2 0x430300
-int cHUD::VTable0x18(float p_time)
+int cHUD::UpdateObject(float p_time)
 {
 	int result = 0;
 	int i;

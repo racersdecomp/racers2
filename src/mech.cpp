@@ -115,9 +115,9 @@ void cLegoMechRacer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4461e0
-int cLegoMechRacer::VTable0x18(float p_time)
+int cLegoMechRacer::UpdateObject(float p_time)
 {
-	int result = cLegoRacer::VTable0x18(p_time);
+	int result = cLegoRacer::UpdateObject(p_time);
 	if (CanHaveShield() == 1) {
 		cRenderObject* model = m_unk0x1f4->m_unk0x48;
 		int id = (short) m_unk0x1cc;
@@ -166,7 +166,7 @@ int cLegoMechRacer::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x446350
-int cMechBody::VTable0x44(int p_a, int p_b)
+int cMechBody::SpecialCameraControl(int p_a, int p_b)
 {
 	m_unk0x39c->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
 	return 1;

@@ -187,7 +187,7 @@ int cNetworkControl::ConnectToServer(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x493a40
-int cNetworkControl::VTable0x18(float p_time)
+int cNetworkControl::UpdateObject(float p_time)
 {
 	g_unk0x578070 += p_time;
 	if (m_state == 7 && (m_mode == 1 || m_mode == 2)) {

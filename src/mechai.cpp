@@ -151,7 +151,7 @@ void cMechAIObject::VTable0x5c()
 
 // The per-frame update (the base class' without the weapon timer), see cAIController::VTable0x18.
 // FUNCTION: LEGORACERS2 0x459ad0
-int cMechAIObject::VTable0x18(float p_time)
+int cMechAIObject::UpdateObject(float p_time)
 {
 	if (g_unk0x554450 == 3) {
 		return 0;

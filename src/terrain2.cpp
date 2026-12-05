@@ -1544,7 +1544,7 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
 // A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
 // layers of the cells it covers.
 // FUNCTION: LEGORACERS2 0x4cb6d0
-void cTerrain2::VTable0x0c(sSurface* p_out, int p_pos, int p_radius)
+void cTerrain2::GetSurfacePropsAtPos(sSurface* p_out, int p_pos, int p_radius)
 {
 	Vector local = *(Vector*) p_pos;
 	Vector* origin = cObject::m_unk0x54->GetPos();

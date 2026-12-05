@@ -301,9 +301,9 @@ void cWeaponBloodhound::DeactivateWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x482400
-int cWeaponBloodhound::VTable0x18(float p_time)
+int cWeaponBloodhound::UpdateObject(float p_time)
 {
-	int base = cWeapon::VTable0x18(p_time);
+	int base = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 < 4) {
 		cObject* old = m_unk0x4cc;
 		CheckForTargettingChange(0);

@@ -144,7 +144,7 @@ void cClouds::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x46af00
-int cClouds::VTable0x18(float p_time)
+int cClouds::UpdateObject(float p_time)
 {
 	float twice = m_desc.m_extent + m_desc.m_extent;
 	sCloud* cloud = m_clouds;

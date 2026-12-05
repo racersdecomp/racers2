@@ -23,7 +23,7 @@ public:
 
 	void InitialiseObject();
 	void ShutDownObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	// FUNCTION: LEGORACERS2 0x48db80
 	int GetObjectSize() { return sizeof(cWeaponStealth); }
 	float GetVersionNumber();

@@ -63,7 +63,7 @@ void cEffectDustPuffs::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x470850
-int cEffectDustPuffs::VTable0x04()
+int cEffectDustPuffs::Update()
 {
 	unsigned int end = FUN_inline_End();
 	for (unsigned int i = m_head; i < end; i++) {
@@ -123,7 +123,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x4709e0
-void cEffectDustPuffs::VTable0x08()
+void cEffectDustPuffs::Render()
 {
 	FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 0);
 }

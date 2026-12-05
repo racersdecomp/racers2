@@ -185,7 +185,7 @@ public:
 	~cWeaponThunderBall();                          // 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
 
 	void InitialiseObject();            // slot 4: 0x48e570 build the mesh, textures and sounds
-	int VTable0x18(float p_time);   // slot 6: 0x48f1d0
+	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x48f1d0
 	void ShutDownObject();            // slot 7: 0x48efc0
 	void Render();            // slot 12: 0x48fbf0 queue for drawing
 	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw

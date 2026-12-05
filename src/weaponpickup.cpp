@@ -128,7 +128,7 @@ void cWeaponPickup::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x489600
-int cWeaponPickup::VTable0x18(float p_time)
+int cWeaponPickup::UpdateObject(float p_time)
 {
 	switch (m_state) {
 	case 0:

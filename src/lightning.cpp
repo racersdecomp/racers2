@@ -468,11 +468,11 @@ void cLightning::InitialiseObject()
 		m_unk0x058[i].Initialise(&m_desc, m_unk0x20a8, m_unk0x20ac);
 	}
 
-	VTable0x18(0.0f);
+	UpdateObject(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4fda30
-int cLightning::VTable0x18(float p_time)
+int cLightning::UpdateObject(float p_time)
 {
 	// Named intermediates (r, bolt, nd, chance): they compile to the same code but set the RNG imul
 	// operand tie (matching_rules X15); the dead-local padding they replace was match-only.

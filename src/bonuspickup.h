@@ -44,7 +44,7 @@ public:
 	virtual ~cBonusPickup();
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual int VTable0x18(float p_time);
+	virtual int UpdateObject(float p_time); // VTable0x18
 	virtual int VTable0x20();
 	virtual void Render(); // vtable+0x30
 	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34

@@ -82,7 +82,7 @@ public:
 	cBoulderSpitter(sObjectDesc* p_desc); // 0x46f740
 
 	void InitialiseObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 
 	sObjectDescMember m_desc2; // 0x58 copy of the description (its last field is the spawn rate)

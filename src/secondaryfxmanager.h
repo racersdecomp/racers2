@@ -19,7 +19,7 @@ public:
 	~cSecondaryEffectsManager();
 
 	void InitialiseObject();         // vtable+0x10
-	int VTable0x18(float p_time);  // vtable+0x18
+	int UpdateObject(float p_time);  // VTable0x18: vtable+0x18
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
 

@@ -99,34 +99,34 @@ void cEffectsManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x471080
-int cEffectsManager::VTable0x18(float p_time)
+int cEffectsManager::UpdateObject(float p_time)
 {
 	m_unk0x5c->Update();
-	m_unk0x58->VTable0x04();
-	m_unk0x60->VTable0x04();
+	m_unk0x58->Update();
+	m_unk0x60->Update();
 	m_unk0x64->Update();
 	m_unk0x68->Update(p_time);
-	m_unk0x6c->VTable0x04();
-	m_unk0x70->VTable0x04();
-	m_unk0x74->VTable0x04();
-	m_unk0x84->VTable0x04();
+	m_unk0x6c->Update();
+	m_unk0x70->Update();
+	m_unk0x74->Update();
+	m_unk0x84->Update();
 	m_unk0x7c->FUN_00478070();
 	m_unk0x80->FUN_00475af0();
-	m_unk0x88->VTable0x04();
+	m_unk0x88->Update();
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x471100
 void cEffectsManager::Render()
 {
-	m_unk0x58->VTable0x08();
-	m_unk0x60->VTable0x08();
+	m_unk0x58->Render();
+	m_unk0x60->Render();
 	m_unk0x64->FUN_00473c60();
-	m_unk0x6c->VTable0x08();
-	m_unk0x70->VTable0x08();
-	m_unk0x74->VTable0x08();
-	m_unk0x84->VTable0x08();
+	m_unk0x6c->Render();
+	m_unk0x70->Render();
+	m_unk0x74->Render();
+	m_unk0x84->Render();
 	m_unk0x7c->FUN_00478090();
 	m_unk0x80->FUN_00475b20();
-	m_unk0x88->VTable0x08();
+	m_unk0x88->Render();
 }

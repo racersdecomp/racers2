@@ -29,7 +29,7 @@ public:
 	void InitialiseObject();           // 0x4d6c00
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
-	int VTable0x18(float p_time);  // 0x4d6e30
+	int UpdateObject(float p_time);  // VTable0x18: 0x4d6e30
 
 	void FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time); // follow the spline
 	void SetDistOffsetReal(float p_a);

@@ -53,8 +53,8 @@ public:
 	~cWorldRain() {}
 
 	void Initialise();        // 0x46b4d0 init
-	int VTable0x04();         // 0x46c360 update
-	void VTable0x08();        // 0x46cad0 queue for drawing
+	int Update();         // VTable0x04: 0x46c360 update
+	void Render();        // VTable0x08: 0x46cad0 queue for drawing
 	void RenderDirectly(int p_a); // 0x46cba0 draw
 	void Shutdown();        // 0x46d2d0 shut down
 
@@ -96,7 +96,7 @@ public:
 	cWorldRainManager(sObjectDesc* p_desc);
 
 	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains
-	int VTable0x18(float p_time);    // slot 6 (0x46d6f0): update them
+	int UpdateObject(float p_time);    // VTable0x18: slot 6 (0x46d6f0): update them
 	void ShutDownObject();             // slot 7 (0x46d730): destroy them
 	void Render();             // slot 12 (0x46ead0, shared with the snow): queue them for drawing
 

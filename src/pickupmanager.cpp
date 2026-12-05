@@ -140,7 +140,7 @@ void cWeaponsManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48ff80
-int cWeaponsManager::VTable0x18(float p_time)
+int cWeaponsManager::UpdateObject(float p_time)
 {
 	m_fxA.Update();
 	m_fxB.Update();

@@ -83,10 +83,10 @@ public:
 	cBonusGameManager();          // 0x496700
 	virtual ~cBonusGameManager(); // 0x496750 (body), 0x496730 (deleting)
 	virtual void InitialiseObject();             // 0x496860
-	virtual int VTable0x18(float p_time);    // 0x496e70: state machine step
+	virtual int UpdateObject(float p_time);    // VTable0x18: 0x496e70: state machine step
 	virtual void ShutDownObject();             // 0x496e10
 	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
-	virtual int VTable0x50() { return 0x15c; } // (in the first derived unit)
+	virtual int GetObjectSize() { return 0x15c; } // VTable0x50: (in the first derived unit)
 	virtual void Begin(int p_flag);     // 0x496f00
 	virtual void Restart();               // 0x497090
 	virtual void QuitBonus(int p_a);        // 0x4971d0

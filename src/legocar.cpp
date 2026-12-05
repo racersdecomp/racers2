@@ -663,7 +663,7 @@ struct sLegoCarInput {
 };
 
 // FUNCTION: LEGORACERS2 0x442730
-int cLegoCar::VTable0x18(float p_time)
+int cLegoCar::UpdateObject(float p_time)
 {
 	float f13;
 	if (m_unk0x214 & 1) {
@@ -1202,7 +1202,7 @@ void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x443c00
-int cLegoCar::VTable0x44(int p_camera, int p_b)
+int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 {
 	float limit = g_unk0x531590;
 	if (m_unk0x214 & 4) {

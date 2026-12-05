@@ -36,7 +36,7 @@ cDemoManager::~cDemoManager()
 }
 
 // FUNCTION: LEGORACERS2 0x406b30
-int cDemoManager::VTable0x18(float p_dt)
+int cDemoManager::UpdateObject(float p_dt)
 {
 	switch (m_state) {
 	case 1:

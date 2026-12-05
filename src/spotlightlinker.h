@@ -15,7 +15,7 @@ public:
 	cSpotLightLinker(sObjectDesc* p_desc);
 
 	virtual void InitialiseObject();
-	virtual int VTable0x18(float p_time);
+	virtual int UpdateObject(float p_time); // VTable0x18
 
 	void FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);
 

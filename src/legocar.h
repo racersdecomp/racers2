@@ -225,7 +225,7 @@ public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
 	void InitialiseObject(); // slot 4: 0x4409a0
-	int VTable0x18(float p_time); // slot 6: 0x442730
+	int UpdateObject(float p_time); // VTable0x18: slot 6: 0x442730
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
@@ -249,7 +249,7 @@ public:
 	void GetBackWheelPos(Vector* p_out);
 	void GetBackWheelOffset(Vector* p_out);
 	void CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot);
-	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
+	int SpecialCameraControl(int p_a, int p_b); // VTable0x44: slot 17: 0x443c00
 	void DisableCar();
 	void EnableCar();
 	void SndCalcBestWheelSpeed();

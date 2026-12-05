@@ -203,7 +203,7 @@ public:
 	cWaterCourse(sObjectDesc* p_desc); // 0x5004e0, out of line
 
 	virtual void InitialiseObject();           // 0x500580: build the meshes
-	virtual int VTable0x18(float p_time);  // 0x500e60: scroll the textures
+	virtual int UpdateObject(float p_time);  // VTable0x18: 0x500e60: scroll the textures
 	virtual void ShutDownObject();           // 0x500d40: release everything
 	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments

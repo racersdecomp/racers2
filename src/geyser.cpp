@@ -81,7 +81,7 @@ void cGeyserObject::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x477830
-int cGeyserObject::VTable0x04()
+int cGeyserObject::Update()
 {
 	cParticle** part = pParticles;
 	float gust = GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
@@ -257,7 +257,7 @@ void cGeyserObject::GetParticles(const Vector* p_pos, sGeyserColor p_color, floa
 }
 
 // FUNCTION: LEGORACERS2 0x477f20
-void cGeyserObject::VTable0x08()
+void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
 		int distance = g_renderer->FUN_004bdf00(&m_pos);
@@ -326,7 +326,7 @@ void cEffectGeyser::FUN_00478050()
 int cEffectGeyser::FUN_00478070()
 {
 	for (int i = 0; i < 8; i++) {
-		m_Geysers[i]->VTable0x04();
+		m_Geysers[i]->Update();
 	}
 	return 1;
 }
@@ -335,7 +335,7 @@ int cEffectGeyser::FUN_00478070()
 void cEffectGeyser::FUN_00478090()
 {
 	for (int i = 0; i < 8; i++) {
-		m_Geysers[i]->VTable0x08();
+		m_Geysers[i]->Render();
 	}
 }
 

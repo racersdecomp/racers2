@@ -141,7 +141,7 @@ void cKillSphere::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4b50f0
-int cKillSphere::VTable0x18(float p_time)
+int cKillSphere::UpdateObject(float p_time)
 {
 	if (GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
@@ -218,7 +218,7 @@ void cKillBox::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5330
-int cKillBox::VTable0x18(float p_time)
+int cKillBox::UpdateObject(float p_time)
 {
 	if (GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {

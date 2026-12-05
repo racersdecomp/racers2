@@ -25,7 +25,7 @@ void cSpotLightLinker::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x501c40
-int cSpotLightLinker::VTable0x18(float p_time)
+int cSpotLightLinker::UpdateObject(float p_time)
 {
 	if (m_unk0x88 & 0x80) {
 		return 0;

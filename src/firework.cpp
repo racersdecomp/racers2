@@ -175,7 +175,7 @@ static inline void FUN_inline_FwSize(sFireWorkNode* p_node, float p_w, float p_h
 }
 
 // FUNCTION: LEGORACERS2 0x474e70
-int cFireWork::VTable0x04()
+int cFireWork::Update()
 {
 	sFireWorkNode** slot = m_particles;
 	int i;
@@ -503,7 +503,7 @@ int cFireWork::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4758d0
-void cFireWork::VTable0x08()
+void cFireWork::Render()
 {
 	if (m_particles[0]) {
 		int h = FUN_inline_EffectView()->FUN_004bdf00(&m_pos);
@@ -604,7 +604,7 @@ int cFireWorkManager::FUN_00475af0()
 	}
 
 	for (int i = 0; i < 4; i++) {
-		m_FireWorkSubManagers[i]->VTable0x04();
+		m_FireWorkSubManagers[i]->Update();
 	}
 
 	return 1;
@@ -615,7 +615,7 @@ void cFireWorkManager::FUN_00475b20()
 {
 	if (m_enabled != 0) {
 		for (int i = 0; i < 4; i++) {
-			m_FireWorkSubManagers[i]->VTable0x08();
+			m_FireWorkSubManagers[i]->Render();
 		}
 	}
 }

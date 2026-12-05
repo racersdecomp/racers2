@@ -83,7 +83,7 @@ void cScriptTrigger::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x47eab0
-int cScriptTrigger::VTable0x18(float p_dt)
+int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
 	cTriggerManager* marker = FUN_0047e360();

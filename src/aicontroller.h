@@ -77,7 +77,7 @@ public:
 	virtual void InitialiseObject();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)
-	virtual int VTable0x18(float p_time) = 0; // slot 6: the per-frame update
+	virtual int UpdateObject(float p_time) = 0; // VTable0x18: slot 6: the per-frame update
 	// New slots of the driver classes.
 	virtual void VTable0x50() = 0;         // reset the controller state
 	virtual int VTable0x54() = 0;          // size
@@ -158,7 +158,7 @@ class cAIController : public cAIObject {
 public:
 	cAIController(sObjectDesc* p_desc); // 0x453480
 
-	virtual int VTable0x18(float p_time);  // slot 6: the per-frame update, returns 1 (0x453640)
+	virtual int UpdateObject(float p_time);  // VTable0x18: slot 6: the per-frame update, returns 1 (0x453640)
 	virtual void VTable0x50();             // 0x453500: reset the controller state
 	virtual int VTable0x54();             // 0x4534d0 (out of line, after cAIObject::VTable0x68)
 	virtual void VTable0x5c();             // 0x453620

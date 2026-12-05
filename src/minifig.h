@@ -429,12 +429,12 @@ class cLegoMiniFig : public cObject {
 public:
 	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
-	int VTable0x18(float p_time);   // vtable+0x18 (0x44f250)
+	int UpdateObject(float p_time);   // VTable0x18: vtable+0x18 (0x44f250)
 	void InitialiseObject();            // vtable+0x10 (0x44ec50)
 	void ShutDownObject();            // vtable+0x1c (0x44f0d0)
 	void SetupLegodudeFootsteps();
 	void InitialiseShield();
-	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
+	int SpecialCameraControl(int p_a, int p_b); // VTable0x44: vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
 	virtual int GetObjectSize() { return sizeof(*this); } // vtable+0x50
 

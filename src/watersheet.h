@@ -74,7 +74,7 @@ public:
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
 	virtual void InitialiseObject();                  // 0x4f71f0 
-	virtual int VTable0x18(float p_time);         // 0x4f78b0 
+	virtual int UpdateObject(float p_time);         // VTable0x18: 0x4f78b0 
 	virtual void ShutDownObject();                  // 0x4f75c0
 	virtual void Render();                 // 0x4f8050
 	virtual void VTable0x34(int p_a);             // 0x4f81d0

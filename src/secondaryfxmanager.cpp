@@ -43,7 +43,7 @@ void cSecondaryEffectsManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x479010
-int cSecondaryEffectsManager::VTable0x18(float p_time)
+int cSecondaryEffectsManager::UpdateObject(float p_time)
 {
 	m_unk0x58->Update(p_time);
 	return 1;

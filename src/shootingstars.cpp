@@ -159,7 +159,7 @@ static inline float FUN_inline_RandRange(float p_lo, float p_hi)
 }
 
 // FUNCTION: LEGORACERS2 0x479540
-int cShootingStars::VTable0x18(float p_time)
+int cShootingStars::UpdateObject(float p_time)
 {
 	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_unk0x0c;
 	int vertices = 0;

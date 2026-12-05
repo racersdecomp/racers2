@@ -47,7 +47,7 @@ public:
 	void InitialiseObject();
 	// Slot 6 (0x43b980): per-frame update. Spins the rotation, spawns dust sprites into the ring buffer
 	// m_nodes (one every m_spawnInterval ticks), ages the live ones and runs the fade. Returns 0.
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	// Slot 7 (0x43b8c0): releases the texture, the sprite slots, the shard models, the model instance and
 	// unregisters from the save game. Starts with cGeneralStatic::ShutDownObject.
 	void ShutDownObject();

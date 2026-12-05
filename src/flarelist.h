@@ -56,8 +56,8 @@ public:
 	cEffectFlares() : m_count(0) {}
 
 	void Initialise();        // init
-	int VTable0x04();         // update
-	void VTable0x08();        // queue for drawing
+	int Update();         // VTable0x04: update
+	void Render();        // VTable0x08: queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(int p_a) {} // 0x403930 (shared empty function)
 	void Shutdown();        // shut down

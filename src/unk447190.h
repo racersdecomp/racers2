@@ -115,7 +115,7 @@ public:
 	virtual void InitialiseObject();
 	virtual int GetObjectSize();
 	virtual void ShutDownObject();
-	virtual int VTable0x18(float p_time);
+	virtual int UpdateObject(float p_time); // VTable0x18
 	virtual void SetPosition(Vector* p_a, int p_b);  // 0x447a40
 	virtual void SetOrientation(Quaternion* p_a, int p_b);  // 0x447ac0
 	virtual void RepairRacer();                     // 0x447b90

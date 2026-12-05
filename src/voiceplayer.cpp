@@ -151,7 +151,7 @@ void cNPCTextManager::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45fa80
-int cNPCTextManager::VTable0x18(float p_time)
+int cNPCTextManager::UpdateObject(float p_time)
 {
 	if (m_id != -1 && m_time >= 0.0f) {
 		m_time = m_time - p_time * m_speed;

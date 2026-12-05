@@ -132,7 +132,7 @@ public:
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	void ProcessMessage(const String24* p_name, void* p_data); // event handler
 	// FUNCTION: LEGORACERS2 0x48fe60

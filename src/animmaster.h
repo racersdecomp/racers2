@@ -41,7 +41,7 @@ public:
 	~cAnimMaster();
 
 	void InitialiseObject();        // vtable+0x10: allocate and load
-	int VTable0x18(float p_dt); // vtable+0x18: update
+	int UpdateObject(float p_dt); // VTable0x18: vtable+0x18: update
 	void ShutDownObject();        // vtable+0x1c: free
 	// FUNCTION: LEGORACERS2 0x4c51f0
 	virtual int GetObjectSize() { return sizeof(cAnimMaster); }

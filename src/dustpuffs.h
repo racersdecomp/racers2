@@ -14,8 +14,8 @@ public:
 	cEffectDustPuffs();
 
 	void Initialise();        // init
-	int VTable0x04();         // update
-	void VTable0x08();        // queue for drawing
+	int Update();         // VTable0x04: update
+	void Render();        // VTable0x08: queue for drawing
 	void RenderDirectly(int p_a); // draw
 	void Shutdown();        // shut down
 

@@ -39,7 +39,7 @@ public:
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; } // 0x403920
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	int VTable0x40();
 	virtual int VTable0x50();
 	virtual void DamageChassis(float p_value);

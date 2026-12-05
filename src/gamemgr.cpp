@@ -500,7 +500,7 @@ void cGameManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4082a0
-int cGameManager::VTable0x18(float p_time)
+int cGameManager::UpdateObject(float p_time)
 {
 	if (!m_unk0x64) {
 		return 0;

@@ -81,7 +81,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
 
 	void InitialiseObject();           // slot 4: 0x485d40
-	int VTable0x18(float p_time);  // slot 6: 0x486080
+	int UpdateObject(float p_time);  // VTable0x18: slot 6: 0x486080
 	void ShutDownObject();           // slot 7: 0x485f90
 	int VTable0x20();              // slot 8: 0x486a70
 	void Render();             // slot 12: 0x4864c0

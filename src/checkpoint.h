@@ -109,7 +109,7 @@ public:
 
 	void InitialiseObject();
 	void ShutDownObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 
 	cCheckPointObjectInfo* FUN_inline_Find(cGeneralMobile* p_racer)
 	{

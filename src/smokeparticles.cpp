@@ -68,7 +68,7 @@ void cEffectCarSmoke::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x470190
-int cEffectCarSmoke::VTable0x04()
+int cEffectCarSmoke::Update()
 {
 	cEffectWind* camera = g_unk0x55449c->m_unk0x5c;
 	Vector oldPos = camera->m_OldWindVel;
@@ -136,7 +136,7 @@ int cEffectCarSmoke::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x470390
-void cEffectCarSmoke::VTable0x08()
+void cEffectCarSmoke::Render()
 {
 	if (m_count != 0) {
 		((cUnk0x549dfcEffectView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, this, 0);

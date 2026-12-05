@@ -313,9 +313,9 @@ inline float FUN_inline_TorRange(cRandom* p_r, float p_min, float p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4878b0
-int cWeaponNemesis::VTable0x18(float p_time)
+int cWeaponNemesis::UpdateObject(float p_time)
 {
-	int result = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
 		m_unk0x1b8 = p_time + p_time + m_unk0x1b8;
 		m_unk0x1b4 = p_time + m_unk0x1b4;

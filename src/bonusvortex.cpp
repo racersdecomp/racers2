@@ -249,7 +249,7 @@ void cBonusVortex::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x439a20
-int cBonusVortex::VTable0x18(float p_time)
+int cBonusVortex::UpdateObject(float p_time)
 {
 	if (m_active) {
 		m_angleB = p_time + p_time + m_angleB;

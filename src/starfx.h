@@ -65,8 +65,8 @@ public:
 	cEffectSparkles() : m_count(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x47a9e0 initialise
-	int VTable0x04();         // 0x47aa60 update
-	void VTable0x08();        // 0x47aba0 draw
+	int Update();         // VTable0x04: 0x47aa60 update
+	void Render();        // VTable0x08: 0x47aba0 draw
 	void RenderDirectly(int p_a); // 0x47abc0 draw (sprites)
 	void Shutdown();        // 0x47aa10 shut down
 

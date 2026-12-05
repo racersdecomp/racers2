@@ -116,9 +116,9 @@ static inline void FUN_inline_SetQuadColour(sOilQuad* p_quad, sOilColour p_col)
 }
 
 // FUNCTION: LEGORACERS2 0x488bb0
-int cWeaponOilslick::VTable0x18(float p_dt)
+int cWeaponOilslick::UpdateObject(float p_dt)
 {
-	int result = cLegoWeapon::VTable0x18(p_dt);
+	int result = cLegoWeapon::UpdateObject(p_dt);
 	if (m_state >= 4) {
 		switch (m_unk0x188) {
 		case 2:

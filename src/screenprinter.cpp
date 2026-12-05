@@ -77,7 +77,7 @@ void cScreenPrint::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45f8a0
-int cScreenPrint::VTable0x18(float p_time)
+int cScreenPrint::UpdateObject(float p_time)
 {
 	if (g_unk0x5544c4->m_unk0x00 == 0) {
 		for (int i = 0; i < 4; i++) {

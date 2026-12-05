@@ -160,9 +160,9 @@ void cWeaponStealth::DeactivateWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x48e120
-int cWeaponStealth::VTable0x18(float p_time)
+int cWeaponStealth::UpdateObject(float p_time)
 {
-	int result = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
 		SetPos(m_unk0x190->VTable0x54());
 		int one = 1;

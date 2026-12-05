@@ -437,7 +437,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 
 	for (unsigned int i = 0; i < count; i++) {
 		if (!(((list[i]->m_flags >> 2) & 4) | (list[i]->m_flags & 4))) {
-			list[i]->VTable0x18(p_time);
+			list[i]->UpdateObject(p_time);
 		}
 	}
 

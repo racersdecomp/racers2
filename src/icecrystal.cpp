@@ -258,9 +258,9 @@ static inline float FUN_inline_IceWobble()
 }
 
 // FUNCTION: LEGORACERS2 0x486080
-int cWeaponIcespikes::VTable0x18(float p_time)
+int cWeaponIcespikes::UpdateObject(float p_time)
 {
-	int result = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::UpdateObject(p_time);
 
 	if (m_unk0x184 >= 4) {
 		m_unk0x9e8 = m_unk0x9dc;

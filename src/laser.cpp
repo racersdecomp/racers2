@@ -130,7 +130,7 @@ void cLaserEffect::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x478650
-int cLaserEffect::VTable0x18(float p_time)
+int cLaserEffect::UpdateObject(float p_time)
 {
 	p_time = p_time + m_time;
 	m_time = p_time;

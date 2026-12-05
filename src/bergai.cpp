@@ -100,9 +100,9 @@ void cLegoBergRacer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43e370
-int cLegoBergRacer::VTable0x18(float p_time)
+int cLegoBergRacer::UpdateObject(float p_time)
 {
-	int result = cLegoRacer::VTable0x18(p_time);
+	int result = cLegoRacer::UpdateObject(p_time);
 	switch (m_unk0xdc) {
 	case 9:
 		ModeStanding(p_time);
@@ -126,7 +126,7 @@ int cLegoBergRacer::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e450
-int cBergBody::VTable0x44(int p_a, int p_b)
+int cBergBody::SpecialCameraControl(int p_a, int p_b)
 {
 	m_ai->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 8.0f, 1.0f);
 	return 1;

@@ -71,7 +71,7 @@ public:
 
 	void InitialiseObject();      // register with the supervisor
 	void ShutDownObject();      // unregister
-	int VTable0x18(float p_time); // development builds: draw the sphere
+	int UpdateObject(float p_time); // VTable0x18: development builds: draw the sphere
 
 	Vector m_pos;            // 0x58
 	float m_radius;         // 0x64
@@ -97,7 +97,7 @@ public:
 
 	void InitialiseObject();      // register with the supervisor, or build the corner mesh
 	void ShutDownObject();      // unregister / free the mesh
-	int VTable0x18(float p_time); // development builds: draw the box
+	int UpdateObject(float p_time); // VTable0x18: development builds: draw the box
 
 	int PointInBox(float* p_pos); // 1 if the point is inside the box
 
@@ -292,7 +292,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // 0x403910
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int VTable0x18(float p_time) { return 0; } // 0x4047a0
+	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0
 
 	// FUNCTION: LEGORACERS2 0x4b6050
 	virtual int GetObjectSize() { return sizeof(*this); }

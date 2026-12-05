@@ -635,7 +635,7 @@ public:
 	~cSecondaryManager();
 
 	void InitialiseObject();
-	int VTable0x18(float p_time); // slot 6: the per frame update
+	int UpdateObject(float p_time); // VTable0x18: slot 6: the per frame update
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x427060
 	virtual int GetObjectSize() { return sizeof(*this); }

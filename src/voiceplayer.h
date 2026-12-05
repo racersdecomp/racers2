@@ -112,7 +112,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // slot 0x50, 0x45fa20 (PS2 GetObjectSize multidef)
 	void InitialiseObject();                               // slot 4 (0x45fa60)
-	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)
+	int UpdateObject(float p_time);                      // VTable0x18: slot 6 (0x45fa80)
 
 	void SetTimerSpeed(float p_speed);
 	void FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg);

@@ -20,7 +20,7 @@ static const float c_pi = 3.1415927f;
 #include "aitrack.h"
 // 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
 inline void cBonusAIObject::InitialiseObject() { ((cCarAIObject*) this)->cCarAIObject::InitialiseObject(); }
-inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
+inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::HasAIReachedTarget(); }
 #include "aicontroller.h"
 
 // 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
@@ -97,7 +97,7 @@ void cBonusAIObject::ResetObject()
 }
 
 // FUNCTION: LEGORACERS2 0x454eb0
-int cBonusAIObject::VTable0x18(float p_time)
+int cBonusAIObject::UpdateObject(float p_time)
 {
 	if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
 		if (++m_unk0x1f8 == 4) {

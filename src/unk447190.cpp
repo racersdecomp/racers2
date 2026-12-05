@@ -110,10 +110,10 @@ void cLegoNormalRacer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x447540
-int cLegoNormalRacer::VTable0x18(float p_time)
+int cLegoNormalRacer::UpdateObject(float p_time)
 {
 	int lit = 0;
-	cLegoRacer::VTable0x18(p_time);
+	cLegoRacer::UpdateObject(p_time);
 	UpdateWheelie(p_time);
 	switch (m_unk0xdc) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
 	// The body object at mover+0x58 is reached as a member here, not via the inline accessor: the accessor binds

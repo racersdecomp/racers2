@@ -192,7 +192,7 @@ public:
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
 	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
-	int VTable0x18(float p_time);                  // 0x493a40
+	int UpdateObject(float p_time);                  // VTable0x18: 0x493a40
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x493680
 	virtual int GetObjectSize() { return sizeof(*this); }

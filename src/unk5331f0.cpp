@@ -182,7 +182,7 @@ static inline float FUN_inline_AbsBitsFx(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x47e680
-int cTriggerManager::VTable0x18(float p_dt)
+int cTriggerManager::UpdateObject(float p_dt)
 {
 	if (m_active != 0) {
 		m_time = p_dt + m_time;

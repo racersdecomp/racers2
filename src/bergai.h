@@ -69,7 +69,7 @@ public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); }        // 0x445ee0
-	int VTable0x44(int p_a, int p_b);                         // 0x43e450
+	int SpecialCameraControl(int p_a, int p_b);                         // VTable0x44: 0x43e450
 
 	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
 	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
@@ -83,7 +83,7 @@ class cLegoBergRacer : public cLegoRacer {
 public:
 	cLegoBergRacer(sObjectDesc* p_desc);            // 0x43e0e0
 	void InitialiseObject();                           // slot 4 (0x43e100): create the body
-	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
+	int UpdateObject(float p_time);                  // VTable0x18: slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
 	int GetObjectSize() { return sizeof(*this); }     // 0x445f30 (shared)
 	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them

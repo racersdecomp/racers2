@@ -231,7 +231,7 @@ int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_
 
 // 0x4047a0, the shared "return 0" function; annotated as the stub ciCollisionSystem::FUN_004047a0
 // (collision.cpp calls it).
-int cLegoUniqueBlocks::VTable0x18(float p_time)
+int cLegoUniqueBlocks::UpdateObject(float p_time)
 {
 	return 0;
 }

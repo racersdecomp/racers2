@@ -279,7 +279,7 @@ static inline float FUN_inline_Total(cCheckPointObjectInfo* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4bc1c0
-int cCheckPointSupervisor::VTable0x18(float p_time)
+int cCheckPointSupervisor::UpdateObject(float p_time)
 {
 	if (!m_count) {
 		return 0;

@@ -65,7 +65,7 @@ class cPauseDetector : public cPauseModeDetector {
 public:
 	cPauseDetector(sObjectDesc* p_desc) : cPauseModeDetector(p_desc) {}
 
-	virtual int VTable0x18(float p_dt); // 0x40b4e0
+	virtual int UpdateObject(float p_dt); // VTable0x18: 0x40b4e0
 };
 
 #endif // PAUSESCREEN_H

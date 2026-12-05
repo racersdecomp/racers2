@@ -325,7 +325,7 @@ static inline float FUN_inline_LenSq3(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4560f0
-int cCarAIObject::VTable0x18(float p_time)
+int cCarAIObject::UpdateObject(float p_time)
 {
 	cCarAICar* car = m_unk0x58;
 	m_unk0x5c.m_unk0x02 = 0;

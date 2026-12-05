@@ -56,7 +56,7 @@ cBattleManager::~cBattleManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4060b0
-int cBattleManager::VTable0x18(float p_dt)
+int cBattleManager::UpdateObject(float p_dt)
 {
 	int i;
 	int count;

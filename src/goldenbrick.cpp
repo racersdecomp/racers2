@@ -190,7 +190,7 @@ static inline float FUN_inline_RandNext1(cRandom* p_rnd)
 }
 
 // FUNCTION: LEGORACERS2 0x43b980
-int cGoldenBrick::VTable0x18(float p_time)
+int cGoldenBrick::UpdateObject(float p_time)
 {
 	if (m_state) {
 		m_rot.FUN_004a5500(m_step);

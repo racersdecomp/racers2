@@ -32,7 +32,7 @@ public:
 	}
 
 	void InitialiseObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x4391b0

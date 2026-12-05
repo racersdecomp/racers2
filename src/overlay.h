@@ -281,7 +281,7 @@ class cOverlayManager : public cObject {
 public:
 	cOverlayManager(sObjectDesc* p_desc);
 
-	int VTable0x18(float p_time); // update the texts
+	int UpdateObject(float p_time); // VTable0x18: update the texts
 	// FUNCTION: LEGORACERS2 0x4b3320
 	virtual int GetObjectSize() { return sizeof(cOverlayManager); }
 

@@ -57,7 +57,7 @@ extern cRegisterSkeleton g_skeletonFactory;
 cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4c1da0
-int cSkeleton::VTable0x18(float p_time)
+int cSkeleton::UpdateObject(float p_time)
 {
 	if ((m_unk0x18c & 1) == 0) {
 		return 0;

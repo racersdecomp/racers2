@@ -18,7 +18,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int VTable0x18(float p_time) { return 0; } // 0x4047a0 in the original: xor eax, eax; ret 4
+	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0 in the original: xor eax, eax; ret 4
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x43ca00
 	virtual int GetObjectSize() { return sizeof(*this); }

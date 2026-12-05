@@ -392,7 +392,7 @@ void cLegoRacer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x448fc0
-int cLegoRacer::VTable0x18(float p_time)
+int cLegoRacer::UpdateObject(float p_time)
 {
 	int i;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {

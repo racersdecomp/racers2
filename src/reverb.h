@@ -37,7 +37,7 @@ public:
 	~cReverbGateway();
 
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
-	int VTable0x18(float) { return 1; }
+	int UpdateObject(float) { return 1; } // VTable0x18
 
 	void FUN_inline_InitQuad(sObjectDesc* p_desc, Vector& p_c0);
 	int FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
@@ -98,7 +98,7 @@ public:
 	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);
 	int IsOutsideAllAreas(cObject* p_listener);
 	int FUN_0043d870(int p_index, Vector p_pos);
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void EnterArea(int p_index, cReverbArea* p_area);
 	void LeaveArea(int p_index, int p_flag);
 	void EnterPauseMode();

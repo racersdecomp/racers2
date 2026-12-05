@@ -218,7 +218,7 @@ public:
 	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
 
 	virtual void InitialiseObject();           // 0x4fd730
-	virtual int VTable0x18(float p_time);  // 0x4fda30
+	virtual int UpdateObject(float p_time);  // VTable0x18: 0x4fda30
 	virtual void ShutDownObject();           // 0x4fdc10
 	virtual void Render();           // 0x4fdb20
 	virtual void VTable0x34(int p_a);      // 0x4fdbd0

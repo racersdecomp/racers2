@@ -138,7 +138,7 @@ void cBonusPickup::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x495eb0
-int cBonusPickup::VTable0x18(float p_time)
+int cBonusPickup::UpdateObject(float p_time)
 {
 	switch (m_unk0x180) {
 	case 1:

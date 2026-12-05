@@ -453,7 +453,7 @@ inline void FUN_inline_SetLevel(cStartLightsManager* p_this, float p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x40fdd0
-int cStartLightsManager::VTable0x18(float p_time)
+int cStartLightsManager::UpdateObject(float p_time)
 {
 	m_unk0xb4 = 1.0f;
 	if (m_unk0xa8 == 0) {
@@ -668,7 +668,7 @@ void cStartOfRace::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4104a0
-int cStartOfRace::VTable0x18(float p_time)
+int cStartOfRace::UpdateObject(float p_time)
 {
 	int result = 1;
 	int i;

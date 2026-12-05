@@ -143,7 +143,7 @@ void cWaterFall::FreeParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x4ce6c0
-int cWaterFall::VTable0x18(float p_time)
+int cWaterFall::UpdateObject(float p_time)
 {
 	cObject* oldTarget = m_target;
 	if (!oldTarget || m_unk0x4d8 != 0) {
@@ -956,7 +956,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4d0480
-int cSteamPoint::VTable0x18(float p_time)
+int cSteamPoint::UpdateObject(float p_time)
 {
 	unsigned int moving;
 	if (m_desc.m_unk0x6c == 0.0f) {

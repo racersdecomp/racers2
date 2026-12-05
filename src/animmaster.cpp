@@ -70,7 +70,7 @@ static inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_ma
 }
 
 // FUNCTION: LEGORACERS2 0x4c5340
-int cAnimMaster::VTable0x18(float p_dt)
+int cAnimMaster::UpdateObject(float p_dt)
 {
 	int snap;
 

@@ -185,7 +185,7 @@ void cCar::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4c7d20
-int cCar::VTable0x18(float p_time)
+int cCar::UpdateObject(float p_time)
 {
 	int changed = 0;
 

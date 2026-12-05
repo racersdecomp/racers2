@@ -112,7 +112,7 @@ public:
 	virtual void Body0x3c(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void InitialiseObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();

@@ -272,7 +272,7 @@ static inline void FUN_inline_SetCamera(cLegoSkeleton* p_part, cCamera* p_camera
 }
 
 // FUNCTION: LEGORACERS2 0x44f250
-int cLegoMiniFig::VTable0x18(float p_time)
+int cLegoMiniFig::UpdateObject(float p_time)
 {
 	float speed = 0.0f;
 	int shadowFlag = 1;
@@ -1078,7 +1078,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 }
 
 // FUNCTION: LEGORACERS2 0x450e40
-int cLegoMiniFig::VTable0x44(int p_camera, int p_b)
+int cLegoMiniFig::SpecialCameraControl(int p_camera, int p_b)
 {
 	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_b, 6.0f, 1.0f);
 	return 1;

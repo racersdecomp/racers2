@@ -203,7 +203,7 @@ void cEventList::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x47f420
-int cEventList::VTable0x18(float p_time)
+int cEventList::UpdateObject(float p_time)
 {
 	switch (m_state) {
 	case 1:

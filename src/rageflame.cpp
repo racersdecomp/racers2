@@ -162,7 +162,7 @@ void cEffectFlameTrails::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x476090
-int cEffectFlameTrails::VTable0x04()
+int cEffectFlameTrails::Update()
 {
 	float dt = g_unk0x5790d0;
 	m_frame += TextureFrameDelta;
@@ -232,7 +232,7 @@ int cEffectFlameTrails::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4761e0
-void cEffectFlameTrails::VTable0x08()
+void cEffectFlameTrails::Render()
 {
 	if (m_count > 0) {
 		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;

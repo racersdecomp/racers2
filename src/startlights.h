@@ -102,7 +102,7 @@ public:
 	~cStartLightsManager();
 
 	void InitialiseObject();        // 0x40f3d0
-	int VTable0x18(float p_time); // 0x40fdd0
+	int UpdateObject(float p_time); // VTable0x18: 0x40fdd0
 	void ShutDownObject();        // 0x40f790
 	void Render();        // vtable+0x30 (0x410330)
 	// FUNCTION: LEGORACERS2 0x40f390
@@ -150,7 +150,7 @@ public:
 	~cStartOfRace();
 
 	void InitialiseObject();           // 0x4103c0
-	int VTable0x18(float p_time);  // 0x4104a0
+	int UpdateObject(float p_time);  // VTable0x18: 0x4104a0
 	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380

@@ -56,7 +56,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; }      // vtable+0x14: 0x403920 (folded return 1)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x18(float p_time) { return 0; } // vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
+	virtual int UpdateObject(float p_time) { return 0; } // VTable0x18: vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
 	virtual void ShutDownObject();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
 	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
@@ -80,7 +80,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x40() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x44(int, int) { return 0; }
+	virtual int SpecialCameraControl(int, int) { return 0; } // VTable0x44
 	virtual void LinkToOcclusion(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x4c(int) {}

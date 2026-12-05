@@ -383,7 +383,7 @@ static inline float FUN_inline_RandPtr()
 }
 
 // FUNCTION: LEGORACERS2 0x46c360
-int cWorldRain::VTable0x04()
+int cWorldRain::Update()
 {
 	int spawn = 0;
 	Vector delta;
@@ -552,7 +552,7 @@ int cWorldRain::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x46cad0
-void cWorldRain::VTable0x08()
+void cWorldRain::Render()
 {
 	int i;
 	if (m_owner != gpCurrentCamera) {
@@ -898,11 +898,11 @@ void cWorldRainManager::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
-int cWorldRainManager::VTable0x18(float p_time)
+int cWorldRainManager::UpdateObject(float p_time)
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
-		m_rain[i]->VTable0x04();
+		m_rain[i]->Update();
 	}
 	return 0;
 }
@@ -933,6 +933,6 @@ void cWorldRainManager::Render()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
-		m_rain[i]->VTable0x08();
+		m_rain[i]->Render();
 	}
 }

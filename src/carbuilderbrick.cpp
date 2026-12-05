@@ -60,7 +60,7 @@ void cLegoBrickObject::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x403a50
-int cLegoBrickObject::VTable0x18(float p_time)
+int cLegoBrickObject::UpdateObject(float p_time)
 {
 	if (m_state & 0x80) {
 		FUN_inline_Show();

@@ -1776,3 +1776,12 @@ B:b	sUnk0x67a318Node	cParticle
 A:d	FUN_004d4520	CompareGridToFrustum
 B:b	cLegoCarBody	cLegoCar
 B:b	sGfColor	sCharacterInfo
+# vtrename.py (w/nm1): per (root class, slot) virtual families, keyed root:token so the token-wide passes never replay them
+AB:v	cBonusGameManager:VTable0x50	GetObjectSize
+AB:v	cCarAIObject:VTable0x6c	HasAIReachedTarget
+AB:v	cObject:VTable0x18	UpdateObject
+AB:v	cObject:VTable0x44	SpecialCameraControl
+AB:v	cUnk0x54:VTable0x0c	GetSurfacePropsAtPos
+AB:v	cUnk0x54:VTable0x38	StoreSpecialContact
+AB:v	cUnk0x67a318Client:VTable0x04	Update
+AB:v	cUnk0x67a318Client:VTable0x08	Render

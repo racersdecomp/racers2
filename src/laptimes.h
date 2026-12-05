@@ -52,7 +52,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	// FUNCTION: LEGORACERS2 0x4c1830
-	int VTable0x18(float p_dt)
+	int UpdateObject(float p_dt) // VTable0x18
 	{
 		if (m_paused) {
 			return 0;

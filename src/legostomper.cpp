@@ -212,9 +212,9 @@ void cLegoStomperMech::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x493260
-int cLegoStomperMech::VTable0x18(float p_time)
+int cLegoStomperMech::UpdateObject(float p_time)
 {
-	int result = cSkeleton::VTable0x18(p_time);
+	int result = cSkeleton::UpdateObject(p_time);
 	if (m_type) {
 		sStomperAnim* anim = *(sStomperAnim**) ((char*) m_unk0x1e4 + 0x90);
 		float frame = anim->m_frame;

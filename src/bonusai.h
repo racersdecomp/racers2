@@ -171,7 +171,7 @@ public:
 	virtual ~cBonusAIObject() { s_count--; } // 0x454d40 (scalar deleting destructor, not annotated)
 
 	virtual void InitialiseObject(); // 0x455d60 (not in this unit)
-	virtual int VTable0x18(float p_time);
+	virtual int UpdateObject(float p_time); // VTable0x18
 	virtual void ResetObject();
 	// FUNCTION: LEGORACERS2 0x41c3f0 FOLDED
 	virtual int VTable0x54() { return sizeof(*this); } // 0x41c3f0 (the size, shared with cMenuManager's)

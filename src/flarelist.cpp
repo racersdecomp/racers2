@@ -45,7 +45,7 @@ void cEffectFlares::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x476fc0
-int cEffectFlares::VTable0x04()
+int cEffectFlares::Update()
 {
 	sFlareEntry* entry = m_entries;
 	for (int i = 0; i < m_count; entry++) {
@@ -58,7 +58,7 @@ int cEffectFlares::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x476ff0
-void cEffectFlares::VTable0x08()
+void cEffectFlares::Render()
 {
 	if (m_count) {
 		sFlareEntry* entry = m_entries;

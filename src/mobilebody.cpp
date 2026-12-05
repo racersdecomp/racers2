@@ -197,7 +197,7 @@ sSurface* cUnk0x54::GetSurfaceProps()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
-void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
+void cUnk0x54::GetSurfacePropsAtPos(sSurface* p_out, int p_a, int p_b)
 {
 	*p_out = *GetSurfaceProps();
 }

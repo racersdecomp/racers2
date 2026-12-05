@@ -162,7 +162,7 @@ void cSea::InitialiseObject()
 		m_unk0x1c0->VTable0x08(0);
 	}
 
-	VTable0x18(0.0f);
+	UpdateObject(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4fe320
@@ -189,7 +189,7 @@ void cSea::ShutDownObject()
 const float g_unk0x537300 = 0.075f;
 
 // FUNCTION: LEGORACERS2 0x4fe3b0
-int cSea::VTable0x18(float p_time)
+int cSea::UpdateObject(float p_time)
 {
 	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;

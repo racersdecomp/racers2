@@ -108,7 +108,7 @@ void cSplineLinker::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e30
-int cSplineLinker::VTable0x18(float p_time)
+int cSplineLinker::UpdateObject(float p_time)
 {
 	if (m_unk0x9c & 0x80) {
 		return 0;

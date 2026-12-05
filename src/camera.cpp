@@ -258,7 +258,7 @@ int cCamera::VTable0x20()
 {
 	if (m_unk0x180) {
 		int result = 0;
-		if (m_unk0x180->VTable0x44((int) this, (int) &result)) {
+		if (m_unk0x180->SpecialCameraControl((int) this, (int) &result)) {
 			return result;
 		}
 

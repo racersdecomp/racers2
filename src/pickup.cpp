@@ -58,7 +58,7 @@ void cLegoWeapon::WakeWeaponCollision()
 }
 
 // FUNCTION: LEGORACERS2 0x481470
-int cLegoWeapon::VTable0x18(float p_dt)
+int cLegoWeapon::UpdateObject(float p_dt)
 {
 	switch (m_state) {
 	case 2:

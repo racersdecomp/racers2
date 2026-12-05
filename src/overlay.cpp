@@ -214,7 +214,7 @@ cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
 // cOverlayManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4b3370
-int cOverlayManager::VTable0x18(float p_time)
+int cOverlayManager::UpdateObject(float p_time)
 {
 	cTextString* text = m_texts;
 	for (int i = 0; i < 200; i++, text++) {

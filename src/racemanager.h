@@ -61,7 +61,7 @@ struct cRaceManager : public cObject {
 	~cRaceManager();                         // 0x40ba30 (deleting destructor 0x40ba10)
 
 	void InitialiseObject();           // 0x40ba40: create the start lights manager
-	int VTable0x18(float p_time);  // 0x40bb20: the race state machine
+	int UpdateObject(float p_time);  // VTable0x18: 0x40bb20: the race state machine
 	void ShutDownObject();           // 0x40baf0: destroy the start lights manager
 	// FUNCTION: LEGORACERS2 0x40ba00
 	virtual int GetObjectSize() { return sizeof(*this); }

@@ -67,7 +67,7 @@ public:
 	cLegoCarBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
 
 	void InitialiseObject();               // slot 4: 0x43f920
-	int VTable0x18(float p_time);      // slot 6: 0x43f9b0
+	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f9b0
 	void ShutDownObject();               // slot 7: 0x43f970
 	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobilePhysics's slot 0x2c)
 	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
@@ -113,7 +113,7 @@ public:
 	cCarBrickManager(sObjectDesc* p_desc); // 0x43eb40, out of line
 
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
-	int VTable0x18(float p_time);      // slot 6: 0x43f430, count down the returning bricks
+	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
 
 	void FUN_0043f4a0(float p_a);      // take off every brick that is on the car

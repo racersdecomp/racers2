@@ -231,7 +231,7 @@ public:
 	~cHUD();                   // 0x42e060, deleting destructor 0x42e040
 
 	void InitialiseObject();          // 0x42e070: build the HUD (4289 bytes)
-	int VTable0x18(float p_time); // 0x430300: update (1145 bytes)
+	int UpdateObject(float p_time); // VTable0x18: 0x430300: update (1145 bytes)
 	void ShutDownObject();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 

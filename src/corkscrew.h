@@ -123,7 +123,7 @@ public:
 	~cWeaponCorkScrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
 
 	void InitialiseObject();             // slot 4: 0x483b20
-	int VTable0x18(float p_time);    // slot 6: 0x484a60
+	int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x484a60
 	void ShutDownObject();             // slot 7: 0x4845b0
 	int VTable0x20();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
 	int VTable0x24();                // slot 9: 0x485520 (and the body's slot 0x30)

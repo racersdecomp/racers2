@@ -196,7 +196,7 @@ public:
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
 	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	virtual void VTable0x0c(sSurface* p_out, int p_pos, int p_radius);         // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
+	virtual void GetSurfacePropsAtPos(sSurface* p_out, int p_pos, int p_radius);         // VTable0x0c: 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);
 	void eInitEditorData();

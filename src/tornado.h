@@ -84,7 +84,7 @@ public:
 	cWeaponNemesis(sGeneralMobileDesc* p_desc);
 
 	void InitialiseObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	int VTable0x24();
 	void Render();

@@ -346,7 +346,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 
 // Body slot 0x38: a contact with the ground.
 // FUNCTION: LEGORACERS2 0x44bf50
-void cLegoWheel::VTable0x38(int p_contact)
+void cLegoWheel::StoreSpecialContact(int p_contact)
 {
 	sContact* contact = (sContact*) p_contact;
 	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;

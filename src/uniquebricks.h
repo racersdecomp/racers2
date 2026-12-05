@@ -90,7 +90,7 @@ public:
 
 	void InitialiseObject();                  // 0x404300: load the list
 	void ShutDownObject();                  // 0x404420
-	int VTable0x18(float p_time);           // 0x4047a0
+	int UpdateObject(float p_time);           // VTable0x18: 0x4047a0
 	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
 
 	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);

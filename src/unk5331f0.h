@@ -124,7 +124,7 @@ public:
 	virtual ~cTriggerManager();
 
 	void InitialiseObject();
-	int VTable0x18(float p_dt);
+	int UpdateObject(float p_dt); // VTable0x18
 	void ShutDownObject();
 
 	void SetFFEffectEnabled(int p_active);

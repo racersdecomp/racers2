@@ -22,7 +22,7 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 // reproduced).
 
 // FUNCTION: LEGORACERS2 0x40b4e0
-int cPauseDetector::VTable0x18(float p_dt)
+int cPauseDetector::UpdateObject(float p_dt)
 {
 	if (gpRaceData->m_unk0x00 == 2) {
 		return 0;
@@ -127,7 +127,7 @@ void cLegoPauseController::VTable0x10(float p_dt)
 {
 	UpdatePauseMode(p_dt);
 	if (((cUnk0x5544b0View*) g_unk0x5544b0)->m_unk0x5c != 3) {
-		((cUnk0x5544b0View*) g_unk0x5544b0)->VTable0x18(p_dt);
+		((cUnk0x5544b0View*) g_unk0x5544b0)->UpdateObject(p_dt);
 		return;
 	}
 

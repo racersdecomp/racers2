@@ -125,7 +125,7 @@ public:
 	cClouds(sObjectDesc* p_desc);
 	~cClouds();
 	void InitialiseObject();
-	int VTable0x18(float p_time);
+	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	void Render();
 

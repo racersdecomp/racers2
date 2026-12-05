@@ -43,7 +43,7 @@ void cAwardDisplay::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x439290
-int cAwardDisplay::VTable0x18(float p_time)
+int cAwardDisplay::UpdateObject(float p_time)
 {
 	int result = 0;
 

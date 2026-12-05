@@ -175,7 +175,7 @@ void cFoyerManager::UnregisterStartPos(cFoyerStartPos* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43a480
-int cFoyerManager::VTable0x18(float p_time)
+int cFoyerManager::UpdateObject(float p_time)
 {
 	switch (m_state) {
 	case 0: {

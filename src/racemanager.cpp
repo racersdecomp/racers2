@@ -134,7 +134,7 @@ struct sRmName20 {
 };
 
 // FUNCTION: LEGORACERS2 0x40bb20
-int cRaceManager::VTable0x18(float p_time)
+int cRaceManager::UpdateObject(float p_time)
 {
 	int i;
 	int count;

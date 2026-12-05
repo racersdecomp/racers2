@@ -47,11 +47,11 @@ int cParticleManager::GetObjectSize()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3c0
-int cParticleManager::VTable0x18(float p_time)
+int cParticleManager::UpdateObject(float p_time)
 {
 	cUnk0x67a318Client** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
-		(*p)->VTable0x04();
+		(*p)->Update();
 	}
 
 	return 1;
@@ -74,7 +74,7 @@ void cParticleManager::Render()
 
 	cUnk0x67a318Client** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
-		(*p)->VTable0x08();
+		(*p)->Render();
 	}
 
 	((cUnk0x549dfcParticleView*) gpRenderer)->VTable0x124(6);

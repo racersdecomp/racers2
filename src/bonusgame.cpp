@@ -181,7 +181,7 @@ void cBonusGameManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x496e70
-int cBonusGameManager::VTable0x18(float p_time)
+int cBonusGameManager::UpdateObject(float p_time)
 {
 	switch (m_unk0xf8) {
 	case 0:

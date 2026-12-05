@@ -119,7 +119,7 @@ inline void FUN_inline_SkelScale(Vector& p_out, const Vector& p_in, float p_s)
 }
 
 // FUNCTION: LEGORACERS2 0x4d65d0
-int cSplineSkeleton::VTable0x18(float p_time)
+int cSplineSkeleton::UpdateObject(float p_time)
 {
 	if (m_unk0x9c & 0x20) {
 		return 0;

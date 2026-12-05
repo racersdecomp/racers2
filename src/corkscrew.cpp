@@ -391,9 +391,9 @@ void cWeaponCorkScrew::DeactivateWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x484a60
-int cWeaponCorkScrew::VTable0x18(float p_time)
+int cWeaponCorkScrew::UpdateObject(float p_time)
 {
-	int result = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::UpdateObject(p_time);
 	cCorkInputDevice* device;
 	Matrix ownerMat;
 

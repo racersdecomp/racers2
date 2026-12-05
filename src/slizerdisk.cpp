@@ -379,9 +379,9 @@ inline void FUN_inline_SdSetColumn(Matrix& p_m, int p_col, const Vector& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x48c060
-int cWeaponSlizer::VTable0x18(float p_time)
+int cWeaponSlizer::UpdateObject(float p_time)
 {
-	int result = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::UpdateObject(p_time);
 	switch (m_unk0x184) {
 	case 5:
 		m_unk0x194f = p_time + m_unk0x194f;

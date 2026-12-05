@@ -122,7 +122,7 @@ void cSunFlare::InitialiseObject()
 // (the empty destructor of the static colour table)
 
 // FUNCTION: LEGORACERS2 0x46f0a0
-int cSunFlare::VTable0x18(float p_time)
+int cSunFlare::UpdateObject(float p_time)
 {
 	float step = (1.0f / (150.0f / g_unk0x579114)) * m_maxFade;
 

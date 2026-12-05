@@ -292,9 +292,9 @@ void cWeaponThunderBall::DeactivateWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x48f1d0
-int cWeaponThunderBall::VTable0x18(float p_time)
+int cWeaponThunderBall::UpdateObject(float p_time)
 {
-	int r = cWeapon::VTable0x18(p_time);
+	int r = cWeapon::UpdateObject(p_time);
 	int hit = 0;
 	// The two input bytes as one word, first byte high (orig: xor ebx; mov bh,[eax]; mov bl,[eax+1]).
 	cWeaponOwner::sUnk0x44a4f0* in = m_unk0x190->GetControlData(0);

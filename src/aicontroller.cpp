@@ -146,7 +146,7 @@ void cAIController::VTable0x5c()
 // position and velocity are refreshed, frame 1 collects the nearby objects, 9 chooses the
 // direction, 17 chooses an object to avoid.
 // FUNCTION: LEGORACERS2 0x453640
-int cAIController::VTable0x18(float p_time)
+int cAIController::UpdateObject(float p_time)
 {
 	if (g_unk0x554450 == 3) {
 		return 0;

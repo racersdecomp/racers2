@@ -388,14 +388,14 @@ void cEffectSkidmarks::CloseSkidmark(int* p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x47a8d0
-int cEffectSkidmarks::VTable0x04()
+int cEffectSkidmarks::Update()
 {
 	m_flags++;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47a8e0
-void cEffectSkidmarks::VTable0x08()
+void cEffectSkidmarks::Render()
 {
 	if (m_mesh->m_unk0x00 > 0) { // PS2 NumFaces: unsigned short
 		cRendererDrawer* drawer = ((cRendererView*) gpRenderer)->m_drawer;

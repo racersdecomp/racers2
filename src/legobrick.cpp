@@ -397,7 +397,7 @@ void cCarBrickManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43f430
-int cCarBrickManager::VTable0x18(float p_time)
+int cCarBrickManager::UpdateObject(float p_time)
 {
 	int count = m_unk0x60;
 	cLegoCarBrick** slot = m_unk0x64;
@@ -615,7 +615,7 @@ static inline float BrickFloatAt(void* p_base, int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x43f9b0
-int cLegoCarBrick::VTable0x18(float p_time)
+int cLegoCarBrick::UpdateObject(float p_time)
 {
 	unsigned int state = m_unk0x1b0;
 	if ((state & 4) != 0) {

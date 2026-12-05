@@ -77,7 +77,7 @@ public:
 	cTextBox(sObjectDesc* p_desc);
 	virtual ~cTextBox();
 	void InitialiseObject();           // slot 4: init
-	int VTable0x18(float p_dt);    // slot 6: update
+	int UpdateObject(float p_dt);    // VTable0x18: slot 6: update
 	void ShutDownObject();           // slot 7: shut down
 	// FUNCTION: LEGORACERS2 0x4379f0
 	virtual int GetObjectSize() { return sizeof(*this); }

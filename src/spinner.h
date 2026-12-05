@@ -56,7 +56,7 @@ public:
 	cSpinner(sObjectDesc* p_desc);
 
 	void InitialiseObject();         // vtable+0x10
-	int VTable0x18(float p_dt); // vtable+0x18: the per-frame update, returns 1
+	int UpdateObject(float p_dt); // VTable0x18: vtable+0x18: the per-frame update, returns 1
 
 	void CalculateRotationQuat();
 

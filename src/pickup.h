@@ -29,7 +29,7 @@ public:
 	void InitialiseObject();
 	// 0x451be0 (jmp to cGeneralMobile's), folded with cThePits' copy in the original.
 	void ShutDownObject() { ((cThePits*) this)->cThePits::ShutDownObject(); }
-	int VTable0x18(float p_dt);
+	int UpdateObject(float p_dt); // VTable0x18
 	// FUNCTION: LEGORACERS2 0x481400
 	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual float GetVersionNumber(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)

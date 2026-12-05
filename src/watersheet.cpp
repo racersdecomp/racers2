@@ -175,7 +175,7 @@ void cWaterSheet::InitialiseObject()
 
 	for (i = 0; i < (int) g_unk0x579140; i++) {
 		m_unk0xb4 = 1;
-		VTable0x18(0.0f);
+		UpdateObject(0.0f);
 	}
 }
 
@@ -252,7 +252,7 @@ void cWaterSheet::Drop()
 }
 
 // FUNCTION: LEGORACERS2 0x4f78b0
-int cWaterSheet::VTable0x18(float p_time)
+int cWaterSheet::UpdateObject(float p_time)
 {
 	if (m_unk0xb4 != 0) {
 		m_unk0xb4 = 0;

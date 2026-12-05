@@ -413,7 +413,7 @@ void cSecondaryManager::Begin()
 }
 
 // FUNCTION: LEGORACERS2 0x427a00
-int cSecondaryManager::VTable0x18(float p_time)
+int cSecondaryManager::UpdateObject(float p_time)
 {
 	if (m_unk0x58 == 9) {
 		return 0;

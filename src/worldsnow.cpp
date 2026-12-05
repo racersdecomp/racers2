@@ -121,11 +121,11 @@ inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 
 // Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
 // FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
-int cWorldSnowManager::VTable0x18(float p_time)
+int cWorldSnowManager::UpdateObject(float p_time)
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
-		m_snow[i]->VTable0x04();
+		m_snow[i]->Update();
 	}
 	return 0;
 }
@@ -285,7 +285,7 @@ static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x46dcd0
-int cWorldSnow::VTable0x04()
+int cWorldSnow::Update()
 {
 	int i;
 	int spawn = 0;
@@ -458,7 +458,7 @@ slots:
 }
 
 // FUNCTION: LEGORACERS2 0x46e340
-void cWorldSnow::VTable0x08()
+void cWorldSnow::Render()
 {
 	int i;
 	if (m_owner != gpCurrentCamera) {
@@ -649,7 +649,7 @@ void cWorldSnowManager::Render()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
-		m_snow[i]->VTable0x08();
+		m_snow[i]->Render();
 	}
 }
 

@@ -335,7 +335,7 @@ void cWaterCourse::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x500e60
-int cWaterCourse::VTable0x18(float p_time)
+int cWaterCourse::UpdateObject(float p_time)
 {
 	m_frame++;
 	for (int i = 0; i < m_desc.m_numPoints; i++) {
