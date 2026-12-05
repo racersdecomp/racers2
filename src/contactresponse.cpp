@@ -53,6 +53,15 @@ static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p
 	return r;
 }
 
+// The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
+// both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
+static inline void FUN_inline_CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
+{
+	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
+	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
+	p_out.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+}
+
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
 // (the caller has already multiplied the restitution at +0x10 by the other body's). Checked
 // against the disassembly term by term (r x n, inertia, (I^-1 (r x n)) x r, j = k n, r x j).
@@ -97,17 +106,21 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
 	if (dot < 0.0f) {
 		float t = -((p_a->m_unk0x10 * p_b->m_unk0x10 + 1.0f) * dot);
+		sImpulseVec r;
+		sImpulseVec u;
 
 		float termA;
 		{
-			sImpulseVec u = FUN_inline_CrossZxy(c->m_unk0x00, c->m_unk0x0c);
+			FUN_inline_CrossZxy(r, c->m_unk0x00, c->m_unk0x0c);
+			u = r;
 			u.FUN_004a4e00(*p_a->m_unk0x0c);
 			termA = FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
 		}
 		Vector* rb = &c->m_unk0x3c;
 		float k;
 		{
-			sImpulseVec u = FUN_inline_CrossZxy(*rb, c->m_unk0x0c);
+			FUN_inline_CrossZxy(r, *rb, c->m_unk0x0c);
+			u = r;
 			u.FUN_004a4e00(*p_b->m_unk0x0c);
 			k = t / ((FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08) + termA);
 		}
