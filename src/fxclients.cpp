@@ -357,6 +357,16 @@ inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
 	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_scale;
 }
 
+static inline void FUN_inline_FxRandVec(Vector& p_v, float p_scale)
+{
+	cRandom* rnd = GetRandomWrapper();
+	cRandom* r0 = GetRandomWrapper();
+	float y = r0->m_float1.rand() * p_scale;
+	cRandom* r1 = GetRandomWrapper();
+	float x = r1->m_float1.rand() * p_scale;
+	p_v.FUN_inline_Set(x, y, rnd->m_float1.rand() * p_scale);
+}
+
 // FUNCTION: LEGORACERS2 0x4718d0
 void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {
@@ -387,13 +397,8 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 			break;
 		}
 
-		cRandom* rnd = GetRandomWrapper();
-		cRandom* r0 = GetRandomWrapper();
-		t1 = r0->m_float1.rand() * speed;
-		cRandom* r1 = GetRandomWrapper();
-		float v1 = r1->m_float1.rand() * speed;
 		Vector vel;
-		vel.FUN_inline_Set(v1, t1, rnd->m_float1.rand() * speed);
+		FUN_inline_FxRandVec(vel, speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_unk0x34 = 0.05f;
 		m_nodes[i]->m_unk0x10 = m_pos;
