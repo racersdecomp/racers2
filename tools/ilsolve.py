@@ -96,8 +96,10 @@ no op-assign, no unknown opcode).
   E28 constweb cmpzero `!x` <-> `x == 0`; constlocal / constlocal*: constant-0 uses read a new `int zero = 0;` [legal]
   E29 lmerge   two plain locals of one record type whose LIVE RANGES are disjoint by IL liveness (tools/ilmerge_live.py:
                interleaved / loop uses E1's occurrence-order test rejects) -> one symbol [legal] (res5)
+  E32 dup59    an op_59 node (value / paren node) duplicated: two 0x162 fp-pseudos, c2 FUN_107657b0 bypasses only one,
+               the next x87 load waits 3 cycles; source  via a parenthesizing macro (ng21 0x40c460) [legal]
   --kinds names: merge lmerge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
-  cond decl commute embed consttype constweb swap move perm keyshift.
+  cond decl commute embed dup59 consttype constweb swap move perm keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
 function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
@@ -2975,6 +2977,38 @@ KPRI['armhoist'] = 2
 ORDER.insert(ORDER.index('tail') + 1, 'arms')
 
 
+def e32_dup59(ctx):
+    """E32 dup59 (ng21 / op24, rule G98 DOUBLE-OP59): an op_59 node (the front end's value / paren node: an
+    assignment used as a value, a parenthesized float sub-expression) duplicated in place. Two consecutive op_59
+    give two 0x162 fp-pseudo nodes; c2 FUN_1073a91f -> FUN_107657b0 bypasses only the second, so the next x87 load
+    waits for the first one's 3-cycle latency (0x40c460 99.92 -> 100). Source form: `((expr))`, written as a
+    function-like macro that parenthesizes its argument (tag `// match-only DOUBLE-PAREN`) [legal: no code change
+    other than scheduling]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    for i, t in enumerate(toks):
+        if t.op != 0x59 or t.end - t.off != 1:
+            continue
+        ex = rebuild_ex(fn, {(i + 1, i + 1): bytes([0x59])})
+        ln = fn.line(i)
+        n = 2
+        k = i - 1
+        while k >= 0 and toks[k].op == 0x59:
+            n += 1
+            k -= 1
+        out.append(Edit('dup59', {'line': ln, 'tok': i, 'n': n}, 'line %d (`%s`): op_59 duplicated (%d in a row): '
+                        'one more pair of parentheses around that float sub-expression, `((expr))`' % (
+                            ln, ctx.srcline(ln), n), 'legal', ex, fn.sy))
+    return out
+
+
+KINDS['dup59'] = e32_dup59
+KIND_E['dup59'] = 'E32'
+KPRI['dup59'] = 3
+ORDER.insert(ORDER.index('embed') + 1, 'dup59')
+
+
 # ============================================================================================ unit / runner
 class UnitCtx:
     def __init__(self, d):
@@ -3580,6 +3614,7 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             # covered only by deep3-d's shape checks (notes/workers/deep3-d.md), not by this row.
             ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}),
             ('slizerdisk.cpp', '0x48c540', '10eedcce', {'E26'}),      # res1: embed (x87 operand rank), 1 run
+            ('racemanager.cpp', '0x40c460', '3c6355d9', {'E32'}),     # ng21/op24: dup59 (double op_59 fp-pseudo)
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
 
