@@ -903,10 +903,11 @@ void cRaceManager::AdjustDynamicDifficulty()
 	int sets = 0;
 	int bestPlayer = -1;
 	int count = gpRaceData->m_numPlayers;
+	sGamePlayerSlot* slot = gpRaceData->m_slots;
 	int i;
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++, slot++) {
 		sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
-		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
+		if (slot->m_unk0x0c == 1) {
 			if (record->m_unk0x60 + record->m_unk0x5c < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;

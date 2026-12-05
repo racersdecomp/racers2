@@ -123,9 +123,10 @@ static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, sFlareColorPO
 // FUNCTION: LEGORACERS2 0x477170
 int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 {
+	sFlareEntry* entry = m_entries;
 	int i;
 	for (i = 0; i < 0x100; i++) {
-		if (!m_entries[i].m_node) {
+		if (!entry[i].m_node) {
 			break;
 		}
 	}
@@ -140,7 +141,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	}
 
 	m_count++;
-	sFlareEntry* entry = &m_entries[i];
+	entry = &m_entries[i];
 	entry->m_node = node;
 	entry->m_attach = p_desc->m_attach;
 
