@@ -233,8 +233,8 @@ void cTerrain2::InitialiseObject()
 			sFileName mapName;
 			m_dir.GetFileName(&mapName, "HeightMap.tga");
 			tga.LoadFile(mapName.m_name, 1);
-			m_width = tga.m_width;
 			m_height = tga.m_height;
+			m_width = tga.m_width;
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
