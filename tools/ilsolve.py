@@ -3003,6 +3003,54 @@ def e32_dup59(ctx):
     return out
 
 
+FLT_TY = (0x45, 0x46, 0xaa)       # float / double / extended-constant type bytes after 0x86
+
+
+def _isfloat(fn, i, depth=0):
+    """True when the IL value ending at token i is a float (light postfix inference; calls are not followed)"""
+    if i < 0 or depth > 40:
+        return False
+    t = fn.toks[i]
+    b = fn.tb_(i)
+    if t.op in (0x30, 0x33, 0x2c):
+        return len(b) >= 3 and b[1] == 0x86 and b[2] in FLT_TY
+    if t.op in (0x59, 0x08, 0x02, 0x03, 0x04, 0x05):
+        return _isfloat(fn, i - 1, depth + 1)
+    return False
+
+
+def e32_add59(ctx):
+    """E32 add59 / add59v (op24): op_59 inserted after a float value that has none = a NEW pair of parentheses
+    around a float sub-expression (lab: c1 emits one op_59 per paren layer around ANY float value - expression,
+    variable, call - and none for int parens or casts). add59: after a float + - * / or negation, one op_59
+    (`(a*b)`) and two (`((a*b))`, a parenthesizing macro); add59v: after a float variable load, one op_59 (`(x)`,
+    a macro argument such as SQR(x) ((x)*(x))) [legal: parentheses only]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    for i, t in enumerate(toks[:-1]):
+        if toks[i + 1].op == 0x59 or not _isfloat(fn, i):
+            continue
+        ln = fn.line(i)
+        if t.op in (0x02, 0x03, 0x04, 0x05, 0x08):
+            for n in (1, 2):
+                ex = rebuild_ex(fn, {(i + 1, i + 1): bytes([0x59]) * n})
+                out.append(Edit('add59', {'line': ln, 'tok': i, 'n': n}, 'line %d (`%s`): %s around the float %s '
+                                'ending at IL token %d' % (ln, ctx.srcline(ln), 'parentheses' if n == 1 else
+                                'double parentheses ((..))', IL.OPN.get(t.op, '?'), i), 'legal', ex, fn.sy))
+        elif t.op == 0x30:
+            ex = rebuild_ex(fn, {(i + 1, i + 1): bytes([0x59])})
+            out.append(Edit('add59v', {'line': ln, 'tok': i}, 'line %d (`%s`): parentheses around the float variable '
+                            'read at IL token %d, `(x)`' % (ln, ctx.srcline(ln), i), 'legal', ex, fn.sy))
+    return out
+
+
+KINDS['add59'] = e32_add59
+KIND_E['add59'] = 'E32'
+KIND_E['add59v'] = 'E32'
+KPRI['add59'] = 3
+KPRI['add59v'] = 4
+ORDER.insert(ORDER.index('embed') + 1, 'add59')
 KINDS['dup59'] = e32_dup59
 KIND_E['dup59'] = 'E32'
 KPRI['dup59'] = 3

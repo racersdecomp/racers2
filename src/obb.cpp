@@ -512,7 +512,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 			}
 		}
 	}
-	scale = 1.0f / scale;
+	scale = (1.0f / (scale));     // match-only DOUBLE-PAREN: likely RECIP(x) (1.0f / (x)) (outer op_59 fp-pseudo)
 	i = *p_index;
 	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
