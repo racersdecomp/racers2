@@ -172,7 +172,7 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	if (da == 0.0f) {
 		if (d == 0.0f) {
 			hit = p;
-			hit.m_x += cur.m_x;
+			hit.m_x = p.m_x + cur.m_x;
 			hit.m_y += cur.m_y;
 			hit.m_z += cur.m_z;
 			hit *= 0.5f;
