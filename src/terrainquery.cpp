@@ -269,14 +269,22 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 				if (x < tile->m_originX || x >= tile->m_originX + m_tileW || z < tile->m_originY
 					|| z >= tile->m_originY + m_tileH) {
 					// original: the second-last tile's z range is tested with the tile WIDTH (m_tileW)
-					if (prevTile != 0 && x >= prevTile->m_originX && x < prevTile->m_originX + m_tileW
-						&& z >= prevTile->m_originY && z < prevTile->m_originY + m_tileW) {
-						sTerrainTile* t = prevTile;
-						prevTile = tile;
-						tile = t;
-						sMapGrid* m = prevMip;
-						prevMip = mip;
-						mip = m;
+					// The miss arm is written out twice (no prevTile / prevTile does not hold the point).
+					if (prevTile != 0) {
+						if (x >= prevTile->m_originX && x < prevTile->m_originX + m_tileW
+							&& z >= prevTile->m_originY && z < prevTile->m_originY + m_tileW) {
+							sTerrainTile* t = prevTile;
+							prevTile = tile;
+							tile = t;
+							sMapGrid* m = prevMip;
+							prevMip = mip;
+							mip = m;
+						}
+						else {
+							prevTile = tile;
+							prevMip = mip;
+							tile = 0;
+						}
 					}
 					else {
 						prevTile = tile;
@@ -307,19 +315,12 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 			normal->m_y = (float) pt->m_unk0x03 * 0.007874016f;
 			normal->m_z = (float) pt->m_unk0x04 * 0.007874016f;
 
-			// match-only: `flag++` is written in both arms (cross-jumped after register allocation), which
-			// takes flag and the constant 4 out of the loop tail block's priority weight: z drops below mip
-			// and the global registers come out as the original's (mip edi, z ebx). The original adds to
-			// vert before flag, so this is not its source form (notes/workers/rpw1.md).
 			if (vert->m_unk0x00.m_y > maxY) {
 				maxY = vert->m_unk0x00.m_y;
-				flag++;
-			}
-			else {
-				flag++;
 			}
 
 			vert++;
+			flag++;
 		}
 	}
 
