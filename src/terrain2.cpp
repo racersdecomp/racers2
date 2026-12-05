@@ -871,11 +871,11 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
 	short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
-	int rowPairs = rows >> 1;
 	int written = 0;
+	int rowPairs = rows >> 1;
 	short* p = indices;
 	a = 0;
-	b = cols;
+	sy = cols;
 	while (rowPairs > 0) {
 		if (cols > 0) {
 			written += cols * 2;
@@ -883,8 +883,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 			do {
 				*p++ = (short) a;
 				a++;
-				*p++ = (short) b;
-				b++;
+				*p++ = (short) sy;
+				sy++;
 				n--;
 			} while (n != 0);
 		}
@@ -892,14 +892,14 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		*p = p[-1];
 		p++;
 		written++;
-		b = (b - 1) & 0xffff;
-		a = (cols + b) & 0xffff;
+		sy = (sy - 1) & 0xffff;
+		a = (cols + sy) & 0xffff;
 		if (cols > 0) {
 			written += cols * 2;
 			int n = cols;
 			do {
-				*p++ = (short) b;
-				b--;
+				*p++ = (short) sy;
+				sy--;
 				*p++ = (short) a;
 				a--;
 				n--;
@@ -913,7 +913,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		a = (a + 1) & 0xffff;
-		b = (cols + a) & 0xffff;
+		sy = (cols + a) & 0xffff;
 		rowPairs--;
 	}
 
