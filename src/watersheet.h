@@ -77,7 +77,7 @@ public:
 	virtual int UpdateObject(float p_time);         // VTable0x18: 0x4f78b0 
 	virtual void ShutDownObject();                  // 0x4f75c0
 	virtual void Render();                 // 0x4f8050
-	virtual void VTable0x34(int p_a);             // 0x4f81d0
+	virtual void RenderDirectly(int p_a);             // VTable0x34: 0x4f81d0
 
 	void Drop();                                                       // stub
 	// One wave step of one cell. Inline: expanded at the first five sites of VTable0x18, called at the rest.

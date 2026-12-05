@@ -437,7 +437,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 void cWaterCourse::Render()
 {
 	if (m_desc.m_material.m_unk0x48 == 0) {
-		VTable0x34(0);
+		RenderDirectly(0);
 		return;
 	}
 
@@ -467,7 +467,7 @@ static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsi
 }
 
 // FUNCTION: LEGORACERS2 0x501270
-void cWaterCourse::VTable0x34(int p_unused)
+void cWaterCourse::RenderDirectly(int p_unused)
 {
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;

@@ -96,7 +96,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: slot 6 (0x4ce6c0): update
 	void ShutDownObject();           // slot 7 (0x4ce5f0): release the particles and textures
 	void Render();           // slot 12 (0x4cfc00): queue for drawing
-	void VTable0x34(int p_a);      // slot 13 (0x4cfcf0): draw the particles
+	void RenderDirectly(int p_a);      // VTable0x34: slot 13 (0x4cfcf0): draw the particles
 
 	void FreeParticles();
 	void FindWaterfallEdges(int p_unused);
@@ -168,7 +168,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: slot 6 (0x4d0480): update
 	void ShutDownObject();           // slot 7 (0x4d0400)
 	void Render();           // slot 12 (0x4d0890): queue for drawing
-	void VTable0x34(int p_a);      // slot 13 (0x4d0940): draw the particles
+	void RenderDirectly(int p_a);      // VTable0x34: slot 13 (0x4d0940): draw the particles
 
 	void AttachToObject(cUnk0x54* p_object, const Vector* p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();

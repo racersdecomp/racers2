@@ -780,7 +780,7 @@ void cWaterFall::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4cfcf0
-void cWaterFall::VTable0x34(int p_a)
+void cWaterFall::RenderDirectly(int p_a)
 {
 	g_renderer->VTable0x124(5);
 	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
@@ -1067,7 +1067,7 @@ void cSteamPoint::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4d0940
-void cSteamPoint::VTable0x34(int p_a)
+void cSteamPoint::RenderDirectly(int p_a)
 {
 	g_renderer->VTable0x124(5);
 	g_renderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);

@@ -221,7 +221,7 @@ public:
 	virtual int UpdateObject(float p_time);  // VTable0x18: 0x4fda30
 	virtual void ShutDownObject();           // 0x4fdc10
 	virtual void Render();           // 0x4fdb20
-	virtual void VTable0x34(int p_a);      // 0x4fdbd0
+	virtual void RenderDirectly(int p_a);      // VTable0x34: 0x4fdbd0
 
 	cLightningThread m_unk0x058[4];   // 0x058
 	sLightningDesc m_desc;          // 0x2038

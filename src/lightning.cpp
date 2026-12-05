@@ -539,7 +539,7 @@ void cLightning::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4fdbd0
-void cLightning::VTable0x34(int p_a)
+void cLightning::RenderDirectly(int p_a)
 {
 	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
 	renderer->VTable0x34();

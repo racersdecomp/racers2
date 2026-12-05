@@ -215,7 +215,7 @@ void cSea::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4fe480
-void cSea::VTable0x34(int p_a)
+void cSea::RenderDirectly(int p_a)
 {
 	cTerrain2* terrain = m_unk0x248;
 	sTerrainFreed* shell = terrain->m_unk0x4a84;
