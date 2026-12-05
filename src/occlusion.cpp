@@ -828,9 +828,6 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 		}
 		else {
 			int count = m_visibleCount;
-			if (count <= 0) {
-				goto done; // match-only: the original's empty-list exit shares the final return block
-			}
 			value = 0;
 			int level = i;
 			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
@@ -847,7 +844,6 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 		}
 		return value | state;
 	}
-done:
 	return state;
 }
 

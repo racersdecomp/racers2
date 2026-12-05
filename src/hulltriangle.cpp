@@ -720,7 +720,10 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
-			FUN_inline_SetTriangle(rec, this);
+			// Flags written here, not through FUN_inline_SetTriangle: the inline's call boundary keeps the
+			// m_unk0x0c/m_unk0x18 copies in source order (xr68).
+			((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
+			((sContactTri*) &rec->m_unk0x4a)->m_index = this - pTrianglesArray;
 			rec->m_unk0x18 = rec->m_unk0x0c;
 			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
@@ -767,7 +770,10 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 			sHullVertex tmp;
 			float cry = cr.m_y;
-			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom);
+			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom;
+			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
+			float* pt = &t;
+			tmp.FUN_0050c9b0(vb, va, *pt);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}
