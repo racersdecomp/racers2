@@ -720,7 +720,10 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
-			FUN_inline_SetTriangle(rec, this);
+			// Flags written here, not through FUN_inline_SetTriangle: the inline's call boundary keeps the
+			// m_unk0x0c/m_unk0x18 copies in source order (xr68).
+			((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
+			((sContactTri*) &rec->m_unk0x4a)->m_index = this - pTrianglesArray;
 			rec->m_unk0x18 = rec->m_unk0x0c;
 			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
