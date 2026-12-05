@@ -89,6 +89,8 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 	Vector* v0;
 	Vector* v1;
 	Vector* v2;
+	int n;
+	int t;
 
 	g_renderer->InitialiseProjectedShadows();
 	if (m_shadow == 0) {
@@ -138,7 +140,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 					if (vb->VTable0x04(0, vcount, 0, 0) == 1) {
 						vb->VTable0x4c(0);
 						if (vcount > 0) {
-							for (int n = 0; n < vcount; n++) {
+							for (n = 0; n < vcount; n++) {
 								vectors[numVerts] = *vb->VTable0x58();
 								numVerts++;
 								vb->VTable0x50();
@@ -151,7 +153,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 					int locked = ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0);
 					if (locked == 1) {
 						if (numTris > 0) {
-							for (int t = 0; t < numTris; t++) {
+							for (t = 0; t < numTris; t++) {
 								sShadowFace* face = &faces[numFaces];
 								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
 								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
