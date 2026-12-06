@@ -280,21 +280,13 @@ static inline void FUN_inline_MbAddScaled(Vector& p_d, const Vector& p_v, float 
 }
 
 // A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
-struct sMbStepQuat : public Quaternion {
-	sMbStepQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-	sMbStepQuat& operator*=(float p_s)
-	{
-		m_x *= p_s;
-		m_y *= p_s;
-		m_z *= p_s;
-		m_w *= p_s;
-		return *this;
-	}
-};
+static inline void FUN_inline_QuatScale(Quaternion& p_q, float p_s)
+{
+	p_q.m_x *= p_s;
+	p_q.m_y *= p_s;
+	p_q.m_z *= p_s;
+	p_q.m_w *= p_s;
+}
 
 // FUNCTION: LEGORACERS2 0x4a67b0
 int cMobilePhysics::StandardUpdatePhysics()
@@ -316,20 +308,20 @@ int cMobilePhysics::StandardUpdatePhysics()
 	FUN_inline_MbAddScaled(m_unk0xa8, m_unk0xfc, g_unk0x5790d4);
 	FUN_inline_MbAddScaled(m_unk0xb4, m_unk0x108, g_unk0x5790d4);
 
-	sMbStepQuat spinQuat(m_unk0xcc, 0.0f);
+	Quaternion spinQuat(m_unk0xcc, 0.0f);
 	spinQuat.FUN_004a5500(m_rot);
 	float half = g_unk0x5790d4 * 0.5f;
-	spinQuat *= half;
+	FUN_inline_QuatScale(spinQuat, half);
 
 	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
 	FUN_inline_MbAddScaled(m_pos, m_unk0xfc, halfSq * m_unk0x124);
 
 	Vector torque = m_unk0x108;
 	torque.FUN_004a4e00(m_unk0xd8);
-	sMbStepQuat torqueQuat(torque, 0.0f);
+	Quaternion torqueQuat(torque, 0.0f);
 	torqueQuat.FUN_004a5500(m_rot);
 	halfSq = halfSq * 0.5f;
-	torqueQuat *= halfSq;
+	FUN_inline_QuatScale(torqueQuat, halfSq);
 
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);

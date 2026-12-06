@@ -609,7 +609,9 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		Vector ref;
 		if (m_unk0x2ec.m_x == 0.0f && m_unk0x2ec.m_z == 0.0f) {
 			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-			ref = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			ref.m_x = FUN_inline_MGet(matrix, 0, 2);
+			ref.m_y = FUN_inline_MGet(matrix, 1, 2);
+			ref.m_z = FUN_inline_MGet(matrix, 2, 2);
 		}
 		else {
 			ref = m_unk0x2ec;
@@ -686,8 +688,8 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			cross.Normalise();
 		}
 		float lat = (axis.m_z * cross.m_z + axis.m_x * cross.m_x) + axis.m_y * cross.m_y;
-		float right1c = node->m_unk0x1c;
 		float right18 = node->m_unk0x18;
+		float right1c = node->m_unk0x1c;
 		float absLat;
 		if (lat >= 0.0f) {
 			absLat = lat;
@@ -733,10 +735,10 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_unk0x2c0 += p_time;
 		}
 		else {
-			m_unk0x2c0 = 0.0f;
 			m_unk0x5c.SetBit1(0);
 			m_unk0x5c.SetBit0(1);
 			m_unk0x5c.SetBit2(0);
+			m_unk0x2c0 = 0.0f;
 		}
 		if (lat > 0.5f) {
 			m_unk0x2e0 = 0.0f;
@@ -762,14 +764,14 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 				m_unk0x2e0 = 0.0f;
 			}
 			if (high < m_unk0x2cc) {
-				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
+				m_unk0x5c.SetBit1(1);
 			}
 			else if (low < m_unk0x2cc) {
-				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+				m_unk0x5c.SetBit0(0);
 			}
 		}
 		if (FUN_inline_IsCar(m_unk0x58) && low < m_unk0x2cc && AT(float, m_unk0x58, 0x260) > 4.0f) {
-			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+			m_unk0x5c.SetBit0(0);
 		}
 		if ((m_unk0x5c.m_flags & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
 			m_unk0x5c.SetBit0(0);

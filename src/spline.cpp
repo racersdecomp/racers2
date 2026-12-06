@@ -176,22 +176,8 @@ short g_unk0x67b7c4; // arrow texture
 // GLOBAL: LEGORACERS2 0x67b710
 cCubicSpline g_splineBasis(3, 1.2f);
 
-struct sSplineIdentity : public Quaternion {
-	sSplineIdentity()
-	{
-		Vector zero;
-		zero.m_x = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_z = 0.0f;
-		m_x = zero.m_x;
-		m_y = zero.m_y;
-		m_z = zero.m_z;
-		m_w = 1.0f;
-	}
-};
-
 // GLOBAL: LEGORACERS2 0x67b700
-sSplineIdentity g_splineIdentity;
+Quaternion g_splineIdentity = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 
 // GLOBAL: LEGORACERS2 0x67b7c8
 sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");

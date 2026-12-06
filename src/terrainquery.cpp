@@ -217,6 +217,8 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	}
 
 	float ny0 = n.m_y; // b329: the plane height dot reads its own copy of n.m_y (IL target deep11)
+	// match-only: NAMED-PRODUCT the first product is a named local so its temp is numbered before the pos dot (X16/X17)
+	float nyProd = ny0 * verts[0].m_y;
 	*p_a = pos;
 	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
 	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
@@ -225,7 +227,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	*(int*) &zero = 0;
 	*p_a += Vector(
 		zero,
-		((FMUL(ny0, verts[0].m_y) + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: macro guess (FMUL on first mul; full DOT3 drops 97.70 -> 96.89)
+		((nyProd + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: macro guess (FMUL on first mul; full DOT3 drops 97.70 -> 96.89)
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
 			/ (float) ny,
 		zero
