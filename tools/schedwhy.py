@@ -1042,6 +1042,9 @@ def copy_chain(w, target, t):
         if es:
             cands.append((key, es))
     tries = ([cands] + [[c] for c in cands]) if len(cands) > 1 else [cands]
+    # (sx1) a 12-byte copy may carry the mark on its first load only (0x401cb0: x -> y chained, z free; 0x470190 first
+    # two): also try each group's chain PREFIXES (first k edges) alone
+    tries += [[(key, es[:k])] for key, es in cands for k in range(1, len(es))]
     for tr in tries:
         es = [e for _, e_ in tr for e in e_]
         if not es:
@@ -1585,6 +1588,9 @@ def explain(w, target, cl_nodes, t, verbose=False):
         return verdict, text + (' [ALSO %s: %s]' % r if r else ' [ALSO: no pseudo / operand-order what-if]') + \
             (' [height hint: %s]' % '; '.join(hh[:6]) if hh else '')
     if verdict == 'EDGE-ORIG':
+        r = copy_chain(w, target, t)        # (sx1) a load -> load latency-2 edge in one copy = Q24 (0x401cb0)
+        if r:
+            return r[0], r[1] + ' [EDGE-ORIG symptom: ' + text + ']'
         r = more_whatifs(w, target, t)
         if r and r[0] != 'ARTEFACT':
             return r[0], r[1] + ' [EDGE-ORIG symptom: ' + text + ']'

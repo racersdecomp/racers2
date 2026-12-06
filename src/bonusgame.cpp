@@ -451,24 +451,15 @@ void cBonusGameManager::DropAllPickups()
 		do {
 			cBonusPickup* pickup = *pickups;
 			if (pickup->m_unk0x180 == 2) {
-				Vector* pos = m_unk0xe0->VTable0x54();
-				Vector spawn;
+				Vector spawn = *m_unk0xe0->VTable0x54();
 				Vector up;
-				spawn.m_x = pos->m_x;
-				spawn.m_y = pos->m_y;
-				spawn.m_z = pos->m_z;
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
 				Matrix m;
 				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);
-				float sx = spawn.m_x;
-				spawn.m_x = sx + up.m_x;
-				float sy = spawn.m_y;
-				spawn.m_y = sy + up.m_y;
-				float sz = spawn.m_z;
-				spawn.m_z = sz + up.m_z;
+				spawn += up;
 				pickup->SetPos(&spawn);
 
 				Vector velocity;
