@@ -12,19 +12,6 @@ struct sSurface;
 
 // Description passed to the constructor of cMobilePhysics (0x4a6070).
 // SIZE 0x38
-struct sUnk0x535398Desc {
-	sUnk0x535398Desc() {}
-	sUnk0x535398Desc(const sPlacementDesc& p_placement, float p_a, const Vector& p_b)
-	{
-		m_placement = p_placement;
-		m_unk0x28 = p_a;
-		m_unk0x2c = p_b;
-	}
-
-	sPlacementDesc m_placement; // 0x00
-	float m_unk0x28;            // 0x28
-	Vector m_unk0x2c;            // 0x2c
-};
 
 // Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
 // constructor inlines cUnk0x54's (stores 0x531c3c, then 0x535398), and the derived vtables keep
@@ -37,7 +24,7 @@ struct sUnk0x535398Desc {
 // VTABLE: LEGORACERS2 0x535398
 class cMobilePhysics : public cUnk0x54 {
 public:
-	cMobilePhysics(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
+	cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc); // 0x4a6070
 
 	// 0x14 - 0x24: inline, defined after the class (0x42f2b0 - 0x42f350)
 	virtual Vector* GetPos();
@@ -108,7 +95,7 @@ public:
 
 	Vector m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	Quaternion m_unk0x68;                    // 0x68 rotation stored by VTable0x40
-	sUnk0x535398Desc* m_unk0x78;        // 0x78 the description
+	sInitMobilePhysics* m_unk0x78;        // 0x78 the description
 	Vector m_unk0x7c;                    // 0x7c position relative to the parent
 	Quaternion m_unk0x88;                    // 0x88 rotation relative to the parent
 	int m_unk0x98;                      // 0x98 previous parent id

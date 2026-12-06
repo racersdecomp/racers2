@@ -12,13 +12,6 @@
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
 
-// The rotation speed of a wheel. (Kept out of legowheel.h: that header's declaration count is tie-sensitive for
-// mech.cpp 0x446790 and gameflow.cpp 0x428650, G10.) // match-only placement
-inline float FUN_inline_WheelSlip(cLegoWheel* p_wheel)
-{
-	return p_wheel->m_unk0x260;
-}
-
 inline void sLegoCarParams::DoWheelie(float p_time) { ((cLegoNormalRacer*) this)->DoWheelie(p_time); }
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,
@@ -106,26 +99,16 @@ inline float FUN_inline_AbsBits(float p_value)
 
 
 // SIZE 0x38
-struct sLcWheelBody {
-	sLcWheelBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-		: m_placement(p_placement), m_mass(p_mass), m_scale(p_scale)
-	{
-	}
-
-	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
-	float m_mass;               // 0x28 (0x5c)
-	Vector m_scale;              // 0x2c (0x60)
-};
 
 // SIZE 0xf0
 struct sLcWheelHead {
-	sLcWheelHead(const sObjectDescHeader& p_head, const sLcWheelBody& p_body, const sFileName& p_model)
+	sLcWheelHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
 		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
 	{
 	}
 
 	sObjectDescHeader m_head;   // 0x00
-	sLcWheelBody m_body;        // 0x34
+	sInitMobilePhysics m_body;        // 0x34
 	sFileName m_model;          // 0x6c
 	unsigned int m_mobileFlags; // 0xec
 };
@@ -235,8 +218,8 @@ void cLegoCar::InitialiseObject()
 	int created = 0;
 	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sLcWheelBody(sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
-					 Vector(1.0f, 1.0f, 1.0f)),
+		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
+					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if ((m_flags & 0x800000) == 0) {
@@ -749,36 +732,27 @@ int cLegoCar::UpdateObject(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	// match-only: the length through its own float local (the copy shifts the frame and register rounds, 99.01 -> 99.41).
-	float len = (float) sqrt(((Vector*) ((char*) this + 0x118))->FUN_inline_LengthSq());
-	float speed = len;
+	float speed = (float) sqrt(m_unk0xc0.FUN_inline_LengthSq());
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_unk0x190;
-	m_unk0x190 = (FCAST((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;     // match-only DOUBLE-PAREN: macro guess (FCAST around the scaled steer factor)
+	m_unk0x190 = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_steer * 0.007874016f;
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}
 	float oldSpeed = m_unk0x18c;
-	// match-only: oldForward read at the end of each arm (one read after the if/else gives other const-0/const-1 ranges, 88.54 -> 99.01).
-	float oldForward;
 	if ((m_unk0x1ac & 2) == 2) {
 		m_unk0x18c = 0.0f;
-		oldForward = FUN_inline_At<float>(this, 0x1f4);
 	}
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
 		m_unk0x1a0 = limit;
 		// The original rounds (forward + 1) * limit into f13 (same slot) before the product with f12.
-		f13 = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
-		// match-only: the two products as their own locals keep the -0.1 constant (one expression is folded to a subtraction).
-		float fwd = (float) ((input.m_bits >> 2) & 1) * 0.1f;
-		float back = (float) (input.m_bits & 1) * -0.1f;
-		float f3 = fwd + back;
+		f13 = (m_unk0x1f4 + 1.0f) * limit;
+		float f3 = (float) ((input.m_bits >> 2) & 1) * 0.1f - (float) (input.m_bits & 1) * 0.1f;
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
-		float grip = m_unk0x1a4; // match-only: the original loads it before f12
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
 		if (f1 != 0.0f) {
 			f12 = (f1 + f1) + f12;
@@ -788,7 +762,7 @@ int cLegoCar::UpdateObject(float p_time)
 			m_unk0x214 &= 0xfffffffb;
 		}
 		f13 = f12 * f13;
-		float w = ((grip * f12) * f3) * f13;
+		float w = m_unk0x1a4 * f12 * f3 * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
 		}
@@ -806,11 +780,11 @@ int cLegoCar::UpdateObject(float p_time)
 		if (f1 > 0.0f && m_unk0x18c != 0.0f) {
 			m_unk0x1bc->DoWheelie(p_time);
 		}
-		oldForward = FUN_inline_At<float>(this, 0x1f4);
 	}
-	FUN_inline_At<float>(this, 0x1f4) = FUN_inline_At<float>(this, 0x1f4) - g_unk0x531580 * p_time;
-	if (FUN_inline_At<float>(this, 0x1f4) < 0.0f) {
-		FUN_inline_At<float>(this, 0x1f4) = 0.0f;
+	float oldForward = m_unk0x1f4;
+	m_unk0x1f4 = m_unk0x1f4 - g_unk0x531580 * p_time;
+	if (m_unk0x1f4 < 0.0f) {
+		m_unk0x1f4 = 0.0f;
 	}
 	float f2 = 1.0f;
 	if (speed < 28.0f) {
@@ -836,7 +810,7 @@ int cLegoCar::UpdateObject(float p_time)
 	if (m_unk0x190 != oldSteer) {
 		changed = 1;
 	}
-	if (oldForward != FUN_inline_At<float>(this, 0x1f4)) {
+	if (oldForward != m_unk0x1f4) {
 		changed = 1;
 	}
 	SendThatCarToTheFudgeFactory();
@@ -897,10 +871,10 @@ int cLegoCar::VTable0x24()
 	sLegoCarParams* params = m_unk0x1bc;
 	FUN_inline_At<sLegoCarScale>(params, 0xe4).FUN_inline_Reset();
 	params = m_unk0x1bc;
-	Vector* velocity = (Vector*) ((char*) this + 0x100);
-	Vector* angular = (Vector*) ((char*) this + 0x10c);
-	Vector* force = (Vector*) ((char*) this + 0x154);
-	Vector* torque = (Vector*) ((char*) this + 0x160);
+	Vector* velocity = &m_unk0xa8;
+	Vector* angular = &m_unk0xb4;
+	Vector* force = &m_unk0xfc;
+	Vector* torque = &m_unk0x108;
 	if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
 		float normalShare = FUN_inline_At<float>(params, 0xfc);
 		Vector sum;
@@ -964,14 +938,14 @@ int cLegoCar::VTable0x20()
 	unsigned int& flags = m_unk0x1ac;
 	float throttle = m_unk0x18c;
 	flags &= ~8;
-	Vector* vel = (Vector*) ((char*) this + 0x118);
+	Vector* vel = &m_unk0xc0;
 	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
-		*(Vector*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
-		*(Vector*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
-		*(Vector*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
-		*(Vector*) ((char*) this + 0x10c) = FUN_inline_Vec3(0, 0, 0);
-		*(Vector*) ((char*) this + 0x124) = FUN_inline_Vec3(0, 0, 0);
+		m_unk0xa8 = FUN_inline_Vec3(0, 0, 0);
+		m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
+		m_unk0x108 = FUN_inline_Vec3(0, 0, 0);
+		m_unk0xb4 = FUN_inline_Vec3(0, 0, 0);
+		m_unk0xcc = FUN_inline_Vec3(0, 0, 0);
 		flags |= 8;
 	}
 	return cGeneralMobile::VTable0x20();
@@ -980,23 +954,22 @@ int cLegoCar::VTable0x20()
 // The description of a "cLegoCar" is built by 0x443360 in five function-local statics, each with an (empty)
 // destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
+// The placement static is a PS2 sInitAtomPhysics (sPlacementDesc, stubs.h) built by its own constructor.
+// original: PC atexit stubs in 0x443690 - 0x4436d0 for it and s_body (an sInitMobilePhysics); PS2 types have no
+// dtor (the derived types only add one).
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
+	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
+		: sPlacementDesc(p_pos, p_rot, p_coF, p_coR, p_surfaceIndex)
 	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		*(int*) &m_unk0x24 = p_c;
 	}
 	~sLcCarPlacement() {}
 };
 
 // SIZE 0x38
-struct sLcCarBody : public sLcWheelBody {
-	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-		: sLcWheelBody(p_placement, p_mass, p_scale)
+struct sLcCarBody : public sInitMobilePhysics {
+	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
+		: sInitMobilePhysics(p_placement, p_mass, p_unitInvIBody)
 	{
 	}
 	~sLcCarBody() {}
@@ -1060,7 +1033,7 @@ struct sLcCarFullDesc {
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos)
 {
 	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static sLcCarBody s_body(s_placement, 1000.0f, Vector(0.001f, 0.001f, 0.001f));
+	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
@@ -1091,14 +1064,14 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x443790
 void cLegoCar::SpeedBoost(float p_boost)
 {
-	p_boost = (g_unk0x531584 * p_boost) * *(float*) ((char*) this + 0x178);
+	p_boost = (g_unk0x531584 * p_boost) * m_unk0x120;
 	Matrix mat = *FUN_inline_BodyOf(this)->GetMatrix();
 	Vector dir;
 	dir.m_x = mat.FUN_inline_Get(2);
 	dir.m_y = mat.FUN_inline_Get(5);
 	dir.m_z = mat.FUN_inline_Get(8);
 	dir *= p_boost;
-	*(Vector*) ((char*) this + 0x100) += dir;
+	m_unk0xa8 += dir;
 }
 
 // FUNCTION: LEGORACERS2 0x443830
@@ -1208,14 +1181,6 @@ int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 }
 
 
-// Length from three by-value components: the original loads the last two onto the FPU as copies,
-// uses the first from memory and pops the copies after the root (b16 length idiom).
-// match-only: the double parameters reproduce those copies; the real signature is unknown.
-inline float FUN_inline_CarLen3(float p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
 // FUNCTION: LEGORACERS2 0x443cd0
 void cLegoCar::SendThatCarToTheFudgeFactory()
 {
@@ -1312,12 +1277,10 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		// match-only: double locals and the dot written twice (a clamp macro in the original?) keep the
-		// three matrix values on the FPU as copies, popped after the sum (b16 idiom, b13 double locals).
-		double mx = m->m_m[0][1];
-		double my = m->m_m[1][1];
-		double mz = m->m_m[2][1];
-		float d = (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx) < 0.0f ? 0.0f : (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx);
+		float d = (up.m_z * m->m_m[2][1] + up.m_y * m->m_m[1][1]) + up.m_x * m->m_m[0][1];
+		if (d < 0.0f) {
+			d = 0.0f;
+		}
 		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
@@ -1328,19 +1291,15 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		Vector* v = (Vector*) ((char*) this + 0x118);
-		if ((fwd.m_z * v->m_z + fwd.m_y * v->m_y) + fwd.m_x * v->m_x < 0.3f) {
+		if ((fwd.m_z * m_unk0xc0.m_z + fwd.m_y * m_unk0xc0.m_y) + fwd.m_x * m_unk0xc0.m_x < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		float len = FUN_inline_CarLen3(sum.m_x, sum.m_z, sum.m_y);
+		float len = (float) sqrt(sum.FUN_inline_LengthSqXzy());
 		if (len < 0.01f) {
 			return;
 		}
-		double inv; // match-only: double keeps the factor on the FPU, popped after z (FP-A1 embed below)
-		sum.m_x *= (inv = 1.0f / len);
-		sum.m_y *= inv;
-		sum.m_z *= inv;
+		sum /= len;
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
@@ -1358,7 +1317,7 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float speed = FUN_inline_AbsBits(FUN_inline_WheelSlip(*wheel));
+		float speed = FUN_inline_AbsBits((*wheel)->m_unk0x260);
 		if (speed < 12.0f) {
 			speed = 12.0f;
 		}
@@ -1651,19 +1610,6 @@ void cLegoCar::DamageChassis(float p_value)
 // GLOBAL: LEGORACERS2 0x5315a0
 const float g_unk0x5315a0 = 20.0f;
 
-// The same length idiom summing y and z first (0x444a00).
-// match-only: the double parameters reproduce the FPU copies; the real signature is unknown.
-inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
-{
-	float r = (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
-	return r;
-}
-
-static inline float FUN_inline_CarLenV(const Vector& p_v)
-{
-	return FUN_inline_CarLen3Yzx(p_v.m_x, p_v.m_y, p_v.m_z);
-}
-
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::Body0x3c(int p_a, int p_b)
 {
@@ -1691,15 +1637,9 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	float ratio = 1.0f;
 	if (other->VTable0x00(0) != 0) {
-		// match-only: 1-float struct copy forces integer mov [esp+0x2c] (dead p_a slot) instead of x87 residency (FX-R1)
-		struct sMassCopy {
-			float m_v;
-		};
-		sMassCopy otherMass = *(sMassCopy*) ((char*) other + 0x120);
-		float sum = m_unk0x120;
-		sum += otherMass.m_v;
+		float sum = m_unk0x120 + other->m_unk0x120;
 		if (sum > 0.1f) {
-			ratio = otherMass.m_v / sum;
+			ratio = other->m_unk0x120 / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
@@ -1711,13 +1651,10 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
-		float len = FUN_inline_CarLenV(vel);
+		float len = (float) sqrt((vel.m_y * vel.m_y + vel.m_z * vel.m_z) + vel.m_x * vel.m_x);
 		if (len >= 0.001f) {
 			normal.Normalise();
-			float inv;
-			vel.m_x *= (inv = 1.0f / len);
-			vel.m_y *= inv;
-			vel.m_z *= inv;
+			vel /= len;
 			float vx = vel.m_x;
 			float value = ((normal.m_z * vel.m_z + normal.m_y * vel.m_y) + vx * normal.m_x) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
@@ -2165,7 +2102,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	float impact = -contact->m_unk0x30.FUN_inline_Dot(contact->m_normal);
 	FUN_inline_At<float>(this, 0x2c8) = impact + FUN_inline_At<float>(this, 0x2c8);
 	if (other->VTable0x00(0) != 0) {
-		float otherMass = *(float*) ((char*) other + 0x120);
+		float otherMass = other->m_unk0x120;
 		float myMass = m_unk0x120;
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
@@ -2179,12 +2116,9 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	rec.m_colour[2] = 0;
 	rec.m_colour[3] = 0;
 	rec.m_amount = 0;
-	// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
-	// (uninitialised) word, as in the original (b76, minifig.cpp 0x451640).
-	sLegoCarImpact* record = &rec;
-	record->m_flags.m_bit0 = 0;
-	record->m_flags.m_bit1 = 1;
-	record->m_flags.m_unk2 = 0;
+	rec.m_flags.m_bit0 = 0;
+	rec.m_flags.m_bit1 = 1;
+	rec.m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
 	if (rec.m_amount > 0) {
 		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;

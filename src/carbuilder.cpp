@@ -20,16 +20,6 @@ static const float c_pi = 3.1415927f;
 // match-only: the wheel description's last placement field is stored as an INT zero. c2 gives an int 0 store the
 // register that holds 0 (`mov [esp+0x54], ebp`) but emits a float 0.0f store as an immediate (res1, rule CR1);
 // sPlacementDesc::m_unk0x24 stays float for its float readers elsewhere.
-struct sPlacementDescCi : public sPlacementDesc {
-	sPlacementDescCi(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		*(int*) &m_unk0x24 = p_c;
-	}
-};
 inline int cCarBuilderChassis::GetChassisIndexFromChassisName(sFileName* p_name) { return ((cCarBuilderManager*) this)->GetChassisIndexFromChassisName((const char*) p_name); }
 
 // 0x401000 / 0x401010: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
@@ -184,7 +174,7 @@ void cBrickManager::InitialiseObject()
 	} while (n != 0);
 
 	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDescCi(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
+		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
 		for (int corner = 0; corner < 4; corner++) {

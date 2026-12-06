@@ -18,7 +18,8 @@ public:
 };
 
 extern sObjectDescHeader g_unk0x67a418;
-struct sDescPlacement; // descinit.h (an sPlacementDesc)
-extern sDescPlacement g_unk0x67a450;
+struct sInitAtomPhysics; // stubs.h
+typedef sInitAtomPhysics sPlacementDesc;
+extern sPlacementDesc g_unk0x67a450;
 
 #endif // PATCH_H
