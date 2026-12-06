@@ -546,6 +546,12 @@ void cControllerConfig::End()
 	cMenuItem::End();
 }
 
+// Two mappings are the same binding when both the input and its kind agree.
+static inline int SamePair(const sCtlPair& p_a, const sCtlPair& p_b)
+{
+	return p_a.m_value == p_b.m_value && p_a.m_kind == p_b.m_kind;
+}
+
 // FUNCTION: LEGORACERS2 0x415ae0
 int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 {
@@ -659,17 +665,13 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 			for (; row < 0xb; row++) {
 				if (row != m_editing) {
-					// xr33: slot computed by one condition before the array select (90.40); the fx49
-					// `row - 2` default + `+= 2` arm (88.73) made c2 strength-reduce row - 2 as its own IV
+					// ho34: an UNSIGNED slot index (a signed one with two `row - 2` defs becomes its own SR IV, LS21)
 					sCtlPair* other;
-					int other_slot = row;
-					if (type != tKeyboard || row >= 2) {
-						other_slot = row - 2;
-					}
-
+					unsigned int other_slot = row - 2;
 					if (type == tKeyboard) {
-						if (row < 2) {
+						if ((int) other_slot < 0) {
 							other = m_config.m_pairs0;
+							other_slot = row;
 						}
 						else {
 							other = m_config.m_pairs1;
@@ -679,9 +681,9 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 						other = m_config.m_pairs2;
 					}
 
-					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
+					if (SamePair(other[other_slot], replacement)) {
 						other[other_slot] = old;
-						const wchar_t* oldName = GetUnicodeStringFromMapping(m_config.m_mode, &old);
+						const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
 						if (oldName != 0) {
 							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
 						}
@@ -692,7 +694,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 
 			base[slot] = replacement;
-			const wchar_t* newName = GetUnicodeStringFromMapping(m_config.m_mode, &replacement);
+			const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
 			if (newName != 0) {
 				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
 			}
