@@ -941,7 +941,8 @@ void cDisplay::CheckNVidia()
 	D3DADAPTER_IDENTIFIER8 ids[3];
 
 	m_nvidia = 0;
-	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && ids[1].VendorId == 0x10de) {
+	// match-only VOLATILE-LOAD-CMP: the original reads VendorId into a register before the compare (LOAD-THEN-CMP)
+	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && *(volatile DWORD*) &ids[1].VendorId == 0x10de) {
 		switch (ids[1].DeviceId) {
 		case 0x20:
 		case 0x28:
