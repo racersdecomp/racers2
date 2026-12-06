@@ -154,21 +154,39 @@ void cEffectDustPuffs::RenderDirectly(int p_a)
 	FUN_inline_EffectView()->VTable0x124(6);
 }
 
+// POD 4-byte colour (PS2 cBGRA): passing by value into the inline setters binds a struct temp
+// without triggering sColorBGRA's user copy constructor, matching the original's register sequence.
+struct sDustColorBGRA {
+	unsigned char m_b;
+	unsigned char m_g;
+	unsigned char m_r;
+	unsigned char m_a;
+};
+
+static inline void FUN_inline_SetDustColor(cParticle* p_node, sDustColorBGRA p_color)
+{
+	*(sDustColorBGRA*) &p_node->m_unk0x1c = p_color;
+}
+
+static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, sDustColorBGRA p_color)
+{
+	*(sDustColorBGRA*) &p_node->m_unk0x0c = p_color;
+}
+
 // FUNCTION: LEGORACERS2 0x470ad0
 void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
-			node->m_unk0x1c = *p_color;
-			node->m_unk0x0c = *p_color;
-			node->m_unk0x3c = p_size;
+			FUN_inline_SetDustColor(node, *(const sDustColorBGRA*) p_color);
+			FUN_inline_SetDustBaseColor(node, *(const sDustColorBGRA*) p_color);
+			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_unk0x34 = 0.25f;
 			node->m_unk0x10 = *p_pos;
 			node->m_unk0x4c = 0;
 			node->m_unk0x48 = 2;
 			node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-			node->m_unk0x38 = p_size;
 		}
 	}
 }

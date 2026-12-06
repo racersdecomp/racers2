@@ -490,11 +490,11 @@ void cWeaponsManager::DeActivateAllWeapons()
 	}
 }
 
-// Appends p_size bytes of indices at the index buffer's write cursor (same helper shape as aitrack / spline).
-static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
+// Appends p_count 16-bit indices at the index buffer's write cursor.
+static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const void* p_src, int p_count)
 {
-	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_size);
-	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_count * 2);
+	p_ib->m_unk0x14 += p_count;
 }
 
 // match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
@@ -566,17 +566,16 @@ void cWeaponPickupBandRenderer::Initialise()
 			do {
 				float c = (float) cos(angle);
 				Vector normal = sVec3C(-c, 0.0f, (float) sin(angle));
-				float s = (float) sin(angle);
-				vertices->VTable0x78(&sVec3C(c * -0.95f, 0.15f, s * 0.95f));
+				vertices->VTable0x78(&sVec3C(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
 				FUN_inline_PickupNext(vertices);
-				vertices->VTable0x78(&sVec3C(c * -0.95f, -0.15f, s * 0.95f));
+				vertices->VTable0x78(&sVec3C(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
 				FUN_inline_PickupNext(vertices);
-				angle = angleStep + angle;
 				v = vStep + v;
+				angle = angleStep + angle;
 				i++;
 			} while (i < m_unk0x04);
 		}
@@ -587,15 +586,14 @@ void cWeaponPickupBandRenderer::Initialise()
 	cIndexBufferView* indices = m_unk0x54->FUN_inline_GetIndices();
 	if (indices->VTable0x04(0, 0, 1) == 1) {
 		
-		int bytes = n * 2;
-		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "Temp indices");
+		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(n * 2, "Temp indices");
 		short* p = temp;
 		for (int j = 0; j < n; j++) {
 			*p = (short) j;
 			p++;
 		}
 
-		FUN_inline_PickupWriteIndices(indices, temp, n * 2);
+		FUN_inline_PickupWriteIndices(indices, temp, n);
 		cMemorySystem::GetMemorySys()->Free(temp);
 		indices->VTable0x08(1, 1);
 	}

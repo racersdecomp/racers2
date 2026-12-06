@@ -333,30 +333,24 @@ void cCarBrickManager::ShutDownObject()
 {
 	int count = m_unk0x5c->m_count;
 	int last = count - 1;
-	cLegoCarBrick** slot = &m_unk0x64[last];
-	if (last >= 0) {
-		int offset = last * 0x14;
-		int remaining = last + 1;
-		do {
-			if ((sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24) != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
-				cLegoCarBrick* brick = *slot;
-				cRenderObject* inst = brick->m_unk0x48;
-				cModel* model = inst->m_unk0x08;
-				brick->ManageTextureAnimation(0, m_unk0x58);
-				if (g_renderer->VTable0x190() == 1) {
-					model->SetShadowable(0, 0, 1);
-				}
-				int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);
-				if (handle) {
-					FUN_004b9870(&handle);
-				}
-				inst->m_unk0x08 = 0;
-				brick->ShutDownObject();
+	cLegoCarBrick** slots = m_unk0x64;
+	int i;
+	for (i = last; i >= 0; i--) {
+		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+			cLegoCarBrick* brick = slots[i];
+			cRenderObject* inst = brick->m_unk0x48;
+			cModel* model = inst->m_unk0x08;
+			brick->ManageTextureAnimation(0, m_unk0x58);
+			if (g_renderer->VTable0x190() == 1) {
+				model->SetShadowable(0, 0, 1);
 			}
-			offset -= 0x14;
-			slot--;
-			remaining--;
-		} while (remaining != 0);
+			int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);
+			if (handle) {
+				FUN_004b9870(&handle);
+			}
+			inst->m_unk0x08 = 0;
+			brick->ShutDownObject();
+		}
 	}
 	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
 	cObject::ShutDownObject();

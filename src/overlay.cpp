@@ -846,7 +846,9 @@ void cTextString::Render(sOverlayRenderState* p_state)
 
 	quad.m_unk0x44 = 7;
 
-	while (*text) {
+	// match-only (Q6): reference local moves *text from entry alias index #3 to catch-all #4 so quad.m_unk0x44 = 7 stays above *text
+	const wchar_t*& textRef = text;
+	while (*textRef) {
 		wchar_t c = *text;
 		switch (c) {
 		case ' ':
