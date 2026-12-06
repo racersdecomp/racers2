@@ -111,8 +111,7 @@ int cGeyserObject::Update()
 	case 2:
 		m_timer = m_timer - g_unk0x5790d4;
 		if (rnd > 0x78) {
-			float ramp = m_ramp;
-			m_ramp = ramp > gust ? gust : m_ramp;
+			m_ramp = m_ramp > gust ? gust : m_ramp;
 		}
 		if (m_timer <= 0.0f) {
 			m_timer = 30.0f;
@@ -182,7 +181,8 @@ int cGeyserObject::Update()
 				}
 
 				if (p->m_vel[1] < (m_state != 3 ? p->m_ramp : 1.0f) * 0.8f) {
-					if (p->m_life <= 1.0f) {
+					float life = p->m_life; // match-only: symbol-count balance after dropping ramp (X16/X17)
+					if (life <= 1.0f) {
 						p->m_life = p->m_life + 0.05f;
 					}
 					float side = p->m_sideX;
