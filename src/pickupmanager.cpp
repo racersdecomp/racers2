@@ -565,8 +565,8 @@ void cWeaponPickupBandRenderer::Initialise()
 		if (m_unk0x04 > 0) {
 			do {
 				float c = (float) cos(angle);
+				Vector normal = sVec3C(-c, 0.0f, (float) sin(angle));
 				float s = (float) sin(angle);
-				Vector normal = sVec3C(-c, 0.0f, s);
 				s *= 0.95f;
 				float x = c;
 				x *= -0.95f;
