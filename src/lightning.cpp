@@ -90,6 +90,13 @@ inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
 	}
 }
 
+static inline void FUN_inline_BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+{
+	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4fc770
 void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_texture)
 {
@@ -293,7 +300,7 @@ int cLightningThread::Update()
 	Vector ref;
 	FUN_inline_PickRef(ref, dir);
 
-	m_unk0x790.FUN_inline_Cross(ref, dir);
+	FUN_inline_BoltCross(m_unk0x790, ref, dir);
 	m_unk0x790.Normalise();
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();
