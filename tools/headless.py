@@ -238,6 +238,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     l = sub.add_parser("launch"); l.add_argument("tag"); l.add_argument("--model", required=True)
     l.add_argument("--prompt-file", required=True); l.add_argument("--cwd")
+    l.add_argument("--reuse", action="store_true", help="allow a tag first used more than a day ago")
     r = sub.add_parser("resume"); r.add_argument("tag"); r.add_argument("--prompt-file", required=True)
     for n in ("wait", "result", "stop"):
         sub.add_parser(n).add_argument("tag")
@@ -252,6 +253,23 @@ def main():
             st = load(a.tag)
             if st.get("pid") and alive(st["pid"]):
                 sys.exit(f"{a.tag} already running (pid {st['pid']})")
+        if not a.reuse:
+            # A tag first used more than a day ago belongs to an old unit (its notes, branch and result would be
+            # mixed up with the new one). Same-day relaunches of a stopped tag (qqueue) stay allowed.
+            old, cutoff = None, time.time() - 86400
+            first = ((load(a.tag).get("runs") or [{}])[0].get("at") if os.path.exists(path(a.tag, "json")) else None)
+            if first:
+                try:
+                    if datetime.fromisoformat(first[:19]).timestamp() < cutoff:
+                        old = "first launched " + first[:16]
+                except ValueError:
+                    pass
+            notes = os.path.join(ROOT, "notes", "workers", a.tag + ".md")
+            if not old and os.path.exists(notes) and os.path.getmtime(notes) < cutoff:
+                old = "notes/workers/%s.md exists" % a.tag
+            if old:
+                sys.exit(f"{a.tag}: tag already used ({old}); pick a fresh tag "
+                         f"(notes/scripts/priorwork.py --tag NEW) or pass --reuse")
         cwd = a.cwd or os.path.join(lr2paths.WT_ROOT, a.tag)
         if not os.path.isdir(cwd):
             cwd = ROOT
