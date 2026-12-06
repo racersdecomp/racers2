@@ -849,11 +849,13 @@ inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned cha
 // FUNCTION: LEGORACERS2 0x4c9fa0
 void cTerrain2::CreateMip4Accels(cFile* p_file)
 {
+	int a;
+	int b;
 	int sx = m_tilesX / 16;
 	int sy = m_tilesY / 16;
 	sTerrainMeshSlot* q = m_meshes;
-	for (int a = 0; a < 16; a++) {
-		for (int b = 0; b < 16; b++) {
+	for (a = 0; a < 16; a++) {
+		for (b = 0; b < 16; b++) {
 			q->m_rect[0] = a * sx;
 			q->m_rect[1] = sy * b;
 			q->m_rect[2] = q->m_rect[0] + sx;
@@ -870,11 +872,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int written = 0;
-	int rowPairs = rows >> 1;
 	short* p = indices;
 	int lo = 0;
 	int hi = cols;
-	while (rowPairs > 0) {
+	for (a = rows >> 1; a > 0; a--) {
 		for (int i = 0; i < cols; i++) {
 			*p++ = (short) lo;
 			lo++;
@@ -896,7 +897,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 			written += 2;
 		}
 
-		if (rowPairs == 1) {
+		if (a == 1) {
 			*p = p[-1];
 			p++;
 			written++;
@@ -904,7 +905,6 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 
 		lo = (lo + 1) & 0xffff;
 		hi = (cols + lo) & 0xffff;
-		rowPairs--;
 	}
 
 	if (written != indexCount) {
