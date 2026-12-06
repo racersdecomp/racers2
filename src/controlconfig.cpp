@@ -546,6 +546,12 @@ void cControllerConfig::End()
 	cMenuItem::End();
 }
 
+// Two mappings are the same binding when both the input and its kind agree.
+static inline int SamePair(const sCtlPair& p_a, const sCtlPair& p_b)
+{
+	return p_a.m_value == p_b.m_value && p_a.m_kind == p_b.m_kind;
+}
+
 // FUNCTION: LEGORACERS2 0x415ae0
 int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 {
@@ -675,7 +681,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 						other = m_config.m_pairs2;
 					}
 
-					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
+					if (SamePair(other[other_slot], replacement)) {
 						other[other_slot] = old;
 						const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
 						if (oldName != 0) {
