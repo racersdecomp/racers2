@@ -1142,15 +1142,6 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 	return 1;
 }
 
-// An Vector temporary built in an argument list (the original passes &Vector(0, 0, 0)).
-struct sVec3Temp : public Vector {
-	sVec3Temp(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x40ea80
 void cRaceManager::StopRacersAndWeapons()
@@ -1160,7 +1151,7 @@ void cRaceManager::StopRacersAndWeapons()
 		cLegoRacer* racer = FUN_inline_Racer(i);
 		racer->RepairRacer();
 		racer->FreezePlayer(1);
-		racer->SetPosition(&sVec3Temp(0, 0, 0), 1);
+		racer->SetPosition(&Vector(0, 0, 0), 1);
 	}
 }
 

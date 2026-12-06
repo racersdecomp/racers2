@@ -191,7 +191,7 @@ void cBrickManager::InitialiseObject()
 	} while (n != 0);
 
 	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDescCi(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
+		sPlacementDescCi(Vector(0.0f, 0.0f, 0.0f), sSlQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
 		for (int corner = 0; corner < 4; corner++) {
@@ -396,10 +396,10 @@ found:
 
 		if (info->m_row <= 8) {
 			Quaternion flipped;
-			*(Vector*) &flipped = sVec3C(0.0f, 1.0f, 0.0f);
+			*(Vector*) &flipped = Vector(0.0f, 1.0f, 0.0f);
 			flipped.m_w = 0.0f;
 			Quaternion identity;
-			*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
+			*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {
 				Vector pos;

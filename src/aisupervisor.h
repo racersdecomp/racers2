@@ -322,17 +322,6 @@ struct sAIVoiceTail {
 	unsigned char m_unk0x02; // 0x02
 	unsigned char m_unk0x03; // 0x03
 };
-// The vectors at +0x130 / +0x14c and the quaternions: assign them through an Vector& / Quaternion& cast (a user
-// operator= changes the copy, 0x43e710).
-// A vector cleared component-wise in an init list.
-struct sAIVec3 : public Vector {
-	sAIVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 // A quaternion built from a vector part (copied whole from a temporary) and w (b49 (a)).
 struct sAIQuat : public Quaternion {
 	sAIQuat(const Vector& p_v, float p_w)
@@ -432,9 +421,9 @@ public:
 	int m_unk0x124;                    // 0x124
 	float m_unk0x128;                  // 0x128
 	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
-	sAIVec3 m_unk0x130;                // 0x130
+	Vector m_unk0x130;                // 0x130
 	sAIQuat m_unk0x13c;                // 0x13c
-	sAIVec3 m_unk0x14c;                // 0x14c
+	Vector m_unk0x14c;                // 0x14c
 	sAIQuat m_unk0x158;                // 0x158
 	char m_unk0x168[0x190 - 0x168];    // 0x168
 	float m_unk0x190;                  // 0x190

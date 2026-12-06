@@ -37,7 +37,7 @@ struct cCheckPointObjectInfo {
 	int CurrentCPIndex;        // 0x10 last checkpoint passed
 	int NearestCPIndex;    // 0x14 nearest next checkpoint
 	float m_distance;        // 0x18 to the next checkpoint
-	sVec3Init m_direction;   // 0x1c to the next checkpoint
+	Vector m_direction;   // 0x1c to the next checkpoint
 	int NearestCPDirNormalised;    // 0x28
 	int m_lap;               // 0x2c
 	int m_laps;              // 0x30

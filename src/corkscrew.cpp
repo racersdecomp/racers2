@@ -57,20 +57,20 @@ const float g_unk0x533728 = -2.0f;
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
 sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-	sDescVec3(0.0f, 0.0f, 1.0f), 600.0f, sDescVec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
+	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
 sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 2.67f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
 sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50
@@ -489,7 +489,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		dir->FUN_004a4e00(mat);
 		dir->Normalise();
 
-		sVec3C col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
+		Vector col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector side;
 		side.FUN_inline_Cross(*dir, col);
 		side.Normalise();
@@ -535,7 +535,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && gpRenderer->m_unk0x4d0 >= 4) {
-				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->Initiate(&sVec3C(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
+				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
 			m_unk0x5ac[2]->VTable0x34();
@@ -726,10 +726,10 @@ static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& 
 int cWeaponCorkScrew::VTable0x24()
 {
 	if (m_unk0x1a0 == 3) {
-		CS_V3(0x160) = sVec3C(0.0f, 0.0f, 0.0f);
-		CS_V3(0x124) = sVec3C(0.0f, 0.0f, 0.0f);
-		CS_V3(0x10c) = sVec3C(0.0f, 0.0f, 0.0f);
-		CS_V3(0x154) = sVec3C(0.0f, 0.0f, 0.0f);
+		CS_V3(0x160) = Vector(0.0f, 0.0f, 0.0f);
+		CS_V3(0x124) = Vector(0.0f, 0.0f, 0.0f);
+		CS_V3(0x10c) = Vector(0.0f, 0.0f, 0.0f);
+		CS_V3(0x154) = Vector(0.0f, 0.0f, 0.0f);
 
 		sContact hit;
 		if (m_unk0x208->GetSensorInfo(&hit)) {

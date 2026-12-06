@@ -18,14 +18,6 @@ struct sDescFileName : public sFileName {
 	sDescFileName(const char* p_name) : sFileName(p_name) {}
 };
 
-struct sDescVec3 : public Vector {
-	sDescVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sDescQuat : public Quaternion {
 	sDescQuat(const Vector& p_v, float p_w)

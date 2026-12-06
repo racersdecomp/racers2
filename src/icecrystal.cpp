@@ -77,8 +77,8 @@ sIceShardDirs g_unk0x5741c0[16];
 // filled by the compiler's initialiser 0x485ae0.
 // GLOBAL: LEGORACERS2 0x5740a8
 sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 10.0f, sDescVec3(0.1f, 0.1f, 0.1f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 10.0f, Vector(0.1f, 0.1f, 0.1f)),
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x485c90
@@ -132,10 +132,10 @@ void cWeaponIcespikes::InitialiseObject()
 
 		if (g_unk0x5740a0 == 0) {
 			g_unk0x5740a0 = 1;
-			sVec3C up(0.0f, g_unk0x53374c, 0.0f);
+			Vector up(0.0f, g_unk0x53374c, 0.0f);
 			sIceShardDirs* dirs = g_unk0x5741c0;
-			sVec3C p1;
-			sVec3C p2;
+			Vector p1;
+			Vector p2;
 			p1.m_y = 0.0f;
 			p2.m_y = 0.0f;
 			float a = 0.0f;
@@ -150,7 +150,7 @@ void cWeaponIcespikes::InitialiseObject()
 				p2.m_z = (float) sin(b) * g_unk0x533760;
 				dirs->m_v[1] = p1;
 				dirs->m_v[2] = p2;
-				dirs->m_v[3] = sVec3C((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
+				dirs->m_v[3] = Vector((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
 				a = b;
 				dirs++;
 			}

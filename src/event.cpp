@@ -133,16 +133,6 @@ void cCinematicEvent::Initialise()
 	}
 }
 
-// One-expression placement description (b45 / b49 a): the rotation's vector part is a zero vector
-// temporary copied in by struct copy (orig: three zero stores into a frame temporary never read back).
-struct sEvVec3 : public Vector {
-	sEvVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sEvQuatV : public Quaternion {
 	sEvQuatV(const Vector& p_v, float p_w)
@@ -167,7 +157,7 @@ struct sEvDesc : public sPlacementDesc {
 cUnk0x54* cCinematicEvent::MakePhysics(cObject* p_object)
 {
 	if (p_object != 0) {
-		sEvDesc desc(((cEventObject*) p_object)->m_pos, sEvQuatV(sEvVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sEvDesc desc(((cEventObject*) p_object)->m_pos, sEvQuatV(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
 		return new cUnk0x54(p_object, &desc);
 	}
 	return 0;

@@ -114,19 +114,19 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x460560 / 0x460570
 // GLOBAL: LEGORACERS2 0x570cc8
-sMenuVec3 g_unk0x570cc8(100.0f, -100.0f, 0.0f);
+Vector g_unk0x570cc8(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
-sMenuVec3 g_unk0x570cd8 = sMenuVec3(-6.25f, 5.0f, 0.0f);
+Vector g_unk0x570cd8 = Vector(-6.25f, 5.0f, 0.0f);
 
 // 0x4605c0 / 0x4605d0
 // GLOBAL: LEGORACERS2 0x570c98
-sMenuVec3 g_unk0x570c98(0.0f, 0.0f, 0.0f);
+Vector g_unk0x570c98(0.0f, 0.0f, 0.0f);
 
 // 0x4605f0 / 0x460600
 // GLOBAL: LEGORACERS2 0x570c70
-sMenuVec3 g_unk0x570c70(0.0f, 1.0f, 0.0f);
+Vector g_unk0x570c70(0.0f, 1.0f, 0.0f);
 
 // 0x460620 / 0x460630
 // GLOBAL: LEGORACERS2 0x570c88
@@ -1245,17 +1245,6 @@ void cScrollingMenu::InitIconOverlays()
 	}
 }
 
-// match-only (I10): inline twins of the description constructors of carbuilderwheel.h (0x404100 - 0x404260).
-// The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
-// to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
-struct sMenuDVec3 : public Vector {
-	sMenuDVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sMenuDQuat : public Quaternion {
 	sMenuDQuat(const Vector& p_v, float p_w)
@@ -1305,7 +1294,7 @@ struct sMenuDDesc {
 void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
-		sMenuDPlacement placement(sMenuDVec3(0.0f, 0.0f, 0.0f), sMenuDQuat(sMenuDVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sMenuDPlacement placement(Vector(0.0f, 0.0f, 0.0f), sMenuDQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
 		sMenuDHead head(0xe, String24(g_unk0x553888), String24("NoName"));
 		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
@@ -1407,7 +1396,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					int wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
-						*(Vector*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
+						*(Vector*) &flip = Vector(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
 						flip.FUN_004a5500(quat);
 						for (int i = 0; i < 4; i++) {
@@ -1829,15 +1818,6 @@ void cScrollingMenu::ShutDownArrows()
 	g_renderer->UnloadTexture(m_arrowTex0, 1);
 }
 
-// A unit axis built in place (stands in for the PS2 Vector(x, y, z) constructor).
-struct sMenuAxis : public Vector {
-	sMenuAxis(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // Vector * scalar by value (PS2 Vector operator*(float)). The result is a named Vector that is
 // returned: the 0 * s of the x and z parts is one folded value, stored once to x and kept in a
@@ -1866,7 +1846,7 @@ void cScrollingMenu::CalculateRotationQuat(Quaternion& p_out, int p_degrees)
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
 	Quaternion rot;
-	FUN_inline_MenuAxisAngle(rot, sMenuAxis(0.0f, 1.0f, 0.0f), angle);
+	FUN_inline_MenuAxisAngle(rot, Vector(0.0f, 1.0f, 0.0f), angle);
 	p_out = rot;
 }
 

@@ -165,7 +165,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 
 	if (!terrain->GetTerrainCoverage(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
 		*p_a = pos;
-		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
+		*p_b = Vector(0.0f, 1.0f, 0.0f);
 		FUN_inline_ToWorld(terrain, p_a, p_b);
 		return 0;
 	}
@@ -189,7 +189,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 
 	if (points[3]->m_flags & 1) {
 		*p_a = pos;
-		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
+		*p_b = Vector(0.0f, 1.0f, 0.0f);
 		FUN_inline_ToWorld(terrain, p_a, p_b);
 		return 0;
 	}
@@ -222,7 +222,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	// (L4 ~30 forms, b116 6 more). Natural form not found (UNVERIFIED).
 	float zero;
 	*(int*) &zero = 0;
-	*p_a += sVec3C(
+	*p_a += Vector(
 		zero,
 		(((ny0 * verts[0].m_y) + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: uneven, likely macro paren around the first mul
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))

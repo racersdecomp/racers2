@@ -57,23 +57,23 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const St
 // GLOBAL: LEGORACERS2 0x56f020
 sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, Vector(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.bsb"),
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
 sMobileDescBitsInit g_unk0x56f530 = sMobileDescBitsInit(sObjectDescHeader(2, String24("MiniFigHead"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, Vector(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
 	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.bsb"),
 	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
@@ -81,8 +81,8 @@ sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 // GLOBAL: LEGORACERS2 0x56f218
 sBodyDescInit g_unk0x56f218 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, Vector(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
 	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.bsb"),
 	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
@@ -823,7 +823,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
 	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&driverPos);
-	driverPos += sVec3C(0.0f, 0.16f, 0.0f);
+	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
 	PositionFigHead();

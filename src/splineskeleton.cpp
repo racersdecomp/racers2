@@ -105,7 +105,7 @@ void cSplineSkeleton::FUN_004d65a0()
 struct sQuatLook : public Quaternion {
 	sQuatLook()
 	{
-		*(Vector*) this = sVec3Init(0.0f, 0.0f, 0.0f);
+		*(Vector*) this = Vector(0.0f, 0.0f, 0.0f);
 		m_w = 1.0f;
 	}
 };
@@ -158,7 +158,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	float fraction = m_spline->GetPointAtDistance(&point, distance, &segment);
 	m_unk0x98 = distance;
 
-	sVec3Init up(0.0f, 1.0f, 0.0f);
+	Vector up(0.0f, 1.0f, 0.0f);
 	if (m_unk0x9c & 4) {
 		m_spline->GetNormal(&up, segment, fraction);
 	}
@@ -167,7 +167,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	m_spline->GetDirection(&tangent, segment, fraction);
 
 	sQuatLook rot;
-	sVec3Init origin(0.0f, 0.0f, 0.0f);
+	Vector origin(0.0f, 0.0f, 0.0f);
 	rot.CreateLineOfSightOri(tangent, origin, up, 0);
 
 	Vector offset = *(Vector*) &m_unk0xa0;
@@ -185,9 +185,9 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		Vector& velocity = AT(Vector, m_target, 0x118);
 		delta *= 1.0f / p_time;
 		velocity = delta;
-		AT(Vector, m_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
+		AT(Vector, m_target, 0x124) = Vector(0.0f, 0.0f, 0.0f);
 		FUN_inline_SkelScale(AT(Vector, m_target, 0x10c), AT(Vector, m_target, 0x118), AT(float, m_target, 0x178));
-		AT(Vector, m_target, 0x100) = sVec3Init(0.0f, 0.0f, 0.0f);
+		AT(Vector, m_target, 0x100) = Vector(0.0f, 0.0f, 0.0f);
 	}
 
 	SKEL_BODY(m_target)->SetPos(&point);

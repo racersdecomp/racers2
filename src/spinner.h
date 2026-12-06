@@ -69,7 +69,7 @@ public:
 	Quaternion m_rot;       // 0x6c rotation per frame
 	int m_direction;   // 0x7c 1 / -1, 0 when not moving
 	float m_offset;    // 0x80
-	sVec3Init m_basePos; // 0x84
+	Vector m_basePos; // 0x84
 };
 
 // Factory registered as "cSpinner" (g_unk0x67bb40).

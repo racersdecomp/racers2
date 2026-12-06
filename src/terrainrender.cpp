@@ -924,8 +924,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
 	unsigned short* indices = out;
 	sTerrainTile* origin = p_terrain->GetGridInfo(0, 0);
-	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_min.m_x);
-	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_min.m_z);
+	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_corner[0].m_pos.m_x);
+	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_corner[0].m_pos.m_z);
 
 	Vector v;
 
@@ -1047,10 +1047,10 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				sMapGrid* mip = &tile->m_mip[level];
 				lastX = mip->m_width - 1;
 				lastZ = mip->m_height - 1;
-				cx0 = FUN_inline_FloatToInt((((min.m_x - tile->m_min.m_x) * invX) * (float) lastX) - 0.5f);
-				cz0 = FUN_inline_FloatToInt((((min.m_z - tile->m_min.m_z) * invZ) * (float) lastZ) - 0.5f);
-				int cx1 = FUN_inline_FloatToInt((((max.m_x - tile->m_min.m_x) * invX) * (float) lastX) + 0.5f);
-				int cz1 = FUN_inline_FloatToInt((((max.m_z - tile->m_min.m_z) * invZ) * (float) lastZ) + 0.5f);
+				cx0 = FUN_inline_FloatToInt((((min.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) - 0.5f);
+				cz0 = FUN_inline_FloatToInt((((min.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) - 0.5f);
+				int cx1 = FUN_inline_FloatToInt((((max.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) + 0.5f);
+				int cz1 = FUN_inline_FloatToInt((((max.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) + 0.5f);
 
 				lift = 0.01f;
 
@@ -1226,8 +1226,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		centre.m_z -= p_terrain->m_offset.m_z;
 		lastX = tile->m_mip[0].m_width - 1;
 		lastZ = tile->m_mip[0].m_height - 1;
-		cx0 = FUN_inline_FloatToInt(((centre.m_x - tile->m_min.m_x) * invX) * (float) lastX);
-		cz0 = FUN_inline_FloatToInt(((centre.m_z - tile->m_min.m_z) * invZ) * (float) lastZ);
+		cx0 = FUN_inline_FloatToInt(((centre.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX);
+		cz0 = FUN_inline_FloatToInt(((centre.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ);
 		ox = (float) (tile->m_originX - halfWidth);
 		oy = (float) (tile->m_originY - halfHeight);
 

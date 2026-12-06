@@ -384,7 +384,7 @@ void cBonusAIObject::ChaseStuff()
 			fwd.m_z = fz;
 			toTarget = *m_unk0x284->VTable0x14();
 			toTarget -= *m_unk0x58->m_body.VTable0x14();
-			if (FindQuadrant(&fwd, &toTarget, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+			if (FindQuadrant(&fwd, &toTarget, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
 			}
@@ -406,7 +406,7 @@ void cBonusAIObject::PinkMe()
 	m_unk0x1fc = node->m_pos;
 	m_unk0x1fc.m_y += 2.0f;
 	Vector dir = node->m_dir;
-	m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
+	m_unk0x208.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
 	pos = m_unk0x1fc;
 	rot = m_unk0x208;
 	cBonusAICar* car = m_unk0x58;

@@ -5,14 +5,6 @@
 #include "descinit.h"
 #include "minifig.h"
 
-struct sVec3SC : public Vector {
-	sVec3SC(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sQuatSC : public Quaternion {
 	sQuatSC(const Vector& p_v, float p_w)
@@ -142,7 +134,7 @@ int cActorFactory::NewSparky()
 		InitSparky.m_unk0x48 = table->GetLegsID("sparky");
 		m_obj1 = new cCharacter(&InitSparky);
 		m_obj1->m_flags |= 0x400000;
-		FUN_inline_Place(m_obj1, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
+		FUN_inline_Place(m_obj1, Vector(0.0f, 0.0f, 0.0f), sQuatSC(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj1->InitialiseObject();
 	}
 
@@ -181,7 +173,7 @@ int cActorFactory::NewAlienQueen()
 		InitAlienQueen.m_unk0x40 = -1;
 		m_obj3 = new cCharacter(&InitAlienQueen);
 		m_obj3->m_flags |= 0x400000;
-		FUN_inline_Place(m_obj3, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
+		FUN_inline_Place(m_obj3, Vector(0.0f, 0.0f, 0.0f), sQuatSC(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj3->InitialiseObject();
 	}
 
@@ -204,7 +196,7 @@ int cActorFactory::NewRocketRacer()
 		InitRocketRacer.m_unk0x48 = table->GetLegsID("rocket racer");
 		m_obj4 = new cCharacter(&InitRocketRacer);
 		m_obj4->m_flags |= 0x400000;
-		FUN_inline_Place(m_obj4, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
+		FUN_inline_Place(m_obj4, Vector(0.0f, 0.0f, 0.0f), sQuatSC(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj4->InitialiseObject();
 	}
 
@@ -217,8 +209,8 @@ int cActorFactory::NewRocketRacer()
 // GLOBAL: LEGORACERS2 0x572850
 sBodyDescInit InitBerg = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			5.0f, 0.3f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			5.0f, 0.3f, 0.0f), 100.0f, Vector(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
 	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
 	sDescFileName("game data\\animation\\martian\\martian.skn"));
@@ -252,7 +244,7 @@ int cActorFactory::NewSanister()
 		InitSanister.m_unk0x48 = table->GetLegsID("sam sanister");
 		m_obj6 = new cCharacter(&InitSanister);
 		m_obj6->m_flags |= 0x400000;
-		FUN_inline_Place(m_obj6, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
+		FUN_inline_Place(m_obj6, Vector(0.0f, 0.0f, 0.0f), sQuatSC(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj6->InitialiseObject();
 	}
 

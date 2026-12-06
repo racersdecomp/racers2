@@ -145,8 +145,8 @@ struct sSplineColour {
 	unsigned char m_c[4];
 };
 
-extern sVec3Init g_unk0x6e4e20;
-extern sVec3Init g_unk0x6e4e58nx;
+extern Vector g_unk0x6e4e20;
+extern Vector g_unk0x6e4e58nx;
 
 // The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
 // null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
@@ -1081,16 +1081,16 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V4c(0);
 		for (k = 0; k < m_count; k++) {
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&m_points[k].m_pos);
-			sVec3C normal(0.0f, 0.0f, 1.0f);
+			Vector normal(0.0f, 0.0f, 1.0f);
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal);
 			float uv[2];
 			uv[0] = 0.0f;
 			uv[1] = 0.0f;
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V90(0, uv);
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V50();
-			sVec3C end(m_points[k].m_up.m_x + m_points[k].m_pos.m_x, m_points[k].m_up.m_y + m_points[k].m_pos.m_y, m_points[k].m_up.m_z + m_points[k].m_pos.m_z);
+			Vector end(m_points[k].m_up.m_x + m_points[k].m_pos.m_x, m_points[k].m_up.m_y + m_points[k].m_pos.m_y, m_points[k].m_up.m_z + m_points[k].m_pos.m_z);
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&end);
-			sVec3C normal2(0.0f, 0.0f, 1.0f);
+			Vector normal2(0.0f, 0.0f, 1.0f);
 			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal2);
 			float uv2[2];
 			uv2[0] = 0.0f;

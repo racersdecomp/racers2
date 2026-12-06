@@ -187,14 +187,6 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 
 extern char g_unk0x553888[]; // empty name
 
-struct sCinNullVec3 : public Vector {
-	sCinNullVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
 // int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:
@@ -210,7 +202,7 @@ struct sCinematicNullDesc {
 		m_pos.m_x = 0;
 		m_pos.m_y = 0;
 		m_pos.m_z = 0;
-		*(Vector*) &m_rot = sCinNullVec3(0.0f, 0.0f, 0.0f);
+		*(Vector*) &m_rot = Vector(0.0f, 0.0f, 0.0f);
 		m_rot.m_w = 1.0f;
 		m_unk0x50 = 1;
 	}

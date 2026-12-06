@@ -477,16 +477,6 @@ void cGameManager::RemoveFromTankTrackAnimator(int p_model)
 	}
 }
 
-// PORTAL helpers: a vector built from three floats (copied out of a temporary) and a colour set from
-// a temporary.
-struct sFxVec3C : public Vector {
-	sFxVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float p_g, float p_b, float p_a)
 {
@@ -521,8 +511,8 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 								vb->VTable0x4c(0);
-								Vector min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
-								Vector max = sFxVec3C(-2147483648.0f, -2147483648.0f, -2147483648.0f);
+								Vector min = Vector(2147483648.0f, 2147483648.0f, 2147483648.0f);
+								Vector max = Vector(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 								int n = vb->VTable0x30();
 								int k;
 								for (k = 0; k < n; k++) {
@@ -576,7 +566,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z += c_unk0x532594;
 		s_matrix0.RotAnglesToMatrix(s_angles);
 		float spin = s_angles.m_z;
-		s_matrix1.RotAnglesToMatrix(sFxVec3C(0.0f, 0.0f, spin * c_unk0x5325a8));
+		s_matrix1.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = c_pi + c_pi;

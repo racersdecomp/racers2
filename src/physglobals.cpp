@@ -52,14 +52,6 @@ struct sUnk0x4f8f30 {
 sUnk0x4f8f30 g_unk0x6ef6e0e;
 
 
-struct sVec3Init : public Vector {
-	sVec3Init(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sVec4Init {
 	sVec4Init(const Vector& p_v, float p_w)
@@ -73,7 +65,7 @@ struct sVec4Init {
 };
 
 // GLOBAL: LEGORACERS2 0x6e66d0
-sVec3Init g_unk0x6e66d0_1788(0.0f, 0.0f, 0.0f);
+Vector g_unk0x6e66d0_1788(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6f9948
-sVec4Init g_unk0x6f9948_268 = sVec4Init(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
+sVec4Init g_unk0x6f9948_268 = sVec4Init(Vector(0.0f, 0.0f, 0.0f), 1.0f);

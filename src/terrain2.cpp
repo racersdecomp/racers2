@@ -64,7 +64,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 
 	// scale and its reciprocal are vectors in the original (a struct copy, then a vector temporary)
 	*(Vector*) &m_scaleX = *(Vector*) desc->m_scale;
-	*(Vector*) &m_unk0x144 = sVec3C(1.0f / m_scaleX, 1.0f / m_scaleY, 1.0f / m_scaleZ);
+	*(Vector*) &m_unk0x144 = Vector(1.0f / m_scaleX, 1.0f / m_scaleY, 1.0f / m_scaleZ);
 	m_tilesX = desc->m_tilesX;
 	m_tilesY = desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
@@ -90,7 +90,7 @@ struct sTerrainQuatC : public Quaternion {
 };
 
 inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
+	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), sTerrainQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
 {
 }
 
@@ -535,8 +535,8 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 	int dx = right - left;
 	// The edge along x is built before the edge along z: its fields number first, so the cross product
 	// loads the x edge's y first (X16 whole-id leaf order).
-	sVec3C edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
-	sVec3C edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
+	Vector edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
+	Vector edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
 	p_out->FUN_inline_Cross(edgeZ, edgeX);
 	p_out->Normalise();
 	if (p_out->m_y < 0.0f) {
@@ -1129,24 +1129,24 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	*p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
 			(float) (originX - 1 + *p_width) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY,
 			(float) originZ * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
 			(float) originX * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
 			(float) (*p_width - 1 + originX) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
@@ -1157,7 +1157,7 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	for (int z = 0; z < *p_height; z++) {
 		for (int x = 0; x < *p_width; x++, points += 4) {
 			unsigned short height = *points;
-			*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
+			*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
 			p_out->m_cursor += p_out->m_stride;
 		}
 	}
@@ -1453,7 +1453,7 @@ void cTerrain2::SetupMipDists()
 	float diagonal = 0.0f;
 	float flat = 0.0f;
 	if (count > 0) {
-		float* p = &m_tiles->m_min.m_x;
+		float* p = &m_tiles->m_corner[0].m_pos.m_x;
 		do {
 			float dx = p[0x1c] - p[0];
 			float dy = p[0x1d] - p[1];

@@ -47,7 +47,7 @@ void cWheel::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
 	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
-	m_unk0x240 = sVec3Init(0, 0, 0);
+	m_unk0x240 = Vector(0, 0, 0);
 	m_unk0x23c = 0;
 	m_unk0x258 = 0;
 	m_unk0x25c = 0;
@@ -59,7 +59,7 @@ void cWheel::InitialiseObject()
 	m_unk0x274 = 0;
 	m_unk0x284 = 0;
 	m_unk0x264 = m_unk0x228;
-	m_unk0x268 = sVec3Init(-99999.0f, -99999.0f, -99999.0f);
+	m_unk0x268 = Vector(-99999.0f, -99999.0f, -99999.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4cca10
@@ -227,7 +227,7 @@ int cWheel::VTable0x20()
 	n.m_y = axis.m_y * force;
 	n.m_z = axis.m_z * force;
 	if (n.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
-		n = sVec3Init(0, 0, 0);
+		n = Vector(0, 0, 0);
 		force = 0.0f;
 		compression = m_unk0x228;
 	}

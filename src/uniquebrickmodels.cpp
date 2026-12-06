@@ -21,15 +21,6 @@
 // GLOBAL: LEGORACERS2 0x553a50
 unsigned int g_brickMask[0x200];
 
-// A vector built in place (0x405cf0 zeroes its output through a temporary and copies it).
-struct sSeatVec3 : public Vector {
-	sSeatVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // The variant records of a brick.
 static inline sUniqueBrickVariant* FUN_inline_Variants(sUniqueBrick* p_brick)
@@ -635,7 +626,7 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 // FUNCTION: LEGORACERS2 0x405cf0
 int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag)
 {
-	*p_out = sSeatVec3(0.0f, 0.0f, 0.0f);
+	*p_out = Vector(0.0f, 0.0f, 0.0f);
 	sUniqueBrick* brick = &m_bricks[p_brick];
 	if (brick->m_category != 0) {
 		return 0;

@@ -4,16 +4,6 @@
 // The skeleton bone (cBone, skeleton.h): initialisation from a file entry and the world
 // transform. Unit 0x4f60d0 - 0x4f6300; its constructor (0x460680) is shared and out of line.
 
-// Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
-// original builds the identity as a vector temporary copied into the quaternion).
-struct sSkelVec3 : public Vector {
-	sSkelVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 struct sSkelQuat : public Quaternion {
 	sSkelQuat(const Vector& p_v, float p_w)
 	{
@@ -36,7 +26,7 @@ void cBone::Initialise(const short* p_entry, cSkeleton* p_owner)
 	}
 	m_offset = *(Vector*) (p_entry + 10);
 	m_rot = *(Quaternion*) (p_entry + 2);
-	m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
+	m_worldRot = sSkelQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 }
 
 // World rotation = parent's world rotation * local rotation; world position = the local offset
@@ -49,7 +39,7 @@ void cBone::CalcBonePos()
 		m_worldRot = m_parent->m_worldRot;
 	}
 	else {
-		m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
+		m_worldRot = sSkelQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 

@@ -27,8 +27,8 @@ cCamera* gpCurrentCamera = 0;
 
 // Description of the camera's physical body.
 // GLOBAL: LEGORACERS2 0x679eb8
-sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f),
-	sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f));
+sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f),
+	sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f));
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
@@ -46,9 +46,9 @@ cCamera::cCamera(sCameraDesc* p_desc)
 	m_unk0x1c0 = 1;
 	m_unk0x314 = (p_desc->m_unk0x60 >> 7) & 1;
 	m_unk0x31c = p_desc->m_unk0x64;
-	m_unk0x330 = sVec3C(0.0f, 0.0f, 0.0f);
-	m_unk0x33c = sVec3C(0.0f, 0.0f, 0.0f);
-	m_unk0x324 = sVec3C(0.0f, -1.0f, 0.0f);
+	m_unk0x330 = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0x33c = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0x324 = Vector(0.0f, -1.0f, 0.0f);
 	m_unk0x320 = 0.0f;
 }
 
@@ -186,29 +186,29 @@ void cCamera::SetCameraActive()
 	int i;
 	if (m_unk0x314) {
 		float c = cos(halfX);
-		m_unk0x1d8[0].m_normals[1] = sVec3C(c, 0.0f, sin(halfX));
-		m_unk0x1d8[0].m_normals[2] = sVec3C(-c, 0.0f, sin(halfX));
+		m_unk0x1d8[0].m_normals[1] = Vector(c, 0.0f, sin(halfX));
+		m_unk0x1d8[0].m_normals[2] = Vector(-c, 0.0f, sin(halfX));
 		c = cos(halfY);
-		m_unk0x1d8[0].m_normals[3] = sVec3C(0.0f, c, sin(halfY));
-		m_unk0x1d8[0].m_normals[4] = sVec3C(0.0f, -c, sin(halfY));
+		m_unk0x1d8[0].m_normals[3] = Vector(0.0f, c, sin(halfY));
+		m_unk0x1d8[0].m_normals[4] = Vector(0.0f, -c, sin(halfY));
 
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8[0].m_points[i] = sVec3C(0.0f, 0.0f, 0.0f);
+			m_unk0x1d8[0].m_points[i] = Vector(0.0f, 0.0f, 0.0f);
 		}
 	}
 	else {
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8[0].m_normals[i] = sVec3C(0.0f, 0.0f, 1.0f);
-			m_unk0x1d8[0].m_points[i] = sVec3C(0.0f, 0.0f, m_near);
+			m_unk0x1d8[0].m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
+			m_unk0x1d8[0].m_points[i] = Vector(0.0f, 0.0f, m_near);
 		}
 	}
 
 	sCameraFrustum* local = &m_unk0x1d8[0];
-	local->m_normals[0] = sVec3C(0.0f, 0.0f, 1.0f);
-	m_unk0x1d8[0].m_points[0] = sVec3C(0.0f, 0.0f, m_near);
+	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
+	m_unk0x1d8[0].m_points[0] = Vector(0.0f, 0.0f, m_near);
 	Vector* farNormal = &m_unk0x1d8[0].m_normals[5]; // match-only (deep5, plausible): the far plane normal written through its own pointer (alias order)
-	*farNormal = sVec3C(0.0f, 0.0f, -1.0f);
-	m_unk0x1d8[0].m_points[5] = sVec3C(0.0f, 0.0f, m_far);
+	*farNormal = Vector(0.0f, 0.0f, -1.0f);
+	m_unk0x1d8[0].m_points[5] = Vector(0.0f, 0.0f, m_far);
 
 	sCameraFrustum* world = &m_unk0x270[0];
 	world->m_normalsEnd = &world->m_normals[5];
@@ -328,8 +328,8 @@ void cCamera::VTable0x68(float* p_back, float* p_up)
 int cCamera::CameraOnPole(cMobilePhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
-	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-	sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 
 	float back;
 	float height;
@@ -361,13 +361,13 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
-	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float back;
 	float height;
 	VTable0x64(&back, &height);
 
-	sVec3C pos = FUN_inline_Mul(dir, back);
+	Vector pos = FUN_inline_Mul(dir, back);
 	// match-only: the original stores the 0 as an integer into a stack float and adds it to x and z unfolded
 	// (a zero-filled value of unknown type); memset keeps it in memory.
 	float zero;
@@ -381,7 +381,7 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
 	Quaternion rot = *GetRot();
-	rot.CreateLineOfSightOri(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
+	rot.CreateLineOfSightOri(look, *GetPos(), Vector(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
 }
@@ -404,7 +404,7 @@ int cCamera::FlyCamera()
 	int backward = input.m_back;
 
 	Matrix* matrix = GetMatrix();
-	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float speed = 0.0f;
 	if (forward) {
@@ -463,7 +463,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	Vector look = *p_target->GetPos();
 	Quaternion rot = *GetRot();
 	Quaternion current = *GetRot();
-	rot.CreateLineOfSightOri(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
+	rot.CreateLineOfSightOri(look, pos, Vector(0.0f, 1.0f, 0.0f), 0);
 	float t = VTable0x58();
 	rot.LinearInterpolatation(rot, current, t);
 	SetRot(&rot);

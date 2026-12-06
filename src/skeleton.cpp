@@ -36,14 +36,6 @@ inline Quaternion FUN_inline_QuatVW(const Vector& p_v, float p_w)
 	return q;
 }
 
-struct sVec3F : public Vector {
-	sVec3F(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // Static initialisers: 0x4c1d80/0x4c1d90 (2 pi, from maths.h); 0x4c2d60/0x4c2d70 build the factory.
 // 0x4c1ee0 is the constructor, called (not inlined) from the factory's create function 0x4c2d90.
@@ -183,7 +175,7 @@ void cSkeleton::InitialiseObject()
 		cBone* root = &m_unk0x194[m_unk0x198];
 		Matrix matrix;
 		matrix.FUN_004a4d30(&root->m_worldRot);
-		sVec3F axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
+		Vector axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
 		Quaternion parentInv = root->m_parent->m_worldRot;
 		parentInv.m_x = -parentInv.m_x;
@@ -317,7 +309,7 @@ void cSkeleton::HeadOverride(int p_enable)
 	if (m_unk0x198 >= 0) {
 		if (p_enable) {
 			Quaternion identity;
-			(Vector&) identity = sVec3F(0.0f, 0.0f, 0.0f);
+			(Vector&) identity = Vector(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			m_unk0x1bc = identity;
 			m_unk0x1b4 = 1;
@@ -368,9 +360,9 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target.FUN_004a4e00(matrix);
 	target.Normalise();
 
-	result.CreateLineOfSightOri(target, sVec3C(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
+	result.CreateLineOfSightOri(target, Vector(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
 
-	sVec3C forward(0.0f, 0.0f, 1.0f);
+	Vector forward(0.0f, 0.0f, 1.0f);
 	matrix.FUN_004a4d30(&parentInv);
 	forward.FUN_004a4e00(matrix);
 
@@ -408,16 +400,6 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	m_unk0x1d4 = result;
 }
 
-// A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).
-// A vector built from three floats.
-struct sSkelVec3 : public Vector {
-	sSkelVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 static inline void FUN_inline_SkelSetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {
@@ -446,9 +428,9 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 
 	Matrix headMatrix;
 	headMatrix.FUN_004a4d30(&combined);
-	sSkelVec3 column0(headMatrix.m_m[0][0], headMatrix.m_m[1][0], headMatrix.m_m[2][0]);
-	sSkelVec3 column1(headMatrix.m_m[0][1], headMatrix.m_m[1][1], headMatrix.m_m[2][1]);
-	sSkelVec3 column2(headMatrix.m_m[0][2], headMatrix.m_m[1][2], headMatrix.m_m[2][2]);
+	Vector column0(headMatrix.m_m[0][0], headMatrix.m_m[1][0], headMatrix.m_m[2][0]);
+	Vector column1(headMatrix.m_m[0][1], headMatrix.m_m[1][1], headMatrix.m_m[2][1]);
+	Vector column2(headMatrix.m_m[0][2], headMatrix.m_m[1][2], headMatrix.m_m[2][2]);
 	column2 *= -1.0f;
 	FUN_inline_SkelSetColumn(headMatrix, 0, column1);
 	FUN_inline_SkelSetColumn(headMatrix, 1, column0);

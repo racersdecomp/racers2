@@ -1518,7 +1518,7 @@ int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t
 // has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between FUN_004d6050 and
 // ProcessTerrainCell, so it is defined here.
 // GLOBAL: LEGORACERS2 0x67baf0
-sVec3Init g_unk0x67baf0;
+Vector g_unk0x67baf0;
 
 // Grid callback of RayOccluded: tests the segment against the cell's terrain quad.
 // FUNCTION: LEGORACERS2 0x4d60e0

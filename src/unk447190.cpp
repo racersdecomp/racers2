@@ -365,16 +365,6 @@ void cLegoNormalRacer::DoWheelie(float p_a)
 	m_unk0x1fc = p_a + m_unk0x1fc;
 }
 
-// Constant temporaries (file-local): an identity rotation is a vector temporary copied into the
-// quaternion, then w (see skelbone.cpp).
-struct sBotVec3 : public Vector {
-	sBotVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 struct sBotQuat : public Quaternion {
 	sBotQuat(const Vector& p_v, float p_w)
 	{
@@ -407,12 +397,12 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 			amount = m_unk0x200 - amount;
 			m_unk0x200 = amount;
 			if (amount < 0.0f) {
-				(Quaternion&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
+				(Quaternion&) m_unk0x13c = sBotQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
 		Quaternion* tilt = &m_unk0x13c;
-		*tilt = sBotQuat(sBotVec3(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
+		*tilt = sBotQuat(Vector(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
 		tilt->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, tilt);
 	}

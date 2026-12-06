@@ -372,7 +372,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
-				*(Vector*) &force.m_x = sVec3C(0.0f, 0.0f, 0.0f);
+				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
 				((cTorKart*) m_unk0x190)->VTable0x80(m_unk0x180, 0, (float*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;

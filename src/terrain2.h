@@ -81,15 +81,7 @@ struct sTerrainTile {
 	Vector m_centre;       // 0x00
 	short m_originX;      // 0x0c
 	short m_originY;      // 0x0e
-	union {
-		struct {
-			Vector m_min;          // 0x10
-			char m_unk0x1c[0x64];
-			Vector m_max;          // 0x80
-			char m_unk0x8c[4];
-		};
-		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
-	};
+	sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners); [0] = min, [7] = max
 	sMapGrid m_mip[4]; // 0x90
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list

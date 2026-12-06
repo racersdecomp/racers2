@@ -163,7 +163,7 @@ struct sLightQuat : public Quaternion {
 class cModelAndSpotLight : public cSpotLight {
 public:
 	cModelAndSpotLight(sObjectDesc* p_desc)
-		: cSpotLight(p_desc), m_rotation(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f)
+		: cSpotLight(p_desc), m_rotation(Vector(0.0f, 0.0f, 0.0f), 1.0f)
 	{
 		CreateRenderObject(((sLightDesc*) p_desc)->m_model, &m_position.m_x, &m_rotation.m_x, 0);
 	}
@@ -181,10 +181,10 @@ public:
 	virtual void InitialiseObject()
 	{
 		if (m_direction.m_x <= 0.5f) {
-			m_up = sVec3Init(1.0f, 0.0f, 0.0f);
+			m_up = Vector(1.0f, 0.0f, 0.0f);
 		}
 		else {
-			m_up = sVec3Init(0.0f, 1.0f, 0.0f);
+			m_up = Vector(0.0f, 1.0f, 0.0f);
 		}
 
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);

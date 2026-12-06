@@ -25,6 +25,19 @@ struct sPackedQuat;
 // SIZE 0x0c
 class Vector {
 public:
+	// PS2 multidef Vector::Vector() (empty inline). Arrays of Vector are built with the vector constructor
+	// iterator (0x401020); the out-of-line copy is the shared empty constructor.
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	Vector() {}
+	// PS2 multidef Vector::Vector(float,float,float). Called out of line from 74 places (copy at 0x404100,
+	// emitted after CreateALegoBrick).
+	// FUNCTION: LEGORACERS2 0x404100
+	Vector(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
 	float FUN_00431ef0(const Vector& p_other) const;                   // dot product, not in this unit
 	float Normalise();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit

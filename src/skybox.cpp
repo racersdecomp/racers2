@@ -2,16 +2,6 @@
 
 #include "modelinstance.h"
 
-// Vector with a component constructor and a quaternion built from a vector part and w (the original
-// builds the identity placement from zero-vector temporaries).
-struct sSkyVec3 : public Vector {
-	sSkyVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sSkyQuat : public Quaternion {
 	sSkyQuat(const Vector& p_v, float p_w)
@@ -28,8 +18,8 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 		g_renderer->VTable0xa4(1);
 	}
 
-	sSkyQuat rot(sSkyVec3(0, 0, 0), 1.0f);
-	CreateRenderObject((char*) &p_desc->m_placement, (float*) &sSkyVec3(0, 0, 0), &rot.m_x, 1);
+	sSkyQuat rot(Vector(0, 0, 0), 1.0f);
+	CreateRenderObject((char*) &p_desc->m_placement, (float*) &Vector(0, 0, 0), &rot.m_x, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60

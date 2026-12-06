@@ -406,8 +406,8 @@ void cShockwaveRing::RenderDirectly(int p_a)
 	color.m_a = level;
 	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
 
-	g_renderer->VTable0x2c(&sShockQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
+	g_renderer->VTable0x2c(&sShockQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
+	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
 
@@ -548,7 +548,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	Shutdown();
 	m_count = 0;
-	sVec3C v(0.0f, 0.0f, 0.0f);
+	Vector v(0.0f, 0.0f, 0.0f);
 	m_unk0x400 = v;
 	v.FUN_inline_Set(0.0f, 0.01f, 0.0f);
 	m_unk0x3f4 = v;
@@ -572,7 +572,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		node->m_unk0x48 = 4;
 		node->m_unk0x20 = tex;
 
-		sVec3C unit;
+		Vector unit;
 		unit = v;
 		unit.Normalise();
 		unit *= 3.0f;
@@ -638,7 +638,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			nodes[i]->m_unk0x1c = colors[i & 3];
 		}
 
-		m_unk0x40c = sVec3C(0.0f, 0.0f, 0.0f);
+		m_unk0x40c = Vector(0.0f, 0.0f, 0.0f);
 	}
 	return 1;
 }
