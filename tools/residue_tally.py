@@ -2,7 +2,7 @@
 """residue_tally.py - rank the KINDS of difference left between our build and the original (LR2 matching decomp).
 
 usage: python tools/residue_tally.py [--json reccmp.json] [--out-md notes/residue_tally.md] [--out-tsv notes/residue_tally.tsv]
-                                     [--workers notes/workers] [--lib notes/library_functions.csv]
+                                     [--workers notes/workers] [--lib notes/library_functions.csv] [--all]
 
 Reads a reccmp.json that carries per-function diffs (tools/cmp.sh writes <build>/reccmp.json), takes every game function
 (0x401000..0x519e90, not in the library list, type 1) that is not 100% and classifies the remaining difference
@@ -15,6 +15,9 @@ Reads a reccmp.json that carries per-function diffs (tools/cmp.sh writes <build>
            (marked [A] in the TSV; informational, they can be older than the build).
 Writes one TSV row per function and a markdown report (per-class: functions, total original bytes, sole-blocker
 functions/bytes, 10 largest examples) plus the cheap-win list (naming-only at >= 99%).
+With --all, the markdown also gets a final section listing every function below 100% (address, orig size,
+score %, unmatched bytes = size * (100 - score) / 100, classes, name), ranked by unmatched bytes descending.
+Without --all the markdown output is unchanged.
 Sole blocker = the function has exactly one class after ignoring 'naming' (names need annotation work, not codegen) and
 after collapsing umbrella classes into their mechanism class (see PARENT).
 """
@@ -409,6 +412,8 @@ def main():
     ap.add_argument('--out-tsv', default=os.path.join(shared, 'notes', 'residue_tally.tsv'))
     ap.add_argument('--workers', default=os.path.join(shared, 'notes', 'workers'))
     ap.add_argument('--lib', default=os.path.join(shared, 'notes', 'library_functions.csv'))
+    ap.add_argument('--all', action='store_true',
+                    help='append a section listing every function below 100%%, ranked by unmatched bytes')
     a = ap.parse_args()
     d = json.load(open(a.json, encoding='utf-8'))
     lib = {int(r['address'], 16) for r in csv.DictReader(open(a.lib))}
@@ -485,6 +490,21 @@ def write(rows, a, d):
           '| address | size | score | classes | name |', '|---|---|---|---|---|']
     for r in sorted(nm, key=lambda r: -r['size']):
         L.append('| %s | %d | %.2f | %s | %s |' % (r['addr'], r['size'], r['score'] * 100, ';'.join(r['cls']), r['name']))
+    if getattr(a, 'all', False):
+        def unmatched(r):
+            return (1.0 - r['score']) * r['size']  # size * (100 - score%) / 100
+        ranked = sorted(rows, key=lambda r: (-unmatched(r), int(r['addr'], 16)))
+        L += ['', '## All functions below 100% (--all)', '',
+              '%d functions, %d orig bytes, %.1f unmatched bytes (size x (100 - score) / 100), ranked by unmatched bytes descending (address breaks ties).'
+              % (len(ranked), tot, sum(unmatched(r) for r in ranked)), '',
+              '| rank | address | size | score % | unmatched bytes | classes | name |',
+              '|---|---|---|---|---|---|---|']
+        for i, r in enumerate(ranked, 1):
+            classes = ';'.join(sorted(r['cls'])).replace('|', '\\|')
+            name = str(r['name']).replace('|', '\\|')
+            L.append('| %d | %s | %d | %.2f | %.1f | %s | %s |'
+                     % (i, r['addr'], r['size'], r['score'] * 100, unmatched(r), classes, name))
+        L.append('')
     open(a.out_md, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 
