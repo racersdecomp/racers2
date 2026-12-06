@@ -737,10 +737,9 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 
 	m_unk0x150 = p_time + m_unk0x150;
 	if (m_unk0x150 > m_unk0x154) {
-		int next = m_unk0x14c == 0;
 		m_unk0x150 = 0;
-		m_unk0x14c = next;
-		PickExpression(next);
+		m_unk0x14c = m_unk0x14c == 0;
+		PickExpression(m_unk0x14c);
 		float delay;
 		if (m_unk0x14c == 1) {
 			delay = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 0.5f + 0.25f;

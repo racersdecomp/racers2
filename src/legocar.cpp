@@ -1238,7 +1238,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
-	Matrix* m = body->GetMatrix();
+	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix();
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)

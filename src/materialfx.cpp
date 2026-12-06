@@ -504,8 +504,10 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 								vb->VTable0x4c(0);
-								Vector min = Vector(2147483648.0f, 2147483648.0f, 2147483648.0f);
-								Vector max = Vector(-2147483648.0f, -2147483648.0f, -2147483648.0f);
+								Vector min;
+								Vector max;
+								min = Vector(2147483648.0f, 2147483648.0f, 2147483648.0f);
+								max = Vector(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 								int n = vb->VTable0x30();
 								int k;
 								for (k = 0; k < n; k++) {

@@ -186,31 +186,31 @@ void cCamera::SetCameraActive()
 	int i;
 	if (m_unk0x314) {
 		float c = cos(halfX);
-		m_unk0x1d8[0].m_normals[1] = Vector(c, 0.0f, sin(halfX));
-		m_unk0x1d8[0].m_normals[2] = Vector(-c, 0.0f, sin(halfX));
+		m_unk0x1d8.m_normals[1] = Vector(c, 0.0f, sin(halfX));
+		m_unk0x1d8.m_normals[2] = Vector(-c, 0.0f, sin(halfX));
 		c = cos(halfY);
-		m_unk0x1d8[0].m_normals[3] = Vector(0.0f, c, sin(halfY));
-		m_unk0x1d8[0].m_normals[4] = Vector(0.0f, -c, sin(halfY));
+		m_unk0x1d8.m_normals[3] = Vector(0.0f, c, sin(halfY));
+		m_unk0x1d8.m_normals[4] = Vector(0.0f, -c, sin(halfY));
 
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8[0].m_points[i] = Vector(0.0f, 0.0f, 0.0f);
+			m_unk0x1d8.m_points[i] = Vector(0.0f, 0.0f, 0.0f);
 		}
 	}
 	else {
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8[0].m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
-			m_unk0x1d8[0].m_points[i] = Vector(0.0f, 0.0f, m_near);
+			m_unk0x1d8.m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
+			m_unk0x1d8.m_points[i] = Vector(0.0f, 0.0f, m_near);
 		}
 	}
 
-	sCameraFrustum* local = &m_unk0x1d8[0];
+	sCameraFrustum* local = &m_unk0x1d8;
 	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
-	m_unk0x1d8[0].m_points[0] = Vector(0.0f, 0.0f, m_near);
-	Vector* farNormal = &m_unk0x1d8[0].m_normals[5]; // match-only (deep5, plausible): the far plane normal written through its own pointer (alias order)
+	m_unk0x1d8.m_points[0] = Vector(0.0f, 0.0f, m_near);
+	Vector* farNormal = &m_unk0x1d8.m_normals[5]; // match-only (deep5, plausible): the far plane normal written through its own pointer (alias order)
 	*farNormal = Vector(0.0f, 0.0f, -1.0f);
-	m_unk0x1d8[0].m_points[5] = Vector(0.0f, 0.0f, m_far);
+	m_unk0x1d8.m_points[5] = Vector(0.0f, 0.0f, m_far);
 
-	sCameraFrustum* world = &m_unk0x270[0];
+	sCameraFrustum* world = &m_unk0x270;
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 
