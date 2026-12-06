@@ -186,6 +186,11 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	sContact* c;
+	// match-only X16 user-id pad (X87-DOT-AFTER-CROSS family, x16a): five dead locals = +5 user ids for every
+	// later symbol (no temps, no code). The first Cross expansion's p_a becomes id&7 = 7, so a.x (key field 7)
+	// leads b.z / b.y (temp field 6) in its y/z products as in the original. Missing habit: about 5 more (or 3
+	// fewer, mod 8) user symbols between `contacts` and the first Cross in the original's text.
+	int pad0 = 0, pad1 = 0, pad2 = 0, pad3 = 0, pad4 = 0;
 
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
@@ -221,17 +226,21 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
+			// match-only X16 temp-id lever (x16a): `contacts->` (not `c->`) in the +=, the second Cross argument
+			// and the three subtractions. Each spelling adds a value-numbering temp in the walk and removes one
+			// late (strength-reduced) temp, which moves the second Cross's a.y / a.z temps to key fields 0 / 6
+			// and keeps the late c-based group at 6: both Cross product orders and the dot order then match.
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
-			c->m_unk0x30 += a->m_unk0xc0;
+			contacts->m_unk0x30 += a->m_unk0xc0;
 			if (b->VTable0x00(0)) {
 				Vector vb;
-				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
+				vb.FUN_inline_Cross(b->m_unk0xcc, contacts->m_unk0x3c);
 				vb.m_x = vb.m_x + b->m_unk0xc0.m_x;
 				vb.m_y = vb.m_y + b->m_unk0xc0.m_y;
 				vb.m_z = vb.m_z + b->m_unk0xc0.m_z;
-				c->m_unk0x30.m_x = c->m_unk0x30.m_x - vb.m_x;
-				c->m_unk0x30.m_y = c->m_unk0x30.m_y - vb.m_y;
-				c->m_unk0x30.m_z = c->m_unk0x30.m_z - vb.m_z;
+				contacts->m_unk0x30.m_x = contacts->m_unk0x30.m_x - vb.m_x;
+				contacts->m_unk0x30.m_y = contacts->m_unk0x30.m_y - vb.m_y;
+				contacts->m_unk0x30.m_z = contacts->m_unk0x30.m_z - vb.m_z;
 			}
 
 			float approach = (c->m_unk0x0c.m_x * c->m_unk0x30.m_x + c->m_unk0x0c.m_y * c->m_unk0x30.m_y)

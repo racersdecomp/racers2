@@ -108,10 +108,8 @@ inline float FUN_inline_AbsBits(float p_value)
 // SIZE 0x38
 struct sLcWheelBody {
 	sLcWheelBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
+		: m_placement(p_placement), m_mass(p_mass), m_scale(p_scale)
 	{
-		m_placement = p_placement;
-		m_mass = p_mass;
-		m_scale = p_scale;
 	}
 
 	sPlacementDesc m_placement; // 0x00 (0x34 in the description)

@@ -3,6 +3,7 @@
 
 #include "maths.h"
 #include "memmanager.h"
+#include "overlay.h"
 
 // Compilation unit 0x508d70 - 0x5095e0: the hull collision queries (0x508ee0 and on; only the
 // start is decompiled here). It opens with 0x508d70 (jmp thunk) / 0x508d80: the maths.h
@@ -73,7 +74,6 @@ void scAABBtree::FUN_00508ec0()
 }
 
 // A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.
-struct sHullVec2 { sHullVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {} float m_x, m_y; }; // corner temporary
 // FUNCTION: LEGORACERS2 0x508ee0
 void scAABBtree::FUN_00508ee0()
 {
@@ -131,10 +131,10 @@ void scAABBtree::FUN_00508ee0()
 		m_unk0x30[1] = FUN_inline_Vec3(h.m_x, -h.m_y, 0.0f);
 		m_unk0x30[2] = FUN_inline_Vec3(-h.m_x, h.m_y, 0.0f);
 		m_unk0x30[3] = FUN_inline_Vec3(h.m_x, h.m_y, 0.0f);
-		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_x, -h.m_y);
-		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_x, -h.m_y);
-		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_x, h.m_y);
-		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_x, h.m_y);
+		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_y);
+		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_y);
+		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_y);
+		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_y);
 		break;
 	case 5:
 		m_unk0x90 = 4;
@@ -142,10 +142,10 @@ void scAABBtree::FUN_00508ee0()
 		m_unk0x30[1] = FUN_inline_Vec3(h.m_x, 0.0f, -h.m_z);
 		m_unk0x30[2] = FUN_inline_Vec3(-h.m_x, 0.0f, h.m_z);
 		m_unk0x30[3] = FUN_inline_Vec3(h.m_x, 0.0f, h.m_z);
-		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_x, -h.m_z);
-		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_x, -h.m_z);
-		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_x, h.m_z);
-		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_x, h.m_z);
+		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_z);
+		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_z);
+		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_z);
+		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_z);
 		break;
 	case 3:
 		m_unk0x90 = 4;
@@ -153,10 +153,10 @@ void scAABBtree::FUN_00508ee0()
 		m_unk0x30[1] = FUN_inline_Vec3(0.0f, h.m_y, -h.m_z);
 		m_unk0x30[2] = FUN_inline_Vec3(0.0f, -h.m_y, h.m_z);
 		m_unk0x30[3] = FUN_inline_Vec3(0.0f, h.m_y, h.m_z);
-		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_y, -h.m_z);
-		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_y, -h.m_z);
-		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_y, h.m_z);
-		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_y, h.m_z);
+		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_y, -h.m_z);
+		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_y, -h.m_z);
+		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_y, h.m_z);
+		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_y, h.m_z);
 		break;
 	case 1:
 	case 2:
