@@ -104,13 +104,6 @@ inline float FUN_inline_AbsBits(float p_value)
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
 // (empty) destructor is registered with atexit (0x442590).
 
-struct sLcQuatC : public Quaternion {
-	sLcQuatC(const Vector& p_v, float p_w)
-	{
-		Vector::operator=(p_v);
-		m_w = p_w;
-	}
-};
 
 // SIZE 0x38
 struct sLcWheelBody {
@@ -242,7 +235,7 @@ void cLegoCar::InitialiseObject()
 	int created = 0;
 	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sLcWheelBody(sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), sLcQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
+		sLcWheelBody(sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
 					 Vector(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
@@ -448,7 +441,7 @@ void cLegoCar::InitialiseObject()
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
 	Vector origin(0.0f, 0.0f, 0.0f);
-	sLcQuatC rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(&origin);
 	SetRot(&rot);
 	FUN_inline_BodyOf(this)->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
@@ -1066,7 +1059,7 @@ struct sLcCarFullDesc {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, Vector(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,

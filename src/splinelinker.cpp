@@ -119,13 +119,6 @@ int cSplineLinker::UpdateObject(float p_time)
 }
 
 // A rotation from a vector part and w (inline constructor).
-struct sQuatLinkVW : public Quaternion {
-	sQuatLinkVW(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // p_out = p_in * p_s (the scale stays on the FPU stack).
 inline void FUN_inline_LinkScale(Vector& p_out, const Vector& p_in, float p_s)
@@ -167,7 +160,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	float fraction = p_spline->GetPointAtDistance(&point, distance, &segment);
 	m_unk0x98 = distance;
 
-	sQuatLinkVW rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	if (m_unk0x9c & 4) {
 		Vector from;
 		Vector to;

@@ -695,15 +695,6 @@ void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.
-struct sShadowColour : public sMaterialColourValue {
-	sShadowColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // Makes the shadow quad on first use (a reference count): a translucent material, the shadow
 // texture and a one-quad mesh.
@@ -712,10 +703,10 @@ void cRenderer::InitialiseProjectedShadows()
 {
 	sMaterialInfo desc;
 	if (m_unk0x4c0 == 0) {
-		desc.m_diffuse = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_ambient = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_specular = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_emissive = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_power = 0.0f;
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 6;

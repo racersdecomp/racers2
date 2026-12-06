@@ -427,15 +427,6 @@ cLightning::cLightning(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.
-struct sLightningColour : public sMaterialColourValue {
-	sLightningColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4fd730
 void cLightning::InitialiseObject()
@@ -445,10 +436,10 @@ void cLightning::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	material.m_diffuse = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sLightningColour(1.0f, 1.0f, 1.0f, 1.0f);
+	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
