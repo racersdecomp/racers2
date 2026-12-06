@@ -920,7 +920,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 	sOcclusionFrustum* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
+	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
@@ -1344,15 +1344,12 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	Vector* corner3 = FUN_inline_VertexPos(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
-	Vector origin;
-	Vector edge0;
-	Vector edge1;
+	Vector origin = *corner0;
+	Vector edge0 = *corner1;
+	Vector edge1 = *corner2;
 	Vector toPoint;
 	sVec3Cross n;
 
-	origin = *corner0;
-	edge0 = *corner1;
-	edge1 = *corner2;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;

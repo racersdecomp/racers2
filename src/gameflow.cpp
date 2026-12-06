@@ -1567,15 +1567,6 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
 // per argument, like sQuatC / Vector).
-struct sGfVec4C : public sVec4 {
-	sGfVec4C(float p_x, float p_y, float p_z, float p_w)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
-	}
-};
 
 // The directional lights' description: the header (the original copies g_unk0x67a418 into a
 // header local first and that into the description) and what cLightData and
@@ -1707,8 +1698,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	// two-argument constructor (sLightInit), which swapped cLightData's 0x10 and 0x20 colours against the
 	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
 	sObjectDescHeader head = g_unk0x67a418;
-	sGfLightDesc lightDesc(head, sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), sGfVec4C(1.0f, 1.0f, 1.0f, 1.0f),
-		sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
+	sGfLightDesc lightDesc(head, sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sVec4(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
 		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &lightDesc);
 		m_unk0x13c[i]->InitialiseObject();

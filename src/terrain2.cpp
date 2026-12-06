@@ -81,16 +81,9 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 
 // A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
-struct sTerrainQuatC : public Quaternion {
-	sTerrainQuatC(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), sTerrainQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
+	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
 {
 }
 
@@ -663,14 +656,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, minH, (Vector*) &tile->m_corner[0].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, maxH, (Vector*) &tile->m_corner[1].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, (Vector*) &tile->m_corner[2].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, (Vector*) &tile->m_corner[3].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[4].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[5].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[6].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[7].m_pos);
 		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
 	}
 

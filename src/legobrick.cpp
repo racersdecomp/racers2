@@ -64,13 +64,6 @@ sBrickRing gDetachedBricksManager;
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
 // (empty) destructor is registered with atexit.
 
-struct sBrickQuatC : public Quaternion {
-	sBrickQuatC(const Vector& p_v, float p_w)
-	{
-		Vector::operator=(p_v);
-		m_w = p_w;
-	}
-};
 
 struct sBrickPlacementC : public sPlacementDesc {
 	sBrickPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
@@ -173,7 +166,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(Vector(0.0f, 0.0f, 0.0f), sBrickQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, Vector(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, Vector(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags & 0x800000) == 0) {

@@ -5,13 +5,6 @@
 // A quaternion built from a vector part and w (the original builds the identity placement from
 // zero-vector temporaries).
 
-struct sSkyQuat : public Quaternion {
-	sSkyQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
@@ -20,7 +13,7 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 		g_renderer->VTable0xa4(1);
 	}
 
-	sSkyQuat rot(Vector(0, 0, 0), 1.0f);
+	Quaternion rot(Vector(0, 0, 0), 1.0f);
 	CreateRenderObject((char*) &p_desc->m_placement, (float*) &Vector(0, 0, 0), &rot.m_x, 1);
 }
 

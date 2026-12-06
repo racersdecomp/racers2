@@ -48,15 +48,6 @@ struct sWaterCourseRenderSub {
 };
 
 // Four floats built as one temporary and copied (the description's colours).
-struct sWaterColour : public sMaterialColourValue {
-	sWaterColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x500290
 sWaterCourseDesc::sWaterCourseDesc()
@@ -72,11 +63,11 @@ sWaterCourseDesc::sWaterCourseDesc()
 		p += Vector(10.0f, 0.0f, 0.0f);
 	}
 
-	m_material.m_diffuse = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
-	m_material.m_ambient = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
-	m_material.m_specular = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
+	m_material.m_diffuse = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.0f);
+	m_material.m_ambient = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+	m_material.m_specular = sMaterialColourValue(0.2f, 0.2f, 0.2f, 0.0f);
 	sMaterialColourValue& em = m_material.m_emissive;
-	em = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
+	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	m_material.m_power = 10.0f;
 	m_material.m_unk0x44 = 0.0f;
 	m_material.m_unk0x48 = 0;
@@ -449,17 +440,10 @@ void cWaterCourse::Render()
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
-struct sQuatV : public Quaternion {
-	sQuatV(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
 {
-	return p_cam->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
+	return p_cam->m_unk0x270.IsSphereInside(p_centre, p_radius);
 }
 
 static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
@@ -498,7 +482,7 @@ void cWaterCourse::RenderDirectly(int p_unused)
 			zero.m_z = 0.0f;
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
-			sQuatV rot(zero, 1.0f);
+			Quaternion rot(zero, 1.0f);
 			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
 			g_waterRenderer->VTable0x4c(m_gridMesh);
 		}
@@ -510,7 +494,7 @@ void cWaterCourse::RenderDirectly(int p_unused)
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
-		sQuatV rot(zero, 1.0f);
+		Quaternion rot(zero, 1.0f);
 		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
 		g_waterRenderer->VTable0x4c(m_pathMesh);
 	}

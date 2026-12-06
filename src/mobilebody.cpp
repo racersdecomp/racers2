@@ -119,13 +119,6 @@ void FUN_004a61b0()
 
 // Constant temporaries with inline constructors (the original stores them to the stack and
 // copies them; file-local).
-struct sMbQuat : public Quaternion {
-	sMbQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4a61d0
 void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
@@ -141,7 +134,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	StoreCurrentInvI();
 	UpdateVelAndw();
 	m_unk0x7c = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x88 = sMbQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_unk0x88 = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	m_unk0x9c = g_unk0x549bb0;
 	m_unk0x98 = g_unk0x549bb0;
 	m_unk0xa4 = 0;

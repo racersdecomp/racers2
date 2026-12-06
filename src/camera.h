@@ -214,8 +214,9 @@ struct sCameraFrustum {
 	}
 
 
-	// OPEN (hdv1): the original runs the vector ctor iterator over m_points but not over m_normals (0x4b9e40), so
-	// the normals' type had no constructor (Vector has the PS2 ones): probably a plain 12-byte struct (D3DVECTOR-like).
+	// Both arrays are Vector[6] (PS2 cCullingPlanes Normals/Positions). In cCamera's ctor (0x4b9e40) the nested
+	// inline share covers the m_normals iterator (empty ctor, folded away) but not m_points (I2), so only
+	// m_points gets the vector constructor iterator (hdm2).
 	Vector m_normals[6]; // 0x00
 	Vector m_points[6]; // 0x48
 	Vector* m_normalsEnd; // 0x90 end of m_normals
@@ -276,8 +277,8 @@ public:
 	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
 	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
 	// points (a plain member is expanded to nothing).
-	sCameraFrustum m_unk0x1d8[1]; // 0x1d8 camera space
-	sCameraFrustum m_unk0x270[1]; // 0x270 world space
+	sCameraFrustum m_unk0x1d8; // 0x1d8 camera space
+	sCameraFrustum m_unk0x270; // 0x270 world space
 	Vector m_unk0x308;           // 0x308 view direction
 	int m_unk0x314;             // 0x314
 	int m_unk0x318;             // 0x318
