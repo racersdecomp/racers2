@@ -272,8 +272,10 @@ void cExplosionManager::Initialise()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		// match-only (fx42): five candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
-		// constructor replaced a ninth; hdm2: the PS2 Vector ctors replaced three more).
+		// match-only (fx42): six candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
+		// constructor replaced a ninth; hdm2: the PS2 Vector ctors replaced three more; sva1: the Quaternion
+		// ctor sites replaced one).
+		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();
