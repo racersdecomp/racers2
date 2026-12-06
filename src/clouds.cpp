@@ -52,13 +52,6 @@ inline float FUN_inline_CloudRand(float p_lo, float p_hi, cRandom* p_rnd)
 	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
 }
 
-// A value in [p_lo, p_hi) as a member of the generator. File-local view of cRandomFloat: a new
-// member declared in random.h flips a file-context tie (G10) in minifig.cpp 0x450e70.
-// match-only: the view type and the casts at its two call sites
-struct sCloudRandomFloat : cRandomFloat {
-	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
-};
-
 // match-only: see FUN_inline_CloudRand
 inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 {
@@ -110,9 +103,9 @@ void cClouds::InitialiseObject()
 			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layers on halfWidth
 			// (match-only DOUBLE-PAREN, 2 layers since maths.h Vector ctors (hdm1): temps before the halfHeight draw) and the named locals halfWidth, mesh,
 			// flags, white, tex (user ids, which move the inline-symbol ids) give the original's order.
-			float halfWidth = ((((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w)));
+			float halfWidth = ((GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w)));
 			cloud->m_halfWidth = halfWidth;
-			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
+			cloud->m_halfHeight = GetRandomWrapper()->m_float1.FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
 				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, GetRandomWrapper()));
@@ -185,13 +178,6 @@ int cClouds::UpdateObject(float p_time)
 }
 
 // A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
-struct sCloudQuat : public Quaternion {
-	sCloudQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x46afd0
 void cClouds::Render()
@@ -199,8 +185,11 @@ void cClouds::Render()
 	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;
 	float rangeSq = span * span;
-	sCloudQuat rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector pos;
+	pos.m_z = 0.0f;
+	pos.m_y = 0.0f;
+	pos.m_x = 0.0f;
+	Quaternion rot(pos, 1.0f);
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;

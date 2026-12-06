@@ -150,13 +150,6 @@ struct sSlWheelDesc {
 };
 
 // A rotation from a vector part and w.
-struct sSlQuat : public Quaternion {
-	sSlQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // Sets bits in a flags word through its address.
 inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
@@ -191,7 +184,7 @@ void cBrickManager::InitialiseObject()
 	} while (n != 0);
 
 	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDescCi(Vector(0.0f, 0.0f, 0.0f), sSlQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
+		sPlacementDescCi(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
 		for (int corner = 0; corner < 4; corner++) {

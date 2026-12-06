@@ -63,15 +63,6 @@ struct sMatFxColour : public sMaterialColourValue {
 	}
 };
 
-struct sFxColourC : public sMaterialColourValue {
-	sFxColourC(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // A fade table entry: the model instance and the opacity SHIELD / MSHIELD give its material.
 // SIZE 0x08
@@ -364,8 +355,8 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static sMatFxColour s_colour;
 
 	if (p_mode == 0) {
-		p_material->m_diffuse = sFxColourC(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_ambient = sFxColourC(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_emissive = s_colour;
 		return 1;
 	}
@@ -384,7 +375,7 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			}
 		}
 		float level = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
-		s_colour = sFxColourC(level, level, 0.0f, 0.0f);
+		s_colour = sMaterialColourValue(level, level, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -482,7 +473,7 @@ void cGameManager::RemoveFromTankTrackAnimator(int p_model)
 
 inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float p_g, float p_b, float p_a)
 {
-	*p_dst = sFxColourC(p_r, p_g, p_b, p_a);
+	*p_dst = sMaterialColourValue(p_r, p_g, p_b, p_a);
 }
 
 // PORTAL: on use, re-maps the texture coordinates of every mesh that uses a material called

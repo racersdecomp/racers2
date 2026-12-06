@@ -29,15 +29,6 @@ static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
 // temporary (stack stores, then copies) and hands them to an inline constructor, so the table gets the
 // dynamic initialiser 0x463ca0 (compiler-generated, paired by tools/initpairs.py; same shape as the car
 // builder's lights 0x4677c0 in carbuilderscreen.cpp).
-struct sCharLightVec4 : public sVec4 {
-	sCharLightVec4(float p_x, float p_y, float p_z, float p_w)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
-	}
-};
 
 struct sCharLight : public sUnk0x570d88 {
 	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
@@ -53,10 +44,10 @@ struct sCharLight : public sUnk0x570d88 {
 // original (it ends at 0x570e08 = carbuilderscreen's chassis table; 0x464aa0 loop end).
 // GLOBAL: LEGORACERS2 0x570d88
 static sCharLight s_characterLights[2] = {
-	sCharLight(sCharLightVec4(0.5f, 0.5f, 0.5f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
-	sCharLight(sCharLightVec4(0.7f, 0.7f, 0.7f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
+	sCharLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
+	sCharLight(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).

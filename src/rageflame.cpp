@@ -64,15 +64,6 @@ const float sRageFlameTrail::IntensityScalar2 = 0.2f;
 
 
 // A colour value of the material description, built as a temporary and copied as one block.
-struct sFlameColour : public sMaterialColourValue {
-	sFlameColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
 // FUNCTION: LEGORACERS2 0x475ce0
@@ -81,10 +72,10 @@ void cEffectFlameTrails::Initialise()
 	int i = 0;
 	sMaterialInfo material;
 	char name[] = "game data\\common\\textures\\rageflame_01.tga";
-	material.m_diffuse = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sFlameColour(1.0f, 1.0f, 1.0f, 1.0f);
+	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;

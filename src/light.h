@@ -7,6 +7,8 @@
 
 // Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
 struct sVec4 {
+	sVec4() {}
+	sVec4(float p_x, float p_y, float p_z, float p_w) : m_x(p_x), m_y(p_y), m_z(p_z), m_w(p_w) {}
 	float m_x; // 0x00
 	float m_y; // 0x04
 	float m_z; // 0x08

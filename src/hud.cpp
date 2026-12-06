@@ -113,13 +113,6 @@ struct sHudPlacementC : public sPlacementDesc {
 	}
 };
 
-struct sHudQuatC : public Quaternion {
-	sHudQuatC(const Vector& p_v, float p_w)
-	{
-		Vector::operator=(p_v);
-		m_w = p_w;
-	}
-};
 
 // SIZE 0x38
 struct sHudArrowBody {
@@ -230,7 +223,7 @@ void cHUD::InitialiseObject()
 		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
-			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), sHudQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
@@ -2276,25 +2269,16 @@ void cHUDManager::NotifyBonusHasBeenAwarded()
 }
 
 // A material colour built from four floats (the arrow's material description).
-struct sHudMatColour : public sMaterialColourValue {
-	sHudMatColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x433160
 void cGreenHudArrowThing::InitialiseObject()
 {
 	sMaterialInfo material;
 	cGeneralMobile::InitialiseObject();
-	material.m_diffuse = sHudMatColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sHudMatColour(2.0f, 2.0f, 2.0f, 2.0f);
-	material.m_specular = sHudMatColour(0.5f, 0.5f, 0.5f, 0.5f);
-	material.m_emissive = sHudMatColour(0.75f, 0.75f, 0.75f, 0.75f);
+	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sMaterialColourValue(2.0f, 2.0f, 2.0f, 2.0f);
+	material.m_specular = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.5f);
+	material.m_emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
 	material.m_power = 10.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 7;
