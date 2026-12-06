@@ -168,7 +168,7 @@ void cSecondaryManager::InitialiseObject()
 
 	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
-		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
 	desc.SetB3(0);
 	desc.SetB4(0);
@@ -1566,7 +1566,7 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // File-local helpers for StartFrontEnd (the original builds every description in place on the stack).
 
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
-// per argument, like sQuatC / sVec3C).
+// per argument, like sQuatC / Vector).
 struct sGfVec4C : public sVec4 {
 	sGfVec4C(float p_x, float p_y, float p_z, float p_w)
 	{
@@ -1669,7 +1669,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	// The three cameras.
 	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
-		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
 	desc.SetB3(0);
 	desc.SetB4(0);
@@ -1708,7 +1708,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
 	sObjectDescHeader head = g_unk0x67a418;
 	sGfLightDesc lightDesc(head, sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), sGfVec4C(1.0f, 1.0f, 1.0f, 1.0f),
-		sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), sVec3C(0.0f, -1.0f, 0.0f));
+		sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
 		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &lightDesc);
 		m_unk0x13c[i]->InitialiseObject();

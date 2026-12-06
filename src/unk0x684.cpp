@@ -68,7 +68,7 @@ void cEffectCameraShaker::Update(float p_time)
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {
 				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
-				sVec3C sum(0.0f, 0.0f, 0.0f);
+				Vector sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_count; j++) {
 					sUnk0x684Item* item = &m_items[j];
 					Vector push;

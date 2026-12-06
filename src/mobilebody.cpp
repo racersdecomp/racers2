@@ -119,14 +119,6 @@ void FUN_004a61b0()
 
 // Constant temporaries with inline constructors (the original stores them to the stack and
 // copies them; file-local).
-struct sMbVec3 : public Vector {
-	sMbVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 struct sMbQuat : public Quaternion {
 	sMbQuat(const Vector& p_v, float p_w)
 	{
@@ -138,7 +130,7 @@ struct sMbQuat : public Quaternion {
 // FUNCTION: LEGORACERS2 0x4a61d0
 void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 {
-	sMbVec3 zero(0.0f, 0.0f, 0.0f);
+	Vector zero(0.0f, 0.0f, 0.0f);
 	m_unk0x0c &= ~2;
 	m_unk0xa8 = zero;
 	m_unk0xb4 = zero;
@@ -148,8 +140,8 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	m_unk0x108 = zero;
 	StoreCurrentInvI();
 	UpdateVelAndw();
-	m_unk0x7c = sMbVec3(0.0f, 0.0f, 0.0f);
-	m_unk0x88 = sMbQuat(sMbVec3(0.0f, 0.0f, 0.0f), 1.0f);
+	m_unk0x7c = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0x88 = sMbQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	m_unk0x9c = g_unk0x549bb0;
 	m_unk0x98 = g_unk0x549bb0;
 	m_unk0xa4 = 0;
@@ -404,7 +396,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		self->m_pos = *self->GetPos();
 		self->m_rot = *self->GetRot();
 		self->m_matrix.FUN_004a4d30(&self->m_rot);
-		sMbVec3 zero(0.0f, 0.0f, 0.0f);
+		Vector zero(0.0f, 0.0f, 0.0f);
 		self->m_unk0x108 = zero;
 		self->m_unk0xfc = zero;
 		self->m_unk0x9c = self->m_unk0x98;
@@ -416,12 +408,12 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		a8->m_x = velocity.m_x * scale;
 		a8->m_y = velocity.m_y * scale;
 		a8->m_z = velocity.m_z * scale;
-		self->m_unk0xb4 = sMbVec3(0.0f, 0.0f, 0.0f);
+		self->m_unk0xb4 = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 
 		cMobilePhysics* source = (cMobilePhysics*) self->VTable0x28();
 		if (!source->VTable0x00(0)) {
-			self->m_unk0xcc = sMbVec3(0.0f, 0.0f, 0.0f);
+			self->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
 		}
 		else {
 			self->m_unk0xcc = source->m_unk0xcc;

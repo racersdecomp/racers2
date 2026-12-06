@@ -8,22 +8,6 @@
 // named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..
 // "Camera (4)" on load.
 
-// 12-byte vector whose default constructor is empty but not trivial: arrays of it are built with
-// the vector constructor iterator (0x401020) and the shared empty constructor 0x409190.
-// It is not simply Vector with constructors: in 0x4b9e40 the original runs the iterator over each
-// frustum's m_points but not over the m_normals array beside it, so the normals' type had no
-// default constructor (measured by hdr17: giving maths.h's Vector the constructors costs 12
-// exact functions, notes/workers/hdr17.md).
-struct sVec3C : public Vector {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
-	sVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // Adds three floats; the arguments pass through stack slots (0x4bac80).
 inline void FUN_inline_AddXYZ(Vector& p_v, float p_x, float p_y, float p_z)
@@ -42,14 +26,14 @@ inline void FUN_inline_Set(Vector& p_v, float p_x, float p_y, float p_z)
 }
 
 // Stand-ins for the vector operators the original evidently used (temporaries returned by value).
-inline sVec3C FUN_inline_Mul(const Vector& p_v, float p_f)
+inline Vector FUN_inline_Mul(const Vector& p_v, float p_f)
 {
-	return sVec3C(p_v.m_x * p_f, p_v.m_y * p_f, p_v.m_z * p_f);
+	return Vector(p_v.m_x * p_f, p_v.m_y * p_f, p_v.m_z * p_f);
 }
 
-inline sVec3C FUN_inline_Add(const Vector& p_a, const Vector& p_b)
+inline Vector FUN_inline_Add(const Vector& p_a, const Vector& p_b)
 {
-	return sVec3C(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
+	return Vector(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
 }
 
 inline Vector& FUN_inline_AddTo(Vector& p_a, const Vector& p_b)
@@ -230,8 +214,11 @@ struct sCameraFrustum {
 	}
 
 
+	// Both arrays are Vector[6] (PS2 cCullingPlanes Normals/Positions). In cCamera's ctor (0x4b9e40) the nested
+	// inline share covers the m_normals iterator (empty ctor, folded away) but not m_points (I2), so only
+	// m_points gets the vector constructor iterator (hdm2).
 	Vector m_normals[6]; // 0x00
-	sVec3C m_points[6]; // 0x48
+	Vector m_points[6]; // 0x48
 	Vector* m_normalsEnd; // 0x90 end of m_normals
 	int m_count;        // 0x94
 };
@@ -290,8 +277,8 @@ public:
 	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
 	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
 	// points (a plain member is expanded to nothing).
-	sCameraFrustum m_unk0x1d8[1]; // 0x1d8 camera space
-	sCameraFrustum m_unk0x270[1]; // 0x270 world space
+	sCameraFrustum m_unk0x1d8; // 0x1d8 camera space
+	sCameraFrustum m_unk0x270; // 0x270 world space
 	Vector m_unk0x308;           // 0x308 view direction
 	int m_unk0x314;             // 0x314
 	int m_unk0x318;             // 0x318

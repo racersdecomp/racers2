@@ -229,28 +229,28 @@ void cWorldRain::Initialise()
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
 		vb->VTable0x4c(0);
 		for (i = 0; i < m_numDrops; i++) {
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(0.5f, 1.0f));
 			vb->VTable0x50();
 
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(0.5f, 0.0f));
 			vb->VTable0x50();
 
 			// The four corners of the drop's quad.
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
 			vb->VTable0x50();
 
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
 			vb->VTable0x50();
 
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
 			vb->VTable0x50();
 
-			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
 			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
 			vb->VTable0x50();
 		}
@@ -370,9 +370,9 @@ inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
 
 // Third column of a matrix (the body's forward axis) by value: the original keeps the three
 // components on the FPU across both direction tests, which a by-value return does.
-static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
+static inline Vector FUN_inline_Column2(const Matrix& p_m)
 {
-	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
+	return Vector(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
 
 // Helper with a named generator pointer so c2 chooses the original imul operand order (X15).
@@ -414,13 +414,13 @@ int cWorldRain::Update()
 		}
 	}
 
-	hi += sVec3C(10.0f, 10.0f, 10.0f);
-	lo -= sVec3C(10.0f, 10.0f, 10.0f);
+	hi += Vector(10.0f, 10.0f, 10.0f);
+	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
 		float r = FUN_inline_RandPtr();
 		if (r - 1.0f > 0.995f) {
-			m_gust = sVec3C(((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = Vector(((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -467,7 +467,7 @@ int cWorldRain::Update()
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
 		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
-		sVec3C fwd = FUN_inline_Column2(m);
+		Vector fwd = FUN_inline_Column2(m);
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
@@ -658,7 +658,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	color.m_b = 1.0f;
 	color.m_a = 1.0f;
 	Quaternion identity;
-	*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
+	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
 	Vector zero;
 	zero.m_x = 0.0f;
@@ -667,7 +667,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	g_renderer->VTable0x2c(&identity, &zero);
 
 	lights.m_mask = 0;
-	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, &lights.m_mask);
+	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, &lights.m_mask);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
@@ -675,10 +675,10 @@ void cWorldRain::RenderDirectly(int p_a)
 	side.m_z -= pos->m_z;
 	side.m_y = 0.0f;
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
-		side = sVec3C(1.0f, 0.0f, 1.0f);
+		side = Vector(1.0f, 0.0f, 1.0f);
 	}
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-		side = sVec3C(0.0f, -1.0f, 0.0f);
+		side = Vector(0.0f, -1.0f, 0.0f);
 	}
 	side.Normalise();
 
@@ -823,15 +823,6 @@ void cWorldRain::Shutdown()
 	}
 }
 
-// A vector built in place (Vector is an aggregate).
-struct sRainVec3C : public Vector {
-	sRainVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x46d3c0
 void cWorldRain::SetupRainDrops()
@@ -850,7 +841,7 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		sRainVec3C offset((FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f, (FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f,
+		Vector offset((FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f, (FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f,
 			(FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
 		*drop += offset;

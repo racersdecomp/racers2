@@ -156,7 +156,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	node->m_unk0x34 = 1.0f;
 	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	Vector zero = {0.0f, 0.0f, 0.0f};
+	Vector zero(0.0f, 0.0f, 0.0f);
 	node->m_unk0x00 = zero;
 
 	if (p_desc->m_attach) {

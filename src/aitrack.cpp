@@ -29,7 +29,7 @@ struct sSplineIdentity;
 extern sSplineIdentity g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
 
 // Default offset, defined in globalvecs.cpp.
-extern sVec3Init g_unk0x6e4e20;
+extern Vector g_unk0x6e4e20;
 
 // Corners of the unit cube, the template of cKillBox's debug mesh. Constructed by the static
 // initialiser at 0x4b4f20 (thunk 0x4b4f10).
@@ -452,7 +452,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_model = 0;
-		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &sVec3C(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
+		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &Vector(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		MakeModel();
 		m_unk0x48->m_unk0x08 = m_model;
@@ -1189,7 +1189,7 @@ void cAIObject::PerceiveEnvironment()
 	forward.m_y = matrix->FUN_inline_Get(5);
 	forward.m_z = matrix->FUN_inline_Get(8);
 	if (forward.m_x == 0.0f && forward.m_z == 0.0f) {
-		forward = sVec3C(0.0f, 0.0f, 1.0f);
+		forward = Vector(0.0f, 0.0f, 1.0f);
 	}
 	else {
 		forward.Normalise();

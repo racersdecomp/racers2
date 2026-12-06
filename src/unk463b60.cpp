@@ -54,9 +54,9 @@ struct sCharLight : public sUnk0x570d88 {
 // GLOBAL: LEGORACERS2 0x570d88
 static sCharLight s_characterLights[2] = {
 	sCharLight(sCharLightVec4(0.5f, 0.5f, 0.5f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(1.0f, -1.0f, 0.0f)),
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
 	sCharLight(sCharLightVec4(0.7f, 0.7f, 0.7f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(-1.0f, 1.0f, -1.0f))
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
@@ -608,9 +608,9 @@ void cCharacterBuilderManager::SetUpCamera()
 	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
 	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
-	Vector up = { 0.0f, 1.0f, 0.0f };
-	Vector target = { 0.0f, 0.5f, 0.0f };
-	Vector eye = { -0.8f, 1.3f, 2.4f };
+	Vector up(0.0f, 1.0f, 0.0f);
+	Vector target(0.0f, 0.5f, 0.0f);
+	Vector eye(-0.8f, 1.3f, 2.4f);
 	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(eye, target, up);
 }
 

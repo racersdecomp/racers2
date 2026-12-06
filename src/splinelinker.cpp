@@ -167,7 +167,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	float fraction = p_spline->GetPointAtDistance(&point, distance, &segment);
 	m_unk0x98 = distance;
 
-	sQuatLinkVW rot(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
+	sQuatLinkVW rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	if (m_unk0x9c & 4) {
 		Vector from;
 		Vector to;
@@ -178,7 +178,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 		}
 		else {
 			p_spline->GetDirection(&from, segment, fraction);
-			to = sVec3Init(0.0f, 0.0f, 0.0f);
+			to = Vector(0.0f, 0.0f, 0.0f);
 		}
 
 		p_spline->GetNormal(&up, segment, fraction);
@@ -189,7 +189,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 		rot.CreateLineOfSightOri(from, to, up, 0);
 	}
 
-	sVec3Init pos(m_unk0xa8, m_unk0xac, 0.0f);
+	Vector pos(m_unk0xa8, m_unk0xac, 0.0f);
 	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);
@@ -203,8 +203,8 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
 		Vector& spin = AT(Vector, p_target, 0x124);
-		spin = sVec3Init(0.0f, 0.0f, 0.0f);
-		FUN_inline_LinkMomenta(p_target, sVec3Init(0.0f, 0.0f, 0.0f));
+		spin = Vector(0.0f, 0.0f, 0.0f);
+		FUN_inline_LinkMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
 	}
 
 	FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);

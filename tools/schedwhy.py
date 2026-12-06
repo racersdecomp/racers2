@@ -1598,6 +1598,11 @@ def explain(w, target, cl_nodes, t, verbose=False):
         if r and r[0] != 'ARTEFACT':
             return r[0], r[1] + ' [EDGE-ORIG symptom: ' + text + ']'
         return verdict, text
+    if verdict == 'ALIAS-ORIG':
+        r = pseudo_search(w, target, t)     # (ng38) direct-vs-direct ALIAS-ORIG can mask a missing fp-pseudo (0x453a60/0x459ed0)
+        if r:
+            return r[0], r[1] + ' [ALIAS-ORIG symptom: ' + text + ']'
+        return verdict, text
     if verdict != 'UNEXPLAINED' or text.startswith('replay does not'):
         return verdict, text
     r = copy_chain(w, target, t)

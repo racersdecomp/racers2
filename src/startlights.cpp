@@ -123,7 +123,7 @@ void cStartLights::Render()
 		int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
-			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0];
+			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270;
 			Vector* pos = &m_nodes[0]->m_unk0x10;
 			Vector* normal = frustum->m_normals;
 			Vector* end = frustum->m_normalsEnd;
@@ -201,7 +201,7 @@ void cStartLights::SetupLights()
 	int tex = m_owner->m_unk0xb0;
 	sUnk0x53e3c0* game = gpRaceData;
 	if (game->m_unk0x0c == 3 && game->m_unk0x10 == 5) {
-		ofs = sVec3C(0.0f, 2.4f, -1.3f);
+		ofs = Vector(0.0f, 2.4f, -1.3f);
 	}
 
 	cStartLightsCar* car = m_owner->m_unk0x58;
@@ -303,7 +303,7 @@ void cStartLightsManager::InitialiseObject()
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
-			sVec3C(0.0f, 0.0f, 0.0f),
+			Vector(0.0f, 0.0f, 0.0f),
 			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
 		);
 		m_unk0xac = new cPointLight((sObjectDesc*) &desc);

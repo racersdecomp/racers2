@@ -69,27 +69,25 @@ void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* 
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
+// A corner position is plain data: the original builds `new sTerrainTile[n]` with an emptied constructor loop and no
+// vector constructor iterator over m_corner (0x4cc300), so the corner's element type had no constructor (hdm2;
+// [ID: CTOR-ARRAY-ITER]: an iterator nested in an expanded iterator is never inlined).
+struct sTerrainPos {
+	float m_x;
+	float m_y;
+	float m_z;
+};
+
 struct sTerrainCorner {
-	Vector m_pos;
+	sTerrainPos m_pos;
 	float m_unk0x0c;
 };
 
 struct sTerrainTile {
-	// The original's `new sTerrainTile[n]` keeps the (dead) count of an emptied constructor loop.
-	sTerrainTile() {}
-
 	Vector m_centre;       // 0x00
 	short m_originX;      // 0x0c
 	short m_originY;      // 0x0e
-	union {
-		struct {
-			Vector m_min;          // 0x10
-			char m_unk0x1c[0x64];
-			Vector m_max;          // 0x80
-			char m_unk0x8c[4];
-		};
-		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
-	};
+	sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners); [0] = min, [7] = max
 	sMapGrid m_mip[4]; // 0x90
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list

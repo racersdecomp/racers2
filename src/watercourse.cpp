@@ -64,12 +64,12 @@ sWaterCourseDesc::sWaterCourseDesc()
 {
 	m_numPoints = 8;
 
-	sVec3C p(-15.0f, 0.0f, 0.0f);
+	Vector p(-15.0f, 0.0f, 0.0f);
 	for (int i = 0; i < m_numPoints; i++) {
 		*(Vector*) &m_points[i].m_x = p;
 		m_points[i].m_length = 1.0f;
 		m_points[i].m_width = 5.0f;
-		p += sVec3C(10.0f, 0.0f, 0.0f);
+		p += Vector(10.0f, 0.0f, 0.0f);
 	}
 
 	m_material.m_diffuse = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
@@ -459,7 +459,7 @@ struct sQuatV : public Quaternion {
 
 inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
 {
-	return p_cam->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
+	return p_cam->m_unk0x270.IsSphereInside(p_centre, p_radius);
 }
 
 static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
@@ -544,9 +544,9 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 }
 
 // Difference of two points, returned by value (the original builds it in a temporary and copies it).
-inline sVec3C FUN_inline_WaterSub(const Vector& p_a, const Vector& p_b)
+inline Vector FUN_inline_WaterSub(const Vector& p_a, const Vector& p_b)
 {
-	return sVec3C(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+	return Vector(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
 }
 
 // Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
@@ -590,7 +590,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 	dir.Normalise();
 	float curveWidth = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
-	dir = sVec3C(dir.m_z, 0.0f, -dir.m_x);
+	dir = Vector(dir.m_z, 0.0f, -dir.m_x);
 	dir *= curveWidth * 0.5f;
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];

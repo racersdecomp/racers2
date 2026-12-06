@@ -187,14 +187,14 @@ public:
 	void Render();                                                        // cull and draw
 	void Shutdown();                                                        // free the mesh
 
-	sVec3C m_unk0x000[0x40];        // 0x000 two curves of 0x20 points
-	sVec3C m_unk0x300[0x20];        // 0x300 current offsets
-	sVec3C m_unk0x480[0x20];        // 0x480 per-frame change of the offsets
+	Vector m_unk0x000[0x40];        // 0x000 two curves of 0x20 points
+	Vector m_unk0x300[0x20];        // 0x300 current offsets
+	Vector m_unk0x480[0x20];        // 0x480 per-frame change of the offsets
 	int m_unk0x600;                 // 0x600 frames left before new control points
 	int m_unk0x604;                 // 0x604 frames per curve
 	int m_unk0x608;                 // 0x608 which curve is the newer
 	sLightningDesc* m_desc;         // 0x60c
-	sVec3C m_unk0x610[0x20];        // 0x610 points of the bolt
+	Vector m_unk0x610[0x20];        // 0x610 points of the bolt
 	Vector m_unk0x790;               // 0x790 side vector
 	Vector m_unk0x79c;               // 0x79c up vector
 	Vector m_unk0x7a8;               // 0x7a8 centre

@@ -114,9 +114,9 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
-		m_quat = sTBQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-		m_angle = sVec3C(0.0f, 0.0f, 0.0f);
-		m_angleSpeed = sVec3C(0.0f, 0.05f, 0.025f);
+		m_quat = sTBQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_angle = Vector(0.0f, 0.0f, 0.0f);
+		m_angleSpeed = Vector(0.0f, 0.05f, 0.025f);
 
 		m_tex1 = g_renderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
 		m_tex2 = g_renderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
@@ -568,7 +568,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 // FUNCTION: LEGORACERS2 0x48fbf0
 void cWeaponThunderBall::Render()
 {
-	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
+	if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_pos, m_radius)) {
 		int n = ((cRendererView*) gpRenderer)->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;

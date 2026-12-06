@@ -189,7 +189,7 @@ public:
 	void ShutDownObject();            // slot 7: 0x48efc0
 	void Render();            // slot 12: 0x48fbf0 queue for drawing
 	void RenderDirectly(int p_a);       // VTable0x34: slot 13: 0x48fc80 draw
-	// FUNCTION: LEGORACERS2 0x48e510
+	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
 	virtual int GetObjectSize() { return sizeof(cWeaponThunderBall); }
 	// FUNCTION: LEGORACERS2 0x48e520
 	virtual float GetVersionNumber() { return m_ThunderBuildTime + m_ThunderFireTime; }

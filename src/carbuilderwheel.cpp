@@ -12,7 +12,7 @@ cLegoBrickObject* CreateALegoBrick()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
 		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDescInit(sVec3InitCB(0.0f, 0.0f, 0.0f), sQuatInit(sVec3InitCB(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f),
+		sPlacementDescInit(Vector(0.0f, 0.0f, 0.0f), sQuatInit(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f),
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);
 

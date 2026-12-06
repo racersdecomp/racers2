@@ -407,7 +407,7 @@ void cWaterSheet::UpdateVertexBuffer()
 
 static inline int FUN_inline_WsVisible(cCamera* p_camera, const Vector* p_pos, float p_radius)
 {
-	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
+	return p_camera->m_unk0x270.IsSphereInside(p_pos, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x4f8050

@@ -194,14 +194,6 @@ void cExplosionHotFragments::Reinitialise()
 	m_count = 0;
 }
 
-struct sFxVec : Vector {
-	sFxVec(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4714d0
 int cExplosionHotFragments::Update()
@@ -222,7 +214,7 @@ int cExplosionHotFragments::Update()
 	for (int i = 0; i < m_count; i++, node++) {
 		(*node)->m_unk0x10 += (*node)->m_unk0x00;
 		(*node)->m_unk0x00 *= 0.99f;
-		(*node)->m_unk0x00 -= sFxVec(0.0f, 0.0005f, 0.0f);
+		(*node)->m_unk0x00 -= Vector(0.0f, 0.0005f, 0.0f);
 	}
 
 	m_phase = m_phaseStep + m_phase;
@@ -245,7 +237,7 @@ void cExplosionHotFragments::Render()
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
-		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0]; // world space
+		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			Vector* point = normal + 6;
 			float dist = (pos.m_x - point->m_x) * normal->m_x;
@@ -489,10 +481,10 @@ void cExplosionBlastRing::Render()
 		float sinA = (float) sin(ang);
 		*vertex = FX_TRAIL_POS;
 		float cosA = (float) cos(ang);
-		*vertex += sFxVec(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
+		*vertex += Vector(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
 		vertex++;
 		*vertex = FX_TRAIL_POS;
-		*vertex += sFxVec(sinA * total, 0.0f, cosA * total);
+		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
 		angle = angleStep + ang;
 	}
@@ -837,9 +829,9 @@ inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 
 // A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both (as the last
 // argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
-inline sFxVec FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
+inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
 {
-	return sFxVec(p_x, p_y, p_rnd->m_float1.rand() * p_mul - p_sub);
+	return Vector(p_x, p_y, p_rnd->m_float1.rand() * p_mul - p_sub);
 }
 
 // Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
@@ -887,7 +879,7 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 
 	float a = FUN_inline_FxRandScaled2(c_fxPi + c_fxPi, GetRandomWrapper());
 	float pitch = FUN_inline_FxRandScaled(p_e) + c_fxPi;
-	sFxVec rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
+	Vector rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
 	// The original keeps TrigSin(pitch) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing TrigSin(pitch)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
@@ -959,7 +951,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_unk0x48 = 4;
 	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
 	float random = FUN_inline_FxNextFloat(rf);
-	node->m_unk0x00 = sFxVec(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
+	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
 	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;

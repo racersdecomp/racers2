@@ -55,15 +55,6 @@ inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
 	return p_a;
 }
 
-// A vector built in place (argument temporary).
-struct sSnowVec3C : public Vector {
-	sSnowVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // Length from three components passed by value (the original keeps them on the FPU).
 inline float FUN_inline_SnowLength(float p_x, float p_y, float p_z)
@@ -280,9 +271,9 @@ void cWorldSnow::Initialise()
 }
 
 // Third column of a matrix (the body's forward axis) by value.
-static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
+static inline Vector FUN_inline_Column2(const Matrix& p_m)
 {
-	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
+	return Vector(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
 
 // FUNCTION: LEGORACERS2 0x46dcd0
@@ -337,11 +328,11 @@ int cWorldSnow::Update()
 			if (m_mode == 1) {
 				r = GetRandomWrapper();
 				// match-only DOUBLE-PAREN: macro guess (FCAST on the random values; pe2: call result needs 2 kept layers)
-				m_gust = sVec3C((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.15f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
+				m_gust = Vector((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.15f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
 			}
 			else {
 				r = GetRandomWrapper();
-				m_gust = sVec3C((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.1f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
+				m_gust = Vector((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.1f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;
@@ -401,7 +392,7 @@ int cWorldSnow::Update()
 		float speed = delta.FUN_inline_LengthSq();
 		speed = sqrt(speed);
 		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
-		sVec3C fwd = FUN_inline_Column2(m);
+		Vector fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
@@ -484,7 +475,7 @@ void cWorldSnow::RenderDirectly(int p_a)
 	if (0 < m_numFlakes) {
 		int i;
 		Matrix* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
-		sSnowVec3C ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Vector ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
 		Vector center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
 		Vector moved = m_pos;
@@ -498,7 +489,7 @@ void cWorldSnow::RenderDirectly(int p_a)
 			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
-			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));
+			g_renderer->VTable0x2c(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
 			cParticle** flake = m_flakes;
 			FUN_inline_EffectView()->VTable0x124(5);
@@ -550,13 +541,13 @@ void cWorldSnow::Shutdown()
 void cWorldSnow::FUN_0046e650(Vector* p_out)
 {
 	if (m_mode == 1) {
-		*p_out = sVec3C(0.0f, -0.1f, 0.0f);
+		*p_out = Vector(0.0f, -0.1f, 0.0f);
 		return;
 	}
 	float z = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
 	float y = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.05f - 0.1f;
 	float x = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
-	*p_out = sVec3C(x, y, z);
+	*p_out = Vector(x, y, z);
 }
 
 // FUNCTION: LEGORACERS2 0x46e770
@@ -599,7 +590,7 @@ void cWorldSnow::SetupParticles()
 				node->m_unk0x38 = 0.5f;
 				node->m_unk0x3c = 0.5f;
 				flake[-1]->m_unk0x34 = 0.04f;
-				flake[-1]->m_unk0x10 += sVec3C(x, y, z);
+				flake[-1]->m_unk0x10 += Vector(x, y, z);
 				flake[-1]->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));

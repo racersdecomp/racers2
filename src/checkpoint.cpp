@@ -572,13 +572,13 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
 			Vector from = *((cUnk0x54Pos&) *cp->cObject::m_unk0x54).VTable0x14(); // match-only: call at the use, not FUN_inline_GetPos (block-copy chain, Q24)
-			from += sVec3C(0.0f, 3.0f, 0.0f);
+			from += Vector(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
 					Vector to = *((cUnk0x54Pos&) *m_checkPoints[*next - 1]->cObject::m_unk0x54).VTable0x14(); // match-only: as above
-					to += sVec3C(0.0f, 3.0f, 0.0f);
+					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;
 					a -= to;

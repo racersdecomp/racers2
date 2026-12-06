@@ -40,19 +40,19 @@ inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
 // the globals below in the order they are declared.
 
 // GLOBAL: LEGORACERS2 0x56bb78
-sVec3C g_unk0x56bb78(0.0f, 11.0f, 20.0f);
+Vector g_unk0x56bb78(0.0f, 11.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbd0
-sVec3C g_unk0x56bbd0(0.0f, 15.0f, 20.0f);
+Vector g_unk0x56bbd0(0.0f, 15.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbe0
-sVec3C g_unk0x56bbe0(0.0f, 5.0f, 20.0f);
+Vector g_unk0x56bbe0(0.0f, 5.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bd18
-sVec3C g_unk0x56bd18(0.0f, 7.0f, -3.0f);
+Vector g_unk0x56bd18(0.0f, 7.0f, -3.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbc0
-sVec3C g_unk0x56bbc0(0.0f, 8.0f, 0.0f);
+Vector g_unk0x56bbc0(0.0f, 8.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x530744
 const float g_unk0x530744 = 80.0f;
@@ -230,7 +230,7 @@ void cHUD::InitialiseObject()
 		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
-			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
+			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), sHudQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
@@ -1524,7 +1524,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
 		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-			up = sVec3C(0.0f, 1.0f, 0.0f);
+			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
@@ -1569,10 +1569,10 @@ void cHUD::UpdateCPArrow(float p_time)
 			up.Normalise();
 		}
 		else {
-			up = sVec3C(0.0f, 0.0f, 1.0f);
+			up = Vector(0.0f, 0.0f, 1.0f);
 		}
-		forward = sVec3C(0.0f, -1.0f, 0.0f);
-		right = sVec3C(up.m_z, 0.0f, -up.m_x);
+		forward = Vector(0.0f, -1.0f, 0.0f);
+		right = Vector(up.m_z, 0.0f, -up.m_x);
 	}
 	else {
 		bob = 0;
@@ -1605,7 +1605,7 @@ void cHUD::UpdateCPArrow(float p_time)
 				flight.Normalise();
 			}
 			else {
-				flight = sVec3C(0.0f, 0.0f, 0.0f);
+				flight = Vector(0.0f, 0.0f, 0.0f);
 			}
 			m_unk0x1ac = flight;
 			m_unk0x1ac *= g_unk0x530744;
@@ -1619,7 +1619,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			m_unk0x1a4 = 0.0f;
 			m_unk0x1a8 = m_unk0x1a8 != 1 ? 0 : 2;
 		}
-		up = sVec3C(0.0f, 1.0f, 0.0f);
+		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
 		forward -= *FUN_inline_Mobile(pCPArrow)->GetPos();
 		forward.m_y = 0.0f;
@@ -1627,9 +1627,9 @@ void cHUD::UpdateCPArrow(float p_time)
 			forward.Normalise();
 		}
 		else {
-			forward = sVec3C(0.0f, 0.0f, 1.0f);
+			forward = Vector(0.0f, 0.0f, 1.0f);
 		}
-		right = sVec3C(forward.m_z, 0.0f, -forward.m_x);
+		right = Vector(forward.m_z, 0.0f, -forward.m_x);
 	}
 
 	Matrix orientation;
@@ -2319,7 +2319,7 @@ void cGreenHudArrowThing::Render()
 				Vector saved = *centre;
 				Matrix matrix;
 				matrix.FUN_004a4d30(&gpCurrentCamera->m_rot);
-				Vector dir = sVec3C(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+				Vector dir = Vector(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				Vector pos = gpCurrentCamera->m_pos;
 				pos += dir;
 				m_unk0x48->m_bounds->m_centre = pos;

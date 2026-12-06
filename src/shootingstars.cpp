@@ -113,7 +113,7 @@ void cShootingStars::InitialiseObject()
 	}
 
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
-	m_dir = sVec3C(1.0f, 0.0f, 0.0f);
+	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
 	FUN_inline_Renderer()->VTable0x48(m_mesh);
 }

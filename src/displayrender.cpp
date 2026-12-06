@@ -1000,8 +1000,8 @@ void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
 	view[15] = 1.0f;
 	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
 	float* world = m_matrices[0].m_m;
-	Vector zero = {0.0f, 0.0f, 0.0f};
-	Vector angles = {0.0f, 0.0f, 0.0f};
+	Vector zero(0.0f, 0.0f, 0.0f);
+	Vector angles(0.0f, 0.0f, 0.0f);
 	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
 	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
 	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);

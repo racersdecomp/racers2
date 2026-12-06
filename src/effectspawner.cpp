@@ -21,14 +21,6 @@
 // sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
 // The original builds it from temporaries: the name block, the placement + mass + scale block and
 // the model file name are each built on the stack and copied in.
-struct sFxVec3C : public Vector {
-	sFxVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sFxQuatC : public Quaternion {
 	sFxQuatC(const Vector& p_v, float p_w)
@@ -223,8 +215,8 @@ void cExplosionManager::Initialise()
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
 		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
-			sFxDescBody(sFxPlacementC(sFxVec3C(0.0f, 0.0f, 0.0f), sFxQuatC(sFxVec3C(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
-				1000.0f, sFxVec3C(1.0f, 1.0f, 1.0f)),
+			sFxDescBody(sFxPlacementC(Vector(0.0f, 0.0f, 0.0f), sFxQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
+				1000.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
 
 		m_unk0x08 = 0;
@@ -287,11 +279,8 @@ void cExplosionManager::Initialise()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		// match-only (fx42): eight candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
-		// constructor replaced a ninth).
-		FUN_inline_Site();
-		FUN_inline_Site();
-		FUN_inline_Site();
+		// match-only (fx42): five candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
+		// constructor replaced a ninth; hdm2: the PS2 Vector ctors replaced three more).
 		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();

@@ -1,7 +1,7 @@
 #ifndef FORCESPRING_H
 #define FORCESPRING_H
 
-#include "checkpoint.h" // sVec3Init
+#include "checkpoint.h" // Vector
 #include "collisiongrid.h"
 #include "constraint.h"
 #include "objectfactory.h"

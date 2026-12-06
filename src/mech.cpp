@@ -37,8 +37,8 @@ static const float k_unk0x5316b4 = 1.2f;
 // GLOBAL: LEGORACERS2 0x56e2a0
 sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, String24("BIG STOMPY MECH RACER"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			0.5f, 0.2f, 0.0f), 2000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
+		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 2000.0f, Vector(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
 	sDescFileName("game data\\animation\\bluemech\\bluemech.bsb"),
 	sDescFileName("game data\\animation\\bluemech\\bluemech.skn"));

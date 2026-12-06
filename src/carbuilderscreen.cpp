@@ -54,14 +54,6 @@ struct sCbVec2Init {
 	float m_y;
 };
 
-struct sCbVec3Init : public Vector {
-	sCbVec3Init(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sCbRgbInit {
 	sCbRgbInit(unsigned char p_r, unsigned char p_g, unsigned char p_b)
@@ -154,22 +146,12 @@ const float g_unk0x53292c = 5.0f;
 
 // The table's constructors are inline in this unit (ns3): the original's initialiser 0x466470 inlines the
 // first entries and calls the out-of-line copies (0x404100, 0x467380) once the inline budget runs out.
-// match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
-// falls where the original's does (entry 20: vectors inlined, this constructor called; I1/I5).
+// With the PS2 Vector ctors the plain init-list form gives the original's cut (entry 20: vectors inlined, this
+// constructor called; hdm2, I1/I5).
 // FUNCTION: LEGORACERS2 0x467380
 inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const Vector& p_b, const Vector& p_c)
+	: m_type(p_type), m_a(p_a), m_b(p_b), m_c(p_c)
 {
-	const Vector* a = &p_a;
-	const Vector* b = &p_b;
-	const Vector* c = &p_c;
-	int type = p_type;
-	sCarBuilderEntry* self = this;
-	self->m_type = type;
-	Vector* da = &self->m_a;
-	*da = *a;
-	Vector* db = &self->m_b;
-	*db = *b;
-	self->m_c = *c;
 }
 
 // 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
@@ -177,46 +159,46 @@ inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const V
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
 // GLOBAL: LEGORACERS2 0x570e08
 sCarBuilderEntry ChassisTable[41] = {
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(0.8f, 0.0f, 2.0f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.4f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(9, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
-	sCarBuilderEntry(11, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.9f, 0.0f, 1.0f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
-	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
-	sCarBuilderEntry(11, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
-	sCarBuilderEntry(10, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
-	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.6f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.5f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.1f, 0.1f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.6f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
-	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(1.0f, 0.0f, 2.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.2f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.4f), sVec3InitCB(0.8f, 0.0f, 1.1f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
-	sCarBuilderEntry(2, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(6, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(3, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(7, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(4, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(8, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
-	sCarBuilderEntry(5, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.1f, 0.0f)),
-	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, -0.825f), sVec3InitCB(1.1f, 0.0f, 1.275f), sVec3InitCB(0.0f, 0.0f, 0.0f))
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 0.8f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.2f, 0.0f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 0.8f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.1f, 0.0f), Vector(0.8f, 0.0f, 2.0f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(1.4f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(9, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(11, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(0.9f, 0.0f, 1.0f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(12, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(11, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(10, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(12, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.2f, 0.0f), Vector(1.0f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.2f, 0.0f), Vector(1.0f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, Vector(0.0f, 0.0f, 0.0f), Vector(1.6f, 0.0f, 1.5f), Vector(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.2f, 0.5f), Vector(1.0f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.1f, 0.1f), Vector(1.0f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.0f, 0.0f), Vector(1.0f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, Vector(0.0f, 0.0f, 0.0f), Vector(1.6f, 0.0f, 1.5f), Vector(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(1, Vector(0.0f, 0.1f, 0.0f), Vector(1.0f, 0.0f, 2.2f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.2f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.4f), Vector(0.8f, 0.0f, 1.1f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.5f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, Vector(0.0f, 0.0f, 0.0f), Vector(1.2f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, Vector(0.0f, 0.0f, 0.0f), Vector(1.2f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, Vector(0.0f, 0.0f, 0.0f), Vector(1.2f, 0.0f, 1.6f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.1f, 0.0f), Vector(0.8f, 0.0f, 0.8f), Vector(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(2, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(6, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(3, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(7, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(4, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(8, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(5, Vector(0.0f, -0.1f, 0.0f), Vector(0.7f, 0.0f, 0.8f), Vector(0.0f, 0.1f, 0.0f)),
+	sCarBuilderEntry(0, Vector(0.0f, 0.0f, -0.825f), Vector(1.1f, 0.0f, 1.275f), Vector(0.0f, 0.0f, 0.0f))
 };
 
 // FUNCTION: LEGORACERS2 0x4673e0
@@ -248,11 +230,11 @@ sCbVec2Init g_unk0x571608(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
-sCbVec3Init NowhereVec(10000.0f, 10000.0f, 10000.0f);
+Vector NowhereVec(10000.0f, 10000.0f, 10000.0f);
 
 // 0x4674f0
 // GLOBAL: LEGORACERS2 0x571498
-sCbVec3Init CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
+Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
@@ -264,27 +246,27 @@ sCbRgbInit g_unk0x571610(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
-sCbVec3Init g_unk0x571488(0.0f, 34.0f, 0.0f);
+Vector g_unk0x571488(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0
-sCbVec3Init g_unk0x5715c0 = sCbVec3Init(-0.2f, 0.0f, 0.4f);
+Vector g_unk0x5715c0 = Vector(-0.2f, 0.0f, 0.4f);
 
 // 0x4675e0
 // GLOBAL: LEGORACERS2 0x571470
-sCbVec3Init g_unk0x571470(0.0f, 0.0f, 0.0f);
+Vector g_unk0x571470(0.0f, 0.0f, 0.0f);
 
 // 0x467610
 // GLOBAL: LEGORACERS2 0x5714b8
-sCbVec3Init g_unk0x5714b8 = sCbVec3Init(-1.0f, 0.0f, 0.0f);
+Vector g_unk0x5714b8 = Vector(-1.0f, 0.0f, 0.0f);
 
 // 0x467640
 // GLOBAL: LEGORACERS2 0x5714d8
-sCbVec3Init g_unk0x5714d8(0.0f, 5.0f, 0.0f);
+Vector g_unk0x5714d8(0.0f, 5.0f, 0.0f);
 
 // 0x467670
 // GLOBAL: LEGORACERS2 0x5714c8
-sCbVec3Init g_unk0x5714c8(0.0f, 2.0f, 0.0f);
+Vector g_unk0x5714c8(0.0f, 2.0f, 0.0f);
 
 // 0x4676a0
 // GLOBAL: LEGORACERS2 0x5715b8
@@ -300,11 +282,11 @@ float g_unk0x5715f4 = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
-sCbVec3Init g_unk0x5715d0(0.0f, 1.0f, 0.0f);
+Vector g_unk0x5715d0(0.0f, 1.0f, 0.0f);
 
 // 0x467760
 // GLOBAL: LEGORACERS2 0x5715e8
-sCbVec3Init CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
+Vector CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
 
 // 0x467790
 // GLOBAL: LEGORACERS2 0x5714b0
@@ -343,11 +325,11 @@ struct sCbLight {
 // GLOBAL: LEGORACERS2 0x5714e8
 sCbLight g_unk0x5714e8[3] = {
 	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f),
-		sVec3Init(0.0f, -1.0f, 0.0f)),
+		Vector(0.0f, -1.0f, 0.0f)),
 	sCbLight(sCbVec4C(0.7f, 0.7f, 0.7f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec3Init(3.0f, -1.0f, 1.0f)),
+		Vector(3.0f, -1.0f, 1.0f)),
 	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.2f, 0.2f, 0.3f, 1.0f),
-		sVec3Init(-1.0f, -1.0f, 0.0f))
+		Vector(-1.0f, -1.0f, 0.0f))
 };
 
 // The rows and items of the menu and their counts (unk4654c0.cpp).
@@ -679,7 +661,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 struct sCbIdentityQuat : public Quaternion {
 	sCbIdentityQuat()
 	{
-		*(sCbVec3Init*) this = sCbVec3Init(0.0f, 0.0f, 0.0f);
+		*(Vector*) this = Vector(0.0f, 0.0f, 0.0f);
 		m_w = 1.0f;
 	}
 };

@@ -103,14 +103,6 @@ inline float FUN_inline_AbsBits(float p_value)
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
 // (empty) destructor is registered with atexit (0x442590).
-struct sLcVec3C : public Vector {
-	sLcVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sLcQuatC : public Quaternion {
 	sLcQuatC(const Vector& p_v, float p_w)
@@ -252,10 +244,10 @@ void cLegoCar::InitialiseObject()
 	int created = 0;
 	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sLcWheelBody(sPlacementDescC(sLcVec3C(0.0f, 0.0f, 0.0f), sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
-					 sLcVec3C(1.0f, 1.0f, 1.0f)),
+		sLcWheelBody(sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), sLcQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
+					 Vector(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
-	), sLcVec3C(0.0f, 1.0f, 0.0f), sLcVec3C(1.0f, 0.0f, 0.0f));
+	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if ((m_flags & 0x800000) == 0) {
 		created = 1;
 		m_unk0x1d0 = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
@@ -457,8 +449,8 @@ void cLegoCar::InitialiseObject()
 	m_unk0x298->InitialiseObject();
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
-	sLcVec3C origin(0.0f, 0.0f, 0.0f);
-	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
+	Vector origin(0.0f, 0.0f, 0.0f);
+	sLcQuatC rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(&origin);
 	SetRot(&rot);
 	FUN_inline_BodyOf(this)->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
@@ -513,16 +505,16 @@ void cLegoCar::InitialiseObject()
 		Vector dir;
 		switch (i) {
 		case 1:
-			dir = sLcVec3C(0.8f, 0.0f, 1.5f);
+			dir = Vector(0.8f, 0.0f, 1.5f);
 			break;
 		case 2:
-			dir = sLcVec3C(-0.8f, 0.0f, -1.5f);
+			dir = Vector(-0.8f, 0.0f, -1.5f);
 			break;
 		case 3:
-			dir = sLcVec3C(0.8f, 0.0f, -1.5f);
+			dir = Vector(0.8f, 0.0f, -1.5f);
 			break;
 		default:
-			dir = sLcVec3C(-0.8f, 0.0f, 1.5f);
+			dir = Vector(-0.8f, 0.0f, 1.5f);
 			break;
 		}
 		w->m_unk0x2a0 = dir;
@@ -536,7 +528,7 @@ void cLegoCar::InitialiseObject()
 				model->m_spin = (sLcWheelSpin*) m_unk0x24c[i];
 				model->m_count = 1;
 			}
-			model->m_spin->m_pos = sLcVec3C(0.0f, 0.0f, 0.0f);
+			model->m_spin->m_pos = Vector(0.0f, 0.0f, 0.0f);
 			model->m_spin->m_a = 0.5f;
 			model->m_spin->m_b = 0.2f;
 		}
@@ -1076,8 +1068,8 @@ struct sLcCarFullDesc {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static sLcCarBody s_body(s_placement, 1000.0f, sLcVec3C(0.001f, 0.001f, 0.001f));
+	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sLcCarBody s_body(s_placement, 1000.0f, Vector(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
@@ -1241,7 +1233,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	int count = 0;
 	// zeroed by the constructor: sum's pieces are numbered at the adds, after contact's (X16)
-	sVec3C sum(0.0f, 0.0f, 0.0f);
+	Vector sum(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 4; i++) {
 		if (FUN_inline_At<int>(m_wheels[i], 0x280) != 0) {
 			Vector contact = FUN_inline_At<Vector>(m_wheels[i], 0x240);
@@ -1253,7 +1245,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
-	Matrix* m = body->GetMatrix();
+	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix();
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
@@ -1328,7 +1320,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 				up = hit;
 			}
 		}
-		target.CreateLineOfSightOri(from, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
 		// match-only: double locals and the dot written twice (a clamp macro in the original?) keep the
 		// three matrix values on the FPU as copies, popped after the sum (b16 idiom, b13 double locals).
 		double mx = m->m_m[0][1];
@@ -1358,7 +1350,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		sum.m_x *= (inv = 1.0f / len);
 		sum.m_y *= inv;
 		sum.m_z *= inv;
-		target.CreateLineOfSightOri(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
+		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
 	body->SetRot(&rot);

@@ -521,17 +521,17 @@ static inline void FUN_inline_PickupNext(cVertexBufferView* p_vb)
 void cWeaponPickupBandRenderer::Initialise()
 {
 	m_unk0x10 = 0;
-	m_unk0x18 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x18 = Vector(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
 	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_unk0x24 = sVec3C(c_pickupPi, g_unk0x533728 * c_pickupPi, 0.0f);
+	m_unk0x24 = Vector(c_pickupPi, g_unk0x533728 * c_pickupPi, 0.0f);
 	m_unk0x24 *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x04 = 0x20;
-	m_unk0x80 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x80 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x78 = 0xb40000;
 	m_unk0xd4 = 0.0f;
 	m_unk0x7c = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_unk0x8c = sVec3C(-c_pickupPi, c_pickupPi + c_pickupPi, 0.0f);
+	m_unk0x8c = Vector(-c_pickupPi, c_pickupPi + c_pickupPi, 0.0f);
 	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
@@ -565,12 +565,13 @@ void cWeaponPickupBandRenderer::Initialise()
 		if (m_unk0x04 > 0) {
 			do {
 				float c = (float) cos(angle);
-				Vector normal = sVec3C(-c, 0.0f, (float) sin(angle));
-				vertices->VTable0x78(&sVec3C(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
+				Vector normal;
+				normal = Vector(-c, 0.0f, (float) sin(angle));
+				vertices->VTable0x78(&Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
 				FUN_inline_PickupNext(vertices);
-				vertices->VTable0x78(&sVec3C(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
+				vertices->VTable0x78(&Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
 				FUN_inline_PickupNext(vertices);
@@ -695,9 +696,9 @@ void cBonusPickupRenderer::Initialise()
 {
 	sMaterialInfo material;
 	m_angle = 0xb40000;
-	m_rot = sVec3C(0.0f, 0.0f, 0.0f);
+	m_rot = Vector(0.0f, 0.0f, 0.0f);
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_rotSpeed = sVec3C(0.0f, c_pickupPi + c_pickupPi, c_pickupPi);
+	m_rotSpeed = Vector(0.0f, c_pickupPi + c_pickupPi, c_pickupPi);
 	m_rotSpeed *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);

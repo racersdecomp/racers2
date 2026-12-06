@@ -222,12 +222,12 @@ void cCarAIObject::ResetObject()
 	v += f;
 	m_unk0x254 = v;
 	m_unk0x2c8 = 0;
-	m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
+	m_unk0x278 = Vector(0.0f, 0.0f, 1.0f);
 	F(int, 0x1f8) = m_unk0x2a8;
 	m_unk0x2b0 = 1;
 	F(int, 0x2ac) = 0;
 	m_unk0x2cc = 0.0f;
-	m_unk0x2ec = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x2ec = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
 	m_unk0x2c0 = 10000.0f;
@@ -349,10 +349,10 @@ int cCarAIObject::UpdateObject(float p_time)
 			// match-only: the second (dead) use of flags keeps `and ecx,4; test ecx,ecx` before the first branch (BITFOLD-1, xr62)
 			if (g_unk0x554450 != 4 && !flags) {
 				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-				// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
+				// Built with the inline Vector constructor: the inlined call also sets the x87 operand tie of the
 				// velocity length-squared below (matching_rules X15).
 				{ // match-only: block scope for up (escaped, ALIAS hits) drops it from the points-to lists of the body loads (xr30)
-				sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+				Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 				up.Normalise();
 				if (up.m_y > 0.95f) {
 					m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
@@ -369,7 +369,7 @@ int cCarAIObject::UpdateObject(float p_time)
 					dir.m_y = -dir.m_y;
 					dir.m_z = -dir.m_z;
 				}
-				m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
+				m_unk0x208.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
 			}
 			F(float, 0x23c) = 2.0f;
 		}
@@ -593,7 +593,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		Vector ref;
 		if (m_unk0x2ec.m_x == 0.0f && m_unk0x2ec.m_z == 0.0f) {
 			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-			ref = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			ref = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		}
 		else {
 			ref = m_unk0x2ec;
@@ -617,10 +617,10 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
 	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
 	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
-		target = sVec3C(0.0f, 0.0f, 1.0f);
+		target = Vector(0.0f, 0.0f, 1.0f);
 	}
 	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
-		axis = sVec3C(0.0f, 0.0f, 1.0f);
+		axis = Vector(0.0f, 0.0f, 1.0f);
 	}
 	axis.Normalise();
 	target.Normalise();
@@ -638,7 +638,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_y = FUN_inline_MGet(matrix, 1, 0);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 0);
 	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
-		axis = sVec3C(1.0f, 0.0f, 0.0f);
+		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
 	float side = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
@@ -655,7 +655,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		axis = node->m_pos;
 		axis -= *m_unk0x58->m_body.VTable0x14();
 		matrix = m_unk0x58->m_body.VTable0x18();
-		sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+		Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 		Vector dir = node->m_dir;
 		if (m_unk0x2b0 == 0) {
 			dir.m_x = -dir.m_x;
@@ -664,7 +664,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		Vector cross;
 		cross.FUN_inline_Cross(up, dir);
 		if (cross.FUN_inline_LengthSqXzy() < 0.001f) {
-			cross = sVec3C(0.0f, 1.0f, 0.0f);
+			cross = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
 			cross.Normalise();
@@ -854,7 +854,7 @@ void cCarAIObject::Recovering()
 		m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
 		const Vector& tv = m_unk0x278;
 		if (FUN_inline_LenSq3(tv.m_x, tv.m_y, tv.m_z) < 0.001f) {
-			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
+			m_unk0x278 = Vector(0.0f, 0.0f, 1.0f);
 		}
 		float dist = m_unk0x278.Normalise();
 		float smaller = __min(n[6], n[7]);
@@ -1049,7 +1049,7 @@ int cCarAIObject::DoObstacleAvoid()
 	axis.m_z = 0.0f;
 	side.FUN_inline_Cross(axis, position);
 	if (side.FUN_inline_LengthSq() < 0.001f) {
-		side = sVec3C(0.0f, 1.0f, 0.0f);
+		side = Vector(0.0f, 1.0f, 0.0f);
 	}
 	else {
 		side.Normalise();
@@ -1233,10 +1233,10 @@ int cCarAIObject::DoPowerupCollect()
 			t.m_x = -t.m_x;
 			t.m_z = -t.m_z;
 		}
-		FUN_inline_CrossInPlace(t, sVec3C(0.0f, 1.0f, 0.0f), t);
+		FUN_inline_CrossInPlace(t, Vector(0.0f, 1.0f, 0.0f), t);
 		float zz = t.m_z * t.m_z;
 		if ((zz + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
-			t = sVec3C(0.0f, 1.0f, 0.0f);
+			t = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
 			t.Normalise();

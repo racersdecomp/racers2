@@ -920,7 +920,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 	sOcclusionFrustum* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
+	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
@@ -1344,15 +1344,12 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	Vector* corner3 = FUN_inline_VertexPos(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
-	Vector origin;
-	Vector edge0;
-	Vector edge1;
+	Vector origin = *corner0;
+	Vector edge0 = *corner1;
+	Vector edge1 = *corner2;
 	Vector toPoint;
 	sVec3Cross n;
 
-	origin = *corner0;
-	edge0 = *corner1;
-	edge1 = *corner2;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
@@ -1518,7 +1515,7 @@ int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t
 // has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between FUN_004d6050 and
 // ProcessTerrainCell, so it is defined here.
 // GLOBAL: LEGORACERS2 0x67baf0
-sVec3Init g_unk0x67baf0;
+Vector g_unk0x67baf0;
 
 // Grid callback of RayOccluded: tests the segment against the cell's terrain quad.
 // FUNCTION: LEGORACERS2 0x4d60e0

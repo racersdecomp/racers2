@@ -36,15 +36,6 @@ struct sFxVec3 {
 	float m_z;
 };
 
-// match-only (HEADER LANE): the original's Vector has an empty inline default ctor (PS2 multidef
-// Vector::Vector()); ours is an aggregate. The members below use this stand-in so each element ctor
-// keeps one empty member-ctor site, which is what sets the original's inliner cut in
-// cExplosionManager::Initialise (cFxClient ctor called out of line in the Fireball / HotFragments /
-// ScreenFlash / IdleB pool loops). Replace by Vector once Vector gets `Vector() {}`.
-struct sFxVector : public Vector {
-	sFxVector() {}
-	void operator=(const Vector& p_v) { Vector::operator=(p_v); }
-};
 
 // PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers. Its empty inline
 // ctor is a nested inline site of the cFxClient ctor.
@@ -92,7 +83,7 @@ public:
 	void Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
-	sFxVector m_pos;              // 0x0c
+	Vector m_pos;              // 0x0c
 	int m_age;                // 0x18
 	int m_life;               // 0x1c
 	int m_phase;              // 0x20 frame counter, 16.16: bits 16-17 column, 18+ row
@@ -118,7 +109,7 @@ public:
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
-	sFxVector m_pos;                     // 0xfac
+	Vector m_pos;                     // 0xfac
 	float m_time;                    // 0xfb8
 	float m_duration;                // 0xfbc
 	float m_phase;                   // 0xfc0
@@ -129,7 +120,7 @@ public:
 // A vertex of a ribbon quad.
 // SIZE 0x18
 struct sFxTrailVertex {
-	sFxVector m_pos;          // 0x00
+	Vector m_pos;          // 0x00
 	unsigned int m_colour; // 0x0c
 	float m_u;            // 0x10
 	float m_v;            // 0x14
@@ -283,7 +274,7 @@ public:
 	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
 	int m_unk0x1e4;                 // 0x1e4 texture
-	sFxVector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
+	Vector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
 	cBoulderObject* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
@@ -306,7 +297,7 @@ public:
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c
 	float m_fade;             // 0x10 taken off m_alpha every update
-	sFxVector m_pos;              // 0x14
+	Vector m_pos;              // 0x14
 	int m_hasPos;             // 0x20 1: fade with the distance to m_pos
 	float m_range;            // 0x24
 };

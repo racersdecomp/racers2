@@ -202,7 +202,7 @@ int cLegoWheel::VTable0x20()
 	}
 	Vector* normal = &m_unk0x240;
 	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
-		sVec3Init zeroForce(0, 0, 0);
+		Vector zeroForce(0, 0, 0);
 		force = zeroForce;
 		f = 0.0f;
 		compression = m_unk0x228;
@@ -658,15 +658,6 @@ static inline float FUN_inline_WheelAbs(float p_f)
 	return *(float*) &bits;
 }
 
-// A vector built from three floats (file-local inline constructor; 0x44c750's spin axis).
-struct sWheelVec3 : public Vector {
-	sWheelVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // The same as cWheel::MoveTheWheel (rolling angle, suspension offset and the rotation of the wheel).
 // FUNCTION: LEGORACERS2 0x44c750

@@ -238,15 +238,6 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	m_unk0x2b8.FUN_004a4e00(m);
 }
 
-// A constant vector temporary with an inline constructor (file-local).
-struct sSkelVec3 : public Vector {
-	sSkelVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x452b30
 int cWalkerSkeleton::VTable0x34(sContact* p_contact)
@@ -260,7 +251,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	cObject* other = side->m_owner;
 	m_unk0x300 = (int) other;
 	m_unk0x2a8 |= 1;
-	m_unk0x2ac = sSkelVec3(0.0f, 1.0f, 0.0f);
+	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
@@ -275,7 +266,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 				m_unk0x2c4 = m_unk0x2ac;
 			}
 			else {
-				m_unk0x2c4 = sSkelVec3(0.0f, 1.0f, 0.0f);
+				m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
 			}
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
 			((cSkelPlayer*) gpRaceData->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
@@ -376,7 +367,7 @@ int cWalkerSkeleton::VTable0x20()
 	if (blend > 1.0f) {
 		blend = 1.0f;
 	}
-	m_unk0x2c4.LinearInterpolation(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, blend);
+	m_unk0x2c4.LinearInterpolation(Vector(0.0f, 1.0f, 0.0f), m_unk0x2d0, blend);
 	m_unk0x300 = 0;
 	return StandardUpdatePhysics();
 }

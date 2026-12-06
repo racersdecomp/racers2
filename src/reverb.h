@@ -39,7 +39,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int UpdateObject(float) { return 1; } // VTable0x18
 
-	void FUN_inline_InitQuad(sObjectDesc* p_desc, Vector& p_c0);
+	void FUN_inline_InitQuad(sObjectDesc* p_desc);
 	int FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 	int Contains(const Vector* p_pos);
 
@@ -58,12 +58,6 @@ public:
 	cReverbArea(sObjectDesc* p_desc);
 	~cReverbArea();
 
-	// match-only (cmp8: the site that halves FUN_inline_InitQuad's share)
-	void FUN_inline_AddGateway(cReverbGateway* p_gateway)
-	{
-		m_gateways[m_numGateways] = p_gateway;
-		m_numGateways++;
-	}
 	int Contains(const Vector* p_pos, int p_flag);
 	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 

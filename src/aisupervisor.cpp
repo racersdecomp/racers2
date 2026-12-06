@@ -71,7 +71,7 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
 	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cObject*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0xf4(0), m_unk0xf6(2), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
-	  m_unk0x13c(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(sVec3C(0.0f, 0.0f, 0.0f), 1.0f),
+	  m_unk0x13c(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
 	  m_unk0x1ec(0), m_unk0x1f0(0)
 {
@@ -299,7 +299,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
 	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	(Quaternion&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
+	(Quaternion&) m_unk0x13c = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
 		FreezePlayer(1);

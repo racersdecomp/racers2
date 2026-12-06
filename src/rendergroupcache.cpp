@@ -783,7 +783,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			float angle = (float) ring * ringStep;
 			float ringRadius = sinf(angle) * p_radius;
 			for (int segment = 0; segment <= segments; segment++) {
-				sVec3C normal;
+				Vector normal;
 				float uv[2];
 				float j = (float) segment;
 				normal.m_x = sinf(j * azimuthStep) * ringRadius;

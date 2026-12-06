@@ -86,7 +86,7 @@ struct cMaterialPoint {
 	void GetEffectiveInvMassMatrix(Matrix* p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
-	sVec3Init m_local;         // 0x04 point in body space (world space when m_static)
+	Vector m_local;         // 0x04 point in body space (world space when m_static)
 	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point
 	Vector m_unk0x1c;           // 0x1c point relative to the body, in world orientation
 	int m_static;              // 0x28 the body does not move
@@ -118,7 +118,7 @@ public:
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
 	cMaterialPoint m_ends[2]; // 0x04
-	sVec3Init m_unk0x5c;    // 0x5c impulse
+	Vector m_unk0x5c;    // 0x5c impulse
 };
 
 // The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; name: PS2

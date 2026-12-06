@@ -12,16 +12,6 @@ class cLegoBrickObject;
 // sPlacementDesc and sObjectDesc themselves; here they are derived helper types so the shared
 // aggregates in maths.h / stubs.h / objectlist.h keep no constructors.
 
-// (named sVec3InitCB: vec3init.h has the inline sVec3Init)
-struct sVec3InitCB : public Vector {
-	// FUNCTION: LEGORACERS2 0x404100
-	sVec3InitCB(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sQuatInit : public Quaternion {
 	sQuatInit(const Vector& p_v, float p_w);

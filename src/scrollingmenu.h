@@ -202,15 +202,6 @@ inline void FUN_inline_ShowObject(cObject* p_object)
 	}
 }
 
-// A vector global with a constructor (the original's Vector has one).
-struct sMenuVec3 : public Vector {
-	sMenuVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // What cScrollingMenu::GetCurrentSelection reports about the current item. SIZE 0x1c
 struct sMenuSelection {
