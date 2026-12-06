@@ -77,8 +77,8 @@ _W = {}
 # ---------------------------------------------------------------- original exe: regions
 
 def exe_path():
-    shared = os.environ.get('LR2_SHARED') or ROOT
-    return os.path.join(shared, 'iso', 'install', 'LEGO Racers 2.exe')
+    import lr2paths     # resolves the main checkout from a worktree too (ROOT is the worktree)
+    return lr2paths.EXE
 
 
 class PE:
@@ -1001,6 +1001,18 @@ def cmd_shift(a):
                                                                  if k == e['k1'] else ''))
             print('   lever: ' + STEP_LEVER[e['step']])
             e['diagnosis'] = window_diagnosis(e, e['window'])
+            prev = [w for w in e['window'] if w[0] < e['k1'] and w[3] == 'rr']
+            if prev:
+                # cs2 (Dec 5, rule LP9): a forced shift at K can equally mean "the rr def before K is NOT rr in the
+                # original" (a global web keeps that register, the cursor stays): ONE MORE + a busy skip and ONE FEWER
+                # land on the same register. Source form: the value named in a local read after another statement.
+                k, ln, il, path, reg, note = prev[-1]
+                e['diagnosis'].append(
+                    'LP9 alternative: K%d (L%d `%s`, %s) may be a GLOBAL web in the original, not an rr def (cursor stays '
+                    'at %s): name that value in a local and read it after an intervening statement (`T v = expr; <other '
+                    'statement>; use(v);` - in the very next statement the front end folds the local, LP3). 0x4f3980: '
+                    '`unsigned short id = m_nextId; *(unsigned int*) buffer = total; *(unsigned short*) (buffer + 6) = '
+                    'id;` 97.01 -> 100' % (k, ln, il.strip(), reg, reg))
             for t in e['diagnosis']:
                 print('   check: ' + t)
     if base is None:
