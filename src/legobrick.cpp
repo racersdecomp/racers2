@@ -868,13 +868,13 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
-		cRandomFloat* rnd = &GetRandomWrapper()->m_float1;
+		cRandom* random = GetRandomWrapper();
+		cRandomFloat* rnd = &random->m_float1;
 		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
-		float size = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)
+		p_strength = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)
 					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
 				+ 0.4f;
-		p_strength = size;
 		if (p_scale > 0.5f) {
 			p_scale = 0.5f;
 		}
@@ -892,10 +892,8 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		Vector at = *p_pos;
-		rnd = &GetRandomWrapper()->m_float1;
-		at.m_x = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_x;
-		rnd = &GetRandomWrapper()->m_float1;
-		at.m_z = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_z;
+		at.m_x += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.m_z += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0.0f);
 	}
