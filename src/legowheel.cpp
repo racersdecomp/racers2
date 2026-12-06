@@ -185,8 +185,8 @@ int cLegoWheel::VTable0x20()
 	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
 		sVec3Init zeroForce(0, 0, 0);
 		force = zeroForce;
-		compression = m_unk0x228;
 		f = 0.0f;
+		compression = m_unk0x228;
 	}
 
 	float friction = m_unk0x22c;

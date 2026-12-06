@@ -308,18 +308,22 @@ unsigned int cOverlayTextureManager::LoadPlayerFace(int p_set)
 	}
 }
 
+// The sprite uvs go through FUN_inline_SpriteUv (one alias class: stores stay in source order, rule Q10).
+// match-only G10: frame 01's uvs written out member by member (the first block's cached-constant registers are an
+// exact tie on the constants' range ids; the setter form there swaps ecx/edx and stores 0x3efd051f as an immediate).
 // FUNCTION: LEGORACERS2 0x434ed0
 void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 {
 	int tex;
 	unsigned int mask;
+	cRenderer* r;
 
 	if (!(m_flags & 4)) {
 		m_flags |= 4;
 		mask = LoadPlayerFace(p_mask);
 		if ((mask & 1) != 0) {
-			cRenderer* r1 = FUN_inline_Renderer();
-			tex = r1->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
 			TextureInfo[50].m_tex = tex;
 			TextureInfo[50].m_uv[0].m_x = 0.0019140625f;
 			TextureInfo[50].m_uv[0].m_y = 0.9980859f;
@@ -342,209 +346,116 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			TextureInfo[53].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 2) != 0) {
-			cRenderer* r2 = FUN_inline_Renderer();
-			tex = r2->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
 			TextureInfo[54].m_tex = tex;
-			TextureInfo[54].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[54].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[54].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[54].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 54, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[55].m_tex = tex;
-			TextureInfo[55].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[55].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[55].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[55].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 55, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[56].m_tex = tex;
-			TextureInfo[56].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[56].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[56].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[56].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 56, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[57].m_tex = tex;
-			TextureInfo[57].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[57].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[57].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[57].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 57, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 4) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
 			TextureInfo[58].m_tex = tex;
-			TextureInfo[58].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[58].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[58].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[58].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 58, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[59].m_tex = tex;
-			TextureInfo[59].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[59].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[59].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[59].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 59, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[60].m_tex = tex;
-			TextureInfo[60].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[60].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[60].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[60].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 60, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[61].m_tex = tex;
-			TextureInfo[61].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[61].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[61].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[61].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 61, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 8) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
 			TextureInfo[62].m_tex = tex;
-			TextureInfo[62].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[62].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[62].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[62].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 62, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[63].m_tex = tex;
-			TextureInfo[63].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[63].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[63].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[63].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 63, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[64].m_tex = tex;
-			TextureInfo[64].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[64].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[64].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[64].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 64, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[65].m_tex = tex;
-			TextureInfo[65].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[65].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[65].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[65].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 65, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x10) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
 			TextureInfo[66].m_tex = tex;
-			TextureInfo[66].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[66].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[66].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[66].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 66, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[67].m_tex = tex;
-			TextureInfo[67].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[67].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[67].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[67].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 67, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[68].m_tex = tex;
-			TextureInfo[68].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[68].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[68].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[68].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 68, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[69].m_tex = tex;
-			TextureInfo[69].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[69].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[69].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[69].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 69, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x20) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
 			TextureInfo[70].m_tex = tex;
-			TextureInfo[70].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[70].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[70].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[70].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 70, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[71].m_tex = tex;
-			TextureInfo[71].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[71].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[71].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[71].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 71, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[72].m_tex = tex;
-			TextureInfo[72].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[72].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[72].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[72].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 72, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[73].m_tex = tex;
-			TextureInfo[73].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[73].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[73].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[73].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 73, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x40) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
 			TextureInfo[74].m_tex = tex;
-			TextureInfo[74].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[74].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[74].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[74].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 74, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[75].m_tex = tex;
-			TextureInfo[75].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[75].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[75].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[75].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 75, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[76].m_tex = tex;
-			TextureInfo[76].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[76].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[76].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[76].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 76, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[77].m_tex = tex;
-			TextureInfo[77].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[77].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[77].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[77].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 77, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x80) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
 			TextureInfo[78].m_tex = tex;
-			TextureInfo[78].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[78].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[78].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[78].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 78, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[79].m_tex = tex;
-			TextureInfo[79].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[79].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[79].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[79].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 79, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[80].m_tex = tex;
-			TextureInfo[80].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[80].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[80].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[80].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 80, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[81].m_tex = tex;
-			TextureInfo[81].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[81].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[81].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[81].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 81, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x100) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
 			TextureInfo[82].m_tex = tex;
-			TextureInfo[82].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[82].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[82].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[82].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 82, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[83].m_tex = tex;
-			TextureInfo[83].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[83].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[83].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[83].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 83, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[84].m_tex = tex;
-			TextureInfo[84].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[84].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[84].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[84].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 84, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[85].m_tex = tex;
-			TextureInfo[85].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[85].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[85].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[85].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 85, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x200) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
 			TextureInfo[86].m_tex = tex;
-			TextureInfo[86].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[86].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[86].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[86].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 86, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[87].m_tex = tex;
-			TextureInfo[87].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[87].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[87].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[87].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 87, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[88].m_tex = tex;
 			FUN_00434d90(0,0x80,0x7f,0xff,0x58, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[89].m_tex = tex;
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x59, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x400) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
 			TextureInfo[90].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x5a, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[91].m_tex = tex;
@@ -555,7 +466,8 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x5d, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x800) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
 			TextureInfo[94].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x5e, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[81].m_tex = tex;
@@ -566,7 +478,8 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x60, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x1000) != 0) {
-			tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
+			r = FUN_inline_Renderer();
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
 			TextureInfo[97].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x61, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[98].m_tex = tex;
