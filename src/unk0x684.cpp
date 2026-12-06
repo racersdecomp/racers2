@@ -3,6 +3,7 @@
 #include "unk0x684.h"
 
 #include "maths.h"
+#include "mathmacros.h"
 #include "random.h"
 #include "terrain.h"
 #include <math.h>
@@ -114,7 +115,7 @@ void cEffectCameraShaker::Update(float p_time)
 												t = 1.0f;
 											}
 
-											rumble->VTable0x40((80.0f - (t * 40.0f)), t, life);
+											rumble->VTable0x40(FSUB(80.0f, t * 40.0f), t, life);
 										}
 									}
 								}

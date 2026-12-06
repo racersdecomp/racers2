@@ -12,6 +12,7 @@ static const float c_pi = 3.1415927f;
 #include "effectsmanager.h"
 #include "eventnames.h"
 #include "maths.h"
+#include "mathmacros.h"
 #include "minifig.h"
 #include "random.h"
 #include "rageflame.h"
@@ -254,8 +255,8 @@ int cLegoWheel::VTable0x20()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x; // FP-A1: limit defined inside its first use
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		// Double parens on x*x product (PAREN-KEEP / FMUL): evaluates sideForce.x * spinAxis.x before z * z.
-		torque = -(((((sideForce.m_x * spinAxis.m_x)) + (sideForce.m_z * spinAxis.m_z)) + sideForce.m_y * spinAxis.m_y)
+		// FCAST on x*x product (PAREN-KEEP / FLOAT-MACROS): evaluates sideForce.x * spinAxis.x before z * z.
+		torque = -(((FCAST(sideForce.m_x * spinAxis.m_x) + (sideForce.m_z * spinAxis.m_z)) + sideForce.m_y * spinAxis.m_y)
 			* m_unk0x21c);
 	}
 
