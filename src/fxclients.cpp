@@ -378,7 +378,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
+	m_phaseStep = (((c_fxPi * 4.0f) * g_unk0x5790d0)); // match-only DOUBLE-PAREN: uneven, likely <macro>
 	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
