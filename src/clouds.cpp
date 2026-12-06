@@ -65,6 +65,13 @@ inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
 }
 
+// A random value in [0, p_max). The dist draw has no `(hi - lo)` subtraction in the original: with the
+// two-bound helper the product's operands sort the other way (extra fxch).
+inline float FUN_inline_CloudRandMax(float p_max, cRandom* p_rnd)
+{
+	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
+}
+
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
@@ -95,11 +102,15 @@ void cClouds::InitialiseObject()
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
-			Vector vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
-			// IMUL-OPERAND-ORDER: halfWidth (a float rounding point, +1 temp before the halfHeight draw) and the
-			// late flags / tex locals (+ user ids) set the generator imul operand order of the five draws.
-			float halfWidth = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w);
+			// match-only DOUBLE-PAREN (likely a macro around the scale): the layers are 4 fp-pseudo entries that
+			// put the 81-entry scheduler window cut where the original has it (SCHED-WINDOW-81, pos-z draw);
+			// 4 more temps keep every generator imul key (temp ids count mod 4).
+			float dist = FUN_inline_CloudRandMax(((((m_desc.m_unk0x40[layer] * 0.25f)))), GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
+			Vector vel(dist * sine, 0.0f, dist * cosine);
+			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layers on halfWidth
+			// (match-only DOUBLE-PAREN, 2 layers since maths.h Vector ctors (hdm1): temps before the halfHeight draw) and the named locals halfWidth, mesh,
+			// flags, white, tex (user ids, which move the inline-symbol ids) give the original's order.
+			float halfWidth = ((((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w)));
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
@@ -107,17 +118,19 @@ void cClouds::InitialiseObject()
 				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, GetRandomWrapper()));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
+			sCloudMesh* mesh = &cloud->m_mesh;
 			int flags = m_desc.m_unk0x170 ? 6 : 2;
-			cloud->m_mesh.m_flags = flags;
+			mesh->m_flags = flags;
 			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
 			// second use of a pointer local.
-			sCloudVertex* verts = cloud->m_mesh.m_verts;
-			verts[0].m_color = 0xffffffff;
-			verts[1].m_color = 0xffffffff;
-			verts[2].m_color = 0xffffffff;
-			verts[3].m_color = 0xffffffff;
+			sCloudVertex* verts = mesh->m_verts;
+			unsigned int white = 0xffffffff;
+			verts[0].m_color = white;
+			verts[1].m_color = white;
+			verts[2].m_color = white;
+			verts[3].m_color = white;
 			int tex = (i & 1) ? m_tex0 : m_tex1;
-			cloud->m_mesh.m_texture = tex;
+			mesh->m_texture = tex;
 			verts[0].m_uv[0].m_x = 0.0f;
 			verts[1].m_uv[0].m_x = 1.0f;
 			verts[2].m_uv[0].m_x = 0.0f;

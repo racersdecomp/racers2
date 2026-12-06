@@ -1,4 +1,5 @@
 #include "maths.h"
+#include "mathmacros.h"
 #include "hullhits.h"
 #include "sphere.h"
 
@@ -756,8 +757,8 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 			sHullVertex tmp;
 			float cry = cr.m_y;
-			// match-only DOUBLE-PAREN: likely a macro around the (z + y) pair of the dot (pe2: its second layer keeps a latency pseudo)
-			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + ((cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y)))) / denom;
+			// match-only DOUBLE-PAREN: macro guess (FCAST around the (z + y) pair of the dot; pe2: second layer keeps a latency pseudo)
+			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + FCAST(cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom;
 			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
 			float* pt = &t;
 			tmp.FUN_0050c9b0(vb, va, *pt);

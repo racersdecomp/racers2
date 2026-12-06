@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "unk463b60.h"
+#include "mathmacros.h"
 
 #include "carbuilderentry.h"
 #include "factoryrefs.h"
@@ -220,7 +221,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	spriteDesc.m_mode = 0;
 	spriteDesc.m_unk0x44 = 0;
 	spriteDesc.m_mat.m_texture = -1;
-	spriteDesc.m_rect[1] = sVec2(0.25f, (c_unk0x5326b8 * 0.25f)); // match-only DOUBLE-PAREN (PAREN-KEEP)
+	spriteDesc.m_rect[1] = sVec2(0.25f, FMUL(c_unk0x5326b8, 0.25f)); // match-only DOUBLE-PAREN: macro guess (PAREN-KEEP)
 	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);

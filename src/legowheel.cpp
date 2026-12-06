@@ -12,6 +12,7 @@ static const float c_pi = 3.1415927f;
 #include "effectsmanager.h"
 #include "eventnames.h"
 #include "maths.h"
+#include "mathmacros.h"
 #include "minifig.h"
 #include "random.h"
 #include "rageflame.h"
@@ -81,6 +82,24 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
+// match-only (xfr1, X87-FIRST-REF): the velocity is added through a by-value parameter, so its pieces are
+// numbered late (after v.x, before v.y / v.z: `fld vel.x; fadd st(1)` then `fld v.y; fadd vel.y` as in the
+// original); the Vector return keeps the inline-symbol count that leaves the Cross at line 208 unflipped (mod 8)
+static inline Vector FUN_inline_AddV(Vector& p_v, Vector p_o)
+{
+	p_v.m_x += p_o.m_x;
+	p_v.m_y += p_o.m_y;
+	p_v.m_z += p_o.m_z;
+	return p_v;
+}
+
+// match-only (ng36, X87-FIRST-REF): scaling force.m_x through an inline leaves axis.m_x late (numbered at the
+// first WheelDot between the two WheelSub results), while axis.m_y/m_z stay early -> matches both WheelDot sites.
+static inline void FUN_inline_ScaleX(Vector& p_out, const Vector& p_a, float p_s)
+{
+	p_out.m_x = p_a.m_x * p_s;
+}
+
 // FUNCTION: LEGORACERS2 0x44b3d0
 int cLegoWheel::VTable0x20()
 {
@@ -167,7 +186,7 @@ int cLegoWheel::VTable0x20()
 	v.FUN_inline_Cross(body->m_unk0xcc, p);
 	{
 		Vector vel = body->m_unk0xc0;
-		v += vel;
+		FUN_inline_AddV(v, vel);
 	}
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
@@ -177,7 +196,7 @@ int cLegoWheel::VTable0x20()
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
-		force.m_x = axis.m_x * f;
+		FUN_inline_ScaleX(force, axis, f);
 		force.m_y = axis.m_y * f;
 		force.m_z = axis.m_z * f;
 	}
@@ -236,7 +255,8 @@ int cLegoWheel::VTable0x20()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x; // FP-A1: limit defined inside its first use
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(((sideForce.m_x * spinAxis.m_x + sideForce.m_z * spinAxis.m_z) + sideForce.m_y * spinAxis.m_y)
+		// FCAST on x*x product (PAREN-KEEP / FLOAT-MACROS): evaluates sideForce.x * spinAxis.x before z * z.
+		torque = -(((FCAST(sideForce.m_x * spinAxis.m_x) + (sideForce.m_z * spinAxis.m_z)) + sideForce.m_y * spinAxis.m_y)
 			* m_unk0x21c);
 	}
 
@@ -289,7 +309,7 @@ int cLegoWheel::VTable0x20()
 			Matrix mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir;
-			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
+			dir.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
 				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cUnk0x54*) (cMobilePhysics*) this, fast);
 			}

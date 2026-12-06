@@ -117,6 +117,7 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // 0x403910
+	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
 
 	void InitialiseObject();      // clear the lists

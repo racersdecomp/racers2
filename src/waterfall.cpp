@@ -6,6 +6,7 @@ static const float c_pi = 3.1415927f;
 #include "speedconv.h"
 #include "maths.h"
 #include "waterfall.h"
+#include "mathmacros.h"
 
 #include "camera.h"
 #include "memmanager.h"
@@ -199,8 +200,6 @@ inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
 	return (p_z * p_z + p_y * p_y) + p_x * p_x;
 }
 
-#define WF_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define WF_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 inline float FUN_inline_WfAbs(float p_x)
 {
@@ -369,13 +368,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = sqrt((ext.m_x * ext.m_x) + ext.m_z * ext.m_z + (ext.m_y * ext.m_y)); // match-only DOUBLE-PAREN: uneven, likely <macro>
+			m_radius = LEN(ext.m_x, ext.m_z, ext.m_y); // match-only DOUBLE-PAREN: macro guess (symmetric LEN = SQR+LEN2+FSQRT, matches 0x4821d0)
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
 
-		float length = WF_MAX(WF_MIN(m_length, 50.0f), 10.0f);
-		float intensity = WF_MAX(WF_MIN(m_desc.m_intensity, 1.0f), 0.0f);
+		float length = FMAX(FMIN(m_length, 50.0f), 10.0f);
+		float intensity = FMAX(FMIN(m_desc.m_intensity, 1.0f), 0.0f);
 		length = (intensity * length) * 0.02f;
 		m_numSpray = FUN_inline_FloatToInt(length * 32.0f) & 0xfffffffe;
 		m_numDrops = FUN_inline_FloatToInt(length * 32.0f);

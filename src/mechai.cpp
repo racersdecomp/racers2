@@ -7,6 +7,7 @@ static const float c_pi = 3.1415927f;
 #include "gamestatics.h"
 #include "racestart.h"
 #include "mechai.h"
+#include "mathmacros.h"
 #include "engineconsts.h"
 #include <new.h>
 
@@ -273,7 +274,7 @@ int cMechAIObject::UpdateObject(float p_time)
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_MechDot(const Vector& p_a, const Vector& p_b)
 {
-	return (p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y; // parenthesised: X4 pins the term order
+	return ((p_a.m_z * p_b.m_z) + (p_a.m_x * p_b.m_x)) + (p_a.m_y * p_b.m_y); // parenthesised: X4 pins term order; product parens match Vector::FUN_inline_Dot (PAREN-KEEP)
 }
 
 inline float FUN_inline_MechLenXZ(const Vector& p_v)
@@ -459,7 +460,7 @@ void cAIObject::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
-		m_unk0x2c0 = ((g_unk0x5790d4 * 0.2f)) + m_unk0x2c0; // match-only DOUBLE-PAREN (PAREN-KEEP)
+		m_unk0x2c0 = FCAST(g_unk0x5790d4 * 0.2f) + m_unk0x2c0; // match-only DOUBLE-PAREN: macro guess (PAREN-KEEP)
 		m_dir = quad->m_pos;
 		Vector carPos = *m_car->GetPos();
 		carPos.m_y -= 4.0f;

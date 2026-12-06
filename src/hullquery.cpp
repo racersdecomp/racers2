@@ -135,9 +135,9 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			Vector* pos = &g_unk0x6fe000.m_cur->m_pos;
 			int scale = g_unk0x6fe000.m_cur->m_scale << 1;
 			unsigned int mask = m_unk0x00[node];
-			Vector half;
 			float step = 1.0f / (float) scale;
 			unsigned short* child = &m_unk0x00[node + 1];
+			Vector half;
 			((sUnk0x50b380*) this)->FUN_0050b380(step, &half);
 			sNodeEntry* out = g_unk0x6fe000.m_next;
 			unsigned int bit = 1;

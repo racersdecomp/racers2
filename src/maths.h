@@ -72,7 +72,7 @@ public:
 		m_z *= p_s;
 		return *this;
 	}
-	Vector& operator/=(float p_d) { return *this *= 1.0f / p_d; }
+	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
 	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z);

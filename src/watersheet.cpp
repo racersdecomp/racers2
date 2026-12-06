@@ -6,6 +6,7 @@ static const float c_pi = 3.1415927f;
 #include "speedconv.h"
 #include "maths.h"
 #include "watersheet.h"
+#include "mathmacros.h"
 #include "engineconsts.h" // g_unk0x52f49c defined here (external)
 
 #include "camera.h"
@@ -372,7 +373,7 @@ void cWaterSheet::UpdateVertexBuffer()
 				pos.m_y = h;
 				h = m_unk0xb8[cur + xi].m_unk0x00;
 				float gx = pos.m_y - h;
-				normal.m_z = (((pos.m_y - m_unk0xb8[next + xi].m_unk0x00)));     // match-only DOUBLE-PAREN: likely FLOAT((a - b)) with FLOAT(x) ((float) (x)) (also 100)
+				normal.m_z = FCAST((pos.m_y - m_unk0xb8[next + xi].m_unk0x00));     // match-only DOUBLE-PAREN: macro guess (FCAST around parenthesized diff)
 				float inv = 1.0f / (float) sqrt(normal.m_z * normal.m_z + gx * gx + 1.0f);
 				normal.m_x = inv * gx;
 				normal.m_y = inv;
