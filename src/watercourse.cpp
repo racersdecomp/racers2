@@ -75,11 +75,13 @@ sWaterCourseDesc::sWaterCourseDesc()
 	m_material.m_diffuse = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
 	m_material.m_ambient = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
 	m_material.m_specular = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
-	m_material.m_emissive = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
+	sMaterialColourValue& em = m_material.m_emissive;
+	em = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
 	m_material.m_power = 10.0f;
 	m_material.m_unk0x44 = 0.0f;
 	m_material.m_unk0x48 = 0;
-	m_texture0.m_name[0] = 0;
+	sFileName& tex = m_texture0;
+	tex.m_name[0] = 0;
 	m_scrollSpeed0 = 1.0f;
 	m_scrollSpeed1 = 1.0f;
 	m_rippleScale = 1.0f;
