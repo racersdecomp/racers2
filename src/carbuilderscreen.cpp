@@ -15,6 +15,7 @@
 #include "inputstate.h"
 #include "mousecursor.h"
 #include "display.h"
+#include "overlay.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilder.h"
@@ -44,17 +45,6 @@ inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
 // here, listed next to the global). 0x4663d0 is this unit's DOUBLE_PI copy (0x5714d4).
 
 // Small helper types with constructors so that the globals get dynamic initialisers.
-struct sCbVec2Init {
-	sCbVec2Init(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-	float m_x;
-	float m_y;
-};
-
-
 struct sCbRgbInit {
 	sCbRgbInit(unsigned char p_r, unsigned char p_g, unsigned char p_b)
 	{
@@ -222,11 +212,11 @@ float g_unk0x571480 = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-sCbVec2Init g_unk0x5715e0(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
+sVec2 g_unk0x5715e0 = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
-sCbVec2Init g_unk0x571608(0.08f, 0.845f);
+sVec2 g_unk0x571608 = sVec2(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
