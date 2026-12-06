@@ -134,6 +134,22 @@ static inline float FUN_inline_RandFloat(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
+static inline float FUN_inline_RandFloatE(cRandom* p_random)
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	cRandomFloat* f = &p_random->m_float0;
+	f->m_seed = f->m_mul * f->m_seed + f->m_add;
+	unsigned int seed = f->m_seed;
+	union {
+		unsigned int m_bits;
+		float m_float;
+	} u;
+	u.m_bits = (f->m_mask & seed) | *(unsigned int*) &f->m_scale;
+	return u.m_float - 1.0f;
+}
+
 // Same step without the enable test, through a pointer to the generator (the pointer local is one of the
 // named values that set the RNG imul operand tie, matching_rules X15).
 static inline float FUN_inline_RandFloatB(cRandom* p_random)
@@ -949,7 +965,7 @@ void cCarAIObject::ExaminePerception()
 				switch (type) {
 				case 4: {
 					cRandom* r = GetRandomWrapper();
-					if (FUN_inline_RandFloat(r) >= m_unk0x250) {
+					if (FUN_inline_RandFloatE(r) >= m_unk0x250) {
 						break;
 					}
 				}

@@ -33,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-OPND = re.compile(r'^(.*?) ([0-9a-f]{8}) vs (.*?) ([0-9a-f]{8})  -> (.*) first  \[hash\]')
+OPND = re.compile(r'^(.*?) ([0-9a-f]{8}) vs (.*?) ([0-9a-f]{8})  -> (.*) first  \[(?:hash|shape)\]')
+SHAPE = False      # --shape: also force mem-vs-mem SHAPE compares (set in main)
 HITS = re.compile(r'^HITS (.*) \| (.*) : (.*)$')
 LOG = re.compile(r'^log: (.*)$', re.M)
 TDEF = re.compile(r't#([0-9a-f]+) \(temp #(\d+), id&3=\d\): (.*)$')
@@ -47,6 +48,8 @@ def unit_of(addr):
 def tiepredict(src, addr, pokes=(), extra=()):
     cmd = [sys.executable, os.path.join(HERE, 'tiepredict.py'), src, '--fn', '0x%x' % addr, '--temps', '--ids', '--hits']
     cmd += list(extra)
+    if SHAPE:
+        cmd += ['--hits-shape']
     for p in pokes:
         cmd += ['--cmp-tok', p]
     r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', cwd=ROOT, timeout=1800)
@@ -74,7 +77,8 @@ def parse(txt):
         if m:
             hits[(m.group(1).strip(), m.group(2).strip())] = [h.split(':') for h in m.group(3).split()]
             continue
-        if ' vs ' in x and '[hash]' in x:
+        if ' vs ' in x and ('[hash]' in x or (SHAPE and '[shape]' in x and x[40:].strip().startswith('[')
+                                              and ' vs [' in x)):
             body = x[40:].strip() if len(x) > 40 else x
             m = OPND.match(body)
             if m:
@@ -143,10 +147,15 @@ def main():
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--max', type=int, default=30)
     ap.add_argument('--all-kinds', action='store_true', help='also force compares with expr / const operands')
+    ap.add_argument('--shape', action='store_true',
+                    help='also force post-optimizer SHAPE compares between two memory operands (imr1: RMW `x = [p+d] OP x`, '
+                         'd != 0: a height-1 address tree vs the leaf address temp of x, the hash never decides)')
     ap.add_argument('--pairs', type=int, default=0, metavar='N',
                     help='also force up to N PAIRS of memory-vs-memory compares together (sites whose single flip changes an '
                          'instruction length and mis-aligns the scorer)')
     a = ap.parse_args()
+    global SHAPE
+    SHAPE = a.shape
     addr = int(a.addr, 16)
     unit = a.unit or unit_of(addr)
     src = a.src or os.path.join(ROOT, 'src', unit)
