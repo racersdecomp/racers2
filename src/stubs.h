@@ -35,13 +35,58 @@ public:
 	unsigned int m_id; // 0x00
 };
 
-// Placement part of an object description.
-struct sPlacementDesc {
+// Placement part of an object description: PS2 sInitAtomPhysics (Pos, Q, CoF, CoR, SurfaceIndex) with its
+// constructor sInitAtomPhysics(const Vector&, const Quaternion&, float, float, int) (PS2 Lego Car.cpp).
+// Inline; carbuilderwheel.cpp's copy is the out-of-line one at 0x404210. The empty default constructor is
+// not in the PS2 symbols (an empty inline one never is) but descriptions that leave the placement unset
+// (boulderspitter.h sObjectDescMember) need it.
+// SIZE 0x28
+struct sInitAtomPhysics {
+	sInitAtomPhysics() {}
+	// FUNCTION: LEGORACERS2 0x404210
+	sInitAtomPhysics(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_coF;
+		m_unk0x20 = p_coR;
+		m_unk0x24 = p_surfaceIndex;
+	}
+
 	Vector m_pos;     // 0x00
-	Quaternion m_rot;     // 0x0c
-	float m_unk0x1c; // 0x1c
-	float m_unk0x20; // 0x20
-	float m_unk0x24; // 0x24
+	Quaternion m_rot; // 0x0c
+	float m_unk0x1c;  // 0x1c CoF
+	float m_unk0x20;  // 0x20 CoR
+	int m_unk0x24;    // 0x24 SurfaceIndex
+};
+typedef sInitAtomPhysics sPlacementDesc;
+
+// PS2 MatDiag: a diagonal 3x3 matrix (float Diag[3]); constructor MatDiag(float, float, float) (PS2 Lego Car.cpp).
+// SIZE 0xc
+struct MatDiag {
+	MatDiag(float p_x, float p_y, float p_z)
+	{
+		m_diag[0] = p_x;
+		m_diag[1] = p_y;
+		m_diag[2] = p_z;
+	}
+
+	float m_diag[3]; // 0x00
+};
+
+// PS2 sInitMobilePhysics: the physics part of a mobile description (description + 0x34, the argument of
+// cMobilePhysics's constructor 0x4a6070); constructor sInitMobilePhysics(const sInitAtomPhysics&, float,
+// const MatDiag&) (PS2 Weapon Slizer.cpp).
+// SIZE 0x38
+struct sInitMobilePhysics {
+	sInitMobilePhysics(const sInitAtomPhysics& p_initAtomPhys, float p_mass, const MatDiag& p_unitInvIBody)
+		: m_placement(p_initAtomPhys), m_mass(p_mass), m_unitInvIBody(p_unitInvIBody)
+	{
+	}
+
+	sInitAtomPhysics m_placement; // 0x00 InitAtomPhys
+	float m_mass;                 // 0x28 Mass
+	MatDiag m_unitInvIBody;       // 0x2c UnitInvIBody (the scale)
 };
 
 struct sUnk0x54Flags {
@@ -133,7 +178,7 @@ public:
 	Matrix m_matrix;                 // 0x2c
 	float m_unk0x50;                    // 0x50
 	float m_unk0x54;                    // 0x54
-	float m_unk0x58;                    // 0x58 surface index (read as an int)
+	int m_unk0x58;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
 
 
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)

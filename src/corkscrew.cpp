@@ -62,15 +62,15 @@ sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, String24(
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
 sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
 sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 1.0f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50

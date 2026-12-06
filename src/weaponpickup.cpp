@@ -47,8 +47,8 @@ extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
 sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, String24("PowerupBrick"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x489220
@@ -205,15 +205,6 @@ void cWeaponPickup::PlayPickupSound()
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
-inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
-{
-	Quaternion q;
-	q.m_x = p_x;
-	q.m_y = p_y;
-	q.m_z = p_z;
-	q.m_w = p_w;
-	return q;
-}
 #endif
 
 struct sPickupRot {

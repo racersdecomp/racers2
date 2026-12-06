@@ -27,41 +27,21 @@ struct sDescQuat : public Quaternion {
 	}
 };
 
-struct sDescPlacement : public sPlacementDesc {
-	sDescPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // The placement part of a mobile description (sObjectDesc 0x34 - 0x6c): placement, a float at 0x5c and
 // the scale vector at 0x60.
 // SIZE 0x38
-struct sMobilePlaceInit {
-	sMobilePlaceInit(const sPlacementDesc& p_placement, float p_unk0x28, const Vector& p_scale)
-		: m_placement(p_placement), m_unk0x28(p_unk0x28), m_scale(p_scale)
-	{
-	}
-
-	sPlacementDesc m_placement; // 0x00
-	float m_unk0x28;            // 0x28
-	Vector m_scale;              // 0x2c
-};
 
 // SIZE 0xf0 (the layout of sGeneralMobileDesc up to m_mobileFlags)
 struct sMobileDescInit {
-	sMobileDescInit(const sObjectDescHeader& p_head, const sMobilePlaceInit& p_place, const sFileName& p_model,
+	sMobileDescInit(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_place, const sFileName& p_model,
 		unsigned int p_mobileFlags)
 		: m_head(p_head), m_place(p_place), m_model(p_model), m_mobileFlags(p_mobileFlags)
 	{
 	}
 
 	sObjectDescHeader m_head; // 0x00
-	sMobilePlaceInit m_place; // 0x34
+	sInitMobilePhysics m_place; // 0x34
 	sFileName m_model;        // 0x6c
 	unsigned int m_mobileFlags; // 0xec
 };
@@ -85,14 +65,14 @@ struct sDescMobileFlags {
 // sMobileDescInit with the flags as bit fields (the descriptions the original stores straight into a global).
 // SIZE 0xf0
 struct sMobileDescBitsInit {
-	sMobileDescBitsInit(const sObjectDescHeader& p_head, const sMobilePlaceInit& p_place, const sFileName& p_model,
+	sMobileDescBitsInit(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_place, const sFileName& p_model,
 		unsigned int p_mobileFlags)
 		: m_head(p_head), m_place(p_place), m_model(p_model), m_mobileFlags(p_mobileFlags)
 	{
 	}
 
 	sObjectDescHeader m_head;       // 0x00
-	sMobilePlaceInit m_place;       // 0x34
+	sInitMobilePhysics m_place;       // 0x34
 	sFileName m_model;              // 0x6c
 	sDescMobileFlags m_mobileFlags; // 0xec
 };

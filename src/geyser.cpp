@@ -181,8 +181,7 @@ int cGeyserObject::Update()
 				}
 
 				if (p->m_vel[1] < (m_state != 3 ? p->m_ramp : 1.0f) * 0.8f) {
-					float life = p->m_life; // match-only: symbol-count balance after dropping ramp (X16/X17)
-					if (life <= 1.0f) {
+					if (p->m_life <= 1.0f) {
 						p->m_life = p->m_life + 0.05f;
 					}
 					float side = p->m_sideX;

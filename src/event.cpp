@@ -137,22 +137,12 @@ void cCinematicEvent::Initialise()
 // temporary copied in by struct copy (orig: three zero stores into a frame temporary never read back).
 
 
-struct sEvDesc : public sPlacementDesc {
-	sEvDesc(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4806f0
 cUnk0x54* cCinematicEvent::MakePhysics(cObject* p_object)
 {
 	if (p_object != 0) {
-		sEvDesc desc(((cEventObject*) p_object)->m_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sPlacementDesc desc(((cEventObject*) p_object)->m_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
 		return new cUnk0x54(p_object, &desc);
 	}
 	return 0;

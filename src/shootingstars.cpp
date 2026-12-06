@@ -210,7 +210,8 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_end;
-					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					// match-only DOUBLE-PAREN: likely a parenthesizing macro around the star-drop sum
+					p.m_y = (((FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)))) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -267,16 +268,6 @@ void cShootingStars::Render()
 	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
 	cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 	((cStarQueue*) view->m_unk0x7c)->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
-}
-
-inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
-{
-	Quaternion q;
-	q.m_z = p_v.m_z;
-	q.m_y = p_v.m_y;
-	q.m_x = p_v.m_x;
-	q.m_w = p_w;
-	return q;
 }
 
 // FUNCTION: LEGORACERS2 0x479ac0
