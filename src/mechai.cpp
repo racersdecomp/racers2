@@ -274,7 +274,7 @@ int cMechAIObject::UpdateObject(float p_time)
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_MechDot(const Vector& p_a, const Vector& p_b)
 {
-	return (p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y; // parenthesised: X4 pins the term order
+	return ((p_a.m_z * p_b.m_z) + (p_a.m_x * p_b.m_x)) + (p_a.m_y * p_b.m_y); // parenthesised: X4 pins term order; product parens match Vector::FUN_inline_Dot (PAREN-KEEP)
 }
 
 inline float FUN_inline_MechLenXZ(const Vector& p_v)
