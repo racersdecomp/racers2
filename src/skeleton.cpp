@@ -15,27 +15,10 @@ static const float g_skeletonPi = 3.1415927f;
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
-inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
-{
-	Quaternion q;
-	q.m_x = p_x;
-	q.m_y = p_y;
-	q.m_z = p_z;
-	q.m_w = p_w;
-	return q;
-}
 #endif
 
 // A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it): the vector
 // part is copied as one Vector into the quaternion temporary, then w.
-inline Quaternion FUN_inline_QuatVW(const Vector& p_v, float p_w)
-{
-	Quaternion q;
-	*(Vector*) &q = p_v;
-	q.m_w = p_w;
-	return q;
-}
-
 
 // Static initialisers: 0x4c1d80/0x4c1d90 (2 pi, from maths.h); 0x4c2d60/0x4c2d70 build the factory.
 // 0x4c1ee0 is the constructor, called (not inlined) from the factory's create function 0x4c2d90.
@@ -191,7 +174,7 @@ void cSkeleton::InitialiseObject()
 		m_unk0x1b4 = 0;
 		m_unk0x1d0 = 0;
 		m_unk0x19c = FUN_inline_Vec3(0, 0, 0);
-		m_unk0x1bc = FUN_inline_QuatVW(FUN_inline_Vec3(0, 0, 0), 1.0f);
+		m_unk0x1bc = Quaternion(FUN_inline_Vec3(0, 0, 0), 1.0f);
 	}
 }
 
