@@ -46,7 +46,13 @@ struct sImpulseVec : public Vector {
 
 static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p_b)
 {
+	// match-only: the result is cleared first, in member order (dead stores). c2 numbers the result's
+	// pieces at their first reference, so z gets the highest id and its product leads the caller's dot
+	// (X87-DOT-AFTER-CROSS: `fxch st2; fmul n.z; fxch st2; fmul n.y`).
 	sImpulseVec r;
+	r.m_x = 0.0f;
+	r.m_y = 0.0f;
+	r.m_z = 0.0f;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
 	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
