@@ -441,6 +441,7 @@ int cWeaponNemesis::VTable0x24()
 	range2 *= r; // match-only: opsplit (ilsolve E11 from the restored form, rsr1)
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
+		sTorForce force;
 		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
 		if (racer != (cTorKart*) m_unk0x190) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
@@ -459,7 +460,6 @@ int cWeaponNemesis::VTable0x24()
 				d.m_z = -d.m_x;
 				d.m_x = tx;
 				d.Normalise();
-				sTorForce force;
 				force.m_kind = 0;
 				force.m_mag = mag * 0.8f;
 				force.m_x = d.m_x;
