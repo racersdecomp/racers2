@@ -1,1 +1,0 @@
-0x4c9fa0	92.06	FR-16 author form: for-loop index loops + own mesh-loop locals (tz, x, z); frame packing repair pending	dhm1 0x4c9fa0 home stores of down-counters reproduced; orig x at [ebp-0x1c] != indexCount [ebp-0xc] (workers/afl1.md)
