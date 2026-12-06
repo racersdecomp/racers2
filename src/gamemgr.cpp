@@ -1186,12 +1186,21 @@ struct sGmRaceDesc {
 	sObjectDescHeader m_head; // 0x00
 };
 
+// Track mode setup of the checkpoint supervisor: the lap count and the battle flag (arguments evaluated at the call).
+static inline void SetupCpSupervisor(cGmCpSupervisor* p_cp, int p_laps, int p_battle)
+{
+	p_cp->m_unk0x60 = p_laps;
+	p_cp->m_unk0x64 = p_battle;
+}
+
 // FUNCTION: LEGORACERS2 0x409950
 void cGameManager::LoadTrack()
 {
 	cRandom* random = GetRandomWrapper();
-	random->m_unk0x40 = random->m_float0.m_seed;
-	random->m_unk0x44 = random->m_int0.m_seed;
+	cRandomFloat& floatGen = random->m_float0;
+	cRandomInt& intGen = random->m_int0;
+	random->m_unk0x40 = floatGen.m_seed;
+	random->m_unk0x44 = intGen.m_seed;
 	random->m_unk0x48 = 0;
 
 	if (m_unk0x58 == 4) {
@@ -1250,10 +1259,8 @@ void cGameManager::LoadTrack()
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
 		cGmCpSupervisor* cp = (cGmCpSupervisor*) FUN_004a37f0(&cpName, 1, 0);
-		int type = g_gmData->m_unk0x08;
-		cp->m_unk0x60 = g_gmData->m_unk0x14;
-		cp->m_unk0x64 = (type == 5);
 		m_unk0x7c->m_unk0x64 = (cCheckPointSupervisor*) cp;
+		SetupCpSupervisor(cp, g_gmData->m_unk0x14, g_gmData->m_unk0x08 == 5);
 		if (g_gmData->m_unk0x08 == 6) {
 			g_unk0x554484->SetStoryRaceDifficulty();
 		}

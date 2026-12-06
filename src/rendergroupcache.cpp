@@ -665,6 +665,12 @@ void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 	sSimpleList* list = m_unk0x4c4;
 	int count = list->m_count;
 	for (; i < count; i++) {
+		// match-only: a redundant bound test ahead of the element loads (LOOPOPT-GATE). It keeps the loads
+		// out of a block that dominates every loop exit, so c2's LICM leaves them in the loop like the original;
+		// the test itself is threaded away after loop optimisation (its first-iteration copy stays).
+		if (i >= count) {
+			return;
+		}
 		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
 			int& mc = list->m_count;
 			mc--;
