@@ -66,6 +66,18 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	Vector t = m_corners[0];
 	t -= m_pos;
 	t *= 1.5f;
+	// match-only INLINER-BUDGET: the original's InitQuad IL is ~40 above ours, so its inliner refuses the
+	// normal's `*=` (45 IL, called at 0x43d080) while ours still fits it. A dead float pad restores the
+	// original's budget state; c2 removes it, the code is unchanged (see notes/workers/sva9.md).
+	float pad = c0.m_x;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
+	pad *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
 }
 
