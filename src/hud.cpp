@@ -1530,13 +1530,14 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		// match-only: up.m_x referenced before up.m_z (FX-N1) + named delta fields (X16)
+		// match-only: up.m_x referenced before up.m_z (FX-N1) + named delta fields (X16); the z product alone first
+		// then one `+=` of the other two (fp-pseudo entries: offset copy stores after the up.m_x read)
 		float along = up.m_x;
 		float dx2 = delta.m_x;
 		float dy2 = delta.m_y;
 		float dz2 = delta.m_z;
-		along = dy2 * up.m_y + dz2 * up.m_z;
-		along += dx2 * up.m_x;
+		along = dz2 * up.m_z;
+		along += dy2 * up.m_y + dx2 * up.m_x;
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
