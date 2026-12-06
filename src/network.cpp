@@ -425,8 +425,9 @@ char* cNetPacketPool::FUN_004f3980(const void* p_data, unsigned int p_size)
 		if (m_nextId < 0x10) {
 			m_nextId = 0x10;
 		}
-		*(unsigned short*) (buffer + 6) = m_nextId;
+		unsigned short id = m_nextId;
 		*(unsigned int*) buffer = total;
+		*(unsigned short*) (buffer + 6) = id;
 
 		char* dst = buffer + 8;
 		COPY_VARS(dst, p_data, p_size, copy);
