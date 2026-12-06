@@ -69,16 +69,6 @@ struct sRendererDetail {
 	int m_detail; // 0x4d4
 };
 
-inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
-{
-	Quaternion q;
-	q.m_z = p_v.m_z;
-	q.m_y = p_v.m_y;
-	q.m_x = p_v.m_x;
-	q.m_w = p_w;
-	return q;
-}
-
 // One cloud.
 // SIZE 0x94
 struct sCloud {

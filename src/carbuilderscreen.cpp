@@ -15,6 +15,7 @@
 #include "inputstate.h"
 #include "mousecursor.h"
 #include "display.h"
+#include "overlay.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilder.h"
@@ -44,17 +45,6 @@ inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
 // here, listed next to the global). 0x4663d0 is this unit's DOUBLE_PI copy (0x5714d4).
 
 // Small helper types with constructors so that the globals get dynamic initialisers.
-struct sCbVec2Init {
-	sCbVec2Init(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-	float m_x;
-	float m_y;
-};
-
-
 struct sCbRgbInit {
 	sCbRgbInit(unsigned char p_r, unsigned char p_g, unsigned char p_b)
 	{
@@ -222,11 +212,11 @@ float g_unk0x571480 = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-sCbVec2Init g_unk0x5715e0(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
+sVec2 g_unk0x5715e0 = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
-sCbVec2Init g_unk0x571608(0.08f, 0.845f);
+sVec2 g_unk0x571608 = sVec2(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
@@ -649,14 +639,6 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 }
 
 // The identity rotation as an argument temporary (the original builds it from a zero vector).
-struct sCbIdentityQuat : public Quaternion {
-	sCbIdentityQuat()
-	{
-		*(Vector*) this = Vector(0.0f, 0.0f, 0.0f);
-		m_w = 1.0f;
-	}
-};
-
 // A copy of a vector as an argument temporary.
 struct sCbVec3Copy : public Vector {
 	sCbVec3Copy(const Vector& p_v) { *(Vector*) this = p_v; }
@@ -776,7 +758,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
 						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
-						m_unk0x24->SetNewCar((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
+						m_unk0x24->SetNewCar((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
@@ -830,7 +812,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
+				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 				m_state = 3;
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
@@ -936,10 +918,10 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			m_menuB.GetCurrentSelection(&sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				m_unk0x24->SetNewCar((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &CarDisplayCarPosition, &sCbIdentityQuat(), 0);
+				m_unk0x24->SetNewCar((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &CarDisplayCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else if (bList) {
-				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
+				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {
