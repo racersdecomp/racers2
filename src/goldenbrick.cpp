@@ -180,13 +180,14 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// The [1, 2) step of the generator's second float stream, written on the generator itself: the original
-// addresses the stream's fields from the generator pointer (no stream pointer is formed, unlike 0x45c380).
-static inline float FUN_inline_RandNext1(cRandom* p_rnd)
+// A value in [0, p_max) from the generator's second float stream (PS2 cRandqfloat::GetScaledRand, written as a free
+// helper on the generator like clouds.cpp FUN_inline_CloudRandMax): the generator is a kept inline parameter (its
+// argument, the call, is evaluated before p_max), so the stream pointer &p_rnd->m_float1 is forward-substituted and
+// the original's [eax+0x24] / [eax+0x14] addressing appears (a direct GetRandomWrapper()->m_float1 inline gets its own
+// register: `add eax,0x14`). IMUL-OPERAND-ORDER: the seed is loaded first.
+static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
 {
-	p_rnd->m_float1.m_seed = p_rnd->m_float1.m_seed * p_rnd->m_float1.m_mul + p_rnd->m_float1.m_add;
-	unsigned int bits = (p_rnd->m_float1.m_seed & p_rnd->m_float1.m_mask) | *(unsigned int*) &p_rnd->m_float1.m_scale;
-	return *(float*) &bits;
+	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x43b980
@@ -224,8 +225,8 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = GetRandomWrapper();
 				float twoPi = c_pi;
 				twoPi *= 2.0f;
-				float phi = (random->m_float1.rand() * twoPi); // match-only DOUBLE-PAREN
-				float theta = ((FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f)) * ((c_pi * 2.0f)); // match-only DOUBLE-PAREN
+				float phi = ((random->m_float1.rand() * twoPi)); // match-only DOUBLE-PAREN (IMUL-OPERAND-ORDER: temp ids)
+				float theta = (FUN_inline_RandScaled(((c_pi * 2.0f)), GetRandomWrapper())); // match-only DOUBLE-PAREN
 				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN
 
 				Vector offset;

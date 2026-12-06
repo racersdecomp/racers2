@@ -313,6 +313,9 @@ def main():
                     help='raw debugger token for the comparator breakpoint (tiepredict_dbg.c syntax), e.g. '
                          '`s0=edx@4896 w=s0+0xc=1c008` = save the edx node at hit 4896 and force its key at every later '
                          'hit (node-sticky force; imulorder.py)')
+    ap.add_argument('--hits-shape', action='store_true',
+                    help='with --hits: also record the hits of post-optimizer SHAPE compares between two memory operands '
+                         '(an RMW `x = [p+d] OP x` with d != 0: the [p+d] address is a height-1 tree; imulorder.py --shape)')
     ap.add_argument('--hits', action='store_true',
                     help='after the compares, print every comparator hit of each hash pair: '
                          '`HITS <X> | <Y> : hit:side:kecx:kedx ...` with side A = the X operand came in ecx '
@@ -406,7 +409,7 @@ def main():
         na, nb = ds[0], ds[1]
         ka, kb = na[3], nb[3]
         same_shape = (ka >> 16) == (kb >> 16)
-        if not same_shape and not a.all:
+        if not same_shape and not a.all and not a.hits_shape:
             continue
         pre = not temps     # before the global optimizer: its operands (recycled kind-3 temps) are re-sorted later
         if pre and not a.all:
@@ -418,7 +421,7 @@ def main():
         first = da if ka > kb else db if kb > ka else 'list order (tie: %s stays first)' % da
         x, y = sorted([(da, ka), (db, kb)])
         key = (cur, x, y)
-        if same_shape and not pre:
+        if not pre and (same_shape or (a.hits_shape and da.startswith('[') and db.startswith('['))):
             HITS.setdefault((cur, x[0], y[0]), []).append('%s:%s:%x:%x' % (head[2], 'A' if da == x[0] else 'B', ka, kb))
         if key in seen and not a.raw:      # the same pair is compared again by later sort passes
             continue

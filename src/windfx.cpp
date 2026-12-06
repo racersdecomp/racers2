@@ -53,14 +53,19 @@ void cEffectWind::Update()
 		float gx = FUN_inline_WindSym(r.m_x, 2.0f * range);
 		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		g.m_x = gx;
-		g.m_y = FUN_inline_WindSym(r.m_y, range);
-		g.m_z = FUN_inline_WindSym(r.m_z, wide);
-		m_gust = g;
+		// IMUL-OPERAND-ORDER: gy, gz, interval and gust are four user ids ahead of the inline stream pointers
+		// (draw 1 seed-first needs its this id +4)
+		float gy = FUN_inline_WindSym(r.m_y, range);
+		g.m_y = gy;
+		float gz = FUN_inline_WindSym(r.m_z, wide);
+		g.m_z = gz;
+		Vector* gust = &m_gust;
+		*gust = g;
 		// The wrapper is bound before the swirl is read: the swirl is an x87 register local (fld early,
 		// fmul st(1), popped at the exit) and the step addresses the generator from the wrapper (no +0x14 adjust).
 		cRandom* rw = GetRandomWrapper();
-		range = m_interval;
-		m_timer = (FUN_inline_WindNext(rw) - 1.0f) * range + 0.3f;
+		float interval = m_interval;
+		m_timer = (FUN_inline_WindNext(rw) - 1.0f) * interval + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;
