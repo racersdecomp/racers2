@@ -2,6 +2,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "spline.h"
+#include "mathmacros.h"
 
 #include <math.h>
 
@@ -679,7 +680,8 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 		FUN_inline_CopyVec3(pos, other->m_pos);
 		pos -= delta;
 		pos *= p_t;
-		float length = (float) sqrt(pos.m_y * pos.m_y + (pos.m_z * pos.m_z + pos.m_x * pos.m_x));
+		// match-only DOUBLE-PAREN: macro guess (FSQRT + SQR + FCAST on inner pair, symmetric across both length sites: 88.24 -> 88.66)
+		float length = FSQRT(SQR(pos.m_y) + FCAST(SQR(pos.m_z) + SQR(pos.m_x)));
 		if (p_store != 0) {
 			point->m_length = length;
 		}
@@ -715,7 +717,8 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				delta = cur;
 				delta -= pos;
 				pos = cur;
-				float seg = (float) sqrt(delta.m_y * delta.m_y + (delta.m_z * delta.m_z + delta.m_x * delta.m_x));
+				// match-only DOUBLE-PAREN: macro guess (twin of line 682)
+				float seg = FSQRT(SQR(delta.m_y) + FCAST(SQR(delta.m_z) + SQR(delta.m_x)));
 				total = seg + total;
 				if (inRange) {
 					*cache = cur;

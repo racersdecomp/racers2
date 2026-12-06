@@ -6,6 +6,7 @@ static const float c_pi = 3.1415927f;
 #include "speedconv.h"
 #include "racestart.h"
 #include "materialfx.h"
+#include "mathmacros.h"
 
 #include "factoryrefs.h"
 #include "maths.h"
@@ -571,7 +572,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = c_pi + c_pi;
-		g_unk0x570c34 = ((((twoPi / (float) (int) (g_unk0x579140 * 8))) + g_unk0x570c34));     // match-only DOUBLE-PAREN: likely FLOAT(FLOAT(a / n) + g) with FLOAT(x) ((float) (x))
+		g_unk0x570c34 = FCAST(FCAST(twoPi / (float) (int) (g_unk0x579140 * 8)) + g_unk0x570c34);     // match-only DOUBLE-PAREN: macro guess (nested FCAST)
 		g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
 		g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
 		g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;

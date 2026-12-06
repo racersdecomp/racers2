@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "terrainrender.h"
+#include "mathmacros.h"
 
 #include "app.h"
 #include "camera.h"
@@ -319,9 +320,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			// match-only DOUBLE-PAREN: likely a fully parenthesized DOT3 macro (every argument in parens); the
-			// three cursor-read layers move the x87 schedule (dp1 91.51 -> 91.70), the matrix-read layers are no-ops
-			float depth = (((((float*) cursor)[1]) * (g_display.m_matrices[5].m_m[6]) + (((float*) cursor)[0]) * (g_display.m_matrices[5].m_m[2])) + (((float*) cursor)[2]) * (g_display.m_matrices[5].m_m[10])) +
+			// match-only DOUBLE-PAREN: macro guess (DOT3: the three cursor-read layers move the x87 schedule, dp1 91.51 -> 91.70)
+			float depth = DOT3(((float*) cursor)[1], ((float*) cursor)[0], ((float*) cursor)[2],
+							   g_display.m_matrices[5].m_m[6], g_display.m_matrices[5].m_m[2], g_display.m_matrices[5].m_m[10]) +
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&

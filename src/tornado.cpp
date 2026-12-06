@@ -29,10 +29,6 @@ static inline T& TorField(void* p_obj, int p_off)
 
 #include "gamestatics.h"
 
-// match-only: stands in for Vector::operator/=(const float&) until maths.h has it (x16c, X16-PUSH-FORM)
-struct TorVectorDiv : public Vector {
-	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
-};
 #include "objflags.h"
 
 // match-only (D35/D36 counter pad, fls1): four class-static declarations advance the unit's $S/$E counter by 4, so the
@@ -523,8 +519,8 @@ int cWeaponNemesis::VTable0x24()
 						t = 0.0f;
 					}
 					v.m_y = 0.0f;
-					static_cast<TorVectorDiv&>(v) /= len;
-					static_cast<TorVectorDiv&>(v) /= g_unk0x5790d4;
+					v /= len;
+					v /= g_unk0x5790d4;
 					Vector w = v;
 					v *= t;
 					v *= -10.0f;

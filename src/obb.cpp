@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "collisionbody.h"
+#include "mathmacros.h"
 #include "collisiongrid.h"
 #include "hullhits.h"
 #include "hullmodel.h"
@@ -512,7 +513,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 			}
 		}
 	}
-	scale = (1.0f / (scale));     // match-only DOUBLE-PAREN: likely RECIP(x) (1.0f / (x)) (outer op_59 fp-pseudo)
+	scale = RECIP(scale);     // match-only DOUBLE-PAREN: macro guess (RECIP = (1.0f / (x)), outer op_59 fp-pseudo)
 	i = *p_index;
 	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
@@ -613,8 +614,8 @@ int scOBox::Intersect(scOBox* p_other)
 		// rt6: the original's grouping (z + y) + x on both sides
 		float by = pB.m_y * cz;
 		float ay = pA.m_y * cz;
-		// match-only DOUBLE-PAREN: likely a DOT/PROJECT macro ((..)) applied to both points
-		float t = (((((pB.m_z * cx) + by) + (pB.m_x * cy))) - ((((pA.m_z * cx) + ay) + (pA.m_x * cy)))) / denom;
+		// match-only DOUBLE-PAREN: macro guess (FSUB around both projected dot sums gives 2 layers on each dot)
+		float t = FSUB((((pB.m_z * cx) + by) + (pB.m_x * cy)), (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
 		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;

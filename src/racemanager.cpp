@@ -2,6 +2,7 @@
 #include "racestart.h"
 #include "gamestatics.h"
 #include "racemanager.h"
+#include "mathmacros.h"
 
 #include "battlemanager.h"
 
@@ -139,7 +140,7 @@ int cRaceManager::UpdateObject(float p_time)
 	int i;
 	int count;
 
-	float now = ((p_time + m_time));     // match-only DOUBLE-PAREN: likely FLOAT(x) ((float) (x)) (two op_59 fp-pseudos; also 100 as written so)
+	float now = FCAST(p_time + m_time);     // match-only DOUBLE-PAREN: macro guess (FCAST = two op_59 fp-pseudos)
 	m_time = now;
 
 	switch (m_state) {
@@ -848,9 +849,8 @@ void cCredits::InitText()
 	}
 
 	float fps = (float) (int) g_unk0x579140;
-	// Double parens around (+ 0.5f) emit two op_59 / 0x162 fp-pseudos; FUN_107657b0 only bypasses the inner
-	// one, blocking fld [fps] on the outer 0x162 so pop esi schedules right after fadd [0.5] as in the original.
-	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798));
+	// match-only DOUBLE-PAREN: macro guess (FNEG/FDIV/FADD/FMUL gives the two op_59 layers on (+ 0.5f) so pop esi schedules after fadd [0.5])
+	m_unk0x2e8 = FNEG(FDIV(FADD(((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430(), 0.5f), FMUL(fps, g_k0x52f798)));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
