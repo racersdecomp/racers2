@@ -612,6 +612,15 @@ static inline float FUN_inline_AbsCopy(float p_value)
 	return *(float*) &bits;
 }
 
+// Absolute value of p_value into *p_out through a copy of the bits.
+// match-only PAREN-KEEP (pe2): the axis-1 terms of ShapeBoxRayIntersect use this form so their reads carry no fp-pseudo
+// (a float local initialised from an inline return gets one); the axis-0 terms keep FUN_inline_AbsCopy, whose pseudo
+// keeps the m_half.m_x product first in the sum (c2 otherwise orders it last). Likely habit: a second abs helper.
+static inline void FUN_inline_AbsTo(float* p_out, float p_value)
+{
+	*(unsigned int*) p_out = *(unsigned int*) &p_value & 0x7fffffff;
+}
+
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
 static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
 {
@@ -660,14 +669,17 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 
 	if (m_unk0x00 != 0) {
 		float ax = FUN_inline_AbsCopy(dir->m_x);
-		float bx = FUN_inline_AbsCopy(p_box->m_axis[1].m_x);
-		float ex = (ax * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z) + bx * p_box->m_half.m_y;
+		float bx;
+		FUN_inline_AbsTo(&bx, p_box->m_axis[1].m_x);
+		float ex = ax * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z + bx * p_box->m_half.m_y;
 		float ay = FUN_inline_AbsCopy(dir->m_y);
-		float by = FUN_inline_AbsCopy(p_box->m_axis[1].m_y);
-		float ey = (ay * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z) + by * p_box->m_half.m_y;
+		float by;
+		FUN_inline_AbsTo(&by, p_box->m_axis[1].m_y);
+		float ey = ay * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z + by * p_box->m_half.m_y;
 		float az = FUN_inline_AbsCopy(dir->m_z);
-		float bz = FUN_inline_AbsCopy(p_box->m_axis[1].m_z);
-		float ez = (az * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z) + bz * p_box->m_half.m_y;
+		float bz;
+		FUN_inline_AbsTo(&bz, p_box->m_axis[1].m_z);
+		float ez = az * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z + bz * p_box->m_half.m_y;
 		Vector hi = p_box->m_centre;
 		Vector lo = p_box->m_centre;
 		lo.m_x -= ex;
