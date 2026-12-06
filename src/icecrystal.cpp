@@ -67,7 +67,10 @@ int g_unk0x5740a0;
 struct sIceShardDirs {
 	sIceShardDirs() {}
 
-	Vector m_v[4];
+	Vector m_centre; // 0x00 (four named members: an array of Vector would be built with the vector ctor iterator, 0x485ac0 has none)
+	Vector m_outer1; // 0x0c
+	Vector m_outer2; // 0x18
+	Vector m_inner;  // 0x24
 };
 
 // GLOBAL: LEGORACERS2 0x5741c0
@@ -141,16 +144,16 @@ void cWeaponIcespikes::InitialiseObject()
 			float a = 0.0f;
 
 			for (int i = 16; i != 0; i--) {
-				dirs->m_v[0] = up;
+				dirs->m_centre = up;
 				p1.m_x = (float) cos(a) * g_unk0x533760;
 				float b = a;
 				b += ((c_pi + c_pi) * 0.0625f);
 				p2.m_x = (float) cos(b) * g_unk0x533760;
 				p1.m_z = (float) sin(a) * g_unk0x533760;
 				p2.m_z = (float) sin(b) * g_unk0x533760;
-				dirs->m_v[1] = p1;
-				dirs->m_v[2] = p2;
-				dirs->m_v[3] = Vector((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
+				dirs->m_outer1 = p1;
+				dirs->m_outer2 = p2;
+				dirs->m_inner = Vector((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
 				a = b;
 				dirs++;
 			}
@@ -460,20 +463,20 @@ void cWeaponIcespikes::ShatterSpike()
 
 	int i = 16;
 	while (i != 0) {
-		shard->m_unk0x58 = dirs->m_v[0];
+		shard->m_unk0x58 = dirs->m_centre;
 		shard->m_unk0x58 += m_unk0x9e8;
 
 		for (int j = 0; j < 3; j++) {
 			Vector local;
 			switch (j) {
 			default:
-				local = dirs->m_v[0];
+				local = dirs->m_centre;
 				break;
 			case 2:
-				local = dirs->m_v[2];
+				local = dirs->m_outer2;
 				break;
 			case 1:
-				local = dirs->m_v[1];
+				local = dirs->m_outer1;
 				break;
 			}
 
