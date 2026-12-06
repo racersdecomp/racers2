@@ -1167,21 +1167,17 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_unk0x10;
-		Vector* fb = binormal;
-		Vector* ft = tangent;
-		for (unsigned int f = p_call->m_unk0x00; f > 0; f--) {
+		for (unsigned int f = 0; f < p_call->m_unk0x00; f++) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
-					t.m_x += ft->m_x;
-					t.m_y += ft->m_y;
-					t.m_z += ft->m_z;
-					b.m_x += fb->m_x;
-					b.m_y += fb->m_y;
-					b.m_z += fb->m_z;
+					t.m_x += tangent[f].m_x;
+					t.m_y += tangent[f].m_y;
+					t.m_z += tangent[f].m_z;
+					b.m_x += binormal[f].m_x;
+					b.m_y += binormal[f].m_y;
+					b.m_z += binormal[f].m_z;
 				}
 			}
-			ft++;
-			fb++;
 		}
 		float len;
 		if ((len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z)) > 0.0001f) {
