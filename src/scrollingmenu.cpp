@@ -657,29 +657,19 @@ void cScrollingMenu::Destroy()
 
 	g_renderer->UnloadTexture(m_unk0x2300, 1);
 
-	int last = m_numItems;
 	sMenuItem* items = m_items;
 
-	last--;
-
-	if (last >= 0) {
-		int* field = &items[last].m_unk0x28;
-		int count = last + 1;
-
-		do {
-			if (field[1]) {
-				if (ModelTracker.DeleteModel((cModel*) field[1])) {
-					field[1] = 0;
-				}
+	for (i = m_numItems - 1; i >= 0; i--) {
+		cModel* model = items[i].m_model;
+		if (model) {
+			if (ModelTracker.DeleteModel(model)) {
+				items[i].m_model = 0;
 			}
+		}
 
-			if (*field > -1) {
-				g_renderer->UnloadTexture(*field, 1);
-			}
-
-			field -= 0x1d;
-			count--;
-		} while (count != 0);
+		if (items[i].m_unk0x28 > -1) {
+			g_renderer->UnloadTexture(items[i].m_unk0x28, 1);
+		}
 	}
 
 	for (i = 1; i >= 0; i--) {
