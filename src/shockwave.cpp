@@ -6,7 +6,6 @@ static const float c_pi = 3.1415927f;
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "shockwave.h"
-#include "mathmacros.h"
 #include "objflags.h"
 
 #include "engineconsts.h"
@@ -71,7 +70,7 @@ void cWeaponShockwave::InitialiseObject()
 		m_unk0x5b0 = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		static String24 SFXName1("SWCharge"); // PS2 names (the .bss order is a hash walk over them, D37)
+		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
 		static String24 SFXName2("SWFire");
 		static String24 SFXName3("SWRumble");
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
@@ -268,7 +267,7 @@ void cWeaponShockwave::Render()
 
 		for (int i = 0; i < 6; i++) {
 			float t = m_unk0x670[i];
-			float scale = (((t * 0.0125f) * g_unk0x52f408) + 0.5f) * 30.0f; // match-only: the named 0.5 stops VC6 folding 0.0125 * 0.5
+			float scale = (t * 0.0125f * 0.5f + 0.5f) * 30.0f;
 			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
 		}
 
@@ -410,6 +409,15 @@ void cShockwaveRing::Shutdown()
 }
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
+static inline float SineLookup(int p_index)
+{
+	if (!g_sineTableReady) {
+		InitSineTable(g_sineTable, 0x100);
+		g_sineTableReady = 1;
+	}
+	return g_sineTable[p_index];
+}
+
 // FUNCTION: LEGORACERS2 0x48ab80
 void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, unsigned int p_angle)
 {
@@ -424,25 +432,13 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 		uv[0] = 0.0f;
 		for (int i = 0x21; i != 0; i--) {
 			Vector pos;
-			if (!g_sineTableReady) {
-				InitSineTable(g_sineTable, 0x100);
-				g_sineTableReady = 1;
-			}
-
-			float sinA = g_sineTable[p_angle]; // match-only (lastmile: operand-order tie)
-			pos.m_x = sinA * p_radius;
+			pos.m_x = SineLookup(p_angle) * p_radius;
 			int j = p_angle + 0x40;
 			if (j > 0xff) {
 				j -= 0x100;
 			}
 
-			if (!g_sineTableReady) {
-				InitSineTable(g_sineTable, 0x100);
-				g_sineTableReady = 1;
-			}
-
-			float cosA = g_sineTable[j]; // match-only (lastmile: operand-order tie)
-			pos.m_z = cosA * p_radius;
+			pos.m_z = SineLookup(j) * p_radius;
 			uv[1] = 0.0f;
 			float y = p_height;
 			for (int layer = 3; layer != 0; layer--) {
@@ -507,15 +503,15 @@ static inline cRandom* ShockRandom()
 }
 
 // Float sine / cosine (the original's products are float products of these, and each call is an inline site).
-// match-only DOUBLE-PAREN: macro guess (FSIN/FCOS + FMUL/FNEG: outer layers give window-2 entries before the 81-entry cut, pe1).
+
 static inline float ShockSin(float p_x)
 {
-	return FSIN(p_x);
+	return (float) sin(p_x);
 }
 
 static inline float ShockCos(float p_x)
 {
-	return FCOS(p_x);
+	return (float) cos(p_x);
 }
 
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
@@ -547,9 +543,9 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		float a = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
 		float b = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
 		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
-		v.m_x = FMUL(ShockSin(a) * ShockSin(b), speed);
-		v.m_y = FNEG(ShockCos(b) * speed);
-		v.m_z = FMUL(ShockCos(a) * ShockSin(b), speed);
+		v.m_x = ShockSin(a) * ShockSin(b) * speed;
+		v.m_y = -ShockCos(b) * speed;
+		v.m_z = ShockCos(a) * ShockSin(b) * speed;
 		*(Vector*) &node->m_unk0x4c = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
@@ -617,8 +613,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			*rel -= node->m_unk0x00;
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_unk0x10.m_y = rel->m_y;
-			float zTerm = axisZ.m_z * rel->m_z; // match-only: own statement = the y store before this product
-			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + zTerm);
+			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + axisZ.m_z * rel->m_z);
 			nodes[i]->m_unk0x1c = colors[i & 3];
 		}
 
