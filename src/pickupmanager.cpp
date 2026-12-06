@@ -567,20 +567,17 @@ void cWeaponPickupBandRenderer::Initialise()
 				float c = (float) cos(angle);
 				Vector normal = sVec3C(-c, 0.0f, (float) sin(angle));
 				float s = (float) sin(angle);
-				s *= 0.95f;
-				float x = c;
-				x *= -0.95f;
-				vertices->VTable0x78(&sVec3C(x, 0.15f, s));
+				vertices->VTable0x78(&sVec3C(c * -0.95f, 0.15f, s * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
 				FUN_inline_PickupNext(vertices);
-				vertices->VTable0x78(&sVec3C(x, -0.15f, s));
+				vertices->VTable0x78(&sVec3C(c * -0.95f, -0.15f, s * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
 				FUN_inline_PickupNext(vertices);
+				angle = angleStep + angle;
 				v = vStep + v;
 				i++;
-				angle = angleStep + angle;
 			} while (i < m_unk0x04);
 		}
 
