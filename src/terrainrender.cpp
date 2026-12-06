@@ -770,60 +770,50 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 		}
 
 		unsigned short* start = indices;
-		sTerrainPoint* cell = p_mip->m_data + p_mip->m_width + 1;
+		sTerrainPoint* cell = p_mip->m_data + width + 1;
 		unsigned int prev = cell->m_flags >> 7;
 
-		if (lastRow > 0) {
-			int rowsLeft = lastRow;
+		for (int y = 0; y < lastRow; y++) {
+			for (int x = 0; x < width - 1; x++) {
+				unsigned int flag = cell->m_flags >> 7;
 
-			do {
-				if (width - 1 > 0) {
-					int n = width - 1;
+				if (prev != (cell->m_flags >> 7)) {
+					prev = flag;
 
-					do {
-						unsigned int flag = cell->m_flags >> 7;
-
-						if (prev != (cell->m_flags >> 7)) {
-							prev = flag;
-
-							if (prev == 0) {
-								if (indices > limit) {
-									*indices = indices[-1];
-									indices++;
-									*indices++ = base;
-									*indices++ = base;
-									*indices++ = base;
-								}
-							}
-							else {
-								*indices++ = base;
-								*indices++ = next;
-							}
-						}
-
-						if (prev == 0) {
+					if (prev == 0) {
+						if (indices > limit) {
+							*indices = indices[-1];
+							indices++;
 							*indices++ = base;
-							*indices++ = next;
+							*indices++ = base;
+							*indices++ = base;
 						}
+					}
+					else {
+						*indices++ = base;
+						*indices++ = next;
+					}
+			}
 
-						cell++;
-						base++;
-						next++;
-						n--;
-					} while (n != 0);
-				}
+			if (prev == 0) {
+				*indices++ = base;
+				*indices++ = next;
+			}
 
-				if (prev == 0) {
-					*indices++ = base;
-					*indices++ = next;
-				}
+			cell++;
+			base++;
+			next++;
+			}
 
-				cell++;
-				base++;
-				prev = 1;
-				next++;
-				rowsLeft--;
-			} while (rowsLeft != 0);
+			if (prev == 0) {
+				*indices++ = base;
+				*indices++ = next;
+			}
+
+			cell++;
+			base++;
+			prev = 1;
+			next++;
 		}
 
 		int emitted = indices - start;
