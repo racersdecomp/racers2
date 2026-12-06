@@ -16,9 +16,10 @@
 #define MAXBP 256
 #define MAXD 520
 #define MAXDEREF 6
+#define MAXPOKE 64   /* im1: an RNG compare can have 15+ comparator hits; was 8 */
 typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } DUMP;
-typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit;
-  int np; char preg[8][4]; int poff[8]; DWORD pval[8]; int phit[8]; } BP;
+typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int ns; int sslot[10]; char sreg[10][4]; int shit[10];
+  int np; char preg[MAXPOKE][4]; int poff[MAXPOKE]; DWORD pval[MAXPOKE]; int phit[MAXPOKE]; } BP;
 static DWORD slots[10];
 static BP bps[MAXBP];
 static int nbp;
@@ -67,10 +68,10 @@ int main(int argc, char** argv) {
         b = &bps[nbp++]; memset(b, 0, sizeof *b);
         b->addr = strtoul(t, 0, 16); b->maxhits = 1000000;
         while ((t = strtok(0, " \t\r\n")) != 0) {
-            if (t[0] == 'w' && t[1] == '=' && b->np < 8) { char* q = t + 2; int k = b->np++; strncpy(b->preg[k], q, 3); q += 3;
+            if (t[0] == 'w' && t[1] == '=' && b->np < MAXPOKE) { char* q = t + 2; int k = b->np++; strncpy(b->preg[k], q, 3); q += 3;
                 b->poff[k] = (int) strtol(q, &q, 0); if (*q == '=') q++; b->pval[k] = strtoul(q, &q, 16);
                 b->phit[k] = (*q == '@') ? atoi(q + 1) : 0; }
-            else if (t[0] == 's' && t[2] == '=') { b->sslot = t[1] - '0' + 1; strncpy(b->sreg, t + 3, 3); b->shit = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }
+            else if (t[0] == 's' && t[2] == '=' && b->ns < 10) { int k = b->ns++; b->sslot[k] = t[1] - '0' + 1; strncpy(b->sreg[k], t + 3, 3); b->shit[k] = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }   /* im1: up to 10 saves */
             else if (strchr(t, ':') || strchr(t, '[')) { if (b->nd < MAXD) parsedump(&b->d[b->nd++], t); }
             else b->maxhits = atoi(t);
         }
@@ -101,7 +102,7 @@ int main(int argc, char** argv) {
                 if (hit >= 0) {
                     BP* b = &bps[hit]; DWORD n; int k, j;
                     b->hits++;
-                    if (b->sslot && (!b->shit || b->shit == b->hits)) slots[b->sslot - 1] = regval(&c, b->sreg);
+                    for (k = 0; k < b->ns; k++) if (!b->shit[k] || b->shit[k] == b->hits) slots[b->sslot[k] - 1] = regval(&c, b->sreg[k]);
                     printf("BP %08lx %d eax=%lx ebx=%lx ecx=%lx edx=%lx esi=%lx edi=%lx ebp=%lx esp=%lx", a, b->hits,
                            c.Eax, c.Ebx, c.Ecx, c.Edx, c.Esi, c.Edi, c.Ebp, c.Esp);
                     for (k = 0; k < b->nd; k++) {
