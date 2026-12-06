@@ -849,13 +849,11 @@ inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned cha
 // FUNCTION: LEGORACERS2 0x4c9fa0
 void cTerrain2::CreateMip4Accels(cFile* p_file)
 {
-	int a;
-	int b;
 	int sx = m_tilesX / 16;
 	int sy = m_tilesY / 16;
 	sTerrainMeshSlot* q = m_meshes;
-	for (a = 0; a < 16; a++) {
-		for (b = 0; b < 16; b++) {
+	for (int a = 0; a < 16; a++) {
+		for (int b = 0; b < 16; b++) {
 			q->m_rect[0] = a * sx;
 			q->m_rect[1] = sy * b;
 			q->m_rect[2] = q->m_rect[0] + sx;
@@ -877,7 +875,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int lo = 0;
 	int hi = cols;
 	while (rowPairs > 0) {
-		for (b = 0; b < cols; b++) {
+		for (int i = 0; i < cols; i++) {
 			*p++ = (short) lo;
 			lo++;
 			*p++ = (short) hi;
@@ -890,7 +888,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		written++;
 		hi = (hi - 1) & 0xffff;
 		lo = (cols + hi) & 0xffff;
-		for (b = 0; b < cols; b++) {
+		for (int j = 0; j < cols; j++) {
 			*p++ = (short) hi;
 			hi--;
 			*p++ = (short) lo;
@@ -1016,14 +1014,14 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					Vector pos;
 					Vector normal;
 					float uv[2];
-					void* dst = &pos;
-					COPY_VARS(dst, cursor, 0xc, copyPos);
+					void* dp = &pos;
+					COPY_VARS(dp, cursor, 0xc, copyPos);
 					cursor += 0xc;
-					dst = &normal;
-					COPY_VARS(dst, cursor, 0xc, copyNormal);
+					void* dn = &normal;
+					COPY_VARS(dn, cursor, 0xc, copyNormal);
 					cursor += 0xc;
-					dst = uv;
-					COPY_VARS(dst, cursor, 8, copyUv);
+					void* du = uv;
+					COPY_VARS(du, cursor, 8, copyUv);
 					cursor += 8;
 					vb->VTable0x78(&pos);
 					vb->VTable0x80(&normal);
