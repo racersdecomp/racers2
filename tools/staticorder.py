@@ -41,6 +41,10 @@ usage:
   python tools/staticorder.py fit OBJ FUNCNAME ORDER [--words w1,w2,...]
         ORDER = our static names in the ORIGINAL's address order (comma list); prints which names are
         out of place and, for each, candidate s_<word> names whose bucket satisfies every constraint.
+  python tools/staticorder.py window TEMPLATE LO HI NAME [...]
+        bucket of TEMPLATE with {} replaced by each NAME, FITS when LO < bucket < HI (hex): choose a placeholder
+        type name inside a static's key, or a plain global's name, that sits between two original neighbours
+        (FLS-PAIRING, fls1).
   python tools/staticorder.py counter FILE.obj [...]
         the unit's `$S<n>` / `$E<n>` counter (rule D35, notes/static_layout.md): every number the object
         shows (guards, atexit thunks, initialiser functions, .CRT$XCU pointers) and the numbers it does NOT
@@ -513,6 +517,15 @@ def main(argv):
         else:
             nf = argv[argv.index('--names') + 1] if '--names' in argv else None
             solve_unit(argv[1], argv[2], argv[3], nf, rng, verbose='-v' in argv)
+    elif mode == 'window':
+        # window <key template with {}> <lo> <hi> NAME...: names whose key bucket lies strictly between lo and hi
+        # (hex). Use it to pick a placeholder type / global name for a static that must sit between two neighbours
+        # (fls1, FLS-PAIRING): e.g. `window "?WhorlPoints@?9??Render@cWeaponNemesis@@UAEXXZ@4U{}@@A" 05b 103 sWhorlPoints`
+        # or `window "{}" 26e 2b4 g_vortexState0TintB` for a plain global (bare identifier key).
+        tpl, lo, hi = argv[1], int(argv[2], 16), int(argv[3], 16)
+        for n in argv[4:]:
+            b = bucket(tpl.replace('{}', n))
+            print('%03x  %s  %s' % (b, 'FITS' if lo < b < hi else '-   ', n))
     elif mode == 'fitunit':
         return fit_unit(argv[1], argv[2], argv[3])
     elif mode == 'rename':
