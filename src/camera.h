@@ -214,6 +214,8 @@ struct sCameraFrustum {
 	}
 
 
+	// OPEN (hdv1): the original runs the vector ctor iterator over m_points but not over m_normals (0x4b9e40), so
+	// the normals' type had no constructor (Vector has the PS2 ones): probably a plain 12-byte struct (D3DVECTOR-like).
 	Vector m_normals[6]; // 0x00
 	Vector m_points[6]; // 0x48
 	Vector* m_normalsEnd; // 0x90 end of m_normals
