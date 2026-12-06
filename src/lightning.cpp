@@ -13,6 +13,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "lightning.h"
 
 #include "bezier.h"
+#include "mathmacros.h"
 #include "memmanager.h"
 #include "random.h"
 #include <math.h>
@@ -46,8 +47,6 @@ inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
 {
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
 }
-
-#define BOLT_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // The same of a vector passed by reference: the original reloads the components through the pointer (the
 // reference is a pointer the optimiser cannot see through, so nothing is forwarded from earlier stores).
@@ -88,6 +87,13 @@ inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
 	if (FUN_inline_AbsBits2(z) > 0.9f) {
 		p_ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
+}
+
+static inline void FUN_inline_BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+{
+	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
@@ -293,7 +299,7 @@ int cLightningThread::Update()
 	Vector ref;
 	FUN_inline_PickRef(ref, dir);
 
-	m_unk0x790.FUN_inline_Cross(ref, dir);
+	FUN_inline_BoltCross(m_unk0x790, ref, dir);
 	m_unk0x790.Normalise();
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();
@@ -344,7 +350,7 @@ int cLightningThread::Update()
 	*centre *= 0.5f;
 	desc = m_desc;
 	// A max macro: the original evaluates the length twice and keeps the other operand in a stack temporary.
-	float radius = BOLT_MAX(FUN_inline_BoltLengthV(m_unk0x7a8), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
+	float radius = FMAX(FUN_inline_BoltLengthV(m_unk0x7a8), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
 	*centre += desc->m_start;

@@ -482,8 +482,10 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 			p_angle = p_angle - twoPi;
 		} while (p_angle > twoPi);
 	}
-	float s1 = (float) sin((p_angle + g_unk0x55e63c) - c_pi * 0.5f);
-	float ns = -((float) sin(p_angle + g_unk0x55e63c) * c_unk0x52fa3c);
+	float angle = p_angle;
+	angle += g_unk0x55e63c;
+	float s1 = (float) sin(angle - c_pi * 0.5f);
+	float ns = -((float) sin(angle) * c_unk0x52fa3c);
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
 	p_pos->m_x = CircularThingPos.m_x + p_pos->m_x;
