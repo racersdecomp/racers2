@@ -29,9 +29,12 @@ confirms:
                   original: our source accesses the two locations through two pointers (may alias), the original through
                   one (or through named objects). Lever: Q6 / Q1 (same base pointer, no reference / helper pointer).
   FALSE-DEP-OURS  same with a register anti / output dependence (register reuse): Q5.
-  ALIAS-ORIG      adding a dependence between two of our independent instructions gives the original's order: the
-                  original had a may-alias (or a register reuse) that we lack. Lever: Q6 the other way (second pointer,
-                  reference, inline helper `this`), S18.
+  ALIAS-ORIG      adding a dependence between two of our independent instructions gives the original's order and BOTH
+                  ends are memory operands: the original had a may-alias that we lack. Lever: Q6 the other way (second
+                  pointer, reference, inline helper `this`), S18.
+  REG-DEP-ORIG    (sva4) the same added dependence reproduces the order but the two ends are NOT both memory: a
+                  register / stack-pointer ordering (IV update, esp/ebp adjustment, frame), not a may-alias. Lever:
+                  STACK-SLOT / the frame or induction-variable order, never the alias levers.
   KNOCK-ON        an earlier difference in the same window (other instructions, other registers) shifts cycles and
                   pairing for everything after it: fix that first.
                   The report names the store / load pair ("original has a dependence we lack: store X stays above load Y";
@@ -1656,7 +1659,9 @@ def explain_steps(w, target, cl_nodes, t, verbose=False):
         order = {p: k for k, p in enumerate(target)}
         if ss.replay(w, t, order=order) == target:
             return 'PRE-ORDER', 'several statements in another order: replay with the original\'s order as pre-schedule order is stable'
-        # 2. ALIAS-ORIG: an added dependence
+        # 2. ALIAS-ORIG: an added dependence between two MEMORY instructions (a may-alias edge needs both ends memory);
+        #    the same hit between non-memory instructions = a register / stack-pointer ordering, not an alias (sva4)
+        reg_dep = None
         for x in cl_nodes:
             for y in cl_nodes:
                 if x == y or not (tpos[y] < tpos[x] and final.index(x) < final.index(y)):
@@ -1666,10 +1671,20 @@ def explain_steps(w, target, cl_nodes, t, verbose=False):
                 for lat in (0, 1, 2):
                     w2 = reprio(w, add=[(y, x, lat)])
                     if ss.replay(w2, t) == target:
-                        ky = 'memory' if (nodes[x]['f3a'] | nodes[y]['f3a']) & 3 else 'register'
-                        return 'ALIAS-ORIG', ('the original keeps `%s` (line %d) AFTER `%s` (line %d): adding a dependence '
-                                              '(latency %d) reproduces its order; ours treats them as independent (%s operands)' % (
-                                                  ntext(nodes[x]), nodes[x]['line'], ntext(nodes[y]), nodes[y]['line'], lat, ky))
+                        if (nodes[x]['f3a'] & 3) and (nodes[y]['f3a'] & 3):
+                            return 'ALIAS-ORIG', ('the original keeps `%s` (line %d) AFTER `%s` (line %d): adding a dependence '
+                                                  '(latency %d) reproduces its order; ours treats them as independent (both '
+                                                  'memory operands)' % (
+                                                      ntext(nodes[x]), nodes[x]['line'], ntext(nodes[y]), nodes[y]['line'], lat))
+                        if reg_dep is None:
+                            reg_dep = (x, y, lat)
+        if reg_dep:
+            x, y, lat = reg_dep
+            return 'REG-DEP-ORIG', ('the original keeps `%s` (line %d) AFTER `%s` (line %d): adding a dependence (latency %d) '
+                                    'reproduces its order, but the two are NOT both memory operands: a register / '
+                                    'stack-pointer ordering (IV update, esp/ebp adjustment, frame), not a may-alias - check '
+                                    'STACK-SLOT / the induction-variable order, not the alias levers' % (
+                                        ntext(nodes[x]), nodes[x]['line'], ntext(nodes[y]), nodes[y]['line'], lat))
         r = statement_moves(w, target, cl_nodes, t)
         if r:
             return 'PRE-ORDER', 'move ' + r + ': replay then gives the original\'s order'
@@ -2248,6 +2263,28 @@ def selftest_flipmem(t):
     return good
 
 
+def selftest_alias_kind(t):
+    """sva4: an added dependence is labelled ALIAS-ORIG only when BOTH ends are memory operands (a may-alias edge needs
+    two memory accesses); the same hit between non-memory instructions is REG-DEP-ORIG (register / stack-pointer
+    ordering: IV update, esp/ebp adjustment, frame), never an alias. Two independent nodes, the low-priority one first
+    in the original: priority dominates the pre-order, so only an added edge y -> x reproduces the original's order."""
+    def node(p, pri, order, f3a, line):
+        return dict(ptr=p, instr=0, npred=0, outdeg=0, pri=pri, cur=0, ready=0, height=0, order=order, lat=0,
+                    f39=7, f3a=f3a, op=0x1000 + p, fp=False, line=line,
+                    dsts=[dict(text='r%d' % p, kind=1, regs=[p], mem=None)],
+                    srcs=[dict(text='r%d' % (p + 8), kind=0, regs=[p + 8], mem=None)])
+    w = dict(nodes={1: node(1, 10, 0, 1, 10), 2: node(2, 20, 1, 2, 11)}, edges=[], picks=[2, 1])
+    ok = True
+    for fx, fy, want in ((1, 2, 'ALIAS-ORIG'), (0, 2, 'REG-DEP-ORIG'), (1, 0, 'REG-DEP-ORIG')):
+        w['nodes'][1]['f3a'], w['nodes'][2]['f3a'] = fx, fy
+        v, txt = explain_steps(w, [1, 2], [1, 2], t)
+        good = v == want
+        ok = ok and good
+        print('selftest dependence kind (f3a %d/%d): %s' % (
+            fx, fy, 'PASS (%s)' % v if good else 'FAIL: got %s, want %s' % (v, want)))
+    return ok
+
+
 def selftest():
     """1. the replay is exact on whole units (schedlog.selftest). 2. PREDICTION: for every probe pair in
     tools/schedprobe.cpp the what-if `statements in the order of _b` applied to the log of _a must give _b's real
@@ -2329,7 +2366,8 @@ def selftest():
     good5 = rt == [1, 2, 3, 4] and nr == 1 and repair_slots(sw_, [1, 2, 3, 4]) == ([1, 2, 3, 4], 0)
     print('selftest frame-slot re-pairing (deep6-b): %s' % ('PASS' if good5 else 'FAIL %r' % (rt,)))
     good6 = selftest_flipmem(t)
-    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4 and good5 and good6
+    good7 = selftest_alias_kind(t)
+    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4 and good5 and good6 and good7
     print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
     return 0 if good else 1
 
@@ -2478,6 +2516,9 @@ LEVER = {
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
+    'REG-DEP-ORIG': 'the original orders two NON-memory instructions that ours treats as independent: a register / '
+                    'stack-pointer chain (IV update, esp/ebp adjustment, frame), not a may-alias - check STACK-SLOT / '
+                    'the frame or the induction-variable order (never the Q6 alias levers)',
     'CTOR-ALIAS-ORIG': 'two member stores of one inlined constructor alias in the original: first member in a base with its own constructor taking the value (sCorkQuadHead form; check #3 with SCHEDLOG_ALIAS=1)',
     'PARTS': 'several independent single-step causes in one window: fix them one at a time (each part named)',
     'EDGE-ORIG': 'the original has ONE dependence between two nodes that ours lacks (any node kinds; the edge is named): '
@@ -2505,7 +2546,7 @@ LEVER = {
 }
 
 
-ACTIONABLE = ('CTOR-ALIAS-ORIG', 'PARTS', 'COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+ACTIONABLE = ('CTOR-ALIAS-ORIG', 'PARTS', 'COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'REG-DEP-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
               'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT', 'STACK-SLOT', 'INSTR-DIFF', 'POST-SCHED')
 
 
