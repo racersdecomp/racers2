@@ -335,11 +335,12 @@ int cWorldSnow::Update()
 			cRandom* r;		// one declaration for both arms (sibling twins merged; res5, ilsolve E1)
 			if (m_mode == 1) {
 				r = GetRandomWrapper();
-				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.15f, (r->m_float1.rand() - 0.5f) * 0.2f);
+				// match-only DOUBLE-PAREN: likely FLOAT(x) ((float) (x)) on the random values (pe2: the call result needs 2 kept layers)
+				m_gust = sVec3C((((float) (FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((float) (r->m_float1.rand())) - 0.5f) * 0.2f);
 			}
 			else {
 				r = GetRandomWrapper();
-				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.1f, (r->m_float1.rand() - 0.5f) * 0.2f);
+				m_gust = sVec3C((((float) (FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((float) (r->m_float1.rand())) - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;
