@@ -275,8 +275,8 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 	sBrickCell cur = m_cells[m_current];
 	sBrickCell cand = cur;
 	if ((dz | dx) != 0) {
-		int x = cur.m_x + dx;
-		int z = cur.m_z + dz;
+		int x = cand.m_x + dx;
+		int z = cand.m_z + dz;
 		if (x >= 0 && z >= 0 && x < m_dims.m_x && z < m_dims.m_z) {
 			cand.m_x = (unsigned char) x;
 			cand.m_z = (unsigned char) z;
