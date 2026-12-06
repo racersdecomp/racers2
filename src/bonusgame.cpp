@@ -468,7 +468,7 @@ void cBonusGameManager::DropAllPickups()
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
 				velocity.m_x = (((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f); // match-only: outer paren layer = rounding point (RNG imul order)
-				velocity.m_z = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_z = (FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f - 0.5f) * c_unk0x534570 * 2.0f; // match-only: one paren layer fewer = window-3 cut (SCHED-WINDOW-81)
 				*(Vector*) ((char*) pickup + 0x100) = velocity;
 				pickup->m_unk0xc0 = velocity;
 				m_unk0x78--;
