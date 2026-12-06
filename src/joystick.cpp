@@ -746,28 +746,18 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	range.lMax = tmp;
 
 	g_unk0x6e4634 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
-	// match-only: the original re-reads m_min / m_max / m_unk0x08 after storing them, so the range on the
-	// failure path is the difference of the FLOAT-ROUNDED limits (a forwarded 80-bit difference of the
-	// integer limits differs above 2^24). The volatile view reproduces the re-reads; the plain stores and the
-	// early read of m_unk0x08 follow the original's schedule (b245).
-	// fw1: on the failure path the limits are copied as DWORDs (int stores, float re-read = not forwarded, and
-	// the scheduler then hoists the m_max chain: orig `mov ecx,[p_max]; mov eax,[p_min]` with IL order min, max);
-	// a volatile access is a scheduling barrier in BOTH directions, so only the final m_unk0x08 read stays volatile.
 	if (g_unk0x6e4634 != 0) {
-		*(int*) &m_min = *(int*) &p_min;
-		*(int*) &m_max = *(int*) &p_max;
-		UpdateRange();
-		*(float*) &m_unk0x08 = 0.0f; // match-only: same bytes as `= 0`, but the int read below is not forwarded
-		return m_unk0x08;
+		m_min = p_min;
+		m_max = p_max;
+		m_unk0x08 = 0;
 	}
-
-	volatile cJoystickAxis* self = this;
-	m_min = (float) range.lMin;
-	m_unk0x08 = 1;
-	int ret = self->m_unk0x08;
-	self->m_max = (float) range.lMax;
-	self->m_range = self->m_max - self->m_min;
-	return ret;
+	else {
+		m_min = (float) range.lMin;
+		m_max = (float) range.lMax;
+		m_unk0x08 = 1;
+	}
+	UpdateRange();
+	return m_unk0x08;
 }
 
 // FUNCTION: LEGORACERS2 0x4edcf0

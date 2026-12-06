@@ -242,7 +242,8 @@ void cScriptActor::Update(float p_dt)
 			if (state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					int v = FUN_inline_Next01(&GetRandomWrapper()->m_float1) < 0.65f ? 1 : 6;
+					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+					int v = FUN_inline_Next01(rf) < 0.65f ? 1 : 6;
 
 					m_unk0x08->PickExpression(m_toggle * v);
 
@@ -267,7 +268,7 @@ void cScriptActor::Update(float p_dt)
 				m_unk0x08->PickExpression(v);
 
 				if (m_toggle) {
-					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+					rf = &GetRandomWrapper()->m_float1;
 					m_nextTime = FUN_inline_Next01(rf) * 0.2f + m_nextTime + 0.1f;
 				} else {
 					m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + m_nextTime + 0.05f;
@@ -285,7 +286,8 @@ void cScriptActor::Update(float p_dt)
 		Matrix m;
 		m.FUN_004a4d30(rot);
 		v.FUN_004a4e00(m);
-		v += *m_target->FUN_GetPos();
+		const Vector* pos = m_target->FUN_GetPos();
+		v += *pos;
 		m_owner->m_host.FUN_SetPos(&v);
 		m_owner->m_host.FUN_SetRot(rot);
 	}

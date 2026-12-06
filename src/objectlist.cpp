@@ -537,9 +537,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 	if (m_sec < sec) {
 		behind = 1;
 	}
-	// match-only: the original has two sequential ifs (two stores of 1); `else` keeps usec in memory for
-	// this compare as the original does (0x4a3840 82.8 -> 93.8). Same behaviour.
-	else if (m_sec == sec && m_usec < usec) {
+	if (m_sec == sec && m_usec < usec) {
 		behind = 1;
 	}
 
@@ -553,12 +551,11 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * g_unk0x579140) * 1e-06f;
 
 	if (*p_dt < 0.0f || *p_dt > 1.001f) {
-		*p_dt = 0.0f;
-
-		if (late == 1) {
-			m_lastSec = sec;
-			m_lastUsec = usec;
-			return 0;
+		if (late) {
+			*p_dt = 0.0f;
+		}
+		else {
+			*p_dt = 0.0f;
 		}
 	}
 
