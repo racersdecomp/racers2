@@ -1020,7 +1020,7 @@ def whatif_apply(s, nb, av0, specs, P):
     """rap2 (rpl1 whatif.py): replay round s with hand edits; SPEC = DESC:EDIT[;EDIT..], EDIT one of
     pri=N | pri+N | pri-N (priority), -eax,ecx (remove from the available set at round start), +eax (add),
     pref:ebx+N / pref:ebx-N (preference count), ben=N (benefit), tie=HEX. DESC is the range name (k3#327) as
-    printed; a /PRI suffix is ignored. Ghost neighbours (later rounds) can be edited too (prefs / ben / set).
+    printed; a /PRI suffix is ignored; DESC@TIEHEX (k3#327@42) picks one piece of a name shared by several. Ghost neighbours (later rounds) can be edited too (prefs / ben / set).
     Prints the replayed assignment next to ours and the original's."""
     nodes = allnodes(s)
     bydesc = {}
@@ -1032,6 +1032,11 @@ def whatif_apply(s, nb, av0, specs, P):
     for spec in specs:
         desc, _, eds = spec.partition(':')
         desc = desc.split('/')[0].strip()
+        if '@' in desc:   # rsv1: DESC@TIEHEX picks one piece when several share a name (k3#327@42)
+            d0, _, th = desc.partition('@')
+            hit = [k for k, n in nodes.items() if n.desc == d0 and n.tie == int(th, 16)]
+            if hit:
+                bydesc[desc] = hit[0]
         if desc not in bydesc:
             P('# WHATIF: unknown range %s (known: %s)' % (desc, ' '.join(sorted(bydesc))[:300]))
             continue
