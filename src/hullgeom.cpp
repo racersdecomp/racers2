@@ -142,8 +142,7 @@ Vector* scShape::FUN_004f9340(Vector* p_out)
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
-		sUnk0x14* sph = &m_unk0x08[i]; // match-only: numbering device for operand order
-		float* sphere = (float*) sph;
+		float* sphere = (float*) &m_unk0x08[i];
 		Vector extent;
 		extent.FUN_inline_Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
 		FUN_004f91b0((float*) &max, (float*) &extent);
@@ -382,63 +381,59 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (total == 0) {
-				goto done;
-			}
-			int base = *count;
-			if (total + base > 0x100) {
-				goto done;
-			}
+			if (total != 0) {
+				int base = *count;
+				if (total + base <= 0x100) {
 
-			int added;
+					int added;
 
-			if (hits.m_numA) {
-				for (i = 0, added = 0; added < hits.m_numA; i++) {
-					if (i >= 0x10) {
-						break;
-					}
-					if ((int) hits.m_tris[i] > 0x10) {
-						FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_sphere);
-						(*count)++;
-						added++;
-					}
-				}
-			}
-			if (hits.m_numB) {
-				for (i = 0, added = 0; added < hits.m_numB; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) hits.m_verts[i] > 0x20) {
-						FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_sphere);
-						(*count)++;
-						added++;
-					}
-				}
-			}
-			if (hits.m_numC) {
-				for (i = 0, added = 0; added < hits.m_numC; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) hits.m_edges[i].m_a > 0x20) {
-						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-							FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_sphere);
-							(*count)++;
+					if (hits.m_numA) {
+						for (i = 0, added = 0; added < hits.m_numA; i++) {
+							if (i >= 0x10) {
+								break;
+							}
+							if ((int) hits.m_tris[i] > 0x10) {
+								FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_sphere);
+								(*count)++;
+								added++;
+							}
 						}
-						added++;
 					}
+					if (hits.m_numB) {
+						for (i = 0, added = 0; added < hits.m_numB; i++) {
+							if (i >= 0x20) {
+								break;
+							}
+							if ((int) hits.m_verts[i] > 0x20) {
+								FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_sphere);
+								(*count)++;
+								added++;
+							}
+						}
+					}
+					if (hits.m_numC) {
+						for (i = 0, added = 0; added < hits.m_numC; i++) {
+							if (i >= 0x20) {
+								break;
+							}
+							if ((int) hits.m_edges[i].m_a > 0x20) {
+								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
+									FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_sphere);
+									(*count)++;
+								}
+								added++;
+							}
+						}
+					}
+
+					int num = *count - base;
+					hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
+					*count = num + base;
 				}
 			}
-
-			int num = *count - base;
-			hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
-			*count = num + base;
 		}
 	}
 
-// match-only: the early exits jump into the tail of this return with eax = 1 already set (S14).
-done:
 	return result;
 }
 
@@ -515,63 +510,59 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (total == 0) {
-				goto done;
-			}
-			int base = *count;
-			if (total + base > 0x100) {
-				goto done;
-			}
+			if (total != 0) {
+				int base = *count;
+				if (total + base <= 0x100) {
 
-			int added;
+					int added;
 
-			if (hits.m_numA) {
-				for (i = 0, added = 0; added < hits.m_numA; i++) {
-					if (i >= 0x10) {
-						break;
-					}
-					if ((int) hits.m_tris[i] > 0x10) {
-						FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_box);
-						(*count)++;
-						added++;
-					}
-				}
-			}
-			if (hits.m_numB) {
-				for (i = 0, added = 0; added < hits.m_numB; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) hits.m_verts[i] > 0x20) {
-						FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_box);
-						(*count)++;
-						added++;
-					}
-				}
-			}
-			if (hits.m_numC) {
-				for (i = 0, added = 0; added < hits.m_numC; i++) {
-					if (i >= 0x20) {
-						break;
-					}
-					if ((int) hits.m_edges[i].m_a > 0x20) {
-						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-							FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_box);
-							(*count)++;
+					if (hits.m_numA) {
+						for (i = 0, added = 0; added < hits.m_numA; i++) {
+							if (i >= 0x10) {
+								break;
+							}
+							if ((int) hits.m_tris[i] > 0x10) {
+								FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_box);
+								(*count)++;
+								added++;
+							}
 						}
-						added++;
 					}
+					if (hits.m_numB) {
+						for (i = 0, added = 0; added < hits.m_numB; i++) {
+							if (i >= 0x20) {
+								break;
+							}
+							if ((int) hits.m_verts[i] > 0x20) {
+								FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_box);
+								(*count)++;
+								added++;
+							}
+						}
+					}
+					if (hits.m_numC) {
+						for (i = 0, added = 0; added < hits.m_numC; i++) {
+							if (i >= 0x20) {
+								break;
+							}
+							if ((int) hits.m_edges[i].m_a > 0x20) {
+								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
+									FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_box);
+									(*count)++;
+								}
+								added++;
+							}
+						}
+					}
+
+					int num = *count - base;
+					hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
+					*count = num + base;
 				}
 			}
-
-			int num = *count - base;
-			hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
-			*count = num + base;
 		}
 	}
 
-// match-only: as in FUN_004f97f0 (S14).
-done:
 	return result;
 }
 
@@ -610,15 +601,6 @@ static inline float FUN_inline_AbsCopy(float p_value)
 {
 	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
 	return *(float*) &bits;
-}
-
-// Absolute value of p_value into *p_out through a copy of the bits.
-// match-only PAREN-KEEP (pe2): the axis-1 terms of ShapeBoxRayIntersect use this form so their reads carry no fp-pseudo
-// (a float local initialised from an inline return gets one); the axis-0 terms keep FUN_inline_AbsCopy, whose pseudo
-// keeps the m_half.m_x product first in the sum (c2 otherwise orders it last). Likely habit: a second abs helper.
-static inline void FUN_inline_AbsTo(float* p_out, float p_value)
-{
-	*(unsigned int*) p_out = *(unsigned int*) &p_value & 0x7fffffff;
 }
 
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
@@ -668,29 +650,17 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	}
 
 	if (m_unk0x00 != 0) {
-		float ax = FUN_inline_AbsCopy(dir->m_x);
-		float bx;
-		FUN_inline_AbsTo(&bx, p_box->m_axis[1].m_x);
-		float ex = ax * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z + bx * p_box->m_half.m_y;
-		float cx = ex; // match-only COPY (ho34): ilsolve copy edit; later reads through a second symbol keep ex on the FPU stack
-		float ay = FUN_inline_AbsCopy(dir->m_y);
-		float by;
-		FUN_inline_AbsTo(&by, p_box->m_axis[1].m_y);
-		float ey = ay * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z + by * p_box->m_half.m_y;
-		float cy = ey; // match-only COPY (ho34)
-		float az = FUN_inline_AbsCopy(dir->m_z);
-		float bz;
-		FUN_inline_AbsTo(&bz, p_box->m_axis[1].m_z);
-		float ez = az * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z + bz * p_box->m_half.m_y;
-		float cz = ez; // match-only COPY (ho34)
+		float ex = FUN_inline_AbsCopy(dir->m_x) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
+		float ey = FUN_inline_AbsCopy(dir->m_y) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
+		float ez = FUN_inline_AbsCopy(dir->m_z) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
 		Vector hi = p_box->m_centre;
 		Vector lo = p_box->m_centre;
-		lo.m_x -= cx;
-		lo.m_y -= cy;
-		lo.m_z -= cz;
-		hi.m_x += cx;
-		hi.m_y += cy;
-		hi.m_z += cz;
+		lo.m_x -= ex;
+		lo.m_y -= ey;
+		lo.m_z -= ez;
+		hi.m_x += ex;
+		hi.m_y += ey;
+		hi.m_z += ez;
 		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
 			hit = 1;
 		}

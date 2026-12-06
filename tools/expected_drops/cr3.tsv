@@ -1,0 +1,4 @@
+# cr3 (2026-12-06): DEVICE CRACK hullgeom/checkpoint/font/aicontroller: match-only devices removed for the true source. address	old	mechanism	evidence
+0x4f97f0	98.87	S14 goto-done device removed; nested ifs (frame/regalloc shift, 93.43)	device crack (user 2026-12-06): true source first
+0x4f9d50	98.87	S14 goto-done device removed; nested ifs (93.17)	device crack (user 2026-12-06): true source first
+0x4fa2b0	100.00	COPY locals + AbsTo PAREN-KEEP twin removed; one abs helper, axis order 0,1,2 (92.59)	device crack (user 2026-12-06): true source first
