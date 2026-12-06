@@ -306,15 +306,6 @@ sCbRgbaInit g_unk0x5714b0(100, 100, 100, 255);
 // SIZE 0x3c
 // The original builds each colour and the direction as a by-value temporary (stack stores, then
 // copies: 0x4677c0), so the constructor takes them by reference (V1/V2).
-struct sCbVec4C : public sVec4 {
-	sCbVec4C(float p_x, float p_y, float p_z, float p_w)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
-	}
-};
 
 struct sCbLight {
 	sCbLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
@@ -334,11 +325,11 @@ struct sCbLight {
 // 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
 // GLOBAL: LEGORACERS2 0x5714e8
 sCbLight g_unk0x5714e8[3] = {
-	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f),
+	sCbLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.5f, 0.5f, 0.5f, 1.0f),
 		Vector(0.0f, -1.0f, 0.0f)),
-	sCbLight(sCbVec4C(0.7f, 0.7f, 0.7f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f),
+	sCbLight(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		Vector(3.0f, -1.0f, 1.0f)),
-	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.2f, 0.2f, 0.3f, 1.0f),
+	sCbLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.2f, 0.2f, 0.3f, 1.0f),
 		Vector(-1.0f, -1.0f, 0.0f))
 };
 

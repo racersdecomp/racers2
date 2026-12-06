@@ -542,15 +542,6 @@ void cStartLightsManager::FUN_00410040()
 	m_unk0xa4->VTable0x38();
 }
 
-struct sSlVec4C : public sVec4 {
-	sSlVec4C(float p_x, float p_y, float p_z, float p_w)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x410090
 void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
@@ -558,17 +549,17 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 	sVec4 col;
 
 	if (p_mode == 0) {
-		col = sSlVec4C(0.1f, 0.1f, 0.1f, 0.0f);
+		col = sVec4(0.1f, 0.1f, 0.1f, 0.0f);
 		m_unk0xac->FUN_004bed30(0);
 	}
 	else {
 		if (p_mode == 2) {
-			col = sSlVec4C(0.0f, 1.0f, 0.0f, 0.0f);
-			m_unk0xac->m_diffuse = sSlVec4C(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
+			col = sVec4(0.0f, 1.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sVec4(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
 		}
 		else {
-			col = sSlVec4C(1.0f, 0.0f, 0.0f, 0.0f);
-			m_unk0xac->m_diffuse = sSlVec4C(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
+			col = sVec4(1.0f, 0.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sVec4(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
 		m_unk0xac->FUN_004bee30();
