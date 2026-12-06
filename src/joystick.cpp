@@ -750,15 +750,15 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	// failure path is the difference of the FLOAT-ROUNDED limits (a forwarded 80-bit difference of the
 	// integer limits differs above 2^24). The volatile view reproduces the re-reads; the plain stores and the
 	// early read of m_unk0x08 follow the original's schedule (b245).
+	// fw1: on the failure path the limits are copied as DWORDs (int stores, float re-read = not forwarded, and
+	// the scheduler then hoists the m_max chain: orig `mov ecx,[p_max]; mov eax,[p_min]` with IL order min, max);
+	// a volatile access is a scheduling barrier in BOTH directions, so only the final m_unk0x08 read stays volatile.
 	if (g_unk0x6e4634 != 0) {
-		m_max = p_max;
-		m_min = p_min;
-		volatile cJoystickAxis* self = this;
-		float r = self->m_max - self->m_min;
-		self->m_unk0x08 = 0;
-		int ret = self->m_unk0x08;
-		m_range = r;
-		return ret;
+		*(int*) &m_min = *(int*) &p_min;
+		*(int*) &m_max = *(int*) &p_max;
+		m_unk0x08 = 0;
+		UpdateRange();
+		return ((volatile cJoystickAxis*) this)->m_unk0x08;
 	}
 
 	volatile cJoystickAxis* self = this;
