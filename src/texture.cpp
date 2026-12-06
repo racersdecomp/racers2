@@ -172,11 +172,13 @@ int cTexture::VTable0x04()
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
-				if (result != 1) {
+				if (result == 1) {
+					g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
+					image.FUN_004f59c0();
+				}
+				else {
 					return 0;
 				}
-				g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
-				image.FUN_004f59c0();
 			}
 		}
 	}
