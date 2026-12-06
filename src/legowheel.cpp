@@ -81,6 +81,17 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
+// match-only (xfr1, X87-FIRST-REF): the velocity is added through a by-value parameter, so its pieces are
+// numbered late (after v.x, before v.y / v.z: `fld vel.x; fadd st(1)` then `fld v.y; fadd vel.y` as in the
+// original); the Vector return keeps the inline-symbol count that leaves the Cross at line 208 unflipped (mod 8)
+static inline Vector FUN_inline_AddV(Vector& p_v, Vector p_o)
+{
+	p_v.m_x += p_o.m_x;
+	p_v.m_y += p_o.m_y;
+	p_v.m_z += p_o.m_z;
+	return p_v;
+}
+
 // FUNCTION: LEGORACERS2 0x44b3d0
 int cLegoWheel::VTable0x20()
 {
@@ -167,7 +178,7 @@ int cLegoWheel::VTable0x20()
 	v.FUN_inline_Cross(body->m_unk0xcc, p);
 	{
 		Vector vel = body->m_unk0xc0;
-		v += vel;
+		FUN_inline_AddV(v, vel);
 	}
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
