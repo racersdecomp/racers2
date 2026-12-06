@@ -1344,15 +1344,12 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	Vector* corner3 = FUN_inline_VertexPos(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
-	Vector origin;
-	Vector edge0;
-	Vector edge1;
+	Vector origin = *corner0;
+	Vector edge0 = *corner1;
+	Vector edge1 = *corner2;
 	Vector toPoint;
 	sVec3Cross n;
 
-	origin = *corner0;
-	edge0 = *corner1;
-	edge1 = *corner2;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
