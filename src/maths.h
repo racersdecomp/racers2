@@ -51,6 +51,9 @@ public:
 		m_z -= p_other.m_z;
 		return *this;
 	}
+	// x16b: forwards to *= with the reciprocal; the inline param p_s (expression arg, kept) takes an id between the
+	// z and y pieces of a split local, which is what orders the x87 operands in 0x4a5850 (X16-PUSH-FORM).
+	Vector& operator/=(float p_d) { return *this *= 1.0f / p_d; }
 	// FUNCTION: LEGORACERS2 0x43d1d0
 	Vector& operator*=(float p_s)
 	{
