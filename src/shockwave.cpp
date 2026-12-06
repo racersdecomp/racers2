@@ -522,14 +522,16 @@ static inline cRandom* ShockRandom()
 }
 
 // Float sine / cosine (the original's products are float products of these, and each call is an inline site).
+// match-only DOUBLE-PAREN: likely SIN(x) ((float) sin(x)) / COS macros: the outer layer is one fp-pseudo per
+// trig value (window-2 entries before the 81-entry cut, pe1); the products below are fully bracketed for the same reason.
 static inline float ShockSin(float p_x)
 {
-	return (float) sin(p_x);
+	return ((float) sin(p_x));
 }
 
 static inline float ShockCos(float p_x)
 {
-	return (float) cos(p_x);
+	return ((float) cos(p_x));
 }
 
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
@@ -561,9 +563,9 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		float a = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
 		float b = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
 		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
-		v.m_x = ShockSin(a) * ShockSin(b) * speed;
-		v.m_y = -(ShockCos(b) * speed);
-		v.m_z = ShockCos(a) * ShockSin(b) * speed;
+		v.m_x = ((ShockSin(a) * ShockSin(b)) * speed);
+		v.m_y = (-(ShockCos(b) * speed));
+		v.m_z = ((ShockCos(a) * ShockSin(b)) * speed);
 		*(Vector*) &node->m_unk0x4c = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);

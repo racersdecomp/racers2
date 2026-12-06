@@ -2108,6 +2108,33 @@ def analyse(addr, verbose=False, quiet=False):
     return res
 
 
+FP_NOVALUE = {0x60, 0x5f, 0x62, 0x63, 0x162}     # fld [mem] (a leaf), fxch, fst, fstp, the pseudo itself
+
+
+def paren_sites(nodes):
+    """(pe1) which pre-schedule nodes of a window can take an extra KEPT fp-pseudo entry (one per paren layer, rule
+    PAREN-KEEP in state_of_the_art.md): an x87 instruction that leaves a COMPUTED value in st0 (arithmetic, intrinsic
+    fsin/fcos/fsqrt, a call returning float, fild). Paren layers around a memory leaf (variable read, constant: folded
+    into `fop [mem]`), around a CSE'd common subexpression, or on the operand of a float->int conversion make NO entry.
+    Returns 'line L: n (k kept)' per source line plus the total, or ''."""
+    per = {}
+    for i, n in enumerate(nodes):
+        if not n.get('fp') or n['op'] in FP_NOVALUE:
+            continue
+        if not any(o.get('text') == 'r31' for o in n['dsts']):
+            continue
+        nxt = nodes[i + 1] if i + 1 < len(nodes) else None
+        k = per.setdefault(n['line'], [0, 0])
+        k[0] += 1
+        k[1] += bool(nxt and nxt['op'] == 0x162)
+    if not per:
+        return ''
+    tot = sum(v[0] for v in per.values())
+    return '%s; %d value site(s) (each paren layer around one = +1 entry before the cut; ADD k from WINDOW-CHAIN is ' \
+        'optimistic, try k..k+2; leaves / CSE values / ftol operands add none)' % (
+            ', '.join('line %d: %d (%d with pseudo)' % (ln, v[0], v[1]) for ln, v in sorted(per.items())), tot)
+
+
 def window_report(wins, win_order, try_cut):
     """--windows (sch1): for every window that ends on the 81-entry count (not on a barrier) and is followed by a
     window of the same function, find where the ORIGINAL's order allows the cut to fall. A cut after pre-schedule
@@ -2149,6 +2176,9 @@ def window_report(wins, win_order, try_cut):
                         wa, wa + 1, ntext(n), n['line'], npseudo, dirty, d0,
                         _ranges(ok) if ok else 'none in -40..+40', best[0], best[1],
                         ('; replay: ' + r[0] + ' ' + r[1]) if r else '; replay: no shift of -8..+8 reproduces both windows')))
+        sites = paren_sites([node(q) for q in S[:c0] if q[0] == wa])
+        if sites:
+            out.append((wa, 'PAREN-SITES', 'window %d before the cut: %s' % (wa, sites)))
     # chains of consecutive full windows of one block: pick one shift per cut (fewest discordant pairs first, then the
     # smallest total entry change) and turn it into per-window entry deltas
     runs, cur = [], []
@@ -2438,6 +2468,7 @@ def selftest_deep5b(wins, byfn0, t):
 
 LEVER = {
     'WINDOW-CHAIN': 'entry count: add / remove no-code entries (fp-pseudo: named float / inline accessor on one operand) upstream of the cut (sch1, pk1)',
+    'PAREN-SITES': 'PAREN-KEEP (pe1): add paren layers (macro-shaped: SIN(x) ((float) sin(x)), fully bracketed products) on the listed value sites; tag // match-only DOUBLE-PAREN',
     'CROSS-BARRIER': 'not the scheduler: IL order. Statement order / named local before the call or branch (S1-S4, C1, Q7)',
     'CROSS-BARRIER?': 'probably IL order across a call / branch (Q7), not confirmed on the scheduler nodes',
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
