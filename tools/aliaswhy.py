@@ -13,7 +13,14 @@ annotation to the defined function's name; overloads/same-named methods in one u
 unit.  Per function, one line per queried symbol (pieces folded into their aggregate): sym#, source name,
 param/local/temp, frame offset, flags at query time (06 = escaped), ALIAS / no counts and the pointer indices that
 answered ALIAS (idx:count).  `ESC-LOCAL-ALIAS` marks the xr29 rule's candidates for the nested-block SCOPE lever
-(state_of_the_art SETTLED xr27/xr28/xr30): an escaped LOCAL (not a parameter) with ALIAS hits."""
+(state_of_the_art SETTLED xr27/xr28/xr30): an escaped LOCAL (not a parameter) with ALIAS hits.
+`miss=IDX:n` (al1, ALIAS-ORIG-SCOPE): pointer indices whose points-to list does NOT hold this escaped local.  The lists
+are cumulative snapshots (idx3 = globals, each later index adds the escaped locals whose BLOCK is open when that
+pointer is first dereferenced in IL order), so a pointer the original orders against the local (schedwhy ALIAS-ORIG
+naming the local and a `[reg]` access) is a miss index here: declare the local in the block that encloses the
+pointer's first dereference (0x487e20 sTorForce in the loop body).  Member-side lever (catch-all index #3): access the
+member through a named reference / pointer local or an inline MEMBER function (`this`); inline free-function
+reference / pointer parameters are substituted (no index).  state_of_the_art SETTLED [ID: ALIAS-ORIG-SCOPE]."""
 import os, re, sys, collections
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import schedlog as sl, tiepredict as tp
@@ -71,9 +78,10 @@ def summary(argv):
         if q and st is not None:
             base = st['parent'].get(q[0], q[0])
             r = st['q'].setdefault(base, {'ALIAS': 0, 'no': 0, '?': 0, 'idx': collections.Counter(), 'f': q[2],
-                                          'pieces': set()})
+                                          'pieces': set(), 'miss': collections.Counter()})
             r[v] += 1
             if v == 'ALIAS': r['idx'][q[1]] += 1
+            if v == 'no': r['miss'][q[1]] += 1
             if q[0] != base: r['pieces'].add(st['name'].get(q[0], '?'))
         q = None
     for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
@@ -120,10 +128,13 @@ def summary(argv):
                 site = v['site'].get(sid, 'temp'); kind = 'param' if site.startswith('param') else site
                 if v['name'].get(sid, '').startswith('?'): kind = 'global'
                 tag = ' ESC-LOCAL-ALIAS' if (r['f'] & 4) and kind == 'local' and r['ALIAS'] else ''
-                print('  sym#%-4d %-18s %-6s frame%+-6d f%02x ALIAS=%-4d no=%-4d idx=%s%s%s' % (
+                miss = ''
+                if (r['f'] & 4) and kind == 'local' and r['miss']:
+                    miss = ' miss=' + ','.join('%d:%d' % kv for kv in sorted(r['miss'].items()))
+                print('  sym#%-4d %-18s %-6s frame%+-6d f%02x ALIAS=%-4d no=%-4d idx=%s%s%s%s' % (
                     sid, v['name'].get(sid, '?')[:18], kind, v['frame'].get(sid, 0), r['f'], r['ALIAS'], r['no'],
                     ','.join('%d:%d' % kv for kv in sorted(r['idx'].items())) or '-',
-                    ' pieces=' + ','.join(sorted(r['pieces'])) if r['pieces'] else '', tag))
+                    ' pieces=' + ','.join(sorted(r['pieces'])) if r['pieces'] else '', tag, miss))
 
 
 def main():

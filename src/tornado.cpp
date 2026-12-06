@@ -30,6 +30,16 @@ static inline T& TorField(void* p_obj, int p_off)
 #include "gamestatics.h"
 #include "objflags.h"
 
+// match-only (D35/D36 counter pad, fls1): four class-static declarations advance the unit's $S/$E counter by 4, so the
+// guards of InitialiseObject and Render hash into the original's .bss order (staticorder.py solve: one shift +4).
+// Missing habit: class statics the original headers declare and ours do not.
+struct sTornadoGuardCount {
+	static int s_pad0;
+	static int s_pad1;
+	static int s_pad2;
+	static int s_pad3;
+};
+
 // GLOBAL: LEGORACERS2 0x533830
 const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
@@ -65,16 +75,19 @@ struct sTorForce {
 };
 
 // Point tables of the funnel (their destructors are the empty functions 0x488860 - 0x488880).
-struct sTorCentres {
-	~sTorCentres() {}
+// match-only (D10/D32 naming, fls1): the wrapper type names are chosen so Render's three statics hash into the
+// original's .bss order among InitialiseObject's statics (CirclePoints first, WhorlPoints after SFXFile2,
+// WhorlCentreLevels between SFXDrop and SFXLoop). The original's element type is PS2 `Vector`; no Vector key fits.
+struct sWhorlCentreLevels {
+	~sWhorlCentreLevels() {}
 	Vector m_p[8];
 };
-struct sTorRings {
-	~sTorRings() {}
+struct sWhorlPoints {
+	~sWhorlPoints() {}
 	Vector m_p[8][16];
 };
-struct sTorWhisps {
-	~sTorWhisps() {}
+struct sWhorlCircles {
+	~sWhorlCircles() {}
 	Vector m_p[7][14];
 };
 
@@ -441,6 +454,7 @@ int cWeaponNemesis::VTable0x24()
 	range2 *= r; // match-only: opsplit (ilsolve E11 from the restored form, rsr1)
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
+		sTorForce force;
 		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
 		if (racer != (cTorKart*) m_unk0x190) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
@@ -459,7 +473,6 @@ int cWeaponNemesis::VTable0x24()
 				d.m_z = -d.m_x;
 				d.m_x = tx;
 				d.Normalise();
-				sTorForce force;
 				force.m_kind = 0;
 				force.m_mag = mag * 0.8f;
 				force.m_x = d.m_x;
@@ -565,9 +578,9 @@ void cWeaponNemesis::Render()
 		else {
 			pos = *GetPos();
 		}
-		static sTorCentres WhorlCentreLevels;
-		static sTorRings WhorlPoints;
-		static sTorWhisps CirclePoints;
+		static sWhorlCentreLevels WhorlCentreLevels;
+		static sWhorlPoints WhorlPoints;
+		static sWhorlCircles CirclePoints;
 		float ratio = m_unk0x1a4 / g_unk0x533844;
 		if (ratio > 1.0f) {
 			ratio = 1.0f;
