@@ -139,7 +139,7 @@ int cRaceManager::UpdateObject(float p_time)
 	int i;
 	int count;
 
-	float now = p_time + m_time;
+	float now = ((p_time + m_time));     // match-only DOUBLE-PAREN: likely FLOAT(x) ((float) (x)) (two op_59 fp-pseudos; also 100 as written so)
 	m_time = now;
 
 	switch (m_state) {

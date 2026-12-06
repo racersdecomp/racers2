@@ -613,7 +613,8 @@ int scOBox::Intersect(scOBox* p_other)
 		// rt6: the original's grouping (z + y) + x on both sides
 		float by = pB.m_y * cz;
 		float ay = pA.m_y * cz;
-		float t = ((((pB.m_z * cx) + by) + (pB.m_x * cy)) - (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
+		// match-only DOUBLE-PAREN: likely a DOT/PROJECT macro ((..)) applied to both points
+		float t = (((((pB.m_z * cx) + by) + (pB.m_x * cy))) - ((((pA.m_z * cx) + ay) + (pA.m_x * cy)))) / denom;
 		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
