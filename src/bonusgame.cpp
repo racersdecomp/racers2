@@ -459,14 +459,16 @@ void cBonusGameManager::DropAllPickups()
 				Matrix m;
 				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);
-				spawn += up;
+				spawn.m_x += up.m_x;
+				spawn.m_y += up.m_y;
+				spawn.m_z += up.m_z;
 				pickup->SetPos(&spawn);
 
 				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				velocity.m_x = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_x = (((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f); // match-only: outer paren layer = rounding point (RNG imul order)
+				velocity.m_z = (FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f - 0.5f) * c_unk0x534570 * 2.0f; // match-only: one paren layer fewer = window-3 cut (SCHED-WINDOW-81)
 				*(Vector*) ((char*) pickup + 0x100) = velocity;
 				pickup->m_unk0xc0 = velocity;
 				m_unk0x78--;

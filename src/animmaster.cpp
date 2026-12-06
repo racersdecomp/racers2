@@ -329,17 +329,17 @@ void cAnimMaster::BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int 
 	pos.m_x = p_t * p_a->m_pos.m_x;
 	pos.m_y = p_t * p_a->m_pos.m_y;
 	pos.m_z = p_t * p_a->m_pos.m_z;
-	pos.m_x = (u * p_b->m_pos.m_x) + pos.m_x;
-	pos.m_y = (u * p_b->m_pos.m_y) + pos.m_y;
-	pos.m_z = (u * p_b->m_pos.m_z) + pos.m_z;
+	pos.m_x += u * p_b->m_pos.m_x;
+	pos.m_y += u * p_b->m_pos.m_y;
+	pos.m_z += u * p_b->m_pos.m_z;
 
 	Vector unk;
 	unk.m_x = p_t * p_a->m_unk0x10.m_x;
 	unk.m_y = p_t * p_a->m_unk0x10.m_y;
 	unk.m_z = p_t * p_a->m_unk0x10.m_z;
-	unk.m_x = (u * p_b->m_unk0x10.m_x) + unk.m_x;
-	unk.m_y = (u * p_b->m_unk0x10.m_y) + unk.m_y;
-	unk.m_z = (u * p_b->m_unk0x10.m_z) + unk.m_z;
+	unk.m_x += u * p_b->m_unk0x10.m_x;
+	unk.m_y += u * p_b->m_unk0x10.m_y;
+	unk.m_z += u * p_b->m_unk0x10.m_z;
 
 	m_pose.m_pos = pos;
 	m_pose.m_unk0x10 = unk;

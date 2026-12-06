@@ -369,7 +369,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = sqrt(ext.m_x * ext.m_x + ext.m_z * ext.m_z + ext.m_y * ext.m_y);
+			m_radius = sqrt((ext.m_x * ext.m_x) + ext.m_z * ext.m_z + (ext.m_y * ext.m_y)); // match-only DOUBLE-PAREN: uneven, likely <macro>
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
@@ -549,7 +549,7 @@ void cWaterFall::CreateWaterSplashes()
 				if (i & 1) {
 					rnd = GetRandomWrapper();
 					random = rnd->m_float1.rand();
-					rise = (random + random + 1.0f) * 0.04f;
+					rise = ((random + random) + 1.0f) * 0.04f; // match-only: paren layer = +1 temp (RNG imul order in loop 2)
 				}
 				else {
 					rise = 0.0f;
@@ -567,7 +567,7 @@ void cWaterFall::CreateWaterSplashes()
 	i = 0;
 	slot = m_drops;
 	step = m_length / (float) m_numDrops;
-	for (; i < m_numDrops; i++, slot++) {
+	for (; i < m_numDrops; i++, slot++, position = step + position) {
 		if (*slot == 0) {
 			cParticle* node = g_unk0x67a318.GetParticle();
 			*slot = node;
@@ -581,7 +581,8 @@ void cWaterFall::CreateWaterSplashes()
 				node->m_unk0x10 = pos;
 				FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
 				cRandom* rnd = GetRandomWrapper();
-				float value = (rnd->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
+				cRandomFloat* gen = &rnd->m_float1;
+				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				rate = (1000.0f / g_unk0x579114) * 0.0025f;
 				rnd = GetRandomWrapper();
@@ -589,10 +590,10 @@ void cWaterFall::CreateWaterSplashes()
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
 				rnd = GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
-				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
+				float size = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
+				*(float*) &node->m_unk0x54 = size;
 			}
 		}
-		position = step + position;
 	}
 }
 
