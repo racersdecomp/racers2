@@ -43,7 +43,7 @@ static inline sUniqueBrickVariant* FUN_inline_Variants(sUniqueBrick* p_brick)
 // FUNCTION: LEGORACERS2 0x404a40
 void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 {
-	float range = m_unk0x27a00 - m_unk0x279fc;
+	float range = ((m_unk0x27a00 - m_unk0x279fc)); // match-only DOUBLE-PAREN: likely a range/span macro ((b) - (a)) (ilsolve ilm10: +2 op_59 = 100)
 	cLoadingScreensManager* progress = 0;
 	if (m_unk0x279fc >= 0.0f && m_unk0x27a00 >= 0.0f) {
 		progress = g_unk0x5544cc;
