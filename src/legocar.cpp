@@ -647,7 +647,6 @@ int cLegoCar::UpdateObject(float p_time)
 		m_unk0x214 &= ~8;
 	}
 	m_unk0x214 &= 0xfffffffc;
-	int changed = 0;
 	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
 	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
 	if (FUN_inline_At<float>(this, 0x224) >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2
@@ -728,6 +727,7 @@ int cLegoCar::UpdateObject(float p_time)
 	else {
 		m_unk0x1b0 = 0.0f;
 	}
+	int changed = 0;
 	if (m_unk0x1b0 > 0.0f) {
 		if (m_unk0x190 != 0.0f) {
 			changed = 1;
