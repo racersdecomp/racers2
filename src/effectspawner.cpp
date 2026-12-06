@@ -528,7 +528,7 @@ void cExplosionManager::Initiate(Vector* p_pos, float p_scale, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x474280
-sColour::sColour(unsigned int p_rgb)
+cRGBA::cRGBA(unsigned int p_rgb) // PS2: probably cBGRA(unsigned int) (explosion colours are cBGRA), CONTINUE
 {
 	m_r = (unsigned char) p_rgb;
 	m_g = (unsigned char) ((int) p_rgb >> 8);

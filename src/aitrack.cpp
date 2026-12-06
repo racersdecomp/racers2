@@ -146,7 +146,7 @@ int cKillSphere::UpdateObject(float p_time)
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			vizSetColour(&colour);
+			vizSetColour(colour);
 			vizAddSphere(&m_pos, m_radius);
 		}
 	}
@@ -223,7 +223,7 @@ int cKillBox::UpdateObject(float p_time)
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			vizSetColour(&colour);
+			vizSetColour(colour);
 			FUN_004e8900((int) m_verts, (int) pIndices, 8, 12);
 		}
 	}
