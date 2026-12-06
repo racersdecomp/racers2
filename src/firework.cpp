@@ -454,9 +454,9 @@ int cFireWork::Update()
 				p->m_delay -= g_unk0x5790d4;
 				if (p->m_delay < 0.0f) {
 					if (m_crackle != 0 && p->m_flag == 1 && (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
-						red = 0xfa;
 						green = 0xfa;
 						blue = 0xfa;
+						red = 0xfa;
 						p->m_size = 2.0f;
 						p->m_state++;
 						if (i & 1) {

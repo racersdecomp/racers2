@@ -194,12 +194,6 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 	p_box->m_axis[2].FUN_004a4e00(m_placement.m_rot);
 }
 
-// match-only: one more inline call site after the bounds update makes the inliner's nested share small enough that
-// the vector operators inside it stay calls, as in the original (rule I2). What the original had there is unknown.
-inline void FUN_inline_Empty()
-{
-}
-
 
 inline int FUN_inline_IsLinked(const cCollisionObject* p_body)
 {
@@ -286,7 +280,6 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 
 	FUN_inline_UpdatePriority();
 	FUN_inline_UpdateModelBounds(this);
-	FUN_inline_Empty(); // match-only
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();

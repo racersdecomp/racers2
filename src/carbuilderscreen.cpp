@@ -146,22 +146,12 @@ const float g_unk0x53292c = 5.0f;
 
 // The table's constructors are inline in this unit (ns3): the original's initialiser 0x466470 inlines the
 // first entries and calls the out-of-line copies (0x404100, 0x467380) once the inline budget runs out.
-// match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
-// falls where the original's does (entry 20: vectors inlined, this constructor called; I1/I5).
+// With the PS2 Vector ctors the plain init-list form gives the original's cut (entry 20: vectors inlined, this
+// constructor called; hdm2, I1/I5).
 // FUNCTION: LEGORACERS2 0x467380
 inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const Vector& p_b, const Vector& p_c)
+	: m_type(p_type), m_a(p_a), m_b(p_b), m_c(p_c)
 {
-	const Vector* a = &p_a;
-	const Vector* b = &p_b;
-	const Vector* c = &p_c;
-	int type = p_type;
-	sCarBuilderEntry* self = this;
-	self->m_type = type;
-	Vector* da = &self->m_a;
-	*da = *a;
-	Vector* db = &self->m_b;
-	*db = *b;
-	self->m_c = *c;
 }
 
 // 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
