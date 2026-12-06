@@ -159,8 +159,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
-		Vector pos = *(Vector*) (body + 0x9c);
+		Vector pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 		int i;
 
 		switch (m_unk0x188) {
@@ -196,7 +195,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
 				g_unk0x55449c->m_unk0x68->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				char* body2 = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
+				cUnk0x48View* model = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				sColour orange;
 				*(unsigned int*) &orange = 0xffff4000;
@@ -206,7 +205,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((Vector*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) (body2 + 0x9c));
+				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((Vector*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) &model->m_pos);
 				sColour spark;
 				*(unsigned int*) &spark = 0xffffff00;
 				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
@@ -259,9 +258,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
-		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
-		Vector* owner = (Vector*) (body + 0x9c);
-		Vector raw = *owner;
+		Vector raw = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
@@ -351,14 +348,6 @@ int cShockwaveRing::Update()
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
 
-// Material colour (four floats at material + 0x30).
-struct sShockColor {
-	float m_r;
-	float m_g;
-	float m_b;
-	float m_a;
-};
-
 // The renderer's light selection for a position (cf. worldrain sRainLights), cleared by its constructor.
 struct sShockLights {
 	// The original zeroes +0x04..+0x0c before +0x00 (store order of 0x48aa10).
@@ -382,13 +371,8 @@ void cShockwaveRing::RenderDirectly(int p_a)
 	sShockLights lights;
 	m_count = 0;
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
-	sShockColor color;
 	float level = entry->m_unk0x10;
-	color.m_r = level;
-	color.m_g = level;
-	color.m_b = 0.0f;
-	color.m_a = level;
-	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
+	g_renderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
 	g_renderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
 	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
