@@ -594,13 +594,14 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 {
 	unsigned int colour = 0xa0a0a0a0;
 	Vector ox;
+	Vector flat;
 	unsigned int colour2;
 	Vector fwd;
 	Vector q;
 	Vector r;
-	ox.m_x = 0;
-	ox.m_y = 0;
-	ox.m_z = 0;
+	flat.m_x = 0;
+	flat.m_y = 0;
+	flat.m_z = 0;
 	sShadowInfo* shadow = p_inst->m_unk0x08->m_shadow;
 	if (shadow->m_unk0x10 != 0 && m_unk0x4c0 >= 1) {
 		int texture = shadow->m_unk0x28;
@@ -649,9 +650,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 				Vector* corner = &corners[c];
 				// match-only: same value as (x + y) + z and same code here; this spelling makes the uv[0] sum
 				// below reload r.m_z as the original does (inventory)
-				ox.m_x = side.m_z * corner->m_z + (side.m_y * corner->m_y + side.m_x * corner->m_x);
-				ox.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
-				*corner = ox;
+				flat.m_x = side.m_z * corner->m_z + (side.m_y * corner->m_y + side.m_x * corner->m_x);
+				flat.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
+				*corner = flat;
 				corner->m_x = pos.m_x + corner->m_x;
 				corner->m_y = pos.m_y + corner->m_y;
 				corner->m_z = pos.m_z + corner->m_z;
@@ -673,9 +674,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 				botY = pos.m_y - radius;
 			}
 
-			ox.m_x = 0;
-			ox.m_y = 0;
-			ox.m_z = 0;
+			ox.FUN_inline_Set(0, 0, 0);
 			q = ox;
 			vb->VTable0x1c(1);
 			ib->VTable0x10(1);
@@ -693,9 +692,12 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 							VTable0xfc(object, &q, corners, 4, ShadowMaterialIndex, 0);
 							int n = (unsigned short) ShadowMaterialIndex->m_unk0x02;
 							q.FUN_004a4e00(objectMatrix);
-							q.m_x = ox.m_x + q.m_x;
-							q.m_y = ox.m_y + q.m_y;
-							q.m_z = q.m_z + ox.m_z;
+							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
+							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
+							// later-numbered piece loads first: ox for x / y, q for z as in the original
+							q.m_x = q.m_x + ox.m_x;
+							q.m_y = q.m_y + ox.m_y;
+							q.m_z = ox.m_z + q.m_z;
 							ox.m_x = ox.m_x - pos.m_x;
 							ox.m_y = ox.m_y - pos.m_y;
 							ox.m_z = ox.m_z - pos.m_z;
