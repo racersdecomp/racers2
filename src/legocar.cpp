@@ -4,6 +4,7 @@
 #include "gamestatics.h"
 #include "racestart.h"
 #include "legocar.h"
+#include "mathmacros.h"
 #include <math.h>
 #include <string.h>
 #include "camera.h"
@@ -773,7 +774,7 @@ int cLegoCar::UpdateObject(float p_time)
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_unk0x190;
-	m_unk0x190 = ((((s * 0.3f + 0.5f) * m_unk0x198)) * (float) (int) input.m_steer) * 0.007874016f;     // match-only DOUBLE-PAREN: likely FLOAT(x) ((float) (x)) around the scaled steer factor
+	m_unk0x190 = (FCAST((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;     // match-only DOUBLE-PAREN: macro guess (FCAST around the scaled steer factor)
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}

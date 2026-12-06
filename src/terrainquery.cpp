@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "terrain2.h"
+#include "mathmacros.h"
 
 #include "hullmodel.h"
 
@@ -224,7 +225,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	*(int*) &zero = 0;
 	*p_a += sVec3C(
 		zero,
-		(((ny0 * verts[0].m_y) + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: uneven, likely macro paren around the first mul
+		((FMUL(ny0, verts[0].m_y) + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: macro guess (FMUL on first mul; full DOT3 drops 97.70 -> 96.89)
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
 			/ (float) ny,
 		zero

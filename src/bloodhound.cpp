@@ -5,6 +5,7 @@ static const float g_unk0x533554 = 3.1415927f;
 
 #include "speedconv.h"
 #include "bloodhound.h"
+#include "mathmacros.h"
 
 #include "collisiongrid.h"
 #include "flare.h"
@@ -230,14 +231,10 @@ void cWeaponBloodhound::ActivateWeapon(int p_a)
 	m_unk0x1e8 = -1;
 }
 
-// match-only DOUBLE-PAREN: likely SQR / MAG2 / MAG macros (paren layers = window entries, sx1)
-#define BH_SQR(a) ((a) * (a))
-#define BH_LEN2(x, y, z) (BH_SQR(x) + BH_SQR(y) + BH_SQR(z))
-#define BH_LEN(x, y, z) ((float) sqrt(BH_LEN2(x, y, z)))
-
+// match-only DOUBLE-PAREN: macro guess (SQR / LEN2 / LEN paren layers = window entries, sx1)
 static inline float FUN_inline_BhLen3(float p_x, float p_y, float p_z)
 {
-	return BH_LEN(p_x, p_y, p_z);
+	return LEN(p_x, p_y, p_z);
 }
 
 static inline float FUN_inline_BhLen(const Vector& p_v)
