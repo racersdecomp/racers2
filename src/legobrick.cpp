@@ -562,14 +562,38 @@ void cLegoCarBrick::ShutDownObject()
 struct sBrickRotations2 {
 	sBrickRotations2()
 	{
-		*(Vector*) &m_q[0] = Vector(0.0f, 0.0f, 0.0f);
-		m_q[0].m_w = 1.0f;
-		*(Vector*) &m_q[1] = Vector(0.0f, 0.70711f, 0.0f);
-		m_q[1].m_w = 0.70711f;
-		*(Vector*) &m_q[2] = Vector(0.0f, 1.0f, 0.0f);
-		m_q[2].m_w = 0.0f;
-		*(Vector*) &m_q[3] = Vector(0.0f, 0.70711f, 0.0f);
-		m_q[3].m_w = -0.70711f;
+		{
+			Vector v;
+			v.m_x = 0.0f;
+			v.m_y = 0.0f;
+			v.m_z = 0.0f;
+			*(Vector*) &m_q[0] = v;
+			m_q[0].m_w = 1.0f;
+		}
+		{
+			Vector v;
+			v.m_x = 0.0f;
+			v.m_y = 0.70711f;
+			v.m_z = 0.0f;
+			*(Vector*) &m_q[1] = v;
+			m_q[1].m_w = 0.70711f;
+		}
+		{
+			Vector v;
+			v.m_x = 0.0f;
+			v.m_y = 1.0f;
+			v.m_z = 0.0f;
+			*(Vector*) &m_q[2] = v;
+			m_q[2].m_w = 0.0f;
+		}
+		{
+			Vector v;
+			v.m_x = 0.0f;
+			v.m_y = 0.70711f;
+			v.m_z = 0.0f;
+			*(Vector*) &m_q[3] = v;
+			m_q[3].m_w = -0.70711f;
+		}
 	}
 	~sBrickRotations2() {}
 
