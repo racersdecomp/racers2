@@ -564,7 +564,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		m_heldBrick = m_currentBrick;
 	}
 	else {
-		Vector pos = *m_currentBrick->FUN_inline_Pos();
+		Vector pos = *((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos();
 		m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
 	}
 
