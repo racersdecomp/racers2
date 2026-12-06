@@ -429,8 +429,8 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			g_unk0x570c30 = 0;
 		}
 		int i;
-		for (i = 0; i < g_unk0x570c2c; i++) {
-			sFxTrack* track = &g_unk0x570b18[i];
+		sFxTrack* track = g_unk0x570b18;
+		for (i = 0; i < g_unk0x570c2c; i++, track++) {
 			if (track->m_key == instance) {
 				int param = track->m_param;
 				sModelTextureEntry* entry = g_renderer->GetTextureBind(param, 1);
