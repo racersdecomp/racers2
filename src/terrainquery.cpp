@@ -211,6 +211,8 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	Vector n;
 	n.FUN_inline_Cross(a, b);
 
+	float zero; // match-only: ZERO-STORE-EARLY the original stores the shared dword 0 before the height check and schedules it early
+	*(int*) &zero = 0;
 	double ny = n.m_y;
 	if (FUN_inline_TerrainAbs((float) ny) < 0.00001f) {
 		return 0;
@@ -223,8 +225,6 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
 	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
 	// (L4 ~30 forms, b116 6 more). Natural form not found (UNVERIFIED).
-	float zero;
-	*(int*) &zero = 0;
 	*p_a += Vector(
 		zero,
 		((nyProd + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: macro guess (FMUL on first mul; full DOT3 drops 97.70 -> 96.89)
