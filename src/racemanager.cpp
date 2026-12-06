@@ -848,7 +848,9 @@ void cCredits::InitText()
 	}
 
 	float fps = (float) (int) g_unk0x579140;
-	m_unk0x2e8 = -((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f) / (fps * g_k0x52f798));
+	// Double parens around (+ 0.5f) emit two op_59 / 0x162 fp-pseudos; FUN_107657b0 only bypasses the inner
+	// one, blocking fld [fps] on the outer 0x162 so pop esi schedules right after fadd [0.5] as in the original.
+	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
@@ -903,10 +905,11 @@ void cRaceManager::AdjustDynamicDifficulty()
 	int sets = 0;
 	int bestPlayer = -1;
 	int count = gpRaceData->m_numPlayers;
+	sGamePlayerSlot* slot = gpRaceData->m_slots;
 	int i;
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++, slot++) {
 		sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
-		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
+		if (slot->m_unk0x0c == 1) {
 			if (record->m_unk0x60 + record->m_unk0x5c < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
