@@ -5,6 +5,11 @@ static const float c_pi = 3.1415927f;
 
 #include "maths.h"
 
+// match-only (x16b): operator/= as a member, local to this unit (a Vector member renumbers every unit's symbols).
+struct VectorDiv : public Vector {
+	Vector& operator/=(float p_d) { return *this *= 1.0f / p_d; }
+};
+
 #include <math.h>
 
 
@@ -393,7 +398,7 @@ void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, 
 	}
 
 	Vector up = p_up;
-	dir /= len;
+	static_cast<VectorDiv&>(dir) /= len;
 	CreateDirectionOri(dir, up, p_flag);
 }
 
