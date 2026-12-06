@@ -224,12 +224,12 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = GetRandomWrapper();
 				float twoPi = c_pi;
 				twoPi *= 2.0f;
-				float phi = random->m_float1.rand() * twoPi;
-				float theta = (FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f) * (c_pi * 2.0f);
-				float sinTheta = (float) sin(theta);
+				float phi = (random->m_float1.rand() * twoPi); // match-only DOUBLE-PAREN
+				float theta = ((FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f)) * ((c_pi * 2.0f)); // match-only DOUBLE-PAREN
+				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN
 
 				Vector offset;
-				offset.m_x = (float) sin(phi) * sinTheta * 1.5f;
+				offset.m_x = ((float) sin(phi) * sinTheta) * 1.5f; // match-only DOUBLE-PAREN
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
