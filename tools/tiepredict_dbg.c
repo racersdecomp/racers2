@@ -32,9 +32,21 @@ static DWORD regval(CONTEXT* c, const char* r) {
     if (!strcmp(r, "ecx")) return c->Ecx; if (!strcmp(r, "edx")) return c->Edx;
     if (!strcmp(r, "esi")) return c->Esi; if (!strcmp(r, "edi")) return c->Edi;
     if (!strcmp(r, "ebp")) return c->Ebp; if (!strcmp(r, "esp")) return c->Esp;
-    if (r[0] == 's' && r[1] >= '0' && r[1] <= '9') return slots[r[1] - '0'];
+    if ((r[0] == 's' || r[0] == 'c') && r[1] >= '0' && r[1] <= '9') return slots[r[1] - '0'];
     if (!strcmp(r, "abs")) return 0;
     return 0;
+}
+
+/* im1: poke register "cN+" = slot N, written only while slot N is an operand of the compare (ecx or edx);
+   "cNM" = slot N, only while the compare is exactly the pair {slot N, slot M} */
+static int pairok(CONTEXT* c, const char* r) {
+    DWORD a, b;
+    if (r[0] != 'c') return 1;
+    a = slots[r[1] - '0'];
+    if (!a) return 0;
+    if (r[2] < '0' || r[2] > '9') return c->Ecx == a || c->Edx == a;
+    b = slots[r[2] - '0'];
+    return (c->Ecx == a && c->Edx == b) || (c->Ecx == b && c->Edx == a);
 }
 
 static void arm(BP* b) {
@@ -114,7 +126,7 @@ int main(int argc, char** argv) {
                         for (j = 0; j < d->n; j++) printf(" %lx", buf[j]);
                     }
                     printf("\n");
-                    for (k = 0; k < b->np; k++) if (!b->phit[k] || b->phit[k] == b->hits) {
+                    for (k = 0; k < b->np; k++) if ((!b->phit[k] || b->phit[k] == b->hits) && pairok(&c, b->preg[k])) {   /* im1: cN = slot N, only when it is an operand */
                         DWORD v = b->pval[k]; WriteProcessMemory(hp, (void*) (regval(&c, b->preg[k]) + b->poff[k]), &v, 4, &n);
                         printf("POKE %08lx %d %s+%x=%lx\n", a, b->hits, b->preg[k], b->poff[k], v); }
                     WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);

@@ -93,8 +93,10 @@ def flip_pokes(hl, slot=0):
     # the pair's first hit (slot SLOT) and rewrite its key at every later comparator hit
     hit0, side0 = hl[0][0], hl[0][1]
     reg = 'ecx' if target_x == (side0 == 'A') else 'edx'
+    other = 'edx' if reg == 'ecx' else 'ecx'
     top = max(max(int(h[2], 16), int(h[3], 16)) for h in hl) + 1
-    return ['s%d=%s@%s' % (slot, reg, hit0), 'w=s%d+0xc=%x' % (slot, top)]
+    t, o = 2 * slot, 2 * slot + 1          # slot pair: write only while the compare is exactly this pair (cTO)
+    return ['s%d=%s@%s' % (t, reg, hit0), 's%d=%s@%s' % (o, other, hit0), 'w=c%d%d+0xc=%x' % (t, o, top)]
 
 
 def ident(t):
@@ -141,6 +143,9 @@ def main():
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--max', type=int, default=30)
     ap.add_argument('--all-kinds', action='store_true', help='also force compares with expr / const operands')
+    ap.add_argument('--pairs', type=int, default=0, metavar='N',
+                    help='also force up to N PAIRS of memory-vs-memory compares together (sites whose single flip changes an '
+                         'instruction length and mis-aligns the scorer)')
     a = ap.parse_args()
     addr = int(a.addr, 16)
     unit = a.unit or unit_of(addr)
@@ -186,8 +191,28 @@ def main():
             k, i = ident(t)
             if k == 'tmp' and i in temps:
                 print('        tmp#%x = temp #%d %s' % (i, temps[i][0], temps[i][1][:90]))
+    if a.pairs:
+        # a single flip that changes an instruction's LENGTH (imul [eax] vs [eax+0x10]) shifts the scorer's alignment
+        # and can score below base even when the site is right: force pairs of memory-vs-memory compares together
+        mm = [i for i, c in enumerate(todo) if c['a'].startswith('[') and c['b'].startswith('[')]
+        prs = [(i, j) for k, i in enumerate(mm) for j in mm[k + 1:]][:a.pairs]
+
+        def runp(ij):
+            i, j = ij
+            _, o = tiepredict(src, addr, flip_pokes(todo[i]['hits'], 0) + flip_pokes(todo[j]['hits'], 1))
+            return score(o)
+        with ThreadPoolExecutor(max(1, a.jobs)) as ex:
+            pres = list(ex.map(runp, prs))
+        for (i, j), r in zip(prs, pres):
+            d = (r - base) if (r is not None and base is not None) else 0
+            print('PAIR  %+6.2f  %s vs %s  +  %s vs %s' % (d, todo[i]['a'], todo[i]['b'], todo[j]['a'], todo[j]['b']))
+            if d > 0.001:
+                for k in (i, j):
+                    res[k] = base + d          # treat both as SITE compares for the plan search
+                    if todo[k] not in good:
+                        good.append(todo[k])
     if len(good) > 1:
-        pk = [p for i, c in enumerate(good[:10]) for p in flip_pokes(c['hits'], i)]
+        pk = [p for i, c in enumerate(good[:5]) for p in flip_pokes(c['hits'], i)]
         _, o = tiepredict(src, addr, pk)
         r = score(o)
         print('ALL %d SITE flips together: %.2f' % (len(good), r if r is not None else -1))
