@@ -309,6 +309,14 @@ def main():
     ap.add_argument('--quiet', action='store_true', help='with --ids: only annotate the compares, no creation list')
     ap.add_argument('--cl', default='', help='extra cl options, e.g. "/DV=1" (probes)')
     ap.add_argument('--ids', action='store_true', help='list every user symbol piece in creation order')
+    ap.add_argument('--cmp-tok', action='append', default=[], metavar='TOKEN',
+                    help='raw debugger token for the comparator breakpoint (tiepredict_dbg.c syntax), e.g. '
+                         '`s0=edx@4896 w=s0+0xc=1c008` = save the edx node at hit 4896 and force its key at every later '
+                         'hit (node-sticky force; imulorder.py)')
+    ap.add_argument('--hits', action='store_true',
+                    help='after the compares, print every comparator hit of each hash pair: '
+                         '`HITS <X> | <Y> : hit:side:kecx:kedx ...` with side A = the X operand came in ecx '
+                         '(input for --poke; tools/imulorder.py)')
     ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEXVAL',
                     help='FORCE a compare: at comparator hit HIT (BP hit number in log.txt) write HEXVAL at REG+OFF, '
                          'e.g. 5372:edx+0xc=13200 raises the edx operand rank key (xp1). The forced u.obj / u.asm '
@@ -331,8 +339,9 @@ def main():
     open(bp, 'w').write(
         '%x [ecx+0x18]+0:24\n' % FN_START +
         '%x ecx+0:12 edx+0:12 [ecx+0x28]+0:8 [edx+0x28]+0:8 [[ecx+0x28]+0x14]+0:8 [[edx+0x28]+0x14]+0:8 '
-        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6%s\n' % (CMP_FN, ''.join(
-            ' w=%s@%s' % (pk.split(':', 1)[1], pk.split(':', 1)[0]) for pk in a.poke)) +   # <= 12 dumps
+        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6%s%s\n' % (CMP_FN, ''.join(
+            ' w=%s@%s' % (pk.split(':', 1)[1], pk.split(':', 1)[0]) for pk in a.poke), ''.join(
+            ' ' + t for t in a.cmp_tok)) +   # <= 12 dumps
         '%x esp+0:3 abs+0x10799620:3%s\n' % (VN_INSERT, vn) +   # always: compares name their temps
         '%x eax+0x1c:1 esp+0:24\n' % TEMP_MADE +
         ('%x esi+0:12 edi+0:16 [edi+0x18]+0:10 esp+0:40\n'
@@ -409,6 +418,8 @@ def main():
         first = da if ka > kb else db if kb > ka else 'list order (tie: %s stays first)' % da
         x, y = sorted([(da, ka), (db, kb)])
         key = (cur, x, y)
+        if same_shape and not pre:
+            HITS.setdefault((cur, x[0], y[0]), []).append('%s:%s:%x:%x' % (head[2], 'A' if da == x[0] else 'B', ka, kb))
         if key in seen and not a.raw:      # the same pair is compared again by later sort passes
             continue
         seen.add(key)
@@ -428,8 +439,13 @@ def main():
         print('no operand compares%s (function not compiled by the global optimizer, no commutative operands, or '
               'name filter %r did not match: decorated names seen are in %s)' % ('' if a.all else ' of equal shape',
                                                                                  filt, log))
+    if a.hits:
+        for (c, x, y), hs in HITS.items():
+            print('HITS %s | %s : %s' % (x, y, ' '.join(hs)))
     print('log: %s' % log)
 
+
+HITS = {}
 
 if __name__ == '__main__':
     main()
