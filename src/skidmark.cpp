@@ -122,7 +122,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		return 0;
 	}
 	float len = delta.FUN_inline_LengthSqZyx();
-	float t = (((float) sqrt(len) / (m_width))) * p_skid->FUN_0047a990() + m_age;     // match-only DOUBLE-PAREN: likely DIV(a, b) ((a) / (b)) (length in skid widths)
+	float t = (((((float) sqrt(len) / (m_width)))) * (p_skid->FUN_0047a990()) + (m_age));     // match-only DOUBLE-PAREN: likely MADD(a, b, c) ((a) * (b) + (c)) with a = DIV(x, y) ((x) / (y))
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;
