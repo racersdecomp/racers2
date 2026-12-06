@@ -106,11 +106,11 @@ void cClouds::InitialiseObject()
 			// put the 81-entry scheduler window cut where the original has it (SCHED-WINDOW-81, pos-z draw);
 			// 4 more temps keep every generator imul key (temp ids count mod 4).
 			float dist = FUN_inline_CloudRandMax(((((m_desc.m_unk0x40[layer] * 0.25f)))), GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
-			Vector vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
-			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layer on halfWidth
-			// (match-only DOUBLE-PAREN: +1 temp before the halfHeight draw) and the named locals halfWidth, mesh,
+			Vector vel(dist * sine, 0.0f, dist * cosine);
+			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layers on halfWidth
+			// (match-only DOUBLE-PAREN, 2 layers since maths.h Vector ctors (hdm1): temps before the halfHeight draw) and the named locals halfWidth, mesh,
 			// flags, white, tex (user ids, which move the inline-symbol ids) give the original's order.
-			float halfWidth = (((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w));
+			float halfWidth = ((((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w)));
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
