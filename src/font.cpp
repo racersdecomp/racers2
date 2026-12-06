@@ -149,6 +149,18 @@ inline int FontScanStrip(const sFontSurface& p_surf, unsigned char* p_data, int 
 	return FindFirstPixelInCharacter(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
 }
 
+// The font image: the TGA image with a bit-depth accessor.
+struct sFontImage : public sFontTga {
+	unsigned char GetBitsPerPixel() const { return m_bpp; }
+};
+
+// The surface flags with the palette size taken from another image's flags.
+static inline sTgaImageFlags FontPaletteFlags(sTgaImageFlags p_flags, const sTgaImageFlags& p_src)
+{
+	p_flags.m_unk0 = p_src.m_unk0;
+	return p_flags;
+}
+
 // FUNCTION: LEGORACERS2 0x4c3540
 int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
@@ -162,7 +174,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int n;
 	unsigned char charmap[0x100];
 	sFontSurface surf;
-	sFontTga image;
+	sFontImage image;
 
 	for (i = 0; i < 0x40; i++) {
 		((int*) charmap)[i] = -1;
@@ -265,8 +277,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	const sFontTga& img = image; // match-only: the format copy reads the image through a reference (fx40, +0.14)
 	surf.m_palette = img.m_palette;
 	surf.m_kind = img.m_kind;
-	surf.m_flags.m_unk0 = img.m_flags.m_unk0;
-	surf.m_bpp = img.m_bpp;
+	// match-only (sf1, STORE-FWD-KILL): the bit depth is copied through the image's accessor and the palette
+	// size through a by-value flags helper. Both make the stored value a computed one, which c2 does not
+	// forward into the later reads of the surface (the original reloads [surf+0xc] for every scan).
+	surf.m_bpp = image.GetBitsPerPixel();
+	surf.m_flags = FontPaletteFlags(surf.m_flags, img.m_flags);
 	surf.m_data = bitmap;
 	int ts = TextureSize;
 	surf.m_width = ts;
