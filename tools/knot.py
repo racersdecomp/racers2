@@ -77,8 +77,8 @@ _W = {}
 # ---------------------------------------------------------------- original exe: regions
 
 def exe_path():
-    shared = os.environ.get('LR2_SHARED') or ROOT
-    return os.path.join(shared, 'iso', 'install', 'LEGO Racers 2.exe')
+    import lr2paths     # resolves the main checkout from a worktree too (ROOT is the worktree)
+    return lr2paths.EXE
 
 
 class PE:
