@@ -147,8 +147,8 @@ struct sLcWheelHead {
 };
 
 // SIZE 0x134
-struct sLcWheelDesc {
-	sLcWheelDesc(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
+struct sInitWheel {
+	sInitWheel(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
 	{
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
@@ -164,7 +164,7 @@ struct sLcWheelDesc {
 		m_unk0xfc = p_unk0xfc;
 		m_unk0x108 = p_unk0x108;
 	}
-	~sLcWheelDesc() {}
+	~sInitWheel() {}
 
 	sLcWheelHead m_head;     // 0x00
 	Vector m_unk0xf0;         // 0xf0
@@ -249,7 +249,7 @@ struct sLcWheelModel {
 void cLegoCar::InitialiseObject()
 {
 	int created = 0;
-	static sLcWheelDesc s_desc(sLcWheelHead(
+	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 		sLcWheelBody(sPlacementDescC(sLcVec3C(0.0f, 0.0f, 0.0f), sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
 					 sLcVec3C(1.0f, 1.0f, 1.0f)),
@@ -262,41 +262,41 @@ void cLegoCar::InitialiseObject()
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
 			case 1:
-				s_desc.m_unk0x130 = 0x20;
+				initWheel.m_unk0x130 = 0x20;
 				break;
 			case 2:
-				s_desc.m_unk0x130 = 0x40;
+				initWheel.m_unk0x130 = 0x40;
 				break;
 			case 3:
-				s_desc.m_unk0x130 = 0x80;
+				initWheel.m_unk0x130 = 0x80;
 				break;
 			default:
-				s_desc.m_unk0x130 = 0x10;
+				initWheel.m_unk0x130 = 0x10;
 				break;
 			}
 			if (i < 2) {
-				s_desc.m_unk0xf0.m_z = 4.0f;
-				s_desc.m_unk0xf0.m_x = 1.0f;
-				s_desc.m_unk0xf0.m_y = 1.0f;
+				initWheel.m_unk0xf0.m_z = 4.0f;
+				initWheel.m_unk0xf0.m_x = 1.0f;
+				initWheel.m_unk0xf0.m_y = 1.0f;
 			}
 			else {
-				s_desc.m_unk0xf0.m_y = 4.0f;
-				s_desc.m_unk0xf0.m_x = 0.0f;
-				s_desc.m_unk0xf0.m_z = 6.0f;
+				initWheel.m_unk0xf0.m_y = 4.0f;
+				initWheel.m_unk0xf0.m_x = 0.0f;
+				initWheel.m_unk0xf0.m_z = 6.0f;
 			}
-			s_desc.m_unk0x128 = 2.4f;
-			s_desc.m_unk0x12c = 0.02f;
-			s_desc.m_unk0x124 = 0.15f;
-			s_desc.m_unk0x118 = 30000.0f;
-			s_desc.m_unk0x11c = 4000.0f;
-			s_desc.m_unk0x120 = 0.6f;
-			s_desc.m_unk0x114 = 0.45f;
-			s_desc.m_head.m_head.m_name = String24("Car x Wheel x");
+			initWheel.m_unk0x128 = 2.4f;
+			initWheel.m_unk0x12c = 0.02f;
+			initWheel.m_unk0x124 = 0.15f;
+			initWheel.m_unk0x118 = 30000.0f;
+			initWheel.m_unk0x11c = 4000.0f;
+			initWheel.m_unk0x120 = 0.6f;
+			initWheel.m_unk0x114 = 0.45f;
+			initWheel.m_head.m_head.m_name = String24("Car x Wheel x");
 			int digit = FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
-			s_desc.m_head.m_head.m_name.m_name[4] = (char) digit;
-			s_desc.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
-			s_desc.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
-			m_wheels[i] = new cLegoWheel((sObjectDesc*) &s_desc);
+			initWheel.m_head.m_head.m_name.m_name[4] = (char) digit;
+			initWheel.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
+			initWheel.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
+			m_wheels[i] = new cLegoWheel((sObjectDesc*) &initWheel);
 			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
 				m_unk0x248 = 1;
@@ -454,18 +454,16 @@ void cLegoCar::InitialiseObject()
 		g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 	}
 	m_unk0x298->InitialiseObject();
-	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
 	sLcVec3C origin(0.0f, 0.0f, 0.0f);
 	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-	body->SetPos(&origin);
-	body->SetRot(&rot);
+	SetPos(&origin);
+	SetRot(&rot);
 	FUN_inline_BodyOf(this)->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
-	int* t = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
+	m_unk0x1d0 = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
-	m_unk0x1d0 = t;
-	m_unk0x208 = ((sLcLayout*) t)->m_unk0x1c;
+	m_unk0x208 = ((sLcLayout*) m_unk0x1d0)->m_unk0x1c;
 	Vector pos;
 	for (unsigned int i = 0; i < 4; i++) {
 		cLegoWheel* w = m_wheels[i];
@@ -510,8 +508,7 @@ void cLegoCar::InitialiseObject()
 				break;
 			}
 		}
-		float ilm = layout->m_y;
-		pos.m_y = ilm;
+		pos.m_y = layout->m_y;
 		Vector dir;
 		switch (i) {
 		case 1:
@@ -529,7 +526,7 @@ void cLegoCar::InitialiseObject()
 		}
 		w->m_unk0x2a0 = dir;
 		w->m_unk0x294 = pos;
-		s_desc.m_head.m_body.m_placement.m_pos = dir;
+		initWheel.m_head.m_body.m_placement.m_pos = dir;
 		w->InitialiseObject();
 		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {

@@ -272,10 +272,10 @@ int cFireWork::Update()
 		}
 
 		if (burst) {
-			sColour colour = m_colour;
 			float step2 = (c_pi + c_pi) * 0.0625f;
 			float step1 = c_pi * 0.0625f;
 			for (i = 0; i < 16; i++) {
+				sColour colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);
 				GetRandomWrapper()->m_int1.FUN_inline_Next();

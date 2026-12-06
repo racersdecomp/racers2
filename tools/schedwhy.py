@@ -65,6 +65,11 @@ confirms:
   (deep6-b)       before any verdict the original's order is repaired for frame slots: [esp+N] partners paired by text
                   across an argument push are given back in pre-order (0x482de0: 6 phantom violated edges were this);
                   the edge searches compare CODE order only (no-code entries' places in the original are guesses).
+  CTOR-ALIAS-ORIG (un1) an EDGE-ORIG whose edge is store -> store (latency 0) inside one inlined constructor line:
+                  the original's member stores share alias index 3; lever = first member in a base with its own
+                  constructor taking the value (sCorkQuadHead form; 0x473b80 -> 100). Check SCHEDLOG_ALIAS=1 shows #3.
+  PARTS           (un1) UNEXPLAINED windows whose mismatched runs are each reproduced by a different single height /
+                  latency what-if (0x4a2e20: two latency-0 edges into the call and the jcc).
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -768,6 +773,86 @@ def dep_search_any(w, target, final, t, budget=60.0):
         if _over(t0, 2 * budget):
             return None
     return None
+
+
+def ctor_alias(w):
+    """(un1) EDGE-ORIG refinement: one of the single added edges (ALTS) is a latency-0 store -> store edge between two
+    stores of the SAME source line (an inlined constructor's init list: c2 gives the whole expansion the line of the
+    constructor). The original's two member stores share an alias index (index 3, the default class); ours are field
+    triples on one base (`SCHEDLOG_ALIAS=1 schedlog.py`: `[edi]#21` / `[esi-8]#20`). -> text or None."""
+    nodes = w['nodes']
+    for f, to, lat in ALTS:
+        a, b = nodes[f], nodes[to]
+        if lat == 0 and a['line'] and a['line'] == b['line'] and mem_role(a) == 'store' and mem_role(b) == 'store':
+            return ('the original has a may-alias edge between two stores of one inlined constructor (line %d): `%s` -> '
+                    '`%s`; ours are independent field accesses. The original wrote the first through a second `this`: '
+                    'put that member in a base with its own constructor taking the value (`sHead(int t) : m_a(t) {}`, '
+                    '`sQuad() : sHead(2), m_b(0) {}`; 0x473b80 -> 100, corkscrew.h sCorkQuadHead). Check with '
+                    '`SCHEDLOG_ALIAS=1 schedlog.py`: both stores must show #3. Does NOT work everywhere (0x4b30c0 sprite '
+                    'material: base / parameterised base / member class all keep the field triples #42/#41)' % (
+                        a['line'], ntext(a), ntext(b)))
+    return None
+
+
+def parts_search(w, target, t):
+    """(un1) UNEXPLAINED refinement: split the mismatched positions into runs and explain each run by its own single
+    what-if (height +-1..3 on one node, latency +-1 on one edge). Several independent causes in one window (0x4a2e20:
+    `mov ecx,edi -> call` and `cmp -> jcc` each want latency 0) defeat every single-step search. -> text or None."""
+    nodes = w['nodes']
+    real = lambda seq: [p for p in seq if nodes[p]['op'] not in PSEUDO]
+    tg = real(target)
+    ours = real(ss.replay(w, t))
+    if len(tg) != len(ours):
+        return None
+    bad = [k for k in range(len(tg)) if tg[k] != ours[k]]
+    if not bad:
+        return None
+    runs, cur = [], [bad[0]]
+    for k in bad[1:]:
+        if k - cur[-1] <= 2:
+            cur.append(k)
+        else:
+            runs.append(cur)
+            cur = [k]
+    runs.append(cur)
+    if len(runs) < 2:
+        return None
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    cands = []
+    for p in pre:
+        if nodes[p]['op'] in PSEUDO:
+            continue
+        for d in (1, -1, 2, -2, 3, -3):
+            w2 = dict(w)
+            w2['nodes'] = ncopy(nodes)
+            w2['nodes'][p]['pri'] += d << 13
+            cands.append(('height %+d on `%s`' % (d, ntext(nodes[p])), w2))
+    for e in w['edges']:
+        if e[0] in nodes and e[1] in nodes:
+            for d in (-1, 1):
+                if e[3] + d >= 0:
+                    edges = [(x[0], x[1], x[2], x[3] + d, x[4]) if x is e else x for x in w['edges']]
+                    cands.append(('latency %+d on `%s` -> `%s`' % (d, ntext(nodes[e[0]]), ntext(nodes[e[1]])),
+                                  rebuilt(nodes, w['edges'], ncopy(nodes), edges, pre)))
+    outs = [(name, real(ss.replay(w2, t))) for name, w2 in cands]
+    found, exact = [], True
+    for run in runs:
+        best = (0, None)
+        for name, o in outs:
+            if len(o) != len(tg) or any(o[k] != tg[k] for k in range(len(tg)) if k not in bad):
+                continue
+            n = sum(o[k] == tg[k] for k in run)
+            if n > best[0]:
+                best = (n, name)
+        if not best[1]:
+            return None
+        exact = exact and best[0] == len(run)
+        found.append('positions %d-%d: %s (fixes %d of %d)' % (run[0], run[-1], best[1], best[0], len(run)))
+    if not exact:
+        return 'HINT', 'per-run best single what-ifs: ' + '; '.join(found)
+    return ('%d independent differences in one window, each reproduced by its own single what-if (apply together; '
+            'latency changes into a call / jcc mean the producer in the original is another opcode or reaches the consumer '
+            'differently): ' % len(runs)) + '; '.join(found)
 
 
 ALTS = []        # dep_search_any: every single added edge (from, to, latency) that reproduces the original's order
@@ -1986,6 +2071,16 @@ def analyse(addr, verbose=False, quiet=False):
             r = try_cut(wi - 1, num) or try_cut(wi, num)
             if r:
                 verdict, text = r[0], r[1] + ('' if verdict == 'UNEXPLAINED' else ' [EDGE-ORIG symptom: ' + text + ']')
+        if verdict == 'EDGE-ORIG':
+            r = ctor_alias(w)
+            if r:
+                verdict, text = 'CTOR-ALIAS-ORIG', r + ' [EDGE-ORIG: ' + text + ']'
+        if verdict == 'UNEXPLAINED':
+            r = parts_search(w, target, t)
+            if isinstance(r, tuple):
+                text = text + ' [' + r[1] + ']'
+            elif r:
+                verdict, text = 'PARTS', r + ' [' + text + ']'
         if verdict == 'UNEXPLAINED' and wi > 0 and len(wins[wi - 1]['picks']) >= 81 and wins[wi - 1]['fn'] == w['fn'] and                 not wins[wi - 1]['nodes'][wins[wi - 1]['picks'][-1]]['f3a'] & 8:
             pre_ = sorted(final, key=lambda p: w['nodes'][p]['order'])
             if any(p in moved for p in pre_[:3]):
@@ -2346,6 +2441,8 @@ LEVER = {
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
+    'CTOR-ALIAS-ORIG': 'two member stores of one inlined constructor alias in the original: first member in a base with its own constructor taking the value (sCorkQuadHead form; check #3 with SCHEDLOG_ALIAS=1)',
+    'PARTS': 'several independent single-step causes in one window: fix them one at a time (each part named)',
     'EDGE-ORIG': 'the original has ONE dependence between two nodes that ours lacks (any node kinds; the edge is named): '
                  'when the later end is an x87 instruction of a float expression, NAME the sub-expression before it as a '
                  'float local (`float s = a * 0.7f; f(s + b)`): the extra fp-pseudo entry is a non-load node that delays '
@@ -2371,7 +2468,7 @@ LEVER = {
 }
 
 
-ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+ACTIONABLE = ('CTOR-ALIAS-ORIG', 'PARTS', 'COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
               'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT', 'STACK-SLOT', 'INSTR-DIFF', 'POST-SCHED')
 
 

@@ -309,6 +309,10 @@ def main():
     ap.add_argument('--quiet', action='store_true', help='with --ids: only annotate the compares, no creation list')
     ap.add_argument('--cl', default='', help='extra cl options, e.g. "/DV=1" (probes)')
     ap.add_argument('--ids', action='store_true', help='list every user symbol piece in creation order')
+    ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEXVAL',
+                    help='FORCE a compare: at comparator hit HIT (BP hit number in log.txt) write HEXVAL at REG+OFF, '
+                         'e.g. 5372:edx+0xc=13200 raises the edx operand rank key (xp1). The forced u.obj / u.asm '
+                         'stay in the printed build/tiepredict/tiepredict-* directory')
     a = ap.parse_args()
     if a.plain:
         a.temps = True
@@ -327,7 +331,8 @@ def main():
     open(bp, 'w').write(
         '%x [ecx+0x18]+0:24\n' % FN_START +
         '%x ecx+0:12 edx+0:12 [ecx+0x28]+0:8 [edx+0x28]+0:8 [[ecx+0x28]+0x14]+0:8 [[edx+0x28]+0x14]+0:8 '
-        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6\n' % CMP_FN +   # <= 12 dumps
+        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6%s\n' % (CMP_FN, ''.join(
+            ' w=%s@%s' % (pk.split(':', 1)[1], pk.split(':', 1)[0]) for pk in a.poke)) +   # <= 12 dumps
         '%x esp+0:3 abs+0x10799620:3%s\n' % (VN_INSERT, vn) +   # always: compares name their temps
         '%x eax+0x1c:1 esp+0:24\n' % TEMP_MADE +
         ('%x esi+0:12 edi+0:16 [edi+0x18]+0:10 esp+0:40\n'

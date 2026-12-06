@@ -138,11 +138,18 @@ struct sFxTrailVertex {
 // A quad of the ribbon (cExplosionBlastRing::m_quads; the constructor at 0x473b80 builds 24 inline,
 // each with the vector constructor iterator over its 4 vertices).
 // SIZE 0x70
-struct sFxTrailQuad {
-	sFxTrailQuad() : m_unk0x00(2), m_unk0x08(0) {}
+// match-only: the type word sits in a base with its own constructor, as sCorkQuadHead (corkscrew.h); the
+// inlined base constructor's `this` is a second pointer, so its store may alias the +0x08 store and is issued
+// before the last vector-constructor push (vc6_scheduling.md 7.5, un1).
+struct sFxTrailQuadHead {
+	sFxTrailQuadHead(int p_type) : m_unk0x00(p_type) {}
 
 	int m_unk0x00;          // 0x00 2
 	int m_unk0x04;          // 0x04 4
+};
+struct sFxTrailQuad : public sFxTrailQuadHead {
+	sFxTrailQuad() : sFxTrailQuadHead(2), m_unk0x08(0) {}
+
 	short m_unk0x08;        // 0x08
 	short m_unk0x0a;        // 0x0a
 	int m_tex;              // 0x0c
