@@ -856,8 +856,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	sTerrainMeshSlot* q = m_meshes;
 	for (a = 0; a < 16; a++) {
 		for (b = 0; b < 16; b++) {
-			q->m_rect[0] = sx * a;
-			q->m_rect[1] = b * sy;
+			q->m_rect[0] = a * sx;
+			q->m_rect[1] = sy * b;
 			q->m_rect[2] = q->m_rect[0] + sx;
 			q->m_rect[3] = q->m_rect[1] + sy;
 			q++;
@@ -874,36 +874,28 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int written = 0;
 	int rowPairs = rows >> 1;
 	short* p = indices;
-	a = 0;
-	sy = cols;
+	int lo = 0;
+	int hi = cols;
 	while (rowPairs > 0) {
-		if (cols > 0) {
-			written += cols * 2;
-			int n = cols;
-			do {
-				*p++ = (short) a;
-				a++;
-				*p++ = (short) sy;
-				sy++;
-				n--;
-			} while (n != 0);
+		for (b = 0; b < cols; b++) {
+			*p++ = (short) lo;
+			lo++;
+			*p++ = (short) hi;
+			hi++;
+			written += 2;
 		}
 
 		*p = p[-1];
 		p++;
 		written++;
-		sy = (sy - 1) & 0xffff;
-		a = (cols + sy) & 0xffff;
-		if (cols > 0) {
-			written += cols * 2;
-			int n = cols;
-			do {
-				*p++ = (short) sy;
-				sy--;
-				*p++ = (short) a;
-				a--;
-				n--;
-			} while (n != 0);
+		hi = (hi - 1) & 0xffff;
+		lo = (cols + hi) & 0xffff;
+		for (b = 0; b < cols; b++) {
+			*p++ = (short) hi;
+			hi--;
+			*p++ = (short) lo;
+			lo--;
+			written += 2;
 		}
 
 		if (rowPairs == 1) {
@@ -912,8 +904,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 			written++;
 		}
 
-		a = (a + 1) & 0xffff;
-		sy = (cols + a) & 0xffff;
+		lo = (lo + 1) & 0xffff;
+		hi = (cols + lo) & 0xffff;
 		rowPairs--;
 	}
 
@@ -955,8 +947,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 
 	int vertexCount = rows * cols;
 	int quadCount = indexCount - 2;
-	int n = 0x100;
-	do {
+	for (int i = 0; i < 0x100; i++) {
 		slot->m_mesh.m_unk0x02 = (short) vertexCount;
 		slot->m_mesh.m_unk0x00 = (short) quadCount;
 		int material = m_unk0x4a10;
@@ -972,19 +963,17 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		cVertexBufferView* vb = mesh->m_unk0x0c;
 		vb->VTable0x04(0, 0, 1, 0);
 		vb->VTable0x4c(0);
-		int ci;
-		for (ci = 0; ci < cols; ci++) {
-			int ri;
-			for (ri = 0; ri < rows; ri++) {
+		for (int ci = 0; ci < cols; ci++) {
+			for (int ri = 0; ri < rows; ri++) {
 				if (p_file == 0) {
 					int tx = slot->m_rect[0];
-					a = slot->m_rect[1];
+					int tz = slot->m_rect[1];
 					int xi = ci;
 					int zi = ri;
 					sTerrainTile* tile;
 					int ok;
 					while (1) {
-						tile = GetGridInfo(tx, a);
+						tile = GetGridInfo(tx, tz);
 						int w = tile->m_mip[3].m_width;
 						ok = 1;
 						if (xi >= w) {
@@ -995,7 +984,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 
 						int h = tile->m_mip[3].m_height;
 						if (zi >= h) {
-							a++;
+							tz++;
 							zi += 1 - h;
 							continue;
 						}
@@ -1008,10 +997,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					}
 
 					sTerrainPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
-					indexCount = tile->m_originX + xi * 8;
-					rowPairs = tile->m_originY + zi * 8;
+					int x = tile->m_originX + xi * 8;
+					int z = tile->m_originY + zi * 8;
 					Vector pos;
-					GetVertexPos(indexCount, rowPairs, point->m_height, &pos);
+					GetVertexPos(x, z, point->m_height, &pos);
 					vb->VTable0x78(&pos);
 					Vector normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
@@ -1020,8 +1009,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					normal.Normalise();
 					vb->VTable0x80(&normal);
 					float uv[2];
-					uv[0] = (float) indexCount / m_width;
-					uv[1] = (float) rowPairs / m_height;
+					uv[0] = (float) x / m_width;
+					uv[1] = (float) z / m_height;
 					vb->VTable0x90(0, uv);
 				} else {
 					Vector pos;
@@ -1048,8 +1037,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		vb->VTable0x08(1);
 		g_renderer->VTable0x48(mesh);
 		slot++;
-		n--;
-	} while (n != 0);
+	}
 
 	if (p_file != 0) {
 		cMemorySystem::GetMemorySys()->Free(data);
