@@ -922,9 +922,8 @@ int cHUD::UpdateObject(float p_time)
 		}
 		for (i = 0; i < 0x3b; i++) {
 			if (m_sprites[i]) {
-				int a = FUN_inline_FloatToInt(p_time * 255.0f);
 				if (i != 0x22) {
-					m_sprites[i]->SetAlpha(a);
+					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 255.0f));
 				}
 				else {
 					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 128.0f));
