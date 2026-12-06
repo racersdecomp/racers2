@@ -25,8 +25,7 @@ extern int g_collidableCount;
 extern cObject** g_collidableList;
 
 // Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
-struct sSplineIdentity;
-extern sSplineIdentity g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
+extern Quaternion g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
 
 // Default offset, defined in globalvecs.cpp.
 extern Vector g_unk0x6e4e20;

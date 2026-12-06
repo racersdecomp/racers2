@@ -269,16 +269,6 @@ void cShootingStars::Render()
 	((cStarQueue*) view->m_unk0x7c)->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
-inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
-{
-	Quaternion q;
-	q.m_z = p_v.m_z;
-	q.m_y = p_v.m_y;
-	q.m_x = p_v.m_x;
-	q.m_w = p_w;
-	return q;
-}
-
 // FUNCTION: LEGORACERS2 0x479ac0
 void cShootingStars::RenderDirectly(int p_unused)
 {
