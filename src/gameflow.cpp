@@ -1181,17 +1181,17 @@ void cSecondaryManager::ChooseCars()
 int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_models)
 {
 	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
-	sGfRace* race = ((sGfRace*) gpRaceData);
-	int base = g_unk0x53ee48[race->m_unk0x0c];
-	int count = g_unk0x53ee34[race->m_unk0x0c];
+	int base = g_unk0x53ee48[((sGfRace*) gpRaceData)->m_unk0x0c];
+	int count = g_unk0x53ee34[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int i;
-	for (i = 0; i < race->m_unk0x18; i++) {
+	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 2) {
+			sCharacterInfo* pc = &p_characters[i];
 			int* pm = &p_models[i];
 			int index;
-			switch (race->m_unk0x0c) {
+			switch (((sGfRace*) gpRaceData)->m_unk0x0c) {
 			case 2:
-				if (race->m_unk0x08 == 6 && race->m_unk0x10 == 5) {
+				if (((sGfRace*) gpRaceData)->m_unk0x08 == 6 && ((sGfRace*) gpRaceData)->m_unk0x10 == 5) {
 					index = 0x1f;
 				}
 				else {
@@ -1199,7 +1199,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			case 4:
-				if (race->m_unk0x08 == 6 && race->m_unk0x10 == 5) {
+				if (((sGfRace*) gpRaceData)->m_unk0x08 == 6 && ((sGfRace*) gpRaceData)->m_unk0x10 == 5) {
 					index = 0x35;
 				}
 				else {
@@ -1207,8 +1207,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			default:
-				if (race->m_unk0x08 == 6) {
-					switch (race->m_unk0x10) {
+				if (((sGfRace*) gpRaceData)->m_unk0x08 == 6) {
+					switch (((sGfRace*) gpRaceData)->m_unk0x10) {
 					default:
 						index = 8;
 						break;
@@ -1233,24 +1233,23 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				break;
 			}
 
-			characters->GetCharacterInfo(g_unk0x543734[index].m_name, p_characters[i]);
+			characters->GetCharacterInfo(g_unk0x543734[index].m_name, *pc);
 			int model = g_unk0x543734[index].m_model;
 			*pm = model;
 			if (model == -2) {
 				*pm = i % count + base;
 			}
 		}
-		race = ((sGfRace*) gpRaceData);
 	}
 
-	if (race->m_unk0x0c != 3 || !(m_unk0x17c->m_active & 0x200)) {
+	if (((sGfRace*) gpRaceData)->m_unk0x0c != 3 || !(m_unk0x17c->m_active & 0x200)) {
 		return 0;
 	}
 
 	sCharacterInfo color;
 	color.m_headID = 0;
 	color.m_faceID = 0;
-	color.m_torsoID = color.m_legsID = 0;
+	color.m_legsID = color.m_torsoID = 0;
 	characters->GetCharacterInfo(g_unk0x543734[5].m_name, color);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1) {
