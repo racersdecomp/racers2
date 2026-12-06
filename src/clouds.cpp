@@ -97,14 +97,18 @@ void cClouds::InitialiseObject()
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
 			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
 			Vector vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
-			cloud->m_halfWidth = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w);
+			// IMUL-OPERAND-ORDER: halfWidth (a float rounding point, +1 temp before the halfHeight draw) and the
+			// late flags / tex locals (+ user ids) set the generator imul operand order of the five draws.
+			float halfWidth = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w);
+			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
 				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, GetRandomWrapper()));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
-			cloud->m_mesh.m_flags = m_desc.m_unk0x170 ? 6 : 2;
+			int flags = m_desc.m_unk0x170 ? 6 : 2;
+			cloud->m_mesh.m_flags = flags;
 			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
 			// second use of a pointer local.
 			sCloudVertex* verts = cloud->m_mesh.m_verts;
@@ -112,7 +116,8 @@ void cClouds::InitialiseObject()
 			verts[1].m_color = 0xffffffff;
 			verts[2].m_color = 0xffffffff;
 			verts[3].m_color = 0xffffffff;
-			cloud->m_mesh.m_texture = (i & 1) ? m_tex0 : m_tex1;
+			int tex = (i & 1) ? m_tex0 : m_tex1;
+			cloud->m_mesh.m_texture = tex;
 			verts[0].m_uv[0].m_x = 0.0f;
 			verts[1].m_uv[0].m_x = 1.0f;
 			verts[2].m_uv[0].m_x = 0.0f;
