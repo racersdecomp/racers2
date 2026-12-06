@@ -597,7 +597,6 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	int clickLeft;
 	int clickRight;
 	if (active != 0) {
-		int step = 0;
 		int sel;
 		if (m_depth == 0) {
 			sel = -1;
@@ -605,6 +604,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			sel = Selected(m_depth);
 		}
 		int cur = sel;
+		int step = 0;
 		if ((rect.EdgeAxesBits & 8) != 0) {
 			step = 1;
 		} else if ((rect.EdgeAxesBits & 4) != 0) {
@@ -612,11 +612,9 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		}
 		clickLeft = 0;
 		clickRight = 0;
-		int move;
 		// The original reads the cursor here without a null check.
 		if (mouse->m_enabled == 0) {
 			mouse = 0;
-			move = step;
 		} else {
 			if ((mouse->m_pressed & 1) != 0) {
 				clickLeft = 1;
@@ -635,23 +633,19 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			bool mouseMoved = FUN_inline_AbsBits(m_unk0x220.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x220.m_y - pos[1]) > 0.0001f;
 			if (mouseMoved) {
 				if (m_unk0x228 != -1) {
-					move = m_unk0x228 - sel;
-				} else {
-					move = step;
+					step = m_unk0x228 - sel;
 				}
 				m_unk0x220.m_x = pos[0];
 				m_unk0x220.m_y = pos[1];
-			} else {
-				move = step;
 			}
 			if (clickLeft != 0 && m_unk0x228 != -1) {
-				move = m_unk0x228 - sel;
+				step = m_unk0x228 - sel;
 			}
 		}
 		int moved = 0;
-		if (move != 0) {
+		if (step != 0) {
 			do {
-				cur += move;
+				cur += step;
 				if (cur < 0) {
 					cur = 5;
 				} else if (cur > 5) {
