@@ -756,9 +756,9 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	if (g_unk0x6e4634 != 0) {
 		*(int*) &m_min = *(int*) &p_min;
 		*(int*) &m_max = *(int*) &p_max;
-		m_unk0x08 = 0;
 		UpdateRange();
-		return ((volatile cJoystickAxis*) this)->m_unk0x08;
+		*(float*) &m_unk0x08 = 0.0f; // match-only: same bytes as `= 0`, but the int read below is not forwarded
+		return m_unk0x08;
 	}
 
 	volatile cJoystickAxis* self = this;
