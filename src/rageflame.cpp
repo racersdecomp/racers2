@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "rageflame.h"
+#include "mathmacros.h"
 #include "engineconsts.h"
 
 #include "flare.h"
@@ -61,8 +62,6 @@ const float sRageFlameTrail::IntensityScalar1 = 0.05f;
 // GLOBAL: LEGORACERS2 0x532f3c
 const float sRageFlameTrail::IntensityScalar2 = 0.2f;
 
-#define FLAME_MIN(x, y) ((x) < (y) ? (x) : (y))
-#define FLAME_MAX(x, y) ((x) > (y) ? (x) : (y))
 
 // A colour value of the material description, built as a temporary and copied as one block.
 struct sFlameColour : public sMaterialColourValue {
@@ -316,8 +315,8 @@ void cEffectFlameTrails::RenderDirectly(int p_a)
 			// Both arms start with 1.0f: the original loads it once before the branch.
 			float fade = (point->m_life < cEffectFlameTrails::m_TerminalFade) ? (1.0f / cEffectFlameTrails::m_TerminalFade) * point->m_life : 1.0f;
 
-			float alphaF = fade * FLAME_MIN(FLAME_MIN(a, b), 1.0f);
-			float height = FLAME_MIN(FLAME_MIN(a, FLAME_MAX(b, 0.5f)), 1.0f) * size;
+			float alphaF = fade * FMIN(FMIN(a, b), 1.0f);
+			float height = FMIN(FMIN(a, FMAX(b, 0.5f)), 1.0f) * size;
 			sColorBGRA colour;
 			*(unsigned int*) &colour = 0xffffffff;
 			unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(alphaF * 255.0f));

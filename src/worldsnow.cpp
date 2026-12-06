@@ -2,6 +2,7 @@
 #include "maths.h"
 
 #include "worldsnow.h"
+#include "mathmacros.h"
 
 #include "memmanager.h"
 #include "model.h"
@@ -335,12 +336,12 @@ int cWorldSnow::Update()
 			cRandom* r;		// one declaration for both arms (sibling twins merged; res5, ilsolve E1)
 			if (m_mode == 1) {
 				r = GetRandomWrapper();
-				// match-only DOUBLE-PAREN: likely FLOAT(x) ((float) (x)) on the random values (pe2: the call result needs 2 kept layers)
-				m_gust = sVec3C((((float) (FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((float) (r->m_float1.rand())) - 0.5f) * 0.2f);
+				// match-only DOUBLE-PAREN: macro guess (FCAST on the random values; pe2: call result needs 2 kept layers)
+				m_gust = sVec3C((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.15f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
 			}
 			else {
 				r = GetRandomWrapper();
-				m_gust = sVec3C((((float) (FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((float) (r->m_float1.rand())) - 0.5f) * 0.2f);
+				m_gust = sVec3C((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.1f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;
