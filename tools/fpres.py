@@ -12,6 +12,8 @@ usage:
 Output, per round, one line per candidate in the order tried:
   sym#id(name)  weight  benefit  key  -> STACK | MEM   [conflict A xN] [conflict B xN]
 plus `store-made` (pseudo-op 0x164, a piece boundary store) and `exit-store -> fst` events in sequence.
+`  benefit-check NAME benefit N -> kept | DROPPED` (xp1): every candidate / split piece passing FUN_1076504d; a piece
+with benefit < 1 is DROPPED there (stays in memory and is never tried, so fpforce cannot flip it).
 Reading it: a candidate tried AFTER the one it conflicts with loses; equal weights are ordered by the tie key
 (printed), so the lever is whatever changes the weights (number of defs + uses, loop depth) or the key.
 Rule X57 NEST-ORDER (x87s1, notes/matching_rules.md): the key is highest for the candidate whose LAST definition comes
@@ -39,6 +41,7 @@ BP_CONF_A = 0x1076665f
 BP_CONF_B = 0x10778aeb
 BP_FST = 0x10765489       # exit store -> fst
 BP_STORE = 0x10726309     # pseudo-op 0x164 created (piece boundary)
+BP_DROP = 0x10765068      # FUN_1076504d loop head, ebx = candidate: benefit (+0x3c) < 1 -> dropped, never tried (xp1)
 
 
 def main():
@@ -47,6 +50,10 @@ def main():
     ap.add_argument('--fn', required=True)
     ap.add_argument('--raw', action='store_true')
     ap.add_argument('--cl', default='')
+    ap.add_argument('--bpline', action='append', default=[], help='extra raw logger line (tiepredict_dbg.c syntax, e.g. a w= poke on the X16 comparator 1070f6ae)')
+    ap.add_argument('--keep-piece', action='append', default=[], metavar='HIT',
+                    help='FORCE: at benefit-check hit HIT (printed) set the benefit to 1 so the piece is tried (xp1); '
+                         'the forced u.asm is in the printed directory')
     a = ap.parse_args()
     unit = os.path.abspath(a.unit)
     filt = tp.fn_filter(unit, a.fn)
@@ -58,10 +65,13 @@ def main():
     cand = 'ebp+0:20'
     for k in (0, 4, 8, 0x10, 0x14):
         cand += ' [ebp+%#x]+0:10 [[ebp+%#x]+0x18]+0:6' % (k, k)
+    dcand = cand.replace('ebp', 'ebx')
     open(bp, 'w').write(
         '%x [ecx+0x18]+0:24\n' % tp.FN_START +
         '%x %s\n' % (BP_TRY, cand) +
-        '%x\n%x\n%x\n%x\n%x\n' % (BP_RES, BP_CONF_A, BP_CONF_B, BP_FST, BP_STORE))
+        '%x\n%x\n%x\n%x\n%x\n' % (BP_RES, BP_CONF_A, BP_CONF_B, BP_FST, BP_STORE) +
+        '%x %s%s\n' % (BP_DROP, dcand, ''.join(' w=ebx+0x3c=1@%s' % h for h in a.keep_piece)) +
+        ''.join(l + '\n' for l in a.bpline))
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
@@ -131,6 +141,20 @@ def main():
                 nm or '?', w, ben if ben < 1 << 31 else ben - (1 << 32), key, 'STACK' if res & 0xff else 'MEM',
                 '  conflict A x%d' % ca if ca else '', '  conflict B x%d' % cb if cb else '', hint))
             pend = None
+        elif addr == BP_DROP:
+            rec = ds[0] if ds else []
+            names = [(ds[i], tp.dstr(ds[i + 1])) for i in range(1, len(ds) - 1, 2)]
+            nm = ''
+            for sym, name in names:
+                if name and all(32 < ord(c) < 127 for c in name) and len(sym) > 7:
+                    nm = 'sym#%x(%s)' % (sym[7], name)
+                    break
+            if not nm and names and len(names[0][0]) > 9:
+                nm = 'sym#%x+%x' % (names[0][0][7], names[0][0][9])
+            ben = rec[15] if len(rec) > 15 else 0
+            ben = ben - (1 << 32) if ben >= 1 << 31 else ben
+            print('  benefit-check %-24s weight %-4d benefit %-4d -> %s  (hit %s)' % (
+                nm or '?', rec[3] if len(rec) > 3 else 0, ben, 'kept' if ben >= 1 else 'DROPPED', head[2]))
         elif addr == BP_FST:
             print('    exit-store -> fst')
         elif addr == BP_STORE:
