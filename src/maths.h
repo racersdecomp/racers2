@@ -103,7 +103,9 @@ public:
 	float m_z; // 0x08
 };
 
-// The original probably had an Vector(x, y, z) constructor; a function keeps Vector an aggregate.
+// match-only (hdv1): a by-value return builds a stack temporary and copies it, where Vector(x, y, z) constructs in place.
+// Replacing all 144 uses by Vector(..) lost 0x4d7eb0 (100 -> 59: the original copies a zeroed stack temp into the
+// member) and 3 more; the original habit behind the temp is still open (a helper returning a Vector by value).
 inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 {
 	Vector v;
