@@ -81,16 +81,9 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 
 // A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
-struct sTerrainQuatC : public Quaternion {
-	sTerrainQuatC(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), sTerrainQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
+	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
 {
 }
 

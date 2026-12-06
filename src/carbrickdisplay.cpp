@@ -20,13 +20,6 @@ static const float c_carBrickPi = 3.1415927f;
 extern sFileName g_wheelModels[]; // legocar.cpp
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
-struct sCbdQuat : public Quaternion {
-	sCbdQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // Sets bits in a flags word through its address.
 inline void FUN_inline_CbdOrFlags(unsigned int* p_flags, unsigned int p_bits)
@@ -54,7 +47,7 @@ void cCarDisplay::Initialise()
 	}
 
 	sCbdWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), sCbdQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
+		sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
 		for (int corner = 0; corner < 4; corner++) {

@@ -119,8 +119,11 @@ inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
 struct Quaternion : public Vector {
-	// match-only: stands in for PS2 Quaternion::Quaternion(const Vector&, float); declaring real
-	// constructors on Quaternion (plus the default one they force) moved 17 functions/vtables off 100%.
+	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
+	// forced by it (hdr17: ~100 default-constructed Quaternions). FUN_inline_Set is the old
+	// match-only stand-in (w first); the ctor is the author form (base copy, then w).
+	Quaternion() {}
+	Quaternion(const Vector& p_v, float p_w) : Vector(p_v), m_w(p_w) {}
 	void FUN_inline_Set(const Vector& p_v, float p_w)
 	{
 		m_w = p_w;

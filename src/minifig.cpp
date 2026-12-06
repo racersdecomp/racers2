@@ -1183,24 +1183,15 @@ struct sShMat {
 };
 
 // A colour value of the shield material, built as a temporary and copied as one block.
-struct sShColour : public sMaterialColourValue {
-	sShColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4512a0
 void cLegoMiniFig::InitialiseShield()
 {
 	sMaterialInfo desc;
-	desc.m_diffuse = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
-	desc.m_emissive = sShColour(1.0f, 1.0f, 1.0f, 1.0f);
-	desc.m_ambient = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
-	desc.m_specular = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
+	desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_power = 0.0f;
 	desc.m_unk0x44 = 0.5f;
 	desc.m_unk0x48 = 1;

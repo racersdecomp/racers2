@@ -1250,13 +1250,6 @@ void cScrollingMenu::InitIconOverlays()
 // The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
 // to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
 
-struct sMenuDQuat : public Quaternion {
-	sMenuDQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 struct sMenuDPlacement : public sPlacementDesc {
 	sMenuDPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
@@ -1298,7 +1291,7 @@ struct sMenuDDesc {
 void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
-		sMenuDPlacement placement(Vector(0.0f, 0.0f, 0.0f), sMenuDQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sMenuDPlacement placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
 		sMenuDHead head(0xe, String24(g_unk0x553888), String24("NoName"));
 		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 

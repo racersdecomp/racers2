@@ -33,15 +33,6 @@ public:
 };
 
 // A colour value of the material description, built as a temporary and copied as one block.
-struct sStarColour : public sMaterialColourValue {
-	sStarColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
 
@@ -70,10 +61,10 @@ void cShootingStars::InitialiseObject()
 
 	m_stars = new sShootingStar[m_params.m_count];
 
-	material.m_diffuse = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	m_material = g_renderer->LoadMaterial(&material, 1);
