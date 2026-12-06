@@ -452,10 +452,7 @@ void cBonusGameManager::DropAllPickups()
 			cBonusPickup* pickup = *pickups;
 			if (pickup->m_unk0x180 == 2) {
 				Vector spawn = *m_unk0xe0->VTable0x54();
-				Vector up;
-				up.m_x = 0.0f;
-				up.m_y = 1.0f;
-				up.m_z = 0.0f;
+				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
 				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);

@@ -80,7 +80,6 @@ Vector* cEffectWind::GetGust(float p_scale)
 	v.m_y = (ry + ry) - scale;
 	float rz = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_z = (rz + rz) - scale;
-	Vector* out = &m_offset;
-	*out = v;
-	return out;
+	m_offset = v;
+	return &m_offset;
 }
