@@ -102,14 +102,6 @@ void cSplineSkeleton::FUN_004d65a0()
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
 // The identity rotation (inline constructor); the caller then aims it with CreateLineOfSightOri.
-struct sQuatLook : public Quaternion {
-	sQuatLook()
-	{
-		*(Vector*) this = Vector(0.0f, 0.0f, 0.0f);
-		m_w = 1.0f;
-	}
-};
-
 // p_out = p_in * p_s (the scale stays on the FPU stack).
 inline void FUN_inline_SkelScale(Vector& p_out, const Vector& p_in, float p_s)
 {
@@ -166,7 +158,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	Vector tangent;
 	m_spline->GetDirection(&tangent, segment, fraction);
 
-	sQuatLook rot;
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector origin(0.0f, 0.0f, 0.0f);
 	rot.CreateLineOfSightOri(tangent, origin, up, 0);
 
