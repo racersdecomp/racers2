@@ -11,23 +11,30 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, DOUBLE_PI at 0x571c68).
 
+// Member inline for squared length in z,y,x order (rule X62/X63: keeps fst [d.m_z] and late pieces).
+struct sShakerVec : Vector {
+	float LengthSqZyx() const { return (m_z * m_z + m_y * m_y) + m_x * m_x; }
+};
+
 // FUNCTION: LEGORACERS2 0x46fb50
 void cEffectCameraShaker::Update(float p_time)
 {
 	int i;
 
 	// Age the entries and drop the expired ones.
-	for (i = 0; i < m_count; i++) {
-		m_items[i].m_unk0x14 -= p_time;
-		if (m_items[i].m_unk0x14 < 0.0f) {
+	sUnk0x684Item* item = m_items;
+	for (i = 0; i < m_count; i++, item++) {
+		item->m_unk0x14 -= p_time;
+		if (item->m_unk0x14 < 0.0f) {
 			FUN_004700b0(i);
+			item--;
 			i--;
 		}
 	}
 
 	// Scale and accelerate the velocities.
 	for (i = 0; i < m_count; i++) {
-		sUnk0x684Item* item = &m_items[i];
+		item = &m_items[i];
 		switch (item->m_kind) {
 		case 2:
 		case 4:
@@ -67,19 +74,16 @@ void cEffectCameraShaker::Update(float p_time)
 					if (item->m_kind >= 3 && item->m_kind <= 4) {
 						Vector d = item->m_pos;
 						Vector* pos = car->m_unk0x58.VTable0x14();
-						d.m_x = d.m_x - pos->m_x;
-						d.m_y = d.m_y - pos->m_y;
-						d.m_z = d.m_z - pos->m_z;
-						float dist = sqrt(d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z);
-						float radius = item->m_unk0x18;
-						if (!(dist < radius)) {
+						d -= *pos;
+						float dist = ((const sShakerVec&) d).LengthSqZyx();
+						dist = (float) sqrt(dist);
+						if (!(dist < item->m_unk0x18)) {
 							continue;
 						}
 
 						float f = (item->m_unk0x18 - dist) / item->m_unk0x18;
-						float s = item->m_unk0x20;
 						push = item->m_vel;
-						push *= s;
+						push *= item->m_unk0x20;
 						push *= f;
 					}
 					else {
@@ -88,9 +92,7 @@ void cEffectCameraShaker::Update(float p_time)
 						push *= s;
 					}
 
-					sum.m_x = push.m_x + sum.m_x;
-					sum.m_y = push.m_y + sum.m_y;
-					sum.m_z = push.m_z + sum.m_z;
+					sum += push;
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
@@ -102,7 +104,7 @@ void cEffectCameraShaker::Update(float p_time)
 									cUnk0x684Rumble* rumble = kart->m_unk0x1f0;
 									float life = item->m_unk0x10;
 									if (rumble) {
-										float mag = sqrt(push.m_x * push.m_x + push.m_y * push.m_y + push.m_z * push.m_z);
+										float mag = (float) sqrt(((const sShakerVec&) push).LengthSqZyx());
 										if (mag >= 0.05f) {
 											float t = (mag - 0.05f) * 1.0526316f;
 											if (t < 0.3f) {
@@ -112,7 +114,7 @@ void cEffectCameraShaker::Update(float p_time)
 												t = 1.0f;
 											}
 
-											rumble->VTable0x40(80.0f - t * 40.0f, t, life);
+											rumble->VTable0x40((80.0f - (t * 40.0f)), t, life);
 										}
 									}
 								}
