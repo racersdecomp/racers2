@@ -210,7 +210,8 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_end;
-					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					// match-only DOUBLE-PAREN: likely a parenthesizing macro around the star-drop sum
+					p.m_y = (((FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)))) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
