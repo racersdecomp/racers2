@@ -100,18 +100,8 @@ cHUD::~cHUD()
 const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 
 // The description of the HUD's 3D arrow, built from temporaries like legobrick.cpp's sBrickDescHead.
-// The placement temporary: its last field is stored as an integer zero in the original (the cached zero
-// register, not an immediate), as in car.cpp's sCarPlacementDesc. match-only (notes/match_only_inventory.md)
-struct sHudPlacementC : public sPlacementDesc {
-	sHudPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		*(int*) &m_unk0x24 = p_c;
-	}
-};
+// The placement temporary is an sPlacementDesc (PS2 sInitAtomPhysics): its int SurfaceIndex is why the last
+// field is stored from the cached zero register, not as an immediate.
 
 
 // SIZE 0x38
@@ -223,7 +213,7 @@ void cHUD::InitialiseObject()
 		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
-			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+			sHudArrowBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);

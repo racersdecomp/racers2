@@ -13,12 +13,9 @@ struct sSurface;
 // Description passed to the constructor of cMobilePhysics (0x4a6070).
 // SIZE 0x38
 struct sUnk0x535398Desc {
-	sUnk0x535398Desc() {}
 	sUnk0x535398Desc(const sPlacementDesc& p_placement, float p_a, const Vector& p_b)
+		: m_placement(p_placement), m_unk0x28(p_a), m_unk0x2c(p_b)
 	{
-		m_placement = p_placement;
-		m_unk0x28 = p_a;
-		m_unk0x2c = p_b;
 	}
 
 	sPlacementDesc m_placement; // 0x00

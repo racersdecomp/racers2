@@ -62,8 +62,8 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
 sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 1.0f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x576218
@@ -754,8 +754,8 @@ void cWeaponSlizer::FreeSounds()
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
 sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x48d590

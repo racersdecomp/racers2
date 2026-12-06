@@ -27,16 +27,6 @@ struct sDescQuat : public Quaternion {
 	}
 };
 
-struct sDescPlacement : public sPlacementDesc {
-	sDescPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // The placement part of a mobile description (sObjectDesc 0x34 - 0x6c): placement, a float at 0x5c and
 // the scale vector at 0x60.

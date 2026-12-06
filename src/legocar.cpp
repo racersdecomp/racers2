@@ -235,7 +235,7 @@ void cLegoCar::InitialiseObject()
 	int created = 0;
 	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sLcWheelBody(sPlacementDescC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
+		sLcWheelBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 Vector(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
@@ -980,15 +980,13 @@ int cLegoCar::VTable0x20()
 // The description of a "cLegoCar" is built by 0x443360 in five function-local statics, each with an (empty)
 // destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
+// The placement static is a PS2 sInitAtomPhysics (sPlacementDesc, stubs.h) built by its own constructor.
+// original: PC atexit stub in 0x443690 - 0x4436d0 for it; PS2 type has no dtor (the derived type only adds one).
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
+	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
+		: sPlacementDesc(p_pos, p_rot, p_coF, p_coR, p_surfaceIndex)
 	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		*(int*) &m_unk0x24 = p_c;
 	}
 	~sLcCarPlacement() {}
 };

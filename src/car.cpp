@@ -33,16 +33,6 @@ struct sCarWheelPlacement {
 // The placement temporary of the wheel description. Its last field is stored as an INTEGER zero in the
 // original (the cached zero register, not an immediate), so the constructor takes an int and writes it
 // through a cast (sPlacementDesc::m_unk0x24 is declared float). match-only (notes/match_only_inventory.md)
-struct sCarPlacementDesc : public sPlacementDesc {
-	sCarPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		*(int*) &m_unk0x24 = p_c;
-	}
-};
 
 // Flags of a mobile object description (description + 0xec).
 struct sCarWheelFlags {
@@ -109,7 +99,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	Vector offsets[4] = {Vector(0.7f, -0.28f, 1.07f), Vector(-0.7f, -0.28f, 1.07f), Vector(0.7f, -0.28f, -1.07f), Vector(-0.7f, -0.28f, -1.07f)};
 	for (unsigned int i = 0; i < 4; i++) {
 		sCarWheelPlacement place(
-			sCarPlacementDesc(Vector(2.0f, 1.5f, 11.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
+			sPlacementDesc(Vector(2.0f, 1.5f, 11.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
 			Vector(1.0f, 1.0f, 1.0f)
 		);
 		place.m_placement.m_pos = offsets[i];

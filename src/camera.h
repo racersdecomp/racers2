@@ -54,16 +54,6 @@ struct sQuatC : public Quaternion {
 	}
 };
 
-struct sPlacementDescC : public sPlacementDesc {
-	sPlacementDescC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // Viewport rectangle (x, y, width, height); the camera initialises it to -1.
 // SIZE 0x10

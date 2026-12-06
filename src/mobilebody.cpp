@@ -178,7 +178,7 @@ void cUnk0x54::SetRot(const Quaternion* p_rot)
 sSurface* cUnk0x54::GetSurfaceProps()
 {
 	cSurfaceManagerBase* manager = g_surfaceManager;
-	return manager->GetpSurface(*(int*) &m_unk0x58);
+	return manager->GetpSurface(m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460

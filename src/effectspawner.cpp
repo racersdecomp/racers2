@@ -23,16 +23,6 @@
 // the model file name are each built on the stack and copied in.
 
 
-struct sFxPlacementC : public sPlacementDesc {
-	sFxPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // SIZE 0x34
 struct sFxDescHead {
@@ -208,7 +198,7 @@ void cExplosionManager::Initialise()
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
 		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
-			sFxDescBody(sFxPlacementC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
+			sFxDescBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
 

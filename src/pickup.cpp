@@ -13,14 +13,14 @@ const float g_unk0x533498 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x572fc0
 sWeaponDescInit g_unk0x572fc0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\models\\pickups\\pickup.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x5730b0
 sWeaponDescInit g_unk0x5730b0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x4813c0

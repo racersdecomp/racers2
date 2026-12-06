@@ -17,8 +17,8 @@ char g_unk0x542298[] = "cBergAIObject";
 // GLOBAL: LEGORACERS2 0x56cdb8
 sBodyDescInit BergInitSkel = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, String24("BIG BERG RACER"), String24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-			0.8f, 0.1f, 0.0f), 1000.0f, Vector(0.005f, 0.005f, 0.005f)),
+		sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			0.8f, 0.1f, 0), 1000.0f, Vector(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
 	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
 	sDescFileName("game data\\animation\\theberg\\theberg.skn"));
