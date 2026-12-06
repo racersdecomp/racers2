@@ -5,3 +5,4 @@
 0x4bbb10	100.00	Q6 pointer-store device removed; plain member stores (88.24)	device crack (user 2026-12-06): true source first
 0x4bbb70	99.31	copy local d + inline_depth(0) pragma around FUN_inline_GateDistSq removed (93.36)	device crack (user 2026-12-06): true source first
 0x4bc860	100.00	direct VTable0x14 casts replaced by the shared FUN_inline_GetPos (94.16)	device crack (user 2026-12-06): true source first
+0x4c3540	93.87	FontMemSet twin, scan wrappers, image reference, bpp accessor/flags helper, merged size variable removed (72.21)	device crack (user 2026-12-06): true source first
