@@ -187,7 +187,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		float d = (rel.m_z * ax->m_z + rel.m_x * ax->m_x) + rel.m_y * ax->m_y;
 		dist[i] = d;
 		float a = FUN_inline_AbsBits(d);
-		pen[i] = (radius + half[i]) - a;
+		pen[i] = radius + half[i] - a;
 		if (pen[i] < 0.0f) {
 			return 0;
 		}
