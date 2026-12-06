@@ -133,7 +133,10 @@ def start(tag, st, prompt_file, resume):
         cmd += ["--resume", st["session"]] if resume else ["--session-id", st["session"]]
         stdin = open(prompt_file, "rb")
     log = open(path(tag, "jsonl"), "a", encoding="utf-8")
-    flags = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
+    # NEW_PROCESS_GROUP | CREATE_NO_WINDOW: the worker gets a hidden console that its shell children inherit.
+    # DETACHED_PROCESS (no console at all) made every child powershell open its own Windows Terminal window,
+    # which stayed on the desktop as a launch-error tab (agy/Neon workers, 2026-12-06).
+    flags = 0x00000200 | 0x08000000
     p = subprocess.Popen(cmd, stdin=stdin, stdout=log, stderr=subprocess.STDOUT,
                          cwd=st["cwd"], creationflags=flags, shell=False)
     st["pid"] = p.pid
