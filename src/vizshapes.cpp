@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "vizshapes.h"
+#include "bgra.h"
 #include "engineconsts.h"
 #include "maths.h"
 
@@ -397,14 +398,14 @@ void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
 }
 
 // FUNCTION: LEGORACERS2 0x5028f0
-void vzVertexPack::Build(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
+void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
 	if (FUN_inline_Buffer()->FUN_004e9770(p_a, m_count, 1, 0) == 1) {
-		sVizColour colour;
-		colour.m_b2 = p_colour.m_b0;
-		colour.m_b1 = p_colour.m_b1;
-		colour.m_b0 = p_colour.m_b2;
-		colour.m_b3 = p_colour.m_b3;
+		cBGRA colour;
+		colour.m_red = p_colour.m_r;
+		colour.m_green = p_colour.m_g;
+		colour.m_blue = p_colour.m_b;
+		colour.m_alpha = p_colour.m_a;
 		char* data = (char*) m_data;
 		FUN_inline_Buffer()->VTable0x4c(p_a);
 		for (int i = 0; i < m_count; i++) {

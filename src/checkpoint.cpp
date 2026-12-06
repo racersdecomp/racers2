@@ -566,7 +566,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 			colour.m_r = 0xff;
 			colour.m_g = 0xff;
 			colour.m_a = 0xff;
-			vizSetColour(&colour);
+			vizSetColour(colour);
 		}
 
 		for (int i = 1; i <= m_count; i++) {
