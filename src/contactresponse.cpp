@@ -61,11 +61,14 @@ static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p
 
 // The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
+// match-only DOUBLE-PAREN (uneven on purpose): each paren layer around a computed value is one scheduler
+// window entry (PAREN-KEEP); the second expansion in 0x4fc1f0 straddles its first window cut, so z's layers
+// land before the cut and y's after it. Measured with schedwhy --windows (dxc1): 88.48 -> 93.83.
 static inline void FUN_inline_CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
 {
-	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
+	p_out.m_z = ((((p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x))));
 	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	p_out.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
