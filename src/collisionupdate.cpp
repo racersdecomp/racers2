@@ -289,7 +289,9 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-						bodyA.m_unk0x10 = b->m_unk0x54 * bodyA.m_unk0x10;
+						// match-only DOUBLE-PAREN: likely a scale macro with a parenthesized factor, x *= (k) (dp1 98.04 -> 98.53;
+						// plain `*=` / `k * x` 98.04, two layers 96.58)
+						bodyA.m_unk0x10 *= (b->m_unk0x54);
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
 						a->Body0x3c((int) c, (int) &bodyA);
 					}
