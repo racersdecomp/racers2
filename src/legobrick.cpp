@@ -63,14 +63,6 @@ sBrickRing gDetachedBricksManager;
 // each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
 // (empty) destructor is registered with atexit.
-struct sBrickVec3C : public Vector {
-	sBrickVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 struct sBrickQuatC : public Quaternion {
 	sBrickQuatC(const Vector& p_v, float p_w)
@@ -181,7 +173,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(Vector(0.0f, 0.0f, 0.0f), sBrickQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, Vector(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags & 0x800000) == 0) {
@@ -577,13 +569,13 @@ void cLegoCarBrick::ShutDownObject()
 struct sBrickRotations2 {
 	sBrickRotations2()
 	{
-		*(Vector*) &m_q[0] = sVec3C(0.0f, 0.0f, 0.0f);
+		*(Vector*) &m_q[0] = Vector(0.0f, 0.0f, 0.0f);
 		m_q[0].m_w = 1.0f;
-		*(Vector*) &m_q[1] = sVec3C(0.0f, 0.70711f, 0.0f);
+		*(Vector*) &m_q[1] = Vector(0.0f, 0.70711f, 0.0f);
 		m_q[1].m_w = 0.70711f;
-		*(Vector*) &m_q[2] = sVec3C(0.0f, 1.0f, 0.0f);
+		*(Vector*) &m_q[2] = Vector(0.0f, 1.0f, 0.0f);
 		m_q[2].m_w = 0.0f;
-		*(Vector*) &m_q[3] = sVec3C(0.0f, 0.70711f, 0.0f);
+		*(Vector*) &m_q[3] = Vector(0.0f, 0.70711f, 0.0f);
 		m_q[3].m_w = -0.70711f;
 	}
 	~sBrickRotations2() {}
@@ -726,7 +718,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		offset.m_z = (BrickSin(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
-		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
+		*(Vector*) &spin = Vector(0.0f, BrickSin(half), 0.0f);
 		spin.m_w = BrickCos(half);
 		float px = pos.m_x;
 		float py = pos.m_y;
@@ -769,8 +761,8 @@ int cLegoCarBrick::VTable0x24()
 // FUNCTION: LEGORACERS2 0x43ffe0
 void cLegoCarBrick::FUN_0043ffe0()
 {
-	m_unk0x194 = sVec3C(0.0f, 0.0f, 0.0f);
-	m_unk0x1a0 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x1ac = 0;
 }
 

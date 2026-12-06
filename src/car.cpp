@@ -106,11 +106,11 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	}
 
 	// Wheel offsets in the car's frame.
-	Vector offsets[4] = {{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
+	Vector offsets[4] = {Vector(0.7f, -0.28f, 1.07f), Vector(-0.7f, -0.28f, 1.07f), Vector(0.7f, -0.28f, -1.07f), Vector(-0.7f, -0.28f, -1.07f)};
 	for (unsigned int i = 0; i < 4; i++) {
 		sCarWheelPlacement place(
-			sCarPlacementDesc(sVec3C(2.0f, 1.5f, 11.0f), sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
-			sVec3C(1.0f, 1.0f, 1.0f)
+			sCarPlacementDesc(Vector(2.0f, 1.5f, 11.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
+			Vector(1.0f, 1.0f, 1.0f)
 		);
 		place.m_placement.m_pos = offsets[i];
 		Matrix rot;
@@ -130,7 +130,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		d.m_unk0x128 = 2.5f;
 		d.m_unk0x12c = 0.02f;
 		d.m_unk0x130 = 1;
-		d.FUN_inline_SetAxes(sVec3C(0.0f, 1.0f, 0.0f), sVec3C(1.0f, 0.0f, 0.0f));
+		d.FUN_inline_SetAxes(Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
 			d.m_unk0xf0.m_x = 1.0f;
 			d.m_unk0xf0.m_y = 0.0f;
@@ -329,7 +329,7 @@ int cCar::DetachWheels()
 // FUNCTION: LEGORACERS2 0x4c80d0
 void cCar::VTable0x4c()
 {
-	sVec3Init zero(0, 0, 0);
+	Vector zero(0, 0, 0);
 	m_unk0xcc = zero;
 	m_unk0xc0 = zero;
 	m_unk0xb4 = zero;

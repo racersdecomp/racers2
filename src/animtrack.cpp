@@ -8,15 +8,6 @@
 // 0x4f6820 (jmp thunk) / 0x4f6830: dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4ea0),
 // from maths.h. Not annotated.
 
-// A vector built by an inline constructor (the original keeps the temporary's stores).
-struct sAnimVec3 : public Vector {
-	sAnimVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4f6840
 cAnimPlayer::cAnimPlayer(int p_numBones)
@@ -26,7 +17,7 @@ cAnimPlayer::cAnimPlayer(int p_numBones)
 	m_entry = 0;
 	m_speed = 0.0f;
 	m_pose.m_frame = 0.0f;
-	m_pose.m_unk0x10 = sAnimVec3(0.0f, 0.0f, 0.0f);
+	m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
 }
@@ -128,7 +119,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 					a++;
 					b++;
-					sAnimVec3 sum(0.0f, 0.0f, 0.0f);
+					Vector sum(0.0f, 0.0f, 0.0f);
 					float t = pos;
 					if (pos < end) {
 						do {

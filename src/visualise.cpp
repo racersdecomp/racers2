@@ -44,7 +44,7 @@ sIdentityTransform g_unk0x684400;
 sColour vizColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
-sVec3Init vizCameraPos(0.0f, 0.0f, 0.0f);
+Vector vizCameraPos(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6843e8
 int g_unk0x6843e8 = GetApp()->GetvizMaxIndices();
@@ -65,7 +65,7 @@ sIdentityTransform g_unk0x684440;
 sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x6843f0
-sVec3Init g_unk0x6843f0(0.0f, 0.0f, 0.0f);
+Vector g_unk0x6843f0(0.0f, 0.0f, 0.0f);
 
 // The outline / culling switches and their defaults are four separate ints (PS2 symbol names).
 // GLOBAL: LEGORACERS2 0x6844c8

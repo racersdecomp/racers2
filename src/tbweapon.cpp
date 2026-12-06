@@ -114,9 +114,9 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
-		m_quat = sTBQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-		m_angle = sVec3C(0.0f, 0.0f, 0.0f);
-		m_angleSpeed = sVec3C(0.0f, 0.05f, 0.025f);
+		m_quat = sTBQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_angle = Vector(0.0f, 0.0f, 0.0f);
+		m_angleSpeed = Vector(0.0f, 0.05f, 0.025f);
 
 		m_tex1 = g_renderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
 		m_tex2 = g_renderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);

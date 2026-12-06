@@ -62,15 +62,15 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
 sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x576218
 float g_unk0x576218 = 1.0f / g_unk0x533bb0;
 
 // GLOBAL: LEGORACERS2 0x576360
-sVec3C SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
+Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
 
 // An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
 // .bss: built by a function call rather than a constant, D15).
@@ -495,10 +495,10 @@ void cWeaponSlizer::Render()
 int cWeaponSlizer::VTable0x24()
 {
 	if (m_unk0x184 == 4) {
-		m_unk0x108 = sVec3C(0.0f, 0.0f, 0.0f);
-		m_unk0xcc = sVec3C(0.0f, 0.0f, 0.0f);
-		m_unk0xb4 = sVec3C(0.0f, 0.0f, 0.0f);
-		m_unk0xfc = sVec3C(0.0f, 0.0f, 0.0f);
+		m_unk0x108 = Vector(0.0f, 0.0f, 0.0f);
+		m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
+		m_unk0xb4 = Vector(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = Vector(0.0f, 0.0f, 0.0f);
 		sContact contact;
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
@@ -754,8 +754,8 @@ void cWeaponSlizer::FreeSounds()
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
 sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
@@ -788,8 +788,8 @@ void cWeaponSensor::InitialiseObject()
 		m_flags |= 4;
 	}
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
-	sVec3C up(0.0f, -1.0f, 0.0f);
-	sVec3C zero(0.0f, 0.0f, 0.0f);
+	Vector up(0.0f, -1.0f, 0.0f);
+	Vector zero(0.0f, 0.0f, 0.0f);
 	((cCollisionObject*) m_unk0x08)->SetupAsRay(&zero, &up, g_unk0x533bd0);
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
@@ -841,7 +841,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 // FUNCTION: LEGORACERS2 0x48d830
 void cWeaponSensor::FUN_0048d830()
 {
-	m_unk0x184 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x184 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x190 = 3.4028235e38f;
 	m_unk0x180 = 0;
 }
@@ -884,7 +884,7 @@ static inline void FUN_inline_DiskAddScaled(Vector& p_d, const Vector& p_v, floa
 // FUNCTION: LEGORACERS2 0x48d8d0
 void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel)
 {
-	sVec3C up(0.0f, 1.0f, 0.0f);
+	Vector up(0.0f, 1.0f, 0.0f);
 	Vector side;
 	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();

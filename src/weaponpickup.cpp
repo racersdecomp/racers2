@@ -47,8 +47,8 @@ extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
 sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, String24("PowerupBrick"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x489220
@@ -253,14 +253,6 @@ public:
 	virtual void VTable0x24(const void* p_rot);
 };
 
-struct sPickupVec3 : public Vector {
-	sPickupVec3(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
@@ -272,7 +264,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	m_unk0xc4 = p_dt;
 	pos.m_y = (float) sin(t * 3.0f) * 0.2f + pos.m_y;
 	Quaternion rot;
-	(Vector&) rot = sPickupVec3(0.0f, (float) cos(p_dt), 0.0f);
+	(Vector&) rot = Vector(0.0f, (float) cos(p_dt), 0.0f);
 	rot.m_w = (float) sin(p_dt);
 	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);

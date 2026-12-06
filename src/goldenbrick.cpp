@@ -116,15 +116,15 @@ void cGoldenBrick::InitialiseObject()
 			}
 			m_counter = 0;
 			{
-				Vector axis = {0.0f, 1.0f, 0.0f};
+				Vector axis(0.0f, 1.0f, 0.0f);
 				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / m_NumShards));
 			}
 			{
-				Vector axis = {0.0f, -1.0f, 0.0f};
+				Vector axis(0.0f, -1.0f, 0.0f);
 				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
-				Vector axis = {1.0f, 0.0f, 0.0f};
+				Vector axis(1.0f, 0.0f, 0.0f);
 				CalculateRotationQuat(m_tilt, axis, g_unk0x56cc00);
 			}
 		}
@@ -305,7 +305,7 @@ void cGoldenBrick::Render()
 			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
 			Vector base = *body->GetPos();
 			base.m_y = c_unk0x530ecc + base.m_y;
-			sVec3C offset(0.0f, 0.0f, c_unk0x530ec8);
+			Vector offset(0.0f, 0.0f, c_unk0x530ec8);
 
 			Matrix matrix;
 			matrix.FUN_004a4d30(&m_rot);

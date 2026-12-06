@@ -21,15 +21,6 @@ static const float c_gvTau = c_pi * 2.0f;
 // g_unk0x6e4e20 and g_unk0x6e4e58nx are read by 0x4b57fe, 0x4d0c94 and 0x4f26b0 (a default offset
 // and the up vector?). g_unk0x6e4e30 is not referenced by any code.
 
-// Vector with a constructor, so that the globals get dynamic initialisers.
-struct sVec3Init : public Vector {
-	sVec3Init(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // SIZE 0x20
 struct sUnk0x6e4e30 {
@@ -53,11 +44,11 @@ struct sUnk0x6e4e30 {
 };
 
 // GLOBAL: LEGORACERS2 0x6e4e20
-sVec3Init g_unk0x6e4e20 = sVec3Init(0.0f, 0.0f, 7.0f);
+Vector g_unk0x6e4e20 = Vector(0.0f, 0.0f, 7.0f);
 
 // match-only name: the suffix puts this after g_unk0x6e4e30 in .bss (rule D10), as in the original.
 // GLOBAL: LEGORACERS2 0x6e4e58
-sVec3Init g_unk0x6e4e58nx = sVec3Init(0.0f, 1.0f, 0.0f);
+Vector g_unk0x6e4e58nx = Vector(0.0f, 1.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6e4e30
 sUnk0x6e4e30 g_unk0x6e4e30 = sUnk0x6e4e30(g_unk0x6e4e20, g_unk0x6e4e58nx);

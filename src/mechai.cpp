@@ -641,7 +641,7 @@ int cMechAIObject::FUN_0045ab70()
 	fwd.m_z = FUN_inline_MechMGet(matrix, 2, 2);
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
-	if (FindQuadrant(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+	if (FindQuadrant(&fwd, &diff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_MechMGet(targetMatrix, 0, 2);
@@ -657,7 +657,7 @@ int cMechAIObject::FUN_0045ab70()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		if (FindQuadrant(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+		if (FindQuadrant(&tf, &negDiff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 			Vector tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_unk0x50;
 			float d = ApproxCollisionPredict(&tp, radius);
@@ -702,7 +702,7 @@ void cMechAIObject::VTable0x60()
 {
 	Vector pos;
 	Quaternion rot;
-	sVec3C up(0.0f, 1.0f, 0.0f);
+	Vector up(0.0f, 1.0f, 0.0f);
 	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	Vector dir;
@@ -723,7 +723,7 @@ void cMechAIObject::VTable0x60()
 				dir.m_z = -dir.m_z;
 			}
 
-			rot.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+			rot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 		}
 		else {
 			pos = m_savedPos;

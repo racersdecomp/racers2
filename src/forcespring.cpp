@@ -29,7 +29,7 @@ int cForceContact::PreparePhysics()
 
 	CacheMassMatrix(0);
 	m_unk0xbc = 1;
-	m_unk0x5c = sVec3Init(0, 0, 0);
+	m_unk0x5c = Vector(0, 0, 0);
 	return 0;
 }
 
@@ -73,7 +73,7 @@ int cForceContact::UpdatePhysics()
 	Vector rel;
 	GetWorldVelocityDiff(&rel);
 
-	sVec3Init push(0.0f, 0.0f, 0.0f);
+	Vector push(0.0f, 0.0f, 0.0f);
 	float v = ((rel.m_y * dir->m_y) + (rel.m_z * dir->m_z)) + (rel.m_x * dir->m_x);
 	Vector normal;
 	normal = *dir;
@@ -156,7 +156,7 @@ void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
 				cForceContact* constraint = &m_constraints[m_count++];
 				constraint->SetupContactPoints((const sUnk0x4cdb00Desc*)contact);
 				constraint->m_unk0xc0 = contact->m_unk0x0c;
-				constraint->m_unk0x5c = sVec3Init(0, 0, 0);
+				constraint->m_unk0x5c = Vector(0, 0, 0);
 			}
 		}
 	}

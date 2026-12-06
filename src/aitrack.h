@@ -117,6 +117,7 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // 0x403910
+	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
 
 	void InitialiseObject();      // clear the lists
@@ -238,7 +239,7 @@ public:
 
 // A cAIQuad corner: an Vector whose default constructor copies the default offset g_unk0x6e4e20 (globalvecs.cpp).
 // The original builds m_corners with the member-array construction loop BEFORE the vptr store.
-extern sVec3Init g_unk0x6e4e20;
+extern Vector g_unk0x6e4e20;
 struct sAIQuadCorner : public Vector {
 	sAIQuadCorner() { *(Vector*) this = g_unk0x6e4e20; }
 };

@@ -11,7 +11,7 @@ void cMaterialPoint::InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_stat
 {
 	if (!p_attach) {
 		m_body = 0;
-		m_local = sVec3Init(0, 0, 0);
+		m_local = Vector(0, 0, 0);
 		m_static = 1;
 		return;
 	}
@@ -66,7 +66,7 @@ void cMaterialPoint::CacheWorldRelPos()
 void cMaterialPoint::GetWorldVel(Vector* p_out)
 {
 	if (m_static) {
-		*p_out = sVec3Init(0, 0, 0);
+		*p_out = Vector(0, 0, 0);
 		return;
 	}
 
@@ -80,7 +80,7 @@ void cMaterialPoint::GetWorldVel(Vector* p_out)
 void cMaterialPoint::CacheAccelVec()
 {
 	if (m_static) {
-		m_unk0x10 = sVec3Init(0, 0, 0);
+		m_unk0x10 = Vector(0, 0, 0);
 		return;
 	}
 
@@ -102,7 +102,7 @@ void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 {
 	cUnk0x54RigidView* body = m_body;
 	if (m_static || body->FUN_inline_IsFrozen()) {
-		*p_out = sVec3Init(0, 0, 0);
+		*p_out = Vector(0, 0, 0);
 		return;
 	}
 

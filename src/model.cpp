@@ -618,17 +618,6 @@ struct sModelBitmap {
 	int m_shared;       // 0x104 index of the bitmap this one shares with (itself: none)
 };
 
-// Vector with the (x, y, z) constructor inline (camera.h's sVec3C; 0x404100 is its out-of-line copy, which
-// the bounds code below calls as sVec3InitCB).
-struct sVec3Inl : public Vector {
-	sVec3Inl() {}
-	sVec3Inl(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // The loader clears the blend flag of the compact material record before reading it: the record type
 // has an inline constructor in the original. Kept local: the same constructor in model.h's
@@ -656,13 +645,13 @@ struct sModelBoundsLoad : public sModelBounds {
 inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const Matrix& p_matrix)
 {
 	m_corners[0] = p_first;
-	m_corners[1] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
-	m_corners[2] = sVec3InitCB(p_box.m_box[3], p_box.m_box[4], p_box.m_box[2]);
-	m_corners[3] = sVec3InitCB(p_box.m_box[3], p_box.m_box[1], p_box.m_box[2]);
-	m_corners[4] = sVec3InitCB(p_box.m_box[0], p_box.m_box[4], p_box.m_box[5]);
-	m_corners[5] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[5]);
-	m_corners[6] = sVec3InitCB(p_box.m_box[3], p_box.m_box[4], p_box.m_box[5]);
-	m_corners[7] = sVec3InitCB(p_box.m_box[3], p_box.m_box[1], p_box.m_box[5]);
+	m_corners[1] = Vector(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
+	m_corners[2] = Vector(p_box.m_box[3], p_box.m_box[4], p_box.m_box[2]);
+	m_corners[3] = Vector(p_box.m_box[3], p_box.m_box[1], p_box.m_box[2]);
+	m_corners[4] = Vector(p_box.m_box[0], p_box.m_box[4], p_box.m_box[5]);
+	m_corners[5] = Vector(p_box.m_box[0], p_box.m_box[1], p_box.m_box[5]);
+	m_corners[6] = Vector(p_box.m_box[3], p_box.m_box[4], p_box.m_box[5]);
+	m_corners[7] = Vector(p_box.m_box[3], p_box.m_box[1], p_box.m_box[5]);
 
 	for (int i = 0; i < 8; i++) {
 		m_corners[i].FUN_004a4e00(p_matrix);
@@ -758,8 +747,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&angle, 4, 1);
 
 			Matrix matrix;
-			matrix.RotAnglesToMatrix(sVec3Inl(0.0f, angle, 0.0f));
-			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(sVec3Inl(box.m_box[0], box.m_box[4], box.m_box[2]), box, matrix);
+			matrix.RotAnglesToMatrix(Vector(0.0f, angle, 0.0f));
+			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(Vector(box.m_box[0], box.m_box[4], box.m_box[2]), box, matrix);
 		}
 
 		char skip[0x40];
@@ -854,7 +843,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				file->FUN_004a2290(&m_groups[group], 0x14, 1);
 				numMeshes = m_groups[group].m_numMeshes;
 				if (m_groups[group].m_unk0x0c != 0) {
-					m_groups[group].m_unk0x0c = new sVec3Inl[numMeshes];
+					m_groups[group].m_unk0x0c = new Vector[numMeshes];
 					file->FUN_004a2290(m_groups[group].m_unk0x0c, numMeshes * 0xc, 1);
 				}
 			}

@@ -200,15 +200,6 @@ inline void FUN_inline_Empty()
 {
 }
 
-// Vector with the inline (x, y, z) constructor.
-struct sBodyVec : public Vector {
-	sBodyVec(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 inline int FUN_inline_IsLinked(const cCollisionObject* p_body)
 {
@@ -242,15 +233,15 @@ inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 	half *= 0.5f;
 
 	float maxSq = -1e6f;
-	sVec3InitCB corners[8] = {
-		sVec3InitCB(-1.0f, -1.0f, -1.0f),
-		sVec3InitCB(1.0f, -1.0f, -1.0f),
-		sVec3InitCB(-1.0f, 1.0f, -1.0f),
-		sVec3InitCB(1.0f, 1.0f, -1.0f),
-		sVec3InitCB(-1.0f, -1.0f, 1.0f),
-		sVec3InitCB(1.0f, -1.0f, 1.0f),
-		sVec3InitCB(-1.0f, 1.0f, 1.0f),
-		sVec3InitCB(1.0f, 1.0f, 1.0f),
+	Vector corners[8] = {
+		Vector(-1.0f, -1.0f, -1.0f),
+		Vector(1.0f, -1.0f, -1.0f),
+		Vector(-1.0f, 1.0f, -1.0f),
+		Vector(1.0f, 1.0f, -1.0f),
+		Vector(-1.0f, -1.0f, 1.0f),
+		Vector(1.0f, -1.0f, 1.0f),
+		Vector(-1.0f, 1.0f, 1.0f),
+		Vector(1.0f, 1.0f, 1.0f),
 	};
 	for (int i = 0; i < 8; i++) {
 		Vector c = centre;
@@ -279,7 +270,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 {
 	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
 	Matrix rot;
-	rot.CreateReorientationMatrix(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
+	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), *p_axis);
 
 	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);
 	box->m_axis[0].m_y = FUN_inline_MatAt(rot, 1, 0);
@@ -291,7 +282,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 	box->m_axis[2].m_y = FUN_inline_MatAt(rot, 1, 2);
 	box->m_axis[2].m_z = FUN_inline_MatAt(rot, 2, 2);
 	box->m_centre = *p_pos;
-	box->m_half = sBodyVec(p_scale, 0.0f, 0.0f);
+	box->m_half = Vector(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();
 	FUN_inline_UpdateModelBounds(this);

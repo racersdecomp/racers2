@@ -83,8 +83,8 @@ sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
 sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2"), 0), "Weapon slizer");
 
 // Cosine and sine of the two turn limits (4 and 8 degrees), set by the constructor.
@@ -675,8 +675,8 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		dir = fwd;
 	}
 	Quaternion ori;
-	sVec3C up(0.0f, 1.0f, 0.0f);
-	ori.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+	Vector up(0.0f, 1.0f, 0.0f);
+	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&ori);
 	m_matrix.FUN_004a4d30(&m_rot);
 	float lowLimit = 0.7f;
