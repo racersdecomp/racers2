@@ -5,6 +5,7 @@ static const float c_pi = 3.1415927f;
 
 #include "speedconv.h"
 #include "overlay.h"
+#include "mathmacros.h"
 extern char g_unk0x553888[];
 
 #include "localisation.h"
@@ -794,9 +795,9 @@ void cTextString::Render(sOverlayRenderState* p_state)
 {
 	sTextGlyphQuad quad;
 	cFont* font = m_desc.m_font;
-	// match-only PAREN-KEEP (pe2): likely a scale macro ((a) * (b)); the kept layer on both products is one fp-pseudo each
-	float lineHeight = (font->m_unk0x20 * font->m_unk0x18);
-	float spaceWidth = (font->m_unk0x28 * font->m_unk0x14);
+	// match-only DOUBLE-PAREN: macro guess (pe2 PAREN-KEEP: kept layer on both products is one fp-pseudo each)
+	float lineHeight = FMUL(font->m_unk0x20, font->m_unk0x18);
+	float spaceWidth = FMUL(font->m_unk0x28, font->m_unk0x14);
 	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
 	int next = -1;
 	sVec2 pen;

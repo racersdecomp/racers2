@@ -5,6 +5,7 @@
 // per-frame movement update 0x4e67c0 and the contact resolution 0x4e6ad0.
 #include "speedconv.h"
 #include "collisionupdate.h"
+#include "mathmacros.h"
 
 #include "maths.h"
 
@@ -289,9 +290,9 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-						// match-only DOUBLE-PAREN: likely a scale macro with a parenthesized factor, x *= (k) (dp1 98.04 -> 98.53;
+						// match-only DOUBLE-PAREN: macro guess (FSCALE_ASSIGN: parenthesized factor, dp1 98.04 -> 98.53;
 						// plain `*=` / `k * x` 98.04, two layers 96.58)
-						bodyA.m_unk0x10 *= (b->m_unk0x54);
+						FSCALE_ASSIGN(bodyA.m_unk0x10, b->m_unk0x54);
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
 						a->Body0x3c((int) c, (int) &bodyA);
 					}
