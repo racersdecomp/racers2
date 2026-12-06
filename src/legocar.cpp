@@ -106,26 +106,16 @@ inline float FUN_inline_AbsBits(float p_value)
 
 
 // SIZE 0x38
-struct sLcWheelBody {
-	sLcWheelBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-		: m_placement(p_placement), m_mass(p_mass), m_scale(p_scale)
-	{
-	}
-
-	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
-	float m_mass;               // 0x28 (0x5c)
-	Vector m_scale;              // 0x2c (0x60)
-};
 
 // SIZE 0xf0
 struct sLcWheelHead {
-	sLcWheelHead(const sObjectDescHeader& p_head, const sLcWheelBody& p_body, const sFileName& p_model)
+	sLcWheelHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
 		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
 	{
 	}
 
 	sObjectDescHeader m_head;   // 0x00
-	sLcWheelBody m_body;        // 0x34
+	sInitMobilePhysics m_body;        // 0x34
 	sFileName m_model;          // 0x6c
 	unsigned int m_mobileFlags; // 0xec
 };
@@ -235,8 +225,8 @@ void cLegoCar::InitialiseObject()
 	int created = 0;
 	static sInitWheel initWheel(sLcWheelHead(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
-		sLcWheelBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
-					 Vector(1.0f, 1.0f, 1.0f)),
+		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
+					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if ((m_flags & 0x800000) == 0) {
@@ -981,7 +971,8 @@ int cLegoCar::VTable0x20()
 // destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // The placement static is a PS2 sInitAtomPhysics (sPlacementDesc, stubs.h) built by its own constructor.
-// original: PC atexit stub in 0x443690 - 0x4436d0 for it; PS2 type has no dtor (the derived type only adds one).
+// original: PC atexit stubs in 0x443690 - 0x4436d0 for it and s_body (an sInitMobilePhysics); PS2 types have no
+// dtor (the derived types only add one).
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
 	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
@@ -992,9 +983,9 @@ struct sLcCarPlacement : public sPlacementDesc {
 };
 
 // SIZE 0x38
-struct sLcCarBody : public sLcWheelBody {
-	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-		: sLcWheelBody(p_placement, p_mass, p_scale)
+struct sLcCarBody : public sInitMobilePhysics {
+	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
+		: sInitMobilePhysics(p_placement, p_mass, p_unitInvIBody)
 	{
 	}
 	~sLcCarBody() {}
@@ -1058,7 +1049,7 @@ struct sLcCarFullDesc {
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos)
 {
 	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static sLcCarBody s_body(s_placement, 1000.0f, Vector(0.001f, 0.001f, 0.001f));
+	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"

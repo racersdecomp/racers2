@@ -19,16 +19,6 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 
 // Placement block of a mobile object description (description + 0x34): the placement, a float
 // and the scale, 0x38 bytes.
-struct sCarWheelPlacement {
-	sCarWheelPlacement(const sPlacementDesc& p_placement, float p_unk0x28, const Vector& p_scale)
-		: m_placement(p_placement), m_unk0x28(p_unk0x28), m_scale(p_scale)
-	{
-	}
-
-	sPlacementDesc m_placement; // 0x00
-	float m_unk0x28;            // 0x28
-	Vector m_scale;              // 0x2c
-};
 
 // The placement temporary of the wheel description. Its last field is stored as an INTEGER zero in the
 // original (the cached zero register, not an immediate), so the constructor takes an int and writes it
@@ -50,13 +40,13 @@ struct sCarWheelFlags {
 
 // The cGeneralMobile part of the wheel description, built in a temporary, 0xf0 bytes.
 struct sCarWheelBase {
-	sCarWheelBase(const sObjectDescHeader& p_head, const sCarWheelPlacement& p_placement, sFileName p_model)
+	sCarWheelBase(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_placement, sFileName p_model)
 		: m_head(p_head), m_placement(p_placement), m_model(p_model)
 	{
 	}
 
 	sObjectDescHeader m_head;       // 0x00
-	sCarWheelPlacement m_placement; // 0x34
+	sInitMobilePhysics m_placement; // 0x34
 	sFileName m_model;              // 0x6c
 	sCarWheelFlags m_flags;         // 0xec
 };
@@ -98,9 +88,9 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	// Wheel offsets in the car's frame.
 	Vector offsets[4] = {Vector(0.7f, -0.28f, 1.07f), Vector(-0.7f, -0.28f, 1.07f), Vector(0.7f, -0.28f, -1.07f), Vector(-0.7f, -0.28f, -1.07f)};
 	for (unsigned int i = 0; i < 4; i++) {
-		sCarWheelPlacement place(
+		sInitMobilePhysics place(
 			sPlacementDesc(Vector(2.0f, 1.5f, 11.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
-			Vector(1.0f, 1.0f, 1.0f)
+			MatDiag(1.0f, 1.0f, 1.0f)
 		);
 		place.m_placement.m_pos = offsets[i];
 		Matrix rot;

@@ -67,28 +67,16 @@ sBrickRing gDetachedBricksManager;
 
 
 // SIZE 0x38
-struct sBrickDescBody {
-	sBrickDescBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-	{
-		m_placement = p_placement;
-		m_mass = p_mass;
-		m_scale = p_scale;
-	}
-
-	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
-	float m_mass;               // 0x28 (0x5c)
-	Vector m_scale;              // 0x2c (0x60)
-};
 
 // SIZE 0xf0
 struct sBrickDescHead {
-	sBrickDescHead(const sObjectDescHeader& p_head, const sBrickDescBody& p_body, const sFileName& p_model)
+	sBrickDescHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
 		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
 	{
 	}
 
 	sObjectDescHeader m_head;   // 0x00
-	sBrickDescBody m_body;      // 0x34
+	sInitMobilePhysics m_body;      // 0x34
 	sFileName m_model;          // 0x6c
 	unsigned int m_mobileFlags; // 0xec
 };
@@ -156,7 +144,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, Vector(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags & 0x800000) == 0) {

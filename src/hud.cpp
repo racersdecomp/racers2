@@ -105,22 +105,10 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 
 
 // SIZE 0x38
-struct sHudArrowBody {
-	sHudArrowBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-	{
-		m_placement = p_placement;
-		m_mass = p_mass;
-		m_scale = p_scale;
-	}
-
-	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
-	float m_mass;               // 0x28 (0x5c)
-	Vector m_scale;              // 0x2c (0x60)
-};
 
 // SIZE 0xf0
 struct sHudArrowDesc {
-	sHudArrowDesc(const sObjectDescHeader& p_head, const sHudArrowBody& p_body, const sFileName& p_model)
+	sHudArrowDesc(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
 		: m_head(p_head), m_body(p_body), m_model(p_model)
 	{
 		m_bit0 = 0;
@@ -129,7 +117,7 @@ struct sHudArrowDesc {
 	}
 
 	sObjectDescHeader m_head; // 0x00
-	sHudArrowBody m_body;     // 0x34
+	sInitMobilePhysics m_body;     // 0x34
 	sFileName m_model;        // 0x6c
 	unsigned int m_bit0 : 1;  // 0xec
 	unsigned int m_bit1 : 1;
@@ -213,7 +201,7 @@ void cHUD::InitialiseObject()
 		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
-			sHudArrowBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);

@@ -83,7 +83,7 @@ struct sCameraDesc {
 	float m_unk0x64;        // 0x64
 };
 
-// sUnk0x535398Desc and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
+// sInitMobilePhysics and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
 
 // The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
 // without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28

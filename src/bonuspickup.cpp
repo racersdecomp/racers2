@@ -61,8 +61,8 @@ cBonusPickup::~cBonusPickup()
 
 // GLOBAL: LEGORACERS2 0x5780e0
 sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
-	sMobilePlaceInit(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-		0.5f, 0.5f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName(g_unk0x553888), 0);
 
 inline void FUN_inline_SetBit8(unsigned int* p_flags)

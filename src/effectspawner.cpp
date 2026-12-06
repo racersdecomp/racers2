@@ -37,18 +37,6 @@ struct sFxDescHead {
 };
 
 // SIZE 0x38
-struct sFxDescBody {
-	sFxDescBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
-	{
-		m_placement = p_placement;
-		m_mass = p_mass;
-		m_scale = p_scale;
-	}
-
-	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
-	float m_mass;               // 0x28 (0x5c)
-	Vector m_scale;              // 0x2c (0x60)
-};
 
 struct sFxMobileFlags {
 	unsigned int m_bit0 : 1;
@@ -58,7 +46,7 @@ struct sFxMobileFlags {
 
 // SIZE 0xf0
 struct sBoulderDesc {
-	sBoulderDesc(const sFxDescHead& p_head, const sFxDescBody& p_body, const sFileName& p_model)
+	sBoulderDesc(const sFxDescHead& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
 		: m_head(p_head), m_body(p_body), m_model(p_model)
 	{
 		m_mobileFlags.m_bit0 = 0;
@@ -67,7 +55,7 @@ struct sBoulderDesc {
 	}
 
 	sFxDescHead m_head;            // 0x00
-	sFxDescBody m_body;            // 0x34
+	sInitMobilePhysics m_body;            // 0x34
 	sFileName m_model;             // 0x6c
 	sFxMobileFlags m_mobileFlags;  // 0xec
 };
@@ -198,8 +186,8 @@ void cExplosionManager::Initialise()
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
 		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
-			sFxDescBody(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
-				1000.0f, Vector(1.0f, 1.0f, 1.0f)),
+			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
+				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
 
 		m_unk0x08 = 0;
