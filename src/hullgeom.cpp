@@ -672,22 +672,25 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		float bx;
 		FUN_inline_AbsTo(&bx, p_box->m_axis[1].m_x);
 		float ex = ax * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z + bx * p_box->m_half.m_y;
+		float cx = ex; // match-only COPY (ho34): ilsolve copy edit; later reads through a second symbol keep ex on the FPU stack
 		float ay = FUN_inline_AbsCopy(dir->m_y);
 		float by;
 		FUN_inline_AbsTo(&by, p_box->m_axis[1].m_y);
 		float ey = ay * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z + by * p_box->m_half.m_y;
+		float cy = ey; // match-only COPY (ho34)
 		float az = FUN_inline_AbsCopy(dir->m_z);
 		float bz;
 		FUN_inline_AbsTo(&bz, p_box->m_axis[1].m_z);
 		float ez = az * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z + bz * p_box->m_half.m_y;
+		float cz = ez; // match-only COPY (ho34)
 		Vector hi = p_box->m_centre;
 		Vector lo = p_box->m_centre;
-		lo.m_x -= ex;
-		lo.m_y -= ey;
-		lo.m_z -= ez;
-		hi.m_x += ex;
-		hi.m_y += ey;
-		hi.m_z += ez;
+		lo.m_x -= cx;
+		lo.m_y -= cy;
+		lo.m_z -= cz;
+		hi.m_x += cx;
+		hi.m_y += cy;
+		hi.m_z += cz;
 		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
 			hit = 1;
 		}
