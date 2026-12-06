@@ -752,7 +752,7 @@ void cWaterFall::Render()
 	if (m_target) {
 		float distance = gpCurrentCamera->GetZOrder(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
+			if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -1057,7 +1057,7 @@ int cSteamPoint::UpdateObject(float p_time)
 void cSteamPoint::Render()
 {
 	if (gpCurrentCamera->GetZOrder(&m_centre) + m_radius > 0.1f) {
-		if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
+		if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 

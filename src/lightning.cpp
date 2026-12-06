@@ -397,7 +397,7 @@ void cLightningThread::FUN_004fd400()
 // FUNCTION: LEGORACERS2 0x4fd580
 void cLightningThread::Render()
 {
-	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
+	if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
 		cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
 		renderer->VTable0x4c(m_unk0x7c8);

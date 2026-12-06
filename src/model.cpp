@@ -24,7 +24,7 @@ int g_unk0x58a170;
 inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 {
 	cCamera* camera = gpCurrentCamera;
-	return camera->m_unk0x270[0].IsSphereClipped(p_pos, p_radius);
+	return camera->m_unk0x270.IsSphereClipped(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
@@ -1216,7 +1216,7 @@ void cModel::SetShadowable(int p_a, int p_b, int p_c)
 void cModel::RenderShadowVolume(cRenderObject* p_instance)
 {
 	if (m_shadow) {
-		if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
 			cRenderer* renderer = g_renderer;
 			renderer->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
 		}

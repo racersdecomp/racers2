@@ -920,7 +920,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 	sOcclusionFrustum* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
+	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
