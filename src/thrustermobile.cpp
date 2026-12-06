@@ -27,6 +27,9 @@ cThrusterMobile::~cThrusterMobile()
 {
 }
 
+// Creates the two thruster steam points (first time only), puts the object into the "always
+// update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
+// engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
 struct sThrQuat : public Quaternion {
 	sThrQuat(const Vector& p_v, float p_w)
 	{

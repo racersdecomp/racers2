@@ -117,6 +117,8 @@ void FUN_004a61b0()
 	}
 }
 
+// Constant temporaries with inline constructors (the original stores them to the stack and
+// copies them; file-local).
 struct sMbQuat : public Quaternion {
 	sMbQuat(const Vector& p_v, float p_w)
 	{

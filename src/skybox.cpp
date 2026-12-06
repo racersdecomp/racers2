@@ -2,6 +2,8 @@
 
 #include "modelinstance.h"
 
+// A quaternion built from a vector part and w (the original builds the identity placement from
+// zero-vector temporaries).
 
 struct sSkyQuat : public Quaternion {
 	sSkyQuat(const Vector& p_v, float p_w)

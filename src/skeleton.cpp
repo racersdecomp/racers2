@@ -400,6 +400,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	m_unk0x1d4 = result;
 }
 
+// A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).
 
 static inline void FUN_inline_SkelSetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {

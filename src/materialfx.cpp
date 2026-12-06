@@ -477,6 +477,7 @@ void cGameManager::RemoveFromTankTrackAnimator(int p_model)
 	}
 }
 
+// PORTAL helper: a colour set from a temporary.
 
 inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float p_g, float p_b, float p_a)
 {

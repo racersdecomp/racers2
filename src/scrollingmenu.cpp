@@ -1245,6 +1245,9 @@ void cScrollingMenu::InitIconOverlays()
 	}
 }
 
+// match-only (I10): inline twins of the description constructors of carbuilderwheel.h (0x404100 - 0x404260).
+// The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
+// to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
 
 struct sMenuDQuat : public Quaternion {
 	sMenuDQuat(const Vector& p_v, float p_w)

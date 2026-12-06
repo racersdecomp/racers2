@@ -17,6 +17,10 @@
 // Unit 0x473150 - 0x4742b0: the effect spawner cExplosionManager (effectsmanager.h) and the pool of
 // idle clients it creates. The statics at 0x571ca8 - 0x571e60 are this unit's.
 
+// The description of the rock the explosion boulders are built from: the head of a
+// sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
+// The original builds it from temporaries: the name block, the placement + mass + scale block and
+// the model file name are each built on the stack and copied in.
 
 struct sFxQuatC : public Quaternion {
 	sFxQuatC(const Vector& p_v, float p_w)
