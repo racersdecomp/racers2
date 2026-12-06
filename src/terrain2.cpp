@@ -663,14 +663,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, minH, (Vector*) &tile->m_corner[0].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, maxH, (Vector*) &tile->m_corner[1].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, (Vector*) &tile->m_corner[2].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, (Vector*) &tile->m_corner[3].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[4].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[5].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[6].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[7].m_pos);
 		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
 	}
 

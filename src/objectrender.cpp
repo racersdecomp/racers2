@@ -77,7 +77,7 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 
 static inline int FUN_inline_InFrustum(cCamera* p_camera, const Vector* p_pos, float p_radius)
 {
-	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
+	return p_camera->m_unk0x270.IsSphereInside(p_pos, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa540
@@ -117,7 +117,7 @@ int cObject::IsVisible()
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
-				outside &= gpCurrentCamera->m_unk0x270[0].FUN_inline_Outcode(corner);
+				outside &= gpCurrentCamera->m_unk0x270.FUN_inline_Outcode(corner);
 			}
 
 			if (outside) {
