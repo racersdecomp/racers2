@@ -6,6 +6,7 @@ static const float c_pi = 3.1415927f;
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "scrollingmenu.h"
+#include "mathmacros.h"
 
 #include "maths.h"
 
@@ -1364,7 +1365,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sprite->SetPosition((const sVec2*) &spos);
 				sprite->SetTexturePage(p_item->m_unk0x28);
 				sMenuPairRaw ssize;
-				ssize.m_y = (c_unk0x5326b8 * (size));     // match-only DOUBLE-PAREN (single outer op_59 here): likely ASPECT(x) (c_aspect * (x))
+				ssize.m_y = FMUL(c_unk0x5326b8, size);     // match-only DOUBLE-PAREN: macro guess (FMUL/aspect scaling)
 				ssize.m_x = size;
 				sprite->SetSize((const sVec2*) &ssize);
 				sprite->SetVisibility(1);
