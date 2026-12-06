@@ -94,7 +94,9 @@ void cMaterialPoint::CacheAccelVec()
 	Vector angularAccel;
 	angularAccel.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
 	angularAccel.FUN_004a4e00(body->m_unk0xd8);
-	m_unk0x10 += FUN_inline_CrossV(angularAccel, offset);
+	Vector tangential;
+	tangential.FUN_inline_Cross(angularAccel, offset);
+	m_unk0x10 += tangential;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
