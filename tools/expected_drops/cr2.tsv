@@ -6,3 +6,4 @@
 0x4310a0	100.00	cr2 device crack: 8 match-only devices removed from UpdateCPArrow (object local G5, double locals, accumulator chain, named fields cy/tmp_vx/along/len copy, double-param HudLen3 -> sqrt(LengthSqXzy))	equiv EQUIVALENT 200 trials, also --fpcw 0x7f; float grouping unchanged
 0x432c30	100.00	cr2 device crack: double-param FUN_inline_HudLen3Zyx removed -> sqrt(delta.FUN_inline_LengthSqZyx()); 100%* effective	equiv EQUIVALENT 200, --fpcw 0x7f
 0x430300	96.64	cr2 device crack: goto-finish exits -> CO-8 `result = 1; break;` + one return result	equiv EQUIVALENT 200
+0x42f490	93.19	cr2 device crack: steering gotos (found/store) replaced by the header lookup cCheckPointSupervisor::FUN_inline_Find	equiv EQUIVALENT 200

@@ -484,29 +484,16 @@ void cHUD::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x42f490
 void cHUD::StartHUD(cHudCar* p_car)
 {
-	int i;
-	sHudRacer* racer;
 	cCamera* camera;
 	cGreenHudArrowThing* arrow;
 	cCheckPointSupervisor* table;
 	float height;
-	int count;
-	sHudBody* key;
 	if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 		table = g_unk0x554474->m_unk0x64;
 		if (!table) {
 			return;
 		}
-		count = table->m_racerCount;
-		key = p_car->m_unk0x1e8;
-		for (i = 0; i < count; i++) {
-			if (table->m_racers[i].m_racer == key) {
-				goto found;
-			}
-		}
-		racer = 0;
-	store:
-		m_unk0x68 = racer;
+		m_unk0x68 = (sHudRacer*) table->FUN_inline_Find((cGeneralMobile*) p_car->m_unk0x1e8);
 	}
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
@@ -533,10 +520,6 @@ void cHUD::StartHUD(cHudCar* p_car)
 	}
 	m_unk0x1d0 = -1;
 	FUN_inline_ClearFlag(&m_flags, 4);
-	return;
-found:
-	racer = &table->m_racers[i];
-	goto store;
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -712,7 +695,7 @@ void cHUD::SetUpHUD()
 				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				UpdateRacePosition();
 				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0xe));
-				m_sprites[17]->SetSize((sVec2*) ((char*) m_manager + 0x3e4));
+				m_sprites[17]->SetSize(&m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
 				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -731,7 +714,7 @@ void cHUD::SetUpHUD()
 			}
 			if (g_unk0x554450 == 5) {
 				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0x3a));
-				m_sprites[17]->SetSize((sVec2*) ((char*) m_manager + 0x3e4));
+				m_sprites[17]->SetSize(&m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
 				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
