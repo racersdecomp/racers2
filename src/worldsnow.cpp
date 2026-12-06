@@ -396,12 +396,13 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		float speed = FUN_inline_SnowLength(dx, dy, dz);
+		float speed = delta.FUN_inline_LengthSq();
+		speed = sqrt(speed);
 		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
-			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
+			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
 				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
