@@ -74,6 +74,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 	Vector* ang = &p_body->m_unk0x20;
 	*ang = zero;
 	sUnk0x4fc050Contact* c = p_contact;
+
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
 	if (dot < 0.0f) {
 		float t = -((p_body->m_unk0x10 + 1.0f) * dot);
@@ -93,6 +94,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 // FUNCTION: LEGORACERS2 0x4fc1f0
 void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
 {
+	int fxpad0 = 0;
 	sVec3Zero zero;
 	Vector* linA = &p_a->m_unk0x14;
 	*linA = zero;
