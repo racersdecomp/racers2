@@ -4,6 +4,8 @@
    usage: dbg.exe <bpfile> <cmdline...>
    bpfile lines: <hexaddr> [maxhits] [dump spec ...]
      dump spec: REG+OFF:N  -> print N dwords at (reg + off), e.g. ecx+0:16, esp+4:4, [esp+4]+0:16 (one deref)
+     poke spec: w=REG+OFF=HEXVAL@HIT -> at hit HIT (after the dumps) write the dword HEXVAL at reg + off (forcing a
+                decision, e.g. an operand rank key; xp1). Up to 8 per breakpoint.
    Breakpoints are armed when a DLL loads (addresses are absolute VAs) and on start.
    Output: one line per hit: "BP addr hit# eax=.. ebx=.. ... | dumps" */
 #include <windows.h>
@@ -15,7 +17,8 @@
 #define MAXD 520
 #define MAXDEREF 6
 typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } DUMP;
-typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; } BP;
+typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit;
+  int np; char preg[8][4]; int poff[8]; DWORD pval[8]; int phit[8]; } BP;
 static DWORD slots[10];
 static BP bps[MAXBP];
 static int nbp;
@@ -64,7 +67,10 @@ int main(int argc, char** argv) {
         b = &bps[nbp++]; memset(b, 0, sizeof *b);
         b->addr = strtoul(t, 0, 16); b->maxhits = 1000000;
         while ((t = strtok(0, " \t\r\n")) != 0) {
-            if (t[0] == 's' && t[2] == '=') { b->sslot = t[1] - '0' + 1; strncpy(b->sreg, t + 3, 3); b->shit = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }
+            if (t[0] == 'w' && t[1] == '=' && b->np < 8) { char* q = t + 2; int k = b->np++; strncpy(b->preg[k], q, 3); q += 3;
+                b->poff[k] = (int) strtol(q, &q, 0); if (*q == '=') q++; b->pval[k] = strtoul(q, &q, 16);
+                b->phit[k] = (*q == '@') ? atoi(q + 1) : 0; }
+            else if (t[0] == 's' && t[2] == '=') { b->sslot = t[1] - '0' + 1; strncpy(b->sreg, t + 3, 3); b->shit = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }
             else if (strchr(t, ':') || strchr(t, '[')) { if (b->nd < MAXD) parsedump(&b->d[b->nd++], t); }
             else b->maxhits = atoi(t);
         }
@@ -107,6 +113,9 @@ int main(int argc, char** argv) {
                         for (j = 0; j < d->n; j++) printf(" %lx", buf[j]);
                     }
                     printf("\n");
+                    for (k = 0; k < b->np; k++) if (!b->phit[k] || b->phit[k] == b->hits) {
+                        DWORD v = b->pval[k]; WriteProcessMemory(hp, (void*) (regval(&c, b->preg[k]) + b->poff[k]), &v, 4, &n);
+                        printf("POKE %08lx %d %s+%x=%lx\n", a, b->hits, b->preg[k], b->poff[k], v); }
                     WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);
                     b->armed = 0;
                     c.Eip = a;
