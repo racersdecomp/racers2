@@ -22,3 +22,7 @@
 0x50b090	100.00	ID-SHIFT: Vector members renumber symbol ids	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
 vtable 0x533ed8	100.00	FOLD-FLIP: vtable slot points at the other fold survivor (0x48e510)	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
 vtable 0x535d18	100.00	FOLD-FLIP: vtable slot points at the other fold survivor	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
+0x45ee90	100	INLINE-BUDGET: materialfx PORTAL helpers tuned for a ctor-less Vector (99.57 raw, effective 100)	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
+0x477830	100	ID-SHIFT: Vector members renumber symbol ids (99.56 raw, effective 100)	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
+0x4c95b0	100	CTOR-ARRAY-ITER: terrain tiles new[] now iterates m_corner[8] (99.23 raw, effective 100)	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
+0x4d8460	100	INLINE-BUDGET: FUN_inline_Empty budget device tuned for a ctor-less Vector (99.10 raw, effective 100)	maths.h Vector gets PS2 ctors Vector() / Vector(float,float,float) + operator/= (author model; PS2 multidef); 37 stand-ins removed
