@@ -1112,10 +1112,21 @@ static inline float FUN_inline_AbsCopy(float p_x)
 	return *(float*) &bits;
 }
 
-// A new vertex buffer with the format and size of p_vb.
-static inline cVertexBufferView* FUN_inline_NewVertexBufferLike(cVertexBufferView* p_vb, int p_unique)
+// A new vertex buffer with the format and size of the group's buffer. The member is read at each use
+// through p_group inside the helper: the inlined parameter is a separate value-numbering base, so the caller's
+// earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
+static inline cVertexBufferView* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
 {
-	return g_renderer->VTable0x44(p_vb->VTable0x28(), p_vb->VTable0x30(), p_vb->VTable0x34(), p_unique);
+	return g_renderer->VTable0x44(p_group->m_unk0x0c->VTable0x28(), p_group->m_unk0x0c->VTable0x30(), p_group->m_unk0x0c->VTable0x34(), p_unique);
+}
+
+// The same, keeping the buffer's own m_unk0x04.
+static inline cVertexBufferView* CloneVertexBuffer(cRenderGroup* p_group)
+{
+	return g_renderer->VTable0x44(
+		p_group->m_unk0x0c->VTable0x28(), p_group->m_unk0x0c->VTable0x30(), p_group->m_unk0x0c->VTable0x34(),
+		p_group->m_unk0x0c->m_unk0x04
+	);
 }
 
 // FUNCTION: LEGORACERS2 0x4a9300
@@ -1124,14 +1135,13 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
 	if (m_unk0x0c) {
-		cVertexBufferView* vb = m_unk0x0c;
 		if (FUN_inline_AbsCopy(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsCopy(-p_offset.m_y) <= 0.0001f &&
 			FUN_inline_AbsCopy(-p_offset.m_z) <= 0.0001f) {
-			m_unk0x0c = FUN_inline_NewVertexBufferLike(vb, vb->m_unk0x04);
+			m_unk0x0c = CloneVertexBuffer(this);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 		}
 		else {
-			m_unk0x0c = FUN_inline_NewVertexBufferLike(vb, 1);
+			m_unk0x0c = NewVertexBufferLike(this, 1);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 
 			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {

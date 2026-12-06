@@ -52,8 +52,9 @@ sVortexColour g_unk0x56c310(0xa0, 0xff, 0xa0, 0x46);
 sVortexColour g_unk0x56c33c(0xff, 0xa0, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c334
 sVortexColour g_unk0x56c334(0xff, 0xff, 0x00, 0x80);
+// Story state 0, colour B (match-only name, D10: its bucket puts it right after Render's CirclePoints, as in the original).
 // GLOBAL: LEGORACERS2 0x56cb20
-sVortexColour g_unk0x56cb20(0xff, 0x00, 0xff, 0x80);
+sVortexColour g_vortexState0TintB(0xff, 0x00, 0xff, 0x80);
 // GLOBAL: LEGORACERS2 0x56c344
 sVortexColour g_unk0x56c344(0x00, 0xff, 0xff, 0x80);
 
@@ -132,7 +133,7 @@ void cBonusVortex::InitialiseObject()
 		break;
 	case 0:
 		colA = *(unsigned int*) &g_unk0x56c310;
-		colB = *(unsigned int*) &g_unk0x56cb20;
+		colB = *(unsigned int*) &g_vortexState0TintB;
 		break;
 	default:
 		colA = *(unsigned int*) &g_unk0x56cb70;
@@ -319,6 +320,20 @@ void cObject::SwitchVisOnOff(int p_param)
 		m_flags = ((set & 1) << 2) | (m_flags & ~4u);
 	}
 }
+
+// match-only (D35/D36 counter pad, fls1): eight class-static declarations advance the unit's $S/$E counter by 8, so
+// Render's init guard hashes between WhorlPoints and CirclePoints as in the original (staticorder.py solve: +8 is the
+// smallest shift in the solution set). Missing habit: class statics the original headers declare and ours do not.
+struct sBonusVortexGuardCount {
+	static int s_pad0;
+	static int s_pad1;
+	static int s_pad2;
+	static int s_pad3;
+	static int s_pad4;
+	static int s_pad5;
+	static int s_pad6;
+	static int s_pad7;
+};
 
 // Float sine / cosine (inline sites; their products are float products: see shockwave.cpp 0x48ae20).
 static inline float VortexSin(float p_x)
