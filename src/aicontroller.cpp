@@ -402,12 +402,12 @@ void cAIController::FUN_00453a60(float p_time)
 		}
 
 		if (dist < g_unk0x9000 && dot > g_unk0x0600 && m_speed > g_unk15) {
-			m_input.m_flags |= 2;
+			m_input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2a8 = p_time + m_unk0x2a8;
 		}
 		else if (dot > 1.0f) {
-			m_input.m_flags &= 0xfe;
+			m_input.SetBit0(0);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2a8 = p_time + m_unk0x2a8;
 		}
@@ -424,15 +424,15 @@ void cAIController::FUN_00453a60(float p_time)
 			float lo = (g_unk42 - g_unk15) * f + g_unk15;
 			float hi = (g_unk42 - g_unk30) * f + g_unk30;
 			if (m_speed > hi) {
-				m_input.m_flags |= 2;
+				m_input.SetBit1(1);
 			}
 			else if (m_speed > lo) {
-				m_input.m_flags &= 0xfe;
+				m_input.SetBit0(0);
 			}
 		}
 
 		if (m_speed > m_unk0x254) {
-			m_input.m_flags &= 0xfe;
+			m_input.SetBit0(0);
 		}
 
 		if (m_unk0x2a8 > g_unk1p5) {
@@ -576,11 +576,11 @@ int cAIController::FUN_004541f0()
 	m_input.SetBit2(0);
 	if (m_speed > g_unk30) {
 		if (gap > 0.5f) {
-			m_input.m_flags &= 0xfe;
+			m_input.SetBit0(0);
 		}
 
 		if (gap > 0.8f) {
-			m_input.m_flags |= 2;
+			m_input.SetBit1(1);
 		}
 	}
 
@@ -643,7 +643,7 @@ int cAIController::FUN_004544a0()
 			m_input.SetBit1(0);
 			m_input.SetBit2(0);
 			if (d > 0.9f && m_speed > g_unk20) {
-				m_input.m_flags &= 0xfe;
+				m_input.SetBit0(0);
 			}
 
 			result = 1;
