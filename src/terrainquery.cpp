@@ -224,7 +224,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	*(int*) &zero = 0;
 	*p_a += sVec3C(
 		zero,
-		((ny0 * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
+		(((ny0 * verts[0].m_y) + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x // match-only DOUBLE-PAREN: uneven, likely macro paren around the first mul
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
 			/ (float) ny,
 		zero
