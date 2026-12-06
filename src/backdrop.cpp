@@ -180,15 +180,58 @@ void cSecondaryBackGroundManager::ClearBackGround()
 int cSecondaryBackGroundManager::FUN_00426c00()
 {
 	int state = g_unk0x5544a8->m_target;
-	if (gpRaceData->m_unk0x00 == 1 && state != 1) {
-		return 1;
-	}
-	if (gpRaceData->m_unk0x04 != 0) {
+	if (gpRaceData->m_unk0x00 != 1 || state == 1) {
+		if (gpRaceData->m_unk0x04 != 0) {
+			return 1;
+		}
+	} else {
 		return 1;
 	}
 	switch (state) {
+	case 1:
+		return 0;
+	case 2:
+		return 0;
 	case 3:
 		return 1;
+	case 4:
+		return 2;
+	case 24:
+		return 2;
+	case 5:
+		return 3;
+	case 6:
+		return 3;
+	case 43:
+		return 3;
+	case 44:
+		return 3;
+	case 42:
+		return 3;
+	case 7:
+		return 3;
+	case 8:
+		return 3;
+	case 13:
+		return 3;
+	case 14:
+		return 3;
+	case 15:
+		return 3;
+	case 10:
+		return 3;
+	case 11:
+		return 3;
+	case 12:
+		return 3;
+	case 9:
+		return 3;
+	case 16:
+		return 3;
+	case 17:
+		return 3;
+	case 18:
+		return 3;
 	case 19:
 		return 1;
 	case 20:
@@ -199,40 +242,10 @@ int cSecondaryBackGroundManager::FUN_00426c00()
 		return 1;
 	case 23:
 		return 1;
-	case 5:
-		return 3;
-	case 6:
-		return 3;
-	case 7:
-		return 3;
-	case 8:
-		return 3;
-	case 9:
-		return 3;
-	case 10:
-		return 3;
-	case 11:
-		return 3;
-	case 12:
-		return 3;
-	case 13:
-		return 3;
-	case 14:
-		return 3;
-	case 15:
-		return 3;
-	case 16:
-		return 3;
-	case 17:
-		return 3;
-	case 18:
-		return 3;
-	case 42:
-		return 3;
-	case 43:
-		return 3;
-	case 44:
-		return 3;
+	case 25:
+		return 0;
+	case 26:
+		return 0;
 	case 27:
 	case 28:
 	case 29:
@@ -245,26 +258,14 @@ int cSecondaryBackGroundManager::FUN_00426c00()
 		case 0:
 		case 2:
 			return 0;
-		case -1:
 		case 5:
+		case -1:
 			return 2;
-		case 3:
 		case 4:
+		case 3:
 			return 3;
 		}
 		return -1;
-	case 1:
-		return 0;
-	case 2:
-		return 0;
-	case 25:
-		return 0;
-	case 26:
-		return 0;
-	case 4:
-		return 2;
-	case 24:
-		return 2;
 	}
 	return -1;
 }

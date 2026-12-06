@@ -1003,37 +1003,43 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float hy = p_box.m_half.m_y;
 	p_out->m_radius = ((hx * c0) + (p_box.m_half.m_z * c2)) + (hy * c1);
 	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
-	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
-		return 0;
-	}
-
-	p_out->m_axis.m_x = nx;
-	p_out->m_axis.m_y = ny;
-	p_out->m_axis.m_z = nz;
-	p_out->m_max = p_out->m_min;
-	p_out++;
-
-	float bx = m_verts[0]->m_unk0x00.m_x;
-	float by = m_verts[0]->m_unk0x00.m_y;
-	float bz = m_verts[0]->m_unk0x00.m_z;
-	Vector* p1 = &m_verts[1]->m_unk0x00;
-	Vector* p2 = &m_verts[2]->m_unk0x00;
-	float e01x = p1->m_x - bx;
-	float e01y = p1->m_y - by;
-	float e01z = p1->m_z - bz;
-	float e02x = p2->m_x - bx;
-	float e02y = p2->m_y - by;
-	float e02z = p2->m_z - bz;
+	float bx, by, bz;
+	Vector* p1;
+	Vector* p2;
+	float e01x, e01y, e01z;
+	float e02x, e02y, e02z;
 	Vector rel;
-	rel.m_x = bx - p_box.m_centre.m_x;
-	rel.m_y = by - p_box.m_centre.m_y;
-	rel.m_z = bz - p_box.m_centre.m_z;
+	float e01a0, e02a0;
+	int separated = FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius;
+	if (!separated) {
+		p_out->m_axis.m_x = nx;
+		p_out->m_axis.m_y = ny;
+		p_out->m_axis.m_z = nz;
+		p_out->m_max = p_out->m_min;
+		p_out++;
 
-	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
-	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
+		bx = m_verts[0]->m_unk0x00.m_x;
+		by = m_verts[0]->m_unk0x00.m_y;
+		bz = m_verts[0]->m_unk0x00.m_z;
+		p1 = &m_verts[1]->m_unk0x00;
+		p2 = &m_verts[2]->m_unk0x00;
+		e01x = p1->m_x - bx;
+		e01y = p1->m_y - by;
+		e01z = p1->m_z - bz;
+		e02x = p2->m_x - bx;
+		e02y = p2->m_y - by;
+		e02z = p2->m_z - bz;
+		rel.m_x = bx - p_box.m_centre.m_x;
+		rel.m_y = by - p_box.m_centre.m_y;
+		rel.m_z = bz - p_box.m_centre.m_z;
 
-	// Axis 1: the box's axis 0.
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
+		e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
+		e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
+
+		// Axis 1: the box's axis 0.
+		separated = ((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0);
+	}
+	if (separated) {
 		return 0;
 	}
 	p_out++;

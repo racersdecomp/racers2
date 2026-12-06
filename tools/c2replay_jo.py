@@ -33,6 +33,9 @@ XL1 = 0x1073d211
 XL2 = 0x1073d2c5
 RL1 = 0x10735117
 RL2 = 0x10735126
+XLC = 0x1073d290   # FUN_1073d211: compare head jump edx with later jump ecx (FUN_1071dfc6) (rm1). Survivor rule: only a copy entered solely by jumps (boundary = jmp/ret) can be deleted; ref list is newest-first, so the survivor is the newest fall-through-entered copy (notes SOTA [ID: XL-SURVIVOR])
+XLR = 0x1073d295   # its result (eax != 0 = merged)
+XLD = 0x1071e25e   # FUN_1071dfc6 merge: delete the run [ecx .. edx) before jump edx (the LOSING copy) (rm1)
 DUMP_ESI = 'esi+0:9 [[esi+0x18]+0x14]+0x32:1'
 DUMP_ECX = 'ecx+0:9 [[ecx+0x18]+0x14]+0x32:1'
 
@@ -54,6 +57,9 @@ def run_log(C, d):
         f.write('%x ecx+0:9\n' % XL2)
         f.write('%x\n' % RL1)
         f.write('%x\n' % RL2)
+        f.write('%x\n' % XLC)
+        f.write('%x\n' % XLR)
+        f.write('%x ecx+0:9 edx+0:9\n' % XLD)
     rc, obj, out, w = C.run(d, wrap=[F.debugger(C), bp], env_extra={'DBG_OUT': log}, tag='jo', timeout=1800)
     ev, _ = F.parse_log(log) if os.path.exists(log) else ([], [])
     same = bool(obj) and C.same_obj(os.path.join(d, 'ref.obj'), obj)
@@ -86,6 +92,13 @@ def per_function(ev):
             cur[-1]['xj'].append(['XJ1' if addr == XJ1 else 'XJ2', regs['ecx'], tgt, None])
         elif addr in (XL1, XL2):
             cur[-1]['xj'].append(['XL1' if addr == XL1 else 'XL2', regs['ecx'], regs['ecx'], None])
+        elif addr == XLC and cur[-1]['xj']:
+            cur[-1]['xj'][-1].append(('C', regs['ecx'], regs['edx']))
+        elif addr == XLD and cur[-1]['xj'] and len(cur[-1]['xj'][-1]) > 4:
+            cur[-1]['xj'][-1].append(('D', regs['edx'], ds[0][4] & 0xffff if ds and len(ds[0]) > 4 else 0))
+        elif addr == XLR and cur[-1]['xj'] and len(cur[-1]['xj'][-1]) > 4 and cur[-1]['xj'][-1][-1][0] == 'C':
+            k, a, b = cur[-1]['xj'][-1][-1]
+            cur[-1]['xj'][-1][-1] = (k, a, b, regs['eax'])
         elif addr in (R1, R2, RL1, RL2) and cur[-1]['xj']:
             cur[-1]['xj'][-1][3] = regs['eax']
     return res
@@ -124,8 +137,19 @@ def render(p, labels, ops=False):
             last = line
     if run:
         out.append('.x%d' % run)
-    xs = ['%s %s>%s =%s' % (k, pos.get(e, '?'), lab(t) if t else '?', r) if k.startswith('XJ') else
-          '%s at %s =%s' % (k, lab(e), r) for k, e, t, r in p['xj']]
+    lines = {esi: rec[4] & 0xffff for esi, rec, tgt in p['list'] if len(rec) >= 9}
+
+    def refs(extra):
+        o = []
+        for x in extra:
+            if x[0] == 'C':
+                o.append('%s@%s~%s@%s=%s' % (pos.get(x[2], '?'), lines.get(x[2], '?'), pos.get(x[1], '?'),
+                                            lines.get(x[1], '?'), x[3] if len(x) > 3 else '?'))
+            elif x[0] == 'D':
+                o.append('(del %s@%s)' % (pos.get(x[1], '?'), x[2]))
+        return (' [head~other: ' + ' '.join(o) + ']') if o else ''
+    xs = ['%s %s>%s =%s' % (x[0], pos.get(x[1], '?'), lab(x[2]) if x[2] else '?', x[3]) if x[0].startswith('XJ') else
+          '%s at %s =%s%s' % (x[0], lab(x[1]), x[3], refs(x[4:])) for x in p['xj']]
     return ' '.join(out), xs
 
 
