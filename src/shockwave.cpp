@@ -360,13 +360,6 @@ int cShockwaveRing::Update()
 }
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
-struct sShockQuat : Quaternion {
-	sShockQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // Material colour (four floats at material + 0x30).
 struct sShockColor {
@@ -407,7 +400,7 @@ void cShockwaveRing::RenderDirectly(int p_a)
 	color.m_a = level;
 	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
 
-	g_renderer->VTable0x2c(&sShockQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
+	g_renderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
 	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
 	g_renderer->VTable0x4c(m_mesh);
 }

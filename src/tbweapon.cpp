@@ -76,13 +76,6 @@ struct sTBColour : public sMaterialColourValue {
 	}
 };
 
-struct sTBQuat : public Quaternion {
-	sTBQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
 static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
@@ -114,7 +107,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
-		m_quat = sTBQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_quat = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 		m_angle = Vector(0.0f, 0.0f, 0.0f);
 		m_angleSpeed = Vector(0.0f, 0.05f, 0.025f);
 

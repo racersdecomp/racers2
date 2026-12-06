@@ -185,13 +185,6 @@ int cClouds::UpdateObject(float p_time)
 }
 
 // A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
-struct sCloudQuat : public Quaternion {
-	sCloudQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x46afd0
 void cClouds::Render()
@@ -203,7 +196,7 @@ void cClouds::Render()
 	pos.m_z = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_x = 0.0f;
-	sCloudQuat rot(pos, 1.0f);
+	Quaternion rot(pos, 1.0f);
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;

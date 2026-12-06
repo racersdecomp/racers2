@@ -449,13 +449,6 @@ void cWaterCourse::Render()
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
-struct sQuatV : public Quaternion {
-	sQuatV(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
 {
@@ -498,7 +491,7 @@ void cWaterCourse::RenderDirectly(int p_unused)
 			zero.m_z = 0.0f;
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
-			sQuatV rot(zero, 1.0f);
+			Quaternion rot(zero, 1.0f);
 			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
 			g_waterRenderer->VTable0x4c(m_gridMesh);
 		}
@@ -510,7 +503,7 @@ void cWaterCourse::RenderDirectly(int p_unused)
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
-		sQuatV rot(zero, 1.0f);
+		Quaternion rot(zero, 1.0f);
 		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
 		g_waterRenderer->VTable0x4c(m_pathMesh);
 	}

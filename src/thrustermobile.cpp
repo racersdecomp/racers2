@@ -30,13 +30,6 @@ cThrusterMobile::~cThrusterMobile()
 // Creates the two thruster steam points (first time only), puts the object into the "always
 // update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
 // engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
-struct sThrQuat : public Quaternion {
-	sThrQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x451d80
 void cThrusterMobile::InitialiseObject()
@@ -53,7 +46,7 @@ void cThrusterMobile::InitialiseObject()
 		desc.m_unk0x5c = 0.75f;
 		desc.m_unk0x74 = 1.0f;
 		desc.m_unk0x70 = 0.5f;
-		desc.m_rot = sThrQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		desc.m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
 		m_unk0x184->InitialiseObject();
 		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);

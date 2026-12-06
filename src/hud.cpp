@@ -113,13 +113,6 @@ struct sHudPlacementC : public sPlacementDesc {
 	}
 };
 
-struct sHudQuatC : public Quaternion {
-	sHudQuatC(const Vector& p_v, float p_w)
-	{
-		Vector::operator=(p_v);
-		m_w = p_w;
-	}
-};
 
 // SIZE 0x38
 struct sHudArrowBody {
@@ -230,7 +223,7 @@ void cHUD::InitialiseObject()
 		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
-			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), sHudQuatC(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
+			sHudArrowBody(sHudPlacementC(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, Vector(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);

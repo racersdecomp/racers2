@@ -6,13 +6,6 @@
 
 // Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
 // original builds the identity as a vector temporary copied into the quaternion).
-struct sSkelQuat : public Quaternion {
-	sSkelQuat(const Vector& p_v, float p_w)
-	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x4f60f0
 void cBone::Initialise(const short* p_entry, cSkeleton* p_owner)
@@ -28,7 +21,7 @@ void cBone::Initialise(const short* p_entry, cSkeleton* p_owner)
 	}
 	m_offset = *(Vector*) (p_entry + 10);
 	m_rot = *(Quaternion*) (p_entry + 2);
-	m_worldRot = sSkelQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 }
 
 // World rotation = parent's world rotation * local rotation; world position = the local offset
@@ -41,7 +34,7 @@ void cBone::CalcBonePos()
 		m_worldRot = m_parent->m_worldRot;
 	}
 	else {
-		m_worldRot = sSkelQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+		m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 
