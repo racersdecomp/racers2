@@ -168,10 +168,10 @@ void cKillBox::InitialiseObject()
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
 			for (int i = 0; i < 8; i++) {
-				float hx = m_size.m_x * 0.5f;
+				float mx = m_size.m_x;
+				float hx = mx * 0.5f;
 				m_verts[i * 3] *= hx;
-				float hy = m_size.m_y * 0.5f;
-				m_verts[i * 3 + 1] *= hy;
+				m_verts[i * 3 + 1] *= m_size.m_y * 0.5f;
 				float hz = m_size.m_z * 0.5f;
 				m_verts[i * 3 + 2] *= hz;
 				float* v = &m_verts[i * 3];

@@ -177,12 +177,13 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 	sModelGroup* group;
 	if (index < m_numGroups) {
 		group = &m_groups[index];
+		((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
 	}
 	else {
 		group = &m_groups[m_numGroups - 1];
+		((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
 	}
 
-	((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
 	((cRenderer*) gpRenderer)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
