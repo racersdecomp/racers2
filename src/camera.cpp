@@ -27,12 +27,12 @@ cCamera* gpCurrentCamera = 0;
 
 // Description of the camera's physical body.
 // GLOBAL: LEGORACERS2 0x679eb8
-sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(Vector(0.0f, 0.0f, 0.0f),
-	sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, Vector(1.0f, 1.0f, 1.0f));
+sInitMobilePhysics g_unk0x679eb8 = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f),
+	sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f));
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
+	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &g_unk0x679eb8),
 	  m_unk0x180(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_unk0x1c8(0), m_unk0x1cc(1), m_unk0x318(1),
 	  m_unk0x34c(0)
 {

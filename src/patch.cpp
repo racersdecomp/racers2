@@ -9,8 +9,8 @@
 // The default placement, built in place from inline-built vector temporaries (descinit.h) by the
 // original's initialiser 0x4c2e20 / 0x4c2e30.
 // GLOBAL: LEGORACERS2 0x67a450
-sDescPlacement g_unk0x67a450 = sDescPlacement(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-	1.0f, 1.0f, 0.0f);
+sPlacementDesc g_unk0x67a450 = sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+	1.0f, 1.0f, 0);
 
 // Initialised by 0x4c2ee0 / 0x4c2ef0 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a418

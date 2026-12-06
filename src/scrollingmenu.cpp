@@ -1251,16 +1251,6 @@ void cScrollingMenu::InitIconOverlays()
 // to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
 
 
-struct sMenuDPlacement : public sPlacementDesc {
-	sMenuDPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 struct sMenuDHead {
 	// The parent name comes before the name: the arguments are evaluated right to left, and the original
@@ -1291,7 +1281,7 @@ struct sMenuDDesc {
 void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
-		sMenuDPlacement placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sPlacementDesc placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
 		sMenuDHead head(0xe, String24(g_unk0x553888), String24("NoName"));
 		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 

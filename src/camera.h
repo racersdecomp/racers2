@@ -54,16 +54,6 @@ struct sQuatC : public Quaternion {
 	}
 };
 
-struct sPlacementDescC : public sPlacementDesc {
-	sPlacementDescC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_a;
-		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
-	}
-};
 
 // Viewport rectangle (x, y, width, height); the camera initialises it to -1.
 // SIZE 0x10
@@ -93,7 +83,7 @@ struct sCameraDesc {
 	float m_unk0x64;        // 0x64
 };
 
-// sUnk0x535398Desc and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
+// sInitMobilePhysics and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
 
 // The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
 // without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28
