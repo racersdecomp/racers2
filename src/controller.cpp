@@ -361,6 +361,17 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 	p_a->m_sec -= p_b->m_sec;
 }
 
+static inline void FUN_inline_TimeAdd(sControllerTimeVal* p_a, const sControllerTimeVal* p_b)
+{
+	p_a->m_usec += p_b->m_usec;
+	while (p_a->m_usec >= 1000000) {
+		p_a->m_usec -= 1000000;
+		p_a->m_sec++;
+	}
+
+	p_a->m_sec += p_b->m_sec;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::GetTime(sControllerTime* p_time)
 {
@@ -819,12 +830,6 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	return 1;
 }
 
-static inline void AddPausedTime(sControllerTimeVal& t, unsigned int& ticks, int dsec, unsigned int d)
-{
-	t.m_sec += dsec;
-	ticks += d;
-}
-
 // FUNCTION: LEGORACERS2 0x4b8f40
 void cControlInterface::FUN_004b8f40(int p_paused)
 {
@@ -846,20 +851,10 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 		GetTime(&now);
 
 		// time spent paused = now - the time the pause started
-		unsigned int usec = now.m_real.m_usec - m_pauseTime.m_real.m_usec;
-		while (usec & 0x80000000) {
-			usec += 1000000;
-			now.m_real.m_sec--;
-		}
-
-		int dsec = now.m_real.m_sec - m_pauseTime.m_real.m_sec;
-		m_pausedTime.m_usec += usec;
-		while (m_pausedTime.m_usec >= 1000000) {
-			m_pausedTime.m_usec -= 1000000;
-			m_pausedTime.m_sec++;
-		}
-
-		AddPausedTime(m_pausedTime, m_pausedTicks, dsec, now.m_ticks - m_pauseTime.m_ticks);
+		FUN_inline_TimeSub(&now.m_real, &m_pauseTime.m_real);
+		FUN_inline_TimeAdd(&m_pausedTime, &now.m_real);
+		now.m_ticks -= m_pauseTime.m_ticks;
+		m_pausedTicks += now.m_ticks;
 	}
 	m_paused = p_paused;
 }
