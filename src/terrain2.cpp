@@ -1859,11 +1859,10 @@ void cTerrain2::WriteTerrainData()
 
 	int i;
 	for (i = 1; i < m_unk0x4aec; i++) {
-		levelData[i] = (int) m_tiles->m_mip[i].m_data;
-		file.Write(
-			m_tiles->m_mip[i].m_data,
-			(((m_tiles->m_mip[i - 1].m_height - 1) / 2 + 1) * ((m_tiles->m_mip[i - 1].m_width - 1) / 2 + 1)) * m_tileCount * 8
-		);
+		sMapGrid* prev = &m_tiles->m_mip[i - 1];
+		void* data = m_tiles->m_mip[i].m_data;
+		levelData[i] = (int) data;
+		file.Write(data, (((prev->m_height - 1) / 2 + 1) * ((prev->m_width - 1) / 2 + 1)) * m_tileCount * 8);
 	}
 
 	int edgeData[4];

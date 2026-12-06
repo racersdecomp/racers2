@@ -28,6 +28,11 @@ static inline T& TorField(void* p_obj, int p_off)
 }
 
 #include "gamestatics.h"
+
+// match-only: stands in for Vector::operator/=(const float&) until maths.h has it (x16c, X16-PUSH-FORM)
+struct TorVectorDiv : public Vector {
+	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
+};
 #include "objflags.h"
 
 // match-only (D35/D36 counter pad, fls1): four class-static declarations advance the unit's $S/$E counter by 4, so the
@@ -518,9 +523,8 @@ int cWeaponNemesis::VTable0x24()
 						t = 0.0f;
 					}
 					v.m_y = 0.0f;
-					v *= 1.0f / len;
-					float invDt = 1.0f / g_unk0x5790d4;
-					v *= invDt;
+					static_cast<TorVectorDiv&>(v) /= len;
+					static_cast<TorVectorDiv&>(v) /= g_unk0x5790d4;
 					Vector w = v;
 					v *= t;
 					v *= -10.0f;
@@ -528,9 +532,7 @@ int cWeaponNemesis::VTable0x24()
 					w.m_z = -w.m_x;
 					w.m_x = wz;
 					w *= f;
-					w.m_x = w.m_x + w.m_x;
-					w.m_y = w.m_y + w.m_y;
-					w.m_z = w.m_z + w.m_z;
+					w *= 2.0f;
 					v += w;
 					cObject* body = other->m_owner;
 					if (((body->m_flags >> 3) & 2) | (body->m_flags & 2)) {
@@ -538,13 +540,10 @@ int cWeaponNemesis::VTable0x24()
 							other->m_owner->m_flags &= ~2;
 						}
 					}
-					v.m_x = v.m_x * 0.2f;
-					v.m_z = v.m_z * 0.2f;
+					v *= 0.2f;
 					float y = TorField<float>(this, 0x178);
 					v.m_y = -(y * g_unk0x5790cc);
-					TorField<float>(other, 0x154) = v.m_x + TorField<float>(other, 0x154);
-					TorField<float>(other, 0x158) = v.m_y + TorField<float>(other, 0x158);
-					TorField<float>(other, 0x15c) = v.m_z + TorField<float>(other, 0x15c);
+					TorField<Vector>(other, 0x154) += v;
 				}
 			}
 			entry++;

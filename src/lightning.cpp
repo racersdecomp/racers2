@@ -72,10 +72,20 @@ inline void FUN_inline_BoltColumn(Matrix& p_m, int p_col, const Vector& p_v)
 
 // A vector that is not (nearly) parallel to the direction, to build the side vector from. Written as a helper:
 // inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
+// Absolute value through an integer copy of the bits. The original copies the float argument with fld/fstp
+// (a copy of a local) and masks it in a register (dhm1, FR-16 reverse case: model.h's in-place Abs on the
+// member left a dead integer home store).
+static inline float FUN_inline_AbsBits2(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
 {
 	p_ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
-	if (FUN_inline_Abs(p_dir.m_z) > 0.9f) {
+	float z = p_dir.m_z;
+	if (FUN_inline_AbsBits2(z) > 0.9f) {
 		p_ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
 }
