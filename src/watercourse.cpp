@@ -48,15 +48,6 @@ struct sWaterCourseRenderSub {
 };
 
 // Four floats built as one temporary and copied (the description's colours).
-struct sWaterColour : public sMaterialColourValue {
-	sWaterColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x500290
 sWaterCourseDesc::sWaterCourseDesc()
@@ -72,11 +63,11 @@ sWaterCourseDesc::sWaterCourseDesc()
 		p += Vector(10.0f, 0.0f, 0.0f);
 	}
 
-	m_material.m_diffuse = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
-	m_material.m_ambient = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
-	m_material.m_specular = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
+	m_material.m_diffuse = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.0f);
+	m_material.m_ambient = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+	m_material.m_specular = sMaterialColourValue(0.2f, 0.2f, 0.2f, 0.0f);
 	sMaterialColourValue& em = m_material.m_emissive;
-	em = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
+	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	m_material.m_power = 10.0f;
 	m_material.m_unk0x44 = 0.0f;
 	m_material.m_unk0x48 = 0;

@@ -66,15 +66,6 @@ cWeaponThunderBall::~cWeaponThunderBall()
 }
 
 // Temporaries of the set-up (built in place, copied as blocks).
-struct sTBColour : public sMaterialColourValue {
-	sTBColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 
 // The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
@@ -115,12 +106,12 @@ void cWeaponThunderBall::InitialiseObject()
 		m_tex2 = g_renderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
-		*(sMaterialColourValue*) m_color0 = sTBColour(0.75f, 0.75f, 0.75f, 0.0f);
-		*(sMaterialColourValue*) m_color1 = sTBColour(1.0f, 1.0f, 1.0f, 0.0f);
+		*(sMaterialColourValue*) m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
+		*(sMaterialColourValue*) m_color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
 		material.m_diffuse = *(sMaterialColourValue*) m_color0;
 		material.m_ambient = *(sMaterialColourValue*) m_color1;
-		material.m_specular = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
-		material.m_emissive = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
+		material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_unk0x48 = 2;
 		m_material = g_renderer->LoadMaterial(&material, 0);

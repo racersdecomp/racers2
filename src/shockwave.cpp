@@ -293,24 +293,15 @@ void cWeaponShockwave::ShockThemCars()
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.
-struct sShockColour : public sMaterialColourValue {
-	sShockColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x48a7a0
 void cShockwaveRing::Initialise()
 {
 	sMaterialInfo mat;
-	mat.m_diffuse = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_ambient = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_specular = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_emissive = sShockColour(1.0f, 1.0f, 1.0f, 1.0f);
+	mat.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	mat.m_power = 0.0f;
 	mat.m_unk0x44 = 0.0f;
 	mat.m_unk0x48 = 4;
