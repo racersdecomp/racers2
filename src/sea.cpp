@@ -191,8 +191,8 @@ int cSea::UpdateObject(float p_time)
 	}
 
 	m_unk0x230 = (float) (sin((double) m_unk0x22c) * m_desc.m_depth);
-	m_unk0x238 = sinf(m_unk0x22c) * g_unk0x537300;
-	m_unk0x23c = sinf(m_unk0x22c + 1.0f) * 0.15f;
+	m_unk0x238.m_x = sinf(m_unk0x22c) * g_unk0x537300;
+	m_unk0x238.m_y = sinf(m_unk0x22c + 1.0f) * 0.15f;
 	return 0;
 }
 
@@ -304,9 +304,9 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
 	int columns = grid->m_columns;
 	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
-	cellUv.m_u += m_unk0x238;
+	cellUv.m_u += m_unk0x238.m_x;
 	sSeaUv uv;
-	uv.m_v = cellUv.m_v + m_unk0x23c;
+	uv.m_v = cellUv.m_v + m_unk0x238.m_y;
 	sSeaUv duv;
 	duv.m_u = step.m_x * m_unk0x224;
 	duv.m_v = step.m_y * m_unk0x224;

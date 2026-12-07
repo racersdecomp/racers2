@@ -166,8 +166,7 @@ public:
 	float m_unk0x22c;              // 0x22c wave phase
 	float m_unk0x230;              // 0x230 wave offset of the height
 	float m_unk0x234;              // 0x234 fade distance
-	float m_unk0x238;              // 0x238 texture scroll u
-	float m_unk0x23c;              // 0x23c texture scroll v
+	sVec2 m_unk0x238;              // 0x238 texture scroll (u, v), added to each cell's uv pair
 	sColorBGRA m_unk0x240;         // 0x240 vertex colour
 	short* m_unk0x244;             // 0x244 index write pointer
 	cTerrain2* m_unk0x248;         // 0x248
