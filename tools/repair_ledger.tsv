@@ -258,3 +258,4 @@
 0x463f40	cCharacterBuilderManager::Initialise	100.00	effective match only (100%*, no longer exact)	w/psv1@cfe44e4f 2026-12-07	psv1 revert: restored cr11 FMUL paren layer removed again (99.46)	devhist cr11 DROP line
 0x48d8d0	cWeaponSensor::SetSensorPosition	100.00	effective match only (100%*, no longer exact)	w/psv1@cfe44e4f 2026-12-07	psv1 revert: paren layer around the inline dot (cr8 crack, 98.89)	devhist cr8 DROP line
 0x501580	cWaterCourse::GetCurveNormal	100.00	effective match only (100%*, no longer exact)	w/psv1@cfe44e4f 2026-12-07	psv1 revert: paren layer around width * 0.5f (cr10 crack, 99.56)	devhist cr10 DROP line
+0x4715d0	cExplosionHotFragments::Render	100	effective match only (100%*, no longer exact)	w/glen1@3448b5bb 2026-12-07	x87 operand order (still effective match)	original length idiom is Vector::GetLength (psv3 X18); replaces the (float,double,double) stand-in; equiv EQUIVALENT at default and 0x7f
