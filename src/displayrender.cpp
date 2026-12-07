@@ -1970,11 +1970,6 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
-static inline void FUN_inline_SetIndexBuffer(IDirect3DDevice8* p_device, sD3DIndexBuffer* p_indices)
-{
-	p_device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), 0);
-}
-
 // FUNCTION: LEGORACERS2 0x4e0560
 void cDisplay::VTable0x124(int p_mode)
 {
@@ -2023,7 +2018,8 @@ void cDisplay::VTable0x124(int p_mode)
 		int stride = source->VTable0x2c();
 		int buffer = source->VTable0x24();
 		FUN_004e0d40(buffer, stride, fvf);
-		FUN_inline_SetIndexBuffer(m_device, m_unk0xc7ef0);
+		IDirect3DDevice8* device = m_device;
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
@@ -2051,16 +2047,18 @@ void cDisplay::VTable0x124(int p_mode)
 		}
 		SetRenderState(D3DRS_LIGHTING, 1);
 		break;
-	case 5:
+	case 5: {
 		VTable0x034();
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		m_transforms.FUN_inline_UpdateProducts();
-		FUN_inline_SetIndexBuffer(m_device, m_unk0xc7efc);
+		IDirect3DDevice8* device = m_device;
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
+	}
 	case 6:
 		FUN_004df760();
 		m_unk0xc7ef8->Unlock();
@@ -2099,7 +2097,8 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case 12:
-		SetRenderState(D3DRS_STENCILREF, ++g_unk0x67bd74);
+		g_unk0x67bd74++;
+		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
 		break;
 	case 13:
 		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
