@@ -1526,7 +1526,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
-			float length = flight.GetLength();
+			float length = (float) sqrt((flight.m_x * flight.m_x + flight.m_z * flight.m_z) + flight.m_y * flight.m_y);
 			if (length > 0.001f) {
 				flight.Normalise();
 			}
