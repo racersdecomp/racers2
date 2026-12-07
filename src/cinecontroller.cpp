@@ -43,11 +43,10 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, void* p_e
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 		entry[i] = g_unk0x56fa28;
 		int priority = player->GetCinematicInterestRating();
-		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
+		if (p_slot == player->m_unk0x58 && priority < 8) {
 			priority = 8;
 		}
-		// match-only: the object pointer read twice, not named (one local fewer moves the inline Next()'s ids; X17)
-		entry[i].m_unk0x34 = *(char**) ((char*) player + 0x1e8) ?(cCineTarget*) (*(char**) ((char*) player + 0x1e8) + 0x58) : 0;
+		entry[i].m_unk0x34 = player->m_unk0x1e8 ? (cCineTarget*) ((char*) player->m_unk0x1e8 + 0x58) : 0;
 		entry[i].m_unk0x04 = priority;
 		entry[i].m_unk0x58 = 7.5f;
 		if (priority == 9) {
