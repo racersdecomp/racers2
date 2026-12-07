@@ -178,7 +178,7 @@ struct sFxPool {
 	}
 	void FUN_00473ec0();                  // shut down every item (slot 4) and free the storage
 
-	void* m_data;   // 0x00
+	cFxClient* m_data;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
 	int m_stride;   // 0x04 item size
 	int m_count;    // 0x08
 	int m_used;     // 0x0c
