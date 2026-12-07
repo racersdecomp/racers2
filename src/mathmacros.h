@@ -19,6 +19,7 @@
 #define RECIP(x) (1.0f / (x))
 #define MADD(a, b, c) ((a) * (b) + (c))
 #define FSCALE_ASSIGN(x, k) ((x) *= (k))
+#define HALF(x) ((x) * 0.5f)
 
 #define SQR(a) ((a) * (a))
 #define LEN2(x, y, z) (SQR(x) + SQR(y) + SQR(z))
