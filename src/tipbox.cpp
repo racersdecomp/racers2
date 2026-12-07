@@ -11,10 +11,7 @@
 
 // 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
-// thunk) are not annotated either.
-// match-only: eleven of the globals below have stand-in names chosen so the D10 hash buckets give
-// the original's .bss order (0x561160 - 0x5611d8, DOUBLE_PI at 0x5611c0); the controlconfig loop end
-// 0x561170 (0x4167e0) then names TipExtraTime as in the original. No PS2 names exist for this unit.
+// thunk) are not annotated either. The ten sVec2 constants carry their PS2 Menu Box.cpp names.
 
 // GLOBAL: LEGORACERS2 0x5301d4
 const float c_tipHalf = 0.5f;
@@ -22,54 +19,54 @@ const float c_tipHalf = 0.5f;
 
 // Phase durations (seconds).
 // GLOBAL: LEGORACERS2 0x561170
-const float TipExtraTime = c_tipHalf * 0.15f;
+const float g_menuBoxTabTime = c_tipHalf * 0.15f;
 
 // GLOBAL: LEGORACERS2 0x56118c
-const float g_tipMainTime = c_tipHalf * 0.35f;
+const float g_menuBoxMainTime = c_tipHalf * 0.35f;
 
 // GLOBAL: LEGORACERS2 0x5611d0
-const float g_tipStart = c_tipHalf;
+const float g_menuBoxTotalTime = c_tipHalf;
 
 // GLOBAL: LEGORACERS2 0x561188
-const float TipBoxMainStartMark = g_tipStart - TipExtraTime;
+const float g_menuBoxMainStartTime = g_menuBoxTotalTime - g_menuBoxTabTime;
 
 // GLOBAL: LEGORACERS2 0x5611a0
-const float s_tipGrowStartSecs = TipBoxMainStartMark - g_tipMainTime;
+const float g_menuBoxGrowStartTime = g_menuBoxMainStartTime - g_menuBoxMainTime;
 
 // GLOBAL: LEGORACERS2 0x5611b0
-const float TipBoxGrowEnd = s_tipGrowStartSecs - g_tipMainTime;
+const float g_menuBoxGrowEndTime = g_menuBoxGrowStartTime - g_menuBoxMainTime;
 
-// Corner sizes of the frame styles (style 2, 3, others) and of the extra frame, shadow offsets and
-// the margins of the extra frame.
+// Corner/border sizes of the frame styles (standard, pause, viewport, tab), tab offset and shadow scale
+// (PS2 Menu Box.cpp .rodata 0x38c030-0x38c078).
 // GLOBAL: LEGORACERS2 0x5611d8
-sVec2 g_TipBoxShadowDefaultVal(1.0f / 16.0f, 1.0f / 12.0f);
+sVec2 MenuBoxStandardCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x561160
-sVec2 g_tipCornerDefault(0.04f, 0.04f);
+sVec2 MenuBoxStandardBorderSize = sVec2(0.04f, 0.04f);
 
 // GLOBAL: LEGORACERS2 0x5611b8
-sVec2 TipBoxShadowStyle2Vec(0.125f, 1.0f / 6.0f);
+sVec2 MenuBoxPauseCornerSize = sVec2(0.125f, 1.0f / 6.0f);
 
 // GLOBAL: LEGORACERS2 0x561168
-sVec2 g_tipBoxCornerStyle2(0.1f, 0.1f);
+sVec2 MenuBoxPauseBorderSize = sVec2(0.1f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561198
-sVec2 s_tipBoxShadowStyle3(1.0f / 32.0f, 1.0f / 24.0f);
+sVec2 MenuBoxViewPortCornerSize = sVec2(1.0f / 32.0f, 1.0f / 24.0f);
 
 // GLOBAL: LEGORACERS2 0x5611c8
-sVec2 g_tipCornerStyle3(0.01f, 0.01f);
+sVec2 MenuBoxViewPortBorderSize = sVec2(0.01f, 0.01f);
 
 // GLOBAL: LEGORACERS2 0x561178
-sVec2 g_tipExtraCorner(1.0f / 16.0f, 1.0f / 12.0f);
+sVec2 MenuBoxTabCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x5611a8
-sVec2 g_TipBoxExtraSizeDef(0.02f, 0.02f);
+sVec2 MenuBoxTabBorderSize = sVec2(0.02f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561180
-sVec2 g_TipBoxExtraOffsetDef = sVec2(-0.01f, 0.0f);
+sVec2 MenuBoxTabOffset = sVec2(-0.01f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x561190
-sVec2 g_TipBoxShadowScaleDef(0.015f, 0.015f);
+sVec2 MenuBoxShadowOffsetMult = sVec2(0.015f, 0.015f);
 
 // FUNCTION: LEGORACERS2 0x417d10
 cMenuBox::cMenuBox()
@@ -142,7 +139,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		}
 		m_type = type;
 		GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = s_tipGrowStartSecs;
+		m_timer = g_menuBoxGrowStartTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -154,7 +151,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		m_NextTabActive = 0;
 		m_type = 10;
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = s_tipGrowStartSecs;
+		m_timer = g_menuBoxGrowStartTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -164,7 +161,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		m_NextMenuBoxType = 0;
 		m_NextTabActive = 0;
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = s_tipGrowStartSecs;
+		m_timer = g_menuBoxGrowStartTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -255,7 +252,7 @@ void cMenuBox::Fade()
 		m_phase = tMenuBoxFadeModeShrinkTab;
 		if (m_kind != tMenuBoxModeMenu) {
 			m_phase = tMenuBoxFadeModeShrinkTab;
-			m_timer = g_tipStart;
+			m_timer = g_menuBoxTotalTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
 		}
 	}
@@ -289,7 +286,7 @@ void cMenuBox::Update(float p_time)
 		if (page != m_unk0x64 && g_unk0x5544a8->m_unk0x1a4 != 0) {
 			m_unk0x64 = page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
-			m_timer = g_tipStart;
+			m_timer = g_menuBoxTotalTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
 		}
 	}
@@ -310,7 +307,7 @@ void cMenuBox::Update(float p_time)
 		else {
 			m_NextMenuBoxPos = pos;
 			m_NextMenuBoxSize = size;
-			m_timer = s_tipGrowStartSecs;
+			m_timer = g_menuBoxGrowStartTime;
 			m_phase = tMenuBoxFadeModeGrowBox;
 			SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		}
@@ -320,8 +317,8 @@ void cMenuBox::Update(float p_time)
 	m_timer = dt;
 	if (phase == tMenuBoxFadeModeShrinkTab) {
 		step = p_time;
-		if (dt < TipBoxMainStartMark) {
-			step = (dt - TipBoxMainStartMark) + p_time;
+		if (dt < g_menuBoxMainStartTime) {
+			step = (dt - g_menuBoxMainStartTime) + p_time;
 		}
 		if (m_CurrTabActive) {
 			sPoint2 v = m_velocity;
@@ -336,15 +333,15 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
 		}
 		p_time = p_time - step;
-		if (m_timer <= TipBoxMainStartMark) {
+		if (m_timer <= g_menuBoxMainStartTime) {
 			m_phase = tMenuBoxFadeModeShrinkBox;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkBox);
 		}
 	}
 	if (m_phase == tMenuBoxFadeModeShrinkBox) {
 		step = p_time;
-		if (m_timer < s_tipGrowStartSecs) {
-			step = (m_timer - s_tipGrowStartSecs) + p_time;
+		if (m_timer < g_menuBoxGrowStartTime) {
+			step = (m_timer - g_menuBoxGrowStartTime) + p_time;
 		}
 		if (m_style != -1) {
 			sPoint2 v = m_velocity;
@@ -359,7 +356,7 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
-		if (m_timer <= s_tipGrowStartSecs) {
+		if (m_timer <= g_menuBoxGrowStartTime) {
 			if (m_kind == tMenuBoxModeMenu) {
 				if (GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans)) {
 					m_phase = tMenuBoxFadeModeGrowBox;
@@ -375,8 +372,8 @@ void cMenuBox::Update(float p_time)
 	}
 	if (m_phase == tMenuBoxFadeModeGrowBox) {
 		step = p_time;
-		if (m_timer < TipBoxGrowEnd) {
-			step = (m_timer - TipBoxGrowEnd) + p_time;
+		if (m_timer < g_menuBoxGrowEndTime) {
+			step = (m_timer - g_menuBoxGrowEndTime) + p_time;
 		}
 		if (m_style != -1) {
 			sPoint2 v = m_velocity;
@@ -385,7 +382,7 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
-		if (m_timer <= TipBoxGrowEnd) {
+		if (m_timer <= g_menuBoxGrowEndTime) {
 			m_phase = tMenuBoxFadeModeGrowTab;
 			SetUpShrinkGrow(tMenuBoxFadeModeGrowTab);
 		}
@@ -421,13 +418,13 @@ void cMenuBox::SetClipWindow()
 	sVec2 corner;
 	switch (m_style) {
 	case 2:
-		corner = g_tipBoxCornerStyle2;
+		corner = MenuBoxPauseBorderSize;
 		break;
 	case 3:
-		corner = g_tipCornerStyle3;
+		corner = MenuBoxViewPortBorderSize;
 		break;
 	default:
-		corner = g_tipCornerDefault;
+		corner = MenuBoxStandardBorderSize;
 		break;
 	}
 	min += corner;
@@ -475,12 +472,12 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 	case tMenuBoxFadeModeShrinkTab:
 		target = sVec2(0.0f, m_extraSize.m_y);
 		cur = m_extraSize;
-		inv = 1.0f / TipExtraTime;
+		inv = 1.0f / g_menuBoxTabTime;
 		break;
 	case tMenuBoxFadeModeShrinkBox:
 		target = sVec2(m_size.m_x, 0.0f);
 		cur = m_size;
-		inv = 1.0f / g_tipMainTime;
+		inv = 1.0f / g_menuBoxMainTime;
 		break;
 	case tMenuBoxFadeModeGrowBox:
 		if (m_size.m_y < 0.01f) {
@@ -488,7 +485,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 		}
 		target = m_NextMenuBoxSize;
 		cur = m_size;
-		inv = 1.0f / g_tipMainTime;
+		inv = 1.0f / g_menuBoxMainTime;
 		m_style = m_NextMenuBoxType;
 		m_pos = m_NextMenuBoxPos;
 		m_CurrMenuTrans = m_NextMenuTrans;
@@ -501,7 +498,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 		}
 		target = m_NextTabSize;
 		cur = m_extraSize;
-		inv = 1.0f / TipExtraTime;
+		inv = 1.0f / g_menuBoxTabTime;
 		break;
 	default:
 		return;
@@ -522,7 +519,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	int j;
 	sSpriteTexEntry* entry;
 	if (p_second != 0) {
-		corner = g_tipExtraCorner;
+		corner = MenuBoxTabCornerSize;
 		mainp = &m_extra[0];
 		shadowp = &m_pTabShadowOverlays[0];
 		origin = *p_pos;
@@ -531,21 +528,19 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	else {
 		switch (p_style) {
 		case 2:
-			corner = TipBoxShadowStyle2Vec;
+			corner = MenuBoxPauseCornerSize;
 			break;
 		case 3:
-			corner = s_tipBoxShadowStyle3;
+			corner = MenuBoxViewPortCornerSize;
 			break;
 		default:
-			corner = g_TipBoxShadowDefaultVal;
+			corner = MenuBoxStandardCornerSize;
 			break;
 		}
 		mainp = &m_pOverlays[0];
 		shadowp = &m_shadow[0];
 		origin = *p_size;
-		// match-only (rsr1, ilsolve callname + merge from the restored clamp form, 91.97 -> 93.84): the scaled
-		// origin's reference is held in the variable that later holds the texture entry (dead value, reassigned below).
-		entry = (sSpriteTexEntry*) &(origin *= -0.5f);
+		origin *= -0.5f;
 		origin += *p_pos;
 		switch (p_style) {
 		case 1:
@@ -565,10 +560,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	if (corner.m_x > p_size->m_x * 0.5f) {
 		corner.m_x = p_size->m_x * 0.5f;
 	}
-	// match-only (rsr1): only the test reads the named height; deep10's form named it in the clamp arm instead
-	// (a local optimum, 91.97); re-searching from the unnamed form found this plus the entry merge above.
-	float h = p_size->m_y;
-	if (corner.m_y > h * 0.5f) {
+	if (corner.m_y > p_size->m_y * 0.5f) {
 		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
@@ -577,8 +569,8 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	sVec2 shadow = *p_size;
 	sVec2 pos(0.0f, 0.0f);
 	sVec2 size(0.0f, 0.0f);
-	shadow.m_x = g_TipBoxShadowScaleDef.m_x * shadow.m_x;
-	shadow.m_y = g_TipBoxShadowScaleDef.m_y * shadow.m_y;
+	shadow.m_x = MenuBoxShadowOffsetMult.m_x * shadow.m_x;
+	shadow.m_y = MenuBoxShadowOffsetMult.m_y * shadow.m_y;
 	for (; j + 1 < 9; j++) {
 		switch (j) {
 		case 0:
@@ -694,13 +686,13 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 	if (p_style != -1) {
 		switch (p_style) {
 		case 2:
-			corner = g_tipBoxCornerStyle2;
+			corner = MenuBoxPauseBorderSize;
 			break;
 		case 3:
-			corner = g_tipCornerStyle3;
+			corner = MenuBoxViewPortBorderSize;
 			break;
 		default:
-			corner = g_tipCornerDefault;
+			corner = MenuBoxStandardBorderSize;
 			break;
 		}
 		min.m_x = 1.0f;
@@ -760,13 +752,13 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			*p_extraSize = extraMax;
 			p_extraSize->m_x = p_extraSize->m_x - p_extraPos->m_x;
 			p_extraSize->m_y = p_extraSize->m_y - p_extraPos->m_y;
-			p_extraPos->m_x = g_TipBoxExtraOffsetDef.m_x + p_extraPos->m_x;
-			p_extraPos->m_y = g_TipBoxExtraOffsetDef.m_y + p_extraPos->m_y;
-			p_extraSize->m_x = p_extraSize->m_x - g_TipBoxExtraOffsetDef.m_x;
-			p_extraPos->m_y = p_extraPos->m_y - g_TipBoxExtraSizeDef.m_y;
-			p_extraSize->m_x = g_TipBoxExtraSizeDef.m_x + p_extraSize->m_x;
-			p_extraSize->m_y = g_TipBoxExtraSizeDef.m_y + p_extraSize->m_y;
-			p_extraSize->m_y = p_extraSize->m_y + g_TipBoxExtraSizeDef.m_y;
+			p_extraPos->m_x = MenuBoxTabOffset.m_x + p_extraPos->m_x;
+			p_extraPos->m_y = MenuBoxTabOffset.m_y + p_extraPos->m_y;
+			p_extraSize->m_x = p_extraSize->m_x - MenuBoxTabOffset.m_x;
+			p_extraPos->m_y = p_extraPos->m_y - MenuBoxTabBorderSize.m_y;
+			p_extraSize->m_x = MenuBoxTabBorderSize.m_x + p_extraSize->m_x;
+			p_extraSize->m_y = MenuBoxTabBorderSize.m_y + p_extraSize->m_y;
+			p_extraSize->m_y = p_extraSize->m_y + MenuBoxTabBorderSize.m_y;
 			return 1;
 		}
 		*p_extraPos = sVec2(0.0f, 0.0f);
