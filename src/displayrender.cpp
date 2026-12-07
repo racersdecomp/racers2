@@ -595,12 +595,12 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	sRenderEffects flags = p_call->m_effects;
+	sRenderEffects flags = p_call->GetEffects();
 	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
 	FUN_004dcf30((sTextureRef*) p_call);
 	FUN_inline_SetGeometry(source, indices);
-	if (!p_call->m_effects.m_noPolygons) {
+	if (!p_call->GetEffects().m_noPolygons) {
 		unsigned int mask = p_call->m_tex.m_mask;
 		if (mask & 8) {
 			FUN_004de990(p_call);
@@ -617,7 +617,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			} while (--count);
 		}
 	}
-	if (p_call->m_effects.m_wireframe) {
+	if (p_call->GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
 		VTable0x0c0(FUN_inline_EmissiveColour(material));
