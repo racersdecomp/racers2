@@ -95,6 +95,7 @@ public:
 // SIZE 0x28
 class cMenuBoxManager {
 public:
+	cMenuBoxManager();                // clears the box pointers (PS2 Menu Box.cpp, out of line)
 	void Initialise();               // create the boxes
 	void ShutDown();               // free everything
 	void Begin(eMBMMode p_hud);

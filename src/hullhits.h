@@ -46,6 +46,7 @@ struct scColl {
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void RemoveSpuriousCollisions(sContact* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
 	void FUN_0050cad0(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
+	sContact* AddPlaneCollision(scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
 	sUnk0x5071c0 m_edges[0x20]; // 0x000
 	sHullVertex* m_verts[0x20]; // 0x200

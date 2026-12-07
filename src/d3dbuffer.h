@@ -180,6 +180,9 @@ struct sVertexSource {
 		m_stride = (p_align - 1 + m_stride) & mask;
 	}
 
+	char* GetTextureCoords() { return m_cursor + m_texCoordOffset; }
+	char* GetTextureCoords(int p_index) { return m_data + m_stride * p_index + m_texCoordOffset; }
+
 	int m_positionOffset;       // 0x00
 	int m_normalOffset;         // 0x04
 	int m_diffuseOffset;        // 0x08

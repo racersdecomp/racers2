@@ -14,7 +14,7 @@ String24::String24(const char* p_name)
 	strcpy(m_name, p_name);
 }
 
-// FUNCTION: LEGORACERS2 0x4a2170
+// FUNCTION: LEGORACERS2 0x4a2170 FOLDED
 String24::String24()
 {
 	memset(m_name, 0, sizeof(m_name));
