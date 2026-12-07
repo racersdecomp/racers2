@@ -338,7 +338,7 @@ def cmd_plan(a):
                                  ex.map(lambda x: plain_at(x, 0, 'top', hd), us)):
                 meas[u] = (b0, b1)
     bad = 0
-    print('%-18s %-9s %-4s %-28s %s' % ('unit', 'addr', 'D', 'predicted (top / after)', 'measured / repair e (symbols before the body)'))
+    print('%-18s %-9s %-4s %-28s %s' % ('unit', 'addr', 'D', 'predicted (top / after)', 'measured / e = symbols before the body that give class A again'))
     seen = set()
     for ps, u, ad, s_, n in rows:
         if (u, n) in seen:
@@ -364,19 +364,63 @@ def cmd_plan(a):
     return 1 if bad else 0
 
 
+def load_scores(path):
+    """cmp.sh summary text -> {addr: percent}; functions it does not list count as 100 (hard)."""
+    out = {}
+    if path and os.path.exists(path):
+        for m in re.finditer(r'\((0x[0-9a-fA-F]+)\) is ([0-9.]+)% similar', open(path, errors='replace').read()):
+            out[m.group(1).lower()] = float(m.group(2))
+    return out
+
+
+def free_set(h, rows, scores, inc=None, show=False):
+    """-> (hard[64], all[64], n functions): D keeps every 100% function (hard) / every function (all)."""
+    inc = includers(h) if inc is None else inc
+    hard = [True] * 64
+    soft = [True] * 64
+    n = 0
+    for ps, u, ad, s_, nm in rows:
+        if u not in inc:
+            continue
+        n += 1
+        ok = [c == 'A' for c in s_]
+        is100 = scores.get(ad.lower(), 100.0) >= 100.0 if scores else True
+        soft = [x and y for x, y in zip(soft, ok)]
+        if is100:
+            hard = [x and y for x, y in zip(hard, ok)]
+        if show:
+            print('  %-5s %-18s %-9s %-7s keeps its class at D = %s' %
+                  (ps, u, ad, 'HARD' if is100 else '%.2f%%' % scores.get(ad.lower(), 0), runs(ok)))
+    return hard, soft, n
+
+
 def cmd_free(a):
-    """--free H.h: the symbol-count changes D of this header alone that keep every tie-sensitive function's class."""
+    """--free H.h: the symbol-count changes D of this header alone that keep every tie-sensitive function's class.
+    --free all: every header, one line (headers no sensitive unit includes are free for ANY declaration edit)."""
     rows = load_scan()
-    inc = includers(a.free)
-    ok = [True] * 64
-    print('%s is included by %d units; tie-sensitive functions among them:' % (a.free, len(inc)))
-    for ps, u, ad, s_, n in rows:
-        if u in inc:
-            ok = [x and c == 'A' for x, c in zip(ok, s_)]
-            print('  %-5s %-18s %-9s keeps its class at D = %s' % (ps, u, ad, runs([c == 'A' for c in s_])))
-    print('FREE D for %s (mod 64): %s' % (a.free, runs(ok)))
-    print('  weights: accessor 3, setter 4, member function 1 + params, data member 1 (g10predict.py --weights);')
-    print('  a removal of n symbols is D = 64 - n; batch declarations so the total lands in the free set')
+    scores = load_scores(a.cmp)
+    if a.free != 'all':
+        inc = includers(a.free)
+        print('%s is included by %d units; tie-sensitive functions among them (HARD = at 100%%%s):' %
+              (a.free, len(inc), '' if scores else '; no --cmp summary given, so all are treated as hard'))
+        hard, soft, n = free_set(a.free, rows, scores, inc, show=True)
+        print('FREE D for %s (mod 64), keeping every 100%% function : %s' % (a.free, runs(hard)))
+        print('                         keeping every function too  : %s' % runs(soft))
+        print('  weights: accessor 3, setter 4, member function 1 + params, data member 1 (g10predict.py --weights);')
+        print('  a removal of n symbols is D = 64 - n; batch declarations so the total lands in the free set,')
+        print('  or take any D and repair the listed functions: --plan "%s=+D" --compile' % a.free)
+        return 0
+    hs = sorted(f for f in os.listdir(SRC) if f.endswith(('.h', '.inl')))
+    free, con = [], []
+    for h in hs:
+        hard, soft, n = free_set(h, rows, scores)
+        (con if n else free).append((h, n, hard))
+    print('headers: %d; no tie-sensitive unit includes them (ANY declaration edit is G10-free): %d' % (len(hs), len(free)))
+    print('constrained headers: %d (free D keeping the 100%% functions)' % len(con))
+    for h, n, hard in sorted(con, key=lambda r: (sum(r[2]), r[0])):
+        print('  %-26s %2d fn  free D %2d/64: %s' % (h, n, sum(hard), runs(hard)))
+    if a.v:
+        print('G10-free headers: ' + ' '.join(h for h, _, _ in free))
     return 0
 
 
@@ -525,6 +569,7 @@ def main():
     ap.add_argument('--scan', action='store_true')
     ap.add_argument('--pos', choices=('top', 'after'), default='top')
     ap.add_argument('--plan')
+    ap.add_argument('--cmp', help='a tools/cmp.sh summary: functions below 100%% become soft constraints')
     ap.add_argument('--free')
     ap.add_argument('--time', type=float, default=420)
     ap.add_argument('--verify', type=lambda s: [int(x) for x in s.split(',')], default=None)
