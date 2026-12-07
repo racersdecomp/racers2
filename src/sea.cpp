@@ -493,9 +493,14 @@ void cSea::CreateRequiredGrids()
 			}
 
 			tilesY += 4;
-			m_unk0x1d0 += (tilesY + tilesX) * 4;
-			m_unk0x1d4 += (tilesY + tilesX) * 2 + 0xc;
-			m_unk0x1c8 += m_unk0x1d4 + m_unk0x1d0 + m_unk0x1cc;
+			m_unk0x1d0 += tilesX * 4;
+			m_unk0x1d0 += tilesY * 4;
+			m_unk0x1d4 += (tilesX + 4) * 2;
+			m_unk0x1d4 += tilesY * 2;
+			m_unk0x1d4 += 4;
+			m_unk0x1c8 += m_unk0x1cc;
+			m_unk0x1c8 += m_unk0x1d0;
+			m_unk0x1c8 += m_unk0x1d4;
 			m_unk0x1b4 = new sSeaCell[m_unk0x1c8];
 			sSeaCell* cells = m_unk0x1b4;
 			j = 0;
