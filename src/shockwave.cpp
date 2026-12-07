@@ -6,6 +6,7 @@
 #include "engineconsts.h"
 #include "flare.h"
 #include "maths.h"
+#include "mathmacros.h"
 #include "random.h"
 #include "rendererview.h"
 #include "terrain.h"
@@ -258,9 +259,7 @@ void cWeaponShockwave::Render()
 		top.m_y = raw.m_y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
-			// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
-			// paren layer)
-			float scale = (((m_unk0x670[i] * 0.0125f) * 0.5f) + 0.5f) * 30.0f;
+			float scale = FMUL(FADD(FMUL(FMUL(m_unk0x670[i], 0.0125f), 0.5f), 0.5f), 30.0f);
 			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(m_unk0x670[i]), m_unk0x688[i], &top);
 		}
 
