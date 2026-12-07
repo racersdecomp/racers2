@@ -620,11 +620,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		Vector pos = p_inst->m_pos;
 		float upY;
-		// XR2: assigned inside the test (the original compares a copy: fld st(0); fcomp)
-		// match-only: the dot named first (ilsolve E3 callname); with the fade named (dvx1: natural form of x87f's
-		// FOLD-LATE read-back, orig `fld [fade]; fsubr 1.0`) (inventory)
-		float dot = up.FUN_inline_Dot(Vector(0.0f, 1.0f, 0.0f));
-		if ((upY = dot) >= 0.5f) {
+		if ((upY = up.FUN_inline_Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
 			float fade = p_inst->m_fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
@@ -644,13 +640,13 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
 			Vector corners[4];
 			shadow->GetCorners(corners);
-			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14); // match-only: the orig reuses up's slots
+			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
+			// reciprocals to the same two slots), so the source reused up
+			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14);
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
-				// match-only: same value as (x + y) + z and same code here; this spelling makes the uv[0] sum
-				// below reload r.m_z as the original does (inventory)
-				flat.m_x = side.m_z * corner->m_z + (side.m_y * corner->m_y + side.m_x * corner->m_x);
+				flat.m_x = side.FUN_inline_Dot(*corner);
 				flat.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
 				*corner = flat;
 				corner->m_x = pos.m_x + corner->m_x;

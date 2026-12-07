@@ -140,9 +140,8 @@ void cEventList::InitialiseObject()
 			}
 		}
 
-		cScriptActor* rigs = m_actors; // match-only: the original loads the array pointer once before the loop
 		for (i = 0; i < 12; i++) {
-			rigs[i].Initialise();
+			m_actors[i].Initialise();
 		}
 	}
 
@@ -340,7 +339,7 @@ void cEventList::ExecutePendingEvents()
 			return;
 		}
 
-		volatile unsigned int flags = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
+		unsigned int flags = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
 		if (flags == 0) {
 			if (m_unk0x9d0 == 0) {
 				m_unk0x9d0 = 1;

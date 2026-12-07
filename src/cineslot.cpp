@@ -211,11 +211,12 @@ void cCinematicOperator::SetZoom(float p_dist)
 		zoom = 100.0f;
 	}
 	if (m_unk0x90 == 0) {
-		zoom = (zoom - m_unk0x10) * 0.01f + m_unk0x10;
+		m_unk0x10 = (zoom - m_unk0x10) * 0.01f + m_unk0x10;
 	}
-	volatile float& fov = m_unk0x10;
-	fov = zoom;
-	m_unk0x04->m_unk0x1a4 = fov;
+	else {
+		m_unk0x10 = zoom;
+	}
+	FUN_inline_SetFov(m_unk0x04, m_unk0x10);
 }
 
 // FUNCTION: LEGORACERS2 0x45cbe0
@@ -400,11 +401,10 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	Vector dir = target;
 	dir -= eye;
 	dir.Normalise();
-	// match-only: back is first referenced after dir.m_x, so the x product loads back first and y / z load dir first (X16).
-	float back;
-	eye.m_x = dir.m_x * (back = m_unk0x18) + eye.m_x;
-	eye.m_y = dir.m_y * back + eye.m_y;
-	eye.m_z = dir.m_z * back + eye.m_z;
+	float back = m_unk0x18;
+	eye.m_x += dir.m_x * back;
+	eye.m_y += dir.m_y * back;
+	eye.m_z += dir.m_z * back;
 	m_unk0x04->PointAtThereFromHere(eye, target, Vector(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);

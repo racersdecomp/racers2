@@ -2,7 +2,6 @@
 #include "maths.h"
 
 #include "worldsnow.h"
-#include "mathmacros.h"
 
 #include "memmanager.h"
 #include "model.h"
@@ -17,16 +16,6 @@
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 
-// The same step as FUN_inline_Rand, spelled through the wrapper pointer (b331: the spin draw of 0x46d880 reads the
-// generator fields at [wrapper + 0x14 + k] directly; the member-function form adds `add eax, 0x14` first).
-inline float FUN_inline_RandDirect()
-{
-	cRandom* r = GetRandomWrapper();
-	r->m_float1.m_seed = r->m_float1.m_seed * r->m_float1.m_mul + r->m_float1.m_add;
-	unsigned int bits = (r->m_float1.m_seed & r->m_float1.m_mask) | *(unsigned int*) &r->m_float1.m_scale;
-	return *(float*) &bits;
-}
-
 // Next random value in [1, 2) from the second generator of the global random object.
 inline float FUN_inline_Rand()
 {
@@ -40,12 +29,6 @@ inline float FUN_inline_Rand0()
 {
 	cRandom* r = GetRandomWrapper();
 	return r->m_float1.rand();
-}
-
-// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
-inline cMobilePhysics* FUN_inline_SnowBody(cCamera* p_camera)
-{
-	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
@@ -107,7 +90,7 @@ inline void FUN_inline_SetSpriteSpin(cOverlay* p_sprite, float p_spin)
 // The spin currently stored in a sprite.
 inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 {
-	return *(float*) ((char*) p_sprite + 0x44);
+	return p_sprite->m_desc.m_unk0x40;
 }
 
 
@@ -146,7 +129,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	m_sprite->SetPosition(&sVec2(x, y));
 	m_sprite->SetSize(&sVec2(size, size * p_aspect));
 
-	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_RandDirect() - 1.0f) * (g_pi + g_pi));
+	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (g_pi + g_pi));
 
 	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
 	float r = FUN_inline_Rand() - 1.0f;
@@ -180,13 +163,6 @@ struct sSnowSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// match-only: one more inline level around the clip pair gives the original's vector constructor
-// iterator call (see sRainClip in worldrain.cpp).
-// SIZE 0x10
-struct sSnowClip {
-	sVec2 m_v[2];
-};
-
 // SIZE 0x54
 struct sSnowSpriteDesc {
 	sSnowSpriteDesc() : m_color(0xffffffff)
@@ -197,13 +173,13 @@ struct sSnowSpriteDesc {
 		m_viewport = 0;
 		m_layer = 0;
 		m_pos = m_size = sVec2(0.0f, 0.0f);
-		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
-		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_pos;            // 0x00
 	sVec2 m_size;           // 0x08 bottom right corner
-	sSnowClip m_clip;       // 0x10
+	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
 	unsigned int m_color;   // 0x28
@@ -324,15 +300,11 @@ int cWorldSnow::Update()
 
 	if (m_gustTimer == -300) {
 		if (FUN_inline_Rand0() > 0.995f) {
-			cRandom* r;		// one declaration for both arms (sibling twins merged; res5, ilsolve E1)
 			if (m_mode == 1) {
-				r = GetRandomWrapper();
-				// match-only DOUBLE-PAREN: macro guess (FCAST on the random values; pe2: call result needs 2 kept layers)
-				m_gust = Vector((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.15f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
+				m_gust = Vector((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.15f, (FUN_inline_Rand0() - 0.5f) * 0.2f);
 			}
 			else {
-				r = GetRandomWrapper();
-				m_gust = Vector((FCAST(FUN_inline_Rand0()) - 0.5f) * 0.2f, -0.1f, (FCAST(r->m_float1.rand()) - 0.5f) * 0.2f);
+				m_gust = Vector((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.1f, (FUN_inline_Rand0() - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;
@@ -383,15 +355,15 @@ int cWorldSnow::Update()
 	}
 
 	if (m_owner != 0) {
-		Vector delta = *FUN_inline_SnowBody(m_owner)->GetPos();
+		Vector delta = *m_owner->GetPos();
 		delta -= m_prevPos;
-		m_prevPos = *FUN_inline_SnowBody(m_owner)->GetPos();
+		m_prevPos = *m_owner->GetPos();
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
 		float speed = delta.GetLengthSquared();
 		speed = sqrt(speed);
-		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix m = *m_owner->GetMatrix();
 		Vector fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
@@ -413,9 +385,9 @@ slots:
 	for (i = 0; i < 15; i++) {
 		sSnowSlot* s = &m_slots[i];
 		if (s->m_active == 1) {
-			fade = s->m_age;		// the age reuses `fade` (one variable in the original; res5, ilsolve E1)
-			s->m_age = fade + 1;
-			if (fade >= 0x1e) {
+			int age = s->m_age;
+			s->m_age = age + 1;
+			if (age >= 0x1e) {
 				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
 				s->m_target = FUN_inline_FloatToInt(v) + 2;
 				m_slots[i].m_age = 0;
@@ -474,10 +446,10 @@ void cWorldSnow::RenderDirectly(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		Matrix* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix* matrix = m_owner->GetMatrix();
 		Vector ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
-		Vector center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
+		Vector center = FUN_inline_SnowAdd(*m_owner->GetPos(), ahead);
 		Vector moved = m_pos;
 		m_pos = center;
 		moved -= center;

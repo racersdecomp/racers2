@@ -259,8 +259,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_height = m_height - excess;
 	}
 	m_log2Height = Power2Shift(p_terrain->m_tilesY);
-	int lx = Power2Shift(p_terrain->m_tilesX); // match-only: names the first log2
-	m_unk0xf4 = lx - Power2Shift(m_width);
+	m_unk0xf4 = Power2Shift(p_terrain->m_tilesX) - Power2Shift(m_width);
 	m_unk0xec = p_terrain->m_tilesY - 1;
 
 	m_visibleList = 0;
@@ -805,13 +804,13 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	p_y >>= shift;
 	unsigned int state; // read unassigned when there are no levels, as in the original
 	int i;
-	for (i = m_numLevels - 1; i > -1; i--) { // match-only: the original tests against 0 (test/js); -1 keeps constant 0 out of a register here
+	for (i = m_numLevels - 1; i >= 0; i--) {
 		state = m_grid[i][((p_y >> i) << (m_log2Width - i)) + (x >> i)].m_state;
 		if (state != 8) {
 			break;
 		}
 	}
-	if (i <= -1) { // match-only: see the loop above
+	if (i < 0) {
 		i = 0;
 	}
 	if (state != 4) {
@@ -1134,21 +1133,18 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 			// The first grid of each group of touching grids.
 			int groups = 0;
 			int i;
-			// match-only: the redundant guard reproduces the original loop entry (LOOPOPT-GATE)
-			if (g_unk0x67ba6c > 0) {
-				for (i = 0; i < g_unk0x67ba6c; i++) {
-					int j;
-					for (j = 0; j < i; j++) {
-						if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
-							abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
-							break;
-						}
+			for (i = 0; i < g_unk0x67ba6c; i++) {
+				int j;
+				for (j = 0; j < i; j++) {
+					if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
+						abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
+						break;
 					}
+				}
 
-					if (j == i) {
-						g_unk0x67b868[i].m_group = 1;
-						groups++;
-					}
+				if (j == i) {
+					g_unk0x67b868[i].m_group = 1;
+					groups++;
 				}
 			}
 
@@ -1311,25 +1307,6 @@ inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
 }
 
-// match-only (fx30): component reads through inline accessors. Each accessor read is a float value passed through an
-// inline unchanged, which adds one x87 pseudo entry (0x162) to c2's scheduling list without emitting code. Test 3 of
-// 0x4d5720 needs exactly that many extra entries before the dot's `lea edx`: its block then fills the 81-entry
-// scheduling window right after the `lea edx`, so the dot's `push edx` / `lea ecx` start the next window and stay glued
-// to the call (vc6_scheduling.md 8.2 / 8.4 window cut). Five accessor reads (all but a.y) = the original; six = one too
-// many (the `lea edx` moves too). The bytes equal sVec3Cross::FUN_004d5be0's inline expansion.
-inline float FUN_inline_VecX(const Vector* p_v) { return p_v->m_x; }
-inline float FUN_inline_VecY(const Vector* p_v) { return p_v->m_y; }
-inline float FUN_inline_VecZ(const Vector* p_v) { return p_v->m_z; }
-
-inline void FUN_inline_CrossByAccessors(Vector* p_out, const Vector* p_a, const Vector* p_b)
-{
-	float x = p_a->m_y * FUN_inline_VecZ(p_b) - FUN_inline_VecY(p_b) * FUN_inline_VecZ(p_a);
-	float y = FUN_inline_VecX(p_b) * FUN_inline_VecZ(p_a) - FUN_inline_VecX(p_a) * FUN_inline_VecZ(p_b);
-	p_out->m_z = FUN_inline_VecX(p_a) * FUN_inline_VecY(p_b) - FUN_inline_VecX(p_b) * p_a->m_y;
-	p_out->m_x = x;
-	p_out->m_y = y;
-}
-
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 {
@@ -1372,8 +1349,8 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	edge1 -= origin;
 	toPoint = *point;
 	toPoint -= origin;
-	FUN_inline_CrossByAccessors(&n, &edge1, &edge0); // match-only: see FUN_inline_CrossByAccessors
-	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
+	n.FUN_004d5be0(&edge1, &edge0);
+	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
 	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
@@ -1385,7 +1362,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
+	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
 	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}

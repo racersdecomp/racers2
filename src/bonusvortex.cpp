@@ -321,19 +321,6 @@ void cObject::SwitchVisOnOff(int p_param)
 	}
 }
 
-// match-only (D35/D36 counter pad, fls1): eight class-static declarations advance the unit's $S/$E counter by 8, so
-// Render's init guard hashes between WhorlPoints and CirclePoints as in the original (staticorder.py solve: +8 is the
-// smallest shift in the solution set). Missing habit: class statics the original headers declare and ours do not.
-struct sBonusVortexGuardCount {
-	static int s_pad0;
-	static int s_pad1;
-	static int s_pad2;
-	static int s_pad3;
-	static int s_pad4;
-	static int s_pad5;
-	static int s_pad6;
-	static int s_pad7;
-};
 
 // Float sine / cosine (inline sites; their products are float products: see shockwave.cpp 0x48ae20).
 static inline float VortexSin(float p_x)

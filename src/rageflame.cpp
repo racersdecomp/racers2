@@ -390,26 +390,6 @@ inline void FUN_inline_FlameHalve(float& p_f)
 	p_f = p_f * 0.5f;
 }
 
-// Length from three by-value components.
-// match-only: the double parameters keep y and z on the FPU as copies, popped after the root (X18).
-inline float FUN_inline_FlameLen3(float p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
-}
-
-// A vector's length; the named result is where the original stores it after dropping the copies.
-inline float FUN_inline_FlameLen(const Vector& p_v)
-{
-	float r = FUN_inline_FlameLen3(p_v.m_x, p_v.m_z, p_v.m_y);
-	return r;
-}
-
-// Length with all three components as FPU copies.
-// match-only: see FUN_inline_FlameLen3 (X18).
-inline float FUN_inline_FlameLen3b(double p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
@@ -460,7 +440,7 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* 
 			return;
 		}
 
-		float len = FUN_inline_FlameLen(delta);
+		float len = delta.GetLength();
 		if (len > cEffectFlameTrails::m_MaxSectionLength) {
 			// The scale is assigned inside its first use (res1, rule FP-A1): the inline operator*= at the same spot
 			// gives `fld st(0); fmul [y]` for the second component, the original reads the register local.
@@ -495,7 +475,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	if (count > 1) {
 		delta = *p_pos;
 		delta -= second->m_pos;
-		float len = FUN_inline_FlameLen(delta);
+		float len = delta.GetLength();
 		if (len > 0.01f && len < cEffectFlameTrails::m_MaxSectionLength) {
 			second++;
 			if (IsFlameVertical(delta) != 0) {
@@ -527,7 +507,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 		FUN_inline_FlameHalve(next->m_life);
 	}
 
-	float len = FUN_inline_FlameLen(delta);
+	float len = delta.GetLength();
 	if (len >= 0.01f) {
 		p_trail->m_count++;
 		if (len > cEffectFlameTrails::m_MaxSectionLength) {
@@ -545,18 +525,14 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	}
 }
 
-// A vector's length squared; the original evaluates y * y first, then z * z, then x * x.
-inline float FUN_inline_FlameLenSq(const Vector& p_v)
-{
-	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
-}
+
 
 // Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
 // above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
 // FUNCTION: LEGORACERS2 0x476d40
 int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 {
-	float lenSq = FUN_inline_FlameLenSq(p_dir);
+	float lenSq = p_dir.FUN_inline_LengthSq();
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / (float) sqrt(lenSq);
 		p_dir *= inv;
@@ -593,7 +569,7 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trai
 		Vector* dir = &point->m_dir;
 		FUN_inline_FlameCross(*dir, delta, Vector(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
-		*dir *= FUN_inline_FlameLen3b(dir->m_x, dir->m_y, dir->m_z) * cEffectFlameTrails::m_SegWidth;
+		*dir *= dir->GetLength() * cEffectFlameTrails::m_SegWidth;
 		if (p_trail->m_count == 2) {
 			point[-1].m_dir = *dir;
 		}

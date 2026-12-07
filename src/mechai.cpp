@@ -460,7 +460,7 @@ void cAIObject::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
-		m_unk0x2c0 = FCAST(g_unk0x5790d4 * 0.2f) + m_unk0x2c0; // match-only DOUBLE-PAREN: macro guess (PAREN-KEEP)
+		m_unk0x2c0 += g_unk0x5790d4 * 0.2f;
 		m_dir = quad->m_pos;
 		Vector carPos = *m_car->GetPos();
 		carPos.m_y -= 4.0f;

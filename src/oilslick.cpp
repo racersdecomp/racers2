@@ -175,13 +175,11 @@ int cWeaponOilslick::DropASplat()
 {
 	Vector n;
 	Vector hit;
-	cOilOwner* src = (cOilOwner*) m_unk0x190;
-	Vector from = *src->VTable0x54();
+	Vector from = *((cOilOwner*) m_unk0x190)->VTable0x54();
 	hit = from;
-	Vector& u = from;
+	Vector u;
 	Vector w;
-	cOilOwner* owner = (cOilOwner*) m_unk0x190; // match-only: only the first state read goes through the copy (IL search, b366)
-	if (owner->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
+	if (((cOilOwner*) m_unk0x190)->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
 		return 0;
 	}
 
@@ -199,6 +197,7 @@ int cWeaponOilslick::DropASplat()
 	*pos = n;
 	m_unk0x208 *= 0.1f;
 	m_unk0x208 += hit;
+	w.m_x = 0.0f;
 	w.m_z = 1.0f;
 	w.m_y = 0.0f;
 	m_unk0x214 = n;
@@ -207,12 +206,7 @@ int cWeaponOilslick::DropASplat()
 		w.m_z = 0.0f;
 	}
 
-	u.m_z = -(n.m_x * w.m_y);
-	float wz = w.m_z;
-	float wy = w.m_y;
-	float nz = n.m_z; // match-only: wz / wy / nz / src renumber X16 symbol ids (rsm1, ilsolve)
-	u.m_x = wy * nz - wz * n.m_y;
-	u.m_y = n.m_x * w.m_z;
+	u.FUN_inline_Cross(w, n);
 	w.FUN_inline_Cross(n, u);
 	w *= k_unk0x533918;
 	u *= k_unk0x533918;

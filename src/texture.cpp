@@ -827,10 +827,9 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	m_power = p_params.m_power;
 	m_unk0x44 = p_params.m_opacity;
 	m_unk0x48 = p_params.m_blend;
-	// match-only: integer stores keep the earlier (dead) float stores of these fields (inventory row)
-	*(int*) &m_specular.m_a = 0;
-	*(int*) &m_ambient.m_a = 0;
-	*(int*) &m_diffuse.m_a = 0;
+	m_specular.m_a = 0.0f;
+	m_ambient.m_a = 0.0f;
+	m_diffuse.m_a = 0.0f;
 	if (IsBlack(m_ambient)) {
 		m_emissive.m_r = p_params.m_emissive;
 		m_emissive.m_g = p_params.m_emissive;

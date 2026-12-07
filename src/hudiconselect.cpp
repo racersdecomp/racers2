@@ -322,12 +322,7 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 			m_camera->m_unk0x1a4 = fov;
 			m_camera->SetCameraActive();
 			target = g_unk0x56ba48;
-			// match-only: x is summed from the globals (not from target) and y/z go through a pointer;
-			// the plain `target += offset` reloads x from target and orders y/z the other way (fpu1).
-			sHudVec3* targetPtr = &target;
-			targetPtr->m_x = g_unk0x56ba70.m_x + g_unk0x56ba48.m_x;
-			targetPtr->m_y += g_unk0x56ba70.m_y;
-			targetPtr->m_z += g_unk0x56ba70.m_z;
+			target += g_unk0x56ba70;
 			eye = g_unk0x56ba48;
 			{
 				sHudVec3 up;

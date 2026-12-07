@@ -266,8 +266,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 	FUN_inline_Sub(&p_bounds->m_centre, &p_bounds->m_corners[1]);
 	FUN_inline_Scale(&p_bounds->m_centre, 0.5f);
 	FUN_inline_Add(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
-	float radius = p_src->m_radius; // match-only: the original copies the radius through the FPU
-	p_bounds->m_radius = radius;
+	p_bounds->m_radius = p_src->m_radius;
 
 	p_bounds->m_unk0x60 = 1;
 
