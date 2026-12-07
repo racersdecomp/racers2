@@ -795,6 +795,26 @@ inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p
 	return Vector(p_x, p_y, p_rnd->m_float1.rand() * p_mul - p_sub);
 }
 
+// Sets the body's linear momentum from a velocity.
+inline void FUN_inline_FxSetVel(cMobilePhysics* p_body, const Vector& p_vel)
+{
+	p_body->m_unk0xa8 = p_vel;
+	p_body->m_unk0xa8 *= p_body->m_unk0x120;
+	p_body->UpdateVelAndw();
+}
+
+// Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
+inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
+{
+	FUN_inline_FxSetVel(FUN_inline_FxBody(p_fx->m_host), p_vel);
+	float spinZ = FUN_inline_FxRandScaled(p_spin);
+	float spinY = FUN_inline_FxRandScaled(p_spin);
+	float spinX = FUN_inline_FxRandScaled(p_spin);
+	Vector spin;
+	spin.FUN_inline_Set(spinX, spinY, spinZ);
+	FUN_inline_FxSetSpin(FUN_inline_FxBody(p_fx->m_host), spin);
+}
+
 // Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
 static inline float TrigSin(float p_x)
 {
@@ -851,14 +871,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_x = rnd.m_x + dir.m_x;
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
-	FUN_inline_FxBody(m_host)->m_unk0xa8 = dir;
-	FUN_inline_FxBody(m_host)->m_unk0xa8 *= FUN_inline_FxBody(m_host)->m_unk0x120;
-	FUN_inline_FxBody(m_host)->UpdateVelAndw();
-	a = FUN_inline_FxRandScaled(10.0f);
-	float spinY = FUN_inline_FxRandScaled(10.0f);
-	float spinX = FUN_inline_FxRandScaled(10.0f);
-	dir.FUN_inline_Set(spinX, spinY, a);
-	FUN_inline_FxSetSpin(FUN_inline_FxBody(m_host), dir);
+	FUN_inline_FxLaunch(this, dir, 10.0f);
 	FUN_inline_FxBody(m_host)->SetPos(&p_pos);
 	m_host->m_unk0x48->m_unk0x08 = p_model;
 	float radius = m_host->m_unk0x48->m_unk0x08->m_radius;

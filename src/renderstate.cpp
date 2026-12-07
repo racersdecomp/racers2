@@ -17,7 +17,6 @@
 #include "maths.h"
 #include "display.h"
 #include "renderstate.h"
-#include "engineconsts.h"
 #include "secondaryfxmanager.h"
 
 // Rounds with the FPU's current rounding mode (hand-written fistp in the original).
