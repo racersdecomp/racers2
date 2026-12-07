@@ -28,7 +28,7 @@ inline float FUN_inline_Rand()
 inline float FUN_inline_Rand0()
 {
 	cRandom* r = GetRandomWrapper();
-	return r->m_float1.rand();
+	return ((r->m_float1.rand()));
 }
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
@@ -293,10 +293,10 @@ int cWorldSnow::Update()
 	if (m_gustTimer == -300) {
 		if (FUN_inline_Rand0() > 0.995f) {
 			if (m_mode == 1) {
-				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // match-only DOUBLE-PAREN: likely FLOAT(x)
+				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // the ((...)) layers are FUN_inline_Rand0's return ((...))
 			}
 			else {
-				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // match-only DOUBLE-PAREN: likely FLOAT(x)
+				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // the ((...)) layers are FUN_inline_Rand0's return ((...))
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;

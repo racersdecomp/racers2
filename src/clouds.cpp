@@ -2,6 +2,7 @@
 #include "clouds.h"
 
 #include "maths.h"
+#include "mathmacros.h"
 
 #include <math.h>
 
@@ -67,12 +68,12 @@ void cClouds::InitialiseObject()
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
 			float dist = GetRandomWrapper()->GetNonCriticalRandFloat() * (((m_desc.m_unk0x40[layer] * 0.25f))) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
 			Vector vel(dist * sine, 0.0f, dist * cosine);
-			float halfWidth = ((GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w))); // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
+			float halfWidth = RAND_RANGE(minW, w);
 			cloud->m_halfWidth = halfWidth;
-			cloud->m_halfHeight = GetRandomWrapper()->m_float1.FUN_inline_Range(minH, h);
-			cloud->m_pos = Vector(GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent),
+			cloud->m_halfHeight = RAND_RANGE(minH, h);
+			cloud->m_pos = Vector(RAND_RANGE(-m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
-				GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent));
+				RAND_RANGE(-m_desc.m_extent, m_desc.m_extent));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			sCloudMesh* mesh = &cloud->m_mesh;
