@@ -6,12 +6,17 @@
 #include "hudwidget.h"
 
 #include "maths.h"
+#include "mathmacros.h"
 #include "name.h"
 #include "soundmanager.h"
 
 #include <math.h>
 
 #include <stdio.h>
+
+// The slider delta keeps one x87 temporary in the original (devhist cr9): the macro's
+// outer layer is that temp. A fully parenthesised ((a) - (b)) adds a second entry (97.00).
+#define DIFF(a, b) (a - b)
 
 // Compilation unit 0x4196d0 - 0x41c000: menu widgets. It starts with the maths.h 2 pi initialiser
 // (0x4196d0 / 0x4196e0) and holds four more compiler-generated initialisers for the vector tables
@@ -608,7 +613,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_texts[1]->SetPosition(&textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
-	SetUpArrowOverlays(&center, (m_width * 0.5f), -1, 1.0f); // match-only DOUBLE-PAREN: likely a half-width macro (psv1 L611; file-wide HALF refuted by psv2)
+	SetUpArrowOverlays(&center, HALF(m_width), -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -716,7 +721,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 			SetSliderPosition();
 			return 0;
 		}
-		float diff = (m_value - m_shown); // match-only DOUBLE-PAREN: likely a difference macro (psv1 paritysolve)
+		float diff = DIFF(m_value, m_shown);
 		if (fabs(diff) <= m_speed) {
 			m_shown = m_value;
 			SetSliderPosition();
