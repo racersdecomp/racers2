@@ -1053,13 +1053,12 @@ struct sFxSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_pos;            // 0x00
-	sVec2 m_size;           // 0x08
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
 	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
@@ -1082,8 +1081,8 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
 	*(sFxSpriteTex*) &desc.m_texture = sFxSpriteTex(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	desc.m_pos = sVec2(0.0f, 0.0f);
-	desc.m_size = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
 	m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 	m_sprite->SetVisibility(0);

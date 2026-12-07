@@ -172,13 +172,12 @@ struct sSnowSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_pos;            // 0x00
-	sVec2 m_size;           // 0x08 bottom right corner
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
 	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
@@ -237,8 +236,8 @@ void cWorldSnow::Initialise()
 	desc.m_viewport = 3;
 	*(sSnowSpriteTex*) &desc.m_texture = sSnowSpriteTex(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
-		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
-		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_unk0x40 = 0.0f;
 		m_slots[i].m_sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_slots[i].m_sprite->SetVisibility(0);
