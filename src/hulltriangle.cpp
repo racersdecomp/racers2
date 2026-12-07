@@ -646,6 +646,27 @@ inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex
 	p_out->FUN_0050c9b0(p_a, p_b, p_t);
 }
 
+// PS2 scColl::AddPlaneCollision(const scTriangle*) (multidef in scTriangle.cpp = inline): a new face feature for p_tri,
+// 0 when the face list is full or a feature face is coplanar. The corner features it covers are dropped first.
+inline sContact* scColl::AddPlaneCollision(scTriangle* p_tri)
+{
+	if (m_numA >= 0x10) {
+		return 0;
+	}
+	FUN_0050cad0(p_tri);
+	if (FindCoplanarPlane(p_tri->m_normal) >= 0) {
+		return 0;
+	}
+	int slot = m_numA;
+	if (m_unk0x2c0[2] >= 0) {
+		slot = m_unk0x2c0[2];
+		m_unk0x2c0[2] = (int) m_tris[slot];
+	}
+	m_numA++;
+	m_tris[slot] = p_tri;
+	return &m_recsA[slot];
+}
+
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
 int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
@@ -660,23 +681,18 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 	switch (kind) {
 	case 0: {
-		if (p_coll.m_numA < 0x10) {
-			p_coll.FUN_0050cad0(this);
-			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
-				sContact* rec = FUN_inline_AddTri(&p_coll, this);
-				if (rec != 0) {
-					p_box.FindMax((float*) &axis, (float*) rec);
-					rec->m_unk0x24 = depth;
-					rec->m_unk0x0c = axis;
-					rec->m_unk0x18 = axis;
-					float d = -depth;
-					rec->m_unk0x00.m_x = axis.m_x * d + rec->m_unk0x00.m_x;
-					rec->m_unk0x00.m_y = axis.m_y * d + rec->m_unk0x00.m_y;
-					rec->m_unk0x00.m_z = axis.m_z * d + rec->m_unk0x00.m_z;
-					FUN_inline_SetTriangle(rec, this);
-					return 1;
-				}
-			}
+		sContact* rec = p_coll.AddPlaneCollision(this);
+		if (rec != 0) {
+			p_box.FindMax((float*) &axis, (float*) rec);
+			rec->m_unk0x24 = depth;
+			rec->m_unk0x0c = axis;
+			rec->m_unk0x18 = axis;
+			float d = -depth;
+			rec->m_unk0x00.m_x = axis.m_x * d + rec->m_unk0x00.m_x;
+			rec->m_unk0x00.m_y = axis.m_y * d + rec->m_unk0x00.m_y;
+			rec->m_unk0x00.m_z = axis.m_z * d + rec->m_unk0x00.m_z;
+			FUN_inline_SetTriangle(rec, this);
+			return 1;
 		}
 		break;
 	}
