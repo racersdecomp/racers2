@@ -4,7 +4,6 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "collisionbody.h"
-#include "mathmacros.h"
 #include "collisiongrid.h"
 #include "hullhits.h"
 #include "hullmodel.h"
@@ -20,16 +19,9 @@ static const float c_pi = 3.1415927f;
 // The geometry is written over the raw float layout as in the original:
 //   f[0..2] centre, f[3..5] axis 0, f[6..8] axis 1, f[9..11] axis 2, f[12..14] half extents.
 
-// Absolute value through the sign bit (the original passes the float through a stack slot).
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
-
 // Absolute value through an unsigned copy of the bits, the result in its own variable (the original copies the
-// value to a stack slot, masks a register copy and stores it elsewhere: `mov r,[t]; and r,0x7fffffff; mov [c],r`;
-// the in-place form above makes 0x7fffffff a register constant). Used by 0x505ae0, 0x5066f0 and the extents.
+// value to a stack slot, masks a register copy and stores it elsewhere: `mov r,[t]; and r,0x7fffffff; mov [c],r`).
+// Used by 0x505ae0, 0x5066f0 and the extents.
 static inline float FUN_inline_AbsBits(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
@@ -280,11 +272,9 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		}
 		float len = sqrtf(lenSq);
 		float inv = 1.0f / len;
-		rel.m_x = inv * vx;
-		float y = rel.m_y; // match-only: y / z locals give the original's operand order (X3)
-		rel.m_y = y * inv;
-		float z = rel.m_z;
-		rel.m_z = z * inv;
+		rel.m_x = vx * inv;
+		rel.m_y *= inv;
+		rel.m_z *= inv;
 		Vector* n0 = &c->m_unk0x0c;
 		*n0 = rel;
 		float depth = radius - len;
@@ -321,8 +311,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_depths)
 {
 	*p_rel = p_other->m_centre;
-	p_rel->m_x = p_rel->m_x - m_centre.m_x;
-	p_rel->m_y = p_rel->m_y - m_centre.m_y;
+	*p_rel -= m_centre;
 	Vector* A = m_axis;
 	Vector* B = p_other->m_axis;
 
@@ -331,9 +320,7 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
 	Vector* b1 = &B[1];
-	p_rel->m_z = p_rel->m_z - m_centre.m_z;
-	float b1y = b1->m_y; // match-only (names the load c2 otherwise keeps in the dot)
-	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1y * A[0].m_y)) + (b1->m_x * A[0].m_x));
+	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1->m_y * A[0].m_y)) + (b1->m_x * A[0].m_x));
 	Vector* b2 = &B[2];
 	float c02 = FUN_inline_AbsBits(((b2->m_z * A[0].m_z) + (b2->m_y * A[0].m_y)) + (A[0].m_x * b2->m_x));
 	*p_axes = A[0];
@@ -455,8 +442,7 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(B[2], A[0]);
-	float hx = p_other->m_half.m_x; // match-only (names the load, ilsolve E3)
-	*p_depths = (((c01 * hx) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
+	*p_depths = (((c01 * p_other->m_half.m_x) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -513,7 +499,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 			}
 		}
 	}
-	scale = RECIP(scale);     // match-only DOUBLE-PAREN: macro guess (RECIP = (1.0f / (x)), outer op_59 fp-pseudo)
+	scale = 1.0f / scale;
 	i = *p_index;
 	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
@@ -602,20 +588,15 @@ int scOBox::Intersect(scOBox* p_other)
 		Vector* oaxes = p_other->m_axis;
 		Vector* axes = m_axis;
 		float cx = oaxes[ia].m_y * n->m_x - oaxes[ia].m_x * n->m_y;
-		float ny = n->m_y;
-		float cy = ny * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
+		float cy = n->m_y * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
 		float cz = oaxes[ia].m_x * n->m_z - oaxes[ia].m_z * n->m_x;
-		float ez = cx * axes[ib].m_z;
-		float denom = cy * axes[ib].m_x + (ez + cz * axes[ib].m_y);
+		float denom = cy * axes[ib].m_x + ((cx * axes[ib].m_z) + (cz * axes[ib].m_y));
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
-		float by = pB.m_y * cz;
-		float ay = pA.m_y * cz;
-		// match-only DOUBLE-PAREN: macro guess (FSUB around both projected dot sums gives 2 layers on each dot)
-		float t = FSUB((((pB.m_z * cx) + by) + (pB.m_x * cy)), (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
+		float t = ((((pB.m_z * cx) + (pB.m_y * cz)) + (pB.m_x * cy)) - (((pA.m_z * cx) + (pA.m_y * cz)) + (pA.m_x * cy))) / denom;
 		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
@@ -830,13 +811,6 @@ void FUN_00507170(Vector* p_dst, Vector p_v)
 	if (p_v.m_z > p_dst->m_z) {
 		p_dst->m_z = p_v.m_z;
 	}
-}
-
-// Length from three by-value floats (the original loads z, y, x onto the FPU and keeps the root
-// unrounded for the reciprocal).
-inline float FUN_inline_Len3(float p_x, float p_y, float p_z)
-{
-	return (float) sqrt(p_x * p_x + p_y * p_y + p_z * p_z);
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
