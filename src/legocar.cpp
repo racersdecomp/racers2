@@ -1636,10 +1636,12 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	float ratio = 1.0f;
+	float mass = other->m_unk0x120;
 	if (other->VTable0x00(0) != 0) {
-		float sum = m_unk0x120 + other->m_unk0x120;
+		float sum = m_unk0x120;
+		sum += mass;
 		if (sum > 0.1f) {
-			ratio = other->m_unk0x120 / sum;
+			ratio = mass / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
