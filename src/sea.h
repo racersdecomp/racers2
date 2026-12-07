@@ -13,26 +13,12 @@
 // tiles. The name comes from the factory string "cSea" at 0x54b9c4 and the "Sea level testing"
 // allocation tag. The names of the members are guesses from the behaviour.
 
-// Head of the description (flags, name, parent), the same pieces as the water sheet's and the
-// waterfall's heads. The constructor is inline (the original copies the pieces).
-// SIZE 0x34
-struct sSeaDescHead {
-	sSeaDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
-};
-
 // Object description, 0x15c bytes. The default constructor builds the default one ("NoName", no
 // parent) the way the original does before the real description is copied over it.
 // SIZE 0x15c
-struct sSeaDesc : public sSeaDescHead {
+struct sSeaDesc : public sInitCObject { // PS2 sInitSea (no PS2 cSea)
 	sSeaDesc()
-		: sSeaDescHead(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 

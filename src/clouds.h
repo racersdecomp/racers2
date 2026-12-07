@@ -83,15 +83,12 @@ struct sCloud {
 // The description of a cClouds object. It is longer than sObjectDesc: the object keeps a copy of
 // the whole 0x180 bytes. The head is built like sObjectDesc (flags, name, parent name).
 // SIZE 0x180
-struct sCloudsDesc {
-	sCloudsDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parent)
-		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parent)
+struct sCloudsDesc : public sInitCObject {
+	sCloudsDesc()
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 
-	unsigned int m_flags;  // 0x00
-	String24 m_name;        // 0x04
-	String24 m_parentName;  // 0x1c
 	int m_counts[3];       // 0x34 clouds per layer
 	float m_unk0x40[3];    // 0x40 per layer
 	float m_heights[3];    // 0x4c per layer

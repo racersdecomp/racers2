@@ -550,28 +550,42 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 		AT(int, ai, 0x238) = 0;
 		AT(int, ai, 0x218) = 1;
+		// One PlaySound call (PS2: a single call after an `s0 != -1` test). c2 threads the -1 test on every edge
+		// where `sound` is a constant (THREAD-1), so each arm reaches the call directly and the 20-byte
+		// call + epilogue tail is copied into each arm (TAIL-DUP); the 2/3 arms are if/else of constants so the
+		// threading sees them before c2 if-converts them to `setne; add 2` (a `(x != 1) + 2` keeps the -1 test).
+		int sound = -1;
 		if (m_unk0x68 != 1) {
 			if (m_unk0x6c == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
-				FUN_0044abd0((m_unk0x120->m_unk0x3c != 1) + 2);
-				return 1;
+				if (m_unk0x120->m_unk0x3c == 1) {
+					sound = 2;
+				}
+				else {
+					sound = 3;
+				}
 			}
 		}
 		else {
 			if (bit2 != 0) {
 				sAIState* progress = m_unk0x120;
 				if (progress->m_unk0x2c == progress->m_unk0x30) {
-					FUN_0044abd0(1);
-					return 1;
+					sound = 1;
 				}
-				if (m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30) {
-					FUN_0044abd0((m_unk0x120->m_unk0x3c != 1) + 2);
-					return 1;
+				else if (m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30) {
+					if (m_unk0x120->m_unk0x3c == 1) {
+						sound = 2;
+					}
+					else {
+						sound = 3;
+					}
 				}
 			}
-			if ((m_unk0x120->m_unk0x38 & 2) == 0) {
-				FUN_0044abd0(0);
-				return 1;
+			if (sound == -1 && (m_unk0x120->m_unk0x38 & 2) == 0) {
+				sound = 0;
 			}
+		}
+		if (sound != -1) {
+			FUN_0044abd0(sound);
 		}
 	}
 	return 1;
