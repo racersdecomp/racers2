@@ -488,28 +488,55 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 	return 0;
 }
 
-// The body of sTexSet::FUN_004e2750 as 0x4e24f0 has it: expanded at its third site (the first two are
-// calls), with the entry copy 0x4e2730 called (the nested inline share ran out there).
-// match-only: an inline twin; the annotated out-of-line function stays (I8, I10).
-static inline void FUN_inline_TexRemove(sTexSet* p_tex, int p_id)
+// The material id read through a small inline accessor (fx23): the material builders pass
+// GetMaterialId(&p_desc->m_tex) to FUN_004e27c0. An inline call is different IL from the direct field read: it
+// fixes the scratch register of the argument load in both builders (0x4e4fd0 97.7 -> 100) and, with its extra
+// caller IL, the inliner budget and `this`'s register priority in 0x4e2850 (95.9 -> 98.7). Probably an inline
+// member of sTexSet in the original (same IL); kept file-local so the header is untouched.
+inline int GetMaterialId(sTexSet* p_tex) { return p_tex->m_mask; }
+
+// FUNCTION: LEGORACERS2 0x4e2730
+inline sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
 {
-	short count = p_tex->m_count;
+	m_id = p_other.m_id;
+	*(int*) &m_index = *(const int*) &p_other.m_index;
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x4e2750
+inline void sTexSet::FUN_004e2750(unsigned int p_id)
+{
+	short count = m_count;
 	short i;
 	for (i = 0; i < count; i++) {
-		if (p_tex->m_entries[i].m_id == p_id) {
+		if ((unsigned int) m_entries[i].m_id == p_id) {
 			int n = i;
 			if (n < count - 1) {
 				do {
-					p_tex->m_entries[n].FUN_004e2730(p_tex->m_entries[n + 1]);
+					m_entries[n].FUN_004e2730(m_entries[n + 1]);
 					i++;
 					n = i;
-				} while (n < p_tex->m_count - 1);
+				} while (n < m_count - 1);
 			}
-			p_tex->m_count--;
+			m_count--;
 			break;
 		}
 	}
-	p_tex->m_mask = p_tex->m_mask & ~(1 << p_id);
+	m_mask = m_mask & ~(1 << p_id);
+}
+
+// Drops every texture whose kind is not in the mask, then narrows the mask. One helper used three times by
+// 0x4e24f0 (nih1): the nested inline share (I2, ibud2 rule 4) calls the removal at the first two uses and
+// expands it at the third, where the entry copy is called. The shares need the GetMaterialId reads in
+// 0x4e24f0's retry loop (candidate sites after the third use).
+inline void sTexSet::FUN_inline_KeepKinds(unsigned int p_mask)
+{
+	for (short i = 0; i < m_count; i++) {
+		if ((p_mask & (1 << m_entries[i].m_id)) == 0) {
+			FUN_004e2750(m_entries[i].m_id);
+		}
+	}
+	m_mask = m_mask & p_mask;
 }
 
 // Finds a material for the description; when the hardware cannot do it, textures are dropped from
@@ -532,48 +559,25 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 	}
 
 	if (m_unk0x4d0 < 2) {
-		unsigned int mask = tex->m_mask & 0xfffffdff;
-		short j;
-		for (j = 0; j < tex->m_count; j++) {
-			int id = tex->m_entries[j].m_id;
-			if ((mask & (1 << id)) == 0) {
-				tex->FUN_004e2750(id);
-			}
-		}
-		mask = id0 & mask;
-		tex->m_mask = mask;
-		mask = mask & 0xfffffffd;
-		for (j = 0; j < tex->m_count; j++) {
-			int id = tex->m_entries[j].m_id;
-			if ((mask & (1 << id)) == 0) {
-				tex->FUN_004e2750(id);
-			}
-		}
-		tex->m_mask = tex->m_mask & mask;
+		tex->FUN_inline_KeepKinds(tex->m_mask & 0xfffffdff);
+		tex->FUN_inline_KeepKinds(tex->m_mask & 0xfffffffd);
 	}
 
 	for (;;) {
 		if (list->FUN_004e2850(p_desc, m_nvidia) == 1) {
-			list->FUN_004e6360(origMask, tex->m_mask);
+			list->FUN_004e6360(origMask, GetMaterialId(tex));
 			return;
 		}
 		if (list->FUN_004e4fd0(p_desc, m_nvidia) == 1) {
-			list->FUN_004e6360(origMask, tex->m_mask);
+			list->FUN_004e6360(origMask, GetMaterialId(tex));
 			return;
 		}
 
-		unsigned int before = tex->m_mask;
+		unsigned int before = GetMaterialId(tex);
 		unsigned int kept = list->FUN_004e1c30(before);
-		short k;
-		for (k = 0; k < tex->m_count; k++) {
-			if ((kept & (1 << tex->m_entries[k].m_id)) == 0) {
-				FUN_inline_TexRemove(tex, tex->m_entries[k].m_id);
-			}
-		}
-
-		tex->m_mask = tex->m_mask & kept;
-		if (list->FUN_004e24c0(tex->m_mask) != 0) {
-			list->FUN_004e6360(origMask, tex->m_mask);
+		tex->FUN_inline_KeepKinds(kept);
+		if (list->FUN_004e24c0(GetMaterialId(tex)) != 0) {
+			list->FUN_004e6360(origMask, GetMaterialId(tex));
 			return;
 		}
 		if (tex->m_mask == before) {
@@ -583,43 +587,6 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 }
 
 
-// FUNCTION: LEGORACERS2 0x4e2730
-sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
-{
-	m_id = p_other.m_id;
-	*(int*) &m_index = *(const int*) &p_other.m_index;
-	return *this;
-}
-
-// FUNCTION: LEGORACERS2 0x4e2750
-void sTexSet::FUN_004e2750(unsigned int p_id)
-{
-	short count = m_count;
-	short i;
-	for (i = 0; i < count; i++) {
-		if ((unsigned int) m_entries[i].m_id == p_id) {
-			int n = i;
-			if (n < count - 1) {
-				do {
-					i++;
-					m_entries[n].m_id = m_entries[n + 1].m_id;
-					*(int*) &m_entries[n].m_index = *(int*) &m_entries[n + 1].m_index;
-					n = i;
-				} while (n < m_count - 1);
-			}
-			m_count--;
-			break;
-		}
-	}
-	m_mask = m_mask & ~(1 << p_id);
-}
-
-// The material id read through a small inline accessor (fx23): the material builders pass
-// GetMaterialId(&p_desc->m_tex) to FUN_004e27c0. An inline call is different IL from the direct field read: it
-// fixes the scratch register of the argument load in both builders (0x4e4fd0 97.7 -> 100) and, with its extra
-// caller IL, the inliner budget and `this`'s register priority in 0x4e2850 (95.9 -> 98.7). Probably an inline
-// member of sTexSet in the original (same IL); kept file-local so the header is untouched.
-inline int GetMaterialId(sTexSet* p_tex) { return p_tex->m_mask; }
 
 // FUNCTION: LEGORACERS2 0x4e27c0
 sMaterial* cMaterialList::FUN_004e27c0(int p_id)

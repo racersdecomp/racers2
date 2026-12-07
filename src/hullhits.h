@@ -61,7 +61,7 @@ struct scColl {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
-int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
+inline int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
+inline int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
 
 #endif // HULLHITS_H

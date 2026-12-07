@@ -200,15 +200,16 @@ void scList32::FUN_00507a80(scList32* p_other)
 	sIdPair pair;
 	sIdPair otherPair(other->m_value);
 
-	if (entry == m_end) {
-		return;
-	}
-
-	do {
+	while (entry != m_end) {
 		IdPairSetKey(&pair, entry->m_value);
 
 		if (pair >= otherPair) {
-			if (!(pair == otherPair)) {
+			if (pair == otherPair) {
+				cCollisionObject* bodyA = GetBody(pair.GetLo());
+				cCollisionObject* bodyB = GetBody(pair.GetHi());
+				pCollisionManager->Intersect(bodyA, bodyB);
+			}
+			else {
 				while (otherPair < pair) {
 					other = &p_other->m_entries[other->m_next];
 					if (other == p_other->m_end) {
@@ -218,22 +219,16 @@ void scList32::FUN_00507a80(scList32* p_other)
 					IdPairSetKey(&otherPair, other->m_value);
 				}
 
-				if (!(pair == otherPair)) {
-					goto next;
+				if (pair == otherPair) {
+					cCollisionObject* bodyA = GetBody(pair.GetLo());
+					cCollisionObject* bodyB = GetBody(pair.GetHi());
+					pCollisionManager->Intersect(bodyA, bodyB);
 				}
-			}
-
-			{
-				int lo = pair.GetLo();
-				cCollisionObject* bodyA = GetBody(lo);
-				cCollisionObject* bodyB = GetBody(pair.GetHi());
-				pCollisionManager->Intersect(bodyA, bodyB);
 			}
 		}
 
-	next:
 		entry = &m_entries[entry->m_next];
-	} while (entry != m_end);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x507bc0

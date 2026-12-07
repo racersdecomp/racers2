@@ -265,9 +265,31 @@ struct sMatrixSlot {
 
 // SIZE 0x40
 struct sMatrix44 {
-	void FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
-
 	float m_m[16];
+};
+
+// The display's transform block (cDisplay + 0x53c): the matrices, the projection's near / far values and the
+// flag that says whether the products (5 = world * view, 6 = 5 * projection, 7 = 6 * matrix 4) are current.
+// 0x4dd9f0 and 0x4e0560 address the flag from the block (`[block + 0x24c]`) and call the multiply on it.
+// SIZE 0x250
+struct sDisplayTransforms {
+	void FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
+	void FUN_inline_UpdateProducts()
+	{
+		if (m_productsValid == 0) {
+			FUN_004ddad0(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
+			FUN_004ddad0(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
+			FUN_004ddad0(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
+			m_productsValid = 1;
+		}
+	}
+
+	sMatrix44 m_matrices[8]; // 0x000 4x4 matrices: 1 world, 2 view, 3 projection, 5 to 7 products
+	float m_identity[16];    // 0x200 identity matrix
+	float m_unk0x240;        // 0x240
+	float m_unk0x244;        // 0x244
+	float m_unk0x248;        // 0x248
+	int m_productsValid;     // 0x24c matrix products need recomputing when 0
 };
 
 // Four values read from a cRenderSource.
@@ -856,7 +878,7 @@ public:
 	int FormatToBpp(D3DFORMAT p_format);
 	int FindMode(int* p_width, int* p_height, int* p_bpp, int* p_refresh);
 	void ResetStates();
-	void SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value);
+	void SetRenderState(D3DRENDERSTATETYPE p_state, int p_value);
 	void SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
 	int FUN_004aebb0();                                                  // picks the depth/stencil format
@@ -932,12 +954,7 @@ public:
 	int m_unk0x4e0[6];                            // 0x04e0 texture ids of the sky box faces
 	int m_unk0x4f8;                               // 0x04f8 texture id of the sky texture, -1 none
 	int m_unk0x4fc[16];                           // 0x04fc
-	sMatrix44 m_matrices[8];                      // 0x053c 4x4 matrices: 1 world (0x57c), 2 view (0x5bc), 3 projection (0x5fc), 6 and 7 products
-	float m_unk0x73c[16];                         // 0x073c identity matrix
-	float m_unk0x77c;                             // 0x077c
-	float m_unk0x780;                             // 0x0780
-	float m_unk0x784;                             // 0x0784
-	int m_unk0x788;                               // 0x0788 matrix products need recomputing when 0
+	sDisplayTransforms m_transforms;              // 0x053c
 	float m_unk0x78c[8];                          // 0x078c viewport: x, y, x + width, y + height, width, height, half width, half height
 	IDirect3D8* m_d3d;                            // 0x07ac
 	IDirect3DDevice8* m_device;                   // 0x07b0
@@ -1030,16 +1047,16 @@ public:
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
-// inlining it after the first 19 calls (inliner budget). The `device` local generates the same
-// code but makes the body a few IL units bigger: that size is what makes 0x4adba0 stop at the
-// original's 19th call (notes/vc6_inlining.md).
+// inlining it after the first 19 calls (inliner budget). The value parameter is an int (callers
+// pass int members): the int -> DWORD conversions make the body 76 IL, the only size that gives
+// both the original's 19 inline calls in 0x4adba0 (budget 1514) and 13 in 0x4dccc0 (the 1000
+// floor; the 13th is tail-merged with case 2's copy). notes/workers/hl4.md.
 // FUNCTION: LEGORACERS2 0x4adfe0
-inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
+inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, int p_value)
 {
 	if (m_renderStates[p_state] != p_value) {
 		m_renderStates[p_state] = p_value;
-		IDirect3DDevice8* device = m_device;
-		device->SetRenderState(p_state, p_value);
+		m_device->SetRenderState(p_state, p_value);
 	}
 }
 

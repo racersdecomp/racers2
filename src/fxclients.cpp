@@ -384,8 +384,8 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->m_unk0x10 = m_pos;
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
-		float t1 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi + g_pi);
-		float t2 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi + g_pi);
+		float t1 = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi + g_pi);
+		float t2 = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi + g_pi);
 		float s2 = (float) sin(t2);
 		Vector dir;
 		dir.m_x = (float) sin(t1) * s2 * p_a;

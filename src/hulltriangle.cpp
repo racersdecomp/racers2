@@ -50,30 +50,50 @@ static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
+// The sphere touches a corner (p_rel = centre - corner, p_r2 its length squared): adds the corner contact.
+// Shared by both corner cases; its body gets a nested inline share (ibud2), so the second copy calls `*=`.
+inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_r2, sHullVertex* p_vertex, scColl& p_coll)
+{
+	if (p_r2 > p_sphere.m_radiusSq) {
+		return 0;
+	}
+	float len = sqrtf(p_r2);
+	if (len < 0.0001f) {
+		return 0;
+	}
+	p_rel *= -1.0f / len;
+	sContact* rec = p_coll.AddPointCollision(p_vertex);
+	if (rec == 0) {
+		return 0;
+	}
+	rec->m_unk0x00 = p_vertex->m_unk0x00;
+	sContactTri* f = (sContactTri*) &rec->m_unk0x4a;
+	f->m_tri = 1;
+	f->m_index = p_tri - pTrianglesArray;
+	rec->m_unk0x0c = p_vertex->m_unk0x0c;
+	rec->m_unk0x0c *= -1.0f;
+	rec->m_unk0x18 = rec->m_unk0x0c;
+	rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x50b4a0
 int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
 	int prev = 2;
 	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
-	sContact* rec;
-	sHullVertex* vertex;
 	Vector rel = p_sphere.m_centre;
-	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
-	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
-	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
+	rel -= m_verts[2]->m_unk0x00;
 
 	for (int i = 0; i < 3; i++) {
 		Vector edge = m_verts[i]->m_unk0x00;
-		sHullVertex* vp = m_verts[prev];
-		edge.m_x -= vp->m_unk0x00.m_x;
-		edge.m_y -= vp->m_unk0x00.m_y;
-		edge.m_z -= vp->m_unk0x00.m_z;
+		edge -= m_verts[prev]->m_unk0x00;
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.FUN_inline_Cross(edge, m_normal);
 		float side = FUN_inline_DotZyx(c, rel);
 		if (side > 0.0f) {
-			float lenSq = edge.m_z * edge.m_z + edge.m_y * edge.m_y + edge.m_x * edge.m_x;
+			float lenSq = edge.GetLengthSquared();
 			float inv = 1.0f / lenSq;
 			if (inv * side * side > rem) {
 				return 0;
@@ -82,55 +102,15 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			float ry = rel.m_y;
 			float dot = edge.m_z * rz + edge.m_y * ry + edge.m_x * rel.m_x;
 			if (dot < 0.0f) {
-				float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
-				if (r2 > p_sphere.m_radiusSq) {
-					return 0;
-				}
-				float len = sqrtf(r2);
-				vertex = m_verts[prev];
-				if (len < 0.0001f) {
-					return 0;
-				}
-				rel *= -1.0f / len;
-				rec = p_coll.AddPointCollision(vertex);
-				if (rec == 0) {
-					return 0;
-				}
-				rec->m_unk0x00 = vertex->m_unk0x00;
-				FUN_inline_SetTriangle(rec, this);
-				rec->m_unk0x0c = vertex->m_unk0x0c;
-				rec->m_unk0x0c *= -1.0f;
-				rec->m_unk0x18 = rec->m_unk0x0c;
-				rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
-				return 1;
+				float r2 = rel.GetLengthSquared();
+				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[prev], p_coll);
 			}
 			float dotSq = dot * dot;
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
-				rel.m_x -= edge.m_x;
-				rel.m_y -= edge.m_y;
-				rel.m_z -= edge.m_z;
+				rel -= edge;
 				float r2 = rel.FUN_00431ef0(rel);
-				if (r2 > p_sphere.m_radiusSq) {
-					return 0;
-				}
-				float len = sqrtf(r2);
-				vertex = m_verts[i];
-				if (len < 0.0001f) {
-					return 0;
-				}
-				rel *= -1.0f / len;
-				rec = p_coll.AddPointCollision(vertex);
-				if (rec == 0) {
-					return 0;
-				}
-				rec->m_unk0x00 = vertex->m_unk0x00;
-				FUN_inline_SetTriangle(rec, this);
-				rec->m_unk0x0c = vertex->m_unk0x0c;
-				rec->m_unk0x0c *= -1.0f;
-				rec->m_unk0x18 = rec->m_unk0x0c;
-				rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
-				return 1;
+				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
 			float r2 = rel.FUN_00431ef0(rel);
 			if (r2 - proj > p_sphere.m_radiusSq) {
@@ -140,9 +120,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			edge *= t;
 			return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
 		}
-		rel.m_x -= edge.m_x;
-		rel.m_y -= edge.m_y;
-		rel.m_z -= edge.m_z;
+		rel -= edge;
 		prev = i;
 	}
 	return FUN_0050ba00(this, &m_normal, p_sphere.m_radius, (float*) &p_sphere, p_dist, &p_coll);

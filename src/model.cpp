@@ -174,15 +174,11 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		index = 0;
 	}
 
-	sModelGroup* group;
-	if (index < m_numGroups) {
-		group = &m_groups[index];
-		((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
+	if (index >= m_numGroups) {
+		index = m_numGroups - 1;
 	}
-	else {
-		group = &m_groups[m_numGroups - 1];
-		((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
-	}
+	sModelGroup* group = &m_groups[index];
+	((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
 
 	((cRenderer*) gpRenderer)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
@@ -630,33 +626,26 @@ struct sMaterialParamsRead : public sMaterialParams {
 // The box of a model as stored in the file: two opposite corners and the translation applied after
 // the rotation about y.
 struct sModelBoundsRecord {
-	float m_box[6];      // 0x00 x0, y0, z0, x1, y1, z1
+	Vector m_min;         // 0x00
+	Vector m_max;         // 0x0c
 	Vector m_translation; // 0x18
 };
 
-// Builds the eight corners, the centre and the radius from the file's record. The original has this
-// code inside the loader with every vector helper after the first corner CALLED: an inline member (nested
-// inline share, I2). PS2 cModel::ReadModel calls RotAnglesToMatrix, Vector::operator*=(const Matrix&) and
-// cBoundingBox::CalculateCircular itself, so no out-of-line setter existed. Open (hl2): the original's share here
-// was smaller; one more inline level around this call reproduces the cut exactly (measured, not a natural form yet).
-struct sModelBoundsLoad : public sModelBounds {
-	void FUN_inline_Set(const sModelBoundsRecord& p_box, const Matrix& p_matrix);
-};
-
-inline void sModelBoundsLoad::FUN_inline_Set(const sModelBoundsRecord& p_box, const Matrix& p_matrix)
+// Builds the eight corners, the centre and the radius from a box rotated by the matrix and translated.
+inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
 {
-	m_corners[0] = Vector(p_box.m_box[0], p_box.m_box[4], p_box.m_box[2]);
-	m_corners[1] = Vector(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
-	m_corners[2] = Vector(p_box.m_box[3], p_box.m_box[4], p_box.m_box[2]);
-	m_corners[3] = Vector(p_box.m_box[3], p_box.m_box[1], p_box.m_box[2]);
-	m_corners[4] = Vector(p_box.m_box[0], p_box.m_box[4], p_box.m_box[5]);
-	m_corners[5] = Vector(p_box.m_box[0], p_box.m_box[1], p_box.m_box[5]);
-	m_corners[6] = Vector(p_box.m_box[3], p_box.m_box[4], p_box.m_box[5]);
-	m_corners[7] = Vector(p_box.m_box[3], p_box.m_box[1], p_box.m_box[5]);
+	m_corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
+	m_corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
+	m_corners[2] = Vector(p_max.m_x, p_max.m_y, p_min.m_z);
+	m_corners[3] = Vector(p_max.m_x, p_min.m_y, p_min.m_z);
+	m_corners[4] = Vector(p_min.m_x, p_max.m_y, p_max.m_z);
+	m_corners[5] = Vector(p_min.m_x, p_min.m_y, p_max.m_z);
+	m_corners[6] = Vector(p_max.m_x, p_max.m_y, p_max.m_z);
+	m_corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
 
 	for (int i = 0; i < 8; i++) {
 		m_corners[i].FUN_004a4e00(p_matrix);
-		m_corners[i] += p_box.m_translation;
+		m_corners[i] += p_translation;
 	}
 
 	m_centre = m_corners[6];
@@ -665,6 +654,14 @@ inline void sModelBoundsLoad::FUN_inline_Set(const sModelBoundsRecord& p_box, co
 	m_radius = m_centre.FUN_00431ef0(m_centre) > 0.0f ? (float) sqrt(m_centre.FUN_00431ef0(m_centre)) : 0.0f;
 	m_centre += m_corners[1];
 	CalculateCircular();
+}
+
+// Sets the bounding box from the file's record and its rotation about y.
+inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float p_angle)
+{
+	Matrix matrix;
+	matrix.RotAnglesToMatrix(Vector(0.0f, p_angle, 0.0f));
+	m_bounds->FUN_inline_Set(p_box.m_min, p_box.m_max, matrix, p_box.m_translation);
 }
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
@@ -746,9 +743,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&box, 0x24, 1);
 			file->FUN_004a2290(&angle, 4, 1);
 
-			Matrix matrix;
-			matrix.RotAnglesToMatrix(Vector(0.0f, angle, 0.0f));
-			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(box, matrix);
+			FUN_inline_SetBounds(box, angle);
 		}
 
 		char skip[0x40];
