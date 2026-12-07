@@ -374,6 +374,14 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	return 1;
 }
 
+// Dot product of a direction with a frame axis. As a helper, the pieces of p_a and p_b are first
+// referenced inside the expansion (after the caller's own symbols), in the order written here: that
+// numbering decides the x87 operand order at both the dot and the caller's scale (X17/X16, x87t2).
+static inline float TrackDot(const Vector& p_a, const Vector& p_b)
+{
+	return p_a.m_x * p_b.m_x + (p_b.m_y * p_a.m_y + p_b.m_z * p_a.m_z);
+}
+
 // TRACKS: scrolls a texture along a body's velocity (the table filled by 0x45edf0).
 // FUNCTION: LEGORACERS2 0x45ec40
 int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
@@ -393,7 +401,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);
 					v *= 1.0f / len;
-					speed = (v.m_x * axis.m_x + (axis.m_y * v.m_y + axis.m_z * v.m_z)) * len * 0.02f;
+					speed = TrackDot(v, axis) * len * 0.02f;
 					if (speed > 0.6f) {
 						speed = 0.6f;
 					}
