@@ -62,6 +62,7 @@ inline void FUN_inline_SetSpriteState(int p_tex, int p_mode, float p_a, float p_
 // VTABLE: LEGORACERS2 0x532d14
 class cEffectSparkles : public cUnk0x67a318Client {
 public:
+	void FreeAllParticles(); // PS2 name (no PC body; return type not attested)
 	cEffectSparkles() : m_count(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x47a9e0 initialise

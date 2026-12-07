@@ -338,6 +338,7 @@ struct sAIQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
 public:
+	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
 	virtual void InitialiseObject();                   // 0x448980 (not done)
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
@@ -476,6 +477,7 @@ class cAnimMaster; // animmaster.h
 // VTABLE: LEGORACERS2 0x53175c
 class cLegoMechRacer : public cLegoRacer {
 public:
+	void ModeJumping(float p_time); // PS2 name (no PC body; return type not attested)
 	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
 	virtual void InitialiseObject();                   // 0x445f40
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x4461e0

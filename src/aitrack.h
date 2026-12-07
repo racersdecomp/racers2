@@ -288,6 +288,7 @@ typedef cAIObject sAIAgent;
 // VTABLE: LEGORACERS2 0x535e14
 class cAISupervisor : public cObject {
 public:
+	void SetAIObjectSleeping(cGeneralMobile* p_object, int p_sleeping); // PS2 name (no PC body; return type not attested)
 	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

@@ -225,6 +225,7 @@ struct sAmbientLightDesc {
 // VTABLE: LEGORACERS2 0x530584 cAmbientLight
 class cAmbientLight : public cObject {
 public:
+	void SetLightInfo(); // PS2 name (no PC body; return type not attested)
 	cAmbientLight(sObjectDesc* p_desc)
 		: cObject(9, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
 	{

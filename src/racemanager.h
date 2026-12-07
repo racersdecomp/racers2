@@ -55,6 +55,7 @@ struct sRaceCarState {
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x52f740
 struct cRaceManager : public cObject {
+	int CheckHumanRacersForButtonPress(int p_button); // PS2 name (no PC body; return type not attested)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cRaceManager(sObjectDescHeader* p_desc); // 0x40b9c0

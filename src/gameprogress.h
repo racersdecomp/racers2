@@ -12,6 +12,7 @@
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct cGoldenBrickAwards {
+	int GetNumGoldenBricks() const; // PS2 name (no PC body; return type not attested)
 	cGoldenBrickAwards() { Reset(); }
 	void Reset();               // clear
 	void GetNumGoldenBricksRace();               // set every bit of set A
@@ -29,6 +30,9 @@ struct cGoldenBrickAwards {
 
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct cCarUpgradeAwards {
+	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
+	int HasCarUpgradeForWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
+	void Reset(); // PS2 name (no PC body; return type not attested)
 	cCarUpgradeAwards() { LockAll(); }
 	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
 	void LockAll() { ((cCarLockData*) this)->LockAll(); }
@@ -146,6 +150,8 @@ typedef sUnk0x554474Sub0x70 sProgressUnk70;
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
 class cStoryManager : public sSaveData {
 public:
+	void Initialise(); // PS2 name (no PC body; return type not attested)
+	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	cStoryManager();                                  // 0x410fc0
 	void SetDefaultValues();                          // reset to a new game
 	void SetPlayerName(const sSaveName* p_name, int p_i);
