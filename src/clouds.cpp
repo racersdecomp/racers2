@@ -185,11 +185,8 @@ void cClouds::Render()
 	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;
 	float rangeSq = span * span;
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector pos;
-	pos.m_z = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_x = 0.0f;
-	Quaternion rot(pos, 1.0f);
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;

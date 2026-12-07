@@ -170,7 +170,7 @@ sOcclusionGrid g_unk0x67b868[0x20];
 struct sOcclusionCorners {
 	~sOcclusionCorners() {}
 
-	Vector m_corner[8];
+	float m_corner[8][3]; // x, y, z; no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
 };
 
 // Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
@@ -867,7 +867,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	// Names and declaration order from the PS2 symbol data; the two flag accumulators are statics as well.
 	static sOcclusionCorners Corners;
 	static float* pCorner;
-	static float* pCornerEnd = &Corners.m_corner[7].m_x;
+	static float* pCornerEnd = &Corners.m_corner[7][0];
 	static int ClipFlags;
 	static int ClipFlagsOr;
 	static int ClipFlagsAnd;

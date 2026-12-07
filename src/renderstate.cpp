@@ -396,34 +396,36 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 			g_display.SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, node->m_state.m_value);
 		}
 		else {
+			int state;
+			int alpha;
 			switch (node->m_state.m_type) {
 			case 2:
 				// The shared empty function 0x479030 (reccmp names it cSecondaryEffectsManager::Render), called on
 				// the display before the value is fetched.
 				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::Render();
 				{
-				int state = node->m_state.m_state;
+				state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
 			case 3:
 				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::Render();
 				{
-				int state = node->m_state.m_state;
+				state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
 				}
 				break;
 			case 4:
 				{
-				int alpha = RoundToInt(g_display.m_unk0x24538[3] * 255.0f);
-				int state = node->m_state.m_state;
+				alpha = RoundToInt(g_display.m_unk0x24538[3] * 255.0f);
+				state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
 				}
 				break;
 			case 5:
 				{
-				int alpha = RoundToInt(FUN_inline_Alpha(&g_display) * g_display.m_unk0xc7a2c * 255.0f);
-				int state = node->m_state.m_state;
+				alpha = RoundToInt(FUN_inline_Alpha(&g_display) * g_display.m_unk0xc7a2c * 255.0f);
+				state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
 				}
 				break;
