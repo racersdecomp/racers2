@@ -127,13 +127,48 @@ def decode(ds):
     return srcs, dsts
 
 
+CONFSET = 0x1079d6c8     # conflict[reg]: sparse bitset (node = base, next, bits) of temp ids that may not take reg
+CONF_NODES = 28
+
+
+def conflict_spec():
+    """dump the first CONF_NODES nodes of conflict[eax], [ecx], [edx] (rcur2: exact conflicts for regpredict)."""
+    out = []
+    for r in SCR:
+        node = '[[abs+0x%x]+0]' % (CONFSET + 4 * r)
+        for _ in range(CONF_NODES):
+            out.append('%s+0:3' % node)
+            node = '[%s+4]' % node
+    return ' '.join(out) + ' [esi+0x18]+0x1c:1'
+
+
+def conflict_of(ds, temp):
+    """-> set of scratch register numbers whose conflict set holds temp id `temp` (None if the dump is absent)."""
+    if len(ds) < 6 + 3 * CONF_NODES:
+        return None
+    out = set()
+    for k, r in enumerate(SCR):
+        for n in range(CONF_NODES):
+            w = ds[5 + k * CONF_NODES + n]
+            if len(w) < 3:
+                break
+            if w[0] == (temp & ~31) and (w[2] >> (temp & 31)) & 1:
+                out.add(r)
+            if not w[1]:
+                break
+        else:
+            out.add(-r)        # list longer than the dump: unknown beyond
+    return out
+
+
 def bp_lines():
     return ';'.join([
         '%x' % LOCAL,
         '%x ecx+0:8 %s' % (INSTR, operand_spec()),
         '%x ebx+0x1c:1' % FREE,
         '%x edx+0x1c:1' % PRECOL,
-        '%x [esi+0x14]+0x1c:1 [[esi+0x14]+0x2c]+0x1c:1 abs+0x%x:1 abs+0x%x:9 edi+0:2' % (DEF, CURSOR, REGOF),
+        '%x [esi+0x14]+0x1c:1 [[esi+0x14]+0x2c]+0x1c:1 abs+0x%x:1 abs+0x%x:9 edi+0:2 %s' % (DEF, CURSOR, REGOF,
+                                                                                             conflict_spec()),
         '%x edx+0x1c:1 esp+0:1' % ASSIGN,
         '%x' % POSTBLK,
         '%x abs+0x%x:1 ebp+0:8 %s' % (POST1, CURSOR2, operand_spec('ebp')),
@@ -224,7 +259,8 @@ def parse(tmp, filt):
             regof = ds[3] if len(ds) > 3 else []
             c = _one(ds[2])
             pend = dict(temp=_one(ds[0]), hint=_one(ds[1]), cur=(c - TABLE) // 4 if c else 0,
-                        busy=[r for r in range(1, 9) if r < len(regof) and regof[r]], instr=int(regs['edi'], 16))
+                        busy=[r for r in range(1, 9) if r < len(regof) and regof[r]], instr=int(regs['edi'], 16),
+                        conf=conflict_of(ds, _one(ds[-1]) if len(ds) >= 6 + 3 * CONF_NODES else 0))
         elif addr == ASSIGN and inlocal and pend is not None:
             ret = _one(ds[1])
             reg = int(regs['ecx'], 16)
@@ -292,6 +328,8 @@ def def_text(d):
         t += ' hint=%s' % rn(d['hint'])
     if d['busy']:
         t += ' busy=' + ','.join(rn(r) for r in d['busy'])
+    if d.get('conf'):
+        t += ' conf=' + ','.join(rn(r) if r > 0 else rn(-r) + '?' for r in sorted(d['conf'], key=abs))
     return t
 
 
