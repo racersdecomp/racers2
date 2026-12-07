@@ -23,7 +23,7 @@
 # The two biggest game fold groups (empty function, return 0): ~660 members each; when the linker keeps a
 # DirectShow copy (renbase.h) as the survivor no FOLDED source annotation can pair them (worker L1e).
 # Third word FOLDED: emitted as `SYNTHETIC ... FOLDED` so it coexists with the FUNCTION ... FOLDED annotations in src/.
-0x4038d0 ?VTable0x2c@cObject@@UAEXXZ FOLDED
+0x4038d0 ?PreRenderFunc@cObject@@UAEXXZ FOLDED
 0x403910 ?VTable0x40@cObject@@UAEHXZ FOLDED
 # cTerrain2 / cLegoTerrain cUnk0x54-side deleting-destructor thunk (2 members): the survivor flips between
 # terrain2.cpp.obj and legoterrain.cpp.obj with COMDAT changes (vt3).
