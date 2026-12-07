@@ -578,13 +578,13 @@ int scOBox::Intersect(scOBox* p_other)
 		float cx = oaxes[ia].m_y * n->m_x - oaxes[ia].m_x * n->m_y;
 		float cy = n->m_y * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
 		float cz = oaxes[ia].m_x * n->m_z - oaxes[ia].m_z * n->m_x;
-		float denom = cy * axes[ib].m_x + ((cx * axes[ib].m_z) + (cz * axes[ib].m_y));
+		float denom = cy * axes[ib].m_x + ((cx * axes[ib].m_z) + cz * axes[ib].m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
-		float t = ((((pB.m_z * cx) + (pB.m_y * cz)) + (pB.m_x * cy)) - (((pA.m_z * cx) + (pA.m_y * cz)) + (pA.m_x * cy))) / denom;
+		float t = ((((pB.m_z * cx) + pB.m_y * cz) + (pB.m_x * cy)) - (((pA.m_z * cx) + pA.m_y * cz) + (pA.m_x * cy))) / denom;
 		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
