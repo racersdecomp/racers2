@@ -357,7 +357,8 @@ int cCarAIObject::UpdateObject(float p_time)
 		unsigned int flags = AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4;
 		int mode = AT(int, m_unk0x58, 0x1d8);
 		if (mode == 4 && !flags) {
-			if (g_unk0x554450 != 4) {
+			// original: flags tested again; its second use keeps `and ecx,4; test` before the first branch (BITFOLD-1)
+			if (g_unk0x554450 != 4 && !flags) {
 				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 				// Built with the inline Vector constructor: the inlined call also sets the x87 operand tie of the
 				// velocity length-squared below (matching_rules X15).
