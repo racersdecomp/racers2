@@ -223,22 +223,17 @@ int cGoldenBrick::UpdateObject(float p_time)
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = GetRandomWrapper();
-				float twoPi = c_pi;
-				twoPi *= 2.0f;
-				float phi = ((random->m_float1.rand() * twoPi)); // match-only DOUBLE-PAREN (IMUL-OPERAND-ORDER: temp ids)
-				float theta = (FUN_inline_RandScaled(((c_pi * 2.0f)), GetRandomWrapper())); // match-only DOUBLE-PAREN
-				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN
+				float twoPi = c_pi * 2.0f;
+				float phi = random->m_float1.rand() * twoPi;
+				float theta = FUN_inline_RandScaled(c_pi * 2.0f, GetRandomWrapper());
+				float sinTheta = (float) sin(theta);
 
 				Vector offset;
-				offset.m_x = ((float) sin(phi) * sinTheta) * 1.5f; // match-only DOUBLE-PAREN
+				offset.m_x = (float) sin(phi) * sinTheta * 1.5f;
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
-				Vector* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos(); // no null test (S23)
-				float ilm = offset.m_x;
-				offset.m_x = ilm + pos->m_x;
-				offset.m_y = offset.m_y + pos->m_y;
-				offset.m_z = offset.m_z + pos->m_z;
+				offset += *GetPos();
 
 				node->m_unk0x38 = 0.25f;
 				node->m_unk0x3c = 0.25f;
@@ -303,8 +298,7 @@ void cGoldenBrick::Render()
 
 			m_unk0x48->Render();
 
-			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
-			Vector base = *body->GetPos();
+			Vector base = *GetPos();
 			base.m_y = c_unk0x530ecc + base.m_y;
 			Vector offset(0.0f, 0.0f, c_unk0x530ec8);
 
@@ -336,7 +330,7 @@ void cGoldenBrick::Render()
 				i++;
 			} while (i < m_NumShards);
 
-			int group = g_renderer->FUN_004bdf00(body->GetPos());
+			int group = g_renderer->FUN_004bdf00(GetPos());
 			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, group);
 		}
 	}
