@@ -157,7 +157,6 @@ int cWheel::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4ccc40
 int cWheel::VTable0x20()
 {
-	int fxpad0 = 0; int fxpad1 = 0; int fxpad2 = 0;
 	if (!m_parent) {
 		return FUN_inline_Body().StandardUpdatePhysics();
 	}
@@ -238,13 +237,7 @@ int cWheel::VTable0x20()
 	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
-	// match-only X87-DOT-AFTER-CROSS piece numbering (x16a): clearing spinAxis in member order first (dead
-	// stores, no code) numbers its pieces early, so sideForce's pieces lead the products of the torque dot
-	// below (`fld [sideForce.z]; fmul [spinAxis.z]`) as in the original. 97.04 -> 98.80.
 	Vector spinAxis;
-	spinAxis.m_x = 0.0f;
-	spinAxis.m_y = 0.0f;
-	spinAxis.m_z = 0.0f;
 	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
 	spinAxis.FUN_004a4e00(m);
 	m_unk0x288 = spinAxis;
