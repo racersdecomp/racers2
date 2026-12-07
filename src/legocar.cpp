@@ -1296,7 +1296,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		float len = (float) sqrt((sum.m_x * sum.m_x + sum.m_z * sum.m_z) + sum.m_y * sum.m_y);
+		float len = sum.GetLength();
 		if (len < 0.01f) {
 			return;
 		}

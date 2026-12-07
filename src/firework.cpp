@@ -156,12 +156,6 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 	}
 }
 
-// Length from three components passed by value (the original keeps them on the FPU).
-inline float FUN_inline_FireWorkLength(float p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
 // Sprite size of a particle (the original reloads the source float for each store: fld / fstp twice).
 static inline void FUN_inline_FwSize(sFireWorkNode* p_node, float p_w, float p_h)
 {
@@ -324,7 +318,7 @@ int cFireWork::Update()
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
 		w -= *rp;
-		float length = FUN_inline_FireWorkLength(w.m_x, w.m_y, w.m_z);
+		float length = w.GetLength();
 		w.Normalise();
 		float travelled = 0.0f;
 		if (0.0f < length) {

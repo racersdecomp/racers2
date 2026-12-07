@@ -252,8 +252,7 @@ int cWheel::VTable0x20()
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
 
-	float slip = rel.GetLengthSquared();
-	slip = (float) sqrt(slip);
+	float slip = rel.GetLength();
 	m_unk0x284 = slip;
 	if (slip > 0.0001f) {
 		limit = friction * force;		// reuses limit (one variable in the original; res5, ilsolve E1)

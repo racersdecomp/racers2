@@ -42,19 +42,6 @@ inline float FUN_inline_Random01()
 	return GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 }
 
-// Length of a vector from its components (by value: the original loads z, y, x and squares them on the FPU stack).
-inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
-// The same of a vector passed by reference: the original reloads the components through the pointer (the
-// reference is a pointer the optimiser cannot see through, so nothing is forwarded from earlier stores).
-inline float FUN_inline_BoltLengthV(const Vector& p_v)
-{
-	return FUN_inline_BoltLength(p_v.m_x, p_v.m_y, p_v.m_z);
-}
-
 // One matrix element from a by-value float (the original copies each element through the FPU, in order).
 inline void FUN_inline_BoltSet(float& p_out, float p_v)
 {
@@ -335,7 +322,7 @@ int cLightningThread::Update()
 	*centre *= 0.5f;
 	desc = m_desc;
 	// A max macro: the original evaluates the length twice and keeps the other operand in a stack temporary.
-	float radius = FMAX(FUN_inline_BoltLengthV(m_unk0x7a8), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
+	float radius = FMAX(m_unk0x7a8.GetLength(), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
 	*centre += desc->m_start;

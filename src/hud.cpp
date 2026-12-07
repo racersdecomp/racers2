@@ -1283,8 +1283,6 @@ const float g_unk0x53074c = 0.5f;
 const float g_unk0x530750 = 0.2f;
 
 
-
-
 // The chase offset of the arrow in front of the camera for the three camera settings.
 static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 {
@@ -1528,7 +1526,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
-			float length = (float) sqrt((flight.m_x * flight.m_x + flight.m_z * flight.m_z) + flight.m_y * flight.m_y);
+			float length = flight.GetLength();
 			if (length > 0.001f) {
 				flight.Normalise();
 			}
@@ -2046,7 +2044,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 			float x = (g_unk0x554470->m_unk0x17c->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
 			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
 			p_screen->m_y = 0.5f - local.m_y * m_unk0x204 * inverse;
-			float dist = (float) sqrt(delta.GetLengthSquared());
+			float dist = delta.GetLength();
 			*p_distance = dist;
 			return 1;
 		}
