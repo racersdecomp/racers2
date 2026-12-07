@@ -6,3 +6,4 @@
 0x4aa8e0	100.00	crack: volatile type-id reads removed (CSE of the re-read)	volatile is match-only; equiv SKIPPED (trial noise), same reads
 0x4ab1c0	100.00	crack: volatile type-id reads removed (CSE of the re-read; PS2 eObjType bitfield = header lane)	equiv EQUIVALENT
 0x4ab220	100.00	crack: volatile type-id reads removed (CSE of the re-read)	equiv EQUIVALENT
+0x41a340	100.00	crack: dead halfWidth/half copy locals removed; SetUpArrowOverlays(&center, m_width * 0.5f, ...) -> effective 100%* (98.87 raw)	natural form; equiv EQUIVALENT
