@@ -26,14 +26,6 @@ static inline T& BhField(void* p_obj, int p_off)
 	return *(T*) ((char*) p_obj + p_off);
 }
 
-// A position given by three constants (the initialiser at 0x481710 stores them inline).
-struct sBhStaticVec {
-	sBhStaticVec(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
-	float m_x;
-	float m_y;
-	float m_z;
-};
-
 // A packed colour given by one constant.
 struct sBhStaticColour {
 	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
@@ -69,7 +61,7 @@ float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
-sBhStaticVec g_unk0x5736f8(0.0f, 0.3f, -2.2f);
+Vector g_unk0x5736f8 = Vector(0.0f, 0.3f, -2.2f);
 
 // The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
@@ -253,7 +245,7 @@ void cWeaponBloodhound::UseWeapon()
 		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
 		flare.m_attach = this;
-		flare.m_pos = *(Vector*) &g_unk0x5736f8;
+		flare.m_pos = g_unk0x5736f8;
 		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
