@@ -7,14 +7,6 @@
 #include "mousecursor.h"
 #include "menuitems.h"
 
-// A float's absolute value by masking the sign bit through an unsigned copy (the menu code's shape;
-// model.h's FUN_inline_Abs masks in place and compiles differently).
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // The input handed to a menu's update is the device record (inputstate.h).
 typedef sEdgeControlData sMenuInput;
 

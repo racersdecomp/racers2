@@ -537,7 +537,7 @@ void FUN_004d1800(Vector* p_tangent, Vector* p_up)
 	Vector c;
 	c.FUN_inline_Cross(*p_tangent, *p_up);
 	p_up->FUN_inline_Cross(c, *p_tangent);
-	if (p_up->FUN_inline_LengthSqZyx() != 0.0f) {
+	if (p_up->GetLengthSquared() != 0.0f) {
 		p_up->Normalise();
 	}
 	else {

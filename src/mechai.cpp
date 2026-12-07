@@ -180,7 +180,7 @@ int cMechAIObject::UpdateObject(float p_time)
 			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
 		}
 
-		if (m_vel.FUN_inline_LengthSq() < 0.001f) {
+		if (m_vel.GetLengthSquared() < 0.001f) {
 			m_speed = 0.0f;
 		}
 		else {
@@ -465,7 +465,7 @@ void cAIObject::FUN_0045a4e0()
 		Vector carPos = *m_car->GetPos();
 		carPos.m_y -= 4.0f;
 		m_dir -= carPos;
-		if (m_dir.FUN_inline_LengthSq() < 0.001f) {
+		if (m_dir.GetLengthSquared() < 0.001f) {
 			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 		}
 

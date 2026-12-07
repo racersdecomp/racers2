@@ -94,35 +94,6 @@ cWaterSheet::~cWaterSheet()
 {
 }
 
-// memops.h's MemSet with an int value: a constant value is then written into the fill code itself (0x4f71f0).
-// match-only: a per-unit twin of the shared helper (its value parameter is unsigned for the other users).
-static inline void FUN_inline_WsMemSet(void* p_dst, int p_val, int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov ecx, p_val
-		and ecx, 0xff
-		mov eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		mov ecx, edx
-		mov edi, p_dst
-		shr ecx, 2
-		jecxz fill_tail
-		rep stosd
-fill_tail:
-		mov ecx, edx
-		and ecx, 3
-		je fill_done
-		rep stosb
-fill_done:
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4f71f0
 void cWaterSheet::InitialiseObject()
 {
@@ -139,7 +110,7 @@ void cWaterSheet::InitialiseObject()
 	}
 
 	m_unk0xb8 = (sWaterSheetSample*) operator new(m_unk0x74 << 3);
-	FUN_inline_WsMemSet(m_unk0xb8, 0, m_unk0x74 << 3);
+	MemSet(m_unk0xb8, 0, m_unk0x74 << 3);
 	m_desc.m_material.m_unk0x48 = m_desc.m_material.m_unk0x44 < 0.01f ? 0 : 1;
 	m_unk0xa8 = g_renderer->LoadMaterial(&m_desc.m_material, 1);
 	m_unk0xd0 = new cRenderGroup;
@@ -419,7 +390,7 @@ void cWaterSheet::Render()
 		float thr = 2.0f;
 		Vector* cam = gpCurrentCamera->GetPos();
 		pos -= *cam;
-		float len = sqrt(pos.FUN_inline_LengthSq());
+		float len = sqrt(pos.GetLengthSquared());
 		float dist = len / m_unk0x68;
 		int lod = 3;
 		for (int i = 0; i < 4; i++) {

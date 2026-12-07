@@ -307,7 +307,7 @@ int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
 {
 	p_pos -= m_lastPos[p_index];
 
-	if (p_pos.FUN_inline_LengthSq() > 4.0f) {
+	if (p_pos.GetLengthSquared() > 4.0f) {
 		return 1;
 	}
 

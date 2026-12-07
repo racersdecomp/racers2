@@ -118,7 +118,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 		else {
 			Vector velocity = m_unk0x58->m_unk0x118;
-			if (velocity.FUN_inline_LengthSq() < 0.001f) {
+			if (velocity.GetLengthSquared() < 0.001f) {
 				m_unk0x264 = 0;
 			}
 			else {
@@ -296,7 +296,7 @@ void cBonusAIObject::Recovering()
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x278 = node->m_pos;
 	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_unk0x278.Normalise();
@@ -326,7 +326,7 @@ void cBonusAIObject::Following(float p_time)
 	fwd.m_z = fz;
 	m_unk0x278 = *m_unk0x284->VTable0x14();
 	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_unk0x278.Normalise();

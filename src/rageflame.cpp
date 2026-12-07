@@ -365,7 +365,7 @@ void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_own
 			Vector delta = *p_pos;
 			short count = trail->m_count;
 			delta -= trail->m_points[count - 1].m_pos;
-			if (delta.FUN_inline_LengthSqZyx() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
+			if (delta.GetLengthSquared() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
 				trail->m_state = 2;
 				break;
 			}
@@ -390,13 +390,6 @@ inline void FUN_inline_FlameHalve(float& p_f)
 	p_f = p_f * 0.5f;
 }
 
-
-// A float's absolute value through an unsigned copy of its bits.
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
@@ -539,7 +532,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 // FUNCTION: LEGORACERS2 0x476d40
 int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 {
-	float lenSq = p_dir.FUN_inline_LengthSq();
+	float lenSq = p_dir.GetLengthSquared();
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / (float) sqrt(lenSq);
 		p_dir *= inv;

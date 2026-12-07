@@ -394,15 +394,6 @@ void cShockwaveRing::Shutdown()
 }
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
-static inline float SineLookup(int p_index)
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-	return g_sineTable[p_index];
-}
-
 // FUNCTION: LEGORACERS2 0x48ab80
 void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, unsigned int p_angle)
 {

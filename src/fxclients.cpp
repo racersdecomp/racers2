@@ -344,12 +344,6 @@ inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
 	p_v.m_z += p_z;
 }
 
-// A random value in [0, p_scale).
-inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
-{
-	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_scale;
-}
-
 static inline void FUN_inline_FxRandVec(Vector& p_v, float p_scale)
 {
 	cRandom* rnd = GetRandomWrapper();
@@ -395,8 +389,8 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->m_unk0x10 = m_pos;
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
-		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
-		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
+		float t1 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(c_fxPi + c_fxPi);
+		float t2 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(c_fxPi + c_fxPi);
 		float s2 = (float) sin(t2);
 		Vector dir;
 		dir.m_x = (float) sin(t1) * s2 * p_a;
@@ -1133,7 +1127,7 @@ void cExplosionScreenFlash::Render()
 		Vector delta = *from;
 		delta -= m_pos;
 		float length;
-		if ((length = delta.FUN_inline_LengthSq()) > 0.01f) {
+		if ((length = delta.GetLengthSquared()) > 0.01f) {
 			length = (float) sqrt(length);
 		} else {
 			length = 0.0f;

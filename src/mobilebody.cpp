@@ -268,7 +268,7 @@ int cMobilePhysics::StandardPreparePhysics()
 // FUNCTION: LEGORACERS2 0x4a6710
 void cMobilePhysics::FUN_004a6710()
 {
-	if ((m_unk0x0c & 2) && m_unk0xc0.FUN_inline_LengthSqZyx() < 0.01f && m_unk0xcc.FUN_inline_LengthSqZyx() < 0.5f) {
+	if ((m_unk0x0c & 2) && m_unk0xc0.GetLengthSquared() < 0.01f && m_unk0xcc.GetLengthSquared() < 0.5f) {
 		unsigned int& flags = m_owner->m_flags;
 		if ((flags & 2) != 2) {
 			flags |= 2;
@@ -346,8 +346,8 @@ void cUnk0x54::TryToSleep()
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (self->Body0x08()) {
-		if (self->m_unk0xc0.FUN_inline_LengthSqZyx() <= m_SleepingMinVelSq) {
-			float spin = self->m_unk0xcc.FUN_inline_LengthSqZyx();
+		if (self->m_unk0xc0.GetLengthSquared() <= m_SleepingMinVelSq) {
+			float spin = self->m_unk0xcc.GetLengthSquared();
 			if (spin < m_SleepingMinwSq) {
 				self->m_unk0x0c |= 2;
 				return;
