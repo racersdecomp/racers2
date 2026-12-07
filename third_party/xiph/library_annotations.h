@@ -286,6 +286,9 @@
 // LIBRARY: LEGORACERS2 0x511c90
 // vorbis_book_decodevs_add
 
+// LIBRARY: LEGORACERS2 0x511d80
+// vorbis_book_decodev_add
+
 // LIBRARY: LEGORACERS2 0x511ef0
 // vorbis_book_decodev_set
 
@@ -680,3 +683,186 @@ static float tone_8000_100dB_SL[];
 
 // GLOBAL: LEGORACERS2 0x54e0c0
 static int ntryh[4];
+
+// Read-only tables reached from the decoder (cen3, 2026-12-07; addresses = the operands of the original's loads in
+// vorbis_coslook / invsqlook / fromdBlook, floor1 render_line, psy init, registry dispatch and oggpack_*).
+// GLOBAL: LEGORACERS2 0x54c120
+static unsigned long mask[];
+
+// GLOBAL: LEGORACERS2 0x54c254
+vorbis_func_time* _time_P[];
+
+// GLOBAL: LEGORACERS2 0x54c258
+vorbis_func_floor* _floor_P[];
+
+// GLOBAL: LEGORACERS2 0x54c260
+vorbis_func_residue* _residue_P[];
+
+// GLOBAL: LEGORACERS2 0x54c26c
+vorbis_func_mapping* _mapping_P[];
+
+// GLOBAL: LEGORACERS2 0x54c270
+static float ATH_Bark_dB_lspconservative[];
+
+// GLOBAL: LEGORACERS2 0x54dc18
+static float FLOOR_fromdB_LOOKUP[];
+
+// GLOBAL: LEGORACERS2 0x54e0ec
+static float COS_LOOKUP[];
+
+// GLOBAL: LEGORACERS2 0x54e2f0
+static float INVSQ_LOOKUP[];
+
+// GLOBAL: LEGORACERS2 0x54e374
+static float INVSQ2EXP_LOOKUP[];
+
+// GLOBAL: LEGORACERS2 0x54e478
+static float FROMdB_LOOKUP[];
+
+// GLOBAL: LEGORACERS2 0x54e504
+static float FROMdB2_LOOKUP[];
+
+// C runtime data referenced by the library functions in src/app.cpp (cen3, 2026-12-07). Names are the linker
+// names of the LIBCMT symbols; the declarations only carry the name. The initializer tables (__xc_a, __xi_a)
+// are left out: annotating them makes reccmp read about 950 pointer-table entries as functions.
+
+// GLOBAL: LEGORACERS2 0x537800
+extern int ___lookuptable;
+
+// GLOBAL: LEGORACERS2 0x54e58c
+extern int __FPinit;
+
+// GLOBAL: LEGORACERS2 0x54e5b0
+extern int __OP_FMODjmptab;
+
+// GLOBAL: LEGORACERS2 0x54e64c
+extern int ___nullstring;
+
+// GLOBAL: LEGORACERS2 0x54e650
+extern int ___wnullstring;
+
+// GLOBAL: LEGORACERS2 0x54e690
+extern int __pctype;
+
+// GLOBAL: LEGORACERS2 0x54e89c
+extern int ___mb_cur_max;
+
+// GLOBAL: LEGORACERS2 0x54ea10
+extern int ___tlsindex;
+
+// GLOBAL: LEGORACERS2 0x54ea90
+extern int __First_FPE_Indx;
+
+// GLOBAL: LEGORACERS2 0x54ea94
+extern int __Num_FPE;
+
+// GLOBAL: LEGORACERS2 0x54eaa0
+extern int ___badioinfo;
+
+// GLOBAL: LEGORACERS2 0x550b90
+extern int __locktable;
+
+// GLOBAL: LEGORACERS2 0x550e98
+extern int __d_inf;
+
+// GLOBAL: LEGORACERS2 0x550ea0
+extern int __d_ind;
+
+// GLOBAL: LEGORACERS2 0x5514b0
+extern int __matherr_flag;
+
+// GLOBAL: LEGORACERS2 0x6ff058
+extern int __adjust_fdiv;
+
+// GLOBAL: LEGORACERS2 0x6ff05c
+extern int __aenvptr;
+
+// GLOBAL: LEGORACERS2 0x6ff064
+extern int ___error_mode;
+
+// GLOBAL: LEGORACERS2 0x6ff06c
+extern int __osver;
+
+// GLOBAL: LEGORACERS2 0x6ff070
+extern int __winver;
+
+// GLOBAL: LEGORACERS2 0x6ff074
+extern int __winmajor;
+
+// GLOBAL: LEGORACERS2 0x6ff078
+extern int __winminor;
+
+// GLOBAL: LEGORACERS2 0x6ff07c
+extern int ___argc;
+
+// GLOBAL: LEGORACERS2 0x6ff080
+extern int ___argv;
+
+// GLOBAL: LEGORACERS2 0x6ff088
+extern int __environ;
+
+// GLOBAL: LEGORACERS2 0x6ff098
+extern int __pgmptr;
+
+// GLOBAL: LEGORACERS2 0x6ff1b8
+extern int __newmode;
+
+// GLOBAL: LEGORACERS2 0x6ff1bc
+extern int ?_pnhHeap@@3P6AHI@ZA;
+
+// GLOBAL: LEGORACERS2 0x6ff234
+extern int ___lc_handle;
+
+// GLOBAL: LEGORACERS2 0x6ff24c
+extern int ___lc_codepage;
+
+// GLOBAL: LEGORACERS2 0x703a44
+extern int ___setlc_active;
+
+// GLOBAL: LEGORACERS2 0x703a48
+extern int ___unguarded_readlc_active;
+
+// GLOBAL: LEGORACERS2 0x703a50
+extern int ___sbh_indGroupDefer;
+
+// GLOBAL: LEGORACERS2 0x703a54
+extern int ___sbh_pHeaderScan;
+
+// GLOBAL: LEGORACERS2 0x703a58
+extern int ___sbh_pHeaderDefer;
+
+// GLOBAL: LEGORACERS2 0x703a5c
+extern int ___sbh_cntHeaderList;
+
+// GLOBAL: LEGORACERS2 0x703a60
+extern int ___sbh_pHeaderList;
+
+// GLOBAL: LEGORACERS2 0x703a64
+extern int ___sbh_threshold;
+
+// GLOBAL: LEGORACERS2 0x703a68
+extern int __crtheap;
+
+// GLOBAL: LEGORACERS2 0x703a6c
+extern int ___active_heap;
+
+// GLOBAL: LEGORACERS2 0x703a80
+extern int ___pioinfo;
+
+// GLOBAL: LEGORACERS2 0x703b80
+extern int __nhandle;
+
+// GLOBAL: LEGORACERS2 0x703b84
+extern int ___env_initialized;
+
+// GLOBAL: LEGORACERS2 0x703b88
+extern int ___mbctype_initialized;
+
+// GLOBAL: LEGORACERS2 0x703b8c
+extern int ___onexitend;
+
+// GLOBAL: LEGORACERS2 0x703b90
+extern int ___onexitbegin;
+
+// GLOBAL: LEGORACERS2 0x703b94
+extern int __acmdln;
