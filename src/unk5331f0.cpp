@@ -174,19 +174,12 @@ void cTriggerManager::ShutDownObject()
 	g_unk0x67a318.FreeParticle(m_node);
 }
 
-// Not model.h's FUN_inline_Abs: this shape goes through an int local.
-static inline float FUN_inline_AbsBitsFx(float p_x)
-{
-	int bits = *(int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x47e680
 int cTriggerManager::UpdateObject(float p_dt)
 {
 	if (m_active != 0) {
 		m_time = p_dt + m_time;
-		float phase = FUN_inline_AbsBitsFx((float) sin(m_time * g_unk0x5331e4 * 0.25f) * 0.05f) + m_phase;
+		float phase = FUN_inline_AbsBits((float) sin(m_time * g_unk0x5331e4 * 0.25f) * 0.05f) + m_phase;
 		m_phase = phase;
 		if (phase < 0.0f) {
 			m_phase = phase + 1.0f;

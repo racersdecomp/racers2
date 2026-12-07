@@ -6,13 +6,6 @@
 #include "hullquery.h"
 #include "hullcells.h"
 
-// A float's absolute value by masking the sign bit through an unsigned copy.
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Exchanges two floats through their bit patterns (three exclusive ors).
 inline void FUN_inline_SwapBits(float& p_a, float& p_b)
 {

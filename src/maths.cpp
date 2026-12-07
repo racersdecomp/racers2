@@ -386,7 +386,7 @@ void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, 
 {
 	Vector dir = p_from;
 	dir -= p_to;
-	float len = dir.FUN_inline_LengthSq();
+	float len = dir.GetLengthSquared();
 	len = sqrt(len);
 	if (len == 0.0f) {
 		return;
@@ -462,7 +462,7 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 	if (d < -0.999f) {
 		// a and b are opposite: any axis perpendicular to a will do
 		axis.FUN_inline_Cross(FUN_inline_Vec3(0.0f, 1.0f, 0.0f), p_a);
-		if (axis.FUN_inline_LengthSq() < 0.001f) {
+		if (axis.GetLengthSquared() < 0.001f) {
 			axis.FUN_inline_Cross(FUN_inline_Vec3(1.0f, 0.0f, 0.0f), p_a);
 		}
 	}

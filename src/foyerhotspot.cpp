@@ -29,7 +29,7 @@ int cFoyerHotSpot::CheckObjectActivation(const Vector* p_pos)
 	Vector d = *p_pos;
 	d -= m_pos;
 
-	float distSq = d.FUN_inline_LengthSqZyx();
+	float distSq = d.GetLengthSquared();
 	if (m_radiusSq > distSq) {
 		return 1;
 	}

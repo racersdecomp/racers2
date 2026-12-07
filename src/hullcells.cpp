@@ -11,13 +11,6 @@
 // by the u16 offset of each child from this node. The search keeps a queue of the nodes whose bounds
 // reach the query box and collects the triangle ids of the leaves it reaches in g_unk0x6fdfd8.
 
-// A float's absolute value by masking the sign bit through an unsigned copy.
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // The node queues of the one, two and three axis searches.
 // GLOBAL: LEGORACERS2 0x6ff540
 sNodeQueue g_unk0x6ff540;

@@ -423,7 +423,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		Vector* pos = body->GetPos();
 		Vector d = *pos;
 		d -= *kartPos;
-		float distSq = d.FUN_inline_LengthSqZyx();
+		float distSq = d.GetLengthSquared();
 		if (distSq > 1000000.0f) {
 			DeactivateWeapon();
 		}
