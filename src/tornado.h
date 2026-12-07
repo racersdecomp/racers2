@@ -19,9 +19,7 @@ struct sTornadoVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sTornadoVertex() {}
 
-	float m_x;          // 0x00
-	float m_y;          // 0x04
-	float m_z;          // 0x08
+	Vector m_pos;       // 0x00
 	unsigned int m_col; // 0x0c
 	float m_u;          // 0x10
 	float m_v;          // 0x14

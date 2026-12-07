@@ -31,16 +31,6 @@ static inline T& TorField(void* p_obj, int p_off)
 
 #include "objflags.h"
 
-// match-only (D35/D36 counter pad, fls1): four class-static declarations advance the unit's $S/$E counter by 4, so the
-// guards of InitialiseObject and Render hash into the original's .bss order (staticorder.py solve: one shift +4).
-// Missing habit: class statics the original headers declare and ours do not.
-struct sTornadoGuardCount {
-	static int s_pad0;
-	static int s_pad1;
-	static int s_pad2;
-	static int s_pad3;
-};
-
 // GLOBAL: LEGORACERS2 0x533830
 const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
@@ -352,10 +342,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
-			float ox = off.m_x; // match-only: off.x is loaded first
-			base.m_x = ox + base.m_x;
-			base.m_y = base.m_y + off.m_y;
-			base.m_z = base.m_z + off.m_z;
+			base += off;
 			m_unk0x198 = base;
 		}
 		int n = 6;
@@ -424,22 +411,16 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		m_unk0x459c->VTable0x1c(ratio * 1.5f + 0.5f);
 		m_unk0x459c->VTable0x18(p_time, p_time);
 		float s = m_unk0x1a4 * 0.5f;
-		float lo = -s;
 		Vector pos = m_unk0x198;
-		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), lo, s) + pos.m_x;
+		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_x;
 		cRandom* rnd = GetRandomWrapper(); // b330: the call object re-read through a named local
 		pos.m_y = FUN_inline_TorRange(rnd, 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
-		// match-only: -s here, lo above: the original copies lo's slot into the z call's parameter (inventory)
 		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
 	}
 	return result;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
-	int cmp2_d3 = 3; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x487e20
@@ -450,9 +431,7 @@ int cWeaponNemesis::VTable0x24()
 	}
 	float range = g_unk0x533830;
 	g_unk0x575698[0] = 0x80;
-	float r = range; // match-only: copy of range for the square (ilsolve copy, il3)
-	float range2 = r;
-	range2 *= r; // match-only: opsplit (ilsolve E11 from the restored form, rsr1)
+	float range2 = range * range;
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
 		sTorForce force;
@@ -564,8 +543,7 @@ void cWeaponNemesis::Render()
 			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
-			float ox = off.m_x; // match-only: off.x is loaded first (ilsolve name edit)
-			base.m_x = ox + base.m_x;
+			base.m_x = off.m_x + base.m_x;
 			base.m_y = base.m_y + off.m_y;
 			base.m_z = base.m_z + off.m_z;
 			pos = base;
@@ -629,7 +607,6 @@ void cWeaponNemesis::Render()
 				}
 			}
 		}
-		// match-only: the vertex positions are copied as Vector structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x1dc[k * 16];
 			for (j = 0; j < 16; j++, quad++) {
@@ -638,10 +615,10 @@ void cWeaponNemesis::Render()
 				if (next >= 16) {
 					next = 0;
 				}
-				*(Vector*) &q->m_v[0] = WhorlPoints.m_p[k][j];
-				*(Vector*) &q->m_v[2] = WhorlPoints.m_p[k + 1][j];
-				*(Vector*) &q->m_v[1] = WhorlPoints.m_p[k][next];
-				*(Vector*) &q->m_v[3] = WhorlPoints.m_p[k + 1][next];
+				q->m_v[0].m_pos = WhorlPoints.m_p[k][j];
+				q->m_v[2].m_pos = WhorlPoints.m_p[k + 1][j];
+				q->m_v[1].m_pos = WhorlPoints.m_p[k][next];
+				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
@@ -652,10 +629,10 @@ void cWeaponNemesis::Render()
 			Vector* b = CirclePoints.m_p[k];
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = quad;
-				*(Vector*) &q->m_v[0] = b[0];
-				*(Vector*) &q->m_v[1] = b[2];
-				*(Vector*) &q->m_v[2] = b[1];
-				*(Vector*) &q->m_v[3] = b[3];
+				q->m_v[0].m_pos = b[0];
+				q->m_v[1].m_pos = b[2];
+				q->m_v[2].m_pos = b[1];
+				q->m_v[3].m_pos = b[3];
 				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
