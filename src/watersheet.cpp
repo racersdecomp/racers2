@@ -429,7 +429,7 @@ void cWaterSheet::RenderDirectly(int p_a)
 {
 	int result[4] = {-1, 0, 0, 0};
 	g_renderer->VTable0x2c(&m_desc.m_rot, &m_desc.m_pos);
-	g_renderer->VTable0x3c(&m_desc.m_pos, m_unk0x68, 0, result);
+	g_renderer->VTable0x3c(&m_desc.m_pos, m_unk0x68, 0, *(sUnk0x48Tail*) result);
 	g_renderer->VTable0x12c(1.0f - m_desc.m_unk0x1cc);
 	g_renderer->VTable0x4c(m_unk0xd0);
 }

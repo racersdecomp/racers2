@@ -371,7 +371,7 @@ void cShockwaveRing::RenderDirectly(int p_a)
 	g_renderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
 	g_renderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
+	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (sUnk0x48Tail&) lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
 

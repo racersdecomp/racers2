@@ -59,7 +59,7 @@ struct sUnk0x1cc {
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
 {
-	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(Vector*) p_b, *(Quaternion*) p_c, p_d);
+	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, (Vector*) p_b, (Quaternion*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
