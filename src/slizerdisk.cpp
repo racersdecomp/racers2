@@ -317,14 +317,20 @@ float cWeaponSlizer::GetLaunchRotation()
 	return 0.0f;
 }
 
+// Squared distance of two points.
+static inline float FUN_inline_SdDistSq(const Vector& p_a, const Vector& p_b)
+{
+	Vector d = p_a;
+	d -= p_b;
+	return d.FUN_00431ef0(d);
+}
+
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
-	Vector delta = *pos;
-	delta -= *ownerPos;
-	if (delta.FUN_00431ef0(delta) < 1000000.0f) {
+	if (FUN_inline_SdDistSq(*pos, *ownerPos) < 1000000.0f) {
 		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
