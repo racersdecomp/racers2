@@ -1302,7 +1302,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		if ((fwd.m_z * m_unk0xc0.m_z + fwd.m_y * m_unk0xc0.m_y) + fwd.m_x * m_unk0xc0.m_x < 0.3f) {
+		if (fwd.FUN_inline_Dot(m_unk0xc0) < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
