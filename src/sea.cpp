@@ -47,11 +47,9 @@ struct sSeaUv {
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const sSeaUv& p_uv)
 {
-	int* colour = (int*) p_sea->m_unk0x240; // match-only: numbers this+0x240 before this+0x25c (operand-order tie)
-	const sSeaUv* uv = &p_uv;                // match-only: same, for the uv address
 	*(Vector*) p_sea->m_unk0x25c = p_pos;
-	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *colour;
-	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = *uv;
+	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) p_sea->m_unk0x240;
+	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
@@ -198,8 +196,7 @@ int cSea::UpdateObject(float p_time)
 	}
 
 	m_unk0x230 = (float) sin(m_unk0x22c) * m_desc.m_depth;
-	phase = m_unk0x22c; // match-only: the original reloads the phase and takes sin() again
-	m_unk0x238 = (float) sin(phase) * g_unk0x537300;
+	m_unk0x238 = (float) sin(m_unk0x22c) * g_unk0x537300;
 	m_unk0x23c = (float) sin(m_unk0x22c + 1.0f) * 0.15f;
 	return 0;
 }
