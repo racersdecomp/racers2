@@ -52,6 +52,16 @@ public:
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
 	// before x and y).
+	// Definition order *=, +=, -=: the out-of-line copies are flushed after reverb.cpp's 0x43cf40 in header
+	// definition order (layout_rules C2), and the original has *= 0x43d1d0, += 0x43d200, -= 0x43d230 (vecin1).
+	// FUNCTION: LEGORACERS2 0x43d1d0
+	Vector& operator*=(float p_s)
+	{
+		m_x *= p_s;
+		m_y *= p_s;
+		m_z *= p_s;
+		return *this;
+	}
 	// FUNCTION: LEGORACERS2 0x43d200
 	Vector& operator+=(const Vector& p_other)
 	{
@@ -66,14 +76,6 @@ public:
 		m_x -= p_other.m_x;
 		m_y -= p_other.m_y;
 		m_z -= p_other.m_z;
-		return *this;
-	}
-	// FUNCTION: LEGORACERS2 0x43d1d0
-	Vector& operator*=(float p_s)
-	{
-		m_x *= p_s;
-		m_y *= p_s;
-		m_z *= p_s;
 		return *this;
 	}
 	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
