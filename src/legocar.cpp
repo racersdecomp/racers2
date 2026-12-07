@@ -1655,12 +1655,13 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
-		float len = (float) sqrt((vel.m_y * vel.m_y + vel.m_z * vel.m_z) + vel.m_x * vel.m_x);
+		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
+		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
+		float len = vel.GetLength();
 		if (len >= 0.001f) {
 			normal.Normalise();
 			vel /= len;
-			float vx = vel.m_x;
-			float value = ((normal.m_z * vel.m_z + normal.m_y * vel.m_y) + vx * normal.m_x) * speed * -1.0f;
+			float value = normal.FUN_inline_Dot(vel) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
 				if (value < g_unk0x5315a0) {
 					return;

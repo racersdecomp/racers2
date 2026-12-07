@@ -19,4 +19,6 @@ top	image.cpp	0x4f54a0	2	AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBABAAAAAAAAAAAAAAAAAA
 top	mech.cpp	0x446790	2	AAABBBBBBBBBBBBBBBBBBBAAAAABBAAAAABBAAAAABBAAAAAABBAAAAAABBAAAAA	?SetupFootsteps@cLegoMechRacer@@QAEXXZ
 top	minifig.cpp	0x450e70	2	AAAAAABBAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB	?SetupLegodudeFootsteps@cLegoMiniFig@@QAEXXZ
 top	renderstate.cpp	0x4e2850	18	AABCCDDDDDDECDCDFFCCDDGAHIJJCKAALKKKKMNCCCCDOCJCEEMMMLLDMGPQQQRR	?FUN_004e2850@cMaterialList@@QAEHPAUsMaterialDesc@@H@Z
+# gten2 2026-12-07: renderstate 0x4e2850 'after' row added by hand = its top string. The scan's after-pads go after the unit's LAST #include, which in renderstate.cpp is line 1123 (past this function), so the scan saw no move; fscore with 1..55 pads right before the body reproduced the top classes at every count.
+after	renderstate.cpp	0x4e2850	18	AABCCDDDDDDECDCDFFCCDDGAHIJJCKAALKKKKMNCCCCDOCJCEEMMMLLDMGPQQQRR	?FUN_004e2850@cMaterialList@@QAEHPAUsMaterialDesc@@H@Z
 top	shadowvolume.cpp	0x4c5bb0	10	AABBBBBBBBBBBBCCCCDDDEEEDFFFFFFGGGHHHIIIIIIIIIIIIIIIIICCCCJJJJAA	?ProduceShadowInfo@cModel@@QAEXHH@Z

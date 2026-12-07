@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "model.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 #include "memmanager.h"
 #include "modelinstance.h"
