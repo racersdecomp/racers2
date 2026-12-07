@@ -29,15 +29,6 @@ struct sVec3Cross : public Vector {
 	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
 
-// match-only: the original CALLS the vector `*=` 0x43d1d0 at the last two scalings (I10 / I4 device: a body
-// defined under inline_depth(0) is itself inlined but its own call sites stay calls).
-#pragma inline_depth(0)
-inline void FUN_inline_ScaleCalled(Vector& p_v, float p_s)
-{
-	p_v *= p_s;
-}
-#pragma inline_depth()
-
 // The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
 // "a triangle feature", bits 2.. the triangle's index in pTrianglesArray. Written through a cast like
 // sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
@@ -106,10 +97,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 				if (len < 0.0001f) {
 					return 0;
 				}
-				// match-only: rem reused for the scale (ilsolve merge, b362; the original shares one slot)
-				rel.m_x *= (rem = -1.0f / len);
-				rel.m_y *= rem;
-				rel.m_z *= rem;
+				rel *= -1.0f / len;
 				rec = p_coll.AddPointCollision(vertex);
 				if (rec == 0) {
 					return 0;
@@ -117,7 +105,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 				rec->m_unk0x00 = vertex->m_unk0x00;
 				FUN_inline_SetTriangle(rec, this);
 				rec->m_unk0x0c = vertex->m_unk0x0c;
-				FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
+				rec->m_unk0x0c *= -1.0f;
 				rec->m_unk0x18 = rec->m_unk0x0c;
 				rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
 				return 1;
@@ -137,7 +125,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 				if (len < 0.0001f) {
 					return 0;
 				}
-				FUN_inline_ScaleCalled(rel, -1.0f / len);
+				rel *= -1.0f / len;
 				rec = p_coll.AddPointCollision(vertex);
 				if (rec == 0) {
 					return 0;
@@ -145,7 +133,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 				rec->m_unk0x00 = vertex->m_unk0x00;
 				FUN_inline_SetTriangle(rec, this);
 				rec->m_unk0x0c = vertex->m_unk0x0c;
-				FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
+				rec->m_unk0x0c *= -1.0f;
 				rec->m_unk0x18 = rec->m_unk0x0c;
 				rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
 				return 1;
@@ -154,12 +142,9 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
-			// match-only: rem reused once more for the edge parameter (ilsolve merge, b362)
-			rem = dot * inv;
-			edge.m_x = edge.m_x * rem;
-			edge.m_y = edge.m_y * rem;
-			edge.m_z = edge.m_z * rem;
-			return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
+			float t = dot * inv;
+			edge *= t;
+			return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
 		}
 		rel.m_x -= edge.m_x;
 		rel.m_y -= edge.m_y;
@@ -386,17 +371,19 @@ inline sContact* FUN_inline_AddEdge(scColl* p_hits, sHullVertex* p_a, sHullVerte
 	return &p_hits->m_recsC[idx];
 }
 
-// match-only: sHullVertex::FUN_0050c9b0 (p_out = a * (1 - t) + b * t) as 0x50bc70 expands it.
-inline void FUN_inline_Lerp(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)
+// this = a * (1 - t) + b * t
+// FUNCTION: LEGORACERS2 0x50c9b0
+inline int sHullVertex::FUN_0050c9b0(sHullVertex* p_v0, sHullVertex* p_v1, float p_t)
 {
-	float m = 1.0f - p_t;
-	p_out->m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
-	p_out->m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
-	p_out->m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
-	float bx = p_t * p_b->m_unk0x0c.m_x;
-	p_out->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + bx;
-	p_out->m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
-	p_out->m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+	float inv = 1.0f - p_t;
+	m_unk0x00.m_x = p_t * p_v1->m_unk0x00.m_x + inv * p_v0->m_unk0x00.m_x;
+	m_unk0x00.m_y = p_t * p_v1->m_unk0x00.m_y + inv * p_v0->m_unk0x00.m_y;
+	m_unk0x00.m_z = p_t * p_v1->m_unk0x00.m_z + inv * p_v0->m_unk0x00.m_z;
+	float bx = p_t * p_v1->m_unk0x0c.m_x;
+	m_unk0x0c.m_x = inv * p_v0->m_unk0x0c.m_x + bx;
+	m_unk0x0c.m_y = p_t * p_v1->m_unk0x0c.m_y + inv * p_v0->m_unk0x0c.m_y;
+	m_unk0x0c.m_z = p_t * p_v1->m_unk0x0c.m_z + inv * p_v0->m_unk0x0c.m_z;
+	return 1;
 }
 
 // The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
@@ -412,7 +399,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	FUN_inline_SetTriangle(rec, p_tri);
 
 	sHullVertex hit;
-	FUN_inline_Lerp(&hit, p_v0, p_v1, p_t);
+	hit.FUN_0050c9b0(p_v0, p_v1, p_t);
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
@@ -757,8 +744,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 			sHullVertex tmp;
 			float cry = cr.m_y;
-			// match-only DOUBLE-PAREN: macro guess (FCAST around the (z + y) pair of the dot; pe2: second layer keeps a latency pseudo)
-			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + FCAST(cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom;
+			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom;
 			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
 			float* pt = &t;
 			tmp.FUN_0050c9b0(vb, va, *pt);
@@ -771,20 +757,6 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 	return 0;
 }
 
-// this = a * (1 - t) + b * t
-// FUNCTION: LEGORACERS2 0x50c9b0
-int sHullVertex::FUN_0050c9b0(sHullVertex* p_v0, sHullVertex* p_v1, float p_t)
-{
-	float inv = 1.0f - p_t;
-	m_unk0x00.m_x = p_t * p_v1->m_unk0x00.m_x + inv * p_v0->m_unk0x00.m_x;
-	m_unk0x00.m_y = p_t * p_v1->m_unk0x00.m_y + inv * p_v0->m_unk0x00.m_y;
-	m_unk0x00.m_z = p_t * p_v1->m_unk0x00.m_z + inv * p_v0->m_unk0x00.m_z;
-	float bx = p_t * p_v1->m_unk0x0c.m_x;
-	m_unk0x0c.m_x = inv * p_v0->m_unk0x0c.m_x + bx;
-	m_unk0x0c.m_y = p_t * p_v1->m_unk0x0c.m_y + inv * p_v0->m_unk0x0c.m_y;
-	m_unk0x0c.m_z = p_t * p_v1->m_unk0x0c.m_z + inv * p_v0->m_unk0x0c.m_z;
-	return 1;
-}
 
 // The triangle slot that has p_v as a corner.
 // FUNCTION: LEGORACERS2 0x50ca30
@@ -844,7 +816,6 @@ static inline float FUN_inline_DotXZY(const Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x50cba0
 int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const
 {
-	float x;
 	sSatAxis axes[13];
 	if (!FastOverlap(p_box, axes)) {
 		return 0;
@@ -856,7 +827,6 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	p_depth = 10000000.0f;
 	for (i = 0; i < 4; i++, axis++) {
 		float sum = axis->m_max + axis->m_radius;
-		x = axis->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
 		float diff = axis->m_radius - axis->m_min;
 		if (FUN_inline_DotXZY(axis->m_axis, m_normal) > 0.0f) {
 			if (sum < p_depth - 0.01f) {
@@ -876,7 +846,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 		float diff = axis->m_radius - axis->m_min;
 		float z = axis->m_axis.m_z;
 		float y = axis->m_axis.m_y;
-		x = axis->m_axis.m_x;
+		float x = axis->m_axis.m_x;
 		float lenSq = (z * z + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);

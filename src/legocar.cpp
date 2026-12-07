@@ -637,7 +637,6 @@ int cLegoCar::UpdateObject(float p_time)
 		m_unk0x214 &= ~8;
 	}
 	m_unk0x214 &= 0xfffffffc;
-	int changed = 0;
 	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
 	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
 	if (FUN_inline_At<float>(this, 0x224) >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2
@@ -718,6 +717,7 @@ int cLegoCar::UpdateObject(float p_time)
 	else {
 		m_unk0x1b0 = 0.0f;
 	}
+	int changed = 0;
 	if (m_unk0x1b0 > 0.0f) {
 		if (m_unk0x190 != 0.0f) {
 			changed = 1;
@@ -1291,7 +1291,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		if ((fwd.m_z * m_unk0xc0.m_z + fwd.m_y * m_unk0xc0.m_y) + fwd.m_x * m_unk0xc0.m_x < 0.3f) {
+		if (fwd.FUN_inline_Dot(m_unk0xc0) < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
@@ -1317,7 +1317,8 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float speed = FUN_inline_AbsBits((*wheel)->m_unk0x260);
+		float value = (*wheel)->m_unk0x260;
+		float speed = FUN_inline_AbsBits(value);
 		if (speed < 12.0f) {
 			speed = 12.0f;
 		}
@@ -1636,10 +1637,12 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	float ratio = 1.0f;
+	float mass = other->m_unk0x120;
 	if (other->VTable0x00(0) != 0) {
-		float sum = m_unk0x120 + other->m_unk0x120;
+		float sum = m_unk0x120;
+		sum += mass;
 		if (sum > 0.1f) {
-			ratio = other->m_unk0x120 / sum;
+			ratio = mass / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
@@ -2089,6 +2092,15 @@ struct sLegoCarImpact {
 		unsigned short m_bit1 : 1;
 		unsigned short m_unk2 : 14;
 	} m_flags;                 // 0x12
+
+	// Same flag setter as sMiniFigImpulse (sibling 0x451640): the flag word is
+	// updated field by field, which keeps the load / and / or / and / store chain.
+	void FUN_inline_SetFlags(int p_bit0, int p_bit1, int p_rest)
+	{
+		m_flags.m_bit0 = p_bit0;
+		m_flags.m_bit1 = p_bit1;
+		m_flags.m_unk2 = p_rest;
+	}
 };
 
 // FUNCTION: LEGORACERS2 0x445990
@@ -2116,9 +2128,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	rec.m_colour[2] = 0;
 	rec.m_colour[3] = 0;
 	rec.m_amount = 0;
-	rec.m_flags.m_bit0 = 0;
-	rec.m_flags.m_bit1 = 1;
-	rec.m_flags.m_unk2 = 0;
+	rec.FUN_inline_SetFlags(0, 1, 0);
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
 	if (rec.m_amount > 0) {
 		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;
