@@ -309,8 +309,7 @@ unsigned int cOverlayTextureManager::LoadPlayerFace(int p_set)
 }
 
 // The sprite uvs go through FUN_inline_SpriteUv (one alias class: stores stay in source order, rule Q10).
-// match-only G10: frame 01's uvs written out member by member (the first block's cached-constant registers are an
-// exact tie on the constants' range ids; the setter form there swaps ecx/edx and stores 0x3efd051f as an immediate).
+
 // FUNCTION: LEGORACERS2 0x434ed0
 void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 {
@@ -325,25 +324,13 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			r = FUN_inline_Renderer();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
 			TextureInfo[50].m_tex = tex;
-			TextureInfo[50].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[50].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[50].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[50].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 50, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[51].m_tex = tex;
-			TextureInfo[51].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[51].m_uv[0].m_y = 0.9980859f;
-			TextureInfo[51].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[51].m_uv[1].m_y = 0.50582033f;
+			FUN_inline_SpriteUv(TextureInfo, 51, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[52].m_tex = tex;
-			TextureInfo[52].m_uv[0].m_x = 0.0019140625f;
-			TextureInfo[52].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[52].m_uv[1].m_x = 0.4941797f;
-			TextureInfo[52].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 52, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[53].m_tex = tex;
-			TextureInfo[53].m_uv[0].m_x = 0.5019141f;
-			TextureInfo[53].m_uv[0].m_y = 0.49808595f;
-			TextureInfo[53].m_uv[1].m_x = 0.99417967f;
-			TextureInfo[53].m_uv[1].m_y = 0.0058203125f;
+			FUN_inline_SpriteUv(TextureInfo, 53, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 2) != 0) {
 			r = FUN_inline_Renderer();
@@ -602,29 +589,22 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 // FUNCTION: LEGORACERS2 0x435b40
 void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 {
-	// match-only: the empty first arm and the second p_pos test give c2's block DFS the original's
-	// layout (slot[1] arm last); c2 threads the second test away on the slot paths (proposed L20, notes/workers/deep9.md)
-	if (!p_pos) {
-	}
-	else if (m_slot[0] == -1 || m_slot[1] == -1) {
-		unsigned int idx = FUN_004359a0(p_pos);
-		if (m_slot[0] == -1) {
-			m_slot[0] = idx;
-			FUN_00435a30(idx);
-		}
-		else {
-			m_slot[1] = idx;
-			FUN_00435a30(idx);
-			return;
-		}
-	}
-
-	if (!p_pos) {
-		if (!(m_flags & 8)) {
-			m_flags |= 8;
-			for (int i = 100; i <= 0xa3; i++) {
-				FUN_00435a30(i);
+	if (p_pos) {
+		if (m_slot[0] == -1 || m_slot[1] == -1) {
+			unsigned int idx = FUN_004359a0(p_pos);
+			if (m_slot[0] == -1) {
+				m_slot[0] = idx;
 			}
+			else {
+				m_slot[1] = idx;
+			}
+			FUN_00435a30(idx);
+		}
+	}
+	else if (!(m_flags & 8)) {
+		m_flags |= 8;
+		for (int i = 100; i <= 0xa3; i++) {
+			FUN_00435a30(i);
 		}
 	}
 }

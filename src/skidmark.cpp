@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "skidmark.h"
-#include "mathmacros.h"
 #include <new.h>
 #include <math.h>
 
@@ -123,7 +122,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		return 0;
 	}
 	float len = delta.FUN_inline_LengthSqZyx();
-	float t = MADD(FCAST(FDIV((float) sqrt(len), m_width)), p_skid->FUN_0047a990(), m_age); // match-only DOUBLE-PAREN: macro guess (MADD + FCAST + FDIV)
+	float t = (float) sqrt(len) / m_width * p_skid->FUN_0047a990() + m_age;
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;

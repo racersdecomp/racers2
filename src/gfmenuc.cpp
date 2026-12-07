@@ -283,12 +283,6 @@ void cCircularThing::ReturnOverlays(int p_centre, int p_main, int p_fade)
 	}
 }
 
-// match-only: the x store goes through an inline so size.m_x has no plain reference before the shadow
-// offset (its symbol id then lands above the globals: FX-N1/N3 operand order at line 448)
-inline void FUN_inline_Vec2SetX(sVec2& p_v, float p_x)
-{
-	p_v.m_x = p_x;
-}
 
 /// FUNCTION: LEGORACERS2 0x412770
 void cCircularThing::Update(float p_time)
@@ -433,7 +427,7 @@ void cCircularThing::Update(float p_time)
 						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
 					sVec2 size = g_unk0x55e648;
-					FUN_inline_Vec2SetX(size, g_unk0x55e648.m_x * scale);
+					size.m_x = g_unk0x55e648.m_x * scale;
 					size.m_y = size.m_y * scale;
 					m_icons[i]->SetSize(&size);
 					unsigned char a;

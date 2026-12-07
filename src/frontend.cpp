@@ -2310,37 +2310,16 @@ cMenuItem* cMenuManager::FUN_00420c80(int p_screen)
 	case 14:
 		count = 3;
 		break;
-	// match-only: one case per screen (shared case labels give a two-level byte table)
 	case 0:
-		count = 1;
-		break;
 	case 1:
-		count = 1;
-		break;
 	case 2:
-		count = 1;
-		break;
 	case 7:
-		count = 1;
-		break;
 	case 8:
-		count = 1;
-		break;
 	case 9:
-		count = 1;
-		break;
 	case 10:
-		count = 1;
-		break;
 	case 11:
-		count = 1;
-		break;
 	case 12:
-		count = 1;
-		break;
 	case 13:
-		count = 1;
-		break;
 	case 17:
 		count = 1;
 		break;

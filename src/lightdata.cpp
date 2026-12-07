@@ -278,14 +278,8 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 
 						dir = d;
 						dir.Normalise();
-						dir.m_x = dir.m_x * weight;
-						dir.m_y = dir.m_y * weight;
-						dir.m_z = dir.m_z * weight;
-						sum.m_x += dir.m_x;
-						float sy = sum.m_y; // match-only: y and z load the sum first
-						sum.m_y = sy + dir.m_y;
-						float sz = sum.m_z;
-						sum.m_z = sz + dir.m_z;
+						dir *= weight;
+						sum += dir;
 					}
 
 					if (count < 0x20) {

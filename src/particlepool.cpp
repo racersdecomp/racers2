@@ -64,8 +64,7 @@ void cParticleManager::Render()
 	renderer->VTable0x124(0);
 	renderer->m_unk0x4c8 = 0;
 	renderer->m_unk0x4cc = 0;
-	cUnk0x549dfcParticleView*& r2 = renderer; // match-only
-	r2->m_unk0x80->VTable0x04();
+	renderer->m_unk0x80->VTable0x04();
 	if (renderer->m_unk0x4c8) {
 		renderer->VTable0x124(0xe);
 	}

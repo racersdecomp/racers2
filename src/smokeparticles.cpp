@@ -198,8 +198,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	Vector* dst = &node->m_unk0x00; // match-only
-	*dst = v;
+	node->m_unk0x00 = v;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {

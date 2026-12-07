@@ -1,6 +1,8 @@
 #ifndef MATHS_H
 #define MATHS_H
 
+#include <math.h>
+
 // Engine vector / matrix / quaternion maths (0x4a4c60 - 0x4a5e10). The game does not use D3DX.
 
 // Every unit that includes this header gets its own copy of these: the pi constant is emitted in
@@ -83,6 +85,7 @@ public:
 		m_y = p_y;
 		m_z = p_z;
 	}
+	float GetLength() const { return (float) sqrt((m_x * m_x) + (m_y * m_y) + (m_z * m_z)); } // PS2 Vector::GetLength() const
 	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
 	float FUN_inline_LengthSqZyx() const { return m_z * m_z + m_y * m_y + m_x * m_x; } // spotlightlinker.cpp
 	// The same sum with its grouping fixed ((x + y) + z). VC6 /O2 regroups an unparenthesised float chain as
