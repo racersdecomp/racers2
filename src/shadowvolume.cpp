@@ -723,8 +723,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
-									uv[0] = ((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x + 0.5f;
-									uv[1] = ((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z + 0.5f;
+									uv[0] = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
+									uv[1] = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
 									vb->VTable0x90(0, uv);
 									vb->VTable0x88((unsigned char*) &colour2);
 									vb->VTable0x50();
