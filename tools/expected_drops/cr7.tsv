@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x48f1d0	100.00	device crack: removed m_charge pre-test alias local (charge) -> m_charge-> in both arms; m_radiusSpeed via named speed local -> *= 0.98f pooled literal (now 98.29)	author model; 0x533f40 is a pooled literal next to 0.03125; equiv EQUIVALENT 200
