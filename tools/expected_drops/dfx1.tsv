@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x4297d0	100.00	G10 header-count shift from two PS2-true inline accessors on sVertexSource (cSourceVertexBuffer) in d3dbuffer.h; source of 0x4297d0 untouched; now 100%* (one instruction moved)	dfx1 2026-12-06: 0x4ab6d0 0x4ab6f0 0x4ab7f0 0x4ab820 -> 100 (from 27-78), 0x434ed0 -> 100; fb3 lists 0x4297d0 as G10-sensitive
