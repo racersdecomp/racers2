@@ -444,7 +444,9 @@ struct sGameSettings {
 	int m_unk0x21c;           // 0x21c
 	cTrackLockData m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
 	cCarLockData m_trackFlags; // 0x240 (manager 0x370)
-	char m_unk0x244[0x7f8c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records
+	char m_unk0x244[0x94c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records (PS2 BestTimes)
+	sBrickCreationWrapper m_garageCars[40]; // 0x94c PS2 GarageCars: 8 saved cars per world
+	char m_unk0x7f6c[0x7f8c - 0x7f6c]; // 0x7f6c (PS2 StoredCharacters)
 	int m_unk0x7f8c[2];       // 0x7f8c (per player; frontend.cpp)
 	int m_unk0x7f94[2];       // 0x7f94
 	int m_unk0x7f9c;          // 0x7f9c
