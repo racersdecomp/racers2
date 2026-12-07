@@ -234,9 +234,9 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	m_numGlyphs = image.m_width / p_cellWidth;
 	surf.m_levels = 1;
 
-	unsigned char* src = image.m_data;
-	int top = FindFirstPixelInCharacter(surf.m_bpp, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FindFirstPixelInCharacter(surf.m_bpp, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	unsigned char* data = image.m_data;
+	int top = FindFirstPixelInCharacter(surf.m_bpp, data, image.m_width, image.m_height - 1, 1, image.m_width);
+	int bottom = FindFirstPixelInCharacter(surf.m_bpp, data + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
 	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -244,7 +244,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
-		src = image.m_data + n * p_cellWidth * bytes;
+		unsigned char* src = image.m_data + n * p_cellWidth * bytes;
 		int first = FindFirstPixelInCharacter(surf.m_bpp, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
 		if (first == -1) {
 			break;
