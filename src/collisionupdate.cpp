@@ -185,10 +185,9 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	int count = sys->FindCollision(p_out);
 	sContact* contacts = (sContact*) *p_out;
 	int i;
-	sContact* c;
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
-			c = contacts;
+			sContact* c = contacts;
 			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
@@ -215,7 +214,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 		}
 
 		for (i = count; i != 0; i--, contacts++) {
-			c = contacts;
+			sContact* c = contacts;
 			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
@@ -228,7 +227,9 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				vb.m_x = vb.m_x + b->m_unk0xc0.m_x;
 				vb.m_y = vb.m_y + b->m_unk0xc0.m_y;
 				vb.m_z = vb.m_z + b->m_unk0xc0.m_z;
-				c->m_unk0x30 -= vb;
+				c->m_unk0x30.m_x = c->m_unk0x30.m_x - vb.m_x;
+				c->m_unk0x30.m_y = c->m_unk0x30.m_y - vb.m_y;
+				c->m_unk0x30.m_z = c->m_unk0x30.m_z - vb.m_z;
 			}
 
 			float approach = ((c->m_unk0x0c.m_x * c->m_unk0x30.m_x) + (c->m_unk0x0c.m_y * c->m_unk0x30.m_y))
