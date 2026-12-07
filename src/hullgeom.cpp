@@ -341,13 +341,17 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p
 	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
+// original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's
+// front-end IL) needs the few extra IL they cost so the third sContact array constructor in scColl still inlines,
+// as in the original (no constructor call; same for the twin 0x4f9d50).
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::FUN_004f97f0(scSphere* p_sphere)
 {
+	scColl hits;
 	int result = 0;
 	int i;
 
-	if (m_unk0x10) {
+	if (m_unk0x10 != 0) {
 		scSphere* s = (scSphere*) m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
@@ -357,7 +361,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		}
 	}
 
-	if (m_unk0x14) {
+	if (m_unk0x14 != 0) {
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
@@ -367,8 +371,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		}
 	}
 
-	if (m_unk0x00 || m_unk0x04) {
-		scColl hits;
+	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
 		hits.m_box = 0;
 		hits.m_numA = 0;
 		hits.m_numB = 0;
@@ -387,7 +390,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 
 					int added;
 
-					if (hits.m_numA) {
+					if (hits.m_numA != 0) {
 						for (i = 0, added = 0; added < hits.m_numA; i++) {
 							if (i >= 0x10) {
 								break;
@@ -399,7 +402,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 							}
 						}
 					}
-					if (hits.m_numB) {
+					if (hits.m_numB != 0) {
 						for (i = 0, added = 0; added < hits.m_numB; i++) {
 							if (i >= 0x20) {
 								break;
@@ -411,7 +414,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 							}
 						}
 					}
-					if (hits.m_numC) {
+					if (hits.m_numC != 0) {
 						for (i = 0, added = 0; added < hits.m_numC; i++) {
 							if (i >= 0x20) {
 								break;
@@ -477,7 +480,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 	int result = 0;
 	int i;
 
-	if (m_unk0x10) {
+	if (m_unk0x10 != 0) {
 		sUnk0x14* s = m_unk0x08;
 		sUnk0x14* end = s + m_unk0x10;
 		for (; s != end; s++) {
@@ -487,7 +490,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		}
 	}
 
-	if (m_unk0x14) {
+	if (m_unk0x14 != 0) {
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
@@ -497,7 +500,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		}
 	}
 
-	if (m_unk0x00 || m_unk0x04) {
+	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
 		hits.m_box = p_box;
 		hits.m_numA = 0;
 		hits.m_numB = 0;
@@ -516,7 +519,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 
 					int added;
 
-					if (hits.m_numA) {
+					if (hits.m_numA != 0) {
 						for (i = 0, added = 0; added < hits.m_numA; i++) {
 							if (i >= 0x10) {
 								break;
@@ -528,7 +531,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 							}
 						}
 					}
-					if (hits.m_numB) {
+					if (hits.m_numB != 0) {
 						for (i = 0, added = 0; added < hits.m_numB; i++) {
 							if (i >= 0x20) {
 								break;
@@ -540,7 +543,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 							}
 						}
 					}
-					if (hits.m_numC) {
+					if (hits.m_numC != 0) {
 						for (i = 0, added = 0; added < hits.m_numC; i++) {
 							if (i >= 0x20) {
 								break;
@@ -581,7 +584,7 @@ int scShape::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 		} while (i < m_unk0x10);
 	}
 
-	if (m_unk0x00 || m_unk0x04) {
+	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
 		int childHit;
 		if (m_unk0x00) {
 			childHit = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
@@ -627,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	p_out->m_unk0x24 = 1.0f;
 	sweep *= len;
 
-	if (m_unk0x10) {
+	if (m_unk0x10 != 0) {
 		scSphere* s = (scSphere*) m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
@@ -638,7 +641,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	}
 
 	// The boxes of the model are walked without doing anything.
-	if (m_unk0x14) {
+	if (m_unk0x14 != 0) {
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
