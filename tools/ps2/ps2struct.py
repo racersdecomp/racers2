@@ -10,6 +10,8 @@ src/*.cpp (the `// FUNCTION:` body). Structure summaries come from tools/ps2/ps2
 Signals (each a LEAD, not proof; read the PS2 listing `python tools/ps2/ps2dis.py 0xADDR` before rewriting):
   LG   PS2 loop guards (ps2dis LOOPGUARD: entry test + MW's jump-to-bottom-test = a source `if (n > 0)` around the
        loop) minus our `if (..) { for` guards. > 0: write the guard (0x4d4f40, rule PS2-LOOP-GUARD).
+  TM   tail merge: extra PS2 call sites of a callee the PC original also calls out of line. VC6 cross-jumps
+       identical tails the author wrote twice; write both sites (0x507a80 64 -> 100, rule PS2-TWO-SITES).
   RT   PS2 repeated tests (non-loop) minus repeated condition atoms in our source. > 0: the author probably wrote a
        test twice (guard + work section, else-if re-test) - rule REDUNDANT-RETEST (notes/vc6_layout.md J).
   EX   PS2 early exits (branches into the epilogue) minus our source's early `return`s. > 0: a guard return we fold
@@ -17,10 +19,11 @@ Signals (each a LEAD, not proof; read the PS2 listing `python tools/ps2/ps2dis.p
   CD   PS2 forward conditional branches minus our condition atoms (inlined helpers on either side add noise).
   CO   call order: 1 when our build's direct-call sequence differs from the PC original's (same multiset or not).
   pc   PC original forward conds minus ours (a structural diff the PC itself shows).
-score = unmatched bytes x (1 + 3*max(LG,0) + 2*min(max(RT,0),3) + 0.5*|CD| + CO + |pc|) (EX is info only: MW if/else joins at the end branch into the epilogue too); band LOW pairs are halved.
+score = unmatched bytes x (1 + 3*max(LG,0) + 3*min(TM,2) + 2*min(max(RT,0),3) + 0.5*|CD| + CO + |pc|) (EX is info only: MW if/else joins at the end branch into the epilogue too); band LOW pairs are halved.
 Derived facts only: the PS2 bytes never go into the repository.
 """
 import argparse
+import collections
 import glob
 import json
 import os
@@ -216,8 +219,18 @@ def analyse(ctx, src_idx, a, score, name):
     co = int(bool(su) and su['calls'] != so['calls'] and len(so['calls']) > 0)
     pcd = (so['cond'] - su['cond']) if su else 0
     lg = len(s2['lguard']) - (ss['lguard'] if ss else 0)
-    r.update(RT=rt, EX=ex, CD=cd, CO=co, pc=pcd, LG=lg)
-    w = 1 + 3 * max(lg, 0) + 2 * min(max(rt, 0), 3) + 0.5 * min(abs(cd), 6) + co + abs(pcd)   # EX is info only: MW if/else joins at the function end also branch into the epilogue
+    # TM (tail merge): a callee the PC original also calls out of line, called at MORE sites on PS2. VC6 cross-jumps
+    # identical tails the author wrote twice (0x507a80: two `Intersect(GetBody(lo), GetBody(hi))` sites -> one on PC)
+    pcn = collections.Counter()
+    for t in so.get('ctgt', []):
+        q = ctx.db.pc2ps.get(t)
+        if q:
+            pcn[q['ps2']] += 1
+    psn = collections.Counter(t for t in s2.get('ctgt', []))
+    tm = sum(max(0, psn[k] - n) for k, n in pcn.items())
+    r['tmlist'] = ['%s x%d/%d' % (ctx.pn.get(k, '%#x' % k).split('(')[0], psn[k], n) for k, n in pcn.items() if psn[k] > n]
+    r.update(RT=rt, EX=ex, CD=cd, CO=co, pc=pcd, LG=lg, TM=tm)
+    w = 1 + 3 * max(lg, 0) + 3 * min(tm, 2) + 2 * min(max(rt, 0), 3) + 0.5 * min(abs(cd), 6) + co + abs(pcd)   # EX is info only: MW if/else joins at the function end also branch into the epilogue
     if p['band'] == 'LOW':
         w /= 2
     r['rank'] = unm * w
@@ -226,9 +239,9 @@ def analyse(ctx, src_idx, a, score, name):
 
 def row_md(r):
     rt = '; '.join('%s x%d' % (ps2dis._k(k)[:70], len(s)) for k, s, lp in r['s2']['retest'] if not lp)
-    return '| %#x | %s | %s | %s | %.1f | %d | %+d | %+d | %+d | %+d | %d | %+d | %s | %s |' % (
+    return '| %#x | %s | %s | %s | %.1f | %d | %+d | %d | %+d | %+d | %+d | %d | %+d | %s | %s |' % (
         r['addr'], r['name'][:40], r['file'].replace('src/', '').replace('src\\', ''), r['band'][0], r['score'],
-        r['unm'], r['LG'], r['RT'], r['EX'], r['CD'], r['CO'], r['pc'], r['lane'], rt[:120])
+        r['unm'], r['LG'], r['TM'], r['RT'], r['EX'], r['CD'], r['CO'], r['pc'], r['lane'], (rt[:100] + ('  TM: ' + ', '.join(r['tmlist']) if r['tmlist'] else ''))[:200])
 
 
 def main():
@@ -270,15 +283,16 @@ def main():
             print('source   conds %d atoms %d early-returns %d else-if %d ternary %d loops %d  repeated atoms %s' % (
                 ss['conds'], ss['atoms'], ss['early'], ss['elseif'], ss['tern'], ss['loops'], ss['rep']))
         print('source loop guards %d' % r['ss']['lguard'])
-        print('signals LG %+d RT %+d EX %+d CD %+d CO %d pc %+d' % (r['LG'], r['RT'], r['EX'], r['CD'], r['CO'], r['pc']))
+        print('tail-merge candidates (PS2 sites/PC sites): %s' % (', '.join(r['tmlist']) or '-'))
+        print('signals TM %d LG %+d RT %+d EX %+d CD %+d CO %d pc %+d' % (r['TM'], r['LG'], r['RT'], r['EX'], r['CD'], r['CO'], r['pc']))
         print('PS2 calls: ' + ' | '.join(r['s2']['calls']))
         print('PC  calls: ' + ' | '.join(r['so']['calls']))
         if r['su'] and r['su']['calls'] != r['so']['calls']:
             print('our calls: ' + ' | '.join(r['su']['calls']))
         return
     rows.sort(key=lambda r: -r['rank'])
-    hdr = ('| addr | name | file | band | % | unm B | LG | RT | EX | CD | CO | pc | lane | PS2 repeated tests |\n'
-           '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    hdr = ('| addr | name | file | band | % | unm B | LG | TM | RT | EX | CD | CO | pc | lane | PS2 repeated tests |\n'
+           '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     lines = [hdr] + [row_md(r) for r in rows[:a.top]]
     if a.md:
         open(a.md, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')

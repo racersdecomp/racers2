@@ -60,7 +60,7 @@ def mips_struct(code, lo, names=None):
     words = struct.unpack('<%dI' % n, code[:n * 4])
     val = {0: '0', 29: 'sp', 28: 'gp'}
     fval = {}
-    st = dict(cond=0, loops=0, jtab=0, exits=0, calls=[], tests=[], frame=0, size=n * 4)
+    st = dict(cond=0, loops=0, jtab=0, exits=0, calls=[], ctgt=[], tests=[], frame=0, size=n * 4)
     fc = [None]
     ncall = [0]
     pend = [None]  # deferred call clobber (after the delay slot)
@@ -90,6 +90,7 @@ def mips_struct(code, lo, names=None):
                 break
         epi = lo + e * 4
     st['lguard'] = loop_guards(words, lo)
+    entries = loop_entries(words, lo)
     for i, w in enumerate(words):
         a = lo + i * 4
         op, rs, rt, rd = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31
@@ -116,7 +117,7 @@ def mips_struct(code, lo, names=None):
             else:
                 if not uncond:
                     st['cond'] += 1
-                    st['tests'].append((a, key, 'fwd'))
+                    st['tests'].append((a, key, 'entry' if a in entries else 'fwd'))
                 if epi is not None and tgt >= epi and a < epi:
                     st['exits'] += 1
         elif op == 2 and epi is not None:  # j
@@ -126,6 +127,7 @@ def mips_struct(code, lo, names=None):
         elif op == 3:
             t = ((a + 4) & 0xf0000000) | ((w & 0x3ffffff) << 2)
             st['calls'].append(names.get(t, '%#x' % t))
+            st['ctgt'].append(t)
             pend[0] = ('call', names.get(t, '%#x' % t))
         elif op == 0 and (w & 0x3f) == 8:
             if rs != 31:
@@ -208,6 +210,17 @@ def _branches(words, lo):
     return out
 
 
+def loop_entries(words, lo):
+    """MW's own entry test of a rotated loop: a forward conditional branch to just past a backward conditional
+    branch whose target lies shortly after it. Not source evidence (each loop has one), so RETEST skips them."""
+    br = _branches(words, lo)
+    out = set()
+    for g, t, c in br:
+        if c and t > g and any(c2 and x + 8 == t and g < xt <= g + 0x40 for x, xt, c2 in br):
+            out.add(g)
+    return out
+
+
 def loop_guards(words, lo):
     """PS2-LOOP-GUARD (ps2x2): MW emits a loop either rotated with its own entry test (cond branch past the loop,
     body, bottom test) or as `b bottom-test` + body + bottom test. A forward conditional branch that skips the
@@ -264,7 +277,7 @@ JCC = {'je', 'jne', 'jz', 'jnz', 'jl', 'jle', 'jg', 'jge', 'jb', 'jbe', 'ja', 'j
 def x86_struct(insns, names=None):
     names = names or {}
     val = {}
-    st = dict(cond=0, loops=0, jtab=0, exits=0, calls=[], tests=[], frame=0,
+    st = dict(cond=0, loops=0, jtab=0, exits=0, calls=[], ctgt=[], tests=[], frame=0,
               size=(insns[-1].address + insns[-1].size - insns[0].address) if insns else 0)
     flags = [None]
     ncall = [0]
@@ -314,10 +327,12 @@ def x86_struct(insns, names=None):
         elif mn == 'call':
             t = int(ops, 16) if re.match(r'0x[0-9a-f]+$', ops) else None
             st['calls'].append(names.get(t, '%#x' % t) if t is not None else '(indirect)')
+            st['ctgt'].append(t)
             ncall[0] += 1
             for r in ('eax', 'ecx', 'edx'):
                 val.pop(r, None)
             val['eax'] = 'call%d' % ncall[0]
+            flags[0] = None
         elif mn in ('cmp', 'test') and len(parts) == 2:
             a, b = rv(parts[0]), rv(parts[1])
             if mn == 'test' and a == b:
