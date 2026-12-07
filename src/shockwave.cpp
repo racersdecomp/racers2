@@ -263,9 +263,10 @@ void cWeaponShockwave::Render()
 		top.m_y = raw.m_y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
-			float t = m_unk0x670[i];
-			float scale = (t * 0.0125f * 0.5f + 0.5f) * 30.0f;
-			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
+			// The grouping is the arithmetic: VC6 does not reassociate float operations across parentheses, and the
+			// original performs both multiplies and the add separately (no 0.0125 * 0.5 fold).
+			float scale = (((m_unk0x670[i] * 0.0125f) * 0.5f) + 0.5f) * 30.0f;
+			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(m_unk0x670[i]), m_unk0x688[i], &top);
 		}
 
 		m_sparks.Render(&raw);
