@@ -371,7 +371,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = FCAST((c_fxPi * 4.0f) * g_unk0x5790d0); // match-only DOUBLE-PAREN: macro guess
+	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
 	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
@@ -381,8 +381,6 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		p_d = 1000;
 	}
 
-	float c;
-	float t1;
 	int i;
 	for (i = 0; i < p_d; i++) {
 		m_nodes[i] = g_unk0x67a318.GetParticle();
@@ -397,18 +395,13 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->m_unk0x10 = m_pos;
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
-		t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
-		// match-only: a chain of copies of t1 (fe1 IL copy edit 91.63 -> 94.09; b353 ilsolve copy x2 94.09 -> 95.07).
-		// Probably the parameter copies of an inline helper the original used for the angle; the helpers tried
-		// (sphere direction, random angle) do not reproduce it.
-		float angle = (c = t1);
-		float c2 = angle;
+		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float s2 = (float) sin(t2);
 		Vector dir;
-		dir.m_x = (float) sin(c2) * s2 * p_a;
+		dir.m_x = (float) sin(t1) * s2 * p_a;
 		dir.m_y = -((float) cos(t2) * p_a);
-		dir.m_z = (float) cos(c2) * s2 * p_a;
+		dir.m_z = (float) cos(t1) * s2 * p_a;
 		dir += vel;
 		m_nodes[i]->m_unk0x00 = dir;
 	}
@@ -473,8 +466,8 @@ void cExplosionBlastRing::Render()
 		FX_TRAIL_POS = *m_unk0xac4;
 	}
 
-	// 25 inner / outer point pairs round the ring. The offsets are whole vectors (z rounded to ang float
-	// before the add; the 0.0 y term is what leaves the original'sinA y self-copy).
+	// 25 inner / outer point pairs round the ring. The offsets are whole vectors (z rounded to a float
+	// before the add; the 0.0 y term is what leaves the original's y self-copy).
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
 		double ang = angle;
@@ -497,13 +490,11 @@ void cExplosionBlastRing::Render()
 		fade = 1.0f - (m_unk0xa94 - half) / half;
 	}
 
-	fade = fade * 255.0f;
 	unsigned char col1[4];
 	unsigned char col2[4];
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
-	const float& fadeRef = fade; // match-only: keeps fade in its own slot, copied to the helper'sinA argument (S18)
-	unsigned int scale8 = FUN_inline_FxFloatToInt(fadeRef);
+	unsigned int scale8 = FUN_inline_FxFloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -515,7 +506,7 @@ void cExplosionBlastRing::Render()
 	col1[1] = (unsigned char) (col1[1] * scale8 >> 8);
 	col1[0] = (unsigned char) (col1[0] * scale8 >> 8);
 	col1[3] = (unsigned char) (col1[3] * scale8 >> 8);
-	scale8 = FUN_inline_FxFloatToInt(fadeRef);
+	scale8 = FUN_inline_FxFloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -804,19 +795,6 @@ inline cMobilePhysics* FUN_inline_FxBody(cBoulderObject* p_host)
 	return (cMobilePhysics*) ((char*) p_host + 0x58);
 }
 
-// Sets the body's momentum from a velocity (momentum = velocity * mass), then derives the velocities.
-// match-only: the original CALLS the vector `*=` 0x43d1d0 here (a nested inline share cut, I2: about 13 more
-// inline sites after this one would give it; inlprobe: share 83..94 IL). A body defined under inline_depth(0)
-// is itself inlined but its own call sites stay calls (I4).
-#pragma inline_depth(0)
-inline void FUN_inline_FxSetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
-{
-	p_body->m_unk0xa8 = p_vel;
-	p_body->m_unk0xa8 *= p_body->m_unk0x120;
-	p_body->UpdateVelAndw();
-}
-#pragma inline_depth()
-
 // Sets the body's angular momentum from an angular velocity given in world space.
 inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 {
@@ -890,7 +868,9 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 	dir.m_x = rnd.m_x + dir.m_x;
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
-	FUN_inline_FxSetVelocity(FUN_inline_FxBody(m_host), dir);
+	FUN_inline_FxBody(m_host)->m_unk0xa8 = dir;
+	FUN_inline_FxBody(m_host)->m_unk0xa8 *= FUN_inline_FxBody(m_host)->m_unk0x120;
+	FUN_inline_FxBody(m_host)->UpdateVelAndw();
 	a = FUN_inline_FxRandScaled(10.0f);
 	float spinY = FUN_inline_FxRandScaled(10.0f);
 	float spinX = FUN_inline_FxRandScaled(10.0f);

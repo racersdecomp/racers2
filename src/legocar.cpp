@@ -637,7 +637,6 @@ int cLegoCar::UpdateObject(float p_time)
 		m_unk0x214 &= ~8;
 	}
 	m_unk0x214 &= 0xfffffffc;
-	int changed = 0;
 	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
 	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
 	if (FUN_inline_At<float>(this, 0x224) >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2
@@ -718,6 +717,7 @@ int cLegoCar::UpdateObject(float p_time)
 	else {
 		m_unk0x1b0 = 0.0f;
 	}
+	int changed = 0;
 	if (m_unk0x1b0 > 0.0f) {
 		if (m_unk0x190 != 0.0f) {
 			changed = 1;
@@ -1292,7 +1292,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		if ((fwd.m_z * m_unk0xc0.m_z + fwd.m_y * m_unk0xc0.m_y) + fwd.m_x * m_unk0xc0.m_x < 0.3f) {
+		if (fwd.FUN_inline_Dot(m_unk0xc0) < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
@@ -1637,10 +1637,12 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	float ratio = 1.0f;
+	float mass = other->m_unk0x120;
 	if (other->VTable0x00(0) != 0) {
-		float sum = m_unk0x120 + other->m_unk0x120;
+		float sum = m_unk0x120;
+		sum += mass;
 		if (sum > 0.1f) {
-			ratio = other->m_unk0x120 / sum;
+			ratio = mass / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;

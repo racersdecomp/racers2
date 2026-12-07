@@ -109,9 +109,9 @@ const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
 // GLOBAL: LEGORACERS2 0x67bc78
 sDisplayStats g_unk0x67bc78;
 
-// The eight globals below have explicit zero initialisers: VC6 puts such variables at the end of the
-// unit's .bss in declaration order (rule D10), as the original's 0x67bd58-0x67bd74 run shows (the end
-// compares of VTable0x140's vertex loops name 0x67bd58).
+// original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
+// end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
+// end compares of VTable0x140's vertex loops name 0x67bd58).
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_unk0x67bd58 = 0;
 
@@ -354,14 +354,14 @@ void cDisplay::VTable0x0c8(int p_mode)
 		break;
 	case 2:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
-		goto dest; // match-only: the original has ONE inline copy of the INVSRCCOLOR store for cases 2 and 6 (11 inline sites, no budget cut)
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
+		break;
 	case 4:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
 	case 6:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
-	dest:
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
 		break;
 	case 5:
@@ -542,63 +542,26 @@ inline void cDisplay::FUN_inline_SetDrawFlags(unsigned short flags)
 	}
 }
 
-// Three more inline helpers of VTable0x04c (match-only shapes, cmp8; evidence = the original's inline budget):
-// the original CALLS SetRenderState for all eight overrides above AND for the last two restores (0x8d, CLIPPING)
-// while inlining the eight in between. With the code written in place our caller was ~850 IL (budget ~1700) and
-// inlined all of them; the original's caller must have been smaller (its budget at the 0x8d restore is ~250 IL
-// lower) and its charged inlines bigger. Moving the stream cache, the draw call and the emissive colour into
-// charged inline helpers reproduces both cuts exactly (rule I11, notes/vc6_inlining.md "0x4dd460").
-// match-only
-inline void FUN_inline_SetStream(cDisplay* d, sSurfaceInfo& info)
-{
-	if (d->m_unk0xc761c != info.m_unk0x00) {
-		d->m_unk0xc761c = info.m_unk0x00;
-		d->m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
-		if (d->m_unk0xc7620 != info.m_unk0x0c) {
-			d->m_unk0xc7620 = info.m_unk0x0c;
-			d->m_device->SetVertexShader(info.m_unk0x0c);
-		}
-	}
-}
-
-// match-only
-inline void FUN_inline_DrawCall(cDisplay* d, sDrawCall* p_call, cRenderIndices* indices)
-{
-	d->m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
-}
-
-// match-only
-inline void FUN_inline_SetEmissive(cDisplay* d, sUnk0x4c06d0* material)
-{
-	sMaterialColourValue emissive = material->m_emissive;
-	sColour4 colour;
-	colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
-	colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
-	colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
-	float alpha = material->m_unk0x44; colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
-	d->VTable0x0c0(colour);
-}
-
-// match-only: the original copies the draw call's flag word into a memory-homed local (word store into the
-// dead p_call slot, dword reload); a plain unsigned short local is enregistered. Probably sDrawCall::m_flags is
-// itself a small struct / bitfield type in the original (b122).
-struct sDrawFlags16 {
-	unsigned short m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x4dd460
 void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	sDrawFlags16 flags = *(sDrawFlags16*) &p_call->m_flags;
-	m_unk0xc7a28 = flags.m_v;
-	FUN_inline_SetDrawFlags(flags.m_v);
+	unsigned short flags = p_call->m_flags;
+	m_unk0xc7a28 = flags;
+	FUN_inline_SetDrawFlags(flags);
 	FUN_004dcf30((sTextureRef*) p_call);
 	{
 		sSurfaceInfo info;
 		source->FUN_004dd8d0(&info);
-		FUN_inline_SetStream(this, info);
+		if (m_unk0xc761c != info.m_unk0x00) {
+			m_unk0xc761c = info.m_unk0x00;
+			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
+			if (m_unk0xc7620 != info.m_unk0x0c) {
+				m_unk0xc7620 = info.m_unk0x0c;
+				m_device->SetVertexShader(info.m_unk0x0c);
+			}
+		}
 		IDirect3DDevice8* device = m_device;
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
@@ -613,7 +576,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			int count = material->m_numPasses;
 			do {
 				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
-					FUN_inline_DrawCall(this, p_call, indices);
+					m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 				}
 				pass++;
 			} while (--count);
@@ -622,11 +585,18 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	if (p_call->m_flags & 2) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
-		FUN_inline_SetEmissive(this, material);
+		sMaterialColourValue emissive = material->m_emissive;
+		sColour4 colour;
+		colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
+		colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
+		colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
+		float alpha = material->m_unk0x44;
+		colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
+		VTable0x0c0(colour);
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
 		FUN_004e1e60(-1);
-		FUN_inline_DrawCall(this, p_call, indices);
+		m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 		VTable0x0c4();
 		VTable0x0d0();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);
@@ -713,9 +683,7 @@ int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 		mats->FUN_004ddad0(mats[5].m_m, mats[1].m_m, mats[2].m_m);
 		mats->FUN_004ddad0(mats[6].m_m, mats[5].m_m, mats[3].m_m);
 		mats->FUN_004ddad0(mats[7].m_m, mats[6].m_m, mats[4].m_m);
-		// match-only: stand-in for the matrix block's own "products valid" member (+0x24c = cDisplay +0x788);
-		// HEADER LANE: give the block at 0x53c a struct with that member.
-		*(int*) ((char*) mats + 0x24c) = 1;
+		m_unk0x788 = 1;
 	}
 	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
 		return 1;
@@ -1057,15 +1025,6 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
-// Length from three by-value components. The original loads z and y onto the FPU as copies, uses
-// x straight from memory and pops the two copies after the root.
-// match-only: the double y / z parameters reproduce those copies (float parameters are forwarded
-// from memory); the original helper's real signature is unknown.
-inline float FUN_inline_BumpLen3(float p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
 // Counts read through 16-bit accessors where the original widens with `and eax, 0xffff` (the
 // direct member reads use the xor form).
 inline unsigned short FUN_inline_BumpVerts(sDrawCall* p_call)
@@ -1080,10 +1039,6 @@ inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::VTable0x084(sDrawCall* p_call)
 {
-	// match-only (F12): the original has an ebp frame but no asm instruction; every x87 sequence is compiled
-	// (the same length idiom is in the esp-framed 0x449750; 0.0001 / 1.0 are pooled literals). An empty asm
-	// block, `#pragma optimize("y", off)` and `_alloca(0)` give identical bytes, so the cause is unknown.
-	__asm { }
 	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.
@@ -1143,13 +1098,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
 			float len;
-			if ((len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z)) > 0.0001f) {
+			if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			if ((len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z)) > 0.0001f) {
+			if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
@@ -1180,13 +1135,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			}
 		}
 		float len;
-		if ((len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z)) > 0.0001f) {
+		if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		if ((len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z)) > 0.0001f) {
+		if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;
@@ -1394,10 +1349,8 @@ void cDisplay::VTable0x090(unsigned int p_func)
 void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 {
 	if (m_unk0x24570 == 1) {
-		// match-only: the original has no default case. For p_which > 2 VC6 coalesces the
-		// unassigned `state` with the switch temporary and reloads p_which (0x4df029), so the
-		// shipped code behaves as `default: state = p_which`; writing that default out keeps
-		// p_which live in eax and dispatches on an ecx copy instead (86%).
+		// original: listing 0x4df029 reloads p_which because the switch has no default case and VC6
+		// coalesces unassigned `state` with the switch temporary (rule LS7, inventory verdict original).
 		int state;
 		switch (p_which) {
 		case 0:
@@ -1522,7 +1475,8 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 	VTable0x0c8(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
 	m_materialList.FUN_004e1e20(p_tex, 0);
-	if (*(int*) &sprite->m_unk0x40 != 0) { // match-only: the original tests the angle's bits (cmp dword, 0)
+	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
+	if (*(int*) &sprite->m_unk0x40 != 0) {
 		float angle = -sprite->m_unk0x40;
 		float sinA = (float) sin(angle);
 		float cosA = (float) cos(angle);
@@ -1792,18 +1746,14 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[2].m_x = (-a - d) + screen.m_x;
 		v[2].m_y = (c - b) + screen.m_y;
 		v[3].m_x = (a - d) + screen.m_x;
-		// match-only (ng11, ilsolve E-reread): sn * halfW spelled again instead of `b` gives sn the extra IL
-		// reference the original's slot packing needs (ng3/x87f `sn+1`); 89.36 -> 90.38
-		v[3].m_y = (c + sn * halfW) + screen.m_y;
+		v[3].m_y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = p_item->m_colour;
-	// match-only: the original copies each uv word as an integer (one load, two stores, v[2] / v[1] / v[3]
-	// first); float spellings go through the x87. Probably integer-typed uv fields in the original structs.
-	*(DWORD*) &v[0].m_u = *(DWORD*) &v[2].m_u = *(DWORD*) &p_item->m_uv[0];
-	*(DWORD*) &v[0].m_v = *(DWORD*) &v[1].m_v = *(DWORD*) &p_item->m_uv[1];
-	*(DWORD*) &v[1].m_u = *(DWORD*) &v[3].m_u = *(DWORD*) &p_item->m_uv[2];
-	*(DWORD*) &v[2].m_v = *(DWORD*) &v[3].m_v = *(DWORD*) &p_item->m_uv[3];
+	v[0].m_u = v[2].m_u = p_item->m_uv[0];
+	v[0].m_v = v[1].m_v = p_item->m_uv[1];
+	v[1].m_u = v[3].m_u = p_item->m_uv[2];
+	v[2].m_v = v[3].m_v = p_item->m_uv[3];
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
@@ -1894,8 +1844,8 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
 		m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
 		D3DVIEWPORT8 viewport;
-		viewport.Width = *(short*) ((char*) texture + 0x88);
-		viewport.Height = *(short*) ((char*) texture + 0x8a);
+		viewport.Width = texture->m_width;
+		viewport.Height = texture->m_height;
 		viewport.X = 0;
 		viewport.Y = 0;
 		viewport.MinZ = 0.0f;
@@ -2036,21 +1986,14 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
-// Matrix products [5] = [1]*[2], [6] = [5]*[3], [7] = [6]*[4] when stale (same block as 0x4dd9f0). The original
-// routed this through an inline helper (flag stored through the matrix block's base, +0x24c): that cut the
-// caller's size so 0x4e0d40 and every SetRenderState after case 5 are calls, as in the original.
-// match-only: __forceinline - natural `inline` forms (helper with or without the flag test, member of an overlay
-// of the block at 0x53c) all come out 10-30 IL over the remaining budget and are called (notes/workers/b112.md).
-static __forceinline void FUN_inline_UpdateProducts(cDisplay* p_display)
+static inline void FUN_inline_UpdateProducts(cDisplay* p_display)
 {
 	sMatrix44* m = p_display->m_matrices;
 	if (p_display->m_unk0x788 == 0) {
 		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
 		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
 		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
-		// match-only: stand-in for the matrix block's own "products valid" member (+0x24c = cDisplay +0x788);
-		// HEADER LANE: give the block at 0x53c a struct with that member.
-		*(int*) ((char*) m + 0x24c) = 1;
+		p_display->m_unk0x788 = 1;
 	}
 }
 

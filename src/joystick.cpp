@@ -437,7 +437,6 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 // FUNCTION: LEGORACERS2 0x4ed520
 void cForceEffect::FUN_004ed520(float p_x, float p_y)
 {
-	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_x, p_y);
 	g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
 	if (g_unk0x6e4634 != 0) {
@@ -451,7 +450,6 @@ void cForceEffect::FUN_004ed520(float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4ed580
 void cForceEffect::FUN_004ed580(float p_coefficient)
 {
-	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -467,7 +465,6 @@ void cForceEffect::FUN_004ed580(float p_coefficient)
 // FUNCTION: LEGORACERS2 0x4ed5e0
 void cForceEffect::FUN_004ed5e0(float p_coefficient)
 {
-	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -498,7 +495,6 @@ void cForceEffect::FUN_004ed640(float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4ed6a0
 void cForceEffect::FUN_004ed6a0(float p_frequency, float p_magnitude)
 {
-	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_frequency, p_magnitude);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -903,20 +899,15 @@ int cJoystick::VTable0x14()
 	return m_numAxes;
 }
 
-// The device's capabilities (cInputDevice::m_caps) through the base pointer.
-// match-only: the accessor's returned pointer keeps the caps load below the m_unk0x211c store (Q6)
-static inline const DIDEVCAPS* FUN_inline_Caps(cInputDevice* p_device)
-{
-	return &p_device->m_caps;
-}
-
 // FUNCTION: LEGORACERS2 0x4edf20
 void cJoystick::FUN_004edf20()
 {
+	DIDEVCAPS* caps = &m_caps;
+
 	if (m_unk0x211c == 0 && m_device != NULL) {
 		if (m_state.lX | m_state.lY | m_state.lZ | m_state.lRx | m_state.lRy | m_state.lRz | m_state.rglSlider[0] | m_state.rglSlider[1]) {
 			m_unk0x211c = 1;
-			if (FUN_inline_Caps(this)->dwAxes > 2) {
+			if (caps->dwAxes > 2) {
 				if (m_numAxes > 1) {
 					int i = 1;
 					do {
