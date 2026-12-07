@@ -199,7 +199,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = GetRandomWrapper();
 				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi * 2.0f);
+				float theta = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				Vector offset;

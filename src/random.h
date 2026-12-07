@@ -71,8 +71,15 @@ public:
 	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
 	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
 
-	// The cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(), inline).
-	cRandomFloat& GetNonCriticalRandFloat() { return m_float1; }
+	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(),
+	// inline, 80 bytes, returns the value). The step is written on the wrapper's fields, so callers address them from
+	// the wrapper pointer (`imul [eax + 0x14]`, no `add eax, 0x14`).
+	float GetNonCriticalRandFloat()
+	{
+		m_float1.m_seed = m_float1.m_mul * m_float1.m_seed + m_float1.m_add;
+		unsigned int bits = (m_float1.m_seed & m_float1.m_mask) | *(unsigned int*) &m_float1.m_scale;
+		return *(float*) &bits - 1.0f;
+	}
 
 	cRandomFloat m_float0; // 0x00
 	cRandomFloat m_float1; // 0x14
