@@ -1,6 +1,8 @@
 #ifndef OBJFLAGS_H
 #define OBJFLAGS_H
 
+#include "name.h"
+
 // Flag helpers (inline in the original; they take the address of the flags word).
 inline void FUN_inline_SetFlag(unsigned int* p_flags, unsigned int p_flag)
 {
@@ -65,6 +67,20 @@ struct sObjectFlags {
 	unsigned int m_bit24 : 1;
 	unsigned int m_bit25 : 1;
 	unsigned int m_bits26 : 6;
+};
+
+// PS2 sInitCObject (multidef = inline; out-of-line PS2 copy in Weapon Slizer.cpp): the head of an object
+// description - the flag word and the two names, copied from the pointed-to strings.
+// SIZE 0x34
+struct sInitCObject {
+	sInitCObject(const sObjectFlags& p_state, const String24* p_name, const String24* p_parentName)
+		: m_flags(p_state), m_name(*p_name), m_parentName(*p_parentName)
+	{
+	}
+
+	sObjectFlags m_flags;   // 0x00 State
+	String24 m_name;         // 0x04 ObjName
+	String24 m_parentName;   // 0x1c ParentName
 };
 
 #endif // OBJFLAGS_H

@@ -15,28 +15,14 @@
 #include "objflags.h"
 extern char g_unk0x553888[];
 
-// Head of the descriptions both classes keep a copy of at +0x58: the default is flags 0, name
-// "NoName", parent "". The constructor is inline (the original copies the pieces).
-struct sEffectDescHead {
-	sEffectDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
-
 // Description of a waterfall, 0x7c bytes (the object keeps a copy at +0x58).
 // SIZE 0x7c
-struct sWaterFallDesc {
+struct sWaterFallDesc : public sInitCObject {
 	sWaterFallDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 
-	sEffectDescHead m_head;      // 0x00
 	String24 m_source;            // 0x34 name of the object whose model gives the path of the fall
 	int m_mode;                  // 0x4c 0 - 3: direction in which the texture scrolls
 	unsigned char m_color[4];    // 0x50 r, g, b, a
@@ -132,13 +118,12 @@ public:
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).
 // SIZE 0xa0
-struct sSteamPointDesc {
+struct sSteamPointDesc : public sInitCObject {
 	sSteamPointDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 
-	sEffectDescHead m_head;   // 0x00
 	Vector m_pos;              // 0x34
 	Quaternion m_rot;              // 0x40
 	unsigned char m_color[4]; // 0x50 r, g, b, a

@@ -12,28 +12,14 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // CPU (FUN_004f7c90 is the wave equation step). The names are guesses from the factory string
 // "cWaterSheet" at 0x54b944 and the behaviour.
 
-// Head of the description: flags 0, name "NoName", parent "" (the constructor is inline in the
-// original: it copies the pieces).
-struct sWaterSheetDescHead {
-	sWaterSheetDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
-
 // Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4.
 // SIZE 0x1d4
-struct sWaterSheetDesc {
+struct sWaterSheetDesc : public sInitCObject {
 	sWaterSheetDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 
-	sWaterSheetDescHead m_head; // 0x00
 	sFileName m_unk0x34;  // 0x34 the texture (the first layer)
 	sFileName m_unk0xb4;  // 0xb4 the second texture (reflection?), empty = none
 	Vector m_pos;      // 0x134
