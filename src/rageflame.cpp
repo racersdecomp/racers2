@@ -532,7 +532,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 // FUNCTION: LEGORACERS2 0x476d40
 int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 {
-	float lenSq = p_dir.FUN_inline_LengthSq();
+	float lenSq = p_dir.GetLengthSquared();
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / (float) sqrt(lenSq);
 		p_dir *= inv;
