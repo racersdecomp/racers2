@@ -28,8 +28,8 @@ struct sSlizerVecPair {
 	float m_unk0x14;        // v
 };
 
-// match-only: the first two fields sit in a base with its own constructor so that the type store and the
-// store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
+// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
+// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
 // vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
 struct sSlizerVertexHead {
 	sSlizerVertexHead(int p_type) : m_unk0x00(p_type) {}
