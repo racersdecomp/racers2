@@ -5,7 +5,6 @@ static const float c_pi = 3.1415927f;
 
 #include "speedconv.h"
 #include "overlay.h"
-#include "mathmacros.h"
 extern char g_unk0x553888[];
 
 #include "localisation.h"
@@ -386,16 +385,14 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			sOverlaySpriteDesc quad = sprite->m_desc;
-			float tileW = quad.m_tileW; // match-only: named (ilsolve name from the restored form, rsr1)
-			float endX = quad.m_rect[1].m_x - tileW * 0.5f;
+			float endX = quad.m_rect[1].m_x - quad.m_tileW * 0.5f;
 			float endY = quad.m_rect[1].m_y - quad.m_tileH * 0.5f;
 
-			for (float x = sprite->m_desc.m_rect[0].m_x; x < endX; x += quad.m_tileW) {
-				int xi = *(int*) &x; // match-only: hoists x's integer bit-copy into esi before the y loop (orig 0x4b3738)
-				for (float y = sprite->m_desc.m_rect[0].m_y; y < endY; y += quad.m_tileH) {
-					*(int*) &quad.m_rect[0].m_x = xi;
-					quad.m_rect[0].m_y = y;
-					quad.m_rect[1] = sVec2(x + quad.m_tileW, y + quad.m_tileH);
+			sVec2 pos;
+			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tileW) {
+				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tileH) {
+					quad.m_rect[0] = pos;
+					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tileW, pos.m_y + quad.m_tileH);
 					FUN_inline_OverlayRenderer()->VTable0xf4(&quad, &state);
 				}
 			}
@@ -795,9 +792,8 @@ void cTextString::Render(sOverlayRenderState* p_state)
 {
 	sTextGlyphQuad quad;
 	cFont* font = m_desc.m_font;
-	// match-only DOUBLE-PAREN: macro guess (pe2 PAREN-KEEP: kept layer on both products is one fp-pseudo each)
-	float lineHeight = FMUL(font->m_unk0x20, font->m_unk0x18);
-	float spaceWidth = FMUL(font->m_unk0x28, font->m_unk0x14);
+	float lineHeight = font->m_unk0x20 * font->m_unk0x18;
+	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
 	int next = -1;
 	sVec2 pen;
@@ -847,9 +843,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 
 	quad.m_unk0x44 = 7;
 
-	// match-only (Q6): reference local moves *text from entry alias index #3 to catch-all #4 so quad.m_unk0x44 = 7 stays above *text
-	const wchar_t*& textRef = text;
-	while (*textRef) {
+	while (*text) {
 		wchar_t c = *text;
 		switch (c) {
 		case ' ':
@@ -873,7 +867,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 			}
 
 			int drawn;
-			int special = 0; // match-only: one font call site (two identical calls are not merged); a goto compiles the same
+			int special = 0; // original: one font call site (PS2 cTextString::Render calls cFont::GetCharacter once; tools/ps2/shape.py 0x4b3fd0)
 			if (index == next) {
 				marker++;
 				if (marker < m_numMarkers) {
