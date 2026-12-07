@@ -1,0 +1,6 @@
+# address	old	mechanism	evidence of correctness
+0x46aab0	100.00	device crack clouds.cpp (cr6): removed dead angle copy a0, DOUBLE-PAREN layers on dist scale and halfWidth, two-order CloudRand/CloudRand2 twin -> cRandomFloat::FUN_inline_Range (now 91.08)	PS2 cClouds::InitialiseObject uses cRandqfloat rand/GetScaledRand members; equiv 7/7 conclusive eq (4 loop timeouts)
+0x46afd0	100.00	device crack clouds.cpp (cr6+ng41): removed dead x87 copy dx = vx (deep11 E13 device) in cClouds::Render; natural cCloudRenderer* local fixes both commutative fadd swaps leaving only 1-insn fstp/mov schedule swap (now 99.54 raw, 100.00%* effective)	author model (no dead copy); equiv EQUIVALENT 200/200; fporder 0 diffs
+0x487e20	100.00	device crack tornado.cpp (cr6): copy r + opsplit range2 *= r -> float range2 = range * range (now 99.09)	author model; equiv 8/8 conclusive eq (3 image-pointer inconclusive)
+0x4d4f40	100.00	device crack occlusion.cpp (cr6): removed redundant if (g_unk0x67ba6c > 0) LOOPOPT-GATE guard around the group loop (now 97.99)	author model; equiv EQUIVALENT 200
+0x4d5720	100.00	device crack occlusion.cpp (cr6): test 3 cross through FUN_inline_Vec[XYZ] accessor reads (SCHED-WINDOW-81 pseudo entries) -> sVec3Cross::FUN_004d5be0 like tests 1, 2, 4 (now 93.28)	author model: four identical tests; equiv EQUIVALENT 200

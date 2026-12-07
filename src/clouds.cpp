@@ -214,7 +214,8 @@ void cClouds::Render()
 				}
 
 				int light = g_renderer->FUN_004bdf00(&cloud->m_pos);
-				((cCloudRenderer*) g_renderer->m_unk0x7c)->VTable0x00(3, 0, &cloud->m_mesh, light);
+				cCloudRenderer* cloudRenderer = (cCloudRenderer*) g_renderer->m_unk0x7c;
+				cloudRenderer->VTable0x00(3, 0, &cloud->m_mesh, light);
 			}
 		}
 	}
