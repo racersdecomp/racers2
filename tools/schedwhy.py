@@ -360,6 +360,10 @@ def repair_slots(w, target):
 
 DEADLINE = [None]   # (scb1) --deadline: wall-clock end of every time-budgeted search (default 110 s after start)
 CUT = [0]           # searches the deadline cut short
+DEADLINE_S = [110.0]  # (sr1) the --deadline value; analyse() restarts the clock per FUNCTION. It used to be set once
+                      # in main(), so in --list / --batch every function after the first 110 s had ALL its searches cut
+                      # at once (UNEXPLAINED artefacts), and a 25 s outer timeout per row (fb2) killed rows that need
+                      # 30-100 s: that was the "hang" (sr1, 2026-12-06).
 
 
 def _over(t0, budget):
@@ -1816,6 +1820,9 @@ def pair_streams(ent, fo, fr):
 
 def analyse(addr, verbose=False, quiet=False):
     """-> list of (cluster number, verdict, text)."""
+    import time as _t
+    DEADLINE[0] = _t.time() + DEADLINE_S[0] if DEADLINE_S[0] > 0 else None     # (sr1) per function
+    CUT[0] = 0
     L = load(addr)
     if L is None:
         return None
@@ -2580,8 +2587,9 @@ def batch(path, out=None):
             res = analyse(addr)
         except BaseException as e:      # keep the batch going (SystemExit from a failed compile too)
             res = [(0, 'FAILED', repr(e))]
-        print('0x%x %s: %s' % (addr, r.get('name', ''), 'no entry' if res is None else
-                              ', '.join(v for _, v, _ in res) or 'no SCHEDULING cluster'))
+        print('0x%x %s: %s%s' % (addr, r.get('name', ''), 'no entry' if res is None else
+                                ', '.join(v for _, v, _ in res) or 'no SCHEDULING cluster',
+                                ' (deadline cut %d)' % CUT[0] if CUT[0] else ''))
         sys.stdout.flush()
         done.append((r, res))
     rank = {v: k for k, v in enumerate(ACTIONABLE)}
@@ -2648,7 +2656,7 @@ def main():
     WINREP[0] = a.windows
     MIXED[0] = a.mixed
     import time as _t
-    DEADLINE[0] = _t.time() + a.deadline if a.deadline > 0 else None
+    DEADLINE_S[0] = a.deadline
     FLIPMEM[0] = not a.noflipmem
     if a.selftest:
         return selftest()
@@ -2672,6 +2680,8 @@ def main():
                 continue
             if res is None:
                 continue
+            if CUT[0]:
+                print('0x%x: (--deadline cut %d search(es): UNEXPLAINED may be a budget artefact)' % (addr, CUT[0]))
             for k, (num, v, text) in enumerate(res):
                 tally[v] += 1
                 if k == 0:
