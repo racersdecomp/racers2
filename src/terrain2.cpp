@@ -83,7 +83,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
 
 inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
+	: cRenderObject(p_owner, sFileName(p_name), &Vector(0.0f, 0.0f, 0.0f), &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
 {
 }
 
@@ -367,8 +367,10 @@ void cTerrain2::InitialiseObject()
 
 // The out-of-line copy of cRenderObject's constructor (expanded in every other unit; modelinstance.h).
 // FUNCTION: LEGORACERS2 0x4c8e90
-cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag)
-	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
+cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
+	: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_unk0xa8(-1),
+	  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
+	  m_unk0xc4(1.0f / (g_unk0x549c78 - g_unk0x549c74)), m_near(g_unk0x549c74), m_far(g_unk0x549c78), m_bounds(0)
 {
 }
 

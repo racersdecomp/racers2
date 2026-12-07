@@ -813,7 +813,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4725d0
-void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
+void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
 	float scale = p_d * 0.2f;
 	m_unk0x1d8 = 0;
@@ -865,7 +865,7 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 	float spinX = FUN_inline_FxRandScaled(10.0f);
 	dir.FUN_inline_Set(spinX, spinY, a);
 	FUN_inline_FxSetSpin(FUN_inline_FxBody(m_host), dir);
-	FUN_inline_FxBody(m_host)->SetPos(p_pos);
+	FUN_inline_FxBody(m_host)->SetPos(&p_pos);
 	m_host->m_unk0x48->m_unk0x08 = p_model;
 	float radius = m_host->m_unk0x48->m_unk0x08->m_radius;
 	m_host->cObject::m_unk0x50 = radius;
@@ -874,7 +874,7 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 		m_nodes[i] = 0;
 	}
 
-	m_unk0x1e8 = *p_pos;
+	m_unk0x1e8 = p_pos;
 	Update();
 }
 
@@ -1011,7 +1011,7 @@ void cBoulderObject::Render()
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
 		view->m_unk0xbc = ((cRenderer*) gpRenderer)->VTable0x58(radius, distance);
-		((cUnk0x48View*) m_unk0x48)->m_unk0xd4 = -1;
+		((cUnk0x48View*) m_unk0x48)->m_unk0xd4.m_unk0x00 = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {

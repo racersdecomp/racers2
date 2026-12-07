@@ -548,16 +548,6 @@ void cWorldRain::Render()
 	m_flash->SetVisibility(1);
 }
 
-// The renderer's light selection for a position: a mask and three more words (the constructor
-// marks the mask unset; the original builds it before the draw set-up).
-struct sRainLights {
-	sRainLights() : m_mask(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
-	int m_mask;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-};
-
 // RGBA colour of four floats, scaled as a unit (the material colour at +0x30).
 struct sRainColor {
 	sRainColor& operator*=(float p_s)
@@ -613,7 +603,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	}
 
 	int drawn = 0;
-	sRainLights lights;
+	sUnk0x48Tail lights; // PS2 cActiveLights (model.h)
 	sUnk0x4c06d0* material = g_renderer->GetMaterial(m_material);
 
 	sRainColor color;
@@ -630,8 +620,8 @@ void cWorldRain::RenderDirectly(int p_a)
 	zero.m_z = 0.0f;
 	g_renderer->VTable0x2c(&identity, &zero);
 
-	lights.m_mask = 0;
-	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, &lights.m_mask);
+	lights.m_unk0x00 = 0;
+	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
