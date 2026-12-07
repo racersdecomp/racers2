@@ -471,7 +471,8 @@ void cHUD::StartHUD(cHudCar* p_car)
 		if (!table) {
 			return;
 		}
-		m_unk0x68 = (sHudRacer*) table->FUN_inline_Find((cGeneralMobile*) p_car->m_unk0x1e8);
+		cGeneralMobile* racer = p_car->m_unk0x1e8;
+		m_unk0x68 = (sHudRacer*) table->FUN_inline_Find(racer);
 	}
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
