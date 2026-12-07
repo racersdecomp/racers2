@@ -139,6 +139,12 @@ def main():
     addr = int(a.addr, 16)
     unit, name, line0, fn, ui, oi = lw.collect(addr, a.src)
     ud, u2o, full = lw.pair_listings(oi, ui)
+    try:                                    # gpush1: callee-saved push placement (tools/pushmodel.py)
+        import pushmodel
+        for ln in pushmodel.push_report(ui, oi):
+            print('# ' + ln)
+    except Exception as ex:                 # the report is advisory: never let it stop the local replay
+        print('# push report failed: %s' % ex)
     defs = lw.local_defs(fn)
     lw.map_defs(defs, ui, ud, u2o, line0)
     S.prepare(defs)
@@ -163,11 +169,11 @@ def main():
     if not bad0:
         if ndiff:
             print('VERDICT: NOT-LOCAL: the differing registers are not round-robin temps (global pass, hint or '
-                  'post-pass).\n  next: python tools/tiekey.py 0x%x ; python tools/regwhatif.py src/%s 0x%x --target ; '
-                  'python tools/localwhy.py 0x%x (POST-PASS verdict)' % (addr, unit, addr, addr))
+                  'post-pass).\n  next: python tools/tiekey.py 0x%x ; python tools/regwhatif.py src/%s --fn 0x%x ; python tools/pushmodel.py src/%s --fn 0x%x ; '
+                  'python tools/localwhy.py 0x%x (POST-PASS verdict)' % (addr, unit, addr, unit, addr, addr))
             if a.glob:
                 subprocess.call([sys.executable, os.path.join(HERE, 'regwhatif.py'), os.path.join('src', unit),
-                                 hex(addr), '--target'], cwd=ROOT)
+                                 '--fn', hex(addr), '--no-pairs'], cwd=ROOT)
         else:
             print('VERDICT: no scratch-register difference')
         return 0
