@@ -187,3 +187,4 @@
 0x48be10	$CRT_CPP_Initializer(1263)	100.00	96.55%	w/cr8@659d0115 2026-12-06	crack: removed X3 pi local; m_f[4] = c_pi * -0.25f literal (order right, only the -0.25 symbol differs from racemanager 0x52f7a4) (96.55)	equiv EQUIVALENT
 0x48bf10	cWeaponSlizer::DeactivateWeapon	100.00	96.15%	w/cr8@659d0115 2026-12-06	crack: removed match-only block scope around delta (frame layout residue, 96.15)	equiv EQUIVALENT
 0x48d8d0	cWeaponSensor::SetSensorPosition	100.00	effective match only (100%*, no longer exact)	w/cr8@659d0115 2026-12-06	crack: removed per-component float locals in DiskAddScaled (scheduler window cut residue, 98.89)	equiv EQUIVALENT
+0x4ba3b0	cCamera::SetCameraActive	100.00	effective match only (100%*, no longer exact)	w/cr10@a37686c3 2026-12-06	device crack: far-normal alias pointer removed (true member store)	cr10 notes/workers/cr10.md DROP line

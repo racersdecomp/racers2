@@ -206,8 +206,7 @@ void cCamera::SetCameraActive()
 	sCameraFrustum* local = &m_unk0x1d8;
 	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
 	m_unk0x1d8.m_points[0] = Vector(0.0f, 0.0f, m_near);
-	Vector* farNormal = &m_unk0x1d8.m_normals[5]; // match-only (deep5, plausible): the far plane normal written through its own pointer (alias order)
-	*farNormal = Vector(0.0f, 0.0f, -1.0f);
+	m_unk0x1d8.m_normals[5] = Vector(0.0f, 0.0f, -1.0f);
 	m_unk0x1d8.m_points[5] = Vector(0.0f, 0.0f, m_far);
 
 	sCameraFrustum* world = &m_unk0x270;
@@ -367,15 +366,8 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	float height;
 	VTable0x64(&back, &height);
 
-	Vector pos = FUN_inline_Mul(dir, back);
-	// match-only: the original stores the 0 as an integer into a stack float and adds it to x and z unfolded
-	// (a zero-filled value of unknown type); memset keeps it in memory.
-	float zero;
-	memset(&zero, 0, sizeof(zero));
-	pos.m_x = zero + pos.m_x;
-	pos.m_y += height;
+	Vector pos = FUN_inline_Add(FUN_inline_Mul(dir, back), Vector(0.0f, height, 0.0f));
 	FUN_inline_AddTo(pos, *p_target->GetPos());
-	pos.m_z = zero + pos.m_z;
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();
