@@ -249,7 +249,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = FSQRT(m_unk0xc0.FUN_inline_LengthSq());
+	float speed = (float) sqrt(m_unk0xc0.FUN_inline_LengthSq());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
