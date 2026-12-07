@@ -936,7 +936,7 @@ void cCarAIObject::ExaminePerception()
 	cCarAIOther* saved = m_unk0x284;
 	int selected = -1;
 	int found = 0;
-	for (int j = 0; j < 6; j++) {
+	for (int j = 0; j < 6;) {
 		found = 0;
 		for (int i = 0; i < m_unk0x1f4;) {
 			m_unk0x284 = m_unk0x74[i].m_unk0x08;
@@ -989,7 +989,10 @@ void cCarAIObject::ExaminePerception()
 			}
 		}
 		if (found) {
-			break;
+			j = 6;
+		}
+		else {
+			j++;
 		}
 	}
 	if (!found) {
@@ -1116,9 +1119,6 @@ int cCarAIObject::DoCarInteraction()
 		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
 				result = DoObstacleAvoid();
-				if (result != 0) {
-					m_unk0x308 = 1;
-				}
 			}
 			else if (relative > 0.0f && relative < k_unk0x5320a8 && dist < k_unk0x5320ac) {
 				if (m_unk0x314 > 0.05f) {
@@ -1141,6 +1141,9 @@ int cCarAIObject::DoCarInteraction()
 	}
 	else {
 		m_unk0x314 = 0.0f;
+	}
+	if (result != 0) {
+		m_unk0x308 = 1;
 	}
 	return result;
 }
