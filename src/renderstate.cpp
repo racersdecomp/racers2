@@ -540,7 +540,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 				tex->FUN_004e2750(id);
 			}
 		}
-		mask = id0 & mask;
+		mask &= tex->m_mask;
 		tex->m_mask = mask;
 		mask = mask & 0xfffffffd;
 		for (j = 0; j < tex->m_count; j++) {

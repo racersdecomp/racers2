@@ -47,6 +47,11 @@ struct sImpulseVec : public Vector {
 static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p_b)
 {
 	sImpulseVec r;
+	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
+	// pieces first, so the dot of the result leads with z (X87-DOT-AFTER-CROSS)
+	r.m_x = 0.0f;
+	r.m_y = 0.0f;
+	r.m_z = 0.0f;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
 	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;

@@ -358,12 +358,13 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			body->UpdateVelAndw();
 			hit = RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
+		cSoundVoice* charge = m_charge;
 		if (m_time < 2.0f) {
 			float f = m_time * 0.25f + 0.5f;
-			m_charge->VTable0x18(f, f);
+			charge->VTable0x18(f, f);
 		}
 		else {
-			m_charge->VTable0x18(1.0f, 1.0f);
+			charge->VTable0x18(1.0f, 1.0f);
 		}
 		cSoundVoice* charge2 = m_charge;
 		if (m_time < 4.0f) {
