@@ -315,9 +315,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = ((((float*) cursor)[1] * g_display.m_transforms.m_matrices[5].m_m[6] +
+			float depth = (((((float*) cursor)[1]) * g_display.m_transforms.m_matrices[5].m_m[6] + // match-only DOUBLE-PAREN: likely DOT3 arguments
 							((float*) cursor)[0] * g_display.m_transforms.m_matrices[5].m_m[2]) +
-						   ((float*) cursor)[2] * g_display.m_transforms.m_matrices[5].m_m[10]) +
+						   (((float*) cursor)[2]) * g_display.m_transforms.m_matrices[5].m_m[10]) + // match-only DOUBLE-PAREN: likely DOT3 arguments
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
