@@ -183,10 +183,10 @@ int cGoldenBrick::UpdateObject(float p_time)
 				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
 				float theta = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
-				float sinTheta = (float) sin(theta);
+				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN: likely FSIN(x)
 
 				Vector offset;
-				offset.m_x = (float) sin(phi) * sinTheta * 1.5f;
+				offset.m_x = ((float) sin(phi) * sinTheta) * 1.5f; // match-only DOUBLE-PAREN: likely FSIN(x)
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 

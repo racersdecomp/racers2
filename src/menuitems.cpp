@@ -608,7 +608,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_texts[1]->SetPosition(&textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
-	SetUpArrowOverlays(&center, m_width * 0.5f, -1, 1.0f);
+	SetUpArrowOverlays(&center, (m_width * 0.5f), -1, 1.0f); // match-only DOUBLE-PAREN: likely HALF(x)
 	FindMenuItemBounds();
 }
 
@@ -716,7 +716,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 			SetSliderPosition();
 			return 0;
 		}
-		float diff = m_value - m_shown;
+		float diff = (m_value - m_shown); // match-only DOUBLE-PAREN: likely DIFF(a, b)
 		if (fabs(diff) <= m_speed) {
 			m_shown = m_value;
 			SetSliderPosition();

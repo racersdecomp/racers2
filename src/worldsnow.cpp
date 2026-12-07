@@ -300,10 +300,10 @@ int cWorldSnow::Update()
 	if (m_gustTimer == -300) {
 		if (FUN_inline_Rand0() > 0.995f) {
 			if (m_mode == 1) {
-				m_gust = Vector((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.15f, (FUN_inline_Rand0() - 0.5f) * 0.2f);
+				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // match-only DOUBLE-PAREN: likely FLOAT(x)
 			}
 			else {
-				m_gust = Vector((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.1f, (FUN_inline_Rand0() - 0.5f) * 0.2f);
+				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // match-only DOUBLE-PAREN: likely FLOAT(x)
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;

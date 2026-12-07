@@ -65,9 +65,9 @@ void cClouds::InitialiseObject()
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = GetRandomWrapper()->GetNonCriticalRandFloat() * (m_desc.m_unk0x40[layer] * 0.25f) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = GetRandomWrapper()->GetNonCriticalRandFloat() * (((m_desc.m_unk0x40[layer] * 0.25f))) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
 			Vector vel(dist * sine, 0.0f, dist * cosine);
-			float halfWidth = GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w);
+			float halfWidth = ((GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w))); // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = GetRandomWrapper()->m_float1.FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent),

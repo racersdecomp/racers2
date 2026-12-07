@@ -60,7 +60,7 @@ inline Vector FUN_inline_WheelSub(const Vector& p_a, const Vector& p_b)
 // The original's grouping: (x + z) + y.
 inline float FUN_inline_WheelDot(const Vector& p_a, const Vector& p_b)
 {
-	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
+	return (((p_a.m_x * p_b.m_x)) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y); // match-only DOUBLE-PAREN: likely DOT term
 }
 
 // FUNCTION: LEGORACERS2 0x44b2f0
