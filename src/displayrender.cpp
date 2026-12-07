@@ -1,4 +1,5 @@
 #include "app.h"
+#include "asmmem.h" // LR2_DEAD_DEBUG_ASM
 #include "display.h"
 #include "maths.h"
 #include "memmanager.h"
@@ -1034,6 +1035,7 @@ inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::VTable0x084(sDrawCall* p_call)
 {
+	LR2_DEAD_DEBUG_ASM();
 	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.
