@@ -7,3 +7,4 @@
 0x48be10	100.00	crack: removed X3 pi local; m_f[4] = c_pi * -0.25f literal (order right, only the -0.25 symbol differs from racemanager 0x52f7a4) (96.55)	equiv EQUIVALENT
 0x48bf10	100.00	crack: removed match-only block scope around delta (frame layout residue, 96.15)	equiv EQUIVALENT
 0x48d8d0	100.00	crack: removed per-component float locals in DiskAddScaled (scheduler window cut residue, 98.89)	equiv EQUIVALENT
+0x46b4d0	100.00	crack: removed RainCopy/RainSetTexture twins (no cost), sRainClip wrapper struct (plain sVec2 m_clip[2]) and the hash-picked static names (natural s_names/s_files/s_descs) (92.72)	equiv EQUIVALENT

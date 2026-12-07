@@ -101,17 +101,8 @@ struct sRainSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// The clip rectangle of a sprite description as a struct of its own.
-// match-only: the original calls the vector constructor iterator for the clip pair here; one more
-// inline level around the array (this struct's implicit constructor) reproduces that. What the
-// original's extra level was is unknown (fxclients.cpp's description has the plain array).
-// SIZE 0x10
-struct sRainClip {
-	sVec2 m_v[2];
-};
-
 // Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip rectangle
-// is a struct holding an array, the texture handle is built by the out-of-line constructor
+// is a plain array, the texture handle is built by the out-of-line constructor
 // 0x40b840, the other pairs are single vectors.
 // SIZE 0x54
 struct sRainSpriteDesc {
@@ -123,13 +114,13 @@ struct sRainSpriteDesc {
 		m_viewport = 0;
 		m_layer = 0;
 		m_pos = m_size = sVec2(0.0f, 0.0f);
-		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
-		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_pos;            // 0x00
 	sVec2 m_size;           // 0x08 bottom right corner
-	sRainClip m_clip;       // 0x10
+	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
 	unsigned int m_color;   // 0x28
@@ -156,29 +147,6 @@ struct sRainMaterialParams {
 	int m_opacity;     // 0x18
 };
 
-// Sets the texture handle of a sprite description.
-// match-only: the original has at least three more inline call sites after the second mesh than
-// plain member stores give (its second cRenderGroup constructor calls the layer constructor 0x43b860
-// in a loop: a nested inline share between the iterator and the inlined loop, measured with
-// tools/inlprobe.py); the handle class probably had an inline setter like this one. base1: with the
-// model.h mesh / layer members (SetFlag included) this setter is the only stand-in left; dropping it as
-// well gives 96.80% (dropping the old index accessor instead of it keeps 100%).
-inline void FUN_inline_RainSetTexture(cUnk0x40b840& p_handle, int p_texture)
-{
-	p_handle.m_unk0x00 = p_texture;
-}
-
-// Vector assignment through an inline helper that returns the destination (the shape of a
-// user-defined operator=, matching_rules S6 / Q1): the copy goes through a pointer of its own, so
-// the member stores around it keep their source order, as in the original.
-// match-only: the snow's init (worldsnow.cpp) matches with plain assignments, so this steers the
-// scheduling here rather than reconstructing a known helper.
-inline Vector& FUN_inline_RainCopy(Vector& p_dst, const Vector& p_src)
-{
-	p_dst = p_src;
-	return p_dst;
-}
-
 
 // FUNCTION: LEGORACERS2 0x46b4d0
 void cWorldRain::Initialise()
@@ -188,9 +156,9 @@ void cWorldRain::Initialise()
 	sRainSpriteDesc desc;
 
 	m_gustTimer = -300;
-	FUN_inline_RainCopy(m_pos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
-	FUN_inline_RainCopy(m_prevPos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
-	FUN_inline_RainCopy(m_vel, FUN_inline_Vec3(0.0f, -0.3f, 0.0f));
+	m_pos = Vector(0.0f, 0.0f, 0.0f);
+	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
+	m_vel = Vector(0.0f, -0.3f, 0.0f);
 	m_thunderTimer = g_unk0x579140 * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
@@ -320,12 +288,12 @@ void cWorldRain::Initialise()
 	for (i = 0; i < 32; i++) {
 		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
 		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
-		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop2);
+		desc.m_texture.m_unk0x00 = m_texDrop2;
 		desc.m_unk0x44 = 2;
 		m_splash[i].m_a = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_a->SetVisibility(0);
 
-		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop1);
+		desc.m_texture.m_unk0x00 = m_texDrop1;
 		desc.m_unk0x44 = 6;
 		m_splash[i].m_b = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_b->SetVisibility(0);
@@ -334,7 +302,7 @@ void cWorldRain::Initialise()
 
 	// The lightning flash covers the whole screen.
 	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
-	FUN_inline_RainSetTexture(desc.m_texture, -1);
+	desc.m_texture.m_unk0x00 = -1;
 	desc.m_viewport = 3;
 	desc.m_pos = sVec2(0.0f, 0.0f);
 	desc.m_size = sVec2(1.0f, 1.0f);
@@ -342,18 +310,15 @@ void cWorldRain::Initialise()
 	m_flash = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 	m_flash->SetVisibility(0);
 
-	// match-only names: the statics are laid out by the hash of their decorated names (matching_rules
-	// D10); these names put the names right after the descriptions, as in the original, so that the
-	// loop's end address (the end of the descriptions) is the same symbol on both sides. The key holds
-	// the function's name (Initialise@cWorldRain), so renaming the function or the class means re-choosing
-	// these (tools/staticorder.py names; b213; re-chosen for cRain -> cWorldRain, naming pass stage b).
-	static sThunderNames s_nameTable;
-	static sThunderFiles fileTable;
-	static sThunderDescs thunderDescs(s_nameTable, fileTable);
+	// Thunder sounds: names, files and descriptions built once (cr8: the previous names were picked
+	// for their decorated-name hash order, D10; true names unknown, notes/workers/cr8.md).
+	static sThunderNames s_names;
+	static sThunderFiles s_files;
+	static sThunderDescs s_descs(s_names, s_files);
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sSoundDesc* descs = &thunderDescs.m_a;
-	String24* names = &s_nameTable.m_a;
+	sSoundDesc* descs = &s_descs.m_a;
+	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
