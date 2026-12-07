@@ -39,13 +39,6 @@ inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
 }
 
 
-// Length from three components passed by value (the original keeps them on the FPU).
-inline float FUN_inline_SnowLength(float p_x, float p_y, float p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
-
 // 4 copies of one byte (the colour of a flake or a lens sprite).
 // A grey colour word built in place (the original stores the alpha byte first for the flakes' colour and the
 // bytes in order for the lens sprites', and passes / reloads the object itself).
@@ -360,8 +353,7 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		float speed = delta.GetLengthSquared();
-		speed = sqrt(speed);
+		float speed = delta.GetLength();
 		Matrix m = *m_owner->GetMatrix();
 		Vector fwd = FUN_inline_Column2(m);
 

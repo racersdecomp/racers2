@@ -216,12 +216,6 @@ int cExplosionHotFragments::Update()
 	return 1;
 }
 
-// Length of (x, a, b): the second and third components are double parameters (they stay on the FPU stack).
-static inline float FUN_inline_FxLen3(float p_x, double p_a, double p_b)
-{
-	return (float) sqrt(p_x * p_x + (p_a * p_a + p_b * p_b));
-}
-
 // FUNCTION: LEGORACERS2 0x4715d0
 void cExplosionHotFragments::Render()
 {
@@ -231,7 +225,7 @@ void cExplosionHotFragments::Render()
 		cParticle* node = m_nodes[0];
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
-		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
+		float radius = -(delta.GetLength() + size);
 		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			Vector* point = normal + 6;

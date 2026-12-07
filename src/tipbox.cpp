@@ -516,7 +516,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	cOverlay** mainp;
 	cOverlay** shadowp;
 	int base;
-	int j;
+	int i;
 	sSpriteTexEntry* entry;
 	if (p_second != 0) {
 		corner = MenuBoxTabCornerSize;
@@ -564,51 +564,50 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
-	j = -1;
 	entry = &g_unk0x554488->m_entries[base];
 	sVec2 shadow = *p_size;
 	sVec2 pos(0.0f, 0.0f);
 	sVec2 size(0.0f, 0.0f);
 	shadow.m_x = MenuBoxShadowOffsetMult.m_x * shadow.m_x;
 	shadow.m_y = MenuBoxShadowOffsetMult.m_y * shadow.m_y;
-	for (; j + 1 < 9; j++) {
-		switch (j) {
-		case 0:
+	for (i = 0; i < 9; i++) {
+		switch (i) {
+		case 1:
 			pos.m_x = (p_size->m_x - corner.m_x) + pos.m_x;
 			break;
-		case 1:
+		case 2:
 			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
 			break;
-		case 2:
+		case 3:
 			pos.m_x = pos.m_x - (p_size->m_x - corner.m_x);
 			break;
-		case 3:
+		case 4:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			size.m_x = inner.m_x;
 			size.m_y = corner.m_y;
 			break;
-		case 4:
+		case 5:
 			pos = origin;
 			pos.m_x = (p_size->m_x - corner.m_x) + origin.m_x;
 			size.m_x = corner.m_x;
 			size.m_y = inner.m_y;
 			pos.m_y += corner.m_y;
 			break;
-		case 5:
+		case 6:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
 			size.m_x = inner.m_x;
 			size.m_y = corner.m_y;
 			break;
-		case 6:
+		case 7:
 			pos = origin;
 			pos.m_y = origin.m_y + corner.m_y;
 			size.m_x = corner.m_x;
 			size.m_y = inner.m_y;
 			break;
-		case 7:
+		case 8:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			size = inner;

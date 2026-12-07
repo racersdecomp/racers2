@@ -638,16 +638,6 @@ static inline float FUN_inline_AIAbsBits(float p_x)
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
 	return *(float*) &bits;
 }
-// Float square root (PS2 symbols: an inline `SquareRoot(float)` applied to `Vector::GetLengthSquared()` twice in
-// the twin of 0x449750). The by-value float parameter is the rounding point of the squared length (cx19).
-inline float FUN_inline_SquareRoot(float p_x)
-{
-	return (float) sqrt(p_x);
-}
-inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
 
 // FUNCTION: LEGORACERS2 0x449750
 int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height)
@@ -816,7 +806,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		current += offset;
 		Vector rel = current;
 		rel -= pos;
-		float length = FUN_inline_SquareRoot(rel.GetLengthSquared());
+		float length = rel.GetLength();
 		if (length > p_distance * 1.5f) {
 			rel *= (p_distance * 1.5f) / length;
 		}
@@ -843,7 +833,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
 		Vector* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
-		float speed = (FUN_inline_AILen3d(v->m_x, v->m_y, v->m_z) * g_mpsToMph) * 0.0076923077f;
+		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}

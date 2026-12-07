@@ -175,8 +175,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		c *= -1.0f / len;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = n.GetLengthSquared();
-		nlen = (float) sqrt(nlen);
+		float nlen = n.GetLength();
 		if (nlen != 0.0f) {
 			n /= nlen;
 			m_unk0x2b8 = n;
