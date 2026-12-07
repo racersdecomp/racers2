@@ -20,7 +20,7 @@
 0x4fb6e0	100.00	invented radius accessor removed	cr11 crack broadphaseitem.cpp:72
 0x507a80	100.00	duplicate first-entry cursor removed	cr11 crack sclist32.cpp:198
 0x509760	96.51	float r local removed -> /= m_radius	cr11 crack sphere.cpp:87
-0x412770	100.00	Vec2SetX inline removed (100 -> 100*)	cr11 crack gfmenuc.cpp:286
+0x412770	100.00	Vec2SetX inline + float my copy removed	cr11 crack gfmenuc.cpp:286
 0x45a4e0	100.00	FCAST paren removed (100 -> 100*)	cr11 crack mechai.cpp:463
 0x463f40	100.00	FMUL paren removed (100 -> 100*)	cr11 crack unk463b60.cpp:215
 0x47a000	100.00	MADD/FCAST/FDIV removed (100 -> 100*)	cr11 crack skidmark.cpp:126
