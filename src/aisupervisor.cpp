@@ -550,30 +550,27 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 		AT(int, ai, 0x238) = 0;
 		AT(int, ai, 0x218) = 1;
-		// match-only: one shared play call reached by gotos (the original copies `push kind; call` into each arm, S14).
-		int kind;
 		if (m_unk0x68 != 1) {
 			if (m_unk0x6c == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
-				kind = (m_unk0x120->m_unk0x3c != 1) + 2;
-				goto play;
+				FUN_0044abd0((m_unk0x120->m_unk0x3c != 1) + 2);
+				return 1;
 			}
 		}
 		else {
 			if (bit2 != 0) {
 				sAIState* progress = m_unk0x120;
 				if (progress->m_unk0x2c == progress->m_unk0x30) {
-					kind = 1;
-					goto play;
+					FUN_0044abd0(1);
+					return 1;
 				}
 				if (m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30) {
-					kind = (m_unk0x120->m_unk0x3c != 1) + 2;
-					goto play;
+					FUN_0044abd0((m_unk0x120->m_unk0x3c != 1) + 2);
+					return 1;
 				}
 			}
 			if ((m_unk0x120->m_unk0x38 & 2) == 0) {
-				kind = 0;
-play:
-				FUN_0044abd0(kind);
+				FUN_0044abd0(0);
+				return 1;
 			}
 		}
 	}
