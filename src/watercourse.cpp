@@ -558,7 +558,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 	dir.Normalise();
 	dir = Vector(dir.m_z, 0.0f, -dir.m_x);
-	dir *= width * 0.5f;
+	dir *= (width * 0.5f);  // match-only DOUBLE-PAREN: uneven, likely a HALF() macro (psv1 paritysolve)
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];
 	p_edges[0] -= dir;
