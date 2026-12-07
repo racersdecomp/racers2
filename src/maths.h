@@ -130,6 +130,7 @@ struct Quaternion : public Vector {
 	// forced by it (hdr17: ~100 default-constructed Quaternions). FUN_inline_Set is the old
 	// match-only stand-in (w first); the ctor is the author form (base copy, then w).
 	Quaternion() {}
+	// FUNCTION: LEGORACERS2 0x404120
 	Quaternion(const Vector& p_v, float p_w) : Vector(p_v), m_w(p_w) {}
 	void FUN_inline_Set(const Vector& p_v, float p_w)
 	{

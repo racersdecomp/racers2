@@ -6,17 +6,12 @@
 
 class cLegoBrickObject;
 
-// Constructors that build an sObjectDesc piece by piece. They are ordinary (not inline) functions
-// defined in carbuilderwheel.cpp after CreateALegoBrick, and other units call them too (0x404100 from
-// 74 places, 0x404150 from 10). In the original they are probably constructors of Vector, Quaternion,
-// sPlacementDesc and sObjectDesc themselves; here they are derived helper types so the shared
-// aggregates in maths.h / stubs.h / objectlist.h keep no constructors. The placement one (0x404210) is
-// now the PS2 sInitAtomPhysics constructor itself (stubs.h).
-
-struct sQuatInit : public Quaternion {
-	sQuatInit(const Vector& p_v, float p_w);
-};
-
+// CreateALegoBrick builds its description from the PS2 inline constructors (Vector, Quaternion,
+// sInitAtomPhysics, cObjectControl, sInitCObject, the description's own). All of them are CALLED there:
+// the description constructor takes the model name BY VALUE and gets a string literal, and VC6 inlines
+// nothing in a constructor call with an implicit conversion to a by-value class parameter (rule
+// IMPLICIT-BYVAL-CTOR, notes/workers/fxi1.md). So their out-of-line copies are emitted in this unit,
+// right after CreateALegoBrick (0x404100 - 0x404260), and other units call them too.
 
 // sObjectDesc::m_flags: sObjectFlags (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).
 
@@ -29,20 +24,16 @@ struct sObjectDescModel : public sObjectDesc {
 	char m_unk0x60[0xdc - 0x60]; // 0x60 rest of the model file name
 };
 
-struct sObjectDescHeadCB {
-	sObjectDescHeadCB(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName);
-
-	sObjectFlags m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
-};
-
 // Same layout as sObjectDesc.
 // SIZE 0xdc
 struct sObjectDescInit {
-	sObjectDescInit(const sObjectDescHeadCB& p_head, const sPlacementDesc& p_placement, sFileName p_model);
+	// FUNCTION: LEGORACERS2 0x404260
+	sObjectDescInit(const sInitCObject& p_head, const sPlacementDesc& p_placement, sFileName p_model)
+		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	{
+	}
 
-	sObjectDescHeadCB m_head;      // 0x00
+	sInitCObject m_head;      // 0x00
 	sPlacementDesc m_placement;  // 0x34
 	sFileName m_model;           // 0x5c
 };
