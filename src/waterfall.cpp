@@ -180,11 +180,6 @@ inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
 	return (p_x * p_x + p_y * p_y) + p_z * p_z;
 }
 
-inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
-{
-	return (p_z * p_z + p_y * p_y) + p_x * p_x;
-}
-
 
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
@@ -310,12 +305,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				if (0 < i) {
 					Vector p = point->m_pos;
 					p -= point[-1].m_pos;
-					float dx = p.m_x;
-					float dy = p.m_y;
-					float dz = p.m_z;
-					float len = sqrt(FUN_inline_WfLenSqZyx(dx, dy, dz));
-					point->m_dist = len;
-					m_length = len + m_length;
+					point->m_dist = p.GetLength();
+					m_length = point->m_dist + m_length;
 				}
 
 				if (min.m_x > point->m_pos.m_x) {
@@ -342,11 +333,9 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			max -= min;
 			max *= 0.5f;
 			Vector ext = max;
-			ext.m_x += 2.0f;
-			ext.m_y += 4.0f;
-			ext.m_z += 2.0f;
+			ext += Vector(2.0f, 4.0f, 2.0f);
 			m_centre = min;
-			m_radius = LEN(ext.m_x, ext.m_z, ext.m_y); // match-only DOUBLE-PAREN: likely LEN (mathmacros.h; the original sums x, z, y)
+			m_radius = ext.GetLength();
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}

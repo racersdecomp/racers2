@@ -146,10 +146,9 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 				cBonusKart* kart = gpRaceData->m_karts[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
 					Vector p = *kart->m_unk0x1e8->GetPos();
-					float dx = p.m_x - m_unk0x208.m_x;
-					float dy = p.m_y - m_unk0x208.m_y;
-					p.m_z -= m_unk0x208.m_z;
-					if ((p.m_z * p.m_z) + ((dy * dy) + (dx * dx)) <= g_unk0x5758d8 && kart->m_unk0x110 < 1.0f) {
+					p -= m_unk0x208;
+					float distSq = p.GetLengthSquared();
+					if (distSq <= g_unk0x5758d8 && kart->m_unk0x110 < 1.0f) {
 						kart->m_unk0x110 = 1.0f;
 					}
 				}
