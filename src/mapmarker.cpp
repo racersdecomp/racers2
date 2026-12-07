@@ -176,6 +176,11 @@ struct sDotColour {
 
 // The map dots of the players: one overlay sprite per player (m_sprites[18 + i]), placed at the
 // player's map position and coloured by whether it is this HUD's player.
+static inline sVec2* FUN_inline_HUDPos(cHUDManager* p_manager, int p_id)
+{
+	return p_manager->m_positions.GetHUDPosition(p_id);
+}
+
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHUD::UpdateMap()
 {
@@ -194,7 +199,7 @@ void cHUD::UpdateMap()
 					Vector pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->CalcMapPosition(&pos, &screen);
-					screen += *m_manager->m_positions.GetHUDPosition(0xe);
+					screen += *FUN_inline_HUDPos(m_manager, 0xe);
 					dot->SetPosition(&screen);
 					if (racer == m_unk0x68) {
 						dot->SetColour((unsigned int*) &sDotColour(0xff, 0, 0, 0xff));
@@ -211,7 +216,7 @@ void cHUD::UpdateMap()
 			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
 			sVec2 screen;
 			m_manager->CalcMapPosition(&pos, &screen);
-			screen += *m_manager->m_positions.GetHUDPosition(0x3a);
+			screen += *FUN_inline_HUDPos(m_manager, 0x3a);
 			m_sprites[0x12 + i]->SetPosition(&screen);
 			if (m_unk0x64 == (cHudCar*) gpRaceData->m_players[i]) {
 				m_sprites[0x12 + i]->SetColour((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
