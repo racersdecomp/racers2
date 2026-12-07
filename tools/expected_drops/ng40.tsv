@@ -1,0 +1,6 @@
+# address	old	mechanism	evidence of correctness
+0x43b980	100.00	ng40 device crack: removed 4 DOUBLE-PAREN layers, il8 twoPi split, il8 ilm local, and raw +0x58 cast (-> GetPos()) in cGoldenBrick::UpdateObject	fporder 22/22 0 diffs; diff.sh confirms only commutative imul operand order + sUnk0x67a318Tex store scheduling (equiv timed out on Unicorn loop)
+0x505630	98.69	ng40 device crack: removed match-only y/z X3 locals in scOBox::FUN_00505630 (100%* -> 100%*)	equiv EQUIVALENT 200 --fpcw 0x7f; fporder 45/45 0 diffs
+0x505ae0	88.69	ng40 device crack: removed match-only b1y and hx locals + split p_rel->m_z sub in scOBox::Overlap	equiv EQUIVALENT 200 --fpcw 0x7f; fporder 84/84 0 diffs
+0x506580	97.10	ng40 device crack: removed RECIP DOUBLE-PAREN macro wrapper (-> 1.0f / scale) in scOBox::FindMinBoxOverlap	equiv EQUIVALENT 200 --fpcw 0x7f; fporder 14/14 0 diffs
+0x5066f0	98.85	ng40 device crack: removed FSUB DOUBLE-PAREN macro wrapper + steering locals ny/ez/by/ay in scOBox::Intersect	equiv EQUIVALENT 200 --fpcw 0x7f; fporder 8/8 0 diffs
