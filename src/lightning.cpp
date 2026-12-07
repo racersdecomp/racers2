@@ -73,10 +73,10 @@ inline void FUN_inline_BoltColumn(Matrix& p_m, int p_col, const Vector& p_v)
 // inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
 inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
 {
-	p_ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	p_ref = Vector(0.0f, 0.0f, 1.0f);
 	float z = p_dir.m_z;
 	if (FUN_inline_AbsBits(z) > 0.9f) {
-		p_ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+		p_ref = Vector(0.0f, 1.0f, 0.0f);
 	}
 }
 
@@ -439,9 +439,9 @@ void cLightning::InitialiseObject()
 	delta.m_x -= m_desc.m_start.m_x;
 	delta.m_y -= m_desc.m_start.m_y;
 	delta.m_z -= m_desc.m_start.m_z;
-	if (delta.m_x * delta.m_x + (delta.m_y * delta.m_y + delta.m_z * delta.m_z) < 0.001f) {
+	if (delta.GetLengthSquared() < 0.001f) {
 		m_desc.m_end = m_desc.m_start;
-		m_desc.m_end += FUN_inline_Vec3(1.0f, 0.0f, 0.0f); // y / z self-copies in the original (L3m)
+		m_desc.m_end += Vector(1.0f, 0.0f, 0.0f); // y / z self-copies in the original (L3m)
 	}
 
 	for (; i < 2; i++) {
