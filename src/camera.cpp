@@ -356,6 +356,15 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 	*p_up = 2.5f;
 }
 
+// p_out += p_v * p_s. The PS2 build (CameraBackAbove) adds an up vector (0, 1, 0) scaled by the height:
+// 0 * height is folded to one stack zero that the x and z adds share.
+static inline void AddScaled(Vector& p_out, const Vector& p_v, float p_s)
+{
+	p_out.m_x += p_s * p_v.m_x;
+	p_out.m_y += p_s * p_v.m_y;
+	p_out.m_z += p_s * p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4bac80
 int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
@@ -366,8 +375,9 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	float height;
 	VTable0x64(&back, &height);
 
-	Vector pos = FUN_inline_Add(FUN_inline_Mul(dir, back), Vector(0.0f, height, 0.0f));
-	FUN_inline_AddTo(pos, *p_target->GetPos());
+	Vector pos = FUN_inline_Mul(dir, back);
+	AddScaled(pos, Vector(0.0f, 1.0f, 0.0f), height);
+	pos += *p_target->GetPos();
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();
