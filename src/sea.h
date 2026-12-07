@@ -6,6 +6,7 @@
 #include "model.h"
 #include "terrain2.h"
 #include "seaviews.h"
+#include "particlepool.h" // sColorBGRA
 
 // Unit 0x4fdd20 - 0x4ff8f0. The boundary at 0x4ff8e0 / 0x4ff8f0 belongs to the next unit, whose
 // first function is the pi initialiser of the sound unit; 0x4fdd10 / 0x4fdd20 is this unit's own.
@@ -80,8 +81,7 @@ struct sSeaGrid {
 	int m_rows;         // 0x04
 	int m_vertices;     // 0x08
 	int m_indices;      // 0x0c
-	float m_stepX;      // 0x10
-	float m_stepY;      // 0x14
+	sVec2 m_step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
 };
 
 // The eight corner points the terrain reports for a tile (a function-local static of
@@ -168,7 +168,7 @@ public:
 	float m_unk0x234;              // 0x234 fade distance
 	float m_unk0x238;              // 0x238 texture scroll u
 	float m_unk0x23c;              // 0x23c texture scroll v
-	unsigned char m_unk0x240[4];   // 0x240 vertex colour (b, g, r, a)
+	sColorBGRA m_unk0x240;         // 0x240 vertex colour
 	short* m_unk0x244;             // 0x244 index write pointer
 	cTerrain2* m_unk0x248;         // 0x248
 	int m_unk0x24c;                // 0x24c

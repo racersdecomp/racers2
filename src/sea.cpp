@@ -43,7 +43,7 @@ struct sSeaUv {
 static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const sSeaUv& p_uv)
 {
 	*(Vector*) p_sea->m_unk0x25c = p_pos;
-	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) p_sea->m_unk0x240;
+	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) &p_sea->m_unk0x240;
 	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
@@ -59,12 +59,12 @@ cSea::cSea(sObjectDesc* p_desc)
 	m_unk0x248 = 0;
 }
 
-static inline void FUN_inline_SwapRedBlue(unsigned char* p_dst, const unsigned char* p_src)
+static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
 {
-	p_dst[2] = p_src[0];
-	p_dst[1] = p_src[1];
-	p_dst[0] = p_src[2];
-	p_dst[3] = p_src[3];
+	p_color->m_r = p_rgba[0];
+	p_color->m_g = p_rgba[1];
+	p_color->m_b = p_rgba[2];
+	p_color->m_a = p_rgba[3];
 }
 
 // FUNCTION: LEGORACERS2 0x4fde10
@@ -75,8 +75,8 @@ void cSea::InitialiseObject()
 	cObject::InitialiseObject();
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
-	FUN_inline_SwapRedBlue(m_unk0x240, m_desc.m_colour);
-	m_unk0x240[3] = 0xff;
+	FUN_inline_SetColor(&m_unk0x240, m_desc.m_colour);
+	m_unk0x240.m_a = 0xff;
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
@@ -94,8 +94,8 @@ void cSea::InitialiseObject()
 	m_unk0x1e4[1].m_vertices = m_unk0x1e4[1].m_columns * m_unk0x1e4[1].m_rows;
 	m_unk0x1e4[0].m_indices = 14;
 	m_unk0x1e4[1].m_indices = (m_unk0x1e4[1].m_columns * 2 + 1) * (m_unk0x1e4[1].m_rows - 1);
-	*(sVec2*) &m_unk0x1e4[0].m_stepX = sVec2(0.5f, 0.5f);
-	*(sVec2*) &m_unk0x1e4[1].m_stepX =
+	m_unk0x1e4[0].m_step = sVec2(0.5f, 0.5f);
+	m_unk0x1e4[1].m_step =
 		sVec2(1.0f / (float) (m_unk0x1e4[1].m_columns - 1), 1.0f / (float) (m_unk0x1e4[1].m_rows - 1));
 	m_unk0x214 = 0;
 	m_unk0x218 = m_unk0x1e4[1].m_vertices * 16;
@@ -149,9 +149,9 @@ void cSea::InitialiseObject()
 	m_unk0x258 = m_unk0x1c0->VTable0x2c();
 	if (m_unk0x1c0->VTable0x04(0, 1, 0, 0) == 1) {
 		m_unk0x1c0->VTable0x4c(0);
-		m_unk0x1c0->VTable0x88(m_unk0x240);
+		m_unk0x1c0->VTable0x88(&m_unk0x240);
 		int* colour = m_unk0x1c0->VTable0x68();
-		*(int*) m_unk0x240 = *colour;
+		*(int*) &m_unk0x240 = *colour;
 		m_unk0x1c0->VTable0x08(0);
 	}
 
@@ -301,9 +301,9 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	int addIndices = grid->m_indices;
 	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
 	Vector step;
-	step.m_x = p_cell->m_size.m_x * grid->m_stepX;
+	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
 	int columns = grid->m_columns;
-	step.m_y = p_cell->m_size.m_z * grid->m_stepY;
+	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
 	cellUv.m_u += m_unk0x238;
 	sSeaUv uv;
 	uv.m_v = cellUv.m_v + m_unk0x23c;
@@ -331,15 +331,15 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 						for (column = 0; column < halfColumns; column++, height++) {
 							float depth = pos.m_y - (float) height->m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
-								m_unk0x240[3] = 0x40;
+								m_unk0x240.m_a = 0x40;
 							}
 							else if (depth > m_unk0x234) {
-								m_unk0x240[3] = 0xff;
+								m_unk0x240.m_a = 0xff;
 							}
 							else {
 								float scaled = depth * 95.0f;
 								alpha = FUN_inline_FloatToInt(scaled);
-								m_unk0x240[3] = (char) alpha + 0x40;
+								m_unk0x240.m_a = (char) alpha + 0x40;
 							}
 
 							AddVertex(this, pos, uv);
@@ -357,7 +357,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 			}
 		}
 		else {
-			m_unk0x240[3] = 0xff;
+			m_unk0x240.m_a = 0xff;
 			for (row = grid->m_rows; row > 0; row--) {
 				pos.m_x = p_cell->m_pos.m_x;
 				uv.m_u = cellUv.m_u;
@@ -375,15 +375,15 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	else {
 		int left = p_cell->m_colour[0] << 16;
 		int right = p_cell->m_colour[1] << 16;
-		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_stepY);
-		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_stepY);
+		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_step.m_y);
+		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_step.m_y);
 		for (row = grid->m_rows; row > 0; row--) {
 			pos.m_x = p_cell->m_pos.m_x;
 			uv.m_u = cellUv.m_u;
 			alpha = left;
-			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
+			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_step.m_x);
 			for (column = columns; column > 0; column--) {
-				m_unk0x240[3] = (unsigned char) (alpha >> 16);
+				m_unk0x240.m_a = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
 				pos.m_x += step.m_x;
 				alpha += dAlpha;
