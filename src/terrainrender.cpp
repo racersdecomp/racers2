@@ -244,7 +244,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
-	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	IDirect3DDevice8* device = m_device;
+	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
