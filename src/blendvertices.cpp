@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "model.h"
-#include "mathmacros.h"
 
 #include "memmanager.h"
 
@@ -89,7 +88,7 @@ void cRenderSkin::ProcessBlendVertices()
 				inf++;
 				Matrix& cr = rots[inf->m_bone];
 				Vector v;
-				v.m_x = (FCAST(cr.m_m[0][1] * inf->m_y) + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x; // match-only DOUBLE-PAREN: macro guess (FCAST on first mul; full DOT3 drops 89.08 -> 85.06)
+				v.m_x = (cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x;
 				v.m_y = (cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z;
 				v.m_z = (cr.m_m[2][1] * inf->m_y + cr.m_m[2][0] * inf->m_x) + cr.m_m[2][2] * inf->m_z;
 				Vector& ct = trans[inf->m_bone];

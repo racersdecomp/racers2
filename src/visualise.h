@@ -2,21 +2,11 @@
 #define VISUALISE_H
 
 #include "stubs.h"
+#include "rgba.h"
 
-// RGBA colour, stored as the four bytes r, g, b, a.
-struct sColour {
-	sColour() {}
-	sColour(unsigned int p_rgb); // 0x474280: from 0xRRGGBB (not decompiled)
-	sColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
-	{
-	}
-
-	unsigned char m_r; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_b; // 0x02
-	unsigned char m_a; // 0x03
-};
+// The visualisation colour is the PS2 cRGBA (rgba.h). Other units still use this name for colours whose PS2 type is
+// cBGRA (the explosion Initiate* colours, dust particles): those are not converted yet (notes/workers/ps2t1.md).
+typedef cRGBA sColour;
 
 // Index buffer bookkeeping, only the two words at 0x10 are known.
 struct sVisIndexBuffer {
@@ -56,7 +46,7 @@ void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertice
 void FUN_004e8900(int p_a, int p_b, int p_c, int p_d);
 void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b);
 void vizAddSphere(Vector* p_pos, float p_radius);
-void vizSetColour(sColour* p_colour);
+void vizSetColour(const cRGBA& p_colour); // PS2 signature
 void vizSetOutline(int p_flag);
 void FUN_004e8b80(int p_flag);
 int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b);

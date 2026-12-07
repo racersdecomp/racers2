@@ -186,9 +186,11 @@ sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 cSpline::cSpline(sObjectDesc* p_desc)
 	: cObject(7, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
 	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
-	  m_unk0x6c(m_unk0x70 = -1), m_model(0) // match-only: chained -1 gives the orig's 0x70-then-0x6c store order
+	  m_model(0)
 {
 	// members in the init list: the orig stores the vptr after them
+	m_unk0x70 = -1;
+	m_unk0x6c = -1;
 	sSplineDescView* desc = (sSplineDescView*) p_desc;
 	int count = m_count;
 
@@ -613,16 +615,6 @@ float cSpline::ReCalculateSplineLength()
 	return m_length = total;
 }
 
-// match-only: a member-wise copy through references; `other` then has several uses and is computed in the
-// flag-test block before `test [point+0x1c],1` as in the original (a plain `pos = other->m_pos` forwards it into
-// the arm). The original also copies pos through the stack before the first fld; this form still does not.
-inline void FUN_inline_CopyVec3(Vector& p_dst, const Vector& p_src)
-{
-	p_dst.m_x = p_src.m_x;
-	p_dst.m_y = p_src.m_y;
-	p_dst.m_z = p_src.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4d1aa0
 float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store)
 {
@@ -663,11 +655,10 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	Vector pos;
 	if (point->m_flags & 1) {
 		// A straight segment.
-		FUN_inline_CopyVec3(pos, other->m_pos);
-		pos -= delta;
+		pos = other->m_pos;
+		pos -= point->m_pos;
 		pos *= p_t;
-		// match-only DOUBLE-PAREN: macro guess (FSQRT + SQR + FCAST on inner pair, symmetric across both length sites: 88.24 -> 88.66)
-		float length = FSQRT(SQR(pos.m_y) + FCAST(SQR(pos.m_z) + SQR(pos.m_x)));
+		float length = (float) sqrt(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
 		if (p_store != 0) {
 			point->m_length = length;
 		}
@@ -676,7 +667,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	// A curve: summed in steps, the steps of the last query are cached.
-	const float k_step = 0.0625f; // match-only: a local const makes the static's initialiser dynamic (guard + immediate store)
+	const float k_step = 0.0625f; // original: the listing has a guarded dynamic init of `step` with an immediate store (0x4d1bf6 mov [0x67b79c],0x3d800000; guard byte 0x67b6f8): a named const initialiser
 	static float step = k_step;
 	float total = 0.0f;
 	float s = p_t0;
@@ -703,8 +694,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				delta = cur;
 				delta -= pos;
 				pos = cur;
-				// match-only DOUBLE-PAREN: macro guess (twin of line 682)
-				float seg = FSQRT(SQR(delta.m_y) + FCAST(SQR(delta.m_z) + SQR(delta.m_x)));
+				float seg = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 				total = seg + total;
 				if (inRange) {
 					*cache = cur;

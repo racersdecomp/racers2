@@ -190,19 +190,13 @@ struct sVertexTexCoord {
 // FUNCTION: LEGORACERS2 0x4ab6d0
 void* cVertexBuffer::VTable0x70(int p_set)
 {
-	// match-only: the vertex data base (this + 8) read through its own pointer gives the original's
-	// operand order (cursor + offset first, set * 8 last). An inline sVertexSource accessor does the
-	// same without the cast (HEADER LANE item, notes/workers/b301.md).
-	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
-	return (sVertexTexCoord*) (data->m_cursor + data->m_texCoordOffset) + p_set;
+	return (sVertexTexCoord*) (m_cursor + m_texCoordOffset) + p_set;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6f0
 void* cVertexBuffer::VTable0x6c(int p_index, int p_set)
 {
-	// match-only: see VTable0x70
-	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
-	return (sVertexTexCoord*) (data->m_data + data->m_stride * p_index + data->m_texCoordOffset) + p_set;
+	return (sVertexTexCoord*) (m_data + m_stride * p_index + m_texCoordOffset) + p_set;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab710
@@ -262,17 +256,13 @@ void cVertexBuffer::VTable0x84(int p_index, const void* p_src)
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 {
-	// match-only: see VTable0x70
-	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
-	((sVertexTexCoord*) (data->m_cursor + data->m_texCoordOffset))[p_set] = *(const sVertexTexCoord*) p_src;
+	((sVertexTexCoord*) (m_cursor + m_texCoordOffset))[p_set] = *(const sVertexTexCoord*) p_src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820
 void cVertexBuffer::VTable0x8c(int p_index, int p_set, const void* p_src)
 {
-	// match-only: see VTable0x70
-	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
-	((sVertexTexCoord*) (data->m_data + data->m_stride * p_index + data->m_texCoordOffset))[p_set] =
+	((sVertexTexCoord*) (m_data + m_stride * p_index + m_texCoordOffset))[p_set] =
 		*(const sVertexTexCoord*) p_src;
 }
 
@@ -567,15 +557,6 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 	p_options->m_aspect = (float) p_height / p_options->m_width;
 }
 
-// match-only: the bits of sTextureSource::m_unk0x0e as cDisplay::Init sets them (one update per field through a
-// pointer; the original keeps the and / or chain on the uninitialised word, direct stores fold to one constant).
-struct sTextureSourceFlags {
-	unsigned short m_unk0 : 8;
-	unsigned short m_unk8 : 1;
-	unsigned short m_unk9 : 1;
-	unsigned short m_unk10 : 1;
-};
-
 // The layer header reset (mask, count, flag 7) of a mesh's layers.
 static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_flag)
 {
@@ -862,14 +843,7 @@ int cDisplay::Init()
 		source.m_height = 0;
 		source.m_bpp = 0;
 		source.m_levels = 1;
-		// original: the high byte of the flags word is read from uninitialised stack (kept)
-		// match-only: 32-bit load + and 0xff00 followed by 16-bit bitfield updates matches the original's mixed width
-		unsigned short f = (unsigned short) (*(unsigned int*) &source.m_unk0x0e & 0xff00);
-		f |= 0x0100;
-		source.m_unk0x0e = f;
-		sTextureSourceFlags* flags = (sTextureSourceFlags*) &source.m_unk0x0e;
-		flags->m_unk9 = 0;
-		flags->m_unk10 = 1;
+		source.m_unk0x0e = 0x0500;
 		source.m_kind = -1;
 		m_unk0x22cd8 = ((cRenderer*) this)->LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
@@ -937,13 +911,11 @@ int cDisplay::Init()
 // FUNCTION: LEGORACERS2 0x4acd00
 void cDisplay::CheckNVidia()
 {
-	// match-only: the original frame holds three identifiers (0xc84 bytes) and fills the middle one (AGG-FRAME)
-	D3DADAPTER_IDENTIFIER8 ids[3];
+	D3DADAPTER_IDENTIFIER8 id;
 
 	m_nvidia = 0;
-	// match-only VOLATILE-LOAD-CMP: the original reads VendorId into a register before the compare (LOAD-THEN-CMP)
-	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && *(volatile DWORD*) &ids[1].VendorId == 0x10de) {
-		switch (ids[1].DeviceId) {
+	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &id) == D3D_OK && id.VendorId == 0x10de) {
+		switch (id.DeviceId) {
 		case 0x20:
 		case 0x28:
 		case 0x29:

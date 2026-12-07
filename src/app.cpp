@@ -15,6 +15,7 @@
 #include "gmglobals.h"
 #include "name.h"
 #include <string.h>
+#include <stdio.h>
 
 #include "stubs.h"
 #include "window.h"
@@ -25,7 +26,6 @@
 #include "memmanager.h"
 #include "objectfactory.h"
 #include "vizshapes.h"
-#include <stdio.h>
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 

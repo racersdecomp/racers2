@@ -146,7 +146,7 @@ int cKillSphere::UpdateObject(float p_time)
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			vizSetColour(&colour);
+			vizSetColour(colour);
 			vizAddSphere(&m_pos, m_radius);
 		}
 	}
@@ -223,7 +223,7 @@ int cKillBox::UpdateObject(float p_time)
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			vizSetColour(&colour);
+			vizSetColour(colour);
 			FUN_004e8900((int) m_verts, (int) pIndices, 8, 12);
 		}
 	}
@@ -599,8 +599,7 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
 	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
-	float radius = g_unk0x535458; // match-only: the original loads the constant as a float (fld/fstp)
-	m_model->m_radius = radius;
+	m_model->m_radius = 10000.0f;
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3;
