@@ -94,35 +94,6 @@ cWaterSheet::~cWaterSheet()
 {
 }
 
-// memops.h's MemSet with an int value: a constant value is then written into the fill code itself (0x4f71f0).
-// match-only: a per-unit twin of the shared helper (its value parameter is unsigned for the other users).
-static inline void FUN_inline_WsMemSet(void* p_dst, int p_val, int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov ecx, p_val
-		and ecx, 0xff
-		mov eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		mov ecx, edx
-		mov edi, p_dst
-		shr ecx, 2
-		jecxz fill_tail
-		rep stosd
-fill_tail:
-		mov ecx, edx
-		and ecx, 3
-		je fill_done
-		rep stosb
-fill_done:
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4f71f0
 void cWaterSheet::InitialiseObject()
 {
