@@ -158,6 +158,11 @@ sIconDesc g_unk0x543f50[25] = {
 int g_unk0x5445f4 = 25;
 
 extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.cpp
+// The height of one quarter-screen-wide square tile (aspect * 0.25), a named quantity of the original: every one of
+// its 10 uses in this file is written through it. Evidence (psv2): the old explicit form kept otherwise redundant
+// parens at 4 sites (`k - (c * 0.25f)`, `(c * 0.25f) * 0.5f`), and the macro at all 10 sites puts the whole unit at
+// 100% exact (0x463f40 99.46 -> 100; its sprite rect argument is the one site where the macro's layer is visible).
+#define CB_TILE_HEIGHT (c_unk0x5326b8 * 0.25f)
 extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
@@ -211,7 +216,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	spriteDesc.m_mode = 0;
 	spriteDesc.m_unk0x44 = 0;
 	spriteDesc.m_mat.m_texture = -1;
-	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
+	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
 	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
@@ -622,7 +627,7 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 {
 	sVec2 posA;
 	posA.m_x = 0.58f;
-	posA.m_y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
+	posA.m_y = k_unk0x532758 - CB_TILE_HEIGHT * 0.5f;
 	sVec2 posB = posA;
 	if (m_unk0x274c > p_time) {
 		m_unk0x274c = m_unk0x274c - p_time;
@@ -637,14 +642,14 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 			posB.m_x = posB.m_x - (1.0f - slide) * 0.245f;
 			break;
 		case 4: {
-			float gap = c_unk0x5326b8 * 0.25f;
+			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = step * slide + posA.m_y;
 			posB.m_y = posB.m_y - (1.0f - slide) * step;
 			break;
 		}
 		case 3: {
-			float gap = c_unk0x5326b8 * 0.25f;
+			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = posA.m_y - step * slide;
 			posB.m_y = (1.0f - slide) * step + posB.m_y;
@@ -687,7 +692,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	uv1.m_y = 0.0f;
 	pos = p_sprite->m_desc.m_rect[0];
 	size.m_x = 0.25f;
-	size.m_y = c_unk0x5326b8 * 0.25f;
+	size.m_y = CB_TILE_HEIGHT;
 	float d;
 	if (pos.m_x < k_unk0x532760) {
 		d = k_unk0x532760 - pos.m_x;
@@ -709,22 +714,22 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	}
 	if (pos.m_y < 0.338f) {
 		d = 0.338f - pos.m_y;
-		if (d > c_unk0x5326b8 * 0.25f) {
+		if (d > CB_TILE_HEIGHT) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_y = 1.0f - (1.0f / (c_unk0x5326b8 * 0.25f)) * d;
+		uv0.m_y = 1.0f - (1.0f / CB_TILE_HEIGHT) * d;
 		size.m_y = size.m_y * uv0.m_y;
 		pos.m_y = pos.m_y + d;
 	} else {
-		float limit = k_unk0x53274c - (c_unk0x5326b8 * 0.25f);
+		float limit = k_unk0x53274c - CB_TILE_HEIGHT;
 		if (pos.m_y > limit) {
 			d = pos.m_y - limit;
-			if (d > c_unk0x5326b8 * 0.25f) {
+			if (d > CB_TILE_HEIGHT) {
 				p_sprite->SetVisibility(0);
 				return;
 			}
-			uv1.m_y = (1.0f / (c_unk0x5326b8 * 0.25f)) * d;
+			uv1.m_y = (1.0f / CB_TILE_HEIGHT) * d;
 			size.m_y = (1.0f - uv1.m_y) * size.m_y;
 		}
 	}
