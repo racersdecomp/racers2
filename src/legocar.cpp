@@ -702,7 +702,12 @@ int cLegoCar::UpdateObject(float p_time)
 		} while (n != 0);
 	}
 	void* sub = FUN_inline_At<void*>(m_unk0x1bc, 0x11c);
-	if (sub == 0 || FUN_inline_At<int>(sub, 0x46530) == 1) {
+	if (sub != 0) {
+		if (FUN_inline_At<int>(sub, 0x46530) == 1) {
+			ProcessSounds();
+		}
+	}
+	else {
 		ProcessSounds();
 	}
 	if (m_unk0x1b0 > 0.0f) {

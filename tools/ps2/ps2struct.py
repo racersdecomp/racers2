@@ -227,8 +227,13 @@ def analyse(ctx, src_idx, a, score, name):
         if q:
             pcn[q['ps2']] += 1
     psn = collections.Counter(t for t in s2.get('ctgt', []))
-    tm = sum(max(0, psn[k] - n) for k, n in pcn.items())
-    r['tmlist'] = ['%s x%d/%d' % (ctx.pn.get(k, '%#x' % k).split('(')[0], psn[k], n) for k, n in pcn.items() if psn[k] > n]
+    # sites already written in our source count too (0x4560f0 has both DecideWhereToGo calls; VC6 merged them anyway)
+    def src_sites(k):
+        short = ctx.pn.get(k, '').split('(')[0].split('::')[-1]
+        return len(re.findall(r'\b%s\s*\(' % re.escape(short), body)) if short and body else 0
+    have = {k: max(n, src_sites(k)) for k, n in pcn.items()}
+    tm = sum(max(0, psn[k] - have[k]) for k in pcn)
+    r['tmlist'] = ['%s x%d/%d src %d' % (ctx.pn.get(k, '%#x' % k).split('(')[0], psn[k], n, have[k]) for k, n in pcn.items() if psn[k] > have[k]]
     r.update(RT=rt, EX=ex, CD=cd, CO=co, pc=pcd, LG=lg, TM=tm)
     w = 1 + 3 * max(lg, 0) + 3 * min(tm, 2) + 2 * min(max(rt, 0), 3) + 0.5 * min(abs(cd), 6) + co + abs(pcd)   # EX is info only: MW if/else joins at the function end also branch into the epilogue
     if p['band'] == 'LOW':
