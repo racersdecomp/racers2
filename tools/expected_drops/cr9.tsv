@@ -1,0 +1,9 @@
+# address	old	mechanism	evidence of correctness
+0x419780	100.00	crack: file-local sMenuBracketDesc (ctor order device) -> header sMenuSpriteDesc + m_mode = 1; residue = ctor store order (HEADER sOverlayProps ctor)	PS2 GetOverlay(const sOverlayProps&); siblings 0x41a340/0x41a5xx use the header desc; equiv EQUIVALENT
+0x41a810	100.00	crack: dead m_speed copy local removed; m_shown += / -= m_speed	natural form; equiv EQUIVALENT
+0x4846c0	100.00	crack: store through int* to raw this+0xf4 -> cMobilePhysics::m_unk0x9c (PS2 PhysicsGroup)	PS2 cMobilePhysics layout 0x9c PhysicsGroup; equiv EQUIVALENT
+0x485160	100.00	crack: raw bits 0x3fc00000 to int-typed callee -> typed wrapper call with 1.5f; residue = skidmark.h int signature (HEADER)	PS2 cEffectSkidmarks::AddSkidmark/New float life; equiv EQUIVALENT
+0x4aa8e0	100.00	crack: volatile type-id reads removed (CSE of the re-read)	volatile is match-only; equiv SKIPPED (trial noise), same reads
+0x4ab1c0	100.00	crack: volatile type-id reads removed (CSE of the re-read; PS2 eObjType bitfield = header lane)	equiv EQUIVALENT
+0x4ab220	100.00	crack: volatile type-id reads removed (CSE of the re-read)	equiv EQUIVALENT
+0x41a340	100.00	crack: dead halfWidth/half copy locals removed; SetUpArrowOverlays(&center, m_width * 0.5f, ...) -> effective 100%* (98.87 raw)	natural form; equiv EQUIVALENT
