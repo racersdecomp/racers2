@@ -509,7 +509,9 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 
 // The draw call's render-state overrides. An inline helper in the original: VC6 does not expand
 // SetRenderState inside it once it is itself expanded into VTable0x04c (0x4dd460 calls 0x4adfe0 for
-// these eight but inlines the restores below).
+// these eight but inlines the restores below): its nested share (remaining budget - its size) / the
+// candidate sites left (it, SetGeometry, DrawGroup x2, the colour helper, ...) is below SetRenderState's
+// 76 IL (INLINER-BUDGET, notes/workers/srs1.md).
 inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
 {
 	if (effects.m_noClipping) {
@@ -538,6 +540,56 @@ inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
 	}
 }
 
+// The vertex buffer's stream record (an inline accessor: 0x4dd900 expands it, 0x4dd460 calls the
+// out-of-line copy emitted right after it, from inside FUN_inline_SetGeometry).
+// FUNCTION: LEGORACERS2 0x4dd8d0
+inline void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
+{
+	p_out->m_unk0x00 = m_unk0x30[0];
+	p_out->m_unk0x04 = m_unk0x48;
+	p_out->m_unk0x08 = VTable0x2c();
+	p_out->m_unk0x0c = m_unk0x30[2];
+}
+
+// Binds a draw call's vertex stream (cached buffer and shader) and its index buffer; shared by
+// both draw virtuals (0x4dd460, 0x4dd900).
+inline void cDisplay::FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices)
+{
+	sSurfaceInfo info;
+	p_source->FUN_004dd8d0(&info);
+	if (m_unk0xc761c != info.m_unk0x00) {
+		m_unk0xc761c = info.m_unk0x00;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
+		if (m_unk0xc7620 != info.m_unk0x0c) {
+			m_unk0xc7620 = info.m_unk0x0c;
+			m_device->SetVertexShader(info.m_unk0x0c);
+		}
+	}
+	IDirect3DDevice8* device = m_device;
+	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), info.m_unk0x04);
+}
+
+// Draws a draw call's indexed primitives with the bound stream and indices (VTable0x04c's two
+// identical draws; 0x4dd900 writes its own and keeps the result).
+inline HRESULT cDisplay::FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices)
+{
+	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+}
+
+// A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
+// PS2 SetMaterialColourOverride(cRGBA)).
+static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
+{
+	sMaterialColourValue emissive = p_material->m_emissive;
+	sColour4 colour;
+	colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
+	colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
+	colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
+	float alpha = p_material->m_unk0x44;
+	colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
+	return colour;
+}
+
 // FUNCTION: LEGORACERS2 0x4dd460
 void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
@@ -547,20 +599,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
 	FUN_004dcf30((sTextureRef*) p_call);
-	{
-		sSurfaceInfo info;
-		source->FUN_004dd8d0(&info);
-		if (m_unk0xc761c != info.m_unk0x00) {
-			m_unk0xc761c = info.m_unk0x00;
-			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
-			if (m_unk0xc7620 != info.m_unk0x0c) {
-				m_unk0xc7620 = info.m_unk0x0c;
-				m_device->SetVertexShader(info.m_unk0x0c);
-			}
-		}
-		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
-	}
+	FUN_inline_SetGeometry(source, indices);
 	if (!p_call->m_effects.m_noPolygons) {
 		unsigned int mask = p_call->m_tex.m_mask;
 		if (mask & 8) {
@@ -572,7 +611,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			int count = material->m_numPasses;
 			do {
 				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
-					m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+					FUN_inline_DrawGroup(p_call, indices);
 				}
 				pass++;
 			} while (--count);
@@ -581,18 +620,11 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	if (p_call->m_effects.m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
-		sMaterialColourValue emissive = material->m_emissive;
-		sColour4 colour;
-		colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
-		colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
-		colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
-		float alpha = material->m_unk0x44;
-		colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
-		VTable0x0c0(colour);
+		VTable0x0c0(FUN_inline_EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
 		FUN_004e1e60(-1);
-		m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+		FUN_inline_DrawGroup(p_call, indices);
 		VTable0x0c4();
 		VTable0x0d0();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);
@@ -621,15 +653,6 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	SetRenderState(D3DRS_CLIPPING, 1);
 }
 
-// FUNCTION: LEGORACERS2 0x4dd8d0
-void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
-{
-	p_out->m_unk0x00 = m_unk0x30[0];
-	p_out->m_unk0x04 = m_unk0x48;
-	p_out->m_unk0x08 = VTable0x2c();
-	p_out->m_unk0x0c = m_unk0x30[2];
-}
-
 static inline unsigned short FUN_inline_PrimCount(const sDrawCall* p_call)
 {
 	return p_call->m_unk0x00;
@@ -645,28 +668,7 @@ void cDisplay::FUN_004dd900(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	// One 16-byte stream record (the original's frame has four slots for it; separate locals
-	// share the dead p_call slot instead, F8).
-	struct {
-		int buffer;
-		int base;
-		int stride;
-		int shader;
-	} s;
-	s.buffer = source->m_unk0x30[0];
-	s.base = source->m_unk0x48;
-	s.stride = source->VTable0x2c();
-	s.shader = source->m_unk0x30[2];
-	if (m_unk0xc761c != s.buffer) {
-		m_unk0xc761c = s.buffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) s.buffer, s.stride);
-		if (m_unk0xc7620 != s.shader) {
-			m_unk0xc7620 = s.shader;
-			m_device->SetVertexShader(s.shader);
-		}
-	}
-	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), s.base);
+	FUN_inline_SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c];
 	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(p_call), 0, FUN_inline_PrimCount(p_call));
 }
