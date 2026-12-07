@@ -1,0 +1,22 @@
+# hl1 (2026-12-06): HEADER LANE - PS2-true header origins applied, file-local twins deleted. address	old	mechanism	evidence
+0x44c4f0	100.00	typed FUN_0047a780(float, const Vector&, const Vector&, const cBGRA&): float push flips the Next01 imul operand tie (98.26)	PS2 AddSkidmark sibling signature; corkscrew 0x485160 90.77->100 with it
+0x46aab0	100.00	clouds CloudRandMax twin -> cRandomWrapper::GetNonCriticalRandFloat().GetScaledRand(): imul operand-order tie (96.09)	PS2 cRandqfloat::GetScaledRand(float) + cRandomWrapper::GetNonCriticalRandFloat() inlines
+0x4e83e0	100.00	memops.h MemSet value parameter int (folds a constant fill): visualise's static identity wants the unsigned form (75.27)	font 0x4c3540 72->77.5 and watersheet twin removed with int; visualise-only unsigned copy would be a twin
+0x4e85a0	100.00	same MemSet int (75.27)	as above
+0x4e8900	100.00	same MemSet int (97.78)	as above
+0x4e8a80	100.00	same MemSet int (80.31)	as above
+0x4e8d60	100.00	same MemSet int (97.21)	as above
+0x4525b0	100.00	Vector::GetLengthSquared (one unparenthesised inline) replaces the Xyz/Xzy/Zyx order twins (100 effective)	PS2 Vector::GetLengthSquared() const
+0x454eb0	100.00	same GetLengthSquared (100 effective)	as above
+0x4d3590	100.00	same GetLengthSquared (100 effective)	as above
+0x4fce60	100.00	maths.h SineLookup / FUN_inline_AbsBits replace lightning's twins (100 effective)	14 identical abs copies, 7 open sine blocks in the tree
+0x4e2850	99.81	G10 count shift from maths.h/display.h (95.19); unit-local e +3 +4 +12 +14 -17 +18 restore it, no natural declaration known	fb3 g10budget --plan
+0x4360d0	91.25	G10 count shift (90.18)	fb3 g10budget (device-tuned row)
+0x43b980	95.59	goldenbrick RandScaled twin -> GetScaledRand member (93.19)	PS2 inlines
+0x4718d0	94.12	fxclients FxRand twin -> GetScaledRand member (91.93)	PS2 inlines
+0x456a00	99.999	GetLengthSquared (97.9)	PS2 Vector::GetLengthSquared
+0x46dcd0	98.43	GetLengthSquared (95.89)	as above
+0x4821d0	98.41	GetLengthSquared (94.44)	as above
+0x4310a0	94.23	GetLengthSquared (94.12)	as above
+0x442730	92.77	GetLengthSquared (92.57)	as above
+0x443cd0	94.50	GetLengthSquared (94.24)	as above
