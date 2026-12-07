@@ -172,20 +172,13 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	c.FUN_inline_Cross(b, a);
 	float len = (float) sqrt(c.FUN_00431ef0(c));
 	if (len != 0.0f) {
-		float k;
-		Vector* pc = &c; // match-only: FP-A1 through a pointer so the component writes do not renumber c for the Cross below (FX-N1; as 0x45ec40)
-		pc->m_x *= (k = -1.0f / len);
-		pc->m_y *= k;
-		pc->m_z *= k;
+		c *= -1.0f / len;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
 		float nlen = n.FUN_inline_LengthSq();
 		nlen = (float) sqrt(nlen);
 		if (nlen != 0.0f) {
-			Vector* pn = &n; // match-only: same pointer form as c above (FP-A1; x87k1)
-			pn->m_x *= (nlen = 1.0f / nlen);
-			pn->m_y *= nlen;
-			pn->m_z *= nlen;
+			n /= nlen;
 			m_unk0x2b8 = n;
 		}
 	}
