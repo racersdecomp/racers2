@@ -33,7 +33,7 @@ typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } 
 #define MAXW 16
 typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; } WR;
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
-                 int lhit; int thit; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
+                 int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -121,6 +121,8 @@ int main(int argc, char** argv) {
             }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
             else if (t[0] == 'T' && t[1] >= '0' && t[1] <= '9') b->thit = atoi(t + 1);
+            else if (!strcmp(t, "Kblk")) b->kblk = 1;      /* gpush1: every hit, walk the block list of fn=[esp+0x10] */
+            else if (!strcmp(t, "Ksr")) b->ksr = 1;        /* gpush1: every hit, save/restore arrays at esp+0x20 / esp+0x44 */
             else if (t[0] == 'G' && strchr(t, ':') && b->nm < MAXW) {   /* G<hit>:<x> = merge copy record x (mw -2) */
                 b->mhit[b->nm] = atoi(t + 1); b->mx[b->nm] = atoi(strchr(t, ':') + 1); b->mw[b->nm] = -2; b->nm++;
             }
@@ -225,6 +227,36 @@ int main(int argc, char** argv) {
                         if (pv && wi + 1 < nrec) wr32(recs[wi + 1] + 0xc, recs[x]);
                         wr32(recs[wi], recs[x]);
                         printf("MOVE %d after %d prev=%d\n", x, wi, pv);
+                    }
+                    if (b->kblk) {   /* gpush1: BLK addr idx mask2c m38 m3c first1c last20 | preds | succs */
+                        DWORD bl = rd(rd(rd(c.Esp + 0x10) + 8)); int nb = 0;
+                        while (bl && nb < 2000) {
+                            DWORD e; int ne;
+                            printf("BLK %lx %d %lx %lx %lx %lx %lx |", bl, (int) (short) (rd(bl + 0x6c) & 0xffff), rd(bl + 0x2c), rd(bl + 0x38), rd(bl + 0x3c), rd(bl + 0x1c), rd(bl + 0x20));
+                            for (e = rd(bl + 8), ne = 0; e && ne < 200; e = rd(e + 4), ne++) printf(" %lx", rd(e + 8));
+                            printf(" |");
+                            for (e = rd(bl + 0xc), ne = 0; e && ne < 200; e = rd(e), ne++) printf(" %lx", rd(e + 0xc));
+                            {   /* source lines of the block's instructions: first .. last record, line = [rec+0x10] & 0xffff */
+                                DWORD ip = rd(bl + 0x1c), last = rd(bl + 0x20); int lo = 0, hi = 0, ni = 0;
+                                while (ip && ni < 2000) {
+                                    int ln = (int) (rd(ip + 0x10) & 0xffff);
+                                    if (ln && ln < 60000) { if (!lo || ln < lo) lo = ln; if (ln > hi) hi = ln; }
+                                    if (ip == last) break;
+                                    ip = rd(ip); ni++;
+                                }
+                                printf(" | x68=%lx L%d-%d\n", rd(bl + 0x68), lo, hi);
+                            }
+                            bl = rd(bl); nb++;
+                        }
+                    }
+                    if (b->ksr) {    /* gpush1: SR kind reg (edge block) ... */
+                        int r2, kd;
+                        for (kd = 0; kd < 2; kd++) for (r2 = 4; r2 <= 8; r2++) {
+                            DWORD q = rd(c.Esp + (kd ? 0x44 : 0x20) + 4 * r2); int nn = 0;
+                            printf("SR %s %d", kd ? "restore" : "save", r2);
+                            while (q && nn < 50) { printf(" (%lx %lx)", rd(q), rd(q + 4)); q = rd(q + 8); nn++; }
+                            printf("\n");
+                        }
                     }
                     if (b->lhit == b->hits) {   /* list dump AFTER the moves/drops (so a list of a moved list can be taken) */
                         walk(c.Ecx);
