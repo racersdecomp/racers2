@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x530b84
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "racestart.h"
 #include "maths.h"
@@ -215,7 +210,7 @@ void cBonusVortex::InitialiseObject()
 
 	for (i = 4; i >= 0; i--) {
 		cRandom* rnd = GetRandomWrapper();
-		m_whisp[i] = VortexRand(rnd, c_pi + c_pi);
+		m_whisp[i] = VortexRand(rnd, g_pi + g_pi);
 	}
 
 	SwitchVisOnOff(active);
@@ -379,7 +374,7 @@ void cBonusVortex::Render()
 				float aW = m_whisp[i];
 				float aY = m_angleC;
 				float lift = r2 * 0.2f;
-				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
+				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
 				Vector* p = CirclePoints[i * 7];
 				for (n = 0; n < 7; n++) {
 					p->m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;

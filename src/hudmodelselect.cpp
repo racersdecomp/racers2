@@ -1,8 +1,3 @@
-// This unit's pi (0x530630, the first thing in its .rdata); match-only naming so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x530630
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"

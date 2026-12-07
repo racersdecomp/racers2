@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x534540
-static const float c_unk0x534540 = 3.1415927f;
-#define LR2_UNIT_PI c_unk0x534540
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -694,7 +689,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 
 	GetMapDotPosition((sVec2*) screen, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - c_unk0x534540 * 0.5f);
+	m_unk0x110->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
 	m_unk0x110->SetPosition((sVec2*) screen);
 	m_unk0x110->SetVisibility(1);
 

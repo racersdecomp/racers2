@@ -3,11 +3,6 @@
 // (compiler-generated, not annotated), reading this unit's pi 0x536bd0 and writing its 2 pi copy 0x67dd14. Its one
 // string ("Load Temp Buffer ...", 0x54aed4) is followed in .data by layermanager.cpp's g_unk0x54af24.
 
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536bd0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "layermanager.h"
 

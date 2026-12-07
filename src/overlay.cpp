@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535c94
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "overlay.h"
 extern char g_unk0x553888[];
@@ -489,7 +484,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 	}
 
 	if ((m_desc.m_flags & 0x20) && p_speed != 0.0f) {
-		m_desc.m_speed = c_pi * 2.0f / p_speed;
+		m_desc.m_speed = g_pi * 2.0f / p_speed;
 	}
 
 	cSpecialCharManager* glyphs = g_unk0x679b74;
@@ -837,7 +832,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 	quad.m_clip[0] = m_desc.m_clip[0];
 	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
-		float v = (float) sin(c_pi * m_time * 3.0f) * 95.0f + 160.0f;
+		float v = (float) sin(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
 		((unsigned char*) &color)[3] = (unsigned char) FUN_inline_FloatToInt(v);
 	}
 

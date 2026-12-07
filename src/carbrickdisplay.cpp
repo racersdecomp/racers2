@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532990
-static const float c_carBrickPi = 3.1415927f;
-#define LR2_UNIT_PI c_carBrickPi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "carbrickdisplay.h"

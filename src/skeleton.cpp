@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5364f4
-static const float g_skeletonPi = 3.1415927f;
-#define LR2_UNIT_PI g_skeletonPi
-
 #include "speedconv.h"
 #include "skeleton.h"
 #include "unk5370a4.h"
@@ -306,7 +301,7 @@ void cSkeleton::HeadOverride(int p_enable)
 // FUNCTION: LEGORACERS2 0x4c2770
 void cSkeleton::FUN_004c2770(float p_angle)
 {
-	m_unk0x1b8 = (float) cos((g_skeletonPi * p_angle) * 0.0055555557f);
+	m_unk0x1b8 = (float) cos((g_pi * p_angle) * 0.0055555557f);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2790

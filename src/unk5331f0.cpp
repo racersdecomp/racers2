@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5331e4
-static const float g_unk0x5331e4 = 3.1415927f;
-#define LR2_UNIT_PI g_unk0x5331e4
-
 #include "speedconv.h"
 #include "unk5331f0.h"
 
@@ -179,7 +174,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 {
 	if (m_active != 0) {
 		m_time = p_dt + m_time;
-		float phase = FUN_inline_AbsBits((float) sin(m_time * g_unk0x5331e4 * 0.25f) * 0.05f) + m_phase;
+		float phase = FUN_inline_AbsBits((float) sin(m_time * g_pi * 0.25f) * 0.05f) + m_phase;
 		m_phase = phase;
 		if (phase < 0.0f) {
 			m_phase = phase + 1.0f;

@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533ba0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "slizerdisk.h"
@@ -297,14 +292,14 @@ struct sSlizerAngles {
 		m_f[10] = 0.0f;
 		m_f[11] = 0.0f;
 		m_f[12] = 0.0f;
-		m_f[0] = c_pi * -0.5f;
+		m_f[0] = g_pi * -0.5f;
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
-		m_f[1] = c_pi * 0.5f;
-		m_f[4] = c_pi * -0.25f;
-		m_f[5] = g_unk0x52f49c * c_pi;
-		m_f[7] = -c_pi;
-		m_f[8] = (c_pi * 3.0f) * g_k0x52f7a4;
+		m_f[1] = g_pi * 0.5f;
+		m_f[4] = g_pi * -0.25f;
+		m_f[5] = g_unk0x52f49c * g_pi;
+		m_f[7] = -g_pi;
+		m_f[8] = (g_pi * 3.0f) * g_k0x52f7a4;
 		m_f[9] = m_f[8];
 	}
 	float m_f[15];
@@ -317,7 +312,7 @@ sSlizerAngles g_unk0x57669c;
 float cWeaponSlizer::GetLaunchRotation()
 {
 	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
-		return -c_pi;
+		return -g_pi;
 	}
 	return 0.0f;
 }
@@ -392,7 +387,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (m_unk0x19cf > g_unk0x533bb0) {
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
 		}
-		m_unk0x198f = (g_unk0x576218 * c_pi * m_unk0x19cf) * 2.0f;
+		m_unk0x198f = (g_unk0x576218 * g_pi * m_unk0x19cf) * 2.0f;
 		Vector* dir = &m_unk0x1b0;
 		m_unk0x1b0.m_x = (m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time * 1e+01f + m_unk0x1b0.m_x;
 		m_unk0x1b0.m_y = (m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time * 1e+01f + m_unk0x1b0.m_y;
@@ -684,7 +679,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
 			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
 			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
-			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (c_pi + c_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
 		}
 	}
 	sSlizerTrail* t = m_unk0x2a4;
