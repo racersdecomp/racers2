@@ -3,3 +3,5 @@
 0x53a9f4 c_dfDIMouse: dinput library data, same bytes from the import library
 0x53abfc c_dfDIKeyboard: dinput library data, same bytes from the import library
 0x543734 character table: the original has a further 8-byte {empty name, -1} fragment after the 62 entries; nothing indexes it
+0x54c120 mask: libogg bitwise.c table, 33 entries as in the library source; the bytes after it are the next object
+0x54e504 FROMdB2_LOOKUP: libvorbis lookup_data.h table, FROMdB2_LOOKUP_SZ entries as in the library source; the bytes after it are the next object
