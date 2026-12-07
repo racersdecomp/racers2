@@ -10,8 +10,8 @@ an unseen tag is registered and launches (supervisor / handback auto-tags); a ta
 with the SAME prompt file content (qqueue restarts), otherwise it is refused unless --reuse.
 
 The database is notes/headless/tags.db (SQLite, local to this machine; notes/headless/ is not in the notes repo).
-"Used on disk" = notes/headless/TAG.json, notes/workers/TAG.md, a worktree dir <WT_ROOT>/TAG, or an archived
-~/lr2-transcripts-archive/headless/TAG.json.
+"Used on disk" = notes/headless/TAG.json, notes/workers/TAG.md or an archived ~/lr2-transcripts-archive/headless/TAG.json.
+A worktree dir <WT_ROOT>/TAG alone does not block a launch (qprep prepares it first) but newtag still skips such names.
 """
 import argparse, hashlib, os, re, sqlite3, sys
 from datetime import datetime
@@ -38,13 +38,15 @@ def split(tag):
     return (m.group(1), int(m.group(2))) if m else (tag, None)
 
 
-def disk_tags():
+def disk_tags(worktrees=True):
+    """Tags with a trace on disk. Worktree dirs count for allocation (newtag never hands out a name whose worktree
+    exists) but not for refusing a launch: qprep.py creates the worktree BEFORE the launch (rga2a, 2026-12-07)."""
     seen = set()
     for d, ext in ((os.path.join(NOTES, "headless"), ".json"), (os.path.join(NOTES, "workers"), ".md"),
                    (ARCHIVE, ".json")):
         if os.path.isdir(d):
             seen.update(f[:-len(ext)] for f in os.listdir(d) if f.endswith(ext) and not f.startswith("_"))
-    if os.path.isdir(lr2paths.WT_ROOT):
+    if worktrees and os.path.isdir(lr2paths.WT_ROOT):
         seen.update(f for f in os.listdir(lr2paths.WT_ROOT) if not f.startswith(("_", ".")))
     seen.discard("tags")
     return seen
@@ -60,7 +62,7 @@ def connect():
 
 def seed(db):
     known = {r[0] for r in db.execute("SELECT tag FROM tags")}
-    new = [(t, *split(t)) for t in disk_tags() - known]
+    new = [(t, *split(t)) for t in disk_tags(worktrees=False) - known]
     if new:
         db.executemany("INSERT OR IGNORE INTO tags(tag, prefix, n, state) VALUES (?, ?, ?, 'legacy')", new)
 
