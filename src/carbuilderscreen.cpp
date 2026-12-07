@@ -471,13 +471,13 @@ void cCarBuilderManager::LoadPreBuiltCars()
 			m_countA++;
 		}
 	}
-	int* entry = (int*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
+	sBrickCreationWrapper* entry = &gpGameData->m_garageCars[m_player * 8];
 	for (int j = 0; j < 8; j++) {
-		if (*entry) {
+		if (entry->m_count) {
 			m_list[n++] = entry;
 			m_countB++;
 		}
-		entry += 0xbd;
+		entry++;
 	}
 }
 
@@ -500,7 +500,7 @@ void cCarBuilderManager::DestroyPreBuiltCars()
 // FUNCTION: LEGORACERS2 0x467f80
 void cCarBuilderManager::FUN_00467f80(int p_slot)
 {
-	sBrickCreationWrapper* dst = (sBrickCreationWrapper*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
+	sBrickCreationWrapper* dst = &gpGameData->m_garageCars[m_player * 8];
 	if (p_slot == -1) {
 		int i = 0;
 		while (1) {
@@ -770,7 +770,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				sound = 0;
 				if (sel.m_id == 0) {
 					int n;
-					sBrickCreationWrapper* save = (sBrickCreationWrapper*) ((char*) gpGameData + m_player * 0x17a0 + 0x94c);
+					sBrickCreationWrapper* save = &gpGameData->m_garageCars[m_player * 8];
 					for (n = 0; n < 8; n++, save++) {
 						if (save->m_count == 0) {
 							break;
@@ -793,7 +793,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sHudModel*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 				m_state = 3;
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
@@ -902,7 +902,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_unk0x24->SetNewCar((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &CarDisplayCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else if (bList) {
-				m_unk0x24->SetNewCar((sHudModel*) ((char*) gpGameData + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sHudModel*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {
@@ -1092,7 +1092,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 
 			int n = last - first + 1;
 			for (first = 0; first < 8; first++, n++) {
-				sBrickCreationWrapper* save = (sBrickCreationWrapper*) (world * 0x17a0 + (int) gpGameData + first * 0x2f4 + 0x94c);
+				sBrickCreationWrapper* save = &gpGameData->m_garageCars[world * 8 + first];
 				MakePreBuiltCarMenuItem(n, first + 0x25, save, desc);
 				m_menuB.AddItem((sItemDesc*) &desc, mask);
 				MakeGarageCarMenuItem(first, save, desc);
