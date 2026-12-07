@@ -8,3 +8,4 @@
 0x4525b0	100.00	device crack skelmobile.cpp: removed both FP-A1 pointer scale devices (pc/pn) -> c *= -1.0f / len; n /= nlen; (now 99.37)	author model: standard Vector operator*=/operator/=; equiv EQUIVALENT; fporder 0 diffs
 0x45ec40	100.00	device crack materialfx.cpp: removed FP-A1 pointer scale device (pv) -> v *= 1.0f / len; (now 98.63)	author model: standard Vector operator*=; equiv EQUIVALENT; fporder 0 diffs
 0x45ee90	100.00*	device crack materialfx.cpp: removed nested FCAST(FCAST(...)) DOUBLE-PAREN on g_unk0x570c34 -> plain twoPi / (float)(int)(g_unk0x579140 * 8) + g_unk0x570c34 matching lines 569-570 (now 98.48)	author model: identical expression to lines 569-570; equiv EQUIVALENT; fporder 0 diffs
+0x46da20	100.00	device crack worldsnow.cpp: removed match-only sSnowClip wrapper struct -> sVec2 m_clip[2] directly matching PS2 sOverlayProps::ClipWindow (now 67.81)	PS2 DWARF sOverlayProps::ClipWindow is sPoint[2]; equiv EQUIVALENT; fporder 0 diffs
