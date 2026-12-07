@@ -775,6 +775,14 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 	}
 }
 
+// PS2 cMenuBoxManager::cMenuBoxManager() (Menu Box.cpp, out of line). Its code is identical to String24's clearing
+// constructor, so the linker folded the two (gameflow.cpp's `new cMenuBoxManager` calls 0x4a2170).
+// FUNCTION: LEGORACERS2 0x4a2170 FOLDED
+cMenuBoxManager::cMenuBoxManager()
+{
+	memset(m_boxes, 0, sizeof(m_boxes));
+}
+
 // FUNCTION: LEGORACERS2 0x419410
 void cMenuBoxManager::Initialise()
 {

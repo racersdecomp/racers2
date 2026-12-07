@@ -192,9 +192,7 @@ void cSecondaryManager::InitialiseObject()
 	m_unk0x80 = new cGfMenuA;
 	m_unk0x80->Initialise();
 
-	// match-only: the original's `new cGfMenuB` calls a constructor folded with sName24's; a
-	// new-expression whose value is that constructor's return gives the same null-checked result.
-	m_unk0x84 = (cMenuBoxManager*) new (operator new(0x28)) String24;
+	m_unk0x84 = new cMenuBoxManager;
 	m_unk0x84->Initialise();
 
 	m_unk0x88 = new cCircularThing;
