@@ -4,6 +4,7 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
+#include "tgaflags.h"
 #include "rendergroupcache.h"
 #include "renderstate.h"
 #include "visualise.h"
@@ -384,13 +385,31 @@ struct sRect {
 // m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use cTGABitmap.
 // SIZE 0x14
 struct sTextureSource {
+	// Inline, the same defaults as image.h's cTGABitmap (0x4ac130 builds one on the stack).
+	sTextureSource()
+	{
+		m_palette = 0;
+		m_data = 0;
+		m_width = 0;
+		m_height = 0;
+		m_bpp = 0;
+		m_levels = 1;
+		m_flags.m_unk0 = 0x100;
+		m_flags.m_bit9 = 0;
+		m_flags.m_bit10 = 1;
+		m_kind = -1;
+	}
+
 	void* m_palette;            // 0x00 256 x 4 bytes (b, g, r, a) for m_kind 2
 	void* m_data;               // 0x04 pixels
 	short m_width;              // 0x08
 	short m_height;             // 0x0a
 	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
 	unsigned char m_levels;     // 0x0d mip level count
-	unsigned short m_unk0x0e;   // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
+	union {
+		sTgaImageFlags m_flags; // 0x0e
+		unsigned short m_unk0x0e; // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
+	};
 	int m_kind;                 // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes, 2 palettised
 };
 

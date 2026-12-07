@@ -1098,13 +1098,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
 			float len;
-			if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
@@ -1135,13 +1135,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			}
 		}
 		float len;
-		if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;
@@ -1721,20 +1721,12 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[2].m_x = left;
 	}
 	else {
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float sn = g_sineTable[angle];
+		float sn = SineLookup(angle);
 		angle += 0x40;
 		if (angle > 0xff) {
 			angle -= 0x100;
 		}
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float cs = g_sineTable[angle];
+		float cs = SineLookup(angle);
 		float a = cs * halfW;
 		float b = sn * halfW;
 		float c = cs * halfH;

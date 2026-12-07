@@ -59,17 +59,6 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// The shared sine table (maths.cpp, 0x578cc0; guard 0x5790c0), built on first use.
-inline float* FUN_inline_SineTable()
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable;
-}
-
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
@@ -180,16 +169,6 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// A value in [0, p_max) from the generator's second float stream (PS2 cRandqfloat::GetScaledRand, written as a free
-// helper on the generator like clouds.cpp FUN_inline_CloudRandMax): the generator is a kept inline parameter (its
-// argument, the call, is evaluated before p_max), so the stream pointer &p_rnd->m_float1 is forward-substituted and
-// the original's [eax+0x24] / [eax+0x14] addressing appears (a direct GetRandomWrapper()->m_float1 inline gets its own
-// register: `add eax,0x14`). IMUL-OPERAND-ORDER: the seed is loaded first.
-static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::UpdateObject(float p_time)
 {
@@ -225,7 +204,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = GetRandomWrapper();
 				float twoPi = c_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = FUN_inline_RandScaled(c_pi * 2.0f, GetRandomWrapper());
+				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				Vector offset;
@@ -358,7 +337,7 @@ void cGoldenBrick::RenderDirectly(int p_a)
 			if (age > 0) {
 				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
 				int index = (age >> 16) & 0xff;
-				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(FUN_inline_SineTable()[index] * 255.0f));
+				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
 				FUN_inline_EffectView()->VTable0x148(*p);

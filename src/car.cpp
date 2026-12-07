@@ -257,14 +257,6 @@ int cCar::UpdateObject(float p_time)
 	return changed;
 }
 
-// Absolute value through an integer copy of the bits (model.h FUN_inline_Abs masks in place instead): the
-// argument is stored to its slot, then masked in a second register.
-static inline float FUN_inline_AbsBits(float p_value)
-{
-	int bits = *(int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4c7fd0
 float cCar::GetEngineTorque(float p_a, float p_b)
 {

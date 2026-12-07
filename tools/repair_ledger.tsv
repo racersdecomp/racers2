@@ -234,3 +234,14 @@
 0x4efee0	cSound3D::Update	100.00	99.05%	w/cr11@b92bf070 2026-12-06	block scope removed	cr11 crack sound3d.cpp:319
 0x4fb6e0	scPartitionerInfo::CalculateBoundingSquare	100.00	77.78%	w/cr11@b92bf070 2026-12-06	invented radius accessor removed	cr11 crack broadphaseitem.cpp:72
 0x507a80	scList32::FUN_00507a80	100.00	64.39%	w/cr11@b92bf070 2026-12-06	duplicate first-entry cursor removed	cr11 crack sclist32.cpp:198
+0x434ed0	cOverlayTextureManager::LoadCharacterFaceTextures	100.00	98.54%	w/hl1@9e835e6d 2026-12-06	G10 count shift from the header batch (98.54)	fb3 g10budget; was a gain on the older base
+0x446790	cLegoMechRacer::SetupFootsteps	100.00	effective match only (100%*, no longer exact)	w/hl1@9e835e6d 2026-12-06	G10 count shift (100 effective)	fb3 g10budget
+0x44c4f0	cLegoTyreMarks::AddIceCracks	100.00	98.26%	w/hl1@9e835e6d 2026-12-06	typed FUN_0047a780(float, const Vector&, const Vector&, const cBGRA&): float push flips the Next01 imul operand tie (98.26)	PS2 AddSkidmark sibling signature; corkscrew 0x485160 90.77->100 with it
+0x454eb0	cBonusAIObject::UpdateObject	100.00	effective match only (100%*, no longer exact)	w/hl1@9e835e6d 2026-12-06	Vector::GetLengthSquared (one unparenthesised inline) replaces the Xyz/Xzy/Zyx order twins (100 effective)	PS2 Vector::GetLengthSquared() const
+0x456a00	cCarAIObject::DecideWhereToGo	100.00	97.90%	w/hl1@9e835e6d 2026-12-06	GetLengthSquared (97.90)	as above
+0x4d3590	cOcclusionDeterminer::SetupGridInformation	100.00	effective match only (100%*, no longer exact)	w/hl1@9e835e6d 2026-12-06	same GetLengthSquared (100 effective)	as above
+0x4e83e0	$CRT_CPP_Initializer(1692)	100.00	75.27%	w/hl1@9e835e6d 2026-12-06	memops.h MemSet value parameter int: visualise wants the unsigned form (75.27)	font 0x4c3540 72->77.5, watersheet twin removed; visualise-only unsigned copy would be a twin
+0x4e85a0	$CRT_CPP_Initializer(1706)	100.00	75.27%	w/hl1@9e835e6d 2026-12-06	same MemSet int (75.27)	as above
+0x4e8900	FUN_004e8900	100.00	97.78%	w/hl1@9e835e6d 2026-12-06	same MemSet int (97.78)	as above
+0x4e8a80	vizAddSphere	100.00	80.31%	w/hl1@9e835e6d 2026-12-06	same MemSet int (80.31)	as above
+0x4e8d60	vizCameraInSphere	100.00	97.21%	w/hl1@9e835e6d 2026-12-06	same MemSet int (97.21)	as above
