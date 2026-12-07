@@ -31,6 +31,19 @@ Model (each piece validated against real compiles, see notes/workers/obb3.md):
           (tiepredict --plain alignment), where temps were inserted / deleted. Combos are additive.
 WANT.py:  def want(c): -> 'A' | 'B' | None    c = Compare (c.a, c.b canonical operand texts, c.first base winner,
           c.idx); None = keep the base outcome (default for every compare not mentioned). Or WANT = {canon: first}.
+  python tools/paritysolve.py UNIT --fn FN emit S1 S1+S2 ... -o SPEC.py   # fscore --variant spec (whole body swapped)
+  --fn takes a decorated-name prefix ('?Overlap@scOBox') or 0xADDR; --body 0xADDR picks the source body for sites/emit.
+
+Use (lessons, obb3):
+  * predicted compare outcomes are exact (215/216, 218/218, 213/215 on real compiles), but "kept = base outcome" is a
+    weak proxy: the base is wrong on many non-target compares, so always rank solve's candidates with fscore
+    (emit -> tools/fscore.py ADDR --variant SPEC.py). 0x505ae0: every 18/18-wanted form scored 73-89, the best real
+    steps were 1-wanted-pair edits (82.45 -> 90.17 -> 90.38).
+  * census without a WANT: `sites` -> `emit` every single id -> fscore (build/scratch-obb3/census.sh pattern); 40 free
+    x87 rows -> 2 PERFECT + 3 gains from single product-paren edits (notes/workers/obb3.md).
+  * rows with 0 sites: no binary node is an operand of + - * / with an optional layer (e.g. 0x4a55f0: every product is
+    a whole RHS or its parens are required). Not offered yet (LEAD): a layer around a whole RHS / call argument, or a
+    second layer around an already parenthesised value (PAREN-KEEP: each layer counts).
 Data: build/paritysolve/<unit>-<fn>/ (base log, sites.json, per-site results). Needs `source tools/env.sh` and one
 tools/cmp.sh (flags.make).
 """
