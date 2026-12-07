@@ -166,7 +166,7 @@ int cLegoWheel::VTable0x20()
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
 
-	float f = ((compression - m_unk0x228) * m_unk0x220) + FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224;
+	float f = ((compression - m_unk0x228) * m_unk0x220) + (FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
