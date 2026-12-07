@@ -947,6 +947,267 @@ int cLegoRacer2Application::VTable0x7c()
 // LIBRARY: LEGORACERS2 0x528623
 // ?Blt@CD3DXBlt@@QAEJPAUD3DX_BLT@@0K@Z
 
+// LIBRARY: LEGORACERS2 0x51b2b9
+// _pow
+
+// LIBRARY: LEGORACERS2 0x51d197
+// __startOneArgErrorHandling
+
+// LIBRARY: LEGORACERS2 0x51d1f5
+// __load_CW
+
+// LIBRARY: LEGORACERS2 0x51d20c
+// __convertTOStoQNaN
+
+// LIBRARY: LEGORACERS2 0x51d225
+// __fload_withFB
+
+// LIBRARY: LEGORACERS2 0x51d28b
+// __math_exit
+
+// LIBRARY: LEGORACERS2 0x51ed7d
+// __GetLinkerVersion
+
+// LIBRARY: LEGORACERS2 0x5208a1
+// ___old_sbh_find_block
+
+// LIBRARY: LEGORACERS2 0x5208f8
+// ___old_sbh_free_block
+
+// LIBRARY: LEGORACERS2 0x52093d
+// ___old_sbh_alloc_block
+
+// LIBRARY: LEGORACERS2 0x520dd0
+// _strchr
+
+// LIBRARY: LEGORACERS2 0x5221c8
+// __statfp
+
+// LIBRARY: LEGORACERS2 0x5221d6
+// __clrfp
+
+// LIBRARY: LEGORACERS2 0x522208
+// __set_statfp
+
+// LIBRARY: LEGORACERS2 0x5226d3
+// __lock_fhandle
+
+// LIBRARY: LEGORACERS2 0x522732
+// __unlock_fhandle
+
+// LIBRARY: LEGORACERS2 0x5227d0
+// ___doserrno
+
+// LIBRARY: LEGORACERS2 0x52283e
+// __write_lk
+
+// LIBRARY: LEGORACERS2 0x522e63
+// __ld12cvt
+
+// LIBRARY: LEGORACERS2 0x5231f0
+// _strcat
+
+// LIBRARY: LEGORACERS2 0x52333e
+// __lseek_lk
+
+// LIBRARY: LEGORACERS2 0x523477
+// __wctomb_lk
+
+// LIBRARY: LEGORACERS2 0x523fe4
+// ___initmbctable
+
+// LIBRARY: LEGORACERS2 0x524000
+// _strtol
+
+// LIBRARY: LEGORACERS2 0x52421c
+// ___crtMessageBoxA
+
+// LIBRARY: LEGORACERS2 0x52447a
+// __matherr
+
+// LIBRARY: LEGORACERS2 0x52482a
+// ___mtold12
+
+// LIBRARY: LEGORACERS2 0x524da4
+// ___multtenpow12
+
+// LIBRARY: LEGORACERS2 0x5256fe
+// ?BltTriangle2D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x525ab4
+// ?BltTriangle3D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526fa7
+// ?BltSame@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x5270d9
+// ?BltCopy@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52717b
+// ?BltNone@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x5272f0
+// ?BltPoint@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x527486
+// ?BltBox2D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52781b
+// ?BltBox3D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x527c95
+// ?BltLinear2D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x527fd6
+// ?BltLinear3D@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52b81d
+// ?Create@CD3DXCodec@@SAPAV1@PAUD3DX_BLT@@@Z
+
+// LIBRARY: LEGORACERS2 0x51d180
+// __startTwoArgErrorHandling
+
+// LIBRARY: LEGORACERS2 0x51d1e0
+// __twoToTOS
+
+// LIBRARY: LEGORACERS2 0x51d2c9
+// __check_range_exit
+
+// LIBRARY: LEGORACERS2 0x5207df
+// ___old_sbh_decommit_pages
+
+// LIBRARY: LEGORACERS2 0x520b45
+// ___old_sbh_alloc_block_from_page
+
+// LIBRARY: LEGORACERS2 0x520c69
+// ___old_sbh_resize_block
+
+// LIBRARY: LEGORACERS2 0x521097
+// __powhlp
+
+// LIBRARY: LEGORACERS2 0x522691
+// __get_osfhandle
+
+// LIBRARY: LEGORACERS2 0x522754
+// __dosmaperr
+
+// LIBRARY: LEGORACERS2 0x522d08
+// __RoundMan
+
+// LIBRARY: LEGORACERS2 0x522d94
+// __CopyMan
+
+// LIBRARY: LEGORACERS2 0x522daf
+// __FillZeroMan
+
+// LIBRARY: LEGORACERS2 0x522dbb
+// __IsZeroMan
+
+// LIBRARY: LEGORACERS2 0x522dd6
+// __ShrMan
+
+// LIBRARY: LEGORACERS2 0x5234e0
+// __87except
+
+// LIBRARY: LEGORACERS2 0x523c0c
+// __setmbcp
+
+// LIBRARY: LEGORACERS2 0x524771
+// ___add_12
+
+// LIBRARY: LEGORACERS2 0x5247cf
+// ___shl_12
+
+// LIBRARY: LEGORACERS2 0x524b84
+// ___ld12mul
+
+// LIBRARY: LEGORACERS2 0x52543b
+// ??1TF_Row@@QAE@XZ
+
+// LIBRARY: LEGORACERS2 0x525f8b
+// ?BltSame_DXTn@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52610c
+// ?BltBox2D_A8R8G8B8@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52626a
+// ?BltBox2D_X8R8G8B8@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526386
+// ?BltBox2D_R5G6B5@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x5264d6
+// ?BltBox2D_X1R5G5B5@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x5265fa
+// ?BltBox2D_A1R5G5B5@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526749
+// ?BltBox2D_A4R4G4B4@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x52689c
+// ?BltBox2D_R3G3B2@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x5269db
+// ?BltBox2D_A8@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526a76
+// ?BltBox2D_A8R3G3B2@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526bc2
+// ?BltBox2D_X4R4G4B4@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526ce3
+// ?BltBox2D_P8@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526ce9
+// ?BltBox2D_A8L8@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x526e35
+// ?BltBox2D_A4L4@CD3DXBlt@@IAEJXZ
+
+// LIBRARY: LEGORACERS2 0x528af2
+// ??0CD3DXCodec@@IAE@PAUD3DX_BLT@@IK@Z
+
+// LIBRARY: LEGORACERS2 0x52a902
+// ??0CD3DXCodecYUV@@QAE@PAUD3DX_BLT@@@Z
+
+// LIBRARY: LEGORACERS2 0x52af7e
+// ??0CD3DXCodecDXT@@QAE@PAUD3DX_BLT@@@Z
+
+// LIBRARY: LEGORACERS2 0x52e238
+// __EH_prolog
+
+// LIBRARY: LEGORACERS2 0x520789
+// ___old_sbh_release_region
+
+// LIBRARY: LEGORACERS2 0x5211c7
+// __d_inttype
+
+// LIBRARY: LEGORACERS2 0x522c69
+// __ZeroTail
+
+// LIBRARY: LEGORACERS2 0x522cb2
+// __IncMan
+
+// LIBRARY: LEGORACERS2 0x524750
+// ___addl
+
+// LIBRARY: LEGORACERS2 0x5247fd
+// ___shr_12
+
+// LIBRARY: LEGORACERS2 0x52873f
+// ??0D3DXCOLOR@@QAE@K@Z
+
+// LIBRARY: LEGORACERS2 0x522136
+// __fpclass
+
+// LIBRARY: LEGORACERS2 0x51a85d
+// __NLG_Dispatch
+
+// LIBRARY: LEGORACERS2 0x51d2b5
+// __check_overflow_exit
+
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
 // Slots 0x44 and 0x48: the shared empty function 0x479030.

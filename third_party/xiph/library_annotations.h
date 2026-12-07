@@ -807,8 +807,86 @@ extern int __pgmptr;
 // GLOBAL: LEGORACERS2 0x6ff1b8
 extern int __newmode;
 
+// GLOBAL: LEGORACERS2 0x54e600
+extern int __aexit_rtn;
+
+// GLOBAL: LEGORACERS2 0x54e604
+extern int ___app_type;
+
+// GLOBAL: LEGORACERS2 0x54e608
+extern int __NLG_Destination;
+
+// GLOBAL: LEGORACERS2 0x54e634
+extern int __cfltcvt_tab[10];
+
+// GLOBAL: LEGORACERS2 0x54e660
+extern int __indefinite;
+
+// GLOBAL: LEGORACERS2 0x54e8a0
+extern int ___decimal_point;
+
+// GLOBAL: LEGORACERS2 0x54ea18
+extern int __XcptActTab;
+
+// GLOBAL: LEGORACERS2 0x54eb68
+extern int ___old_small_block_heap;
+
+// GLOBAL: LEGORACERS2 0x550b8c
+extern int ___old_sbh_threshold;
+
+// GLOBAL: LEGORACERS2 0x550ea8
+extern int __d_max;
+
+// GLOBAL: LEGORACERS2 0x550ed8
+extern int __iob;
+
+// GLOBAL: LEGORACERS2 0x6ff054
+extern int ___fastflag;
+
+// GLOBAL: LEGORACERS2 0x6ff1b4
+extern int __adbgmsg;
+
+// GLOBAL: LEGORACERS2 0x6ff258
+extern int __cflush;
+
+// GLOBAL: LEGORACERS2 0x703a4c
+extern int ___sbh_sizeHeaderList;
+
+// GLOBAL: LEGORACERS2 0x70281c
+extern int ___ismbcodepage;
+
+// GLOBAL: LEGORACERS2 0x5514a8
+extern int ___lc_time_curr;
+
+// GLOBAL: LEGORACERS2 0x702800
+extern int ___mbcodepage;
+
+// GLOBAL: LEGORACERS2 0x702a24
+extern int ___mblcid;
+
+// GLOBAL: LEGORACERS2 0x702810
+extern int ___mbulinfo[6];
+
+// GLOBAL: LEGORACERS2 0x550eb8
+extern int __d_mzero;
+
+// GLOBAL: LEGORACERS2 0x702920
+extern int __mbctype[257];
+
+// GLOBAL: LEGORACERS2 0x54e620
+extern int __half;
+
+// GLOBAL: LEGORACERS2 0x550c50
+extern int __infinity;
+
+// GLOBAL: LEGORACERS2 0x5515b0
+extern int __pow10pos;
+
+// GLOBAL: LEGORACERS2 0x551710
+extern int __pow10neg;
+
 // GLOBAL: LEGORACERS2 0x6ff1bc
-extern int ?_pnhHeap@@3P6AHI@ZA;
+// ?_pnhHeap@@3P6AHI@ZA
 
 // GLOBAL: LEGORACERS2 0x6ff234
 extern int ___lc_handle;
