@@ -884,6 +884,43 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_call, and returns in p_out the point of the terrain below the box's centre.
+// Small helpers of FUN_004eb9d0. The original has them as inline calls too: its cut inside
+// FUN_inline_TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
+// points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
+// Appends one index to a triangle list.
+static inline void FUN_inline_AddIndex(unsigned short*& p_out, int p_index)
+{
+	*p_out++ = (unsigned short) p_index;
+}
+
+// Lowers p_min / raises p_max to p_v.
+static inline void FUN_inline_Min(float& p_min, float p_v)
+{
+	if (p_min > p_v) {
+		p_min = p_v;
+	}
+}
+
+static inline void FUN_inline_Max(float& p_max, float p_v)
+{
+	if (p_max < p_v) {
+		p_max = p_v;
+	}
+}
+
+// The height point (x, z) of a mip level.
+static inline sTerrainPoint* FUN_inline_GridPoint(sMapGrid* p_mip, int p_x, int p_z)
+{
+	return p_mip->m_data + (p_mip->m_width * p_z + p_x);
+}
+
+// Moves a point into the terrain's grid space (x and z only).
+static inline void FUN_inline_SubOffsetXZ(Vector& p_v, const Vector& p_offset)
+{
+	p_v.m_x -= p_offset.m_x;
+	p_v.m_z -= p_offset.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4eb9d0
 void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode)
 {
@@ -922,29 +959,17 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 			v = ((const Vector*) p_points)[i];
 			FUN_inline_TerrainLocal(p_terrain, v);
 
-			if (min.m_x > v.m_x) {
-				min.m_x = v.m_x;
-			}
+			FUN_inline_Min(min.m_x, v.m_x);
 
-			if (min.m_y > v.m_y) {
-				min.m_y = v.m_y;
-			}
+			FUN_inline_Min(min.m_y, v.m_y);
 
-			if (min.m_z > v.m_z) {
-				min.m_z = v.m_z;
-			}
+			FUN_inline_Min(min.m_z, v.m_z);
 
-			if (max.m_x < v.m_x) {
-				max.m_x = v.m_x;
-			}
+			FUN_inline_Max(max.m_x, v.m_x);
 
-			if (max.m_y < v.m_y) {
-				max.m_y = v.m_y;
-			}
+			FUN_inline_Max(max.m_y, v.m_y);
 
-			if (max.m_z < v.m_z) {
-				max.m_z = v.m_z;
-			}
+			FUN_inline_Max(max.m_z, v.m_z);
 		}
 	}
 
@@ -1011,10 +1036,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		centre.m_z += max.m_z;
 		centre.m_x *= 0.5f;
 		centre.m_z *= 0.5f;
-		min.m_x -= p_terrain->m_offset.m_x;
-		min.m_z -= p_terrain->m_offset.m_z;
-		max.m_x -= p_terrain->m_offset.m_x;
-		max.m_z -= p_terrain->m_offset.m_z;
+		FUN_inline_SubOffsetXZ(min, p_terrain->m_offset);
+		FUN_inline_SubOffsetXZ(max, p_terrain->m_offset);
 
 		for (int tz = z0; tz <= z1; tz++) {
 			for (int tx = x0; tx <= x1; tx++) {
@@ -1075,7 +1098,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 					int z;
 
 					for (z = cz0; z <= cz1; z++) {
-						point = mip->m_data + (mip->m_width * z + cx0);
+						point = FUN_inline_GridPoint(mip, cx0, z);
 						int t;
 
 						// original hand-written asm: one row of vertices (x, height + lift, z).
@@ -1119,19 +1142,19 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 							int b = w + a;
 							int zn = z + 1;
 
-							sTerrainPoint* next = mip->m_data + (mip->m_width * zn + cx0) + 1;
+							sTerrainPoint* next = FUN_inline_GridPoint(mip, cx0, zn) + 1;
 
 							if (cx0 < cx1) {
 								int a1 = a + 1;
 
 								for (int x = cx0; x < cx1; x++) {
 									if ((next->m_flags & 0x80) == 0) {
-										*out++ = (unsigned short) a;
-										*out++ = (unsigned short) b;
-										*out++ = (unsigned short) a1;
-										*out++ = (unsigned short) b;
-										*out++ = (unsigned short) (b + 1);
-										*out++ = (unsigned short) a1;
+										FUN_inline_AddIndex(out, a);
+										FUN_inline_AddIndex(out, b);
+										FUN_inline_AddIndex(out, a1);
+										FUN_inline_AddIndex(out, b);
+										FUN_inline_AddIndex(out, (b + 1));
+										FUN_inline_AddIndex(out, a1);
 									}
 
 									a++;
@@ -1153,27 +1176,27 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 							if (z & 1) {
 								if (cx0 < cx1) {
 									for (int x = cx0; x < cx1; x++) {
-										*out++ = (unsigned short) a;
-										*out++ = (unsigned short) b;
+										FUN_inline_AddIndex(out, a);
+										FUN_inline_AddIndex(out, b);
 										b++;
-										*out++ = (unsigned short) b;
-										*out++ = (unsigned short) a;
+										FUN_inline_AddIndex(out, b);
+										FUN_inline_AddIndex(out, a);
 										a++;
-										*out++ = (unsigned short) b;
-										*out++ = (unsigned short) a;
+										FUN_inline_AddIndex(out, b);
+										FUN_inline_AddIndex(out, a);
 									}
 								}
 							}
 							else if (cx0 < cx1) {
 								for (int x = cx0; x < cx1; x++) {
-									*out++ = (unsigned short) a;
+									FUN_inline_AddIndex(out, a);
 									a++;
-									*out++ = (unsigned short) b;
-									*out++ = (unsigned short) a;
-									*out++ = (unsigned short) b;
+									FUN_inline_AddIndex(out, b);
+									FUN_inline_AddIndex(out, a);
+									FUN_inline_AddIndex(out, b);
 									b++;
-									*out++ = (unsigned short) b;
-									*out++ = (unsigned short) a;
+									FUN_inline_AddIndex(out, b);
+									FUN_inline_AddIndex(out, a);
 								}
 							}
 						}
@@ -1205,8 +1228,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		}
 
 		tile = p_terrain->GetGridInfo(cx, cz);
-		centre.m_x -= p_terrain->m_offset.m_x;
-		centre.m_z -= p_terrain->m_offset.m_z;
+		FUN_inline_SubOffsetXZ(centre, p_terrain->m_offset);
 		lastX = tile->m_mip[0].m_width - 1;
 		lastZ = tile->m_mip[0].m_height - 1;
 		cx0 = FUN_inline_FloatToInt(((centre.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX);
@@ -1230,7 +1252,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 			cz0 = lastZ;
 		}
 
-		point = tile->m_mip[0].m_data + (tile->m_mip[0].m_width * cz0 + cx0);
+		point = FUN_inline_GridPoint(&tile->m_mip[0], cx0, cz0);
 
 		// original hand-written asm: the same vertex code for the one centre point.
 		__asm {
