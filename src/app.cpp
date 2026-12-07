@@ -1202,6 +1202,12 @@ int cLegoRacer2Application::VTable0x7c()
 // LIBRARY: LEGORACERS2 0x522136
 // __fpclass
 
+// LIBRARY: LEGORACERS2 0x51a85d
+// __NLG_Dispatch
+
+// LIBRARY: LEGORACERS2 0x51d2b5
+// __check_overflow_exit
+
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
 // Slots 0x44 and 0x48: the shared empty function 0x479030.
