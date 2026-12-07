@@ -1124,9 +1124,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 							if (cx0 < cx1) {
 								int a1 = a + 1;
-								int n = dx;
 
-								do {
+								for (int x = cx0; x < cx1; x++) {
 									if ((next->m_flags & 0x80) == 0) {
 										*out++ = (unsigned short) a;
 										*out++ = (unsigned short) b;
@@ -1140,7 +1139,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 									a1++;
 									b++;
 									next++;
-								} while (--n);
+								}
 							}
 
 							z = zn;
@@ -1154,9 +1153,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 							if (z & 1) {
 								if (cx0 < cx1) {
-									int n = dx;
-
-									do {
+									for (int x = cx0; x < cx1; x++) {
 										*out++ = (unsigned short) a;
 										*out++ = (unsigned short) b;
 										b++;
@@ -1165,13 +1162,11 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 										a++;
 										*out++ = (unsigned short) b;
 										*out++ = (unsigned short) a;
-									} while (--n);
+									}
 								}
 							}
 							else if (cx0 < cx1) {
-								int n = dx;
-
-								do {
+								for (int x = cx0; x < cx1; x++) {
 									*out++ = (unsigned short) a;
 									a++;
 									*out++ = (unsigned short) b;
@@ -1180,7 +1175,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 									b++;
 									*out++ = (unsigned short) b;
 									*out++ = (unsigned short) a;
-								} while (--n);
+								}
 							}
 						}
 					}

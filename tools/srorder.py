@@ -188,7 +188,8 @@ def loop_ivs(f, head, latch, dep, verbose=False):
                 for m in MEMSTK.finditer(i.ops):
                     if 's%x' % (num(m.group(1)) - d) == home:
                         occ.append(pos)
-        v.update(init=init[0], initva=init[1].va, lea=init[1].ops, first=min(occ) if occ else None,
+        v.update(occva=[body[q].va for q in occ], updva=body[v['upd']].va,
+                 init=init[0], initva=init[1].va, lea=init[1].ops, first=min(occ) if occ else None,
                  last=max(occ) if occ else None, nocc=len(occ))
         out.append(v)
     return dict(head=head, latch=latch, pre=len(pre), ivs=out, body=body)
@@ -209,7 +210,7 @@ def predict(ivs):
     """SR-IV-INIT-ORDER from occurrences: init = last occurrence descending, slot / update = first occurrence."""
     if any(v['first'] is None for v in ivs):
         return None
-    init = [v['_id'] for v in sorted(ivs, key=lambda v: -v['last'])]
+    init = [v['_id'] for v in sorted(ivs, key=lambda v: v['last'], reverse=True)]
     upd = [v['_id'] for v in sorted(ivs, key=lambda v: v['first'])]
     return init, upd
 
@@ -301,12 +302,22 @@ def align(LO, LR):
     return out
 
 
-def rulecheck(l):
+def rulecheck(l, prekey=None):
+    """prekey: va -> pre-schedule position (our build, --presched); else the binary (post-schedule) position."""
     ivs = l['ivs']
     if len(ivs) < 2:
         return ''
     for k, v in enumerate(sorted(ivs, key=lambda v: v['init'])):
         v.setdefault('_id', 'x%d' % k)
+    if prekey is not None:
+        ivs = [dict(v) for v in ivs]
+        for v in ivs:
+            ks = [prekey[a] for a in v['occva'] if a in prekey]
+            v['first'], v['last'] = (min(ks), max(ks)) if ks else (None, None)
+            if v['updva'] in prekey:
+                v['upd'] = prekey[v['updva']]
+            else:
+                return 'RULE-? (update not mapped to a scheduler node)'
     p = predict(ivs)
     if p is None:
         return 'RULE-? (an IV has no occurrence)'
@@ -329,6 +340,22 @@ def fmt_loop(f, l, tag):
 def load_entries():
     jp = os.path.join(fd.BUILD, 'reccmp.json')
     return {int(e['address'], 16): e for e in json.load(open(jp))['data'] if e.get('type') == 1}
+
+
+def presched_keys(addr, fr):
+    """our build: va -> (window, pre-schedule order) from c2's scheduler log (tools/schedlog.py, ~5-10 s)."""
+    import schedlog as sl
+    import schedwhy as sw
+    unit = fd.find_unit(addr)
+    if not unit:
+        return None
+    m = sl.measure(os.path.join(fd.ROOT, 'src', unit), '0x%x' % addr)
+    wins = m['wins']
+    vmap, _, _ = sw.map_nodes(wins, fr)
+    return {va: (wi, wins[wi]['nodes'][p]['order']) for va, (wi, p) in vmap.items()}
+
+
+PRESCHED = [False]
 
 
 def check(addr, ent, pe_o, d_o, pe_r, d_r, verbose=False):
@@ -354,7 +381,12 @@ def check(addr, ent, pe_o, d_o, pe_r, d_r, verbose=False):
         v, txt = verdict(lo, lr)
         if v is None:
             continue
-        res.append((k, v, txt, lo, lr, 'ours %s, orig %s' % (rulecheck(lr), rulecheck(lo))))
+        rc = 'ours %s, orig %s' % (rulecheck(lr), rulecheck(lo))
+        if PRESCHED[0] and len(lr['ivs']) >= 2:
+            if 'pk' not in locals():
+                pk = presched_keys(addr, fr)
+            rc += ', ours pre-schedule %s' % (rulecheck(lr, pk) if pk else 'RULE-? (no unit)')
+        res.append((k, v, txt, lo, lr, rc))
     return res
 
 
@@ -365,7 +397,10 @@ def main():
     ap.add_argument('--all', action='store_true', help='every function below 100%% (or --max-score) with a loop')
     ap.add_argument('--max-score', type=float, default=99.999)
     ap.add_argument('--out')
+    ap.add_argument('--presched', action='store_true', help='also check the rule on OUR pre-schedule order '
+                    '(scheduler log, ~5-10 s per function): validates the rule without the scheduler noise')
     a = ap.parse_args()
+    PRESCHED[0] = a.presched
     ents = load_entries()
     pe_o, d_o = fd.load_pe(fd.ORIG_EXE)
     pe_r, d_r = fd.load_pe(os.path.join(fd.BUILD, 'LEGORacers2.exe'))
