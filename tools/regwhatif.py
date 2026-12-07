@@ -87,6 +87,13 @@ EXE = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
 PICKE = 0x10732f7c           # pick entry: ecx = range, [esp+4] = bit set of uncoloured interfering neighbour ids
 REFD = 0x1072508d            # priority pass, a counted reference (def list): esi = range, eax = cost, edi = instruction
 REFU = 0x107252fe            # priority pass, a counted reference (use list): esi = range, edi = cost, [esp+0x14] = instr
+NBAV = 0x10733068            # gcol1: pick loop, after FUN_10725863 counted a neighbour's registers: ebp = neighbour
+                             # range, eax = count, edi = its available set (+0x20). Only neighbours with benefit > 0.
+BP1N = 0x1074d63c            # gcol1: FUN_1074d63c(instr ecx, live set edx, range [esp+4]): called by FUN_10732216 while
+                             # preparing the pick of a range that has NO non-byte register left at a byte-pressure
+                             # instruction: every OTHER uncoloured range in the live set whose +0x20 still has esi/edi/ebp
+                             # is intersected with {esi edi ebp} (FUN_10702545(set, DAT_107ac194)) [R]; ranges with none
+                             # are split (not replayed)
 ADDP = 0x107257e9            # rpl1: FUN_107257e9(range ecx, register object edx): +1 preference for edx's register
                              # (only while the range is uncoloured, +0x10 == 0); called by the pick FUN_10732f7c for each
                              # copy partner FUN_10732216 collected in DAT_1079d860 (mov R<-P / P<-R, P uncoloured)
@@ -95,6 +102,8 @@ TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
 PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
 NUM = {v: k for k, v in REG.items()}
 TABLE = [1, 2, 3, 7, 8, 4, 6]   # PTR_DAT_107a0a0c[0]: eax ecx edx esi edi ebx ebp
+SET_CHUNKS = 16     # gcol1: bit-set chunks dumped per neighbour set (was 5: 0x4dac90 rounds 3/5/7/8 'truncated')
+PREF_NODES = 6      # gcol1: preference-list nodes dumped per range (was 3)
 SUB = {'al': 'eax', 'ah': 'eax', 'ax': 'eax', 'cl': 'ecx', 'ch': 'ecx', 'cx': 'ecx', 'dl': 'edx', 'dh': 'edx',
        'dx': 'edx', 'bl': 'ebx', 'bh': 'ebx', 'bx': 'ebx', 'si': 'esi', 'di': 'edi', 'bp': 'ebp'}
 REGS = ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp')
@@ -102,9 +111,10 @@ REG_RE = re.compile(r'\b(e[abcd]x|e[sd]i|ebp|esp|[abcd][lhx]|si|di|bp)\b')
 
 
 # ---------------------------------------------------------------- compile + log -----------------------------------
-def chunks(base_chain, n=5):
+def chunks(base_chain, n=None):
     """dump specs for the first n chunks of a c2 bit set whose HEADER pointer is at base_chain (e.g. 'esp+4')."""
     reg, off = base_chain.split('+')
+    n = n or SET_CHUNKS
     out = []
     inner = '[%s+%s]+0' % (reg, off)          # -> header -> first chunk pointer
     for k in range(n):
@@ -113,14 +123,28 @@ def chunks(base_chain, n=5):
     return out
 
 
+def set_chunks(first, n=None):
+    """dump specs for the chunks of a c2 bit set whose FIRST-CHUNK pointer is the expression `first` (e.g. '[edx+0]'
+    when edx holds the set header)."""
+    out = []
+    for k in range(n or SET_CHUNKS):
+        out.append('%s+0:3' % first)
+        first = '[%s+4]' % first
+    return out
+
+
 def bp_text():
-    ins_extra = ['[[ecx+0x20]+0]+0:3', '[ecx+0x34]+0:3', '[[ecx+0x34]+4]+0x1c:1', '[[ecx+0x34]+0]+0:3',
-                 '[[[ecx+0x34]+0]+4]+0x1c:1', '[[[ecx+0x34]+0]+0]+0:3', '[[[[ecx+0x34]+0]+0]+4]+0x1c:1']
+    # gcol1: preference list nodes {next, obj, count}: PREF_NODES nodes (was 3; a 4th preference was invisible)
+    ins_extra = ['[[ecx+0x20]+0]+0:3']
+    node = '[ecx+0x34]'
+    for _k in range(PREF_NODES):
+        ins_extra += ['%s+0:3' % node, '[%s+4]+0x1c:1' % node]
+        node = '[%s+0]' % node
     lines = [
         '%x [ecx+0x18]+0:24' % tp.FN_START,
         '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 %s' % (
             rp.LIST_INSERT, ' '.join(ins_extra)),
-        '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1' % rp.COMMIT,
+        '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1 %s' % (rp.COMMIT, ' '.join(chunks('esp+8'))),
         '%x abs+0x1079d868:9' % rp.PICK,
         '%x esi+0:1' % rp.POP,
         '%x esp+0:1' % rp.PRIO_ENTRY,
@@ -133,6 +157,8 @@ def bp_text():
         '%x esp+0x24:1 edi+0x10:1' % REFD,
         '%x esp+0x24:1 [esp+0x14]+0x10:1 esp+0x14:1' % REFU,
         '%x ecx+0x10:1 edx+0x1c:1' % ADDP,
+        '%x ebp+0x1c:1 ebp+0x3c:1 [edi+0]+0:3 [[edi+0]+4]+0:3' % NBAV,
+        '%x esp+4:1 %s' % (BP1N, ' '.join(set_chunks('[edx+0]'))),
     ]
     return '\n'.join(lines) + '\n' + rl.bp_lines().replace(';', '\n') + '\n'
 
@@ -203,7 +229,7 @@ def setlist(parts):
 def prefs_of(P, at):
     """preference list (+0x34: nodes {next, obj, count}, obj+0x1c = register) from three node dumps at P[at..at+5]"""
     prefs = []
-    for k in (at, at + 2, at + 4):
+    for k in range(at, at + 2 * PREF_NODES, 2):
         if len(P) > k + 1 and P[k][0] >= 0x10000 and len(P[k][1]) >= 3 and P[k][1][1]:
             prefs.append((P[k + 1][1][0] if P[k + 1][1] else 0, rp.s32(P[k][1][2])))
             if not P[k][1][0]:
@@ -330,17 +356,24 @@ def parse_log(tmp, filt):
         elif addr == rp.POP:
             ev.append(('pop', regs.get('esi', '?').lstrip('0')))
         elif addr == PICKE:
-            nb, tr = setlist(P[1:6])
-            ev.append(('pick', regs.get('ecx', '?').lstrip('0'), bits_of(P[0]), nb, tr, prefs_of(P, 6)))
+            nb, tr = setlist(P[1:1 + SET_CHUNKS])
+            ev.append(('pick', regs.get('ecx', '?').lstrip('0'), bits_of(P[0]), nb, tr, prefs_of(P, 1 + SET_CHUNKS)))
         elif addr == rp.PICK and ds and len(ds[0]) >= 9:
             ev.append(('score', regs.get('ebx', '?').lstrip('0'), [rp.s32(x) for x in ds[0][:9]]))
+        elif addr == BP1N and ds and ds[0]:
+            ev.append(('bp1n', ('%x' % ds[0][0]).lstrip('0'), setlist(P[1:1 + SET_CHUNKS])[0]))
+        elif addr == NBAV and len(ds) >= 3 and ds[0]:
+            ev.append(('nbav', ds[0][0], int(regs.get('eax', '0'), 16), setlist(P[2:4])[0]))
         elif addr == ADDP and len(ds) >= 2 and ds[0] and ds[1]:
             if ds[0][0] == 0:
                 ev.append(('addp', regs.get('ecx', '?').lstrip('0'), ds[1][0]))
         elif addr == rp.RESCUE:
             ev.append(('rescue', regs.get('edi', '?').lstrip('0')))
         elif addr == rp.COMMIT and len(ds) >= 3 and ds[2] and len(ds[1]) > 7:
-            ev.append(('com', ('%x' % ds[2][0]).lstrip('0'), ds[1][7]))
+            # gcol1: param_4 = the set the commit removes the register from (FUN_10733230 -> FUN_107026a6); it can
+            # differ from the pick's neighbour set (0x4dac90 round 6: eax/ebx left ranges not in the pick set)
+            cs, _ = setlist(P[3:3 + SET_CHUNKS])
+            ev.append(('com', ('%x' % ds[2][0]).lstrip('0'), ds[1][7], cs))
     return dict(rounds=rounds, events=ev, name=matched, has_addp=any(e[0] == 'addp' for e in ev))
 
 
@@ -353,6 +386,8 @@ class Node(object):
         self.score = None
         self.popi = None
         self.rescued = False
+        self.bp1n = []           # gcol1: live sets of FUN_1074d63c calls made while preparing this range's pick
+        self.nbav = {}           # gcol1: neighbour range id -> its available set at this pick (logged, NBAV)
 
 
 def build_rounds(log):
@@ -390,6 +425,14 @@ def build_rounds(log):
             addp.pop(e[1], None)
             radd.pop(e[1], None)
             continue
+        if e[0] == 'bp1n':
+            if seg is not None and e[1] in seg['nodes']:
+                seg['nodes'][e[1]].bp1n.append(e[2])
+            continue
+        if e[0] == 'nbav':
+            if seg is not None and cur_pick in seg['nodes']:
+                seg['nodes'][cur_pick].nbav[e[1]] = e[3]
+            continue
         if e[0] == 'addp':
             addp[e[1]][e[2]] += 1
             if seg is not None and cur_pick is not None:     # made by a pick of this round: the replay redoes it
@@ -407,7 +450,7 @@ def build_rounds(log):
                 seg['nodes'][e[1]].xlost = set() if os.environ.get('RW_NOLOST') else \
                     lost.get(nid, set()) - lseg.get(nid, set())    # lost before this round
         elif e[0] == 'com' and e[2] is not None:
-            for i in last_nb.get(e[1], ()):
+            for i in (e[3] if len(e) > 3 and not os.environ.get('RW_PICKNB') else last_nb.get(e[1], ())):
                 if i not in lost or e[2] not in lost[i]:
                     if seg is not None:
                         lseg[i].add(e[2])
@@ -582,9 +625,29 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         if n.rescued:
             commit(k, n.reg)           # preference rescue: one register forced (G17), not re-modelled
             continue
+        if n.bp1n and not os.environ.get('RW_NOBP1N'):
+            ids = {m.id: j for j, m in nodes.items()}
+            for live in n.bp1n:
+                for i in live:
+                    j = ids.get(i)
+                    if j is None or j == k or assign.get(j) is not None or j not in av:
+                        continue
+                    if av[j] & NONBYTE:
+                        av[j] &= NONBYTE
         sc = [0] * 9
+        if collect == 'av' and n.nbav:
+            ids = {m.id: j for j, m in nodes.items()}
+            for i, lav in n.nbav.items():
+                j = ids.get(i)
+                if j is None or j not in nb[k] or assign.get(j) is not None:
+                    seg.setdefault('avbad', []).append((k, j or 'id%x' % i, None, lav))
+                elif set(av[j]) != set(lav):
+                    seg.setdefault('avbad', []).append((k, j, set(av[j]), lav))
+            for j in nb[k]:
+                if assign.get(j) is None and nodes[j].ben > 0 and nodes[j].id not in n.nbav:
+                    seg.setdefault('avbad', []).append((k, j, set(av[j]), None))
         for j in nb[k]:
-            if j in assign:
+            if assign.get(j) is not None:     # gcol1: popped without a register = still uncoloured in c2
                 continue
             m = nodes[j]
             if m.ben <= 0:
@@ -1860,6 +1923,96 @@ def batch(path, out=None):
     return rows
 
 
+def fn_names(tmp):
+    """function names in compile order from the log (FN_START lines)"""
+    out = []
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) >= 2 and head[0] == 'BP' and int(head[1], 16) == tp.FN_START and len(parts) > 1:
+            nm = tp.dstr(tp.words(parts[1].partition(':')[2]))
+            if nm and nm not in out:
+                out.append(nm)
+    return out
+
+
+def check_fn(tmp, name, verbose=False):
+    """gcol1: model == compiler for every round of one function. Checks, per pick: the list order of the ranges
+    (re)inserted in the round, the committed register, the whole score array and the available set of every
+    neighbour with benefit > 0 (logged inside FUN_10732f7c). -> dict(rounds, picks, bad: list of strings)"""
+    log = parse_log(tmp, re.compile('^' + re.escape(name) + '$'))
+    segs = build_rounds(log)
+    st = dict(rounds=0, picks=0, bad=[])
+    for sg in segs:
+        if not sg['order']:
+            continue
+        st['rounds'] += 1
+        c = check_round(sg)
+        sg.pop('avbad', None)
+        replay(sg, c['nb'], c['av0'], sg['order'], collect='av')
+        st['picks'] += sum(1 for k in sg['order'] if sg['nodes'][k].pick)
+        why = []
+        if not c['order_ok']:
+            why.append('order')
+        if c['bad']:
+            why.append('commit x%d' % len(c['bad']))
+        if c['sbad']:
+            why.append('score x%d' % len(c['sbad']))
+        if sg.get('avbad'):
+            why.append('nbavail x%d' % len(sg['avbad']))
+        if sg.get('inferred'):
+            why.append('inferred x%d' % len(sg['inferred']))
+        if why:
+            st['bad'].append('round %d: %s' % (sg['r'] + 1, ', '.join(why)))
+            if verbose:
+                nodes = allnodes(sg)
+                for k, j, mav, lav in sg.get('avbad', []):
+                    st['bad'].append('  pick %s %s: nb %s %s model %s logged %s' % (
+                        k, sg['nodes'][k].desc, j, nodes[j].desc if j in nodes else '?',
+                        sorted(REG.get(r, r) for r in mav) if mav is not None else None,
+                        sorted(REG.get(r, r) for r in lav) if lav is not None else None))
+                for k in c['sbad']:
+                    n = sg['nodes'][k]
+                    st['bad'].append('  score %s %s logged %s' % (k, n.desc, [n.score[r] for r in TABLE]))
+    return st
+
+
+def selftest(units, verbose=False):
+    """gcol1: one logged compile per unit, every function replayed (see check_fn). Prints one line per unit and the
+    functions that mismatch."""
+    tot = Counter()
+    for u in units:
+        unit = tp.resolve_unit(u)[0]
+        tmp = compile_unit(unit, tag='st')
+        try:
+            names = fn_names(tmp)
+            ok = n = rounds = picks = 0
+            badl = []
+            for nm in names:
+                try:
+                    st = check_fn(tmp, nm, verbose)
+                except Exception as ex:                 # noqa: BLE001
+                    badl.append('%s: EXC %s' % (nm, ex))
+                    continue
+                if not st['rounds']:
+                    continue
+                n += 1
+                rounds += st['rounds']
+                picks += st['picks']
+                if st['bad']:
+                    badl.append('%s: %s' % (nm, '; '.join(st['bad'])))
+                else:
+                    ok += 1
+            print('== %s: %d/%d functions exact, %d rounds, %d picks' % (os.path.basename(unit), ok, n, rounds, picks))
+            for b in badl:
+                print('   MISMATCH ' + b)
+            tot.update(dict(fn=n, ok=ok, rounds=rounds, picks=picks))
+        finally:
+            if not os.environ.get('REGWHATIF_KEEP'):
+                shutil.rmtree(tmp, ignore_errors=True)
+    print('== total: %d/%d functions exact, %d rounds, %d picks' % (tot['ok'], tot['fn'], tot['rounds'], tot['picks']))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit', nargs='?')
@@ -1879,7 +2032,11 @@ def main():
                          "+eax|pref:ebx+N|ben=N|tie=HEX (e.g. 'k3#327:pri=32' 'k4#2ec:-eax,ecx')")
     ap.add_argument('--no-mincause', action='store_true', help='mcn1: skip the minimal non-priority what-if search')
     ap.add_argument('--round', type=int, help='rap2: analyse this colouring round (1-based) instead of the first bad one')
+    ap.add_argument('--selftest', nargs='+', metavar='UNIT', help='gcol1: model == compiler on every function')
     a = ap.parse_args()
+    if a.selftest:
+        selftest(a.selftest, a.v)
+        return
     WHATIF.extend(a.whatif or [])
     ROUND_SEL[0] = a.round
     MINCAUSE[0] = not a.no_mincause

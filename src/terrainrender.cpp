@@ -875,9 +875,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 	if (p_terrain->m_rotated == 1) {
 		Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
 
-		p_v.m_x = p_v.m_x - pos->m_x;
-		p_v.m_y = p_v.m_y - pos->m_y;
-		p_v.m_z = p_v.m_z - pos->m_z;
+		p_v -= *pos;
 		p_v.FUN_004a4e00(p_terrain->m_matrix);
 	}
 
