@@ -105,61 +105,10 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 	return -1;
 }
 
-// match-only: the font unit fills its bitmap with an int-valued copy of memops.h MemSet (the constant
-// fill value is folded into the asm: `mov ecx, 0`).
-inline void FUN_inline_FontMemSet(void* p_dst, int p_val, int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov ecx, p_val
-		and ecx, 0xff
-		mov eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		shl ecx, 8
-		or eax, ecx
-		mov ecx, edx
-		mov edi, p_dst
-		shr ecx, 2
-		jecxz fill_tail
-		rep stosd
-fill_tail:
-		mov ecx, edx
-		and ecx, 3
-		je fill_done
-		rep stosb
-fill_done:
-	}
-}
-
-// match-only: the glyph scans go through two inline wrappers of FindFirstPixelInCharacter (FindFirstPixelInCharacter).
-// The original's frame and loads need (fx37): the cell scans read the cell pointer through a reference
-// (the compiler stores it to its home and reloads it for the push), the strip scans read the bit depth
-// through a reference to the surface (reloaded from the surface instead of the value just copied in).
-// The real helper names / shapes are unknown; the PS2 build calls FindFirstPixelInCharacter directly.
-inline int FontScanCell(int p_bpp, unsigned char* const& p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
-{
-	return FindFirstPixelInCharacter(p_bpp, p_data, p_rowStep, p_rows, p_colStep, p_cols);
-}
-
-inline int FontScanStrip(const sFontSurface& p_surf, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
-{
-	return FindFirstPixelInCharacter(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
-}
-
 // The font image: the TGA image with a bit-depth accessor.
 struct sFontImage : public sFontTga {
 	unsigned char GetBitsPerPixel() const { return m_bpp; }
 };
-
-// The surface flags with the palette size taken from another image's flags.
-static inline sTgaImageFlags FontPaletteFlags(sTgaImageFlags p_flags, const sTgaImageFlags& p_src)
-{
-	p_flags.m_unk0 = p_src.m_unk0;
-	return p_flags;
-}
 
 // FUNCTION: LEGORACERS2 0x4c3540
 int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
@@ -272,16 +221,12 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int bytes = (image.m_bpp & 0xff) >> 3;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(TextureSize * TextureSize * bytes, "Temp Font Bitmap");
-	FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
+	MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 
-	const sFontTga& img = image; // match-only: the format copy reads the image through a reference (fx40, +0.14)
-	surf.m_palette = img.m_palette;
-	surf.m_kind = img.m_kind;
-	// match-only (sf1, STORE-FWD-KILL): the bit depth is copied through the image's accessor and the palette
-	// size through a by-value flags helper. Both make the stored value a computed one, which c2 does not
-	// forward into the later reads of the surface (the original reloads [surf+0xc] for every scan).
-	surf.m_bpp = image.GetBitsPerPixel();
-	surf.m_flags = FontPaletteFlags(surf.m_flags, img.m_flags);
+	surf.m_palette = image.m_palette;
+	surf.m_kind = image.m_kind;
+	surf.m_bpp = image.m_bpp;
+	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
 	surf.m_data = bitmap;
 	int ts = TextureSize;
 	surf.m_width = ts;
@@ -290,11 +235,9 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_levels = 1;
 
 	unsigned char* src = image.m_data;
-	int top = FontScanStrip(surf, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	// match-only (fx40): one variable holds the bottom scan and later the glyph width (ilsolve merge, +0.85:
-	// the shared symbol's ranges put the glyph width's reload first at the copy loop exit, as in the original).
-	int size = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
-	int lastRow = image.m_height - size - 1;
+	int top = FindFirstPixelInCharacter(surf.m_bpp, src, image.m_width, image.m_height - 1, 1, image.m_width);
+	int bottom = FindFirstPixelInCharacter(surf.m_bpp, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph;
@@ -302,12 +245,12 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.m_data + n * p_cellWidth * bytes;
-		int first = FontScanCell(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int first = FindFirstPixelInCharacter(surf.m_bpp, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
 		if (first == -1) {
 			break;
 		}
-		int last = FontScanCell(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		size = p_cellWidth - last - 1 - first;
+		int last = FindFirstPixelInCharacter(surf.m_bpp, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
@@ -323,7 +266,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
-			FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
+			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
