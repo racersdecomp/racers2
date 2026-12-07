@@ -74,10 +74,10 @@ void scPartitionerInfo::FUN_004fb690()
 void scPartitionerInfo::CalculateBoundingSquare()
 {
 	cCollisionObject* o = m_body;
-	m_minX = o->m_placement.m_pos.m_x - o->m_model->m_bounds.m_radius;
-	m_minZ = o->m_placement.m_pos.m_z - o->m_model->m_bounds.m_radius;
-	m_maxX = o->m_model->m_bounds.m_radius + o->m_placement.m_pos.m_x;
-	m_maxZ = o->m_model->m_bounds.m_radius + o->m_placement.m_pos.m_z;
+	m_minX = o->m_placement.m_pos.m_x - o->GetRadius();
+	m_minZ = o->m_placement.m_pos.m_z - o->GetRadius();
+	m_maxX = o->GetRadius() + o->m_placement.m_pos.m_x;
+	m_maxZ = o->GetRadius() + o->m_placement.m_pos.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb710
