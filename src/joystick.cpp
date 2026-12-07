@@ -1,3 +1,4 @@
+#include "asmmem.h" // LR2_DEAD_DEBUG_ASM
 #include "joystick.h"
 #include "maths.h"
 #include <math.h>
@@ -17,7 +18,7 @@
 HRESULT g_unk0x6e4634;
 
 // The (empty) destructor of cForceEffect is the shared empty function 0x479030 in the original (D4).
-// match-only: our linker does not fold it, so the destructor calls the annotated copy of that function
+// NECESSARY (linker difference, UNVERIFIED): our linker does not fold it, so the destructor calls the annotated copy of that function
 // (cSecondaryEffectsManager::Render, secondaryfxmanager.cpp) directly. The real class is included
 // (a local one-slot redeclaration was an ODR conflict, 0x4 vs 0x5c bytes; typeaudit ta2).
 #include "secondaryfxmanager.h"
@@ -437,6 +438,7 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 // FUNCTION: LEGORACERS2 0x4ed520
 void cForceEffect::FUN_004ed520(float p_x, float p_y)
 {
+	LR2_DEAD_DEBUG_ASM();
 	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_x, p_y);
 	g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
 	if (g_unk0x6e4634 != 0) {
@@ -450,6 +452,7 @@ void cForceEffect::FUN_004ed520(float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4ed580
 void cForceEffect::FUN_004ed580(float p_coefficient)
 {
+	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -465,6 +468,7 @@ void cForceEffect::FUN_004ed580(float p_coefficient)
 // FUNCTION: LEGORACERS2 0x4ed5e0
 void cForceEffect::FUN_004ed5e0(float p_coefficient)
 {
+	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -495,6 +499,7 @@ void cForceEffect::FUN_004ed640(float p_x, float p_y)
 // FUNCTION: LEGORACERS2 0x4ed6a0
 void cForceEffect::FUN_004ed6a0(float p_frequency, float p_magnitude)
 {
+	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_frequency, p_magnitude);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);

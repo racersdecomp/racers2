@@ -94,12 +94,14 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				angle = FUN_inline_RandomFloat(&r->m_float0) * angle;
 			}
 
-			// match-only: a fresh generator pointer and a named draw (X15 numbering: the seed is loaded before the
-			// multiplier only with this symbol count); the float-typed ?: loads the shared 0.0f as a float.
-			cRandom* r2 = GetRandomWrapper();
-			float radiusParam = params->m_radius;
-			float rf;
-			double radius = r2->m_unk0x48 == 0 ? 0.0f : (rf = FUN_inline_RandomFloat2(&r2->m_float0), rf * radiusParam);
+			r = GetRandomWrapper();
+			float radius = params->m_radius;
+			if (r->m_unk0x48 == 0) {
+				radius = 0.0f;
+			}
+			else {
+				radius = FUN_inline_RandomFloat(&r->m_float0) * radius;
+			}
 
 			Vector pos = params->m_center;
 			pos.m_x = sin(angle) * radius + pos.m_x;

@@ -25,8 +25,8 @@ struct sOilVertex {
 	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };
 
-// match-only: the first two fields sit in a base with its own constructor so that the type store and the
-// store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
+// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
+// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
 // vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
 struct sOilQuadHead {
 	sOilQuadHead(int p_type) : m_unk0x00(p_type) {}

@@ -2,7 +2,37 @@
 
 #include "vizshapes.h"
 
-#include "memops.h"
+// PS2 fmemset(void*,int,int) (Visualization Objects.cpp, 144 B): this debug module has its own fill, the
+// same hand-written loop as the engine's MemSet (memops.h).
+// original: the PC fill value is unsigned - with an int parameter c2 substitutes a constant fill straight
+// into the asm (`mov ecx, 0`); the original spills it to a frame slot first, as an unsigned parameter does
+// (measured dfx5 2026-12-07: int 75.27/80.31, unsigned 100 on 0x4e83e0 0x4e85a0 0x4e8900 0x4e8a80 0x4e8d60).
+static inline void fmemset(void* p_dst, unsigned int p_val, int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov ecx, p_val
+		and ecx, 0xff
+		mov eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		mov ecx, edx
+		mov edi, p_dst
+		shr ecx, 2
+		jecxz fill_tail
+		rep stosd
+fill_tail:
+		mov ecx, edx
+		and ecx, 3
+		je fill_done
+		rep stosb
+fill_done:
+	}
+}
 
 #include "maths.h"
 #include "vec3init.h"
@@ -25,7 +55,7 @@ struct sVizVec3 : public Vector {
 struct sVizIdentity : public Matrix {
 	sVizIdentity()
 	{
-		MemSet(this, 0, sizeof(Matrix));
+		fmemset(this, 0, sizeof(Matrix));
 		m_m[2][2] = 1.0f;
 		m_m[1][1] = 1.0f;
 		m_m[0][0] = 1.0f;
@@ -198,7 +228,7 @@ void FUN_004e8900(int p_dataA, int p_dataB, int p_sizeA, int p_sizeB)
 	scale.m_z = 1.0f;
 	Vector pos;
 	Matrix identity;
-	MemSet(&identity, 0, sizeof(identity));
+	fmemset(&identity, 0, sizeof(identity));
 	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
@@ -232,7 +262,7 @@ void vizAddSphere(Vector* p_pos, float p_radius)
 {
 	if (vizEnabled()) {
 		Matrix identity;
-		MemSet(&identity, 0, sizeof(identity));
+		fmemset(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		Vector scale;
 		scale.m_x = p_radius;
@@ -318,7 +348,7 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
 		Matrix identity;
-		MemSet(&identity, 0, sizeof(identity));
+		fmemset(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);
 		transform.InverseTransform(&local);

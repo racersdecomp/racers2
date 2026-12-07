@@ -2310,16 +2310,38 @@ cMenuItem* cMenuManager::FUN_00420c80(int p_screen)
 	case 14:
 		count = 3;
 		break;
+	// original: one case per screen. The direct jump table proves it: VC6 builds the two-level byte table when
+	// 4 x (case ranges) + ~13 <= 3 x (table size); 18 entries need >= 11 ranges (fxr1, notes/workers/fxr1.md).
 	case 0:
+		count = 1;
+		break;
 	case 1:
+		count = 1;
+		break;
 	case 2:
+		count = 1;
+		break;
 	case 7:
+		count = 1;
+		break;
 	case 8:
+		count = 1;
+		break;
 	case 9:
+		count = 1;
+		break;
 	case 10:
+		count = 1;
+		break;
 	case 11:
+		count = 1;
+		break;
 	case 12:
+		count = 1;
+		break;
 	case 13:
+		count = 1;
+		break;
 	case 17:
 		count = 1;
 		break;

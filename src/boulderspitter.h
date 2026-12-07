@@ -53,14 +53,6 @@ inline unsigned int FUN_inline_RandomInt(cRandomInt* p_r)
 	return seed;
 }
 
-// The same with the multiplication operands the other way round.
-inline float FUN_inline_RandomFloat2(cRandomFloat* p_r)
-{
-	p_r->m_seed = p_r->m_mul * p_r->m_seed + p_r->m_add;
-	unsigned int bits = (p_r->m_mask & p_r->m_seed) | *(unsigned int*) &p_r->m_scale;
-	return *(float*) &bits - 1.0f;
-}
-
 // The renderer gpRenderer as this unit uses it.
 class cUnk0x549dfcSpitterView {
 public:

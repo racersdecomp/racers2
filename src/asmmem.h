@@ -40,4 +40,8 @@
 		__asm p_label##_done:                                                                      \
 	}
 
+// NECESSARY MATCH-ONLY (asmf1/asm2, user 2026-12-07): the original contained asm the optimizer deleted; it forces
+// an ebp frame (c2 function flag bit0, see notes/vc6_layout.md H). Its content is unrecoverable.
+#define LR2_DEAD_DEBUG_ASM() if (0) { __asm int 3 }
+
 #endif // ASMMEM_H

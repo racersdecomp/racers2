@@ -24,7 +24,7 @@ const float g_fwDrag = 0.975f;
 // GLOBAL: LEGORACERS2 0x532f04
 const float g_fwMaxRise = 1.545f;
 
-// match-only name (original unknown): its bare name enters the .bss hash walk and puts it between
+// NECESSARY name (original unknown): its bare name enters the .bss hash walk and puts it between
 // SFXLaunch and SFXSqueal, as in the original (rules D10/D17; tools/staticorder.py names; b213).
 // GLOBAL: LEGORACERS2 0x572180
 cRegisterFireWork fireWorkFactory = cRegisterFireWork("cFireWork");
