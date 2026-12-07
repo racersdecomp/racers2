@@ -164,16 +164,13 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 	if (!model) {
 		return;
 	}
-	Vector& bmin = model->m_bounds.m_min; // match-only: reference locals decide the fadd operand order (X16)
-
 	p_box->m_centre = model->m_bounds.m_max;
-	p_box->m_centre += bmin;
+	p_box->m_centre += model->m_bounds.m_min;
 	p_box->m_centre *= 0.5f;
 
-	Vector& half = p_box->m_half; // match-only
-	half = model->m_bounds.m_max;
-	half -= model->m_bounds.m_min;
-	half *= 0.5f;
+	p_box->m_half = model->m_bounds.m_max;
+	p_box->m_half -= model->m_bounds.m_min;
+	p_box->m_half *= 0.5f;
 
 	Matrix* axes = (Matrix*) p_box->m_axis;
 	for (unsigned int i = 0; i < 3; i++) {

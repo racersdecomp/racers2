@@ -195,3 +195,6 @@
 0x4c6fe0	cRenderer::RenderShadowTexture	100.00*	96.54%	w/cr9@5d48f820 2026-12-06	crack: dot copy / assignment-in-test kept as XR2 form; flat.m_x via side.FUN_inline_Dot; up slot reuse KEPT as original (listing)	equiv EQUIVALENT
 0x4e67c0	cObjectList::MoveAllObjects	100.00	90.21%	w/cr9@5d48f820 2026-12-06	crack: float t copy removed (g_unk0x5790d4 = p_time)	equiv EQUIVALENT
 0x4e6ad0	cObjectList::RespondToCollisions	100.00	89.24%	w/cr9@5d48f820 2026-12-06	crack: X16 pad locals removed, contacts-> spelled c->, vector -= , FSCALE_ASSIGN -> *=	equiv SKIPPED (timeout both sides); c == contacts
+0x45d160	cCinematicOperator::UpdateShotObjectPath	100.00	97.33%	w/cr10@d5cd3cea 2026-12-06	device crack: assignment-in-expression back load removed (named float back)	cr10 notes/workers/cr10.md DROP line
+0x4d8330	cCollisionObject::GetOBox	100.00	effective match only (100%*, no longer exact)	w/cr10@d5cd3cea 2026-12-06	device crack: reference locals bmin/half removed (direct member ops)	cr10 notes/workers/cr10.md DROP line
+0x4fc050	FUN_004fc050	90.78	88.97%	w/cr10@d5cd3cea 2026-12-06	device crack: dead zero stores in by-value cross helper removed	cr10 notes/workers/cr10.md DROP line
