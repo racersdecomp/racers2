@@ -386,6 +386,9 @@ struct sDrawCall {
 	unsigned short m_unk0x00;    // 0x00 primitive count
 	unsigned short m_unk0x02;    // 0x02 vertex count
 	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
+	// The overrides by value (VTable0x04c re-reads them as a whole word at each test).
+	sRenderEffects GetEffects() const { return m_effects; }
+
 	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x04c (PS2 cRenderGroup::Effects)
 	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
 	cRenderSource* m_source;     // 0x0c
@@ -933,6 +936,8 @@ public:
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x04c
+	void FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices); // displayrender.cpp, both draw virtuals
+	HRESULT FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x04c (2 sites)
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124

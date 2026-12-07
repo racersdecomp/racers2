@@ -339,7 +339,7 @@ void cWaterSheet::UpdateVertexBuffer()
 				pos.m_y = h;
 				h = m_unk0xb8[cur + xi].m_unk0x00;
 				float gx = pos.m_y - h;
-				normal.m_z = pos.m_y - m_unk0xb8[next + xi].m_unk0x00;
+				normal.m_z = (((pos.m_y - m_unk0xb8[next + xi].m_unk0x00))); // match-only DOUBLE-PAREN: likely FLOAT((a - b))
 				float inv = 1.0f / (float) sqrt(normal.m_z * normal.m_z + gx * gx + 1.0f);
 				normal.m_x = inv * gx;
 				normal.m_y = inv;
