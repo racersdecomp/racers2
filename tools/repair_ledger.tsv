@@ -245,3 +245,4 @@
 0x4e8900	FUN_004e8900	100.00	97.78%	w/hl1@9e835e6d 2026-12-06	same MemSet int (97.78)	as above
 0x4e8a80	vizAddSphere	100.00	80.31%	w/hl1@9e835e6d 2026-12-06	same MemSet int (80.31)	as above
 0x4e8d60	vizCameraInSphere	100.00	97.21%	w/hl1@9e835e6d 2026-12-06	same MemSet int (97.21)	as above
+0x473be0	cExplosionSmokingDebris::cExplosionSmokingDebris	100	not compared (removed / stub)	w/hfx1@b83892fd 2026-12-07	DEVICE-CRACK consequence: with the fx42 sites gone 0x473250 has budget to inline the cExplosionSmokingDebris ctor, so its out-of-line copy is not emitted (INLINER-BUDGET; orig calls it)	same crack as 0x473250

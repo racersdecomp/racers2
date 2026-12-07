@@ -181,6 +181,8 @@ public:
 	int m_unk0x58;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
 
 
+	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
+	int GetCollisionObject() { return m_unk0x08; }
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)
 	void LinkToParentPhysics(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();
