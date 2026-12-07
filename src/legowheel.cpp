@@ -227,8 +227,7 @@ int cLegoWheel::VTable0x20()
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
 		}
-		limit = limit / slip;
-		sideForce.m_x = limit * rel.m_x;
+		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
 		torque = -(FUN_inline_WheelDot(sideForce, spinAxis) * m_unk0x21c);

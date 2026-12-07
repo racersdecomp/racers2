@@ -240,17 +240,13 @@ void cCarBrickManager::InitialiseObject()
 
 	cObject::InitialiseObject();
 	m_unk0x70 = 0;
-	cLegoCarBrick** brick = m_unk0x64;
 	int count = m_unk0x5c->m_count;
-	if (count > 0) {
-		int offset = 0;
-		for (int i = 0; i < count; i++, offset += 0x14, brick++) {
-			if ((sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24) != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
-				cLegoCarBrick* b = *brick;
-				b->InitialiseObject();
-				b->m_unk0x1b0 = 0;
-				AttatchBrickToCar(i, 0.0f);
-			}
+	for (int i = 0; i < count; i++) {
+		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+			cLegoCarBrick* b = m_unk0x64[i];
+			b->InitialiseObject();
+			b->m_unk0x1b0 = 0;
+			AttatchBrickToCar(i, 0.0f);
 		}
 	}
 	m_unk0x74 = 0;
