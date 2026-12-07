@@ -344,7 +344,6 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::FUN_004f97f0(scSphere* p_sphere)
 {
-	scColl hits;
 	int result = 0;
 	int i;
 
@@ -369,6 +368,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 	}
 
 	if (m_unk0x00 || m_unk0x04) {
+		scColl hits;
 		hits.m_box = 0;
 		hits.m_numA = 0;
 		hits.m_numB = 0;
