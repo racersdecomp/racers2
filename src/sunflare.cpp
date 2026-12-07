@@ -1,8 +1,3 @@
-// This unit's pi (0x532b54): maths.h's copy is this one, so the 2 pi initialiser loads it (rule D3).
-// GLOBAL: LEGORACERS2 0x532b54
-const float c_sunFlarePi = 3.1415927f;
-#define LR2_UNIT_PI c_sunFlarePi
-
 #include "speedconv.h"
 #include "sunflare.h"
 

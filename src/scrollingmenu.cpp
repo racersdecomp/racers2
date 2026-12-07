@@ -1,8 +1,3 @@
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x532688
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "scrollingmenu.h"
@@ -1590,7 +1585,7 @@ void cScrollingMenu::DoMoveUp()
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * c_pi) * c_unk0x5326d8);
+		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		value = -(wave * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1615,7 +1610,7 @@ void cScrollingMenu::DoMoveDown()
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * c_pi) * c_unk0x5326d8);
+		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		first = -(wave * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1831,7 +1826,7 @@ void cScrollingMenu::CalculateRotationQuat(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
-	float angle = turns * (c_pi + c_pi) * 0.5f;
+	float angle = turns * (g_pi + g_pi) * 0.5f;
 	Quaternion rot;
 	FUN_inline_MenuAxisAngle(rot, Vector(0.0f, 1.0f, 0.0f), angle);
 	p_out = rot;

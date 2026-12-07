@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5368f0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "waterfall.h"
@@ -560,7 +555,7 @@ void cWaterFall::CreateWaterSplashes()
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				rate = (1000.0f / g_unk0x579114) * 0.0025f;
 				rnd = GetRandomWrapper();
-				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
+				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
 				rnd = GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
@@ -936,7 +931,7 @@ int cSteamPoint::UpdateObject(float p_time)
 				if (node) {
 					Vector pos = m_desc.m_pos;
 					cRandom* random = GetRandomWrapper();
-					float twoPi = c_pi + c_pi;
+					float twoPi = g_pi + g_pi;
 					float angle = random->m_float1.rand() * twoPi;
 					cRandom* random2 = GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
@@ -990,7 +985,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x1c = *(unsigned int*) &color;
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
-					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (c_pi + c_pi)));
+					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
 					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}

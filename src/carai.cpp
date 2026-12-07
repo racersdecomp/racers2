@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532044
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -116,7 +111,7 @@ static const float AIProfiles[8][5] = {
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
-static float PickupMaxDotP = (float) cos((float) (c_pi * 0.0055555557f) * 20.0f);
+static float PickupMaxDotP = (float) cos((float) (g_pi * 0.0055555557f) * 20.0f);
 
 // A random float in [0, 1) from the shared generator (0 when it is not enabled).
 static inline float FUN_inline_RandFloat(cRandom* p_random)
@@ -1058,10 +1053,10 @@ int cCarAIObject::DoObstacleAvoid()
 	}
 	float angle;
 	if (side.FUN_inline_Dot(aim) < 0.0f) {
-		angle = -((c_pi * 0.0055555557f) * 50.0f);
+		angle = -((g_pi * 0.0055555557f) * 50.0f);
 	}
 	else {
-		angle = (c_pi * 0.0055555557f) * 50.0f;
+		angle = (g_pi * 0.0055555557f) * 50.0f;
 	}
 	RotVectorAroundAnAxis(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_unk0x278 = aim;

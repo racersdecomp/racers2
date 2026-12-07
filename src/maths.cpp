@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535360
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "maths.h"
 
 #include <math.h>
@@ -533,6 +528,6 @@ void InitSineTable(float* p_table, int p_count)
 {
 	float inv = 1.0f / p_count;
 	for (int i = 0; i < p_count; i++) {
-		p_table[i] = sin(i * c_pi * inv * 2.0f);
+		p_table[i] = sin(i * g_pi * inv * 2.0f);
 	}
 }

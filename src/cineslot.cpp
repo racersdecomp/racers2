@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5324b8
-static const float c_cinePi = 3.1415927f;
-#define LR2_UNIT_PI c_cinePi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -233,7 +228,7 @@ float cCinematicOperator::FUN_0045cbf0(float p_unused)
 
 inline float FUN_inline_ToDegrees(float p_radians)
 {
-	return p_radians * (c_cineDegrees / c_cinePi);
+	return p_radians * (c_cineDegrees / g_pi);
 }
 
 // FUNCTION: LEGORACERS2 0x45cc00

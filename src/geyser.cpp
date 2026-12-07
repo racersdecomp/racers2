@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532f64
-static const float c_geyserPi = 3.1415927f;
-#define LR2_UNIT_PI c_geyserPi
-
 #include "speedconv.h"
 #include "geyser.h"
 

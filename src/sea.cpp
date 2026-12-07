@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5372a4
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "sea.h"
@@ -191,8 +186,8 @@ int cSea::UpdateObject(float p_time)
 {
 	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
-	if (phase > c_pi + c_pi) {
-		m_unk0x22c = phase - (c_pi + c_pi);
+	if (phase > g_pi + g_pi) {
+		m_unk0x22c = phase - (g_pi + g_pi);
 	}
 
 	m_unk0x230 = (float) sin(m_unk0x22c) * m_desc.m_depth;
