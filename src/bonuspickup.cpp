@@ -277,13 +277,13 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 	case 2:
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_SetBit2(&m_flags);
-		FUN_004b9830((cCollisionObject*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		FUN_inline_SetBit8(&m_unk0x184->m_flags);
 		break;
 	case 1:
 		FUN_inline_ClearBit8(&m_flags);
 		FUN_inline_ClearBit2(&m_flags);
-		FUN_004b9850(m_unk0x08);
+		FUN_004b9850(GetCollisionObject());
 		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
 		break;
 	case 3:
@@ -292,13 +292,13 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 		m_unk0x1a0 -= m_unk0x194;
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_SetBit2(&m_flags);
-		FUN_004b9830((cCollisionObject*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
 		break;
 	case 4:
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_ClearBit2(&m_flags);
-		FUN_004b9850(m_unk0x08);
+		FUN_004b9850(GetCollisionObject());
 		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
 		m_unk0x190 = 2.0f;
 		break;
