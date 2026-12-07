@@ -313,14 +313,11 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		for (i = 0; i < m_invisibleCount; i++) {
-			sOcclusionGrid* grids = m_invisible;
 			int j = i;
-			int next = grids[i].m_group;
-			while (next != j) {
-				j = next;
-				next = grids[j].m_group;
+			while (m_invisible[j].m_group != j) {
+				j = m_invisible[j].m_group;
 			}
-			grids[i].m_id = grids[j].m_id;
+			m_invisible[i].m_id = m_invisible[j].m_id;
 		}
 	}
 
