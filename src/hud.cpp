@@ -462,29 +462,16 @@ void cHUD::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x42f490
 void cHUD::StartHUD(cHudCar* p_car)
 {
-	int i;
-	sHudRacer* racer;
 	cCamera* camera;
 	cGreenHudArrowThing* arrow;
 	cCheckPointSupervisor* table;
 	float height;
-	int count;
-	sHudBody* key;
 	if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 		table = g_unk0x554474->m_unk0x64;
 		if (!table) {
 			return;
 		}
-		count = table->m_racerCount;
-		key = p_car->m_unk0x1e8;
-		for (i = 0; i < count; i++) {
-			if (table->m_racers[i].m_racer == key) {
-				goto found;
-			}
-		}
-		racer = 0;
-	store:
-		m_unk0x68 = racer;
+		m_unk0x68 = (sHudRacer*) table->FUN_inline_Find((cGeneralMobile*) p_car->m_unk0x1e8);
 	}
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
@@ -511,10 +498,6 @@ void cHUD::StartHUD(cHudCar* p_car)
 	}
 	m_unk0x1d0 = -1;
 	FUN_inline_ClearFlag(&m_flags, 4);
-	return;
-found:
-	racer = &table->m_racers[i];
-	goto store;
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -690,7 +673,7 @@ void cHUD::SetUpHUD()
 				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				UpdateRacePosition();
 				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0xe));
-				m_sprites[17]->SetSize((sVec2*) ((char*) m_manager + 0x3e4));
+				m_sprites[17]->SetSize(&m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
 				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -709,7 +692,7 @@ void cHUD::SetUpHUD()
 			}
 			if (g_unk0x554450 == 5) {
 				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0x3a));
-				m_sprites[17]->SetSize((sVec2*) ((char*) m_manager + 0x3e4));
+				m_sprites[17]->SetSize(&m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
 				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -872,7 +855,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 			SetUpHUD();
 		}
-		goto finish;
+		break;
 	}
 	case 1:
 		m_unk0x5c = p_time + m_unk0x5c;
@@ -901,7 +884,7 @@ int cHUD::UpdateObject(float p_time)
 				}
 			}
 		}
-		goto finish;
+		break;
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
@@ -918,6 +901,7 @@ int cHUD::UpdateObject(float p_time)
 			m_unk0x58 = 3;
 			m_unk0x5c = 0;
 		}
+		result = 1;
 		break;
 	case 3:
 		m_unk0x5c = p_time + m_unk0x5c;
@@ -971,13 +955,14 @@ int cHUD::UpdateObject(float p_time)
 			UpdateGoldenBrick();
 			UpdateCPArrow(p_time);
 		}
+		result = 1;
 		break;
 	case 6:
 		if (m_manager->HUDMode != 0) {
-			goto finish;
+			break;
 		}
 		if (m_unk0x68->m_lap <= gpRaceData->m_unk0x14) {
-			goto finish;
+			break;
 		}
 		ClearHUD();
 		m_unk0x58 = 4;
@@ -988,6 +973,7 @@ int cHUD::UpdateObject(float p_time)
 				m_texts[i]->FUN_004b3e00(0xff);
 			}
 		}
+		result = 1;
 		break;
 	case 4:
 		m_unk0x5c = p_time + m_unk0x5c;
@@ -1018,14 +1004,11 @@ int cHUD::UpdateObject(float p_time)
 				m_unk0x5c = 0;
 			}
 		}
+		result = 1;
 		break;
 	default:
-		goto finish;
+		break;
 	}
-	result = 1;
-	// match-only: every exit jumps here so that VC6 reloads `result` from its stack slot at each exit,
-	// as the original does (a direct `return result;` is constant-propagated). Was a volatile device.
-finish:
 	return result;
 }
 
@@ -1334,13 +1317,6 @@ static inline void FUN_inline_SetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 	p_m.m_m[2][p_c] = z;
 }
 
-// Length from three by-value components (b16 length idiom).
-// match-only: the double parameters keep the last two on the FPU as copies, popped after the root.
-inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
-{
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
-}
-
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHUD::UpdateCPArrow(float p_time)
 {
@@ -1363,11 +1339,9 @@ void cHUD::UpdateCPArrow(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
-	cFoyerManager* game; // match-only: the object is loaded before the argument (G5)
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
-		game = g_unk0x55447c;
-		if (game->GetTargetPos(&targetPos)) {
+		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
@@ -1422,26 +1396,18 @@ void cHUD::UpdateCPArrow(float p_time)
 		float alignment;
 		if (dist < threshold) {
 			limit = 0.0f;
-			// match-only: double locals. The original loads the three values onto the FPU stack once and keeps them
-			// there (fchs in place); float locals are copy-propagated back to the matrix. No stores, same arithmetic.
-			double x = targetMatrix.m_m[0][2];
-			double y = targetMatrix.m_m[1][2];
-			double z = targetMatrix.m_m[2][2];
-			if ((float) ((delta.m_z * z + delta.m_y * y) + delta.m_x * x) < 0.0f) {
-				x = -x;
-				y = -y;
-				z = -z;
+			Vector axis;
+			axis.FUN_inline_Set(targetMatrix.m_m[0][2], targetMatrix.m_m[1][2], targetMatrix.m_m[2][2]);
+			if ((delta.m_z * axis.m_z + delta.m_y * axis.m_y) + delta.m_x * axis.m_x < 0.0f) {
+				axis.m_x = -axis.m_x;
+				axis.m_y = -axis.m_y;
+				axis.m_z = -axis.m_z;
 			}
-			alignment = (view.m_z * z + view.m_y * y) + view.m_x * x;
+			alignment = (view.m_z * axis.m_z + view.m_y * axis.m_y) + view.m_x * axis.m_x;
 		}
 		else {
 			limit = 0.65f;
-			// match-only: named fields + accumulator chain (X16/FX-N1)
-			float dy = delta.m_y;
-			float dz = delta.m_z;
-			alignment = dz * view.m_z;
-			alignment += dy * view.m_y;
-			alignment += view.m_x * delta.m_x;
+			alignment = (delta.m_z * view.m_z + delta.m_y * view.m_y) + view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1489,8 +1455,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			arrowPos.FUN_004a4e00(camMatrix);
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			float cy = camPos.m_y; // match-only: named field (numbering tie, as dz above)
-			arrowPos.m_y = cy + arrowPos.m_y;
+			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
@@ -1500,14 +1465,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		// match-only: up.m_x referenced before up.m_z (FX-N1) + named delta fields (X16); the z product alone first
-		// then one `+=` of the other two (fp-pseudo entries: offset copy stores after the up.m_x read)
-		float along = up.m_x;
-		float dx2 = delta.m_x;
-		float dy2 = delta.m_y;
-		float dz2 = delta.m_z;
-		along = dz2 * up.m_z;
-		along += dy2 * up.m_y + dx2 * up.m_x;
+		float along = delta.m_z * up.m_z + (delta.m_y * up.m_y + delta.m_x * up.m_x);
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
@@ -1561,8 +1519,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
 			view.FUN_004a4e00(camMatrix);
-			float tmp_vx = view.m_x;
-			view.m_x = tmp_vx + camPos.m_x;
+			view.m_x = view.m_x + camPos.m_x;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
@@ -1570,9 +1527,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
-			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
-			float len = length; // match-only: both later reads go through the copy (keeps the sqrt result on the FPU stack, fst)
-			if (len > 0.001f) {
+			float length = (float) sqrt(flight.FUN_inline_LengthSqXzy());
+			if (length > 0.001f) {
 				flight.Normalise();
 			}
 			else {
@@ -1580,7 +1536,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			}
 			m_unk0x1ac = flight;
 			m_unk0x1ac *= g_unk0x530744;
-			m_unk0x1a4 = len * g_unk0x56bc70;
+			m_unk0x1a4 = length * g_unk0x56bc70;
 		}
 		Vector step = m_unk0x1ac;
 		step *= p_time;
@@ -2070,13 +2026,6 @@ void cHUD::UpdateTarget()
 // GLOBAL: LEGORACERS2 0x530938
 const double g_unk0x530938 = 0.001f; // the original widens the float constant
 
-// The distance as the original sums it: (z*z + y*y) + x*x, z and y as FPU copies (b16 length idiom).
-// match-only: the parameter types reproduce the copies.
-inline float FUN_inline_HudLen3Zyx(double p_z, double p_y, float p_x)
-{
-	return (float) sqrt((p_z * p_z + p_y * p_y) + p_x * p_x);
-}
-
 // FUNCTION: LEGORACERS2 0x432c30
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
@@ -2096,7 +2045,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 			float x = (g_unk0x554470->m_unk0x17c->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
 			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
 			p_screen->m_y = 0.5f - local.m_y * m_unk0x204 * inverse;
-			float dist = FUN_inline_HudLen3Zyx(delta.m_z, delta.m_y, delta.m_x);
+			float dist = (float) sqrt(delta.FUN_inline_LengthSqZyx());
 			*p_distance = dist;
 			return 1;
 		}
