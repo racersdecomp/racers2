@@ -882,7 +882,7 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	Vector side;
 	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();
-	float facing = side.FUN_inline_Dot(*p_dir);
+	float facing = (side.FUN_inline_Dot(*p_dir));  // match-only DOUBLE-PAREN: uneven, layer around an inline return, likely a DOT() macro (psv1 paritysolve l-site)
 	m_unk0x194 = *p_dir;
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.Normalise();

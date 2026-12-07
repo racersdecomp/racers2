@@ -41,9 +41,14 @@ Use (lessons, obb3):
     steps were 1-wanted-pair edits (82.45 -> 90.17 -> 90.38).
   * census without a WANT: `sites` -> `emit` every single id -> fscore (build/scratch-obb3/census.sh pattern); 40 free
     x87 rows -> 2 PERFECT + 3 gains from single product-paren edits (notes/workers/obb3.md).
-  * rows with 0 sites: no binary node is an operand of + - * / with an optional layer (e.g. 0x4a55f0: every product is
-    a whole RHS or its parens are required). Not offered yet (LEAD): a layer around a whole RHS / call argument, or a
-    second layer around an already parenthesised value (PAREN-KEEP: each layer counts).
+  * site tags (psv1, 2026-12-07): a = first layer inside arithmetic (above); r = layer around a whole RHS / return
+    value / call argument / compare operand (no neighbouring operator, never an association barrier); w = second
+    layer around an already bracketed value (first layer stays: safe even between same-family operators);
+    d = delete a layer (one of 2+ only, when the node needs one); l (--leaf) = layer around a call result / named
+    value. --kinds arwdl filters. Every r / w site measured is a pure +1 temp insert; 0x4f8470 5 combos (r, w, up to
+    3 edits, 7-18 flips) predicted == real on every compare. Census of the 22 old "0 sites" rows: r sites took
+    0x41a810 0x463f40 0x501580 to 100 and 0x41a340 98.87 -> 99.62, an l site took 0x48d8d0 to 100; w sites never
+    gained (notes/workers/psv1.md).
 Data: build/paritysolve/<unit>-<fn>/ (base log, sites.json, per-site results). Needs `source tools/env.sh` and one
 tools/cmp.sh (flags.make).
 """
