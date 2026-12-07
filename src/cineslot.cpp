@@ -396,8 +396,8 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	Vector dir = target;
 	dir -= eye;
 	dir.Normalise();
-	float back = m_unk0x18;
-	eye.m_x += dir.m_x * back;
+	float back;
+	eye.m_x += dir.m_x * (back = m_unk0x18);
 	eye.m_y += dir.m_y * back;
 	eye.m_z += dir.m_z * back;
 	m_unk0x04->PointAtThereFromHere(eye, target, Vector(0.0f, 1.0f, 0.0f));

@@ -256,7 +256,7 @@ public:
 
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
-	void Initiate(Vector* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
+	void Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
 	cParticle* GetNewParticle();
 
 	void SetupParticleTexture(cParticle* p_node);

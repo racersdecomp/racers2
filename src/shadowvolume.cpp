@@ -411,7 +411,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 	Matrix matrix;
 	Quaternion* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
-	Vector light = *(Vector*) &p_inst->m_unk0xd8;
+	Vector light = *(Vector*) &p_inst->m_lights.m_unk0x04;
 	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);

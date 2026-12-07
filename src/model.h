@@ -16,6 +16,7 @@ struct cRenderGroup;
 struct sRenderGroupEntry;
 struct sSimpleList;
 struct sUnk0x08;
+struct sUnk0x48Tail;
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
 inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
@@ -301,7 +302,7 @@ public:
 	virtual void VTable0x30(Matrix* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, int* p_result) = 0;
+	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, sUnk0x48Tail& p_lights) = 0; // PS2 SetupLights(const Vector*, float, int, cActiveLights&)
 	virtual void VTable0x40() = 0;
 	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
 	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
@@ -823,6 +824,19 @@ struct sUnk0x48Flags {
 	unsigned int m_unk4 : 1;    // 0x10
 };
 
+// The active-light set of a placed model (PS2 cActiveLights, 16 bytes). Its constructor is inline; the
+// out-of-line copy 0x43b880 is called where the nested inline share runs out (0x43b550).
+// SIZE 0x10
+struct sUnk0x48Tail {
+	// FUNCTION: LEGORACERS2 0x43b880
+	sUnk0x48Tail() : m_unk0x00(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+
+	int m_unk0x00; // 0xd4
+	int m_unk0x04; // 0xd8
+	int m_unk0x08; // 0xdc
+	int m_unk0x0c; // 0xe0
+};
+
 class cUnk0x48View {
 public:
 	Vector FUN_inline_Offset(const Vector* p_offset)
@@ -849,7 +863,7 @@ public:
 	int m_unk0xc0;             // 0xc0 opacity (float), 0 = opaque
 	char m_unk0xc4[0x0c];      // 0xc4
 	int m_unk0xd0;             // 0xd0
-	int m_unk0xd4;             // 0xd4
+	sUnk0x48Tail m_unk0xd4;    // 0xd4 active lights
 };
 
 // SIZE 0x48

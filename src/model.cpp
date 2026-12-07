@@ -149,7 +149,7 @@ int sCameraFrustum::IsSphereClipped(const Vector* p_pos, float p_radius)
 }
 
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
-inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, int* p_result)
+inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, sUnk0x48Tail& p_result)
 {
 	((cRenderer*) gpRenderer)->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
 }
@@ -183,10 +183,10 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 	((cRenderer*) gpRenderer)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
-		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
+		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_unk0x04, inst->m_unk0xd4);
 	}
 	else {
-		((cRenderer*) gpRenderer)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
+		((cRenderer*) gpRenderer)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, inst->m_unk0xd4);
 	}
 
 	cRenderGroup* mesh;
