@@ -5,3 +5,4 @@
 0x434ed0	100.00	PS2-truth header: cMobilePhysics::AttachedPreparePhysics/AttachedUpdatePhysics declared in mobilebody.h (symbol-count shift; same drop at class end) (now 98.54)	PS2 Rigid Physics.cpp names called from StandardPrepare/UpdatePhysics; both callers 100
 0x4e2850	100.00	PS2-truth header: same two cMobilePhysics member declarations (G10 tie row, ps2t1 saw it at 99.81 too) (now 99.81)	PS2 names; callers 100
 0x44b3d0	97.41	device crack: AddV by-value inline -> v += vel; ScaleX inline -> force.m_x = axis.m_x * f; FCAST layer -> FUN_inline_WheelDot (same grouping); nested limit assignment split (now 94.73)	author model; equiv EQUIVALENT 200; rtgate
+0x446790	100.00	PS2-truth header: cMobilePhysics AttachedPreparePhysics/AttachedUpdatePhysics declarations in mobilebody.h move the G10 symbol count (fb3 HEADER-DECL-MOVES lists 0x446790 as G10-sensitive); source untouched	coordinator 2026-12-06: queue 388107 regression; same cause as 0x434ed0 / 0x4e2850 rows
