@@ -47,7 +47,7 @@ sVortexColour g_unk0x56c310(0xa0, 0xff, 0xa0, 0x46);
 sVortexColour g_unk0x56c33c(0xff, 0xa0, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c334
 sVortexColour g_unk0x56c334(0xff, 0xff, 0x00, 0x80);
-// Story state 0, colour B (match-only name, D10: its bucket puts it right after Render's CirclePoints, as in the original).
+// Story state 0, colour B (NECESSARY name - the original is unknown; D10: its bucket puts it right after Render's CirclePoints, as in the original).
 // GLOBAL: LEGORACERS2 0x56cb20
 sVortexColour g_vortexState0TintB(0xff, 0x00, 0xff, 0x80);
 // GLOBAL: LEGORACERS2 0x56c344

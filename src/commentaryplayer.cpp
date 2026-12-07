@@ -25,7 +25,7 @@ struct sAsyncRead {
 	OVERLAPPED m_overlapped; // 0x1c
 };
 
-// (name chosen so its .bss bucket precedes DOUBLE_PI's: rule D10, match-only)
+// (name chosen so its .bss bucket precedes DOUBLE_PI's: rule D10; NECESSARY: the original name is unknown)
 // GLOBAL: LEGORACERS2 0x6e4810
 sAsyncRead g_asyncReadTable[32];
 

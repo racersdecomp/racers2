@@ -91,7 +91,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	}
 
 	// static locals in the original: s_fadeOut 0x571c90, DOUBLE_PI 0x571c94, s_fadeIn 0x571c98, guard $S5
-	// 0x571c8c (not reccmp GLOBALs: D8). Match-only names: their buckets (D10/D37, key
+	// 0x571c8c (not reccmp GLOBALs: D8). NECESSARY names (originals unknown): their buckets (D10/D37, key
 	// ?s_...@?4??UpdateParticle@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
 	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
 	// class means re-choosing them.

@@ -641,7 +641,6 @@ struct sModelBoundsLoad : public sModelBounds {
 	void FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const Matrix& p_matrix);
 };
 
-#pragma inline_depth(0) // match-only: the original calls every vector helper in this body (I4 device for I7)
 inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const Matrix& p_matrix)
 {
 	m_corners[0] = p_first;
@@ -665,7 +664,6 @@ inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModel
 	m_centre += m_corners[1];
 	CalculateCircular();
 }
-#pragma inline_depth()
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
 // The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in

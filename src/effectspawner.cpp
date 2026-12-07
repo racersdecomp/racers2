@@ -128,14 +128,6 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p
 	p_pool->m_stride = p_stride;
 	p_pool->m_count = p_count;
 	p_pool->m_used = 0;
-	// match-only (fx39): dead IL that stands in for ~15 IL nodes of helper size the original has and we have not
-	// found yet; with it the inline cut of all 7 pools equals the original's (notes/workers/fx39.md).
-	if (0) {
-		p_pool->m_used = 1000;
-		p_pool->m_used = 1001;
-		p_pool->m_used = 1002;
-		p_pool->m_used = 1003;
-	}
 	for (int i = 0; i < p_pool->m_count; i++) {
 		p_pool->FUN_00473b30(i)->Initialise();
 	}
@@ -156,18 +148,11 @@ static inline char* FUN_inline_Str(String24& p_s)
 	return p_s.m_name;
 }
 
-// match-only (fx42): an empty inline call = one more inline candidate site after the pools. The original has about
-// eight more such sites than we can name (accessors / empty-ctor locals written raw in ours; rule I7); they set the
-// pools' nested shares. Without them the direct gpRenderer calls below give the wrong cut (notes/workers/fx42.md).
 // The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
 // the member store reads eax (CRP-1, notes/workers/crp1.md).
 static inline void FUN_inline_SetVoice(cSoundVoice* const& p_voice, int p_value)
 {
 	p_voice->VTable0x08(p_value);
-}
-
-static inline void FUN_inline_Site()
-{
 }
 
 // FUNCTION: LEGORACERS2 0x473250
@@ -177,12 +162,6 @@ void cExplosionManager::Initialise()
 	char path[0x80];
 	sFxPool* pool;
 
-	// match-only (fx39/fx41): dead IL standing in for ~4 IL nodes of caller size not found yet (raises the inline
-	// budget; with the MaxElements sum below and the helper's pad it gives the original's inline cut in all 7 pools,
-	// notes/workers/fx41.md).
-	if (0) {
-		m_unk0xcc = 1000;
-	}
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
 		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
@@ -250,15 +229,9 @@ void cExplosionManager::Initialise()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		// match-only (fx42): six candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
-		// constructor replaced a ninth; hdm2: the PS2 Vector ctors replaced three more; sva1: the Quaternion
-		// ctor sites replaced one).
-		FUN_inline_Site();
-		FUN_inline_Site();
-		FUN_inline_Site();
-		FUN_inline_Site();
-		FUN_inline_Site();
-		FUN_inline_Site();
+		// crack hfx1: the six FUN_inline_Site() budget sites (fx42) are removed; the original's missing inline sites
+		// are probably the PS2 Vector(const Vector&) copies and the inline cObjectControl ctor of the static
+		// description (PS2 sInitCObject(const cObjectControl&, const String24*, const String24*)).
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
 		m_unk0xc8 = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
 	}

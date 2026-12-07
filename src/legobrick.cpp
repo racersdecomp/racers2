@@ -436,8 +436,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
-	int& col = brick->m_unk0x08;
-	FUN_004b9850(col);
+	FUN_004b9850(brick->GetCollisionObject());
 	void* p = m_unk0x58->m_unk0x1bc;
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
@@ -461,7 +460,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.FUN_0043eb10(brick);
-	FUN_004b9830((cCollisionObject*) brick->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
 	if (brick->m_flags & 2) {
