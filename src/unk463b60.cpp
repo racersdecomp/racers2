@@ -282,13 +282,13 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 
 			if (nav == 1) {
 				if (menu->MoveLeft()) {
-					InitScrollingState(1, *(int*) &c_unk0x5326c0);
+					InitScrollingState(1, c_unk0x5326c0);
 					idx = 3;
 				}
 			}
 			else if (nav == 2) {
 				if (menu->MoveRight()) {
-					InitScrollingState(2, *(int*) &c_unk0x5326c0);
+					InitScrollingState(2, c_unk0x5326c0);
 					idx = 3;
 				}
 			}
@@ -299,7 +299,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				idx = 2;
 				if (selection.m_row != 0) {
 					menu->MoveUp();
-					InitScrollingState(3, *(int*) &c_unk0x5326c4);
+					InitScrollingState(3, c_unk0x5326c4);
 					m_unk0x00--;
 					g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
 				}
@@ -737,11 +737,11 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 static const float k_unk0x532724 = 0.1f;
 
 // FUNCTION: LEGORACERS2 0x465210
-void cCharacterBuilderManager::InitScrollingState(int p_a, int p_b)
+void cCharacterBuilderManager::InitScrollingState(int p_a, float p_b)
 {
 	m_unk0x2758 = k_unk0x532724;
 	m_unk0x2748 = p_a;
-	m_unk0x2750 = *(float*) &p_b;
+	m_unk0x2750 = p_b;
 	m_unk0x27ac = 1;
 }
 
@@ -755,22 +755,22 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 	case 0:
 		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, *(int*) &c_unk0x5326c4);
+		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 1:
 		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, *(int*) &c_unk0x5326c4);
+		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 2:
 		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, *(int*) &c_unk0x5326c4);
+		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 3:
 		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, *(int*) &c_unk0x5326c4);
+		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 4:
 		switch (p_msg->m_value) {
@@ -782,7 +782,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 		case 1:
 			result = 2;
 			m_unk0x410.MoveDown(-1);
-			InitScrollingState(4, *(int*) &c_unk0x5326c4);
+			InitScrollingState(4, c_unk0x5326c4);
 			m_unk0x410.SetDefaultSelection(4, 0, 0);
 			m_unk0x00 = 0;
 			goto done;
