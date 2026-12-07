@@ -236,6 +236,7 @@ public:
 class cHudView {
 public:
 	cHudView(); // inline, gameflow.h (needs the complete cSecondaryManager)
+	cHudView(class cCarBuilderPart* p_bricks) : m_unk0x04((int) p_bricks), m_unk0x08(0), m_unk0x0c(0) {} // the car builder's view of its own bricks
 
 	// = cCarDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
 	inline void Initialise();
