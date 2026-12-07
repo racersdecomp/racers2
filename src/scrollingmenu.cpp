@@ -176,13 +176,12 @@ struct sIconSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_pos;            // 0x00
-	sVec2 m_size;           // 0x08
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
 	sVec2 m_clip[2];        // 0x10
 	sVec2 m_tile;           // 0x20
 	unsigned int m_color;   // 0x28
@@ -218,8 +217,8 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
 		desc.m_unk0x40 = p_descs->m_unk0x34;
 		desc.m_unk0x44 = p_descs->m_unk0x38;
-		desc.m_pos = pos;
-		desc.m_size = size;
+		desc.m_rect[0] = pos;
+		desc.m_rect[1] = size;
 		desc.m_tile = tile;
 		desc.m_mode = p_descs->m_unk0x3c;
 
@@ -1717,13 +1716,12 @@ struct sArrowSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_pos;            // 0x00
-	sVec2 m_size;           // 0x08 bottom right corner
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
 	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
@@ -1748,8 +1746,8 @@ void cScrollingMenu::InitArrows()
 
 	sArrowSpriteDesc desc;
 
-	desc.m_size = desc.m_pos = sVec2(0.0f, 0.0f);
-	desc.m_size += g_unk0x570c60;
+	desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] += g_unk0x570c60;
 	desc.m_mode = 1;
 	desc.m_texture.m_unk0x00 = m_arrowTex0;
 
