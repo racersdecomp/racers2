@@ -406,7 +406,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 		if (other && other != (cLegoRacer*) m_unk0x190) {
 			Vector d = m_pos;
 			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
-			float len = (float) sqrt(d.FUN_inline_LengthSqZyx());
+			float len = (float) sqrt(d.GetLengthSquared());
 			if (!(len > m_radius) && m_hit[i] == 0) {
 				float amount = (float) p_value;
 				m_hit[i] = 1;

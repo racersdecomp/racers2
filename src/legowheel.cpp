@@ -299,7 +299,7 @@ int cLegoWheel::VTable0x20()
 			moving = 1;
 		}
 		if (FUN_inline_At<float>(car, 0x218) != 0.0f
-			&& (float) sqrt(((Vector*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->FUN_inline_LengthSq())
+			&& (float) sqrt(((Vector*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->GetLengthSquared())
 					* g_mpsToMph
 				> 50.0f) {
 			fast = 1;

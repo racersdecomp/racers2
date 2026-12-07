@@ -136,7 +136,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
-	if (v.FUN_inline_LengthSq() < 0.001f) {
+	if (v.GetLengthSquared() < 0.001f) {
 		m_unk0x2a8 |= 8;
 	}
 
@@ -179,7 +179,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		pc->m_z *= k;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = n.FUN_inline_LengthSq();
+		float nlen = n.GetLengthSquared();
 		nlen = (float) sqrt(nlen);
 		if (nlen != 0.0f) {
 			Vector* pn = &n; // match-only: same pointer form as c above (FP-A1; x87k1)
@@ -342,7 +342,7 @@ int cWalkerSkeleton::VTable0x20()
 		AddTo(&m_unk0xfc, m_unk0x288);
 		m_unk0x18c &= ~0x20000;
 	}
-	if ((m_unk0x2a8 & 8) && m_unk0xc0.FUN_inline_LengthSq() < 0.1f) {
+	if ((m_unk0x2a8 & 8) && m_unk0xc0.GetLengthSquared() < 0.1f) {
 		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		Vector& momentum = m_unk0xa8;
 		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);

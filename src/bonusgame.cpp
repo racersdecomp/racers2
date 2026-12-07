@@ -392,7 +392,7 @@ int cBonusGameManager::StateActive(float p_time)
 		Vector target = m_unk0x88;
 		Vector* pos = m_unk0xe0->VTable0x54();
 		target -= *pos;
-		float distSq = target.FUN_inline_LengthSq();
+		float distSq = target.GetLengthSquared();
 		if (distSq < c_unk0x534568) {
 			m_unk0x6c = m_unk0x6c - p_time;
 			if (m_unk0x6c < 0.0f) {

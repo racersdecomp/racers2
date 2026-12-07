@@ -1098,13 +1098,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
 			float len;
-			if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
@@ -1135,13 +1135,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			}
 		}
 		float len;
-		if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;

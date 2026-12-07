@@ -179,7 +179,7 @@ int cAIController::UpdateObject(float p_time)
 			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
 		}
 
-		if (m_vel.FUN_inline_LengthSq() < 0.001f) {
+		if (m_vel.GetLengthSquared() < 0.001f) {
 			m_speed = 0.0f;
 		}
 		else {

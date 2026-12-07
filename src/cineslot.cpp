@@ -436,7 +436,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, Vector(0.0f, 1.0f, 0.0f));
 	Vector delta = m_unk0xac;
 	delta -= pos;
-	float distSq = delta.FUN_inline_LengthSqZyx();
+	float distSq = delta.GetLengthSquared();
 	SetZoom(sqrt(distSq));
 	return TimeCondition(p_dt);
 }

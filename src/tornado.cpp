@@ -461,7 +461,7 @@ int cWeaponNemesis::VTable0x24()
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
 			Vector d = *kart->GetPos();
 			d -= m_unk0x198;
-			float dist2 = d.FUN_inline_LengthSq();
+			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
 				float& stun = TorField<float>(racer, 0x110);
 				stun = stun + 0.05f;
@@ -492,7 +492,7 @@ int cWeaponNemesis::VTable0x24()
 			cMobilePhysics* item = (cMobilePhysics*) *entry;
 			Vector p = *item->GetPos();
 			p -= *centre;
-			float distSq = p.FUN_inline_LengthSqZyx();
+			float distSq = p.GetLengthSquared();
 			if (distSq <= range2) {
 				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
 				int type = other->VTable0x04();

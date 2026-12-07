@@ -368,7 +368,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = (float) sqrt(ext.FUN_inline_LengthSqXzy());
+			m_radius = (float) sqrt(ext.GetLengthSquared());
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
@@ -827,7 +827,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_centre.m_y = half + m_centre.m_y;
 	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
 	edge -= m_centre;
-	float len = sqrt(edge.FUN_inline_LengthSqZyx());
+	float len = sqrt(edge.GetLengthSquared());
 	m_radius = len;
 
 	if (m_desc.m_unk0x6c != 0.0f) {

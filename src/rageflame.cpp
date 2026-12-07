@@ -365,7 +365,7 @@ void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_own
 			Vector delta = *p_pos;
 			short count = trail->m_count;
 			delta -= trail->m_points[count - 1].m_pos;
-			if (delta.FUN_inline_LengthSqZyx() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
+			if (delta.GetLengthSquared() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
 				trail->m_state = 2;
 				break;
 			}

@@ -389,7 +389,7 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		float speed = delta.FUN_inline_LengthSq();
+		float speed = delta.GetLengthSquared();
 		speed = sqrt(speed);
 		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 		Vector fwd = FUN_inline_Column2(m);

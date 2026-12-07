@@ -10,7 +10,7 @@
 int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 {
 	Vector edge = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
-	if (edge.FUN_inline_LengthSq() < 0.0001f) {
+	if (edge.GetLengthSquared() < 0.0001f) {
 		return 0;
 	}
 
@@ -122,7 +122,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
 		return 0;
 	}
-	float len = delta.FUN_inline_LengthSqZyx();
+	float len = delta.GetLengthSquared();
 	float t = MADD(FCAST(FDIV((float) sqrt(len), m_width)), p_skid->FUN_0047a990(), m_age); // match-only DOUBLE-PAREN: macro guess (MADD + FCAST + FDIV)
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;

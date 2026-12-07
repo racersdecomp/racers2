@@ -1127,7 +1127,7 @@ void cExplosionScreenFlash::Render()
 		Vector delta = *from;
 		delta -= m_pos;
 		float length;
-		if ((length = delta.FUN_inline_LengthSq()) > 0.01f) {
+		if ((length = delta.GetLengthSquared()) > 0.01f) {
 			length = (float) sqrt(length);
 		} else {
 			length = 0.0f;

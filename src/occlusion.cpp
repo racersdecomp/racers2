@@ -559,7 +559,7 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 				centre += half;
 				box->m_centre = centre;
 				box->m_half = half;
-				float r = half.FUN_inline_LengthSq();
+				float r = half.GetLengthSquared();
 				r = (float) sqrt(r);
 				box->m_radius = r;
 			}

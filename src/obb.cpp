@@ -828,7 +828,7 @@ int sUnk0x5071c0::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
 		p_out->m_unk0x0c = m_a->m_unk0x0c;
 		p_out->m_unk0x0c += m_b->m_unk0x0c;
 	}
-	float len = (float) sqrt(p_out->m_unk0x0c.FUN_inline_LengthSq());
+	float len = (float) sqrt(p_out->m_unk0x0c.GetLengthSquared());
 	if (len < 1e-4f) {
 		return 0;
 	}

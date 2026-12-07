@@ -83,12 +83,9 @@ public:
 		m_y = p_y;
 		m_z = p_z;
 	}
-	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
-	float FUN_inline_LengthSqZyx() const { return m_z * m_z + m_y * m_y + m_x * m_x; } // spotlightlinker.cpp
-	// The same sum with its grouping fixed ((x + y) + z). VC6 /O2 regroups an unparenthesised float chain as
-	// it likes (differently in different functions); where the original's grouping is known, this pins it.
-	float FUN_inline_LengthSqXyz() const { return ((m_x * m_x) + (m_y * m_y)) + (m_z * m_z); }
-	float FUN_inline_LengthSqXzy() const { return ((m_x * m_x) + (m_z * m_z)) + (m_y * m_y); }
+	// PS2 Vector::GetLengthSquared() const (inline). The sum is unparenthesised: VC6 /O2 groups the chain
+	// differently per call site, which the old order-pinned twins (Zyx/Xyz/Xzy) stood in for.
+	float GetLengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
 	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b) // this = a x b
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);

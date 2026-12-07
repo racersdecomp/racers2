@@ -391,7 +391,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			for (i = 0; i < g_unk0x570c2c; i++) {
 				cMobilePhysics* body = g_unk0x570b18[i].m_body;
 				Vector v = body->m_unk0xc0;
-				float len2 = v.FUN_inline_LengthSq();
+				float len2 = v.GetLengthSquared();
 				float speed;
 				if (len2 > 0.001f) {
 					Matrix* matrix = body->GetMatrix();
