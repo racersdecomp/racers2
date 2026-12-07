@@ -228,7 +228,7 @@ def main():
             return
         addr = a.fn
         cmd = [sys.executable, os.path.join(HERE, 'fscore.py'), addr, '--unit', os.path.basename(unit),
-               '--variant', a.variant] + sel
+               '--variant', a.variant, '--names'] + sel
         print('\nfscore:', ' '.join(sel))
         subprocess.run(cmd, cwd=ROOT)
 
