@@ -275,7 +275,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 
 	if (m_invisibleCount > 0) {
 		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_invisible = (sOcclusionGrid*) mm->GetMemory(m_invisibleCount << 4, "List of invisible terrain grids"); }
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_visibleList = (int**) mm->GetMemory(m_invisibleCount << 2, "List of invisible terrain grids"); }
+		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); m_visibleList = (sOcclusionRow**) mm->GetMemory(m_invisibleCount << 2, "List of invisible terrain grids"); }
 
 		int y = 0;
 		int count = 0;
@@ -712,7 +712,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 				}
 			}
 			if (g_unk0x67ba70 > top) {
-				m_visibleList[m_visibleCount] = (int*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
+				m_visibleList[m_visibleCount] = (sOcclusionRow*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
 				m_visibleCount++;
 			}
 		}
@@ -802,7 +802,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	unsigned int state; // read unassigned when there are no levels, as in the original
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
-		state = m_grid[i][((p_y >> i) << (m_log2Width - i)) + (x >> i)].m_state;
+		state = FUN_inline_Cell(i, x >> i, p_y >> i)->m_state; // PS2: the inline GetGridInfo(int,int,int)
 		if (state != 8) {
 			break;
 		}
@@ -822,9 +822,9 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 			}
 			value = 0;
 			int level = i;
-			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
 			for (i = 0; i < count; i++) {
-				unsigned int bits = FUN_inline_RowBits(&list[i][level], x, p_y, level);
+				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
+				unsigned int bits = FUN_inline_RowBits(&m_visibleList[i][level], x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}
