@@ -108,19 +108,13 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 	p_width = p_width + 0.03f;
 	sUnk0x554488* table = g_unk0x554488;
 
-	sMenuBracketDesc desc;
+	sMenuSpriteDesc desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sVec2 size;
 	size.m_x = scaleX * c_bracketScaleX;
 	size.m_y = scaleY * c_bracketScaleY;
-	// match-only: the description constructor stops after the first clip corner (the sibling descriptions
-	// set both corners and the rectangle); the original's stores of the second corner, the mode and the
-	// rectangle follow the size in statement order (notes/vc6_il_order.md, lever L1).
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_mode = 1;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 
 	int i = 0;
 	do {
@@ -614,9 +608,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_texts[1]->SetPosition(&textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
-	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
-	float halfWidth = half; // match-only (deep11, ilsolve E13 copy): one more x87 value pseudo before the push
-	SetUpArrowOverlays(&center, halfWidth, -1, 1.0f);
+	SetUpArrowOverlays(&center, m_width * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -731,14 +723,11 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 			return 0;
 		}
 		if (diff >= 0.0f) {
-			// match-only: a later-numbered copy of m_speed loads first (FX-N1) and stops the m_shown hoist (CSE-4)
-			float speed = m_speed;
-			diff = speed + m_shown;
+			m_shown += m_speed;
 		}
 		else {
-			diff = m_shown - m_speed;
+			m_shown -= m_speed;
 		}
-		m_shown = diff;
 		SetSliderPosition();
 	}
 	return 0;

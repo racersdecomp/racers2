@@ -894,18 +894,9 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 		int count;
 		unsigned char* src;
 		unsigned int* dst;
-		// match-only: the original compares the level count with 1 here and does not use the
-		// result; two identical arms reproduce the left-over compare (they are merged)
-		if (p_source->m_levels == 1) {
-			count = total;
-			src = (unsigned char*) p_source->m_data + count * 3 - 3;
-			dst = (unsigned int*) p_source->m_data + count - 1;
-		}
-		else {
-			count = total;
-			src = (unsigned char*) p_source->m_data + count * 3 - 3;
-			dst = (unsigned int*) p_source->m_data + count - 1;
-		}
+		count = total;
+		src = (unsigned char*) FUN_inline_TexLevel(p_source, 0) + count * 3 - 3;
+		dst = (unsigned int*) FUN_inline_TexLevel(p_source, 0) + count - 1;
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -930,15 +921,8 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 		}
 		short* src;
 		unsigned int* dst;
-		// match-only: identical arms, as in case 24 (here ours does not merge them)
-		if (p_source->m_levels == 1) {
-			src = (short*) p_source->m_data + count - 1;
-			dst = (unsigned int*) p_source->m_data + count - 1;
-		}
-		else {
-			src = (short*) p_source->m_data + count - 1;
-			dst = (unsigned int*) p_source->m_data + count - 1;
-		}
+		src = (short*) FUN_inline_TexLevel(p_source, 0) + count - 1;
+		dst = (unsigned int*) FUN_inline_TexLevel(p_source, 0) + count - 1;
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -1530,19 +1514,16 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 	int width = p_image->m_width >> p_level;
 	int height = p_image->m_height >> p_level;
 	int srcWidth = p_image->m_width >> (p_level - 1);
-	int bytes; // match-only: dead (the level helper computes its own); without the per-row assignments 95.09 vs 96.47
 	int y;
 	int x;
 	switch (depth) {
 	case 8:
 		for (y = 0; y < height; y++) {
-			bytes = p_image->m_unk0x0c >> 3;
 			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1);
 			src += (y << 1) * srcWidth;
 			unsigned char* lvl = FUN_inline_TgaLevel(p_image, p_level);
 			unsigned char* dst = lvl + y * width;
-			void* pal = p_image->m_palette; // match-only: names the palette pointer load
-			const sMipColour* palette = (const sMipColour*) pal;
+			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
 			for (x = width; x > 0; x--) {
 				sMipColour c0 = palette[src[0]];
 				sMipColour c1 = palette[src[1]];
@@ -1560,7 +1541,6 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		return 1;
 	case 16:
 		for (y = 0; y < height; y++) {
-			bytes = p_image->m_unk0x0c >> 3;
 			unsigned short* src = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
 			unsigned short* dst = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 2);
 			for (x = width; x > 0; x--) {
@@ -1579,7 +1559,6 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		return 1;
 	case 24:
 		for (y = 0; y < height; y++) {
-			bytes = p_image->m_unk0x0c >> 3;
 			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
 			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width * 3;
 			for (x = width; x > 0; x--) {
@@ -1596,7 +1575,6 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		return 1;
 	case 32:
 		for (y = 0; y < height; y++) {
-			bytes = p_image->m_unk0x0c >> 3;
 			unsigned int* src = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
 			unsigned int* dst = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 4);
 			for (x = width; x > 0; x--) {

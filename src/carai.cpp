@@ -362,18 +362,15 @@ int cCarAIObject::UpdateObject(float p_time)
 		unsigned int flags = AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4;
 		int mode = AT(int, m_unk0x58, 0x1d8);
 		if (mode == 4 && !flags) {
-			// match-only: the second (dead) use of flags keeps `and ecx,4; test ecx,ecx` before the first branch (BITFOLD-1, xr62)
-			if (g_unk0x554450 != 4 && !flags) {
+			if (g_unk0x554450 != 4) {
 				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 				// Built with the inline Vector constructor: the inlined call also sets the x87 operand tie of the
 				// velocity length-squared below (matching_rules X15).
-				{ // match-only: block scope for up (escaped, ALIAS hits) drops it from the points-to lists of the body loads (xr30)
 				Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 				up.Normalise();
 				if (up.m_y > 0.95f) {
 					m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
 					m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
-				}
 				}
 			}
 			else {
@@ -826,22 +823,9 @@ void cCarAIObject::UpdateDesiredPathOffset()
 		}
 
 		Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-		Vector right;
-		// match-only: float locals give the fld / fstp column copy (S28)
-		float rightx = matrix->m_m[0][2];
-		right.m_x = rightx;
-		float righty = matrix->m_m[1][2];
-		right.m_y = righty;
-		float rightz = matrix->m_m[2][2];
-		right.m_z = rightz;
+		Vector right(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		matrix = m_unk0x58->m_body.VTable0x18();
-		Vector up;
-		float upx = matrix->m_m[0][1];
-		up.m_x = upx;
-		float upy = matrix->m_m[1][1];
-		up.m_y = upy;
-		float upz = matrix->m_m[2][1];
-		up.m_z = upz;
+		Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 		for (int i = 0; i < m_unk0x1f4 && !found; i++) {
 			if (FUN_inline_IsCar(m_unk0x74[i].m_unk0x08->m_unk0x04) && m_unk0x74[i].m_unk0x00 < g_unk0x56f7c8) {
 				Vector toOther = *m_unk0x74[i].m_unk0x08->VTable0x14();

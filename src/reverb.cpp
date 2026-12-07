@@ -8,11 +8,10 @@ static const float c_pi = 3.1415927f;
 #include "gamestatics.h"
 #include "checkpoint.h"
 
-// The quad set-up is an inline member (match-only shape, cmp8). hdm2 (after Vector got its PS2 ctors): the
-// original inlines the normal's Set and calls its `*=` and every corner operator after it. Plain corner
-// operators, m_corners[0] used directly and the area's gateway list written in place give 84.77%: the `*=`
-// is still inlined; ~15-20 more IL in InitQuad (a dead pad of 3-4 statements, 98.97% effective) moves the cut
-// (notes/workers/hdm2.md). notes/vc6_inlining.md.
+// The quad set-up is an inline member (author-model helper: one named operation; the body written straight
+// into the constructor scores 74.63 against 83.84, cr8). The original inlines the normal's Set and calls its
+// `*=` and every corner operator after it; ours still inlines the `*=` (the original's InitQuad carries ~40
+// more IL: inliner budget, notes/workers/hdm2.md, sva9.md, cr8.md). notes/vc6_inlining.md.
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
@@ -28,15 +27,6 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	}
 }
 
-// match-only (XR16a): the original stores the scale to a stack temporary and multiplies from memory; a
-// const float& helper (<= 40 IL, free) does that. operator*=(float) keeps it on the FPU stack instead.
-inline void FUN_inline_Scale(Vector& p_v, const float& p_s)
-{
-	p_v.m_x *= p_s;
-	p_v.m_y *= p_s;
-	p_v.m_z *= p_s;
-}
-
 inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
@@ -44,10 +34,12 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 
 	Vector c0;
 	c0.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-	FUN_inline_Scale(c0, p_desc->m_placement.m_unk0x1c * 0.5f);
+	float halfWidth = p_desc->m_placement.m_unk0x1c * 0.5f;
+	c0 *= halfWidth;
 	Vector c1;
 	c1.FUN_inline_Set(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
-	FUN_inline_Scale(c1, p_desc->m_placement.m_unk0x20 * 0.5f);
+	float halfHeight = p_desc->m_placement.m_unk0x20 * 0.5f;
+	c1 *= halfHeight;
 
 	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
 	m_normal *= -1.0f;
@@ -66,18 +58,6 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	Vector t = m_corners[0];
 	t -= m_pos;
 	t *= 1.5f;
-	// match-only INLINER-BUDGET: the original's InitQuad IL is ~40 above ours, so its inliner refuses the
-	// normal's `*=` (45 IL, called at 0x43d080) while ours still fits it. A dead float pad restores the
-	// original's budget state; c2 removes it, the code is unchanged (see notes/workers/sva9.md).
-	float pad = c0.m_x;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
-	pad *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
 }
 

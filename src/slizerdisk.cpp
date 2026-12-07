@@ -284,8 +284,9 @@ void cWeaponSlizer::Launch()
 }
 
 // Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
-// (pooled constants, X2) except -0.25, which the original loads from racemanager.cpp's named
-// constant at 0x52f7a4.
+// (pooled constants, X2). The original loads both -0.25 factors from 0x52f7a4 (racemanager.cpp's
+// constant); m_f[4] is written as a literal (only the constant's symbol differs, cr8), m_f[8] keeps
+// the named constant (a literal there folds 3.0 * -0.25).
 extern const float g_k0x52f7a4; // -0.25 (racemanager.cpp)
 struct sSlizerAngles {
 	sSlizerAngles()
@@ -300,8 +301,7 @@ struct sSlizerAngles {
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
 		m_f[1] = c_pi * 0.5f;
-		float pi = c_pi; // match-only: X3 local makes pi the first-loaded operand (fld pi; fmul k)
-		m_f[4] = g_k0x52f7a4 * pi;
+		m_f[4] = c_pi * -0.25f;
 		m_f[5] = g_unk0x52f49c * c_pi;
 		m_f[7] = -c_pi;
 		m_f[8] = (c_pi * 3.0f) * g_k0x52f7a4;
@@ -327,7 +327,6 @@ void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
-	{ // match-only scope (lastmile: F1 frame layout)
 	Vector delta = *pos;
 	delta -= *ownerPos;
 	if (delta.FUN_00431ef0(delta) < 1000000.0f) {
@@ -340,7 +339,6 @@ void cWeaponSlizer::DeactivateWeapon()
 		colour.m_a = 0;
 		g_unk0x55449c->m_unk0x64->InitiateHotFragments(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
-	}
 	}
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -867,18 +865,13 @@ static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
 	return r;
 }
 
-// d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`).
-// match-only: the float locals emit no code; each one before the scheduler's 81-entry window cut takes a slot, and
-// with one or two more slots than the plain form the cut falls where the original's does (measured, cx13). Which
-// form the original had (local, accessor, pass-through helper) is not known.
+// d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`). cr8 removed per-component float locals that
+// moved the scheduler's 81-entry window cut (cx13): 0x48d8d0 100 -> 98.89, notes/workers/cr8.md.
 static inline void FUN_inline_DiskAddScaled(Vector& p_d, const Vector& p_v, float p_s)
 {
-	float x = p_v.m_x;
-	p_d.m_x += x * p_s;
-	float y = p_v.m_y;
-	p_d.m_y += y * p_s;
-	float z = p_v.m_z;
-	p_d.m_z += z * p_s;
+	p_d.m_x += p_v.m_x * p_s;
+	p_d.m_y += p_v.m_y * p_s;
+	p_d.m_z += p_v.m_z * p_s;
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0
