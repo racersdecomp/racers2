@@ -42,22 +42,6 @@ cClouds::~cClouds()
 }
 
 
-// A random value in [p_lo, p_hi). The original calls the generator getter BEFORE it evaluates the
-// bounds at every site of 0x46aab0; one helper signature does not reproduce that at every site
-// (VC6 evaluates the last argument first at statement level and for the last argument of an
-// outer call, the first argument first for the first argument of an outer call), so there are
-// two parameter orders. match-only: the original's single form is unknown.
-inline float FUN_inline_CloudRand(float p_lo, float p_hi, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
-}
-
-// match-only: see FUN_inline_CloudRand
-inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
-}
-
 // A random value in [0, p_max). The dist draw has no `(hi - lo)` subtraction in the original: with the
 // two-bound helper the product's operands sort the other way (extra fxch).
 inline float FUN_inline_CloudRandMax(float p_max, cRandom* p_rnd)
@@ -71,7 +55,6 @@ void cClouds::InitialiseObject()
 	cRandom* rnd = GetRandomWrapper();
 	float twoPi = c_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
-	float a0 = angle0; // match-only
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
 	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
@@ -91,24 +74,18 @@ void cClouds::InitialiseObject()
 		cRandom* layerRnd = GetRandomWrapper();
 		float spread = c_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
-		float angle = r * spread + a0;
+		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			// match-only DOUBLE-PAREN (likely a macro around the scale): the layers are 4 fp-pseudo entries that
-			// put the 81-entry scheduler window cut where the original has it (SCHED-WINDOW-81, pos-z draw);
-			// 4 more temps keep every generator imul key (temp ids count mod 4).
-			float dist = FUN_inline_CloudRandMax(((((m_desc.m_unk0x40[layer] * 0.25f)))), GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = FUN_inline_CloudRandMax(m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
 			Vector vel(dist * sine, 0.0f, dist * cosine);
-			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layers on halfWidth
-			// (match-only DOUBLE-PAREN, 2 layers since maths.h Vector ctors (hdm1): temps before the halfHeight draw) and the named locals halfWidth, mesh,
-			// flags, white, tex (user ids, which move the inline-symbol ids) give the original's order.
-			float halfWidth = ((GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w)));
+			float halfWidth = GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w);
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = GetRandomWrapper()->m_float1.FUN_inline_Range(minH, h);
-			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
+			cloud->m_pos = FUN_inline_Vec3(GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
-				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, GetRandomWrapper()));
+				GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			sCloudMesh* mesh = &cloud->m_mesh;
@@ -232,9 +209,8 @@ void cClouds::Render()
 				cloud->m_mesh.m_verts[3].m_pos.m_z = cloud->m_pos.m_z + cloud->m_halfHeight;
 				for (int v = 0; v < 4; v++) {
 					float vx = cloud->m_mesh.m_verts[v].m_pos.m_x - FUN_inline_CameraPos()->m_x;
-					float dx = vx; // match-only (deep11, ilsolve E13 copy): one more x87 value pseudo
 					float vz = cloud->m_mesh.m_verts[v].m_pos.m_z - FUN_inline_CameraPos()->m_z;
-					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + dx * dx * k + cloud->m_pos.m_y;
+					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
 				}
 
 				int light = g_renderer->FUN_004bdf00(&cloud->m_pos);
