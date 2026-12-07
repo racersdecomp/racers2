@@ -241,9 +241,10 @@ void cCarBrickManager::InitialiseObject()
 	cObject::InitialiseObject();
 	m_unk0x70 = 0;
 	int count = m_unk0x5c->m_count;
-	for (int i = 0; i < count; i++) {
+	cLegoCarBrick** bricks = m_unk0x64;
+	for (int i = 0; i < count; i++, bricks++) {
 		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
-			cLegoCarBrick* b = m_unk0x64[i];
+			cLegoCarBrick* b = *bricks;
 			b->InitialiseObject();
 			b->m_unk0x1b0 = 0;
 			AttatchBrickToCar(i, 0.0f);
