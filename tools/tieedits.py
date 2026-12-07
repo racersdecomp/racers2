@@ -130,6 +130,8 @@ def main():
     ap.add_argument('--score-all', action='store_true')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--tp-arg', action='append', default=[],
+                    help='extra tiepredict argument, e.g. --tp-arg=--temps (raw output saved as <variant>/tp.txt)')
     a = ap.parse_args()
 
     unit = os.path.abspath(a.unit if os.path.exists(a.unit) else os.path.join(ROOT, a.unit))
@@ -153,7 +155,9 @@ def main():
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, os.path.basename(unit))
         open(path, 'w', encoding='latin-1', newline='').write(s)
-        t, err = run_tp(unit, a.fn, path, [])
+        t, err = run_tp(unit, a.fn, path, a.tp_arg)
+        if t is not None:
+            open(os.path.join(d, 'tp.txt'), 'w', encoding='latin-1').write(t)   # raw tiepredict output (ids/temps)
         return n, t, err
 
     with ThreadPoolExecutor(max(1, a.jobs)) as ex:

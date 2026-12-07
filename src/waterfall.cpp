@@ -347,7 +347,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = (float) sqrt(ext.GetLengthSquared());
+			m_radius = LEN(ext.m_x, ext.m_z, ext.m_y); // match-only DOUBLE-PAREN: likely LEN (mathmacros.h; the original sums x, z, y)
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
