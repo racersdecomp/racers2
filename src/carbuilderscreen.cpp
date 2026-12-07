@@ -502,9 +502,14 @@ void cCarBuilderManager::FUN_00467f80(int p_slot)
 {
 	sBrickCreationWrapper* dst = (sBrickCreationWrapper*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	if (p_slot == -1) {
-		int i;
-		for (i = 0; i < 8; i++, dst++) {
+		int i = 0;
+		while (1) {
 			if (dst->m_count == 0) {
+				break;
+			}
+			i++;
+			dst++;
+			if (i >= 8) {
 				break;
 			}
 		}
