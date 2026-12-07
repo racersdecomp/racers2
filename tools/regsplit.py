@@ -54,11 +54,18 @@ EV_CDEFER = 0x10752690       # FUN_10752624: operand ranges not coloured yet: pr
 EV_BFREE = 0x10721877        # FUN_107216f1 batched loop: block ebx, set ebp = registers & block +0x4c
 EV_JOIN = 0x1072182d         # FUN_107216f1: block ebx joins region edi
 REGN = {1: 'eax', 2: 'ecx', 3: 'edx', 4: 'ebx', 6: 'ebp', 7: 'esi', 8: 'edi'}
+# rben1: the copy charges of FUN_10724b25 (benefit ledger, --ben)
+EV_BEXIT = 0x10724d93        # exit pseudo-copy 0x164 USES the range: benefit -= eax (= cost x 2^depth); esi = range
+EV_BENTRY = 0x10724f22       # entry pseudo-copy 0x163 DEFINES the range: benefit -= eax; esi = range, edi = instruction
+EV_BGATE = 0x10724dbf        # exit copy in a loop block (/Ot): eax = 0 -> NOT charged (symbol not in loop+0x38 set)
 
 
 def extra_bp():
     return ';'.join(['%x esp+0x24:1 edi+0x10:1' % REFD,
                      '%x esp+0x24:1 [esp+0x14]+0x10:1' % REFU,
+                     '%x esp+0x24:1 [esp+0x14]+0x10:1' % EV_BEXIT,
+                     '%x esp+0x24:1 edi+0x10:1' % EV_BENTRY,
+                     '%x esp+0x24:1 [esp+0x14]+0x10:1' % EV_BGATE,
                      '%x esi+0x1c:1' % EV_FOLD,
                      '%x esi+0x1c:1' % EV_CDEFER,
                      '%x ebx+0x6c:1 [ebp+0]+0:3' % EV_BFREE,
@@ -102,6 +109,8 @@ def second_parse(tmp, filt):
     rnd = 0
     base = 0
     pend = []
+    lpend = []
+    ledger = defaultdict(list)
     nblk = defaultdict(list)
     refs = defaultdict(list)
     cev = []          # (round, 'FOLD' / 'C-DEFER', id, newpri)
@@ -128,16 +137,32 @@ def second_parse(tmp, filt):
                 if len(ds) > 1 and ds[1]:
                     base = ds[1][0]
             pend = []
+            lpend = []
         elif addr in (REFD, REFU) and active:
             key = regs.get('esi', '?').lstrip('0')
             ln = ds[1][0] & 0xffff if len(ds) > 1 and ds[1] else 0
+            w = ds[0][0] if ds and ds[0] else 1
+            cost = int(regs.get('eax' if addr == REFD else 'edi', '0'), 16)
             pend.append((key, ln, 'def' if addr == REFD else 'use'))
+            lpend.append((key, ln, 'def' if addr == REFD else 'use', cost * w))
+        elif addr in (EV_BEXIT, EV_BENTRY) and active:
+            key = regs.get('esi', '?').lstrip('0')
+            ln = ds[1][0] & 0xffff if len(ds) > 1 and ds[1] else 0
+            lpend.append((key, ln, 'EXIT-COPY' if addr == EV_BEXIT else 'ENTRY-COPY',
+                          -rp.s32(int(regs.get('eax', '0'), 16))))
+        elif addr == EV_BGATE and active and int(regs.get('eax', '1'), 16) == 0:
+            key = regs.get('esi', '?').lstrip('0')
+            ln = ds[1][0] & 0xffff if len(ds) > 1 and ds[1] else 0
+            lpend.append((key, ln, 'exit-copy(loop gate: free)', 0))
         elif addr == rp.PRIO_NB and active:
             bw = ds[0][0] if ds and ds[0] else 0
             nblk[rnd].append((bw & 0xffff, bw >> 16))
             for key, ln, kd in pend:
                 refs[(rnd, key)].append((bw & 0xffff, ln, kd))
+            for key, ln, kd, ch in lpend:
+                ledger[(rnd, key)].append((bw & 0xffff, bw >> 16, ln, kd, ch))
             pend = []
+            lpend = []
         elif addr == EV_FOLD and ds and ds[0]:
             cev.append((rnd, 'FOLD', ds[0][0], None))
         elif addr == EV_CDEFER and ds and ds[0]:
@@ -147,7 +172,7 @@ def second_parse(tmp, filt):
             bhits.append((rnd, ds[0][0] & 0xffff, int(re.sub(r'\D', '', head[2]) or 0), regset(ds[1])))
         elif addr == EV_JOIN and ds and ds[0]:
             bfree.append((rnd, 'join', ds[0][0] & 0xffff, int(regs.get('edi', '0'), 16)))
-    return dict(blocks=nblk, refs=refs, cev=cev, bfree=bfree, base=base, bhits=bhits)
+    return dict(blocks=nblk, refs=refs, cev=cev, bfree=bfree, base=base, bhits=bhits, ledger=ledger)
 
 
 def span(lines):
@@ -175,6 +200,10 @@ def main():
     ap.add_argument('--free', action='store_true', help='batched mode: print every block free set and region join')
     ap.add_argument('--memrefs', action='store_true', help='reference lines of pieces that end without a register')
     ap.add_argument('--no-blocks', action='store_true')
+    ap.add_argument('--ben', action='store_true',
+                    help='rben1: per piece, the benefit ledger of its insertion round: every counted reference '
+                         '(+cost x 2^depth) and every entry / exit pseudo-copy charge (-cost x 2^depth), by block and '
+                         'line; exit copies in a loop block whose symbol is not in the loop set are free (logged 0)')
     ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
                          'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
@@ -362,6 +391,12 @@ def main():
             ('R%d blk %d..%d pri %d ben %d refs %d' % (ins['round'], ins['b0'], ins['b1'], ins['pri'], ins['ben'],
                                                       ins['refs'])) if ins else 'never inserted',
             lines_of(o), fate, ' (split again)' if o['kids'] else ''))
+        if a.ben and ins:
+            led = sec['ledger'].get((ins['round'], o['key']), [])
+            tot = sum(ch for b, d, l, k, ch in led)
+            print('  %s    BEN LEDGER R%d (sum %d%s): %s' % (
+                '  ' * depth, ins['round'], tot, '' if tot == ins['ben'] else ', logged ben %d' % ins['ben'],
+                '; '.join('blk%d(d%d) L%s %s %+d' % (b, d, (l + off) if l else '?', k, ch) for b, d, l, k, ch in led)))
         for k in o['kids']:
             show(k, depth + 1)
     if roots:
