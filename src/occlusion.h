@@ -145,7 +145,7 @@ public:
 	int m_unk0xf4;                        // 0xf4 log2 of m_tilesPerCell
 	sOcclusionGrid* m_invisible;          // 0xf8
 	int m_invisibleCount;                 // 0xfc
-	int** m_visibleList;                  // 0x100 rows of the invisible grids that can be seen
+	sOcclusionRow** m_visibleList;        // 0x100 rows of the invisible grids that can be seen
 	int m_visibleCount;                   // 0x104
 	sOcclusionFrustum m_frustum;          // 0x108
 	cRenderGroup* m_mesh;                   // 0x1a0
