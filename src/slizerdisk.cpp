@@ -860,19 +860,10 @@ int cWeaponSensor::GetSensorInfo(sContact* p_out)
 static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
 {
 	Vector r;
-	r.m_x = p_v.m_x * p_s;
-	r.m_y = p_v.m_y * p_s;
-	r.m_z = p_v.m_z * p_s;
+	r.m_x = p_s * p_v.m_x;
+	r.m_y = p_s * p_v.m_y;
+	r.m_z = p_s * p_v.m_z;
 	return r;
-}
-
-// d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`). cr8 removed per-component float locals that
-// moved the scheduler's 81-entry window cut (cx13): 0x48d8d0 100 -> 98.89, notes/workers/cr8.md.
-static inline void FUN_inline_DiskAddScaled(Vector& p_d, const Vector& p_v, float p_s)
-{
-	p_d.m_x += p_v.m_x * p_s;
-	p_d.m_y += p_v.m_y * p_s;
-	p_d.m_z += p_v.m_z * p_s;
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0
@@ -887,7 +878,7 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.Normalise();
 	m_pos = *p_pos;
-	FUN_inline_DiskAddScaled(m_pos, m_unk0x194, 2.0f);
+	FUN_inline_SdAddScaled(2.0f, m_pos, m_unk0x194); // the file's add-scaled (PS2: scalar first)
 	m_rot.CreateReorientationQuat(up, m_unk0x194);
 	FUN_0048d830();
 }
