@@ -1,5 +1,5 @@
 // Debug Helper.cpp (the PS2 link map's name; on PS2 it holds GetSystemMemory and HaltMachine).
-// match-only (lay23): nothing in the shipped game calls any of this, so /OPT:REF discards every function and the
+// NECESSARY (lay23; contents unrecoverable): nothing in the shipped game calls any of this, so /OPT:REF discards every function and the
 // unit leaves no code or data in the exe. It exists for the PE "Rich" header: the original links 4 more C++
 // objects that never include maths.h, 9 more Win32 import records and 1 more DX8 import than our build, all from
 // code it discarded (notes/workers/lay21.md, lay23.md). WHICH functions the original's discarded code imported is

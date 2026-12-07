@@ -20,47 +20,18 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 // Placement block of a mobile object description (description + 0x34): the placement, a float
 // and the scale, 0x38 bytes.
 
-// The placement temporary of the wheel description. Its last field is stored as an INTEGER zero in the
-// original (the cached zero register, not an immediate), so the constructor takes an int and writes it
-// through a cast (sPlacementDesc::m_unk0x24 is declared float). match-only (notes/match_only_inventory.md)
-
-// Flags of a mobile object description (description + 0xec).
-struct sCarWheelFlags {
-	sCarWheelFlags()
-	{
-		m_bit0 = 0;
-		m_bit1 = 0;
-		m_rest = 0;
-	}
-
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_rest : 30;
-};
-
 // The cGeneralMobile part of the wheel description, built in a temporary, 0xf0 bytes.
-struct sCarWheelBase {
-	sCarWheelBase(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_placement, sFileName p_model)
-		: m_head(p_head), m_placement(p_placement), m_model(p_model)
-	{
-	}
-
-	sObjectDescHeader m_head;       // 0x00
-	sInitMobilePhysics m_placement; // 0x34
-	sFileName m_model;              // 0x6c
-	sCarWheelFlags m_flags;         // 0xec
-};
 
 // The description a cWheel is built from (see sWheelParams), 0x134 bytes.
 struct sCarWheelDesc {
-	sCarWheelDesc(const sCarWheelBase& p_base) : m_base(p_base) {}
+	sCarWheelDesc(const sMobileDescBitsInit& p_base) : m_base(p_base) {}
 	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
 	{
 		m_unk0xfc = p_a;
 		m_unk0x108 = p_b;
 	}
 
-	sCarWheelBase m_base;    // 0x00
+	sMobileDescBitsInit m_base;    // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -101,7 +72,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sCarWheelBase(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model));
+		sCarWheelDesc d(sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model, 0));
 		d.m_unk0x114 = 0.375f;
 		d.m_unk0x118 = 50000.0f;
 		d.m_unk0x11c = 7000.0f;

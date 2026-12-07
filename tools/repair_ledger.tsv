@@ -246,3 +246,7 @@
 0x4e8a80	vizAddSphere	100.00	80.31%	w/hl1@9e835e6d 2026-12-06	same MemSet int (80.31)	as above
 0x4e8d60	vizCameraInSphere	100.00	97.21%	w/hl1@9e835e6d 2026-12-06	same MemSet int (97.21)	as above
 0x473be0	cExplosionSmokingDebris::cExplosionSmokingDebris	100	not compared (removed / stub)	w/hfx1@b83892fd 2026-12-07	DEVICE-CRACK consequence: with the fx42 sites gone 0x473250 has budget to inline the cExplosionSmokingDebris ctor, so its out-of-line copy is not emitted (INLINER-BUDGET; orig calls it)	same crack as 0x473250
+0x46f840	cBoulderSpitter::UpdateObject	100.00	94.42%	w/crk1@53acc1b8 2026-12-07	crk1 device crack: fresh generator pointer + comma-expr float ?: removed (if/else draw like the two above, 94.42)	crk1 notes/workers/crk1.md DROP line
+0x4a8140	cModel::ReadModel	100.00	77.57%	w/crk1@53acc1b8 2026-12-07	crk1 device crack: pragma inline_depth(0) around the bounds helper removed (77.57; I7 nested share open)	crk1 notes/workers/crk1.md DROP line
+0x4f7d10	cWaterSheet::UpdateVertexBuffer	100.00	effective match only (100%*, no longer exact)	w/crk1@53acc1b8 2026-12-07	cr10 device crack: FCAST double-paren removed (99.22)	cr10 notes/workers/cr10.md DROP line
+0x501580	cWaterCourse::GetCurveNormal	100.00	effective match only (100%*, no longer exact)	w/crk1@53acc1b8 2026-12-07	cr10 device crack: width copy local removed (99.56)	cr10 notes/workers/cr10.md DROP line
