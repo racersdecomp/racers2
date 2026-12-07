@@ -27,13 +27,12 @@ void cSpinner::CalculateRotationQuat()
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
 	m_axis.Normalise();
 
-	// Quaternion (stubs.h) does not derive from Vector yet, hence the casts.
+	// Axis-angle -> quaternion through the PS2 Quaternion(const Vector&, float) constructor: the temporary's
+	// copy into m_rot is what keeps &m_rot (esi) and one element (edi) in callee-saved registers.
 	float half = m_angle * 0.5f;
-	Quaternion rot;
-	(Vector&) rot = m_axis;
-	(Vector&) rot *= (float) sin(half);
-	rot.m_w = (float) cos(half);
-	m_rot = rot;
+	Vector axis = m_axis;
+	axis *= (float) sin(half);
+	m_rot = Quaternion(axis, (float) cos(half));
 	m_rot.Normalise();
 }
 
