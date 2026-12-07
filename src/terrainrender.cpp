@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "terrainrender.h"
-#include "mathmacros.h"
 
 #include "app.h"
 #include "camera.h"
@@ -245,10 +244,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
-	// The device is read before the index buffer call (the original keeps it in the parameter slot across it).
-	// match-only: one pointer variable holds the device here and the batch end below (frame 0x150 as orig).
-	char** batchEnd = (char**) m_device;
-	((IDirect3DDevice8*) batchEnd)->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -295,8 +291,6 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	g_unk0x6e4544 = 0;
 
 	int visible = 0;
-	// One pointer local: the visibility grid here, reused below as the cursor over the tile order list (the
-	// original shares the symbol across the two types; il_targets res5 E1).
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int lodBias = 0;
 	char* tile = (char*) p_terrain->m_tiles;
@@ -320,9 +314,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			// match-only DOUBLE-PAREN: macro guess (DOT3: the three cursor-read layers move the x87 schedule, dp1 91.51 -> 91.70)
-			float depth = DOT3(((float*) cursor)[1], ((float*) cursor)[0], ((float*) cursor)[2],
-							   g_display.m_matrices[5].m_m[6], g_display.m_matrices[5].m_m[2], g_display.m_matrices[5].m_m[10]) +
+			float depth = ((((float*) cursor)[1] * g_display.m_matrices[5].m_m[6] +
+							((float*) cursor)[0] * g_display.m_matrices[5].m_m[2]) +
+						   ((float*) cursor)[2] * g_display.m_matrices[5].m_m[10]) +
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
@@ -382,11 +376,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 			i = 0;
 			if (lod >= 0) {
-				grid = (sTerrainVisibility*) list;
-
 				do {
 					if (i < lod) {
-						cursor = *(char**) grid;
+						cursor = *list;
 
 						if (TILE_LOD(cursor) < 0) {
 							mode = mode & ((signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7);
@@ -407,7 +399,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				flush:
 					if (0 < count) {
 						int layerCount = FIELD(signed char, batch[0], 0x11f);
-						batchEnd = batch + count;
+						char** batchEnd = batch + count;
 						char** it;
 
 						if (m_unk0xc7ee8->VTable0x04(0, indexLimit, 1) == 1) {
@@ -560,7 +552,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 				next:
 					i++;
-					grid = (sTerrainVisibility*) ((char**) grid + 1);
+					list++;
 				} while (i <= lod);
 			}
 		}
@@ -877,10 +869,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 }
 
 // Moves a world-space point into the terrain's own space (the name is unknown).
-// match-only: the original calls the vector subtraction 0x43d230 here; a body defined under inline_depth(0)
-// is itself inlined but its own call sites are not (I4).
-#pragma inline_depth(0)
-inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
+static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 {
 	if (p_terrain->m_rotated == 1) {
 		Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
@@ -893,7 +882,6 @@ inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 	p_v -= p_terrain->m_origin;
 }
-#pragma inline_depth()
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_call, and returns in p_out the point of the terrain below the box's centre.

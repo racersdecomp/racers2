@@ -599,7 +599,7 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
 	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
-	m_model->m_radius = 10000.0f;
+	m_model->FUN_inline_SetRadius(g_unk0x535458);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3;

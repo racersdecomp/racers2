@@ -33,9 +33,7 @@ const int cWeaponThunderBall::m_NumVectors = (m_XComplexity + 1) * (m_YComplexit
 const float cWeaponThunderBall::m_GV_UDelta = 1.0f / (m_XComplexity + 1);
 // GLOBAL: LEGORACERS2 0x533e84
 const float cWeaponThunderBall::m_GV_VDelta = 1.0f / (m_YComplexity + 1);
-// GLOBAL: LEGORACERS2 0x533f40
-const float g_unk0x533f40 = 0.98f;
-// 0x533f44 (0.03125f) is a pooled literal shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
+// 0x533f40 (0.98f) and 0x533f44 (0.03125f) are pooled literals; 0x533f44 shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
 
 // Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
 // GLOBAL: LEGORACERS2 0x576f20
@@ -74,13 +72,6 @@ static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_fl
 	if ((*p_flags & p_flag) != p_flag) {
 		*p_flags |= p_flag;
 	}
-}
-
-// match-only: the helper boundary is a reconstruction (the original clears the 8-bit field at bit 13; one more
-// inline site is needed for the mesh constructor's layer array to go to the vector constructor iterator, I2).
-static inline void FUN_inline_TbClearBits(unsigned int* p_flags, unsigned int p_mask)
-{
-	*p_flags &= ~p_mask;
 }
 
 // The renderer seen as the TB (triangle-buffer) renderer.
@@ -185,7 +176,7 @@ void cWeaponThunderBall::InitialiseObject()
 	FUN_inline_SetFlagNotify((unsigned int*) &m_flags, 8);
 	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
 	cWeapon::InitialiseObject();
-	FUN_inline_TbClearBits((unsigned int*) &m_flags, 0x1fe000);
+	m_flags &= ~0x1fe000;
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
@@ -235,14 +226,8 @@ void cWeaponThunderBall::ActivateWeapon(int p_a)
 // FUNCTION: LEGORACERS2 0x48f0d0
 void cWeaponThunderBall::UseWeapon()
 {
-	int& state = m_unk0x184; // match-only (Q6)
-	state = 5;
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_unk0x184 = 5;
+	FUN_inline_ClearFlagNotify((unsigned int*) &m_flags, 8);
 	int i = 0;
 	if (0 < gpRaceData->m_count) {
 		int* p = &m_hit[0];
@@ -335,10 +320,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	case 4:
 		GenerateVertices(m_radius, 2);
 		m_radius = m_radius + m_radiusSpeed;
-		{
-			float speed = m_radiusSpeed; // match-only: the speed is loaded before the factor
-			m_radiusSpeed = speed * g_unk0x533f40;
-		}
+		m_radiusSpeed *= 0.98f;
 		if (m_radius > 50.0f) {
 			DeactivateWeapon();
 		}
@@ -376,13 +358,12 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			body->UpdateVelAndw();
 			hit = RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
-		cSoundVoice* charge = m_charge; // match-only: loaded before the test
 		if (m_time < 2.0f) {
 			float f = m_time * 0.25f + 0.5f;
-			charge->VTable0x18(f, f);
+			m_charge->VTable0x18(f, f);
 		}
 		else {
-			charge->VTable0x18(1.0f, 1.0f);
+			m_charge->VTable0x18(1.0f, 1.0f);
 		}
 		cSoundVoice* charge2 = m_charge;
 		if (m_time < 4.0f) {
@@ -491,8 +472,8 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 	} else {
 		// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
 		// rotated by the wave phase.
-		float shrink;
-		float step = (shrink = p_radius * 0.0625f) * 0.03125f; // match-only: the assignment inside keeps the value on the FPU
+		float shrink = p_radius * 0.0625f;
+		float step = shrink * 0.03125f;
 		int phase = m_wavePhase;
 		i = 0;
 		do {
