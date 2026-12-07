@@ -1,5 +1,3 @@
-// Out-of-line cRenderObject constructor in this unit only (0x4c8e90; modelinstance.h).
-#define LR2_UNK0X48_CTOR_OUTOFLINE
 #include "speedconv.h"
 #include "terrain2.h"
 #include "vec3init.h"
@@ -365,14 +363,8 @@ void cTerrain2::InitialiseObject()
 	}
 }
 
-// The out-of-line copy of cRenderObject's constructor (expanded in every other unit; modelinstance.h).
-// FUNCTION: LEGORACERS2 0x4c8e90
-cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
-	: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_unk0xa8(-1),
-	  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-	  m_unk0xc4(1.0f / (g_unk0x549c78 - g_unk0x549c74)), m_near(g_unk0x549c74), m_far(g_unk0x549c78), m_bounds(0)
-{
-}
+// 0x4c8e90 is the out-of-line copy of cRenderObject's inline constructor (modelinstance.h): the budget
+// refuses it inside InitialiseObject above, so its COMDAT lands right after its only caller.
 
 // FUNCTION: LEGORACERS2 0x4c8fe0
 void cTerrain2::ShutDownObject()

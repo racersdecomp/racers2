@@ -21,18 +21,15 @@ struct sVec3Ext : public Vector {
 class cRenderObject {
 public:
 	// PS2 cRenderObject(cObject*, const sFileName&, const Vector*, const Quaternion*, int), inline in the
-	// header: expanded at 0x4aa410; the out-of-line copy 0x4c8e90 sits in the terrain unit (PS2 "Terrain
-	// Generic.cpp"), where it is called.
-#ifdef LR2_UNK0X48_CTOR_OUTOFLINE
-	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag);
-#else
+	// header: expanded at 0x4aa410; refused by the budget in 0x4c84c0, whose unit (PS2 "Terrain Generic.cpp")
+	// emits the out-of-line copy 0x4c8e90.
+	// FUNCTION: LEGORACERS2 0x4c8e90
 	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_unk0xa8(-1),
 		  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
 		  m_unk0xc4(1.0f / (g_unk0x549c78 - g_unk0x549c74)), m_near(g_unk0x549c74), m_far(g_unk0x549c78), m_bounds(0)
 	{
 	}
-#endif
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550; the PS2
 	// goldenbrick expands the same sFileName(const char*) form).
 	cRenderObject(cObject* p_owner, const char* p_name)
