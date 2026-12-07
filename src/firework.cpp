@@ -185,7 +185,7 @@ int cFireWork::Update()
 	Vector vel;
 	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
-	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
+	vel.m_x = ((r1 - 1.0f) * 0.3f) - 0.15f;
 	vel.m_y = 0.0f;
 	vel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
 

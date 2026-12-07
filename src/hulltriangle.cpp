@@ -835,7 +835,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 		float z = axis->m_axis.m_z;
 		float y = axis->m_axis.m_y;
 		float x = axis->m_axis.m_x;
-		float lenSq = (z * z + x * x) + y * y;
+		float lenSq = ((z * z) + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
 			if (sum < diff) {

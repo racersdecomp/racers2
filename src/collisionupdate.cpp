@@ -231,7 +231,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				c->m_unk0x30 -= vb;
 			}
 
-			float approach = (c->m_unk0x0c.m_x * c->m_unk0x30.m_x + c->m_unk0x0c.m_y * c->m_unk0x30.m_y)
+			float approach = ((c->m_unk0x0c.m_x * c->m_unk0x30.m_x) + (c->m_unk0x0c.m_y * c->m_unk0x30.m_y))
 				+ c->m_unk0x0c.m_z * c->m_unk0x30.m_z;
 			if (approach <= g_unk0x5368dc * -0.5f) {
 				c->m_unk0x48 = 1;
