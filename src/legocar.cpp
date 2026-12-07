@@ -731,7 +731,7 @@ int cLegoCar::UpdateObject(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = (float) sqrt(m_unk0xc0.GetLengthSquared());
+	float speed = m_unk0xc0.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
