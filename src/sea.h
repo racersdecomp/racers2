@@ -199,7 +199,7 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x4ff880
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSea(p_desc); }
-	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
+	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                                                              // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4ff8b0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)

@@ -180,8 +180,8 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_flags |= 2;
 	}
 
-	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	unsigned int& flags = m_flags;
 	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->InitialiseObject();
@@ -234,8 +234,8 @@ void cWeaponCorkScrew::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4845b0
 void cWeaponCorkScrew::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	m_unk0x1f8->ShutDownObject();
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
@@ -269,9 +269,9 @@ void cWeaponCorkScrew::ActivateWeapon(int p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
 	cMobilePhysics::m_unk0x9c = m_unk0x190->m_unk0x60;
-	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobilePhysics::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	sCorkColour colour;
 	colour.m_r = 0xff;
 	colour.m_g = 0xff;
@@ -318,8 +318,8 @@ void cWeaponCorkScrew::UseWeapon()
 	*kartVel *= m_unk0x120;
 	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
-	FUN_004b9850(cMobilePhysics::m_unk0x08);
-	FUN_004b9850(m_unk0x208->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(GetCollisionObject());
+	FUN_004b9850(m_unk0x208->GetCollisionObject());
 	m_unk0x1f0 = 0;
 	m_unk0x1b8 = m_unk0x1ac;
 	m_unk0x5ac[0]->VTable0x34();
@@ -332,8 +332,8 @@ void cWeaponCorkScrew::UseWeapon()
 // FUNCTION: LEGORACERS2 0x484960
 void cWeaponCorkScrew::DeactivateWeapon()
 {
-	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
