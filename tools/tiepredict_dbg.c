@@ -15,7 +15,7 @@
 
 #define MAXBP 256
 #define MAXD 520
-#define MAXDEREF 6
+#define MAXDEREF 32
 #define MAXPOKE 64   /* im1: an RNG compare can have 15+ comparator hits; was 8 */
 typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } DUMP;
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int ns; int sslot[10]; char sreg[10][4]; int shit[10];
