@@ -315,12 +315,6 @@ void cEventList::FlushPositionEvents()
 	}
 }
 
-static inline unsigned int FUN_inline_Mask(unsigned int p_value)
-{
-	unsigned int result = p_value & 0x202;
-	return result;
-}
-
 // FUNCTION: LEGORACERS2 0x47f730
 void cEventList::ExecutePendingEvents()
 {
@@ -335,27 +329,17 @@ void cEventList::ExecutePendingEvents()
 			m_nextEvent++;
 		}
 
-		if (m_unk0x9c8 == 0) {
-			return;
-		}
-
-		unsigned int flags = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
-		if (flags == 0) {
-			if (m_unk0x9d0 == 0) {
+		if (m_unk0x9c8) {
+			unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
+			if (!buttons && !m_unk0x9d0) {
 				m_unk0x9d0 = 1;
 			}
-
-			return;
-		}
-
-		if (m_unk0x9d0 == 0) {
-			return;
-		}
-
-		if (m_unk0xa3c == 0) {
-			m_unk0xa3c = 1;
-			DeActivate();
-			return;
+			else if (buttons && m_unk0x9d0) {
+				if (!m_unk0xa3c) {
+					m_unk0xa3c = 1;
+				}
+				DeActivate();
+			}
 		}
 	}
 	else {
@@ -364,9 +348,8 @@ void cEventList::ExecutePendingEvents()
 			m_nextEvent++;
 			event->Execute();
 		}
+		DeActivate();
 	}
-
-	DeActivate();
 }
 
 // Case-insensitive name compare: both characters are read first, then upper-cased in place (the

@@ -590,19 +590,28 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 {
 	if (p_pos) {
-		if (m_slot[0] == -1 || m_slot[1] == -1) {
-			unsigned int idx = FUN_004359a0(p_pos);
-			if (m_slot[0] == -1) {
-				m_slot[0] = idx;
-			}
-			else {
-				m_slot[1] = idx;
-			}
-			FUN_00435a30(idx);
+		if (m_slot[0] != -1 && m_slot[1] != -1) {
+			return;
 		}
 	}
-	else if (!(m_flags & 8)) {
+	else {
+		if (m_flags & 8) {
+			return;
+		}
 		m_flags |= 8;
+	}
+
+	if (p_pos) {
+		unsigned int idx = FUN_004359a0(p_pos);
+		if (m_slot[0] == -1) {
+			m_slot[0] = idx;
+		}
+		else {
+			m_slot[1] = idx;
+		}
+		FUN_00435a30(idx);
+	}
+	else {
 		for (int i = 100; i <= 0xa3; i++) {
 			FUN_00435a30(i);
 		}
