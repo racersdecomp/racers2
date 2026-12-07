@@ -73,6 +73,7 @@ struct sObjectFlags {
 // description - the flag word and the two names, copied from the pointed-to strings.
 // SIZE 0x34
 struct sInitCObject {
+	// FUNCTION: LEGORACERS2 0x4041e0
 	sInitCObject(const sObjectFlags& p_state, const String24* p_name, const String24* p_parentName)
 		: m_flags(p_state), m_name(*p_name), m_parentName(*p_parentName)
 	{

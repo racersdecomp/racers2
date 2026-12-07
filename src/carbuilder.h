@@ -85,12 +85,12 @@ typedef cUnk0x554470 sCarBuilderGame;
 // then the world mask, the origin and two cell sizes.
 // SIZE 0x4c
 struct sCarBuilderDesc {
-	sCarBuilderDesc(const sObjectDescHeadCB& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
 		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
-	sObjectDescHeadCB m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	unsigned int m_worlds;    // 0x34
 	Vector m_origin;           // 0x38
 	sBrickCell m_dims;        // 0x44 size of the voxel grid
