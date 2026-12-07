@@ -1133,18 +1133,22 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 			// The first grid of each group of touching grids.
 			int groups = 0;
 			int i;
-			for (i = 0; i < g_unk0x67ba6c; i++) {
-				int j;
-				for (j = 0; j < i; j++) {
-					if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
-						abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
-						break;
+			// original: the author's guard (PS2 CreateStaticInformation keeps `blez count` + MW's jump to the
+			// bottom test only on this loop - PS2-LOOP-GUARD, notes/workers/ps2x2.md)
+			if (g_unk0x67ba6c > 0) {
+				for (i = 0; i < g_unk0x67ba6c; i++) {
+					int j;
+					for (j = 0; j < i; j++) {
+						if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
+							abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
+							break;
+						}
 					}
-				}
 
-				if (j == i) {
-					g_unk0x67b868[i].m_group = 1;
-					groups++;
+					if (j == i) {
+						g_unk0x67b868[i].m_group = 1;
+						groups++;
+					}
 				}
 			}
 
