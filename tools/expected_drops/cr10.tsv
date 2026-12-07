@@ -1,0 +1,2 @@
+0x4ba3b0	100.00	device crack: far-normal alias pointer removed (true member store)	cr10 notes/workers/cr10.md DROP line
+0x4bac80	96.12	device crack: memset zero removed (offset vector add; c2 folds 0+x, frame -4)	cr10 notes/workers/cr10.md DROP line
