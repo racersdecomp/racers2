@@ -632,6 +632,7 @@ struct sModelGroup {
 // SIZE 0x74
 struct sModelBounds {
 	sModelBounds() : m_unk0x60(1), m_radius(0) {}
+	inline void FUN_inline_Set(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
 	{
@@ -867,6 +868,7 @@ public:
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
 	int ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size);
 	void ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk);
+	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
 	cModel& FUN_004a9070(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
