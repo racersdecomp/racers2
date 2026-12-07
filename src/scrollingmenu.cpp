@@ -1335,15 +1335,14 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sprite->SetPosition((const sVec2*) &spos);
 				sprite->SetTexturePage(p_item->m_unk0x28);
 				sMenuPairRaw ssize;
-				ssize.m_y = FMUL(c_unk0x5326b8, size);     // match-only DOUBLE-PAREN: macro guess (FMUL/aspect scaling)
+				ssize.m_y = FMUL(c_unk0x5326b8, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
 				ssize.m_x = size;
 				sprite->SetSize((const sVec2*) &ssize);
 				sprite->SetVisibility(1);
 			}
 			else if (p_item->m_unk0x34 == 1) {
 				cObject* obj = m_objects[m_numObjects];
-				float fx = x; // match-only: opsplit (ilsolve), fx = x - 0.5f as copy then -=
-				fx -= 0.5f;
+				float fx = x - 0.5f;
 				m_numObjects++;
 				((int*) obj->m_unk0x48)[2] = (int) p_item->m_model;
 				Vector pos = g_unk0x570cc8;
@@ -1374,7 +1373,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				int index = p_item->m_unk0x48;
 				if (index != -1) {
 					sCarBuilderEntry* entry = &ChassisTable[index];
-					cCarBuilderManager* cb = g_unk0x554470->m_unk0x6c; // match-only: names the chain load
+					cCarBuilderManager* cb = g_unk0x554470->m_unk0x6c; // first link of the chain loads before the argument (author habit A4)
 					int wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;

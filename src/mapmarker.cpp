@@ -27,7 +27,7 @@ static inline float FUN_inline_FlatDistance(Vector& p_a, Vector& p_b)
 	p_b.m_y = 0.0f;
 	Vector d = p_a;
 	d -= p_b;
-	return sqrtf(d.GetLengthSquared());
+	return (float) sqrt(d.GetLengthSquared());
 }
 
 // Whether all four marker slots are filled.

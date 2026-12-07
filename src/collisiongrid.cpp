@@ -7,7 +7,7 @@
 
 #include "memmanager.h"
 
-// match-only names (suffixes): the .bss variables below sit in the original's address order only when their
+// NECESSARY names (original names unknown; suffixes chosen for the hash walk): the .bss variables below sit in the original's address order only when their
 // identifier hash buckets ascend (rule D10); the GLOBAL annotations carry the real addresses.
 // Bodies already handed to the callback by FUN_005088f0's grid walk.
 // GLOBAL: LEGORACERS2 0x6fd5bc
