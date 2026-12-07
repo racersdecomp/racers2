@@ -835,15 +835,6 @@ int cDisplay::Init()
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		sTextureSource source;
-
-		source.m_palette = 0;
-		source.m_data = 0;
-		source.m_width = 0;
-		source.m_height = 0;
-		source.m_bpp = 0;
-		source.m_levels = 1;
-		source.m_unk0x0e = 0x0500;
-		source.m_kind = -1;
 		m_unk0x22cd8 = ((cRenderer*) this)->LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_unk0x0e &= 0xfe00;
