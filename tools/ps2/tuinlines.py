@@ -78,4 +78,5 @@ def main():
                 print('   %-28s %s' % (c, '; '.join(by[c])))
 
 
-main()
+if __name__ == "__main__":
+    main()
