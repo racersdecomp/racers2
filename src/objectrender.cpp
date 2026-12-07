@@ -310,12 +310,11 @@ void cObjectList::RenderAllObjects(float p_dt)
 		for (idx = 0; idx < g_objectCount; idx++) {
 			cObject* object = g_objectList[idx];
 
-			// match-only: volatile keeps the original's second read of the type id (as 0x4ab1c0; 81.7 -> 85.6)
-			if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
+			if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
 				continue;
 			}
 
-			if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
+			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 				break;
 			}
 
@@ -455,13 +454,11 @@ int cObjectList::GetNumWorldCameras()
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 
-		// match-only: volatile keeps the original's second read of the type id (VC6 otherwise CSEs it);
-		// helper / signedness / copy forms all CSE (workers/b83.md)
-		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
-		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
+		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
 
@@ -481,12 +478,11 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 
-		// match-only: volatile keeps the original's second read of the type id (as 0x4ab1c0)
-		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
-		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
+		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
 
