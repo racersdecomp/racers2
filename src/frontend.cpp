@@ -3546,6 +3546,9 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
+	case 13:
+		gpGameData->m_unk0x9c = GetDialValue(0);
+		break;
 	case 14: {
 		gpGameData->m_musicVolume = GetDialValue(0);
 		break;
@@ -3596,7 +3599,6 @@ void cMenuManager::SaveMenuData()
 	case 0x26:
 		gpGameData->m_musicVolume = GetDialValue(0);
 		break;
-	case 13:
 	case 0x27:
 		gpGameData->m_unk0x9c = GetDialValue(0);
 		break;

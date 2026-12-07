@@ -528,11 +528,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 {
 	int mask = m_unk0x00;
 	int i;
-	m_unk0x14 = p_c;
 	m_player = p_b;
+	m_unk0x14 = p_c;
 	m_state = 0;
-	p_b = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
 	m_unk0x0c = p_a;
+	p_b = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
@@ -565,17 +565,17 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	SetUpMiniFig();
 
 	sScrollTextDesc desc;
+	float size;
 	desc.m_unk0x04 = -1;
 	i = 0;
-	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
 	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
-	desc.m_font = m_font;
+	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
 	desc.m_unk0x20 = 0;
 	desc.m_unk0x24 = 0;
-	float size = g_unk0x532914;
-	desc.m_unk0x28 = size;
 	desc.m_unk0x2c = 0.0f;
 	desc.m_unk0x30 = 0;
+	desc.m_font = m_font;
+	desc.m_unk0x28 = g_unk0x532914;
 
 	cTextString** text = m_texts;
 	for (; i < 4; i++, text++) {
