@@ -304,11 +304,11 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
 	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
-	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
+	float c00 = FUN_inline_AbsBits(B[0].FUN_inline_Dot(A[0]));
 	Vector* b1 = &B[1];
-	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1->m_y * A[0].m_y)) + (b1->m_x * A[0].m_x));
+	float c01 = FUN_inline_AbsBits(B[1].FUN_inline_Dot(A[0]));
 	Vector* b2 = &B[2];
-	float c02 = FUN_inline_AbsBits(((b2->m_z * A[0].m_z) + (b2->m_y * A[0].m_y)) + (A[0].m_x * b2->m_x));
+	float c02 = FUN_inline_AbsBits(B[2].FUN_inline_Dot(A[0]));
 	*p_axes = A[0];
 	*p_depths = ((((c02 * p_other->m_half.m_z) + (c01 * p_other->m_half.m_y)) + (c00 * p_other->m_half.m_x)) + m_half.m_x) -
 			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
