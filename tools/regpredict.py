@@ -241,6 +241,49 @@ def main():
         if shown >= a.max:
             break
     if not full_n:
+        # two STEP events (0x467ff0 class): every pair of positions / amounts
+        rrpos = [p for p in range(len(defs)) if defs[p]['path'] == 'rr']
+        pairs = []
+        for ai, pa in enumerate(rrpos):
+            for ka in (1, 2):
+                for pb in rrpos[ai + 1:]:
+                    for kb in (1, 2):
+                        cur, out, assumed, holder = 0, [], 0, {}
+                        for pos in range(len(defs)):
+                            x = defs[pos]
+                            if pos == pa:
+                                cur = (cur + ka) % 3
+                            if pos == pb:
+                                cur = (cur + kb) % 3
+                            x['busy_now'] = {holder.get(r, r) for r in x['busy_u']}
+                            r, cur, a1 = pick(cur, x)
+                            assumed += a1
+                            if x['reg'] in SCR:
+                                holder[x['reg']] = r
+                            out.append(r)
+                        ok, bad, wrong = score(defs, base, out)
+                        if not bad:
+                            pairs.append((assumed, pa, ka, pb, kb))
+        # a step is only pinned down to the gap between two MAPPED temps: report distinct gaps
+        def gap(p):
+            prev = next((q for q in range(p - 1, -1, -1) if defs[q]['path'] == 'rr' and defs[q]['orig'] in SCR), None)
+            nxt = next((q for q in range(p, len(defs)) if defs[q]['path'] == 'rr' and defs[q]['orig'] in SCR), None)
+            return ((line0 + defs[prev]['line']) if prev is not None else 'start',
+                    (line0 + defs[nxt]['line']) if nxt is not None else 'end')
+        seen2 = set()
+        for assumed, pa, ka, pb, kb in sorted(pairs):
+            key = (gap(pa), ka, gap(pb), kb)
+            if key in seen2 or gap(pa) == gap(pb):
+                continue
+            seen2.add(key)
+            print('EXPLAINS 2xSTEP %s in L%s..L%s AND %s in L%s..L%s  [%d assumed-free]' % (
+                'one MORE' if ka == 1 else 'one FEWER', key[0][0], key[0][1],
+                'one MORE' if kb == 1 else 'one FEWER', key[2][0], key[2][1], assumed))
+            if len(seen2) >= a.max:
+                break
+        if seen2:
+            print('VERDICT: LOCAL, two events (windows are bounded by the nearest temps mapped to the original).')
+            return 0
         print('VERDICT: no single local event explains the residue: two events (python tools/localwhatif.py src/%s '
               '0x%x), a conflict difference (a precoloured register live across the temp: call / shift / idiv / '
               'thiscall position) or a global range first (python tools/tiekey.py 0x%x)' % (unit, addr, addr))
