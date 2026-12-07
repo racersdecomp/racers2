@@ -144,7 +144,8 @@ public:
 	int m_countB;                       // 0x2c
 	int m_selected;                     // 0x30
 	void* m_list[16];                   // 0x34
-	cTextString* m_texts[6];           // 0x74
+	cTextString* m_texts[4];           // 0x74 the four positioned labels
+	cTextString* m_counters[2];        // 0x84 the two counters (freed and cleared by their own loops)
 	cStaticOverlayManager m_menuA;                   // 0x8c
 	cScrollingMenu m_menuB;             // 0x490
 	int m_unk0x279c;                    // 0x279c

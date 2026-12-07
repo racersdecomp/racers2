@@ -336,13 +336,11 @@ cCarBuilderManager::cCarBuilderManager() : m_unk0x00(0), m_player(-1), m_state(-
 	for (i = 0; i < 3; i++) {
 		m_handles3[i] = -1;
 	}
-	// match-only: two loops (the original materialises a fresh zero for texts 4 and 5; texts 0-3 are
-	// the four positioned labels, 4 and 5 the two counters)
-	for (int j = 0; j < 4; j++) {
-		m_texts[j] = 0;
+	for (i = 0; i < 4; i++) {
+		m_texts[i] = 0;
 	}
-	for (int text = 4; text < 6; text++) {
-		m_texts[text] = 0;
+	for (i = 0; i < 2; i++) {
+		m_counters[i] = 0;
 	}
 }
 
@@ -382,22 +380,6 @@ struct sCBScreenDDesc {
 	sBrickCell m_cell;     // 0x48
 };
 
-// match-only: the brick display view (cCarBuilderSub24, 0xa0 bytes) as its inline constructor builds it here.
-struct sCBScreenView {
-	sCBScreenView(cCarBuilderPart* p_bricks)
-	{
-		m_bricks = p_bricks;
-		m_unk0x08 = 0;
-		m_unk0x0c = 0;
-	}
-
-	int m_unk0x00;              // 0x00
-	cCarBuilderPart* m_bricks;  // 0x04
-	int m_unk0x08;              // 0x08
-	int m_unk0x0c;              // 0x0c
-	char m_unk0x10[0x90];
-};
-
 // FUNCTION: LEGORACERS2 0x467ba0
 void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 {
@@ -418,7 +400,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
 	m_object->InitialiseObject();
 
-	m_unk0x24 = (cCarBuilderSub24*) new sCBScreenView(m_object->m_unk0x1a0);
+	m_unk0x24 = new cCarBuilderSub24(m_object->m_unk0x1a0);
 	m_unk0x24->Initialise();
 	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
 	BuildScrollingMenu();
@@ -520,26 +502,20 @@ void cCarBuilderManager::FUN_00467f80(int p_slot)
 {
 	sBrickCreationWrapper* dst = (sBrickCreationWrapper*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	if (p_slot == -1) {
-		int i = 0;
-		while (1) {
+		int i;
+		for (i = 0; i < 8; i++, dst++) {
 			if (dst->m_count == 0) {
-				if (i >= 8) {
-					return;
-				}
-				goto copy;
+				break;
 			}
-			i++;
-			dst++;
-			if (i >= 8) {
-				return;
-			}
+		}
+		if (i >= 8) {
+			return;
 		}
 	}
 	else {
 		dst += p_slot;
-	copy:
-		*dst = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
 	}
+	*dst = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
 }
 
 // FUNCTION: LEGORACERS2 0x467ff0
@@ -627,14 +603,14 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_texts[3]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
 	desc.m_unk0x28 = 1.0f;
-	m_texts[4] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
-	m_texts[4]->SetPosition((const sVec2*) &g_unk0x5715e0, -1);
-	m_texts[4]->SetLayer(6);
-	m_texts[4]->FUN_004b3b10(0x61, 2, 0.0f);
-	m_texts[5] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
-	m_texts[5]->SetPosition((const sVec2*) &g_unk0x571608, -1);
-	m_texts[5]->SetLayer(6);
-	m_texts[5]->SetScale(g_unk0x532918);
+	m_counters[0] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	m_counters[0]->SetPosition((const sVec2*) &g_unk0x5715e0, -1);
+	m_counters[0]->SetLayer(6);
+	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
+	m_counters[1] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	m_counters[1]->SetPosition((const sVec2*) &g_unk0x571608, -1);
+	m_counters[1]->SetLayer(6);
+	m_counters[1]->SetScale(g_unk0x532918);
 	SetBricksLeftText();
 }
 
@@ -1017,7 +993,7 @@ void cCarBuilderManager::End()
 	m_menuA.Hide();
 	m_menuB.Hide();
 
-	cTextString** text = &m_texts[5];
+	cTextString** text = &m_counters[1];
 	int i = 2;
 	do {
 		if (*text) {
@@ -1326,32 +1302,15 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 	m_menuB.GetCurrentSelection((sMenuSelection*) info);
 	DisableMenuItems();
 	int level = m_object->m_unk0x68;
-	if (info[0] == 3) {
-		if (level > 0) {
-			goto call740;
-		}
-		goto check;
-	}
-	else {
-		if (info[0] < 2 || info[0] > 8) {
-			goto other;
-		}
-	check:
-		if (level != 0) {
-			goto other;
-		}
-	call740:
+	if ((info[0] == 3 && level > 0) || (info[0] >= 2 && info[0] <= 8 && level == 0)) {
 		m_menuB.MoveUp();
-		goto done;
 	}
-other:
-	if (level < 0x14 || info[0] < 3 || info[0] > 8) {
+	else if (level < 0x14 || info[0] < 3 || info[0] > 8) {
 		m_menuB.ShowText();
 	}
 	else {
 		m_menuB.MoveDown(-1);
 	}
-done:
 	m_menuB.MakeSureCurrentItemIsEnabled();
 	m_object->DeselectCurrentBrick();
 	m_state = 1;
@@ -1569,7 +1528,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	else {
 		base = g_unk0x571470;
 		off = CarDisplayCarPosition;
-		float* box = (float*) *(int*) ((char*) m_unk0x24 + 0xc);
+		float* box = (float*) m_unk0x24->m_unk0x0c;
 		if (box != 0) {
 			if (m_selected > -1) {
 				int index;
@@ -1586,8 +1545,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 			}
 			scale = dist;
 			float w = -box[3];
-			float w2 = box[6]; // match-only: the named copy gives the original's fld / fcomp st(1) compare
-			if (w2 > w) {
+			if (box[6] > w) {
 				w = box[6];
 			}
 			if (w > 2.2f) {
@@ -1608,10 +1566,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	}
 
 	Vector up = g_unk0x571488;
-	float upX = g_unk0x571488.m_x;
-	up.m_x = upX * dist; // match-only: written out (the original reads x from the global); = up *= dist
-	up.m_y *= dist;
-	up.m_z *= dist;
+	up *= dist;
 	Vector a = off;
 	a += up;
 	Vector t = base;
@@ -1638,7 +1593,7 @@ void cCarBuilderManager::SetBricksLeftText()
 {
 	char buffer[12];
 	sprintf(buffer, "x%d", 0x14 - m_object->m_unk0x68);
-	m_texts[5]->FUN_004b3b70(buffer, 8, 0);
+	m_counters[1]->FUN_004b3b70(buffer, 8, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x46a000
@@ -1722,25 +1677,23 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 		p_out->m_z = CarBuilderCarPosition.m_z + p_out->m_z;
 	}
 	else {
-		if (m_selected <= -1) {
-			goto fallback;
+		ok = 0;
+		if (m_selected > -1) {
+			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) m_list[m_selected];
+			if (entry) {
+				sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
+				int brick = rec->m_a;
+				int rotation = rec->m_b;
+				ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
+				p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
+				p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
+				p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;
+			}
 		}
-		sCarBuilderListEntry* entry = (sCarBuilderListEntry*) m_list[m_selected];
-		if (!entry) {
-			goto fallback;
-		}
-		sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
-		int brick = rec->m_a;
-		int rotation = rec->m_b;
-		ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
-		p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
-		p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
-		p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;
 	}
 	if (ok) {
 		return;
 	}
-fallback:
 	p_out->m_x = NowhereVec.m_x;
 	p_out->m_y = NowhereVec.m_y;
 	p_out->m_z = NowhereVec.m_z;
