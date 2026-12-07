@@ -46,13 +46,7 @@ struct sImpulseVec : public Vector {
 
 static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p_b)
 {
-	// match-only: the result is cleared first, in member order (dead stores). c2 numbers the result's
-	// pieces at their first reference, so z gets the highest id and its product leads the caller's dot
-	// (X87-DOT-AFTER-CROSS: `fxch st2; fmul n.z; fxch st2; fmul n.y`).
 	sImpulseVec r;
-	r.m_x = 0.0f;
-	r.m_y = 0.0f;
-	r.m_z = 0.0f;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
 	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
@@ -61,14 +55,11 @@ static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p
 
 // The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
-// match-only DOUBLE-PAREN (uneven on purpose): each paren layer around a computed value is one scheduler
-// window entry (PAREN-KEEP); the second expansion in 0x4fc1f0 straddles its first window cut, so z's layers
-// land before the cut and y's after it. Measured with schedwhy --windows (dxc1): 88.48 -> 93.83.
 static inline void FUN_inline_CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
 {
-	p_out.m_z = ((((p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x))));
+	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_out.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -103,7 +94,6 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 // FUNCTION: LEGORACERS2 0x4fc1f0
 void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
 {
-	int fxpad0 = 0;
 	sVec3Zero zero;
 	Vector* linA = &p_a->m_unk0x14;
 	*linA = zero;
