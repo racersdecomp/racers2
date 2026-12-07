@@ -89,28 +89,11 @@ void cGoldenBrick::InitialiseObject()
 				m_shards[i] = cModel::FUN_004a7d40(name, 0, 0, 0);
 			}
 
-			{
-				Quaternion rot;
-				rot.m_x = 0.0f;
-				rot.m_y = 0.0f;
-				rot.m_z = 0.0f;
-				rot.m_w = 1.0f;
-				(Vector&) m_rot = rot;
-				m_rot.m_w = rot.m_w;
-			}
+			m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			m_counter = 0;
-			{
-				Vector axis(0.0f, 1.0f, 0.0f);
-				CalculateRotationQuat(m_spin, axis, (g_pi + g_pi) * (1.0f / m_NumShards));
-			}
-			{
-				Vector axis(0.0f, -1.0f, 0.0f);
-				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
-			}
-			{
-				Vector axis(1.0f, 0.0f, 0.0f);
-				CalculateRotationQuat(m_tilt, axis, g_unk0x56cc00);
-			}
+			CalculateRotationQuat(m_spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
+			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+			CalculateRotationQuat(m_tilt, Vector(1.0f, 0.0f, 0.0f), g_unk0x56cc00);
 		}
 		else {
 			SwitchVisOnOff(0);
