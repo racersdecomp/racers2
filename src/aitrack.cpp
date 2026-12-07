@@ -839,11 +839,6 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 				}
 			}
 		}
-
-		if (p_flag != 0 && agentSection != 0) {
-			*p_section = m_sections[agentSection - 1];
-			return;
-		}
 	}
 	else {
 		sAIAgent* agent = GetAIObject(p_agent);
@@ -857,12 +852,18 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		}
 	}
 
-	float best = m_scratch[0];
-	int bestIndex = list[0];
-	for (i = 1; i < 8; i++) {
-		if (m_scratch[i] >= 0.0f && best > m_scratch[i]) {
-			best = m_scratch[i];
-			bestIndex = list[i];
+	int bestIndex;
+	if (agentSection != 0 && p_flag != 0) {
+		bestIndex = agentSection;
+	}
+	else {
+		float best = m_scratch[0];
+		bestIndex = list[0];
+		for (i = 1; i < 8; i++) {
+			if (m_scratch[i] >= 0.0f && best > m_scratch[i]) {
+				best = m_scratch[i];
+				bestIndex = list[i];
+			}
 		}
 	}
 
