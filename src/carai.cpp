@@ -353,12 +353,15 @@ int cCarAIObject::UpdateObject(float p_time)
 	}
 	m_unk0x2d4 += p_time;
 	F(float, 0x23c) = F(float, 0x23c) - p_time;
-	if (F(float, 0x23c) < 0.0f && FUN_inline_IsCar(m_unk0x58)) {
-		unsigned int flags = AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4;
-		int mode = AT(int, m_unk0x58, 0x1d8);
+	if (F(float, 0x23c) < 0.0f) {
+		unsigned int flags = 0;
+		int mode = 0;
+		if (FUN_inline_IsCar(m_unk0x58)) {
+			mode = AT(int, m_unk0x58, 0x1d8);
+			flags = AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4;
+		}
 		if (mode == 4 && !flags) {
-			// original: flags tested again; its second use keeps `and ecx,4; test` before the first branch (BITFOLD-1)
-			if (g_unk0x554450 != 4 && !flags) {
+			if (g_unk0x554450 != 4) {
 				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 				// Built with the inline Vector constructor: the inlined call also sets the x87 operand tie of the
 				// velocity length-squared below (matching_rules X15).
