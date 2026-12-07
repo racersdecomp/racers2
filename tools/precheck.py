@@ -815,7 +815,9 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 			      'but base %s has no cached reccmp JSON, so the full regression check could not run. Get it: run the full '
 			      '`tools/precheck.sh` once (builds the base and caches notes/reccmp_cache/%s.json), or merge a newer '
 			      '`integration` whose head is cached. Do not rely on --quick for this branch. Without a build: `python tools/g10hdr.py` '
-			      '(~4 min) lists every function whose code the header change alters, with its symbol shift D.' % (base_sha[:10], base_sha[:10]))
+			      '(~4 min) lists every function whose code the header change alters, with its symbol shift D. BEFORE the edit: '
+			      '`python tools/g10budget.py --free H.h` (which D are free) and `--plan "H.h=+D" --compile` (seconds: which of '
+			      'the tie-sensitive functions in tools/g10_scan.tsv move, and the unit-local count that restores each).' % (base_sha[:10], base_sha[:10]))
 			return
 		if scope is not None:
 			report('e', 'INFO', 'quick: base %s has no cached reccmp JSON (nobody built/landed it yet); regression check skipped - '
