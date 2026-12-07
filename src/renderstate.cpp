@@ -385,9 +385,8 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 {
 	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
 		if (node->m_state.m_type == 1) {
-			int st = node->m_state.m_stage; // match-only: scratch order of the inlined state test (G4)
 			g_display.SetTextureStageState(
-				st,
+				node->m_state.m_stage,
 				(D3DTEXTURESTAGESTATETYPE) node->m_state.m_state,
 				node->m_state.m_value
 			);
@@ -1210,8 +1209,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 4),
 		};
-		unsigned int mask = p_desc->m_tex.m_mask; // match-only: names the value (IL edit, 92.54 -> 96.12)
-		material = FUN_004e27c0(mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cdb0, 8);
 		FUN_004e5eb0(material, 1, s_0067cee8, 5);
@@ -1249,7 +1247,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 	case 9:
 		return 0;
 		{
-			// match-only: UNREACHABLE. The original declared nine more dynamically initialised statics between
+			// original (count evidenced by the guard bits; contents guessed): UNREACHABLE. The original declared nine more dynamically initialised statics between
 			// case 0x21's and case 0x201's (its guard bits skip nine: 0x40 / 0x80 of the first guard byte and
 			// 1..0x40 of the second; statics in dead code take a guard bit but no storage and no atexit thunk),
 			// and their inline constructors used up the inliner budget: the original runs out in case 3 (the
