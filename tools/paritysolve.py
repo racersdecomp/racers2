@@ -383,14 +383,16 @@ class Parser(object):
                 return lhs
             self.take()
             rhs = self.expr(p + 1)
-            lhs = Node(op, [lhs, rhs], lhs.s, rhs.e)
+            # span includes the operands' own paren layers (psv1 fix: `(a - b) * s` started inside the paren)
+            lhs = Node(op, [lhs, rhs], lhs.par[-1][0][1] if lhs.par else lhs.s,
+                       rhs.par[-1][1][2] if rhs.par else rhs.e)
 
     def unary(self):
         op = self.peek()
         if op in ('-', '*', '&', '!', '~'):
             t = self.take()
             k = self.unary()
-            return self.postfix(Node('u' + op, [k], t[1], k.e))
+            return self.postfix(Node('u' + op, [k], t[1], k.par[-1][1][2] if k.par else k.e))
         return self.postfix(self.primary())
 
     def primary(self):
@@ -442,7 +444,7 @@ def walk(n, parent=None, side=None, out=None):
 def fn_body(src, fn):
     """-> (start, end) offsets of the body of the function whose definition line contains fn (or its annotation)."""
     if fn.startswith('0x'):
-        m = re.search(r'// FUNCTION: \w+ %s\s*\n[^\n]*\n\{' % re.escape(fn), src)
+        m = re.search(r'// FUNCTION: \w+ %s\s*\n[^{;]*?\)[^{;\n]*\n\{' % re.escape(fn), src)   # multi-line sigs
     else:
         m = re.search(r'\n[^\n;]*\b%s\s*\([^;{]*\)\s*(const)?\s*\n\{' % re.escape(fn.split('::')[-1]), src)
     if not m:
@@ -459,6 +461,10 @@ def fn_body(src, fn):
 
 
 ASSOC_OK = False     # --assoc: also offer layers between same-family operators (fporder gate REQUIRED, see doc)
+WRAP_OK = True       # psv1: offer a second layer around an already bracketed value (--no-wrap turns it off)
+LEAF_OK = False      # --leaf: offer a first layer around a call result / named value inside arithmetic
+KINDS = None         # --kinds arwdl: keep only these site tags
+ARITH = ('+', '-', '*', '/')
 
 
 def find_sites(src, fn, lines=None):
@@ -490,11 +496,49 @@ def find_sites(src, fn, lines=None):
                     continue
             except (ValueError, IndexError):
                 continue
+            if re.match(r'\s*(if|while)\s*\(', txt) and root.par and root.par[-1][0][1] == toks[0][1]:
+                root.par = root.par[:-1]      # the if / while parens are syntax, not a layer
             for n, parent, side in walk(root):
-                if n.op not in BIN or parent is None or parent.op not in ('+', '-', '*', '/'):
-                    continue
                 line = src.count('\n', 0, n.s) + 1
                 if lines and not (lines[0] <= line <= lines[1]):
+                    continue
+                arith_parent = parent is not None and parent.op in ('+', '-', '*', '/')
+                if n.op not in ARITH:
+                    # LEAF (--leaf, psv1): first layer around a call result / named value inside arithmetic, as a
+                    # whole RHS or as a call argument (PAREN-KEEP: a layer around a call / named local makes an
+                    # entry; around a memory leaf none - those measure as no-ops)
+                    leafpos = arith_parent or parent is None or (parent.op == 'call' and side >= 1)
+                    if LEAF_OK and leafpos and not n.par and (n.op == 'call' or (
+                            n.op == 'id' and re.match(r'[A-Za-z_]', src[n.s:n.s + 1]))):
+                        sites.append(dict(kind='add', tag='l', line=line, open=n.s, close=n.e,
+                                          text=src[n.s:n.e].replace('\n', ' ')[:70]))
+                    continue
+                if n.par and len(n.par) >= 1 and (WRAP_OK or len(n.par) >= 2):
+                    # WRAP (psv1): one more layer around an already bracketed value. The existing layer stays, so
+                    # this never changes association, whatever the parent (DOUBLE-PAREN-FP-PSEUDO: each layer counts)
+                    o, c = n.par[-1]
+                    if WRAP_OK:
+                        sites.append(dict(kind='add', tag='w', line=line, open=o[1], close=c[2],
+                                          text=src[o[1]:c[2]].replace('\n', ' ')[:70]))
+                    if len(n.par) >= 2:       # drop one of two+ layers: the barrier survives
+                        o, c = n.par[0]
+                        sites.append(dict(kind='del', tag='d', line=line, open=o[1], close=c[1],
+                                          text=src[o[1]:c[2]].replace('\n', ' ')[:70]))
+                        continue
+                if not arith_parent:
+                    # TOP (psv1): a layer around a whole RHS / return value / call argument / compare operand: no
+                    # neighbouring operator, so never an association barrier; offered both ways
+                    if parent is not None and parent.op not in BIN and not (parent.op == 'call' and side >= 1):
+                        continue
+                    if parent is not None and parent.op in ('&&', '||'):
+                        continue
+                    if n.par:
+                        o, c = n.par[0]
+                        sites.append(dict(kind='del', tag='d', line=line, open=o[1], close=c[1],
+                                          text=src[o[1]:c[2]].replace('\n', ' ')[:70]))
+                    else:
+                        sites.append(dict(kind='add', tag='r', line=line, open=n.s, close=n.e,
+                                          text=src[n.s:n.e].replace('\n', ' ')[:70]))
                     continue
                 pp, np_ = BIN[parent.op], BIN[n.op]
                 need = np_ < pp or (side == 1 and np_ == pp)      # parens required for the same tree
@@ -505,14 +549,18 @@ def find_sites(src, fn, lines=None):
                     if need and len(n.par) == 1:
                         continue
                     o, c = n.par[0]
-                    sites.append(dict(kind='del', line=line, open=o[1], close=c[1],
+                    sites.append(dict(kind='del', tag='d', line=line, open=o[1], close=c[1],
                                       text=src[o[1]:c[2]].replace('\n', ' ')[:70]))
                 else:
-                    sites.append(dict(kind='add', line=line, open=n.s, close=n.e,
+                    sites.append(dict(kind='add', tag='a', line=line, open=n.s, close=n.e,
                                       text=src[n.s:n.e].replace('\n', ' ')[:70]))
+    seen, out = set(), []
     for x in sites:     # stable id: line, kind, column of the layer's '(' (or of the node for an add)
-        x['id'] = 'L%d%s%d' % (x['line'], 'd' if x['kind'] == 'del' else 'a', x['open'] - src.rfind('\n', 0, x['open']))
-    return sites
+        x['id'] = 'L%d%s%d' % (x['line'], x['tag'], x['open'] - src.rfind('\n', 0, x['open']))
+        if x['id'] not in seen and (KINDS is None or x['tag'] in KINDS):
+            seen.add(x['id'])
+            out.append(x)
+    return out
 
 
 def assign_split(txt):
@@ -651,9 +699,15 @@ def main():
     ap.add_argument('-o')
     ap.add_argument('-v', '--verbose', action='store_true')
     ap.add_argument('--assoc', action='store_true', help='also offer same-family layers (regroup risk)')
+    ap.add_argument('--no-wrap', action='store_true', help='do not offer second layers (w sites)')
+    ap.add_argument('--leaf', action='store_true', help='also offer a layer around a call / named value (l sites)')
+    ap.add_argument('--kinds', help='site tags to keep: a(dd in arith) r(oot/arg/compare) w(rap 2nd layer) d(el) l(eaf)')
     a = ap.parse_args()
-    global ASSOC_OK
+    global ASSOC_OK, WRAP_OK, LEAF_OK, KINDS
     ASSOC_OK = a.assoc
+    WRAP_OK = not a.no_wrap
+    LEAF_OK = a.leaf or bool(a.kinds and 'l' in a.kinds)
+    KINDS = set(a.kinds) if a.kinds else None
     unit, _ = tp.resolve_unit(a.unit)
     d = wdir(unit, a.fn)
     lines = tuple(int(x) for x in a.lines.split('-')) if a.lines else None
