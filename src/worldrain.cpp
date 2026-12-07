@@ -113,13 +113,12 @@ struct sRainSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_pos;            // 0x00
-	sVec2 m_size;           // 0x08 bottom right corner
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
 	sVec2 m_clip[2];        // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
@@ -286,8 +285,8 @@ void cWorldRain::Initialise()
 	*(sRainSpriteTex*) &desc.m_texture = sRainSpriteTex(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_unk0x40 = 0.0f;
 	for (i = 0; i < 32; i++) {
-		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
-		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_texture.m_unk0x00 = m_texDrop2;
 		desc.m_unk0x44 = 2;
 		m_splash[i].m_a = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
@@ -304,8 +303,8 @@ void cWorldRain::Initialise()
 	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
 	desc.m_texture.m_unk0x00 = -1;
 	desc.m_viewport = 3;
-	desc.m_pos = sVec2(0.0f, 0.0f);
-	desc.m_size = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
 	m_flash = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 	m_flash->SetVisibility(0);
