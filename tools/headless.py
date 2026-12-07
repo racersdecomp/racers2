@@ -3,6 +3,7 @@
 Why: Agent subagents only write 5-minute prompt cache, so every build/queue wait > 5 min re-writes the whole context;
 headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
 
+  headless.py newtag PREFIX [--note T]        reserve and print the next free tag for PREFIX (e.g. dfx -> dfx7)
   headless.py launch TAG --model opus|sonnet|fable|neon|neon-x|neon-m --prompt-file F [--cwd DIR]   (neon* = Gemini via the agy CLI)
         start a detached worker; session id, pid and log path go to notes/headless/TAG.json; log = TAG.jsonl
   headless.py resume TAG --prompt-file F      continue the same session (same cache) with a new message
@@ -16,7 +17,7 @@ import argparse, json, os, re, subprocess, sys, time, uuid
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lr2paths
+import lr2paths, tagdb
 ROOT = lr2paths.SHARED
 STATE = os.path.join(ROOT, "notes", "headless")
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5",
@@ -97,6 +98,21 @@ def load(tag):
 def save(tag, st):
     with open(path(tag, "json"), "w", encoding="utf-8") as f:
         json.dump(st, f, indent=1)
+
+
+def recent_same_prompt(tag, prompt_file, hours=6):
+    """Legacy (pre-tagdb) tags: a relaunch within `hours` of the last run, with the same prompt file, is a restart."""
+    if not os.path.exists(path(tag, "json")):
+        return False
+    runs = load(tag).get("runs") or []
+    if not runs:
+        return False
+    try:
+        last = datetime.fromisoformat(runs[-1]["at"][:19])
+    except (KeyError, ValueError):
+        return False
+    same = os.path.normcase(os.path.abspath(runs[-1].get("prompt", ""))) == os.path.normcase(os.path.abspath(prompt_file))
+    return same and datetime.now() - last < timedelta(hours=hours)
 
 
 def alive(pid):
@@ -241,7 +257,9 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     l = sub.add_parser("launch"); l.add_argument("tag"); l.add_argument("--model", required=True)
     l.add_argument("--prompt-file", required=True); l.add_argument("--cwd")
-    l.add_argument("--reuse", action="store_true", help="allow a tag first used more than a day ago")
+    l.add_argument("--reuse", action="store_true", help="launch a tag that was used before (continue an old unit on purpose)")
+    nt = sub.add_parser("newtag", help="allocate the next free tag for a prefix (tools/tagdb.py)")
+    nt.add_argument("prefix"); nt.add_argument("--note")
     r = sub.add_parser("resume"); r.add_argument("tag"); r.add_argument("--prompt-file", required=True)
     for n in ("wait", "result", "stop"):
         sub.add_parser(n).add_argument("tag")
@@ -251,28 +269,19 @@ def main():
     sv.add_argument("--adopt", nargs="*", help="already-running tags to watch"); sv.add_argument("--done-before", nargs="*")
     a = ap.parse_args()
 
+    if a.cmd == "newtag":
+        print(tagdb.new_tag(a.prefix, a.note))
+        return
     if a.cmd == "launch":
         if os.path.exists(path(a.tag, "json")):
             st = load(a.tag)
             if st.get("pid") and alive(st["pid"]):
                 sys.exit(f"{a.tag} already running (pid {st['pid']})")
-        if not a.reuse:
-            # A tag first used more than a day ago belongs to an old unit (its notes, branch and result would be
-            # mixed up with the new one). Same-day relaunches of a stopped tag (qqueue) stay allowed.
-            old, cutoff = None, time.time() - 86400
-            first = ((load(a.tag).get("runs") or [{}])[0].get("at") if os.path.exists(path(a.tag, "json")) else None)
-            if first:
-                try:
-                    if datetime.fromisoformat(first[:19]).timestamp() < cutoff:
-                        old = "first launched " + first[:16]
-                except ValueError:
-                    pass
-            notes = os.path.join(ROOT, "notes", "workers", a.tag + ".md")
-            if not old and os.path.exists(notes) and os.path.getmtime(notes) < cutoff:
-                old = "notes/workers/%s.md exists" % a.tag
-            if old:
-                sys.exit(f"{a.tag}: tag already used ({old}); pick a fresh tag "
-                         f"(notes/scripts/priorwork.py --tag NEW) or pass --reuse")
+        # Tag allocation lives in tools/tagdb.py (notes/headless/tags.db): get tags with `headless.py newtag PREFIX`.
+        # A tag used before is refused unless this is a relaunch of the same prompt (qqueue) or --reuse is given.
+        refusal = tagdb.check_launch(a.tag, a.prompt_file, a.reuse, recent_same_prompt(a.tag, a.prompt_file))
+        if refusal:
+            sys.exit(refusal)
         cwd = a.cwd or os.path.join(lr2paths.WT_ROOT, a.tag)
         if not os.path.isdir(cwd):
             cwd = ROOT
