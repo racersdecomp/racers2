@@ -503,13 +503,6 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 	p_model->m_groups[0].m_unk0x00 = 1;
 }
 
-// Sets a model's bounding radius. The original passes its unit constant through a float parameter (it is copied
-// through the FPU, rule X58), so this was a setter and not a direct member store.
-static inline void FUN_inline_SetRadius(cModel* p_model, float p_radius)
-{
-	p_model->m_radius = p_radius;
-}
-
 // Vertex writers of the source buffer.
 static inline void FUN_inline_SetPos(sVertexSource& p_vb, int p_i, const Vector& p_v)
 {
@@ -606,7 +599,7 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
 	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
-	FUN_inline_SetRadius(m_model, g_unk0x535458);
+	m_model->FUN_inline_SetRadius(g_unk0x535458);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3;
