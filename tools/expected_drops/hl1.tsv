@@ -14,7 +14,6 @@
 0x456a00	100.00	GetLengthSquared (97.90)	as above
 0x46dcd0	94.72	GetLengthSquared (94.52)	as above
 0x4821d0	98.41	GetLengthSquared (94.44)	as above
-0x4310a0	94.23	GetLengthSquared (94.12)	as above
 0x442730	92.77	GetLengthSquared (92.57)	as above
 0x4fce60	99.03	maths.h SineLookup / FUN_inline_AbsBits replace lightning twins (95.16)	14 identical abs copies, 7 open sine blocks in the tree
 0x434ed0	100.00	G10 count shift from the header batch (98.54)	fb3 g10budget; was a gain on the older base
