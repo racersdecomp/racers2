@@ -2089,6 +2089,15 @@ struct sLegoCarImpact {
 		unsigned short m_bit1 : 1;
 		unsigned short m_unk2 : 14;
 	} m_flags;                 // 0x12
+
+	// Same flag setter as sMiniFigImpulse (sibling 0x451640): the flag word is
+	// updated field by field, which keeps the load / and / or / and / store chain.
+	void FUN_inline_SetFlags(int p_bit0, int p_bit1, int p_rest)
+	{
+		m_flags.m_bit0 = p_bit0;
+		m_flags.m_bit1 = p_bit1;
+		m_flags.m_unk2 = p_rest;
+	}
 };
 
 // FUNCTION: LEGORACERS2 0x445990
@@ -2116,9 +2125,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	rec.m_colour[2] = 0;
 	rec.m_colour[3] = 0;
 	rec.m_amount = 0;
-	rec.m_flags.m_bit0 = 0;
-	rec.m_flags.m_bit1 = 1;
-	rec.m_flags.m_unk2 = 0;
+	rec.FUN_inline_SetFlags(0, 1, 0);
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
 	if (rec.m_amount > 0) {
 		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;
