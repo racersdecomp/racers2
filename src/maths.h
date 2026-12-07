@@ -90,7 +90,10 @@ public:
 	// PS2 Vector::GetLengthSquared() const (inline). The sum is unparenthesised: VC6 /O2 groups the chain
 	// differently per call site, which the old order-pinned twins (Zyx/Xyz/Xzy) stood in for.
 	float GetLengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
-	float GetLength() const { return (float) sqrt((m_x * m_x) + (m_y * m_y) + (m_z * m_z)); } // PS2 Vector::GetLength() const
+	// PS2 Vector::GetLength() const (inline). Through the CRT's inline float sqrtf and GetLengthSquared: the
+	// by-value float parameter is what keeps y and z on the FPU as copies popped after the fsqrt (rule X18;
+	// the old double-parameter length twins stood in for it). The term grouping is still the caller's.
+	float GetLength() const { return sqrtf(GetLengthSquared()); }
 	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b) // this = a x b
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);

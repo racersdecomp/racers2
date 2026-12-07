@@ -297,7 +297,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	int indexLimit = m_unk0xc7ee8->m_count;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
-	float depthBias = m_matrices[5].m_m[14] - bias;
+	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
 	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
 	char* cursor = tile;
 
@@ -314,9 +314,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = ((((float*) cursor)[1] * g_display.m_matrices[5].m_m[6] +
-							((float*) cursor)[0] * g_display.m_matrices[5].m_m[2]) +
-						   ((float*) cursor)[2] * g_display.m_matrices[5].m_m[10]) +
+			float depth = ((((float*) cursor)[1] * g_display.m_transforms.m_matrices[5].m_m[6] +
+							((float*) cursor)[0] * g_display.m_transforms.m_matrices[5].m_m[2]) +
+						   ((float*) cursor)[2] * g_display.m_transforms.m_matrices[5].m_m[10]) +
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
