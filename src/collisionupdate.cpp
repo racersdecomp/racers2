@@ -31,6 +31,7 @@ cContactForceController g_forceList;
 // FUNCTION: LEGORACERS2 0x4e67c0
 void cObjectList::MoveAllObjects(float p_time)
 {
+	scCollisionManager* contacts;
 	if (m_unk0x04) {
 		return;
 	}
@@ -39,9 +40,9 @@ void cObjectList::MoveAllObjects(float p_time)
 	g_unk0x549bb8++;
 	g_unk0x5790d4 = p_time;
 	FUN_004e6aa0();
-	int count = RespondToCollisions((scCollisionManager**) &p_time);
+	int count = RespondToCollisions(&contacts);
 	g_forceList.ClearAll();
-	g_forceList.AddContacts((sContact*) *(int*) &p_time, count);
+	g_forceList.AddContacts((sContact*) contacts, count);
 
 	int i;
 	for (i = 0; i < g_physicalCount; i++) {
