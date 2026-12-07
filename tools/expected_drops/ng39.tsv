@@ -1,0 +1,7 @@
+# address	old	mechanism	evidence of correctness
+0x4ab6d0	100.00	device crack: removed (sVertexSource*) ((char*) this + 8) raw-offset pointer -> direct m_cursor + m_texCoordOffset (now 66.67)	author model; ORIGIN d3dbuffer.h sVertexSource inline accessor; equiv EQUIVALENT 200
+0x4ab6f0	100.00	device crack: removed (sVertexSource*) ((char*) this + 8) raw-offset pointer -> direct m_data + m_stride * p_index + m_texCoordOffset (now 77.78)	author model; ORIGIN d3dbuffer.h sVertexSource inline accessor; equiv EQUIVALENT 200
+0x4ab7f0	100.00	device crack: removed (sVertexSource*) ((char*) this + 8) raw-offset pointer -> direct m_cursor + m_texCoordOffset (now 43.48)	author model; ORIGIN d3dbuffer.h sVertexSource inline accessor; equiv EQUIVALENT 200
+0x4ab820	100.00	device crack: removed (sVertexSource*) ((char*) this + 8) raw-offset pointer -> direct m_data + m_stride * p_index + m_texCoordOffset (now 27.59)	author model; ORIGIN d3dbuffer.h sVertexSource inline accessor; equiv EQUIVALENT 200
+0x4ac130	100.00	device crack: removed sTextureSourceFlags file-local view + mixed-width 32/16-bit uninit-stack flags hack -> source.m_unk0x0e = 0x0500 (now 99.60)	author model; ORIGIN display.h sTextureSource bitfield+inline ctor (same as cTGABitmap in image.h, 100.00% in fscore); FUN_004d8c90 does not read m_unk0x0e
+0x4acd00	100.00	device crack: removed D3DADAPTER_IDENTIFIER8 ids[3] + volatile VendorId load -> single D3DADAPTER_IDENTIFIER8 id + plain id.VendorId == 0x10de (now 98.00)	author model; equiv EQUIVALENT 200
