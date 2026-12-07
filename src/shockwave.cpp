@@ -584,7 +584,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			*rel -= node->m_unk0x00;
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_unk0x10.m_y = rel->m_y;
-			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + axisZ.m_z * rel->m_z);
+			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
 			nodes[i]->m_unk0x1c = colors[i & 3];
 		}
 

@@ -654,8 +654,8 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 
 	if (m_unk0x00 != 0) {
 		float ex = FUN_inline_AbsCopy(dir->m_x) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
-		float ey = FUN_inline_AbsCopy(dir->m_y) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
-		float ez = FUN_inline_AbsCopy(dir->m_z) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
+		float ey = (FUN_inline_AbsCopy(dir->m_y) * p_box->m_half.m_x) + FUN_inline_AbsCopy(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
+		float ez = (FUN_inline_AbsCopy(dir->m_z) * p_box->m_half.m_x) + FUN_inline_AbsCopy(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
 		Vector hi = p_box->m_centre;
 		Vector lo = p_box->m_centre;
 		lo.m_x -= ex;
