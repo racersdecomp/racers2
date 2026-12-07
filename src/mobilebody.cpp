@@ -229,11 +229,17 @@ void cMobilePhysics::UpdateVelAndw()
 	}
 }
 
-// The `return 0` function the original calls when the body is disabled: 0x473140, one body shared
-// (folded by the original's linker) with the joystick unit's effect lookup, declared here as that
-// function so that both callers pair with the same original address.
-struct DIEFFECT;
-const DIEFFECT* FUN_00473140(int p_type, float p_a, float p_b, float p_c);
+// An attached body is moved by its parent: these do nothing (PS2 Rigid Physics.cpp names). Their
+// `return 0` bodies fold with the shared 0x473140 in the original's link.
+int cMobilePhysics::AttachedPreparePhysics()
+{
+	return 0;
+}
+
+int cMobilePhysics::AttachedUpdatePhysics()
+{
+	return 0;
+}
 
 // d = v * s (file-local inline; the scale stays on the FPU stack).
 static inline void FUN_inline_MbScaled(Vector& p_d, const Vector& p_v, float p_s)
@@ -247,7 +253,7 @@ static inline void FUN_inline_MbScaled(Vector& p_d, const Vector& p_v, float p_s
 int cMobilePhysics::StandardPreparePhysics()
 {
 	if (m_unk0xa4) {
-		return ((int (__fastcall*)(cMobilePhysics*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
+		return AttachedPreparePhysics();
 	}
 	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
 	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
@@ -292,7 +298,7 @@ static inline void FUN_inline_QuatScale(Quaternion& p_q, float p_s)
 int cMobilePhysics::StandardUpdatePhysics()
 {
 	if (m_unk0xa4) {
-		return ((int (__fastcall*)(cMobilePhysics*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
+		return AttachedUpdatePhysics();
 	}
 	FUN_004a6710();
 	unsigned int& ownerFlags = m_owner->m_flags;
@@ -389,10 +395,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		Vector velocity;
 		self->GetOffsetFromParentVelWS(&self->m_unk0x7c, &velocity);
 		float scale = self->m_unk0x120;
-		Vector* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
-		a8->m_x = velocity.m_x * scale;
-		a8->m_y = velocity.m_y * scale;
-		a8->m_z = velocity.m_z * scale;
+		FUN_inline_MbScaled(self->m_unk0xa8, velocity, scale);
 		self->m_unk0xb4 = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 
@@ -423,9 +426,9 @@ Vector* cMobilePhysics::GetAttachedPos()
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
-	static cVec3Static s_zpos; // match-only name: VC6 lays out function statics by name; s_pos put it before the matrix static (orig: after)
-	(Vector&) s_zpos = rel;
-	return &s_zpos;
+	static cVec3Static ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
+	(Vector&) ReturnPos = rel;
+	return &ReturnPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0
@@ -464,18 +467,18 @@ void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out
 // FUNCTION: LEGORACERS2 0x4a6ff0
 Matrix* cMobilePhysics::GetAttachedMat()
 {
-	static cMatrix33Static s_matrix; // atexit stub 0x4a7030
-	s_matrix.FUN_004a4d30(GetAttachedQ());
-	return &s_matrix;
+	static cMatrix33Static Temp; // original: PS2 name Temp; atexit stub 0x4a7030
+	Temp.FUN_004a4d30(GetAttachedQ());
+	return &Temp;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
 Quaternion* cMobilePhysics::GetAttachedQ()
 {
-	static cQuatStatic s_rot; // atexit stub 0x4a70b0
-	*(Quaternion*) &s_rot = *m_unk0xa4->GetRot();
-	s_rot.FUN_004a5500(m_unk0x88);
-	return &s_rot;
+	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
+	*(Quaternion*) &Temp = *m_unk0xa4->GetRot();
+	Temp.FUN_004a5500(m_unk0x88);
+	return &Temp;
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
