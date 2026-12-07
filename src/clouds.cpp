@@ -66,7 +66,7 @@ void cClouds::InitialiseObject()
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(m_desc.m_unk0x40[layer] * 0.25f) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = GetRandomWrapper()->GetNonCriticalRandFloat() * (m_desc.m_unk0x40[layer] * 0.25f) - 0.125f + m_desc.m_unk0x40[layer];
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			float halfWidth = GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w);
 			cloud->m_halfWidth = halfWidth;

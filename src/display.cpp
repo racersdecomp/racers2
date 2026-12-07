@@ -452,11 +452,11 @@ void* cDisplay::VTable0x040()
 // FUNCTION: LEGORACERS2 0x4abf00
 void cDisplay::VTable0x068()
 {
-	if (m_unk0x788 == 0) {
-		MultiplyMatrices(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
-		MultiplyMatrices(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
-		MultiplyMatrices(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
-		m_unk0x788 = 1;
+	if (m_transforms.m_productsValid == 0) {
+		MultiplyMatrices(m_transforms.m_matrices[5].m_m, m_transforms.m_matrices[1].m_m, m_transforms.m_matrices[2].m_m);
+		MultiplyMatrices(m_transforms.m_matrices[6].m_m, m_transforms.m_matrices[5].m_m, m_transforms.m_matrices[3].m_m);
+		MultiplyMatrices(m_transforms.m_matrices[7].m_m, m_transforms.m_matrices[6].m_m, m_transforms.m_matrices[4].m_m);
+		m_transforms.m_productsValid = 1;
 	}
 }
 
@@ -796,11 +796,11 @@ int cDisplay::Init()
 
 		m_textureMem = m_device->GetAvailableTextureMem();
 
-		ZERO_MEMORY(m_unk0x73c, 0x40, zeroMatrix);
-		m_unk0x73c[0] = 1.0f;
-		m_unk0x73c[5] = 1.0f;
-		m_unk0x73c[10] = 1.0f;
-		m_unk0x73c[15] = 1.0f;
+		ZERO_MEMORY(m_transforms.m_identity, 0x40, zeroMatrix);
+		m_transforms.m_identity[0] = 1.0f;
+		m_transforms.m_identity[5] = 1.0f;
+		m_transforms.m_identity[10] = 1.0f;
+		m_transforms.m_identity[15] = 1.0f;
 
 		CheckNVidia();
 
@@ -1463,7 +1463,7 @@ void cDisplay::VTable0x0b8(int p_index)
 }
 
 // Caches the viewport rectangle (x, y, x + width, y + height, width, height, half sizes) and
-// rebuilds the matrix at m_matrices[4], which maps clip space to the viewport.
+// rebuilds the matrix at m_transforms.m_matrices[4], which maps clip space to the viewport.
 // FUNCTION: LEGORACERS2 0x4ae480
 void cDisplay::FUN_004ae480(int* p_viewport)
 {
@@ -1480,15 +1480,15 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 	m_unk0x78c[2] = m_unk0x78c[4] + m_unk0x78c[0];
 	m_unk0x78c[3] = m_unk0x78c[5] + m_unk0x78c[1];
 
-	FILL_MEMORY(m_matrices[4].m_m, 0, 0x40, fillMatrix);
-	m_matrices[4].m_m[5] = -m_unk0x78c[7];
-	*(int*) &m_matrices[4].m_m[10] = 0x3f800000;
-	*(int*) &m_matrices[4].m_m[15] = 0x3f800000;
-	*(int*) &m_matrices[4].m_m[0] = *(int*) &m_unk0x78c[6];
+	FILL_MEMORY(m_transforms.m_matrices[4].m_m, 0, 0x40, fillMatrix);
+	m_transforms.m_matrices[4].m_m[5] = -m_unk0x78c[7];
+	*(int*) &m_transforms.m_matrices[4].m_m[10] = 0x3f800000;
+	*(int*) &m_transforms.m_matrices[4].m_m[15] = 0x3f800000;
+	*(int*) &m_transforms.m_matrices[4].m_m[0] = *(int*) &m_unk0x78c[6];
 	float vx = m_unk0x78c[0];
-	m_matrices[4].m_m[12] = vx + m_unk0x78c[6];
+	m_transforms.m_matrices[4].m_m[12] = vx + m_unk0x78c[6];
 	float vy = m_unk0x78c[1];
-	m_matrices[4].m_m[13] = vy + m_unk0x78c[7];
+	m_transforms.m_matrices[4].m_m[13] = vy + m_unk0x78c[7];
 }
 
 // FUNCTION: LEGORACERS2 0x4ae5a0
