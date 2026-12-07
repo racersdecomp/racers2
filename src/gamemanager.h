@@ -115,6 +115,7 @@ class cBestTimes {
 public:
 	void SetBestLapTime(int p_a, int p_b, const sTableEntry* p_entry);
 	void SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry);
+	void SetBestBonusTime(int p_a, int p_b, const sTableEntry* p_entry); // PS2 Game Data.cpp; no PC caller found
 	sTableEntry* GetBestLapTime(int p_a, int p_b);
 	sTableEntry* GetBestBonusTime(int p_a, int p_b);
 };
