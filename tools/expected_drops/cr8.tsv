@@ -3,3 +3,4 @@
 0x4c4200	98.10	crack: removed ZERO-STORE-EARLY dword zero local, NAMED-PRODUCT local, DOUBLE-PAREN layers and the ny0 copy; plain Vector(0.0f, h, 0.0f) add (slot layout / zero-store scheduling residue, 80.27)	equiv EQUIVALENT; natural Vector temp still shares one dword-0 store for x and z
 0x4fe700	90.98	crack: removed AddVertex colour/uv address locals (operand-order steering); plain member/parameter reads (88.55)	equiv EQUIVALENT
 0x4fe3b0	100.00	crack: removed the phase reload local before the second sin(); plain sin(m_unk0x22c) (c2 CSEs the two fsin, 95.24)	equiv EQUIVALENT
+0x43cf40	98.97	crack: removed InitQuad dead float pad (inliner budget) and the const float& Scale twin; *= with named half-size float locals (rounding points, keep denormal behaviour) (84.26)	equiv EQUIVALENT (without the named locals DIFFERENT on denormals)
