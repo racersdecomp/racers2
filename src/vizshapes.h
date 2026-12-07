@@ -3,17 +3,11 @@
 
 #include "d3dbuffer.h"
 #include "stubs.h"
+#include "rgba.h"
 
 // Debug visualisation shapes (boxes, spheres, cylinders ...) drawn through a vertex buffer and a
 // triangle index buffer. All names in this file are guesses.
 
-// Four colour bytes; the visualisation code swaps the first and third byte.
-struct sVizColour {
-	unsigned char m_b0; // 0x00
-	unsigned char m_b1; // 0x01
-	unsigned char m_b2; // 0x02
-	unsigned char m_b3; // 0x03
-};
 
 struct sVizUV {
 	float m_u; // 0x00
@@ -82,7 +76,7 @@ public:
 
 class vzVertexPack : public cVizBatch {
 public:
-	void Build(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
+	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int Overflow(int p_count);
 
 	cVizVertexBuffer* FUN_inline_Buffer() { return (cVizVertexBuffer*) m_buffer; }

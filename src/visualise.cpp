@@ -147,7 +147,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 			return;
 		}
 
-		g_unk0x684490.Build(vertexCount, *(sVizColour*) &vizColour, &g_unk0x684400, &transform);
+		g_unk0x684490.Build(vertexCount, vizColour, &g_unk0x684400, &transform);
 		g_unk0x6844b0.Build(vertexCount, triangleCount, 0);
 		int addedVertices = g_unk0x684490.m_count;
 		int addedTriangles = g_unk0x6844b0.m_count;
@@ -244,10 +244,10 @@ void vizAddSphere(Vector* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8b40
-void vizSetColour(sColour* p_colour)
+void vizSetColour(const cRGBA& p_colour)
 {
 	if (vizEnabled()) {
-		vizColour = *p_colour;
+		vizColour = p_colour;
 	}
 }
 

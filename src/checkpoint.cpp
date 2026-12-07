@@ -94,10 +94,8 @@ void cCheckPoint::InitialiseObject()
 	cGeneralStatic::InitialiseObject();
 	FUN_inline_Flags(&m_flags, 0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
-	// match-only: the two model stores go through a pointer so the m_unk0x60 load stays after them (Q6).
-	cModel** models = &m_model;
-	models[0] = model;
-	models[1] = model;
+	m_model = model;
+	m_activeModel = model;
 	FUN_004b9850(cUnk0x54::m_unk0x08);
 }
 
@@ -137,16 +135,12 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 
 // Squared distance of two points. The original calls the subtraction (0x43d230) and the dot product (0x431ef0)
 // here, at the first use, and expands them later in the function (nested inline share).
-// match-only: a body defined under inline_depth(0) is itself inlined but its own call sites are not (I4), which
-// reproduces the call of 0x43d230; no natural nesting found that makes VC6 cut it here.
-#pragma inline_depth(0)
 static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
 {
 	Vector d = p_a;
 	d -= p_b;
 	return d.FUN_00431ef0(d);
 }
-#pragma inline_depth()
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
@@ -166,11 +160,10 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	Vector cur = pos;
 	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
 	float db = FUN_inline_GateSub(m_gate.m_centre, cur).FUN_inline_Dot3(m_gate.m_normal);
-	float d = db; // match-only
 
 	Vector hit;
 	if (da == 0.0f) {
-		if (d == 0.0f) {
+		if (db == 0.0f) {
 			hit = p;
 			hit.m_x = p.m_x + cur.m_x;
 			hit.m_y += cur.m_y;
@@ -181,11 +174,11 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 			hit = p;
 		}
 	}
-	else if (d == 0.0f) {
+	else if (db == 0.0f) {
 		hit = pos;
 	}
 	else {
-		if ((da < 0.0f && d > 0.0f) || (da > 0.0f && d < 0.0f)) {
+		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
 			sGateVec dir = FUN_inline_GateSub(pos, p);
 			hit = p;
 			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
@@ -566,18 +559,18 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 			colour.m_r = 0xff;
 			colour.m_g = 0xff;
 			colour.m_a = 0xff;
-			vizSetColour(&colour);
+			vizSetColour(colour);
 		}
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
-			Vector from = *((cUnk0x54Pos&) *cp->cObject::m_unk0x54).VTable0x14(); // match-only: call at the use, not FUN_inline_GetPos (block-copy chain, Q24)
+			Vector from = *FUN_inline_GetPos(*cp->cObject::m_unk0x54);
 			from += Vector(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
-					Vector to = *((cUnk0x54Pos&) *m_checkPoints[*next - 1]->cObject::m_unk0x54).VTable0x14(); // match-only: as above
+					Vector to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_unk0x54);
 					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;

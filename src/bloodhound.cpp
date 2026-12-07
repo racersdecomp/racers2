@@ -231,17 +231,6 @@ void cWeaponBloodhound::ActivateWeapon(int p_a)
 	m_unk0x1e8 = -1;
 }
 
-// match-only DOUBLE-PAREN: macro guess (SQR / LEN2 / LEN paren layers = window entries, sx1)
-static inline float FUN_inline_BhLen3(float p_x, float p_y, float p_z)
-{
-	return LEN(p_x, p_y, p_z);
-}
-
-static inline float FUN_inline_BhLen(const Vector& p_v)
-{
-	return FUN_inline_BhLen3(p_v.m_x, p_v.m_y, p_v.m_z);
-}
-
 // FUNCTION: LEGORACERS2 0x4821d0
 void cWeaponBloodhound::UseWeapon()
 {
@@ -260,7 +249,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = FUN_inline_BhLen(m_unk0xc0);
+	float speed = FSQRT(m_unk0xc0.FUN_inline_LengthSq());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
