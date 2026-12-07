@@ -1094,6 +1094,5 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	float radius = g_unk0x535458;
-	p_model->m_radius = radius;
+	p_model->FUN_inline_SetRadius(g_unk0x535458);
 }
