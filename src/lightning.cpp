@@ -163,14 +163,17 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		vertices->VTable0x4c(0);
 		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
-			// match-only: each uv is its own temporary built in the argument list (orig: four slots)
-			vertices->VTable0x90(0, &sVec2(0.0f, 0.0f));
+			sVec2 uv0(0.0f, 0.0f);
+			vertices->VTable0x90(0, &uv0);
 			vertices->VTable0x50();
-			vertices->VTable0x90(0, &sVec2(1.0f, 0.0f));
+			sVec2 uv1(1.0f, 0.0f);
+			vertices->VTable0x90(0, &uv1);
 			vertices->VTable0x50();
-			vertices->VTable0x90(0, &sVec2(0.0f, 1.0f));
+			sVec2 uv2(0.0f, 1.0f);
+			vertices->VTable0x90(0, &uv2);
 			vertices->VTable0x50();
-			vertices->VTable0x90(0, &sVec2(1.0f, 1.0f));
+			sVec2 uv3(1.0f, 1.0f);
+			vertices->VTable0x90(0, &uv3);
 			vertices->VTable0x50();
 		}
 
@@ -281,11 +284,7 @@ int cLightningThread::Update()
 			{
 				cRandom* r = GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
-				// The step written out (not FUN_inline_Next): c2 then loads m_seed first, as the original (sm1).
-				cRandomFloat& f = r->m_float1;
-				f.m_seed = f.m_mul * f.m_seed + f.m_add;
-				unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
-				m_unk0x610[i].m_y = ((*(float*) &bits - 1.0f) * w + pos.m_y) - half;
+				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
 			}
 			{
 				cRandom* r = GetRandomWrapper();
@@ -481,36 +480,20 @@ void cLightning::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::UpdateObject(float p_time)
 {
-	// Named intermediates (r, bolt, nd, chance): they compile to the same code but set the RNG imul
-	// operand tie (matching_rules X15); the dead-local padding they replace was match-only.
-	float random01 = FUN_inline_Random01();
-	float scale = (random01 * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
-	int i = 0;
-	if (0 < m_desc.m_numBolts) {
-		do {
-			cLightningThread* bolt = &m_unk0x058[i];
-			bolt->Update();
-			i++;
-		} while (i < m_desc.m_numBolts);
+	float scale = (FUN_inline_Random01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	int i;
+	for (i = 0; i < m_desc.m_numBolts; i++) {
+		m_unk0x058[i].Update();
 	}
 
-	cParticle** node = m_unk0x20b8;
-	int n = 2;
-	do {
-		cParticle* nd = *node;
-		if (nd) {
-			nd->FUN_inline_SetSize(scale, scale);
+	for (i = 0; i < 2; i++) {
+		if (m_unk0x20b8[i]) {
+			m_unk0x20b8[i]->FUN_inline_SetSize(scale, scale);
 		}
+	}
 
-		node++;
-		n--;
-	} while (n);
-
-	if (m_desc.m_unk0x68 != 1.0f) {
-		float chance = FUN_inline_Random01();
-		if (chance < m_desc.m_unk0x68) {
-			m_unk0x20b4 ^= 1;
-		}
+	if (m_desc.m_unk0x68 != 1.0f && FUN_inline_Random01() < m_desc.m_unk0x68) {
+		m_unk0x20b4 ^= 1;
 	}
 
 	return 0;
