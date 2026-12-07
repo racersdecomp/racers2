@@ -19,15 +19,6 @@ static const float c_pi = 3.1415927f;
 // The geometry is written over the raw float layout as in the original:
 //   f[0..2] centre, f[3..5] axis 0, f[6..8] axis 1, f[9..11] axis 2, f[12..14] half extents.
 
-// Absolute value through an unsigned copy of the bits, the result in its own variable (the original copies the
-// value to a stack slot, masks a register copy and stores it elsewhere: `mov r,[t]; and r,0x7fffffff; mov [c],r`).
-// Used by 0x505ae0, 0x5066f0 and the extents.
-static inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 void FUN_00507120(Vector* p_dst, Vector p_v);
 void FUN_00507170(Vector* p_dst, Vector p_v);
 

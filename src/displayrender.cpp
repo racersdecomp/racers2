@@ -1721,20 +1721,12 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[2].m_x = left;
 	}
 	else {
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float sn = g_sineTable[angle];
+		float sn = SineLookup(angle);
 		angle += 0x40;
 		if (angle > 0xff) {
 			angle -= 0x100;
 		}
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float cs = g_sineTable[angle];
+		float cs = SineLookup(angle);
 		float a = cs * halfW;
 		float b = sn * halfW;
 		float c = cs * halfH;

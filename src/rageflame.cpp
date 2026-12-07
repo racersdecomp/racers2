@@ -411,13 +411,6 @@ inline float FUN_inline_FlameLen3b(double p_x, double p_y, double p_z)
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
 }
 
-// A float's absolute value through an unsigned copy of its bits.
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
 void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)

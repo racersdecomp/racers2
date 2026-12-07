@@ -86,12 +86,6 @@ inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
 	return (cMobilePhysics*) ((char*) p_object + 0x58);
 }
 
-inline float FUN_inline_AbsBits(float p_value)
-{
-	int bits = *(int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its

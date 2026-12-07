@@ -199,6 +199,25 @@ void InitSineTable(float* p_table, int p_count);
 extern float g_sineTable[256];
 extern int g_sineTableReady;
 
+// One table entry, filling the table on first use (inline; open in shockwave, watercourse, lightning,
+// displayrender, goldenbrick and waterfall).
+inline float SineLookup(int p_index)
+{
+	if (!g_sineTableReady) {
+		InitSineTable(g_sineTable, 0x100);
+		g_sineTableReady = 1;
+	}
+	return g_sineTable[p_index];
+}
+
+// A float's absolute value: the sign bit masked off an unsigned copy of the bits (obb, occlusion, waterfall and
+// the menus; model.h's FUN_inline_Abs masks in place and compiles differently).
+inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
 // have an ebp frame).
 inline int FUN_inline_FloatToInt(float p_f)

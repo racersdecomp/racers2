@@ -218,13 +218,6 @@ inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 	}
 }
 
-// Absolute value through an unsigned copy of the bits (the original's code shape here).
-inline float FUN_inline_OccAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
 inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 {
@@ -349,8 +342,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_matrix.Transpose(matrix);
 		int identity;
 		float w = m_rot.m_w;
-		if (w == 1.0f && FUN_inline_OccAbs(-m_rot.m_x) <= 0.0001f && FUN_inline_OccAbs(-m_rot.m_y) <= 0.0001f &&
-			FUN_inline_OccAbs(-m_rot.m_z) <= 0.0001f) {
+		if (w == 1.0f && FUN_inline_AbsBits(-m_rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-m_rot.m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-m_rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {

@@ -23,16 +23,6 @@ static const float c_pi = 3.1415927f;
 
 // The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
 
-inline float* FUN_inline_SineTable()
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable;
-}
-
 static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
 {
 	p_color->m_r = p_rgba[0];
@@ -201,12 +191,6 @@ inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
 }
 
 
-inline float FUN_inline_WfAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
@@ -253,13 +237,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (FUN_inline_WfAbs(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
+					if (FUN_inline_AbsBits(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
 							float* w = vertices->VTable0x54(i);
-							if (FUN_inline_WfAbs(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
-								FUN_inline_WfAbs(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
-								FUN_inline_WfAbs(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
+							if (FUN_inline_AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
+								FUN_inline_AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
+								FUN_inline_AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
 								break;
 							}
 						}
@@ -388,7 +372,7 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 	float limit = 8.0f;
 	float sum = p_step + p_total;
 	p_total = sum;
-	if (FUN_inline_WfAbs(sum) > 8.0f) {
+	if (FUN_inline_AbsBits(sum) > 8.0f) {
 		if (sum < 0.0f) {
 			limit = -8.0f;
 		}
@@ -628,7 +612,7 @@ void cWaterFall::UpdateWaterSplashes()
 			// the phase shares the colour's slot in the original (one function-scope variable)
 			*(int*) &color = node->m_unk0x4c;
 			int index = (*(int*) &color >> 16) & 0xff;
-			float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
+			float size = (SineLookup(index) + *(float*) &node->m_unk0x54) * m_desc.m_scale;
 			node->m_unk0x38 = size;
 			node->m_unk0x3c = size;
 		}
@@ -833,8 +817,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	if (m_desc.m_unk0x6c != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
 		float rotW = rot->m_w;
-		if (rotW == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
-			FUN_inline_WfAbs(-rot->m_z) <= 0.0001f) {
+		if (rotW == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) {
 			goto done;
 		}
 

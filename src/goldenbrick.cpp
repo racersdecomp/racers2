@@ -59,17 +59,6 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// The shared sine table (maths.cpp, 0x578cc0; guard 0x5790c0), built on first use.
-inline float* FUN_inline_SineTable()
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable;
-}
-
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
@@ -348,7 +337,7 @@ void cGoldenBrick::RenderDirectly(int p_a)
 			if (age > 0) {
 				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
 				int index = (age >> 16) & 0xff;
-				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(FUN_inline_SineTable()[index] * 255.0f));
+				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
 				FUN_inline_EffectView()->VTable0x148(*p);
