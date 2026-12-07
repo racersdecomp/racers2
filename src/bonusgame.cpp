@@ -459,7 +459,9 @@ void cBonusGameManager::DropAllPickups()
 				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				velocity.m_x = (FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				float r = FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1);
+				float rx = r - 1.0f;
+				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
 				velocity.m_z = (FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
 				pickup->cMobilePhysics::m_unk0xa8 = velocity;
 				pickup->m_unk0xc0 = velocity;
