@@ -510,28 +510,28 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 // The draw call's render-state overrides. An inline helper in the original: VC6 does not expand
 // SetRenderState inside it once it is itself expanded into VTable0x04c (0x4dd460 calls 0x4adfe0 for
 // these eight but inlines the restores below).
-inline void cDisplay::FUN_inline_SetDrawFlags(unsigned short flags)
+inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
 {
-	if (flags & 0x100) {
+	if (effects.m_noClipping) {
 		SetRenderState(D3DRS_CLIPPING, 0);
 	}
-	if (flags & 0xfeff) {
-		if (flags & 0x20) {
+	if (*(unsigned short*) &effects & 0xfeff) { // any override but no-clipping, as one word
+		if (effects.m_noCulling) {
 			SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		}
-		if (flags & 0x40) {
+		if (effects.m_noLighting) {
 			SetRenderState(D3DRS_LIGHTING, 0);
 		}
-		if (flags & 8) {
+		if (effects.m_noZTesting) {
 			SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
 		}
-		if (flags & 0x10) {
+		if (effects.m_noZWriting) {
 			SetRenderState(D3DRS_ZWRITEENABLE, 0);
 		}
-		if (flags & 1) {
+		if (effects.m_zBiased) {
 			SetRenderState(D3DRS_ZBIAS, 2);
 		}
-		if (flags & 0x200) {
+		if (effects.m_vertexColour) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x94, 1);
 			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 		}
@@ -543,8 +543,8 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	unsigned short flags = p_call->m_flags;
-	m_unk0xc7a28 = flags;
+	sRenderEffects flags = p_call->m_effects;
+	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
 	FUN_004dcf30((sTextureRef*) p_call);
 	{
@@ -561,7 +561,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 		IDirect3DDevice8* device = m_device;
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
-	if (!(p_call->m_flags & 4)) {
+	if (!p_call->m_effects.m_noPolygons) {
 		unsigned int mask = p_call->m_tex.m_mask;
 		if (mask & 8) {
 			FUN_004de990(p_call);
@@ -578,7 +578,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			} while (--count);
 		}
 	}
-	if (p_call->m_flags & 2) {
+	if (p_call->m_effects.m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
 		sMaterialColourValue emissive = material->m_emissive;

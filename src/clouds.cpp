@@ -70,7 +70,7 @@ void cClouds::InitialiseObject()
 			float halfWidth = GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w);
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = GetRandomWrapper()->m_float1.FUN_inline_Range(minH, h);
-			cloud->m_pos = FUN_inline_Vec3(GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent),
+			cloud->m_pos = Vector(GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
 				GetRandomWrapper()->m_float1.FUN_inline_Range(-m_desc.m_extent, m_desc.m_extent));
 			cloud->m_vel = vel;

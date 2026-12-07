@@ -365,12 +365,28 @@ public:
 	unsigned short* m_unk0x10;   // 0x10 index data
 };
 
+// Per-draw render-state overrides (PS2 DWARF sRenderEffects: 2-byte bitfield struct, same bit order).
+// SIZE 0x2
+struct sRenderEffects {
+	unsigned short m_zBiased : 1;       // bit 0
+	unsigned short m_wireframe : 1;     // bit 1
+	unsigned short m_noPolygons : 1;    // bit 2
+	unsigned short m_noZTesting : 1;    // bit 3
+	unsigned short m_noZWriting : 1;    // bit 4
+	unsigned short m_noCulling : 1;     // bit 5
+	unsigned short m_noLighting : 1;    // bit 6
+	unsigned short m_minimalSetup : 1;  // bit 7
+	unsigned short m_noClipping : 1;    // bit 8
+	unsigned short m_vertexColour : 1;  // bit 9
+	unsigned short m_spare : 6;
+};
+
 // SIZE 0x5c
 struct sDrawCall {
 	unsigned short m_unk0x00;    // 0x00 primitive count
 	unsigned short m_unk0x02;    // 0x02 vertex count
 	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
-	unsigned short m_flags;      // 0x06 render-state overrides of VTable0x04c
+	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x04c (PS2 cRenderGroup::Effects)
 	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
 	cRenderSource* m_source;     // 0x0c
 	cRenderIndices* m_indices;   // 0x10
@@ -916,7 +932,7 @@ public:
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
-	void FUN_inline_SetDrawFlags(unsigned short p_flags); // displayrender.cpp, expanded in VTable0x04c
+	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x04c
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124

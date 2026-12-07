@@ -814,12 +814,16 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 		i = 0;
 	}
 	if (state != 4) {
+		unsigned int value;
 		if (m_unk0xb0 != m_unk0xb4) {
-			return FUN_inline_RowBits(&m_unk0xb0[i], x, p_y, i) | state;
+			value = FUN_inline_RowBits(&m_unk0xb0[i], x, p_y, i);
 		}
-		int count = m_visibleCount;
-		if (count > 0) {
-			unsigned int value = 0;
+		else {
+			int count = m_visibleCount;
+			if (count <= 0) {
+				return state;
+			}
+			value = 0;
 			int level = i;
 			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
 			for (i = 0; i < count; i++) {
@@ -832,8 +836,8 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 			if (value == 3) {
 				return state | 1;
 			}
-			return value | state;
 		}
+		return value | state;
 	}
 	return state;
 }
