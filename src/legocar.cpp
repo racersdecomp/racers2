@@ -1317,7 +1317,8 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float speed = FUN_inline_AbsBits((*wheel)->m_unk0x260);
+		float value = (*wheel)->m_unk0x260;
+		float speed = FUN_inline_AbsBits(value);
 		if (speed < 12.0f) {
 			speed = 12.0f;
 		}
