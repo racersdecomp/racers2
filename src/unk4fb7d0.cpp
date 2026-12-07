@@ -3,11 +3,6 @@
 // Like every includer of maths.h it starts with the 2 pi initialiser 0x4fb7d0 / 0x4fb7e0 (compiler-generated, not
 // annotated), reading this unit's pi 0x5371f0 and writing its 2 pi copy 0x6f9980.
 
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5371f0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "texture.h"
 #include "maths.h"
 

@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x53742c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "watercourse.h"
@@ -393,7 +388,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
 			for (int row = 0; row < m_grid; row++) {
 				float height = m_heights[row];
-				int phase = FUN_inline_FloatToInt(256.0f / (c_pi + c_pi) * ((float) row + base));
+				int phase = FUN_inline_FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
 					float wave = SineLookup(index) * p_amplitude;

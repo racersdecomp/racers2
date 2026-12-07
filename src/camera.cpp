@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535fe4
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "camera.h"
 
@@ -168,11 +163,11 @@ void cCamera::SetCameraActive()
 	int width = m_viewport.m_width;
 
 	if (height >= width && m_unk0x318) {
-		m_unk0x1d4 = c_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d4 = g_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d0 = atan(tan(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
-		m_unk0x1d0 = c_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d0 = g_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d4 = atan(tan(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 

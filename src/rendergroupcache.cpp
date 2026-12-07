@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536380
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "rendergroupcache.h"
 
@@ -757,9 +752,9 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	cVertexBufferView* vertices = (*p_out)->FUN_inline_GetVertices();
 	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
-		float azimuthStep = (c_pi + c_pi) / fsegments;
+		float azimuthStep = (g_pi + g_pi) / fsegments;
 		float frings = (float) rings;
-		float ringStep = c_pi / frings;
+		float ringStep = g_pi / frings;
 		vertices->VTable0x4c(0);
 		for (int ring = 0; ring <= rings; ring++) {
 			float angle = (float) ring * ringStep;

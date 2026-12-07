@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5329a0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "clouds.h"
 
@@ -46,7 +41,7 @@ cClouds::~cClouds()
 void cClouds::InitialiseObject()
 {
 	cRandom* rnd = GetRandomWrapper();
-	float twoPi = c_pi * 2.0f;
+	float twoPi = g_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
@@ -65,7 +60,7 @@ void cClouds::InitialiseObject()
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
 		cRandom* layerRnd = GetRandomWrapper();
-		float spread = c_pi * 0.35f;
+		float spread = g_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
 		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);

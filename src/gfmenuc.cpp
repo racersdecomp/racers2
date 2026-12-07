@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x52fa20
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "gfmenuc.h"
@@ -82,11 +77,11 @@ sVec2 g_unk0x55e640(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_unk0x55e63c = c_pi * 0.5f;
+float g_unk0x55e63c = g_pi * 0.5f;
 
 // 0x412270 / 0x412280: how fast the ring turns.
 // GLOBAL: LEGORACERS2 0x55e650
-float g_unk0x55e650 = c_pi * 1.5f;
+float g_unk0x55e650 = g_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
@@ -363,8 +358,8 @@ void cCircularThing::Update(float p_time)
 
 			float diff = m_target - m_angle;
 			float away = FUN_inline_AbsBits(diff);
-			if (away > c_pi) {
-				away = (c_pi + c_pi) - away;
+			if (away > g_pi) {
+				away = (g_pi + g_pi) - away;
 			}
 
 			int moving = away > 0.01f;
@@ -377,11 +372,11 @@ void cCircularThing::Update(float p_time)
 					float target = m_target;
 					if (target < m_angle) {
 						do {
-							target = (c_pi + c_pi) + target;
+							target = (g_pi + g_pi) + target;
 						} while (target < m_angle);
 					}
 					float dir;
-					if (target - m_angle < c_pi) {
+					if (target - m_angle < g_pi) {
 						dir = 1.0f;
 					}
 					else {
@@ -390,10 +385,10 @@ void cCircularThing::Update(float p_time)
 					float angle = dir * step + m_angle;
 					m_angle = angle;
 					if (angle < 0.0f) {
-						m_angle = (c_pi + c_pi) + angle;
+						m_angle = (g_pi + g_pi) + angle;
 					}
-					if ((c_pi + c_pi) < m_angle) {
-						m_angle = m_angle - (c_pi + c_pi);
+					if ((g_pi + g_pi) < m_angle) {
+						m_angle = m_angle - (g_pi + g_pi);
 					}
 				}
 			}
@@ -464,7 +459,7 @@ void cCircularThing::Update(float p_time)
 // FUNCTION: LEGORACERS2 0x412ca0
 void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 {
-	float twoPi = c_pi + c_pi;
+	float twoPi = g_pi + g_pi;
 	if (p_angle < 0.0f) {
 		do {
 			p_angle = p_angle + twoPi;
@@ -477,7 +472,7 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 	}
 	float angle = p_angle;
 	angle += g_unk0x55e63c;
-	float s1 = (float) sin(angle - c_pi * 0.5f);
+	float s1 = (float) sin(angle - g_pi * 0.5f);
 	float ns = -((float) sin(angle) * c_unk0x52fa3c);
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
@@ -485,7 +480,7 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 	p_pos->m_y = CircularThingPos.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
-	float s3 = (float) sin(c_pi * 0.5f + p_angle);
+	float s3 = (float) sin(g_pi * 0.5f + p_angle);
 	float k;
 	if (s3 > 0.0f) {
 		k = c_unk0x52fa40;
@@ -598,7 +593,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 			m_IconAngles[i] = -1.0f;
 		}
 		else {
-			m_IconAngles[i] = ((c_pi + c_pi) / (float) count) * (float) (i - gaps);
+			m_IconAngles[i] = ((g_pi + g_pi) / (float) count) * (float) (i - gaps);
 		}
 	}
 

@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536ba8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "app.h"
 #include "display.h"
 #include "maths.h"
@@ -987,7 +982,7 @@ void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
 	world[3] = 0.0f;
 	world[15] = 1.0f;
 	angles.m_x = zero.m_x;
-	angles.m_y = c_pi * 0.5f;
+	angles.m_y = g_pi * 0.5f;
 	angles.m_z = zero.m_z;
 	float rotation[16];
 	FUN_004dddc0(&angles, rotation);

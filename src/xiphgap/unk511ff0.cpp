@@ -6,10 +6,5 @@
 // 0x511ff0 / 0x512000 between vorbis_book_decodevv_add and mapping0_copy_info, and the Rich header's C++ (11, 8966)
 // object count (lay21). Whatever else the original object held was discarded by /OPT:REF (UNVERIFIED).
 
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5376f0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
