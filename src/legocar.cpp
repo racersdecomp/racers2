@@ -751,7 +751,9 @@ int cLegoCar::UpdateObject(float p_time)
 		m_unk0x1a0 = limit;
 		// The original rounds (forward + 1) * limit into f13 (same slot) before the product with f12.
 		f13 = (m_unk0x1f4 + 1.0f) * limit;
-		float f3 = (float) ((input.m_bits >> 2) & 1) * 0.1f - (float) (input.m_bits & 1) * 0.1f;
+		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
+		// paren layer)
+		float f3 = (float) ((input.m_bits >> 2) & 1) * 0.1f + ((float) (input.m_bits & 1) * -0.1f);
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
 		if (f1 != 0.0f) {
@@ -1317,7 +1319,8 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float speed = FUN_inline_AbsBits((*wheel)->m_unk0x260);
+		float value = (*wheel)->m_unk0x260;
+		float speed = FUN_inline_AbsBits(value);
 		if (speed < 12.0f) {
 			speed = 12.0f;
 		}

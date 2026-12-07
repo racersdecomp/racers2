@@ -368,7 +368,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = LEN(ext.m_x, ext.m_z, ext.m_y); // match-only DOUBLE-PAREN: macro guess (symmetric LEN = SQR+LEN2+FSQRT, matches 0x4821d0)
+			m_radius = (float) sqrt(ext.FUN_inline_LengthSqXzy());
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
@@ -382,22 +382,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 	}
 }
 
-// Absolute value through an unsigned copy of the bits (the shape this unit's scroll wrap has;
-// model.h's FUN_inline_Abs masks in place).
-static inline float FUN_inline_WfAbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x;
-	bits &= 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Adds a scroll step to an accumulated offset and keeps the offset within +-8.
 static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 {
 	float limit = 8.0f;
 	float sum = p_step + p_total;
 	p_total = sum;
-	if (FUN_inline_WfAbsBits(sum) > 8.0f) {
+	if (FUN_inline_WfAbs(sum) > 8.0f) {
 		if (sum < 0.0f) {
 			limit = -8.0f;
 		}
@@ -548,7 +539,7 @@ void cWaterFall::CreateWaterSplashes()
 				if (i & 1) {
 					rnd = GetRandomWrapper();
 					random = rnd->m_float1.rand();
-					rise = ((random + random) + 1.0f) * 0.04f; // match-only: paren layer = +1 temp (RNG imul order in loop 2)
+					rise = (random * 2.0f + 1.0f) * 0.04f;
 				}
 				else {
 					rise = 0.0f;
@@ -609,22 +600,14 @@ void cWaterFall::UpdateWaterSplashes()
 			node->m_unk0x4c += *(int*) &node->m_unk0x50;
 			int age = node->m_unk0x4c;
 			color = m_color;
-			// match-only (reconstruction): flag form: the original jumps from the age test straight to the removal after the
-			// update block (VC6 threads the constant flag away, LS13)
-			int alive = 1;
-			if (age < 0x8000) {
-				color.FUN_inline_Scale((age * 0x1fe) >> 16);
-			}
-			else if (age >= 0x18000) {
-				if (age >= 0x28000) {
-					alive = 0;
+			if (age < 0x28000) {
+				if (age < 0x8000) {
+					color.FUN_inline_Scale((age * 0x1fe) >> 16);
 				}
-				else {
+				else if (age >= 0x18000) {
 					color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
 				}
-			}
 
-			if (alive) {
 				node->m_unk0x1c = *(unsigned int*) &color;
 				float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
 				node->m_unk0x38 = size;
@@ -652,17 +635,6 @@ void cWaterFall::UpdateWaterSplashes()
 	}
 }
 
-
-// match-only: duplicates cRandomFloat::FUN_inline_Next only to get the original's seed * mul operand order at this site.
-// The next random value in [1, 2) of the shared generator (seed times multiplier, as camerarig.cpp's
-// FUN_inline_RandomA).
-static inline float FUN_inline_DropRand(cRandom* p_rnd)
-{
-	cRandomFloat* r = &p_rnd->m_float1;
-	r->m_seed = r->m_seed * r->m_mul + r->m_add;
-	unsigned int bits = (r->m_seed & r->m_mask) | *(unsigned int*) &r->m_scale;
-	return *(float*) &bits;
-}
 
 // Creates the splash particles that are missing.
 // FUNCTION: LEGORACERS2 0x4cf900
@@ -696,8 +668,8 @@ void cWaterFall::CreateWaterDrops()
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
 					rnd = GetRandomWrapper();
-					r = FUN_inline_DropRand(rnd);
-					float jz = (r - 1.0f) * 0.05f;
+					r = rnd->m_float1.FUN_inline_Next01();
+					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));

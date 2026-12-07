@@ -891,6 +891,9 @@ public:
 	void DeleteShadowInfo();                                              // shadow unit
 	void BuildShadowVolume(cRenderObject* p_inst);                              // draw the shadow volume, shadow unit
 	void ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
+	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
+	// FPU (rule X58), so the original stored it through a float parameter.
+	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }
 
 	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_unk0x04;               // 0x04
