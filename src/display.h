@@ -878,7 +878,7 @@ public:
 	int FormatToBpp(D3DFORMAT p_format);
 	int FindMode(int* p_width, int* p_height, int* p_bpp, int* p_refresh);
 	void ResetStates();
-	void SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value);
+	void SetRenderState(D3DRENDERSTATETYPE p_state, int p_value);
 	void SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
 	int FUN_004aebb0();                                                  // picks the depth/stencil format
@@ -1047,16 +1047,16 @@ public:
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
-// inlining it after the first 19 calls (inliner budget). The `device` local generates the same
-// code but makes the body a few IL units bigger: that size is what makes 0x4adba0 stop at the
-// original's 19th call (notes/vc6_inlining.md).
+// inlining it after the first 19 calls (inliner budget). The value parameter is an int (callers
+// pass int members): the int -> DWORD conversions make the body 76 IL, the only size that gives
+// both the original's 19 inline calls in 0x4adba0 (budget 1514) and 13 in 0x4dccc0 (the 1000
+// floor; the 13th is tail-merged with case 2's copy). notes/workers/hl4.md.
 // FUNCTION: LEGORACERS2 0x4adfe0
-inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
+inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, int p_value)
 {
 	if (m_renderStates[p_state] != p_value) {
 		m_renderStates[p_state] = p_value;
-		IDirect3DDevice8* device = m_device;
-		device->SetRenderState(p_state, p_value);
+		m_device->SetRenderState(p_state, p_value);
 	}
 }
 
