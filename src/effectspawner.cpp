@@ -442,7 +442,7 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 			do {
 				cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(pool);
 				if (item != 0) {
-					item->Initiate(p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
+					item->Initiate(*p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
 				}
 				n--;
 			} while (n != 0);
@@ -472,7 +472,7 @@ void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, 
 
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(&m_unk0x4c);
 		if (item != 0) {
-			item->Initiate(p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
+			item->Initiate(*p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
 		}
 	}
 }
