@@ -272,14 +272,6 @@ void cEventList::KeywordActor()
 	}
 }
 
-// The absolute value through an unsigned copy of the bits (menulist.h's shape; model.h's
-// FUN_inline_Abs masks in place and keeps the mask in a register across the three tests).
-static inline float FUN_inline_AbsBitsEv(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x47d420
 void cEventList::FUN_0047d420()
 {
@@ -335,8 +327,8 @@ void cEventList::FUN_0047d420()
 		}
 	}
 
-	if (FUN_inline_AbsBitsEv(-desc.m_unk0x30.m_x) <= 0.0001f && FUN_inline_AbsBitsEv(-desc.m_unk0x30.m_y) <= 0.0001f
-		&& FUN_inline_AbsBitsEv(-desc.m_unk0x30.m_z) <= 0.0001f) {
+	if (FUN_inline_AbsBits(-desc.m_unk0x30.m_x) <= 0.0001f && FUN_inline_AbsBits(-desc.m_unk0x30.m_y) <= 0.0001f
+		&& FUN_inline_AbsBits(-desc.m_unk0x30.m_z) <= 0.0001f) {
 		desc.m_unk0x30 = desc.m_unk0x24;
 	}
 

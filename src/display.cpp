@@ -262,8 +262,10 @@ void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 // FUNCTION: LEGORACERS2 0x4ab820
 void cVertexBuffer::VTable0x8c(int p_index, int p_set, const void* p_src)
 {
-	((sVertexTexCoord*) (m_data + m_stride * p_index + m_texCoordOffset))[p_set] =
-		*(const sVertexTexCoord*) p_src;
+	const int* src = (const int*) p_src;
+	int* dst = (int*) (m_data + m_stride * p_index + m_texCoordOffset);
+	dst[p_set * 2] = src[0];
+	dst[p_set * 2 + 1] = src[1];
 }
 
 // 0x4ab850 returns the dword at +0x18 (shared by cVertexBuffer::VTable0x2c and
@@ -836,15 +838,6 @@ int cDisplay::Init()
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		sTextureSource source;
-
-		source.m_palette = 0;
-		source.m_data = 0;
-		source.m_width = 0;
-		source.m_height = 0;
-		source.m_bpp = 0;
-		source.m_levels = 1;
-		source.m_unk0x0e = 0x0500;
-		source.m_kind = -1;
 		m_unk0x22cd8 = ((cRenderer*) this)->LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_unk0x0e &= 0xfe00;

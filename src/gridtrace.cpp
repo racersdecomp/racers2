@@ -181,12 +181,6 @@ int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tG
 	return 1;
 }
 
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4f8ab0
 int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
 {

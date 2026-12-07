@@ -159,7 +159,8 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
 	Vector cur = pos;
 	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
-	float db = FUN_inline_GateSub(m_gate.m_centre, cur).FUN_inline_Dot3(m_gate.m_normal);
+	sGateVec db_v = FUN_inline_GateSub(m_gate.m_centre, cur);
+	float db = db_v.FUN_inline_Dot3(m_gate.m_normal);
 
 	Vector hit;
 	if (da == 0.0f) {

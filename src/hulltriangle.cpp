@@ -18,12 +18,6 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
 struct sVec3Cross : public Vector {
 	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);

@@ -86,12 +86,6 @@ inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
 	return (cMobilePhysics*) ((char*) p_object + 0x58);
 }
 
-inline float FUN_inline_AbsBits(float p_value)
-{
-	int bits = *(int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
@@ -732,7 +726,7 @@ int cLegoCar::UpdateObject(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = (float) sqrt(m_unk0xc0.FUN_inline_LengthSq());
+	float speed = (float) sqrt(m_unk0xc0.GetLengthSquared());
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
@@ -941,7 +935,7 @@ int cLegoCar::VTable0x20()
 	float throttle = m_unk0x18c;
 	flags &= ~8;
 	Vector* vel = &m_unk0xc0;
-	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
+	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
 		m_unk0xa8 = FUN_inline_Vec3(0, 0, 0);
 		m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
@@ -1297,7 +1291,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		float len = (float) sqrt(sum.FUN_inline_LengthSqXzy());
+		float len = (float) sqrt((sum.m_x * sum.m_x + sum.m_z * sum.m_z) + sum.m_y * sum.m_y);
 		if (len < 0.01f) {
 			return;
 		}
@@ -1949,8 +1943,8 @@ void cCarShellManager::SetShellSize()
 	lo -= ext;
 	Vector hi = *(Vector*) box;
 	hi += ext;
-	float loLenSq = lo.FUN_inline_LengthSq();
-	float hiLenSq = hi.FUN_inline_LengthSq();
+	float loLenSq = lo.GetLengthSquared();
+	float hiLenSq = hi.GetLengthSquared();
 	if (loLenSq > hiLenSq) {
 		hiLenSq = loLenSq;
 	}

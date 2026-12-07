@@ -76,8 +76,10 @@ public:
 	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
 	void StoreCurrentInvI();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
 	void UpdateVelAndw();                   // derive velocities from the momenta, clamp the speeds
+	int AttachedPreparePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
 	void FUN_004a6710();                   // sleep test
+	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	Vector* GetAttachedPos();                 // world position of an attached body (static result)

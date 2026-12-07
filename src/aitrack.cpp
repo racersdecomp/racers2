@@ -352,7 +352,7 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 		if (sphere) {
 			Vector offset = *(Vector*) p_pos;
 			offset -= sphere->m_pos;
-			float distSq = offset.FUN_inline_LengthSqZyx();
+			float distSq = offset.GetLengthSquared();
 			if (distSq < sphere->m_radiusSq) {
 				found = 1;
 			}
@@ -738,13 +738,13 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 
 		Vector d = *(Vector*) p_pos;
 		d -= rec->m_pos;
-		float distSq = d.FUN_inline_LengthSqZyx();
+		float distSq = d.GetLengthSquared();
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
 			sAIQuadRec* next = &section->m_quads[quad];
 			Vector e = *(Vector*) p_pos;
 			e -= next->m_pos;
-			float nextSq = e.FUN_inline_LengthSqZyx();
+			float nextSq = e.GetLengthSquared();
 			if (nextSq < distSq) {
 				continue;
 			}
@@ -1168,7 +1168,7 @@ void cAIObject::PerceiveEnvironment()
 			(cUnk0x54*) body->VTable0x28() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
-			float distSq = offset.FUN_inline_LengthSqZyx();
+			float distSq = offset.GetLengthSquared();
 			if (distSq <= m_radiusSq) {
 				entry->m_body = body;
 				entry->m_dist = (float) sqrt(distSq);
@@ -1205,7 +1205,7 @@ void cAIObject::PerceiveEnvironment()
 			}
 			else {
 				float dot = (offset.m_y * forward.m_y + offset.m_z * forward.m_z) + offset.m_x * forward.m_x;
-				float length = (float) sqrt(offset.FUN_inline_LengthSqZyx());
+				float length = (float) sqrt(offset.GetLengthSquared());
 				dot = dot / length;
 				if (dot > 1.0f) {
 					dot = 1.0f;

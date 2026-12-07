@@ -249,7 +249,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = (float) sqrt(m_unk0xc0.FUN_inline_LengthSq());
+	float speed = (float) sqrt(m_unk0xc0.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -601,7 +601,7 @@ int cWeaponBloodhound::TrackTarget()
 	if (target != 0) {
 		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
-		float distSq = d.FUN_inline_LengthSqZyx();
+		float distSq = d.GetLengthSquared();
 		if (distSq < g_unk0x533588) {
 			return 1;
 		}
@@ -621,7 +621,7 @@ int cWeaponBloodhound::AttackTarget()
 	FlyTowardsPoint(&aim, 1);
 	Vector toAim = aim;
 	toAim -= m_pos;
-	float distSq = toAim.FUN_inline_LengthSqZyx();
+	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->ProcessMessage(&LRMSG_HitByBloodhound, this);

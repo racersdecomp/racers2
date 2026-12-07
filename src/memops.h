@@ -4,10 +4,10 @@
 // The engine fills and copies memory with these hand-written inline functions rather than the
 // CRT's memset / memcpy. The expansion (a dword rep loop guarded by jecxz, then a byte tail loop)
 // shows up in over a hundred places in the exe, always with the destination and source spilled to
-// stack temporaries. The value parameter is unsigned: that is what makes a constant fill value
-// live in a temporary as well (with an int parameter the compiler folds the constant into the asm).
+// stack temporaries. The value parameter is an int, like memset's (font 0x4c3540 and watersheet
+// 0x4f71f0 fold a constant fill value straight into the fill code).
 
-inline void MemSet(void* p_dst, unsigned int p_val, int p_size)
+inline void MemSet(void* p_dst, int p_val, int p_size)
 {
 	__asm {
 		mov edx, p_size

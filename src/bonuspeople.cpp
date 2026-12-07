@@ -196,7 +196,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 					delta.m_x = pos.m_x - personPos->m_x;
 					delta.m_y = pos.m_y - personPos->m_y;
 					delta.m_z = pos.m_z - personPos->m_z;
-					float dist = delta.FUN_inline_LengthSq();
+					float dist = delta.GetLengthSquared();
 
 					if (dist < p_time && dist < k_unk0x53474c) {
 						m_unk0x204 = i;
@@ -233,7 +233,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 	delta.m_y = target.m_y - taxiPos->m_y;
 	delta.m_z = target.m_z - taxiPos->m_z;
 
-	if (delta.FUN_inline_LengthSq() < k_unk0x53474c) {
+	if (delta.GetLengthSquared() < k_unk0x53474c) {
 		char name[16];
 
 		m_unk0x200 = 3;
