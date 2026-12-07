@@ -1,2 +1,4 @@
 # address	old	mechanism	evidence of correctness
 0x48f1d0	100.00	device crack: removed m_charge pre-test alias local (charge) -> m_charge-> in both arms; m_radiusSpeed via named speed local -> *= 0.98f pooled literal (now 98.29)	author model; 0x533f40 is a pooled literal next to 0.03125; equiv EQUIVALENT 200
+0x40c460	100.00	device crack: removed blueP pointer-local inline-budget steering (48 sites) and FNEG/FDIV/FADD/FMUL DOUBLE-PAREN macro layer at the tail -> plain -((last + 0.5f) / (fps * k)) (now 99.65)	author model; equiv EQUIVALENT 131
+0x40bb20	100.00	device crack: FCAST DOUBLE-PAREN on p_time + m_time removed -> m_time += p_time (now 100%* effective, 99.71 fscore)	author model; equiv SKIPPED (image pointer), rtgate PASS
