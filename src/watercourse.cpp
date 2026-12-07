@@ -573,9 +573,8 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 	}
 
 	dir.Normalise();
-	float curveWidth = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
 	dir = Vector(dir.m_z, 0.0f, -dir.m_x);
-	dir *= curveWidth * 0.5f;
+	dir *= width * 0.5f;
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];
 	p_edges[0] -= dir;
