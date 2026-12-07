@@ -5,11 +5,6 @@
 // unit's copy at 0x67dd3c), then 0x4e64e0 / 0x4e64f0 (construction of g_layerManagerFactory); the next
 // unit's initialiser pair is at 0x4e6690.
 
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536bdc
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "layermanager.h"
 
 #include "file.h"

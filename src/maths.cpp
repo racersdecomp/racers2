@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535360
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "maths.h"
 
 #include <math.h>
@@ -313,8 +308,8 @@ Quaternion& Quaternion::FUN_004a5500(const Quaternion& p_other)
 Quaternion& Quaternion::operator=(const Matrix& p_m)
 {
 	const float(*m)[3] = p_m.m_m;
-	float trace = p_m.m_m[0][0]; // match-only: first term read through p_m (IL dupread, il_targets)
-	trace += m[1][1] + m[2][2]; // accumulator holds the first term: fld [m00]; fadd [cse] (rsch1 X59)
+	float trace = m[0][0];
+	trace += m[1][1] + m[2][2];
 	if (trace >= 0.0f) {
 		float s = sqrt(trace + 1.0f);
 		m_w = s * 0.5f;
@@ -386,7 +381,7 @@ void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, 
 {
 	Vector dir = p_from;
 	dir -= p_to;
-	float len = dir.FUN_inline_LengthSq();
+	float len = dir.GetLengthSquared();
 	len = sqrt(len);
 	if (len == 0.0f) {
 		return;
@@ -462,7 +457,7 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 	if (d < -0.999f) {
 		// a and b are opposite: any axis perpendicular to a will do
 		axis.FUN_inline_Cross(FUN_inline_Vec3(0.0f, 1.0f, 0.0f), p_a);
-		if (axis.FUN_inline_LengthSq() < 0.001f) {
+		if (axis.GetLengthSquared() < 0.001f) {
 			axis.FUN_inline_Cross(FUN_inline_Vec3(1.0f, 0.0f, 0.0f), p_a);
 		}
 	}
@@ -533,6 +528,6 @@ void InitSineTable(float* p_table, int p_count)
 {
 	float inv = 1.0f / p_count;
 	for (int i = 0; i < p_count; i++) {
-		p_table[i] = sin(i * c_pi * inv * 2.0f);
+		p_table[i] = sin(i * g_pi * inv * 2.0f);
 	}
 }

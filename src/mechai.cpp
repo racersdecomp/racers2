@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x53220c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -180,7 +175,7 @@ int cMechAIObject::UpdateObject(float p_time)
 			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
 		}
 
-		if (m_vel.FUN_inline_LengthSq() < 0.001f) {
+		if (m_vel.GetLengthSquared() < 0.001f) {
 			m_speed = 0.0f;
 		}
 		else {
@@ -460,12 +455,12 @@ void cAIObject::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
-		m_unk0x2c0 = FCAST(g_unk0x5790d4 * 0.2f) + m_unk0x2c0; // match-only DOUBLE-PAREN: macro guess (PAREN-KEEP)
+		m_unk0x2c0 += g_unk0x5790d4 * 0.2f;
 		m_dir = quad->m_pos;
 		Vector carPos = *m_car->GetPos();
 		carPos.m_y -= 4.0f;
 		m_dir -= carPos;
-		if (m_dir.FUN_inline_LengthSq() < 0.001f) {
+		if (m_dir.GetLengthSquared() < 0.001f) {
 			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 		}
 
@@ -605,7 +600,7 @@ int cMechAIObject::FUN_0045a8c0()
 	up.m_z = 0.0f;
 	perp.FUN_inline_Cross(up, tp);
 	perp.Normalise();
-	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((c_pi * (1.0f / 180.0f)) * g_unk50) : (c_pi * (1.0f / 180.0f)) * g_unk50;
+	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
@@ -675,7 +670,7 @@ int cMechAIObject::FUN_0045ab70()
 			Vector perp;
 			perp.FUN_inline_Cross(axis, diff);
 			perp.Normalise();
-			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
+			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(&fwd, &axis, (d * 0.5f) * angle, 0);
 			m_state = 2;

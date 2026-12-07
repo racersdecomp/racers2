@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x53742c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "watercourse.h"
@@ -26,17 +21,6 @@ static const float c_pi = 3.1415927f;
 // Scale of each of the four ripple octaves (16.16 fixed point multipliers).
 // GLOBAL: LEGORACERS2 0x54ba4c
 static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
-
-// Shared sine table (256 entries over a full turn), filled on first use.
-static inline float FUN_inline_SinTable(int p_index)
-{
-	if (g_sineTableReady == 0) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable[p_index];
-}
 
 // Render queue object at gpRenderer + 0x7c, as far as Render reads it.
 struct sWaterCourseRenderSub {
@@ -404,10 +388,10 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
 			for (int row = 0; row < m_grid; row++) {
 				float height = m_heights[row];
-				int phase = FUN_inline_FloatToInt(256.0f / (c_pi + c_pi) * ((float) row + base));
+				int phase = FUN_inline_FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
-					float wave = FUN_inline_SinTable(index) * p_amplitude;
+					float wave = SineLookup(index) * p_amplitude;
 					*(float*) (leftVertex + 4) = wave + height;
 					*(float*) rightVertex = x;
 					*(float*) (rightVertex + 8) = z;

@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536380
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "rendergroupcache.h"
 
@@ -661,23 +656,14 @@ void cRenderer::AddTerrainToShadowList(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4be5e0
 void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 {
-	int i = 0;
-	sSimpleList* list = m_unk0x4c4;
-	int count = list->m_count;
-	for (; i < count; i++) {
-		// match-only: a redundant bound test ahead of the element loads (LOOPOPT-GATE). It keeps the loads
-		// out of a block that dominates every loop exit, so c2's LICM leaves them in the loop like the original;
-		// the test itself is threaded away after loop optimisation (its first-iteration copy stays).
-		if (i >= count) {
-			return;
-		}
+	for (int i = 0; i < m_unk0x4c4->m_count; i++) {
+		sSimpleList* list = m_unk0x4c4;
 		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
-			int& mc = list->m_count;
-			mc--;
-			if (i < mc) {
+			list->m_count--;
+			if (i < list->m_count) {
 				char* dst = list->m_data;
 				int size = list->m_elemSize;
-				int bytes = (mc - i) * size;
+				int bytes = (list->m_count - i) * size;
 				dst += size * i;
 				char* src = dst + size;
 				if (bytes > 0) {
@@ -766,9 +752,9 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	cVertexBufferView* vertices = (*p_out)->FUN_inline_GetVertices();
 	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
-		float azimuthStep = (c_pi + c_pi) / fsegments;
+		float azimuthStep = (g_pi + g_pi) / fsegments;
 		float frings = (float) rings;
-		float ringStep = c_pi / frings;
+		float ringStep = g_pi / frings;
 		vertices->VTable0x4c(0);
 		for (int ring = 0; ring <= rings; ring++) {
 			float angle = (float) ring * ringStep;

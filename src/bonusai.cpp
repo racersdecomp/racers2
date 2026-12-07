@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x531fa8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonusai.h"
@@ -118,7 +113,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 		else {
 			Vector velocity = m_unk0x58->m_unk0x118;
-			if (velocity.FUN_inline_LengthSq() < 0.001f) {
+			if (velocity.GetLengthSquared() < 0.001f) {
 				m_unk0x264 = 0;
 			}
 			else {
@@ -165,7 +160,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 // target direction), the angle between that and the car's heading (scaled to -1 .. 1 over 90
 // degrees, signed by which side the target is on), corrects it by how far the car is to either side
 // of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
-// 90.0 is a literal: it pairs with the shared pool constant 0x531938 (c_pi is read through memory, so the product is not folded).
+// 90.0 is a literal: it pairs with the shared pool constant 0x531938 (g_pi is read through memory, so the product is not folded).
 
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_BonusDot(const Vector& p_a, const Vector& p_b)
@@ -228,7 +223,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		steer = -1.0f;
 	}
 	steer = (float) acos(steer);
-	steer = steer / ((c_pi * 0.0055555557f) * 90.0f);
+	steer = steer / ((g_pi * 0.0055555557f) * 90.0f);
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.m_x = m->FUN_inline_Get(0);
@@ -296,7 +291,7 @@ void cBonusAIObject::Recovering()
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x278 = node->m_pos;
 	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_unk0x278.Normalise();
@@ -326,7 +321,7 @@ void cBonusAIObject::Following(float p_time)
 	fwd.m_z = fz;
 	m_unk0x278 = *m_unk0x284->VTable0x14();
 	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_unk0x278.Normalise();

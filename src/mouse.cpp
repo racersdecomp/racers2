@@ -62,8 +62,7 @@ int cMouseDevice::VTable0x04(unsigned int p_button)
 // FUNCTION: LEGORACERS2 0x4ec500
 float cMouseDevice::VTable0x0c(int p_axis)
 {
-	float value;
-	*(int*) &value = 0; // match-only: an integer zero store (CR1); a float 0.0f initialiser changes the layout
+	float value = 0.0f;
 
 	switch (p_axis) {
 	case 0:
@@ -75,18 +74,14 @@ float cMouseDevice::VTable0x0c(int p_axis)
 	case 2:
 		value = m_state.lZ * g_mouseScale;
 		break;
-	default:
-		goto done;
 	}
 
 	if (value < -1.0f) {
-		return -1.0f;
+		value = -1.0f;
+	}
+	else if (value > 1.0f) {
+		value = 1.0f;
 	}
 
-	if (value > 1.0f) {
-		return 1.0f;
-	}
-
-done:
 	return value;
 }

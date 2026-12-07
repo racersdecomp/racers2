@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532ec8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "firework.h"
 
@@ -272,8 +267,8 @@ int cFireWork::Update()
 		}
 
 		if (burst) {
-			float step2 = (c_pi + c_pi) * 0.0625f;
-			float step1 = c_pi * 0.0625f;
+			float step2 = (g_pi + g_pi) * 0.0625f;
+			float step1 = g_pi * 0.0625f;
 			for (i = 0; i < 16; i++) {
 				sColour colour = m_colour;
 				float angle1 = i * step1;

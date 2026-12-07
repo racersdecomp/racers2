@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536b20
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "spinner.h"
 
@@ -68,7 +63,7 @@ void cSpinner::InitialiseObject()
 	CalculateRotationQuat();
 
 	if (FUN_inline_Desc()->m_range < 1e-6f || FUN_inline_Desc()->m_moveSpeed < 1e-6f ||
-		FUN_inline_Desc()->m_direction.FUN_inline_LengthSq() < 1e-7f) {
+		FUN_inline_Desc()->m_direction.GetLengthSquared() < 1e-7f) {
 		m_direction = 0;
 	}
 	else {

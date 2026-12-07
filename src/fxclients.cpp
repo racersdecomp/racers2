@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532d3c
-static const float c_fxPi = 3.1415927f;
-#define LR2_UNIT_PI c_fxPi
-
 #include "speedconv.h"
 #include "fxclients.h"
 #include "mathmacros.h"
@@ -306,7 +301,7 @@ void cExplosionHotFragments::RenderDirectly(int p_a)
 		colours[i].m_g = (unsigned char) (colours[i].m_g * scale8 >> 8);
 		colours[i].m_b = (unsigned char) (colours[i].m_b * scale8 >> 8);
 		colours[i].m_a = (unsigned char) (colours[i].m_a * scale8 >> 8);
-		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
+		phase = (g_pi + g_pi) * 0.0625f + phase;
 	}
 
 	((cRenderer*) gpRenderer)->VTable0x124(5);
@@ -344,12 +339,6 @@ inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
 	p_v.m_z += p_z;
 }
 
-// A random value in [0, p_scale).
-inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
-{
-	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_scale;
-}
-
 static inline void FUN_inline_FxRandVec(Vector& p_v, float p_scale)
 {
 	cRandom* rnd = GetRandomWrapper();
@@ -371,7 +360,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
+	m_phaseStep = (g_pi * 4.0f) * g_unk0x5790d0;
 	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
@@ -395,8 +384,8 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->m_unk0x10 = m_pos;
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
-		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
-		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
+		float t1 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi + g_pi);
+		float t2 = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi + g_pi);
 		float s2 = (float) sin(t2);
 		Vector dir;
 		dir.m_x = (float) sin(t1) * s2 * p_a;
@@ -457,7 +446,7 @@ int cExplosionBlastRing::Update()
 void cExplosionBlastRing::Render()
 {
 	Vector points[50];
-	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
+	float angleStep = (g_pi + g_pi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
 	Vector* vertex = points;
 	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
@@ -855,8 +844,8 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 
-	float a = FUN_inline_FxRandScaled2(c_fxPi + c_fxPi, GetRandomWrapper());
-	float pitch = FUN_inline_FxRandScaled(p_e) + c_fxPi;
+	float a = FUN_inline_FxRandScaled2(g_pi + g_pi, GetRandomWrapper());
+	float pitch = FUN_inline_FxRandScaled(p_e) + g_pi;
 	Vector rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
 	// The original keeps TrigSin(pitch) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing TrigSin(pitch)
@@ -1133,7 +1122,7 @@ void cExplosionScreenFlash::Render()
 		Vector delta = *from;
 		delta -= m_pos;
 		float length;
-		if ((length = delta.FUN_inline_LengthSq()) > 0.01f) {
+		if ((length = delta.GetLengthSquared()) > 0.01f) {
 			length = (float) sqrt(length);
 		} else {
 			length = 0.0f;

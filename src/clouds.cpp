@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5329a0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "clouds.h"
 
@@ -42,18 +37,11 @@ cClouds::~cClouds()
 }
 
 
-// A random value in [0, p_max). The dist draw has no `(hi - lo)` subtraction in the original: with the
-// two-bound helper the product's operands sort the other way (extra fxch).
-inline float FUN_inline_CloudRandMax(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
 	cRandom* rnd = GetRandomWrapper();
-	float twoPi = c_pi * 2.0f;
+	float twoPi = g_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
@@ -72,13 +60,13 @@ void cClouds::InitialiseObject()
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
 		cRandom* layerRnd = GetRandomWrapper();
-		float spread = c_pi * 0.35f;
+		float spread = g_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
 		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = FUN_inline_CloudRandMax(m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(m_desc.m_unk0x40[layer] * 0.25f) - 0.125f + m_desc.m_unk0x40[layer];
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			float halfWidth = GetRandomWrapper()->m_float1.FUN_inline_Range(minW, w);
 			cloud->m_halfWidth = halfWidth;

@@ -1,2 +1,5 @@
 # address	old	mechanism	evidence of correctness
 0x4297d0	100.00	G10 header-count shift from two PS2-true inline accessors on sVertexSource (cSourceVertexBuffer) in d3dbuffer.h; source of 0x4297d0 untouched; now 100%* (one instruction moved)	dfx1 2026-12-06: 0x4ab6d0 0x4ab6f0 0x4ab7f0 0x4ab820 -> 100 (from 27-78), 0x434ed0 -> 100; fb3 lists 0x4297d0 as G10-sensitive
+0x434ed0	100.00	G10 header-count shift (d3dbuffer.h +2 PS2-true inline accessors); G10-sensitive per vc6_g10.md; source untouched	queue 259110 regression list; fb3 sensitive set
+0x446790	100.00	G10 header-count shift (same cause); now 100%* effective	queue 259110; fb3 sensitive set
+0x4c5bb0	98.99	G10 tie flip (same cause) 98.99 -> 98.86	queue 259110 tie-flip candidate

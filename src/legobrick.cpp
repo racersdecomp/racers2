@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x531448
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "legobrick.h"
 #include "objflags.h"
@@ -708,7 +703,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Vector offset;
 		float rise = t * 1.5f;
 		offset.m_y = rise;
-		float angle = (c_pi * g_unk0x530c58) * (t * 360.0f);
+		float angle = (g_pi * g_unk0x530c58) * (t * 360.0f);
 		offset.m_x = (BrickCos(angle) * 1.3f) * t;
 		offset.m_z = (BrickSin(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;

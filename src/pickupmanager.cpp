@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533f48
-static const float c_pickupPi = 3.1415927f;
-#define LR2_UNIT_PI c_pickupPi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "pickupmanager.h"
@@ -524,14 +519,14 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x18 = Vector(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
 	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_unk0x24 = Vector(c_pickupPi, g_unk0x533728 * c_pickupPi, 0.0f);
+	m_unk0x24 = Vector(g_pi, g_unk0x533728 * g_pi, 0.0f);
 	m_unk0x24 *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x04 = 0x20;
 	m_unk0x80 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x78 = 0xb40000;
 	m_unk0xd4 = 0.0f;
 	m_unk0x7c = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_unk0x8c = Vector(-c_pickupPi, c_pickupPi + c_pickupPi, 0.0f);
+	m_unk0x8c = Vector(-g_pi, g_pi + g_pi, 0.0f);
 	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
@@ -558,7 +553,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		float angle = 0.0f;
 		float v = 1.0f;
-		float angleStep = (c_pickupPi + c_pickupPi) / (float) m_unk0x04;
+		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
 		float vStep = g_unk0x533728 / (float) m_unk0x04;
 		FUN_inline_PickupBegin(vertices);
 		int i = 0;
@@ -698,7 +693,7 @@ void cBonusPickupRenderer::Initialise()
 	m_angle = 0xb40000;
 	m_rot = Vector(0.0f, 0.0f, 0.0f);
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_rotSpeed = Vector(0.0f, c_pickupPi + c_pickupPi, c_pickupPi);
+	m_rotSpeed = Vector(0.0f, g_pi + g_pi, g_pi);
 	m_rotSpeed *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);

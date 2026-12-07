@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x5368f0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "maths.h"
 #include "waterfall.h"
@@ -22,16 +17,6 @@ static const float c_pi = 3.1415927f;
 // 0x4d0af0 that of g_steamPointFactory.
 
 // The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
-
-inline float* FUN_inline_SineTable()
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable;
-}
 
 static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
 {
@@ -201,12 +186,6 @@ inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
 }
 
 
-inline float FUN_inline_WfAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
@@ -253,13 +232,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (FUN_inline_WfAbs(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
+					if (FUN_inline_AbsBits(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
 							float* w = vertices->VTable0x54(i);
-							if (FUN_inline_WfAbs(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
-								FUN_inline_WfAbs(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
-								FUN_inline_WfAbs(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
+							if (FUN_inline_AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
+								FUN_inline_AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
+								FUN_inline_AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
 								break;
 							}
 						}
@@ -368,7 +347,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = (float) sqrt(ext.FUN_inline_LengthSqXzy());
+			m_radius = (float) sqrt(ext.GetLengthSquared());
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
@@ -388,7 +367,7 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 	float limit = 8.0f;
 	float sum = p_step + p_total;
 	p_total = sum;
-	if (FUN_inline_WfAbs(sum) > 8.0f) {
+	if (FUN_inline_AbsBits(sum) > 8.0f) {
 		if (sum < 0.0f) {
 			limit = -8.0f;
 		}
@@ -576,7 +555,7 @@ void cWaterFall::CreateWaterSplashes()
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				rate = (1000.0f / g_unk0x579114) * 0.0025f;
 				rnd = GetRandomWrapper();
-				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
+				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
 				rnd = GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
@@ -628,7 +607,7 @@ void cWaterFall::UpdateWaterSplashes()
 			// the phase shares the colour's slot in the original (one function-scope variable)
 			*(int*) &color = node->m_unk0x4c;
 			int index = (*(int*) &color >> 16) & 0xff;
-			float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
+			float size = (SineLookup(index) + *(float*) &node->m_unk0x54) * m_desc.m_scale;
 			node->m_unk0x38 = size;
 			node->m_unk0x3c = size;
 		}
@@ -827,14 +806,14 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_centre.m_y = half + m_centre.m_y;
 	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
 	edge -= m_centre;
-	float len = sqrt(edge.FUN_inline_LengthSqZyx());
+	float len = sqrt(edge.GetLengthSquared());
 	m_radius = len;
 
 	if (m_desc.m_unk0x6c != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
 		float rotW = rot->m_w;
-		if (rotW == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
-			FUN_inline_WfAbs(-rot->m_z) <= 0.0001f) {
+		if (rotW == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) {
 			goto done;
 		}
 
@@ -952,7 +931,7 @@ int cSteamPoint::UpdateObject(float p_time)
 				if (node) {
 					Vector pos = m_desc.m_pos;
 					cRandom* random = GetRandomWrapper();
-					float twoPi = c_pi + c_pi;
+					float twoPi = g_pi + g_pi;
 					float angle = random->m_float1.rand() * twoPi;
 					cRandom* random2 = GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
@@ -1006,7 +985,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x1c = *(unsigned int*) &color;
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
-					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (c_pi + c_pi)));
+					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
 					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}

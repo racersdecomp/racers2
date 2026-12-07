@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536ba8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "app.h"
 #include "display.h"
 #include "maths.h"
@@ -987,7 +982,7 @@ void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
 	world[3] = 0.0f;
 	world[15] = 1.0f;
 	angles.m_x = zero.m_x;
-	angles.m_y = c_pi * 0.5f;
+	angles.m_y = g_pi * 0.5f;
 	angles.m_z = zero.m_z;
 	float rotation[16];
 	FUN_004dddc0(&angles, rotation);
@@ -1098,13 +1093,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
 			float len;
-			if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+			if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
@@ -1135,13 +1130,13 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			}
 		}
 		float len;
-		if ((len = (float) sqrt(t.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(t.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		if ((len = (float) sqrt(b.FUN_inline_LengthSqXyz())) > 0.0001f) {
+		if ((len = (float) sqrt(b.GetLengthSquared())) > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;
@@ -1721,20 +1716,12 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[2].m_x = left;
 	}
 	else {
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float sn = g_sineTable[angle];
+		float sn = SineLookup(angle);
 		angle += 0x40;
 		if (angle > 0xff) {
 			angle -= 0x100;
 		}
-		if (!g_sineTableReady) {
-			InitSineTable(g_sineTable, 256);
-			g_sineTableReady = 1;
-		}
-		float cs = g_sineTable[angle];
+		float cs = SineLookup(angle);
 		float a = cs * halfW;
 		float b = sn * halfW;
 		float c = cs * halfH;

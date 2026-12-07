@@ -815,10 +815,11 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	m_diffuse.m_r = (float) p_params.m_diffuse.m_r * (1.0f / 255.0f);
 	m_diffuse.m_g = (float) p_params.m_diffuse.m_g * (1.0f / 255.0f);
 	m_diffuse.m_b = (float) p_params.m_diffuse.m_b * (1.0f / 255.0f);
-	m_ambient.m_r = (float) p_params.m_ambient.m_r * (1.0f / 255.0f);
-	m_ambient.m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
-	m_ambient.m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
-	m_ambient.m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
+	sMaterialColourValue* ambient = &m_ambient;
+	ambient->m_r = (float) p_params.m_ambient.m_r * (1.0f / 255.0f);
+	ambient->m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
+	ambient->m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
+	ambient->m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
 	sMaterialColourValue* specular = &m_specular;
 	specular->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
 	specular->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
@@ -827,10 +828,9 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	m_power = p_params.m_power;
 	m_unk0x44 = p_params.m_opacity;
 	m_unk0x48 = p_params.m_blend;
-	// match-only: integer stores keep the earlier (dead) float stores of these fields (inventory row)
-	*(int*) &m_specular.m_a = 0;
-	*(int*) &m_ambient.m_a = 0;
-	*(int*) &m_diffuse.m_a = 0;
+	m_specular.m_a = 0.0f;
+	m_ambient.m_a = 0.0f;
+	m_diffuse.m_a = 0.0f;
 	if (IsBlack(m_ambient)) {
 		m_emissive.m_r = p_params.m_emissive;
 		m_emissive.m_g = p_params.m_emissive;

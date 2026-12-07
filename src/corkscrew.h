@@ -86,7 +86,7 @@ public:
 	cEffectSkidmarks* FUN_inline_Real() { return (cEffectSkidmarks*) this; }
 	int FUN_0047a780(float p_life, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
-		return FUN_inline_Real()->FUN_0047a780(*(int*) &p_life, (int) p_pos, (int) p_dir, (int) p_colour);
+		return FUN_inline_Real()->FUN_0047a780(p_life, *p_pos, *p_dir, *(const cBGRA*) p_colour);
 	}
 	void AddSkidmark(int p_handle, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{

@@ -115,7 +115,7 @@ int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
 {
 	Vector delta = *p_pos;
 	delta -= m_unk0x58;
-	float lengthSq = delta.FUN_inline_LengthSq();
+	float lengthSq = delta.GetLengthSquared();
 	if (lengthSq <= g_unk0x5322e8 && lengthSq >= g_unk0x5322ec) {
 		delta.m_y = 0;
 		delta.Normalise();
@@ -147,7 +147,7 @@ void cCinematicCamera::SetTrackSpline(cUnk0x45b5d0Obj* p_target)
 	m_unk0x84 = p_target->m_unk0x58->m_unk0x00;
 	m_unk0x90 = p_target->m_unk0x58->m_unk0x20;
 	m_unk0x90 -= m_unk0x84;
-	m_unk0x9c = 1.0f / m_unk0x90.FUN_inline_LengthSq();
+	m_unk0x9c = 1.0f / m_unk0x90.GetLengthSquared();
 }
 
 // FUNCTION: LEGORACERS2 0x45b660

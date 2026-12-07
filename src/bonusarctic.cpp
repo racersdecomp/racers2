@@ -129,7 +129,7 @@ int cArcticBonusGame::StateActive(float p_time)
 		const Vector* target = m_unk0xe0->VTable0x54();
 
 		pos -= *target;
-		float distSq = pos.FUN_inline_LengthSq();
+		float distSq = pos.GetLengthSquared();
 		if (distSq < k_unk0x5343d4) {
 			m_unk0x6c -= p_time;
 			if (m_unk0x6c < 0.0f) {

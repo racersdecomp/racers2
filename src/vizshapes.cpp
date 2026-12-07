@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x537508
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "vizshapes.h"
 #include "bgra.h"
 #include "engineconsts.h"
@@ -151,7 +146,7 @@ int VizConeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p
 	*p_vertexCount = 0;
 	do {
 		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
-		angle = c_pi * 0.25f + angle;
+		angle = g_pi * 0.25f + angle;
 		(*p_vertexCount)++;
 	} while (*p_vertexCount < 8);
 
@@ -191,8 +186,8 @@ int VizSphereGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short*
 {
 	int ring;
 	int segment;
-	float segmentStep = (c_pi + c_pi) * 0.0625f;
-	float ringStep = c_pi * 0.125f;
+	float segmentStep = (g_pi + g_pi) * 0.0625f;
+	float ringStep = g_pi * 0.125f;
 	*p_vertexCount = 0;
 	*p_indexCount = 0;
 	for (ring = 0; ring <= 8; ring++) {
@@ -314,7 +309,7 @@ int VizCylinderGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned shor
 		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
 		FUN_inline_VizAdd2(p_vertices[*p_vertexCount + 0x10], sVizVertex(0.0f, 1.0f, 0.0f));
-		angle = c_pi * 0.125f + angle;
+		angle = g_pi * 0.125f + angle;
 		(*p_vertexCount)++;
 	} while (*p_vertexCount < 0x10);
 

@@ -132,7 +132,7 @@ public:
 	void ReturnLights();
 	void SetUpCamera();
 	void ReturnCamera();
-	void InitScrollingState(int p_a, int p_b);
+	void InitScrollingState(int p_a, float p_b);
 	int SelectBodyPart(sUnk0x4653b0Msg* p_msg);
 	void ApplyBodyPart(sUnk0x4653b0Msg* p_msg);
 

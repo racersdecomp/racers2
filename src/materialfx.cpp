@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x53257c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "racestart.h"
 #include "materialfx.h"
@@ -151,7 +146,7 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c18 = (c_pi + c_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
+		g_unk0x570c18 = (g_pi + g_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
 		float wave = (float) sin(g_unk0x570c18);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -196,7 +191,7 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c1c = (c_pi + c_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
+		g_unk0x570c1c = (g_pi + g_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
 		float wave = (float) sin(g_unk0x570c1c);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -350,7 +345,7 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 // FUNCTION: LEGORACERS2 0x45e9e0
 int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
-	static float s_step = (c_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	static float s_step = (g_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	static sMatFxColour s_colour;
 
 	if (p_mode == 0) {
@@ -362,8 +357,8 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	if (p_mode == 1) {
 		float phase = g_unk0x570c28;
 		g_unk0x570c28 = phase + s_step;
-		if (g_unk0x570c28 > c_pi + c_pi) {
-			g_unk0x570c28 = g_unk0x570c28 - (c_pi + c_pi);
+		if (g_unk0x570c28 > g_pi + g_pi) {
+			g_unk0x570c28 = g_unk0x570c28 - (g_pi + g_pi);
 			cRandom* rnd = GetRandomWrapper();
 			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
 				g_unk0x54363c = 0.4f;
@@ -390,7 +385,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			for (i = 0; i < g_unk0x570c2c; i++) {
 				cMobilePhysics* body = g_unk0x570b18[i].m_body;
 				Vector v = body->m_unk0xc0;
-				float len2 = v.FUN_inline_LengthSq();
+				float len2 = v.GetLengthSquared();
 				float speed;
 				if (len2 > 0.001f) {
 					Matrix* matrix = body->GetMatrix();
@@ -557,7 +552,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix1.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
-		float twoPi = c_pi + c_pi;
+		float twoPi = g_pi + g_pi;
 		g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
 		g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
 		g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;

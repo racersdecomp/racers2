@@ -60,7 +60,7 @@ int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact
 	float dx = d.m_x - m_centre.m_x;
 	float dy = d.m_y - m_centre.m_y;
 	float dz = d.m_z - m_centre.m_z;
-	float a = p_dir->FUN_inline_LengthSq();
+	float a = p_dir->GetLengthSquared();
 	float b = ((dz * p_dir->m_z) + (dx * p_dir->m_x)) + (dy * p_dir->m_y);
 	b = b + b;
 	// the original sums the squares as (dz^2 + dy^2) + dx^2
@@ -84,9 +84,7 @@ int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact
 	p_contact->m_unk0x00.m_z = (t * p_dir->m_z) + p_contact->m_unk0x00.m_z;
 	p_contact->m_unk0x0c = p_contact->m_unk0x00;
 	p_contact->m_unk0x0c -= m_centre;
-	float r = m_radius; // match-only: m_radius loaded before the 1.0f (fdivr)
-	float inv = 1.0f / r;
-	p_contact->m_unk0x0c *= inv;
+	p_contact->m_unk0x0c /= m_radius;
 	p_contact->m_unk0x18 = p_contact->m_unk0x0c;
 	return 1;
 }

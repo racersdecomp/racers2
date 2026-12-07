@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533820
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "tornado.h"
 
@@ -50,7 +45,7 @@ extern float g_unk0x5790cc;
 float g_unk0x5753f8 = 1.0f / g_unk0x533830;
 
 // GLOBAL: LEGORACERS2 0x575260
-float g_unk0x575260 = (c_pi + c_pi) * 0.0625f;
+float g_unk0x575260 = (g_pi + g_pi) * 0.0625f;
 
 // The collision query's result buffer: the first entry is the capacity, the results replace it.
 // GLOBAL: LEGORACERS2 0x575698
@@ -273,7 +268,7 @@ void cWeaponNemesis::UseWeapon()
 	int n = 7;
 	do {
 		cRandom* rnd = GetRandomWrapper();
-		float scale = c_pi + c_pi;
+		float scale = g_pi + g_pi;
 		if (rnd->m_unk0x48 == 0) {
 			scale = 0.0f;
 		}
@@ -440,7 +435,7 @@ int cWeaponNemesis::VTable0x24()
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
 			Vector d = *kart->GetPos();
 			d -= m_unk0x198;
-			float dist2 = d.FUN_inline_LengthSq();
+			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
 				float& stun = TorField<float>(racer, 0x110);
 				stun = stun + 0.05f;
@@ -471,7 +466,7 @@ int cWeaponNemesis::VTable0x24()
 			cMobilePhysics* item = (cMobilePhysics*) *entry;
 			Vector p = *item->GetPos();
 			p -= *centre;
-			float distSq = p.FUN_inline_LengthSqZyx();
+			float distSq = p.GetLengthSquared();
 			if (distSq <= range2) {
 				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
 				int type = other->VTable0x04();
@@ -589,7 +584,7 @@ void cWeaponNemesis::Render()
 				float b1 = m_unk0x1c0[k];
 				float b2 = m_unk0x1bc;
 				float lift = rad * 0.2f;
-				float step = c_pi * 0.0055555557f;
+				float step = g_pi * 0.0055555557f;
 				step = step * 15.0f;
 				int n = 0;
 				for (j = 0; j < 7; j++) {

@@ -265,7 +265,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 				d.m_x = d.m_x - m_lights[i].m_light.Position.x;
 				d.m_y = d.m_y - m_lights[i].m_light.Position.y;
 				d.m_z = d.m_z - m_lights[i].m_light.Position.z;
-				float distSq = d.FUN_inline_LengthSqZyx();
+				float distSq = d.GetLengthSquared();
 				float range = m_lights[i].m_range;
 				float reach = range + p_range;
 				float reachSq = reach * reach;
@@ -278,14 +278,8 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 
 						dir = d;
 						dir.Normalise();
-						dir.m_x = dir.m_x * weight;
-						dir.m_y = dir.m_y * weight;
-						dir.m_z = dir.m_z * weight;
-						sum.m_x += dir.m_x;
-						float sy = sum.m_y; // match-only: y and z load the sum first
-						sum.m_y = sy + dir.m_y;
-						float sz = sum.m_z;
-						sum.m_z = sz + dir.m_z;
+						dir *= weight;
+						sum += dir;
 					}
 
 					if (count < 0x20) {
@@ -330,7 +324,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 			d = *p_pos;
 			d -= *(Vector*) &m_lights[selected[k]].m_light.Position;
 			float distSq;
-			if ((distSq = d.FUN_inline_LengthSqZyx()) > best) {
+			if ((distSq = d.GetLengthSquared()) > best) {
 				best = distSq;
 				farthest = k;
 			}

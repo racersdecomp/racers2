@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x530b84
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "racestart.h"
 #include "maths.h"
@@ -215,7 +210,7 @@ void cBonusVortex::InitialiseObject()
 
 	for (i = 4; i >= 0; i--) {
 		cRandom* rnd = GetRandomWrapper();
-		m_whisp[i] = VortexRand(rnd, c_pi + c_pi);
+		m_whisp[i] = VortexRand(rnd, g_pi + g_pi);
 	}
 
 	SwitchVisOnOff(active);
@@ -321,19 +316,6 @@ void cObject::SwitchVisOnOff(int p_param)
 	}
 }
 
-// match-only (D35/D36 counter pad, fls1): eight class-static declarations advance the unit's $S/$E counter by 8, so
-// Render's init guard hashes between WhorlPoints and CirclePoints as in the original (staticorder.py solve: +8 is the
-// smallest shift in the solution set). Missing habit: class statics the original headers declare and ours do not.
-struct sBonusVortexGuardCount {
-	static int s_pad0;
-	static int s_pad1;
-	static int s_pad2;
-	static int s_pad3;
-	static int s_pad4;
-	static int s_pad5;
-	static int s_pad6;
-	static int s_pad7;
-};
 
 // Float sine / cosine (inline sites; their products are float products: see shockwave.cpp 0x48ae20).
 static inline float VortexSin(float p_x)
@@ -392,7 +374,7 @@ void cBonusVortex::Render()
 				float aW = m_whisp[i];
 				float aY = m_angleC;
 				float lift = r2 * 0.2f;
-				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
+				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
 				Vector* p = CirclePoints[i * 7];
 				for (n = 0; n < 7; n++) {
 					p->m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;

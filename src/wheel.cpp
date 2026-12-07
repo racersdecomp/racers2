@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536804
-static const float g_wheelPi = 3.1415927f;
-#define LR2_UNIT_PI g_wheelPi
-
 #include "speedconv.h"
 #include "wheel.h"
 
@@ -264,7 +259,7 @@ int cWheel::VTable0x20()
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
 
-	float slip = rel.FUN_inline_LengthSq();
+	float slip = rel.GetLengthSquared();
 	slip = (float) sqrt(slip);
 	m_unk0x284 = slip;
 	if (slip > 0.0001f) {
@@ -320,7 +315,7 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 
 	if (p_relative) {
 		if (m_unk0x238 & 0x50) {
-			angle = angle + g_wheelPi;
+			angle = angle + g_pi;
 		}
 		angle = angle * 0.5f;
 		Vector axis;
@@ -388,16 +383,16 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_unk0x260 = next;
 
 	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
-	if (m_unk0x25c > g_wheelPi + g_wheelPi) {
-		m_unk0x25c = m_unk0x25c - (g_wheelPi + g_wheelPi);
+	if (m_unk0x25c > g_pi + g_pi) {
+		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
 	}
 	if (m_unk0x25c < 0.0f) {
-		m_unk0x25c = g_wheelPi + g_wheelPi + m_unk0x25c;
+		m_unk0x25c = g_pi + g_pi + m_unk0x25c;
 	}
 
 	float angle = m_unk0x25c;
 	if (m_unk0x238 & 0x50) {
-		angle = (g_wheelPi + g_wheelPi) - m_unk0x25c;
+		angle = (g_pi + g_pi) - m_unk0x25c;
 	}
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;

@@ -5,14 +5,7 @@
 // mip levels and three flags come from an "AIF1" block stored in the TGA image-ID field (.MIP
 // files). The name and the layout are guesses.
 
-// Flags at +0x0e: bits 0-8 palette size, bit 9 / 10 / 11 from the AIF1 block (bit 11 is also set
-// for 32-bit images).
-struct sTgaImageFlags {
-	unsigned short m_unk0 : 9; // palette size
-	unsigned short m_bit9 : 1;
-	unsigned short m_bit10 : 1;
-	unsigned short m_bit11 : 1;
-};
+#include "tgaflags.h"
 
 // TGA file header.
 #pragma pack(push, 1)

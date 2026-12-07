@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532044
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -116,7 +111,7 @@ static const float AIProfiles[8][5] = {
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
-static float PickupMaxDotP = (float) cos((float) (c_pi * 0.0055555557f) * 20.0f);
+static float PickupMaxDotP = (float) cos((float) (g_pi * 0.0055555557f) * 20.0f);
 
 // A random float in [0, 1) from the shared generator (0 when it is not enabled).
 static inline float FUN_inline_RandFloat(cRandom* p_random)
@@ -398,7 +393,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		facing.m_z = fz;
 		Vector& velocity = m_unk0x2ec;
 		velocity = m_unk0x58->m_unk0x118;
-		if (velocity.FUN_inline_LengthSq() < 0.0001f) {
+		if (velocity.GetLengthSquared() < 0.0001f) {
 			m_unk0x2cc = 0.0f;
 		}
 		else {
@@ -631,10 +626,10 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
 	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
-	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
+	if (target.GetLengthSquared() < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
-	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
+	if (axis.GetLengthSquared() < 0.001f) {
 		axis = Vector(0.0f, 0.0f, 1.0f);
 	}
 	axis.Normalise();
@@ -652,7 +647,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_x = FUN_inline_MGet(matrix, 0, 0);
 	axis.m_y = FUN_inline_MGet(matrix, 1, 0);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 0);
-	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
+	if (axis.GetLengthSquared() < 0.001f) {
 		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
@@ -678,7 +673,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		}
 		Vector cross;
 		cross.FUN_inline_Cross(up, dir);
-		if (cross.FUN_inline_LengthSqXzy() < 0.001f) {
+		if (cross.GetLengthSquared() < 0.001f) {
 			cross = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
@@ -894,7 +889,7 @@ void cCarAIObject::Following(float p_time)
 	target->m_x = target->m_x - position->m_x;
 	target->m_y = target->m_y - position->m_y;
 	target->m_z = target->m_z - position->m_z;
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = target->Normalise();
@@ -1050,7 +1045,7 @@ int cCarAIObject::DoObstacleAvoid()
 	axis.m_y = 1.0f;
 	axis.m_z = 0.0f;
 	side.FUN_inline_Cross(axis, position);
-	if (side.FUN_inline_LengthSq() < 0.001f) {
+	if (side.GetLengthSquared() < 0.001f) {
 		side = Vector(0.0f, 1.0f, 0.0f);
 	}
 	else {
@@ -1058,10 +1053,10 @@ int cCarAIObject::DoObstacleAvoid()
 	}
 	float angle;
 	if (side.FUN_inline_Dot(aim) < 0.0f) {
-		angle = -((c_pi * 0.0055555557f) * 50.0f);
+		angle = -((g_pi * 0.0055555557f) * 50.0f);
 	}
 	else {
-		angle = (c_pi * 0.0055555557f) * 50.0f;
+		angle = (g_pi * 0.0055555557f) * 50.0f;
 	}
 	RotVectorAroundAnAxis(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_unk0x278 = aim;
@@ -1102,14 +1097,14 @@ int cCarAIObject::DoCarInteraction()
 	Vector* velocity = &m_unk0x58->m_unk0x118;
 	m_unk0x2ec = *velocity;
 	Vector own = *velocity;
-	if (own.FUN_inline_LengthSq() > 0.001f) {
+	if (own.GetLengthSquared() > 0.001f) {
 		own.Normalise();
 	}
 	Vector theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
 	float relative = m_unk0x2cc - own.FUN_inline_Dot(theirs);
-	if (theirs.FUN_inline_LengthSq() >= 0.001f) {
+	if (theirs.GetLengthSquared() >= 0.001f) {
 		theirs.Normalise();
 	}
 	if (r < 1.0) {
@@ -1791,7 +1786,7 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	Vector position = *m_unk0x58->m_body.VTable0x14();
 	position.m_y = 0.0f;
 	*target -= position;
-	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.GetLengthSquared() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float dist = target->Normalise();

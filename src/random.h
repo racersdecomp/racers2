@@ -30,6 +30,9 @@ public:
 		return *(float*) &bits - 1.0f;
 	}
 
+	// A value in [0, p_scale) (PS2 cRandqfloat::GetScaledRand(float), inline).
+	float GetScaledRand(float p_scale) { return FUN_inline_Next01() * p_scale; }
+
 	// A value in [p_lo, p_hi).
 	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
 
@@ -67,6 +70,9 @@ public:
 	// A value in [0, p_max) from the second float generator (shockwave.cpp 0x47f560: the generator pointer is
 	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
 	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
+
+	// The cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(), inline).
+	cRandomFloat& GetNonCriticalRandFloat() { return m_float1; }
 
 	cRandomFloat m_float0; // 0x00
 	cRandomFloat m_float1; // 0x14

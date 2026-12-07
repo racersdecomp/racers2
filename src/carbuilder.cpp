@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x52f2c0
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "carbuilder.h"
 
@@ -17,9 +12,7 @@ static const float c_pi = 3.1415927f;
 #include "carbuilderscreen.h"
 #include "gamestatics.h"
 
-// match-only: the wheel description's last placement field is stored as an INT zero. c2 gives an int 0 store the
-// register that holds 0 (`mov [esp+0x54], ebp`) but emits a float 0.0f store as an immediate (res1, rule CR1);
-// sPlacementDesc::m_unk0x24 stays float for its float readers elsewhere.
+
 inline int cCarBuilderChassis::GetChassisIndexFromChassisName(sFileName* p_name) { return ((cCarBuilderManager*) this)->GetChassisIndexFromChassisName((const char*) p_name); }
 
 // 0x401000 / 0x401010: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).

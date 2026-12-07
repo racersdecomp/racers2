@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x530ea8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "racestart.h"
 #include "maths.h"
@@ -59,17 +54,6 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// The shared sine table (maths.cpp, 0x578cc0; guard 0x5790c0), built on first use.
-inline float* FUN_inline_SineTable()
-{
-	if (!g_sineTableReady) {
-		InitSineTable(g_sineTable, 0x100);
-		g_sineTableReady = 1;
-	}
-
-	return g_sineTable;
-}
-
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
@@ -117,11 +101,11 @@ void cGoldenBrick::InitialiseObject()
 			m_counter = 0;
 			{
 				Vector axis(0.0f, 1.0f, 0.0f);
-				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / m_NumShards));
+				CalculateRotationQuat(m_spin, axis, (g_pi + g_pi) * (1.0f / m_NumShards));
 			}
 			{
 				Vector axis(0.0f, -1.0f, 0.0f);
-				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
 				Vector axis(1.0f, 0.0f, 0.0f);
@@ -180,16 +164,6 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// A value in [0, p_max) from the generator's second float stream (PS2 cRandqfloat::GetScaledRand, written as a free
-// helper on the generator like clouds.cpp FUN_inline_CloudRandMax): the generator is a kept inline parameter (its
-// argument, the call, is evaluated before p_max), so the stream pointer &p_rnd->m_float1 is forward-substituted and
-// the original's [eax+0x24] / [eax+0x14] addressing appears (a direct GetRandomWrapper()->m_float1 inline gets its own
-// register: `add eax,0x14`). IMUL-OPERAND-ORDER: the seed is loaded first.
-static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::UpdateObject(float p_time)
 {
@@ -202,8 +176,8 @@ int cGoldenBrick::UpdateObject(float p_time)
 		}
 
 		m_angle = g_unk0x56cbf0 * p_time + m_angle;
-		if (m_angle > c_pi * 2.0f) {
-			m_angle -= c_pi * 2.0f;
+		if (m_angle > g_pi * 2.0f) {
+			m_angle -= g_pi * 2.0f;
 		}
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
@@ -223,9 +197,9 @@ int cGoldenBrick::UpdateObject(float p_time)
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = GetRandomWrapper();
-				float twoPi = c_pi * 2.0f;
+				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = FUN_inline_RandScaled(c_pi * 2.0f, GetRandomWrapper());
+				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				Vector offset;
@@ -358,7 +332,7 @@ void cGoldenBrick::RenderDirectly(int p_a)
 			if (age > 0) {
 				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
 				int index = (age >> 16) & 0xff;
-				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(FUN_inline_SineTable()[index] * 255.0f));
+				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
 				FUN_inline_EffectView()->VTable0x148(*p);

@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532c4c
-static const float c_smokePi = 3.1415927f;
-#define LR2_UNIT_PI c_smokePi
-
 #include "speedconv.h"
 #include "smokeparticles.h"
 
@@ -198,8 +193,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	Vector* dst = &node->m_unk0x00; // match-only
-	*dst = v;
+	node->m_unk0x00 = v;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
@@ -223,7 +217,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 void cEffectCarSmoke::MakeSmokeCloud(Vector* p_center)
 {
 	float angle = 0.0f;
-	float step = (c_smokePi + c_smokePi) * 0.015625f;
+	float step = (g_pi + g_pi) * 0.015625f;
 	for (int i = 0x40; i != 0; i--) {
 		Vector pos = *p_center;
 		pos.m_x = (float) sin(angle) * 3.0f + pos.m_x;

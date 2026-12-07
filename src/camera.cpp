@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535fe4
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "camera.h"
 
@@ -168,11 +163,11 @@ void cCamera::SetCameraActive()
 	int width = m_viewport.m_width;
 
 	if (height >= width && m_unk0x318) {
-		m_unk0x1d4 = c_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d4 = g_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d0 = atan(tan(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
-		m_unk0x1d0 = c_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d0 = g_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d4 = atan(tan(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 
@@ -356,6 +351,15 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 	*p_up = 2.5f;
 }
 
+// p_out += p_v * p_s. The PS2 build (CameraBackAbove) adds an up vector (0, 1, 0) scaled by the height:
+// 0 * height is folded to one stack zero that the x and z adds share.
+static inline void AddScaled(Vector& p_out, const Vector& p_v, float p_s)
+{
+	p_out.m_x += p_s * p_v.m_x;
+	p_out.m_y += p_s * p_v.m_y;
+	p_out.m_z += p_s * p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4bac80
 int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
@@ -366,8 +370,9 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	float height;
 	VTable0x64(&back, &height);
 
-	Vector pos = FUN_inline_Add(FUN_inline_Mul(dir, back), Vector(0.0f, height, 0.0f));
-	FUN_inline_AddTo(pos, *p_target->GetPos());
+	Vector pos = FUN_inline_Mul(dir, back);
+	AddScaled(pos, Vector(0.0f, 1.0f, 0.0f), height);
+	pos += *p_target->GetPos();
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();

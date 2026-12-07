@@ -675,15 +675,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	{
-		// match-only (deep6-lookY scope rule): the escaped origin vector lives in its own block, so its stores do not
-		// alias the head target's.
-		Vector origin;
-		origin.m_x = 0.0f;
-		origin.m_y = 0.0f;
-		origin.m_z = 0.0f;
-		m_unk0x64->FUN_inline_Body()->SetPos(&origin);
-	}
+	m_unk0x64->FUN_inline_Body()->SetPos(&Vector(0.0f, 0.0f, 0.0f));
 	PositionFigHead();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -1376,7 +1368,7 @@ int cLegoSkeleton::VTable0x20()
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
 				Vector* velocity = &car->m_unk0x1e8->m_unk0x118;
-				float speed = (float) sqrt(velocity->FUN_inline_LengthSq());
+				float speed = (float) sqrt(velocity->GetLengthSquared());
 				FUN_00451800(speed * g_mpsToMph);
 			}
 		}

@@ -1,13 +1,17 @@
 #ifndef MATHS_H
 #define MATHS_H
 
+#include <math.h>
+
 // Engine vector / matrix / quaternion maths (0x4a4c60 - 0x4a5e10). The game does not use D3DX.
 
 // Every unit that includes this header gets its own copy of these: the pi constant is emitted in
 // each unit's .rdata (0x535360 here, 0x535370 in the unit at 0x4a5e60) and the 2 pi value has a
-// dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit).
+// dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit). reccmp pairs each unit's copy
+// through tools/staticpairs.py (kind 'hdr'), so units need no names of their own (hl2).
 #ifdef LR2_UNIT_PI
-// The including unit defined its own, named pi before this header (match-only naming, rule D3): one copy.
+// match-only: used only by the five units that name their 2 pi copy for its .bss place (rule D10); their
+// LR2_UNIT_TWOPI static needs pi before this header.
 #define g_pi LR2_UNIT_PI
 #else
 const float g_pi = 3.1415927f;
@@ -83,12 +87,10 @@ public:
 		m_y = p_y;
 		m_z = p_z;
 	}
-	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
-	float FUN_inline_LengthSqZyx() const { return m_z * m_z + m_y * m_y + m_x * m_x; } // spotlightlinker.cpp
-	// The same sum with its grouping fixed ((x + y) + z). VC6 /O2 regroups an unparenthesised float chain as
-	// it likes (differently in different functions); where the original's grouping is known, this pins it.
-	float FUN_inline_LengthSqXyz() const { return ((m_x * m_x) + (m_y * m_y)) + (m_z * m_z); }
-	float FUN_inline_LengthSqXzy() const { return ((m_x * m_x) + (m_z * m_z)) + (m_y * m_y); }
+	// PS2 Vector::GetLengthSquared() const (inline). The sum is unparenthesised: VC6 /O2 groups the chain
+	// differently per call site, which the old order-pinned twins (Zyx/Xyz/Xzy) stood in for.
+	float GetLengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
+	float GetLength() const { return (float) sqrt((m_x * m_x) + (m_y * m_y) + (m_z * m_z)); } // PS2 Vector::GetLength() const
 	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b) // this = a x b
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
@@ -201,6 +203,25 @@ void InitSineTable(float* p_table, int p_count);
 // g_sineTable[i] (i = a byte). Defined in maths.cpp.
 extern float g_sineTable[256];
 extern int g_sineTableReady;
+
+// One table entry, filling the table on first use (inline; open in shockwave, watercourse, lightning,
+// displayrender, goldenbrick and waterfall).
+inline float SineLookup(int p_index)
+{
+	if (!g_sineTableReady) {
+		InitSineTable(g_sineTable, 0x100);
+		g_sineTableReady = 1;
+	}
+	return g_sineTable[p_index];
+}
+
+// A float's absolute value: the sign bit masked off an unsigned copy of the bits (obb, occlusion, waterfall and
+// the menus; model.h's FUN_inline_Abs masks in place and compiles differently).
+inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
 
 // Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
 // have an ebp frame).

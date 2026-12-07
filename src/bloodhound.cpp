@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533554
-static const float g_unk0x533554 = 3.1415927f;
-#define LR2_UNIT_PI g_unk0x533554
-
 #include "speedconv.h"
 #include "bloodhound.h"
 #include "mathmacros.h"
@@ -110,7 +105,7 @@ static inline float TrigCos(float p_x)
 cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
-	float radian = g_unk0x533554 * 0.0055555557f;
+	float radian = g_pi * 0.0055555557f;
 	g_unk0x5737b8 = TrigCos(radian * 4.0f);
 	g_unk0x5737bc = (float) sqrt(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
 	g_unk0x5737c0 = TrigCos(radian * 8.0f);
@@ -177,7 +172,7 @@ void cWeaponBloodhound::InitialiseObject()
 		m_flags |= 2;
 	}
 	float angle = 0.0f;
-	float step = (g_unk0x533554 + g_unk0x533554) * 0.125f;
+	float step = (g_pi + g_pi) * 0.125f;
 	for (i = 0; i < 8; i++) {
 		float cosA = (float) cos(angle) * g_unk0x533648;
 		m_unk0x1b4[i] = cosA;
@@ -249,7 +244,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = (float) sqrt(m_unk0xc0.FUN_inline_LengthSq());
+	float speed = (float) sqrt(m_unk0xc0.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -601,7 +596,7 @@ int cWeaponBloodhound::TrackTarget()
 	if (target != 0) {
 		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
-		float distSq = d.FUN_inline_LengthSqZyx();
+		float distSq = d.GetLengthSquared();
 		if (distSq < g_unk0x533588) {
 			return 1;
 		}
@@ -621,7 +616,7 @@ int cWeaponBloodhound::AttackTarget()
 	FlyTowardsPoint(&aim, 1);
 	Vector toAim = aim;
 	toAim -= m_pos;
-	float distSq = toAim.FUN_inline_LengthSqZyx();
+	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->ProcessMessage(&LRMSG_HitByBloodhound, this);
