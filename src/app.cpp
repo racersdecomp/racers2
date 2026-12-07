@@ -678,6 +678,275 @@ int cLegoRacer2Application::VTable0x7c()
 // LIBRARY: LEGORACERS2 0x51a2c2
 // _atof
 
+// Callees and handlers of the library functions above, annotated so their call sites pair (cen3, 2026-12-07;
+// addresses = the original call / push targets, names as in notes/library_functions.csv).
+// LIBRARY: LEGORACERS2 0x519ee0
+// __onexit
+
+// LIBRARY: LEGORACERS2 0x51a0e4
+// _acos
+
+// LIBRARY: LEGORACERS2 0x51a443
+// __amsg_exit
+
+// LIBRARY: LEGORACERS2 0x51a774
+// __global_unwind2
+
+// LIBRARY: LEGORACERS2 0x51a7b6
+// __local_unwind2
+
+// LIBRARY: LEGORACERS2 0x51a80e
+// __NLG_Return2
+
+// LIBRARY: LEGORACERS2 0x51a84a
+// __NLG_Notify
+
+// LIBRARY: LEGORACERS2 0x51ab80
+// __nh_malloc
+
+// LIBRARY: LEGORACERS2 0x51abac
+// __heap_alloc
+
+// LIBRARY: LEGORACERS2 0x51b175
+// __cinit
+
+// LIBRARY: LEGORACERS2 0x51b269
+// __lockexit
+
+// LIBRARY: LEGORACERS2 0x51b272
+// __unlockexit
+
+// LIBRARY: LEGORACERS2 0x51c594
+// __msize
+
+// LIBRARY: LEGORACERS2 0x51c682
+// __flsbuf
+
+// LIBRARY: LEGORACERS2 0x51c79a
+// __output
+
+// LIBRARY: LEGORACERS2 0x51d017
+// __trandisp2
+
+// LIBRARY: LEGORACERS2 0x51d268
+// __checkTOS_withFB
+
+// LIBRARY: LEGORACERS2 0x51d27e
+// __fast_exit
+
+// LIBRARY: LEGORACERS2 0x51d36c
+// __isctype
+
+// LIBRARY: LEGORACERS2 0x51d3f0
+// __cintrindisp2
+
+// LIBRARY: LEGORACERS2 0x51de66
+// __fprem_common
+
+// LIBRARY: LEGORACERS2 0x51e06c
+// __adj_fprem
+
+// LIBRARY: LEGORACERS2 0x51e11e
+// __fprem1_common
+
+// LIBRARY: LEGORACERS2 0x51e324
+// __adj_fprem1
+
+// LIBRARY: LEGORACERS2 0x51e3d9
+// __safe_fprem
+
+// LIBRARY: LEGORACERS2 0x51e3df
+// __safe_fprem1
+
+// LIBRARY: LEGORACERS2 0x51e3e5
+// __adj_fpatan
+
+// LIBRARY: LEGORACERS2 0x51e3e8
+// __adj_fptan
+
+// LIBRARY: LEGORACERS2 0x51e3eb
+// __fltin2
+
+// LIBRARY: LEGORACERS2 0x51e470
+// _strlen
+
+// LIBRARY: LEGORACERS2 0x51e4eb
+// __mtinit
+
+// LIBRARY: LEGORACERS2 0x51e53f
+// __initptd
+
+// LIBRARY: LEGORACERS2 0x51e552
+// __getptd
+
+// LIBRARY: LEGORACERS2 0x51e5b9
+// __XcptFilter
+
+// LIBRARY: LEGORACERS2 0x51e731
+// __wincmdln
+
+// LIBRARY: LEGORACERS2 0x51e789
+// __setenvp
+
+// LIBRARY: LEGORACERS2 0x51e842
+// __setargv
+
+// LIBRARY: LEGORACERS2 0x51ea8f
+// ___crtGetEnvironmentStringsA
+
+// LIBRARY: LEGORACERS2 0x51ebc1
+// __ioinit
+
+// LIBRARY: LEGORACERS2 0x51edaa
+// ___heap_select
+
+// LIBRARY: LEGORACERS2 0x51eef2
+// __heap_init
+
+// LIBRARY: LEGORACERS2 0x51ef58
+// __except_handler3
+
+// LIBRARY: LEGORACERS2 0x51f030
+// __FF_MSGBANNER
+
+// LIBRARY: LEGORACERS2 0x51f069
+// __NMSG_WRITE
+
+// LIBRARY: LEGORACERS2 0x51fae3
+// __callnewh
+
+// LIBRARY: LEGORACERS2 0x51fafe
+// ___sbh_heap_init
+
+// LIBRARY: LEGORACERS2 0x51fb46
+// ___sbh_find_block
+
+// LIBRARY: LEGORACERS2 0x51fb71
+// ___sbh_free_block
+
+// LIBRARY: LEGORACERS2 0x51fe9a
+// ___sbh_alloc_block
+
+// LIBRARY: LEGORACERS2 0x5201a3
+// ___sbh_alloc_new_region
+
+// LIBRARY: LEGORACERS2 0x520254
+// ___sbh_alloc_new_group
+
+// LIBRARY: LEGORACERS2 0x52034f
+// ___sbh_resize_block
+
+// LIBRARY: LEGORACERS2 0x520645
+// ___old_sbh_new_region
+
+// LIBRARY: LEGORACERS2 0x520d12
+// __mtinitlocks
+
+// LIBRARY: LEGORACERS2 0x520d3b
+// __lock
+
+// LIBRARY: LEGORACERS2 0x520d9c
+// __unlock
+
+// LIBRARY: LEGORACERS2 0x520dd6
+// ___from_strstr_to_strchr
+
+// LIBRARY: LEGORACERS2 0x5215c5
+// ___crtLCMapStringA
+
+// LIBRARY: LEGORACERS2 0x521814
+// __handle_qnan1
+
+// LIBRARY: LEGORACERS2 0x521868
+// __handle_qnan2
+
+// LIBRARY: LEGORACERS2 0x5218c8
+// __except1
+
+// LIBRARY: LEGORACERS2 0x521960
+// __except2
+
+// LIBRARY: LEGORACERS2 0x521a05
+// __raise_exc
+
+// LIBRARY: LEGORACERS2 0x521cb8
+// __handle_exc
+
+// LIBRARY: LEGORACERS2 0x521ecf
+// __umatherr
+
+// LIBRARY: LEGORACERS2 0x521f57
+// __set_errno
+
+// LIBRARY: LEGORACERS2 0x521fa4
+// __errcode
+
+// LIBRARY: LEGORACERS2 0x521fd1
+// __set_exp
+
+// LIBRARY: LEGORACERS2 0x521ffa
+// __sptype
+
+// LIBRARY: LEGORACERS2 0x522054
+// __decomp
+
+// LIBRARY: LEGORACERS2 0x522115
+// __copysign
+
+// LIBRARY: LEGORACERS2 0x5221e5
+// __ctrlfp
+
+// LIBRARY: LEGORACERS2 0x52225e
+// __frnd
+
+// LIBRARY: LEGORACERS2 0x5227c7
+// __errno
+
+// LIBRARY: LEGORACERS2 0x5227d9
+// __write
+
+// LIBRARY: LEGORACERS2 0x522b9e
+// __tolower_lk
+
+// LIBRARY: LEGORACERS2 0x522fcf
+// __ld12tod
+
+// LIBRARY: LEGORACERS2 0x5231e0
+// _strcpy
+
+// LIBRARY: LEGORACERS2 0x5232d9
+// __lseek
+
+// LIBRARY: LEGORACERS2 0x5233b1
+// __getbuf
+
+// LIBRARY: LEGORACERS2 0x5233f5
+// __isatty
+
+// LIBRARY: LEGORACERS2 0x52341e
+// _wctomb
+
+// LIBRARY: LEGORACERS2 0x5235b0
+// ___crtGetStringTypeA
+
+// LIBRARY: LEGORACERS2 0x5236f9
+// ___strgtold12
+
+// LIBRARY: LEGORACERS2 0x523bca
+// __ismbblead
+
+// LIBRARY: LEGORACERS2 0x5250c0
+// _D3DXLoadSurfaceFromMemory@40
+
+// LIBRARY: LEGORACERS2 0x525413
+// ??0CD3DXBlt@@QAE@XZ
+
+// LIBRARY: LEGORACERS2 0x52541d
+// ??1CD3DXBlt@@QAE@XZ
+
+// LIBRARY: LEGORACERS2 0x528623
+// ?Blt@CD3DXBlt@@QAEJPAUD3DX_BLT@@0K@Z
+
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
 // Slots 0x44 and 0x48: the shared empty function 0x479030.
