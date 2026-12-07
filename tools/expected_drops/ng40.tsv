@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x43b980	100.00	ng40 device crack: removed 4 DOUBLE-PAREN layers, il8 twoPi split, il8 ilm local, and raw +0x58 cast (-> GetPos()) in cGoldenBrick::UpdateObject	fporder 22/22 0 diffs; diff.sh confirms only commutative imul operand order + sUnk0x67a318Tex store scheduling (equiv timed out on Unicorn loop)
