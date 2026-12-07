@@ -97,7 +97,7 @@ struct sMaterial {
 // One texture of a material description (the sTextureRef at its start is what cDisplay::FUN_004dfb60 reads).
 // SIZE 0x08
 struct sTexEntry {
-	sTexEntry& FUN_004e2730(const sTexEntry& p_other); // copy
+	inline sTexEntry& FUN_004e2730(const sTexEntry& p_other); // copy (renderstate.cpp)
 
 	int m_id;                    // 0x00 texture kind (bit number in the mask)
 	short m_index;               // 0x04 texture index or -1
@@ -107,7 +107,8 @@ struct sTexEntry {
 
 // The part of the material description at +0x14.
 struct sTexSet {
-	void FUN_004e2750(unsigned int p_id); // remove the entry with this id and clear its mask bit
+	inline void FUN_004e2750(unsigned int p_id);      // remove the entry with this id and clear its mask bit
+	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose kind is not in the mask
 	sTexEntry* FUN_004dede0(int p_id);    // entry of that kind, or 0 (displayrender.cpp)
 
 	unsigned int m_mask;         // 0x00 material id: set of texture kinds (bit n = kind n); also indexes cMaterialList::m_index
