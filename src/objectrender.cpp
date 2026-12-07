@@ -308,12 +308,11 @@ void cObjectList::RenderAllObjects(float p_dt)
 	if (canRender == 1) {
 		first = -1;
 		for (idx = 0; idx < g_objectCount; idx++) {
-			cObject* object = g_objectList[idx];
-
-			if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+			if ((int) (g_objectList[idx]->m_type.m_id & 0xffffff00) < 0x300) {
 				continue;
 			}
 
+			cObject* object = g_objectList[idx];
 			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 				break;
 			}
@@ -452,12 +451,11 @@ int cObjectList::GetNumWorldCameras()
 	int n = 0;
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
-
-		if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (g_objectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
+		cObject* object = g_objectList[i];
 		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
@@ -476,12 +474,11 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 	int n = 0;
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
-
-		if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (g_objectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
+		cObject* object = g_objectList[i];
 		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
