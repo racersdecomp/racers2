@@ -164,7 +164,7 @@ int cShootingStars::UpdateObject(float p_time)
 		int i = 0;
 		sShootingStar* star = m_stars;
 		for (; i < m_params.m_count; i++, star++) {
-			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
+			// original: PC listing 0x4795a2..0x4795ac tests the sign bit via mov/not/test 0x80000000 (codebase float sign-bit idiom)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				Vector dir = m_dir;
 				star->m_time = g_unk0x579114 + star->m_time;
@@ -190,8 +190,7 @@ int cShootingStars::UpdateObject(float p_time)
 
 					p = star->m_pos;
 					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
-					float p_mx = p.m_x;
-					p.m_x = p_mx - side.m_x;
+					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
 					vb->VTable0x78(&p);
@@ -210,8 +209,7 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_end;
-					// match-only DOUBLE-PAREN: likely a parenthesizing macro around the star-drop sum
-					p.m_y = (((FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)))) + p.m_y;
+					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -245,9 +243,9 @@ int cShootingStars::UpdateObject(float p_time)
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
 		freeStar->m_speed = FUN_inline_RandRange(base * 0.75f, base);
-		vb = (cV4VertexBuffer*) GetRandomWrapper();
+		cRandom* rnd = GetRandomWrapper();
 		float twoPi = c_starPi + c_starPi;
-		float angle = ((cRandom*) vb)->m_float1.rand() * twoPi;
+		float angle = rnd->m_float1.rand() * twoPi;
 		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
 		freeStar->m_pos.m_x = TrigSin(angle) * dist;

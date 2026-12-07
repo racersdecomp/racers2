@@ -268,10 +268,7 @@ void cWeaponCorkScrew::ShutDownObject()
 void cWeaponCorkScrew::ActivateWeapon(int p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
-	int owner = m_unk0x190->m_unk0x60;
-	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
-	int* slot = &CS_I32(0xf4);
-	*slot = owner;
+	cMobilePhysics::m_unk0x9c = m_unk0x190->m_unk0x60;
 	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobilePhysics::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
@@ -317,14 +314,8 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	// match-only: the scale read through a float pointer (ilsolve: the m_178 value named in its own local); likely a typed
-	// cWeapon member in the original (header lane).
-	float* scaleSrc = &CS_F32(0x178);
-	float scale = *scaleSrc;
 	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
-	kartVel->m_x = scale * kartVel->m_x;
-	kartVel->m_y = scale * kartVel->m_y;
-	kartVel->m_z = scale * kartVel->m_z;
+	*kartVel *= m_unk0x120;
 	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
 	FUN_004b9850(cMobilePhysics::m_unk0x08);
@@ -586,9 +577,7 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
-		// match-only: life 1.5f passed as its bits (0x3fc00000) straight to the int-typed callee; the wrapper's
-		// `*(int*) &p_life` went through the p_flag slot (orig `push 0x3fc00000`)
-		m_unk0x204 = trails->FUN_inline_Real()->FUN_0047a780(0x3fc00000, (int) &pos, (int) &m_unk0x1dc, (int) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
+		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
 	}
 	else {
 		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)

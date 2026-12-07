@@ -998,12 +998,15 @@ void cControllerConfig::SetUpOptions()
 			bind->SetPosition((sVec2*) &pos, -1);
 		}
 
-		pairs = m_config.m_pairs1;
-		goto rows; // match-only: type 3 and the default share ONE pairs2 store in the original
 	}
 
-	pairs = m_config.m_pairs2;
-rows:
+	if (type == tKeyboard) {
+		pairs = m_config.m_pairs1;
+	}
+	else {
+		pairs = m_config.m_pairs2;
+	}
+
 	for (row = 0; row < 9; row++) {
 		sCtlPair* pair = &pairs[row];
 		int label;
