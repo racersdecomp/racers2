@@ -122,12 +122,27 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
 // 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
+// match-only INLINE-PAD: stands in for a missing real inline (x3 in FUN_inline_InitPool + x5 after the boulder loop:
+// the original's code-free charged IL in the pool helper and its missing trailing inline sites, fxi2 / tusite1; with
+// them all seven pool cuts are the original's, RULE FXPOOL-CUT-IS-THE-SPILL; ipad1)
+static inline void FUN_inline_PadPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
+{
+}
+
+// match-only INLINE-PAD: stands in for a missing real inline (x5 after the boulder loop, see FUN_inline_PadPool)
+static inline void FUN_inline_PadSite()
+{
+}
+
 static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
 	p_pool->m_stride = p_stride;
 	p_pool->m_count = p_count;
 	p_pool->m_used = 0;
+	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count); // match-only INLINE-PAD (x3)
+	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count);
+	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count);
 	for (int i = 0; i < p_pool->m_count; i++) {
 		p_pool->FUN_00473b30(i)->Initialise();
 	}
@@ -233,6 +248,11 @@ void cExplosionManager::Initialise()
 		// are probably the PS2 Vector(const Vector&) copies and the inline cObjectControl ctor of the static
 		// description (PS2 sInitCObject(const cObjectControl&, const String24*, const String24*)).
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
+		FUN_inline_PadSite(); // match-only INLINE-PAD (x5)
+		FUN_inline_PadSite();
+		FUN_inline_PadSite();
+		FUN_inline_PadSite();
+		FUN_inline_PadSite();
 		m_unk0xc8 = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
 	}
 	else {
