@@ -336,20 +336,20 @@ int cEffectSkidmarks::GetNewQuadIndex()
 }
 
 // FUNCTION: LEGORACERS2 0x47a780
-int cEffectSkidmarks::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
+int cEffectSkidmarks::FUN_0047a780(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
 {
 	int used = m_used;
 	int i;
 	for (i = 0; i < used; i++) {
 		if (WheelTracks[i].m_active == 0) {
-			WheelTracks[i].Open(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
+			WheelTracks[i].Open(p_life, &p_pos, (int) &p_dir, (const sSkidColor*) &p_colour, this);
 			return i;
 		}
 	}
 	if (used >= m_capacity) {
 		return -1;
 	}
-	WheelTracks[used].Open(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
+	WheelTracks[used].Open(p_life, &p_pos, (int) &p_dir, (const sSkidColor*) &p_colour, this);
 	m_used++;
 	return used;
 }

@@ -180,16 +180,6 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// A value in [0, p_max) from the generator's second float stream (PS2 cRandqfloat::GetScaledRand, written as a free
-// helper on the generator like clouds.cpp FUN_inline_CloudRandMax): the generator is a kept inline parameter (its
-// argument, the call, is evaluated before p_max), so the stream pointer &p_rnd->m_float1 is forward-substituted and
-// the original's [eax+0x24] / [eax+0x14] addressing appears (a direct GetRandomWrapper()->m_float1 inline gets its own
-// register: `add eax,0x14`). IMUL-OPERAND-ORDER: the seed is loaded first.
-static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::UpdateObject(float p_time)
 {
@@ -225,7 +215,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = GetRandomWrapper();
 				float twoPi = c_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = FUN_inline_RandScaled(c_pi * 2.0f, GetRandomWrapper());
+				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				Vector offset;

@@ -146,7 +146,7 @@ public:
 	void Reset(); // after the effects manager's init (not decompiled)
 
 	int GetNewQuadIndex();
-	int FUN_0047a780(int p_a, int p_b, int p_c, int p_d);
+	int FUN_0047a780(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour);
 	int FUN_0047a810();
 	void AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color);
 	void CloseSkidmark(int* p_index);

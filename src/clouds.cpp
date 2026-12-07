@@ -58,13 +58,6 @@ inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
 }
 
-// A random value in [0, p_max). The dist draw has no `(hi - lo)` subtraction in the original: with the
-// two-bound helper the product's operands sort the other way (extra fxch).
-inline float FUN_inline_CloudRandMax(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
@@ -98,7 +91,7 @@ void cClouds::InitialiseObject()
 			// match-only DOUBLE-PAREN (likely a macro around the scale): the layers are 4 fp-pseudo entries that
 			// put the 81-entry scheduler window cut where the original has it (SCHED-WINDOW-81, pos-z draw);
 			// 4 more temps keep every generator imul key (temp ids count mod 4).
-			float dist = FUN_inline_CloudRandMax(((((m_desc.m_unk0x40[layer] * 0.25f)))), GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(((((m_desc.m_unk0x40[layer] * 0.25f))))) - 0.125f + m_desc.m_unk0x40[layer];
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			// IMUL-OPERAND-ORDER (generator imul operand order of the five draws): the paren layers on halfWidth
 			// (match-only DOUBLE-PAREN, 2 layers since maths.h Vector ctors (hdm1): temps before the halfHeight draw) and the named locals halfWidth, mesh,
