@@ -2,11 +2,6 @@
 // Like every includer of maths.h it starts with the 2 pi initialiser 0x4ea420 / 0x4ea430 (compiler-generated, not
 // annotated), reading this unit's pi 0x536e40 and writing its 2 pi copy 0x6e4508.
 
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x536e40
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "display.h"
 

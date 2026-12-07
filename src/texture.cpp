@@ -815,10 +815,11 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	m_diffuse.m_r = (float) p_params.m_diffuse.m_r * (1.0f / 255.0f);
 	m_diffuse.m_g = (float) p_params.m_diffuse.m_g * (1.0f / 255.0f);
 	m_diffuse.m_b = (float) p_params.m_diffuse.m_b * (1.0f / 255.0f);
-	m_ambient.m_r = (float) p_params.m_ambient.m_r * (1.0f / 255.0f);
-	m_ambient.m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
-	m_ambient.m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
-	m_ambient.m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
+	sMaterialColourValue* ambient = &m_ambient;
+	ambient->m_r = (float) p_params.m_ambient.m_r * (1.0f / 255.0f);
+	ambient->m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
+	ambient->m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
+	ambient->m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
 	sMaterialColourValue* specular = &m_specular;
 	specular->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
 	specular->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);

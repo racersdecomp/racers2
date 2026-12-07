@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x53372c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "icecrystal.h"
@@ -147,13 +142,13 @@ void cWeaponIcespikes::InitialiseObject()
 				dirs->m_centre = up;
 				p1.m_x = (float) cos(a) * g_unk0x533760;
 				float b = a;
-				b += ((c_pi + c_pi) * 0.0625f);
+				b += ((g_pi + g_pi) * 0.0625f);
 				p2.m_x = (float) cos(b) * g_unk0x533760;
 				p1.m_z = (float) sin(a) * g_unk0x533760;
 				p2.m_z = (float) sin(b) * g_unk0x533760;
 				dirs->m_outer1 = p1;
 				dirs->m_outer2 = p2;
-				dirs->m_inner = Vector((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
+				dirs->m_inner = Vector((float) cos(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
 				a = b;
 				dirs++;
 			}

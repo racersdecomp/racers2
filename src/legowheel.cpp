@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x531a24
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "legowheel.h"
@@ -675,16 +670,16 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_unk0x260 = next;
 
 	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
-	if (m_unk0x25c > c_pi + c_pi) {
-		m_unk0x25c = m_unk0x25c - (c_pi + c_pi);
+	if (m_unk0x25c > g_pi + g_pi) {
+		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
 	}
 	if (m_unk0x25c < 0.0f) {
-		m_unk0x25c = c_pi + c_pi + m_unk0x25c;
+		m_unk0x25c = g_pi + g_pi + m_unk0x25c;
 	}
 
 	float angle = m_unk0x25c;
 	if (m_unk0x238 & 0x50) {
-		angle = (c_pi + c_pi) - m_unk0x25c;
+		angle = (g_pi + g_pi) - m_unk0x25c;
 	}
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;

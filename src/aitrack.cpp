@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x535d0c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
 #include "speedconv.h"
 #include "aicontroller.h"
@@ -1260,7 +1255,7 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 // FUNCTION: LEGORACERS2 0x4b73d0
 int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
 {
-	float angle = c_pi * g_unk0x530c58;
+	float angle = g_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
 	Vector direction = *p_pos;
 	direction.Normalise();

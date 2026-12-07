@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x532bc0
-static const float c_boulderPi = 3.1415927f;
-#define LR2_UNIT_PI c_boulderPi
-
 #include "speedconv.h"
 #include "boulderspitter.h"
 #include "flare.h" // g_unk0x55449c
@@ -91,7 +86,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 			}
 
 			r = GetRandomWrapper();
-			float angle = c_boulderPi + c_boulderPi;
+			float angle = g_pi + g_pi;
 			if (r->m_unk0x48 == 0) {
 				angle = 0.0f;
 			}

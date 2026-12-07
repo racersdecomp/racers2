@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533a9c
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "shockwave.h"
@@ -516,8 +511,8 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 			return;
 		}
 
-		float a = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
-		float b = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
+		float a = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
+		float b = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
 		v.m_x = ShockSin(a) * ShockSin(b) * speed;
 		v.m_y = -ShockCos(b) * speed;

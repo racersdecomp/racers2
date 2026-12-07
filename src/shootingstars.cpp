@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x533074
-static const float c_starPi = 3.1415927f;
-#define LR2_UNIT_PI c_starPi
-
 #include "speedconv.h"
 #include "shootingstars.h"
 
@@ -244,7 +239,7 @@ int cShootingStars::UpdateObject(float p_time)
 		freeStar->m_time = 0.0f;
 		freeStar->m_speed = FUN_inline_RandRange(base * 0.75f, base);
 		cRandom* rnd = GetRandomWrapper();
-		float twoPi = c_starPi + c_starPi;
+		float twoPi = g_pi + g_pi;
 		float angle = rnd->m_float1.rand() * twoPi;
 		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;

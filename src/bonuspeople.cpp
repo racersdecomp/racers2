@@ -1,7 +1,3 @@
-// This unit's pi (0x53473c); the maths.h copy is this one (rule D3).
-// GLOBAL: LEGORACERS2 0x53473c
-static const float k_pi = 3.1415927f;
-#define LR2_UNIT_PI k_pi
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonuspeople.h"
@@ -375,7 +371,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 
 	GetMapDotPosition(pos, m_unk0xe0->VTable0x54());
 	rot.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - k_pi * 0.5f));
+	m_unk0x110->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - g_pi * 0.5f));
 	m_unk0x110->SetPosition(pos);
 	m_unk0x110->SetVisibility(1);
 

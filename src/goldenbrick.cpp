@@ -1,8 +1,3 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// GLOBAL: LEGORACERS2 0x530ea8
-static const float c_pi = 3.1415927f;
-#define LR2_UNIT_PI c_pi
-
 #include "speedconv.h"
 #include "racestart.h"
 #include "maths.h"
@@ -106,11 +101,11 @@ void cGoldenBrick::InitialiseObject()
 			m_counter = 0;
 			{
 				Vector axis(0.0f, 1.0f, 0.0f);
-				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / m_NumShards));
+				CalculateRotationQuat(m_spin, axis, (g_pi + g_pi) * (1.0f / m_NumShards));
 			}
 			{
 				Vector axis(0.0f, -1.0f, 0.0f);
-				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
 				Vector axis(1.0f, 0.0f, 0.0f);
@@ -181,8 +176,8 @@ int cGoldenBrick::UpdateObject(float p_time)
 		}
 
 		m_angle = g_unk0x56cbf0 * p_time + m_angle;
-		if (m_angle > c_pi * 2.0f) {
-			m_angle -= c_pi * 2.0f;
+		if (m_angle > g_pi * 2.0f) {
+			m_angle -= g_pi * 2.0f;
 		}
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
@@ -202,9 +197,9 @@ int cGoldenBrick::UpdateObject(float p_time)
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = GetRandomWrapper();
-				float twoPi = c_pi * 2.0f;
+				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(c_pi * 2.0f);
+				float theta = GetRandomWrapper()->GetNonCriticalRandFloat().GetScaledRand(g_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				Vector offset;
