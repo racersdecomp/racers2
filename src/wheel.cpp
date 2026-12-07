@@ -162,7 +162,6 @@ int cWheel::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4ccc40
 int cWheel::VTable0x20()
 {
-	int fxpad0 = 0; int fxpad1 = 0; int fxpad2 = 0;
 	if (!m_parent) {
 		return FUN_inline_Body().StandardUpdatePhysics();
 	}
