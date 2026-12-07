@@ -210,10 +210,10 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
 
-		int g;
+		int i; // one counter for the group loop and the point loops below (frev1: slotpredict MERGE i = g)
 		int m;
-		for (g = 0; g < model->m_numGroups; g++) {
-			sModelGroup* group = &model->m_groups[g];
+		for (i = 0; i < model->m_numGroups; i++) {
+			sModelGroup* group = &model->m_groups[i];
 			for (m = 0; m < group->m_numMeshes; m++) {
 				cRenderGroup* mesh = &group->m_meshes[m];
 				*(unsigned char*) &mesh->m_flags.m_word |= 0x20;
@@ -222,7 +222,6 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 			sWaterFallPoint* points = m_points;
-			int i;
 			for (i = 0; i < count; i++) {
 				float y = vertices->VTable0x54(i)[1];
 				if (y < m_minY) {
@@ -347,7 +346,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = (float) sqrt(ext.GetLengthSquared());
+			m_radius = LEN(ext.m_x, ext.m_z, ext.m_y); // match-only DOUBLE-PAREN: likely LEN (mathmacros.h; the original sums x, z, y)
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}

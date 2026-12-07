@@ -295,7 +295,7 @@ int cFireWork::Update()
 		// fall through
 	case 5: {
 		sFireWorkNode** scan = m_particles;
-		int i = 0;
+		i = 0;
 		while (i < 0x100 && (*scan)->m_state == 0) {
 			i++;
 			scan++;

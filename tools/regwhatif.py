@@ -100,6 +100,7 @@ ADDP = 0x107257e9            # rpl1: FUN_107257e9(range ecx, register object edx
 REG = rp.REG
 TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
 PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
+EVENTS_MAX = [3]     # gcol2: mismatching picks given a source-event report (--events N)
 NUM = {v: k for k, v in REG.items()}
 TABLE = [1, 2, 3, 7, 8, 4, 6]   # PTR_DAT_107a0a0c[0]: eax ecx edx esi edi ebx ebp
 SET_CHUNKS = 16     # gcol1: bit-set chunks dumped per neighbour set (was 5: 0x4dac90 rounds 3/5/7/8 'truncated')
@@ -464,6 +465,10 @@ def build_rounds(log):
                 continue
             n = Node(info)
             n.popi = len(seg['order'])
+            # gcol2: registers lost before this round, also for a range popped WITHOUT its own pick (re-queued /
+            # not coloured): its set at a neighbour's later pick is the insertion set minus these (0x4ce7a0 r12)
+            n.xlost = set() if os.environ.get('RW_NOLOST') else \
+                lost.get(info['id'], set()) - lseg.get(info['id'], set())
             seg['nodes'][key] = n           # a later pop of the same record in the same round replaces it
             seg['order'].append(key)
         elif e[0] == 'pick' and key in seg['nodes']:
@@ -480,6 +485,16 @@ def build_rounds(log):
             seg['nodes'][key].rescued = True
         elif e[0] == 'com' and key in seg['nodes']:
             seg['nodes'][key].reg = e[2]
+    # gcol2: a range popped twice in one round (the first pop re-queued it without a pick, FUN_10732216 sent it
+    # back) is ONE pick in c2. Keep only its last pop: replaying both applied its copy-partner +1 twice and its
+    # fixed preferences twice (0x4d4a50 r4 k3#2f3, 0x4d3590 r13 const 1, 0x41dec0 r19). [M: selftest]
+    if not os.environ.get('RW_DUPPOP'):
+        for s in segs:
+            s['order_raw'] = list(s['order'])        # first pops: the list-order check uses these
+            last = {k: i for i, k in enumerate(s['order'])}
+            s['order'] = [k for i, k in enumerate(s['order']) if last[k] == i]
+            for i, k in enumerate(s['order']):
+                s['nodes'][k].popi = i
     # priorities of the round: list priority of ranges inserted in it, else the block-term sum, else the latest ins
     for s in segs:
         rnd = log['rounds'][s['r']]
@@ -548,7 +563,7 @@ def base_avail(seg, nb):
     for k in order:
         n = seg['nodes'][k]
         if not n.pick:
-            out[k] = set(n.avail)
+            out[k] = set(n.avail) - getattr(n, 'xlost', set())     # gcol2: was the insertion set
             continue
         av = set(n.pick[0])
         for j in order[:n.popi]:
@@ -590,8 +605,9 @@ def sort_key(n, pri=None):
     return (-(n.pri if pri is None else pri), -n.tie, -n.seq)
 
 
-def replay(seg, nb, av0, order, pri=None, collect=False):
-    """re-colour the round in `order`; -> (assign key->reg or None, scores key->list)"""
+def replay(seg, nb, av0, order, pri=None, collect=False, snap=None):
+    """re-colour the round in `order`; -> (assign key->reg or None, scores key->list). gcol2: snap (dict) receives,
+    per picked key, the state the pick saw (neighbour sets, colours so far, preference counters, own set)."""
     nodes = allnodes(seg)
     assign = {}
     scores = {}
@@ -668,6 +684,9 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         for r in TABLE:
             if r in eff and (best is None or sc[r] < sc[best]):
                 best = r
+        if snap is not None:
+            snap[k] = dict(av={j: set(v) for j, v in av.items()}, assign=dict(assign),
+                           pref={j: Counter(c) for j, c in pref.items()}, eff=set(eff))
         scores[k] = sc
         commit(k, best)
     return assign, scores
@@ -729,7 +748,7 @@ def check_round(seg):
     # order is checked over the ranges (re)inserted in this round; a range popped again without a new insertion
     # carries the priority of an earlier round (stale in the log) and is not compared
     cur = []
-    for k in obs:              # first pop of each range (a range that failed is popped again after the others)
+    for k in seg.get('order_raw', obs):   # first pop of each range (a failed range is popped again after the others)
         if nodes[k].round == seg['r'] and k not in cur:
             cur.append(k)
     order_ok = sorted(cur, key=lambda k: sort_key(nodes[k])) == cur
@@ -1370,6 +1389,115 @@ def mc_forms(hits, ours, orig, P):
     return False
 
 
+def _span(rnd, key, base, srcl):
+    """-> (first line, last line, short text of the first) of a range's counted references in this round."""
+    ls = sorted({base + x['line'] - 1 for x in rnd['refs'].get(key, [])})
+    if not ls:
+        return None, None, ''
+    t = srcl[ls[0] - 1].strip()[:50] if 0 < ls[0] <= len(srcl) else ''
+    return ls[0], ls[-1], t
+
+
+def source_events(s, k, Q, nb, av0, rnd, base, srcl, P):
+    """gcol2 (regpredict global report): why the replayed pick of range k gives its register R and not the
+    original's Q, as score terms, each with the range / source lines behind it and the source event that removes it.
+    Pick rule (FUN_10732f7c [R+M]): score[r] = sum over uncoloured neighbours j with benefit > 0 of (j's preference
+    count for r if r is still in j's set) + 100*ben(j) if j has r as its ONLY register - own preference count for r;
+    the first lowest score in the order eax ecx edx esi edi ebx ebp among k's available registers wins."""
+    nodes = allnodes(s)
+    snap = {}
+    asg, sc = replay(s, nb, av0, s['order'], snap=snap)
+    if k not in snap:
+        return []
+    st = snap[k]
+    R = asg.get(k)
+    n = nodes[k]
+    ev = []
+    f0, f1, ft = _span(rnd, k, base, srcl)
+    P('EVENTS %s (pri %d, lines %s..%s `%s`): ours %s, original %s' % (n.desc, n.pri, f0, f1, ft, REG.get(R),
+                                                                     REG.get(Q)))
+    if Q not in st['eff']:
+        took = [j for j in s['order'][:n.popi] if asg.get(j) == Q and j in nb[k]]
+        if took:
+            for j in took:
+                m = nodes[j]
+                g0, g1, gt = _span(rnd, j, base, srcl)
+                need = m.pri - n.pri + (0 if n.tie > m.tie else 1)
+                P('  AVAIL %s taken earlier by %s (pri %d vs %d, lines %s..%s `%s`)' % (REG[Q], m.desc, m.pri, n.pri,
+                                                                                    g0, g1, gt))
+                P('    event ORDER: %s pops first: +%d priority for %s or -%d for %s (refs in deeper blocks / one more'
+                  ' use; NEEDED lists the exact one)' % (n.desc, need, n.desc, need, m.desc))
+                P('    event LIVE-RANGE: %s and %s stop interfering: end one before the other starts (statement order: '
+                  'last use of %s at L%s vs first ref of %s at L%s; a narrower scope / a later first assignment)' % (
+                      m.desc, n.desc, m.desc, g1, n.desc, f0))
+                if m.desc.startswith('const'):
+                    P('    event CONST: %s is a constant range: spell the literal so it is not one shared range '
+                      '(a different value / a cast / a named local) or so it dies before %s' % (m.desc, n.desc))
+                ev.append(('AVAIL', j))
+        elif Q not in av0.get(k, set()):
+            P('  AVAIL %s not in %s\'s set at round start {%s} (lost in an earlier round, byte pressure or '
+              'insertion): the cause is outside this round - run --round on the earlier one' % (
+                  REG[Q], n.desc, ' '.join(REG.get(r, str(r)) for r in sorted(av0.get(k, ())))))
+            ev.append(('AVAIL0', None))
+        else:
+            P('  AVAIL %s removed by byte pressure (BP-1): %s is live across a byte store; shorten it past the '
+              'byte store or give the byte value an own local' % (REG[Q], n.desc))
+            ev.append(('BP1', None))
+        return ev
+    # both available: score terms
+    terms = {R: [], Q: []}
+    for j in sorted(nb[k], key=lambda x: str(x)):
+        if st['assign'].get(j) is not None:
+            continue
+        m = nodes[j]
+        if m.ben <= 0:
+            continue
+        for r in (R, Q):
+            c = st['pref'][j].get(r, 0)
+            if c and r in st['av'][j]:
+                terms[r].append((c, 'NBPREF', j))
+            if len(st['av'][j]) == 1 and r in st['av'][j]:
+                terms[r].append((100 * m.ben, 'SINGLE', j))
+    for r in (R, Q):
+        c = st['pref'][k].get(r, 0)
+        if c:
+            terms[r].append((-c, 'OWNPREF', k))
+    sR = sum(t[0] for t in terms[R])
+    sQ = sum(t[0] for t in terms[Q])
+    gap = sQ - sR + (0 if TABLE.index(Q) < TABLE.index(R) else 1)    # Q needs score < R's (or equal if earlier)
+    P('  SCORE %s=%d %s=%d (table order %s first): %s needs %d less (or %s %d more)' % (
+        REG[R], sR, REG[Q], sQ, REG[R] if TABLE.index(R) < TABLE.index(Q) else REG[Q], REG[Q], gap, REG[R], gap))
+    partners = defaultdict(list)                 # picked range -> partner that got +1 (copy partners, ADDP)
+    for a, b, _r in s.get('edges', []):
+        partners[b].append(a)
+    for r in (R, Q):
+        for c, kind, j in terms[r]:
+            m = nodes[j]
+            g0, g1, gt = _span(rnd, j, base, srcl)
+            if kind == 'OWNPREF':
+                who = [nodes[p].desc for p in partners.get(k, []) if p in nodes and asg.get(p) == r]
+                P('  %+5d %s own preference for %s%s: a copy `%s = x` / `x = %s` with x in %s. event: write the copy '
+                  'away (assign the value directly / name it once) or copy from a value that is in %s' % (
+                      c, REG[r], n.desc, (' (partner %s)' % ', '.join(who)) if who else '', n.desc, n.desc, REG[r],
+                      REG[Q] if r == R else REG[R]))
+            elif kind == 'NBPREF':
+                P('  %+5d %s neighbour %s (lines %s..%s `%s`) prefers %s (copy partner). event: %s not live across '
+                  '%s (statement order / scope), or its copy partner in another register' % (
+                      c, REG[r], m.desc, g0, g1, gt, REG[r], m.desc, n.desc))
+            else:
+                P('  %+5d %s neighbour %s (ben %d, lines %s..%s `%s`) has ONLY %s left. event: %s keeps a second '
+                  'register (one fewer interfering range: shorten a range around it) or stops interfering with %s, '
+                  'or its benefit drops to <= 0 (fewer uses: spell a member/element at its uses)' % (
+                      c, REG[r], m.desc, m.ben, g0, g1, gt, REG[r], m.desc, n.desc))
+            ev.append((kind, j, r, c))
+    if not terms[R] and not terms[Q]:
+        P('  (no terms: pure table order %s before %s) event: one +1 preference for %s on %s (a copy from a value '
+          'coloured %s: a local an author would name and assign from it), or a neighbour of %s preferring %s' % (
+              REG[R], REG[Q], REG[Q], n.desc, REG[Q], n.desc, REG[R]))
+        ev.append(('TABLE', None))
+    return ev
+
+
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     """-> dict with everything; prints the report unless quiet."""
     unit = tp.resolve_unit(unit)[0]
@@ -1504,6 +1632,13 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     P('# TARGET (round %d): ' % (s['r'] + 1) + '; '.join('%s %s -> %s' % (nodes[k].desc, REG.get(nodes[k].reg),
                                                                           REG[tgt[k]]) for k in wrong))
     nb, av0 = c['nb'], c['av0']
+    # gcol2: source events per mismatching pick, in pop order (the first one is the cause; later ones may cascade)
+    res['events'] = {}
+    for k in sorted(wrong, key=lambda x: nodes[x].popi)[:EVENTS_MAX[0]]:
+        try:
+            res['events'][nodes[k].desc] = source_events(s, k, tgt[k], nb, av0, log['rounds'][s['r']], base, srcl, P)
+        except Exception as ex:                  # noqa: BLE001 - advisory report
+            P('EVENTS %s: failed %s' % (nodes[k].desc, ex))
     pri0 = {k: nodes[k].pri for k in s['order']}
     if WHATIF:
         whatif_apply(s, nb, av0, WHATIF, P)
@@ -2033,7 +2168,9 @@ def main():
     ap.add_argument('--no-mincause', action='store_true', help='mcn1: skip the minimal non-priority what-if search')
     ap.add_argument('--round', type=int, help='rap2: analyse this colouring round (1-based) instead of the first bad one')
     ap.add_argument('--selftest', nargs='+', metavar='UNIT', help='gcol1: model == compiler on every function')
+    ap.add_argument('--events', type=int, default=3, help='gcol2: source-event report for the first N mismatching picks')
     a = ap.parse_args()
+    EVENTS_MAX[0] = a.events
     if a.selftest:
         selftest(a.selftest, a.v)
         return
