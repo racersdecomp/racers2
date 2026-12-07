@@ -1,5 +1,9 @@
 """g10solve.py (fr3) - search symbol-number edits that give chosen ranges of a function chosen range ids (rule G10).
 
+WHOLE TREE (gten1): `g10solve.py --system [--plan "h=+d,..."] [--diff [BASE]] [--score]` - tools/g10system.py: the
+tie-sensitive functions as one constraint system over header symbol counts (unit -> allowed residues mod 64; which
+functions a header change flips and the unit-local repair). Run --plan BEFORE submitting any header change.
+
 WHY. c2 decides exact colouring ties by range id (equal priority, equal +0x40 key -> the range inserted later =
 the higher id pops first; xr21). Ranges made after the constant free walk take their ids from the LIFO free list,
 whose order is the walk order of the freed constants: sort(bucket ascending, id descending), bucket = key % 64,
@@ -289,6 +293,9 @@ def emit(model, sols, text, addr, path):
 
 
 def main():
+    if '--system' in sys.argv[1:]:      # the whole-tree header system (gten1): tools/g10system.py
+        import g10system
+        return g10system.main(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit')
     ap.add_argument('addr')
