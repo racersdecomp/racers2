@@ -866,6 +866,11 @@ static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
 	return r;
 }
 
+// Dot product as a macro: the PS2 link map has no Vector dot inline in any translation unit (only GetLength /
+// GetLengthSquared), so the original spelled dot products out or through a macro. The macro's outer layer is the
+// fp-pseudo the original's scheduling window shows here (psv1/psv2 DOUBLE-PAREN lead; 0x48d8d0 -> 100).
+#define VDOT(a, b) (((a).m_x * (b).m_x) + ((a).m_y * (b).m_y) + ((a).m_z * (b).m_z))
+
 // FUNCTION: LEGORACERS2 0x48d8d0
 void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel)
 {
@@ -873,7 +878,7 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	Vector side;
 	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();
-	float facing = (side.FUN_inline_Dot(*p_dir)); // match-only DOUBLE-PAREN: likely DOT(a, b)
+	float facing = VDOT(*p_dir, side); // PS2 operand order
 	m_unk0x194 = *p_dir;
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.Normalise();
