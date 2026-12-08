@@ -57,7 +57,8 @@ public:
 		return 2.0f * r - p_scale;
 	}
 
-	// A value in [p_add, p_mul + p_add) (unk4337b0).
+	// A value in [p_add, p_mul + p_add). No caller since fpu3: unk4337b0 writes the expression out, because a named
+	// const passed as the by-value p_mul becomes a stack variable (`fmul [slot]`) where the original has `fmul [g]`.
 	float FUN_inline_ScaledOffset(float p_mul, float p_add) { return (FUN_inline_Next() - 1.0f) * p_mul + p_add; }
 
 	unsigned int m_mul;  // 0x00
@@ -216,7 +217,8 @@ inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = g
 	return (v + v) - p_scale;
 }
 
-// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx).
+// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx, worldsnow, fxclients). A computed
+// scale (`g_pi + g_pi`) is the by-value parameter: evaluated after the wrapper call, kept on the FPU and popped (fpu3).
 inline float FUN_inline_NonCriticalScaled(float p_max, cRandom* p_random = gRandom())
 {
 	return p_random->GetNonCriticalRandFloat() * p_max;

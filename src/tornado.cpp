@@ -20,7 +20,7 @@
 #include "objflags.h"
 
 // GLOBAL: LEGORACERS2 0x533830
-const float g_unk0x533830 = 30.0f;
+extern const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
 const float cWeaponNemesis::m_GrowTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533838
