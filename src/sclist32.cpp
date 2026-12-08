@@ -10,67 +10,6 @@
 #include "collisionworld.h"
 #include "memmanager.h"
 
-// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).
-// GLOBAL: LEGORACERS2 0x53753c
-const int g_collisionTable[6][6] = {
-	{0, 0, 1, 0, 1, 0},
-	{0, 0, 0, 1, 0, 1},
-	{1, 0, 0, 1, 0, 1},
-	{0, 1, 1, 0, 0, 1},
-	{1, 0, 0, 0, 0, 1},
-	{0, 1, 1, 1, 1, 1},
-};
-
-inline int FUN_inline_CanCollide(int a, int b)
-{
-	if (a == b) {
-		return 0;
-	}
-
-	if (a < -4) {
-		a = -4;
-	}
-	else if (a > 1) {
-		a = 1;
-	}
-
-	if (b < -4) {
-		b = -4;
-	}
-	else if (b > 1) {
-		b = 1;
-	}
-
-	return g_collisionTable[a + 4][b + 4];
-}
-
-// PS2: scPartitionerInfo::CanCollide(scPartitionerInfo*) const (scPartitionerMobile.cpp). The type test reads the
-// two members directly; the clamps work on copies (rrs1: compare-on-params costs one extra rr scratch step).
-inline int FUN_inline_CanCollideInfo(const scPartitionerInfo* p_this, const scPartitionerInfo* p_other)
-{
-	if (p_this->m_type == p_other->m_type) {
-		return 0;
-	}
-
-	int a = p_this->m_type;
-	int b = p_other->m_type;
-	if (a < -4) {
-		a = -4;
-	}
-	else if (a > 1) {
-		a = 1;
-	}
-
-	if (b < -4) {
-		b = -4;
-	}
-	else if (b > 1) {
-		b = 1;
-	}
-
-	return g_collisionTable[a + 4][b + 4];
-}
-
 #define ENTRY(p_node) ((scPartitionerInfo*) (p_node)->m_data)
 inline void FUN_inline_XorSwap(int& p_a, int& p_b)
 {
@@ -184,8 +123,7 @@ int scList32::Add(int p_a, int p_b)
 int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 {
 	scPartitionerInfo* entryB = GetEntry(p_indexB);
-	int typeA = GetEntry(p_indexA)->m_type;
-	return FUN_inline_CanCollide(typeA, entryB->m_type);
+	return GetEntry(p_indexA)->CanCollide(entryB);
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
@@ -258,7 +196,7 @@ float scXSpanList::GetMin(scNodePtr* p_node)
 // FUNCTION: LEGORACERS2 0x507c20
 int cAxisList::FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b)
 {
-	return FUN_inline_CanCollideInfo(ENTRY(p_a), ENTRY(p_b));
+	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
 }
 
 // FUNCTION: LEGORACERS2 0x507c90

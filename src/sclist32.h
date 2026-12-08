@@ -34,6 +34,41 @@ struct scPartitionerInfo {
 	void FUN_004fb740(int* p_flag);
 	void FUN_004fb7a0();
 
+	// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).
+	int CanCollide(scPartitionerInfo* p_other) const
+	{
+		static const int CollideTable[6][6] = {
+			{0, 0, 1, 0, 1, 0},
+			{0, 0, 0, 1, 0, 1},
+			{1, 0, 0, 1, 0, 1},
+			{0, 1, 1, 0, 0, 1},
+			{1, 0, 0, 0, 0, 1},
+			{0, 1, 1, 1, 1, 1},
+		};
+
+		if (m_type == p_other->m_type) {
+			return 0;
+		}
+
+		int a = m_type;
+		int b = p_other->m_type;
+		if (a < -4) {
+			a = -4;
+		}
+		else if (a > 1) {
+			a = 1;
+		}
+
+		if (b < -4) {
+			b = -4;
+		}
+		else if (b > 1) {
+			b = 1;
+		}
+
+		return CollideTable[a + 4][b + 4];
+	}
+
 	cCollisionObject* m_body;   // 0x00
 	int m_type;             // 0x04 -4..1 index the pair table; -1, -2 and -3 are not put in the grid
 	int m_index;            // 0x08 index in the owning list's pool

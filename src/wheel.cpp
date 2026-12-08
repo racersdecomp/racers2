@@ -418,9 +418,3 @@ cRegisterWheel g_wheelFactory = cRegisterWheel("cWheel");
 
 // GLOBAL: LEGORACERS2 0x54aa94
 cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
-
-// GLOBAL: LEGORACERS2 0x5368d8
-extern const float g_unk0x5368d8 = 0.03f;
-
-// GLOBAL: LEGORACERS2 0x5368dc
-extern const float g_unk0x5368dc = 0.3f;

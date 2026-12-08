@@ -6,6 +6,12 @@
 // Compilation unit 0x4cd7a0 - 0x4cdd50: cPassiveForceObject. 0x4cd7a0 (jmp thunk) / 0x4cd7b0: the
 // compiler-generated maths.h 2 pi initialiser (not annotated).
 
+// GLOBAL: LEGORACERS2 0x5368d8
+const float cPassiveForceObject::m_MaxContactDepth = 0.03f;
+
+// GLOBAL: LEGORACERS2 0x5368dc
+const float cPassiveForceObject::m_MaxContactNormalSpeed = 0.3f;
+
 // FUNCTION: LEGORACERS2 0x4cd7c0
 cPassiveForceObject::cPassiveForceObject() : m_unk0x5c(0, 0, 0)
 {
