@@ -2,14 +2,6 @@
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"
 
-// cHudView is a cCarDisplay (carbrickdisplay.h).
-inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
-inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
-inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a)
-{
-	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a);
-}
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x56b9b8), from maths.h. Not annotated. The thunks at 0x42b3c0 - 0x42b660 and the
@@ -59,7 +51,7 @@ cCarSelect::cCarSelect()
 void cCarSelect::Initialise(cFont* p_font)
 {
 	m_font = p_font;
-	cHudView* view = new cHudView;
+	cCarDisplay* view = new cCarDisplay;
 	m_view = view;
 	view->Initialise();
 }
@@ -96,7 +88,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 		SetUpLights();
 	}
 
-	m_view->m_unk0x04 = (int) g_unk0x554470->m_unk0x74;
+	m_view->m_unk0x04 = (char*) g_unk0x554470->m_unk0x74;
 	SetUpViewPort(&m_pos, &m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
@@ -110,7 +102,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 }
 
 // FUNCTION: LEGORACERS2 0x42b900
-void cCarSelect::AddCar(sHudModel* p_model)
+void cCarSelect::AddCar(sCarBrickData* p_model)
 {
 	m_models[m_count] = p_model;
 	m_count = m_count + 1;
@@ -123,7 +115,7 @@ void cCarSelect::SetCurrCar(int p_index)
 	Quaternion rot;
 	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
+	m_view->SetNewCar(m_models[m_current], (Vector*) &CarSelectPos, &rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -155,13 +147,13 @@ int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
 					}
 				}
 				cur = m_current;
-			} while (m_models[cur]->m_unk0x00 == 0 && cur != start);
+			} while (m_models[cur]->m_count == 0 && cur != start);
 
 			if (m_current != start) {
 				Quaternion rot;
 				(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
-				m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
+				m_view->SetNewCar(m_models[m_current], (Vector*) &CarSelectPos, &rot, 1);
 				*p_out = 3;
 			}
 		}
@@ -241,7 +233,7 @@ void cCarSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cCarSelect::GetCCData(sHudModel** p_out)
+int cCarSelect::GetCCData(sCarBrickData** p_out)
 {
 	*p_out = m_models[m_current];
 	return m_current;

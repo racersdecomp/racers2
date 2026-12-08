@@ -20,13 +20,7 @@
 #include <math.h>
 #include <string.h>
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "carbrickdisplay.h"
-
-inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
-inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
-inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -625,7 +619,7 @@ void cScrollingMenu::Destroy()
 	m_icons.Destroy();
 	ShutDownArrows();
 
-	cMenuEffect** effect = &m_unk0x1e60[7];
+	cCarDisplay** effect = &m_unk0x1e60[7];
 
 	for (i = 8; i != 0; i--, effect--) {
 		if (*effect) {
@@ -1296,11 +1290,11 @@ void cScrollingMenu::InitIconObjects()
 void cScrollingMenu::InitIconCarDisplays()
 {
 	if (m_hasUnk0x1e60) {
-		cMenuEffect** effect = m_unk0x1e60;
+		cCarDisplay** effect = m_unk0x1e60;
 		int i;
 
 		for (i = 8; i != 0; i--) {
-			*effect = new cMenuEffect;
+			*effect = new cCarDisplay;
 			(*effect)->Initialise();
 			effect++;
 		}
@@ -1444,7 +1438,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				}
 			}
 			else if (p_item->m_unk0x34 == 2) {
-				cMenuEffect* effect = m_unk0x1e60[m_numUnk0x1e60];
+				cCarDisplay* effect = m_unk0x1e60[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
 				Vector pos = g_unk0x570cc8;
@@ -1472,7 +1466,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
+				effect->SetNewCar((sCarBrickData*) p_item->m_unk0x30, &pos, &quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {

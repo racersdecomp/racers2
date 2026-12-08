@@ -7,7 +7,7 @@
 #include "aiinput.h"
 #include "aisupervisor.h"
 #include "controller.h"
-#include "hudwidget.h" // cSecondaryManager, cHudView
+#include "hudwidget.h" // cSecondaryManager, cCarDisplay
 #include "gamemanager.h"
 #include "gamenet.h"
 #include "hud.h"

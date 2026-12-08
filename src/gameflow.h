@@ -2,6 +2,7 @@
 #define GAMEFLOW_H
 
 #include "camera.h"
+#include "carbrickdisplay.h"
 #include "file.h"
 #include "gfmenuc.h"
 #include "memmanager.h"
@@ -357,17 +358,7 @@ typedef sRawInput sGfInput44;
 // The input set (0x78; 0x48 bytes) is inputstate.h cSecondaryControls.
 typedef cSecondaryControls cGfInput;
 
-class cGfSub64 {
-public:
-	void HeadOverride(int p_a);
-};
-
-class cGfObj12c : public cObject {
-public:
-	void ChangeMiniFigMode(int p_a);
-	char m_unk0x58[0x0c];
-	cGfSub64* m_unk0x64;
-};
+class cLegoMiniFig; // minifig.h
 
 // Four floats (a colour).
 struct sGfVec4 {
@@ -657,8 +648,8 @@ public:
 	int GetButtonPressed(unsigned int p_mask);
 	int GetCamera3D(cObject** p_out);
 	void ReturnCamera3D(cObject** p_out, int p_id);
-	int GetMiniFig(cObject** p_out);
-	void ReturnMiniFig(cObject** p_out, int p_unused);
+	int GetMiniFig(cLegoMiniFig*& p_out);
+	void ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused);
 	int GetAmbientLight(cObject** p_out);
 	void ReturnAmbientLight(cObject** p_out, int p_unused);
 	int GetDirectionalLight(cObject** p_out);
@@ -717,7 +708,7 @@ public:
 	cCamera* m_unk0x110;              // 0x110
 	cCamera* m_unk0x114[3];         // 0x114
 	int m_unk0x120[3];                // 0x120
-	cGfObj12c* m_unk0x12c;            // 0x12c
+	cLegoMiniFig* m_unk0x12c;         // 0x12c PS2 pMiniFig
 	int m_unk0x130;                   // 0x130
 	cObject* m_unk0x134;              // 0x134
 	int m_unk0x138;                   // 0x138
@@ -744,7 +735,7 @@ public:
 	void* m_unk0x4d4[9];              // 0x4d4
 };
 
-// hudwidget.h's view constructor reads the mode at 0x74 of this object.
-inline cHudView::cHudView() : m_unk0x04((int) g_unk0x554470->m_unk0x74), m_unk0x08(0), m_unk0x0c(0) {}
+// cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_unk0x74), m_count(0), m_unk0x0c(0) {}
 
 #endif // GAMEFLOW_H
