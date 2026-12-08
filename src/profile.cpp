@@ -41,11 +41,6 @@ static inline cTextString* ProfCreateText(sUnk0x4b3470Desc* p_desc)
 	return g_overlayManager.GetTextString((const sOverlayTextDesc*) p_desc, -1);
 }
 
-static inline cOverlay* ProfSprite(cOverlay* p_sprite)
-{
-	return p_sprite;
-}
-
 static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
 {
 	return g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) p_desc);
@@ -188,13 +183,13 @@ cTimeBar::cTimeBar()
 
 	for (i = 0; i < 10; i++) {
 		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetVisibility(0);
+		ProfTimer(m_timers, i).m_bar->SetVisibility(0);
 
 		sVec2 pos(c_profileLeft, y);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetPosition(&pos);
+		ProfTimer(m_timers, i).m_bar->SetPosition(&pos);
 
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetSize(&size);
+		ProfTimer(m_timers, i).m_bar->SetSize(&size);
 
 		labelPos.m_y = y - c_profileRowHeight * 0.5f;
 		*(sVec2*) &textDesc.m_pos = labelPos;
@@ -207,13 +202,13 @@ cTimeBar::cTimeBar()
 
 	for (i = 0; i < 0x14; i++) {
 		m_markers[i] = ProfCreate(&spriteDesc);
-		ProfSprite(m_markers[i])->SetVisibility(1);
+		m_markers[i]->SetVisibility(1);
 
 		sVec2 pos(0.0f, c_profileTop);
-		ProfSprite(m_markers[i])->SetPosition(&pos);
+		m_markers[i]->SetPosition(&pos);
 
 		sVec2 size(0.01f, 0.01f);
-		ProfSprite(m_markers[i])->SetSize(&size);
+		m_markers[i]->SetSize(&size);
 	}
 }
 

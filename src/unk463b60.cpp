@@ -171,11 +171,6 @@ static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 	return g_overlayManager.GetOverlay(p_desc);
 }
 
-static inline cOverlay* CbSprite(cOverlay* p_sprite)
-{
-	return p_sprite;
-}
-
 static inline cUnk0x549dfcB* CbTextures()
 {
 	return (cUnk0x549dfcB*) gpRenderer;
