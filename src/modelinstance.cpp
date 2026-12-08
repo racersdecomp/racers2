@@ -55,6 +55,14 @@ cRenderObject::~cRenderObject()
 {
 }
 
+// Radius accessor of the box (no PS2 symbol; inferred): the original copies the radius from box to box through the
+// FPU, in Initialise and in the SetPosition / SetOrientation expansion. File-local: as a member in model.h it moves
+// the G10 tie of 0x4e2850.
+static inline float BoxRadius(const sModelBounds* p_box)
+{
+	return p_box->m_radius;
+}
+
 static inline void VecMin(Vector* p_this, const Vector& p_other)
 {
 	if (p_this->m_x > p_other.m_x) {
@@ -151,7 +159,7 @@ void cRenderObject::Initialise()
 			FUN_inline_Sub(&bounds->m_centre, &bounds->m_corners[1]);
 			FUN_inline_Scale(&bounds->m_centre, 0.5f);
 			FUN_inline_Add(&bounds->m_centre, &bounds->m_corners[1], &bounds->m_centre);
-			float dx = src->m_radius; bounds->m_radius = dx;
+			bounds->m_radius = BoxRadius(src);
 			CalcCircular(bounds);
 		}
 	}
@@ -266,51 +274,9 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 	FUN_inline_Sub(&p_bounds->m_centre, &p_bounds->m_corners[1]);
 	FUN_inline_Scale(&p_bounds->m_centre, 0.5f);
 	FUN_inline_Add(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
-	p_bounds->m_radius = p_src->m_radius;
+	p_bounds->m_radius = BoxRadius(p_src);
 
-	p_bounds->m_unk0x60 = 1;
-
-	Vector min;
-	Vector max;
-	min.m_x = 2147483648.0f;
-	min.m_y = 2147483648.0f;
-	min.m_z = 2147483648.0f;
-	max.m_x = -2147483648.0f;
-	max.m_y = -2147483648.0f;
-	max.m_z = -2147483648.0f;
-
-	for (int j = 0; j < 8; j++) {
-		if (min.m_x > p_bounds->m_corners[j].m_x) {
-			min.m_x = p_bounds->m_corners[j].m_x;
-		}
-		if (min.m_y > p_bounds->m_corners[j].m_y) {
-			min.m_y = p_bounds->m_corners[j].m_y;
-		}
-		if (min.m_z > p_bounds->m_corners[j].m_z) {
-			min.m_z = p_bounds->m_corners[j].m_z;
-		}
-		if (max.m_x < p_bounds->m_corners[j].m_x) {
-			max.m_x = p_bounds->m_corners[j].m_x;
-		}
-		if (max.m_y < p_bounds->m_corners[j].m_y) {
-			max.m_y = p_bounds->m_corners[j].m_y;
-		}
-		if (max.m_z < p_bounds->m_corners[j].m_z) {
-			max.m_z = p_bounds->m_corners[j].m_z;
-		}
-	}
-
-	float dx = max.m_x - min.m_x;
-	float dz = max.m_z - min.m_z;
-
-	if (dx < dz) {
-		if (dz > 0.0f && dx / dz > 0.5f) {
-			p_bounds->m_unk0x60 = 0;
-		}
-	}
-	else if (dx > 0.0f && dz / dx > 0.5f) {
-		p_bounds->m_unk0x60 = 0;
-	}
+	p_bounds->CalculateCircular();
 }
 
 // FUNCTION: LEGORACERS2 0x4a9d90

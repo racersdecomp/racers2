@@ -182,12 +182,11 @@ static inline void FUN_inline_ClearBit2(unsigned int& p_flags)
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 {
-	ciCollisionSystem* sys = pCollisionSystem;
-	if (!sys) {
+	if (!pCollisionSystem) {
 		return 0;
 	}
 
-	int count = sys->FindCollision(p_out);
+	int count = pCollisionSystem->FindCollision(p_out);
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	if (count > 0) {
@@ -229,16 +228,11 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			if (b->VTable0x00(0)) {
 				Vector vb;
 				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
-				vb.m_x = vb.m_x + b->m_unk0xc0.m_x;
-				vb.m_y = vb.m_y + b->m_unk0xc0.m_y;
-				vb.m_z = vb.m_z + b->m_unk0xc0.m_z;
-				c->m_unk0x30.m_x = c->m_unk0x30.m_x - vb.m_x;
-				c->m_unk0x30.m_y = c->m_unk0x30.m_y - vb.m_y;
-				c->m_unk0x30.m_z = c->m_unk0x30.m_z - vb.m_z;
+				vb += b->m_unk0xc0;
+				c->m_unk0x30 -= vb;
 			}
 
-			float approach = ((c->m_unk0x0c.m_x * c->m_unk0x30.m_x) + (c->m_unk0x0c.m_y * c->m_unk0x30.m_y))
-				+ c->m_unk0x0c.m_z * c->m_unk0x30.m_z;
+			float approach = c->m_unk0x30.Dot(c->m_unk0x0c);
 			if (approach <= g_unk0x5368dc * -0.5f) {
 				c->m_unk0x48 = 1;
 				a->m_unk0x0c &= ~2;
