@@ -116,7 +116,7 @@ public:
 	cCharacterBuilderManager();
 	~cCharacterBuilderManager();
 
-	void Initialise(int p_font);
+	void Initialise(cFont* p_font);
 	int Update(float p_time, class cSecondaryControls* p_input);
 	void Begin(int p_player);
 	void DrawPartOverlays(float p_time);
@@ -136,7 +136,7 @@ public:
 
 	int m_unk0x00;                  // 0x00
 	int m_unk0x04;                  // 0x04
-	int m_unk0x08;                  // 0x08
+	cFont* m_unk0x08;               // 0x08 the font
 	cUnk0x460680 m_unk0x0c;         // 0x0c
 	cScrollingMenu m_unk0x410;      // 0x410
 	cLegoMiniFig* m_unk0x271c;      // 0x271c

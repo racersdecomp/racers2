@@ -25,21 +25,6 @@ inline sCamInfo* FUN_inline_TrackInfo(cAnimPlayer* p_track)
 	return (sCamInfo*) p_track->m_entry;
 }
 
-// Second base of the owner (at +0x58): slots 8 and 9 position and orient it.
-class cUnk0x47c940Host {
-public:
-	virtual void VTable0x00() {}
-	virtual void VTable0x04() {}
-	virtual void VTable0x08() {}
-	virtual void VTable0x0c() {}
-	virtual void VTable0x10() {}
-	virtual void VTable0x14() {}
-	virtual void VTable0x18() {}
-	virtual void VTable0x1c() {}
-	virtual void FUN_SetPos(const Vector* p_pos) {} // 0x20
-	virtual void FUN_SetRot(const Quaternion* p_rot) {} // 0x24
-};
-
 // The thing the camera follows: slot 5 returns its position, slot 7 its rotation.
 class cCamTarget {
 public:
@@ -55,45 +40,15 @@ public:
 
 class cLegoMiniFig; // minifig.h (the skeleton's figure, 0x39c)
 
-struct sCamPlayerInfo {
-	char m_unk0x00[0x3c];
-	int m_unk0x3c; // 0x3c
-};
-
-struct sCamPlayerSub {
-	char m_unk0x00[0x64];
-	struct sCamOwner* m_owner; // 0x64
-};
-
-// A player object (0x447a00 is one of its methods).
-class cCamPlayer {
-public:
-	void SetModeStanding();
-
-	char m_unk0x00[0x120];
-	sCamPlayerInfo* m_info;    // 0x120
-	char m_unk0x124[0x1f4 - 0x124];
-	sCamPlayerSub* m_sub;      // 0x1f4
-};
+// The players (sGameState::m_players) are unk447190.h cLegoNormalRacer.
 
 // Game parameters (pointer at 0x53e3c0): sGameState (terrain.h) has the list of players.
 typedef sGameState sCamParams;
 
 // The character cache 0x47b590 / 0x47b670: cActorFactory (sharedchars.h).
 
-// The owner (the first member of the director).
-struct sCamOwner {
-	void HeadOverride(int p_a);
-
-	char m_unk0x00[0x58];
-	cUnk0x47c940Host m_host;       // 0x58
-	char m_unk0x5c[0x18c - 0x5c];
-	unsigned int m_flags;          // 0x18c
-	char m_unk0x190[0x1e4 - 0x190];
-	cUnk0x4c55f0* m_display;       // 0x1e4
-	char m_unk0x1e8[0x39c - 0x1e8];
-	cLegoMiniFig* m_unk0x39c;      // 0x39c
-};
+// The actor's skeleton is a skeleton.h cSkeleton (a minifig.h cLegoSkeleton; PS2 cScriptActor::SetSkeleton(cSkeleton*)).
+class cSkeleton;
 
 // The camera object created at 0x4d62b0 (0xc0 bytes, type 7, vtable 0x536a54) = cSplineSkeleton.
 class cUnk0x4d62b0 {
@@ -108,7 +63,7 @@ public:
 	virtual void ShutDownObject() {} // 0x1c
 
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
-	void SetSplineAndSkeleton(int p_a, sCamOwner* p_owner)
+	void SetSplineAndSkeleton(int p_a, cSkeleton* p_owner)
 	{
 		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, (cObject*) (void*) p_owner);
 	}
@@ -140,10 +95,10 @@ public:
 	void LinkToMobile(cCamTarget* p_target, const Vector* p_offset);
 	void SetupPodiumActor();
 
-	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
+	void SetSkeleton(cSkeleton* p_owner); // out of line (called by the cutscene)
 	void SetFaceTexturesRequired(); // out of line (called by the event list, eventlist.cpp)
 
-	sCamOwner* m_owner;      // 0x00
+	cSkeleton* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player
 	cLegoMiniFig* m_unk0x08; // 0x08
 	String24 m_nameA;         // 0x0c

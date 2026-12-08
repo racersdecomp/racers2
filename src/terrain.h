@@ -65,10 +65,7 @@ struct sGameState {
 	int m_splitMode;              // 0x1c 1 = horizontal split, 2 = ... (hudpositions.cpp)
 	float m_unk0x20;              // 0x20 (a time scale: bonusai.cpp)
 	int m_unk0x24;                // 0x24
-	union {
-		class cLegoRacer* m_players[8]; // 0x28 PS2 pRacer (aisupervisor.h)
-		class cCamPlayer* m_camPlayers[8]; // 0x28 (camerarig.h view)
-	};
+	class cLegoRacer* m_players[8]; // 0x28 PS2 pRacer (aisupervisor.h)
 	cObject* m_unk0x48;           // 0x48 (a cUnk0x4c4140 to the reverb manager)
 	sGamePlayerSlot m_slots[8]; // 0x4c (gameview.h, 0x344 bytes each)
 

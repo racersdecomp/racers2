@@ -457,7 +457,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		m_unk0x9d0 = 0;
 		SetSpeed(1.0f);
 		cObject* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64;
-		m_actors->SetSkeleton((sCamOwner*) model);
+		m_actors->SetSkeleton((cSkeleton*) model);
 		model->m_flags.FUN_inline_SetFlag(2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;

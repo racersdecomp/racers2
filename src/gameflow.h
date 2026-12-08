@@ -354,17 +354,6 @@ typedef cMessageBox cGfMenuD;
 // 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
 class cCarBuilderManager;
 typedef cCarBuilderManager cGfScreen6c;
-class cGfScreen70 { // 0x70
-public:
-	char m_size[0x27b4]; // allocation size of the real class
-	void Initialise(cFont* p_font);
-	int Update(float p_time, cGfInput* p_input);
-	void End();
-	cGfScreen70(); // 0x463ec0
-	void FUN_00463f20();
-	void Destroy();
-	void Begin(int p_a);
-};
 // The object returned by FUN_004c1d30: creates and releases a handle for the disc check.
 class cGfDisc {
 public:
@@ -499,7 +488,7 @@ public:
 	int m_unk0x64;                    // 0x64
 	int m_unk0x68;                    // 0x68
 	cGfScreen6c* m_unk0x6c;          // 0x6c
-	cGfScreen70* m_unk0x70;          // 0x70
+	class cCharacterBuilderManager* m_unk0x70; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
 	cObject* m_unk0x74;               // 0x74
 	union {
 		cGfInput* m_unk0x78;          // 0x78

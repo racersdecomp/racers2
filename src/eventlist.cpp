@@ -354,7 +354,7 @@ void cEventList::KeywordGlobal()
 			break;
 		case 0x11: {
 			cObject* obj = GetObject(0);
-			m_actors[m_actorCount].SetSkeleton((sCamOwner*) (void*) obj);
+			m_actors[m_actorCount].SetSkeleton((cSkeleton*) (void*) obj);
 			if (!obj) {
 				m_actors[m_actorCount].m_mode = ValueForKey(5);
 			}
