@@ -190,10 +190,6 @@ struct sMiniFigBodyDesc : public sSkeletonDesc {
 	sFileName m_skn;                                                   // 0x170
 };
 
-// Description of the head of a character (SIZE 0xf0).
-struct sMiniFigHeadDesc : public sGeneralMobileDesc {
-};
-
 // One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
 // the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cLegoMiniFig also
 // types as cLegoSkeleton (provisional).
