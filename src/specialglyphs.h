@@ -77,8 +77,6 @@ public:
 	sSpecialString* m_stringStore;  // 0xa0
 };
 
-// The object behind the pointer at 0x53e3bc: sGameSettings (gamesettings.h).
-typedef sGameSettings sUnk0x53e3bcNames;
 class cLocalisationStringsManager;
 
 #endif // SPECIALGLYPHS_H

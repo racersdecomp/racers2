@@ -172,10 +172,6 @@ public:
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).
 
-typedef cRaceManager cNetScreenB; // (startlights.h)
-
-typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
-
 // 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
