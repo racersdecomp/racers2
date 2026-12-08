@@ -925,8 +925,8 @@ void cDisplay::VTable0x034()
 
 inline float FUN_inline_Cot(float p_angle)
 {
-	float c = cos(p_angle);
-	float s = sin(p_angle);
+	float c = cosf(p_angle);
+	float s = sinf(p_angle);
 	return c / s;
 }
 

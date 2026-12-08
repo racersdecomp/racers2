@@ -333,7 +333,7 @@ inline void FUN_inline_AimAtTarget(cCinematicOperator* p_op, const Vector& p_fro
 	float dy = v.m_y - p_from.m_y;
 	float dz = v.m_z - p_from.m_z;
 	v.m_z = dz;
-	p_op->SetZoom(sqrt(dx * dx + dy * dy + dz * dz));
+	p_op->SetZoom(sqrtf(dx * dx + dy * dy + dz * dz));
 }
 
 // FUNCTION: LEGORACERS2 0x45ce20

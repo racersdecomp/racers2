@@ -202,7 +202,7 @@ struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 			}
 		}
 
-		m_radius = sqrt(maxSq);
+		m_radius = sqrtf(maxSq);
 	}
 };
 
