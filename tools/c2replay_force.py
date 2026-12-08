@@ -16,6 +16,8 @@ Decision file: one decision a line, `SITE K VALUE` (# comments):
                 cursor (0x1079d710) is set to entry I of the table at 0x107adff4; `cursor 1 I` = the cursor at entry
 K counts from 1 inside the function. R = eax ecx edx ebx ebp esi edi (c2 numbers 1 2 3 4 6 7 8).
 `--trace` with --decisions prints which LATER picks of the function changed after the forced one.
+A forced run that does not finish in C2FORCE_TIMEOUT seconds (default 120; a normal run takes a few seconds) counts
+as a c2 failure: some forced `cursor` values make c2 loop forever (about 1 run in 80, reg4 2026-12-08).
 `null` as the only line = the control: the debugger with the breakpoints and no write (object must be identical).
 
 A forced decision is NOT checked by c2: `pick` and `assign` skip the allocator's own conflict test, so the code can
@@ -143,7 +145,7 @@ def force(C, d, name, decisions, tag='force', keep=False, st=None, trace=False):
                 f.write('%x %s\n' % (addr, ' '.join(ws)))
             else:
                 f.write('%x %d %s\n' % (addr, last, ' '.join(ws)))  # the breakpoint is dropped after its last write
-    rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag=tag, timeout=900)
+    rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag=tag, timeout=int(os.environ.get('C2FORCE_TIMEOUT', '120')))
     ev, wr = parse_log(log) if os.path.exists(log) else ([], [])
     if trace:
         wr = (wr, ev)
