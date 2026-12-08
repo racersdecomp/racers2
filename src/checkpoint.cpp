@@ -349,7 +349,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				}
 
 				racer->NearestCPIndex = best;
-				racer->m_distance = (float) sqrt(bestDist);
+				racer->m_distance = sqrtf(bestDist);
 				Vector& dir = racer->m_direction;
 				dir = m_checkPoints[best - 1]->m_gate.m_centre;
 				Vector* pos = racer->m_racer->GetPos();
@@ -583,7 +583,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 						to.m_y -= from.m_y;
 						to.m_z -= from.m_z;
 						to.Normalise();
-						vizAddCylinder(&from, &to, 0.2f, (float) sqrt(distSq));
+						vizAddCylinder(&from, &to, 0.2f, sqrtf(distSq));
 					}
 				}
 			}

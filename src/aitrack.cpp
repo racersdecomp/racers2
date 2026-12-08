@@ -1168,7 +1168,7 @@ void cAIObject::PerceiveEnvironment()
 			float distSq = offset.GetLengthSquared();
 			if (distSq <= m_radiusSq) {
 				entry->m_body = body;
-				entry->m_dist = (float) sqrt(distSq);
+				entry->m_dist = sqrtf(distSq);
 				m_nearCount++;
 				entry++;
 				if (m_nearCount >= 0x20) {
@@ -1202,7 +1202,7 @@ void cAIObject::PerceiveEnvironment()
 			}
 			else {
 				float dot = (offset.m_y * forward.m_y + offset.m_z * forward.m_z) + offset.m_x * forward.m_x;
-				float length = (float) sqrt(offset.GetLengthSquared());
+				float length = sqrtf(offset.GetLengthSquared());
 				dot = dot / length;
 				if (dot > 1.0f) {
 					dot = 1.0f;
@@ -1251,7 +1251,7 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 		return 0.0f / radius;
 	}
 
-	return (float) sqrt(lateralSq) / radius;
+	return sqrtf(lateralSq) / radius;
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0

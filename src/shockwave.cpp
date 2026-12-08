@@ -472,18 +472,6 @@ static inline cRandom* ShockRandom()
 	return GetRandomWrapper();
 }
 
-// Float sine / cosine (the original's products are float products of these, and each call is an inline site).
-
-static inline float ShockSin(float p_x)
-{
-	return (float) sin(p_x);
-}
-
-static inline float ShockCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
 static inline void ShockScale(Vector& p_v, const float& p_s)
 {
@@ -513,9 +501,9 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		float a = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float b = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
-		v.m_x = ShockSin(a) * ShockSin(b) * speed;
-		v.m_y = -ShockCos(b) * speed;
-		v.m_z = ShockCos(a) * ShockSin(b) * speed;
+		v.m_x = sinf(a) * sinf(b) * speed;
+		v.m_y = -cosf(b) * speed;
+		v.m_z = cosf(a) * sinf(b) * speed;
 		*(Vector*) &node->m_unk0x4c = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);

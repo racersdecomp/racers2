@@ -225,7 +225,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x48e360
 float cWeaponStealth::CalcFadeValue(float p_from, float p_to, float p_t)
 {
-	return (float) sin((p_t - 0.5f) * g_pi) * ((p_to - p_from) * 0.5f) + (p_from + p_to) * 0.5f;
+	return sinf((p_t - 0.5f) * g_pi) * ((p_to - p_from) * 0.5f) + (p_from + p_to) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0

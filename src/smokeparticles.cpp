@@ -220,8 +220,8 @@ void cEffectCarSmoke::MakeSmokeCloud(Vector* p_center)
 	float step = (g_pi + g_pi) * 0.015625f;
 	for (int i = 0x40; i != 0; i--) {
 		Vector pos = *p_center;
-		pos.m_x = (float) sin(angle) * 3.0f + pos.m_x;
-		pos.m_z = (float) cos(angle) * 3.0f + pos.m_z;
+		pos.m_x = sinf(angle) * 3.0f + pos.m_x;
+		pos.m_z = cosf(angle) * 3.0f + pos.m_z;
 		StartSmokeParticle(&pos, 0.0f, 0x7f7f7f7f);
 		angle = step + angle;
 	}

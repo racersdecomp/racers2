@@ -140,15 +140,15 @@ void cWeaponIcespikes::InitialiseObject()
 
 			for (int i = 16; i != 0; i--) {
 				dirs->m_centre = up;
-				p1.m_x = (float) cos(a) * g_unk0x533760;
+				p1.m_x = cosf(a) * g_unk0x533760;
 				float b = a;
 				b += ((g_pi + g_pi) * 0.0625f);
-				p2.m_x = (float) cos(b) * g_unk0x533760;
-				p1.m_z = (float) sin(a) * g_unk0x533760;
-				p2.m_z = (float) sin(b) * g_unk0x533760;
+				p2.m_x = cosf(b) * g_unk0x533760;
+				p1.m_z = sinf(a) * g_unk0x533760;
+				p2.m_z = sinf(b) * g_unk0x533760;
 				dirs->m_outer1 = p1;
 				dirs->m_outer2 = p2;
-				dirs->m_inner = Vector((float) cos(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
+				dirs->m_inner = Vector(cosf(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, sinf(((g_pi + g_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
 				a = b;
 				dirs++;
 			}
@@ -485,8 +485,8 @@ void cWeaponIcespikes::ShatterSpike()
 		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, GetRandomWrapper());
 		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
 		float spin = FUN_inline_IceVelocity(g_unk0x53375c, GetRandomWrapper());
-		shard->m_unk0x7c = (float) sin(spin);
-		shard->m_unk0x80 = (float) cos(spin);
+		shard->m_unk0x7c = sinf(spin);
+		shard->m_unk0x80 = cosf(spin);
 
 		shard++;
 		dirs++;

@@ -280,7 +280,7 @@ void cExplosionHotFragments::RenderDirectly(int p_a)
 
 	glow = fade * scale;
 	for (int i = 0; i < 16; i++) {
-		float wave = (float) sin(phase);
+		float wave = sinf(phase);
 		*(int*) &colours[i] = m_color;
 		float level = ((((0.5f * wave) + 0.5f) * pulse) + glow) * 255.0f;
 		unsigned int scale8 = FUN_inline_FxFloatToInt(level);
@@ -380,11 +380,11 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->m_unk0x48 = 4;
 		float t1 = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi + g_pi);
 		float t2 = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi + g_pi);
-		float s2 = (float) sin(t2);
+		float s2 = sinf(t2);
 		Vector dir;
-		dir.m_x = (float) sin(t1) * s2 * p_a;
-		dir.m_y = -((float) cos(t2) * p_a);
-		dir.m_z = (float) cos(t1) * s2 * p_a;
+		dir.m_x = sinf(t1) * s2 * p_a;
+		dir.m_y = -(cosf(t2) * p_a);
+		dir.m_z = cosf(t1) * s2 * p_a;
 		dir += vel;
 		m_nodes[i]->m_unk0x00 = dir;
 	}
@@ -453,16 +453,15 @@ void cExplosionBlastRing::Render()
 	// before the add; the 0.0 y term is what leaves the original's y self-copy).
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
-		double ang = angle;
-		float sinA = (float) sin(ang);
+		float sinA = sinf(angle);
 		*vertex = FX_TRAIL_POS;
-		float cosA = (float) cos(ang);
+		float cosA = cosf(angle);
 		*vertex += Vector(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
 		vertex++;
 		*vertex = FX_TRAIL_POS;
 		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
-		angle = angleStep + ang;
+		angle = angleStep + angle;
 	}
 
 	float fade;
@@ -815,17 +814,6 @@ inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_v
 	FUN_inline_FxSetSpin(FUN_inline_FxBody(p_fx->m_host), spin);
 }
 
-// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
-static inline float TrigSin(float p_x)
-{
-	return (float) sin(p_x);
-}
-
-static inline float TrigCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 // FUNCTION: LEGORACERS2 0x4725d0
 void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
@@ -861,13 +849,13 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	float a = FUN_inline_FxRandScaled2(g_pi + g_pi, GetRandomWrapper());
 	float pitch = FUN_inline_FxRandScaled(p_e) + g_pi;
 	Vector rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
-	// The original keeps TrigSin(pitch) on the FPU stack (extended precision, never rounded to a float) and
-	// rounds each direction component to a float before adding the random offset (rt9: storing TrigSin(pitch)
+	// The original keeps sinf(pitch) on the FPU stack (extended precision, never rounded to a float) and
+	// rounds each direction component to a float before adding the random offset (rt9: storing sinf(pitch)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
 	Vector dir;
-	dir.m_x = (float) (TrigSin(a) * TrigSin(pitch)) * p_d;
-	dir.m_y = -(TrigCos(pitch) * p_d);
-	dir.m_z = (float) (TrigCos(a) * TrigSin(pitch)) * p_d;
+	dir.m_x = (float) (sinf(a) * sinf(pitch)) * p_d;
+	dir.m_y = -(cosf(pitch) * p_d);
+	dir.m_z = (float) (cosf(a) * sinf(pitch)) * p_d;
 	dir.m_x = rnd.m_x + dir.m_x;
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
@@ -1129,7 +1117,7 @@ void cExplosionScreenFlash::Render()
 		delta -= m_pos;
 		float length;
 		if ((length = delta.GetLengthSquared()) > 0.01f) {
-			length = (float) sqrt(length);
+			length = sqrtf(length);
 		} else {
 			length = 0.0f;
 		}

@@ -173,7 +173,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 {
 	if (m_active != 0) {
 		m_time = p_dt + m_time;
-		float phase = FUN_inline_AbsBits((float) sin(m_time * g_pi * 0.25f) * 0.05f) + m_phase;
+		float phase = FUN_inline_AbsBits(sinf(m_time * g_pi * 0.25f) * 0.05f) + m_phase;
 		m_phase = phase;
 		if (phase < 0.0f) {
 			m_phase = phase + 1.0f;

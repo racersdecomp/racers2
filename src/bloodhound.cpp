@@ -87,21 +87,15 @@ float g_unk0x5737c4;
 // The frame time scale (engine global).
 extern float g_unk0x579118;
 
-// Float cosine: the original multiplies the fresh fcos result in place (matching_rules X19).
-static inline float TrigCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
 	float radian = g_pi * 0.0055555557f;
-	g_unk0x5737b8 = TrigCos(radian * 4.0f);
-	g_unk0x5737bc = (float) sqrt(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
-	g_unk0x5737c0 = TrigCos(radian * 8.0f);
-	g_unk0x5737c4 = (float) sqrt(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
+	g_unk0x5737b8 = cosf(radian * 4.0f);
+	g_unk0x5737bc = sqrtf(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
+	g_unk0x5737c0 = cosf(radian * 8.0f);
+	g_unk0x5737c4 = sqrtf(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
@@ -166,7 +160,7 @@ void cWeaponBloodhound::InitialiseObject()
 	float angle = 0.0f;
 	float step = (g_pi + g_pi) * 0.125f;
 	for (i = 0; i < 8; i++) {
-		float cosA = (float) cos(angle) * g_unk0x533648;
+		float cosA = cosf(angle) * g_unk0x533648;
 		m_unk0x1b4[i] = cosA;
 		m_unk0x194[i] = cosA;
 		angle += step;
@@ -236,7 +230,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = (float) sqrt(m_unk0xc0.GetLengthSquared());
+	float speed = sqrtf(m_unk0xc0.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);

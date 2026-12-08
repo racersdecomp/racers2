@@ -427,8 +427,8 @@ const float c_volumeAngleEnd = -0.7854f;
 void cDial::SetDotPosition()
 {
 	sPoint2 pos;
-	pos.m_x = (float) sin((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
-	pos.m_y = (float) cos((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
+	pos.m_x = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
+	pos.m_y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
 	pos.m_x += m_x;
 	pos.m_y += m_y;
 	m_sprites[1]->SetPosition((sVec2*) &pos);

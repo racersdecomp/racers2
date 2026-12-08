@@ -446,7 +446,7 @@ int cWeaponNemesis::VTable0x24()
 				if (stun > 1.0f) {
 					stun = 1.0f;
 				}
-				float mag = (g_unk0x533830 - (float) sqrt(dist2)) * g_unk0x5753f8;
+				float mag = (g_unk0x533830 - sqrtf(dist2)) * g_unk0x5753f8;
 				float tx = d.m_z;
 				d.m_y = 0.0f;
 				d.m_z = -d.m_x;
@@ -563,8 +563,8 @@ void cWeaponNemesis::Render()
 			float kf = (float) k;
 			float scale = (float) (k + 1) * ratio * 0.2f;
 			float ang = kf * 0.6f + m_unk0x1b4;
-			WhorlCentreLevels.m_p[k].m_x = (float) cos(ang) * scale;
-			WhorlCentreLevels.m_p[k].m_z = (float) sin(ang) * scale;
+			WhorlCentreLevels.m_p[k].m_x = cosf(ang) * scale;
+			WhorlCentreLevels.m_p[k].m_z = sinf(ang) * scale;
 			WhorlCentreLevels.m_p[k].m_y = kf * m_unk0x1a4 * 0.8f;
 			WhorlCentreLevels.m_p[k] += pos;
 		}
@@ -578,9 +578,9 @@ void cWeaponNemesis::Render()
 			float a2 = m_unk0x1bc;
 			Vector* w = WhorlPoints.m_p[k];
 			for (j = 0; j < 16; j++, w++) {
-				w->m_x = (float) cos(a1) * radius + c->m_x;
-				w->m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
-				w->m_z = (float) sin(a1) * radius + c->m_z;
+				w->m_x = cosf(a1) * radius + c->m_x;
+				w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
+				w->m_z = sinf(a1) * radius + c->m_z;
 				a1 = g_unk0x575260 + a1;
 				a2 = a2 + g_unk0x575260;
 			}
@@ -594,9 +594,9 @@ void cWeaponNemesis::Render()
 				int n = 0;
 				for (j = 0; j < 7; j++) {
 					Vector& v = CirclePoints.m_p[k][n];
-					v.m_x = (float) cos(b1) * rad * 1.1f + c->m_x;
-					v.m_y = (float) cos(b2) * rad * 0.1f + c->m_y;
-					v.m_z = (float) sin(b1) * rad * 1.1f + c->m_z;
+					v.m_x = cosf(b1) * rad * 1.1f + c->m_x;
+					v.m_y = cosf(b2) * rad * 0.1f + c->m_y;
+					v.m_z = sinf(b1) * rad * 1.1f + c->m_z;
 					n++;
 					Vector& u = CirclePoints.m_p[k][n];
 					u = CirclePoints.m_p[k][n - 1];

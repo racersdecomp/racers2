@@ -569,17 +569,6 @@ struct sBrickRotations2 {
 	Quaternion m_q[4];
 };
 
-// Float sine / cosine (X19: the original multiplies the fresh fsin / fcos results in place).
-static inline float BrickSin(float p_x)
-{
-	return (float) sin(p_x);
-}
-
-static inline float BrickCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 // A float of the car parameters read by value (fld / fstp copies in 0x43f9b0).
 static inline float BrickFloatAt(void* p_base, int p_offset)
 {
@@ -700,12 +689,12 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		float rise = t * 1.5f;
 		offset.m_y = rise;
 		float angle = (g_pi * g_unk0x530c58) * (t * 360.0f);
-		offset.m_x = (BrickCos(angle) * 1.3f) * t;
-		offset.m_z = (BrickSin(angle) * 1.3f) * t;
+		offset.m_x = (cosf(angle) * 1.3f) * t;
+		offset.m_z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
-		*(Vector*) &spin = Vector(0.0f, BrickSin(half), 0.0f);
-		spin.m_w = BrickCos(half);
+		*(Vector*) &spin = Vector(0.0f, sinf(half), 0.0f);
+		spin.m_w = cosf(half);
 		float px = pos.m_x;
 		float py = pos.m_y;
 		float pz = pos.m_z;

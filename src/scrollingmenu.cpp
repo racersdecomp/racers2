@@ -1583,7 +1583,7 @@ void cScrollingMenu::DoMoveUp()
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
+		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		value = -(wave * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1608,7 +1608,7 @@ void cScrollingMenu::DoMoveDown()
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
+		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		first = -(wave * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;

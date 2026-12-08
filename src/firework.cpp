@@ -266,16 +266,16 @@ int cFireWork::Update()
 			for (i = 0; i < 16; i++) {
 				sColour colour = m_colour;
 				float angle1 = i * step1;
-				float s1 = (float) sin(angle1);
+				float s1 = sinf(angle1);
 				GetRandomWrapper()->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
 						float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
-						dir.m_x = (float) sin(angle2) * s1;
-						dir.m_y = -(float) cos(angle1);
-						dir.m_z = -((float) cos(angle2) * s1);
+						dir.m_x = sinf(angle2) * s1;
+						dir.m_y = -cosf(angle1);
+						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
 						*(sColour*) &(*slot)->m_blue = colour;
 						(*slot)->m_pos = m_rocketPos;

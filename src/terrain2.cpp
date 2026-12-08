@@ -1434,12 +1434,12 @@ void cTerrain2::SetupMipDists()
 			float dz = p[0x1e] - p[2];
 			float z2 = dz * dz;
 			float x2 = dx * dx;
-			float len = (float) sqrt(dy * dy + x2 + z2);
+			float len = sqrtf(dy * dy + x2 + z2);
 			if (diagonal < len) {
 				diagonal = len;
 			}
 
-			len = (float) sqrt(x2 + z2);
+			len = sqrtf(x2 + z2);
 			if (flat < len) {
 				flat = len;
 			}

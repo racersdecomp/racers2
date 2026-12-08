@@ -312,24 +312,24 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 		angle = angle * 0.5f;
 		Vector axis;
 		axis.m_x = 0.0f;
-		axis.m_y = (float) sin(angle);
+		axis.m_y = sinf(angle);
 		axis.m_z = 0.0f;
 		Quaternion q;
 		*(Vector*) &q = axis;
-		q.m_w = (float) cos(angle);
+		q.m_w = cosf(angle);
 		*p_out = q;
 		return;
 	}
 
 	angle = angle * 0.5f;
-	float s = (float) sin(angle);
+	float s = sinf(angle);
 	Matrix* m = car->GetMatrix();
 	Vector axis;
 	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
 	Quaternion q;
 	*(Vector*) &q = axis;
-	q.m_w = (float) cos(angle);
+	q.m_w = cosf(angle);
 	*p_out = q;
 }
 
@@ -395,10 +395,10 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_unk0x7c = v;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
-	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
+	v.FUN_inline_Set(sinf(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
 	*(Vector*) &spinQuat = v;
-	spinQuat.m_w = (float) cos(angle * 0.5f);
+	spinQuat.m_w = cosf(angle * 0.5f);
 
 	Quaternion q;
 	GetWheelDirection(&q, 1);

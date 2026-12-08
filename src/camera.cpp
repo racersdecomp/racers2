@@ -164,11 +164,11 @@ void cCamera::SetCameraActive()
 
 	if (height >= width && m_unk0x318) {
 		m_unk0x1d4 = g_pi * m_fov * (1.0f / 180.0f);
-		m_unk0x1d0 = atan(tan(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
+		m_unk0x1d0 = atanf(tanf(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
 		m_unk0x1d0 = g_pi * m_fov * (1.0f / 180.0f);
-		m_unk0x1d4 = atan(tan(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
+		m_unk0x1d4 = atanf(tanf(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 
 	float halfX = m_unk0x1d0 * 0.5f;
@@ -180,12 +180,12 @@ void cCamera::SetCameraActive()
 
 	int i;
 	if (m_unk0x314) {
-		float c = cos(halfX);
-		m_unk0x1d8.m_normals[1] = Vector(c, 0.0f, sin(halfX));
-		m_unk0x1d8.m_normals[2] = Vector(-c, 0.0f, sin(halfX));
-		c = cos(halfY);
-		m_unk0x1d8.m_normals[3] = Vector(0.0f, c, sin(halfY));
-		m_unk0x1d8.m_normals[4] = Vector(0.0f, -c, sin(halfY));
+		float c = cosf(halfX);
+		m_unk0x1d8.m_normals[1] = Vector(c, 0.0f, sinf(halfX));
+		m_unk0x1d8.m_normals[2] = Vector(-c, 0.0f, sinf(halfX));
+		c = cosf(halfY);
+		m_unk0x1d8.m_normals[3] = Vector(0.0f, c, sinf(halfY));
+		m_unk0x1d8.m_normals[4] = Vector(0.0f, -c, sinf(halfY));
 
 		for (i = 1; i < 5; i++) {
 			m_unk0x1d8.m_points[i] = Vector(0.0f, 0.0f, 0.0f);

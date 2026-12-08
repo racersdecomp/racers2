@@ -484,8 +484,8 @@ void cHUD::StartHUD(cHudCar* p_car)
 	}
 	m_unk0x1f4 = 0.0f;
 	m_unk0x1f8 = 1.0f;
-	m_unk0x200 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d0 * 0.5f);
-	m_unk0x204 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d4 * 0.5f);
+	m_unk0x200 = 0.5f / tanf(m_unk0x6c->m_unk0x1d0 * 0.5f);
+	m_unk0x204 = 0.5f / tanf(m_unk0x6c->m_unk0x1d4 * 0.5f);
 	m_unk0x58 = 0;
 	m_unk0x5c = 0;
 	height = m_unk0x64->m_unk0x190;
@@ -1526,7 +1526,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
-			float length = (float) sqrt((flight.m_x * flight.m_x + flight.m_z * flight.m_z) + flight.m_y * flight.m_y);
+			float length = sqrtf((flight.m_x * flight.m_x + flight.m_z * flight.m_z) + flight.m_y * flight.m_y);
 			if (length > 0.001f) {
 				flight.Normalise();
 			}
@@ -1571,7 +1571,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		offset.m_x = 0.0f;
 		offset.m_y = 0.0f;
 		m_unk0x1a4 = g_unk0x530748 * p_time + m_unk0x1a4;
-		offset.m_z = (float) sin(m_unk0x1a4) * bobSize;
+		offset.m_z = sinf(m_unk0x1a4) * bobSize;
 		Matrix bobMatrix;
 		bobMatrix.FUN_004a4d30(&rotation);
 		offset.FUN_004a4e00(bobMatrix);

@@ -651,8 +651,8 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_z = m_unk0x8c.m_z + euler->m_z;
 	m_unk0x98.RotAnglesToMatrix(*euler);
 	SetBGRA(m_unk0xc4, g_renderer->FUN_004be460(m_unk0x78 >> 16, 0x3ff, 0x3ff));
-	m_unk0xd4 = (float) sin(m_unk0x80.m_y) * 0.25f + 0.75f;
-	m_unk0x6c = (float) cos(m_unk0x80.m_y) * 0.25f + 0.75f;
+	m_unk0xd4 = sinf(m_unk0x80.m_y) * 0.25f + 0.75f;
+	m_unk0x6c = cosf(m_unk0x80.m_y) * 0.25f + 0.75f;
 	return 1;
 }
 

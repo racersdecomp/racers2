@@ -357,11 +357,11 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				uv1.m_x = m_u1;
 				for (int col = 0; col < m_grid; col++) {
 					sVec2 uv = uv0;
-					uv.m_x = (float) sin(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
+					uv.m_x = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
 										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_x;
 					m_vertices->VTable0x90(0, (float*) &uv);
 					uv = uv1;
-					uv.m_x = (float) sin(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
+					uv.m_x = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
 										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_x;
 					m_vertices->VTable0x90(1, (float*) &uv);
 					m_vertices->VTable0x50();
@@ -502,8 +502,8 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 		float binomial = Factorial(n);
 		binomial /= Factorial(i);
 		binomial /= Factorial(n - i);
-		float weight = binomial * (float) pow(p_t, i);
-		weight *= (float) pow(1.0f - p_t, n - i);
+		float weight = binomial * powf(p_t, i);
+		weight *= powf(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
 		p_pos->m_x = weight * p_desc->m_points[i].m_x + p_pos->m_x;
 		p_pos->m_y = weight * p_desc->m_points[i].m_y + p_pos->m_y;

@@ -225,8 +225,8 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
 	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
 	// the angle is reused for its sine: redefining it pins the cosine before it (X64)
-	float c = (float) cos(p_time);
-	p_time = (float) sin(p_time);
+	float c = cosf(p_time);
+	p_time = sinf(p_time);
 	Vector v = m_unk0x2c4;
 	v *= p_time;
 	Quaternion q;

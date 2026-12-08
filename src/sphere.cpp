@@ -32,7 +32,7 @@ int scSphere::Intersect(const scSphere* p_other)
 		return 0;
 	}
 
-	float len = (float)sqrt(distSq);
+	float len = sqrtf(distSq);
 	scCollisionManager* buffer = pCollisionManager;
 	sContact* contact = &buffer->m_contacts[buffer->m_count];
 	contact->m_unk0x4a &= 0xfffd;
@@ -70,7 +70,7 @@ int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact
 		return 0;
 	}
 
-	float t = (-b - (float)sqrt(disc)) / (a + a);
+	float t = (-b - sqrtf(disc)) / (a + a);
 
 	if (t > p_contact->m_unk0x24 || t < 0.0f) {
 		return 0;
@@ -108,7 +108,7 @@ float scSphere::FindCollisionDepth(const Vector* p_origin, const Vector* p_dir) 
 		return 0.0f;
 	}
 
-	float root = (float)sqrt(disc);
+	float root = sqrtf(disc);
 	float nearHit = (-b - root) / (a + a);
 	float farHit = (root - b) / (a + a);
 
