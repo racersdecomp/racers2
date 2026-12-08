@@ -56,21 +56,6 @@ struct sHudVec3 {
 	float m_z; // 0x08
 };
 
-inline sHudVec3 FUN_inline_HudVec3(float p_x, float p_y, float p_z)
-{
-	sHudVec3 v;
-	v.m_x = p_x;
-	v.m_y = p_y;
-	v.m_z = p_z;
-	return v;
-}
-
-inline sHudVec3 FUN_inline_AddVec3(sHudVec3 p_a, const sHudVec3& p_b)
-{
-	p_a += p_b;
-	return p_a;
-}
-
 // SIZE 0x10
 struct sHudVec4 {
 	sHudVec4() {}
@@ -205,11 +190,6 @@ struct sHudSpriteInner {
 
 // The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes) is w/g38's
 // cSecondaryManager (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
-
-struct sUnk0x554470Inner {
-	char m_unk0x00[0x178];
-	unsigned int m_unk0x178; // 0x178
-};
 
 // The object at +0x164 of the manager at 0x554470 (w/g11; slots 0x34 / 0x38 are called).
 class cUnk0x554470Vtbl {
