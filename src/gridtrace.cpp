@@ -13,13 +13,10 @@
 // GLOBAL: LEGORACERS2 0x53715c
 static const float k_gridEpsilon = 0.001f;
 
-// Swaps two floats through their bit patterns (the original's xor swap on the integer registers).
-inline void FUN_inline_SwapBits(float& p_a, float& p_b)
-{
-	*(int*) &p_a ^= *(int*) &p_b;
-	*(int*) &p_b ^= *(int*) &p_a;
-	*(int*) &p_a ^= *(int*) &p_b;
-}
+// Swaps two floats through their bit patterns (the original's xor swap on the integer registers). A macro, not an
+// inline function: as an inline it is a charged (> 40 IL) site, and the original's budget cut before the last
+// four Dot calls (dotrep1) needs it free.
+#define SWAP_BITS(a, b) { *(int*) &(a) ^= *(int*) &(b); *(int*) &(b) ^= *(int*) &(a); *(int*) &(a) ^= *(int*) &(b); }
 
 // Absolute value by masking the sign bit in place (model.h's FUN_inline_Abs shape).
 inline float FUN_inline_GridAbs(float p_value)
@@ -28,80 +25,67 @@ inline float FUN_inline_GridAbs(float p_value)
 	return *(float*) &bits;
 }
 
-// Sweeps the segment p_start + t * p_dir, t in [0, *p_t], against the triangle p_v0 p_v1 p_v2. On a hit
-// the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and *p_t
+// Sweeps the segment p_start + t * p_dir, t in [0, p_t], against the triangle p_v0 p_v1 p_v2. On a hit
+// the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and p_t
 // becomes the fraction of the original length at which it was hit.
 // FUNCTION: LEGORACERS2 0x4f8470
-int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t,
-	float* p_normal, float* p_hit)
+int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
+	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit)
 {
 	// The two edges: vector copies with an in-place subtract. The third edge reuses edge[1] and the last axis
 	// is written into edge[0]: the original's frame holds just these two vectors, edge[0] below edge[1].
 	Vector edge[2];
-	edge[0] = *(Vector*) p_v1;
-	edge[0] -= *(Vector*) p_v0;
-	edge[1] = *(Vector*) p_v2;
-	edge[1] -= *(Vector*) p_v1;
+	edge[0] = p_v1;
+	edge[0] -= p_v0;
+	edge[1] = p_v2;
+	edge[1] -= p_v1;
 
-	float nz = edge[0].m_x * edge[1].m_y;
-	nz -= edge[1].m_x * edge[0].m_y;
-	p_normal[2] = nz;
-	float nx = edge[1].m_z * edge[0].m_y - edge[0].m_z * edge[1].m_y;
-	p_normal[0] = nx;
-	float ny = edge[0].m_z * edge[1].m_x - edge[1].m_z * edge[0].m_x;
-	float lo = (ny * p_start[1] + nx * p_start[0]) + nz * p_start[2];
-	p_normal[1] = ny;
-	float hi = ((nx * p_dir[0] + nz * p_dir[2]) + ny * p_dir[1]) * *p_t + lo;
-	float plane = (nx * p_v0[0] + ny * p_v0[1]) + nz * p_v0[2];
+	p_normal.FUN_inline_Cross(edge[0], edge[1]);
+	float lo = p_start.Dot(p_normal);
+	float hi = p_dir.Dot(p_normal) * p_t + lo;
+	float plane = p_v0.Dot(p_normal);
 	if (lo > hi) {
-		FUN_inline_SwapBits(lo, hi);
+		SWAP_BITS(lo, hi);
 	}
 
 	if (plane >= lo && plane <= hi) {
-		float cz = edge[0].m_y * p_dir[0] - edge[0].m_x * p_dir[1];
-		float cx = edge[0].m_z * p_dir[1] - edge[0].m_y * p_dir[2];
-		float cy = edge[0].m_x * p_dir[2] - edge[0].m_z * p_dir[0];
-		float sy = cy * p_start[1];
-		float s = (cz * p_start[2] + sy) + cx * p_start[0];
-		lo = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
-		hi = (cx * p_v2[0] + cy * p_v2[1]) + cz * p_v2[2];
+		Vector axis;
+		axis.FUN_inline_Cross(p_dir, edge[0]);
+		float s = p_start.Dot(axis);
+		lo = p_v0.Dot(axis);
+		hi = p_v2.Dot(axis);
 		if (lo > hi) {
-			FUN_inline_SwapBits(lo, hi);
+			SWAP_BITS(lo, hi);
 		}
 
 		if (s >= lo && s <= hi) {
-			cz = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
-			cx = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
-			cy = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
-			sy = cy * p_start[1];
-			s = (cz * p_start[2] + sy) + cx * p_start[0];
-			lo = (cx * p_v1[0] + cy * p_v1[1]) + cz * p_v1[2];
-			hi = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
+			axis.FUN_inline_Cross(p_dir, edge[1]);
+			s = p_start.Dot(axis);
+			lo = p_v1.Dot(axis);
+			hi = p_v0.Dot(axis);
 			if (lo > hi) {
-				FUN_inline_SwapBits(lo, hi);
+				SWAP_BITS(lo, hi);
 			}
 
 			if (s >= lo && s <= hi) {
-				edge[1] = *(Vector*) p_v0;
-				edge[1] -= *(Vector*) p_v2;
-				edge[0].m_z = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
-				edge[0].m_x = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
-				edge[0].m_y = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
-				s = (edge[0].m_y * p_start[1] + edge[0].m_z * p_start[2]) + edge[0].m_x * p_start[0];
-				lo = ((Vector*) p_v2)->Dot(edge[0]);
-				hi = ((Vector*) p_v1)->Dot(edge[0]);
+				edge[1] = p_v0;
+				edge[1] -= p_v2;
+				edge[0].FUN_inline_Cross(p_dir, edge[1]);
+				s = p_start.Dot(edge[0]);
+				lo = p_v2.Dot(edge[0]);
+				hi = p_v1.Dot(edge[0]);
 				if (lo > hi) {
-					FUN_inline_SwapBits(lo, hi);
+					SWAP_BITS(lo, hi);
 				}
 
 				if (s >= lo && s <= hi) {
-					float num = plane - ((Vector*) p_start)->Dot(*(Vector*) p_normal);
-					float den = ((Vector*) p_dir)->Dot(*(Vector*) p_normal);
+					float num = plane - p_start.Dot(p_normal);
+					float den = p_dir.Dot(p_normal);
 					if (FUN_inline_GridAbs(den) >= 0.00001f) {
 						float f = num / den;
-						*(Vector*) p_hit = *(Vector*) p_start;
-						((sGridVec3*) p_hit)->FUN_004f88c0(f, (sGridVec3*) p_dir);
-						*p_t = f / *p_t;
+						p_hit = p_start;
+						((sGridVec3&) p_hit).FUN_004f88c0(f, (const sGridVec3*) &p_dir);
+						p_t = f / p_t;
 						return 1;
 					}
 				}

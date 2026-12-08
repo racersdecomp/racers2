@@ -179,8 +179,9 @@ struct sVec3Cross : public Vector {
 	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
 
-// Triangle test in another unit (0x4f8470, stubs_u2.cpp).
-int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1);
+// Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
+int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
+	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit);
 
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
@@ -1470,10 +1471,12 @@ int cOcclusionDeterminer::LoadInformation(const char* p_file)
 // FUNCTION: LEGORACERS2 0x4d6050
 int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t, float* p_out1, float* p_out2)
 {
-	if (RayTriangleIntersect(p_start, p_dir, p_quad, p_quad + 3, p_quad + 6, p_t, p_out2, p_out1)) {
+	if (RayTriangleIntersect(*(Vector*) p_start, *(Vector*) p_dir, *(Vector*) p_quad, *(Vector*) (p_quad + 3),
+			*(Vector*) (p_quad + 6), *p_t, *(Vector*) p_out2, *(Vector*) p_out1)) {
 		return 1;
 	}
-	return RayTriangleIntersect(p_start, p_dir, p_quad + 6, p_quad + 3, p_quad + 9, p_t, p_out2, p_out1) != 0;
+	return RayTriangleIntersect(*(Vector*) p_start, *(Vector*) p_dir, *(Vector*) (p_quad + 6), *(Vector*) (p_quad + 3),
+		*(Vector*) (p_quad + 9), *p_t, *(Vector*) p_out2, *(Vector*) p_out1) != 0;
 }
 
 // The segment direction of RayOccluded. A Vector with the empty default constructor: the original
