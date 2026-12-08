@@ -1516,6 +1516,15 @@ void cCarBuilderManager::ReturnCameras()
 	}
 }
 
+// A file-local max helper: the by-value float parameters are what the original's compare keeps on the x87 stack.
+static inline float MaxF(float p_a, float p_b)
+{
+	if (p_a > p_b) {
+		return p_a;
+	}
+	return p_b;
+}
+
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderManager::UpdateCameras(float p_dt)
 {
@@ -1550,11 +1559,9 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 			}
 			scale = dist;
 			float w = -box[3];
-			if (box[6] > w) {
-				w = box[6];
-			}
+			w = MaxF(box[6], w);
 			if (w > 2.2f) {
-				dist = w * 0.45454544f * dist;
+				dist = (w * 0.45454544f) * dist;
 			}
 			float h = box[8] - box[5];
 			if (h > 6.0f) {
