@@ -190,7 +190,7 @@ void cWeaponIcespikes::UseWeapon()
 
 	m_unk0x188 = 1;
 
-	FUN_inline_ClearFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
 
 	if (m_flags & 8) {
 		m_flags &= ~8;
@@ -200,7 +200,7 @@ void cWeaponIcespikes::UseWeapon()
 		}
 	}
 
-	FUN_inline_ClearFlag(&m_flags, 2);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
 
 	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
 	WakeWeaponCollision();

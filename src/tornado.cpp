@@ -255,8 +255,8 @@ void cWeaponNemesis::ShutDownObject()
 void cWeaponNemesis::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *((cTorKart*) m_unk0x190)->VTable0x54();

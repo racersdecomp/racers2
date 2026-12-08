@@ -947,7 +947,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 	int id = host->m_unk0x08;
 	unsigned int flags = host->m_flags;
 	if (p_on == 1) {
-		FUN_inline_ClearFlagNotify(&host->m_flags, 8);
+		((sObjectFlags&) host->m_flags).FUN_inline_ClearFlagNotify(8);
 
 		unsigned int* ptr = &m_host->m_flags;
 		flags = *ptr;
@@ -968,7 +968,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	FUN_inline_SetFlagNotify(&host->m_flags, 8);
+	((sObjectFlags&) host->m_flags).FUN_inline_SetFlagNotify(8);
 
 	unsigned int* ptr = &m_host->m_flags;
 	flags = *ptr;

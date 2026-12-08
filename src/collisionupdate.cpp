@@ -286,8 +286,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
 					a->UpdateVelAndw();
 
-					FUN_inline_ClearFlag(&a->m_owner->m_flags, 2);
-					FUN_inline_ClearFlag(&b->m_owner->m_flags, 2);
+					((sObjectFlags&) a->m_owner->m_flags).FUN_inline_ClearFlag(2);
+					((sObjectFlags&) b->m_owner->m_flags).FUN_inline_ClearFlag(2);
 				}
 			}
 		}

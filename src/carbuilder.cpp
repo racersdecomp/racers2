@@ -362,7 +362,7 @@ found:
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
-				FUN_inline_SetFlagNotify(&m_pegs[row][corner]->m_flags, 8);
+				((sObjectFlags&) m_pegs[row][corner]->m_flags).FUN_inline_SetFlagNotify(8);
 			}
 		}
 
@@ -430,7 +430,7 @@ found:
 				else {
 					pegBase->SetRot(&flipped);
 				}
-				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+				((sObjectFlags&) peg->m_flags).FUN_inline_ClearFlagNotify(8);
 			}
 		}
 	}
