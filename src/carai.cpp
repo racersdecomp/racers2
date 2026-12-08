@@ -1468,7 +1468,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& (double) m_unk0x58->m_unk0x1bc->m_unk0x190 > m_unk0x24c * 0.5f) {
+			&& ((m_unk0x58->m_unk0x1bc->m_unk0x190)) > m_unk0x24c * 0.5f) { // match-only DOUBLE-PAREN: macro unknown
 			m_unk0x2bc = 1;
 		}
 	}
