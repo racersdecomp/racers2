@@ -87,6 +87,9 @@ public:
 
 	void LinkToParent(cObject* p_parent, int p_flag);
 	void UnlinkFromParent(int p_flag);
+	// PS2 name: an empty function, the one thing ForceEngineObjectLinking() calls. On PC that call (first one in
+	// FUN_004e7080) goes to the folded empty function 0x479030. The return type is a guess.
+	void DontUnlinkMe();
 	void SetFading(int p_a);
 	void UpdateCollObjectPosition();
 	void CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d);
