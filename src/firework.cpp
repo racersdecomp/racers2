@@ -177,11 +177,11 @@ int cFireWork::Update()
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	Vector w;
 	Vector vel;
-	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
-	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
-	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
+	float velX = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	float velZ = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	vel.m_x = velX;
 	vel.m_y = 0.0f;
-	vel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
+	vel.m_z = velZ;
 
 	int state = m_state;
 	switch (state) {
@@ -324,11 +324,11 @@ int cFireWork::Update()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				float jitterX = GetRandomWrapper()->m_float1.FUN_inline_Next();
-				float jitterZ = GetRandomWrapper()->m_float1.FUN_inline_Next();
+				float jitterX = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
+				float jitterZ = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
-				v.m_x = ((jitterX - 1.0f) * 0.3f - 0.15f) + v.m_x;
-				v.m_z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + v.m_z;
+				v.m_x += jitterX - 0.15f;
+				v.m_z += jitterZ - 0.15f;
 				v += w;
 				travelled += step;
 			} while (travelled < length);
