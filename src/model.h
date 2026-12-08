@@ -198,23 +198,6 @@ struct sUnk0x4c06d0 : public sMaterialInfo {
 	int FUN_004c0670(tMaterialCallback p_callback);
 	int FUN_004c06a0(tMaterialCallback p_callback);
 
-	// Address of the first dword of the D3DMATERIAL8 part that differs from p_desc, or 0.
-	int* FUN_inline_FindDifference(sMaterialInfo* p_desc)
-	{
-		int* a = (int*) this;
-		int* end = (int*) &m_unk0x4c;
-		if (a != end) {
-			int diff = (char*) p_desc - (char*) this;
-			do {
-				if (*a != *(int*) ((char*) a + diff)) {
-					return a;
-				}
-				a++;
-			} while (a != end);
-		}
-		return 0;
-	}
-
 	char m_unk0x58;  // 0x58 in use
 	char m_unk0x59;  // 0x59 shared (may be returned for an identical description)
 	short m_unk0x5a; // 0x5a reference count
