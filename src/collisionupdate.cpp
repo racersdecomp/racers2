@@ -163,13 +163,6 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* 
 	p_r->m_unk0x10 = p_k;
 }
 
-// add-scaled triple: p_v += p_n * p_s
-static inline void FUN_inline_AddScaled(Vector& p_v, const Vector& p_n, float p_s)
-{
-	p_v.m_x = p_s * p_n.m_x + p_v.m_x;
-	p_v.m_y = p_s * p_n.m_y + p_v.m_y;
-	p_v.m_z = p_s * p_n.m_z + p_v.m_z;
-}
 
 static inline void FUN_inline_ClearBit2(unsigned int& p_flags)
 {
@@ -204,7 +197,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
 			c->m_unk0x3c -= *pos;
 			c->m_unk0x3c += c->m_unk0x00;
-			FUN_inline_AddScaled(c->m_unk0x3c, c->m_unk0x0c, c->m_unk0x24);
+			c->m_unk0x3c.AddScaled(c->m_unk0x0c, c->m_unk0x24);
 		}
 	}
 

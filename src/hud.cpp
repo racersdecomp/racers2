@@ -1299,18 +1299,6 @@ static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 	}
 }
 
-// The cMobilePhysics part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
-// Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).
-static inline void FUN_inline_SetColumn(Matrix& p_m, int p_c, const Vector& p_v)
-{
-	float x = p_v.m_x;
-	float y = p_v.m_y;
-	float z = p_v.m_z;
-	p_m.m_m[0][p_c] = x;
-	p_m.m_m[1][p_c] = y;
-	p_m.m_m[2][p_c] = z;
-}
-
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHUD::UpdateCPArrow(float p_time)
 {
@@ -1554,9 +1542,9 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 
 	Matrix orientation;
-	FUN_inline_SetColumn(orientation, 0, right);
-	FUN_inline_SetColumn(orientation, 1, up);
-	FUN_inline_SetColumn(orientation, 2, forward);
+	orientation.FUN_inline_SetColumn(0, right);
+	orientation.FUN_inline_SetColumn(1, up);
+	orientation.FUN_inline_SetColumn(2, forward);
 	Quaternion rotation;
 	rotation = orientation;
 	Quaternion current = *FUN_inline_BodyOf(pCPArrow)->GetRot();

@@ -120,13 +120,6 @@ int cSplineLinker::UpdateObject(float p_time)
 
 // A rotation from a vector part and w (inline constructor).
 
-// p_out = p_in * p_s (the scale stays on the FPU stack).
-inline void FUN_inline_LinkScale(Vector& p_out, const Vector& p_in, float p_s)
-{
-	p_out.m_x = p_s * p_in.m_x;
-	p_out.m_y = p_s * p_in.m_y;
-	p_out.m_z = p_s * p_in.m_z;
-}
 
 // The velocity that takes the body to p_pos in p_time.
 inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
@@ -140,7 +133,7 @@ inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vecto
 // Linear momentum from the velocity; the angular momentum is given.
 inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const Vector& p_angular)
 {
-	FUN_inline_LinkScale(AT(Vector, p_target, 0x10c), AT(Vector, p_target, 0x118), AT(float, p_target, 0x178));
+	AT(Vector, p_target, 0x10c).FUN_inline_SetScaled(AT(Vector, p_target, 0x118), AT(float, p_target, 0x178));
 	AT(Vector, p_target, 0x100) = p_angular;
 }
 

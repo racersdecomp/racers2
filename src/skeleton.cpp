@@ -380,10 +380,6 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 // A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).
 
-static inline void FUN_inline_SkelSetColumn(Matrix& p_m, int p_c, const Vector& p_v)
-{
-	p_m.FUN_inline_SetColumn(p_c, p_v.m_x, p_v.m_y, p_v.m_z);
-}
 
 // FUNCTION: LEGORACERS2 0x4c2b60
 void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
@@ -411,9 +407,9 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	Vector column1(headMatrix.m_m[0][1], headMatrix.m_m[1][1], headMatrix.m_m[2][1]);
 	Vector column2(headMatrix.m_m[0][2], headMatrix.m_m[1][2], headMatrix.m_m[2][2]);
 	column2 *= -1.0f;
-	FUN_inline_SkelSetColumn(headMatrix, 0, column1);
-	FUN_inline_SkelSetColumn(headMatrix, 1, column0);
-	FUN_inline_SkelSetColumn(headMatrix, 2, column2);
+	headMatrix.FUN_inline_SetColumn(0, column1);
+	headMatrix.FUN_inline_SetColumn(1, column0);
+	headMatrix.FUN_inline_SetColumn(2, column2);
 	Quaternion orientation;
 	orientation = headMatrix;
 
