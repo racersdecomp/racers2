@@ -177,16 +177,11 @@ struct sOcclusionCorners {
 // contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
 struct sVec3Cross : public Vector {
 	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
-	// match-only: inline twin of the dot 0x431ef0 (out of line in hud.cpp; the original's header had it inline,
-	// which cannot be reproduced without changing its other callers - an inline redefinition here is LNK2005).
-	float FUN_inline_Dot(const Vector& p_other) const
-	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
-	}
 };
 
-// Triangle test in another unit (0x4f8470, stubs_u2.cpp).
-int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1);
+// Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
+int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
+	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit);
 
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
@@ -564,10 +559,6 @@ struct sOccVec : public Vector {
 		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
 		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
 	}
-	float FUN_inline_Dot(const Vector& p_other) const
-	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
-	}
 };
 
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
@@ -621,7 +612,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 					edge1 -= *(Vector*) vertices->S54(index[0]);
 					Vector n;
 					n.FUN_inline_Cross(edge0, edge1);
-					if (toEye.FUN_inline_Dot(n) <= 0.0f) {
+					if (toEye.Dot(n) <= 0.0f) {
 						m_hidden = 1;
 						break;
 					}
@@ -1332,7 +1323,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner1;
@@ -1343,7 +1334,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner3;
@@ -1354,8 +1345,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner2;
@@ -1366,8 +1356,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	return 1;
@@ -1482,10 +1471,12 @@ int cOcclusionDeterminer::LoadInformation(const char* p_file)
 // FUNCTION: LEGORACERS2 0x4d6050
 int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t, float* p_out1, float* p_out2)
 {
-	if (RayTriangleIntersect(p_start, p_dir, p_quad, p_quad + 3, p_quad + 6, p_t, p_out2, p_out1)) {
+	if (RayTriangleIntersect(*(Vector*) p_start, *(Vector*) p_dir, *(Vector*) p_quad, *(Vector*) (p_quad + 3),
+			*(Vector*) (p_quad + 6), *p_t, *(Vector*) p_out2, *(Vector*) p_out1)) {
 		return 1;
 	}
-	return RayTriangleIntersect(p_start, p_dir, p_quad + 6, p_quad + 3, p_quad + 9, p_t, p_out2, p_out1) != 0;
+	return RayTriangleIntersect(*(Vector*) p_start, *(Vector*) p_dir, *(Vector*) (p_quad + 6), *(Vector*) (p_quad + 3),
+		*(Vector*) (p_quad + 9), *p_t, *(Vector*) p_out2, *(Vector*) p_out1) != 0;
 }
 
 // The segment direction of RayOccluded. A Vector with the empty default constructor: the original

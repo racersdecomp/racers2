@@ -139,7 +139,7 @@ static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
 {
 	Vector d = p_a;
 	d -= p_b;
-	return d.FUN_00431ef0(d);
+	return d.GetLengthSquared();
 }
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the

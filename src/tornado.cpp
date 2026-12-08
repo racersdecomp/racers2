@@ -77,6 +77,10 @@ struct sWhorlCircles {
 	Vector m_p[7][14];
 };
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
@@ -474,7 +478,8 @@ int cWeaponNemesis::VTable0x24()
 					other = (cGeneralMobile*) item->m_owner;
 					Vector v = *other->GetPos();
 					v -= *centre;
-					float len = (float) sqrt(v.FUN_00431ef0(v));
+					float len = v.GetLength();
+					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
 					float t = f + f;
 					f = f - 0.3f;

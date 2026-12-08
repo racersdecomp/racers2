@@ -308,9 +308,9 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	// original is (z + y) + x, which the dot gives for c01 / c02).
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
 	Vector* b1 = &B[1];
-	float c01 = FUN_inline_AbsBits(B[1].FUN_inline_Dot(A[0]));
+	float c01 = FUN_inline_AbsBits(B[1].Dot(A[0]));
 	Vector* b2 = &B[2];
-	float c02 = FUN_inline_AbsBits(B[2].FUN_inline_Dot(A[0]));
+	float c02 = FUN_inline_AbsBits(B[2].Dot(A[0]));
 	*p_axes = A[0];
 	*p_depths = ((((c02 * p_other->m_half.m_z) + c01 * p_other->m_half.m_y) + (c00 * p_other->m_half.m_x)) + m_half.m_x) -
 			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
@@ -658,7 +658,7 @@ float scOBox::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) co
 		rel -= m_centre;
 		float dn = ((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y);
 		if (dn <= -1e-6f) {
-			float hit = (-*half - rel.FUN_inline_Dot(n)) / dn;
+			float hit = (-*half - rel.Dot(n)) / dn;
 			if (hit < best) {
 				best = hit;
 				found = 1;

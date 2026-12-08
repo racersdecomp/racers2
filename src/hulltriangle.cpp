@@ -67,6 +67,10 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 	return 1;
 }
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
@@ -83,7 +87,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.FUN_inline_Cross(edge, m_normal);
-		float side = rel.FUN_inline_Dot(c);
+		float side = rel.Dot(c);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
 			float inv = 1.0f / lenSq;
@@ -101,10 +105,10 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				float r2 = rel.FUN_00431ef0(rel);
+				float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
 				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
-			float r2 = rel.FUN_00431ef0(rel);
+			float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -206,7 +210,7 @@ inline int FUN_inline_FindFacing(scColl* p_h, scTriangle* p_tri)
 	scTriangle** t = p_h->m_tris;
 	int n = p_h->m_numA;
 	for (; n > 0; n--, t++) {
-		if ((*t)->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
+		if ((*t)->m_normal.Dot(p_tri->m_normal) > 0.99f) {
 			return p_h->m_numA - n;
 		}
 	}
@@ -248,6 +252,8 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 	}
 
 	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x8
 		goto fail;
 	}
 	rec = FUN_inline_AddTri(p_hits, p_tri);
@@ -367,7 +373,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
-	float lenSq = rec->m_unk0x0c.FUN_00431ef0(rec->m_unk0x0c);
+	float lenSq = FUN_inline_DotCut(rec->m_unk0x0c, rec->m_unk0x0c); // match-only DOT-CUT
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
@@ -428,14 +434,22 @@ void scColl::FUN_0050bf30(sHullVertex* p_v0, sHullVertex* p_v1)
 	}
 }
 
+// p_out += p_t * p_d (file-local add-scaled helper; author model A2 "add-scaled triple through a helper").
+static inline void FUN_inline_AddScaledRay(Vector& p_out, float p_t, const Vector& p_d)
+{
+	p_out.m_x = p_t * p_d.m_x + p_out.m_x;
+	p_out.m_y = p_t * p_d.m_y + p_out.m_y;
+	p_out.m_z = p_t * p_d.m_z + p_out.m_z;
+}
+
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
 int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out)
 {
-	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
+	float dist = m_d - p_origin.Dot(m_normal);
 	if (dist <= 0.0000001f) {
-		float denom = p_dir.FUN_inline_Dot(m_normal);
+		float denom = p_dir.Dot(m_normal);
 		if (denom > -0.0000001f) {
 			return 0;
 		}
@@ -443,9 +457,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 		float t = dist / denom;
 		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
 			Vector hitPos = p_origin;
-			hitPos.m_x = t * p_dir.m_x + hitPos.m_x;
-			hitPos.m_y = t * p_dir.m_y + hitPos.m_y;
-			hitPos.m_z = t * p_dir.m_z + hitPos.m_z;
+			FUN_inline_AddScaledRay(hitPos, t, p_dir);
 
 			Vector edge = m_verts[1]->m_unk0x00;
 			Vector toHit = m_verts[0]->m_unk0x00;
@@ -453,21 +465,21 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 			toHit -= hitPos;
 			Vector cross;
 			cross.FUN_inline_Cross(toHit, edge);
-			float side0 = m_normal.FUN_inline_Dot(cross);
+			float side0 = m_normal.Dot(cross);
 			if (side0 >= -0.0000001f) {
 				edge = m_verts[2]->m_unk0x00;
 				toHit = m_verts[1]->m_unk0x00;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.FUN_inline_Cross(toHit, edge);
-				float side1 = m_normal.FUN_inline_Dot(cross);
+				float side1 = m_normal.Dot(cross);
 				if (side1 >= -0.0000001f) {
 					edge = m_verts[0]->m_unk0x00;
 					toHit = m_verts[2]->m_unk0x00;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.FUN_inline_Cross(toHit, edge);
-					float side2 = m_normal.FUN_00431ef0(cross);
+					float side2 = m_normal.Dot(cross);
 					if (side2 >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
@@ -601,7 +613,7 @@ inline float FUN_inline_SubDot(Vector p_a, const Vector& p_b, const Vector& p_n)
 	d.m_x = p_a.m_x - p_b.m_x;
 	d.m_y = p_a.m_y - p_b.m_y;
 	d.m_z = p_a.m_z - p_b.m_z;
-	return d.FUN_inline_Dot(p_n);
+	return d.Dot(p_n);
 }
 
 inline void FUN_inline_AddScaled(Vector& p_d, const Vector& p_v, float p_s)
@@ -715,7 +727,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			cr.FUN_inline_Cross(axis, *(const Vector*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
-			float cornerDot = corner.FUN_inline_Dot(cr);
+			float cornerDot = corner.Dot(cr);
 			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
 				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
@@ -865,6 +877,9 @@ inline void FUN_inline_AbsRef(float& p_x)
 // and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
 // second dot and test called; axes 7-9: all called; axes 10-12: 0x50d770 called). Our caller is ~1400 IL units
 // bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
+// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut (the wrapper is defined under
+// inline_depth(0) in collisionbody.h, so its one site is always the out-of-line 0x431ef0)
+
 struct sHullSatAxis : public sSatAxis {
 	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)
 	static float FUN_inline_Dot(const Vector& p_p, const Vector& p_axis)
@@ -903,7 +918,7 @@ struct sHullSatAxis : public sSatAxis {
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
-		float sign = p_q->FUN_00431ef0(m_axis);
+		float sign = FUN_inline_DotCut(*p_q, m_axis);
 		FUN_inline_Extents(s, sign);
 		return FUN_0050d740();
 	}
@@ -912,8 +927,8 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
-		float s = p_p->FUN_00431ef0(m_axis);
-		float sign = p_q->FUN_00431ef0(m_axis);
+		float s = FUN_inline_DotCut(*p_p, m_axis);
+		float sign = FUN_inline_DotCut(*p_q, m_axis);
 		FUN_inline_Extents(s, sign);
 		return FUN_0050d740();
 	}
@@ -1078,8 +1093,8 @@ int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius,
 {
 	m_axis.FUN_inline_Cross(*p_u, *p_v);
 	m_radius = p_radius;
-	float lo = m_axis.FUN_inline_Dot(*p_p);
-	float hi = m_axis.FUN_inline_Dot(*p_q);
+	float lo = m_axis.Dot(*p_p);
+	float hi = m_axis.Dot(*p_q);
 	float sum = hi;
 	sum += lo;
 	if ((*(unsigned int*) &hi) & 0x80000000) {

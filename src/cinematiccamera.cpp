@@ -119,7 +119,7 @@ int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
 	if (lengthSq <= g_unk0x5322e8 && lengthSq >= g_unk0x5322ec) {
 		delta.m_y = 0;
 		delta.Normalise();
-		if (delta.FUN_inline_Dot(m_unk0x64) >= 0) {
+		if (delta.Dot(m_unk0x64) >= 0) {
 			return 1;
 		}
 	}
@@ -155,7 +155,7 @@ float cCinematicCamera::FUN_0045b660(const Vector* p_pos)
 {
 	Vector delta = *p_pos;
 	delta -= m_unk0x84;
-	float t = delta.FUN_inline_Dot(m_unk0x90) * m_unk0x9c;
+	float t = delta.Dot(m_unk0x90) * m_unk0x9c;
 	if (t < 0) {
 		return 0;
 	}

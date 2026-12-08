@@ -1343,7 +1343,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
-			dist = (float) sqrt(delta.FUN_00431ef0(delta));
+			dist = delta.GetLength();
 			targetIndex = 1;
 			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 			threshold = 0.0f;
@@ -1582,12 +1582,6 @@ void cHUD::UpdateCPArrow(float p_time)
 	FUN_inline_Mobile(pCPArrow)->SetPos(&arrowPos);
 	FUN_inline_Mobile(pCPArrow)->SetRot(&rotation);
 	pCPArrow->m_unk0x190 = m_unk0x1a8 == 0;
-}
-
-// FUNCTION: LEGORACERS2 0x431ef0
-float Vector::FUN_00431ef0(const Vector& p_other) const
-{
-	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 }
 
 // GLOBAL: LEGORACERS2 0x530754

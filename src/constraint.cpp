@@ -140,7 +140,7 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector*
 	*p_out = *p_dir;
 	p_out->FUN_004a4e00(m_unk0x68);
 	Vector response = *p_out;
-	float scale = p_target->FUN_inline_Dot(*p_dir) / response.FUN_inline_Dot(*p_dir);
+	float scale = p_target->Dot(*p_dir) / response.Dot(*p_dir);
 	p_out->m_x = scale * p_dir->m_x;
 	p_out->m_y = scale * p_dir->m_y;
 	p_out->m_z = scale * p_dir->m_z;

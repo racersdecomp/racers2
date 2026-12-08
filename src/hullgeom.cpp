@@ -333,12 +333,14 @@ static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, int& p_cou
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
 // plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
+// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut. The body is defined under
+// inline_depth(0) (collisionbody.h), so its one Dot site is always the out-of-line 0x431ef0.
 static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
 	float d = FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
-	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
+	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > FUN_inline_DotCut(c->m_unk0x00, c->m_unk0x0c);
 }
 
 // original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's

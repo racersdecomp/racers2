@@ -217,7 +217,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 							if (a == 3) {
 								v1 = &faces[i].m_normal;
 								v2 = &faces[j].m_normal;
-								if (v1->FUN_inline_Dot(*v2) > 0.0f) {
+								if (v1->Dot(*v2) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
@@ -619,7 +619,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		Vector pos = p_inst->m_pos;
 		float upY;
-		if ((upY = up.FUN_inline_Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
+		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
 			float fade = p_inst->m_fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
@@ -645,7 +645,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
-				flat.m_x = side.FUN_inline_Dot(*corner);
+				flat.m_x = side.Dot(*corner);
 				flat.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
 				*corner = flat;
 				corner->m_x = pos.m_x + corner->m_x;

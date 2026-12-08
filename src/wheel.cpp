@@ -193,7 +193,7 @@ int cWheel::VTable0x20()
 	p += *body->VTable0x14();
 	p -= groundPoint;
 
-	float compression = axis.FUN_inline_Dot(p);
+	float compression = axis.Dot(p);
 	float limit = m_unk0x228 + m_unk0x228;
 	if (compression > limit) {
 		compression = limit;
@@ -209,7 +209,7 @@ int cWheel::VTable0x20()
 
 	Vector n = bodyVel;
 	n -= groundVel;
-	float force = (compression - m_unk0x228) * m_unk0x220 + n.FUN_inline_Dot(axis) * m_unk0x224;
+	float force = (compression - m_unk0x228) * m_unk0x220 + n.Dot(axis) * m_unk0x224;
 	if (force < 0.0f) {
 		force = 0.0f;
 	}
@@ -220,7 +220,7 @@ int cWheel::VTable0x20()
 	n.m_x = axis.m_x * force;
 	n.m_y = axis.m_y * force;
 	n.m_z = axis.m_z * force;
-	if (n.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
+	if (n.Dot(m_unk0x240) <= 0.0f) {
 		n = Vector(0, 0, 0);
 		force = 0.0f;
 		compression = m_unk0x228;
@@ -247,7 +247,7 @@ int cWheel::VTable0x20()
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 
-	float normalPart = -rel.FUN_inline_Dot(m_unk0x240);
+	float normalPart = -rel.Dot(m_unk0x240);
 	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
@@ -262,7 +262,7 @@ int cWheel::VTable0x20()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
+		torque = -(spinAxis.Dot(sideForce) * m_unk0x21c);
 	}
 
 	Vector local = FUN_inline_Link()->m_ends[1 - other].m_local;

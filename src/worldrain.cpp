@@ -30,6 +30,10 @@ inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
 	return ((tSlot)(*(void***) p_buffer)[p_slot / 4])(p_buffer, 0);
 }
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
@@ -429,7 +433,8 @@ int cWorldRain::Update()
 		delta = *FUN_inline_RainBody(m_owner)->GetPos();
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
-		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
+		m_speed = delta.GetLength();
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x11
 		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
 		Vector fwd = FUN_inline_Column2(m);
 
@@ -594,7 +599,9 @@ void cWorldRain::RenderDirectly(int p_a)
 	Vector d = *pos;
 	*pos = side;
 	d -= side;
-	if ((float) sqrt(d.FUN_00431ef0(d)) > 5.0f) {
+	if (d.GetLength() > 5.0f) {
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		SetupRainDrops();
 	}
 

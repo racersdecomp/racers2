@@ -63,7 +63,7 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	Vector t = m_corners[0];
 	t -= m_pos;
 	t *= 1.5f;
-	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
+	m_radiusSq = t.GetLengthSquared() + 5.0f;
 }
 
 // VTABLE: LEGORACERS2 0x5311e8
@@ -89,6 +89,10 @@ public:
 
 // GLOBAL: LEGORACERS2 0x54225c
 int gDefaultReverb = 1; // the default reverb effect
+
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sObjectDesc* p_desc)
@@ -149,15 +153,16 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 	if (m_unk0xa0 != 1) {
 		d = *p_start;
 		d -= m_pos;
-		if (d.FUN_00431ef0(d) <= m_radiusSq) {
+		if (d.GetLengthSquared() <= m_radiusSq) {
+			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
 			e = m_pos;
 			e -= *p_start;
-			float t0 = e.FUN_inline_Dot(m_normal);
+			float t0 = e.Dot(m_normal);
 			*p_t = t0;
 
 			e1 = m_pos;
 			e1 -= *p_end;
-			float t1 = e1.FUN_inline_Dot(m_normal);
+			float t1 = e1.Dot(m_normal);
 			if (t1 != 0.0f) {
 				int crossing = 1;
 				if (t0 == 0.0f) {
@@ -185,7 +190,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						b -= q;
 						Vector cross;
 						cross.FUN_inline_Cross(a, b);
-						if (cross.FUN_inline_Dot(m_normal) < 0.0f) {
+						if (cross.Dot(m_normal) < 0.0f) {
 							return 0;
 						}
 					}
@@ -208,7 +213,7 @@ int cReverbGateway::Contains(const Vector* p_pos)
 
 	Vector offset = m_pos;
 	offset -= *p_pos;
-	if (offset.FUN_inline_Dot(m_normal) < 0.0f) {
+	if (offset.Dot(m_normal) < 0.0f) {
 		return 1;
 	}
 

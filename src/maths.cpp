@@ -12,6 +12,10 @@ float g_sineTable[256];
 // GLOBAL: LEGORACERS2 0x5790c0
 int g_sineTableReady;
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()
 {
@@ -401,7 +405,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	if (p_flag) {
 		Vector up = p_up;
 		p_up.FUN_inline_Cross(p_dir, up);
-		len = sqrt(p_up.FUN_00431ef0(p_up));
+		len = sqrt(p_up.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -410,7 +414,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		p_up.m_z = p_up.m_z * len;
 
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.FUN_00431ef0(side));
+		len = sqrt(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -420,7 +424,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	}
 	else {
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.FUN_00431ef0(side));
+		len = sqrt(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -429,7 +433,8 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		side.m_z = side.m_z * len;
 
 		p_up.FUN_inline_Cross(p_dir, side);
-		len = sqrt(p_up.FUN_00431ef0(p_up));
+		len = sqrt(p_up.GetLengthSquared());
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7
 		if (len == 0.0f) {
 			return;
 		}
