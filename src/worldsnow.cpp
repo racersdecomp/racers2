@@ -16,15 +16,6 @@
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 
-// 0x43bcb0 (goldenbrick.cpp): random value in [0, 1) from a cRandomFloat. Called out of line here.
-// PS2: cRandomWrapper::GetNonCriticalRandFloat(), a wrapper member. The wrapper is bound to a symbol (the
-// member's `this`; here the local r), so &r->m_float1 is an address: `lea ecx, [eax + 0x14]` (res11 AM1).
-inline float FUN_inline_Rand0()
-{
-	cRandom* r = GetRandomWrapper();
-	return ((r->m_float1.rand()));
-}
-
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
 inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
 {
@@ -280,12 +271,12 @@ int cWorldSnow::Update()
 	lo.m_z -= 25.0f;
 
 	if (m_gustTimer == -300) {
-		if (FUN_inline_Rand0() > 0.995f) {
+		if (GetRandomWrapper()->FUN_inline_Rand() > 0.995f) {
 			if (m_mode == 1) {
-				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.15f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // the ((...)) layers are FUN_inline_Rand0's return ((...))
+				m_gust = Vector(((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.15f, ((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
 			else {
-				m_gust = Vector((((FUN_inline_Rand0())) - 0.5f) * 0.2f, -0.1f, (((FUN_inline_Rand0())) - 0.5f) * 0.2f); // the ((...)) layers are FUN_inline_Rand0's return ((...))
+				m_gust = Vector(((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.1f, ((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;

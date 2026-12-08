@@ -752,7 +752,7 @@ inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 // argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
 inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
 {
-	return Vector(p_x, p_y, p_rnd->m_float1.rand() * p_mul - p_sub);
+	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
 }
 
 // Sets the body's linear momentum from a velocity.

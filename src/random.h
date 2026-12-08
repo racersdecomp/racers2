@@ -47,6 +47,9 @@ public:
 	// A value in [p_lo, p_hi).
 	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
 
+	// A value in [-p_sub, p_mul - p_sub) through the out-of-line rand() (fxclients).
+	float FUN_inline_ScaledSub(float p_mul, float p_sub) { return rand() * p_mul - p_sub; }
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
@@ -114,6 +117,19 @@ public:
 			return p_min;
 		}
 		return (m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
+	}
+
+	// A value in [0, 1) from the cosmetic stream through the out-of-line rand() (worldsnow).
+	float FUN_inline_Rand() { return m_float1.rand(); }
+
+	// A value in [-p_sub, p_mul - p_sub), 0 while disabled (icecrystal).
+	float FUN_inline_RandSigned(float p_mul, float p_sub)
+	{
+		if (m_unk0x48 == 0) {
+			return 0.0f;
+		}
+		float v = m_float0.FUN_inline_Next();
+		return (v - 1.0f) * p_mul - p_sub;
 	}
 
 	cRandomFloat m_float0; // 0x00

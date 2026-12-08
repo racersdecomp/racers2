@@ -228,17 +228,6 @@ void cWeaponIcespikes::DeactivateWeapon()
 	}
 }
 
-// Small jitter used on the hover position: (random - 1) * 0.1 - 0.05
-static inline float FUN_inline_IceWobble()
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	float v = r->m_float0.FUN_inline_Next();
-	return (v - 1.0f) * 0.1f - 0.05f;
-}
-
 // FUNCTION: LEGORACERS2 0x486080
 int cWeaponIcespikes::UpdateObject(float p_time)
 {
@@ -261,8 +250,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				m_unk0x9d8 = g_unk0x53374c;
 			}
 
-			m_unk0x9dc.m_x = FUN_inline_IceWobble() + m_unk0x9dc.m_x;
-			m_unk0x9dc.m_z = FUN_inline_IceWobble() + m_unk0x9dc.m_z;
+			m_unk0x9dc.m_x = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
+			m_unk0x9dc.m_z = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
 			break;
 		}
 		case 3: {
