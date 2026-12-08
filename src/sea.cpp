@@ -338,7 +338,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 							}
 							else {
 								float scaled = depth * 95.0f;
-								alpha = FUN_inline_FloatToInt(scaled);
+								alpha = FloatToInt(scaled);
 								m_unk0x240.m_a = (char) alpha + 0x40;
 							}
 
@@ -375,13 +375,13 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	else {
 		int left = p_cell->m_colour[0] << 16;
 		int right = p_cell->m_colour[1] << 16;
-		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_step.m_y);
-		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_step.m_y);
+		int dLeft = FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_step.m_y);
+		int dRight = FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_step.m_y);
 		for (row = grid->m_rows; row > 0; row--) {
 			pos.m_x = p_cell->m_pos.m_x;
 			uv.m_u = cellUv.m_u;
 			alpha = left;
-			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_step.m_x);
+			int dAlpha = FloatToInt((float) (right - left) * grid->m_step.m_x);
 			for (column = columns; column > 0; column--) {
 				m_unk0x240.m_a = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
@@ -759,8 +759,8 @@ void cSea::CreateRequiredGrids()
 			// Texture coordinates of every cell: its corner in 1/65536 units.
 			cells = m_unk0x1b4;
 			for (i = 0; i < m_unk0x1c8; i++, cells++) {
-				short u = (short) FUN_inline_FloatToInt(m_unk0x224 * cells->m_pos.m_x * 65536.0f);
-				short w = (short) FUN_inline_FloatToInt(cells->m_pos.m_z * m_unk0x224 * 65536.0f);
+				short u = (short) FloatToInt(m_unk0x224 * cells->m_pos.m_x * 65536.0f);
+				short w = (short) FloatToInt(cells->m_pos.m_z * m_unk0x224 * 65536.0f);
 				cells->m_u = (float) u * 1.52587890625e-05f;
 				cells->m_v = (float) w * 1.52587890625e-05f;
 			}

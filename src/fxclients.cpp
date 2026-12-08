@@ -12,16 +12,6 @@
 #include "objflags.h"
 
 
-// A float rounded with the FPU's current mode (hand-written fistp, which gives the callers an
-// ebp frame).
-inline int FUN_inline_FxFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // The next value of a cRandomFloat generator, in [1, 2).
 inline float FUN_inline_FxNextFloat(cRandomFloat* p_rf)
 {
@@ -123,12 +113,12 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 {
 	m_age = 0;
 	m_pos = *p_pos;
-	int life = FUN_inline_FxFloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) g_unk0x579140);
+	int life = FloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) g_unk0x579140);
 	m_phase = 0;
 	m_life = life;
 	int step;
 	if (p_speed > 0.0f) {
-		step = FUN_inline_FxFloatToInt((g_unk0x579114 / p_speed) * 65536.0f);
+		step = FloatToInt((g_unk0x579114 / p_speed) * 65536.0f);
 	} else {
 		step = 0;
 	}
@@ -143,7 +133,7 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		node->m_unk0x38 = 5.0f;
 		node->m_unk0x3c = 5.0f;
 		float white = 255.0f;
-		int c = FUN_inline_FxFloatToInt(white);
+		int c = FloatToInt(white);
 		unsigned char col[4];
 		col[3] = (unsigned char) c;
 		col[0] = (unsigned char) c;
@@ -283,7 +273,7 @@ void cExplosionHotFragments::RenderDirectly(int p_a)
 		float wave = sinf(phase);
 		*(int*) &colours[i] = m_color;
 		float level = ((((0.5f * wave) + 0.5f) * pulse) + glow) * 255.0f;
-		unsigned int scale8 = FUN_inline_FxFloatToInt(level);
+		unsigned int scale8 = FloatToInt(level);
 		if (scale8 & 0x80000000) {
 			scale8 = 0;
 		}
@@ -357,7 +347,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	m_phaseStep = (g_pi * 4.0f) * g_unk0x5790d0;
 	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
-		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
+		p_d = FloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}
 
 	if (p_d > 1000) {
@@ -476,7 +466,7 @@ void cExplosionBlastRing::Render()
 	unsigned char col2[4];
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
-	unsigned int scale8 = FUN_inline_FxFloatToInt(fade * 255.0f);
+	unsigned int scale8 = FloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -488,7 +478,7 @@ void cExplosionBlastRing::Render()
 	col1[1] = (unsigned char) (col1[1] * scale8 >> 8);
 	col1[0] = (unsigned char) (col1[0] * scale8 >> 8);
 	col1[3] = (unsigned char) (col1[3] * scale8 >> 8);
-	scale8 = FUN_inline_FxFloatToInt(fade * 255.0f);
+	scale8 = FloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -543,7 +533,7 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 	m_unk0xa94 = p_b * 0.1f;
 	int step;
 	if (p_e > 0.0f) {
-		step = FUN_inline_FxFloatToInt((g_unk0x579114 / p_e) * 65536.0f);
+		step = FloatToInt((g_unk0x579114 / p_e) * 65536.0f);
 	} else {
 		step = 0;
 	}
@@ -553,7 +543,7 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 	m_unk0xab8 = p_g;
 	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
 		cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-		int n = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
+		int n = FloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
 			m_unk0xabc = 0xffff0000;
@@ -822,7 +812,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	int rate;
 	if (p_b > 0.0f) {
 		p_b = (g_unk0x579114 / p_b) * 65536.0f;
-		rate = FUN_inline_FxFloatToInt(p_b);
+		rate = FloatToInt(p_b);
 	}
 	else {
 		rate = 0;
@@ -917,7 +907,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float random = FUN_inline_FxNextFloat(rf);
 	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);
@@ -1093,7 +1083,7 @@ void cExplosionScreenFlash::Reinitialise()
 int cExplosionScreenFlash::Update()
 {
 	if (m_alpha > 0.0f) {
-		m_sprite->SetAlpha((unsigned char) FUN_inline_FxFloatToInt(m_alpha * 255.0f));
+		m_sprite->SetAlpha((unsigned char) FloatToInt(m_alpha * 255.0f));
 		m_sprite->SetVisibility(1);
 		m_alpha = m_alpha - m_fade;
 		return 1;
@@ -1124,7 +1114,7 @@ void cExplosionScreenFlash::Render()
 
 		float alpha = (1.0f - length / m_range) * m_alpha;
 		if (alpha > 0.0f) {
-			m_sprite->SetAlpha((unsigned char) FUN_inline_FxFloatToInt(alpha * 255.0f));
+			m_sprite->SetAlpha((unsigned char) FloatToInt(alpha * 255.0f));
 			m_sprite->SetVisibility(1);
 			return;
 		}

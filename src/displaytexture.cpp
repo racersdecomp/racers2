@@ -1670,9 +1670,9 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 			normal.m_x = -(n * d[0]);
 			normal.m_y = n * d[1];
 			normal.m_z = n;
-			out[2] = FUN_inline_FloatToInt(normal.m_x * 127.0f + 128.0f);
-			out[1] = FUN_inline_FloatToInt(normal.m_y * 127.0f + 128.0f);
-			out[0] = FUN_inline_FloatToInt(normal.m_z * 127.0f + 128.0f);
+			out[2] = FloatToInt(normal.m_x * 127.0f + 128.0f);
+			out[1] = FloatToInt(normal.m_y * 127.0f + 128.0f);
+			out[0] = FloatToInt(normal.m_z * 127.0f + 128.0f);
 			out[3] = 0xff;
 			out += 4;
 		}

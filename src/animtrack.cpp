@@ -73,7 +73,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 
 		m_pose.m_frame = pos;
 		if (m_weight != 0.0f) {
-			int frame = FUN_inline_FloatToInt(pos);
+			int frame = FloatToInt(pos);
 			if ((float) frame > pos) {
 				frame--;
 			}
@@ -128,7 +128,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 								span = 1.0f;
 							}
 
-							int index = FUN_inline_FloatToInt(t);
+							int index = FloatToInt(t);
 							float whole = (float) index;
 							if (whole > t) {
 								whole -= 1.0f;

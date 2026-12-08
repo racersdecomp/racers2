@@ -71,7 +71,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 					p_dt = (1.0f / fade) * m_timer;
 				}
 				p_dt = p_dt * 255.0f;
-				int alpha = FUN_inline_FloatToInt(p_dt);
+				int alpha = FloatToInt(p_dt);
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
 					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->m_entries[base + i];
@@ -95,7 +95,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 					p_dt *= 1.0f / fade;
 				}
 				p_dt = p_dt * 255.0f;
-				int alpha = FUN_inline_FloatToInt(p_dt);
+				int alpha = FloatToInt(p_dt);
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
 					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->m_entries[base + i];

@@ -974,8 +974,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	}
 
 	int lowInside = 1;
-	int x0 = FUN_inline_FloatToInt(min.m_x * p_terrain->m_unk0x1b4 - 0.5f);
-	int z0 = FUN_inline_FloatToInt(min.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+	int x0 = FloatToInt(min.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+	int z0 = FloatToInt(min.m_z * p_terrain->m_unk0x1b8 - 0.5f);
 
 	if (x0 < 0) {
 		x0 = 0;
@@ -996,11 +996,11 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	}
 
 	int highInside = 1;
-	int x1 = FUN_inline_FloatToInt(max.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+	int x1 = FloatToInt(max.m_x * p_terrain->m_unk0x1b4 - 0.5f);
 	// The height lift of the centre point: 0.01 once a tile is processed; when none is (all hidden)
 	// the original reads the stack slot it shares with this conversion's argument.
 	float lift;
-	int z1 = FUN_inline_FloatToInt(max.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+	int z1 = FloatToInt(max.m_z * p_terrain->m_unk0x1b8 - 0.5f);
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -1058,10 +1058,10 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				sMapGrid* mip = &tile->m_mip[level];
 				lastX = mip->m_width - 1;
 				lastZ = mip->m_height - 1;
-				cx0 = FUN_inline_FloatToInt((((min.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) - 0.5f);
-				cz0 = FUN_inline_FloatToInt((((min.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) - 0.5f);
-				int cx1 = FUN_inline_FloatToInt((((max.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) + 0.5f);
-				int cz1 = FUN_inline_FloatToInt((((max.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) + 0.5f);
+				cx0 = FloatToInt((((min.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) - 0.5f);
+				cz0 = FloatToInt((((min.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) - 0.5f);
+				int cx1 = FloatToInt((((max.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX) + 0.5f);
+				int cz1 = FloatToInt((((max.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ) + 0.5f);
 
 				lift = 0.01f;
 
@@ -1210,8 +1210,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		p_call->m_unk0x00 = (unsigned short) ((out - indices) / 3);
 		p_call->m_unk0x02 = (unsigned short) vertexCount;
 
-		int cx = FUN_inline_FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
-		int cz = FUN_inline_FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+		int cx = FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+		int cz = FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);
 
 		if (cx < 0) {
 			cx = 0;
@@ -1231,8 +1231,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		FUN_inline_SubOffsetXZ(centre, p_terrain->m_offset);
 		lastX = tile->m_mip[0].m_width - 1;
 		lastZ = tile->m_mip[0].m_height - 1;
-		cx0 = FUN_inline_FloatToInt(((centre.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX);
-		cz0 = FUN_inline_FloatToInt(((centre.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ);
+		cx0 = FloatToInt(((centre.m_x - tile->m_corner[0].m_pos.m_x) * invX) * (float) lastX);
+		cz0 = FloatToInt(((centre.m_z - tile->m_corner[0].m_pos.m_z) * invZ) * (float) lastZ);
 		ox = (float) (tile->m_originX - halfWidth);
 		oy = (float) (tile->m_originY - halfHeight);
 
@@ -1283,7 +1283,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
 		sMaterialParams params;
 
-		unsigned char black = FUN_inline_FloatToInt(0.0f);
+		unsigned char black = FloatToInt(0.0f);
 		params.m_diffuse.m_a = black;
 		params.m_diffuse.m_b = black;
 		params.m_diffuse.m_g = black;
@@ -1291,7 +1291,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		*(int*) &params.m_ambient = -1;
 		params.m_emissive = 0.0f;
 		params.m_power = 0.0f;
-		black = FUN_inline_FloatToInt(0.0f);
+		black = FloatToInt(0.0f);
 		params.m_specular.m_a = black;
 		params.m_specular.m_b = black;
 		params.m_specular.m_g = black;

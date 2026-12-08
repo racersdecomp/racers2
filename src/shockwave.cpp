@@ -552,7 +552,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 
 		fade = fade * 255.0f;
 		for (int corner = 0; corner < 4; corner++) {
-			((sColorBGRA*) &colors[corner])->FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(fade)));
+			((sColorBGRA*) &colors[corner])->FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
 		}
 
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;

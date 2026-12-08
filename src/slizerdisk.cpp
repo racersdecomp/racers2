@@ -669,7 +669,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			}
 			float fade = node->m_unk0x50;
 			unsigned int colour = SLIZER_PARTICLE_COLOUR;
-			unsigned int alpha = FUN_inline_FloatToInt(fade * 255.0f);
+			unsigned int alpha = FloatToInt(fade * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
 			} else if (alpha > 0xff) {
@@ -691,7 +691,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
 			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
 			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
-			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+			node->m_unk0x40 = FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
 		}
 	}
 	sSlizerTrail* t = m_unk0x2a4;

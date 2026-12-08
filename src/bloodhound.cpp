@@ -165,7 +165,7 @@ void cWeaponBloodhound::InitialiseObject()
 		m_unk0x194[i] = cosA;
 		angle += step;
 	}
-	unsigned char byte = (unsigned char) FUN_inline_FloatToInt(255.0f);
+	unsigned char byte = (unsigned char) FloatToInt(255.0f);
 	unsigned char bytes[4];
 	bytes[3] = byte;
 	bytes[0] = byte;
@@ -466,7 +466,7 @@ void cWeaponBloodhound::Render()
 		float scaled = fade * 255.0f;
 		Quaternion rot = placement->m_rot;
 		unsigned int colour = g_unk0x5737b4.m_c;
-		unsigned int alpha = FUN_inline_FloatToInt(scaled);
+		unsigned int alpha = FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
 		}
@@ -520,7 +520,7 @@ void cWeaponBloodhound::Render()
 					cRandom* rnd = GetRandomWrapper();
 					float rand = rnd->m_float1.FUN_inline_Next();
 					float scaledR = (rand - 1.0f) * 3.0f;
-					int pick = FUN_inline_FloatToInt(scaledR);
+					int pick = FloatToInt(scaledR);
 					if (pick > 2) {
 						pick = 0;
 					}

@@ -224,7 +224,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 			m_wrapped = 0;
 		}
 
-		int whole = FUN_inline_FloatToInt(animTime);
+		int whole = FloatToInt(animTime);
 		(void) whole;
 		sStomperStep* step = &m_steps[m_stepIndex];
 		if (animTime >= step->m_time && !m_wrapped) {

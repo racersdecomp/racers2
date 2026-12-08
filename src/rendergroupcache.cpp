@@ -390,7 +390,7 @@ int cRenderer::FUN_004bdf30(float p_dist)
 	float square = diff * diff;
 	float quad = square * square;
 	p_dist = g_unk0x536390 - quad * g_unk0x53638c;
-	return FUN_inline_FloatToInt(p_dist);
+	return FloatToInt(p_dist);
 }
 
 // Triangle strip over a p_width x p_height grid of vertices, two rows per pass, with a repeated

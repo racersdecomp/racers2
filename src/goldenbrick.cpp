@@ -200,7 +200,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_unk0x48 = 4;
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
-				int life = FUN_inline_FloatToInt(g_unk0x579128 * 50.0f);
+				int life = FloatToInt(g_unk0x579128 * 50.0f);
 				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
 			}
 		}
@@ -315,7 +315,7 @@ void cGoldenBrick::RenderDirectly(int p_a)
 			if (age > 0) {
 				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
 				int index = (age >> 16) & 0xff;
-				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(SineLookup(index) * 255.0f));
+				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
 				FUN_inline_EffectView()->VTable0x148(*p);

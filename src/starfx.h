@@ -39,7 +39,7 @@ inline sStarTex FUN_inline_MakeTex(int p_handle, sUnk0x67a318Pair p_a, sUnk0x67a
 	return t;
 }
 
-// FUN_inline_FloatToInt (hand-written fistp): maths.h.
+// FloatToInt (hand-written fistp): maths.h.
 
 // Colour dword (b, g, r, a in memory order).
 struct sStarColor {

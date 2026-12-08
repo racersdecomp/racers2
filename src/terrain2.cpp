@@ -255,7 +255,7 @@ void cTerrain2::InitialiseObject()
 					}
 
 					float average = (float) sum * g_terrain2HeightSum;
-					int h = FUN_inline_FloatToInt(average);
+					int h = FloatToInt(average);
 					FUN_inline_Point(this, x, y)->m_height = (unsigned short) (h + 0x1fff);
 				}
 			}
@@ -1623,9 +1623,9 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 	p_out->m_unk0x00 = inv * nx;
 	p_out->m_unk0x04 = inv * ny;
 	p_out->m_unk0x08 = inv * nz;
-	p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
-	p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
-	p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
+	p_out->m_unk0x0c = (unsigned char) FloatToInt(inv * red);
+	p_out->m_unk0x0d = (unsigned char) FloatToInt(inv * green);
+	p_out->m_unk0x0e = (unsigned char) FloatToInt(inv * blue);
 	p_out->m_unk0x10 = (short) bestId;
 	p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
 	p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);

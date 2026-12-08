@@ -145,7 +145,7 @@ void cEffectFlameTrails::Reset()
 {
 	m_count = 0;
 	m_frame = 0;
-	int step = FUN_inline_FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
+	int step = FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
 	TextureFrameMax = 0x80000;
 	TextureFrameDelta = step;
 	UpdateIntensities = 0;
@@ -310,7 +310,7 @@ void cEffectFlameTrails::RenderDirectly(int p_a)
 			float height = FMIN(FMIN(a, FMAX(b, 0.5f)), 1.0f) * size;
 			sColorBGRA colour;
 			*(unsigned int*) &colour = 0xffffffff;
-			unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(alphaF * 255.0f));
+			unsigned int alpha = FUN_inline_ClampByte(FloatToInt(alphaF * 255.0f));
 			colour.FUN_inline_Scale(alpha);
 
 			Vector dir = point->m_dir;

@@ -235,8 +235,8 @@ void cSunFlare::Render()
 					float v = max((1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1]))) * m_fade, 0.0f);
 
 					sSunFlareColor scale;
-					scale = sSunFlareColor((unsigned char) FUN_inline_FloatToInt(edge * 255.0f));
-					sSunFlareColor scale2((unsigned char) FUN_inline_FloatToInt(v * 255.0f));
+					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));
+					sSunFlareColor scale2((unsigned char) FloatToInt(v * 255.0f));
 
 					FUN_inline_SunFlareMul(*(Vector*) screen, Vector(0.5f, -0.5f, 1.0f));
 					sVec2 d((screen[0] * 0.0625f) + (screen[0] * 0.0625f), (screen[1] * 0.0625f) + (screen[1] * 0.0625f));
@@ -260,7 +260,7 @@ void cSunFlare::Render()
 					}
 
 					if (edge > 0.75f) {
-						unsigned int a = FUN_inline_FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
+						unsigned int a = FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
 						c.FUN_inline_SetScaled(*(sSunFlareColor*) &m_color[0], a);
 						m_sprite[21]->SetColour((const unsigned int*) &c);

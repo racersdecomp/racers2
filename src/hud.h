@@ -134,7 +134,7 @@ struct sHudRecord {
 	float m_unk0x14;      // 0x14
 };
 
-// FUN_inline_FloatToInt (fistp with the current rounding mode): maths.h.
+// FloatToInt (fistp with the current rounding mode): maths.h.
 
 // A float passed through a by-value float parameter of an inlined function.
 inline float FUN_inline_Float(float p_f)

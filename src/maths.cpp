@@ -260,14 +260,14 @@ float Quaternion::Normalise()
 	return len;
 }
 
-// FUN_inline_FloatToInt: maths.h.
+// FloatToInt: maths.h.
 
 // FUNCTION: LEGORACERS2 0x4a5380
 sPackedQuat& sPackedQuat::FUN_004a5380(const Quaternion& p_quat)
 {
-	m_x = FUN_inline_FloatToInt(p_quat.m_x * 511.0f);
-	m_y = FUN_inline_FloatToInt(p_quat.m_y * 511.0f);
-	m_z = FUN_inline_FloatToInt(p_quat.m_z * 511.0f);
+	m_x = FloatToInt(p_quat.m_x * 511.0f);
+	m_y = FloatToInt(p_quat.m_y * 511.0f);
+	m_z = FloatToInt(p_quat.m_z * 511.0f);
 	m_negW = p_quat.m_w < 0.0f;
 	return *this;
 }

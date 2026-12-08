@@ -579,15 +579,6 @@ void cCharacterBuilderManager::ReturnLights()
 	}
 }
 
-// Rounds with the FPU's rounding mode (hand-written fistp, hence the ebp frames).
-static inline int FUN_inline_Round(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // FUNCTION: LEGORACERS2 0x464c20
 void cCharacterBuilderManager::SetUpCamera()
 {
@@ -596,10 +587,10 @@ void cCharacterBuilderManager::SetUpCamera()
 	// The four factors are literals: a named constant global would be loaded first (fx4 FX-N3).
 	float fw = (float) display->m_width;
 	float fh = (float) display->m_height;
-	int h = FUN_inline_Round(fh * 0.634f);
-	int w = FUN_inline_Round(fw * 0.34f);
-	int y = FUN_inline_Round(fh * 0.338f);
-	int x = FUN_inline_Round(fw * 0.055f);
+	int h = FloatToInt(fh * 0.634f);
+	int w = FloatToInt(fw * 0.34f);
+	int y = FloatToInt(fh * 0.338f);
+	int x = FloatToInt(fw * 0.055f);
 	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
 	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
