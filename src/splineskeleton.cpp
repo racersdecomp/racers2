@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "splineskeleton.h"
-#include "vec3init.h"
 #include "bodybits.h"
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))

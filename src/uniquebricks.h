@@ -3,6 +3,8 @@
 
 #include "objectlist.h"
 
+struct sBrickCreationWrapper; // brickcreation.h
+
 class cBrickCollisionData;
 
 // One line of UniqueBricks*.txt as parsed by FUN_00404450, e.g.
@@ -57,9 +59,9 @@ struct sUniqueBricksInit {
 	sFileName m_name0x60;
 	sFileName m_name0xe0;
 	sFileName m_name0x160;
-	void** m_unk0x1e0;
+	sBrickCreationWrapper** m_unk0x1e0;
 	int m_unk0x1e4;
-	void** m_unk0x1e8;
+	sBrickCreationWrapper** m_unk0x1e8;
 	int m_unk0x1ec;
 	int m_unk0x1f0;
 	int m_useCollision;
@@ -121,9 +123,9 @@ public:
 	sFileName m_fileName;                // 0x60 the brick list (UniqueBricks*.txt)
 	sFileName m_unk0xe0;                 // 0xe0
 	sFileName m_unk0x160;                // 0x160
-	void** m_unk0x1e0;                   // 0x1e0
+	sBrickCreationWrapper** m_unk0x1e0;  // 0x1e0 cars (player slots / the saved-car store)
 	int m_unk0x1e4;                      // 0x1e4
-	void** m_unk0x1e8;                   // 0x1e8
+	sBrickCreationWrapper** m_unk0x1e8;  // 0x1e8 more cars (the garage)
 	int m_unk0x1ec;                      // 0x1ec
 	int m_unk0x1f0;                      // 0x1f0
 	int m_useCollision;                  // 0x1f4 load the car builder collision data

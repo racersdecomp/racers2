@@ -309,6 +309,44 @@ def load_scan():
     return out
 
 
+def raw_scan_rows():
+    if not os.path.exists(SCAN):
+        return []
+    return [ln.rstrip('\n') for ln in open(SCAN) if ln.strip() and not ln.startswith('#')]
+
+
+def scan_origin_tag():
+    import subprocess
+    h = subprocess.run(['git', 'rev-parse', '--short=10', 'HEAD'], cwd=ROOT, capture_output=True,
+                       text=True).stdout.strip()
+    dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'src'], cwd=ROOT, capture_output=True,
+                           text=True).stdout.strip()
+    return h + ('+dirty' if dirty else '')
+
+
+def tree_hash():
+    import hashlib
+    m = hashlib.md5()
+    for f in sorted(os.listdir(SRC)):
+        if f.endswith(('.h', '.inl', '.cpp')):
+            m.update(f.encode())
+            m.update(open(os.path.join(SRC, f), 'rb').read())
+    return m.hexdigest()[:12]
+
+
+def anchors(fns):
+    """per function: [symbol, number, fingerprint] of its highest-numbered freed address constant (numbered at the
+    function, so it moves with both pad positions; gtp1)."""
+    out = {}
+    for f in fns:
+        fr = set(f.freed())
+        cs = [c for c in f.consts if c['kind'] != 7 and c.get('num') is not None and c['rid'] in fr]
+        if cs:
+            c = max(cs, key=lambda c: c['num'])
+            out[f.name] = [c['sym'], c['num'], f.fingerprint()]
+    return out
+
+
 def includers(h):
     return set(gh.affected_units([h]))
 
@@ -459,11 +497,13 @@ def cmd_scan(a):
         for d in range(64):
             group.append(rep.setdefault(tuple(s[d] for _, s in watch), d))
         base = plain_at(u, 0, pos)       # the logger build's listing is not used for code: plain vs plain only
-        state = dict(base=base, group=group, watch=[n for n, _ in watch], done={})
+        state = dict(base=base, group=group, watch=[n for n, _ in watch], done={}, anchor=anchors(fns),
+                     tree=tree_hash())
         jp = os.path.join(sd, u + '.json')
         if os.path.exists(jp):
             old = json.load(open(jp))
-            if old.get('base') == base and old.get('group') == group:
+            # gtp1: reuse only on the same source tree (same code at shift 0 + same signature groups was not enough)
+            if old.get('base') == base and old.get('group') == group and old.get('tree') == state['tree']:
                 state['done'] = old.get('done', {})
         return u, state, None
 
@@ -542,20 +582,27 @@ def cmd_scan(a):
                 s += cls.setdefault(h, chr(65 + min(len(cls), 57)))
             if n not in st['watch']:
                 miss += 1
-            rows.append((u, gh.addr_of(u, n), n, s, n in st['watch']))
-    keep = [r for r in load_scan() if not (r[0] == pos and r[1] in states)]
-    allrows = keep + [(pos, u, ad or '?', s, n) for u, ad, n, s, w in rows]
-    allrows.sort()
+            hashes = ','.join('%s=%s' % (c, h) for h, c in sorted(cls.items(), key=lambda kv: kv[1]))
+            an = st.get('anchor', {}).get(n) or ['-', -1, '-']
+            rows.append((u, gh.addr_of(u, n), n, s, n in st['watch'], '%d:%s' % (an[1], an[0]), an[2], hashes))
+    origin = scan_origin_tag()
+    keep = [ln for ln in raw_scan_rows() if not (ln.split('\t')[0] == pos and ln.split('\t')[1] in states)]
+    new = ['%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s' % (pos, u, ad or '?', len(set(s)), s, n, anc, fp, origin, hs)
+           for u, ad, n, s, w, anc, fp, hs in rows]
+    allrows = sorted(keep + new)
     with open(SCAN, 'w', newline='\n') as fo:
         fo.write('# g10budget.py --scan: functions whose code changes with the symbol count before them (rule G10).\n'
                  '# class per shift 0..63, A = the tree as scanned. pos top = pads before everything (an edit early in\n'
-                 '# the headers), after = pads after the last #include (an edit late in the headers / in the unit).\n'
-                 '# pos\tunit\taddr\tclasses\tshift string\tname\n')
-        for ps, u, ad, s_, n in allrows:
-            fo.write('%s\t%s\t%s\t%d\t%s\t%s\n' % (ps, u, ad, len(set(s_)), s_, n))
+                 '# the headers), after = pads after the last #include before the first function (an edit late in the\n'
+                 '# headers / in the unit). gtp1: anchor = num:symbol of the highest freed address constant at shift 0\n'
+                 '# (g10system places the CURRENT tree on the string by it), fp = constants fingerprint (another fp now =\n'
+                 '# the body changed: row STALE), origin = commit scanned (+dirty), hashes = code hash per class.\n'
+                 '# pos\tunit\taddr\tclasses\tshift string\tname\tanchor\tfp\torigin\thashes\n')
+        for ln in allrows:
+            fo.write(ln + '\n')
     print('TIE-SENSITIVE functions: %d (in %d units); not on the signature watch list (other channel): %d' %
           (len(rows), len(set(r[0] for r in rows)), miss))
-    for u, ad, n, s, w in rows:
+    for u, ad, n, s, w, _, _, _ in rows:
         print('  %-20s %-9s %s %s%s' % (u, ad or '?', s, n[:44], '' if w else '   NOT-G10-SIGNATURE'))
     return 0
 

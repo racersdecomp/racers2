@@ -1074,6 +1074,8 @@ def is_x87(n):
 # statement, and a height / latency hint. All compare the CODE order only (no-code entries 0x162 / 0x8 / 0x1ae are
 # left out on both sides: their place in the target is a guess, see analyse()).
 
+SPAN_VERDICTS = ('UNEXPLAINED', 'KNOCK-ON', 'PARTS', 'EDGE-ORIG', 'ALIAS-ORIG', 'CTOR-ALIAS-ORIG', 'X87-ORDER')
+INVERT = [False]  # (sch2) --invert: append schedinv's inverse-replay conflict list to every in-window verdict
 ALSO = [False]   # --also: on PRE-ORDER verdicts, also report the pseudo / operand-order / height what-ifs
 FIRST = [False]  # --first: only the first SCHEDULING cluster of a function
 WINREP = [False]  # --windows: per full-window cut report (sch1)
@@ -2122,6 +2124,15 @@ def analyse(addr, verbose=False, quiet=False):
                                                  'falls elsewhere' % (wi - 1, ntext(w['nodes'][pre_[0]]), w['nodes'][pre_[0]]['line']))
         if verdict == 'UNEXPLAINED' and dirty:
             verdict, text = 'KNOCK-ON', '%d instruction(s) of this window have no partner in the original (another difference in the same window); ' % dirty + text
+        if INVERT[0]:
+            import schedinv as si
+            if si.invert(w, t, list(final)):
+                text += ' [INVERSE: MODEL-GAP, our own order conflicts]'
+            else:
+                text += ' [' + si.summary(w, si.invert(w, t, target), ntext, t=t, target=target) + ']'
+                sp = si.span_search(w, t, target, budget=6.0) if verdict in SPAN_VERDICTS else None
+                if sp and sp[2]:
+                    text += ' [SUBOBJ-SPAN %s: mismatch %d -> %d with %s]' % ('EXACT' if sp[1] == 0 else 'partial', sp[0], sp[1], '; '.join(sp[2]))
         res.append((num, verdict, 'window %d: ' % wi + text))
         if verbose:
             pre = sorted(final, key=lambda p: w['nodes'][p]['order'])
@@ -2650,7 +2661,9 @@ def main():
     ap.add_argument('--flipmem', action='store_true', help='(default since oa1, kept for old command lines)')
     ap.add_argument('--noflipmem', action='store_true', help='statement moves may NOT reverse a may-alias memory pair '
                                                              '(pre-oa1 behaviour; c2 itself builds the reverse edge)')
+    ap.add_argument('--invert', action='store_true', help='(sch2) append the inverse-replay conflict list (tools/schedinv.py)')
     a = ap.parse_args()
+    INVERT[0] = a.invert
     ALSO[0] = a.also
     FIRST[0] = a.first
     WINREP[0] = a.windows
@@ -2670,6 +2683,8 @@ def main():
             if not ln.strip():
                 continue
             addr = int(ln.split()[0], 16)
+            sys.stderr.write('[schedwhy] 0x%x\n' % addr)
+            sys.stderr.flush()
             try:
                 res = analyse(addr)
             except SystemExit as e:
@@ -2686,7 +2701,7 @@ def main():
                 tally[v] += 1
                 if k == 0:
                     first[v] += 1
-                print('0x%x #%d %s: %s' % (addr, num, v, text[:300]))
+                print('0x%x #%d %s: %s' % (addr, num, v, text[:3000] if INVERT[0] else text[:300]))
             sys.stdout.flush()
         print('\nTALLY clusters: ' + ', '.join('%s %d' % kv for kv in tally.most_common()))
         print('TALLY first scheduling cluster per function: ' + ', '.join('%s %d' % kv for kv in first.most_common()))

@@ -267,7 +267,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		m_state = 4;
 		SetCinematicsEnabled(1);
-		cControllerInputManager* input = gpInputSystem;
+		cInputManager* input = gpInputSystem;
 		input->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);

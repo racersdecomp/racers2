@@ -5,7 +5,7 @@
 #include "collisiongrid.h"
 #include "constraint.h"
 #include "objectfactory.h"
-#include "vec3init.h"
+#include "maths.h"
 
 // Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
 // cCar: a cUnk0x5308d0 whose parent object (m_parent, +0x40) is the car. It is held to the ground

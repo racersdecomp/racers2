@@ -100,20 +100,8 @@ struct sNodeQueue {
 	int m_unk0x1010;        // 0x1010
 };
 
-struct sUnk0x4faea0Arg {
-	int m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-};
-
 // The terrain a terrain hull is built from (terrain2.h).
 class cTerrain2;
-
-struct sUnk0x5069e0Obj {
-	void GetBoundingSphere(sUnk0x4faea0Arg* p_out);
-};
 
 // Result of a ray cast; only the fields used here are known.
 struct sRayHit {
@@ -135,7 +123,7 @@ struct scMesh {
 	int FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg);
 	int FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg);
 	int FUN_004fb2c0(float* p_sphere, int p_arg);
-	int FUN_004fb380(void* p_a, int p_arg);
+	int FUN_004fb380(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
 	int FUN_004fb460(void* p_a, void* p_b, void* p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
@@ -153,7 +141,7 @@ struct scTerrain {
 	void FUN_004fae20();
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
-	int Intersect(sUnk0x5069e0Obj* p_a, int p_b);
+	int Intersect(scOBox& p_box, scColl& p_coll);
 	void Build(cTerrain2* p_owner);
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);

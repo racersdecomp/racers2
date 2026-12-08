@@ -23,7 +23,6 @@
 #include <string.h>
 #include "factoryrefs.h"
 #include "memmanager.h"
-#include "random.h"
 #include <new>
 
 // ci-ui merge: gameflow.h views of other units' objects forward inline to the real classes.
@@ -36,6 +35,7 @@
 #include "objflags.h"
 #include "profile.h"
 #include "descinit.h"
+#include "carbuilder.h"
 inline void cGfScreen70::FUN_00463f20() { ((cCharacterBuilderManager*) this)->~cCharacterBuilderManager(); }
 inline void cGfScreen70::End() { ((cCharacterBuilderManager*) this)->End(); }
 inline void cGfScreen70::Destroy() { ((cCharacterBuilderManager*) this)->Destroy(); }
@@ -132,9 +132,13 @@ int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
 // GLOBAL: LEGORACERS2 0x53ee5c
 int g_unk0x53ee5c[2] = {15, 37};
 
-// 26 entries: gamemanager.h reads the table from its second entry (0x53ee68).
+// PS2: NumUnlockableCars (4 B, Secondaries.cpp) at 0x53ee64, then DefaultNumberOfLapsPerTrack (100 B, Secondaries.cpp)
+// at 0x53ee68 (ps2db objs; the 100 bytes match the PS2 object uniquely).
 // GLOBAL: LEGORACERS2 0x53ee64
-int g_unk0x53ee64[26] = { 2, 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
+int NumUnlockableCars = 2;
+
+// GLOBAL: LEGORACERS2 0x53ee68
+int DefaultNumberOfLapsPerTrack[25] = { 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
 
 // GLOBAL: LEGORACERS2 0x53eecc
 const char* g_unk0x53eecc = "Saved Games";
@@ -270,8 +274,8 @@ void cSecondaryManager::InitialiseObject()
 	m_unk0x110->m_unk0x1cc = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
-		m_unk0x180[i] = cMemorySystem::GetMemorySys()->GetMemory(0x2f4, "Secondaries CCD Store");
-		FUN_00403380(sFileName(g_unk0x53ed54[i + 10]).m_name, m_unk0x180[i]);
+		m_unk0x180[i] = (sBrickCreationWrapper*) cMemorySystem::GetMemorySys()->GetMemory(sizeof(sBrickCreationWrapper), "Secondaries CCD Store");
+		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed54[i + 10]), m_unk0x180[i]);
 	}
 
 	m_unk0x70 = (cGfScreen70*) new cCharacterBuilderManager;
@@ -1036,7 +1040,7 @@ void cSecondaryManager::SetRaceData()
 			((sGfRace*) gpRaceData)->m_unk0x14 = 1;
 			break;
 		case 6:
-			((sGfRace*) gpRaceData)->m_unk0x14 = g_unk0x53ee64[((sGfRace*) gpRaceData)->m_unk0x0c * 5 + ((sGfRace*) gpRaceData)->m_unk0x10];
+			((sGfRace*) gpRaceData)->m_unk0x14 = DefaultNumberOfLapsPerTrack[((sGfRace*) gpRaceData)->m_unk0x0c * 5 + ((sGfRace*) gpRaceData)->m_unk0x10 - 1];
 			break;
 		case 0:
 		case 1:
@@ -1131,8 +1135,8 @@ void cSecondaryManager::SetRaceData()
 
 	ChooseCars();
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		int index = GfPlayer(i)->m_car.m_d[2];
-		if ((int) GfPlayer(i)->m_car.m_d[1] < 3) {
+		int index = GfPlayer(i)->m_car.m_chassis;
+		if (GfPlayer(i)->m_car.m_version < 3) {
 			index = 0;
 		}
 
@@ -1235,7 +1239,7 @@ void cSecondaryManager::ChooseCars()
 		int type = player->m_type;
 		if (type == 1) {
 			if (forced) {
-				player->m_car = *(sGfCarData*) m_unk0x180[models[i]];
+				player->m_car = *m_unk0x180[models[i]];
 				player->m_color = colors[i];
 			}
 			else {
@@ -1243,16 +1247,16 @@ void cSecondaryManager::ChooseCars()
 					cStoryManager* save = g_unk0x554484;
 					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, (int*) player->m_unk0x334);
 					if (((sGfRace*) gpRaceData)->m_unk0x08 == 4 && ((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
-						player->m_car = *(sGfCarData*) m_unk0x180[0x2d];
+						player->m_car = *m_unk0x180[0x2d];
 					}
 					else {
-						player->m_car = *(sGfCarData*) g_unk0x554484->GetCarCreationData(i != 0, ((sGfRace*) gpRaceData)->m_unk0x0c);
+						player->m_car = *(sBrickCreationWrapper*) g_unk0x554484->GetCarCreationData(i != 0, ((sGfRace*) gpRaceData)->m_unk0x0c);
 					}
 				}
 			}
 		}
 		else if (type == 2) {
-			player->m_car = *(sGfCarData*) m_unk0x180[models[i]];
+			player->m_car = *m_unk0x180[models[i]];
 			player->m_color = colors[i];
 		}
 		else if (type == 4) {
@@ -1699,9 +1703,9 @@ struct sGfBricksDesc {
 	char m_name0x60[0x80];    // 0x34
 	char m_name0xe0[0x80];    // 0xb4
 	char m_name0x160[0x80];   // 0x134
-	void** m_unk0x1e0;        // 0x1b4
+	sBrickCreationWrapper** m_unk0x1e0; // 0x1b4
 	int m_unk0x1e4;           // 0x1b8
-	void** m_unk0x1e8;        // 0x1bc
+	sBrickCreationWrapper** m_unk0x1e8; // 0x1bc
 	int m_unk0x1ec;           // 0x1c0
 	int m_unk0x1f0;           // 0x1c4
 	int m_useCollision;       // 0x1c8
@@ -1812,12 +1816,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		nameD = &((sFileName*) &UniqueBrickNamesWorldSpecific)[p_world];
 	}
 
-	void* list[40];
+	sBrickCreationWrapper* list[40];
 	int total = 0;
 	for (i = 0; i < 5; i++) {
 		if (i == p_world || p_world == -1) {
 			for (int slot = 0; slot < 8; slot++) {
-				list[total++] = (char*) gpGameData + 0x94c + i * 0x17a0 + slot * 0x2f4;
+				list[total++] = (sBrickCreationWrapper*) ((char*) gpGameData + 0x94c + i * 0x17a0 + slot * 0x2f4);
 			}
 		}
 	}

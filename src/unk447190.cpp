@@ -403,28 +403,6 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	}
 }
 
-// The sound object at +0x1f0 (only slot 0x40 is used here; the name is a guess).
-class cAIEngineSound {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40(float p_a, float p_b, float p_c);
-};
-
 // Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
 static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
 {
@@ -469,7 +447,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 4:
 		case 6:
 			if (m_unk0x1f0) {
-				((cAIEngineSound*) m_unk0x1f0)->VTable0x40(80.0f, 1.0f, 1.0f);
+				m_unk0x1f0->VTable0x40(80.0f, 1.0f, 1.0f);
 			}
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
