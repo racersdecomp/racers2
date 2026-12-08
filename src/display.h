@@ -92,6 +92,10 @@ struct sRenderItem {
 	int m_unk0x40;       // 0x40 rotation, index into the 256-entry sine table
 	float m_unk0x44;     // 0x44 depth bias
 	int m_unk0x48;       // 0x48
+
+	// Sizes read by value: the renderer's particle setup receives them through the FPU.
+	float FUN_inline_GetXSize() const { return m_unk0x38; }
+	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
 };
 
 // Vertex of the sprite batch at cDisplay::m_unk0xc7f00 (4 per sprite).

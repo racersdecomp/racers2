@@ -84,7 +84,7 @@ void cEffectSparkles::RenderDirectly(int)
 	cParticle** slot = m_nodes;
 	((cRendererView*) gpRenderer)->VTable0x124(5);
 	cParticle* node = *slot;
-	FUN_inline_SetSpriteState(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
+	((cRendererView*) gpRenderer)->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
 		((cRendererView*) gpRenderer)->VTable0x148(*slot);
 	}

@@ -50,6 +50,10 @@ struct sFireWorkNode {
 	int m_flag;                 // 0x58 1 for the explosion ring, 0 for the rocket trail
 	int m_unk0x5c;              // 0x5c
 	char m_unk0x60[8];          // 0x60
+
+	// Sizes read by value: the renderer's particle setup receives them through the FPU.
+	float FUN_inline_GetXSize() const { return m_width; }
+	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
 };
 
 // SIZE 0x470
