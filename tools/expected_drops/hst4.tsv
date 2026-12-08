@@ -1,2 +1,3 @@
 # address	old	mechanism	evidence
 0x4297d0	100	G10 header tie, effective match only (hst4 header changes in camera.h, mobilebody.h, minifig.h on top of vec2 / vec3)	helper families moved to their owning headers; no existing count placeholder to remove
+0x450e70	100	G10 header tie, effective match only (duplicate Show/Hide members removed from minifig.h)	duplicates of objflags.h notify helpers; the shift is downward, so no placeholder removal can restore it
