@@ -23,12 +23,6 @@
 // below (0x419b70 / 0x419b80, 0x419be0 / 0x419bf0, 0x419c50 / 0x419c60, 0x41a2c0 / 0x41a2d0).
 // Not annotated.
 
-static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
-{
-	p_p->m_x = p_v.m_x;
-	p_p->m_y = p_v.m_y;
-}
-
 static inline float AbsF(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;

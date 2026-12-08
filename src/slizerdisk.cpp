@@ -568,12 +568,6 @@ int cWeaponSlizer::VTable0x34(sContact* p_contact)
 	return m_unk0x184 != 4;
 }
 
-inline void FUN_inline_Set(sVec2* p_v, float p_x, float p_y)
-{
-	p_v->m_x = p_x;
-	p_v->m_y = p_y;
-}
-
 // A particle's texture handle and coordinates (the local in 0x48c910).
 struct sSlizerTex {
 	sSlizerTex(int p_handle, const sVec2& p_a, const sVec2& p_b)
@@ -596,7 +590,7 @@ void cWeaponSlizer::InitTrailParticles()
 		if (node) {
 			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
 			node->m_unk0x48 = 2;
-			FUN_inline_Set((sVec2*) &node->m_unk0x38, g_unk0x533bb4, g_unk0x533bb4);
+			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
 			*(sSlizerTex*) &node->m_unk0x20 = tex;
 			*(int*) ((char*) node + 0x58) = 0;
 			*(float*) ((char*) node + 0x50) = 1.0f;
