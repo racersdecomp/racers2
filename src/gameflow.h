@@ -168,7 +168,8 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
 extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
-extern int g_unk0x53ee64[26];
+extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
+extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 extern sFileName g_uniqueBricksGeneric;
