@@ -109,10 +109,10 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				float r2 = rel.FUN_00431ef0(rel);
+				float r2 = rel.GetLengthSquared();
 				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
-			float r2 = rel.FUN_00431ef0(rel);
+			float r2 = rel.GetLengthSquared();
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -375,7 +375,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
-	float lenSq = rec->m_unk0x0c.FUN_00431ef0(rec->m_unk0x0c);
+	float lenSq = rec->m_unk0x0c.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
 	}

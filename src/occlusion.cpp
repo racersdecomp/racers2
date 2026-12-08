@@ -177,12 +177,6 @@ struct sOcclusionCorners {
 // contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
 struct sVec3Cross : public Vector {
 	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
-	// match-only: inline twin of the dot 0x431ef0 (out of line in hud.cpp; the original's header had it inline,
-	// which cannot be reproduced without changing its other callers - an inline redefinition here is LNK2005).
-	float FUN_inline_Dot(const Vector& p_other) const
-	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
-	}
 };
 
 // Triangle test in another unit (0x4f8470, stubs_u2.cpp).
@@ -563,10 +557,6 @@ struct sOccVec : public Vector {
 		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
 		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
 		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-	float FUN_inline_Dot(const Vector& p_other) const
-	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
 };
 
@@ -1332,7 +1322,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
+	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner1;
@@ -1343,7 +1333,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
+	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner3;
@@ -1354,7 +1344,6 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
 	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
@@ -1366,7 +1355,6 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	// origin=INLINE (header lane): the original's dot is a header inline (0x431ef0) budget-cut into this call; the inline twin cannot be cut into it. match-only until maths.h has the real inline
 	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}

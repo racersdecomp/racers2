@@ -444,7 +444,7 @@ void cWorldSnow::RenderDirectly(int p_a)
 		Vector moved = m_pos;
 		m_pos = center;
 		moved -= center;
-		if ((float) sqrt(moved.FUN_00431ef0(moved)) > 12.5f) {
+		if (moved.GetLength() > 12.5f) {
 			SetupParticles();
 		}
 

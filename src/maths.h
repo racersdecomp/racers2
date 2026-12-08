@@ -42,7 +42,11 @@ public:
 		m_y = p_y;
 		m_z = p_z;
 	}
-	float FUN_00431ef0(const Vector& p_other) const;                   // dot product, not in this unit
+	// FUNCTION: LEGORACERS2 0x431ef0
+	float FUN_00431ef0(const Vector& p_other) const
+	{
+		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+	}
 	float Normalise();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
@@ -91,7 +95,7 @@ public:
 	}
 	// PS2 Vector::GetLengthSquared() const (inline). The sum is unparenthesised: VC6 /O2 groups the chain
 	// differently per call site, which the old order-pinned twins (Zyx/Xyz/Xzy) stood in for.
-	float GetLengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
+	float GetLengthSquared() const { return FUN_00431ef0(*this); }
 	// PS2 Vector::GetLength() const (inline). Through the CRT's inline float sqrtf and GetLengthSquared: the
 	// by-value float parameter is what keeps y and z on the FPU as copies popped after the fsqrt (rule X18;
 	// the old double-parameter length twins stood in for it). The term grouping is still the caller's.

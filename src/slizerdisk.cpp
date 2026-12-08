@@ -322,7 +322,7 @@ static inline float FUN_inline_SdDistSq(const Vector& p_a, const Vector& p_b)
 {
 	Vector d = p_a;
 	d -= p_b;
-	return d.FUN_00431ef0(d);
+	return d.GetLengthSquared();
 }
 
 // FUNCTION: LEGORACERS2 0x48bf10

@@ -204,7 +204,7 @@ public:
 			c.m_x += half.m_x * corners[i][0];
 			c.m_y += half.m_y * corners[i][1];
 			c.m_z += half.m_z * corners[i][2];
-			float d = c.FUN_00431ef0(c);
+			float d = c.GetLengthSquared();
 			if (d > maxSq) {
 				maxSq = d;
 			}

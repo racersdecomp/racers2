@@ -214,13 +214,13 @@ int cLegoWheel::VTable0x20()
 	rel.m_y = slip * normal->m_y + rel.m_y;
 	rel.m_z = slip * normal->m_z + rel.m_z;
 
-	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
+	m_unk0x284 = rel.GetLength();
 	Vector& sideForce = v; // the original keeps the side force in v's slot
 	sideForce.m_x = 0.0f;
 	sideForce.m_y = 0.0f;
 	sideForce.m_z = 0.0f;
 	float torque = 0.0f;
-	slip = (float) sqrt(rel.FUN_00431ef0(rel));
+	slip = rel.GetLength();
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();

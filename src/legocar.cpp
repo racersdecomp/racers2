@@ -1651,7 +1651,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			ratio = theirs / (mine + theirs);
 		}
 	}
-	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
+	float speed = p_contact->m_unk0x30.GetLength() * ratio;
 	if (FUN_inline_At<int>(m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}

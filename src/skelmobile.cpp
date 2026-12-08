@@ -146,7 +146,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	d -= m_unk0xc0;
 	float dot = d.FUN_inline_Dot(m_unk0x2ac);
 	Vector e = d;
-	if (dot != 0.0f && (float) sqrt(e.FUN_00431ef0(e)) != 0.0f) {
+	if (dot != 0.0f && e.GetLength() != 0.0f) {
 		e.Normalise();
 		e *= dot;
 		d -= e;
@@ -170,7 +170,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	Vector b = m_unk0x2c4;
 	Vector c;
 	c.FUN_inline_Cross(b, a);
-	float len = (float) sqrt(c.FUN_00431ef0(c));
+	float len = c.GetLength();
 	if (len != 0.0f) {
 		c *= -1.0f / len;
 		Vector n;

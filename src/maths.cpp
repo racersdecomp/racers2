@@ -401,7 +401,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	if (p_flag) {
 		Vector up = p_up;
 		p_up.FUN_inline_Cross(p_dir, up);
-		len = sqrt(p_up.FUN_00431ef0(p_up));
+		len = sqrt(p_up.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -410,7 +410,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		p_up.m_z = p_up.m_z * len;
 
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.FUN_00431ef0(side));
+		len = sqrt(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -420,7 +420,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	}
 	else {
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.FUN_00431ef0(side));
+		len = sqrt(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -429,7 +429,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		side.m_z = side.m_z * len;
 
 		p_up.FUN_inline_Cross(p_dir, side);
-		len = sqrt(p_up.FUN_00431ef0(p_up));
+		len = sqrt(p_up.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}

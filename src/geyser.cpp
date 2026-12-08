@@ -154,7 +154,7 @@ int cGeyserObject::Update()
 				Vector delta = pos;
 				delta -= oldPos;
 				p->m_pos = pos;
-				float lenSq = delta.FUN_00431ef0(delta);
+				float lenSq = delta.GetLengthSquared();
 				p->m_width = (4.0f - p->m_age) * 0.2857143f;
 				p->m_height = (float) sqrt(lenSq) * 3.0f;
 

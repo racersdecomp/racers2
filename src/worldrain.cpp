@@ -429,7 +429,7 @@ int cWorldRain::Update()
 		delta = *FUN_inline_RainBody(m_owner)->GetPos();
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
-		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
+		m_speed = delta.GetLength();
 		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
 		Vector fwd = FUN_inline_Column2(m);
 
@@ -594,7 +594,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	Vector d = *pos;
 	*pos = side;
 	d -= side;
-	if ((float) sqrt(d.FUN_00431ef0(d)) > 5.0f) {
+	if (d.GetLength() > 5.0f) {
 		SetupRainDrops();
 	}
 

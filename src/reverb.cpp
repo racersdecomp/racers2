@@ -53,7 +53,7 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	Vector t = m_corners[0];
 	t -= m_pos;
 	t *= 1.5f;
-	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
+	m_radiusSq = t.GetLengthSquared() + 5.0f;
 }
 
 // VTABLE: LEGORACERS2 0x5311e8
@@ -139,7 +139,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 	if (m_unk0xa0 != 1) {
 		d = *p_start;
 		d -= m_pos;
-		if (d.FUN_00431ef0(d) <= m_radiusSq) {
+		if (d.GetLengthSquared() <= m_radiusSq) {
 			e = m_pos;
 			e -= *p_start;
 			float t0 = e.FUN_inline_Dot(m_normal);

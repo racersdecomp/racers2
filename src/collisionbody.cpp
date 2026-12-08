@@ -239,7 +239,7 @@ inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 		c.m_x += half.m_x * corners[i].m_x;
 		c.m_y += half.m_y * corners[i].m_y;
 		c.m_z += half.m_z * corners[i].m_z;
-		float d = c.FUN_00431ef0(c);
+		float d = c.GetLengthSquared();
 		if (d > maxSq) {
 			maxSq = d;
 		}

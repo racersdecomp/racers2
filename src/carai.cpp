@@ -1343,7 +1343,7 @@ void cCarAIObject::PinkMe()
 	d.m_x = dx;
 	d.m_y = position.m_y - own->m_y;
 	d.m_z = d.m_z - own->m_z;
-	double lenSq = d.FUN_00431ef0(d);
+	double lenSq = d.GetLengthSquared();
 	if (radius < 100.0f && lenSq < radius * radius) {
 		d = position;
 		own = m_unk0x58->m_body.VTable0x14();

@@ -474,7 +474,7 @@ int cWeaponNemesis::VTable0x24()
 					other = (cGeneralMobile*) item->m_owner;
 					Vector v = *other->GetPos();
 					v -= *centre;
-					float len = (float) sqrt(v.FUN_00431ef0(v));
+					float len = v.GetLength();
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
 					float t = f + f;
 					f = f - 0.3f;

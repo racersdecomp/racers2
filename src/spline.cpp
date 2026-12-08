@@ -850,7 +850,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	Vector side;
 		side.FUN_inline_Cross(*p_tangent, *p_up);
-	if (side.FUN_00431ef0(side) == 0.0f) {
+	if (side.GetLengthSquared() == 0.0f) {
 		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
 	else {
