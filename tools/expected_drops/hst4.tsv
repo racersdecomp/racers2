@@ -1,3 +1,2 @@
 # address	old	mechanism	evidence
-0x434ed0	100	G10 header tie (net symbol shift from real members / inlines in camera.h, particlepool.h, mobilebody.h and removed duplicates in minifig.h; equivalent code)	helper families moved to their owning headers (hst4); no existing count placeholder to remove
-0x446790	100	G10 header tie, effective match only (same header shift; duplicate Show/Hide members removed from minifig.h, which mech.h includes)	duplicates of objflags.h FUN_inline_SetFlagNotify/ClearFlagNotify; the shift is downward, so no placeholder removal can restore it
+0x49ae80	100	G10 header tie, effective match only (hst4 header changes in camera.h, mobilebody.h, minifig.h on top of vec2 maths.h)	helper families moved to their owning headers; no existing count placeholder to remove
