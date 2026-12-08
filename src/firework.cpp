@@ -509,7 +509,7 @@ void cFireWork::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x475900
-void cFireWork::RenderDirectly(int p_a)
+void cFireWork::RenderDirectly(void* p_a)
 {
 	sFireWorkNode** slot = m_particles;
 	gpRenderer->VTable0x124(5);

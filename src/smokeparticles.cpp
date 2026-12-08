@@ -133,7 +133,7 @@ void cEffectCarSmoke::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4703b0
-void cEffectCarSmoke::RenderDirectly(int p_a)
+void cEffectCarSmoke::RenderDirectly(void* p_a)
 {
 	cParticle** slot = m_particles;
 

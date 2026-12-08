@@ -129,7 +129,7 @@ void cEffectDustPuffs::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
-void cEffectDustPuffs::RenderDirectly(int p_a)
+void cEffectDustPuffs::RenderDirectly(void* p_a)
 {
 	gpRenderer->VTable0x124(5);
 

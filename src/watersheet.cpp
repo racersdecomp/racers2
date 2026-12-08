@@ -412,7 +412,7 @@ int cWaterSheet::GetZOrder()
 }
 
 // FUNCTION: LEGORACERS2 0x4f81d0
-void cWaterSheet::RenderDirectly(int p_a)
+void cWaterSheet::RenderDirectly(void* p_a)
 {
 	int result[4] = {-1, 0, 0, 0};
 	gpRenderer->VTable0x2c(&m_desc.m_rot, &m_desc.m_pos);

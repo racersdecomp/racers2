@@ -266,7 +266,7 @@ void cGeyserObject::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x477f50
-void cGeyserObject::RenderDirectly(int p_a)
+void cGeyserObject::RenderDirectly(void* p_a)
 {
 	int first = 0;
 

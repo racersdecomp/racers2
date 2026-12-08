@@ -145,7 +145,7 @@ void cStartLights::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x40f010
-void cStartLights::RenderDirectly(int p_unused)
+void cStartLights::RenderDirectly(void* p_unused)
 {
 	cParticle** node = m_nodes;
 

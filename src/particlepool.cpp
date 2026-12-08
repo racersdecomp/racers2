@@ -50,7 +50,7 @@ int cParticleManager::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x4bd3c0
 int cParticleManager::UpdateObject(float p_time)
 {
-	cUnk0x67a318Client** p = m_clients;
+	cEffectRenderer** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->Update();
 	}
@@ -72,7 +72,7 @@ void cParticleManager::Render()
 
 	gpRenderer->VTable0x124(5);
 
-	cUnk0x67a318Client** p = m_clients;
+	cEffectRenderer** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->Render();
 	}
@@ -81,14 +81,14 @@ void cParticleManager::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480
-void cParticleManager::RegisterRenderer(cUnk0x67a318Client* p_client)
+void cParticleManager::RegisterRenderer(cEffectRenderer* p_client)
 {
 	m_clients[m_count] = p_client;
 	m_count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4a0
-void cParticleManager::UnregisterRenderer(cUnk0x67a318Client* p_client)
+void cParticleManager::UnregisterRenderer(cEffectRenderer* p_client)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_clients[i] == p_client) {

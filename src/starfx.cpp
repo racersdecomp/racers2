@@ -79,7 +79,7 @@ void cEffectSparkles::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x47abc0
-void cEffectSparkles::RenderDirectly(int)
+void cEffectSparkles::RenderDirectly(void*)
 {
 	cParticle** slot = m_nodes;
 	gpRenderer->VTable0x124(5);

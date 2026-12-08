@@ -658,7 +658,7 @@ int cWeaponPickupBandRenderer::Update()
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
 // FUNCTION: LEGORACERS2 0x491040
-void cWeaponPickupBandRenderer::RenderDirectly(cObject* p_object)
+void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
@@ -770,7 +770,7 @@ int cBonusPickupRenderer::Update()
 // A material colour with the scaling operator the fade code uses.
 
 // FUNCTION: LEGORACERS2 0x491650
-void cBonusPickupRenderer::RenderDirectly(cObject* p_object)
+void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float intensity = 1.0f - fade;

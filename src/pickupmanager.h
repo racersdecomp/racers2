@@ -6,6 +6,7 @@
 #include "model.h"
 #include "random.h"
 #include "eventnames.h"
+#include "particlepool.h"
 
 // Unit 0x48fd30 - 0x491800: the pickup manager (category 7 object, 0x498 bytes, vtable 0x534150).
 // It creates the pickups of a race (see 0x490290), hands them out to racers (0x4905a0 picks a type
@@ -46,18 +47,18 @@ struct sPickupRacer {
 	struct cCheckPointObjectInfo* m_progress; // 0x120
 };
 
-// The "pickup band" / "pickup shell" glow: five slots (init, update, queue, draw, shut down).
+// The "pickup band" / "pickup shell" glow (a PS2 cEffectRenderer).
 // SIZE 0xd8
 // VTABLE: LEGORACERS2 0x5341b8
-class cWeaponPickupBandRenderer {
+class cWeaponPickupBandRenderer : public cEffectRenderer {
 public:
 	cWeaponPickupBandRenderer() : m_unk0x08(-1), m_unk0x0c(-1), m_unk0x54(0), m_unk0x70(-1), m_unk0x74(-1), m_unk0xbc(0) {}
 
 	virtual void Initialise();             // 0x490830: load the textures
 	virtual int Update();              // 0x490e50
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void RenderDirectly(cObject* p_object); // 0x491040: draw
+	virtual void Render() {}               // 0x4038d0
+	virtual void RenderDirectly(void* p_object); // 0x491040: draw
 	virtual void Shutdown();             // 0x490dc0: shut down
 
 	// Two rings of the same shape: the band (material, texture, angle ... at 0x08) and the shell
@@ -91,15 +92,15 @@ public:
 // The "bonus game pickup" sprite.
 // SIZE 0x9c
 // VTABLE: LEGORACERS2 0x5341a4
-class cBonusPickupRenderer {
+class cBonusPickupRenderer : public cEffectRenderer {
 public:
 	cBonusPickupRenderer() : m_unk0x04(-1), m_unk0x08(-1), m_unk0x74(0) {}
 
 	virtual void Initialise();             // 0x491220
 	virtual int Update();              // 0x4914b0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}           // 0x4038d0
-	virtual void RenderDirectly(cObject* p_object); // 0x491650
+	virtual void Render() {}               // 0x4038d0
+	virtual void RenderDirectly(void* p_object); // 0x491650
 	virtual void Shutdown();             // 0x491460
 
 	int m_unk0x04;                         // 0x04

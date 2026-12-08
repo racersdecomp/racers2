@@ -212,7 +212,7 @@ struct sFxColour {
 };
 
 // FUNCTION: LEGORACERS2 0x4716e0
-void cExplosionHotFragments::RenderDirectly(int p_a)
+void cExplosionHotFragments::RenderDirectly(void* p_a)
 {
 	sFxColour colours[16];
 	float half = m_duration * 0.25f;
@@ -290,6 +290,12 @@ inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
 	p_v.m_x += p_x;
 	p_v.m_y += p_y;
 	p_v.m_z += p_z;
+}
+
+// FUNCTION: LEGORACERS2 0x4718c0
+void cExplosionHotFragments::Shutdown()
+{
+	Reinitialise();
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
@@ -667,7 +673,7 @@ void cExplosionSmokingDebris::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
-void cExplosionSmokingDebris::RenderDirectly(int p_a)
+void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 {
 	gpRenderer->VTable0x124(5);
 	int i = 0;
@@ -961,7 +967,7 @@ void cBoulderObject::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x472e20
-void cBoulderObject::RenderDirectly(int p_a)
+void cBoulderObject::RenderDirectly(void* p_a)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
 	inst->m_model->RenderDirectly((cRenderObject*) inst);

@@ -45,7 +45,7 @@ struct sWorldSnowDesc : public sObjectDescHeader {
 
 // VTABLE: LEGORACERS2 0x532ad8
 // SIZE 0x200
-class cWorldSnow : public cUnk0x67a318Client {
+class cWorldSnow : public cEffectRenderer {
 public:
 	cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner);
 	~cWorldSnow() {}
@@ -53,7 +53,7 @@ public:
 	void Initialise();        // 0x46da20 init
 	int Update();         // VTable0x04: 0x46dcd0 update
 	void Render();        // VTable0x08: 0x46e340 queue for drawing
-	void RenderDirectly(int p_a); // 0x46e3a0 draw
+	void RenderDirectly(void* p_a); // 0x46e3a0 draw
 	void Shutdown();        // 0x46e5c0 shut down
 
 	void FUN_0046e650(Vector* p_out); // random flake velocity

@@ -424,7 +424,7 @@ static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsi
 }
 
 // FUNCTION: LEGORACERS2 0x501270
-void cWaterCourse::RenderDirectly(int p_unused)
+void cWaterCourse::RenderDirectly(void* p_unused)
 {
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;

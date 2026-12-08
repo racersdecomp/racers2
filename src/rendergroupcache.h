@@ -92,25 +92,6 @@ public:
 	void Render();                                           // 0x4bd900, not decompiled yet
 };
 
-// An object a render group entry of type 4 or 5 calls (slots 0xc and 0x34 take the entry's last pointer).
-class cRenderGroupObject {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c(void* p_arg) = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34(void* p_arg) = 0;
-};
-
 // Growable list of 4-byte items kept by the renderer (m_unk0x4c4); the allocation tag is
 // "Elements in a cSimpleList". The list starts with room for 0x10 items.
 // SIZE 0x10

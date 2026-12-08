@@ -65,16 +65,18 @@ public:
 	cParticle* m_next;  // 0x64
 };
 
-// A registered client. The effects share this five-slot interface (vtables 0x532c68, 0x532cd8, ...):
-// the effects manager calls all five, the pool calls slots 1 (update) and 2 (draw).
+// PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers the particle manager
+// registers (RegisterRenderer). The effects manager calls all five slots, the pool calls Update and Render.
+// Its empty inline ctor is a nested inline site of the derived ctors (cFxClient, fxclients.h).
 // VTABLE: LEGORACERS2 0x532a3c
-class cUnk0x67a318Client {
+class cEffectRenderer {
 public:
+	cEffectRenderer() {}
 	virtual void Initialise() = 0;        // init
 	virtual int Update() = 0;         // VTable0x04: update
 	virtual void Render() = 0;        // VTable0x08: queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void RenderDirectly(int p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
+	virtual void RenderDirectly(void* p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
 	virtual void Shutdown() = 0;        // shut down
 };
 
@@ -136,13 +138,13 @@ public:
 	void Render();                  // vtable+0x30
 	virtual int GetObjectSize();            // vtable+0x50
 
-	void RegisterRenderer(cUnk0x67a318Client* p_client);
-	void UnregisterRenderer(cUnk0x67a318Client* p_client);
+	void RegisterRenderer(cEffectRenderer* p_client);
+	void UnregisterRenderer(cEffectRenderer* p_client);
 	cParticle* GetParticle();
 	void FreeParticle(cParticle* p_node);
 
 	int m_count;                         // 0x58
-	cUnk0x67a318Client* m_clients[16];   // 0x5c
+	cEffectRenderer* m_clients[16];   // 0x5c
 	cParticle* m_pool;            // 0x9c
 	cParticle* m_used;            // 0xa0
 	cParticle* m_free;            // 0xa4

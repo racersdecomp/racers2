@@ -125,14 +125,14 @@ enum eTrailType {
 };
 
 // VTABLE: LEGORACERS2 0x533100
-class cEffectSkidmarks : public cUnk0x67a318Client {
+class cEffectSkidmarks : public cEffectRenderer {
 public:
 	cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
 
 	void Initialise();        // 0x47a3f0 initialise
 	int Update();         // VTable0x04: 0x47a8d0 update: counts frames
 	void Render();        // VTable0x08: 0x47a8e0 draw
-	void RenderDirectly(int p_a); // 0x47a920 draw (cork)
+	void RenderDirectly(void* p_a); // 0x47a920 draw (cork)
 	void Shutdown();        // 0x47a6d0 shut down
 
 	void Reset(); // after the effects manager's init (not decompiled)

@@ -65,7 +65,7 @@ struct sStartLightsCars {
 // built inline by its constructor. The name is a guess.
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x52f900
-class cStartLights {
+class cStartLights : public cEffectRenderer {
 public:
 	cStartLights(cStartLightsManager* p_owner) : m_count(0), m_unk0x20(0), m_flag(0), m_owner(p_owner)
 	{
@@ -77,7 +77,7 @@ public:
 	virtual void Initialise(); // 0x00: take the six nodes from the pool
 	virtual int Update();  // 0x04: set the colour from m_unk0x28 and the owner's state
 	virtual void Render(); // 0x08: draw the first node if it is in view
-	virtual void RenderDirectly(int p_unused); // 0x0c: draw the nodes
+	virtual void RenderDirectly(void* p_unused); // 0x0c: draw the nodes
 	virtual void Shutdown(); // 0x10: give the nodes back
 
 	void SetupLights();         // not virtual: place the six lights around the car
