@@ -40,8 +40,8 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 void cWaterFall::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_texSmoke = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
-	m_texDrop = gpRenderer->LoadTexture(
+	m_texSmoke = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texDrop = cRenderer::Instance()->LoadTexture(
 		"game data\\common\\effects\\common\\textures\\waterfall_effects\\water_droplet.tga", 0, -1, 1, 1
 	);
 
@@ -83,8 +83,8 @@ void cWaterFall::ShutDownObject()
 	m_numSplash = 0;
 	m_numDrops = 0;
 	m_numSpray = 0;
-	gpRenderer->UnloadTexture(m_texDrop, 1);
-	gpRenderer->UnloadTexture(m_texSmoke, 1);
+	cRenderer::Instance()->UnloadTexture(m_texDrop, 1);
+	cRenderer::Instance()->UnloadTexture(m_texSmoke, 1);
 	cObject::ShutDownObject();
 }
 
@@ -825,7 +825,7 @@ struct sSteamPointFlags {
 void cSteamPoint::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_particles = (cParticle**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
 	int i = 0;
@@ -873,7 +873,7 @@ void cSteamPoint::ShutDownObject()
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_particles);
 	m_particles = 0;
-	gpRenderer->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 	cObject::ShutDownObject();
 }
 

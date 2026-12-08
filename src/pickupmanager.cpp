@@ -544,8 +544,8 @@ void cWeaponPickupBandRenderer::Initialise()
 	n <<= 1;
 	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
 	m_unk0x54->FUN_inline_SetNumVertices(n);
-	m_unk0x54->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, n, 1, 0));
-	m_unk0x54->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(1, n));
+	m_unk0x54->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
+	m_unk0x54->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(1, n));
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
@@ -594,12 +594,12 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->VTable0x08(1, 1);
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_unk0x54);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_unk0x54);
 	material.m_unk0x48 = 2;
-	m_unk0x70 = gpRenderer->LoadMaterial(&material, 0);
-	m_unk0xc0 = gpRenderer->GetMaterial(m_unk0x70);
-	m_unk0x74 = gpRenderer->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	gpRenderer->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((gpRenderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
+	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
+	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 

@@ -509,7 +509,7 @@ void cWorldRain::Render()
 			m_splash[i].m_a->SetVisibility(m_splash[i].m_active);
 			m_splash[i].m_b->SetVisibility(m_splash[i].m_active);
 		}
-		cRenderer* view2 = gpRenderer;
+		cRenderer* view2 = cRenderer::Instance();
 		view2->m_caches[0]->VTable0x00(4, 0, this, 1);
 	}
 

@@ -339,11 +339,11 @@ void cExplosionManager::Shutdown()
 	}
 
 	for (i = 0xf; i >= 0; i--) {
-		gpRenderer->UnloadTexture(m_unk0x7c[i], 1);
+		cRenderer::Instance()->UnloadTexture(m_unk0x7c[i], 1);
 	}
-	gpRenderer->UnloadTexture(m_unk0xc4, 1);
-	gpRenderer->UnloadTexture(m_unk0xc0, 1);
-	gpRenderer->UnloadTexture(m_unk0xbc, 1);
+	cRenderer::Instance()->UnloadTexture(m_unk0xc4, 1);
+	cRenderer::Instance()->UnloadTexture(m_unk0xc0, 1);
+	cRenderer::Instance()->UnloadTexture(m_unk0xbc, 1);
 
 	m_unk0x6c.FUN_00473ec0();
 	m_unk0x5c.FUN_00473ec0();

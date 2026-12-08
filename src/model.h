@@ -285,6 +285,11 @@ class cTextureObject;
 // SIZE 0x4fc
 class cRenderer {
 public:
+	// The renderer singleton (gpRenderer). PS2 has no getter (it reads gpRenderer directly); the PC effect,
+	// camera, overlay and model code reached it through an inline accessor (rep4/rep5: the inline sites the
+	// original needs), named like the PS2 singletons cTriggerManager/cCinematicDirector/cActorFactory::Instance().
+	static cRenderer* Instance() { return gpRenderer; }
+
 	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
 	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
 	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale);

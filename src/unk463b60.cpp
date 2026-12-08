@@ -209,7 +209,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
-	m_unk0x276c = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	End();
 }
 
