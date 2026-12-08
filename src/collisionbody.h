@@ -161,6 +161,13 @@ struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 	}
 };
 
+// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut at the corner loop of
+// UpdateBounds (dotib1 COLLISION-CORNERS, open). Defined under inline_depth(0): its one Dot site is always the
+// out-of-line 0x431ef0.
+#pragma inline_depth(0)
+inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
+#pragma inline_depth()
+
 // Collision model. The type 0x82 is stored first.
 // SIZE 0x50
 class cCollisionShell {
@@ -204,7 +211,7 @@ public:
 			c.m_x += half.m_x * corners[i][0];
 			c.m_y += half.m_y * corners[i][1];
 			c.m_z += half.m_z * corners[i][2];
-			float d = c.GetLengthSquared();
+			float d = FUN_inline_DotCut(c, c);
 			if (d > maxSq) {
 				maxSq = d;
 			}

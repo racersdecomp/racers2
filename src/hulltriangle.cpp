@@ -879,10 +879,7 @@ inline void FUN_inline_AbsRef(float& p_x)
 // second dot and test called; axes 7-9: all called; axes 10-12: 0x50d770 called). Our caller is ~1400 IL units
 // bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
 // match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut (the wrapper is defined under
-// inline_depth(0), so its one site is always the out-of-line 0x431ef0)
-#pragma inline_depth(0)
-inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
-#pragma inline_depth()
+// inline_depth(0) in collisionbody.h, so its one site is always the out-of-line 0x431ef0)
 
 struct sHullSatAxis : public sSatAxis {
 	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)

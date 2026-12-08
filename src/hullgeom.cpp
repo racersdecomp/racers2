@@ -334,10 +334,7 @@ static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, int& p_cou
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
 // plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
 // match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut. The body is defined under
-// inline_depth(0), so its one Dot site is always the out-of-line 0x431ef0 (the open cut: notes/workers/dotrep1.md).
-#pragma inline_depth(0)
-inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
-#pragma inline_depth()
+// inline_depth(0) (collisionbody.h), so its one Dot site is always the out-of-line 0x431ef0.
 static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
