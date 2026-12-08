@@ -124,6 +124,12 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 	m_unk0x2fc = 0;
 }
 
+// Scales by the negated reciprocal of a length.
+static inline void FUN_inline_ScaleNeg(Vector& p_v, float p_len)
+{
+	p_v *= -1.0f / p_len;
+}
+
 // Per-frame update. Rotates the owner's requested movement (at 0x1f8) into the body's frame, turns it
 // into a force that cancels the part of the velocity change along the axis at 0x2ac and applies it
 // to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
@@ -172,10 +178,11 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	c.FUN_inline_Cross(b, a);
 	float len = c.GetLength();
 	if (len != 0.0f) {
-		c *= -1.0f / len;
+		FUN_inline_ScaleNeg(c, len);
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = sqrtf(n.m_x * n.m_x + n.m_y * n.m_y + n.m_z * n.m_z); // the original inlines this length (its Dot nested share is large enough here; :149 and :173 call it)
+		float nlen = n.GetLengthSquared(); // one level, so Dot inlines here (the GetLength sites above call it)
+		nlen = sqrtf(nlen);
 		if (nlen != 0.0f) {
 			n /= nlen;
 			m_unk0x2b8 = n;
