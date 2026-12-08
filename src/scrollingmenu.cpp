@@ -549,10 +549,7 @@ void cScrollingMenu::SetUpCamera()
 	Vector target = g_unk0x570cc8;
 	Vector position = g_unk0x570cc8;
 
-	target.m_x = g_unk0x570cd8.m_x + g_unk0x570cc8.m_x;
-	target.m_y = g_unk0x570cd8.m_y + target.m_y;
-	float z = target.m_z;
-	target.m_z = g_unk0x570cd8.m_z + z;
+	target += g_unk0x570cd8;
 	m_camera->PointAtThereFromHere(target, position, g_unk0x570c70);
 }
 
