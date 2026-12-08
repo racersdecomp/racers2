@@ -20,17 +20,17 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 
 // Layout constants, screen fractions.
 // GLOBAL: LEGORACERS2 0x56c028
-sHudVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
+const sHudVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
 // GLOBAL: LEGORACERS2 0x56c2d8
-sHudVec2 g_unk0x56c2d8(0.1104f, 0.1224f);  // icon size
+const sHudVec2 g_unk0x56c2d8(0.1104f, 0.1224f);  // icon size
 // GLOBAL: LEGORACERS2 0x56c020
-sHudVec2 g_unk0x56c020(0.0146f, 0.0182f);  // icon offset
+const sHudVec2 g_unk0x56c020(0.0146f, 0.0182f);  // icon offset
 // GLOBAL: LEGORACERS2 0x56c2d0
-sHudVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
+const sHudVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
 // GLOBAL: LEGORACERS2 0x56bfd0
-sHudVec2 g_unk0x56bfd0(0.0186f, 0.0221f);  // "more text" cursor size
+const sHudVec2 g_unk0x56bfd0(0.0186f, 0.0221f);  // "more text" cursor size
 // GLOBAL: LEGORACERS2 0x56bfc8
-sHudVec2 g_unk0x56bfc8(0.0f, 0.01f);       // cursor offset
+const sHudVec2 g_unk0x56bfc8(0.0f, 0.01f);       // cursor offset
 
 // GLOBAL: LEGORACERS2 0x530a00
 const float g_unk0x530a00 = 0.0f;

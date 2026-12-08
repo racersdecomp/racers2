@@ -40,19 +40,19 @@ inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
 // the globals below in the order they are declared.
 
 // GLOBAL: LEGORACERS2 0x56bb78
-Vector g_unk0x56bb78(0.0f, 11.0f, 20.0f);
+const Vector g_unk0x56bb78(0.0f, 11.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbd0
-Vector g_unk0x56bbd0(0.0f, 15.0f, 20.0f);
+const Vector g_unk0x56bbd0(0.0f, 15.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbe0
-Vector g_unk0x56bbe0(0.0f, 5.0f, 20.0f);
+const Vector g_unk0x56bbe0(0.0f, 5.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bd18
-Vector g_unk0x56bd18(0.0f, 7.0f, -3.0f);
+const Vector g_unk0x56bd18(0.0f, 7.0f, -3.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbc0
-Vector g_unk0x56bbc0(0.0f, 8.0f, 0.0f);
+const Vector g_unk0x56bbc0(0.0f, 8.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x530744
 const float g_unk0x530744 = 80.0f;
