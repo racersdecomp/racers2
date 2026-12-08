@@ -4,7 +4,6 @@
 
 #include "engineconsts.h"
 #include "maths.h"
-#include "mathmacros.h"
 
 #include <math.h>
 
@@ -301,7 +300,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			m_phase = 0;
 		}
 	}
-	m_time = FADD(p_time, m_time);
+	m_time = p_time + m_time;
 	m_angle += m_angleSpeed;
 
 	switch (m_state) {

@@ -182,12 +182,6 @@ void cBrickManager::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// FUNCTION: LEGORACERS2 0x401410
-cTypeId::cTypeId(int p_category)
-{
-	m_id = p_category << 8;
-}
-
 // FUNCTION: LEGORACERS2 0x401420
 void cBrickManager::ShutDownObject()
 {
@@ -208,6 +202,15 @@ void cBrickManager::ShutDownObject()
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_bricks);
+}
+
+// Snaps a cell to the best grid position for a brick and returns that position in world space
+// (the inline's arguments are evaluated before the call's pushes: INLINE-ARG-PREEVAL).
+static inline int FindFitAndPos(cBrickManager* p_mgr, int p_brick, int p_rot, sBrickCell* p_cell, int p_flag, Vector* p_pos)
+{
+	int fit = p_mgr->FindBestGridPos(p_brick, p_rot, p_cell, p_flag);
+	p_mgr->GetWorldPosFromGridPos(p_pos, p_cell);
+	return fit;
 }
 
 // Moves or rotates the brick being held by one step according to the controller.
@@ -283,9 +286,8 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 
 		if ((rot | dz | dx) != 0) {
 			sBrickCell placed = cand;
-			int placedFit = FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			Vector pos;
-			GetWorldPosFromGridPos(&pos, &placed);
+			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
 			m_currentBrick->SetNewWireframeEffectPos(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
 		}
 

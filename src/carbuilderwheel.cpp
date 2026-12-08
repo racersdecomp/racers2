@@ -11,21 +11,14 @@
 cLegoBrickObject* CreateALegoBrick()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
-		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
-		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sQuatInit(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0),
+		sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0),
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);
 
 	cLegoBrickObject* wheel = new cLegoBrickObject(&desc);
 	wheel->InitialiseObject();
 	return wheel;
-}
-
-// FUNCTION: LEGORACERS2 0x404120
-sQuatInit::sQuatInit(const Vector& p_v, float p_w)
-{
-	*(Vector*) this = p_v;
-	m_w = p_w;
 }
 
 // FUNCTION: LEGORACERS2 0x404150
@@ -44,18 +37,6 @@ sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e
 	m_bit24 = 0;
 	m_bit25 = p_j;
 	m_bits26 = 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4041e0
-sObjectDescHeadCB::sObjectDescHeadCB(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-	: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-{
-}
-
-// FUNCTION: LEGORACERS2 0x404260
-sObjectDescInit::sObjectDescInit(const sObjectDescHeadCB& p_head, const sPlacementDesc& p_placement, sFileName p_model)
-	: m_head(p_head), m_placement(p_placement), m_model(p_model)
-{
 }
 
 // FUNCTION: LEGORACERS2 0x4042a0

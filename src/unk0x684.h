@@ -76,6 +76,8 @@ struct sUnk0x684Kart {
 // SIZE 0x684
 class cEffectCameraShaker {
 public:
+	void Initialise(); // PS2 name (no PC body; return type not attested)
+	void Shutdown(); // PS2 name (no PC body; return type not attested)
 	cEffectCameraShaker() : m_count(0) {}
 
 	void Update(float p_time); // update (not decompiled)

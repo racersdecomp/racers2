@@ -427,6 +427,7 @@ struct sMiniFigQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x531be4
 class cLegoMiniFig : public cObject {
 public:
+	void ModeNoAnimation(float p_time); // PS2 name (no PC body; return type not attested)
 	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
 	int UpdateObject(float p_time);   // VTable0x18: vtable+0x18 (0x44f250)

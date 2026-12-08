@@ -23,6 +23,7 @@ class cPauseModeController;
 // VTABLE: LEGORACERS2 0x5360d0
 class cPauseMode : public cObject {
 public:
+	int IsPauseTimeBlockOn(); // PS2 name (no PC body; return type not attested)
 	cPauseMode(const sObjectDescHeader& p_desc);
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener

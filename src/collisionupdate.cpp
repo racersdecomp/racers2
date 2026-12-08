@@ -31,18 +31,23 @@ cContactForceController g_forceList;
 // FUNCTION: LEGORACERS2 0x4e67c0
 void cObjectList::MoveAllObjects(float p_time)
 {
-	scCollisionManager* contacts;
 	if (m_unk0x04) {
 		return;
 	}
 
 	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 10);
 	g_unk0x549bb8++;
-	g_unk0x5790d4 = p_time;
+	// The step goes through a local: the original loads and stores it on the x87 stack.
+	float step = p_time;
+	g_unk0x5790d4 = step;
 	FUN_004e6aa0();
-	int count = RespondToCollisions(&contacts);
-	g_forceList.ClearAll();
-	g_forceList.AddContacts((sContact*) contacts, count);
+	{
+		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.
+		scCollisionManager* contacts;
+		int count = RespondToCollisions(&contacts);
+		g_forceList.ClearAll();
+		g_forceList.AddContacts((sContact*) contacts, count);
+	}
 
 	int i;
 	for (i = 0; i < g_physicalCount; i++) {

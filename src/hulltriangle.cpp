@@ -40,16 +40,6 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 	f->m_index = p_tri - pTrianglesArray;
 }
 
-// The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
-// feature the sphere touches (the face, an edge or a corner) to the hits.
-// Dot product summed z, y, x (the order of every sum in 0x50b4a0). The named result is the copy-after-def
-// x87f found with ilsolve (dvx1: natural form of the former `float cross; side = cross;` device).
-static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
-{
-	float r = p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y + p_a.m_x * p_b.m_x;
-	return r;
-}
-
 // The sphere touches a corner (p_rel = centre - corner, p_r2 its length squared): adds the corner contact.
 // Shared by both corner cases; its body gets a nested inline share (ibud2), so the second copy calls `*=`.
 inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_r2, sHullVertex* p_vertex, scColl& p_coll)
@@ -81,6 +71,8 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
 static inline void FUN_inline_PadDot() {}
 
+// The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
+// feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
 int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
@@ -95,7 +87,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.FUN_inline_Cross(edge, m_normal);
-		float side = FUN_inline_DotZyx(c, rel);
+		float side = rel.Dot(c);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
 			float inv = 1.0f / lenSq;
@@ -490,7 +482,6 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 					toHit -= hitPos;
 					cross.FUN_inline_Cross(toHit, edge);
 					float side2 = m_normal.Dot(cross);
-					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 					if (side2 >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
