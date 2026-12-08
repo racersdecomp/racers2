@@ -61,7 +61,7 @@ float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
-Vector g_unk0x5736f8 = Vector(0.0f, 0.3f, -2.2f);
+extern const Vector g_unk0x5736f8 = Vector(0.0f, 0.3f, -2.2f);
 
 // The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4

@@ -76,10 +76,10 @@ struct sFeColourPair {
 };
 
 // GLOBAL: LEGORACERS2 0x561750
-sFeCtorPoint g_unk0x561750(0.7f, 0.5f);
+const sFeCtorPoint g_unk0x561750(0.7f, 0.5f);
 
 // GLOBAL: LEGORACERS2 0x561708
-sFeCtorPoint g_unk0x561708(0.5f, 0.45f);
+const sFeCtorPoint g_unk0x561708(0.5f, 0.45f);
 
 // GLOBAL: LEGORACERS2 0x530294
 const float g_unk0x530294 = 0.06f;
@@ -106,7 +106,7 @@ const float g_unk0x5302a8 = 0.7f;
 float g_unk0x56123c = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
-sFeCtorPoint g_unk0x561728(0.5f, 0.95f);
+const sFeCtorPoint g_unk0x561728(0.5f, 0.95f);
 
 // GLOBAL: LEGORACERS2 0x561758
 sFeCtorPoint MenuTabOffset(0.04f, 0.02f);
@@ -121,10 +121,10 @@ sFeColour NiceBlueColour(0xc8, 0x6a, 0x62, 0xff);
 sFeColour GreyedOutColour(0xff, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x561748
-sFeColourPair g_unk0x561748;
+const sFeColourPair g_unk0x561748;
 
 // GLOBAL: LEGORACERS2 0x561720
-sFeCtorPoint g_unk0x561720(0.3f, 0.5f);
+const sFeCtorPoint g_unk0x561720(0.3f, 0.5f);
 
 // The page placeholders are allocated by the front-end with the sizes the original passes to operator new.
 #define FE_SIZE_CHECK(name, cls, size) typedef char name[(sizeof(cls) == (size)) ? 1 : -1]

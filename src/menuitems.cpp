@@ -256,7 +256,7 @@ void cMenuItem::FindMenuItemBounds()
 }
 
 // GLOBAL: LEGORACERS2 0x5611e8
-sVec2 g_volumeOffsets[4] = {
+const sVec2 g_volumeOffsets[4] = {
 	sVec2(0.0f, 0.0f),
 	sVec2(0.0f, -25.0f / 384.0f),
 	sVec2(-0.08594f, -0.1149f),
@@ -264,7 +264,7 @@ sVec2 g_volumeOffsets[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x561218
-sVec2 g_volumeSizes[4] = {
+const sVec2 g_volumeSizes[4] = {
 	sVec2(1.0f / 4.0f, 1.0f / 3.0f),
 	sVec2(1.0f / 32.0f, 1.0f / 24.0f),
 	sVec2(1.0f / 16.0f, 1.0f / 12.0f),
@@ -272,7 +272,7 @@ sVec2 g_volumeSizes[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5611e0
-sVec2 g_volumeTextOffset(0.0f, 0.127f);
+const sVec2 g_volumeTextOffset(0.0f, 0.127f);
 
 // FUNCTION: LEGORACERS2 0x419c80
 cDial::cDial() : cMenuItem(-1)
@@ -504,7 +504,7 @@ void cDial::FindMenuItemBounds()
 }
 
 // GLOBAL: LEGORACERS2 0x561208
-sVec2 SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
+const sVec2 SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
 
 // FUNCTION: LEGORACERS2 0x41a2f0
 cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)

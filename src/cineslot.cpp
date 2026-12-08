@@ -30,11 +30,11 @@ const float c_cineTwo = 2.0f;
 const float c_cineDegrees = 180.0f;
 
 // GLOBAL: LEGORACERS2 0x56fb18
-Vector g_unk0x56fb18 = Vector(0.0f, 0.0f, 1.0f);
+extern const Vector g_unk0x56fb18 = Vector(0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56fa90
-Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
+extern const Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
-Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
+extern const Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
 
 // The game's cinematic interface (cinematicmanager.cpp creates it).
 // GLOBAL: LEGORACERS2 0x56fb34

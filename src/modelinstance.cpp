@@ -246,7 +246,7 @@ struct sZeroVec3 {
 // FUNCTION: LEGORACERS2 0x4a9d20
 Vector* cRenderObject::GetCentreOffset()
 {
-	static sZeroVec3 Centre;
+	static const sZeroVec3 Centre;
 
 	if (m_bounds) {
 		return &m_bounds->m_centre;

@@ -20,7 +20,7 @@ const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
 const sHudVec2 g_unk0x56ba58(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
-sHudVec3 g_unk0x56ba60 = sHudVec3(-100.0f, 0.0f, 0.0f);
+const sHudVec3 g_unk0x56ba60 = sHudVec3(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
 const sHudVec3 g_unk0x56ba48 = sHudVec3(-99.6f, 1.5f, 3.0f);
 // GLOBAL: LEGORACERS2 0x56ba70
@@ -28,19 +28,19 @@ const sHudVec3 g_unk0x56ba70 = sHudVec3(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
 sHudColour g_unk0x56ba7c(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
-sHudVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bac0
-sHudVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
+const sHudVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bae0
-sHudVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56baf0
 const sHudVec3 g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
 // GLOBAL: LEGORACERS2 0x56baa0
-sHudVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba38
-sHudVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
+const sHudVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
-sHudVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
 const sHudVec3 g_unk0x56bad0 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
 
@@ -96,7 +96,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 
 	SetUpViewPort(&m_pos, &m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->m_unk0x58.VTable0x20(&g_unk0x56ba60);
+	m_sprite->m_unk0x64->m_unk0x58.VTable0x20((sHudVec3*) &g_unk0x56ba60);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();

@@ -32,7 +32,7 @@ inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a
 inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
 inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
 inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
@@ -212,19 +212,19 @@ float g_unk0x571480 = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-sVec2 g_unk0x5715e0 = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
+const sVec2 g_unk0x5715e0 = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
-sVec2 g_unk0x571608 = sVec2(0.08f, 0.845f);
+const sVec2 g_unk0x571608 = sVec2(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
-Vector NowhereVec(10000.0f, 10000.0f, 10000.0f);
+const Vector NowhereVec(10000.0f, 10000.0f, 10000.0f);
 
 // 0x4674f0
 // GLOBAL: LEGORACERS2 0x571498
-Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
+const Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
@@ -276,7 +276,7 @@ const Vector g_unk0x5715d0(0.0f, 1.0f, 0.0f);
 
 // 0x467760
 // GLOBAL: LEGORACERS2 0x5715e8
-Vector CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
+const Vector CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
 
 // 0x467790
 // GLOBAL: LEGORACERS2 0x5714b0

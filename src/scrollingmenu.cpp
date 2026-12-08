@@ -26,7 +26,7 @@
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -110,27 +110,27 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x460560 / 0x460570
 // GLOBAL: LEGORACERS2 0x570cc8
-Vector g_unk0x570cc8(100.0f, -100.0f, 0.0f);
+const Vector g_unk0x570cc8(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
-Vector g_unk0x570cd8 = Vector(-6.25f, 5.0f, 0.0f);
+const Vector g_unk0x570cd8 = Vector(-6.25f, 5.0f, 0.0f);
 
 // 0x4605c0 / 0x4605d0
 // GLOBAL: LEGORACERS2 0x570c98
-Vector g_unk0x570c98(0.0f, 0.0f, 0.0f);
+const Vector g_unk0x570c98(0.0f, 0.0f, 0.0f);
 
 // 0x4605f0 / 0x460600
 // GLOBAL: LEGORACERS2 0x570c70
-Vector g_unk0x570c70(0.0f, 1.0f, 0.0f);
+const Vector g_unk0x570c70(0.0f, 1.0f, 0.0f);
 
 // 0x460620 / 0x460630
 // GLOBAL: LEGORACERS2 0x570c88
-sVec2 g_unk0x570c88(0.0f, 0.13f);
+const sVec2 g_unk0x570c88(0.0f, 0.13f);
 
 // 0x460650 / 0x460660
 // GLOBAL: LEGORACERS2 0x570c58
-sVec2 g_unk0x570c58(1.0f, 0.12f);
+const sVec2 g_unk0x570c58(1.0f, 0.12f);
 
 // The next three initialisers (0x462120 / 0x462130, 0x462150 / 0x462160, 0x462180 / 0x462190)
 // are in the middle of the unit; they are defined further down.
@@ -1135,7 +1135,7 @@ float g_unk0x570c7c = 1.0f / c_unk0x5326ac;
 
 // 0x462180 / 0x462190
 // GLOBAL: LEGORACERS2 0x570c60
-sVec2 g_unk0x570c60(0.0537f, 0.1224f);
+extern const sVec2 g_unk0x570c60(0.0537f, 0.1224f);
 
 // FUNCTION: LEGORACERS2 0x4621b0
 sMenuItem* cScrollingMenu::GetNewItem()
