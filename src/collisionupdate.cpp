@@ -14,6 +14,7 @@
 #include "forcespring.h"
 #include "generalmobile.h"
 #include "mobilebody.h"
+#include "objflags.h"
 
 extern int g_collidableCount;
 extern int g_physicalCount;
@@ -172,13 +173,6 @@ static inline void FUN_inline_AddScaled(Vector& p_v, const Vector& p_n, float p_
 	p_v.m_z = p_s * p_n.m_z + p_v.m_z;
 }
 
-static inline void FUN_inline_ClearBit2(unsigned int& p_flags)
-{
-	if (p_flags & 2) {
-		p_flags &= ~2;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 {
@@ -300,8 +294,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
 					a->UpdateVelAndw();
 
-					FUN_inline_ClearBit2(a->m_owner->m_flags);
-					FUN_inline_ClearBit2(b->m_owner->m_flags);
+					FUN_inline_ClearFlag(&a->m_owner->m_flags, 2);
+					FUN_inline_ClearFlag(&b->m_owner->m_flags, 2);
 				}
 			}
 		}

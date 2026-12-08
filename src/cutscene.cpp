@@ -378,13 +378,6 @@ static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 	return 1;
 }
 
-// Unconditional flag set through the flags word's address (the by-pointer form keeps the `or`
-// above the vtable load of the following call).
-static inline void FUN_inline_OrFlags(unsigned int* p_flags, unsigned int p_bits)
-{
-	*p_flags |= p_bits;
-}
-
 // FUNCTION: LEGORACERS2 0x47f820
 cEventList* FUN_0047f820(const char* p_name)
 {
@@ -399,7 +392,7 @@ cEventList* FUN_0047f820(const char* p_name)
 	}
 
 	cEventList* scene = new cEventList((sFileName*) p_name);
-	FUN_inline_OrFlags(&scene->m_flags, 0x400000);
+	((sObjectFlags&) scene->m_flags).FUN_inline_Or(0x400000);
 	scene->InitialiseObject();
 	FUN_inline_SetFlag(&scene->m_flags, 4);
 
