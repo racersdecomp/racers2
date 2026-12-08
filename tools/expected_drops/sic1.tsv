@@ -1,0 +1,2 @@
+0x467ba0	100.00	call-shape: inline budget - cHudView forwarder inline sites removed, cBrickManager ctor now expands the sUniqueBrickUnk0x28 array iterator instead of calling it	sic1 cCarDisplay fold (carbuilderscreen.cpp)
+0x47c3d0	100.00	call-shape: sCamSub::PickExpression inline forwarder layer removed (probe: restoring the header struct does not recover it); tie in random-state addressing	sic1 cLegoMiniFig fold (camerarig.cpp)
