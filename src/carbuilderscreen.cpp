@@ -236,7 +236,7 @@ sCbRgbInit g_unk0x571610(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
-Vector g_unk0x571488(0.0f, 34.0f, 0.0f);
+const Vector g_unk0x571488 = Vector(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0

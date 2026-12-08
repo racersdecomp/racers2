@@ -22,7 +22,7 @@ sHudVec2 g_unk0x56ba58(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
 sHudVec3 g_unk0x56ba60 = sHudVec3(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
-sHudVec3 g_unk0x56ba48 = sHudVec3(-99.6f, 1.5f, 3.0f);
+const sHudVec3 g_unk0x56ba48 = sHudVec3(-99.6f, 1.5f, 3.0f);
 // GLOBAL: LEGORACERS2 0x56ba70
 sHudVec3 g_unk0x56ba70 = sHudVec3(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c

@@ -22,7 +22,7 @@ sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
 sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
-sHudVec3 g_unk0x56b9c0(116.0f, 8.4f, 10.0f);
+const sHudVec3 g_unk0x56b9c0 = sHudVec3(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
 sHudVec3 g_unk0x56ba10 = sHudVec3((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
