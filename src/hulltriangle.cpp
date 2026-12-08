@@ -434,14 +434,6 @@ void scColl::FUN_0050bf30(sHullVertex* p_v0, sHullVertex* p_v1)
 	}
 }
 
-// p_out += p_t * p_d (file-local add-scaled helper; author model A2 "add-scaled triple through a helper").
-static inline void FUN_inline_AddScaledRay(Vector& p_out, float p_t, const Vector& p_d)
-{
-	p_out.m_x = p_t * p_d.m_x + p_out.m_x;
-	p_out.m_y = p_t * p_d.m_y + p_out.m_y;
-	p_out.m_z = p_t * p_d.m_z + p_out.m_z;
-}
-
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
@@ -457,7 +449,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 		float t = dist / denom;
 		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
 			Vector hitPos = p_origin;
-			FUN_inline_AddScaledRay(hitPos, t, p_dir);
+			hitPos.AddScaled(p_dir, t);
 
 			Vector edge = m_verts[1]->m_unk0x00;
 			Vector toHit = m_verts[0]->m_unk0x00;
@@ -614,13 +606,6 @@ inline float FUN_inline_SubDot(Vector p_a, const Vector& p_b, const Vector& p_n)
 	d.m_y = p_a.m_y - p_b.m_y;
 	d.m_z = p_a.m_z - p_b.m_z;
 	return d.Dot(p_n);
-}
-
-inline void FUN_inline_AddScaled(Vector& p_d, const Vector& p_v, float p_s)
-{
-	p_d.m_x = p_v.m_x * p_s + p_d.m_x;
-	p_d.m_y = p_v.m_y * p_s + p_d.m_y;
-	p_d.m_z = p_v.m_z * p_s + p_d.m_z;
 }
 
 inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)

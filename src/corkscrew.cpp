@@ -688,21 +688,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 	}
 }
 
-// p_out += p_v * p_s (the scale stays on the FPU).
-static inline void FUN_inline_CorkAddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
-	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
-	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
-}
 
-// Same add-scaled with the scale first (the spelling of slizerdisk.cpp's exact 0x48c740: the scale is evaluated last).
-static inline void FUN_inline_CorkAddScaledS(float p_s, Vector& p_v, const Vector& p_d)
-{
-	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
-	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
-	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
-}
 
 static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& p_v)
 {
@@ -726,14 +712,14 @@ int cWeaponCorkScrew::VTable0x24()
 			float back = hit.m_unk0x24 - 1.2f;
 
 			Vector target = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			FUN_inline_CorkAddScaled(target, *(Vector*) ((char*) m_unk0x208 + 0x194), -back);
+			target.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -back);
 			target -= m_pos;
 			target.Normalise();
 
 			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 
 			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			FUN_inline_CorkAddScaled(trail, *(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
+			trail.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			AddFurrow(&trail, 0);
 			return 0;
@@ -762,8 +748,8 @@ int cWeaponCorkScrew::VTable0x20()
 		Vector diff = m_unk0x20c;
 		diff -= m_unk0xc0;
 		float step = g_unk0x5790d4;
-		FUN_inline_CorkAddScaledS(step * 10.0f, m_unk0xc0, diff);
-		FUN_inline_CorkAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
+		m_unk0xc0.AddScaled(diff, step * 10.0f);
+		m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
 		CS_V3(0x100) = m_unk0xc0;
 
 		Vector smoke = m_pos;
@@ -771,7 +757,7 @@ int cWeaponCorkScrew::VTable0x20()
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = m_pos;
-		FUN_inline_CorkAddScaled(ahead, m_unk0xc0, g_unk0x5790d4);
+		ahead.AddScaled(m_unk0xc0, g_unk0x5790d4);
 		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_unk0xc0);
 		return 1;
 	}

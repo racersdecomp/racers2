@@ -189,15 +189,6 @@ void cWeaponSlizer::UseWeapon()
 	m_unk0x198 = 0;
 }
 
-// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point). The scale is the FIRST
-// parameter and callers pass it as an expression (no named local): measured, that gives it a symbol id between
-// diff.x and diff.y in 0x48c740, which is the original's x87 operand order (notes/vc6_x87.md 7).
-inline void FUN_inline_SdAddScaled(float p_s, Vector& p_v, const Vector& p_d)
-{
-	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
-	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
-	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
-}
 
 // Column p_c of a matrix (file-local inline; 0x48bb00).
 inline void FUN_inline_SdColumn(Vector& p_out, const Matrix* p_m, int p_c)
@@ -273,7 +264,7 @@ void cWeaponSlizer::Launch()
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
-	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
+	next.AddScaled(m_unk0xc0, g_unk0x5790d4);
 	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
@@ -321,20 +312,13 @@ float cWeaponSlizer::GetLaunchRotation()
 	return 0.0f;
 }
 
-// Squared distance of two points.
-static inline float FUN_inline_SdDistSq(const Vector& p_a, const Vector& p_b)
-{
-	Vector d = p_a;
-	d -= p_b;
-	return d.GetLengthSquared();
-}
 
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
-	if (FUN_inline_SdDistSq(*pos, *ownerPos) < 1000000.0f) {
+	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		Vector* at = &m_pos;
@@ -377,11 +361,6 @@ inline Vector FUN_inline_SdCross(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
-// Sets column p_col of a rotation matrix from a vector.
-inline void FUN_inline_SdSetColumn(Matrix& p_m, int p_col, const Vector& p_v)
-{
-	p_m.FUN_inline_SetColumn(p_col, p_v.m_x, p_v.m_y, p_v.m_z);
-}
 
 // FUNCTION: LEGORACERS2 0x48c060
 int cWeaponSlizer::UpdateObject(float p_time)
@@ -415,7 +394,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		Matrix mat;
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
-		FUN_inline_SdSetColumn(mat, 2, FUN_inline_SdCross(w, *dir));
+		mat.FUN_inline_SetColumn(2, FUN_inline_SdCross(w, *dir));
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
@@ -510,7 +489,7 @@ int cWeaponSlizer::VTable0x24()
 			float depth = contact.m_unk0x24 - g_unk0x533bcc;
 			Vector bodyPos = *((cMobilePhysics*) ((char*) m_unk0x1dc + 0x58))->GetPos();
 			float push = -depth;
-			FUN_inline_SdAddScaled(push, bodyPos, m_unk0x1dc->m_unk0x194);
+			bodyPos.AddScaled(m_unk0x1dc->m_unk0x194, push);
 			bodyPos -= m_pos;
 			bodyPos.Normalise();
 			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
@@ -531,11 +510,11 @@ int cWeaponSlizer::VTable0x20()
 	if (m_unk0x184 == 4) {
 		Vector diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
-		FUN_inline_SdAddScaled(g_unk0x5790d4 * 10.0f, m_unk0xc0, diff);
-		FUN_inline_SdAddScaled(g_unk0x5790d4, m_pos, m_unk0xc0);
+		m_unk0xc0.AddScaled(diff, g_unk0x5790d4 * 10.0f);
+		m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
 		m_unk0xa8 = m_unk0xc0;
 		Vector next = m_pos;
-		FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
+		next.AddScaled(m_unk0xc0, g_unk0x5790d4);
 		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
 	}
@@ -883,7 +862,7 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.Normalise();
 	m_pos = *p_pos;
-	FUN_inline_SdAddScaled(2.0f, m_pos, m_unk0x194); // the file's add-scaled (PS2: scalar first)
+	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)
 	m_rot.CreateReorientationQuat(up, m_unk0x194);
 	FUN_0048d830();
 }

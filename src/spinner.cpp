@@ -83,7 +83,7 @@ void cSpinner::InitialiseObject()
 				FUN_inline_SetBasePos(*(Vector*) &m_basePos, *pos);
 				p = *pos;
 				Vector& dir = FUN_inline_Desc()->m_direction;
-				FUN_inline_AddScaled(p, dir, m_offset);
+				p.AddScaled(dir, m_offset);
 				body->VTable0x20(&p);
 			}
 		}

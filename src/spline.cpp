@@ -248,13 +248,6 @@ cSpline::~cSpline()
 	operator delete(m_points);
 }
 
-// p_out += p_v * p_s, without a temporary.
-static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
-	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
-	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x4d0f60
 void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
@@ -314,9 +307,9 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 
 	p_out = m_points[prev].m_pos;
 	p_out *= w0;
-	FUN_inline_AddScaled(p_out, m_points[p_index].m_pos, w1);
-	FUN_inline_AddScaled(p_out, m_points[next].m_pos, w2);
-	FUN_inline_AddScaled(p_out, m_points[next2].m_pos, w3);
+	p_out.AddScaled(m_points[p_index].m_pos, w1);
+	p_out.AddScaled(m_points[next].m_pos, w2);
+	p_out.AddScaled(m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
@@ -366,9 +359,9 @@ void cSpline::GetDirection(Vector* p_out, int p_index, float p_t)
 	float w3 = t2 * m_basis->m_d[15] + p_t * m_basis->m_d[14] + m_basis->m_d[13];
 	*p_out = m_points[prev].m_pos;
 	*p_out *= w0;
-	FUN_inline_AddScaled(*p_out, m_points[p_index].m_pos, w1);
-	FUN_inline_AddScaled(*p_out, m_points[next].m_pos, w2);
-	FUN_inline_AddScaled(*p_out, m_points[next2].m_pos, w3);
+	p_out->AddScaled(m_points[p_index].m_pos, w1);
+	p_out->AddScaled(m_points[next].m_pos, w2);
+	p_out->AddScaled(m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
@@ -424,9 +417,9 @@ void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
 	float w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + b[12];
 	*p_out = m_points[prev].m_up;
 	*p_out *= w0;
-	FUN_inline_AddScaled(*p_out, m_points[p_index].m_up, w1);
-	FUN_inline_AddScaled(*p_out, m_points[next].m_up, w2);
-	FUN_inline_AddScaled(*p_out, m_points[next2].m_up, w3);
+	p_out->AddScaled(m_points[p_index].m_up, w1);
+	p_out->AddScaled(m_points[next].m_up, w2);
+	p_out->AddScaled(m_points[next2].m_up, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d15e0

@@ -4,26 +4,42 @@ Why: Agent subagents only write 5-minute prompt cache, so every build/queue wait
 headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
 
   headless.py newtag PREFIX [--note T]        reserve and print the next free tag for PREFIX (e.g. dfx -> dfx7)
-  headless.py launch TAG --model opus|sonnet|fable|neon|neon-x|neon-m --prompt-file F [--cwd DIR]   (neon* = Gemini via the agy CLI)
+  headless.py launch TAG --model opus|sonnet|fable|neon|neon-x|neon-m|savant|opencode/... --prompt-file F [--cwd DIR]
         start a detached worker; session id, pid and log path go to notes/headless/TAG.json; log = TAG.jsonl
+        (neon* = Gemini via the agy CLI; savant and opencode/... run through notes/headless/qtools/ocrun.sh, which
+        reads notes/headless/TAG.txt (F is copied there) and logs to TAG.oc.log)
+      --after DEP[,DEP...]   do not start until every DEP has LANDED. DEP = tag ("mdh3"), branch ("w/mdh3") or merge
+        queue id. Never put "wait until w/X LANDED" in a brief: an idle headless session is not woken by a background
+        watcher and every wait costs model turns. All landed -> starts now. Otherwise TAG.json gets status WAITING and
+        a detached plain-Python gate (no model tokens) polls the queue every 60 s and starts the worker. A DEP that
+        FAILED / was CANCELLED (and whose worker is no longer running to resubmit it) -> status BLOCKED, not started.
+        Log: notes/headless/deps.log
+      --after-timeout H      give up (BLOCKED) after H hours of waiting
+      --dry-run              print what launch would do; write and start nothing
+  headless.py gate TAG                        (re)start the gate of a WAITING tag, in the foreground; a second gate
+                                              for the same tag exits. Needed only if status says GATE NOT RUNNING
   headless.py resume TAG --prompt-file F      continue the same session (same cache) with a new message
   headless.py wait TAG                        block until the worker exits, then print its status (run in background
                                               from the coordinator so the harness wakes you when it ends)
-  headless.py status [TAG]                    alive?, turns, context size, tokens, last activity, last text
+  headless.py status [TAG]                    alive? / WAITING (pending deps) / BLOCKED, turns, context size, tokens,
+                                              last activity, last text
   headless.py result TAG                      the worker's final report (the hand-back text)
-  headless.py stop TAG                        kill the worker
+  headless.py stop TAG                        kill the worker (a WAITING tag is cancelled: BLOCKED)
 """
-import argparse, json, os, re, subprocess, sys, time, uuid
+import argparse, json, msvcrt, os, re, shutil, subprocess, sys, time, uuid
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lr2paths, tagdb
+import lr2paths, mergequeue, tagdb
 ROOT = lr2paths.SHARED
-STATE = os.path.join(ROOT, "notes", "headless")
+STATE = os.environ.get("LR2_HEADLESS_STATE") or os.path.join(ROOT, "notes", "headless")   # override: selftest
+OCRUN = os.environ.get("LR2_OCRUN") or os.path.join(ROOT, "notes", "headless", "qtools", "ocrun.sh")
+GATE_POLL = float(os.environ.get("LR2_GATE_POLL") or 60)
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5",
           "neon": "gemini-4-neon-high", "neon-x": "gemini-4-neon-xhigh", "neon-m": "gemini-4-neon-medium",
           "agy-opus": "agy:claude-opus-5-5-high",
-          "qwen": "pi:qwenlocal/Qwen3.6-35B-A3B-Q4_K_M"}
+          "qwen": "pi:qwenlocal/Qwen3.6-35B-A3B-Q4_K_M",
+          "savant": "opencode/subq-savant-1.4-free"}
 # pi workers: "pi:<provider>/<model>" runs the pi coding agent (npm @earendil-works/pi-coding-agent) with a provider from
 # ~/.pi/agent/models.json (API keys live only there). qwenlocal = the user's local llama.cpp Qwen (32K context per slot, 2 slots).
 NODE = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "nodejs", "node.exe")
@@ -120,8 +136,67 @@ def alive(pid):
     return str(pid) in out
 
 
+def is_oc(model):
+    return model.startswith("opencode/")
+
+
+def git_bash():
+    """Git's bash, not the WSL launcher that a bare "bash" finds first on Windows."""
+    g = shutil.which("git")
+    d = os.path.dirname(g) if g else ""
+    for _ in range(3):
+        b = os.path.join(d, "bin", "bash.exe")
+        if os.path.exists(b):
+            return b
+        d = os.path.dirname(d)
+    return os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Git", "bin", "bash.exe")
+
+
+def spawn(cmd, **kw):
+    """Detached child with a hidden console that outlives the caller's shell (breaks away from its job if allowed)."""
+    flags = 0x00000200 | 0x08000000     # NEW_PROCESS_GROUP | CREATE_NO_WINDOW (see start())
+    try:
+        return subprocess.Popen(cmd, creationflags=flags | 0x01000000, **kw)     # CREATE_BREAKAWAY_FROM_JOB
+    except OSError:
+        return subprocess.Popen(cmd, creationflags=flags, **kw)
+
+
+def start_oc(tag, st, prompt_file):
+    """Run ocrun.sh detached. It writes TAG.json itself (pid null) as its first step; add the pid after that."""
+    brief = path(tag, "txt")
+    if os.path.normcase(os.path.abspath(prompt_file)) != os.path.normcase(os.path.abspath(brief)):
+        if os.path.exists(brief) and open(brief, "rb").read() != open(prompt_file, "rb").read():
+            os.replace(brief, brief + ".prev")
+        shutil.copyfile(prompt_file, brief)
+    if os.path.exists(path(tag, "json")):
+        os.remove(path(tag, "json"))        # so that the next one to appear is ocrun.sh's
+    p = spawn([git_bash(), OCRUN.replace("\\", "/"), tag, st["model"]], stdin=subprocess.DEVNULL,
+              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT)
+    rec = None
+    for _ in range(150):
+        try:
+            rec = load(tag)
+            break
+        except (OSError, ValueError):
+            if p.poll() is not None:
+                break
+            time.sleep(0.2)
+    if rec is None:
+        rec = {"tag": tag, "model": st["model"].split("/")[-1].replace("-free", ""), "oc": True, "log": tag + ".oc.log",
+               "runs": [{"at": datetime.now().isoformat(timespec="seconds"), "prompt": brief}]}
+    rec["pid"] = p.pid
+    save(tag, rec)
+    print(f"{tag}: pid {p.pid} model {st['model']} (opencode, log {tag}.oc.log)")
+
+
 def start(tag, st, prompt_file, resume):
     os.makedirs(STATE, exist_ok=True)
+    for k in ("status", "reason", "after", "deadline", "prompt_file", "want_cwd"):
+        st.pop(k, None)
+    if is_oc(st["model"]):
+        if resume:
+            sys.exit(f"{tag}: opencode workers cannot be resumed; launch a new tag")
+        return start_oc(tag, st, prompt_file)
     if is_pi(st["model"]):
         prov, _, mdl = st["model"][3:].partition("/")
         verb = "Continue: read" if resume else "Read"
@@ -160,6 +235,184 @@ def start(tag, st, prompt_file, resume):
                                       "resume": resume})
     save(tag, st)
     print(f"{tag}: pid {p.pid} session {st['session']} model {st['model']} cwd {st['cwd']}")
+
+
+# ------------------------------------------------------------------------------------------- dependencies
+
+def deps_log(msg):
+    os.makedirs(STATE, exist_ok=True)
+    with open(os.path.join(STATE, "deps.log"), "a", encoding="utf-8") as f:
+        f.write(f"{datetime.now():%m-%d %H:%M} {msg}\n")
+
+
+def split_deps(values):
+    return [x for v in values or [] for x in re.split(r"[,\s]+", v) if x]
+
+
+def oc_exited(tag):
+    """ocrun.log: did the newest run of this opencode tag log its exit line?"""
+    try:
+        lines = open(os.path.join(STATE, "ocrun.log"), encoding="utf-8", errors="replace").read().splitlines()
+    except OSError:
+        return False
+    for line in reversed(lines):
+        f = line.split()
+        if len(f) > 3 and f[3] == tag and f[2] in ("start", "exit"):
+            return f[2] == "exit"
+    return False
+
+
+def running(tag, st):
+    if st.get("pid"):
+        return alive(st["pid"])
+    return bool(st.get("oc")) and not oc_exited(tag)      # ocrun.sh started by hand records no pid
+
+
+def check_dep(dep, es=None):
+    """-> ("ok" | "wait" | "blocked", why). A FAILED / CANCELLED dep blocks only when its worker is no longer around
+    to resubmit it. A dep that was itself BLOCKED and never submitted blocks too."""
+    state, why = mergequeue.dep_status(dep, es)
+    if state == "LANDED":
+        return "ok", why
+    if state == "UNKNOWN":
+        return "blocked", why
+    tag = None if re.fullmatch(r"q?\d{6,}", dep) else dep.split("/")[-1]
+    st = {}
+    if tag and os.path.exists(path(tag, "json")):
+        try:
+            st = load(tag)
+        except ValueError:
+            return "wait", why
+    alive_ = bool(st) and (st.get("status") == "WAITING" or running(tag, st))
+    if state in ("FAILED", "CANCELLED"):
+        return ("wait", why + "; its worker is still running") if alive_ else ("blocked", why)
+    if state == "NONE" and st.get("status") == "BLOCKED":
+        return "blocked", f"{tag} is BLOCKED itself and never submitted"
+    if state == "NONE" and st and not alive_:
+        why += "; its worker has exited"
+    return "wait", why
+
+
+def known_dep(dep):
+    """Reject typos: a dep must be a queue entry, a branch, or a tag that has a worker or a todo file."""
+    state, _ = mergequeue.dep_status(dep)
+    if state == "UNKNOWN":
+        return False
+    if state != "NONE":
+        return True
+    tag = dep.split("/")[-1]
+    if os.path.exists(path(tag, "json")) or os.path.exists(os.path.join(STATE, "todo", tag + ".txt")):
+        return True
+    return not mergequeue.git("rev-parse", "--verify", "-q", "refs/heads/" + mergequeue.branch_of(dep), cwd=ROOT)[0]
+
+
+def check_deps(deps):
+    """-> (verdict, [(dep, verdict, why)]): blocked if any dep blocks, else wait if any waits, else ok."""
+    es = mergequeue.load_all()
+    rows = [(d,) + check_dep(d, es) for d in deps]
+    v = [r[1] for r in rows]
+    return ("blocked" if "blocked" in v else "wait" if "wait" in v else "ok"), rows
+
+
+def pending_text(rows):
+    return "; ".join(f"{d}: {why}" for d, v, why in rows if v != "ok")
+
+
+def block(tag, st, reason):
+    st["status"], st["reason"] = "BLOCKED", reason
+    st["pid"] = None
+    save(tag, st)
+    deps_log(f"BLOCKED {tag}: {reason}")
+    print(f"{tag}: BLOCKED - {reason}")
+
+
+def gate_lock(tag, wait=0.0):
+    """Exclusive lock held for the life of a gate (released by the OS if it dies). None = another gate holds it."""
+    f = open(path(tag, "gate.lock"), "a+")
+    end = time.time() + wait
+    while True:
+        try:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return f
+        except OSError:
+            if time.time() >= end:
+                f.close()
+                return None
+            time.sleep(0.2)
+
+
+def gate_alive(tag):
+    f = gate_lock(tag)
+    if f:
+        f.close()
+    return f is None
+
+
+def launch_cwd(tag, want):
+    cwd = want or os.path.join(lr2paths.WT_ROOT, tag)
+    return cwd if os.path.isdir(cwd) else ROOT
+
+
+def gate(tag):
+    """Poll until the deps of a WAITING tag have landed, then start it. Everything is re-read from TAG.json each pass."""
+    lock = gate_lock(tag, wait=3)
+    if not lock:
+        print(f"{tag}: a gate is already running")
+        return
+    deps_log(f"GATE {tag} pid {os.getpid()}")
+    errors = 0
+    while True:
+        try:
+            st = load(tag)
+            if st.get("status") != "WAITING":
+                deps_log(f"GATE {tag} done: tag is no longer WAITING")
+                return
+            verdict, rows = check_deps(st["after"])
+            if verdict == "blocked":
+                return block(tag, st, "; ".join(f"{d}: {why}" for d, v, why in rows if v == "blocked"))
+            if verdict == "ok":
+                pf = st["prompt_file"]
+                if not os.path.exists(pf):
+                    return block(tag, st, f"prompt file is gone: {pf}")
+                deps_log(f"LAUNCH {tag} ({st['model']}): all of {','.join(st['after'])} landed")
+                st["cwd"] = launch_cwd(tag, st.get("want_cwd"))
+                try:
+                    start(tag, st, pf, False)
+                except (Exception, SystemExit) as ex:
+                    st = load(tag) if os.path.exists(path(tag, "json")) else st
+                    return block(tag, st, f"launch failed: {ex}")
+                return
+            if st.get("deadline") and datetime.now().isoformat() > st["deadline"]:
+                return block(tag, st, "--after-timeout passed; still waiting for " + pending_text(rows))
+            errors = 0
+        except (OSError, ValueError, KeyError) as ex:    # a file mid-write: try again, give up if it persists
+            errors += 1
+            deps_log(f"GATE {tag} error: {ex!r}")
+            if errors >= 30:
+                deps_log(f"GATE {tag} gave up")
+                return
+        time.sleep(GATE_POLL)
+
+
+def spawn_gate(tag):
+    log = open(os.path.join(STATE, "deps.log"), "a", encoding="utf-8")
+    return spawn([sys.executable, os.path.abspath(__file__), "gate", tag], stdin=subprocess.DEVNULL, stdout=log,
+                 stderr=subprocess.STDOUT, cwd=ROOT)
+
+
+def register_waiting(tag, model, prompt_file, want_cwd, deps, timeout_h, rows):
+    os.makedirs(STATE, exist_ok=True)
+    old = load(tag) if os.path.exists(path(tag, "json")) else {}
+    st = {"tag": tag, "model": model, "session": str(uuid.uuid4()), "cwd": launch_cwd(tag, want_cwd), "pid": None,
+          "status": "WAITING", "after": deps, "prompt_file": os.path.abspath(prompt_file), "want_cwd": want_cwd,
+          "runs": old.get("runs", [])}
+    if timeout_h:
+        st["deadline"] = (datetime.now() + timedelta(hours=timeout_h)).isoformat(timespec="seconds")
+    save(tag, st)
+    deps_log(f"WAITING {tag} ({model}) after {','.join(deps)}: {pending_text(rows)}")
+    spawn_gate(tag)
+    print(f"{tag}: WAITING - {pending_text(rows)} (gate started; log notes/headless/deps.log)")
 
 
 def scan(tag):
@@ -239,6 +492,20 @@ def scan(tag):
 
 def show(tag):
     st = load(tag)
+    if st.get("status") == "WAITING":
+        _, rows = check_deps(st["after"])
+        dead = "" if gate_alive(tag) else f"  GATE NOT RUNNING (restart: headless.py gate {tag})"
+        print(f"{tag:8} WAITING after {','.join(st['after'])}: {pending_text(rows) or 'all landed, starting'}{dead}")
+        return
+    if st.get("status") == "BLOCKED":
+        print(f"{tag:8} BLOCKED {st.get('reason', '')}")
+        return
+    if st.get("oc"):
+        log = path(tag, "oc.log")
+        last = datetime.fromtimestamp(os.path.getmtime(log)).strftime("%m-%d %H:%M") if os.path.exists(log) else "-"
+        size = os.path.getsize(log) // 1024 if os.path.exists(log) else 0
+        print(f"{tag:8} {'RUNNING' if running(tag, st) else 'exited':7} {st['model']:16} opencode log {size}K  last {last}")
+        return
     s = scan(tag)
     if s.get("conversation") and not st.get("conversation"):
         st["conversation"] = s["conversation"]; save(tag, st)
@@ -257,6 +524,10 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     l = sub.add_parser("launch"); l.add_argument("tag"); l.add_argument("--model", required=True)
     l.add_argument("--prompt-file", required=True); l.add_argument("--cwd")
+    l.add_argument("--after", action="append", help="DEP[,DEP...]: start only when these have LANDED")
+    l.add_argument("--after-timeout", type=float, help="hours; BLOCKED after that")
+    l.add_argument("--dry-run", action="store_true", help="print what would happen; start nothing")
+    sub.add_parser("gate", help="wait for a WAITING tag's deps, then start it").add_argument("tag")
     l.add_argument("--reuse", action="store_true", help="launch a tag that was used before (continue an old unit on purpose)")
     nt = sub.add_parser("newtag", help="allocate the next free tag for a prefix (tools/tagdb.py)")
     nt.add_argument("prefix"); nt.add_argument("--note")
@@ -277,24 +548,52 @@ def main():
             st = load(a.tag)
             if st.get("pid") and alive(st["pid"]):
                 sys.exit(f"{a.tag} already running (pid {st['pid']})")
+        if not os.path.isfile(a.prompt_file):
+            sys.exit(f"no prompt file {a.prompt_file}")
+        model = MODELS.get(a.model, a.model)
+        deps = split_deps(a.after)
+        verdict, rows = "ok", []
+        if deps:
+            bad = [d for d in deps if not known_dep(d)]
+            if bad:
+                sys.exit(f"--after: no such branch, tag or queue id: {', '.join(bad)}")
+            if a.tag in [d.split("/")[-1] for d in deps]:
+                sys.exit(f"--after: {a.tag} cannot wait for itself")
+            verdict, rows = check_deps(deps)
+        if a.dry_run:
+            for d, v, why in rows:
+                print(f"  dep {d}: {v} - {why}")
+            print({"ok": f"DRY RUN: would launch {a.tag} ({model}) now",
+                   "wait": f"DRY RUN: would mark {a.tag} WAITING and start a gate ({model})",
+                   "blocked": f"DRY RUN: would mark {a.tag} BLOCKED, not launch"}[verdict])
+            return
         # Tag allocation lives in tools/tagdb.py (notes/headless/tags.db): get tags with `headless.py newtag PREFIX`.
         # A tag used before is refused unless this is a relaunch of the same prompt (qqueue) or --reuse is given.
         refusal = tagdb.check_launch(a.tag, a.prompt_file, a.reuse, recent_same_prompt(a.tag, a.prompt_file))
         if refusal:
             sys.exit(refusal)
-        cwd = a.cwd or os.path.join(lr2paths.WT_ROOT, a.tag)
-        if not os.path.isdir(cwd):
-            cwd = ROOT
-        st = {"tag": a.tag, "model": MODELS.get(a.model, a.model), "session": str(uuid.uuid4()), "cwd": cwd}
-        start(a.tag, st, a.prompt_file, False)
+        st = {"tag": a.tag, "model": model, "session": str(uuid.uuid4()), "cwd": launch_cwd(a.tag, a.cwd)}
+        if verdict == "wait":
+            register_waiting(a.tag, model, a.prompt_file, a.cwd, deps, a.after_timeout, rows)
+        elif verdict == "blocked":
+            block(a.tag, dict(st, after=deps), "; ".join(f"{d}: {why}" for d, v, why in rows if v == "blocked"))
+            sys.exit(1)
+        else:
+            start(a.tag, st, a.prompt_file, False)
+    elif a.cmd == "gate":
+        gate(a.tag)
     elif a.cmd == "resume":
         st = load(a.tag)
+        if st.get("status") in ("WAITING", "BLOCKED"):
+            sys.exit(f"{a.tag} is {st['status']}: it has no session to resume (use launch)")
         if st.get("pid") and alive(st["pid"]):
             sys.exit(f"{a.tag} still running (pid {st['pid']})")
         start(a.tag, st, a.prompt_file, True)
     elif a.cmd == "wait":
-        st = load(a.tag)
-        while st.get("pid") and alive(st["pid"]):
+        while True:
+            st = load(a.tag)
+            if st.get("status") != "WAITING" and (st.get("status") == "BLOCKED" or not running(a.tag, st)):
+                break
             time.sleep(60)
         show(a.tag)
     elif a.cmd == "status":
@@ -306,7 +605,12 @@ def main():
         print(s["result"] if s["result"] is not None else "(no result yet)\nlast text: " + s["text"])
     elif a.cmd == "stop":
         st = load(a.tag)
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(st["pid"])])
+        if st.get("status") == "WAITING":
+            block(a.tag, st, "stopped by the coordinator before launch")
+        elif st.get("pid"):
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(st["pid"])])
+        else:
+            sys.exit(f"{a.tag}: no pid recorded")
     elif a.cmd == "supervise":
         supervise(a)
 
@@ -364,7 +668,7 @@ def reap(log):
             continue
         if os.path.exists(path(tag, "json")):
             st = load(tag)
-            if st.get("pid") and alive(st["pid"]):
+            if st.get("status") == "WAITING" or (st.get("pid") and alive(st["pid"])):
                 continue
         g = lambda *x: subprocess.run(["git", "-C", d] + list(x), capture_output=True, text=True).stdout.strip()
         tip = g("rev-parse", "HEAD")

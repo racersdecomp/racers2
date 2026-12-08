@@ -16,12 +16,6 @@ extern sFileName g_wheelModels[]; // legocar.cpp
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
 
-// Sets bits in a flags word through its address.
-inline void FUN_inline_CbdOrFlags(unsigned int* p_flags, unsigned int p_bits)
-{
-	*p_flags |= p_bits;
-}
-
 struct sCbdWheelDesc {
 	sCbdWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement)
 		: m_head(p_head), m_placement(p_placement)
@@ -49,7 +43,7 @@ void cCarDisplay::Initialise()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_objs[wheel][corner] = object;
 			object->InitialiseObject();
-			FUN_inline_CbdOrFlags(&m_objs[wheel][corner]->m_flags, 0x400000);
+			((sObjectFlags&) m_objs[wheel][corner]->m_flags).FUN_inline_Or(0x400000);
 		}
 	}
 }
