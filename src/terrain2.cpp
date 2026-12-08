@@ -104,7 +104,9 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
 // (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
 // through helpers is inferred (index clamps, min / max tracking), not known. (rnd2 2026-12-08 removed the
-// identity vector-copy helper: plain Vector assignments; 0x4c84c0 lost three of those sites.)
+// identity vector-copy helper: plain Vector assignments; 0x4c84c0 lost three of those sites. rep2: one of them
+// is the real cTGABitmap::FUN_inline_Level(0) for the height-map pixels - PS2 InitialiseObject keeps its
+// `levels < 2` test, both arms reading m_data; with it the cut holds again.)
 static inline void FUN_inline_ClampLow(int& p_v)
 {
 	if (p_v < 0) {
@@ -221,7 +223,7 @@ void cTerrain2::InitialiseObject()
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_points = (sTerrainPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
 
-			unsigned char* pixels = tga.m_data;
+			unsigned char* pixels = tga.FUN_inline_Level(0);
 			int x;
 			for (x = 0; x < m_width; x++) {
 				int y;
