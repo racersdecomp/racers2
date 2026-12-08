@@ -375,6 +375,13 @@ def parse_log(tmp, filt):
             # differ from the pick's neighbour set (0x4dac90 round 6: eax/ebx left ranges not in the pick set)
             cs, _ = setlist(P[3:3 + SET_CHUNKS])
             ev.append(('com', ('%x' % ds[2][0]).lstrip('0'), ds[1][7], cs))
+    # unk2: c2 counts a range's references only in the round that created it (xr55). For the listing votes and the
+    # EVENTS line spans, a range that survives into a later round keeps the references of the latest earlier round
+    # that counted it (refs_any); rnd['refs'] itself stays this round's own counts (priority terms use it).
+    carry = {}
+    for r in rounds:
+        carry.update({k: v for k, v in r['refs'].items() if v})
+        r['refs_any'] = dict(carry)
     return dict(rounds=rounds, events=ev, name=matched, has_addp=any(e[0] == 'addp' for e in ev))
 
 
@@ -889,6 +896,14 @@ def targets(seg_nodes, refs_lines, pairs):
         v = Counter()
         for ln in refs_lines.get(k, ()):
             v.update(byline.get((r, ln), Counter()))
+        if sum(v.values()) < 2 and refs_lines.get(k):
+            # unk2: short copy ranges (2 refs) scheduled into a neighbouring statement carry the listing line of that
+            # statement (0x449750 `Vector offset = want;` loads sit under line 788): widen to +-2 lines, same register
+            lo, hi = min(refs_lines[k]) - 2, max(refs_lines[k]) + 2
+            v = Counter()
+            for ln in range(lo, hi + 1):
+                v.update(byline.get((r, ln), Counter()))
+            src = 'win'
         if sum(v.values()) < 2:
             v = whole.get(r, Counter())
             src = 'fn'
@@ -1391,7 +1406,7 @@ def mc_forms(hits, ours, orig, P):
 
 def _span(rnd, key, base, srcl):
     """-> (first line, last line, short text of the first) of a range's counted references in this round."""
-    ls = sorted({base + x['line'] - 1 for x in rnd['refs'].get(key, [])})
+    ls = sorted({base + x['line'] - 1 for x in rnd.get('refs_any', rnd['refs']).get(key, [])})
     if not ls:
         return None, None, ''
     t = srcl[ls[0] - 1].strip()[:50] if 0 < ls[0] <= len(srcl) else ''
@@ -1539,7 +1554,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     allt = {}
     for s in segs:
         rnd = log['rounds'][s['r']]
-        lines = {k: {base + x['line'] - 1 for x in rnd['refs'].get(k, [])} for k in s['nodes']}
+        lines = {k: {base + x['line'] - 1 for x in rnd.get('refs_any', rnd['refs']).get(k, [])} for k in s['nodes']}
         s['tgt'] = targets(s['nodes'], lines, pairs)
         if TARGET_OVR:                         # pri2: manual targets (listing votes are unreliable where code differs)
             rev = {v: kk for kk, v in REG.items()}

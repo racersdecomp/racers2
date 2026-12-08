@@ -9,6 +9,10 @@ Reads the last build (tools/cmp.sh) through the fscore scorer, like regtriage.py
 The two listings are aligned with registers, stack displacements and jump distances abstracted; every instruction (or
 aligned pair) that still differs gets ONE sub-class, weighted by its byte length:
   frame        stack slot / frame size differs; a spill or reload present on one side only
+  esp-shift    same instruction once [esp+n] is rebased by the push depth at that point (unk1): a knock-on of a push /
+               call placed elsewhere (see call-site / inline-call / sched-order), NOT a frame-slot difference
+  x87-commute  `fld A; fop B` against `fld B; fop A` on stack slots (rebased): commutative operand order (X16 tie)
+  dead-store   a stack store on one side only whose slot is overwritten or never read again on that side (unk1)
   rr-scratch   eax/ecx/edx renamed by one consistent mapping over a run of instructions (round-robin scratch shift)
   reg-alloc    other register differences (callee-saved choice, inconsistent mapping, an extra copy / push / pop)
   store-order  a store to memory (not the stack) that both sides have, at another place
@@ -41,7 +45,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 sys.path.insert(0, HERE)
 import regtriage as rt  # noqa: E402
 
-CLASSES = ('frame', 'rr-scratch', 'reg-alloc', 'store-order', 'sched-order', 'call-site', 'inline-call',
+CLASSES = ('frame', 'esp-shift', 'x87-commute', 'dead-store', 'rr-scratch', 'reg-alloc', 'store-order', 'sched-order', 'call-site', 'inline-call',
            'block-layout', 'loop-form', 'x87', 'zero-piece', 'const-ref', 'expr-width', 'other')
 
 FAMILY = {}
@@ -82,6 +86,14 @@ class Side:
                 self.target[k] = int(m.group(2))
         self.back = sorted(k for k, t in self.target.items() if t <= k)
         self.leaders = sorted(set(self.target.values()) | {k + 1 for k, t in enumerate(self.raw) if t[:1] == 'j' or t[:3] == 'ret'})
+        self.depth = espdepth(self.raw)
+
+    def enorm(self, k, t):
+        """[esp + n] rebased to the frame: n minus the push depth before instruction k (unk1)"""
+        d = self.depth[k]
+        if d is None:
+            return t
+        return ESPD.sub(lambda m: '[F%+d]' % (int(m.group(2) or '0', 0) * (-1 if m.group(1) == '-' else 1) - d), t)
 
     def slotless(self, t):
         t = OFFN.sub('<OFF>', t)
@@ -110,6 +122,49 @@ class Side:
         """k is a back jump or sits in the 4 instructions before one"""
         i = bisect.bisect_left(self.back, k)
         return i < len(self.back) and self.back[i] - k <= 4
+
+
+ESPD = re.compile(r'\[esp(?: ([-+]) (0x[0-9a-f]+|\d+))?\]')
+
+
+def espdepth(raw):
+    """bytes pushed below the entry esp before each instruction (None where unknown). Linear walk; a call not
+    followed by `add esp` pops the pushes since the previous call (callee cleanup); a jump target takes the depth
+    recorded at its first jump; after jmp / ret the depth comes from a recorded jump only."""
+    n = len(raw)
+    at = {}
+    out = []
+    d, pend = 0, 0
+    for k, t in enumerate(raw):
+        if k in at:
+            d = at[k]
+            pend = 0
+        out.append(d)
+        if d is None:
+            continue
+        m = mnem(t)
+        mj = JUMP.match(t)
+        if mj and mj.group(2) != 'out':
+            at.setdefault(int(mj.group(2)), d)
+        if m == 'push':
+            d += 4
+            pend += 4
+        elif m == 'pop':
+            d -= 4
+        elif re.match(r'^sub esp, (0x[0-9a-f]+|\d+)$', t):
+            d += int(t.split(', ')[1], 0)
+        elif re.match(r'^add esp, (0x[0-9a-f]+|\d+)$', t):
+            d -= int(t.split(', ')[1], 0)
+            pend = 0
+        elif m == 'call':
+            nxt = raw[k + 1] if k + 1 < n else ''
+            if not nxt.startswith('add esp'):
+                d -= pend
+            pend = 0
+        if m in ('jmp', 'ret') or t.startswith('ret'):
+            d = at.get(k + 1)
+            pend = 0
+    return out
 
 
 def mnem(t):
@@ -189,7 +244,11 @@ def classify(inst_o, inst_r):
         if a2 == b2:
             continue
         sa, sb = o.slotless(a2), r.slotless(b2)
-        if sa == sb:
+        if sa == sb and o.enorm(i, a2) == r.enorm(j, b2):
+            det.append(('esp-shift', i, j))
+        elif sa == sb and commute(o, r, i, j, amap):
+            det.append(('x87-commute', i, j))
+        elif sa == sb:
             det.append(('frame', i, j))
         elif rt.absreg(a2) == rt.absreg(b2):
             regpairs.append((i, j))
@@ -387,7 +446,7 @@ def classify(inst_o, inst_r):
         if re.match(r'^(mov|xchg) R(32|16|8), R(32|16|8)$', a):
             return 'reg-alloc'
         if is_stack(side.slotless(t)):
-            return 'frame'
+            return 'dead-store' if deadstore(side, k) else 'frame'
         if m in ('movsx', 'movzx', 'lea', 'cdq', 'sar', 'shr', 'cwde') or re.match(r'^and \w+, 0xff(ff)?$', t):
             return 'expr-width'
         return 'other'
@@ -407,6 +466,65 @@ def classify(inst_o, inst_r):
     return dict(w), sites, det
 
 
+FMEM = re.compile(r'^(fld|fadd|fmul|fsub|fsubr|fdiv|fdivr|fcom|fcomp) (dword|qword) ptr (\[[^\]]*\])$')
+
+
+def commute(o, r, i, j, amap):
+    """aligned pair i/j is one half of `fld A; fop B` (orig) against `fld B; fop A` (ours), slots rebased (unk1)"""
+    for a, b in ((i, j), (i - 1, j - 1)):
+        if a < 0 or b < 0 or amap.get(a) != b or amap.get(a + 1) != b + 1 or a + 1 >= o.n or b + 1 >= r.n:
+            continue
+        m = [FMEM.match(x) for x in (o.raw[a], o.raw[a + 1], r.raw[b], r.raw[b + 1])]
+        if not all(m) or m[0].group(1) != 'fld' or m[2].group(1) != 'fld' or m[1].group(1) != m[3].group(1):
+            continue
+        if m[1].group(1) not in ('fadd', 'fmul'):
+            continue
+        oa, ob = o.enorm(a, m[0].group(3)), o.enorm(a + 1, m[1].group(3))
+        ra, rb = r.enorm(b, m[2].group(3)), r.enorm(b + 1, m[3].group(3))
+        if oa == rb and ob == ra and oa != ob:
+            return True
+    return False
+
+
+STDST = re.compile(r'^(mov|fstp|fst|fistp|fist) (?:byte |word |dword |qword |tbyte )?(?:ptr )?(\[esp[^\]]*\])')
+
+
+def deadstore(side, k):
+    """a stack store whose slot is overwritten before any read, or never read again, on this side (unk1).
+    A `lea` of a slot at most 0x40 below it (aggregate address taken) counts as a read."""
+    m = STDST.match(side.raw[k])
+    if not m:
+        return False
+    slot = side.enorm(k, m.group(2))
+    try:
+        sv = int(slot[2:-1])
+    except ValueError:
+        return False
+    escaped = False
+    for l in range(k + 1, side.n):
+        t = side.raw[l]
+        if t.startswith('lea ') and '[esp' in t:
+            mm = ESPD.search(t)
+            b = side.enorm(l, mm.group(0)) if mm else ''
+            try:
+                bv = int(b[2:-1])
+            except ValueError:
+                return False
+            if bv <= sv < bv + 0x40:
+                escaped = True      # address taken: read by the next call, unless overwritten first
+            continue
+        if escaped and t.startswith('call'):
+            return False
+        if '[esp' not in t:
+            continue
+        mm = ESPD.search(t)
+        if not mm or side.enorm(l, mm.group(0)) != slot:
+            continue
+        ms = STDST.match(t)
+        return bool(ms) and ms.group(1) in ('mov', 'fstp', 'fistp') and side.enorm(l, ms.group(2)) == slot
+    return True
+
+
 def selftest():
     def mk(lines):
         return [('0x%x' % (0x1000 + 4 * k), t) for k, t in enumerate(lines)]
@@ -418,6 +536,10 @@ def selftest():
         (['mov eax, dword ptr [esi + 4]', 'ret'], ['mov eax, dword ptr [esi + 8]', 'ret'], 'const-ref'),
         (['mov dword ptr [esi + 4], 0x3f800000', 'ret'], ['mov dword ptr [esi + 4], ebp', 'ret'], 'zero-piece'),
         (['mov ecx, esi', 'call a::B (FUNCTION)', 'ret'], ['mov eax, dword ptr [esi]', 'ret'], 'inline-call'),
+        (['push eax', 'mov dword ptr [esp + 8], ecx', 'mov dword ptr [esp + 0xc], ecx', 'call f (FUNCTION)', 'ret'],
+         ['mov dword ptr [esp + 4], ecx', 'mov dword ptr [esp + 8], ecx', 'push eax', 'call f (FUNCTION)', 'ret'], 'esp-shift'),
+        (['fld dword ptr [esp + 4]', 'fmul dword ptr [esp + 8]', 'ret'], ['fld dword ptr [esp + 8]', 'fmul dword ptr [esp + 4]', 'ret'], 'x87-commute'),
+        (['mov dword ptr [esp + 4], ebx', 'mov dword ptr [esp + 4], ecx', 'call f (FUNCTION)', 'ret'], ['mov dword ptr [esp + 4], ecx', 'call f (FUNCTION)', 'ret'], 'dead-store'),
     ]
     bad = 0
     for k, (a, b, want) in enumerate(cases):

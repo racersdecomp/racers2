@@ -105,6 +105,20 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 	return -1;
 }
 
+// First pixel row of the image, scanning p_rows lines p_step pixels apart (width down from the top row, -width
+// up from the bottom row) across p_width columns. With FindFirstColumn: the inline expansion evaluates its
+// arguments before the call's pushes, as the original's four scans do (c2tr1, rule INLINE-ARG-PREEVAL).
+static inline int FindFirstRow(const sFontSurface& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
+{
+	return FindFirstPixelInCharacter(p_surf.m_bpp, p_data, p_step, p_rows, 1, p_width);
+}
+
+// First pixel column of a glyph cell, scanning p_dir = 1 from its left edge or -1 from its right edge.
+static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
+{
+	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
+}
+
 // The font image: the TGA image with a bit-depth accessor.
 struct sFontImage : public sFontTga {
 	unsigned char GetBitsPerPixel() const { return m_bpp; }
@@ -235,8 +249,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_levels = 1;
 
 	unsigned char* src = image.m_data;
-	int top = FindFirstPixelInCharacter(surf.m_bpp, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FindFirstPixelInCharacter(surf.m_bpp, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int top = FindFirstRow(surf, src, image.m_width, image.m_height - 1, image.m_width);
+	int bottom = FindFirstRow(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, image.m_width);
 	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -245,11 +259,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.m_data + n * p_cellWidth * bytes;
-		int first = FindFirstPixelInCharacter(surf.m_bpp, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int first = FindFirstColumn(surf.m_bpp, src, 1, p_cellWidth, image.m_width, image.m_height);
 		if (first == -1) {
 			break;
 		}
-		int last = FindFirstPixelInCharacter(surf.m_bpp, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int last = FindFirstColumn(surf.m_bpp, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.m_width, image.m_height);
 		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {

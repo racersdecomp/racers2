@@ -159,6 +159,10 @@ def stage_of(cls, a, b, cfgv, fsz=None):
     if (a or '').startswith('start') or (b or '').startswith('start'):
         return 'JT'      # jump-table entry shifted by size differences before its target (crf1 FOLLOWS-JT)
     if a is not None and b is not None:
+        if cls == 'esp-shift':
+            return 'SCHED'   # unk1: same slot once rebased by push depth = knock-on of a push / call placed elsewhere
+        if cls == 'x87-commute':
+            return 'IL'      # unk1: commutative x87 operand order (X16 compare), not a slot difference
         if a != b and DATA.sub('D', a) == DATA.sub('D', b):
             return 'DATA'    # only a data / .bss / string address differs (crf1 FOLLOWS-DATA: static pairing)
         if a == b:
