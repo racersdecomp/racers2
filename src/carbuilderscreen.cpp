@@ -396,7 +396,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_unk0x24->Initialise();
 	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
 	BuildScrollingMenu();
-	m_unk0x279c = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x279c = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
 }
 
 // 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).
@@ -1021,7 +1021,7 @@ void cCarBuilderManager::End()
 // FUNCTION: LEGORACERS2 0x468ee0
 void cCarBuilderManager::Destroy()
 {
-	g_renderer->UnloadTexture(m_unk0x279c, 1);
+	gpRenderer->UnloadTexture(m_unk0x279c, 1);
 	m_menuB.Destroy();
 	m_menuA.Destroy();
 	m_unk0x24->ShutDown();

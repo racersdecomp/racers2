@@ -954,7 +954,7 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9cb0
-int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
+int cDisplay::VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name)
 {
 	VTable0x11c(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
@@ -991,7 +991,7 @@ int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9dc0
-int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
+int cDisplay::VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode)
 {
 	VTable0x11c(p_id, p_id);
 	cTexture* texture;
@@ -1041,7 +1041,7 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9f20
-int cDisplay::VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag)
+int cDisplay::VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag)
 {
 	VTable0x11c(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
@@ -1127,7 +1127,7 @@ void cTexture::FUN_004da020()
 }
 
 // FUNCTION: LEGORACERS2 0x4da1e0
-void cDisplay::VTable0x0e4(int p_index)
+void cDisplay::VTable0xe4(int p_index)
 {
 	if (p_index != -1) {
 		cTexture* texture = &m_textures[p_index];
@@ -1283,7 +1283,7 @@ void cTexture::FUN_004da540(int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4da5e0
-int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image)
+int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image)
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
@@ -1614,7 +1614,7 @@ unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour 
 }
 
 // FUNCTION: LEGORACERS2 0x4db650
-int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
+int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 {
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
@@ -1756,7 +1756,7 @@ void cDisplay::FUN_004db9c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4dbab0
-int cDisplay::VTable0x008(int p_mode)
+int cDisplay::VTable0x08(int p_mode)
 {
 	int result = 1;
 	if (m_unk0xc7ed4 == 0) {
@@ -2083,12 +2083,8 @@ int cDisplay::VTable0x18c()
 							m_presentParams.BackBufferFormat = m_mode.Format;
 							FUN_004aebb0();
 							FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
-							sRect rect;
-							rect.m_left = 0;
-							rect.m_top = 0;
-							rect.m_right = m_mode.Width;
-							rect.m_bottom = m_mode.Height;
-							VTable0x0b4(m_unk0x24520, rect);
+							sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+							VTable0xb4(m_unk0x24520, rect);
 							return 1;
 						}
 						if (refresh == 0) {

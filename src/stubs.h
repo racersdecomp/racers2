@@ -197,13 +197,7 @@ typedef cPS2SoundInterface cUnk0x4af2f0;
 
 #include "controller.h" // cControlInterface (controller manager), decompiled in controller.cpp
 
-class cUnk0x549dfc {
-public:
-	void FUN_004c0910();
-
-	char m_unk0x00[0x4d0]; // 0x00
-	int m_unk0x4d0;        // 0x4d0 detail level? (cFlareCircle uses fewer flares below 7)
-};
+class cRenderer; // model.h
 
 // The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
@@ -247,7 +241,7 @@ extern float g_unk0x5790d4; // frame time step (stubs.cpp)
 extern cControlInterface* gpControlInterface;
 class ciCollisionSystem;
 extern ciCollisionSystem* pCollisionSystem; // the collision interface (collision.h)
-extern cUnk0x549dfc* gpRenderer;
+extern cRenderer* gpRenderer; // PS2 cRenderer* gpRenderer (display.cpp: the display g_display)
 extern cPauseMode gPauseMode;
 // 0x679fe0 is not a separate global: it is gPauseMode's m_paused (0x58), the "game is paused" flag
 // (pausemode.h). It used to be a generated zero stub, so nothing ever saw the game paused (bug2).

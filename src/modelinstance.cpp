@@ -192,17 +192,17 @@ void cRenderObject::Render()
 {
 	if (m_unk0x08) {
 		float distance = m_dist;
-		m_unk0xbc = g_renderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
+		m_unk0xbc = gpRenderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
 		cModel* model = m_unk0x08;
 		m_lights.m_unk0x00 = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
 			int modelValue = model->m_unk0x04;
-			g_renderer->VTable0x3c(GetCentreOffset(), radius, modelValue, m_lights);
+			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, (unsigned int*) &m_lights);
 		}
 		else {
-			g_renderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, m_lights);
+			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, (unsigned int*) &m_lights);
 		}
 
 		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
@@ -218,7 +218,7 @@ void cRenderObject::RenderShadow()
 {
 	if (m_unk0x08) {
 		float dist = m_dist;
-		m_unk0xbc = g_renderer->FUN_inline_Size(dist, m_unk0x08->m_radius);
+		m_unk0xbc = gpRenderer->FUN_inline_Size(dist, m_unk0x08->m_radius);
 		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
 			m_unk0x08->RenderShadowVolume(this);
 		}
@@ -309,7 +309,7 @@ void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
 void cRenderObject::SetForcedTexture(const sUnk0x08* p_state)
 {
 	m_unk0xac = *p_state;
-	g_renderer->VTable0x120(&m_unk0xac, 0);
+	gpRenderer->VTable0x120((sTextureRef*) &m_unk0xac, 0);
 
 	if (m_unk0xa8 == -1 && m_unk0xac.m_unk0x00 == -1) {
 		m_flags &= ~0x10;

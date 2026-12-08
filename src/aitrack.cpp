@@ -471,8 +471,8 @@ void cAIQuad::ShutDownObject()
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		g_renderer->UnloadMaterial(g_aiQuadMaterial);
-		g_renderer->UnloadTexture(g_aiQuadTexture, 1);
+		gpRenderer->UnloadMaterial(g_aiQuadMaterial);
+		gpRenderer->UnloadTexture(g_aiQuadTexture, 1);
 	}
 
 	cObject::ShutDownObject();
@@ -549,8 +549,8 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	g_aiQuadMaterial = g_renderer->FUN_004be050((sMaterialParams*) &material, 1);
-	g_aiQuadTexture = g_renderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	g_aiQuadMaterial = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
+	g_aiQuadTexture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
@@ -562,7 +562,7 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
@@ -593,7 +593,7 @@ void cAIQuad::MakeModel()
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
-	mesh2->FUN_inline_SetIndices(g_renderer->VTable0x100(0, numIndices));
+	mesh2->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};

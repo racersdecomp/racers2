@@ -1261,8 +1261,8 @@ void cLegoRacer::InitialiseShield()
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 1;
 		desc.FUN_004c04e0("MSHIELD");
-		m_unk0x1b8 = ((cRenderer*) gpRenderer)->LoadMaterial(&desc, 1);
-		int texture = ((cAIRenderer*) gpRenderer)->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
+		m_unk0x1b8 = gpRenderer->LoadMaterial(&desc, 1);
+		int texture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;
 		m_unk0x1b4 = texture;
@@ -1276,8 +1276,8 @@ void cLegoRacer::InitialiseShield()
 void cLegoRacer::ShutdownShield()
 {
 	if (CanHaveShield() == 1) {
-		g_renderer->UnloadTexture(m_unk0x1b4, 1);
-		g_renderer->UnloadMaterial(m_unk0x1b8);
+		gpRenderer->UnloadTexture(m_unk0x1b4, 1);
+		gpRenderer->UnloadMaterial(m_unk0x1b8);
 	}
 }
 

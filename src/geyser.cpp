@@ -42,19 +42,19 @@ void cGeyserObject::Initialise()
 	m_strength = 0.0f;
 	m_ramp = 0.0f;
 
-	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser01.tga", 0, -1, 1, 1);
+	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser01.tga", 0, -1, 1, 1);
 	m_texture[0] = tex;
 	m_tex[0] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser02.tga", 0, -1, 1, 1);
+	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser02.tga", 0, -1, 1, 1);
 	m_texture[1] = tex;
 	m_tex[1] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser03.tga", 0, -1, 1, 1);
+	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser03.tga", 0, -1, 1, 1);
 	m_texture[2] = tex;
 	m_tex[2] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser04.tga", 0, -1, 1, 1);
+	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser04.tga", 0, -1, 1, 1);
 	m_texture[3] = tex;
 	m_tex[3] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
@@ -72,10 +72,10 @@ void cGeyserObject::Shutdown()
 		g_unk0x67a318.FreeParticle(pParticles[i]);
 		pParticles[i] = 0;
 	}
-	g_renderer->UnloadTexture(m_texture[3], 1);
-	g_renderer->UnloadTexture(m_texture[2], 1);
-	g_renderer->UnloadTexture(m_texture[1], 1);
-	g_renderer->UnloadTexture(m_texture[0], 1);
+	gpRenderer->UnloadTexture(m_texture[3], 1);
+	gpRenderer->UnloadTexture(m_texture[2], 1);
+	gpRenderer->UnloadTexture(m_texture[1], 1);
+	gpRenderer->UnloadTexture(m_texture[0], 1);
 	g_unk0x67a318.UnregisterRenderer(this);
 }
 
@@ -260,8 +260,8 @@ void cGeyserObject::GetParticles(const Vector* p_pos, sGeyserColor p_color, floa
 void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
-		int distance = g_renderer->FUN_004bdf00(&m_pos);
-		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, distance);
+		int distance = gpRenderer->FUN_004bdf00(&m_pos);
+		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, distance);
 	}
 }
 
@@ -271,20 +271,20 @@ void cGeyserObject::RenderDirectly(int p_a)
 	int first = 0;
 
 	if (pParticles[0] != 0) {
-		FUN_inline_EffectView()->VTable0x124(5);
+		gpRenderer->VTable0x124(5);
 		for (int i = 0; i < 0x80; i++) {
 			cParticle* node = pParticles[i];
 			if (node != 0 && ((sGeyserParticle*) node)->m_life > 0.0f) {
 				if (!first) {
-					FUN_inline_EffectView()->VTable0x14c(node);
+					gpRenderer->VTable0x14c((sRenderItem*) node);
 					first = 1;
 				}
 				else {
-					FUN_inline_EffectView()->VTable0x148(node);
+					gpRenderer->VTable0x148((sRenderItem*) node);
 				}
 			}
 		}
-		FUN_inline_EffectView()->VTable0x124(6);
+		gpRenderer->VTable0x124(6);
 	}
 }
 

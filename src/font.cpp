@@ -211,7 +211,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	}
 
 	NumTextures = 0;
-	int tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
+	int tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 	cursorY = 0;
 	cursorX = 0;
 	m_ids[NumTextures] = tex;
@@ -274,14 +274,14 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			cursorX = 0;
 		}
 		if (cellH + cursorY > TextureSize) {
-			ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+			ok = FONT_DISPLAY->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
 				((cTGABitmap*) &image)->~cTGABitmap();
 				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
-			tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
+			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
 			m_ids[NumTextures] = tex;
@@ -312,7 +312,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			} while (height < cellH + cursorY);
 		}
 		surf.m_height = (short) height;
-		ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+		ok = FONT_DISPLAY->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 		if (!ok) {
 			((cTGABitmap*) &image)->~cTGABitmap();
 			return 0;
@@ -431,6 +431,6 @@ void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
 	m_id = p_id;
 
 	for (int i = 0; i < NumTextures; i++) {
-		g_renderer->FUN_004c0ec0(m_ids[i]);
+		gpRenderer->FUN_004c0ec0(m_ids[i]);
 	}
 }

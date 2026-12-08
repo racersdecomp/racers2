@@ -5,7 +5,7 @@
 
 #include "d3dbuffer.h"
 #include "tgaflags.h"
-#include "rendergroupcache.h"
+#include "model.h" // cRenderer (and its render group caches)
 #include "renderstate.h"
 #include "visualise.h"
 struct Matrix;
@@ -122,7 +122,7 @@ struct sShadeVertex {
 	float m_v;           // 0x1c
 };
 
-// Vertex of VTable0x0f4's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
+// Vertex of VTable0xf4's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sSpriteVertex {
 	sSpriteVertex() : m_z(0), m_diffuse(0, 0, 0, 0), m_specular(0) {}
@@ -223,7 +223,7 @@ struct sPrimitive {
 	sPrimitive() : m_type(2), m_flags(0) {}
 
 	int m_type;                  // 0x00
-	int m_blend;                 // 0x04 VTable0x0c8 mode
+	int m_blend;                 // 0x04 VTable0xc8 mode
 	unsigned short m_flags;      // 0x08 bit 7: m_texture is a raw texture slot
 	short m_unk0x0a;             // 0x0a
 	int m_texture;               // 0x0c
@@ -372,10 +372,10 @@ struct sDrawCall {
 	unsigned short m_unk0x00;    // 0x00 primitive count
 	unsigned short m_unk0x02;    // 0x02 vertex count
 	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
-	// The overrides by value (VTable0x04c re-reads them as a whole word at each test).
+	// The overrides by value (VTable0x4c re-reads them as a whole word at each test).
 	sRenderEffects GetEffects() const { return m_effects; }
 
-	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x04c (PS2 cRenderGroup::Effects)
+	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x4c (PS2 cRenderGroup::Effects)
 	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
 	cRenderSource* m_source;     // 0x0c
 	cRenderIndices* m_indices;   // 0x10
@@ -398,13 +398,6 @@ struct sViewportSlot {
 
 	int m_used;               // 0x00
 	D3DVIEWPORT8 m_viewport;  // 0x04
-};
-
-struct sRect {
-	int m_left;   // 0x00
-	int m_top;    // 0x04
-	int m_right;  // 0x08
-	int m_bottom; // 0x0c
 };
 
 // Source description of a texture upload (only the bytes the texture code reads are known).
@@ -647,123 +640,9 @@ public:
 struct sRenderStateNode;
 struct sMaterial;
 
-// The abstract renderer interface (vtable 0x535728: _purecall except the defaults below). Its constructor
-// is expanded in cDisplay's: the three render group caches are its members.
-// VTABLE: LEGORACERS2 0x535728
-class cDisplayBase {
-public:
-	virtual int Init() = 0; // 0x000
-	virtual void Shutdown() = 0; // 0x004
-	virtual int VTable0x008(int p_mode) = 0; // 0x008
-	virtual int VTable0x00c() = 0; // 0x00c
-	virtual void VTable0x010() = 0; // 0x010
-	virtual void VTable0x014() {} // 0x014
-	virtual void VTable0x018() {} // 0x018
-	virtual void VTable0x01c(sColour4) = 0; // 0x01c
-	virtual int VTable0x020(int p_flags) = 0; // 0x020
-	virtual int VTable0x024() = 0; // 0x024
-	virtual void VTable0x028(float, float, float, float, float, int) = 0; // 0x028
-	virtual void VTable0x02c(const float*, const float*) = 0; // 0x02c
-	virtual void VTable0x030(const Matrix*, const Vector*) = 0; // 0x030
-	virtual void VTable0x034() = 0; // 0x034
-	virtual void VTable0x038(const Matrix*, const Vector*) = 0; // 0x038
-	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
-	virtual void* VTable0x040() = 0; // 0x040
-	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
-	virtual void FUN_004e9db0(sVertexBufferInfo* p_info) = 0; // 0x048
-	virtual void VTable0x04c(sDrawCall* p_call) = 0; // 0x04c
-	virtual void FUN_004dd900(sDrawCall* p_call) = 0; // 0x050
-	virtual int FUN_004dd9f0(const float* p_in, float* p_out) = 0; // 0x054
-	virtual float FUN_004ddb30(float p_a, float p_b) = 0; // 0x058
-	virtual void VTable0x05c(const float* p_in, float* p_out) = 0; // 0x05c
-	virtual float VTable0x060(const float* p_in, float* p_out) = 0; // 0x060
-	virtual float VTable0x064(const float* p_in, float* p_out) = 0; // 0x064
-	virtual void VTable0x068() = 0; // 0x068
-	virtual int FUN_004e1f20(int p_value) = 0; // 0x06c
-	virtual int FUN_004e1f50(int p_value) = 0; // 0x070
-	virtual int FUN_004e1f80(int p_value) = 0; // 0x074
-	virtual int VTable0x078(int) = 0; // 0x078
-	virtual int GetUnk0x24570() { return 0; } // 0x07c
-	virtual void FUN_004e24f0(sMaterialDesc* p_desc) = 0; // 0x080
-	virtual void VTable0x084(sDrawCall* p_call) = 0; // 0x084
-	virtual void VTable0x088(int) = 0; // 0x088
-	virtual void VTable0x08c(int) = 0; // 0x08c
-	virtual void VTable0x090(unsigned int) = 0; // 0x090
-	virtual void VTable0x094(int, unsigned int, int) = 0; // 0x094
-	virtual void VTable0x098(int) = 0; // 0x098
-	virtual void VTable0x09c(unsigned int) = 0; // 0x09c
-	virtual void VTable0x0a0() = 0; // 0x0a0
-	virtual void VTable0x0a4(int) = 0; // 0x0a4
-	virtual int VTable0x0a8() = 0; // 0x0a8
-	virtual int VTable0x0ac(int, int, int); // 0x0ac: 0x4abdd0
-	virtual int VTable0x0b0(sRect) = 0; // 0x0b0
-	virtual void VTable0x0b4(int, sRect) = 0; // 0x0b4
-	virtual void VTable0x0b8(int) = 0; // 0x0b8
-	virtual void VTable0x0bc(int) = 0; // 0x0bc
-	virtual void VTable0x0c0(sColour4 p_colour) = 0; // 0x0c0
-	virtual void VTable0x0c4() = 0; // 0x0c4
-	virtual void VTable0x0c8(int) = 0; // 0x0c8
-	virtual void VTable0x0cc(int) = 0; // 0x0cc
-	virtual void VTable0x0d0() = 0; // 0x0d0
-	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
-	virtual int VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
-	virtual int VTable0x0dc(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
-	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int) = 0; // 0x0e0
-	virtual void VTable0x0e4(int p_index) = 0; // 0x0e4
-	virtual int VTable0x0e8() = 0; // 0x0e8
-	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode) = 0; // 0x0ec
-	virtual void VTable0x0f0(cTexture*) = 0; // 0x0f0
-	virtual void VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
-	virtual void FUN_004ea690(cTerrain2* p_terrain) = 0; // 0x0f8
-	virtual void FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode) = 0; // 0x0fc
-	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count) = 0; // 0x100
-	virtual void VTable0x104(int) = 0; // 0x104
-	virtual void VTable0x108(sColour3 p_colour) = 0; // 0x108
-	virtual void VTable0x10c(int, int) = 0; // 0x10c
-	virtual unsigned int VTable0x110(unsigned char p_flags) = 0; // 0x110
-	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
-	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // 0x118
-	virtual void VTable0x11c(int p_index, int p_value) = 0; // 0x11c
-	virtual int VTable0x120(sTextureRef*, int) = 0; // 0x120
-	virtual void VTable0x124(int p_mode) = 0; // 0x124
-	virtual float GetUnk0xc7a2c() = 0; // 0x128
-	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
-	virtual void VTable0x130(sDisplayStats* p_out) = 0; // 0x130
-	virtual UINT GetMaxTextureSize() = 0; // 0x134
-	virtual void VTable0x138(const void*, int) = 0; // 0x138
-	virtual void VTable0x13c(const void*, int) = 0; // 0x13c
-	virtual void VTable0x140(sPrimitive* p_prim) = 0; // 0x140
-	virtual void VTable0x144(int, int, float, float) = 0; // 0x144
-	virtual void VTable0x148(sRenderItem*) = 0; // 0x148
-	virtual void VTable0x14c(sRenderItem*) = 0; // 0x14c
-	virtual void VTable0x150(int) = 0; // 0x150
-	virtual void VTable0x154() = 0; // 0x154
-	virtual int GetUnk0xc7eec() = 0; // 0x158
-	virtual int VTable0x15c(int, int, int, int, int, int) = 0; // 0x15c
-	virtual void VTable0x160(void*) = 0; // 0x160
-	virtual int VTable0x164(int, int, int) = 0; // 0x164
-	virtual void VTable0x168(int, const Matrix*, const Vector*) = 0; // 0x168
-	virtual UINT GetModeCount() = 0; // 0x16c
-	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
-	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
-	virtual int VTable0x178() { return 0; } // 0x178
-	virtual void SetUnk0x80c(int) {} // 0x17c
-	virtual void SetUnk0x810(int) {} // 0x180
-	virtual int GetUnk0x7ec() { return 1; } // 0x184
-	virtual void VTable0x188(int) {} // 0x188
-	virtual int VTable0x18c() { return 0; } // 0x18c
-	virtual int VTable0x190() { return 0; } // 0x190
-	virtual int VTable0x194() { return 0; } // 0x194
-	virtual int IsHardwareTnL() { return 0; } // 0x198
-
-	cRenderGroupCacheA m_cacheA; // 0x0004
-	cRenderGroupCacheB m_cacheB; // 0x002c
-	cRenderGroupCacheC m_cacheC; // 0x0054
-};
-
 // VTABLE: LEGORACERS2 0x535554
 // SIZE 0xc7f2c
-class cDisplay : public cDisplayBase {
+class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
 	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
@@ -771,68 +650,68 @@ public:
 
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060
-	virtual int VTable0x008(int p_mode);                                // 0x008: 0x4dbab0
-	virtual int VTable0x00c();                                         // 0x00c: 0x4dd130
-	virtual void VTable0x010();                                         // 0x010: 0x4dd230
+	virtual int VTable0x08(int p_mode);                                // 0x008: 0x4dbab0
+	virtual int VTable0x0c();                                         // 0x00c: 0x4dd130
+	virtual void VTable0x10();                                         // 0x010: 0x4dd230
 	// 0x014, 0x018: the base's empty defaults (0x4038d0)
-	virtual void VTable0x01c(sColour4);                                 // 0x01c: 0x4ae5c0
-	virtual int VTable0x020(int p_flags);                               // 0x020: 0x4dc9b0 clear (bit 3: by drawing a quad)
-	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
-	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
-	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
-	virtual void VTable0x030(const Matrix*, const Vector*);                                         // 0x030: 0x4de080
-	virtual void VTable0x034();                                         // 0x034: 0x4de110
-	virtual void VTable0x038(const Matrix*, const Vector*);                                         // 0x038: 0x4de160
-	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
-	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
-	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
-	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
-	virtual void VTable0x04c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
-	virtual void FUN_004dd900(sDrawCall* p_call);                       // 0x050: 0x4dd900
-	virtual int FUN_004dd9f0(const float* p_in, float* p_out);          // 0x054: 0x4dd9f0
-	virtual float FUN_004ddb30(float p_a, float p_b);                   // 0x058: 0x4ddb30
-	virtual void VTable0x05c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
-	virtual float VTable0x060(const float* p_in, float* p_out);                                         // 0x060: 0x4ddc00
-	virtual float VTable0x064(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
-	virtual void VTable0x068();                                         // 0x068: 0x4abf00
-	virtual int FUN_004e1f20(int p_value);                              // 0x06c: 0x4e1f20
-	virtual int FUN_004e1f50(int p_value);                              // 0x070: 0x4e1f50
-	virtual int FUN_004e1f80(int p_value);                              // 0x074: 0x4e1f80
-	virtual int VTable0x078(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
+	virtual void VTable0x1c(sColour4);                                 // 0x01c: 0x4ae5c0
+	virtual int VTable0x20(int p_flags);                               // 0x020: 0x4dc9b0 clear (bit 3: by drawing a quad)
+	virtual int VTable0x24();                                          // 0x024: 0x4dfb20
+	virtual void VTable0x28(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
+	virtual void VTable0x2c(const Quaternion* p_rot, const Vector* p_pos);                                         // 0x02c: 0x4ddf30
+	virtual void VTable0x30(const Matrix*, const Vector*);                                         // 0x030: 0x4de080
+	virtual void VTable0x34();                                         // 0x034: 0x4de110
+	virtual void VTable0x38(const Matrix*, const Vector*);                                         // 0x038: 0x4de160
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
+	virtual void* VTable0x40();                                        // 0x040: 0x4abef0
+	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
+	virtual void VTable0x48(sVertexBufferInfo* p_info);               // 0x048
+	virtual void VTable0x4c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
+	virtual void VTable0x50(sDrawCall* p_call);                       // 0x050: 0x4dd900
+	virtual int VTable0x54(const float* p_in, float* p_out);          // 0x054: 0x4dd9f0
+	virtual float VTable0x58(float p_a, float p_b);                   // 0x058: 0x4ddb30
+	virtual void VTable0x5c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
+	virtual float VTable0x60(const Vector* p_pos, float* p_out);                                         // 0x060: 0x4ddc00
+	virtual float VTable0x64(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
+	virtual void VTable0x68();                                         // 0x068: 0x4abf00
+	virtual int VTable0x6c(int p_value);                              // 0x06c: 0x4e1f20
+	virtual int VTable0x70(int p_value);                              // 0x070: 0x4e1f50
+	virtual int VTable0x74(int p_value);                              // 0x074: 0x4e1f80
+	virtual int VTable0x78(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void FUN_004e24f0(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
-	virtual void VTable0x084(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
-	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
-	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
-	virtual void VTable0x090(unsigned int);                                         // 0x090: 0x4deed0
-	virtual void VTable0x094(int, unsigned int, int);                                         // 0x094: 0x4deff0
-	virtual void VTable0x098(int);                                      // 0x098: 0x4dc7f0
-	virtual void VTable0x09c(unsigned int);                                         // 0x09c: 0x4dc8c0
-	virtual void VTable0x0a0();                                         // 0x0a0: 0x4dc900
-	virtual void VTable0x0a4(int);                                         // 0x0a4: 0x4dc960
-	virtual int VTable0x0a8();                                         // 0x0a8: 0x4dc990
+	virtual void VTable0x80(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
+	virtual void VTable0x84(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
+	virtual void VTable0x88(int);                                         // 0x088: 0x4dee20
+	virtual void VTable0x8c(int);                                         // 0x08c: 0x4dee90
+	virtual void VTable0x90(unsigned int);                                         // 0x090: 0x4deed0
+	virtual void VTable0x94(int, unsigned int, int);                                         // 0x094: 0x4deff0
+	virtual void VTable0x98(int);                                      // 0x098: 0x4dc7f0
+	virtual void VTable0x9c(unsigned int);                                         // 0x09c: 0x4dc8c0
+	virtual void VTable0xa0();                                         // 0x0a0: 0x4dc900
+	virtual void VTable0xa4(int);                                         // 0x0a4: 0x4dc960
+	virtual int VTable0xa8();                                         // 0x0a8: 0x4dc990
 	// 0x0ac: the base's default (0x4abdd0, also folded into slot 0x164)
-	virtual int VTable0x0b0(sRect);                                      // 0x0b0: 0x4ae360 (find a free viewport slot)
-	virtual void VTable0x0b4(int, sRect);                               // 0x0b4: 0x4ae3d0
-	virtual void VTable0x0b8(int);                                      // 0x0b8: 0x4ae430
-	virtual void VTable0x0bc(int);                                      // 0x0bc: 0x4ae5a0
-	virtual void VTable0x0c0(sColour4 p_colour);                                         // 0x0c0: 0x4df190
-	virtual void VTable0x0c4();                                         // 0x0c4: 0x4df220
-	virtual void VTable0x0c8(int);                                      // 0x0c8: 0x4dccc0
-	virtual void VTable0x0cc(int);                                         // 0x0cc: 0x4df230
-	virtual void VTable0x0d0();                                         // 0x0d0: 0x4df250
-	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
-	virtual int VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
-	virtual int VTable0x0dc(const char* p_name, cTGABitmap* p_image);    // 0x0dc: 0x4db650 save a normal map
-	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
-	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
-	virtual int VTable0x0e8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
-	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
-	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
-	virtual void FUN_004ea690(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
-	virtual void FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
-	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
+	virtual int VTable0xb0(sViewport p_viewport);                                    // 0x0b0: 0x4ae360 (find a free viewport slot)
+	virtual void VTable0xb4(int p_index, sViewport p_viewport);                             // 0x0b4: 0x4ae3d0
+	virtual void VTable0xb8(int);                                      // 0x0b8: 0x4ae430
+	virtual void VTable0xbc(int);                                      // 0x0bc: 0x4ae5a0
+	virtual void VTable0xc0(sColour4 p_colour);                                         // 0x0c0: 0x4df190
+	virtual void VTable0xc4();                                         // 0x0c4: 0x4df220
+	virtual void VTable0xc8(int);                                      // 0x0c8: 0x4dccc0
+	virtual void VTable0xcc(int);                                         // 0x0cc: 0x4df230
+	virtual void VTable0xd0();                                         // 0x0d0: 0x4df250
+	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
+	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
+	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image);    // 0x0dc: 0x4db650 save a normal map
+	virtual int VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name); // 0x0e0: 0x4d9cb0
+	virtual void VTable0xe4(int p_index);                              // 0x0e4: 0x4da1e0
+	virtual int VTable0xe8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
+	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
+	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
+	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
+	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
+	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
+	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count);  // 0x100
 	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
 	virtual void VTable0x10c(int, int);                                         // 0x10c: 0x4dc790
@@ -855,9 +734,9 @@ public:
 	virtual void VTable0x150(int);                                         // 0x150: 0x4dffb0
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual int GetUnk0xc7eec();                                        // 0x158: 0x4ac0d0
-	virtual int VTable0x15c(int, int, int, int, int, int);              // 0x15c: 0x4ac0e0
+	virtual int VTable0x15c(cFile*, cModel*, int, int, int, int);              // 0x15c: 0x4ac0e0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x160(void*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
+	virtual void VTable0x160(cModel*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
 	virtual void VTable0x168(int, const Matrix*, const Vector*);                                         // 0x168: 0x4e18a0
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
@@ -921,10 +800,10 @@ public:
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
-	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x04c
+	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
 	void FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices); // displayrender.cpp, both draw virtuals
-	HRESULT FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x04c (2 sites)
-	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
+	HRESULT FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
+	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
 	void FUN_004e1e60(int p_value);
@@ -949,17 +828,7 @@ public:
 	unsigned int FUN_004e9fd0(unsigned int p_flags, int p_texCount); // FVF for the flags
 	int FUN_004ea000(unsigned int p_fvf);                             // vertex size of an FVF
 
-	// 0x0004 - 0x007c: cDisplayBase's caches
-	cRenderGroupCache* m_caches[3];               // 0x007c the caches above (flushed in the order 1, 2, 0)
-	char m_unk0x88[0x4c8 - 0x88];                 // 0x0088
-	int m_unk0x4c8;                               // 0x04c8 current draw mode (0: none)
-	int m_unk0x4cc;                               // 0x04cc
-	int m_unk0x4d0;                               // 0x04d0
-	int m_unk0x4d4;                               // 0x04d4
-	int m_unk0x4d8;                               // 0x04d8
-	int m_unk0x4dc;                               // 0x04dc 1: sky box loaded
-	int m_unk0x4e0[6];                            // 0x04e0 texture ids of the sky box faces
-	int m_unk0x4f8;                               // 0x04f8 texture id of the sky texture, -1 none
+	// 0x0004 - 0x04fc: cRenderer (model.h)
 	int m_unk0x4fc[16];                           // 0x04fc
 	sDisplayTransforms m_transforms;              // 0x053c
 	float m_unk0x78c[8];                          // 0x078c viewport: x, y, x + width, y + height, width, height, half width, half height
@@ -1020,7 +889,7 @@ public:
 	int m_unk0xc628c;                             // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1
-	sDisplayLightDir m_lightDir;                  // 0xc7094 direction the lighting comes from (VTable0x03c)
+	sDisplayLightDir m_lightDir;                  // 0xc7094 direction the lighting comes from (VTable0x3c)
 	int m_unk0xc70a0;                             // 0xc70a0
 	sMatrixSlot m_unk0xc70a4[10];                 // 0xc70a4 (the constructor clears 10, FUN_004dcf30 9)
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
@@ -1029,7 +898,7 @@ public:
 	int m_unk0xc7620;                             // 0xc7620
 	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
 	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last VTable0x140 primitive
-	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x04c is drawing
+	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x4c is drawing
 	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
 	float m_unk0xc7a2c;                           // 0xc7a2c
 	cDisplayMovieTexture m_unk0xc7a30[4];         // 0xc7a30
