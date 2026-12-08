@@ -324,10 +324,12 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 	}
 	else {
 		int i = 0;
-		if (((m[1][1]) > (m[0][0]))) { // match-only DOUBLE-PAREN: macro unknown
+		float m00 = m[0][0];
+		float m11 = m[1][1];
+		if (((m00) < (m11))) { // match-only DOUBLE-PAREN: macro unknown
 			i = 1;
 		}
-		if (((m[2][2]) > (m[i][i]))) { // match-only DOUBLE-PAREN: macro unknown
+		if (m[i][i] < m[2][2]) {
 			i = 2;
 		}
 
