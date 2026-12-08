@@ -216,7 +216,8 @@ inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = g
 	return (v + v) - p_scale;
 }
 
-// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx).
+// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx, worldsnow, fxclients). A computed
+// scale (`g_pi + g_pi`) is the by-value parameter: evaluated after the wrapper call, kept on the FPU and popped (fpu3).
 inline float FUN_inline_NonCriticalScaled(float p_max, cRandom* p_random = gRandom())
 {
 	return p_random->GetNonCriticalRandFloat() * p_max;
