@@ -17,14 +17,6 @@ struct sSpinnerDesc {
 	float m_start;          // 0x58 starting offset
 };
 
-// p_out += p_v * p_s
-inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x += p_s * p_v.m_x;
-	p_out.m_y += p_s * p_v.m_y;
-	p_out.m_z += p_s * p_v.m_z;
-}
-
 // The physical part of the parent object, as cSpinner uses it: a cUnk0x54 subclass with its
 // position / rotation accessors typed and velocities at 0xc0 / 0xcc. Slots are named by offset.
 class cSpinnerBodyView {
