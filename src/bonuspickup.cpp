@@ -65,13 +65,13 @@ sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, Stri
 void cBonusPickup::InitialiseObject()
 {
 	Vector tmp;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_unk0xdc);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
 		m_unk0x184 = child;
-		child->m_flags |= 0x400000;
+		child->m_flags.m_bit22 = 1;
 
 		tmp = *GetPos();
 		tmp.m_y += 0.5f;
@@ -237,31 +237,31 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 	switch (p_mode) {
 	case 0:
 	case 2:
-		FUN_inline_SetFlagNotify(&m_flags, 8);
-		FUN_inline_SetFlag(&m_flags, 2);
+		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.FUN_inline_SetFlag(2);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		FUN_inline_SetFlagNotify(&m_unk0x184->m_flags, 8);
+		m_unk0x184->m_flags.FUN_inline_SetFlagNotify(8);
 		break;
 	case 1:
-		FUN_inline_ClearFlagNotify(&m_flags, 8);
-		FUN_inline_ClearFlag(&m_flags, 2);
+		m_flags.FUN_inline_ClearFlagNotify(8);
+		m_flags.FUN_inline_ClearFlag(2);
 		FUN_004b9850(GetCollisionObject());
-		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
+		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
 		break;
 	case 3:
 		m_unk0x194 = *p_a;
 		m_unk0x1a0 = *p_b;
 		m_unk0x1a0 -= m_unk0x194;
-		FUN_inline_SetFlagNotify(&m_flags, 8);
-		FUN_inline_SetFlag(&m_flags, 2);
+		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.FUN_inline_SetFlag(2);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
+		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
 		break;
 	case 4:
-		FUN_inline_SetFlagNotify(&m_flags, 8);
-		FUN_inline_ClearFlag(&m_flags, 2);
+		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.FUN_inline_ClearFlag(2);
 		FUN_004b9850(GetCollisionObject());
-		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
+		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
 		m_unk0x190 = 2.0f;
 		break;
 	}

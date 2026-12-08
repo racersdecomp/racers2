@@ -108,18 +108,6 @@ public:
 	int m_unk0x188;               // 0x188
 };
 
-// The effect description LoadMaterial of the renderer takes (the arrow's particle / light).
-// SIZE 0x58
-struct sHudArrowEffect {
-	float m_vec[4][4];   // 0x00
-	float m_unk0x40;     // 0x40
-	int m_unk0x44;       // 0x44
-	int m_unk0x48;       // 0x48
-	unsigned char m_unk0x4c; // 0x4c
-	int m_unk0x50;       // 0x50
-	int m_unk0x54;       // 0x54
-};
-
 // A screen position as plain floats (sVec2's default constructor is a call).
 struct sHudScreenPos {
 	float m_x;
@@ -160,12 +148,6 @@ public:
 	float m_unk0x190;            // 0x190
 	char m_unk0x194[0x1e8 - 0x194]; // 0x194
 	sHudBody* m_unk0x1e8;        // 0x1e8
-};
-
-// The mode record at +0x6c of the Race Manager (cRaceManager, startlights.h).
-struct sHudRaceMode {
-	char m_unk0x00[0x58]; // 0x00
-	int m_unk0x58;        // 0x58
 };
 
 // Bit fields of cObject::m_flags used by the HUD.
