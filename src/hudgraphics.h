@@ -13,7 +13,16 @@
 // One sprite: texture handle and UV rectangle (u0, v0, u1, v1).
 // SIZE 0x14
 struct sHudSprite {
-	void FUN_00434b00(); // full texture: (0, 1) - (1, 0)
+	// Full texture: (0, 1) - (1, 0). Inline; the out-of-line copy is emitted after LoadHUDTextures, whose last
+	// calls stay out of line (inliner budget).
+	// FUNCTION: LEGORACERS2 0x434b00
+	void FUN_00434b00()
+	{
+		m_uv[0].m_x = 0.0f;
+		m_uv[0].m_y = 1.0f;
+		m_uv[1].m_x = 1.0f;
+		m_uv[1].m_y = 0.0f;
+	}
 
 	sHudSprite() : m_tex(0) {}
 
@@ -54,6 +63,17 @@ public:
 	void RemoveMouseCursorTextures();                // release them
 	void LoadLoadingScreenTextures(int p_world);     // load the loading screen for a world
 	void RemoveLoadingScreenTextures(int p_unused);              // release it
+
+	// Texture coordinates of sprite p_idx, written through the array and the index (inlined with a constant index):
+	// all these stores share one alias class, so the scheduler keeps them in source order and lets the pushes of the
+	// next load interleave as in the original (rule Q10; 0x437430). Name ours.
+	void SetTextureUVs(int p_idx, float p_u0, float p_v0, float p_u1, float p_v1)
+	{
+		TextureInfo[p_idx].m_uv[0].m_x = p_u0;
+		TextureInfo[p_idx].m_uv[0].m_y = p_v0;
+		TextureInfo[p_idx].m_uv[1].m_x = p_u1;
+		TextureInfo[p_idx].m_uv[1].m_y = p_v1;
+	}
 
 	unsigned int m_flags; // 0x00
 	sHudSprite TextureInfo[280];  // 0x04

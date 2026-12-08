@@ -20,6 +20,8 @@ struct sRawInput {
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
 struct sEdgeControlData {
+	sEdgeControlData() { m_buttons = m_pressed = AxesBits = EdgeAxesBits = 0; }
+
 	void CalculateEdgeValues(const sRawInput* p_raw);       // update from the raw input
 	void MergeControlData(const sEdgeControlData* p_other); // or the other record in
 
@@ -32,19 +34,10 @@ struct sEdgeControlData {
 class cSecondaryControls {
 public:
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
-	// Inline in the original (expanded in cSecondaryManager::InitialiseObject 0x4270a0): clears the mask and the four records,
-	// then the raw mouse input. The records are cleared here in a pointer loop and not through a record constructor:
-	// one more declaration in this header flips a symbol tie in 0x446790 (G10; same code in 0x4270a0).
+	// Inline in the original (expanded in cSecondaryManager::InitialiseObject 0x4270a0): clears the mask, the four
+	// records (their constructors, in the array construction loop), then the raw mouse input.
 	cSecondaryControls() : m_enabled(0)
 	{
-		sEdgeControlData* r = m_devices;
-		for (int i = 4; i != 0; i--, r++) {
-			r->EdgeAxesBits = 0;
-			r->AxesBits = 0;
-			r->m_pressed = 0;
-			r->m_buttons = 0;
-		}
-
 		MouseControlData.FUN_00427470();
 	}
 	void Initialise();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled

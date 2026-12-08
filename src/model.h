@@ -131,6 +131,10 @@ struct sMaterialColour {
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
 // SIZE 0x1c
 struct sMaterialParams {
+	// Clears the blend flag (the model loader's record before reading it, 0x4c81e0; cTerrain2's material among its
+	// member initialisers).
+	sMaterialParams() { m_blend = 0; }
+
 	int m_blend;                // 0x00
 	sMaterialColour m_diffuse;  // 0x04
 	sMaterialColour m_ambient;  // 0x08
@@ -176,6 +180,21 @@ struct sMaterialInfo {
 	void FUN_004c04e0(char* p_name);
 	void Convert(sMaterialParams p_params);
 	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
+	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
+	int* FindDifference(sMaterialInfo* p_other)
+	{
+		int* a = (int*) this;
+		int* b = (int*) p_other;
+		int* end = (int*) &m_unk0x4c;
+		while (a != end) {
+			if (*a != *b) {
+				return a;
+			}
+			a++;
+			b++;
+		}
+		return 0;
+	}
 
 	sMaterialColourValue m_diffuse;  // 0x00
 	sMaterialColourValue m_ambient;  // 0x10

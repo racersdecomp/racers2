@@ -7,7 +7,7 @@
 #include "random.h"
 #include "stubs.h"
 #include "unk679e34.h"
-#include "weapondesc.h"
+#include "descinit.h"
 
 #include <stdlib.h>
 #include <string.h>

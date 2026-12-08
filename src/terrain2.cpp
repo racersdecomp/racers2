@@ -19,21 +19,6 @@
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
 
-// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
-// at least). Read through a cast of the sObjectDesc.
-struct sTerrainDesc {
-	char m_head[0x5c];            // 0x00 sObjectDesc head
-	sFileName m_dir;              // 0x5c
-	char m_unk0xdc[4];            // 0xdc
-	float m_scale[3];             // 0xe0
-	int m_tilesX;                 // 0xec
-	int m_tilesY;                 // 0xf0
-	int m_unk0xf4[4];             // 0xf4
-	sMaterialParams m_material;   // 0x104
-	unsigned int m_flags;         // 0x120
-	int m_unk0x124[16];           // 0x124
-};
-
 // GLOBAL: LEGORACERS2 0x67b670
 cRegisterTerrain2 g_terrain2Factory = cRegisterTerrain2("cTerrain2");
 
@@ -67,7 +52,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	m_tileCount = m_tilesY * m_tilesX;
 	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) desc->m_unk0xf4;
 	m_dir = desc->m_dir;
-	(sMaterialParams&) m_material = desc->m_material;
+	m_material = desc->m_material;
 	m_material.m_blend = (m_material.m_opacity != 0.0f);
 	m_unk0x4adc = desc->m_flags & 1;
 	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
@@ -79,8 +64,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 // A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
 
-inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), &Vector(0.0f, 0.0f, 0.0f), &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
+inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
+	: cRenderObject(p_owner, sFileName(p_name), &Vector(0.0f, 0.0f, 0.0f), &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0), m_unk0xe4(p_owner)
 {
 }
 
@@ -140,7 +125,7 @@ void cTerrain2::InitialiseObject()
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
+		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;

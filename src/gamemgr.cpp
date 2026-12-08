@@ -102,9 +102,6 @@ cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
 // GLOBAL: LEGORACERS2 0x55dfe0
 sFileName g_unk0x55dfe0 = sFileName("Game Data\\Text\\Lego Strings");
 
-// The five later inline sites this constructor needs are the PC-only tail members of cGameManager
-// (sGmPcExtra, gamemanager.h), constructed after the race data.
-
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_unk0x58(0), m_unk0x5c(0), m_unk0x60(-1), m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0),

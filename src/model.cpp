@@ -615,14 +615,6 @@ struct sModelBitmap {
 };
 
 
-// The loader clears the blend flag of the compact material record before reading it: the record type
-// has an inline constructor in the original. Kept local: the same constructor in model.h's
-// sMaterialParams (0x4c81e0 gains 2.5 with it) shifts the header's declaration count and flips the
-// file-context tie of 0x450e70 (G10).
-struct sMaterialParamsRead : public sMaterialParams {
-	sMaterialParamsRead() { m_blend = 0; }
-};
-
 // The box of a model as stored in the file: two opposite corners and the translation applied after
 // the rotation about y.
 struct sModelBoundsRecord {
@@ -788,7 +780,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
-		sMaterialParamsRead params;
+		sMaterialParams params;
 		sMaterialInfo material;
 		if (m_magic >= 0x324c444d) {
 			file->FUN_004a2290(&material, 0x58, 1);
