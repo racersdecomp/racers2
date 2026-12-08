@@ -237,6 +237,7 @@ void cTerrain2::InitialiseObject()
 				int y;
 				for (y = 0; y < m_height; y++) {
 					int sum = 0;
+					int height = m_height;
 					int dx;
 					for (dx = -1; dx < 2; dx++) {
 						int cx = dx + x;
@@ -247,9 +248,9 @@ void cTerrain2::InitialiseObject()
 						for (dy = -1; dy < 2; dy++) {
 							int cy = dy + y;
 							FUN_inline_ClampLow(cy);
-							FUN_inline_ClampHigh(cy, m_height);
+							FUN_inline_ClampHigh(cy, height);
 
-							sum += pixels[cy * m_height + cx];
+							sum += pixels[cy * height + cx];
 						}
 					}
 
