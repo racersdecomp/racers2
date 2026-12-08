@@ -210,6 +210,8 @@ struct Matrix {
 		m_m[1][p_col] = p_y;
 		m_m[2][p_col] = p_z;
 	}
+	// One element from a by-value float (rep1: the column copy from a Vector goes element by element through the
+	// FPU, fld/fstp per element, in lightning's original; the by-value float overload above loads all three first).
 	void FUN_inline_SetElement(int p_row, int p_col, float p_v) { m_m[p_row][p_col] = p_v; }
 	void FUN_inline_SetColumn(int p_col, const Vector& p_v)
 	{

@@ -457,22 +457,19 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 			toHit -= hitPos;
 			Vector cross;
 			cross.FUN_inline_Cross(toHit, edge);
-			float side0 = m_normal.Dot(cross);
-			if (side0 >= -0.0000001f) {
+			if (m_normal.Dot(cross) >= -0.0000001f) {
 				edge = m_verts[2]->m_unk0x00;
 				toHit = m_verts[1]->m_unk0x00;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.FUN_inline_Cross(toHit, edge);
-				float side1 = m_normal.Dot(cross);
-				if (side1 >= -0.0000001f) {
+				if (m_normal.Dot(cross) >= -0.0000001f) {
 					edge = m_verts[0]->m_unk0x00;
 					toHit = m_verts[2]->m_unk0x00;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.FUN_inline_Cross(toHit, edge);
-					float side2 = m_normal.Dot(cross);
-					if (side2 >= -0.0000001f) {
+					if (m_normal.Dot(cross) >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
 						p_out.m_unk0x00 = hitPos;
