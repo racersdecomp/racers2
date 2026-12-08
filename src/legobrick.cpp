@@ -689,7 +689,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		float rise = t * 1.5f;
 		offset.m_y = rise;
 		float angle = (g_pi * g_unk0x530c58) * (t * 360.0f);
-		offset.m_x = (cosf(angle) * 1.3f) * t;
+		offset.m_x = ((float) cos(angle) * 1.3f) * t;
 		offset.m_z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
