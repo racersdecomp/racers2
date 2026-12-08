@@ -55,18 +55,11 @@ inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
 	return group != 0 ? group->m_numMeshes : 0;
 }
 
-// The absolute value through a copy of the bits (model.h FUN_inline_Abs masks in place).
-inline float FUN_inline_AbsCopy(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Whether two points coincide (each component within 0.0001).
 inline int FUN_inline_VecNear(const Vector& p_a, const Vector& p_b)
 {
-	return FUN_inline_AbsCopy(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsCopy(p_a.m_y - p_b.m_y) <= 0.0001f
-		&& FUN_inline_AbsCopy(p_a.m_z - p_b.m_z) <= 0.0001f;
+	return FUN_inline_AbsBits(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsBits(p_a.m_y - p_b.m_y) <= 0.0001f
+		&& FUN_inline_AbsBits(p_a.m_z - p_b.m_z) <= 0.0001f;
 }
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of

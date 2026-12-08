@@ -24,13 +24,6 @@ sTerrainEdgeFlags g_unk0x67a688;
 // GLOBAL: LEGORACERS2 0x67a68c
 sTerrainEdgeFlags g_unk0x67a68c;
 
-// Absolute value through the float's bits (the original's and-mask on a copy, not fabs).
-inline float FUN_inline_TerrainAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int p_z)
 {
 	return &p_grid->m_data[p_z * p_grid->m_width + p_x];
@@ -213,7 +206,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 
 	Vector up(0.0f, 1.0f, 0.0f);
 	float ny = n.Dot(up);
-	if (FUN_inline_TerrainAbs(ny) < 0.00001f) {
+	if (FUN_inline_AbsBits(ny) < 0.00001f) {
 		return 0;
 	}
 

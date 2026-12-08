@@ -480,19 +480,12 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	}
 }
 
-// Absolute value by clearing the sign bit.
-inline float FUN_inline_CineAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Nonzero when the offset is not (near) zero.
 static inline int FUN_inline_CineMoving(const Vector& p_v)
 {
-	if (FUN_inline_CineAbs(-p_v.m_x) <= 0.0001f) {
-		if (FUN_inline_CineAbs(-p_v.m_y) <= 0.0001f) {
-			if (FUN_inline_CineAbs(-p_v.m_z) <= 0.0001f) {
+	if (FUN_inline_AbsBits(-p_v.m_x) <= 0.0001f) {
+		if (FUN_inline_AbsBits(-p_v.m_y) <= 0.0001f) {
+			if (FUN_inline_AbsBits(-p_v.m_z) <= 0.0001f) {
 				return 0;
 			}
 		}

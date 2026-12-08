@@ -554,13 +554,6 @@ static inline unsigned int FUN_inline_GetFrame(cControlInterface* p_mgr)
 	return p_mgr->m_frame;
 }
 
-// Absolute value through the float's bits (the original masks a copy; no fabs).
-static inline float FUN_inline_ControllerAbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4b86f0
 int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 {
@@ -679,11 +672,11 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 				}
 				break;
 			case 4:
-				v = FUN_inline_ControllerAbsBits(v);
+				v = FUN_inline_AbsBits(v);
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
 				break;
 			case 3:
-				v = FUN_inline_ControllerAbsBits(v);
+				v = FUN_inline_AbsBits(v);
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
 				break;
 			}
