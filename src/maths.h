@@ -151,18 +151,10 @@ inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 // SIZE 0x10
 struct Quaternion : public Vector {
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
-	// forced by it (hdr17: ~100 default-constructed Quaternions). FUN_inline_Set is the old
-	// match-only stand-in (w first); the ctor is the author form (base copy, then w).
+	// forced by it (hdr17: ~100 default-constructed Quaternions). The ctor is the author form (base copy, then w).
 	Quaternion() {}
 	// FUNCTION: LEGORACERS2 0x404120
 	Quaternion(const Vector& p_v, float p_w) : Vector(p_v), m_w(p_w) {}
-	void FUN_inline_Set(const Vector& p_v, float p_w)
-	{
-		m_w = p_w;
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		m_z = p_v.m_z;
-	}
 	// Component-wise sum (inline; cMobilePhysics::StandardUpdatePhysics adds its two rotation increments with it).
 	Quaternion& FUN_inline_Add(const Quaternion& p_other)
 	{
@@ -218,7 +210,13 @@ struct Matrix {
 		m_m[1][p_col] = p_y;
 		m_m[2][p_col] = p_z;
 	}
-	void FUN_inline_SetColumn(int p_col, const Vector& p_v) { FUN_inline_SetColumn(p_col, p_v.m_x, p_v.m_y, p_v.m_z); }
+	void FUN_inline_SetElement(int p_row, int p_col, float p_v) { m_m[p_row][p_col] = p_v; }
+	void FUN_inline_SetColumn(int p_col, const Vector& p_v)
+	{
+		FUN_inline_SetElement(0, p_col, p_v.m_x);
+		FUN_inline_SetElement(1, p_col, p_v.m_y);
+		FUN_inline_SetElement(2, p_col, p_v.m_z);
+	}
 	Vector FUN_inline_GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
 
 	float m_m[3][3]; // 0x00
