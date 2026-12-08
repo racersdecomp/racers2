@@ -266,30 +266,6 @@ int cAIController::UpdateObject(float p_time)
 	return 1;
 }
 
-// Dot and horizontal length as the original evaluates them (z first).
-inline float FUN_inline_AIDot(const Vector& p_a, const Vector& p_b)
-{
-	return ((p_a.m_z * p_b.m_z) + (p_a.m_x * p_b.m_x)) + (p_a.m_y * p_b.m_y); // parenthesised: X4 pins term order; product parens match Vector::FUN_inline_Dot (PAREN-KEEP)
-}
-
-inline float FUN_inline_AILenXZ(const Vector& p_v)
-{
-	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
-}
-
-// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
-// original keeps a 0.0 on the x87 for the z and x components (x87a).
-inline void FUN_inline_AIPerp(Vector& p_out, Vector p_dir)
-{
-	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
-	p_out.m_z = -(up.m_y * p_dir.m_x) + up.m_x * p_dir.m_y;
-	p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
-	p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
-}
-
 // Decide the steering from the car's heading, the direction to follow and the lateral position in
 // the current quad, and update the button bits. Writes m_input.
 // FUNCTION: LEGORACERS2 0x453a60
@@ -322,17 +298,17 @@ void cAIController::FUN_00453a60(float p_time)
 	fwd.m_z = matrix->FUN_inline_Get(8);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
-	if (FUN_inline_AILenXZ(target) < 0.001f) {
+	if (FUN_inline_LenXZ(target) < 0.001f) {
 		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
-	if (FUN_inline_AILenXZ(fwd) < 0.001f) {
+	if (FUN_inline_LenXZ(fwd) < 0.001f) {
 		fwd = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
 	fwd.Normalise();
 	target.Normalise();
-	float dot = FUN_inline_AIDot(target, fwd);
+	float dot = FUN_inline_Dot(target, fwd);
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -346,12 +322,12 @@ void cAIController::FUN_00453a60(float p_time)
 	fwd.m_y = matrix->FUN_inline_Get(3);
 	fwd.m_z = matrix->FUN_inline_Get(6);
 	fwd.m_y = 0.0f;
-	if (FUN_inline_AILenXZ(fwd) < 0.001f) {
+	if (FUN_inline_LenXZ(fwd) < 0.001f) {
 		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 
 	fwd.Normalise();
-	float side = FUN_inline_AIDot(target, fwd);
+	float side = FUN_inline_Dot(target, fwd);
 	if (side < 0.0f) {
 		steer = -steer;
 	}
@@ -367,9 +343,9 @@ void cAIController::FUN_00453a60(float p_time)
 		}
 
 		Vector perp;
-		FUN_inline_AIPerp(perp, qdir);
+		FUN_inline_Perp(perp, qdir);
 		perp.Normalise();
-		float lat = FUN_inline_AIDot(perp, fwd);
+		float lat = FUN_inline_Dot(perp, fwd);
 		float w0 = quad->m_width0;
 		float w1 = quad->m_width1;
 		float dist;
@@ -513,12 +489,6 @@ void cAIController::FUN_00454070()
 	}
 }
 
-// An element of a rotation matrix, returned as a float (the original copies the columns through the FPU).
-static inline float FUN_inline_AIMGet(Matrix* p_m, int p_r, int p_c)
-{
-	return p_m->m_m[p_r][p_c];
-}
-
 // Start an avoidance manoeuvre around the car m_target (class 0). Returns 1 if one was started.
 // FUNCTION: LEGORACERS2 0x4541f0
 int cAIController::FUN_004541f0()
@@ -589,17 +559,17 @@ int cAIController::FUN_004544a0()
 	int result = 0;
 	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
-	fwd.m_x = FUN_inline_AIMGet(matrix, 0, 2);
-	fwd.m_y = FUN_inline_AIMGet(matrix, 1, 2);
-	fwd.m_z = FUN_inline_AIMGet(matrix, 2, 2);
+	fwd.m_x = FUN_inline_MGet(matrix, 0, 2);
+	fwd.m_y = FUN_inline_MGet(matrix, 1, 2);
+	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
 	if (FindQuadrant(&fwd, &diff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
-		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
-		tf.m_y = FUN_inline_AIMGet(targetMatrix, 1, 2);
-		tf.m_z = FUN_inline_AIMGet(targetMatrix, 2, 2);
+		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
+		tf.m_y = FUN_inline_MGet(targetMatrix, 1, 2);
+		tf.m_z = FUN_inline_MGet(targetMatrix, 2, 2);
 		if (m_forward != 0) {
 			tf.m_x = -tf.m_x;
 			tf.m_y = -tf.m_y;
