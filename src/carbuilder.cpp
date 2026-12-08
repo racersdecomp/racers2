@@ -156,7 +156,7 @@ void cBrickManager::InitialiseObject()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_pegs[wheel][corner] = (cLegoBrickObject*) object;
 			object->InitialiseObject();
-			((sObjectFlags&) m_pegs[wheel][corner]->m_flags).FUN_inline_Or(0x400000);
+			m_pegs[wheel][corner]->m_flags.FUN_inline_Or(0x400000);
 		}
 	}
 
@@ -350,7 +350,7 @@ found:
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
-				FUN_inline_SetFlagNotify(&m_pegs[row][corner]->m_flags, 8);
+				m_pegs[row][corner]->m_flags.FUN_inline_SetFlagNotify(8);
 			}
 		}
 
@@ -418,7 +418,7 @@ found:
 				else {
 					pegBase->SetRot(&flipped);
 				}
-				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+				peg->m_flags.FUN_inline_ClearFlagNotify(8);
 			}
 		}
 	}
@@ -473,7 +473,7 @@ int cBrickManager::DeactivateCurrentBrick()
 		m_heldBrick = 0;
 		for (int i = 0; i < 9; i++) {
 			for (int j = 0; j < 4; j++) {
-				FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
+				m_pegs[i][j]->m_flags.FUN_inline_SetFlagNotify(8);
 			}
 		}
 	}
@@ -594,7 +594,7 @@ void cBrickManager::ClearBrickManager()
 
 	for (i = 0; i < 9; i++) {
 		for (j = 0; j < 4; j++) {
-			FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
+			m_pegs[i][j]->m_flags.FUN_inline_SetFlagNotify(8);
 		}
 	}
 
@@ -1196,10 +1196,10 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x403380
-void FUN_00403380(const char* p_name, void* p_buf)
+void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
-	cFile file(p_name, 0, 0);
-	file.FUN_004a2290(p_buf, 0x2f4, 1);
+	cFile file(p_file.m_name, 0, 0);
+	file.FUN_004a2290(p_data, 0x2f4, 1);
 	file.Size();
 }
 

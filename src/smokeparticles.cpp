@@ -191,7 +191,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
-		float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
 		state->m_time = r * 4.0f + 2.0f;
@@ -200,7 +200,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
-	float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+	float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
 	state->m_phase = 2;
 	float t = r * half;
 	state->m_time = t + half;

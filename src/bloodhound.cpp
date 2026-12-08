@@ -102,7 +102,7 @@ void cWeaponBloodhound::InitialiseObject()
 {
 	int i;
 	int fresh = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		fresh = 1;
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
@@ -144,18 +144,9 @@ void cWeaponBloodhound::InitialiseObject()
 		cModel* model = m_unk0x48->m_unk0x08;
 		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
 	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlag(2);
 	float angle = 0.0f;
 	float step = (g_pi + g_pi) * 0.125f;
 	for (i = 0; i < 8; i++) {
@@ -216,8 +207,8 @@ void cWeaponBloodhound::UseWeapon()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
 	m_unk0x1d4 = 0;
 	m_unk0x1d8 = 0;
 	m_unk0x1ec = 0;
@@ -253,15 +244,8 @@ void cWeaponBloodhound::UseWeapon()
 // FUNCTION: LEGORACERS2 0x482380
 void cWeaponBloodhound::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 	m_unk0x4e8->VTable0x38();
 	if (m_unk0x1e8 != -1) {
 		g_unk0x55449c->m_unk0x84->StopFlare(m_unk0x1e8);

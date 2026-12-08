@@ -157,6 +157,9 @@ public:
 	void StoreOutCarCreationData(int p_save);
 	void CalcCarBounds(sBrickCreationWrapper* p_car);
 	void CreateEscapeList();
+	// PS2 cBrickManager::LoadInCarCreationData(const sFileName&, sBrickCreationWrapper*): reads one car file
+	// (0x2f4 bytes); called by the secondaries (gameflow.cpp) and the game manager.
+	static void LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data);
 
 	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.
 	float m_cellSize;                          // 0x58 horizontal size of a cell

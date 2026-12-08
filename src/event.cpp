@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "event.h"
 #include "cutscene.h"
-#include "eventlist.h"
 
 
 #include "gamestatics.h"
@@ -367,9 +366,9 @@ void cMobilePositionEvent::Execute()
 {
 	m_unk0x10->FUN_inline_Body()->VTable0x20((char*) m_unk0x14 + 0x58);
 	m_unk0x10->FUN_inline_Body()->VTable0x24((char*) m_unk0x14 + 0x64);
-	unsigned int& flags = m_unk0x10->m_flags;
-	if ((flags & 2) != 2) {
-		flags |= 2;
+	sObjectFlags& flags = m_unk0x10->m_flags;
+	if ((flags.FUN_inline_Bits() & 2) != 2) {
+		flags.FUN_inline_Or(2);
 	}
 
 	FUN_004b9830((cCollisionObject*) m_unk0x10->FUN_inline_Body()->m_unk0x08);

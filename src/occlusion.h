@@ -11,6 +11,7 @@
 // in (0x67bafc), set by cOcclusionDeterminer::cOcclusionDeterminer when the application's slot 5 returns 0.
 
 class cCamera;
+struct cOcclusionLink;
 class cTerrain2;
 struct cRenderGroup;
 
@@ -36,8 +37,6 @@ struct sOcclusionRow {
 	char m_log2Width;          // 0x05 signed: 0x4d4a50 loads it with movsx
 	short m_unk0x06;           // 0x06
 };
-
-typedef sOcclusionRow sUnk0x67bafcRow; // the name camera.h used
 
 // A terrain grid that is not drawn (tile type 0xe or 0xf), with the index of its group.
 // SIZE 0x10
@@ -98,7 +97,7 @@ public:
 	int SetViewpoint(cCamera* p_camera);
 	int GetGridCluster(int p_x, int p_y);
 	void SetupVisibleGridList(Vector* p_pos);
-	int GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out);
+	int GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int FUN_004d46a0(cCamera* p_camera);

@@ -5,7 +5,7 @@
 
 #include "model.h"
 #include "objectfactory.h"
-#include "vec3init.h"
+#include "maths.h"
 #include "visualise.h"
 
 #include <stdio.h>

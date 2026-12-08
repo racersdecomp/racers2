@@ -107,7 +107,7 @@ struct sFlashSpriteDesc {
 // FUNCTION: LEGORACERS2 0x47e3e0
 void cTriggerManager::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		int i;
 		sFlashSpriteDesc desc;
 		desc.m_color = *(unsigned int*) &sColor(0xff, 0xff, 0xff, 0x20);

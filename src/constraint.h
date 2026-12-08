@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-#include "vec3init.h"
+#include "maths.h"
 
 // A rigid body (the physical part of a mobile object, a cUnk0x54 subclass) as the constraint code
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
@@ -24,8 +24,8 @@ public:
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
 	{
-		unsigned int& flags = m_owner->m_flags;
-		return ((flags >> 3) & 2) | (flags & 2);
+		sObjectFlags& flags = m_owner->m_flags;
+		return ((flags.FUN_inline_Bits() >> 3) & 2) | (flags.FUN_inline_Bits() & 2);
 	}
 
 	cObject* m_owner;          // 0x04
@@ -41,14 +41,6 @@ public:
 	char m_unk0x114[0x10];     // 0x114
 	float m_unk0x124;          // 0x124 inverse mass
 };
-
-// a x b by value
-inline Vector FUN_inline_CrossV(const Vector& p_a, const Vector& p_b)
-{
-	Vector v;
-	v.FUN_inline_Cross(p_a, p_b);
-	return v;
-}
 
 // m = diag(d)
 inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)

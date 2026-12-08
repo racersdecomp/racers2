@@ -85,8 +85,8 @@ public:
 	char m_unk0x14c[0x1b0 - 0x14c];
 	float m_unk0x1b0;      // 0x1b0 shield animator value
 	char m_unk0x1b4[0x1ec - 0x1b4];
-	int m_unk0x1ec;                      // 0x1ec engine voice playing flag
-	class cLegoEngineSound* m_unk0x1f0;  // 0x1f0 engine sound
+	int m_unk0x1ec;                      // 0x1ec the force-feedback sine-periodic force is on
+	cInputDevice* m_unk0x1f0;           // 0x1f0 force-feedback device
 };
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
@@ -154,32 +154,6 @@ extern float g_unk0x5790cc;
 // Sub-object at sLegoCarParams + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;
 
-// The engine sound object of a car type (sLegoCarParams + 0x1f0); provisional.
-class cLegoEngineSound {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c(float p_a);
-	virtual void VTable0x30(float p_a);
-	virtual void VTable0x34(float p_a);
-	virtual void VTable0x38(float p_a, float p_b);
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-};
 extern unsigned int g_unk0x549bb8; // frame counter
 
 // Name strings in the table at 0x576f50: eventnames.h.
@@ -233,6 +207,7 @@ public:
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
+	void FXSmoke(); // PS2 name (no PC body; return type not attested)
 	void SetFeedback(float p_a); // 0x445640
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
 	virtual void CollisionEffectCallBack(int p_a);            // slot 4: 0x445990, contact response

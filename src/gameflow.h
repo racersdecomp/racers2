@@ -131,9 +131,6 @@ struct sGfRace {
 // gpRaceData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
 
 // One player record of the race set-up: 0x344 bytes, from 0x4c in sGfRace (= sGamePlayerSlot, terrain.h).
-struct sGfCarData {
-	unsigned int m_d[0xbd];
-};
 struct sGfTable570e08 {
 	int m_d[10];
 };
@@ -145,7 +142,7 @@ struct sGfPlayer {
 	int m_unk0x14;          // 0x14: finishing order slot
 	int m_unk0x18;          // 0x18: for type 4, the player to copy
 	int m_unk0x1c;
-	sGfCarData m_car;       // 0x20
+	sBrickCreationWrapper m_car; // 0x20
 	int m_unk0x314[3];
 	sGfTable570e08* m_unk0x320; // 0x320
 	sCharacterInfo m_color;       // 0x324
@@ -181,15 +178,6 @@ extern sBrickFileList UniqueBrickNamesWorldSpecific;
 #define g_gfTable570e08 ((sGfTable570e08*) ChassisTable)
 int FUN_00498270(int p_a);
 
-// The player block of the settings object (0xac bytes each, from 0xb4).
-class cGfSettingsPlayer {
-public:
-	void MapController(int p_a);
-};
-class cGfProfileSub { // at 0x1dfc in the profile object
-public:
-	float GetUpgradeValue(int p_a);
-};
 // g_unk0x554460: gmglobals.h.
 extern int pNVRResource;
 
@@ -211,29 +199,10 @@ extern sGfSaveBuf g_unk0x561b60; // the 0x9df0-byte GameSave file image
 #define g_unk0x569b18 (*(int*) ((char*) &g_unk0x561b60 + 0x7fb8))
 #define g_unk0x569b1c (*(sGfBlockB*) ((char*) &g_unk0x561b60 + 0x7fbc))
 #define g_unk0x56b94c (*(int*) ((char*) &g_unk0x561b60 + 0x9dec))
-class cGfG554488 { // the object at 0x554488
-public:
-	void LoadMouseCursorTextures();
-	void FUN_00435b40(int p_a);
-	void RemovePlayerFaceTextures(int p_a);
-	void RemoveMouseCursorTextures();
-	char m_unk0x00[0xdec];
-	int m_unk0xdec; // 0xdec
-};
 // g_unk0x554488: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554488 is a view.
 extern const char* g_unk0x53eecc;
 extern const char* g_unk0x53eed0;
 
-class cGfProfile { // the object at 0x554484
-public:
-	void FUN_00411740();
-	void InformRaceResult(int p_a);
-	int NewStoryWorldAvailable(void* p_data);
-	void NotifySecondariesHaveFinished();
-	int* GetCarCreationData(int p_a, int p_b);
-	void StartLoadedAdventure();
-	int* GetCharacter(int p_a, void* p_out);
-};
 // g_unk0x554484: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfProfile is a view.
 
 int FUN_004b4a60(const char* p_switch);
@@ -341,42 +310,23 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                   // 0x473140
 };
-typedef cGmMoviePlayer cGfMoviePlayer;
 cGmMoviePlayer* FUN_0049a390();
 
-// FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
 void RequestExitGame();
 int FUN_0042af30();
 
+
 // Objects the flow object owns.
-// The controller state (0x44 of the input set) is inputstate.h sRawInput.
-typedef sRawInput sGfInput44;
-
-
 // The input set (0x78; 0x48 bytes) is inputstate.h cSecondaryControls.
 typedef cSecondaryControls cGfInput;
 
 class cLegoMiniFig; // minifig.h
 
-// Four floats (a colour).
-struct sGfVec4 {
-	float m_x;
-	float m_y;
-	float m_z;
-	float m_w;
-};
-
-// The directional light's init block: light.h sLightInit.
-typedef sLightInit sGfLightInit;
-
 
 // The objects at 0x13c are light.h cDirectionalLight.
 typedef cDirectionalLight cGfObj13c;
-
-// The ambient light and its description: light.h.
-typedef sAmbientLightDesc sGfAmbientDesc;
 
 typedef cAmbientLight cGfAmbientLight;
 
@@ -389,17 +339,7 @@ typedef cLegoUniqueBlocks cGfUniqueBricks;
 // The pointer at 0x7c is mousecursor.h cMouseControl.
 class cMouseControl;
 typedef cMouseControl cGfObj7c;
-class cGfG554490 { // the object at 0x554490
-public:
-	void LoadNPCs(int p_a);
-	void DestroyNPCs(int p_a);
-};
 typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
-class cGfG5544c0 { // the object at 0x5544c0
-public:
-	void Sleep();
-	void ResetTimer();
-};
 // g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
 // g_unk0x5544c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c0 is a view.
 
@@ -554,33 +494,10 @@ public:
 	virtual void VTable0x198() = 0;
 };
 
-class cGfG5544cc { // the object at 0x5544cc: the loading progress bar
-public:
-	void Begin(int p_a);
-	void End();
-	void Update(int p_a);
-	void FUN_00502a10(float p_fraction);
-};
-class cGfG5544bc { // the object at 0x5544bc
-public:
-	void Reset();
-};
 // g_unk0x5544cc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544cc is a view.
 // g_unk0x5544bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544bc is a view.
 // g_unk0x67a418: patch.h (an sObjectDescHeader).
 
-class cGfG5544ac { // the object at 0x5544ac
-public:
-	void LoadTextures();
-	void UnloadTextures();
-};
-class cGfG5544c4 { // the object at 0x5544c4
-public:
-	int m_unk0x00;
-	cFont* m_unk0x04; // 0x04 the font of the front end texts
-	void LoadFonts(int p_a);
-	void DestroyFonts(int p_a);
-};
 // g_unk0x5544ac: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544ac is a view.
 // g_unk0x5544c4: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c4 is a view.
 // 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
@@ -618,6 +535,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);
+	void CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // PS2 name (no PC body; return type not attested)
+	void SetMemoryCardSlot(int p_slot); // PS2 name (no PC body; return type not attested)
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this
@@ -716,7 +635,7 @@ public:
 	int m_unk0x148[3];                // 0x148
 	cSoundVoice* m_unk0x154[10];      // 0x154
 	cGfMenuE* m_unk0x17c;             // 0x17c
-	void* m_unk0x180[0x2e];           // 0x180
+	sBrickCreationWrapper* m_unk0x180[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
 	int m_unk0x238;                   // 0x238
 	int m_unk0x23c;                   // 0x23c
 	int m_unk0x240;                   // 0x240

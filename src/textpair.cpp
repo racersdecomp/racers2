@@ -50,12 +50,12 @@ static inline void FUN_inline_InitDesc(sMenuTextDesc* p_d)
 	p_d->m_clip[0] = c0;
 	c1.m_x = 1.0f;
 	c1.m_y = 1.0f;
-	p_d->m_clip[1] = c1;
 	p_d->m_flags = 0;
 	p_d->m_layer = 0;
 	p_d->m_scale = 1.0f;
 	p_d->m_speed = 0;
 	p_d->m_viewport = 0;
+	p_d->m_clip[1] = c1;
 }
 
 // Index of the space nearest the middle of the string (the middle itself when there is none). An inline with

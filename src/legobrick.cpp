@@ -142,11 +142,11 @@ void cCarBrickManager::InitialiseObject()
 		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_unk0x60 = 0;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		cLegoCarBrick** bricks = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
-		m_unk0x64 = bricks;
+		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
+		cLegoCarBrick** bricks = m_unk0x64;
 		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
@@ -222,7 +222,7 @@ void cCarBrickManager::InitialiseObject()
 					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
 					*bricks = brick;
-					brick->m_flags |= 0x400000;
+					brick->m_flags.m_bit22 = 1;
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
@@ -309,7 +309,7 @@ void cCarBrickManager::ShutDownObject()
 	}
 	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
 	cObject::ShutDownObject();
-	if (m_flags & 0x800000) {
+	if (m_flags.FUN_inline_Bits() & 0x800000) {
 		m_unk0x58->m_unk0x29c->DeleteBricks();
 		cCarShellManager* shell = m_unk0x58->m_unk0x29c;
 		if (shell) {
@@ -403,16 +403,6 @@ int cCarBrickManager::AttatchNextBrick(float p_a)
 	return 0;
 }
 
-// A random value in [0, 1) from the shared generator; 0 when the generator is not running.
-inline float FUN_inline_BrickRandom()
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	return r->m_float0.FUN_inline_Next01();
-}
-
 // m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
 // above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
 static inline void FUN_inline_SetBrickLoose(unsigned int& p_state)
@@ -438,10 +428,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
 	Vector v;
-	float rx = FUN_inline_BrickRandom();
+	float rx = GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
-	v.m_y = FUN_inline_BrickRandom();
-	v.m_z = FUN_inline_BrickRandom();
+	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
@@ -460,18 +450,9 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
-	if (brick->m_flags & 2) {
-		brick->m_flags &= ~2;
-	}
-	if (brick->m_flags & 8) {
-		brick->m_flags &= ~8;
-		if (!(brick->m_flags & 8)) {
-			brick->m_flags |= 0x2000000;
-		}
-	}
-	if (brick->m_flags & 4) {
-		brick->m_flags &= ~4;
-	}
+	brick->m_flags.FUN_inline_ClearFlag(2);
+	brick->m_flags.FUN_inline_ClearFlagNotify(8);
+	brick->m_flags.FUN_inline_ClearFlag(4);
 	brick->FUN_0043ffe0();
 	brick->m_unk0x1b0 &= ~4;
 	unsigned int state = brick->m_unk0x1b0;
@@ -503,8 +484,8 @@ cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
 void cLegoCarBrick::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe03fff, 0x2000);
-	if ((m_flags & 0x800000) == 0) {
+	m_flags.FUN_inline_SetMask(0xffe03fff, 0x2000);
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
 			g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 		}
@@ -587,7 +568,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
-		FUN_inline_SetFlag(&m_flags, 2);
+		m_flags.FUN_inline_SetFlag(2);
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
@@ -596,9 +577,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		if (done) {
 			m_unk0x1b0 = (state & 0xffffffef) | 8;
-			FUN_inline_SetFlag(&m_flags, 2);
-			FUN_inline_SetFlagNotify(&m_flags, 8);
-			FUN_inline_SetFlag(&m_flags, 4);
+			m_flags.FUN_inline_SetFlag(2);
+			m_flags.FUN_inline_SetFlagNotify(8);
+			m_flags.FUN_inline_SetFlag(4);
 			SetFading(1);
 			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 			FUN_004b9830((cCollisionObject*) m_unk0x08);

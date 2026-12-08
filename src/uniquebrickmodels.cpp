@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "uniquebricks.h"
 
+#include "brickcreation.h"
 #include "carbuildercollision.h"
 #include "file.h"
 #include "gmglobals.h"
@@ -49,7 +50,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	int i;
 	if (m_unk0x1ec + m_unk0x1e4 != 0) {
 		for (i = 0; i < m_unk0x1ec + m_unk0x1e4; i++) {
-			void** list;
+			sBrickCreationWrapper** list;
 			int index;
 			if (i < m_unk0x1e4) {
 				list = m_unk0x1e0;
@@ -59,11 +60,10 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 				list = m_unk0x1e8;
 				index = i - m_unk0x1e4;
 			}
-			int* entry = (int*) list[index];
-			for (int k = 0; k < entry[0]; k++) {
-				int* rec = entry + 0xc + k * 5;
-				g_brickMask[rec[0]] |= 1;
-				g_brickMask[rec[0]] |= 1 << rec[1];
+			sBrickCreationWrapper* car = list[index];
+			for (int k = 0; k < car->m_count; k++) {
+				g_brickMask[car->m_bricks[k].m_brick] |= 1;
+				g_brickMask[car->m_bricks[k].m_brick] |= 1 << car->m_bricks[k].m_rot;
 			}
 		}
 	}

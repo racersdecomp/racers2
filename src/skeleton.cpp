@@ -51,21 +51,11 @@ int cSkeleton::UpdateObject(float p_time)
 void cSkeleton::SetSkeletonDisplayOff(int p_on)
 {
 	if (p_on) {
-		if ((m_flags & 8) != 8) {
-			m_flags |= 8;
-			if (!(m_flags & 8)) {
-				m_flags |= 0x2000000;
-			}
-		}
+		m_flags.FUN_inline_SetFlagNotify(8);
 		m_unk0x18c |= 4;
 	}
 	else {
-		if (m_flags & 8) {
-			m_flags &= ~8;
-			if (!(m_flags & 8)) {
-				m_flags |= 0x2000000;
-			}
-		}
+		m_flags.FUN_inline_ClearFlagNotify(8);
 		m_unk0x18c &= ~4;
 	}
 }
@@ -110,7 +100,7 @@ void cSkeleton::InitialiseObject()
 {
 	cBone* bones;
 
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		cFile file((const char*) &m_params, 0, 0);
 		int size = file.FUN_004a22c0();
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
@@ -130,8 +120,8 @@ void cSkeleton::InitialiseObject()
 
 		m_unk0x1e4 = new cAnimMaster((sAnimOwner*) this, header);
 		m_unk0x1e4->InitialiseObject();
-		unsigned int* flags = &m_unk0x1e4->m_flags;
-		*flags |= 0x400000;
+		sObjectFlags* flags = &m_unk0x1e4->m_flags;
+		flags->FUN_inline_Or(0x400000);
 
 		cMemorySystem::GetMemorySys()->Free(header);
 	}

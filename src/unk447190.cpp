@@ -56,7 +56,7 @@ int cLegoNormalRacer::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x447300
 void cLegoNormalRacer::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(&desc);
 		char name[24];
@@ -71,13 +71,13 @@ void cLegoNormalRacer::InitialiseObject()
 		m_unk0x1e8 = car;
 	}
 	m_unk0x1f4->InitialiseObject();
-	unsigned int& flags1 = m_unk0x1f4->m_flags;
-	flags1 = flags1 | 0x400000;
+	sObjectFlags& flags1 = m_unk0x1f4->m_flags;
+	flags1.FUN_inline_Or(0x400000);
 	m_unk0x1f8->InitialiseObject();
-	unsigned int& flags2 = m_unk0x1f8->m_flags;
-	flags2 = flags2 | 0x400000;
-	unsigned int& flags3 = m_unk0x1f8->m_flags;
-	flags3 = (flags3 & 0xffe07fff) | 0x6000;
+	sObjectFlags& flags2 = m_unk0x1f8->m_flags;
+	flags2.FUN_inline_Or(0x400000);
+	sObjectFlags& flags3 = m_unk0x1f8->m_flags;
+	flags3.FUN_inline_SetMask(0xffe07fff, 0x6000);
 	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
 	m_unk0x1e8 = m_unk0x1f8;
 	m_unk0x1fc = 0;
@@ -403,28 +403,6 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	}
 }
 
-// The sound object at +0x1f0 (only slot 0x40 is used here; the name is a guess).
-class cAIEngineSound {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40(float p_a, float p_b, float p_c);
-};
-
 // Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
 static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
 {
@@ -469,7 +447,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 4:
 		case 6:
 			if (m_unk0x1f0) {
-				((cAIEngineSound*) m_unk0x1f0)->VTable0x40(80.0f, 1.0f, 1.0f);
+				m_unk0x1f0->VTable0x40(80.0f, 1.0f, 1.0f);
 			}
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;

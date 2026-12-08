@@ -61,7 +61,7 @@ static inline void FUN_inline_SetSparkTexture(cShockwaveParticles& p_sparks, con
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_ring.Initialise();
 		m_unk0x5b0 = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
@@ -96,16 +96,9 @@ void cWeaponShockwave::InitialiseObject()
 	}
 
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
 	m_unk0x6ac = 0;
 }
@@ -127,7 +120,7 @@ void cWeaponShockwave::ShutDownObject()
 void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;
@@ -139,12 +132,7 @@ void cWeaponShockwave::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48a2b0
 void cWeaponShockwave::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
 	cWeapon::DeactivateWeapon();
 	m_sparks.Shutdown();
@@ -467,11 +455,6 @@ float cWeaponShockwave::CalculateRingColour(float p_dist)
 	return 1.0f - (20.0f - p_dist) * g_unk0x533b9c;
 }
 
-static inline cRandom* ShockRandom()
-{
-	return GetRandomWrapper();
-}
-
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
 static inline void ShockScale(Vector& p_v, const float& p_s)
 {
@@ -498,9 +481,9 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 			return;
 		}
 
-		float a = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
-		float b = ShockRandom()->FUN_inline_Scaled(g_pi + g_pi);
-		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
+		float a = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
+		float b = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
+		float speed = gRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
 		v.m_x = sinf(a) * sinf(b) * speed;
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
