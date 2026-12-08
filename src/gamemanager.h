@@ -282,6 +282,41 @@ struct sRaceData {
 	int m_leagueNumLaps[10];       // 0x1ac8
 };
 
+// The saved game / settings block (PS2 sGameData, 0x7fbc bytes; cGameManager + 0x130, the pointer at 0x53e3bc;
+// other units read it through their own views). Member names keep their cGameManager offsets.
+// SIZE 0x7fbc
+struct sGameData {
+	sControlSetup m_unk0x130;               // 0x130
+	int m_unk0x15c[25];                     // 0x15c
+	int m_unk0x1c0;                         // 0x1c0
+	int m_unk0x1c4;                         // 0x1c4
+	float m_unk0x1c8;                       // 0x1c8
+	float m_unk0x1cc;                       // 0x1cc
+	int m_unk0x1d0;                         // 0x1d0
+	int m_unk0x1d4;                         // 0x1d4
+	int m_unk0x1d8;                         // 0x1d8
+	int m_unk0x1dc;                         // 0x1dc
+	int m_unk0x1e0;                         // 0x1e0
+	sControllerConfig m_unk0x1e4[2];        // 0x1e4
+	int m_unk0x33c;                         // 0x33c
+	int m_unk0x340;                         // 0x340
+	int m_unk0x344;                         // 0x344
+	int m_unk0x348;                         // 0x348
+	int m_unk0x34c;                         // 0x34c
+	cTrackLockData m_unk0x350;                  // 0x350
+	cCarLockData m_unk0x370;                 // 0x370
+	sWideSlots m_unk0x374;                  // 0x374
+	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
+	sGmInt4 m_unk0x809c[2];                 // 0x809c
+	int m_unk0x80bc[2];                     // 0x80bc
+	int m_unk0x80c4[2];                     // 0x80c4
+	int m_unk0x80cc;                        // 0x80cc
+	enum { c_flagCount0x80d0 = 5 };
+	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
+	unsigned int m_unk0x80e4;               // 0x80e4
+	char m_unk0x80e8[0x4];
+};
+
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
 // own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
 // as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
@@ -388,35 +423,7 @@ public:
 	cCamera* m_unk0xe4[3];       // 0xe4
 	cGmCar* m_unk0xf0[8];        // 0xf0
 	sGmPlayerRec* m_unk0x110[8]; // 0x110
-	sControlSetup m_unk0x130;               // 0x130
-	int m_unk0x15c[25];                     // 0x15c
-	int m_unk0x1c0;                         // 0x1c0
-	int m_unk0x1c4;                         // 0x1c4
-	float m_unk0x1c8;                       // 0x1c8
-	float m_unk0x1cc;                       // 0x1cc
-	int m_unk0x1d0;                         // 0x1d0
-	int m_unk0x1d4;                         // 0x1d4
-	int m_unk0x1d8;                         // 0x1d8
-	int m_unk0x1dc;                         // 0x1dc
-	int m_unk0x1e0;                         // 0x1e0
-	sControllerConfig m_unk0x1e4[2];        // 0x1e4
-	int m_unk0x33c;                         // 0x33c
-	int m_unk0x340;                         // 0x340
-	int m_unk0x344;                         // 0x344
-	int m_unk0x348;                         // 0x348
-	int m_unk0x34c;                         // 0x34c
-	cTrackLockData m_unk0x350;                  // 0x350
-	cCarLockData m_unk0x370;                 // 0x370
-	sWideSlots m_unk0x374;                  // 0x374
-	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
-	sGmInt4 m_unk0x809c[2];                 // 0x809c
-	int m_unk0x80bc[2];                     // 0x80bc
-	int m_unk0x80c4[2];                     // 0x80c4
-	int m_unk0x80cc;                        // 0x80cc
-	enum { c_flagCount0x80d0 = 5 };
-	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
-	unsigned int m_unk0x80e4;               // 0x80e4
-	char m_unk0x80e8[0x4];
+	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
 	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
 };
