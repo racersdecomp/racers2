@@ -57,12 +57,6 @@ public:
 	virtual void VTable0x90(int p_stage, sVec2* p_uv) = 0; // set the texture coordinates of the current vertex
 };
 
-// Draw queue, renderer +0x7c (see cUnk0x549dfcQueue in effectsmanager.h).
-class cLightningQueue {
-public:
-	virtual void VTable0x00(int p_type, int p_a, void* p_item, int p_b) = 0; // queue an item
-};
-
 // Material description handed to the renderer's LoadMaterial: four zeroed vectors, four 1.0 values
 // (diffuse white?), 0, 0 and the constant 4. 0x58 bytes.
 struct sLightningMaterial {
