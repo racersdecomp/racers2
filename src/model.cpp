@@ -651,7 +651,8 @@ inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_ma
 	m_centre = m_corners[6];
 	m_centre -= m_corners[1];
 	m_centre *= 0.5f;
-	m_radius = m_centre.GetLengthSquared() > 0.0f ? m_centre.GetLength() : 0.0f;
+	// original: the CRT's sqrt on the squared length, not GetLength(), whose extra inline levels move the group loop's loads.
+	m_radius = m_centre.GetLengthSquared() > 0.0f ? (float) sqrt(m_centre.GetLengthSquared()) : 0.0f;
 	m_centre += m_corners[1];
 	CalculateCircular();
 }
