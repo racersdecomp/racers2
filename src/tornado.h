@@ -45,31 +45,6 @@ struct sTornadoQuad : public sTornadoQuadHead {
 	sTornadoVertex m_v[4];   // 0x10
 };
 
-// The kart that fired the tornado / the karts it pulls in, as far as the weapon uses them
-// (provisional view; slot 0x80 applies a force).
-class cTorKart : public cObject {
-public:
-	virtual int VTable0x50();
-	virtual Vector* VTable0x54();
-	virtual Quaternion* VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual void VTable0x6c();
-	virtual void VTable0x70();
-	virtual void VTable0x74();
-	virtual void VTable0x78();
-	virtual void VTable0x7c();
-	virtual void VTable0x80(int p_kind, int p_a, float* p_force);
-};
-
-// g_unk0x55449c->m_unk0x58 (cEffectCarSmoke, smokeparticles.h): spawns a particle.
-class cTorParticles {
-public:
-	void FUN_004706d0(Vector* p_pos, float p_size, unsigned int p_colour) { ((cEffectCarSmoke*) this)->FUN_004706d0(p_pos, p_size, p_colour); }
-};
-
 // The tornado weapon, 0x45a8 bytes. State (m_unk0x184, the pickup base's state) 5 = fired; its
 // sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop, 4 = drop?, 5 = fade.
 // SIZE 0x45a8

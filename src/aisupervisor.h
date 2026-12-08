@@ -258,12 +258,6 @@ struct sAIObjectDesc {
 	float m_unk0x58; // 0x58
 };
 
-// The per-player state table (0x45ba20 is the accessor of the singleton).
-// (cinematicmanager.h cCinematicDirector)
-class cAIPlayerStates {
-public:
-	int GetViewportState(int p_index) { return ((cCinematicDirector*) this)->GetViewportState(p_index); } // 0x45c210
-};
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 cLegoRacer* FUN_004487b0(int p_player);
@@ -417,7 +411,7 @@ public:
 	short m_unk0xf4;                   // 0xf4 surface type
 	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
-	int m_unk0x110;                    // 0x110
+	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c
