@@ -12,35 +12,6 @@
 #include "objflags.h"
 
 
-// The next value of a cRandomFloat generator, in [1, 2).
-inline float FUN_inline_FxNextFloat(cRandomFloat* p_rf)
-{
-	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
-	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
-	return *(float*) &bits;
-}
-
-// A random value scaled by p_scale, 0 while the generator is disabled.
-inline float FUN_inline_FxRandScaled(float p_scale)
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-
-	return r->m_float0.rand() * p_scale;
-}
-
-// The same with the generator as an argument (the getter call then comes before the scale).
-inline float FUN_inline_FxRandScaled2(float p_scale, cRandom* p_rnd)
-{
-	if (p_rnd->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-
-	return p_rnd->m_float0.rand() * p_scale;
-}
-
 // Own-unit constants.
 // GLOBAL: LEGORACERS2 0x532d54
 const float c_fxSixtieth = 1.0f / 60.0f;
@@ -543,7 +514,7 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 	m_unk0xab8 = p_g;
 	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
 		cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-		int n = FloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
+		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
 			m_unk0xabc = 0xffff0000;
@@ -776,7 +747,7 @@ inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 // argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
 inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
 {
-	return Vector(p_x, p_y, p_rnd->m_float1.rand() * p_mul - p_sub);
+	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
 }
 
 // Sets the body's linear momentum from a velocity.
@@ -791,9 +762,9 @@ inline void FUN_inline_FxSetVel(cMobilePhysics* p_body, const Vector& p_vel)
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	FUN_inline_FxSetVel(FUN_inline_BodyOf(p_fx->m_host), p_vel);
-	float spinZ = FUN_inline_FxRandScaled(p_spin);
-	float spinY = FUN_inline_FxRandScaled(p_spin);
-	float spinX = FUN_inline_FxRandScaled(p_spin);
+	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);
 	Vector spin;
 	spin.FUN_inline_Set(spinX, spinY, spinZ);
 	FUN_inline_FxSetSpin(FUN_inline_BodyOf(p_fx->m_host), spin);
@@ -831,9 +802,9 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 
-	float a = FUN_inline_FxRandScaled2(g_pi + g_pi, GetRandomWrapper());
-	float pitch = FUN_inline_FxRandScaled(p_e) + g_pi;
-	Vector rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
+	float a = FUN_inline_ScaledRandFloatCall(g_pi + g_pi);
+	float pitch = FUN_inline_ScaledRandFloatCall(p_e) + g_pi;
+	Vector rnd(FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale));
 	// The original keeps sinf(pitch) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing sinf(pitch)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
@@ -899,10 +870,10 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
 	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-	float random = FUN_inline_FxNextFloat(rf);
+	float random = rf->FUN_inline_Next();
 	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	*(int*) &node->m_unk0x50 = FloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);
