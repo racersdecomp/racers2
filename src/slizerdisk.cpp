@@ -212,11 +212,6 @@ struct sSlizerKart {
 	cMobilePhysics m_body; // 0x58
 };
 
-static inline cMobilePhysics* FUN_inline_GetPhysics(cWeaponSlizer* p_this)
-{
-	return (cMobilePhysics*) ((char*) p_this + 0x58);
-}
-
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
@@ -241,7 +236,7 @@ void cWeaponSlizer::Launch()
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	FUN_inline_GetPhysics(this)->SetRot(m_unk0x190->VTable0x58());
+	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->VTable0x58());
 	m_unk0x1cc = m_unk0x1b0;
 	if (m_flags & 8) {
 		m_flags &= ~8;
@@ -258,7 +253,7 @@ void cWeaponSlizer::Launch()
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	FUN_004b9850(FUN_inline_GetPhysics(this)->m_unk0x08);
+	FUN_004b9850(FUN_inline_BodyOf(this)->m_unk0x08);
 	FUN_004b9850(m_unk0x1dc->cMobilePhysics::m_unk0x08);
 	int& group = m_unk0x9c;
 	group = m_unk0x190->m_unk0x60;
@@ -547,12 +542,6 @@ int cWeaponSlizer::VTable0x34(sContact* p_contact)
 	return m_unk0x184 != 4;
 }
 
-inline void FUN_inline_Set(sVec2* p_v, float p_x, float p_y)
-{
-	p_v->m_x = p_x;
-	p_v->m_y = p_y;
-}
-
 // A particle's texture handle and coordinates (the local in 0x48c910).
 struct sSlizerTex {
 	sSlizerTex(int p_handle, const sVec2& p_a, const sVec2& p_b)
@@ -575,7 +564,7 @@ void cWeaponSlizer::InitTrailParticles()
 		if (node) {
 			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
 			node->m_unk0x48 = 2;
-			FUN_inline_Set((sVec2*) &node->m_unk0x38, g_unk0x533bb4, g_unk0x533bb4);
+			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
 			*(sSlizerTex*) &node->m_unk0x20 = tex;
 			*(int*) ((char*) node + 0x58) = 0;
 			*(float*) ((char*) node + 0x50) = 1.0f;

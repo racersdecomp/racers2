@@ -14,6 +14,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
+#include "objflags.h"
 inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -416,14 +417,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		m_unk0x68->FUN_inline_Flags()->FUN_inline_Show();
+		FUN_inline_SetFlagNotify(&m_unk0x68->m_flags, 8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		m_unk0x68->FUN_inline_Flags()->FUN_inline_Hide();
+		FUN_inline_ClearFlagNotify(&m_unk0x68->m_flags, 8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;

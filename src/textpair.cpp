@@ -16,18 +16,6 @@ static const float k_unk0x5303bc = 0.1f;
 // GLOBAL: LEGORACERS2 0x561760
 static wchar_t g_unk0x561760[0x100];
 
-static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
-{
-	p_p->m_x = p_v.m_x;
-	p_p->m_y = p_v.m_y;
-}
-
-static inline void SetPointXY(sPoint2* p_p, float p_x, float p_y)
-{
-	p_p->m_x = p_x;
-	p_p->m_y = p_y;
-}
-
 // FUNCTION: LEGORACERS2 0x4239f0
 cMessageBox::cMessageBox()
 {

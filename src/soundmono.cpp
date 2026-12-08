@@ -10,11 +10,6 @@
 // GLOBAL: LEGORACERS2 0x6e4800
 static cUnk0x4af2f0* s_sound;
 
-static inline long VolumeToDb(float p_volume)
-{
-	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
-}
-
 // GLOBAL: LEGORACERS2 0x537048
 static const float s_unk0x537048 = 200.0f;
 

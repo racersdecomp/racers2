@@ -1070,6 +1070,11 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, int p_value)
 // The display instance at 0x58b140 (defined in display.cpp; its constructor is 0x4ab9e0).
 extern cDisplay g_display;
 
+inline cDisplay* GetDisplay()
+{
+	return &g_display;
+}
+
 void FUN_004dddc0(const Vector* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 

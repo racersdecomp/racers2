@@ -213,6 +213,12 @@ public:
 	cCamera(sCameraDesc* p_desc);
 	~cCamera();
 
+	// Sphere test against the world-space culling planes.
+	int FUN_inline_SphereVisible(const Vector* p_pos, float p_radius)
+	{
+		return m_unk0x270.IsSphereInside(p_pos, p_radius);
+	}
+
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04: set position and rotation
 	void InitialiseObject();                     // vtable+0x10
 	void ShutDownObject();                     // vtable+0x1c

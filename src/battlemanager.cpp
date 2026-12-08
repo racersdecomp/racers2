@@ -25,12 +25,6 @@
 // (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0. Float constants in the
 // 0x52f4xx block are written as literals.
 
-// The players of the round (gpRaceData + 0x28) are the AI / driver objects (aisupervisor.h).
-static inline cLegoRacer* FUN_inline_Player(int p_index)
-{
-	return (cLegoRacer*) gpRaceData->m_players[p_index];
-}
-
 // The player's id in the network session (0x5c) and its mode (0x6c; 1 = local winner marker).
 static inline int FUN_inline_PlayerId(cLegoRacer* p_player)
 {
@@ -75,7 +69,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 1);
-			FUN_inline_Player(i)->FreezePlayer(1);
+			gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			m_slots[i].m_score = 100.0f;
 			m_slots[i].m_out = 0;
 			m_slots[i].m_rank = 1;
@@ -83,7 +77,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			if (FUN_inline_Player(i)->m_unk0x68 == 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
 				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
 			}
 		}
@@ -102,7 +96,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			m_time = 0.0f;
 			m_state = 2;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Player(i)->FreezePlayer(0);
+				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x154, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 
@@ -122,16 +116,16 @@ int cBattleManager::UpdateObject(float p_dt)
 	case 3:
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			if (FUN_inline_Player(i)->m_unk0xdc != 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_unk0xdc != 1) {
 				if (m_slots[i].m_out == 0) {
 					m_slots[i].m_out = 1;
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
-					FUN_inline_Player(i)->SetRacerControl(2);
+					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
-						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(i)));
+						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(i)));
 					}
 				}
 
@@ -146,7 +140,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			gpInputSystem->VTable0x00(0);
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
-					FUN_inline_Player(i)->SetRacerControl(2);
+					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 				}
 			}
@@ -161,12 +155,12 @@ int cBattleManager::UpdateObject(float p_dt)
 			}
 
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				if (FUN_inline_PlayerKind(FUN_inline_Player(i)) == 1) {
+				if (FUN_inline_PlayerKind(gpRaceData->FUN_inline_Racer(i)) == 1) {
 					human = i;
 				}
 			}
 
-			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(human)));
+			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(human)));
 			if (m_slots[human].m_out != 0) {
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, &sVec2(0.5f, 0.5f), 0.8f);
 			}
@@ -214,7 +208,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			g_unk0x554470->StartMenu(tMenuPostRace);
 			m_state = 7;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Player(i)->FreezePlayer(1);
+				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			}
 		}
 
@@ -238,7 +232,7 @@ void cBattleManager::UpdateBattleInfo()
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 		m_slots[i].m_rank = -1;
 		if (m_slots[i].m_out == 0) {
-			cLegoCar* car = (cLegoCar*) FUN_inline_Player(i)->m_unk0x1e8;
+			cLegoCar* car = (cLegoCar*) gpRaceData->FUN_inline_Racer(i)->m_unk0x1e8;
 			m_slots[i].m_score = car->m_unk0x2bc / car->m_unk0x2b0;
 		}
 	}
@@ -306,8 +300,8 @@ void cBattleManager::EndBattle(int p_flag)
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-		FUN_inline_Player(i)->SetDefaultMode();
-		FUN_inline_Player(i)->FreezePlayer(1);
+		gpRaceData->FUN_inline_Racer(i)->SetDefaultMode();
+		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
 	m_state = 8;
