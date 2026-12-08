@@ -1543,7 +1543,8 @@ def pref_sources(desc, reg, sign, rnd, P, indent='    '):
         import prefcat
     except Exception:                           # noqa: BLE001
         return
-    mine = E.get(desc, [])
+    # only edges made in this round or earlier ones (a later round's priority pass cannot have caused this pick)
+    mine = [e for e in E.get(desc, []) if min(int(x) for x in e['rounds'].split(',')) <= rnd + 1]
     same = [e for e in mine if e['reg'] == reg and not e['inactive']]
     inact = [e for e in mine if e['inactive']]
     if sign == '-':
