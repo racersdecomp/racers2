@@ -38,8 +38,6 @@ struct sOcclusionRow {
 	short m_unk0x06;           // 0x06
 };
 
-typedef sOcclusionRow sUnk0x67bafcRow; // the name camera.h used
-
 // A terrain grid that is not drawn (tile type 0xe or 0xf), with the index of its group.
 // SIZE 0x10
 struct sOcclusionGrid {
