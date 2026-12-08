@@ -684,7 +684,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			Vector target = position;
 			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5
+			FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
