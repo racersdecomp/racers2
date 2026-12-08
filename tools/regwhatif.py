@@ -97,7 +97,10 @@ BP1N = 0x1074d63c            # gcol1: FUN_1074d63c(instr ecx, live set edx, rang
 ADDP = 0x107257e9            # rpl1: FUN_107257e9(range ecx, register object edx): +1 preference for edx's register
                              # (only while the range is uncoloured, +0x10 == 0); called by the pick FUN_10732f7c for each
                              # copy partner FUN_10732216 collected in DAT_1079d860 (mov R<-P / P<-R, P uncoloured)
+COLL_DEF = 0x107324d2       # rpref1: FUN_10732216 collects copy partner P of R from `mov R <- P` ([esp+0x2c] = instruction)
+COLL_USE = 0x10732876       # rpref1: ... from `mov P <- R` (ebx = instruction); edx = P's range id at both
 REG = rp.REG
+PREFE = [None]              # rpref1: logged preference edges of the analysed function (prefcat.edges_by_desc)
 TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
 PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
 EVENTS_MAX = [3]     # gcol2: mismatching picks given a source-event report (--events N)
@@ -157,7 +160,11 @@ def bp_text():
         '%x [[ecx+0x20]+0]+0:3 %s %s' % (PICKE, ' '.join(chunks('esp+4')), ' '.join(ins_extra[1:])),
         '%x esp+0x24:1 edi+0x10:1' % REFD,
         '%x esp+0x24:1 [esp+0x14]+0x10:1 esp+0x14:1' % REFU,
-        '%x ecx+0x10:1 edx+0x1c:1' % ADDP,
+        # rpref1: + return address (call site = construct class), the priority pass's instruction [esp+0x18], the range
+        # id and the opcode; plus the two RL-1 partner collection sites (tools/prefcat.py reads these)
+        '%x ecx+0x10:1 edx+0x1c:1 esp+0:1 esp+0x18:1 ecx+0x1c:1 [esp+0x18]+4:1' % ADDP,
+        '%x [esp+0x2c]+4:1 [esp+0x2c]+0x10:1 esp+0x2c:1' % COLL_DEF,
+        '%x ebx+4:1 ebx+0x10:1' % COLL_USE,
         '%x ebp+0x1c:1 ebp+0x3c:1 [edi+0]+0:3 [[edi+0]+4]+0:3' % NBAV,
         '%x esp+4:1 %s' % (BP1N, ' '.join(set_chunks('[edx+0]'))),
     ]
@@ -1194,6 +1201,7 @@ def whatif_apply(s, nb, av0, specs, P):
         hits, len(order), '' if hits < len(order) else ' -> this round would match'))
 
 
+MC_ROUND = [0]       # rpref1: round of the MINCAUSE search (for pref_sources)
 MINCAUSE = [True]    # mcn1: minimal non-priority what-if search on MODEL-CANNOT / CROSS-ROUND rounds
 
 
@@ -1392,6 +1400,10 @@ def mc_forms(hits, ours, orig, P):
                 continue
             seen.add(key)
             P('   FORM %s (%s): %s' % (cls, txt, MC_FORMS[cls].format(R=R, K=K)))
+            if cls == 'PREF':                   # rpref1: the concrete constructs behind this preference edit
+                m2 = re.match(r'(\S+?):pref:(\w+)([+-])1$', txt)
+                if m2:
+                    pref_sources(m2.group(1), m2.group(2), m2.group(3), MC_ROUND[0], P, indent='     ')
     bre = re.compile(r'^(and|or) [abcd]l, ', re.I)
     ob = sum(1 for x, _ in orig if bre.match(x))
     ub = sum(1 for x, _ in ours if bre.match(x))
@@ -1495,10 +1507,12 @@ def source_events(s, k, Q, nb, av0, rnd, base, srcl, P):
                   'away (assign the value directly / name it once) or copy from a value that is in %s' % (
                       c, REG[r], n.desc, (' (partner %s)' % ', '.join(who)) if who else '', n.desc, n.desc, REG[r],
                       REG[Q] if r == R else REG[R]))
+                pref_sources(n.desc, REG[r], '-' if r == R else '+', s['r'], P)
             elif kind == 'NBPREF':
                 P('  %+5d %s neighbour %s (lines %s..%s `%s`) prefers %s (copy partner). event: %s not live across '
                   '%s (statement order / scope), or its copy partner in another register' % (
                       c, REG[r], m.desc, g0, g1, gt, REG[r], m.desc, n.desc))
+                pref_sources(m.desc, REG[r], '-' if r == Q else '+', s['r'], P)
             else:
                 P('  %+5d %s neighbour %s (ben %d, lines %s..%s `%s`) has ONLY %s left. event: %s keeps a second '
                   'register (one fewer interfering range: shorten a range around it) or stops interfering with %s, '
@@ -1509,8 +1523,51 @@ def source_events(s, k, Q, nb, av0, rnd, base, srcl, P):
         P('  (no terms: pure table order %s before %s) event: one +1 preference for %s on %s (a copy from a value '
           'coloured %s: a local an author would name and assign from it), or a neighbour of %s preferring %s' % (
               REG[R], REG[Q], REG[Q], n.desc, REG[Q], n.desc, REG[R]))
+        pref_sources(n.desc, REG[Q], '+', s['r'], P)
         ev.append(('TABLE', None))
+    if terms[R] or terms[Q]:
+        pref_sources(n.desc, REG[Q], '+', s['r'], P)     # rpref1: what gives the original's register one more
     return ev
+
+
+def pref_sources(desc, reg, sign, rnd, P, indent='    '):
+    """rpref1: the source constructs that supply (sign '+') or remove (sign '-') one preference of `desc` for `reg`:
+    the range's own logged edges (tools/prefcat.py sites, with the line that made each), copy-partner edges that exist
+    but are INACTIVE (the partner was coloured first: a pop-order change activates them) and, for '+', the construct
+    catalog rows for that register (prefcat.CATALOG, measured with probes; r2+ rows need a range coloured in an earlier
+    round, i.e. a split)."""
+    E = PREFE[0]
+    if E is None:
+        return
+    try:
+        import prefcat
+    except Exception:                           # noqa: BLE001
+        return
+    mine = E.get(desc, [])
+    same = [e for e in mine if e['reg'] == reg and not e['inactive']]
+    inact = [e for e in mine if e['inactive']]
+    if sign == '-':
+        if same:
+            for e in same[:4]:
+                P('%sPREFSRC -1 %s %s: remove the construct behind %s r%s L%s `%s` (IL %s)' % (
+                    indent, reg, desc, e['site'], e['rounds'], e['line'], e['src'], e['how'][:70]))
+        else:
+            P('%sPREFSRC -1 %s %s: no logged edge (the +1 is replayed from a partner pick in this round)' % (
+                indent, reg, desc))
+        return
+    have = ', '.join('%s %s L%s' % (e['site'], e['reg'], e['line']) for e in mine if not e['inactive'])[:120]
+    P('%sPREFSRC +1 %s %s (has: %s)' % (indent, reg, desc, have or 'no preference'))
+    for e in inact[:3]:
+        P('%s  inactive partner edge %s L%s `%s` (IL %s): gives %s +1 for its partner\'s register when %s pops '
+          'before the partner' % (indent, e['site'], e['line'], e['src'], e['how'][:60], desc, desc))
+    rows = prefcat.catalog_for(reg)
+    for row in rows:
+        if row[2] == 'r2+' and rnd == 0:
+            continue
+        P('%s  %-5s %s %s' % (indent, row[0], row[2], row[3][:150]))
+    if rnd == 0:
+        P('%s  (round 1: ULEA / DLEA / UCOPY / DCOPY rows need %s split from an earlier-coloured range: skipped)' % (
+            indent, desc))
 
 
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
@@ -1529,6 +1586,12 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         segs = build_rounds(log)
         ours = parse_ours(our_body(tmp, filt))
         il = il_texts(tmp, filt0) if not quiet or verbose else {}
+        try:                                    # rpref1: preference edges with their source constructs
+            import prefcat
+            PREFE[0] = prefcat.edges_by_desc(unit, addr, log, il, prefcat.parse_extra(tmp, filt))
+        except Exception as ex:                 # noqa: BLE001 - advisory
+            PREFE[0] = None
+            out.append('# prefcat: edges not available (%s)' % ex)
     finally:
         if own and not os.environ.get('REGWHATIF_KEEP'):
             shutil.rmtree(tmp, ignore_errors=True)
@@ -1718,6 +1781,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             res['verdict'] = 'CROSS-ROUND'
             res['needed'] += ['cross-round %d' % c for c in cross]
     if MINCAUSE[0] and res['verdict'] in ('MODEL-CANNOT', 'CROSS-ROUND'):
+        MC_ROUND[0] = s['r']
         hits, bh, best, nc = mincause(s, nb, av0, tgt, spill, P)
         res['mincause'] = hits
         if mc_forms(hits, ours, orig, P):
