@@ -107,7 +107,7 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
 		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
@@ -344,7 +344,7 @@ void cTerrain2::InitialiseObject()
 void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if ((m_flags & 1) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 1) == 0) {
 		g_renderer->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_unk0x4a84;
 		if (shell != 0) {

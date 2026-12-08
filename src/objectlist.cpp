@@ -65,13 +65,13 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
 	if (p_desc) {
 		m_desc = p_desc;
 		p_desc->FlipEditorSleepAll();
-		m_flags = p_desc->m_flags;
+		m_flags.FUN_inline_SetBits(p_desc->m_flags);
 		m_name = p_desc->m_name;
 		m_parentName = p_desc->m_parentName;
 	}
 
-	if ((m_flags & 1) != 1) {
-		m_flags = (m_flags & ~1) ^ 1;
+	if ((m_flags.FUN_inline_Bits() & 1) != 1) {
+		m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & ~1) ^ 1);
 	}
 
 	cObjectList::GetpObjList()->AddObjectToList(this);
@@ -96,7 +96,7 @@ void cObject::InitialiseObject()
 	ObjectsNeedOccluding = 1;
 
 	int first = 1;
-	if ((m_flags & 0x800000) == 0x800000) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0x800000) {
 		m_flags = m_savedFlags;
 		first = 0;
 	}
@@ -128,10 +128,8 @@ void cObject::InitialiseObject()
 		LinkToParent(parent, 0);
 	}
 
-	m_flags |= 0x800000;
-	if (m_flags & 1) {
-		m_flags &= ~1;
-	}
+	m_flags.m_bit23 = 1;
+	m_flags.FUN_inline_ClearFlag(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2fe0
@@ -380,7 +378,7 @@ void cObjectList::InitialiseAllObjects()
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
-		if (object->m_flags & 1) {
+		if (object->m_flags.FUN_inline_Bits() & 1) {
 			GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -404,17 +402,17 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if (object->VTable0x14()) {
-			unsigned int& flags = object->m_flags;
+			sObjectFlags& flags = object->m_flags;
 			int ok = 1;
-			if (flags & 1) {
+			if (flags.FUN_inline_Bits() & 1) {
 				ok = 0;
 			}
-			if (!(flags & 0x800000)) {
+			if (!(flags.FUN_inline_Bits() & 0x800000)) {
 				ok = 0;
 			}
-			if (!(flags & 0x400000) && ok) {
-				if ((object->m_flags & 1) != 1) {
-					object->m_flags = (object->m_flags & ~1) ^ 1;
+			if (!(flags.FUN_inline_Bits() & 0x400000) && ok) {
+				if ((object->m_flags.FUN_inline_Bits() & 1) != 1) {
+					object->m_flags.FUN_inline_SetBits((object->m_flags.FUN_inline_Bits() & ~1) ^ 1);
 				}
 			}
 		}
@@ -422,7 +420,7 @@ void cObjectList::ReInitialiseAllObjects()
 
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
-		if ((object->m_flags & 1) && object->VTable0x14()) {
+		if ((object->m_flags.FUN_inline_Bits() & 1) && object->VTable0x14()) {
 			GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -436,7 +434,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 	unsigned int count = g_objectCount;
 
 	for (unsigned int i = 0; i < count; i++) {
-		if (!(((list[i]->m_flags >> 2) & 4) | (list[i]->m_flags & 4))) {
+		if (!(((list[i]->m_flags.FUN_inline_Bits() >> 2) & 4) | (list[i]->m_flags.FUN_inline_Bits() & 4))) {
 			list[i]->UpdateObject(p_time);
 		}
 	}
@@ -451,7 +449,7 @@ void cObjectList::ShutDownAllObjects()
 		cObject* object = g_objectList[i];
 		unsigned int count = g_objectCount;
 
-		if (!(object->m_flags & 0x400000)) {
+		if (!(object->m_flags.FUN_inline_Bits() & 0x400000)) {
 			object->ShutDownObject();
 		}
 
@@ -475,7 +473,7 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 		cObject* object = g_objectList[i];
 
 		if (object->m_name.FUN_inline_Equals(p_name)) {
-			if (!p_mask || p_mask->IsLayerOn(object->m_flags >> 5)) {
+			if (!p_mask || p_mask->IsLayerOn(object->m_flags.m_bits5)) {
 				result = object;
 				break;
 			}

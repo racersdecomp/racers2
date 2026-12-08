@@ -496,9 +496,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 
 	FUN_004b9850(person->cMobilePhysics::m_unk0x08);
 
-	if (person->m_flags & 2) {
-		person->m_flags &= ~2;
-	}
+	person->m_flags.FUN_inline_ClearFlag(2);
 
 	cMobilePhysics* body = person->FUN_inline_MobileBody();
 

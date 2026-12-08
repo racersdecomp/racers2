@@ -24,8 +24,8 @@ public:
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
 	{
-		unsigned int& flags = m_owner->m_flags;
-		return ((flags >> 3) & 2) | (flags & 2);
+		sObjectFlags& flags = m_owner->m_flags;
+		return ((flags.FUN_inline_Bits() >> 3) & 2) | (flags.FUN_inline_Bits() & 2);
 	}
 
 	cObject* m_owner;          // 0x04

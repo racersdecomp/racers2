@@ -43,7 +43,7 @@ void cCarDisplay::Initialise()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_objs[wheel][corner] = object;
 			object->InitialiseObject();
-			((sObjectFlags&) m_objs[wheel][corner]->m_flags).FUN_inline_Or(0x400000);
+			m_objs[wheel][corner]->m_flags.FUN_inline_Or(0x400000);
 		}
 	}
 }
@@ -123,7 +123,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 	sCarBuilderEntry* info = &ChassisTable[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, wheel++) {
-			FUN_inline_SetFlagNotify(&(*wheel)->m_flags, 8);
+			(*wheel)->m_flags.FUN_inline_SetFlagNotify(8);
 		}
 	}
 
@@ -192,7 +192,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 			else {
 				pegBase->SetRot(&flipped);
 			}
-			FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+			peg->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
 	}
 }
@@ -205,7 +205,7 @@ void cCarDisplay::DestroyCar()
 	cObject** wheel = &m_objs[0][0];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, wheel++) {
-			FUN_inline_SetFlagNotify(&(*wheel)->m_flags, 8);
+			(*wheel)->m_flags.FUN_inline_SetFlagNotify(8);
 		}
 	}
 

@@ -180,25 +180,13 @@ enum {
 // Hide / show an object the way the menu does.
 inline void FUN_inline_HideObject(cObject* p_object)
 {
-	if ((p_object->m_flags & 8) != 8) {
-		p_object->m_flags |= 8;
-
-		if (!(p_object->m_flags & 8)) {
-			p_object->m_flags |= 0x2000000;
-		}
-	}
+	p_object->m_flags.FUN_inline_SetFlagNotify(8);
 }
 
 // Show an object again the way the menu does.
 inline void FUN_inline_ShowObject(cObject* p_object)
 {
-	if (p_object->m_flags & 8) {
-		p_object->m_flags &= ~8;
-
-		if (!(p_object->m_flags & 8)) {
-			p_object->m_flags |= 0x2000000;
-		}
-	}
+	p_object->m_flags.FUN_inline_ClearFlagNotify(8);
 }
 
 

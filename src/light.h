@@ -137,13 +137,13 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ffd60
 	virtual void InitialiseObject()
 	{
-		if (!(m_flags & 0x800000)) {
+		if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 			FUN_004bece0();
 		}
 
 		cObject::InitialiseObject();
 		FUN_004befe0();
-		FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
+		FUN_004bed30(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
 	}
 
 	Vector m_position;   // 0x94
