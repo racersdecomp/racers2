@@ -294,7 +294,7 @@ void cGoldenBrick::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x43bee0
-void cGoldenBrick::RenderDirectly(int p_a)
+void cGoldenBrick::RenderDirectly(void* p_a)
 {
 	gpRenderer->VTable0x124(5);
 

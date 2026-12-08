@@ -11,6 +11,7 @@
 #include "texture.h"
 #include "watercourse.h"
 #include "bgra.h"
+#include "particlepool.h" // cEffectRenderer (render links of type 4)
 
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 
@@ -219,7 +220,6 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	int oldBlend;
 	float oldOpacity;
 	int savedMaterial;
-	cRenderGroupObject* object;
 
 	if (p_entry.m_type == 0) {
 		inst = (cRenderObject*) p_entry.m_transform;
@@ -329,36 +329,32 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			break;
 		}
 		case 2: {
-			object = (cRenderGroupObject*) p_entry.m_data;
 			SetRenderPipeline(this, 5);
 
 			m_unk0x4cc = 0;
-			VTable0x14c((sRenderItem*) object);
+			VTable0x14c((sRenderItem*) p_entry.m_data);
 			break;
 		}
 		case 4: {
-			object = (cRenderGroupObject*) p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			object->VTable0x0c(p_entry.m_transform);
+			((cEffectRenderer*) p_entry.m_data)->RenderDirectly(p_entry.m_transform);
 			m_unk0x4c8 = 0;
 			break;
 		}
 		case 3: {
-			object = (cRenderGroupObject*) p_entry.m_data;
 			SetRenderPipeline(this, 7);
 
 			m_unk0x4cc = 0;
-			VTable0x140((sPrimitive*) object);
+			VTable0x140((sPrimitive*) p_entry.m_data);
 			break;
 		}
 		case 5: {
-			object = (cRenderGroupObject*) p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			object->VTable0x34(p_entry.m_transform);
+			((cObject*) p_entry.m_data)->RenderDirectly(p_entry.m_transform);
 			break;
 		}
 		}

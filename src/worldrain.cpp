@@ -568,7 +568,7 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x46cba0
-void cWorldRain::RenderDirectly(int p_a)
+void cWorldRain::RenderDirectly(void* p_a)
 {
 	Matrix* matrix = FUN_inline_BodyOf(m_owner)->GetMatrix();
 	Vector fwd;

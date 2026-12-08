@@ -245,7 +245,7 @@ struct sRageLights {
 };
 
 // FUNCTION: LEGORACERS2 0x476220
-void cEffectFlameTrails::RenderDirectly(int p_a)
+void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
 	sRageLights lights;

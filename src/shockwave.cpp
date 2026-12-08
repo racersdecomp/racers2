@@ -360,7 +360,7 @@ struct sShockLights {
 };
 
 // FUNCTION: LEGORACERS2 0x48aa10
-void cShockwaveRing::RenderDirectly(int p_a)
+void cShockwaveRing::RenderDirectly(void* p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
 	sShockLights lights;
@@ -604,7 +604,7 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x48b330
-void cShockwaveParticles::RenderDirectly(int p_a)
+void cShockwaveParticles::RenderDirectly(void* p_a)
 {
 	Vector delta = m_unk0x400;
 	sShockNode** node = m_nodes;

@@ -428,7 +428,7 @@ void cWorldSnow::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x46e3a0
-void cWorldSnow::RenderDirectly(int p_a)
+void cWorldSnow::RenderDirectly(void* p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
