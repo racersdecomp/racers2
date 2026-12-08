@@ -37,11 +37,6 @@ struct sLightningTexture {
 	float m_uv[4];
 };
 
-inline float FUN_inline_Random01()
-{
-	return GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
-}
-
 // One matrix element from a by-value float (the original copies each element through the FPU, in order).
 inline void FUN_inline_BoltSet(float& p_out, float p_v)
 {
@@ -189,9 +184,9 @@ void cLightningThread::UpdateBezier(int p_init)
 		float extent = m_desc->m_unk0x5c;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
-			ControlPoints.m_points[point].m_x = FUN_inline_Random01() * extent - half;
+			ControlPoints.m_points[point].m_x = GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 			ControlPoints.m_points[point].m_y = 0.0f;
-			ControlPoints.m_points[point].m_z = FUN_inline_Random01() * extent - half;
+			ControlPoints.m_points[point].m_z = GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 		}
 
 		m_unk0x608 ^= 1;
@@ -453,7 +448,7 @@ void cLightning::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::UpdateObject(float p_time)
 {
-	float scale = (FUN_inline_Random01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	float scale = (GetRandomWrapper()->m_float1.FUN_inline_Next01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
 	int i;
 	for (i = 0; i < m_desc.m_numBolts; i++) {
 		m_unk0x058[i].Update();
@@ -465,7 +460,7 @@ int cLightning::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_desc.m_unk0x68 != 1.0f && FUN_inline_Random01() < m_desc.m_unk0x68) {
+	if (m_desc.m_unk0x68 != 1.0f && GetRandomWrapper()->m_float1.FUN_inline_Next01() < m_desc.m_unk0x68) {
 		m_unk0x20b4 ^= 1;
 	}
 

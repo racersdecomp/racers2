@@ -22,6 +22,17 @@ public:
 		return *(float*) &bits;
 	}
 
+	// The same step with the seed and the multiplier read into locals first (minifig.cpp; a distinct body: as
+	// the one Next above it drops 6 other rows, hst3).
+	float FUN_inline_NextL()
+	{
+		unsigned int seed = m_seed;
+		unsigned int mul = m_mul;
+		m_seed = seed * mul + m_add;
+		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		return *(float*) &bits;
+	}
+
 	// Next value in [0, 1) (the same step minus 1; clouds.cpp).
 	float FUN_inline_Next01()
 	{
@@ -71,6 +82,9 @@ public:
 	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
 	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
 
+	// A value in [p_lo, p_hi) from the second float generator (shootingstars).
+	float FUN_inline_Range(float p_lo, float p_hi) { return (p_hi - p_lo) * m_float1.rand() + p_lo; }
+
 	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(),
 	// inline, 80 bytes, returns the value). The step is written on the wrapper's fields, so callers address them from
 	// the wrapper pointer (`imul [eax + 0x14]`, no `add eax, 0x14`).
@@ -79,6 +93,27 @@ public:
 		m_float1.m_seed = m_float1.m_mul * m_float1.m_seed + m_float1.m_add;
 		unsigned int bits = (m_float1.m_seed & m_float1.m_mask) | *(unsigned int*) &m_float1.m_scale;
 		return *(float*) &bits - 1.0f;
+	}
+
+	// The "critical" float stream m_float0 is gated by m_unk0x48: while it is 0 the draws below return their
+	// floor without stepping the generator. No PS2 names (MW inlined them everywhere); one member per distinct body.
+
+	// A value in [0, 1), 0 while disabled (legobrick, carai).
+	float FUN_inline_RandFloat()
+	{
+		if (m_unk0x48 == 0) {
+			return 0.0f;
+		}
+		return m_float0.FUN_inline_Next01();
+	}
+
+	// A value in [p_min, p_max), p_min while disabled (tornado).
+	float FUN_inline_RandRange(float p_min, float p_max)
+	{
+		if (m_unk0x48 == 0) {
+			return p_min;
+		}
+		return (m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
 	}
 
 	cRandomFloat m_float0; // 0x00
@@ -91,6 +126,60 @@ public:
 };
 
 cRandom* GetRandomWrapper();
+
+// The shared wrapper (PS2 gRandom(): a header inline, multidef, its out-of-line copy kept from Rain.cpp).
+inline cRandom* gRandom()
+{
+	return GetRandomWrapper();
+}
+
+// Free draws on the critical stream with the wrapper as a defaulted LAST argument: VC6 evaluates an inlined
+// call's arguments right to left, so the wrapper is fetched (0x4b99b0) before the scale is read - the order
+// every caller in the original shows (icecrystal, fxclients). 0 while the stream is disabled.
+
+// A value in [0, p_scale), stepping the generator inline (boulderspitter).
+inline float FUN_inline_ScaledRandFloat(float p_scale, cRandom* p_random = gRandom())
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	return p_random->m_float0.FUN_inline_Next01() * p_scale;
+}
+
+// A value in [0, p_scale) through the out-of-line rand().
+inline float FUN_inline_ScaledRandFloatCall(float p_scale, cRandom* p_random = gRandom())
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	return p_random->m_float0.rand() * p_scale;
+}
+
+// A value in [-p_scale, p_scale), stepping the generator inline.
+inline float FUN_inline_SignedRandFloat(float p_scale, cRandom* p_random = gRandom())
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	float v = p_random->m_float0.FUN_inline_Next01() * p_scale;
+	return (v + v) - p_scale;
+}
+
+// The same through the out-of-line rand().
+inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = gRandom())
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	float v = p_random->m_float0.rand() * p_scale;
+	return (v + v) - p_scale;
+}
+
+// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx).
+inline float FUN_inline_NonCriticalScaled(float p_max, cRandom* p_random = gRandom())
+{
+	return p_random->GetNonCriticalRandFloat() * p_max;
+}
 
 
 #endif // RANDOM_H

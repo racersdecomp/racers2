@@ -17,12 +17,6 @@
 
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
-// Next random value in [1, 2) from the second generator of the global random object.
-inline float FUN_inline_Rand()
-{
-	return GetRandomWrapper()->m_float1.FUN_inline_Next();
-}
-
 // Calls a vertex buffer slot that cVertexBuffer declares without a return value.
 inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
 {
@@ -37,9 +31,9 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
-	float x = (FUN_inline_Rand() - 1.0f) * 0.01f;
+	float x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
-	sVec2 pos(((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f, ((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f);
+	sVec2 pos(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(&pos);
 
 	{
@@ -50,7 +44,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_b->SetPosition(&pos);
 	m_b->SetSize(&sVec2(x, x * p_aspect));
 
-	m_life = FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
+	m_life = FloatToInt(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -796,8 +790,8 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		Vector offset((FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f, (FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f,
-			(FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f);
+		Vector offset((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
+			(GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
 		*drop += offset;
 	}

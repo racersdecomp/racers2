@@ -30,12 +30,6 @@ static inline float FUN_inline_WindDraw(cRandomFloat* p_stream, float p_scale)
 	return 2.0f * r - p_scale;
 }
 
-// A cosmetic value in [0, p_max): the wrapper is the second argument, so it is fetched before p_max is read.
-static inline float FUN_inline_WindScaled(float p_max, cRandom* p_random)
-{
-	return p_random->GetNonCriticalRandFloat() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::Update()
 {
@@ -49,7 +43,7 @@ void cEffectWind::Update()
 		float gz = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, 2.0f * range);
 		gust = Vector(gx, gy, gz);
 		m_gust = gust;
-		m_timer = FUN_inline_WindScaled(m_interval, GetRandomWrapper()) + 0.3f;
+		m_timer = FUN_inline_NonCriticalScaled(m_interval) + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;

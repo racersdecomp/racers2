@@ -16,12 +16,6 @@
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 
-// Next random value in [1, 2) from the second generator of the global random object.
-inline float FUN_inline_Rand()
-{
-	return GetRandomWrapper()->m_float1.FUN_inline_Next();
-}
-
 // 0x43bcb0 (goldenbrick.cpp): random value in [0, 1) from a cRandomFloat. Called out of line here.
 // PS2: cRandomWrapper::GetNonCriticalRandFloat(), a wrapper member. The wrapper is bound to a symbol (the
 // member's `this`; here the local r), so &r->m_float1 is an address: `lea ecx, [eax + 0x14]` (res11 AM1).
@@ -100,7 +94,7 @@ int cWorldSnowManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::FUN_0046d7f0()
 {
-	float r = FUN_inline_Rand() - 1.0f;
+	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.1f) * 1.2f;
 }
 
@@ -115,17 +109,17 @@ cWorldSnow::cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), 
 // FUNCTION: LEGORACERS2 0x46d880
 void sSnowSlot::FUN_0046d880(float p_aspect)
 {
-	float rnd = FUN_inline_Rand();
+	float rnd = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
 	m_sprite->SetPosition(&sVec2(x, y));
 	m_sprite->SetSize(&sVec2(size, size * p_aspect));
 
-	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (g_pi + g_pi));
+	FUN_inline_SetSpriteSpin(m_sprite, (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * (g_pi + g_pi));
 
-	m_life = FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
-	float r = FUN_inline_Rand() - 1.0f;
+	m_life = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
+	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -135,7 +129,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 // FUNCTION: LEGORACERS2 0x46d9e0
 float cWorldSnow::FUN_0046d9e0()
 {
-	float r = FUN_inline_Rand() - 1.0f;
+	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.5f) * 50.0f;
 }
 
@@ -354,14 +348,14 @@ int cWorldSnow::Update()
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
-				float r = FUN_inline_Rand() - 1.0f;
+				float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f) {
-			if (FUN_inline_Rand() - 1.0f > 0.95f) {
+			if (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f > 0.95f) {
 				spawn = 1;
 			}
 		}
@@ -374,7 +368,7 @@ slots:
 			int age = s->m_age;
 			s->m_age = age + 1;
 			if (age >= 0x1e) {
-				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
+				float v = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.8f;
 				s->m_target = FloatToInt(v) + 2;
 				m_slots[i].m_age = 0;
 			}
@@ -502,9 +496,9 @@ void cWorldSnow::FUN_0046e650(Vector* p_out)
 		*p_out = Vector(0.0f, -0.1f, 0.0f);
 		return;
 	}
-	float z = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
-	float y = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.05f - 0.1f;
-	float x = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
+	float z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
+	float y = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.05f - 0.1f;
+	float x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
 	*p_out = Vector(x, y, z);
 }
 
