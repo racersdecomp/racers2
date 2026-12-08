@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-#include "vec3init.h"
+#include "maths.h"
 
 // A rigid body (the physical part of a mobile object, a cUnk0x54 subclass) as the constraint code
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
@@ -41,14 +41,6 @@ public:
 	char m_unk0x114[0x10];     // 0x114
 	float m_unk0x124;          // 0x124 inverse mass
 };
-
-// a x b by value
-inline Vector FUN_inline_CrossV(const Vector& p_a, const Vector& p_b)
-{
-	Vector v;
-	v.FUN_inline_Cross(p_a, p_b);
-	return v;
-}
 
 // m = diag(d)
 inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)

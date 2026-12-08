@@ -1924,35 +1924,35 @@ inline void FUN_inline_EngineClamp(float& p_value, float p_min, float p_max)
 // The engine voice of the car parameters (sLegoCarParams+0x1ec): the playing flag and the voice.
 // match-only: the two inline members are reconstructed from the dead `add reg, 0x1ec` (their this) and the
 // parameters kept on the x87 stack; their names and exact boundaries are guesses.
-struct sLegoCarEngineVoice {
-	// Slot 0x30 of the voice from the engine load and the speed.
+struct sLegoCarForceFeedback {
+	// Friction (device slot 0x30, PS2 ApplyFriction) from the engine load and the speed.
 	void FUN_inline_SetLoad(float p_load, float p_speed)
 	{
-		if (m_voice) {
+		if (m_device) {
 			if (p_load < 0.2f) {
 				p_load = 0.2f;
 			}
 			float f = (p_speed / p_load - 100.0f) * g_unk0x531688;
 			FUN_inline_EngineClamp(f, 0.0f, 0.5f);
-			m_voice->VTable0x30(f);
+			m_device->VTable0x30(f);
 		}
 	}
 
-	// Slot 0x2c of the voice from the gearing and the speed.
+	// Spring (device slot 0x2c, PS2 ApplySpring) from the gearing and the speed.
 	void FUN_inline_SetRevs(float p_gear, float p_speed)
 	{
-		if (m_voice) {
+		if (m_device) {
 			if (p_gear < 0.1f) {
 				p_gear = 0.1f;
 			}
 			float f = (p_gear * p_speed - 1.0f) * g_unk0x531684;
 			FUN_inline_EngineClamp(f, 0.0f, 1.0f);
-			m_voice->VTable0x2c(f);
+			m_device->VTable0x2c(f);
 		}
 	}
 
-	int m_playing;             // 0x00 (0x1ec)
-	cLegoEngineSound* m_voice; // 0x04 (0x1f0)
+	int m_sinePlaying;        // 0x00 (racer 0x1ec) the sine-periodic force is on
+	cInputDevice* m_device;   // 0x04 (racer 0x1f0) force-feedback device
 };
 
 // FUNCTION: LEGORACERS2 0x445640
@@ -1982,7 +1982,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 	if ((g_unk0x549bb8 & 3) == 0) {
 		if (FUN_inline_At<float>(this, 0x2c4) > 0.0f) {
 			float boost = FUN_inline_At<float>(this, 0x2c4);
-			if (FUN_inline_At<cLegoEngineSound*>(params, 0x1f0) != 0 && boost >= 5.0f) {
+			if (FUN_inline_At<cInputDevice*>(params, 0x1f0) != 0 && boost >= 5.0f) {
 				boost = (boost - 5.0f) * g_unk0x53168c;
 				if (boost > 1.0f) {
 					boost = 1.0f;
@@ -1990,7 +1990,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					boost = boost * -1.0f;
 				}
-				FUN_inline_At<cLegoEngineSound*>(params, 0x1f0)->VTable0x34(boost);
+				FUN_inline_At<cInputDevice*>(params, 0x1f0)->VTable0x34(boost);
 			}
 			if (FUN_inline_At<int>(this, 0x2cc) != 0) {
 				unsigned int last = FUN_inline_At<unsigned int>(this, 0x290);
@@ -2007,23 +2007,23 @@ void cLegoCar::SetFeedback(float p_feedback)
 		FUN_inline_At<int>(this, 0x2c8) = 0;
 	}
 	params = m_unk0x1bc;
-	cLegoEngineSound* voice = FUN_inline_At<cLegoEngineSound*>(params, 0x1f0);
-	if (voice) {
+	cInputDevice* device = FUN_inline_At<cInputDevice*>(params, 0x1f0);
+	if (device) {
 		float boost = FUN_inline_At<float>(params, 0x194);
 		if (boost <= 0.0f) {
-			voice->VTable0x54();
+			device->VTable0x54();
 			FUN_inline_At<int>(params, 0x1ec) = 0;
 		}
 		else if (FUN_inline_At<int>(params, 0x1ec) == 0) {
-			voice->VTable0x38(100.0f, 0.5f);
+			device->VTable0x38(100.0f, 0.5f);
 			FUN_inline_At<int>(params, 0x1ec) = 1;
 		}
 	}
 	if ((g_unk0x549bb8 & 3) == 0) {
-		FUN_inline_At<sLegoCarEngineVoice>(m_unk0x1bc, 0x1ec).FUN_inline_SetLoad(load, p_feedback);
+		FUN_inline_At<sLegoCarForceFeedback>(m_unk0x1bc, 0x1ec).FUN_inline_SetLoad(load, p_feedback);
 	}
 	if ((g_unk0x549bb8 & 3) == 0) {
-		FUN_inline_At<sLegoCarEngineVoice>(m_unk0x1bc, 0x1ec).FUN_inline_SetRevs(revs, p_feedback);
+		FUN_inline_At<sLegoCarForceFeedback>(m_unk0x1bc, 0x1ec).FUN_inline_SetRevs(revs, p_feedback);
 	}
 }
 

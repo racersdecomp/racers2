@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "terrain2.h"
-#include "vec3init.h"
 
 #include "engineconsts.h"
 #include "file.h"

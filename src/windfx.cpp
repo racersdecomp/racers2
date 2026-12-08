@@ -22,20 +22,6 @@ cEffectWind::cEffectWind()
 	m_timer = 0;
 }
 
-// A random value in [-p_scale, p_scale) from the given float stream. The stream is the first argument, so the
-// scale is evaluated before the draw's GetRandomWrapper() call.
-static inline float FUN_inline_WindDraw(cRandomFloat* p_stream, float p_scale)
-{
-	float r = (p_stream->FUN_inline_Next() - 1.0f) * p_scale;
-	return 2.0f * r - p_scale;
-}
-
-// A cosmetic value in [0, p_max): the wrapper is the second argument, so it is fetched before p_max is read.
-static inline float FUN_inline_WindScaled(float p_max, cRandom* p_random)
-{
-	return p_random->GetNonCriticalRandFloat() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::Update()
 {
@@ -44,12 +30,12 @@ void cEffectWind::Update()
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * g_unk0x5790d0;
 		Vector gust;
-		float gx = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, 2.0f * range);
-		float gy = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, range);
-		float gz = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, 2.0f * range);
+		float gx = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
+		float gy = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);
+		float gz = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
 		gust = Vector(gx, gy, gz);
 		m_gust = gust;
-		m_timer = FUN_inline_WindScaled(m_interval, GetRandomWrapper()) + 0.3f;
+		m_timer = FUN_inline_NonCriticalScaled(m_interval) + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;

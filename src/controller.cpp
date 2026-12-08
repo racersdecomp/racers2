@@ -118,7 +118,7 @@ void cController::AddNewMapping(const sControllerBinding* p_binding)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7dd0
-cControllerInputDevice* cController::GetRealDevice()
+cInputDevice* cController::GetRealDevice()
 {
 	if (NumMappings == 0) {
 		return NULL;
@@ -586,7 +586,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 
 	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
 		sControllerBinding* binding = p_record->GetMapping(n);
-		cControllerInputDevice* device = p_record->m_unk0x168;
+		cInputDevice* device = p_record->m_unk0x168;
 		if (!device) {
 			switch (binding->m_deviceType) {
 			case tKeyboard:

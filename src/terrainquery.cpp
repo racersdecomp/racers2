@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "terrain2.h"
-#include "mathmacros.h"
 
 #include "hullmodel.h"
 

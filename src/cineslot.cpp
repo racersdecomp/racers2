@@ -6,7 +6,6 @@
 #include "maths.h"
 #include "collision.h"
 #include "descinit.h"
-#include "vec3init.h"
 
 #include <math.h>
 

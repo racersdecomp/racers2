@@ -2,19 +2,16 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "spline.h"
-#include "mathmacros.h"
 
 #include <math.h>
 
 #include "app.h"
 #include "carbuilderwheel.h"
-#include "vec3init.h"
 #include "debug.h"
 #include "memmanager.h"
 #include "model.h"
 #include "modelinstance.h"
 #include "occlusion.h"
-#include "asmmem.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the

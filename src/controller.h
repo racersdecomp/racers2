@@ -50,31 +50,6 @@ struct sControllerBinding {
 	int m_inputIndex;  // 0x14
 };
 
-// Input device returned by the input manager (gpInputSystem).
-class cControllerInputDevice {
-public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_index);   // button pressed
-	virtual float VTable0x08(int p_index); // digital input
-	virtual float VTable0x0c(int p_index); // analogue input
-	virtual int VTable0x10();
-	virtual int VTable0x14();              // number of axes
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual int VTable0x24();              // has force feedback
-};
-
-// The input manager gpInputSystem points at (0x653080), as this unit uses it.
-class cControllerInputManager {
-public:
-	virtual void VTable0x00(int p_a);                                            // 1: input enabled (pause mode)
-	virtual int VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();                                                   // poll
-	virtual cControllerInputDevice* VTable0x10(int p_id, eDeviceType p_type);          // find device
-};
-
 class cController;
 struct String24;
 
@@ -117,7 +92,6 @@ public:
 	virtual void VTable0x84(int p_a);                                            // 1: network race running (racemanager.cpp)
 };
 
-extern cControllerInputManager* gpInputSystem;
 extern cControllerSync* gpNetworkManager;
 
 // SIZE 0x17c
@@ -129,7 +103,7 @@ public:
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
 	void AddNewMapping(const sControllerBinding* p_binding);           // add binding
-	cControllerInputDevice* GetRealDevice();                           // device of the first binding
+	cInputDevice* GetRealDevice();                           // device of the first binding
 	sControllerBinding* GetMapping(int p_index);                     // binding
 	sControllerState* GetData(unsigned int p_frame);              // recorded state
 	sControllerState* GetLastUsedData();                                  // latest state
@@ -142,7 +116,7 @@ public:
 	sControllerState m_state;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
 	sControllerBinding ControlMappings[14];   // 0x18
-	cControllerInputDevice* m_unk0x168;  // 0x168 overrides the bindings' devices
+	cInputDevice* m_unk0x168;  // 0x168 overrides the bindings' devices
 	unsigned int m_lastFrame;            // 0x16c last recorded frame, -1 for none
 	int m_record;                        // 0x170
 	int m_unk0x174;                      // 0x174 = !m_record
@@ -222,8 +196,8 @@ struct sUnk0x54a330Data {
 	float m_unk0x24;                     // 0x24 0.1, analogue key return per frame
 	int m_unk0x28;                       // 0x28 2, key axis return mode
 	cController* m_records[12];    // 0x2c
-	cControllerInputDevice* m_unk0x5c;   // 0x5c device (0, 1)
-	cControllerInputDevice* m_unk0x60;   // 0x60 device (0, 2)
+	cInputDevice* m_unk0x5c;   // 0x5c device (0, 1)
+	cInputDevice* m_unk0x60;   // 0x60 device (0, 2)
 	volatile int m_paused;               // 0x64
 	int m_unk0x68;                       // 0x68 invert steering
 	sControllerTime m_pauseTime;         // 0x6c

@@ -39,27 +39,7 @@ struct sUnk0x684Car {
 	Vector m_unk0x330;             // 0x330 push from the entries
 };
 
-// The rumble device at cLegoRacer::m_unk0x1f0 (the controller device when it has force feedback).
-class cUnk0x684Rumble {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40(float p_a, float p_b, float p_c); // rumble
-};
+class cInputDevice; // inputdevice.h
 
 // The racer objects in sGameState::m_players (cLegoRacer) as this unit uses them.
 struct sUnk0x684Kart {
@@ -68,7 +48,7 @@ struct sUnk0x684Kart {
 	char m_unk0x6c[0xa8 - 0x6c];
 	sUnk0x684Car* m_unk0xa8;       // 0xa8
 	char m_unk0xac[0x1f0 - 0xac];
-	cUnk0x684Rumble* m_unk0x1f0;   // 0x1f0
+	cInputDevice* m_unk0x1f0;      // 0x1f0 force-feedback device
 };
 
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut

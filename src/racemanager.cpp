@@ -74,15 +74,6 @@ inline float FUN_inline_RaceTime(int p_index)
 	return t;
 }
 
-// The description cStartOfRace is created from: the object description head and nothing
-// more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
-// and the constructor takes a pointer to one). Being a separate object copied from the head
-// temporary is what gives 0x40ba40 its second 0x34-byte stack slot. It belongs with
-// cStartOfRace in startlights.h; it is kept here so that header's symbol count stays put.
-struct sStartLightsManagerDesc : public sObjectDescHeader {
-	sStartLightsManagerDesc(const sObjectDescHeader& p_head) : sObjectDescHeader(p_head) {}
-};
-
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sObjectDescHeader* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
@@ -267,7 +258,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		m_state = 4;
 		SetCinematicsEnabled(1);
-		cControllerInputManager* input = gpInputSystem;
+		cInputManager* input = gpInputSystem;
 		input->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);

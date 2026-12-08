@@ -8,7 +8,6 @@
 #include "gridtrace.h"
 #include "hullmodel.h"
 #include "memmanager.h"
-#include "memops.h"
 #include "asmmem.h"
 #include "model.h"
 #include "stubs.h"
@@ -643,14 +642,14 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 // Finds the level and the 2-bit cell that hold p_pos (within p_radius). Writes a 4-byte
 // reference (the object's m_unk0x4c..) to p_out; returns 1 if the position is in the map.
 // FUNCTION: LEGORACERS2 0x4d40a0
-int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out)
+int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out)
 {
 	int level = 0;
 	int cellX;
 	int cellZ;
-	p_out[0] = 0xfe;
-	p_out[1] = 0;
-	*(short*) (p_out + 2) = 0;
+	p_out.m_layer = -2;
+	p_out.m_bitShift = 0;
+	p_out.m_index = 0;
 	if (m_ready == 1) {
 		Vector pos = *p_pos;
 		if (m_rotated == 1) {
@@ -685,9 +684,9 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsign
 					max.m_y + m_unk0xcc >= top) {
 					unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
 					int index = (cellZ << log2) + cellX;
-					p_out[1] = (unsigned char) ((index & 3) << 1);
-					*(short*) (p_out + 2) = (short) (index >> 2);
-					p_out[0] = (unsigned char) level;
+					p_out.m_bitShift = (unsigned char) ((index & 3) << 1);
+					p_out.m_index = (short) (index >> 2);
+					p_out.m_layer = (signed char) level;
 					return 1;
 				}
 			}

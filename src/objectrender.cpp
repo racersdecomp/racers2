@@ -97,8 +97,8 @@ int cObject::IsVisible()
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	if (map) {
 		VTable0x4c((int) map);
-		int row = (char) m_unk0x4c;
-		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[(short) m_unk0x4e] >> m_unk0x4d) & 3) == 2) {
+		int row = m_occlusion.m_layer;
+		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
 			return 0;
 		}
 	}

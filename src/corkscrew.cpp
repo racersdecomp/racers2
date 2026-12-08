@@ -19,25 +19,6 @@
 // annotated). The empty functions 0x484530 - 0x4845a0 are the atexit destructors of the function
 // statics of 0x483b20 (shared empty ret; not annotated).
 
-// The corkscrew offers its input device force feedback (slot 0x24 asks, slot 0x34 rumbles).
-class cCorkInputDevice {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual int VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34(float p_strength);
-};
-
 #define CS_F32(off) (*(float*) ((char*) this + (off)))
 #define CS_I32(off) (*(int*) ((char*) this + (off)))
 #define CS_V3(off) (*(Vector*) ((char*) this + (off)))
@@ -385,7 +366,7 @@ void cWeaponCorkScrew::DeactivateWeapon()
 int cWeaponCorkScrew::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
-	cCorkInputDevice* device;
+	cInputDevice* device;
 	Matrix ownerMat;
 
 	m_unk0x190->GetControlData(0);
@@ -397,7 +378,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		if (!record) {
 			device = 0;
 		} else {
-			device = (cCorkInputDevice*) record->GetRealDevice();
+			device = record->GetRealDevice();
 			if (!device) {
 				device = 0;
 			} else {

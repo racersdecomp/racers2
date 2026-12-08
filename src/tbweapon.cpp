@@ -255,7 +255,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	unsigned short buttons = (unsigned short) ((unsigned char) in->m_unk0x00 << 8 | in->m_unk0x01);
 
 	// The owner's input device, if it is a human player's and has force feedback.
-	cTBDevice* dev;
+	cInputDevice* dev;
 	if (((cLegoRacer*) m_unk0x190)->m_unk0x68 != 1) {
 		dev = 0;
 	}
@@ -265,7 +265,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			dev = 0;
 		}
 		else {
-			cTBDevice* d = (cTBDevice*) rec->GetRealDevice();
+			cInputDevice* d = rec->GetRealDevice();
 			if (!d) {
 				dev = 0;
 			}

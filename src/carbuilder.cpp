@@ -1196,10 +1196,10 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x403380
-void FUN_00403380(const char* p_name, void* p_buf)
+void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
-	cFile file(p_name, 0, 0);
-	file.FUN_004a2290(p_buf, 0x2f4, 1);
+	cFile file(p_file.m_name, 0, 0);
+	file.FUN_004a2290(p_data, 0x2f4, 1);
 	file.Size();
 }
 

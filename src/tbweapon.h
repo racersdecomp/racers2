@@ -69,30 +69,6 @@ public:
 	virtual void VTable0x90(int p_set, const sTBUV* p_uv) = 0; // set a texture coordinate pair
 };
 
-// The force-feedback side of the input device (cControllerInputDevice has only four slots).
-class cTBDevice {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual int VTable0x24() = 0;                       // has force feedback
-	virtual void VTable0x28(int p_a, float p_b) = 0;    // rumble
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34(float p_a) = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;                      // stop
-};
-
 // cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
 class cTBBody : public cMobilePhysics {
 public:

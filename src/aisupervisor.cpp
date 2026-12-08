@@ -238,7 +238,7 @@ void cLegoRacer::InitialiseObject()
 		((cAIRegistry*) &g_unk0x5543f8)->AssignController(this);
 		cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 		if (record) {
-			cAIDevice* device = (cAIDevice*) record->GetRealDevice();
+			cInputDevice* device = record->GetRealDevice();
 			if (device) {
 				device->VTable0x18(1);
 			}
@@ -364,12 +364,12 @@ void cLegoRacer::InitialiseObject()
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	cAIDevice* device = (cAIDevice*) record->GetRealDevice();
+	cInputDevice* device = record->GetRealDevice();
 	if (device == 0) {
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	AF(cAIDevice*, 0x1f0) = device->VTable0x24() ? device : 0;
+	AF(cInputDevice*, 0x1f0) = device->VTable0x24() ? device : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x448f40
@@ -383,7 +383,7 @@ void cLegoRacer::ShutDownObject()
 	RemoveSounds();
 	cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 	if (record) {
-		cAIDevice* device = (cAIDevice*) record->GetRealDevice();
+		cInputDevice* device = record->GetRealDevice();
 		if (device) {
 			device->VTable0x44();
 			device->VTable0x18(0);

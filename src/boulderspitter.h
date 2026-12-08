@@ -35,23 +35,7 @@ struct sObjectDescMember {
 	char m_unk0x5c[4];          // 0x5c
 };
 
-// Random helpers shared by the units around 0x470000: inline copies of the generators' step
-// (the generator is a singleton returned by GetRandomWrapper).
-inline float FUN_inline_RandomFloat(cRandomFloat* p_r)
-{
-	p_r->m_seed = p_r->m_mul * p_r->m_seed + p_r->m_add;
-	unsigned int bits = (p_r->m_mask & p_r->m_seed) | *(unsigned int*) &p_r->m_scale;
-	return *(float*) &bits - 1.0f;
-}
-
 // Model cache: cModel, cModelCache, ModelTracker (model.h).
-
-inline unsigned int FUN_inline_RandomInt(cRandomInt* p_r)
-{
-	unsigned int seed = p_r->m_seed * p_r->m_mul + p_r->m_add;
-	p_r->m_seed = seed;
-	return seed;
-}
 
 // Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
 

@@ -2,11 +2,9 @@
 #include "gamestatics.h"
 #include "unk463b60.h"
 
-#include "carbuilderentry.h"
 #include "factoryrefs.h"
 #include "maths.h"
 #include "profile.h"
-#include "vec3init.h"
 
 // Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
