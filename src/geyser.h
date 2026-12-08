@@ -51,14 +51,14 @@ struct sGeyserParticle {
 
 // SIZE 0x298
 // VTABLE: LEGORACERS2 0x532f80
-class cGeyserObject : public cUnk0x67a318Client {
+class cGeyserObject : public cEffectRenderer {
 public:
 	cGeyserObject(); // 0x477550, out of line (the effects manager creates the eight with an array new)
 
 	void Initialise();        // 0x4775a0 init
 	int Update();         // VTable0x04: 0x477830 update
 	void Render();        // VTable0x08: 0x477f20 queue for drawing
-	void RenderDirectly(int p_a); // 0x477f50 draw
+	void RenderDirectly(void* p_a); // 0x477f50 draw
 	void Shutdown();        // 0x4777a0 shut down
 
 	void GetParticles(const Vector* p_pos, sGeyserColor p_color, float p_strength); // start

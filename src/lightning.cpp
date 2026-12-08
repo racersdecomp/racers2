@@ -72,7 +72,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	float random01 = *(float*) &bits - 1.0f;
 	m_unk0x7c0 = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
-	cLightningRenderer* renderer;
+	cRenderer* renderer;
 	int i;
 	cRenderGroup* mesh = new cRenderGroup;
 	m_unk0x7c8 = mesh;
@@ -83,10 +83,10 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7c8->FUN_inline_SetNumPrims(m_unk0x7cc);
 	m_unk0x7c8->FUN_inline_SetNumVertices(m_unk0x7d0);
 
-	renderer = (cLightningRenderer*) gpRenderer;
+	renderer = gpRenderer;
 	m_unk0x7c8->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
-	renderer = (cLightningRenderer*) gpRenderer;
-	m_unk0x7c8->FUN_inline_SetIndices(renderer->VTable0x100(0, indexCount));
+	renderer = gpRenderer;
+	m_unk0x7c8->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(0, indexCount));
 	m_unk0x7c8->FUN_inline_SetFlag(0x20);
 	m_unk0x7c8->m_layers.FUN_inline_Reset(1);
 	m_unk0x7c8->m_layers.FUN_inline_AddLayer(0, p_texture, 0, 3);
@@ -140,8 +140,8 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 		i = 0;
 	}
 
-	renderer = (cLightningRenderer*) gpRenderer;
-	renderer->VTable0x48(m_unk0x7c8);
+	renderer = gpRenderer;
+	renderer->VTable0x48((sVertexBufferInfo*) m_unk0x7c8);
 	m_unk0x7c4 = i;
 	m_unk0x604 = FloatToInt((float) (int) g_unk0x579140 * m_desc->m_unk0x60);
 	m_unk0x608 = i;
@@ -358,8 +358,8 @@ void cLightningThread::Render()
 {
 	if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
-		cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-		renderer->VTable0x4c(m_unk0x7c8);
+		cRenderer* renderer = gpRenderer;
+		renderer->VTable0x4c((sDrawCall*) m_unk0x7c8);
 	}
 }
 
@@ -397,10 +397,10 @@ void cLightning::InitialiseObject()
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
 	m_unk0x20b4 = 1;
-	m_unk0x20a8 = ((cRenderer*) gpRenderer)->LoadMaterial(&material, 0);
-	m_unk0x20ac = ((cLightningRenderer*) gpRenderer)
+	m_unk0x20a8 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x20ac = gpRenderer
 					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
-	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)
+	m_unk0x20b0 = gpRenderer
 					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	Vector delta = m_desc.m_end;
@@ -458,34 +458,34 @@ void cLightning::Render()
 {
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
-			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
-			renderer = (cLightningRenderer*) gpRenderer;
-			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
+			cRenderer* renderer = gpRenderer;
+			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_start);
+			renderer = gpRenderer;
+			renderer->m_caches[0]->VTable0x00(5, 0, this, dist);
 		}
 
 		// A second test of the same particle (not nested in the first): the start address is
 		// computed again for this call (nesting lets c2 keep it in a register across both).
 		if (m_unk0x20b8[0]) {
-			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
-			renderer = (cLightningRenderer*) gpRenderer;
-			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
+			cRenderer* renderer = gpRenderer;
+			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_start);
+			renderer = gpRenderer;
+			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 		}
 
 		if (m_unk0x20b8[1]) {
-			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_end);
-			renderer = (cLightningRenderer*) gpRenderer;
-			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
+			cRenderer* renderer = gpRenderer;
+			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_end);
+			renderer = gpRenderer;
+			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fdbd0
-void cLightning::RenderDirectly(int p_a)
+void cLightning::RenderDirectly(void* p_a)
 {
-	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
+	cRenderer* renderer = gpRenderer;
 	renderer->VTable0x34();
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
@@ -511,11 +511,11 @@ void cLightning::ShutDownObject()
 		g_unk0x67a318.FreeParticle(m_unk0x20b8[0]);
 	}
 
-	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
+	cRenderer* renderer = gpRenderer;
 	renderer->UnloadTexture(m_unk0x20b0, 1);
-	renderer = (cLightningRenderer*) gpRenderer;
+	renderer = gpRenderer;
 	renderer->UnloadTexture(m_unk0x20ac, 1);
-	renderer = (cLightningRenderer*) gpRenderer;
+	renderer = gpRenderer;
 	renderer->UnloadMaterial(m_unk0x20a8);
 	cObject::ShutDownObject();
 }

@@ -723,9 +723,9 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 // FUNCTION: LEGORACERS2 0x497f50
 void cBonusGameManager::LoadTextures()
 {
-	m_unk0x14c = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
-	m_unk0x150 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
-	m_unk0x154 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
+	m_unk0x14c = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
+	m_unk0x150 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
+	m_unk0x154 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
 	m_unk0x110->SetColour((unsigned int*) &g_unk0x578254);
 	m_unk0x110->SetSize(&g_unk0x5784a8);
@@ -748,12 +748,12 @@ void cBonusGameManager::LoadTextures()
 void cBonusGameManager::FreeTextures()
 {
 	if (m_unk0x128 != 0) {
-		g_renderer->UnloadTexture(m_unk0x14c, 1);
-		g_renderer->UnloadTexture(m_unk0x150, 1);
-		g_renderer->UnloadTexture(m_unk0x154, 1);
-		g_renderer->UnloadTexture(m_unk0x84, 1);
-		g_renderer->UnloadTexture(m_unk0x80, 1);
-		g_renderer->UnloadTexture(m_unk0x124, 1);
+		gpRenderer->UnloadTexture(m_unk0x14c, 1);
+		gpRenderer->UnloadTexture(m_unk0x150, 1);
+		gpRenderer->UnloadTexture(m_unk0x154, 1);
+		gpRenderer->UnloadTexture(m_unk0x84, 1);
+		gpRenderer->UnloadTexture(m_unk0x80, 1);
+		gpRenderer->UnloadTexture(m_unk0x124, 1);
 	}
 }
 

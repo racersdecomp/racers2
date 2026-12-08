@@ -299,7 +299,7 @@ void cDisplay::FUN_004e1e60(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1f20
-int cDisplay::FUN_004e1f20(int p_value)
+int cDisplay::VTable0x6c(int p_value)
 {
 	switch (p_value) {
 	case 2:
@@ -311,7 +311,7 @@ int cDisplay::FUN_004e1f20(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1f50
-int cDisplay::FUN_004e1f50(int p_value)
+int cDisplay::VTable0x70(int p_value)
 {
 	switch (p_value) {
 	case 1:
@@ -325,7 +325,7 @@ int cDisplay::FUN_004e1f50(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1f80
-int cDisplay::FUN_004e1f80(int p_value)
+int cDisplay::VTable0x74(int p_value)
 {
 	switch (p_value) {
 	case 1:
@@ -533,7 +533,7 @@ inline void sTexSet::FUN_inline_KeepKinds(unsigned int p_mask)
 // Finds a material for the description; when the hardware cannot do it, textures are dropped from
 // the description (lowest tier first) and the builders are tried again.
 // FUNCTION: LEGORACERS2 0x4e24f0
-void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
+void cDisplay::VTable0x80(sMaterialDesc* p_desc)
 {
 	sTexSet* tex = &p_desc->m_tex;
 	unsigned int origMask = p_desc->m_tex.m_mask;
@@ -683,7 +683,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		FUN_004e5eb0(material, 1, s_0067cd00, 1);
 		material->m_passes[0].FUN_004e4ea0(9, 0);
 		material->m_passes[1].m_unk0x2c = 0;
-		int caps = g_display.VTable0x0e8();
+		int caps = g_display.VTable0xe8();
 		if (caps == 0) {
 			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
@@ -929,7 +929,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			int caps = g_display.VTable0x0e8();
+			int caps = g_display.VTable0xe8();
 			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
@@ -975,7 +975,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			int caps = g_display.VTable0x0e8();
+			int caps = g_display.VTable0xe8();
 			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
@@ -1023,7 +1023,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
-		int caps = g_display.VTable0x0e8();
+		int caps = g_display.VTable0xe8();
 		if (caps == 0) {
 			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
@@ -1095,7 +1095,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			int caps = g_display.VTable0x0e8();
+			int caps = g_display.VTable0xe8();
 			if (caps == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
@@ -1314,7 +1314,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
-		if (g_display.VTable0x0e8() == 0) {
+		if (g_display.VTable0xe8() == 0) {
 			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
@@ -1352,7 +1352,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
-			if (g_display.VTable0x0e8() == 0) {
+			if (g_display.VTable0xe8() == 0) {
 				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
 			}
 			else {

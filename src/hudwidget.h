@@ -101,10 +101,6 @@ struct sHudRect {
 // ---------------------------------------------------------------------------
 
 // Camera (the resource at 0x4290b0). Its rectangle is set in pixels and it looks at a point.
-struct sHudModel {
-	int m_unk0x00; // 0x00
-};
-
 // A view of cCamera (camera.h): the methods forward to the real ones.
 class cHudCamera {
 public:
@@ -157,36 +153,7 @@ public:
 	sHudLightParams m_params; // 0x58
 };
 
-// Resource of the unit at 0x42c0a0 (0x429180), drawn through the 0x44f5xx methods.
-class cHudSprite {
-public:
-	inline void PickHead(int p_a); // = cLegoMiniFig (inline in hudiconselect.cpp)
-	inline void PickTorso(int p_a, int p_b);
-	inline void PickLegs(int p_a);
-	inline void PickExpression(int p_a);
-	inline void PickFace(int p_a);
-	inline void ChangeMiniFigMode(int p_a);
-
-	char m_unk0x00[0x64];
-	struct sHudSpriteInner* m_unk0x64; // 0x64
-};
-
-struct sHudSpriteInnerBase {
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20(sHudVec3* p_v);
-};
-
-struct sHudSpriteInner {
-	char m_unk0x00[0x58];
-	sHudSpriteInnerBase m_unk0x58;
-};
+// The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).
 
 // The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes) is w/g38's
 // cSecondaryManager (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
@@ -212,24 +179,8 @@ public:
 };
 
 
-// Scene of 0xa0 bytes that places models (0x46a2e0 ...).
-class cHudView {
-public:
-	cHudView(); // inline, gameflow.h (needs the complete cSecondaryManager)
-	cHudView(class cCarBuilderPart* p_bricks) : m_unk0x04((int) p_bricks), m_unk0x08(0), m_unk0x0c(0) {} // the car builder's view of its own bricks
-
-	// = cCarDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
-	inline void Initialise();
-	inline void ShutDown();
-	inline void DestroyCar();
-	inline void SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a);
-
-	int m_unk0x00;       // 0x00
-	int m_unk0x04;       // 0x04
-	int m_unk0x08;       // 0x08
-	int m_unk0x0c;       // 0x0c
-	char m_unk0x10[0x90];
-};
+// The 0xa0-byte scene that places a car's bricks (0x46a2e0 ...) is cCarDisplay.
+#include "carbrickdisplay.h"
 
 
 // The widget base class (vtable 0x530200) is w/g21's cMenuItem (menuitems.h). This is the view the
@@ -243,6 +194,6 @@ public:
 	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
 };
 
-#include "gameflow.h" // cSecondaryManager (cHudResources), cHudView::cHudView
+#include "gameflow.h" // cSecondaryManager (cHudResources), cCarDisplay::cCarDisplay
 
 #endif // HUDWIDGET_H

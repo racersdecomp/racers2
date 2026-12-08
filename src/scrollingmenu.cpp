@@ -20,13 +20,7 @@
 #include <math.h>
 #include <string.h>
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "carbrickdisplay.h"
-
-inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
-inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
-inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -211,7 +205,7 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		desc.m_color = *(unsigned int*) &color;
 		desc.m_uv0 = uv0;
 		desc.m_uv1 = uv1;
-		desc.m_texture.m_unk0x00 = g_renderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
+		desc.m_texture.m_unk0x00 = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
 		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
@@ -258,7 +252,7 @@ void cStaticOverlayManager::Destroy()
 	for (i = 0; i < m_count; i++) {
 		m_names[i] = 0;
 		m_sprites[i]->SetVisibility(0);
-		g_renderer->UnloadTexture(m_sprites[i]->m_desc.m_mat.m_texture, 1);
+		gpRenderer->UnloadTexture(m_sprites[i]->m_desc.m_mat.m_texture, 1);
 		m_sprites[i]->Free();
 		m_sprites[i] = 0;
 	}
@@ -360,7 +354,7 @@ void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
 	NewLinkedListEntry(row, item, p_mask);
 
 	if (p_desc->m_texture != 0) {
-		item->m_unk0x28 = g_renderer->LoadTexture(p_desc->m_texture, 0, -1, 1, 1);
+		item->m_unk0x28 = gpRenderer->LoadTexture(p_desc->m_texture, 0, -1, 1, 1);
 	}
 	else {
 		item->m_unk0x28 = -1;
@@ -433,7 +427,7 @@ void cScrollingMenu::EndBuild()
 		}
 	}
 
-	m_unk0x2300 = g_renderer->LoadTexture(g_unk0x543e48, 0, -1, 1, 1);
+	m_unk0x2300 = gpRenderer->LoadTexture(g_unk0x543e48, 0, -1, 1, 1);
 	InitIconOverlays();
 	InitIconObjects();
 	InitIconCarDisplays();
@@ -625,7 +619,7 @@ void cScrollingMenu::Destroy()
 	m_icons.Destroy();
 	ShutDownArrows();
 
-	cMenuEffect** effect = &m_unk0x1e60[7];
+	cCarDisplay** effect = &m_unk0x1e60[7];
 
 	for (i = 8; i != 0; i--, effect--) {
 		if (*effect) {
@@ -650,7 +644,7 @@ void cScrollingMenu::Destroy()
 		m_sprites[i]->Free();
 	}
 
-	g_renderer->UnloadTexture(m_unk0x2300, 1);
+	gpRenderer->UnloadTexture(m_unk0x2300, 1);
 
 	sMenuItem* items = m_items;
 
@@ -663,7 +657,7 @@ void cScrollingMenu::Destroy()
 		}
 
 		if (items[i].m_unk0x28 > -1) {
-			g_renderer->UnloadTexture(items[i].m_unk0x28, 1);
+			gpRenderer->UnloadTexture(items[i].m_unk0x28, 1);
 		}
 	}
 
@@ -1296,11 +1290,11 @@ void cScrollingMenu::InitIconObjects()
 void cScrollingMenu::InitIconCarDisplays()
 {
 	if (m_hasUnk0x1e60) {
-		cMenuEffect** effect = m_unk0x1e60;
+		cCarDisplay** effect = m_unk0x1e60;
 		int i;
 
 		for (i = 8; i != 0; i--) {
-			*effect = new cMenuEffect;
+			*effect = new cCarDisplay;
 			(*effect)->Initialise();
 			effect++;
 		}
@@ -1444,7 +1438,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				}
 			}
 			else if (p_item->m_unk0x34 == 2) {
-				cMenuEffect* effect = m_unk0x1e60[m_numUnk0x1e60];
+				cCarDisplay* effect = m_unk0x1e60[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
 				Vector pos = g_unk0x570cc8;
@@ -1472,7 +1466,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
+				effect->SetNewCar((sCarBrickData*) p_item->m_unk0x30, &pos, &quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {
@@ -1741,8 +1735,8 @@ void cScrollingMenu::InitArrows()
 {
 	int i;
 
-	m_arrowTex0 = g_renderer->LoadTexture(g_unk0x543e4c, 0, -1, 1, 1);
-	m_arrowTex1 = g_renderer->LoadTexture(g_unk0x543e50, 0, -1, 1, 1);
+	m_arrowTex0 = gpRenderer->LoadTexture(g_unk0x543e4c, 0, -1, 1, 1);
+	m_arrowTex1 = gpRenderer->LoadTexture(g_unk0x543e50, 0, -1, 1, 1);
 
 	sArrowSpriteDesc desc;
 
@@ -1793,8 +1787,8 @@ void cScrollingMenu::ShutDownArrows()
 		m_arrows[i] = 0;
 	}
 
-	g_renderer->UnloadTexture(m_arrowTex1, 1);
-	g_renderer->UnloadTexture(m_arrowTex0, 1);
+	gpRenderer->UnloadTexture(m_arrowTex1, 1);
+	gpRenderer->UnloadTexture(m_arrowTex0, 1);
 }
 
 

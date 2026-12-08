@@ -137,7 +137,7 @@ public:
 	virtual int UpdateObject(float p_time);  // VTable0x18: 0x4fe3b0 update the waves
 	virtual void ShutDownObject();           // 0x4fe320 shut down
 	virtual void Render();           // 0x4fe440 queue for drawing
-	virtual void RenderDirectly(int p_a);      // VTable0x34: 0x4fe480 draw
+	virtual void RenderDirectly(void* p_a);      // VTable0x34: 0x4fe480 draw
 
 	void FlushVertexBatch();                   // flush the batch
 	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch

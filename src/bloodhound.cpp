@@ -107,7 +107,7 @@ void cWeaponBloodhound::InitialiseObject()
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
 			texture[39] = (char) ('1' + i);
-			m_unk0x4b8[i] = g_renderer->LoadTexture(texture, 0, -1, 1, 1);
+			m_unk0x4b8[i] = gpRenderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 launchName("Launch");
@@ -187,7 +187,7 @@ void cWeaponBloodhound::ShutDownObject()
 	sm->VTable0x3c(m_unk0x4e8);
 	sm->VTable0x3c(m_unk0x4e4);
 	for (int i = 2; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_unk0x4b8[i], 1);
+		gpRenderer->UnloadTexture(m_unk0x4b8[i], 1);
 	}
 }
 
@@ -515,8 +515,8 @@ void cWeaponBloodhound::Render()
 			}
 
 			for (i = 0; i < 8; i++) {
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-				view->m_unk0x7c->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
+				cRenderer* view = cRenderer::Instance();
+				view->m_caches[0]->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
 			}
 		}
 

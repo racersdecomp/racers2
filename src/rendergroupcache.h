@@ -2,7 +2,6 @@
 #define RENDERGROUPCACHE_H
 
 #include "stubs.h"
-#include "model.h"
 
 // Render group caches (named after the allocation tags "Render group cache order table" /
 // "Render group cache lookup table"): fixed-size pools of 16-byte entries that collect draw
@@ -13,10 +12,10 @@
 
 // SIZE 0x10
 struct sRenderGroupEntry {
-	void* m_unk0x00;           // 0x00
+	int m_type;                // 0x00 render type (PS2 cRenderLink::Type)
 	sRenderGroupEntry* m_next; // 0x04
-	void* m_unk0x08;           // 0x08
-	void* m_unk0x0c;           // 0x0c
+	void* m_data;              // 0x08 PS2 pRenderData
+	void* m_transform;         // 0x0c PS2 pTransformData
 };
 
 // Fills p_size bytes at p_dst with zero (hand-written, see 0x4bd67c).
@@ -50,7 +49,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4abdb0
 	cRenderGroupCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
 
-	virtual void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key) = 0; // add
+	virtual void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
 
 	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
@@ -72,7 +71,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358d4
 class cRenderGroupCacheA : public cRenderGroupCache {
 public:
-	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd770
+	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
 	void Render();                                           // 0x4bd870
 };
 
@@ -81,7 +80,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358cc
 class cRenderGroupCacheB : public cRenderGroupCache {
 public:
-	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd7c0
+	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
 	void Render();                                           // 0x4bd8c0
 };
 
@@ -89,27 +88,8 @@ public:
 // VTABLE: LEGORACERS2 0x5358c4
 class cRenderGroupCacheC : public cRenderGroupCache {
 public:
-	void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key); // 0x4bd830
+	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
 	void Render();                                           // 0x4bd900, not decompiled yet
-};
-
-// An object a render group entry of type 4 or 5 calls (slots 0xc and 0x34 take the entry's last pointer).
-class cRenderGroupObject {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c(void* p_arg) = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34(void* p_arg) = 0;
 };
 
 // Growable list of 4-byte items kept by the renderer (m_unk0x4c4); the allocation tag is

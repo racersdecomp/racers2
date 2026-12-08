@@ -14,7 +14,7 @@ void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 // FUNCTION: LEGORACERS2 0x4f6310
 int InitialiseEngine()
 {
-	if (!((cRenderer*) gpRenderer)->InitialiseGeneric()) {
+	if (!gpRenderer->InitialiseGeneric()) {
 		return 0;
 	}
 
@@ -35,5 +35,5 @@ void ShutDownEngine()
 	FUN_004af360();
 	gpControlInterface->FUN_004b7d40();
 	gpInputSystem->VTable0x08();
-	g_renderer->FUN_004be330();
+	gpRenderer->FUN_004be330();
 }

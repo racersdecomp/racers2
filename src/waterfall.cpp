@@ -40,8 +40,8 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 void cWaterFall::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_texSmoke = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
-	m_texDrop = FUN_inline_EffectView()->LoadTexture(
+	m_texSmoke = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texDrop = cRenderer::Instance()->LoadTexture(
 		"game data\\common\\effects\\common\\textures\\waterfall_effects\\water_droplet.tga", 0, -1, 1, 1
 	);
 
@@ -83,8 +83,8 @@ void cWaterFall::ShutDownObject()
 	m_numSplash = 0;
 	m_numDrops = 0;
 	m_numSpray = 0;
-	FUN_inline_EffectView()->UnloadTexture(m_texDrop, 1);
-	FUN_inline_EffectView()->UnloadTexture(m_texSmoke, 1);
+	cRenderer::Instance()->UnloadTexture(m_texDrop, 1);
+	cRenderer::Instance()->UnloadTexture(m_texSmoke, 1);
 	cObject::ShutDownObject();
 }
 
@@ -692,7 +692,7 @@ void cWaterFall::Render()
 			int detail = 1;
 			cRenderObject* instance = m_target->m_unk0x48;
 			if (instance) {
-				detail = ((cRenderer*) gpRenderer)->FUN_004bdf00(&instance->m_pos) - 2;
+				detail = gpRenderer->FUN_004bdf00(&instance->m_pos) - 2;
 			}
 
 			if (second) {
@@ -706,42 +706,42 @@ void cWaterFall::Render()
 				detail = 0;
 			}
 
-			cUnk0x549dfc* renderer = gpRenderer;
-			((cRenderer*) renderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
+			cRenderer* renderer = gpRenderer;
+			renderer->m_caches[0]->VTable0x00(5, 0, this, detail);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4cfcf0
-void cWaterFall::RenderDirectly(int p_a)
+void cWaterFall::RenderDirectly(void* p_a)
 {
-	g_renderer->VTable0x124(5);
-	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
+	gpRenderer->VTable0x124(5);
+	gpRenderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
 	cParticle** particle = m_drops;
 	for (i = 0; i < m_numDrops; i++, particle++) {
 		if (*particle) {
-			g_renderer->VTable0x148(*particle);
+			gpRenderer->VTable0x148((sRenderItem*) *particle);
 		}
 	}
 
 	particle = m_spray;
 	for (i = 0; i < m_numSpray; i++, particle++) {
 		if (*particle) {
-			g_renderer->VTable0x148(*particle);
+			gpRenderer->VTable0x148((sRenderItem*) *particle);
 		}
 	}
 
-	g_renderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
+	gpRenderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
 	particle = m_splash;
 	for (i = 0; i < m_numSplash; i++, particle++) {
 		if (*particle) {
-			g_renderer->VTable0x148(*particle);
+			gpRenderer->VTable0x148((sRenderItem*) *particle);
 		}
 	}
 
-	g_renderer->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // VTABLE: LEGORACERS2 0x536958
@@ -825,7 +825,7 @@ struct sSteamPointFlags {
 void cSteamPoint::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_particles = (cParticle**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
 	int i = 0;
@@ -873,7 +873,7 @@ void cSteamPoint::ShutDownObject()
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_particles);
 	m_particles = 0;
-	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 	cObject::ShutDownObject();
 }
 
@@ -981,23 +981,23 @@ void cSteamPoint::Render()
 			return;
 		}
 
-		int detail = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_pos);
-		cRenderer* renderer = g_renderer;
-		renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
+		int detail = gpRenderer->FUN_004bdf00(&m_desc.m_pos);
+		cRenderer* renderer = gpRenderer;
+		renderer->m_caches[0]->VTable0x00(5, 0, this, detail);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d0940
-void cSteamPoint::RenderDirectly(int p_a)
+void cSteamPoint::RenderDirectly(void* p_a)
 {
-	g_renderer->VTable0x124(5);
-	g_renderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);
+	gpRenderer->VTable0x124(5);
+	gpRenderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);
 	cParticle** particle = m_particles;
 	int i = 0;
 	if (0 < m_numParticles) {
 		do {
 			if (*particle) {
-				g_renderer->VTable0x148(*particle);
+				gpRenderer->VTable0x148((sRenderItem*) *particle);
 			}
 
 			i++;
@@ -1005,7 +1005,7 @@ void cSteamPoint::RenderDirectly(int p_a)
 		} while (i < m_numParticles);
 	}
 
-	g_renderer->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // Attaches the point to the physics part of another object, at an offset.
