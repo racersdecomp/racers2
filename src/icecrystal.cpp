@@ -100,10 +100,7 @@ void cWeaponIcespikes::InitialiseObject()
 		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
-		float f255 = 255.0f;
-		int i255;
-		__asm { fld f255 }
-		__asm { fistp i255 }
+		int i255 = FloatToInt(255.0f);
 		unsigned char col[4];
 		col[3] = (unsigned char) i255;
 		col[0] = (unsigned char) i255;
@@ -330,7 +327,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				fade = 1.0f;
 			}
 
-			int fadeInt = FUN_inline_FloatToInt(fade * 255.0f);
+			int fadeInt = FloatToInt(fade * 255.0f);
 			unsigned char col[4];
 			col[3] = (unsigned char) fadeInt;
 			col[0] = (unsigned char) fadeInt;

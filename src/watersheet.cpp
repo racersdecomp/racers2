@@ -137,7 +137,7 @@ void cWaterSheet::InitialiseObject()
 
 	g_renderer->VTable0x48(m_unk0xd0);
 	for (i = 0; i < 0x100; i++) {
-		m_unk0x2a8[i] = (unsigned char) FUN_inline_FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
+		m_unk0x2a8[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
 	}
 
 	for (i = 0; i < (int) g_unk0x579140; i++) {
@@ -194,7 +194,7 @@ void cWaterSheet::Drop()
 		cRandom* rnd = GetRandomWrapper();
 		int cols = m_desc.m_unk0x150;
 		float range = (float) cols - 3.1f;
-		x = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		x = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 		y = 2;
 	}
 	else {
@@ -202,7 +202,7 @@ void cWaterSheet::Drop()
 		cRandom* rnd = GetRandomWrapper();
 		int rows = m_desc.m_unk0x154;
 		float range = (float) rows - 3.1f;
-		y = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		y = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 	}
 
 	int row = y - 1;
@@ -315,13 +315,13 @@ void cWaterSheet::UpdateVertexBuffer()
 		int colourOff = m_unk0xcc->VTable0x44();
 		int uvOff = m_unk0xcc->VTable0x48(); int vOff = uvOff + 4;
 		sWaterSheetColour colour;
-		colour.m_r = FUN_inline_FloatToInt(
+		colour.m_r = FloatToInt(
 			(m_desc.m_material.m_ambient.m_r > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_r) * 255.0f
 		);
-		colour.m_g = FUN_inline_FloatToInt(
+		colour.m_g = FloatToInt(
 			(m_desc.m_material.m_ambient.m_g > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_g) * 255.0f
 		);
-		colour.m_b = FUN_inline_FloatToInt(
+		colour.m_b = FloatToInt(
 			(m_desc.m_material.m_ambient.m_b > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_b) * 255.0f
 		);
 		Vector pos;
@@ -344,7 +344,7 @@ void cWaterSheet::UpdateVertexBuffer()
 				normal.m_x = inv * gx;
 				normal.m_y = inv;
 				normal.m_z = inv * normal.m_z;
-				colour.m_a = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
+				colour.m_a = m_unk0x2a8[FloatToInt(inv * 255.0f)];
 				*(Vector*) vertex = pos;
 				*(Vector*) (vertex + normalOff) = normal;
 				*(sWaterSheetColour*) (vertex + colourOff) = colour;

@@ -580,8 +580,8 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		pos.FUN_004a4e00(m_matrix);
 	}
 	pos -= m_offset;
-	int cellX = FUN_inline_FloatToInt(pos.m_x * m_invSizeX - 0.5f);
-	int cellZ = FUN_inline_FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
+	int cellX = FloatToInt(pos.m_x * m_invSizeX - 0.5f);
+	int cellZ = FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
 
 	if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
 		cOcclusionGridInfo* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
@@ -729,8 +729,8 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsign
 		}
 
 		pos -= m_offset;
-		cellX = FUN_inline_FloatToInt(pos.m_x * m_invSizeX - 0.5f);
-		cellZ = FUN_inline_FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
+		cellX = FloatToInt(pos.m_x * m_invSizeX - 0.5f);
+		cellZ = FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
 		if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
 			pos.m_x -= m_half.m_x;
 			pos.m_z -= m_half.m_z;

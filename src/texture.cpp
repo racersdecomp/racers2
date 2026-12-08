@@ -22,15 +22,6 @@ inline int FUN_inline_StepToInt()
 	return i;
 }
 
-// Hand-written fistp of a float (the caller gets an ebp frame).
-inline int FUN_inline_Round(float p_value)
-{
-	int i;
-	__asm fld p_value
-	__asm fistp i
-	return i;
-}
-
 // Sky box face suffixes: the file names (0x4bfd70) and the name endings (0x4c1540).
 // GLOBAL: LEGORACERS2 0x54a50c
 char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
@@ -303,7 +294,7 @@ done:
 			Intervals[i] += Intervals[i - 1];
 		}
 		for (i = 0; i < NumFrames; i++) {
-			Intervals[i] = FUN_inline_Round((float) Intervals[i] * scale);
+			Intervals[i] = FloatToInt((float) Intervals[i] * scale);
 		}
 		m_length = Intervals[NumFrames - 1];
 		return 1;

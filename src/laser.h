@@ -10,7 +10,7 @@
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
 
-// FUN_inline_FloatToInt (hand-written fistp): maths.h.
+// FloatToInt (hand-written fistp): maths.h.
 
 // Texture coordinates (an empty constructor: 0x409190 in the original, a shared COMDAT).
 struct sLaserUV {

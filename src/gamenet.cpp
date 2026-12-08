@@ -42,7 +42,7 @@ static const float k_unk0x5342b8 = 2.0f;
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done: \
 	}
 
-// FUN_inline_FloatToInt (hand-written fistp): maths.h.
+// FloatToInt (hand-written fistp): maths.h.
 
 // FUNCTION: LEGORACERS2 0x493550
 int cLegoRacer2Application::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
@@ -488,7 +488,7 @@ void cNetworkControl::ServerStartingRace()
 	sNetMessage16 msg;
 	cControllerSync* net = gpNetworkManager;
 	net->VTable0x68(ids, &count);
-	int n = FUN_inline_FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
+	int n = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
 	int i;
 	for (int k = 0; k < n; k++) {
 		for (int j = 0; j < count - 1; j++) {
@@ -515,7 +515,7 @@ void cNetworkControl::ServerStartingRace()
 	int frameMs = gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5;
 	maxTime = maxTime / (float) frameMs;
 	msg.m_type = 0x16;
-	int frames = FUN_inline_FloatToInt(maxTime);
+	int frames = FloatToInt(maxTime);
 	int delay = frames + 5;
 	msg.m_frames = delay;
 	msg.m_unk0x0c = m_unk0x27f8;

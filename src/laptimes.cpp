@@ -36,10 +36,10 @@ void cTimerText::ConvertTimeToText(float p_time)
 		return;
 	}
 
-	int seconds = FUN_inline_FloatToInt(p_time - 0.49f);
+	int seconds = FloatToInt(p_time - 0.49f);
 	int minutes = seconds / 60;
 	seconds -= minutes * 60;
-	int hundredths = FUN_inline_FloatToInt(p_time * 100.0f) % 100;
+	int hundredths = FloatToInt(p_time * 100.0f) % 100;
 
 	m_text[0] = (minutes / 10) % 10 + '0';
 	m_text[1] = minutes % 10 + '0';

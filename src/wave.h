@@ -37,7 +37,7 @@ public:
 	float FUN_inline_SetPhase(float p_time)
 	{
 		m_current = p_time * m_frequency + m_phase;
-		m_current -= FUN_inline_FloatToInt(m_current - 0.5f);
+		m_current -= FloatToInt(m_current - 0.5f);
 		return m_current;
 	}
 

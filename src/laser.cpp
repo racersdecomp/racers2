@@ -45,7 +45,7 @@ cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	m_curve.m_phase = *(float*) p_desc->m_unk0x5c;
 	m_curve.m_frequency = p_desc->m_unk0x60;
 	if (p_desc->m_unk0x64 != 0.0f) {
-		m_unk0xac = FUN_inline_FloatToInt(255.0f / ((float) m_count * p_desc->m_unk0x64));
+		m_unk0xac = FloatToInt(255.0f / ((float) m_count * p_desc->m_unk0x64));
 	}
 	else {
 		m_unk0xac = 0;
@@ -134,7 +134,7 @@ int cLaserEffect::UpdateObject(float p_time)
 {
 	p_time = p_time + m_time;
 	m_time = p_time;
-	int intensity = FUN_inline_FloatToInt(m_curveObj->VTable0x04(p_time));
+	int intensity = FloatToInt(m_curveObj->VTable0x04(p_time));
 	if (m_unk0xac == 0) {
 		if (intensity < 0) {
 			intensity = 0;

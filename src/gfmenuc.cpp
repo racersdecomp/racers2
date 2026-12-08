@@ -17,15 +17,6 @@
 
 extern const float g_unk0x52f3bc; // 0.01 (shared pool, defined in stubs.cpp)
 
-// Rounds with the FPU's current rounding mode (a hand-written fistp, as in collisiongrid.cpp).
-inline int FUN_inline_MenuFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // 0x52fa20 is this unit's pi (maths.h), 0x52fa24 and 0x52fa28 are speedconv.h's 2.2374146 and 3.6.
 // GLOBAL: LEGORACERS2 0x52fa2c
 const float c_unk0x52fa2c = 0.5f;
@@ -316,7 +307,7 @@ void cCircularThing::Update(float p_time)
 				}
 				ReturnOverlays(show, 0, 1);
 			}
-			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_FadeTimer * 255.0f);
+			int fade = FloatToInt(1.0f / c_unk0x52fa2c * m_FadeTimer * 255.0f);
 			alpha = (unsigned char) fade;
 			for (int i = 0; i < 6; i++) {
 				if (m_pFadeOverlays[i]) {

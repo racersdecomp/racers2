@@ -44,16 +44,6 @@ extern Vector* g_unk0x6ff038;
 extern cCollisionObject* g_unk0x6ff03c;
 extern cCollisionObject* g_unk0x6ff040;
 
-// Converts with the FPU's current rounding mode (the same helper as in flare.h; hand-written
-// fistp, which is why the callers have an ebp frame).
-inline int FUN_inline_GridFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // FUNCTION: LEGORACERS2 0x5084b0
 sGridCell::sGridCell()
 {
@@ -86,10 +76,10 @@ void scPartitionerStatic::FUN_00508520(scPartitionerInfo* p_entry)
 	int cells = m_cells;
 	int seen = 0;
 
-	p_entry->m_cellX0 = FUN_inline_GridFloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
-	p_entry->m_cellZ0 = FUN_inline_GridFloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
-	p_entry->m_cellX1 = FUN_inline_GridFloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
-	p_entry->m_cellZ1 = FUN_inline_GridFloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+	p_entry->m_cellX0 = FloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
+	p_entry->m_cellZ0 = FloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
+	p_entry->m_cellX1 = FloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
+	p_entry->m_cellZ1 = FloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
 
 	if (p_entry->m_cellX0 < 0) {
 		p_entry->m_cellX0 = 0;
@@ -158,10 +148,10 @@ void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 	int cells = m_cells;
 	float inv = m_invCellSize;
 
-	p_entry->m_cellX0 = FUN_inline_GridFloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
-	p_entry->m_cellZ0 = FUN_inline_GridFloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
-	p_entry->m_cellX1 = FUN_inline_GridFloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
-	p_entry->m_cellZ1 = FUN_inline_GridFloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+	p_entry->m_cellX0 = FloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
+	p_entry->m_cellZ0 = FloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
+	p_entry->m_cellX1 = FloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
+	p_entry->m_cellZ1 = FloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
 
 	if (p_entry->m_cellX0 < 0) {
 		p_entry->m_cellX0 = 0;

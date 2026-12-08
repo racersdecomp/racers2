@@ -872,16 +872,16 @@ int cHUD::UpdateObject(float p_time)
 		}
 		for (i = 0; i < 0x11; i++) {
 			if (m_texts[i]) {
-				m_texts[i]->FUN_004b3e00(FUN_inline_FloatToInt(p_time * 255.0f));
+				m_texts[i]->FUN_004b3e00(FloatToInt(p_time * 255.0f));
 			}
 		}
 		for (i = 0; i < 0x3b; i++) {
 			if (m_sprites[i]) {
 				if (i != 0x22) {
-					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 255.0f));
+					m_sprites[i]->SetAlpha(FloatToInt(p_time * 255.0f));
 				}
 				else {
-					m_sprites[i]->SetAlpha(FUN_inline_FloatToInt(p_time * 128.0f));
+					m_sprites[i]->SetAlpha(FloatToInt(p_time * 128.0f));
 				}
 			}
 		}
@@ -1256,7 +1256,7 @@ void cHUD::UpdateSpeedo()
 	}
 	int value;
 	if (m_unk0x64->m_unk0xdc < 4) {
-		value = FUN_inline_FloatToInt(m_unk0x1f4);
+		value = FloatToInt(m_unk0x1f4);
 	}
 	else {
 		value = 0;
@@ -1680,7 +1680,7 @@ float cHUD::FUN_004322a0(cHudCar* p_car)
 {
 	float twice = g_unk0x53076c + g_unk0x53076c;
 	float value = CalcPulseTimeForWeapon(p_car);
-	float count = (float) FUN_inline_FloatToInt((1.0f / twice) * value);
+	float count = (float) FloatToInt((1.0f / twice) * value);
 	if (count < 0.00001f) {
 		return 0.0f;
 	}

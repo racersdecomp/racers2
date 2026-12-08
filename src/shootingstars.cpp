@@ -161,7 +161,7 @@ int cShootingStars::UpdateObject(float p_time)
 					star->m_time = -1.0f;
 				}
 				else {
-					((unsigned char*) &m_color)[3] = (unsigned char) FUN_inline_FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
+					((unsigned char*) &m_color)[3] = (unsigned char) FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
 
 					Vector out = star->m_pos;
 					out *= -1.0f;

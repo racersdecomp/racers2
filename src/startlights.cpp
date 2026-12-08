@@ -69,7 +69,7 @@ int cStartLights::Update()
 		unsigned int red = 0xffff0000;
 		unsigned int green = 0xff00ff00;
 
-		unsigned int intensity = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		unsigned int intensity = (unsigned int) FloatToInt(m_unk0x28 * 255.0f);
 		if (intensity & 0x80000000) {
 			intensity = 0;
 		}
@@ -79,7 +79,7 @@ int cStartLights::Update()
 		((sColorBGRA*) &red)->FUN_inline_Scale(intensity);
 
 		float level = m_unk0x28;
-		intensity = (unsigned int) FUN_inline_FloatToInt(level * 255.0f);
+		intensity = (unsigned int) FloatToInt(level * 255.0f);
 		if (intensity & 0x80000000) {
 			intensity = 0;
 		}

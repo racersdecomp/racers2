@@ -46,7 +46,7 @@ int cEffectSparkles::Update()
 				}
 				sStarColor colour;
 				*(unsigned int*) &colour = 0xfffae01e;
-				unsigned int alpha = FUN_inline_FloatToInt(intensity * 255.0f);
+				unsigned int alpha = FloatToInt(intensity * 255.0f);
 				if ((alpha & 0x80000000) != 0) {
 					alpha = 0;
 				}

@@ -34,7 +34,7 @@ int g_unk0x549f50 = 1;
 HWND FUN_004ee6d0();
 int GetReverbType();
 
-// FUN_inline_FloatToInt (rounds with the FPU mode): maths.h.
+// FloatToInt (rounds with the FPU mode): maths.h.
 
 // FUNCTION: LEGORACERS2 0x4af2b0
 float Vector::FUN_004af2b0() const
@@ -288,7 +288,7 @@ void cPS2SoundInterface::FUN_004af8d0()
 		}
 
 		if (voice->m_frequency) {
-			g_soundDriver->SetFrequency(buffer, FUN_inline_FloatToInt(voice->m_frequency * voice->m_pitch));
+			g_soundDriver->SetFrequency(buffer, FloatToInt(voice->m_frequency * voice->m_pitch));
 		}
 
 		if (voice->m_unk0x30) {
@@ -326,7 +326,7 @@ void cPS2SoundInterface::FUN_004af980()
 							}
 							else {
 								voice->m_unk0xa8 =
-									(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
+									(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 									voice->m_unk0x98 + 1.0f;
 							}
 							voice->VTable0x34();
@@ -346,7 +346,7 @@ void cPS2SoundInterface::FUN_004af980()
 						}
 						else {
 							voice->m_unk0xa8 =
-								(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
+								(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 								voice->m_unk0x90 + 1.0f;
 						}
 						voice->VTable0x38();
@@ -367,7 +367,7 @@ void cPS2SoundInterface::FUN_004af980()
 					}
 					else {
 						voice->m_unk0xa8 =
-							(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
+							(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 							voice->m_unk0x98 + 1.0f;
 					}
 					voice->m_unk0xb0 = 0;
@@ -385,7 +385,7 @@ void cPS2SoundInterface::FUN_004af980()
 					}
 					else {
 						voice->m_unk0xa8 =
-							(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
+							(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 							voice->m_unk0x90 + 1.0f;
 					}
 					voice->m_unk0xb0 = 0;

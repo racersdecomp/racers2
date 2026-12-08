@@ -172,9 +172,9 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 		return (LPCDIEFFECT) s_eff;
 	}
 	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
-	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_x * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_y * 10000.0f);
+	*s_mag = FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FloatToInt(p_x * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FloatToInt(p_y * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -316,9 +316,9 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 		return (LPCDIEFFECT) s_eff;
 	}
 	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
-	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_x * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_y * 10000.0f);
+	*s_mag = FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FloatToInt(p_x * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FloatToInt(p_y * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -367,9 +367,9 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 	}
 	{
 		float period = (1.0f / p_frequency) * 1000.0f;
-		s_per[3] = FUN_inline_FloatToInt(period * 10000.0f);
+		s_per[3] = FloatToInt(period * 10000.0f);
 	}
-	s_per[0] = FUN_inline_FloatToInt(p_magnitude * 10000.0f);
+	s_per[0] = FloatToInt(p_magnitude * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -425,13 +425,13 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 	}
 	{
 		float period = (1.0f / p_frequency) * 1000.0f;
-		s_per[3] = FUN_inline_FloatToInt(period * 10000.0f);
+		s_per[3] = FloatToInt(period * 10000.0f);
 	}
-	s_per[0] = FUN_inline_FloatToInt(p_magnitude * 10000.0f);
+	s_per[0] = FloatToInt(p_magnitude * 10000.0f);
 	float duration = p_duration * 1000000.0f;
-	((DIEFFECT_DX5*) s_eff)->dwDuration = FUN_inline_FloatToInt(duration);
-	s_env[2] = FUN_inline_FloatToInt(duration * 0.2f);
-	s_env[4] = FUN_inline_FloatToInt(duration * 0.33333334f);
+	((DIEFFECT_DX5*) s_eff)->dwDuration = FloatToInt(duration);
+	s_env[2] = FloatToInt(duration * 0.2f);
+	s_env[4] = FloatToInt(duration * 0.33333334f);
 	return (LPCDIEFFECT) s_eff;
 }
 

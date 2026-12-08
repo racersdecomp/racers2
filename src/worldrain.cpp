@@ -50,7 +50,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_b->SetPosition(&pos);
 	m_b->SetSize(&sVec2(x, x * p_aspect));
 
-	m_life = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
+	m_life = FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -456,7 +456,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FUN_inline_FloatToInt((FUN_inline_RandPtr() - 1.0f) * 8.0f) + 2;
+				s->m_target = FloatToInt((FUN_inline_RandPtr() - 1.0f) * 8.0f) + 2;
 				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -499,11 +499,11 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FUN_inline_FloatToInt(((FUN_inline_RandPtr() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
+		m_thunderTimer = FloatToInt(((FUN_inline_RandPtr() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FUN_inline_FloatToInt(FUN_inline_RandPtr() - 1.0f);
+		m_flashing = FloatToInt(FUN_inline_RandPtr() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
 			float r = FUN_inline_RandPtr();
@@ -839,7 +839,7 @@ void cWorldRainManager::InitialiseObject()
 		else if (detail >= 8) {
 			scale = (float) (detail - 8) * 0.2f + 1.0f;
 		}
-		m_desc.m_numDrops = FUN_inline_FloatToInt((float) perCamera * scale);
+		m_desc.m_numDrops = FloatToInt((float) perCamera * scale);
 
 		for (i = 0; i < m_count; i++) {
 			cWorldRain* rain = new cWorldRain(&m_desc, list->GetWorldCamera(i));

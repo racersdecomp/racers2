@@ -69,7 +69,7 @@ void cEffectFlares::Render()
 				Vector screen;
 				FUN_inline_EffectView()->VTable0x60(&node->m_unk0x10, &screen);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
-				node->m_unk0x40 = FUN_inline_FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
+				node->m_unk0x40 = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 				int depth = view->FUN_004bdf00(&node->m_unk0x10);
 				cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
@@ -183,7 +183,7 @@ void cEffectFlares::StopFlare(int p_handle)
 void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 {
 	sColorBGRA color = *(sColorBGRA*) &m_entries[p_handle].m_color;
-	color.FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(p_alpha * 255.0f)));
+	color.FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(p_alpha * 255.0f)));
 	m_entries[p_handle].m_node->m_unk0x1c = *(unsigned int*) &color;
 }
 

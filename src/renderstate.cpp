@@ -30,14 +30,6 @@ static inline float FUN_inline_Fade(cDisplay* p_display)
 	return p_display->m_unk0xc7a2c;
 }
 
-static inline int RoundToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // The address mode table at cDisplay+0x4fc, indexed by the address flag bits of a texture entry.
 #define DISPLAY_ADDRESS_MODES ((int*) ((char*) &g_display + 0x4fc))
 
@@ -416,14 +408,14 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 				break;
 			case 4:
 				{
-				alpha = RoundToInt(g_display.m_unk0x24538[3] * 255.0f);
+				alpha = FloatToInt(g_display.m_unk0x24538[3] * 255.0f);
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
 				}
 				break;
 			case 5:
 				{
-				alpha = RoundToInt(FUN_inline_Alpha(&g_display) * g_display.m_unk0xc7a2c * 255.0f);
+				alpha = FloatToInt(FUN_inline_Alpha(&g_display) * g_display.m_unk0xc7a2c * 255.0f);
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
 				}
@@ -431,7 +423,7 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 			case 6:
 				g_display.SetRenderState(
 					(D3DRENDERSTATETYPE) rs->m_state,
-					RoundToInt((1.0f - FUN_inline_Fade(&g_display)) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
+					FloatToInt((1.0f - FUN_inline_Fade(&g_display)) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
 				);
 				break;
 			}

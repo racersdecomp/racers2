@@ -124,7 +124,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 
 	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (g_pi + g_pi));
 
-	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
+	m_life = FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
 	float r = FUN_inline_Rand() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
@@ -281,7 +281,7 @@ int cWorldSnow::Update()
 		}
 	}
 
-	sSnowFlakeColor color((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
+	sSnowFlakeColor color((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	hi.m_x += 25.0f;
 	hi.m_y += 25.0f;
@@ -380,7 +380,7 @@ slots:
 			s->m_age = age + 1;
 			if (age >= 0x1e) {
 				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
-				s->m_target = FUN_inline_FloatToInt(v) + 2;
+				s->m_target = FloatToInt(v) + 2;
 				m_slots[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -517,7 +517,7 @@ void cWorldSnow::FUN_0046e650(Vector* p_out)
 void cWorldSnow::SetupParticles()
 {
 	int pass;
-	unsigned int color = FUN_inline_Grey((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
+	unsigned int color = FUN_inline_Grey((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
@@ -591,7 +591,7 @@ void cWorldSnowManager::InitialiseObject()
 		else if (detail >= 8) {
 			scale = (float) (detail - 8) * 0.2f + 1.0f;
 		}
-		m_desc.m_numFlakes = FUN_inline_FloatToInt((float) perCamera * scale);
+		m_desc.m_numFlakes = FloatToInt((float) perCamera * scale);
 
 		for (i = 0; i < m_count; i++) {
 			cWorldSnow* snow = new cWorldSnow(&m_desc, list->GetWorldCamera(i));

@@ -180,7 +180,7 @@ void cWeaponNemesis::InitialiseObject()
 	funnelCol.m_g = 0x90;
 	funnelCol.m_r = 0xff;
 	funnelCol.m_a = 0xff;
-	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	unsigned char zero = (unsigned char) FloatToInt(0.0f);
 	sTorColor clear;
 	clear.m_a = zero;
 	clear.m_b = zero;

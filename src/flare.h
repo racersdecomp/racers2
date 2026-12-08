@@ -15,7 +15,7 @@
 typedef cEffectsManager cUnk0x55449c;
 
 
-// FUN_inline_FloatToInt: maths.h.
+// FloatToInt: maths.h (PS2 FloatToInt(float), a header inline).
 
 // Parameters of a cFlare in its description (overlaying sPlacementDesc::m_rot).
 struct sFlareParams {
@@ -116,7 +116,7 @@ public:
 			int count = params->m_count;
 			m_count = count;
 			if (gpRenderer->m_unk0x4d0 < 7) {
-				m_count = FUN_inline_FloatToInt((float) (gpRenderer->m_unk0x4d0 + 3) * count * 0.1f);
+				m_count = FloatToInt((float) (gpRenderer->m_unk0x4d0 + 3) * count * 0.1f);
 			}
 
 			float step = (g_pi + g_pi) / m_count;

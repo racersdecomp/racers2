@@ -343,9 +343,9 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		float length = FMAX(FMIN(m_length, 50.0f), 10.0f);
 		float intensity = FMAX(FMIN(m_desc.m_intensity, 1.0f), 0.0f);
 		length = (intensity * length) * 0.02f;
-		m_numSpray = FUN_inline_FloatToInt(length * 32.0f) & 0xfffffffe;
-		m_numDrops = FUN_inline_FloatToInt(length * 32.0f);
-		m_numSplash = FUN_inline_FloatToInt(length * 64.0f);
+		m_numSpray = FloatToInt(length * 32.0f) & 0xfffffffe;
+		m_numDrops = FloatToInt(length * 32.0f);
+		m_numSplash = FloatToInt(length * 64.0f);
 	}
 }
 
@@ -501,7 +501,7 @@ void cWaterFall::CreateWaterSplashes()
 				rate = (1000.0f / g_unk0x579114) * 0.001f;
 				cRandom* rnd = GetRandomWrapper();
 				float random = rnd->m_float1.rand();
-				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
+				*(int*) &node->m_unk0x50 = FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
 				float rise;
 				if (i & 1) {
 					rnd = GetRandomWrapper();
@@ -540,11 +540,11 @@ void cWaterFall::CreateWaterSplashes()
 				cRandom* rnd = GetRandomWrapper();
 				cRandomFloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
-				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
+				*(int*) &node->m_unk0x4c = FloatToInt(value);
 				rate = (1000.0f / g_unk0x579114) * 0.0025f;
 				rnd = GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
-				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
+				*(int*) &node->m_unk0x50 = FloatToInt(spin);
 				rnd = GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
 				float size = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
@@ -620,7 +620,7 @@ void cWaterFall::CreateWaterDrops()
 				if (node) {
 					cRandom* rnd = GetRandomWrapper();
 					float f = rnd->m_float1.rand() * segments;
-					int segment = FUN_inline_FloatToInt(f);
+					int segment = FloatToInt(f);
 					rnd = GetRandomWrapper();
 					float r = rnd->m_float1.rand();
 					Vector pos = m_points[segment + 1].m_pos;
@@ -776,17 +776,17 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	float scaled = m_desc.m_unk0x74;
 	scaled *= 255.0f;
 	m_color2 = m_color;
-	unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(scaled));
+	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(scaled));
 	m_color2.FUN_inline_Scale(alpha);
 
-	m_numParticles = FUN_inline_FloatToInt(m_desc.m_unk0x68 * 16.0f);
+	m_numParticles = FloatToInt(m_desc.m_unk0x68 * 16.0f);
 	m_rate = m_desc.m_unk0x64 / ((float) (int) g_unk0x579140 * m_desc.m_unk0x54);
 
-	m_unk0x138 = FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
-	m_unk0x13c = m_unk0x138 + FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
-	m_unk0x140 = m_unk0x13c + FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
-	m_unk0x144 = FUN_inline_FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
-	m_unk0x148 = FUN_inline_FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_unk0x138 = FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
+	m_unk0x13c = m_unk0x138 + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
+	m_unk0x140 = m_unk0x13c + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
+	m_unk0x144 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_unk0x148 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
 	m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_velocity2 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -940,7 +940,7 @@ int cSteamPoint::UpdateObject(float p_time)
 				float age = *(float*) &node->m_unk0x50 + *(float*) &node->m_unk0x4c;
 				*(float*) &node->m_unk0x4c = age;
 				float size = age * m_desc.m_unk0x58 + m_desc.m_unk0x5c;
-				int index = FUN_inline_FloatToInt(age * 256.0f);
+				int index = FloatToInt(age * 256.0f);
 				sColorBGRA color;
 				if (index < m_unk0x138) {
 					color = m_color;
@@ -964,7 +964,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x1c = *(unsigned int*) &color;
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
-					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
+					int spin = FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
 					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}
