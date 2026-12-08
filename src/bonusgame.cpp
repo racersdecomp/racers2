@@ -425,16 +425,6 @@ found:
 	m_unk0x74++;
 }
 
-// Random float in [-10, 10): the generator's float state is stepped and its mantissa bits
-// reinterpreted.
-inline float FUN_inline_BonusRandom(cRandomFloat* p_random)
-{
-	unsigned int bits;
-	p_random->m_seed = p_random->m_mul * p_random->m_seed + p_random->m_add;
-	bits = (p_random->m_mask & p_random->m_seed) | *(unsigned int*) &p_random->m_scale;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4975b0
 void cBonusGameManager::DropAllPickups()
 {
@@ -459,10 +449,10 @@ void cBonusGameManager::DropAllPickups()
 				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				float r = FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1);
+				float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 				float rx = r - 1.0f;
 				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = (FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
 				pickup->cMobilePhysics::m_unk0xa8 = velocity;
 				pickup->m_unk0xc0 = velocity;
 				m_unk0x78--;

@@ -3,6 +3,8 @@
 
   tools/queue.sh submit <branch> [--note "..."] [--expect-drops FILE] [--after DEP[,DEP]]
                  any agent, any worktree; records commit, time, note
+                 REFUSED (here and again by land.py) if any commit in integration..branch adds a build artifact, a file
+                 under build/ or ghidra_proj*/, or a file over 1 MB, even if a later commit removes it (artifactcheck.py)
                  --after: hold the entry PENDING until DEP (tag, branch or queue id) has LANDED. Honoured only by
                  runners started from this version on; an older running runner ignores it
                  --expect-drops: FILE committed on the branch lists correct-over-percent drops (tools/expected_drops.py);
@@ -55,6 +57,9 @@ import subprocess
 import sys
 import threading
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import artifactcheck
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEARTBEAT_S = 15
@@ -334,6 +339,15 @@ def cmd_submit(a):
     if os.path.isdir(integ) and git('merge-base', '--is-ancestor', sha, target_ref(integ), cwd=integ)[0] == 0:
         print('queue: %s (%s) is already contained in the integration branch; nothing to land' % (branch, sha[:7]))
         return 0
+    try:
+        cwd, ref = (integ, target_ref(integ)) if os.path.isdir(integ) else (SHARED, 'integration')
+        bad = artifactcheck.find(cwd, ref, sha)
+    except RuntimeError as ex:
+        print('queue: REFUSED %s: cannot check its history for build artifacts (%s)' % (branch, ex))
+        return 2
+    if bad:
+        print('queue: ' + artifactcheck.message(bad, branch))
+        return 2
     es = load_all()
     for d in after:
         state, why = dep_status(d, es)

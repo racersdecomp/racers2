@@ -51,19 +51,6 @@ void cBoulderSpitter::InitialiseObject()
 	m_interval = 0;
 }
 
-// One of the three draws below: scale a maximum by the cosmetic float stream, or 0 when it is off.
-static inline float ScaledRandom(cRandom* r, float max)
-{
-	float f = max;
-	if (r->m_unk0x48 == 0) {
-		f = 0.0f;
-	}
-	else {
-		f = FUN_inline_RandomFloat(&r->m_float0) * f;
-	}
-	return f;
-}
-
 // FUNCTION: LEGORACERS2 0x46f840
 int cBoulderSpitter::UpdateObject(float p_time)
 {
@@ -80,7 +67,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				v = 0;
 			}
 			else {
-				v = FUN_inline_RandomInt(&r->m_int0);
+				v = r->m_int0.FUN_inline_Next();
 			}
 
 			if ((v & 3) == 0) {
@@ -93,22 +80,14 @@ int cBoulderSpitter::UpdateObject(float p_time)
 					f = 0.0f;
 				}
 				else {
-					f = FUN_inline_RandomFloat(&r->m_float0) * f;
+					f = r->m_float0.FUN_inline_Next01() * f;
 				}
 				m_interval = (params->m_rate * 0.5f + f) * 1000.0f;
 			}
 
-			r = GetRandomWrapper();
-			float angle = g_pi + g_pi;
-			if (r->m_unk0x48 == 0) {
-				angle = 0.0f;
-			}
-			else {
-				angle = FUN_inline_RandomFloat(&r->m_float0) * angle;
-			}
+			float angle = FUN_inline_ScaledRandFloat(g_pi + g_pi);
 
-			cRandom* r2 = GetRandomWrapper();
-			float radius = ScaledRandom(r2, params->m_radius);
+			float radius = FUN_inline_ScaledRandFloat(params->m_radius);
 
 			Vector pos = params->m_center;
 			pos.m_x = sinf(angle) * radius + pos.m_x;

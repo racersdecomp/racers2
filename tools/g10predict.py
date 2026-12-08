@@ -245,8 +245,12 @@ def read(p):
 
 
 def pad_after_includes(text, pads):
+    """after the last #include BEFORE the first annotated function (gtp1: renderstate.cpp has a second display.h
+    include at its end; padding after that one put the pads behind every function)."""
     lines = text.split('\n')
-    inc = [i for i, l in enumerate(lines) if re.match(r'\s*#\s*include', l)]
+    first = next((i for i, l in enumerate(lines) if re.match(r'//\s*(FUNCTION|STUB|TEMPLATE|LIBRARY):', l)),
+                 len(lines))
+    inc = [i for i, l in enumerate(lines[:first]) if re.match(r'\s*#\s*include', l)]
     at = (inc[-1] + 1) if inc else 0
     return '\n'.join(lines[:at] + pads + lines[at:])
 

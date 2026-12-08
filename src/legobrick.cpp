@@ -403,16 +403,6 @@ int cCarBrickManager::AttatchNextBrick(float p_a)
 	return 0;
 }
 
-// A random value in [0, 1) from the shared generator; 0 when the generator is not running.
-inline float FUN_inline_BrickRandom()
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	return r->m_float0.FUN_inline_Next01();
-}
-
 // m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
 // above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
 static inline void FUN_inline_SetBrickLoose(unsigned int& p_state)
@@ -438,10 +428,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
 	Vector v;
-	float rx = FUN_inline_BrickRandom();
+	float rx = GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
-	v.m_y = FUN_inline_BrickRandom();
-	v.m_z = FUN_inline_BrickRandom();
+	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
 	v.m_z -= 0.5f;
 	v *= 8000.0f;

@@ -202,39 +202,6 @@ void cWeaponIcespikes::DeactivateWeapon()
 	m_flags.FUN_inline_SetFlag(2);
 }
 
-// A random offset in [-p_scale, p_scale) from the first generator (0 while the generators are off). The
-// generators are the LAST argument: the original fetches them (0x4b99b0) before it reads the scale, and
-// VC6 evaluates the arguments of an inlined call right to left.
-static inline float FUN_inline_IceJitter(float p_scale, cRandom* p_random)
-{
-	if (p_random->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	float v = p_random->m_float0.rand() * p_scale;
-	return (v + v) - p_scale;
-}
-
-// The same, stepping the generator inline.
-static inline float FUN_inline_IceVelocity(float p_scale, cRandom* p_random)
-{
-	if (p_random->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	float v = p_random->m_float0.FUN_inline_Next01() * p_scale;
-	return (v + v) - p_scale;
-}
-
-// Small jitter used on the hover position: (random - 1) * 0.1 - 0.05
-static inline float FUN_inline_IceWobble()
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	float v = r->m_float0.FUN_inline_Next();
-	return (v - 1.0f) * 0.1f - 0.05f;
-}
-
 // FUNCTION: LEGORACERS2 0x486080
 int cWeaponIcespikes::UpdateObject(float p_time)
 {
@@ -257,8 +224,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				m_unk0x9d8 = g_unk0x53374c;
 			}
 
-			m_unk0x9dc.m_x = FUN_inline_IceWobble() + m_unk0x9dc.m_x;
-			m_unk0x9dc.m_z = FUN_inline_IceWobble() + m_unk0x9dc.m_z;
+			m_unk0x9dc.m_x = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
+			m_unk0x9dc.m_z = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
 			break;
 		}
 		case 3: {
@@ -445,17 +412,17 @@ void cWeaponIcespikes::ShatterSpike()
 				break;
 			}
 
-			local.m_x = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_x;
-			local.m_y = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_y;
-			local.m_z = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_z;
+			local.m_x = FUN_inline_SignedRandFloatCall(g_unk0x533754) + local.m_x;
+			local.m_y = FUN_inline_SignedRandFloatCall(g_unk0x533754) + local.m_y;
+			local.m_z = FUN_inline_SignedRandFloatCall(g_unk0x533754) + local.m_z;
 			local += m_unk0x9e8;
 			shard->FUN_inline_Vertices()[j].m_pos = local;
 		}
 
-		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
-		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, GetRandomWrapper());
-		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
-		float spin = FUN_inline_IceVelocity(g_unk0x53375c, GetRandomWrapper());
+		shard->m_unk0x70.m_x = FUN_inline_SignedRandFloat(g_unk0x533758);
+		shard->m_unk0x70.m_y = FUN_inline_SignedRandFloat(g_unk0x533758 + g_unk0x533758);
+		shard->m_unk0x70.m_z = FUN_inline_SignedRandFloat(g_unk0x533758);
+		float spin = FUN_inline_SignedRandFloat(g_unk0x53375c);
 		shard->m_unk0x7c = sinf(spin);
 		shard->m_unk0x80 = cosf(spin);
 

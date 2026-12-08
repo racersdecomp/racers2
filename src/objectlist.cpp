@@ -59,8 +59,8 @@ cObjectList* cObjectList::GetpObjList()
 
 // FUNCTION: LEGORACERS2 0x4a2e20
 cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
-	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_unk0x48(0), m_unk0x4c(0xff),
-	  m_unk0x4d(0), m_unk0x4e(0), m_unk0x50(2147483648.0f), m_unk0x54(p_unk0x54)
+	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_unk0x48(0), 
+	  m_unk0x50(2147483648.0f), m_unk0x54(p_unk0x54)
 {
 	if (p_desc) {
 		m_desc = p_desc;
@@ -185,7 +185,7 @@ void cObject::LinkToOcclusion(int p_a)
 		float tmp = m_unk0x48->m_unk0x08->m_radius;
 		float radius = tmp;
 		m_unk0x50 = radius;
-		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, radius, &m_unk0x4c);
+		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, radius, m_occlusion);
 	}
 }
 
