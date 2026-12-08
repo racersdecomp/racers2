@@ -9,6 +9,7 @@
 #include "eventnames.h"
 #include "maths.h"
 #include "memmanager.h"
+#include "objflags.h"
 #include "unk679e34.h"
 
 #include <math.h>
@@ -59,40 +60,6 @@ sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, Stri
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName(g_unk0x553888), 0);
-
-inline void FUN_inline_SetBit8(unsigned int* p_flags)
-{
-	if ((*p_flags & 8) != 8) {
-		*p_flags |= 8;
-		if (!(*p_flags & 8)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
-
-inline void FUN_inline_ClearBit8(unsigned int* p_flags)
-{
-	if (*p_flags & 8) {
-		*p_flags &= ~8;
-		if (!(*p_flags & 8)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
-
-inline void FUN_inline_SetBit2(unsigned int* p_flags)
-{
-	if ((*p_flags & 2) != 2) {
-		*p_flags |= 2;
-	}
-}
-
-inline void FUN_inline_ClearBit2(unsigned int* p_flags)
-{
-	if (*p_flags & 2) {
-		*p_flags &= ~2;
-	}
-}
 
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
@@ -270,31 +237,31 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 	switch (p_mode) {
 	case 0:
 	case 2:
-		FUN_inline_SetBit8(&m_flags);
-		FUN_inline_SetBit2(&m_flags);
+		FUN_inline_SetFlagNotify(&m_flags, 8);
+		FUN_inline_SetFlag(&m_flags, 2);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		FUN_inline_SetBit8(&m_unk0x184->m_flags);
+		FUN_inline_SetFlagNotify(&m_unk0x184->m_flags, 8);
 		break;
 	case 1:
-		FUN_inline_ClearBit8(&m_flags);
-		FUN_inline_ClearBit2(&m_flags);
+		FUN_inline_ClearFlagNotify(&m_flags, 8);
+		FUN_inline_ClearFlag(&m_flags, 2);
 		FUN_004b9850(GetCollisionObject());
-		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
+		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
 		break;
 	case 3:
 		m_unk0x194 = *p_a;
 		m_unk0x1a0 = *p_b;
 		m_unk0x1a0 -= m_unk0x194;
-		FUN_inline_SetBit8(&m_flags);
-		FUN_inline_SetBit2(&m_flags);
+		FUN_inline_SetFlagNotify(&m_flags, 8);
+		FUN_inline_SetFlag(&m_flags, 2);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
+		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
 		break;
 	case 4:
-		FUN_inline_SetBit8(&m_flags);
-		FUN_inline_ClearBit2(&m_flags);
+		FUN_inline_SetFlagNotify(&m_flags, 8);
+		FUN_inline_ClearFlag(&m_flags, 2);
 		FUN_004b9850(GetCollisionObject());
-		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
+		FUN_inline_ClearFlagNotify(&m_unk0x184->m_flags, 8);
 		m_unk0x190 = 2.0f;
 		break;
 	}

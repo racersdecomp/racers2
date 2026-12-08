@@ -19,11 +19,10 @@
 // atexit destructors of the static sound descriptions in InitialiseObject. 0x483510 and 0x483520 are
 // the compiler's this-adjusting thunks for slots 11 and 12 of the cMobilePhysics vtable.
 
-// Raw access to fields of other objects (offsets from the decompilation).
-template <class T>
-static inline T& BhField(void* p_obj, int p_off)
+// The mobile body of a racer (cLegoRacer::m_unk0x1e8 is typed cObject*).
+static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
 {
-	return *(T*) ((char*) p_obj + p_off);
+	return (cGeneralMobile*) p_racer->m_unk0x1e8;
 }
 
 // A packed colour given by one constant.
@@ -142,8 +141,8 @@ void cWeaponBloodhound::InitialiseObject()
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
 		m_unk0x48->SetShadowable(1, 0, 0);
-		char* model = (char*) m_unk0x48->m_unk0x08;
-		((cBhShadow*) BhField<void*>(model, 0x28))->SetDimensions(BhField<void*>(model, 0x14), 1.3f, 1.3f);
+		cModel* model = m_unk0x48->m_unk0x08;
+		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
 	}
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -205,7 +204,7 @@ void cWeaponBloodhound::ShutDownObject()
 void cWeaponBloodhound::ActivateWeapon(int p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	BhField<int>(this, 0xf4) = BhField<int>(m_unk0x190, 0x60);
+	m_unk0x9c = m_unk0x190->m_unk0x60;
 	m_unk0x4cc = 0;
 	m_unk0x188 = 1;
 	CheckForTargettingChange(1);
@@ -224,7 +223,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1ec = 0;
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
-	cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
+	cGeneralMobile* kart = (cGeneralMobile*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
 	m_unk0xc0 = kart->m_unk0xc0;
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
@@ -286,8 +285,8 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 	}
 	switch (m_unk0x188) {
 	case 1: {
-		Vector pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
-		Quaternion rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
+		Vector pos = *FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetPos();
+		Quaternion rot = *FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -295,7 +294,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d8 = g_unk0x533570;
-		sBhAIEntity* entity = BhField<cBhAIManager*>(g_unk0x554474, 0x68)->GetAIObject(BhField<cObject*>(m_unk0x190, 0x1e8));
+		sBhAIEntity* entity = ((cBhAIManager*) g_unk0x554474->m_unk0x68)->GetAIObject((cObject*) FUN_inline_Mobile((cLegoRacer*) m_unk0x190));
 		m_unk0x4c4 = entity->m_unk0x68;
 		m_unk0x4c8 = entity->m_unk0x6c;
 		m_unk0x188 = 2;
@@ -316,7 +315,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
 		}
-		SetRot(BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot());
+		SetRot(FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {
@@ -382,9 +381,9 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	}
 	int index;
 	if (m_unk0x4cc != 0) {
-		index = BhField<int>(BhField<void*>(m_unk0x4cc, 0x120), 0x3c);
+		index = m_unk0x4cc->m_unk0x120->m_unk0x3c;
 	} else {
-		index = BhField<int>(BhField<void*>(m_unk0x190, 0x120), 0x3c);
+		index = ((cLegoRacer*) m_unk0x190)->m_unk0x120->m_unk0x3c;
 	}
 	sGameState* state = gpRaceData;
 	int remaining = state->m_count;
@@ -399,8 +398,8 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		steps--;
 		for (int i = 0; i < state->m_count; i++) {
 			cBhRacer* racer = (cBhRacer*) state->m_players[i];
-			if (BhField<int>(BhField<void*>(racer, 0x120), 0x3c) == index) {
-				if (racer != (cBhRacer*) m_unk0x190 && BhField<int>(racer, 0xdc) == 1) {
+			if (racer->m_unk0x120->m_unk0x3c == index) {
+				if (racer != (cBhRacer*) m_unk0x190 && racer->m_unk0xdc == 1) {
 					if (FUN_inline_BhStealthed(racer) == 0) {
 						m_unk0x4cc = racer;
 						return;
@@ -418,17 +417,17 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 int cWeaponBloodhound::VTable0x24()
 {
 	if (m_unk0x188 < 3) {
-		BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float drag = g_unk0x579118;
-	BhField<float>(this, 0x160) = drag * BhField<float>(this, 0x10c);
-	BhField<float>(this, 0x164) = drag * BhField<float>(this, 0x110);
-	BhField<float>(this, 0x168) = drag * BhField<float>(this, 0x114);
+	m_unk0x108.m_x = drag * m_unk0xb4.m_x;
+	m_unk0x108.m_y = drag * m_unk0xb4.m_y;
+	m_unk0x108.m_z = drag * m_unk0xb4.m_z;
 	drag = g_unk0x579118;
-	BhField<float>(this, 0x154) = drag * BhField<float>(this, 0x100);
-	BhField<float>(this, 0x158) = drag * BhField<float>(this, 0x104);
-	BhField<float>(this, 0x15c) = drag * BhField<float>(this, 0x108);
+	m_unk0xfc.m_x = drag * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = drag * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = drag * m_unk0xa8.m_z;
 	return 0;
 }
 
@@ -439,16 +438,16 @@ int cWeaponBloodhound::VTable0x20()
 		switch (m_unk0x188) {
 		case 2:
 			float step = m_unk0x1d8;
-			cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
+			cGeneralMobile* kart = (cGeneralMobile*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
 			Vector* pos = &m_unk0xc0;
 			*pos = kart->m_unk0xc0;
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;
-			BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<Vector>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<Vector>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<Vector>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_unk0xb4 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_unk0xcc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}
@@ -552,19 +551,19 @@ static inline void BhAddTwice(Vector& p_v, const Vector& p_d)
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
-	cBhAIManager* ai = BhField<cBhAIManager*>(g_unk0x554474, 0x68);
+	cBhAIManager* ai = (cBhAIManager*) g_unk0x554474->m_unk0x68;
 	cObject* target = 0;
 	if (m_unk0x4cc != 0) {
-		if (BhField<unsigned char>(m_unk0x4cc, 0xd8) & 0x80) {
+		if (m_unk0x4cc->m_unk0xd8 & 0x80) {
 			m_unk0x4cc = 0;
 		}
 		else {
-			target = BhField<cObject*>(m_unk0x4cc, 0x1e8);
+			target = m_unk0x4cc->m_unk0x1e8;
 		}
 	}
 
 	Vector dir;
-	dir.FUN_inline_Set(BhField<float>(this, 0x8c), BhField<float>(this, 0x98), BhField<float>(this, 0xa4));
+	dir.FUN_inline_Set(m_matrix.FUN_inline_Get(2), m_matrix.FUN_inline_Get(5), m_matrix.FUN_inline_Get(8));
 	Vector pos = *GetPos();
 	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
 	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
@@ -597,7 +596,7 @@ int cWeaponBloodhound::AttackTarget()
 	if (m_unk0x4cc == 0) {
 		return 1;
 	}
-	Vector aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
+	Vector aim = *((cGeneralMobile*) m_unk0x4cc->m_unk0x1e8)->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FlyTowardsPoint(&aim, 1);
 	Vector toAim = aim;
@@ -689,7 +688,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 // FUNCTION: LEGORACERS2 0x4834c0
 int cWeaponBloodhound::VTable0x64(int* p_out)
 {
-	if (BhField<int>(m_unk0x190, 0xdc) != 1) {
+	if (m_unk0x190->m_unk0xdc != 1) {
 		return 0;
 	}
 	if (!(m_unk0x184 > 2)) {

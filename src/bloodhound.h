@@ -56,7 +56,7 @@ struct sBhPlayerInfo {
 	unsigned int m_flags; // 0x04
 };
 // The racer object (the weapon's owner and its targets).
-class cBhRacer : public cObject {
+class cBhRacer : public cLegoRacer {
 public:
 	sBhPlayerInfo* GetEdgeControlData(int p_a) { return (sBhPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a); }
 };
@@ -92,12 +92,6 @@ class cBhEffects {
 public:
 	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
 };
-// The shadow object at model + 0x28.
-class cBhShadow {
-public:
-	void SetDimensions(void* p_bounds, float p_a, float p_b) { ((sShadowInfo*) this)->SetDimensions((sModelBounds*) p_bounds, p_a, p_b); }
-};
-
 // The bloodhound weapon, 0x4f0 bytes. State (m_unk0x184, the pickup base's state) 4 = fired; its
 // sub-state m_unk0x188: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
 // 5 = explode.
@@ -146,7 +140,7 @@ public:
 	int m_unk0x4b8[3];               // 0x4b8 textures
 	sBhTrack* m_unk0x4c4;            // 0x4c4
 	int m_unk0x4c8;                  // 0x4c8
-	cObject* m_unk0x4cc;             // 0x4cc target racer
+	cLegoRacer* m_unk0x4cc;          // 0x4cc target racer
 	Vector m_unk0x4d0;                // 0x4d0 aim point
 	float m_unk0x4dc;                // 0x4dc speed
 	int m_unk0x4e0;                  // 0x4e0

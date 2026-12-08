@@ -103,6 +103,38 @@ public:
 	float ApproxCollisionPredict(Vector* p_target, float p_radius); // lateral distance / width
 	int FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
+	// The AI subsystem's vector helpers, shared by the AI units (they were file-local twins in
+	// aicontroller.cpp / mechai.cpp / bonusai.cpp / carai.cpp). The PS2 build inlines them at every
+	// site, so its link map names none of them; they are statics of the AI base class because they
+	// do not use `this` and every AI class can reach them. The Dot order is the AI code's own
+	// (z first), not Vector::Dot's.
+	static float FUN_inline_Dot(const Vector& p_a, const Vector& p_b)
+	{
+		return ((p_a.m_z * p_b.m_z) + (p_a.m_x * p_b.m_x)) + (p_a.m_y * p_b.m_y);
+	}
+	static float FUN_inline_LenXZ(const Vector& p_v)
+	{
+		return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
+	}
+	// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
+	// original keeps a 0.0 on the x87 for the z and x components (x87a).
+	static void FUN_inline_Perp(Vector& p_out, Vector p_dir)
+	{
+		Vector up;
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		p_out.m_z = -(up.m_y * p_dir.m_x) + up.m_x * p_dir.m_y;
+		p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
+		p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
+	}
+	// An element of a rotation matrix, returned as a float (the original copies the columns
+	// through the FPU).
+	static float FUN_inline_MGet(Matrix* p_m, int p_r, int p_c)
+	{
+		return p_m->m_m[p_r][p_c];
+	}
+
 	cGeneralMobile* m_car;       // 0x58 the controlled car
 	sAIInput m_input;            // 0x5c the output: steering and buttons
 	cAISupervisor* m_supervisor; // 0x60

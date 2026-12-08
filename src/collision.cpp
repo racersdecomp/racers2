@@ -127,13 +127,6 @@ int ciCollisionSystem::RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0
 	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }
 
-// p_v += p_dir * p_scale
-inline void FUN_inline_AddScaled(Vector* p_v, const Vector* p_dir, float p_scale)
-{
-	p_v->m_x += p_scale * p_dir->m_x;
-	p_v->m_y += p_scale * p_dir->m_y;
-	p_v->m_z += p_scale * p_dir->m_z;
-}
 
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
@@ -157,12 +150,12 @@ float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float
 		if (!FUN_004047a0(p_object)) {
 			do {
 				distance += step;
-				FUN_inline_AddScaled(pos, p_dir, -step);
+				pos->AddScaled(*p_dir, -step);
 			} while (!FUN_004047a0(p_object));
 		}
 
 		distance -= step;
-		FUN_inline_AddScaled(pos, p_dir, -step);
+		pos->AddScaled(*p_dir, -step);
 		step *= 0.5f;
 	}
 

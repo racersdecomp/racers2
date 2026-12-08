@@ -6,13 +6,6 @@
 #include <math.h>
 
 
-// p_out += p_v * p_s (the original reads p_v through a pointer register)
-static inline void FUN_inline_SphereAddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x += p_s * p_v.m_x;
-	p_out.m_y += p_s * p_v.m_y;
-	p_out.m_z += p_s * p_v.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x509600
 int scSphere::Intersect(const scSphere* p_other)
@@ -43,7 +36,7 @@ int scSphere::Intersect(const scSphere* p_other)
 	contact->m_unk0x18 = contact->m_unk0x0c;
 	contact->m_unk0x24 = sum - len;
 	contact->m_unk0x00 = m_centre;
-	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
+	contact->m_unk0x00.AddScaled(contact->m_unk0x18, -m_radius);
 
 	scCollisionManager* manager = pCollisionManager;
 	if (manager->m_count < 0xff) {

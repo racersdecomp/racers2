@@ -101,14 +101,6 @@ void cSplineSkeleton::FUN_004d65a0()
 // The moved object's body (the sub-object at 0x58), read through m_target at each use.
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
-// The identity rotation (inline constructor); the caller then aims it with CreateLineOfSightOri.
-// p_out = p_in * p_s (the scale stays on the FPU stack).
-inline void FUN_inline_SkelScale(Vector& p_out, const Vector& p_in, float p_s)
-{
-	p_out.m_x = p_s * p_in.m_x;
-	p_out.m_y = p_s * p_in.m_y;
-	p_out.m_z = p_s * p_in.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x4d65d0
 int cSplineSkeleton::UpdateObject(float p_time)
@@ -178,7 +170,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		delta *= 1.0f / p_time;
 		velocity = delta;
 		AT(Vector, m_target, 0x124) = Vector(0.0f, 0.0f, 0.0f);
-		FUN_inline_SkelScale(AT(Vector, m_target, 0x10c), AT(Vector, m_target, 0x118), AT(float, m_target, 0x178));
+		AT(Vector, m_target, 0x10c).FUN_inline_SetScaled(AT(Vector, m_target, 0x118), AT(float, m_target, 0x178));
 		AT(Vector, m_target, 0x100) = Vector(0.0f, 0.0f, 0.0f);
 	}
 

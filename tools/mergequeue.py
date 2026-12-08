@@ -1,7 +1,10 @@
 #!/usr/bin/env python
 """Merge queue: agents submit finished branches, the coordinator (or a background loop) lands them.
 
-  tools/queue.sh submit <branch> [--note "..."] [--expect-drops FILE]   any agent, any worktree; records commit, time, note
+  tools/queue.sh submit <branch> [--note "..."] [--expect-drops FILE] [--after DEP[,DEP]]
+                 any agent, any worktree; records commit, time, note
+                 --after: hold the entry PENDING until DEP (tag, branch or queue id) has LANDED. Honoured only by
+                 runners started from this version on; an older running runner ignores it
                  --expect-drops: FILE committed on the branch lists correct-over-percent drops (tools/expected_drops.py);
                  check e reports those as INFO, fails on unlisted ones; accepted drops go to tools/repair_ledger.tsv
   tools/queue.sh status [--all|--failed]           pending / running / recent results (default: open + last 15)
@@ -136,6 +139,51 @@ def find(key):
     return m[-1] if m else None
 
 
+# ---------------------------------------------------------------------------------------- dependencies
+
+def branch_of(dep):
+    """'mdh3' or 'w/mdh3' -> 'w/mdh3'"""
+    return dep if '/' in dep else 'w/' + dep
+
+
+def dep_status(dep, es=None):
+    """State of one dependency -> (state, why). dep: tag / branch, or a queue id ('816844', 'q816844', full id).
+    state: LANDED | FAILED | CANCELLED | OPEN (queued, not landed) | NONE (never submitted) | UNKNOWN (no such id).
+    The newest submission of the branch decides (a resubmit replaces an older FAILED / CANCELLED / SUPERSEDED one)."""
+    es = load_all() if es is None else es
+    m = re.fullmatch(r'q?(\d{6,})', dep)
+    if m:
+        hit = [e for e in es if e['id'] == m.group(1) or e['id'].endswith(m.group(1))]
+        if not hit:
+            return 'UNKNOWN', 'no queue entry with id %s' % m.group(1)
+        first = max(hit, key=lambda e: int(e['id']))
+        branch = first['branch']
+        mine = [e for e in es if e['branch'] == branch and int(e['id']) >= int(first['id'])]
+    else:
+        branch = branch_of(dep)
+        mine = [e for e in es if e['branch'] == branch]
+    if mine:
+        e = max(mine, key=lambda x: int(x['id']))
+        why = '%s %s @ %s (queue %s)' % (e['status'], branch, e['commit'][:7], e['id'][-6:])
+        return {'LANDED': 'LANDED', 'FAILED': 'FAILED', 'CANCELLED': 'CANCELLED'}.get(e['status'], 'OPEN'), why
+    try:   # entry files gone: the ledger is the record
+        if re.search(r'LANDED %s @ ' % re.escape(branch), open(LEDGER, errors='replace').read()):
+            return 'LANDED', 'LANDED %s (ledger)' % branch
+    except OSError:
+        pass
+    return 'NONE', '%s not submitted yet' % branch
+
+
+def waiting_on(e, es):
+    """the --after dependencies of an entry that have not LANDED, as 'dep: why' strings"""
+    out = []
+    for d in e.get('after') or []:
+        state, why = dep_status(d, es)
+        if state != 'LANDED':
+            out.append('%s: %s' % (d, why))
+    return out
+
+
 # --------------------------------------------------------------------------------------------- submit
 
 def cmd_submit(a):
@@ -148,6 +196,11 @@ def cmd_submit(a):
     if '--expect-drops' in a:
         i = a.index('--expect-drops')
         xd = a[i + 1]
+        a = a[:i] + a[i + 2:]
+    after = []
+    while '--after' in a:
+        i = a.index('--after')
+        after += [x for x in a[i + 1].split(',') if x]
         a = a[:i] + a[i + 2:]
     if len(a) != 1:
         print(__doc__)
@@ -192,6 +245,14 @@ def cmd_submit(a):
         print('queue: %s (%s) is already contained in the integration branch; nothing to land' % (branch, sha[:7]))
         return 0
     es = load_all()
+    for d in after:
+        state, why = dep_status(d, es)
+        if state == 'UNKNOWN' or (state == 'NONE' and git('rev-parse', '--verify', '-q', 'refs/heads/' + branch_of(d))[0]):
+            print('queue: --after %s: no such branch or queue entry (%s)' % (d, why))
+            return 2
+        if branch_of(d) == branch:
+            print('queue: --after %s: an entry cannot wait for its own branch' % d)
+            return 2
     for e in es:
         if e['branch'] == branch and e['commit'] == sha and e['status'] in ('PENDING', 'RUNNING', 'LANDED'):
             print('queue: already queued: %s @ %s (%s, id %s)' % (branch, sha[:7], e['status'], e['id'][-6:]))
@@ -205,6 +266,8 @@ def cmd_submit(a):
          'status': 'PENDING', 'reason': '', 'from': os.path.basename(ROOT)}
     if xd:
         e['expect_drops'] = xd
+    if after:
+        e['after'] = after
     save(e)
     pos = len([x for x in es if x['status'] == 'PENDING' and x['branch'] != branch]) + 1
     print('queue: submitted %s @ %s (id %s, position %d). Check: tools/queue.sh status' % (branch, sha[:7], e['id'][-6:], pos))
@@ -230,6 +293,10 @@ def cmd_status(a):
         pass
     print('open: %d pending, %d running; failed: %d' % tuple(len([e for e in es if e['status'] == s]) for s in ('PENDING', 'RUNNING', 'FAILED')))
     for e in show:
+        if e['status'] == 'PENDING' and e.get('after'):
+            w = waiting_on(e, es)
+            if w:
+                print('  (next entry is held --after %s)' % '; '.join(w)[:200])
         print('  %-10s %s %-26s %s %s%s%s' % (e['status'], e['id'][-6:], e['branch'], e['commit'][:7], e['time'][5:16],
                                               ('  | ' + e['reason'][:150]) if e.get('reason') else '',
                                               ('  [%s]' % e['note'][:60]) if e.get('note') else ''))
@@ -542,7 +609,8 @@ def cmd_run(a):
             cfg = config()
             ev = int(cfg.get('ship_every', every) or 0)
             ns = noship or bool(cfg.get('no_ship'))
-            pend = [e for e in load_all() if e['status'] == 'PENDING']
+            es = load_all()
+            pend = [e for e in es if e['status'] == 'PENDING' and not waiting_on(e, es)]   # --after entries are held
             write_state(pid=os.getpid(), last_loop=now(), doing='%d pending' % len(pend) if pend else 'queue empty, polling every %ds' % loop)
             if not pend:
                 if since_ship and not ns:

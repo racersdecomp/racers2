@@ -11,6 +11,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "speedconv.h"
 #include "checkpoint.h"
 #include "generalmobile.h"
+#include "objflags.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -82,17 +83,11 @@ int cCheckPoint::VTable0x50()
 	return sizeof(*this);
 }
 
-// Flags word update through its address (a may-alias store: the loads after it stay below it).
-static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
-{
-	*p_flags = *p_flags & p_clear | p_set;
-}
-
 // FUNCTION: LEGORACERS2 0x4bbb10
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	FUN_inline_Flags(&m_flags, 0xffe0bfff, 0xa000);
+	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
 	m_model = model;
 	m_activeModel = model;
@@ -133,14 +128,6 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 	return r;
 }
 
-// Squared distance of two points. The original calls the subtraction (0x43d230) and the dot product (0x431ef0)
-// here, at the first use, and expands them later in the function (nested inline share).
-static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
-{
-	Vector d = p_a;
-	d -= p_b;
-	return d.GetLengthSquared();
-}
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
@@ -148,7 +135,7 @@ static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
 int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
-	float distSq = FUN_inline_GateDistSq(*FUN_inline_GetPos(*racer->cObject::m_unk0x54), m_gate.m_centre);
+	float distSq = FUN_inline_GetPos(*racer->cObject::m_unk0x54)->FUN_inline_DistanceSquared(m_gate.m_centre);
 	*p_distSq = distSq;
 
 	if (distSq > m_radius * m_radius) {
