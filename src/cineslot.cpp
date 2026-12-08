@@ -35,9 +35,8 @@ extern const Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
 extern const Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
 
-// The game's cinematic interface (cinematicmanager.cpp creates it).
-// GLOBAL: LEGORACERS2 0x56fb34
-cCinematicGameInterfaceLR2* g_unk0x56fb34;
+// The game's cinematic interface (created in cCinematicDirector::InitialiseObject, cinematicmanager.cpp;
+// PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88

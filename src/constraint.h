@@ -117,6 +117,9 @@ public:
 	void ApplyForce(int p_reverse);     // apply m_unk0x5c as an impulse
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
+	static const float m_MaxContactDepth;       // 0x5368d8
+	static const float m_MaxContactNormalSpeed; // 0x5368dc
+
 	cMaterialPoint m_ends[2]; // 0x04
 	Vector m_unk0x5c;    // 0x5c impulse
 };

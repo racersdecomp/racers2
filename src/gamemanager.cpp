@@ -23,7 +23,7 @@ void cGameManager::InitialiseGameData()
 	m_unk0x130.SetPlayerName(name.FUN_0040af10("2UP"), 1);
 
 	for (int i = 0; i < 25; i++) {
-		m_unk0x15c[i] = g_unk0x53ee68[i];
+		m_unk0x15c[i] = DefaultNumberOfLapsPerTrack[i];
 	}
 
 	m_unk0x1c0 = 1;

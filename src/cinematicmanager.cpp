@@ -28,6 +28,10 @@ sObjectDescHeader g_unk0x56f950 = sObjectDescHeader(10, String24("NoName"), Stri
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* g_unk0x56f988;
 
+// The game's cinematic interface (PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
+// GLOBAL: LEGORACERS2 0x56fb34
+cCinematicGameInterfaceLR2* g_unk0x56fb34;
+
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
 	: cObject(9, (sObjectDesc*) &g_unk0x56f950, 0)

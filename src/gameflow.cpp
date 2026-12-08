@@ -133,9 +133,13 @@ int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
 // GLOBAL: LEGORACERS2 0x53ee5c
 int g_unk0x53ee5c[2] = {15, 37};
 
-// 26 entries: gamemanager.h reads the table from its second entry (0x53ee68).
+// PS2: NumUnlockableCars (4 B, Secondaries.cpp) at 0x53ee64, then DefaultNumberOfLapsPerTrack (100 B, Secondaries.cpp)
+// at 0x53ee68 (ps2db objs; the 100 bytes match the PS2 object uniquely).
 // GLOBAL: LEGORACERS2 0x53ee64
-int g_unk0x53ee64[26] = { 2, 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
+int NumUnlockableCars = 2;
+
+// GLOBAL: LEGORACERS2 0x53ee68
+int DefaultNumberOfLapsPerTrack[25] = { 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
 
 // GLOBAL: LEGORACERS2 0x53eecc
 const char* g_unk0x53eecc = "Saved Games";
@@ -1037,7 +1041,7 @@ void cSecondaryManager::SetRaceData()
 			((sGfRace*) gpRaceData)->m_unk0x14 = 1;
 			break;
 		case 6:
-			((sGfRace*) gpRaceData)->m_unk0x14 = g_unk0x53ee64[((sGfRace*) gpRaceData)->m_unk0x0c * 5 + ((sGfRace*) gpRaceData)->m_unk0x10];
+			((sGfRace*) gpRaceData)->m_unk0x14 = DefaultNumberOfLapsPerTrack[((sGfRace*) gpRaceData)->m_unk0x0c * 5 + ((sGfRace*) gpRaceData)->m_unk0x10 - 1];
 			break;
 		case 0:
 		case 1:
