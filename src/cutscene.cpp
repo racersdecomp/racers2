@@ -56,6 +56,22 @@ cEventList* g_cutTable[64];
 // GLOBAL: LEGORACERS2 0x572f80
 int g_unk0x572f80;
 
+// PS2 cEventList statics of Scripted Event List.cpp (moved from eventlist.cpp, gtu1).
+// GLOBAL: LEGORACERS2 0x572f28
+char g_unk0x572f28[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
+
+// GLOBAL: LEGORACERS2 0x572f84
+char* g_unk0x572f84;
+
+// GLOBAL: LEGORACERS2 0x572f88
+char* g_unk0x572f88;
+
+// GLOBAL: LEGORACERS2 0x572f8c
+char* g_unk0x572f8c;
+
+// GLOBAL: LEGORACERS2 0x572f90
+float g_unk0x572f90;
+
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
 

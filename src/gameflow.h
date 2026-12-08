@@ -166,8 +166,6 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
 // character entry is a speaker's name and voice set followed by the next speaker's ids.
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
-extern int g_unk0x53eed4[8];
-extern int g_unk0x53eef4[8];
 extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
 extern int g_unk0x53ee64[26];
