@@ -95,8 +95,8 @@ void cRaceManager::InitialiseObject()
 	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->InitialiseObject();
-	unsigned int& flags = m_unk0x6c->m_flags;
-	flags |= 0x400000;
+	sObjectFlags& flags = m_unk0x6c->m_flags;
+	flags.m_bit22 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0

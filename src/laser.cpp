@@ -63,7 +63,7 @@ cLaserEffect::~cLaserEffect()
 // FUNCTION: LEGORACERS2 0x4782a0
 void cLaserEffect::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_bolts = new cQuadRing[m_count];
 
 		Vector delta = m_end;

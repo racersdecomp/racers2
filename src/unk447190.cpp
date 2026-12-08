@@ -56,7 +56,7 @@ int cLegoNormalRacer::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x447300
 void cLegoNormalRacer::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(&desc);
 		char name[24];
@@ -71,13 +71,13 @@ void cLegoNormalRacer::InitialiseObject()
 		m_unk0x1e8 = car;
 	}
 	m_unk0x1f4->InitialiseObject();
-	unsigned int& flags1 = m_unk0x1f4->m_flags;
-	flags1 = flags1 | 0x400000;
+	sObjectFlags& flags1 = m_unk0x1f4->m_flags;
+	flags1.FUN_inline_Or(0x400000);
 	m_unk0x1f8->InitialiseObject();
-	unsigned int& flags2 = m_unk0x1f8->m_flags;
-	flags2 = flags2 | 0x400000;
-	unsigned int& flags3 = m_unk0x1f8->m_flags;
-	flags3 = (flags3 & 0xffe07fff) | 0x6000;
+	sObjectFlags& flags2 = m_unk0x1f8->m_flags;
+	flags2.FUN_inline_Or(0x400000);
+	sObjectFlags& flags3 = m_unk0x1f8->m_flags;
+	flags3.FUN_inline_SetMask(0xffe07fff, 0x6000);
 	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
 	m_unk0x1e8 = m_unk0x1f8;
 	m_unk0x1fc = 0;

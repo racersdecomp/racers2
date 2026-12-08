@@ -63,10 +63,10 @@ int cLegoMechRacer::GetObjectSize()
 void cLegoMechRacer::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
-		m_unk0x1f4->m_flags |= 0x400000;
+		m_unk0x1f4->m_flags.m_bit22 = 1;
 		m_unk0x1f4->m_unk0x39c = this;
 		SetupFootsteps();
 	}
@@ -80,8 +80,8 @@ void cLegoMechRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 
-	unsigned int& flags = m_unk0x1f4->m_flags;
-	flags = flags & 0xffe0dfff | 0xc000;
+	sObjectFlags& flags = m_unk0x1f4->m_flags;
+	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	FUN_004b9850(m_unk0x1f4->cMobilePhysics::m_unk0x08);
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;

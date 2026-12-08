@@ -46,10 +46,10 @@ cLegoBergRacer::cLegoBergRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 void cLegoBergRacer::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		m_body = new cBergBody((sSkeletonDesc*) &BergInitSkel);
-		m_body->m_flags |= 0x400000;
+		m_body->m_flags.m_bit22 = 1;
 		m_body->m_ai = this;
 		SetupFootsteps();
 	}
@@ -63,8 +63,8 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
-	unsigned int* flags = &m_body->m_flags;
-	*flags = (*flags & 0xffe0dfff) | 0xc000;
+	sObjectFlags* flags = &m_body->m_flags;
+	flags->FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	FUN_004b9850(m_body->GetCollisionObject());
 	{
 		String24 name(g_unk0x542298);
