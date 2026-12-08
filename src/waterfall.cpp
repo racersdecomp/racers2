@@ -567,24 +567,25 @@ void cWaterFall::UpdateWaterSplashes()
 			node->m_unk0x4c += *(int*) &node->m_unk0x50;
 			int age = node->m_unk0x4c;
 			color = m_color;
-			if (age < 0x28000) {
-				if (age < 0x8000) {
-					color.FUN_inline_Scale((age * 0x1fe) >> 16);
-				}
-				else if (age >= 0x18000) {
-					color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
-				}
-
-				node->m_unk0x1c = *(unsigned int*) &color;
-				float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
-				node->m_unk0x38 = size;
-				node->m_unk0x3c = size;
-				node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
+			if (age < 0x8000) {
+				color.FUN_inline_Scale((age * 0x1fe) >> 16);
+			}
+			else if (age < 0x18000) {
+			}
+			else if (age < 0x28000) {
+				color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
 			}
 			else {
 				g_unk0x67a318.FreeParticle(node);
 				*slot = 0;
+				continue;
 			}
+
+			node->m_unk0x1c = *(unsigned int*) &color;
+			float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
+			node->m_unk0x38 = size;
+			node->m_unk0x3c = size;
+			node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 		}
 	}
 
@@ -635,7 +636,8 @@ void cWaterFall::CreateWaterDrops()
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
 					rnd = GetRandomWrapper();
-					r = rnd->m_float1.FUN_inline_Next01();
+					cRandomFloat* rf = &rnd->m_float1;
+					r = rf->FUN_inline_Next01();
 					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
