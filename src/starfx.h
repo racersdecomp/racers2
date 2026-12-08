@@ -30,15 +30,6 @@ inline sUnk0x67a318Pair FUN_inline_Pair(float p_u, float p_v)
 	return p;
 }
 
-inline sStarTex FUN_inline_MakeTex(int p_handle, sUnk0x67a318Pair p_a, sUnk0x67a318Pair p_b)
-{
-	sStarTex t;
-	t.m_unk0x00 = p_handle;
-	t.m_unk0x04[0] = p_a;
-	t.m_unk0x04[1] = p_b;
-	return t;
-}
-
 // FloatToInt (hand-written fistp): maths.h.
 
 // Colour dword (b, g, r, a in memory order).

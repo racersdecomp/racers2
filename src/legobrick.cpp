@@ -489,18 +489,11 @@ cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
 
 // 0x43f910 cLegoCarBrick::VTable0x50 is in-class (header).
 
-// Layer bits of the flags word, updated through its address (as cCheckPoint does): the stored value is
-// then not carried into the test that follows, so it is a one-use temporary of the scratch rotation.
-static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
-{
-	*p_flags = *p_flags & p_clear | p_set;
-}
-
 // FUNCTION: LEGORACERS2 0x43f920
 void cLegoCarBrick::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
+	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe03fff, 0x2000);
 	if ((m_flags & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
 			g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);

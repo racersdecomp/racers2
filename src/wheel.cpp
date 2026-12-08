@@ -2,6 +2,7 @@
 #include "wheel.h"
 
 #include "maths.h"
+#include "objflags.h"
 
 #include <math.h>
 
@@ -31,17 +32,11 @@ int cWheel::VTable0x50()
 	return sizeof(cWheel);
 }
 
-// Layer bits of the flags word, updated through its address (as cLegoCarBrick does).
-static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
-{
-	*p_flags = *p_flags & p_clear | p_set;
-}
-
 // FUNCTION: LEGORACERS2 0x4cc940
 void cWheel::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
+	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe03fff, 0x2000);
 	m_unk0x240 = Vector(0, 0, 0);
 	m_unk0x23c = 0;
 	m_unk0x258 = 0;
