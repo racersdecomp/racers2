@@ -812,12 +812,12 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	gpRenderer->VTable0x48((sVertexBufferInfo*) *p_out);
 }
 
-// The original unit ends with this cDisplay member (0x4bec30, before lightdata at 0x4becd0).
+// The original unit ends with this cRenderer member (0x4bec30, before lightdata at 0x4becd0; PS2 cRenderer::SetOptions).
 extern float g_unk0x549bd8;
 extern int g_unk0x58a170;
 
 // FUNCTION: LEGORACERS2 0x4bec30
-void cDisplay::SetOptions(int p_level, int p_b, int p_c)
+void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 {
 	m_unk0x4d0 = p_level;
 	m_unk0x4d4 = p_b;

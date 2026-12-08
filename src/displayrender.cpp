@@ -363,7 +363,7 @@ void cDisplay::VTable0xc8(int p_mode)
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_ref->m_index);
+	sUnk0x4c06d0* material = GetMaterial(p_ref->m_index);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -398,7 +398,7 @@ void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::FUN_004dd0b0(int p_index)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_index);
+	sUnk0x4c06d0* material = GetMaterial(p_index);
 	material->FUN_004fb7f0(m_unk0x24528);
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	int value;
@@ -609,7 +609,7 @@ void cDisplay::VTable0x4c(sDrawCall* p_call)
 	}
 	if (p_call->GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
-		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
+		sUnk0x4c06d0* material = GetMaterial(p_call->m_material);
 		VTable0xc0(FUN_inline_EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
@@ -1938,7 +1938,7 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 		m_device->SetVertexShader(0x12);
 	}
 	FUN_004e1e60(-1);
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(0);
+	sUnk0x4c06d0* material = GetMaterial(0);
 	material->FUN_004fb7f0(m_unk0x24528);
 	sFloat4 zero;
 	zero.m_v[0] = 0.0f;

@@ -2007,7 +2007,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
-		((cRenderer*) this)->GetMaterial(i);
+		GetMaterial(i);
 	}
 	for (i = 0; i < 5000; i++) {
 		m_vertexBufferObjects[i].m_flagsRaw = ((m_vertexBufferObjects[i].m_flagsRaw & 1) << 1) | (m_vertexBufferObjects[i].m_flagsRaw & 0xfffffffd);

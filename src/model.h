@@ -332,7 +332,7 @@ public:
 	virtual void VTable0xa0() = 0; // 0x0a0
 	virtual void VTable0xa4(int) = 0; // 0x0a4
 	virtual int VTable0xa8() = 0; // 0x0a8
-	virtual int VTable0xac(int p_x, int p_y, int* p_visible); // 0x0ac: 0x4abdd0 (returns 0; cDisplay keeps it)
+	virtual int VTable0xac(float p_x, float p_y, int* p_visible); // 0x0ac: 0x4abdd0 screen point visibility (returns 0; cDisplay keeps it)
 	virtual int VTable0xb0(sViewport p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
 	virtual void VTable0xb4(int p_handle, sViewport p_viewport) = 0; // 0x0b4 move a viewport
 	virtual void VTable0xb8(int) = 0; // 0x0b8
@@ -425,6 +425,7 @@ public:
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
 	void SetDelayedTextureLoading(int p_flag);
 	void FUN_004c0910(); // texture.cpp
+	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
 	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache
 	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache

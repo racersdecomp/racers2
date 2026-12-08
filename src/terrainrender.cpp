@@ -265,7 +265,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 		material.m_v[1] = 1.0f;
 		material.m_v[2] = 1.0f;
 		material.m_v[3] = 1.0f;
-		sUnk0x4c06d0* mat = ((cRenderer*) this)->GetMaterial(m_unk0xc7ed8);
+		sUnk0x4c06d0* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
 			FUN_inline_SetAll4(&material, intensity);
@@ -1299,7 +1299,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_opacity = 0.0f;
 		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
 		material.Convert(params);
-		m_unk0xc7ed8 = ((cRenderer*) this)->LoadMaterial(&material, 0);
+		m_unk0xc7ed8 = LoadMaterial(&material, 0);
 		m_numVertices = 0x2420;
 		m_unk0xc7ee8 = VTable0x100(1, 0x4a60);
 		m_unk0xc7ee8->FUN_004e9fa0(1);

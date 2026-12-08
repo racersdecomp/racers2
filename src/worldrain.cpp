@@ -190,7 +190,7 @@ void cWorldRain::Initialise()
 	m_lines = new cRenderGroup;
 	m_lines->FUN_inline_SetNumPrims(m_numDrops);
 	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) gpRenderer)->VTable0x44(9, m_numDrops * 6, 1, 1);
+	m_lines->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1);
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
 	m_lines->m_layers.FUN_inline_Reset(1);

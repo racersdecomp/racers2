@@ -21,8 +21,6 @@
 // default order, which uses the table at 0x54a69c for the punctuation) gives each character its
 // glyph index. With p_caseMode 1 the upper and lower case variants share a glyph.
 
-// The display of gpRenderer.
-#define FONT_DISPLAY ((cDisplay*) gpRenderer)
 
 // Layout of cTGABitmap (image.h). The image the font is loaded into has an out-of-line constructor
 // (0x4c3d70) and the cTGABitmap destructor; the surface description passed to the texture upload is
@@ -230,7 +228,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		TextureSize = pow2;
 	}
 
-	TextureSize = TextureSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? TextureSize : (int) FONT_DISPLAY->GetMaxTextureSize();
+	TextureSize = TextureSize < (int) gpRenderer->GetMaxTextureSize() ? TextureSize : (int) gpRenderer->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -274,12 +272,12 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			cursorX = 0;
 		}
 		if (cellH + cursorY > TextureSize) {
-			ok = FONT_DISPLAY->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+			ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
 				((cTGABitmap*) &image)->~cTGABitmap();
 				return 0;
 			}
-			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
+			gpRenderer->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
@@ -312,12 +310,12 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			} while (height < cellH + cursorY);
 		}
 		surf.m_height = (short) height;
-		ok = FONT_DISPLAY->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+		ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 		if (!ok) {
 			((cTGABitmap*) &image)->~cTGABitmap();
 			return 0;
 		}
-		FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
+		gpRenderer->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->Free(bitmap);

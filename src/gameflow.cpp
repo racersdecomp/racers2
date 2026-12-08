@@ -1580,8 +1580,7 @@ void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 
 	SetSoundSettings();
 	SetSoundQuality();
-	((cDisplay*) gpRenderer)
-		->SetOptions(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
+	gpRenderer->SetOptions(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
 
 	int value;
 	if (GfSave()->FUN_0040a540(0, &value)) {

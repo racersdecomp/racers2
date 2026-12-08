@@ -387,7 +387,7 @@ cDisplay::cDisplay()
 
 // cRenderer's slot 0xac, inherited by cDisplay; also cDisplay's slot 0x164 (identical, folded by the linker).
 // FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
-int cRenderer::VTable0xac(int, int, int*)
+int cRenderer::VTable0xac(float, float, int*)
 {
 	return 0;
 }
@@ -836,7 +836,7 @@ int cDisplay::Init()
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		sTextureSource source;
-		m_unk0x22cd8 = ((cRenderer*) this)->LoadTexture(g_unk0x553888, 0, -1, 0, 1);
+		m_unk0x22cd8 = LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0xd4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_unk0x0e &= 0xfe00;
 		source.m_kind = 1;
