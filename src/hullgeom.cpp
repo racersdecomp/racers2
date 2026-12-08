@@ -601,13 +601,6 @@ int scShape::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 	return hit;
 }
 
-// Absolute value through a copy of the bits.
-static inline float FUN_inline_AbsCopy(float p_value)
-{
-	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
 static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
 {
@@ -655,9 +648,9 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	}
 
 	if (m_unk0x00 != 0) {
-		float ex = FUN_inline_AbsCopy(dir->m_x) * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
-		float ey = (FUN_inline_AbsCopy(dir->m_y) * p_box->m_half.m_x) + FUN_inline_AbsCopy(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
-		float ez = (FUN_inline_AbsCopy(dir->m_z) * p_box->m_half.m_x) + FUN_inline_AbsCopy(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
+		float ex = FUN_inline_AbsBits(dir->m_x) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
+		float ey = (FUN_inline_AbsBits(dir->m_y) * p_box->m_half.m_x) + FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
+		float ez = (FUN_inline_AbsBits(dir->m_z) * p_box->m_half.m_x) + FUN_inline_AbsBits(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
 		Vector hi = p_box->m_centre;
 		Vector lo = p_box->m_centre;
 		lo.m_x -= ex;

@@ -141,14 +141,6 @@ int cSunFlare::UpdateObject(float p_time)
 	return 0;
 }
 
-// A float's absolute value through an unsigned copy of its bits (menulist.h's FUN_inline_AbsBits shape;
-// fabs compiles to the fabs instruction, the original masks the bits).
-inline float FUN_inline_SunFlareAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // The flare's 4-byte colour (sColorBGRA's layout): a grey of one byte (the constructor stores alpha first),
 // modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
 struct sSunFlareColor {
@@ -220,7 +212,7 @@ void cSunFlare::Render()
 
 		if (((cV4Renderer*) gpRenderer)->VTable0x60(&dir, screen) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
-			float edge = 1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1])) * 0.5f;
+			float edge = 1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
 				if (((cV4Renderer*) gpRenderer)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
@@ -232,7 +224,7 @@ void cSunFlare::Render()
 
 				if (m_fade > 0.0f) {
 					edge = edge * m_fade;
-					float v = max((1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1]))) * m_fade, 0.0f);
+					float v = max((1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1]))) * m_fade, 0.0f);
 
 					sSunFlareColor scale;
 					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));

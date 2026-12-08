@@ -335,13 +335,6 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 
 extern const float g_unk0x531ae8;
 
-// |f| through the float's bits (file-local inline; the cousin of legowheel.cpp's).
-static inline float FUN_inline_WheelAbs2(float p_f)
-{
-	unsigned int bits = *(unsigned int*) &p_f & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4cd3e0
 void cWheel::MoveTheWheel(float p_compression, float p_torque)
 {
@@ -352,7 +345,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
-	float target = base + FUN_inline_WheelAbs2(m_unk0x260) + 100.0f;
+	float target = base + FUN_inline_AbsBits(m_unk0x260) + 100.0f;
 	float speed = m_unk0x260;
 	if (speed < 0.0f) {
 		target = -target;
