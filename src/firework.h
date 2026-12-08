@@ -54,14 +54,14 @@ struct sFireWorkNode {
 
 // SIZE 0x470
 // VTABLE: LEGORACERS2 0x532ee4
-class cFireWork : public cUnk0x67a318Client {
+class cFireWork : public cEffectRenderer {
 public:
 	cFireWork();
 
 	void Initialise();        // 0x474350 init
 	int Update();         // VTable0x04: 0x474e70 update
 	void Render();        // VTable0x08: 0x4758d0 queue for drawing
-	void RenderDirectly(int p_a); // 0x475900 draw
+	void RenderDirectly(void* p_a); // 0x475900 draw
 	void Shutdown();        // 0x474d20 shut down
 
 	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail

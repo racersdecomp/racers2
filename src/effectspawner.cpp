@@ -72,7 +72,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {}
+	void RenderDirectly(void* p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -91,7 +91,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {}
+	void RenderDirectly(void* p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

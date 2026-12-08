@@ -408,7 +408,7 @@ void cEffectSkidmarks::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
-void cEffectSkidmarks::RenderDirectly(int)
+void cEffectSkidmarks::RenderDirectly(void*)
 {
 	gpRenderer->VTable0x34();
 	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);

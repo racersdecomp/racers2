@@ -23,14 +23,14 @@ union sSmokeColor {
 
 // SIZE 0x40c
 // VTABLE: LEGORACERS2 0x532d28
-class cEffectCarSmoke : public cUnk0x67a318Client {
+class cEffectCarSmoke : public cEffectRenderer {
 public:
 	cEffectCarSmoke() : m_count(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x470110 slot 0: load the texture, no particles
 	int Update();         // VTable0x04: 0x470190 slot 1: update
 	void Render();        // VTable0x08: 0x470390 slot 2: draw (registers VTable0x0c with the renderer)
-	void RenderDirectly(int p_a); // 0x4703b0 slot 3: the renderer's draw callback
+	void RenderDirectly(void* p_a); // 0x4703b0 slot 3: the renderer's draw callback
 	void Shutdown();        // 0x470140 slot 4: free the particles and the texture
 
 	int StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color); // add a particle
