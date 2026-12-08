@@ -164,30 +164,6 @@ int cBonusAIObject::UpdateObject(float p_time)
 // of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
 // 90.0 is a literal: it pairs with the shared pool constant 0x531938 (g_pi is read through memory, so the product is not folded).
 
-// Dot and horizontal length as the original evaluates them (z first).
-inline float FUN_inline_BonusDot(const Vector& p_a, const Vector& p_b)
-{
-	return (p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y; // parenthesised: X4 pins the term order
-}
-
-inline float FUN_inline_BonusLenXZ(const Vector& p_v)
-{
-	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
-}
-
-// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
-// original keeps a 0.0 on the x87 for the z and x components (x87a, as aicontroller.cpp).
-inline void FUN_inline_BonusPerp(Vector& p_out, Vector p_dir)
-{
-	Vector up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
-	p_out.m_z = -(up.m_y * p_dir.m_x) + up.m_x * p_dir.m_y;
-	p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
-	p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
-}
-
 // FUNCTION: LEGORACERS2 0x455070
 void cBonusAIObject::DecideWhereToGo(float p_time)
 {
@@ -209,15 +185,15 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	heading.m_z = m->FUN_inline_Get(8);
 	heading.m_y = 0.0f;
 	target.m_y = 0.0f;
-	if (FUN_inline_BonusLenXZ(target) < 0.001f) {
+	if (cAIObject::FUN_inline_LenXZ(target) < 0.001f) {
 		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
+	if (cAIObject::FUN_inline_LenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	heading.Normalise();
 	target.Normalise();
-	float steer = FUN_inline_BonusDot(target, heading);
+	float steer = cAIObject::FUN_inline_Dot(target, heading);
 	if (steer > 1.0f) {
 		steer = 1.0f;
 	}
@@ -232,11 +208,11 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	heading.m_y = m->FUN_inline_Get(3);
 	heading.m_z = m->FUN_inline_Get(6);
 	heading.m_y = 0.0f;
-	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
+	if (cAIObject::FUN_inline_LenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 	heading.Normalise();
-	if (FUN_inline_BonusDot(target, heading) < 0.0f) {
+	if (cAIObject::FUN_inline_Dot(target, heading) < 0.0f) {
 		steer = -steer;
 	}
 
@@ -245,9 +221,9 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		heading -= *m_unk0x58->m_body.VTable0x14();
 		heading.m_y = 0.0f;
 		Vector side;
-		FUN_inline_BonusPerp(side, node->m_dir);
+		cAIObject::FUN_inline_Perp(side, node->m_dir);
 		side.Normalise();
-		float lateral = FUN_inline_BonusDot(side, heading);
+		float lateral = cAIObject::FUN_inline_Dot(side, heading);
 		if (lateral >= 0.0f) {
 			float t = lateral / node->m_unk0x18;
 			steer = (t - k_unk0x531fb8 * t) + steer;
