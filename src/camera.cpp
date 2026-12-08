@@ -73,7 +73,7 @@ float cCamera::VTable0x58()
 // FUNCTION: LEGORACERS2 0x4ba160
 cCamera::~cCamera()
 {
-	if (!(m_flags & 1)) {
+	if (!(m_flags.FUN_inline_Bits() & 1)) {
 		gpRenderer->VTable0xbc(m_unk0x1c4);
 	}
 
@@ -85,7 +85,7 @@ cCamera::~cCamera()
 // FUNCTION: LEGORACERS2 0x4ba1c0
 void cCamera::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (!m_viewport.m_width) {
 			m_viewport.m_y = 0;
 			m_viewport.m_x = 0;

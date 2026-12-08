@@ -88,16 +88,11 @@ int cBonusVortex::VTable0x50()
 	return sizeof(*this);
 }
 
-static inline float VortexRand(cRandom* p_rnd, float p_max)
-{
-	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x439680
 void cBonusVortex::InitialiseObject()
 {
 	int i;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		char nameA[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
@@ -210,7 +205,7 @@ void cBonusVortex::InitialiseObject()
 
 	for (i = 4; i >= 0; i--) {
 		cRandom* rnd = GetRandomWrapper();
-		m_whisp[i] = VortexRand(rnd, g_pi + g_pi);
+		m_whisp[i] = rnd->m_float1.GetScaledRand(g_pi + g_pi);
 	}
 
 	SwitchVisOnOff(active);
@@ -300,19 +295,20 @@ int cBonusVortex::VTable0x34(sContact* p_contact)
 void cObject::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);
-	if (((m_flags >> 1) & 1) != set) {
-		m_flags = ((set & 1) << 1) | (m_flags & ~2u);
+	unsigned int& flags = m_flags.FUN_inline_BitsRef();
+	if (((flags >> 1) & 1) != set) {
+		flags = ((set & 1) << 1) | (flags & ~2u);
 	}
 
-	if (((m_flags >> 3) & 1) != set) {
-		m_flags = ((set & 1) << 3) | (m_flags & ~8u);
-		if ((m_flags & 8) == 0) {
-			m_flags |= 0x2000000;
+	if (((flags >> 3) & 1) != set) {
+		flags = ((set & 1) << 3) | (flags & ~8u);
+		if ((flags & 8) == 0) {
+			flags |= 0x2000000;
 		}
 	}
 
-	if (((m_flags >> 2) & 1) != set) {
-		m_flags = ((set & 1) << 2) | (m_flags & ~4u);
+	if (((flags >> 2) & 1) != set) {
+		flags = ((set & 1) << 2) | (flags & ~4u);
 	}
 }
 

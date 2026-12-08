@@ -39,10 +39,6 @@ struct sBonusListener {
 
 // FUN_0047f990 (startlights.h, returns void*) returns a cBonusSound.
 
-// Heads-up display behind g_unk0x5544a0 (+0x58).
-// The object at 0x5544a0 is the cSecondaryEffectsManager; its m_unk0x58 is the screen fade.
-typedef cSecondaryEffectsManager cUnk0x5544a0;
-
 // Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
 
 // Kart / player object (type 1 in the object list at 0x53e3c0 + 0x28; also cBonusGameManager::m_unk0xe0, the

@@ -517,7 +517,7 @@ void cFireWork::RenderDirectly(void* p_a)
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
-			gpRenderer->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
+			gpRenderer->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
 					gpRenderer->VTable0x148((sRenderItem*) (cParticle*) *slot);

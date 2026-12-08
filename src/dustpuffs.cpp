@@ -139,7 +139,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			gpRenderer->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
+			gpRenderer->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 			break;
 		}
 	}

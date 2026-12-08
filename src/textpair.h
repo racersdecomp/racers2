@@ -48,6 +48,8 @@ struct sTextPairDesc {
 class cMessageBox {
 public:
 	cMessageBox();
+	void Initialise(); // PS2 name (no PC body; return type not attested)
+	void ShutDown(); // PS2 name (no PC body; return type not attested)
 
 	void End();                                                      // free
 	void FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth);              // show

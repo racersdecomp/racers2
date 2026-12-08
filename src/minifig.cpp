@@ -98,7 +98,7 @@ void cLegoMiniFig::InitialiseObject()
 {
 	cBodypartManager* db = g_unk0x554494;
 	int created = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		if (m_unk0x5c) {
 			int idx = m_unk0x5c->m_unk0x58;
@@ -132,11 +132,11 @@ void cLegoMiniFig::InitialiseObject()
 
 		desc->m_name = *(String24*) &m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
-		m_unk0x64->m_flags |= 0x400000;
+		m_unk0x64->m_flags.m_bit22 = 1;
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		g_unk0x56f530.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
-		m_unk0x68->m_flags |= 0x400000;
+		m_unk0x68->m_flags.m_bit22 = 1;
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;
 		m_unk0xdc = -1;
@@ -164,8 +164,8 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	unsigned int& flags = m_flags;
-	flags = flags & 0xffe0dfff | 0xc000;
+	sObjectFlags& flags = m_flags;
+	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
@@ -417,14 +417,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		FUN_inline_SetFlagNotify(&m_unk0x68->m_flags, 8);
+		m_unk0x68->m_flags.FUN_inline_SetFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		FUN_inline_ClearFlagNotify(&m_unk0x68->m_flags, 8);
+		m_unk0x68->m_flags.FUN_inline_ClearFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
@@ -496,15 +496,6 @@ void cLegoMiniFig::PositionFigHead()
 	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
 	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
-}
-
-inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
-{
-	unsigned int seed = p_random->m_seed;
-	unsigned int mul = p_random->m_mul;
-	p_random->m_seed = seed * mul + p_random->m_add;
-	unsigned int bits = (p_random->m_seed & p_random->m_mask) | (unsigned int&) p_random->m_scale;
-	return (float&) bits;
 }
 
 // FUNCTION: LEGORACERS2 0x44f960
@@ -690,8 +681,8 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
 	cRandomFloat* ga = &GetRandomWrapper()->m_float1;
-	float lookY = FUN_inline_RandomFloat(ga);
-	float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+	float lookY = ga->FUN_inline_NextL();
+	float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
 
 	Vector target;
 	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
@@ -735,10 +726,10 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		PickExpression(m_unk0x14c);
 		float delay;
 		if (m_unk0x14c == 1) {
-			delay = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 0.5f + 0.25f;
+			delay = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
 		}
 		else {
-			delay = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f;
+			delay = GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 			delay = delay + delay + 1.0f;
 		}
 
@@ -748,14 +739,14 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x164 = p_time + m_unk0x164;
 	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
-		float lookY = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
-		float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		float lookY = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
 		Vector target;
 		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
 		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 		target.m_z = 1.0f;
 		m_unk0x64->FUN_inline_SetHeadTarget(target);
-		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
+		m_unk0x168 = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
 	}
 
 	PositionFigHead();

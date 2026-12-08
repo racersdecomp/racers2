@@ -824,7 +824,7 @@ cTextBoxManager::~cTextBoxManager()
 // FUNCTION: LEGORACERS2 0x438ec0
 void cTextBoxManager::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
 		sObjectDescHeader desc = tmp;
 		{
@@ -834,8 +834,8 @@ void cTextBoxManager::InitialiseObject()
 		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->InitialiseObject();
-		unsigned int* boxFlags = &m_boxes[0]->m_flags;
-		*boxFlags |= 0x400000;
+		sObjectFlags* boxFlags = &m_boxes[0]->m_flags;
+		boxFlags->m_bit22 = 1;
 	}
 	cObject::InitialiseObject();
 }

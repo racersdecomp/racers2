@@ -115,7 +115,7 @@ def main():
         oldmq = os.path.join(tools_old, 'tools', 'mergequeue.py')
         with open(oldmq, 'w', newline='\n') as f:
             f.write(live.stdout if live.returncode == 0 else open(os.path.join(HERE, 'mergequeue.py')).read())
-        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py'):
+        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py', 'artifactcheck.py'):
             shutil.copy(os.path.join(HERE, f), os.path.join(tools_old, 'tools', f))
         newmq = os.path.join(HERE, 'mergequeue.py')
 
@@ -395,6 +395,143 @@ def main():
         led_t = open(led_p).read()
         check(e['status'] == 'LANDED' and led_t.count('\n') == 3 and 'inline budget' in led_t,
               'old runner code: land.py finds the file through the queue entry (%s)' % e['reason'][:50])
+
+        print('class facts (cls1): harvest on land, never blocks, submit warning:')
+        for x in entries().values():   # entries left PENDING by the cases above would run first
+            if x['status'] == 'PENDING':
+                queue(newmq, 'cancel', x['branch'])
+        notes = os.path.join(tmp, 'notes')
+        os.environ['LR2_NOTES'] = notes
+        # stand-in for notes/scripts/classfacts.py (the real one has its own selftest): files the tag's CLASS lines
+        fake = '''import os, sys
+a = sys.argv
+root, tag = a[a.index('--root') + 1], a[a.index('--tag') + 1]
+if os.path.exists(os.path.join(root, 'BOOM')):
+    sys.exit(1)
+lines = [l for l in open(os.path.join(root, 'workers', tag + '.md')) if l.startswith('CLASS ')]
+if '--neg-only' in a:
+    lines = [l for l in lines if 'NEG' in l]
+if lines:
+    os.makedirs(os.path.join(root, 'classes'), exist_ok=True)
+    open(os.path.join(root, 'classes', tag + '.md'), 'w').write(''.join(lines) + a[a.index('--source') + 1])
+    print('changed: classes/%s.md' % tag)
+print('classfacts: %d facts -> %d pages' % (len(lines), bool(lines)))
+'''
+        block = '## CLASS facts\nCLASS A: f returns 1\nCLASS A: NEG g is flat\n'
+        write(notes, {'scripts/classfacts.py': fake, 'workers/cf1.md': block, 'workers/cf2.md': block, 'workers/cf3.md': block,
+                      'workers/cf4.md': 'no block\n', 'other.md': 'someone else\n', '.gitignore': ''})
+        g(notes, 'init', '-q', '-b', 'main')
+        g(notes, 'add', 'scripts', 'workers', '.gitignore')
+        g(notes, 'commit', '-q', '-m', 'notes')
+
+        def qledger():
+            return open(os.path.join(landq, 'ledger.md')).read()
+
+        # each case adds its own file: src/a.cpp / b.cpp already differ on integration after the cases above
+        branch(repo, 'w/cf1', {'src/cf1.cpp': '// cf1\n'}, delete=('FAILCHECK',))   # left there by the xd cases
+        r = queue(newmq, 'submit', 'w/cf1')
+        check('CLASS facts' not in r.stdout, 'no warning when the notes carry the block')
+        queue(newmq, 'run', '--once', '--no-ship')
+        page = os.path.join(notes, 'classes', 'cf1.md')
+        check(entries()['w/cf1']['status'] == 'LANDED' and os.path.exists(page) and 'returns 1' in open(page).read(),
+              'harvest on land: page written')
+        check(g(notes, 'show', '--name-only', '--format=%s', 'HEAD').split() [:1] == ['classfacts:'] and
+              g(notes, 'show', '--name-only', '--format=', 'HEAD') == 'classes/cf1.md', 'only the harvested file committed')
+        check('other.md' in g(notes, 'status', '--porcelain'), 'other uncommitted notes files left alone')
+        check('classfacts: cf1 q' in qledger() and '2 facts -> 1 pages (push refused; commit left local)' in qledger(),
+              'no remote: push refusal logged, commit kept')
+
+        branch(repo, 'w/cf2', {'src/cf2.cpp': '// cf2\n','FAILCHECK': '0x402000 B::f: 100% -> 1%\n'})
+        queue(newmq, 'submit', 'w/cf2')
+        queue(newmq, 'run', '--once', '--no-ship')
+        t = open(os.path.join(notes, 'classes', 'cf2.md')).read()
+        check(entries()['w/cf2']['status'] == 'FAILED' and 'NEG' in t and 'returns 1' not in t, 'failed entry: NEG lines only')
+
+        write(notes, {'BOOM': '1'})
+        branch(repo, 'w/cf3', {'src/cf3.cpp': '// cf3\n'})
+        queue(newmq, 'submit', 'w/cf3')
+        r = queue(newmq, 'run', '--once', '--no-ship')
+        check(entries()['w/cf3']['status'] == 'LANDED' and r.returncode == 0 and 'cf3 q' in qledger() and
+              'harvest FAILED' in qledger(), 'harvest failure does not block the land')
+        os.remove(os.path.join(notes, 'BOOM'))
+
+        branch(repo, 'w/cf4', {'src/cf4.cpp': '// cf4\n'})
+        r = queue(newmq, 'submit', 'w/cf4')
+        check('WARNING w/cf4 changes src/' in r.stdout and entries()['w/cf4']['status'] == 'PENDING',
+              'submit warns (not refuses) without a CLASS facts block')
+        queue(newmq, 'cancel', 'w/cf4')
+        branch(repo, 'w/cf5', {'x.txt': 'tools only\n'})
+        r = queue(newmq, 'submit', 'w/cf5')
+        check('CLASS facts' not in r.stdout, 'no warning when src/ is untouched')
+        queue(newmq, 'cancel', 'w/cf5')
+        os.environ.pop('LR2_NOTES')
+
+        print('build artifacts in branch history (tools/artifactcheck.py): submit and land refuse')
+
+        def commit_on(name, files=None, delete=()):
+            g(repo, 'checkout', '-q', name)
+            write(repo, files or {})
+            for d in delete:
+                os.remove(os.path.join(repo, d))
+            g(repo, 'add', '-A')
+            g(repo, 'commit', '-q', '-m', name + ' more')
+            sha = g(repo, 'rev-parse', 'HEAD')
+            g(repo, 'checkout', '-q', '--detach')
+            return sha
+
+        def refused(br, *words):
+            r = queue(newmq, 'submit', br)
+            check(r.returncode == 2 and 'REFUSED' in r.stdout and 'rewrite the branch' in r.stdout
+                  and all(w in r.stdout for w in words) and br not in entries(), '%s refused (%s)' % (br, r.stdout.strip()[-80:] if r.returncode != 2 else words[-1]))
+
+        s_a1 = branch(repo, 'w/art1', {'src/art1.cpp': '// a\n', 'out/junk.OBJ': 'x\n'})
+        commit_on('w/art1', delete=('out/junk.OBJ',))
+        refused('w/art1', s_a1[:10], 'out/junk.OBJ')
+        s_a2 = branch(repo, 'w/art2', {'build/log.txt': 'x\n', 'ghidra_proj3/db.gbf': 'x\n'})
+        refused('w/art2', s_a2[:10], 'build/log.txt', 'ghidra_proj3/db.gbf')
+        s_a3 = branch(repo, 'w/art3', {'docs/blob.txt': 'x' * (1024 * 1024 + 1)})
+        commit_on('w/art3', delete=('docs/blob.txt',))
+        refused('w/art3', s_a3[:10], 'docs/blob.txt', 'MB')
+        # evil merge: the artifact exists only in a merge commit
+        branch(repo, 'w/side', {'src/side.cpp': '// side\n'})
+        branch(repo, 'w/art4', {'src/art4.cpp': '// a\n'})
+        g(repo, 'checkout', '-q', 'w/art4')
+        g(repo, 'merge', '-q', '--no-ff', '--no-commit', 'w/side')
+        write(repo, {'lib/x.lib': 'x\n'})
+        g(repo, 'add', '-A')
+        g(repo, 'commit', '-q', '-m', 'evil merge')
+        s_a4 = g(repo, 'rev-parse', 'HEAD')
+        g(repo, 'checkout', '-q', '--detach')
+        commit_on('w/art4', delete=('lib/x.lib',))
+        refused('w/art4', s_a4[:10], 'lib/x.lib')
+
+        # a bad commit that reaches the queue anyway (submitted by an older mergequeue.py): land.py refuses it
+        branch(repo, 'w/art5', {'src/art5.cpp': '// a\n'})
+        queue(newmq, 'submit', 'w/art5')
+        s_a5 = commit_on('w/art5', {'bin/y.dll': 'x\n'})
+        ent = entries()['w/art5']
+        ent['commit'] = s_a5
+        json.dump(ent, open(os.path.join(landq, 'e', ent['id'] + '.json'), 'w'))
+        head = state()[1]
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/art5']
+        check(e['status'] == 'FAILED' and e['reason'].startswith('ARTIFACT') and s_a5[:7] in e['reason'] and 'bin/y.dll' in e['reason'],
+              'land refuses (%s)' % e['reason'][:80])
+        check(state() == ('integration', head), 'land refusal: integration untouched')
+
+        # an artifact already on integration, brought in by merging integration, is not the branch's fault
+        branch(repo, 'w/clean', {'src/clean.cpp': '// c\n'})
+        g(integ, 'checkout', '-q', 'integration')
+        write(integ, {'third_party/prebuilt/p.obj': 'x\n'})
+        g(integ, 'add', 'third_party')
+        g(integ, 'commit', '-q', '-m', 'vendored object already published')
+        g(repo, 'checkout', '-q', 'w/clean')
+        g(repo, 'merge', '-q', '--no-edit', 'integration')
+        g(repo, 'checkout', '-q', '--detach')
+        r = queue(newmq, 'submit', 'w/clean')
+        check('submitted' in r.stdout, 'merge of integration with a published .obj is accepted (%s)' % r.stdout.strip()[:80])
+        queue(newmq, 'run', '--once', '--no-ship')
+        check(entries()['w/clean']['status'] == 'LANDED', 'and lands (%s)' % entries()['w/clean']['reason'][:60])
     finally:
         if not keep:
             shutil.rmtree(tmp, ignore_errors=True)

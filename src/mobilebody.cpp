@@ -265,9 +265,9 @@ int cMobilePhysics::StandardPreparePhysics()
 void cMobilePhysics::FUN_004a6710()
 {
 	if ((m_unk0x0c & 2) && m_unk0xc0.GetLengthSquared() < 0.01f && m_unk0xcc.GetLengthSquared() < 0.5f) {
-		unsigned int& flags = m_owner->m_flags;
-		if ((flags & 2) != 2) {
-			flags |= 2;
+		sObjectFlags& flags = m_owner->m_flags;
+		if ((flags.FUN_inline_Bits() & 2) != 2) {
+			flags.FUN_inline_Or(2);
 		}
 	}
 	m_unk0x0c &= ~2;
@@ -290,8 +290,8 @@ int cMobilePhysics::StandardUpdatePhysics()
 		return AttachedUpdatePhysics();
 	}
 	FUN_004a6710();
-	unsigned int& ownerFlags = m_owner->m_flags;
-	if (((ownerFlags >> 3) & 2) | (ownerFlags & 2)) {
+	sObjectFlags& ownerFlags = m_owner->m_flags;
+	if (((ownerFlags.FUN_inline_Bits() >> 3) & 2) | (ownerFlags.FUN_inline_Bits() & 2)) {
 		return 0;
 	}
 	if (m_unk0x0c & 1) {

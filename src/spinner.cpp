@@ -35,13 +35,6 @@ void cSpinner::CalculateRotationQuat()
 	m_rot.Normalise();
 }
 
-// The base position is written through a reference parameter: the m_offset load after it stays below
-// the stores (REF-1; a plain Vector copy lets it rise above them).
-static inline void FUN_inline_SetBasePos(Vector& p_dst, const Vector& p_src)
-{
-	p_dst = p_src;
-}
-
 // FUNCTION: LEGORACERS2 0x4d7510
 void cSpinner::InitialiseObject()
 {
@@ -79,7 +72,7 @@ void cSpinner::InitialiseObject()
 			cSpinnerBodyView* body = FUN_inline_Body();
 			if (body) {
 				Vector* pos = body->VTable0x14();
-				FUN_inline_SetBasePos(*(Vector*) &m_basePos, *pos);
+				m_basePos = *pos;
 				p = *pos;
 				Vector& dir = FUN_inline_Desc()->m_direction;
 				p.AddScaled(dir, m_offset);

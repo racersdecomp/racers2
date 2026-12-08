@@ -102,7 +102,10 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // match-only: the original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls
 // 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
 // (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
-// through helpers is inferred (index clamps, min / max tracking, vector copies), not known.
+// through helpers is inferred (index clamps, min / max tracking), not known. (rnd2 2026-12-08 removed the
+// identity vector-copy helper: plain Vector assignments; 0x4c84c0 lost three of those sites. rep2: one of them
+// is the real cTGABitmap::FUN_inline_Level(0) for the height-map pixels - PS2 InitialiseObject keeps its
+// `levels < 2` test, both arms reading m_data; with it the cut holds again.)
 static inline void FUN_inline_ClampLow(int& p_v)
 {
 	if (p_v < 0) {
@@ -131,15 +134,10 @@ static inline void FUN_inline_Raise(int& p_max, int p_v)
 	}
 }
 
-static inline void FUN_inline_VecCopy(Vector& p_dst, const Vector& p_src)
-{
-	p_dst = p_src;
-}
-
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
 		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
@@ -224,7 +222,7 @@ void cTerrain2::InitialiseObject()
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_points = (sTerrainPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
 
-			unsigned char* pixels = tga.m_data;
+			unsigned char* pixels = tga.FUN_inline_Level(0);
 			int x;
 			for (x = 0; x < m_width; x++) {
 				int y;
@@ -254,7 +252,7 @@ void cTerrain2::InitialiseObject()
 			}
 
 			float scaleY = g_terrain2HeightScale * m_scaleY;
-			FUN_inline_VecCopy(*(Vector*) &m_unk0x150, *(Vector*) &m_scaleX);
+			*(Vector*) &m_unk0x150 = *(Vector*) &m_scaleX;
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
 			ApplyOffsetHeights();
@@ -332,11 +330,11 @@ void cTerrain2::InitialiseObject()
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
-			FUN_inline_VecCopy(m_origin, m_offset);
+			m_origin = m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
 		} else {
 			Vector* pos = cObject::m_unk0x54->GetPos();
-			FUN_inline_VecCopy(m_origin, *pos);
+			m_origin = *pos;
 			m_origin -= m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
 		}
@@ -364,7 +362,7 @@ void cTerrain2::InitialiseObject()
 void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if ((m_flags & 1) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 1) == 0) {
 		gpRenderer->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_unk0x4a84;
 		if (shell != 0) {

@@ -151,9 +151,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 
 	if (*node) {
 		gpRenderer->VTable0x124(5);
-		float size = (*node)->m_unk0x38;
-		float unk = (*node)->m_unk0x34;
-		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, size, unk);
+		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
@@ -294,7 +292,7 @@ struct sSlLightDesc {
 // FUNCTION: LEGORACERS2 0x40f3d0
 void cStartLightsManager::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sObjectDescHeader head(0, String24("Start Light Source"), String24(g_unk0x553888));
@@ -321,13 +319,13 @@ void cStartLightsManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x40f740
 void cPointLight::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		FUN_004bece0();
 	}
 
 	cObject::InitialiseObject();
 	FUN_004bee30();
-	FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
+	FUN_004bed30(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
@@ -635,7 +633,7 @@ inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 // FUNCTION: LEGORACERS2 0x4103c0
 void cStartOfRace::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sObjectDescHeader head(2, String24("Start Lights Manager"), String24(g_unk0x553888));
 		sObjectDescHeader desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
@@ -643,8 +641,8 @@ void cStartOfRace::InitialiseObject()
 
 	cObject::InitialiseObject();
 	m_lights->InitialiseObject();
-	unsigned int& flags = m_lights->m_flags;
-	flags |= 0x400000;
+	sObjectFlags& flags = m_lights->m_flags;
+	flags.m_bit22 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x410470

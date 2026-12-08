@@ -16,12 +16,6 @@ struct sSmokeNodeState {
 	int m_phase;      // 0x54 1: waiting, 2: fading
 };
 
-// Inline wrapper: its float parameters are stored from the FPU before being pushed.
-inline void FUN_inline_SetTexture(int p_texture, int p_unk, float p_a, float p_b)
-{
-	gpRenderer->VTable0x144(p_texture, p_unk, p_a, p_b);
-}
-
 // sUnk0x67a318Tex without constructors (the original builds it from plain temporaries).
 struct sSmokeUv {
 	float m_u;
@@ -145,7 +139,7 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle* first = *slot;
-	FUN_inline_SetTexture(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
+	gpRenderer->VTable0x144(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 
 	for (int i = 0; i < m_count; i++, slot++) {
 		gpRenderer->VTable0x148((sRenderItem*) *slot);
@@ -197,7 +191,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
-		float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
 		state->m_time = r * 4.0f + 2.0f;
@@ -206,7 +200,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
-	float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+	float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
 	state->m_phase = 2;
 	float t = r * half;
 	state->m_time = t + half;

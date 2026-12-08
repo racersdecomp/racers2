@@ -132,7 +132,7 @@ cLapTimerManager::cLapTimerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 // FUNCTION: LEGORACERS2 0x4c1a60
 void cLapTimerManager::InitialiseObject()
 {
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		char name[16];
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
@@ -145,7 +145,7 @@ void cLapTimerManager::InitialiseObject()
 			sprintf(name, "Lap Timer %d", i);
 			desc.m_header.m_name = String24(name);
 			m_timers[i] = new cLapTimer((sObjectDesc*) &desc);
-			m_timers[i]->m_flags |= 0x400000;
+			m_timers[i]->m_flags.m_bit22 = 1;
 		}
 	}
 
@@ -181,7 +181,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 	int i = 0;
 	for (; i < 8; i++, p++) {
 		cLapTimer* timer = *p;
-		if (((timer->m_flags >> 2) & 4) | (timer->m_flags & 4)) {
+		if (((timer->m_flags.FUN_inline_Bits() >> 2) & 4) | (timer->m_flags.FUN_inline_Bits() & 4)) {
 			RequestLapTimesMemStore(timer, p_maxLaps, p_maxBest);
 			timer->m_total.m_frac = 0;
 			timer->m_total.m_sec = 0;
@@ -189,7 +189,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 			timer->m_lap.m_sec = 0;
 			timer->m_numBest = 0;
 			timer->m_numLaps = 0;
-			FUN_inline_ClearFlag(&timer->m_flags, 4);
+			timer->m_flags.FUN_inline_ClearFlag(4);
 			return timer;
 		}
 	}

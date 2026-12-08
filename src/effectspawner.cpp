@@ -233,8 +233,8 @@ void cExplosionManager::Initialise()
 			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			FUN_inline_Host(item)->InitialiseObject();
-			unsigned int& flags = FUN_inline_Host(item)->m_flags;
-			flags = flags | 0x400000;
+			sObjectFlags& flags = FUN_inline_Host(item)->m_flags;
+			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);

@@ -113,12 +113,6 @@ static inline float FUN_inline_StarDrop(float p_d)
 	return drop;
 }
 
-static inline float FUN_inline_RandRange(float p_lo, float p_hi)
-{
-	cRandom* r = GetRandomWrapper();
-	return (p_hi - p_lo) * r->m_float1.rand() + p_lo;
-}
-
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::UpdateObject(float p_time)
 {
@@ -212,7 +206,7 @@ int cShootingStars::UpdateObject(float p_time)
 	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
-		freeStar->m_speed = FUN_inline_RandRange(base * 0.75f, base);
+		freeStar->m_speed = GetRandomWrapper()->FUN_inline_Range(base * 0.75f, base);
 		cRandom* rnd = GetRandomWrapper();
 		float twoPi = g_pi + g_pi;
 		float angle = rnd->m_float1.rand() * twoPi;

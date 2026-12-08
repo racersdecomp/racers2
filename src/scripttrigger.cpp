@@ -24,13 +24,11 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags |= 0x2000000;
+			m_flags.m_bit25 = 1;
 		}
 	}
 
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(2);
 
 	if (m_radiusSq < 0.1f) {
 		m_unk0x178 = 0;
@@ -45,7 +43,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x47e9d0
 void cScriptTrigger::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_cutscene1 = FUN_0047f820((const char*) &m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
@@ -55,16 +53,14 @@ void cScriptTrigger::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(2);
 
 	sFlagBits* flags = (sFlagBits*) &m_flags;
 	unsigned int off = 0;
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags |= 0x2000000;
+			m_flags.m_bit25 = 1;
 		}
 	}
 

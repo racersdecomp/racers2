@@ -2,6 +2,7 @@
 #define OBJECTLIST_H
 
 #include "stubs.h"
+#include "objflags.h"
 
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {
@@ -39,6 +40,19 @@ struct sObjectDescHeader {
 	unsigned int m_flags;  // 0x00
 	String24 m_name;        // 0x04
 	String24 m_parentName;  // 0x1c
+};
+
+// PS2 cOcclusionLink (Terrain Oclusion.cpp, cObject::OcclusionData): where an object sits in the occlusion map,
+// filled by cOcclusionDeterminer::GetOcclusionLink. Its inline constructor (cObject's init list) is what gives the
+// original's member-store order in 0x4a2e20 (sch2: the stores of an inlined sub-object constructor may-alias the outer
+// stores, rule Q1).
+// SIZE 0x04
+struct cOcclusionLink {
+	cOcclusionLink() : m_layer(-1), m_bitShift(0), m_index(0) {}
+
+	signed char m_layer;    // 0x00 PS2 Layer, -1 = not in the map (-2 after a failed look-up)
+	unsigned char m_bitShift; // 0x01 PS2 BitShift (signed char on PS2)
+	short m_index;          // 0x02 PS2 Index
 };
 
 // Base game object, 0x58 bytes. The name cObject is a guess.
@@ -100,16 +114,14 @@ public:
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
 	cTypeId m_type;            // 0x04
-	unsigned int m_flags;      // 0x08
-	unsigned int m_savedFlags; // 0x0c
+	sObjectFlags m_flags;      // 0x08
+	sObjectFlags m_savedFlags; // 0x0c
 	String24 m_name;            // 0x10
 	String24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40
 	sObjectDesc* m_desc;       // 0x44
 	cRenderObject* m_unk0x48;       // 0x48
-	unsigned char m_unk0x4c;   // 0x4c
-	unsigned char m_unk0x4d;   // 0x4d
-	unsigned short m_unk0x4e;  // 0x4e
+	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
 	float m_unk0x50;           // 0x50
 	cUnk0x54* m_unk0x54;       // 0x54
 };

@@ -20,14 +20,6 @@ inline void cCamPlayer::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeS
 // 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
-// Next generator value in [0, 1).
-static inline float FUN_inline_Next01(cRandomFloat* p_rf)
-{
-	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
-	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
-	return *(float*) &bits - 1.0f;
-}
-
 // Sets the fade level: p_value counts up for slot 1 and down for the other slot.
 static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
 {
@@ -90,13 +82,11 @@ void cScriptActor::Initialise()
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
-	camera->m_flags |= 0x400000;
+	camera->m_flags.m_bit22 = 1;
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
 	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
 	*state &= ~2;
-	if ((camera->m_flags & 4) != 4) {
-		camera->m_flags |= 4;
-	}
+	camera->m_flags.FUN_inline_SetFlag(4);
 
 	if (m_mode) {
 		m_owner = (sCamOwner*) cActorFactory::Instance()->NewActor(m_mode);
@@ -243,21 +233,21 @@ void cScriptActor::Update(float p_dt)
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
 					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-					int v = FUN_inline_Next01(rf) < 0.65f ? 1 : 6;
+					int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 6;
 
 					m_unk0x08->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
 						cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-						m_nextTime = FUN_inline_Next01(rf) * 0.2f + m_nextTime + 0.1f;
+						m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 					}
 				}
 			} else if (state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
 				cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-				int v = FUN_inline_Next01(rf) < 0.65f ? 1 : 4;
+				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
 					v = 2;
@@ -269,9 +259,9 @@ void cScriptActor::Update(float p_dt)
 
 				if (m_toggle) {
 					rf = &GetRandomWrapper()->m_float1;
-					m_nextTime = FUN_inline_Next01(rf) * 0.2f + m_nextTime + 0.1f;
+					m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -330,7 +320,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + 0.1f;
+		m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
 		m_unk0x08->PickExpression(0);
 		return;
 	}

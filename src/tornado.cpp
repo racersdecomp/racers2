@@ -20,7 +20,7 @@
 #include "objflags.h"
 
 // GLOBAL: LEGORACERS2 0x533830
-const float g_unk0x533830 = 30.0f;
+extern const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
 const float cWeaponNemesis::m_GrowTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533838
@@ -97,7 +97,7 @@ static inline void FUN_inline_QuadUV(sTornadoQuad* p_q)
 void cWeaponNemesis::InitialiseObject()
 {
 	int i;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		char funnel[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
@@ -149,18 +149,9 @@ void cWeaponNemesis::InitialiseObject()
 		m_unk0x45a4->VTable0x38();
 	}
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlag(2);
 	// 4-byte colours built byte by byte (orig: byte stores into the local, read back as one dword).
 	struct sTorColor {
 		unsigned char m_b;
@@ -224,7 +215,7 @@ void cWeaponNemesis::InitialiseObject()
 		}
 		row += 6;
 	}
-	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe09fff) | 0x8000);
 }
 
 // FUNCTION: LEGORACERS2 0x487690
@@ -248,8 +239,8 @@ void cWeaponNemesis::ShutDownObject()
 void cWeaponNemesis::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *((cLegoRacer*) m_unk0x190)->GetPosition();
@@ -285,27 +276,10 @@ void cWeaponNemesis::UseWeapon()
 // FUNCTION: LEGORACERS2 0x487860
 void cWeaponNemesis::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 	cWeapon::DeactivateWeapon();
 	m_unk0x459c->VTable0x38();
-}
-
-// A random value in [p_min, p_max) from the generator's float state (p_min while it is off).
-inline float FUN_inline_TorRange(cRandom* p_r, float p_min, float p_max)
-{
-	if (p_r->m_unk0x48 == 0) {
-		return p_min;
-	}
-
-	return (p_r->m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
 }
 
 // FUNCTION: LEGORACERS2 0x4878b0
@@ -404,10 +378,10 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		m_unk0x459c->VTable0x18(p_time, p_time);
 		float s = m_unk0x1a4 * 0.5f;
 		Vector pos = m_unk0x198;
-		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_x;
+		pos.m_x = GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
 		cRandom* rnd = GetRandomWrapper(); // b330: the call object re-read through a named local
-		pos.m_y = FUN_inline_TorRange(rnd, 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
-		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
+		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
+		pos.m_z = GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_z;
 		g_unk0x55449c->m_unk0x58->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
@@ -503,10 +477,8 @@ int cWeaponNemesis::VTable0x24()
 					w *= 2.0f;
 					v += w;
 					cObject* body = other->m_owner;
-					if (((body->m_flags >> 3) & 2) | (body->m_flags & 2)) {
-						if (other->m_owner->m_flags & 2) {
-							other->m_owner->m_flags &= ~2;
-						}
+					if (((body->m_flags.FUN_inline_Bits() >> 3) & 2) | (body->m_flags.FUN_inline_Bits() & 2)) {
+						other->m_owner->m_flags.FUN_inline_ClearFlag(2);
 					}
 					v *= 0.2f;
 					float y = m_unk0x120;

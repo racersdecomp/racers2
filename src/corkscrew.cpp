@@ -80,7 +80,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcpy(g_unk0x573a80.m_head.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
 	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		cSoundInterface* sound = FUN_004af2f0(1);
 		String24 launch("Launch");
 		String24 flyLoop("FlyLoop");
@@ -126,10 +126,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x5ac[3]->VTable0x38();
 
 		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
-		m_unk0x1f4->m_flags |= 0x400000;
+		m_unk0x1f4->m_flags.m_bit22 = 1;
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);
-		m_unk0x1f8->m_flags |= 0x400000;
+		m_unk0x1f8->m_flags.m_bit22 = 1;
 
 		if (m_unk0x218[0] == -1) {
 			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
@@ -139,67 +139,57 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
-		m_unk0x208->m_flags |= 0x400000;
+		m_unk0x208->m_flags.m_bit22 = 1;
 	}
 
 	cWeapon::InitialiseObject();
 	m_unk0x208->InitialiseObject();
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(2);
 
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
-	unsigned int& flags = m_flags;
-	flags = (flags & 0xffe09fff) | 0x8000;
+	sObjectFlags& flags = m_flags;
+	flags.FUN_inline_SetMask(0xffe09fff, 0x8000);
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1f8->InitialiseObject();
 
 	{
-		unsigned int& flags = m_unk0x1f4->m_flags;
-		if ((flags & 8) != 8) {
-			flags |= 8;
+		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		if ((flags.FUN_inline_Bits() & 8) != 8) {
+			flags.FUN_inline_Or(8);
 
-			if (!(flags & 8)) {
-				flags |= 0x2000000;
+			if (!(flags.FUN_inline_Bits() & 8)) {
+				flags.FUN_inline_Or(0x2000000);
 			}
 		}
 	}
 	{
-		unsigned int& flags = m_unk0x1f4->m_flags;
-		if ((flags & 4) != 4) {
-			flags |= 4;
+		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		if ((flags.FUN_inline_Bits() & 4) != 4) {
+			flags.FUN_inline_Or(4);
 		}
 	}
 	{
-		unsigned int& flags = m_unk0x1f4->m_flags;
-		if ((flags & 2) != 2) {
-			flags |= 2;
+		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		if ((flags.FUN_inline_Bits() & 2) != 2) {
+			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		unsigned int& flags = m_unk0x208->m_flags;
-		if ((flags & 2) != 2) {
-			flags |= 2;
+		sObjectFlags& flags = m_unk0x208->m_flags;
+		if ((flags.FUN_inline_Bits() & 2) != 2) {
+			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		unsigned int& flags = m_unk0x208->m_flags;
-		if ((flags & 4) != 4) {
-			flags |= 4;
+		sObjectFlags& flags = m_unk0x208->m_flags;
+		if ((flags.FUN_inline_Bits() & 4) != 4) {
+			flags.FUN_inline_Or(4);
 		}
 	}
 
@@ -275,12 +265,12 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1e8 = 50.0f;
 	m_unk0x1a0 = 1;
 
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
-	FUN_inline_ClearFlagNotify(&m_unk0x1f4->m_flags, 8);
-	FUN_inline_ClearFlag(&m_unk0x1f4->m_flags, 2);
-	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 2);
-	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 4);
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
+	m_unk0x1f4->m_flags.FUN_inline_ClearFlagNotify(8);
+	m_unk0x1f4->m_flags.FUN_inline_ClearFlag(2);
+	m_unk0x208->m_flags.FUN_inline_ClearFlag(2);
+	m_unk0x208->m_flags.FUN_inline_ClearFlag(4);
 
 	m_unk0x1d0.m_z = 0.0f;
 	m_unk0x1d0.m_x = 0.0f;
@@ -316,44 +306,36 @@ void cWeaponCorkScrew::DeactivateWeapon()
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlag(2);
 
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	sObjectFlags* drillFlags = &m_unk0x1f4->m_flags;
+	if ((drillFlags->FUN_inline_Bits() & 8) != 8) {
+		drillFlags->FUN_inline_Or(8);
 
-	unsigned int* drillFlags = &m_unk0x1f4->m_flags;
-	if ((*drillFlags & 8) != 8) {
-		*drillFlags |= 8;
-
-		if (!(*drillFlags & 8)) {
-			*drillFlags |= 0x2000000;
+		if (!(drillFlags->FUN_inline_Bits() & 8)) {
+			drillFlags->FUN_inline_Or(0x2000000);
 		}
 	}
 
 	drillFlags = &m_unk0x1f4->m_flags;
-	if ((*drillFlags & 2) != 2) {
-		*drillFlags |= 2;
+	if ((drillFlags->FUN_inline_Bits() & 2) != 2) {
+		drillFlags->FUN_inline_Or(2);
 	}
 
-	unsigned int* sensorFlags = &m_unk0x208->m_flags;
-	if ((*sensorFlags & 8) != 8) {
-		*sensorFlags |= 8;
+	sObjectFlags* sensorFlags = &m_unk0x208->m_flags;
+	if ((sensorFlags->FUN_inline_Bits() & 8) != 8) {
+		sensorFlags->FUN_inline_Or(8);
 
-		if (!(*sensorFlags & 8)) {
-			*sensorFlags |= 0x2000000;
+		if (!(sensorFlags->FUN_inline_Bits() & 8)) {
+			sensorFlags->FUN_inline_Or(0x2000000);
 		}
 	}
 
 	sensorFlags = &m_unk0x208->m_flags;
-	if ((*sensorFlags & 2) != 2) {
-		*sensorFlags |= 2;
+	if ((sensorFlags->FUN_inline_Bits() & 2) != 2) {
+		sensorFlags->FUN_inline_Or(2);
 	}
 
 	cWeapon::DeactivateWeapon();
