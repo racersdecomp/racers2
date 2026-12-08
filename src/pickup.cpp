@@ -34,9 +34,7 @@ void cLegoWeapon::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 	m_state = 0;
 	m_unk0x190 = 0;
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
 	SleepWeaponCollision();
 }
@@ -81,9 +79,7 @@ void cLegoWeapon::ActivateWeapon(int p_a)
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cWeaponOwner*) p_a;
 	g_unk0x5544a4->WeaponIsActive((cPickupItem*) this, (cObject*) p_a);
-	if (m_flags & 4) {
-		m_flags &= ~4;
-	}
+	m_flags.FUN_inline_ClearFlag(4);
 }
 
 // FUNCTION: LEGORACERS2 0x4814f0
@@ -97,9 +93,7 @@ void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
 	g_unk0x5544a4->WeaponIsInactive((cPickupItem*) this, (int) m_unk0x190);
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
 	SleepWeaponCollision();
 }

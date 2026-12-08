@@ -55,9 +55,9 @@ void cObjectList::MoveAllObjects(float p_time)
 			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
 			if (body && body->VTable0x00(0)) {
 				if (body->m_unk0xa1) {
-					unsigned int* flags = &body->m_owner->m_flags;
-					if ((*flags & 2) != 2) {
-						*flags |= 2;
+					sObjectFlags* flags = &body->m_owner->m_flags;
+					if ((flags->FUN_inline_Bits() & 2) != 2) {
+						flags->FUN_inline_Or(2);
 					}
 					body->m_unk0xa1 = 0;
 				}
@@ -65,9 +65,9 @@ void cObjectList::MoveAllObjects(float p_time)
 					continue;
 				}
 				if (body->m_unk0xa0) {
-					unsigned int* flags = &body->m_owner->m_flags;
-					if (*flags & 2) {
-						*flags &= ~2;
+					sObjectFlags* flags = &body->m_owner->m_flags;
+					if (flags->FUN_inline_Bits() & 2) {
+						flags->FUN_inline_SetMask(~2, 0);
 					}
 					body->m_unk0xa0 = 0;
 				}
@@ -285,8 +285,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
 					a->UpdateVelAndw();
 
-					FUN_inline_ClearFlag(&a->m_owner->m_flags, 2);
-					FUN_inline_ClearFlag(&b->m_owner->m_flags, 2);
+					a->m_owner->m_flags.FUN_inline_ClearFlag(2);
+					b->m_owner->m_flags.FUN_inline_ClearFlag(2);
 				}
 			}
 		}

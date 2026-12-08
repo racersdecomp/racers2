@@ -60,24 +60,15 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	m_unk0x70 += m_unk0x64;
 	m_unk0x64.m_y = 0;
 	m_unk0x64.Normalise();
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 // FUNCTION: LEGORACERS2 0x45b3d0
 void cCinematicCamera::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (m_unk0xa0 == 0) {
 			cCinematicDirector* manager = cCinematicDirector::Instance();
 			manager->RegisterCamera(this);
@@ -171,18 +162,9 @@ float cCinematicCamera::FUN_0045b660(const Vector* p_pos)
 cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(p_desc->m_placement.m_pos)
 {
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 extern char g_unk0x553888[]; // empty name

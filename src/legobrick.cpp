@@ -142,7 +142,7 @@ void cCarBrickManager::InitialiseObject()
 		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_unk0x60 = 0;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
@@ -222,7 +222,7 @@ void cCarBrickManager::InitialiseObject()
 					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
 					*bricks = brick;
-					brick->m_flags |= 0x400000;
+					brick->m_flags.m_bit22 = 1;
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
@@ -309,7 +309,7 @@ void cCarBrickManager::ShutDownObject()
 	}
 	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
 	cObject::ShutDownObject();
-	if (m_flags & 0x800000) {
+	if (m_flags.FUN_inline_Bits() & 0x800000) {
 		m_unk0x58->m_unk0x29c->DeleteBricks();
 		cCarShellManager* shell = m_unk0x58->m_unk0x29c;
 		if (shell) {
@@ -450,18 +450,9 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
-	if (brick->m_flags & 2) {
-		brick->m_flags &= ~2;
-	}
-	if (brick->m_flags & 8) {
-		brick->m_flags &= ~8;
-		if (!(brick->m_flags & 8)) {
-			brick->m_flags |= 0x2000000;
-		}
-	}
-	if (brick->m_flags & 4) {
-		brick->m_flags &= ~4;
-	}
+	brick->m_flags.FUN_inline_ClearFlag(2);
+	brick->m_flags.FUN_inline_ClearFlagNotify(8);
+	brick->m_flags.FUN_inline_ClearFlag(4);
 	brick->FUN_0043ffe0();
 	brick->m_unk0x1b0 &= ~4;
 	unsigned int state = brick->m_unk0x1b0;
@@ -493,8 +484,8 @@ cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
 void cLegoCarBrick::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe03fff, 0x2000);
-	if ((m_flags & 0x800000) == 0) {
+	m_flags.FUN_inline_SetMask(0xffe03fff, 0x2000);
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
 			g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 		}
@@ -577,7 +568,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
-		FUN_inline_SetFlag(&m_flags, 2);
+		m_flags.FUN_inline_SetFlag(2);
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
@@ -586,9 +577,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		if (done) {
 			m_unk0x1b0 = (state & 0xffffffef) | 8;
-			FUN_inline_SetFlag(&m_flags, 2);
-			FUN_inline_SetFlagNotify(&m_flags, 8);
-			FUN_inline_SetFlag(&m_flags, 4);
+			m_flags.FUN_inline_SetFlag(2);
+			m_flags.FUN_inline_SetFlagNotify(8);
+			m_flags.FUN_inline_SetFlag(4);
 			SetFading(1);
 			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 			FUN_004b9830((cCollisionObject*) m_unk0x08);
