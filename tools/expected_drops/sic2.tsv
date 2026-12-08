@@ -7,3 +7,4 @@
 0x47a3f0	100.00	call-shape: inline budget - renderer view casts removed, sUnk0x08 array ctor called where the original uses the vector constructor iterator	sic2 cRenderer fold (skidmark.cpp)
 0x4bda20	99.99	call-shape: inline budget - sUnk0x08 array ctor now expanded inline (effective match at base)	sic2 cRenderer fold (rendergroupcache.cpp)
 0x4297d0	100.00	counting: G10 top-only row (gameflow.cpp) - cRenderer fold header removals shift the symbol count before its constants; exact -> effective 100%* (shp1 re-merge 2026-12-08)	g10solve --system --plan "stubs.h=+1/+2/+3" on this tree: FLIP -> class A 100.00 (count-only edit restores exact); body edits in the function are cast removals only (cGfDisplayView -> cRenderer, same vtable slots)
+# shp1 2026-12-08: re-measured on sic1 (after sva24): 0x4297d0 and 0x4aa8e0 did not drop (kept as INFO); equiv 0x463f40 DIFFERENT = string-pool artifact (author-judged, sic2.md)
