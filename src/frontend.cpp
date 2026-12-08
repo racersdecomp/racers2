@@ -1804,7 +1804,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				}
 				cCarLockData* flags = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
-				for (i = 0; i < g_unk0x53ee64[0]; i++) {
+				for (i = 0; i < NumUnlockableCars; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (flags->IsCarUnlocked(id) != 0) {
 						blob->AddCar((sHudModel*) table[id]);
@@ -2838,7 +2838,7 @@ int cMenuManager::SelectMenuItem()
 				gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] = devices[roll[0]];
 				gpRaceData->m_item[gpRaceData->m_unk0x1a6c] = roll[1] + 1;
 				gpRaceData->m_value[gpRaceData->m_unk0x1a6c] =
-					g_unk0x53ee64[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c]];
+					DefaultNumberOfLapsPerTrack[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c] - 1];
 				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
 				((cLeagueTracks*) pMenuItems[17])->Update(&changed2, &sFeInputClear());

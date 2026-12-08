@@ -2,7 +2,7 @@
 #define SPINNER_H
 
 #include "objectlist.h"
-#include "vec3init.h"
+#include "maths.h"
 
 // Description of a cSpinner (the type-specific part follows the common header of sObjectDesc).
 struct sSpinnerDesc {

@@ -75,11 +75,6 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 	return p_object->m_unk0x50;
 }
 
-static inline int FUN_inline_InFrustum(cCamera* p_camera, const Vector* p_pos, float p_radius)
-{
-	return p_camera->m_unk0x270.IsSphereInside(p_pos, p_radius);
-}
-
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::IsVisible()
 {
@@ -95,22 +90,22 @@ int cObject::IsVisible()
 		return 0;
 	}
 
-	if (!FUN_inline_InFrustum(gpCurrentCamera, &m_unk0x48->m_pos, FUN_inline_Radius(this))) {
+	if (!gpCurrentCamera->FUN_inline_SphereVisible(&m_unk0x48->m_pos, FUN_inline_Radius(this))) {
 		return 0;
 	}
 
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	if (map) {
 		VTable0x4c((int) map);
-		int row = (char) m_unk0x4c;
-		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[(short) m_unk0x4e] >> m_unk0x4d) & 3) == 2) {
+		int row = m_occlusion.m_layer;
+		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
 			return 0;
 		}
 	}
 
 	sModelBounds* bounds = m_unk0x48->m_bounds;
 	if (bounds) {
-		if (!FUN_inline_InFrustum(gpCurrentCamera, &bounds->m_centre, bounds->m_radius)) {
+		if (!gpCurrentCamera->FUN_inline_SphereVisible(&bounds->m_centre, bounds->m_radius)) {
 			return 0;
 		}
 

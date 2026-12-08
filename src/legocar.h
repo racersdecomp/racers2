@@ -73,16 +73,20 @@ public:
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
-	char m_unk0x5c[0x110 - 0x5c];
+	char m_unk0x5c[0x70 - 0x5c];
+	float m_unk0x70;       // 0x70 (cLegoRacer::m_unk0x70 read as a float)
+	char m_unk0x74[0x110 - 0x74];
 	float m_unk0x110;      // 0x110
 	char m_unk0x114[0x130 - 0x114];
 	Vector m_unk0x130;      // 0x130
 	Quaternion m_unk0x13c;      // 0x13c
 	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
 	// still reads these two through FUN_inline_At.
-	char m_unk0x14c[0x1ec - 0x14c];
-	int m_unk0x1ec;                      // 0x1ec engine voice playing flag
-	class cLegoEngineSound* m_unk0x1f0;  // 0x1f0 engine sound
+	char m_unk0x14c[0x1b0 - 0x14c];
+	float m_unk0x1b0;      // 0x1b0 shield animator value
+	char m_unk0x1b4[0x1ec - 0x1b4];
+	int m_unk0x1ec;                      // 0x1ec the force-feedback sine-periodic force is on
+	cInputDevice* m_unk0x1f0;           // 0x1f0 force-feedback device
 };
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
@@ -150,32 +154,6 @@ extern float g_unk0x5790cc;
 // Sub-object at sLegoCarParams + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;
 
-// The engine sound object of a car type (sLegoCarParams + 0x1f0); provisional.
-class cLegoEngineSound {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c(float p_a);
-	virtual void VTable0x30(float p_a);
-	virtual void VTable0x34(float p_a);
-	virtual void VTable0x38(float p_a, float p_b);
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-};
 extern unsigned int g_unk0x549bb8; // frame counter
 
 // Name strings in the table at 0x576f50: eventnames.h.

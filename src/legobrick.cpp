@@ -403,16 +403,6 @@ int cCarBrickManager::AttatchNextBrick(float p_a)
 	return 0;
 }
 
-// A random value in [0, 1) from the shared generator; 0 when the generator is not running.
-inline float FUN_inline_BrickRandom()
-{
-	cRandom* r = GetRandomWrapper();
-	if (r->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	return r->m_float0.FUN_inline_Next01();
-}
-
 // m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
 // above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
 static inline void FUN_inline_SetBrickLoose(unsigned int& p_state)
@@ -438,10 +428,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
 	Vector v;
-	float rx = FUN_inline_BrickRandom();
+	float rx = GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
-	v.m_y = FUN_inline_BrickRandom();
-	v.m_z = FUN_inline_BrickRandom();
+	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
@@ -562,11 +552,10 @@ struct sBrickRotations2 {
 	Quaternion m_q[4];
 };
 
-// A float of the car parameters read by value (fld / fstp copies in 0x43f9b0).
-static inline float BrickFloatAt(void* p_base, int p_offset)
-{
-	return *(float*) ((char*) p_base + p_offset);
-}
+// Float copies of two car-parameter fields: the original copies them through the FPU, which a
+// by-value inline getter reproduces (a direct member read compiles to an integer mov).
+static inline float FUN_inline_GetUnk0x70(sLegoCarParams* p) { return p->m_unk0x70; }
+static inline float FUN_inline_GetUnk0x1b0(sLegoCarParams* p) { return p->m_unk0x1b0; }
 
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
@@ -623,7 +612,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_unk0x180 = BrickFloatAt(params, 0x70);
+				m_unk0x180 = FUN_inline_GetUnk0x70(params);
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
@@ -631,7 +620,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, BrickFloatAt(params, 0x1b0));
+						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_GetUnk0x1b0(params));
 					}
 				}
 			}

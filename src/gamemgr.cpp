@@ -36,7 +36,6 @@
 #include "gamenet.h"
 #include "aitrack.h"
 #include "minifig.h"
-#include "materialfx.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
 inline void cGmObj0xb8::LoadingComplete() { ((cNetworkControl*) this)->LoadingComplete(); }
 
@@ -841,7 +840,7 @@ void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_
 // The brick list's description: the header copied in from a temporary, then sUniqueBricksInit as plain
 // data (the original calls no sFileName constructor for the copies; 0x4297d0 builds the same block).
 struct sGmBricksDesc {
-	sGmBricksDesc(const sObjectDescHeader& p_head, void** p_players, int p_count, float p_second, float p_scale,
+	sGmBricksDesc(const sObjectDescHeader& p_head, sBrickCreationWrapper** p_players, int p_count, float p_second, float p_scale,
 		const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
 		: m_head(p_head)
 	{
@@ -862,9 +861,9 @@ struct sGmBricksDesc {
 	char m_name0x60[0x80];    // 0x34
 	char m_name0xe0[0x80];    // 0xb4
 	char m_name0x160[0x80];   // 0x134
-	void** m_unk0x1e0;        // 0x1b4
+	sBrickCreationWrapper** m_unk0x1e0; // 0x1b4
 	int m_unk0x1e4;           // 0x1b8
-	void** m_unk0x1e8;        // 0x1bc
+	sBrickCreationWrapper** m_unk0x1e8; // 0x1bc
 	int m_unk0x1ec;           // 0x1c0
 	int m_unk0x1f0;           // 0x1c4
 	int m_useCollision;       // 0x1c8
@@ -894,14 +893,14 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	// original: the address of this STACK array is stored in the object (m_unk0x1e0); nothing in the
 	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
-	int* players[8];
+	sBrickCreationWrapper* players[8];
 	for (int i = 0; i < 8; i++) {
-		players[i] = (int*) ((char*) gpRaceData + 0x6c + i * 0x344);
+		players[i] = (sBrickCreationWrapper*) ((char*) gpRaceData + 0x6c + i * 0x344);
 	}
 
 	sObjectDescHeader noNameDesc(2, String24("NoName"), String24(g_unk0x553888));
 	float bricksOffset = span * 0.7f;
-	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, bricksOffset + p_start,
+	sGmBricksDesc bricks(noNameDesc, players, g_gmData->m_unk0x18, second, bricksOffset + p_start,
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->InitialiseObject();

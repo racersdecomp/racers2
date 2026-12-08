@@ -14,6 +14,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
+#include "objflags.h"
 inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -416,14 +417,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		m_unk0x68->FUN_inline_Flags()->FUN_inline_Show();
+		FUN_inline_SetFlagNotify(&m_unk0x68->m_flags, 8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		m_unk0x68->FUN_inline_Flags()->FUN_inline_Hide();
+		FUN_inline_ClearFlagNotify(&m_unk0x68->m_flags, 8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
@@ -495,15 +496,6 @@ void cLegoMiniFig::PositionFigHead()
 	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
 	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
-}
-
-inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
-{
-	unsigned int seed = p_random->m_seed;
-	unsigned int mul = p_random->m_mul;
-	p_random->m_seed = seed * mul + p_random->m_add;
-	unsigned int bits = (p_random->m_seed & p_random->m_mask) | (unsigned int&) p_random->m_scale;
-	return (float&) bits;
 }
 
 // FUNCTION: LEGORACERS2 0x44f960
@@ -689,8 +681,8 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
 	cRandomFloat* ga = &GetRandomWrapper()->m_float1;
-	float lookY = FUN_inline_RandomFloat(ga);
-	float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+	float lookY = ga->FUN_inline_NextL();
+	float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
 
 	Vector target;
 	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
@@ -734,10 +726,10 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		PickExpression(m_unk0x14c);
 		float delay;
 		if (m_unk0x14c == 1) {
-			delay = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 0.5f + 0.25f;
+			delay = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
 		}
 		else {
-			delay = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f;
+			delay = GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 			delay = delay + delay + 1.0f;
 		}
 
@@ -747,14 +739,14 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x164 = p_time + m_unk0x164;
 	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
-		float lookY = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
-		float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		float lookY = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
 		Vector target;
 		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
 		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 		target.m_z = 1.0f;
 		m_unk0x64->FUN_inline_SetHeadTarget(target);
-		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
+		m_unk0x168 = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
 	}
 
 	PositionFigHead();
@@ -1332,12 +1324,12 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 		if (car && car->m_unk0x68 == 1) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
-				cMiniFigDevice* device = (cMiniFigDevice*) record->GetRealDevice();
+				cInputDevice* device = record->GetRealDevice();
 				if (device && device->VTable0x24()) {
 					device->VTable0x2c(0.5f);
-					device->VTable0x30(0);
+					device->VTable0x30(0.0f);
 					cMiniFigCar* owner = m_unk0x39c->m_unk0x5c;
-					cMiniFigDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1f0;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();

@@ -3,6 +3,8 @@
 
   tools/queue.sh submit <branch> [--note "..."] [--expect-drops FILE] [--after DEP[,DEP]]
                  any agent, any worktree; records commit, time, note
+                 REFUSED (here and again by land.py) if any commit in integration..branch adds a build artifact, a file
+                 under build/ or ghidra_proj*/, or a file over 1 MB, even if a later commit removes it (artifactcheck.py)
                  --after: hold the entry PENDING until DEP (tag, branch or queue id) has LANDED. Honoured only by
                  runners started from this version on; an older running runner ignores it
                  --expect-drops: FILE committed on the branch lists correct-over-percent drops (tools/expected_drops.py);
@@ -30,6 +32,12 @@ State: $LR2_SHARED/notes/landq/ (override: LR2_LANDQ): e/<id>.json one file per 
 line per finished entry (the coordinator only needs `grep FAILED notes/landq/ledger.md`), log-<id>.txt per
 land, runner.lock.
 
+Class facts (cls1): when an entry finishes, <notes>/scripts/classfacts.py files the "## CLASS facts" block of
+notes/workers/<tag>.md into notes/classes/ (LANDED: every line; FAILED / CANCELLED: NEG lines only, marked "not
+landed"), commits just those files in the notes repo and pushes. Time-boxed and wrapped: it can never fail a land;
+the outcome is a "classfacts:" ledger line (+ log-classfacts-<id>.txt). submit warns when a branch changes src/ and
+its notes have no such block. LR2_NOTES overrides <notes> (default $LR2_SHARED/notes).
+
 Runner control (auto1; read by runners started from this version on - a runner keeps the code it was started with):
   notes/landq/STOP          the runner exits cleanly after the current entry (and removes the file)
   notes/landq/config.json   re-read every loop: {"ship_every": N (0 = only when drained), "no_ship": false,
@@ -49,6 +57,9 @@ import subprocess
 import sys
 import threading
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import artifactcheck
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEARTBEAT_S = 15
@@ -129,6 +140,90 @@ def ledger(line):
     os.makedirs(QDIR, exist_ok=True)
     with open(LEDGER, 'a') as f:
         f.write('- %s %s\n' % (now(), line))
+
+
+# ------------------------------------------------------------------------------------------ class facts
+
+def notes_dir():
+    return os.environ.get('LR2_NOTES') or os.path.join(SHARED, 'notes')
+
+
+def tag_of(branch):
+    return re.sub(r'^(refs/heads/)?(w/)?', '', branch)
+
+
+def timed(cmd, cwd, out, seconds):
+    """run with output to a file (a pipe held by a grandchild would defeat the timeout); returns the exit code"""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='never')
+    out.write('$ %s\n' % ' '.join(cmd))
+    out.flush()
+    return subprocess.run(cmd, cwd=cwd, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                          timeout=seconds, env=env).returncode
+
+
+def harvest_facts(e):
+    """File the entry's class facts and commit + push them in the notes repo. Never raises."""
+    try:
+        notes = notes_dir()
+        script = os.path.join(notes, 'scripts', 'classfacts.py')
+        if not os.path.exists(script):
+            return
+        tag, qid = tag_of(e['branch']), e['id'][-6:]
+        log = os.path.join(QDIR, 'log-classfacts-%s.txt' % qid)
+        source = 'q%s %s %s' % (qid, e['commit'][:7], now()[:10])
+        cmd = [sys.executable, script, 'harvest', '--tag', tag, '--source', source, '--root', notes]
+        if e['status'] != 'LANDED':
+            cmd.append('--neg-only')
+        with open(log, 'w') as out:
+            rc = timed(cmd, notes, out, 90)
+        text = open(log, errors='replace').read()
+        m = re.search(r'^classfacts: (\d+ facts -> \d+ pages)', text, re.M)
+        if rc or not m:
+            ledger('classfacts: %s q%s: harvest FAILED (see %s)' % (tag, qid, os.path.basename(log)))
+            return
+        paths = re.findall(r'^changed: (.+?)\s*$', text, re.M)
+        extra = ''
+        if paths:
+            with open(log, 'a') as out:
+                if (timed(['git', 'add', '--'] + paths, notes, out, 30)
+                        or timed(['git', 'commit', '-q', '-m', 'classfacts: %s q%s' % (tag, qid), '--'] + paths, notes, out, 30)):
+                    extra = ' (commit FAILED; files left in the notes tree)'
+                else:
+                    try:
+                        pushed = timed(['git', 'push', '-q'], notes, out, 45) == 0
+                    except subprocess.TimeoutExpired:
+                        pushed = False
+                    extra = '' if pushed else ' (push refused; commit left local)'
+        ledger('classfacts: %s q%s: %s%s' % (tag, qid, m.group(1), extra))
+    except Exception as ex:
+        try:
+            ledger('classfacts: %s: error %s' % (e.get('branch'), str(ex)[:200]))
+        except Exception:
+            print('queue: classfacts error %s' % ex, flush=True)
+
+
+def facts_warning(branch, sha, integ):
+    """submit-time nudge (never refuses): src/ changed but the worker notes carry no "## CLASS facts" block"""
+    try:
+        ref = target_ref(integ) if os.path.isdir(integ) else 'integration'
+        cwd = integ if os.path.isdir(integ) else SHARED
+        rc, mb, _ = git('merge-base', sha, ref, cwd=cwd)
+        if rc:
+            return
+        files = git('diff', '--name-only', mb, sha, cwd=cwd)[1].splitlines()
+        if not any(f.startswith('src/') and f.endswith(('.cpp', '.h')) and f != 'src/stubs_auto.cpp' for f in files):
+            return
+        path = os.path.join(notes_dir(), 'workers', tag_of(branch) + '.md')
+        try:
+            text = open(path, encoding='utf-8', errors='replace').read()
+        except OSError:
+            text = ''
+        if not re.search(r'(?m)^## CLASS facts', text):
+            print('queue: WARNING %s changes src/ but notes/workers/%s.md has no "## CLASS facts" block '
+                  '(CLASS <Name>: <fact> lines; see worktree_brief.md "Finish"). Queued anyway; add it before the land.'
+                  % (branch, tag_of(branch)))
+    except Exception as ex:
+        print('queue: class-facts check skipped (%s)' % ex)
 
 
 def find(key):
@@ -244,6 +339,15 @@ def cmd_submit(a):
     if os.path.isdir(integ) and git('merge-base', '--is-ancestor', sha, target_ref(integ), cwd=integ)[0] == 0:
         print('queue: %s (%s) is already contained in the integration branch; nothing to land' % (branch, sha[:7]))
         return 0
+    try:
+        cwd, ref = (integ, target_ref(integ)) if os.path.isdir(integ) else (SHARED, 'integration')
+        bad = artifactcheck.find(cwd, ref, sha)
+    except RuntimeError as ex:
+        print('queue: REFUSED %s: cannot check its history for build artifacts (%s)' % (branch, ex))
+        return 2
+    if bad:
+        print('queue: ' + artifactcheck.message(bad, branch))
+        return 2
     es = load_all()
     for d in after:
         state, why = dep_status(d, es)
@@ -269,6 +373,7 @@ def cmd_submit(a):
     if after:
         e['after'] = after
     save(e)
+    facts_warning(branch, sha, integ)
     pos = len([x for x in es if x['status'] == 'PENDING' and x['branch'] != branch]) + 1
     print('queue: submitted %s @ %s (id %s, position %d). Check: tools/queue.sh status' % (branch, sha[:7], e['id'][-6:], pos))
     return 0
@@ -342,6 +447,7 @@ def cmd_cancel(a):
         return 2
     e['status'], e['reason'] = 'CANCELLED', 'cancelled'
     save(e)
+    harvest_facts(e)
     return 0
 
 
@@ -479,6 +585,8 @@ def recover(integ):
             e['status'], e['reason'] = 'PENDING', 'requeued after runner crash'
         save(e)
         print('queue: recovered %s -> %s' % (e['branch'], e['status']))
+        if e['status'] == 'LANDED':
+            harvest_facts(e)
 
 
 def run_cmd(cmd, log):
@@ -512,6 +620,7 @@ def land_one(e, integ, nobuild):
                                                     ('  note: ' + e['note']) if e.get('note') else ''))
     save(e)
     print('queue: %s %s @ %s %s' % (e['status'], e['branch'], e['commit'][:7], e['reason'][:120]), flush=True)
+    harvest_facts(e)
     return rc == 0
 
 

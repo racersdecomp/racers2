@@ -1,30 +1,42 @@
-"""g10system.py (gten1) - the G10 header system: every tie-sensitive function, its allowed residues, and what a header
-change does to them. Called as `python tools/g10solve.py --system ...` (or directly).
+"""g10system.py (gten1; gtp1 rework) - the G10 header system: every tie-sensitive function, its allowed residues, and
+what a header change does to them. Called as `python tools/g10solve.py --system ...` (or directly).
 
 WHY. A declaration edit reaches an unrelated function only through the front-end symbol number of its freed address
-constants, mod 64 (rule G10, notes/vc6_g10.md 1-8). On the current tree that exposure is a short list of functions
-(tools/g10_scan.tsv, rebuilt by `g10budget.py --scan`); each has one code CLASS per uniform shift D = 0..63 of the
-symbols before it, and each class has a measured score (tools/g10_classes.tsv, rebuilt by `--score`). A header edit
-of d symbols shifts every unit that includes the header by d, so the whole tree is one constraint system:
+constants, mod 64 (rule G10, notes/vc6_g10.md 1-9). On the current tree that exposure is a short list of functions
+(tools/g10_scan.tsv, rebuilt by `g10budget.py --scan`); each has one code CLASS per uniform shift 0..63 of the symbols
+before it, and each class has a measured score (tools/g10_classes.tsv, rebuilt by `--score`). A header edit of d
+symbols shifts every unit that includes the header by d, so the whole tree is one constraint system:
     for every sensitive unit u:   (sum of d_h over the headers h that u sees  +  e_u)  mod 64   in   ALLOWED(u)
-e_u = a unit-local edit (declarations in the .cpp before the function, or a header only u sees). ALLOWED(u) = the
-residues at which every function of u keeps (or reaches) the class you want.
 
-  python tools/g10solve.py --system                       the table: per function its classes, scores and residues;
-                                                         per unit the residues that keep every 100% function and the
-                                                         best joint residue; the headers only that unit sees
-  python tools/g10solve.py --system --plan "model.h=+4,gameflow.h=+13"
-                                                         what that edit does: per function the class / score at its
-                                                         new residue (FLIP = code changes), and the unit-local e that
-                                                         repair it (or reach the best class)
-  python tools/g10solve.py --system --diff [BASE]         the same for the working tree's header edits vs BASE
-                                                         (default integration): D is MEASURED per function by two
-                                                         logged compiles of each sensitive unit (g10hdr), so header
-                                                         position (top-only rows) is exact; ~1 min
-  python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build) ->
-                                                         tools/g10_classes.tsv (~5 min)
+WHAT CHANGED (gtp1, 2026-12-08; regression set tools/g10_regress.tsv, `g10regress.py`). The old --plan read the
+shift string at index D as if the scanned tree were the current one. Every landing since the scan moves that origin
+(and some rows were kept from older scans), so on today's 76 header transitions it was right 52 times (sch2:
+0x450e70 "stays 100 at +11", built 99.54). Now:
+  - every scan row carries an ANCHOR (number of its highest freed address constant at the scan) and a constants
+    FINGERPRINT; one logged compile per unit places the CURRENT tree on the string (position p) and marks a row
+    STALE when the function's constants changed (rescan);
+  - --plan COMPILES by default: each sensitive unit that sees an edited header is compiled plain twice, as is and with
+    d (mod 64) pad declarations at the top of every edited header (= the real position of the edit), and the
+    function's code is compared: FLIP / same is measured, not looked up (71/72 right on the regression set; the miss
+    is a multi-header edit the regression replays with two pad positions only). The class of the new code is named by
+    its hash (scan hashes) and scored from tools/g10_classes.tsv; `new code` = a class the scan never saw (fscore it).
+    --fast skips the compile (anchored table only).
+  - --diff compares PLAIN compiles (the logged listing is not used for code).
+
+  python tools/g10solve.py --system                       per function: current class, classes and where they are
+                                                         RELATIVE TO THE CURRENT TREE (D = symbols you add); per unit
+                                                         the D that keep every 100% function; headers only that unit sees
+  python tools/g10solve.py --system --plan "model.h=+4,gameflow.h=-13" [--fast]
+                                                         compiled: per function same / FLIP, class + score after, and
+                                                         the unit-local e (symbols added before the function) that give
+                                                         the current class back
+  python tools/g10solve.py --system --diff [BASE]         the working tree's header edits vs BASE (default integration):
+                                                         D measured per function, code compared plain
+  python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build and a fresh
+                                                         scan) -> tools/g10_classes.tsv (~5 min)
 Weights to turn an edit into d: accessor 3, setter 4, member function 1 + params, data member 1, static member 2,
-class 8 + members, enum 1 + enumerators (vc6_g10.md section 2; `g10predict.py --weights`).
+class 8 + members, enum 1 + enumerators, an EMPTY header file still counts (tuinc1) (vc6_g10.md section 2;
+`g10predict.py --weights`). The compiled --plan takes d as given: get d right, or use --diff on the real edit.
 A pad declaration added only for its count is a match-only device: never land one; land REAL declarations (PS2
 names, usage) whose total satisfies the table, or accept the listed drops (expected_drops) and repair per unit.
 """
@@ -33,6 +45,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -59,15 +72,24 @@ def runs(ok):
 
 
 def load_scan():
-    """-> {(unit, addr): {'name':, 'top': str64, 'after': str64}}"""
+    """-> {(unit, addr): {'name':, 'top': str64, 'after': str64, 'anchor': {pos: (num, sym)}, 'fp':, 'hashes':
+    {pos: {hash: class}}, 'origin': {pos: rev}}}"""
     out = {}
-    for l in open(SCAN):
-        if l.startswith('#') or not l.strip():
+    for ln in open(SCAN):
+        if ln.startswith('#') or not ln.strip():
             continue
-        t = l.rstrip('\n').split('\t')
-        if len(t) >= 6:
-            r = out.setdefault((t[1], t[2]), {'name': t[5]})
-            r[t[0]] = t[4]
+        t = ln.rstrip('\n').split('\t')
+        if len(t) < 6:
+            continue
+        r = out.setdefault((t[1], t[2]), {'name': t[5], 'anchor': {}, 'hashes': {}, 'origin': {}, 'fp': {}})
+        r[t[0]] = t[4]
+        if len(t) >= 10:
+            num, _, sym = t[6].partition(':')
+            if int(num) >= 0:
+                r['anchor'][t[0]] = (int(num), sym)
+            r['fp'][t[0]] = t[7]
+            r['origin'][t[0]] = t[8]
+            r['hashes'][t[0]] = {h: c for c, _, h in (x.partition('=') for x in t[9].split(',') if x)}
     return out
 
 
@@ -75,10 +97,10 @@ def load_classes():
     """-> {(unit, addr, pos): {class: score}}"""
     out = {}
     if os.path.exists(CLASSES):
-        for l in open(CLASSES):
-            if l.startswith('#') or not l.strip():
+        for ln in open(CLASSES):
+            if ln.startswith('#') or not ln.strip():
                 continue
-            u, ad, ps, c, v = l.rstrip('\n').split('\t')[:5]
+            u, ad, ps, c, v = ln.rstrip('\n').split('\t')[:5]
             out.setdefault((u, ad, ps), {})[c] = float(v)
     return out
 
@@ -108,17 +130,60 @@ def fn_rows(scan, cls):
         ps = 'after' if r.get('after') else 'top'
         sc = cls.get((u, ad, ps), {})
         rows.append(dict(unit=u, addr=ad, name=r['name'], s=s, pos=ps, top_only=not r.get('after'),
-                         score={c: sc.get(c) for c in set(s)}))
+                         score={c: sc.get(c) for c in set(s)}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
+                         hashes=r['hashes'].get(ps, {}), origin=r['origin'].get(ps), p=0, state='UNANCHORED'))
     return rows
 
 
-def score_at(r, d):
-    return r['score'].get(r['s'][d % 64])
+def place(rows, jobs=6):
+    """one logged compile per sensitive unit of the CURRENT tree: r['p'] = position on the shift string (symbols
+    since the scan, mod 64), r['state'] = OK / STALE (the function's constants changed: rescan) / UNANCHORED (old
+    table row: assumes p = 0, which is what made the old --plan wrong) / MISSING."""
+    import g10predict as g
+    units = sorted(set(r['unit'] for r in rows if r['anchor']))
+
+    def one(u):
+        try:
+            fns, _ = g.measure(g.src_path(u))
+            return u, {f.name: f for f in fns}
+        except Exception:  # noqa: BLE001
+            return u, None
+    with ThreadPoolExecutor(jobs) as ex:
+        got = dict(ex.map(one, units))
+    for r in rows:
+        if not r['anchor']:
+            continue
+        fns = got.get(r['unit'])
+        f = fns.get(r['name']) if fns else None
+        if f is None:
+            r['state'] = 'MISSING'
+            continue
+        num0, sym = r['anchor']
+        nums = [c['num'] for c in f.consts if c['sym'] == sym and c.get('num') is not None]
+        if not nums:
+            r['state'] = 'STALE'
+            continue
+        r['p'] = (nums[0] - num0) % 64
+        r['state'] = 'OK' if f.fingerprint() == r['fp'] else 'STALE'
+    return rows
 
 
-def hard(f):
+def cls_at(r, d):
+    """class at D symbols added to the CURRENT tree."""
+    return r['s'][(r['p'] + d) % 64]
+
+
+def score_of(r, c):
+    return r['score'].get(c)
+
+
+def now_cls(r):
+    return cls_at(r, 0)
+
+
+def hard(r):
     """a function at 100% today (or with no score: treated as 100%, the safe side)."""
-    v = f['score'].get('A')
+    v = score_of(r, now_cls(r))
     return v is None or v >= 100
 
 
@@ -128,33 +193,47 @@ def unit_table(rows):
         units.setdefault(r['unit'], []).append(r)
     out = {}
     for u, fl in units.items():
-        keep = [all(f['s'][d] == 'A' for f in fl if hard(f)) for d in range(64)]
-        tot = [sum((score_at(f, d) or 0) for f in fl) for d in range(64)]
+        keep = [all(cls_at(f, d) == now_cls(f) for f in fl if hard(f)) for d in range(64)]
+        tot = [sum((score_of(f, cls_at(f, d)) or 0) for f in fl) for d in range(64)]
         best = max(tot[d] for d in range(64) if keep[d]) if any(keep) else max(tot)
         out[u] = dict(fns=fl, keep=keep, tot=tot, best=[keep[d] and abs(tot[d] - best) < 1e-6 for d in range(64)],
                       gain=best - tot[0])
     return out
 
 
+def fmt(v):
+    return '%.2f' % v if v is not None else '?'
+
+
+def state_note(rows):
+    bad = [r for r in rows if r['state'] != 'OK']
+    if bad:
+        print('WARNING: %d row(s) not placed on the current tree (%s): their table columns are unreliable; '
+              '--plan compiles anyway. Rescan: g10budget.py --scan --pos after && --pos top' % (
+                  len(bad), ', '.join('%s %s' % (r['addr'], r['state']) for r in bad)))
+
+
 def cmd_table(rows, closure):
     ut = unit_table(rows)
     sens = sorted(ut)
     sees = {u: closure(u) for u in sens}
-    print('G10 system: %d tie-sensitive functions in %d units (scan: %s; scores: %s)' % (
-        len(rows), len(sens), os.path.relpath(SCAN, ROOT), os.path.relpath(CLASSES, ROOT)
-        if os.path.exists(CLASSES) else 'MISSING - run --score'))
+    print('G10 system: %d tie-sensitive functions in %d units (scan: %s; scores: %s). D = symbols ADDED to the '
+          'current tree.' % (len(rows), len(sens), os.path.relpath(SCAN, ROOT), os.path.relpath(CLASSES, ROOT)
+                             if os.path.exists(CLASSES) else 'MISSING - run --score'))
+    state_note(rows)
     for u in sens:
         t = ut[u]
         print('\n%s' % u)
         for f in t['fns']:
-            cl = sorted(set(f['s']), key=lambda c: -(f['score'].get(c) or -1))
-            print('  %-9s %-6s now %s%s' % (f['addr'], f['pos'] + ('*' if f['top_only'] else ''),
-                                           '%.2f' % f['score']['A'] if f['score'].get('A') is not None else '?',
-                                           '   (top only: moves only with edits BEFORE the header that declares its '
-                                           'constants)' if f['top_only'] else ''))
+            c0 = now_cls(f)
+            cl = sorted(set(f['s']), key=lambda c: -(score_of(f, c) or -1))
+            print('  %-9s %-6s now class %s %s  [p=%d %s]%s' % (
+                f['addr'], f['pos'] + ('*' if f['top_only'] else ''), c0, fmt(score_of(f, c0)), f['p'], f['state'],
+                '   (top only: moves only with edits BEFORE the header that declares its constants)'
+                if f['top_only'] else ''))
             for c in cl[:5]:
-                print('      class %s %-7s at D = %s' % (c, '%.2f' % f['score'][c] if f['score'].get(c) is not None
-                                                        else '?', runs([x == c for x in f['s']])))
+                print('      class %s %-7s at D = %s' % (c, fmt(score_of(f, c)), runs([cls_at(f, d) == c
+                                                                                     for d in range(64)])))
             if len(cl) > 5:
                 print('      ... %d more classes' % (len(cl) - 5))
         print('  ALLOWED (every 100%% function keeps its code): D = %s' % runs(t['keep']))
@@ -166,35 +245,76 @@ def cmd_table(rows, closure):
     return 0
 
 
-def cmd_plan(rows, closure, plan):
+def compile_plan(units, spec, jobs):
+    """plain compiles: per unit (hashes as is, hashes with d pads at the top of every edited header)."""
+    import g10predict as g
+    import g10budget as gb
+    hd = {h: g.pad_header_top(g.read(os.path.join(SRC, h)), [g.PAD.replace('%d', re.sub(r'\W', '_', h) + '_%d') % n
+                                                             for n in range(d % 64)]) for h, d in spec.items()}
+
+    def one(u):
+        try:
+            return u, gb.plain_at(u, 0, 'top', {'__all__': ''}), gb.plain_at(u, 0, 'top', hd), None
+        except Exception as e:  # noqa: BLE001
+            return u, None, None, ' '.join(str(e).split())[:200]
+    with ThreadPoolExecutor(jobs) as ex:
+        return {u: (b0, b1, err) for u, b0, b1, err in ex.map(one, units)}
+
+
+def cmd_plan(rows, closure, plan, fast, jobs):
     spec = {}
     for part in plan.split(','):
         h, _, v = part.partition('=')
         spec[h.strip()] = int(v)
-    bad = 0
     for h in spec:
         if not os.path.exists(os.path.join(SRC, h)):
             sys.exit('no src/%s' % h)
     ut = unit_table(rows)
-    print('%-17s %-9s %-4s %-24s %s' % ('unit', 'addr', 'D', 'class / score', 'repair: unit-local e back to ALLOWED '
-                                                                        '(best first)'))
+    shift = {u: sum(v for h, v in spec.items() if h in closure(u)) for u in ut}
+    meas = {}
+    if not fast:
+        meas = compile_plan([u for u in ut if shift[u] % 64], spec, jobs)
+    state_note(rows)
+    print('%-17s %-9s %-4s %-30s %-26s %s' % ('unit', 'addr', 'D', 'table (anchored): now -> after', 'COMPILED',
+                                              'repair e (best first)'))
+    bad = 0
     for u in sorted(ut):
-        seen = closure(u)
-        d = sum(v for h, v in spec.items() if h in seen)
+        d = shift[u]
         for f in ut[u]['fns']:
-            c = f['s'][d % 64]
-            v = f['score'].get(c)
-            flip = c != 'A'
+            c0, c1 = now_cls(f), cls_at(f, d)
+            tab = '%s %s -> %s %s%s' % (c0, fmt(score_of(f, c0)), c1, fmt(score_of(f, c1)),
+                                        '' if f['state'] == 'OK' else ' ' + f['state'])
+            m = ''
+            flip = c1 != c0
+            if u in meas:
+                b0, b1, err = meas[u]
+                if err:
+                    m = 'COMPILE FAILED'
+                else:
+                    h0, h1 = b0.get(f['name']), b1.get(f['name'])
+                    flip = h0 != h1
+                    if flip:
+                        c = f['hashes'].get(h1)
+                        m = 'FLIP -> %s' % ('%s %s' % (c, fmt(score_of(f, c))) if c else 'new code (fscore)')
+                    else:
+                        m = 'same code'
+                    if (c1 != c0) != flip and f['state'] == 'OK':
+                        m += '  (table disagrees)'
+            elif d % 64 == 0:
+                m = 'unit not shifted'
+            elif fast:
+                m = 'FLIP (table)' if flip else 'same (table)'
             bad += flip and hard(f)
             rp = ''
-            if flip or not ut[u]['keep'][d % 64]:
+            after = f['hashes'].get(b1.get(f['name'])) if u in meas and not meas[u][2] else c1
+            worse = (score_of(f, after) or 0) < (score_of(f, c0) or 0) or after is None
+            if flip and worse:
                 es = [e for e in range(-31, 33) if ut[u]['keep'][(d + e) % 64]]
                 es.sort(key=lambda e: (-ut[u]['tot'][(d + e) % 64], abs(e)))
                 rp = ' '.join('%+d' % e for e in es[:6]) or 'none'
-            print('%-17s %-9s %-4s %-24s %s' % (u, f['addr'], '%+d' % d, '%s %s%s' % (
-                c, '%.2f' % v if v is not None else '?', '  FLIP' if flip else ''), rp))
+            print('%-17s %-9s %-4s %-30s %-26s %s' % (u, f['addr'], '%+d' % d, tab, m, rp))
     if any(r['top_only'] for r in rows):
-        print('top-only rows (*) move only with edits BEFORE the header that declares their constants; --diff measures it')
+        print('top-only rows (*): the compile places the pads at the top of each edited header = the real position')
     print('%d function(s) at 100%% would change code' % bad)
     return 1 if bad else 0
 
@@ -202,7 +322,7 @@ def cmd_plan(rows, closure, plan):
 def cmd_diff(rows, base, jobs):
     import g10hdr as gh
     import g10predict as g
-    from concurrent.futures import ThreadPoolExecutor
+    import g10budget as gb
     units = sorted(set(r['unit'] for r in rows))
     hdrs = gh.changed_headers(base)
     if not hdrs:
@@ -213,33 +333,34 @@ def cmd_diff(rows, base, jobs):
         t = subprocess.run(['git', 'show', '%s:src/%s' % (base, h)], cwd=ROOT, capture_output=True, text=True,
                            errors='replace')
         bt[h] = t.stdout.replace('\r\n', '\n') if t.returncode == 0 else ''
-    g.in_slot()
 
     def one(u):
         try:
-            return u, gh.measure(u, bt), gh.measure(u, {'__all_headers__': ''}), None
+            return u, (gh.measure(u, bt), gh.measure(u, {'__all_headers__': ''}),
+                       gb.plain_at(u, 0, 'top', bt), gb.plain_at(u, 0, 'top', {'__all__': ''})), None
         except Exception as e:  # noqa: BLE001
-            return u, None, None, ' '.join(str(e).split())[:200]
+            return u, None, ' '.join(str(e).split())[:200]
     bad = 0
     with ThreadPoolExecutor(jobs) as ex:
-        res = {u: (fb, fh, err) for u, fb, fh, err in ex.map(one, units)}
+        res = {u: (m, err) for u, m, err in ex.map(one, units)}
     print('headers changed vs %s: %s' % (base, ' '.join(hdrs)))
     for r in rows:
-        fb, fh, err = res[r['unit']]
+        m, err = res[r['unit']]
         if err:
             print('%-17s %-9s COMPILE FAILED %s' % (r['unit'], r['addr'], err))
             continue
+        fb, fh, pb, ph = m
         f1, f0 = fh.get(r['name']), fb.get(r['name'])
         if not f1 or not f0:
             print('%-17s %-9s not found in the listing' % (r['unit'], r['addr']))
             continue
         d = gh.delta(f0, f1) or 0
-        code = f0.asm != f1.asm
-        c = r['s'][d % 64]
-        v = r['score'].get(c)
+        code = pb.get(r['name']) != ph.get(r['name'])
+        c = r['hashes'].get(ph.get(r['name']))
         bad += code and hard(r)
-        print('%-17s %-9s D=%+d  %s  table class %s %s' % (r['unit'], r['addr'], d, 'CODE MOVES' if code else 'same code',
-                                                          c, '%.2f' % v if v is not None else '?'))
+        print('%-17s %-9s D=%+d  %-10s  class now %s' % (r['unit'], r['addr'], d, 'CODE MOVES' if code else 'same code',
+                                                        '%s %s' % (c, fmt(score_of(r, c))) if c else '? (not a '
+                                                        'scanned class)'))
     return 1 if bad else 0
 
 
@@ -247,6 +368,11 @@ def cmd_score(jobs):
     """score one representative shift per class of every function with fscore (pads; measuring only)."""
     import g10predict as g
     scan = load_scan()
+    rows = place(fn_rows(scan, {}), jobs)
+    drift = [r for r in rows if r['state'] != 'OK' or r['p']]
+    if drift:
+        sys.exit('--score needs the scan to describe the current tree (rows %s are moved / stale): rescan first' %
+                 ', '.join('%s p=%d %s' % (r['addr'], r['p'], r['state']) for r in drift))
     out = ['# g10system --score: score of each G10 code class (fscore, pads at the scan position). A = tree as scanned.',
            '# unit\taddr\tpos\tclass\tscore\trepresentative shift']
     by = {}
@@ -260,8 +386,8 @@ def cmd_score(jobs):
         if ps == 'after':
             # the last #include before the first function (a later one, e.g. renderstate.cpp's second display.h,
             # would pad behind the function); the whole prefix keeps the replacement unique
-            first = next((i for i, l in enumerate(lines) if l.startswith('// FUNCTION:')), len(lines))
-            last = max(i for i, l in enumerate(lines[:first]) if re.match(r'\s*#\s*include', l))
+            first = next((i for i, ln in enumerate(lines) if ln.startswith('// FUNCTION:')), len(lines))
+            last = max(i for i, ln in enumerate(lines[:first]) if re.match(r'\s*#\s*include', ln))
             anchor = '\n'.join(lines[:last + 1])
         else:
             anchor = lines[0]
@@ -284,8 +410,8 @@ def cmd_score(jobs):
                                                                           '--jobs', str(jobs)]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         sc, base = {}, {}
-        for l in r.stdout.splitlines():
-            m = re.match(r'\s*(\S+)\s+(0x[0-9a-f]+)\s+(PERFECT|[0-9.]+%)(?:.*base ([0-9.]+)%)?', l)
+        for ln in r.stdout.splitlines():
+            m = re.match(r'\s*(\S+)\s+(0x[0-9a-f]+)\s+(PERFECT|[0-9.]+%)(?:.*base ([0-9.]+)%)?', ln)
             if m:
                 v = 100.0 if m.group(3) == 'PERFECT' else float(m.group(3).rstrip('%'))
                 sc[(m.group(1), m.group(2))] = v
@@ -309,18 +435,23 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--system', action='store_true')
     ap.add_argument('--plan')
+    ap.add_argument('--fast', action='store_true', help='--plan from the anchored table only (no compile)')
     ap.add_argument('--diff', nargs='?', const='integration')
     ap.add_argument('--score', action='store_true')
     ap.add_argument('--jobs', type=int, default=6)
     a = ap.parse_args(argv)
     if a.score:
         return cmd_score(a.jobs)
+    import g10predict as g
+    g.in_slot()                      # placing the rows compiles (logged) every sensitive unit
     rows = fn_rows(load_scan(), load_classes())
     if a.diff:
+        place(rows, a.jobs)
         return cmd_diff(rows, a.diff, a.jobs)
     closure = headers_seen()
+    place(rows, a.jobs)
     if a.plan:
-        return cmd_plan(rows, closure, a.plan)
+        return cmd_plan(rows, closure, a.plan, a.fast, a.jobs)
     return cmd_table(rows, closure)
 
 

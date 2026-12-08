@@ -18,11 +18,6 @@
 	}
 
 
-inline cDisplay* GetDisplay()
-{
-	return &g_display;
-}
-
 inline void sLightSlot::FUN_inline_SwitchOn()
 {
 	IDirect3DDevice8* device = g_display.m_device;

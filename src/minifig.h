@@ -58,27 +58,6 @@ struct sMiniFigDesc {
 // cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
 // cleared.
 struct sMiniFigFlags {
-	void FUN_inline_Changed()
-	{
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	void FUN_inline_Show()
-	{
-		if ((m_flags & 8) != 8) {
-			m_flags |= 8;
-			FUN_inline_Changed();
-		}
-	}
-	void FUN_inline_Hide()
-	{
-		if (m_flags & 8) {
-			m_flags &= ~8;
-			FUN_inline_Changed();
-		}
-	}
-
 	// Layer bits of a character part: clear 0x1f2000, set 0xc000 (body) / clear 0x1fc000, set 0x2000 (head).
 	void FUN_inline_SetBody()
 	{
@@ -320,33 +299,6 @@ struct sCarPhysics {
 	Vector m_unk0x118;       // 0x118
 };
 
-// Force feedback device of a controller. Provisional.
-class cMiniFigDevice {
-public:
-	virtual int VTable0x00(int p_a);
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual int VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c(float p_a);
-	virtual void VTable0x30(int p_a);
-	virtual void VTable0x34();
-	virtual void VTable0x38(float p_a, float p_b);
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-};
-
 // The vehicle a character stands next to or rides in. Provisional.
 class cMiniFigCar : public cObject {
 public:
@@ -389,7 +341,7 @@ public:
 	char m_unk0x198[0x1e8 - 0x198]; // 0x198
 	sCarPhysics* m_unk0x1e8;       // 0x1e8
 	int m_unk0x1ec;                // 0x1ec
-	cMiniFigDevice* m_unk0x1f0;    // 0x1f0
+	cInputDevice* m_unk0x1f0;      // 0x1f0 force-feedback device (cLegoRacer)
 };
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser

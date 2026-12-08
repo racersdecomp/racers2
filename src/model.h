@@ -606,6 +606,7 @@ struct cRenderGroup {
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
 	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
+	unsigned short FUN_inline_GetNumVertices() const { return m_unk0x02; }
 	// Number of indices that draw m_unk0x00 primitives of the given type (PS2 cRenderGroup::GetNumIndices,
 	// Rendering.cpp; no default: platform-specific primitives are not counted).
 	int GetNumIndices(ePrimitiveType p_type)

@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include "gamemanager.h"
+#include "carbuilder.h"
 
 #include "gameview.h"
 
@@ -22,7 +23,7 @@ void cGameManager::InitialiseGameData()
 	m_unk0x130.SetPlayerName(name.FUN_0040af10("2UP"), 1);
 
 	for (int i = 0; i < 25; i++) {
-		m_unk0x15c[i] = g_unk0x53ee68[i];
+		m_unk0x15c[i] = DefaultNumberOfLapsPerTrack[i];
 	}
 
 	m_unk0x1c0 = 1;
@@ -136,7 +137,7 @@ void cGameManager::InitialiseInitRaceData()
 			slot->m_unk0x18 = 9;
 		}
 
-		FUN_00403380(sFileName(g_unk0x53ed7c[i]).m_name, (void*) &slot->m_unk0x20);
+		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed7c[i]), &slot->m_unk0x20);
 		slot->m_unk0x320 = &ChassisTable;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);

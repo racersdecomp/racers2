@@ -471,12 +471,10 @@ public:
 	}
 };
 
-extern int g_unk0x53ee64[26];
-#define g_unk0x53ee68 (g_unk0x53ee64 + 1) // 0x53ee68: the table at 0x53ee64 from its second entry;      // default values of the table at 0x15c
+extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
+extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68 (default values of the table at 0x15c)
 extern const char* g_unk0x53ed7c[46];    // car file names (the first eight: the default players)
 extern sCarBuilderEntry ChassisTable[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
-void FUN_00403380(const char* p_name, void* p_buf); // carbuilder.cpp (reads 0x2f4 bytes)
-inline void FUN_00403380(const sFileName& p_src, sFileName* p_dst) { FUN_00403380((const char*) &p_src, (void*) p_dst); }
 
 
 

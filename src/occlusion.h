@@ -11,6 +11,7 @@
 // in (0x67bafc), set by cOcclusionDeterminer::cOcclusionDeterminer when the application's slot 5 returns 0.
 
 class cCamera;
+struct cOcclusionLink;
 class cTerrain2;
 struct cRenderGroup;
 
@@ -98,7 +99,7 @@ public:
 	int SetViewpoint(cCamera* p_camera);
 	int GetGridCluster(int p_x, int p_y);
 	void SetupVisibleGridList(Vector* p_pos);
-	int GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out);
+	int GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int FUN_004d46a0(cCamera* p_camera);

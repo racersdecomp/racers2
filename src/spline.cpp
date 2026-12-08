@@ -2,19 +2,16 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "spline.h"
-#include "mathmacros.h"
 
 #include <math.h>
 
 #include "app.h"
 #include "carbuilderwheel.h"
-#include "vec3init.h"
 #include "debug.h"
 #include "memmanager.h"
 #include "model.h"
 #include "modelinstance.h"
 #include "occlusion.h"
-#include "asmmem.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
@@ -928,11 +925,6 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 	p_model->m_groups[0].m_unk0x00 = 1;
 }
 
-static inline short FUN_inline_GetNumVertices(cRenderGroup* p_mesh)
-{
-	return p_mesh->m_unk0x02;
-}
-
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
 	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
@@ -977,7 +969,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) gpRenderer)->S44(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 1));
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) gpRenderer)->S44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
 	if (m_closed == 0) {
@@ -1047,7 +1039,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
-	cSplineVertexView* vertices = ((cSplineRenderer*) gpRenderer)->S44(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0);
+	cSplineVertexView* vertices = ((cSplineRenderer*) gpRenderer)->S44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 	mesh->m_unk0x0c = (cVertexBufferView*) vertices;
 	if (vertices->V04(0, 0, 1, 0) == 1) {
 		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V4c(0);

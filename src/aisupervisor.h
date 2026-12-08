@@ -71,29 +71,6 @@ public:
 	virtual void VTable0x60();
 };
 
-// The input device of a controller record (virtual 0x18 takes a flag).
-class cAIDevice {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18(int p_flag);
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual int VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-};
-
 // The object at 0x5544b4 (virtual 0x68 takes the data of a message, 0x6c nothing).
 class cAIOverlay {
 public:
@@ -199,6 +176,8 @@ struct sAIAnalog {
 	int m_unk0x08;
 	int m_unk0x0c;
 };
+
+class cInputDevice; // inputdevice.h
 
 // The sub-object at +0xf8 of the AI object (0x44cb80 / 0x44cb90 / 0x44cbe0, another unit).
 class cLegoRacer;
@@ -411,7 +390,7 @@ public:
 	short m_unk0xf4;                   // 0xf4 surface type
 	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
-	int m_unk0x110;                    // 0x110
+	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c
@@ -443,7 +422,7 @@ public:
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cObject* m_unk0x1e8;               // 0x1e8
 	int m_unk0x1ec;                    // 0x1ec
-	void* m_unk0x1f0;                  // 0x1f0
+	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
 
 struct sAIVoiceRecord {

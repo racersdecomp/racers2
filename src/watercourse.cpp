@@ -426,11 +426,6 @@ void cWaterCourse::Render()
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
 
-inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
-{
-	return p_cam->m_unk0x270.IsSphereInside(p_centre, p_radius);
-}
-
 static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
 {
 	int cell = (signed char) p_link[0];
@@ -446,13 +441,13 @@ void cWaterCourse::RenderDirectly(int p_unused)
 	cWaterCourseGrid* seg;
 	if (map && m_segments[0].m_cell == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
+			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, *(cOcclusionLink*) &seg->m_cell);
 		}
 	}
 
 	seg = m_segments;
 	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (!FUN_inline_SphereVisible(gpCurrentCamera, &seg->m_centre, seg->m_radius)) {
+		if (!gpCurrentCamera->FUN_inline_SphereVisible(&seg->m_centre, seg->m_radius)) {
 			continue;
 		}
 

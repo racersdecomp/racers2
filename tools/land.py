@@ -19,6 +19,8 @@ selects another worktree, e.g. a scratch worktree for testing). Steps:
   4. all good -> commit the regenerated stubs (amended into the merge commit, or a new commit after a
      fast-forward), print the delta, exit 0. Anything bad -> `git reset --hard ORIG`, print a short report, exit 1.
 Nothing is ever pushed.
+Before step 2, every commit being landed is checked for build artifacts / files over 1 MB (tools/artifactcheck.py):
+"LAND-RESULT: ARTIFACT ..." (exit 1), nothing merged.
 
 CANDIDATE GATING (auto1): steps 2-4 run on a DETACHED HEAD (the candidate) in the integrator worktree; the branch
 that was checked out (integration) is not touched until everything passed, then it is fast-forwarded with a
@@ -38,6 +40,8 @@ import subprocess
 import sys
 import json
 import time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import artifactcheck   # loaded now: the integrator worktree changes under this process during a land
 os.environ.setdefault("LR2_SLOT_CLASS", "verify")   # children (equiv.py) queue for CPU in the land class
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -357,6 +361,16 @@ def main():
     if sh(['git', 'merge-base', '--is-ancestor', branch, 'HEAD'], wt).returncode == 0:
         print('land: %s is already contained in %s (%s)' % (branch, head_name, orig[:7]))
         return 0
+    try:
+        bad = artifactcheck.find(wt, orig, branch)
+    except RuntimeError as ex:
+        print('LAND-RESULT: ARTIFACT check could not run: %s' % ex)
+        return 1
+    if bad:
+        print(artifactcheck.message(bad, name or branch))
+        detail(kind='ARTIFACT', files=[list(h) for h in bad[:50]])
+        print('LAND-RESULT: ARTIFACT ' + artifactcheck.summary(bad))
+        return 1
     print('land %s into %s @ %s (%s)%s' % (branch, head_name, orig[:7], wt, ' on a detached candidate' if gate else ''), flush=True)
     with PH('static baseline (precheck --static)'):
         before = parse(precheck(wt, '--static'))

@@ -18,14 +18,6 @@
 
 // The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
 
-static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
-{
-	p_color->m_r = p_rgba[0];
-	p_color->m_g = p_rgba[1];
-	p_color->m_b = p_rgba[2];
-	p_color->m_a = p_rgba[3];
-}
-
 // FUNCTION: LEGORACERS2 0x4ce3c0
 cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
@@ -34,7 +26,7 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_target2 = 0;
 	m_scrollU = 0.0f;
 	m_scrollV = 0.0f;
-	FUN_inline_SetColor(&m_color, m_desc.m_color);
+	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_a = 0xff;
 	m_centre = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
@@ -770,7 +762,7 @@ cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_desc = *(sSteamPointDesc*) p_desc;
-	FUN_inline_SetColor(&m_color, m_desc.m_color);
+	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_a = 0xff;
 
 	float scaled = m_desc.m_unk0x74;
@@ -928,8 +920,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					cRandom* random3 = GetRandomWrapper();
 					float half = m_rate * 0.5f;
 					float r2 = random3->m_float1.FUN_inline_Next() - 1.0f;
-					float base = m_rate;
-					*(float*) &node->m_unk0x54 = base * 0.75f + r2 * half;
+					*(float*) &node->m_unk0x54 = m_rate * 0.75f + r2 * half;
 					*(float*) &node->m_unk0x50 = ((((distance / m_desc.m_unk0x60) * 0.5f) + 0.5f) * *(float*) &node->m_unk0x50);
 					current = slot;
 				}
