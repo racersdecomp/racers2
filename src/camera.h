@@ -9,14 +9,6 @@
 // "Camera (4)" on load.
 
 
-// Adds three floats; the arguments pass through stack slots (0x4bac80).
-inline void FUN_inline_AddXYZ(Vector& p_v, float p_x, float p_y, float p_z)
-{
-	p_v.m_x += p_x;
-	p_v.m_y += p_y;
-	p_v.m_z += p_z;
-}
-
 // Probably an inline setter of the real Vector: the values pass through the FPU (fld / fstp).
 inline void FUN_inline_Set(Vector& p_v, float p_x, float p_y, float p_z)
 {

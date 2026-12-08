@@ -188,8 +188,6 @@ public:
 	void GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
-	void FUN_004cbaa0_();
-	void FUN_004cc7b0_();
 	void ReadTerrainData();
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
