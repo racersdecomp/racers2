@@ -306,7 +306,9 @@ def cmd_plan(rows, closure, plan, fast, jobs):
                 m = 'FLIP (table)' if flip else 'same (table)'
             bad += flip and hard(f)
             rp = ''
-            if flip:
+            after = f['hashes'].get(b1.get(f['name'])) if u in meas and not meas[u][2] else c1
+            worse = (score_of(f, after) or 0) < (score_of(f, c0) or 0) or after is None
+            if flip and worse:
                 es = [e for e in range(-31, 33) if ut[u]['keep'][(d + e) % 64]]
                 es.sort(key=lambda e: (-ut[u]['tot'][(d + e) % 64], abs(e)))
                 rp = ' '.join('%+d' % e for e in es[:6]) or 'none'
