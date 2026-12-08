@@ -532,11 +532,6 @@ static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 }
 
 // Vertex count of a mesh as stored (the original widens it with a mask at the call).
-static inline short FUN_inline_GetNumVertices(cRenderGroup* p_mesh)
-{
-	return p_mesh->m_unk0x02;
-}
-
 // Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
@@ -567,7 +562,7 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0));
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);

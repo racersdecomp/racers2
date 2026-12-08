@@ -53,14 +53,6 @@ cSea::cSea(sObjectDesc* p_desc)
 	m_unk0x248 = 0;
 }
 
-static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
-{
-	p_color->m_r = p_rgba[0];
-	p_color->m_g = p_rgba[1];
-	p_color->m_b = p_rgba[2];
-	p_color->m_a = p_rgba[3];
-}
-
 // FUNCTION: LEGORACERS2 0x4fde10
 void cSea::InitialiseObject()
 {
@@ -69,7 +61,7 @@ void cSea::InitialiseObject()
 	cObject::InitialiseObject();
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
-	FUN_inline_SetColor(&m_unk0x240, m_desc.m_colour);
+	m_unk0x240.FUN_inline_SetRGBA(m_desc.m_colour);
 	m_unk0x240.m_a = 0xff;
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
