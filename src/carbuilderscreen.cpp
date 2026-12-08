@@ -1191,10 +1191,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 						for (k = 0; k < 5; k++) {
 							unsigned int kbit = 1 << k;
 							if (rowEnd & kbit) {
-								int index = sel;
-								if (sel == -1) {
-									index = k;
-								}
+								int index = sel == -1 ? k : sel;
 								int number = pos[index] + 1;
 								pos[index] = number;
 								if ((number & 1) == 0 || number == cols[index]) {

@@ -22,20 +22,18 @@ cEffectWind::cEffectWind()
 	m_timer = 0;
 }
 
-// A random value in [-p_scale, p_scale] from a draw in [1, 2).
-static inline float FUN_inline_WindSym(float p_r, float p_scale)
+// A random value in [-p_scale, p_scale) from the given float stream. The stream is the first argument, so the
+// scale is evaluated before the draw's GetRandomWrapper() call.
+static inline float FUN_inline_WindDraw(cRandomFloat* p_stream, float p_scale)
 {
-	p_r = (p_r - 1.0f) * p_scale;
-	return 2.0f * p_r - p_scale;
+	float r = (p_stream->FUN_inline_Next() - 1.0f) * p_scale;
+	return 2.0f * r - p_scale;
 }
 
-// The second float generator's step written on the wrapper (PS2 has wrapper-level random members, e.g.
-// cRandomWrapper::GetNonCriticalRandFloat): the fields are addressed from the wrapper pointer.
-static inline float FUN_inline_WindNext(cRandom* p_r)
+// A cosmetic value in [0, p_max): the wrapper is the second argument, so it is fetched before p_max is read.
+static inline float FUN_inline_WindScaled(float p_max, cRandom* p_random)
 {
-	p_r->m_float1.m_seed = p_r->m_float1.m_mul * p_r->m_float1.m_seed + p_r->m_float1.m_add;
-	unsigned int bits = (p_r->m_float1.m_seed & p_r->m_float1.m_mask) | *(unsigned int*) &p_r->m_float1.m_scale;
-	return *(float*) &bits;
+	return p_random->GetNonCriticalRandFloat() * p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x47b260
@@ -45,27 +43,13 @@ void cEffectWind::Update()
 	m_timer = m_timer - g_unk0x5790d0;
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * g_unk0x5790d0;
-		float wide = range + range;
-		Vector r;
-		r.m_x = GetRandomWrapper()->m_float1.FUN_inline_Next();
-		r.m_y = GetRandomWrapper()->m_float1.FUN_inline_Next();
-		Vector g;
-		float gx = FUN_inline_WindSym(r.m_x, 2.0f * range);
-		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
-		g.m_x = gx;
-		// IMUL-OPERAND-ORDER: gy, gz, interval and gust are four user ids ahead of the inline stream pointers
-		// (draw 1 seed-first needs its this id +4)
-		float gy = FUN_inline_WindSym(r.m_y, range);
-		g.m_y = gy;
-		float gz = FUN_inline_WindSym(r.m_z, wide);
-		g.m_z = gz;
-		Vector* gust = &m_gust;
-		*gust = g;
-		// The wrapper is bound before the swirl is read: the swirl is an x87 register local (fld early,
-		// fmul st(1), popped at the exit) and the step addresses the generator from the wrapper (no +0x14 adjust).
-		cRandom* rw = GetRandomWrapper();
-		float interval = m_interval;
-		m_timer = (FUN_inline_WindNext(rw) - 1.0f) * interval + 0.3f;
+		Vector gust;
+		float gx = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, 2.0f * range);
+		float gy = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, range);
+		float gz = FUN_inline_WindDraw(&GetRandomWrapper()->m_float1, 2.0f * range);
+		gust = Vector(gx, gy, gz);
+		m_gust = gust;
+		m_timer = FUN_inline_WindScaled(m_interval, GetRandomWrapper()) + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;
