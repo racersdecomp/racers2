@@ -857,11 +857,12 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		bestIndex = agentSection;
 	}
 	else {
-		float best = m_scratch[0];
+		float* scratch = m_scratch;
+		float best = scratch[0];
 		bestIndex = list[0];
 		for (i = 1; i < 8; i++) {
-			if (m_scratch[i] >= 0.0f && best > m_scratch[i]) {
-				best = m_scratch[i];
+			if (scratch[i] >= 0.0f && best > scratch[i]) {
+				best = scratch[i];
 				bestIndex = list[i];
 			}
 		}
