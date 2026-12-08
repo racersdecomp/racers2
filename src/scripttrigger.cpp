@@ -190,10 +190,10 @@ void cScriptTrigger::Render()
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;
-			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) gpRenderer;
+			cRenderer* renderer = gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);
-			renderer = (cUnk0x549dfcExt*) gpRenderer;
-			renderer->m_unk0x80->VTable0x00(2, 0, node, light);
+			renderer = gpRenderer;
+			renderer->m_caches[1]->VTable0x00(2, 0, node, light);
 		}
 	}
 }

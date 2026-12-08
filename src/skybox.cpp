@@ -10,7 +10,7 @@
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
 	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-		g_renderer->VTable0xa4(1);
+		gpRenderer->VTable0xa4(1);
 	}
 
 	Quaternion rot(Vector(0, 0, 0), 1.0f);
@@ -24,7 +24,7 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 cSkyBox::~cSkyBox()
 {
 	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-		g_renderer->VTable0xa4(0);
+		gpRenderer->VTable0xa4(0);
 	}
 
 	DeleteRenderObject();
@@ -92,7 +92,7 @@ void cSkyBox::InitialiseObject()
 	}
 
 	for (int t = 0; t < model->m_resources.NumTextureIndices; t++) {
-		cTextureObject* texture = g_renderer->VTable0x114(model->m_resources.GetTexture(t));
+		cTextureObject* texture = (cTextureObject*) gpRenderer->GetTexture(model->m_resources.GetTexture(t));
 		if (texture != 0) {
 			char* name = texture->m_name;
 			int len = strlen(name);
@@ -104,7 +104,7 @@ void cSkyBox::InitialiseObject()
 						char path[0x80];
 						strcpy(path, name - len);
 						strcpy(path + len - 7, ".TGA");
-						m_unk0x58 = g_renderer->LoadTexture(path, 0, -1, 1, 1);
+						m_unk0x58 = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
 						break;
 					}
 				}
@@ -116,13 +116,13 @@ void cSkyBox::InitialiseObject()
 		}
 	}
 
-	g_renderer->SetDefaultEnvironmentMap(&model->m_resources, m_unk0x58);
+	gpRenderer->SetDefaultEnvironmentMap(&model->m_resources, m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360
 void cSkyBox::ShutDownObject()
 {
-	g_renderer->UnloadTexture(m_unk0x58, 1);
+	gpRenderer->UnloadTexture(m_unk0x58, 1);
 	cObject::ShutDownObject();
 	m_unk0x48->ShutDown();
 }

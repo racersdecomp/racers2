@@ -108,8 +108,8 @@ void cSandyBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
+	m_unk0x84 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
+	m_unk0x80 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770
@@ -555,8 +555,8 @@ void cSandyBonusGame::Render()
 		sBonusListener* listener = (sBonusListener*) FUN_0047e360()->m_node;
 
 		listener->m_unk0x10 = pos;
-		int h = g_renderer->FUN_004bdf00(&pos);
+		int h = gpRenderer->FUN_004bdf00(&pos);
 
-		g_renderer->m_unk0x80->VTable0x00(2, 0, (cRenderGroup*) listener, h);
+		gpRenderer->m_caches[1]->VTable0x00(2, 0, listener, h);
 	}
 }

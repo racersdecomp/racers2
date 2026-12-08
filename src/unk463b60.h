@@ -109,8 +109,6 @@ extern sUnk0x544b98 g_unk0x544b98[];
 extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 
-// The renderer gpRenderer: cRenderer (model.h).
-typedef cRenderer cUnk0x549dfcB;
 
 // SIZE 0x27b0 (at least)
 class cCharacterBuilderManager {
@@ -141,7 +139,7 @@ public:
 	int m_unk0x08;                  // 0x08
 	cUnk0x460680 m_unk0x0c;         // 0x0c
 	cScrollingMenu m_unk0x410;      // 0x410
-	void* m_unk0x271c;              // 0x271c
+	cLegoMiniFig* m_unk0x271c;      // 0x271c
 	int m_unk0x2720;                // 0x2720
 	void* m_unk0x2724;              // 0x2724
 	int m_unk0x2728;                // 0x2728

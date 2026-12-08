@@ -27,7 +27,7 @@ static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
 void cWeaponOilslick::ShutDownObject()
 {
 	cLegoWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
@@ -40,7 +40,7 @@ cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 void cWeaponOilslick::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x194 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
+		m_unk0x194 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
 	cLegoWeapon::InitialiseObject();
@@ -165,7 +165,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 void cWeaponOilslick::Render()
 {
 	if (m_state == 4 && m_unk0x188 != 1) {
-		g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_quad, 100);
+		gpRenderer->m_caches[0]->VTable0x00(3, 0, &m_quad, 100);
 	}
 }
 

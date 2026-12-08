@@ -46,21 +46,6 @@ typedef cUnk0x554470 sUnk0x554470;
 
 // The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 
-// The renderer object at gpRenderer + 0x80; slot 0 draws a light.
-class cLightRenderer {
-public:
-	virtual void VTable0x00(int p_a, int p_b, cParticle* p_node, int p_c);
-};
-
-// gpRenderer seen as the class that owns the light renderer.
-class cUnk0x549dfcExt {
-public:
-	int FUN_004bdf00(Vector* p_pos) { return ((cRenderer*) this)->FUN_004bdf00(p_pos); } // (model.h)
-
-	char m_unk0x00[0x80];
-	cLightRenderer* m_unk0x80; // 0x80
-};
-
 // gpControlInterface seen with the method that reads the buttons.
 class cUnk0x54a330Ext {
 public:

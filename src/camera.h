@@ -77,66 +77,6 @@ struct sCameraDesc {
 
 // sInitMobilePhysics and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
 
-// The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
-// without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28
-// and 0x38).
-class cUnk0x549dfcCameraView {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28(float p_fov, float p_fovX, float p_fovY, float p_near, float p_far, int p_flag) = 0; // projection
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38(Matrix* p_rot, Vector* p_pos) = 0; // view transform
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
-	virtual void VTable0x4c() = 0;
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78() = 0;
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80() = 0;
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90() = 0;
-	virtual void VTable0x94() = 0;
-	virtual void VTable0x98() = 0;
-	virtual void VTable0x9c() = 0;
-	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
-	virtual void VTable0xa8() = 0;
-	virtual void VTable0xac() = 0;
-	virtual int VTable0xb0(sViewport p_viewport) = 0;              // create a viewport, returns its handle
-	virtual void VTable0xb4(int p_handle, sViewport p_viewport) = 0; // move a viewport
-	virtual void VTable0xb8(int p_handle) = 0;                    // select a viewport
-	virtual void VTable0xbc(int p_handle) = 0;                    // release a viewport
-};
-
-inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
-{
-	return (cUnk0x549dfcCameraView*) gpRenderer;
-}
-
 // Six planes (normal, point) plus a pointer and a count. The camera keeps one in camera space
 // (0x1d8) and one in world space (0x270).
 // SIZE 0x98

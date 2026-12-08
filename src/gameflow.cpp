@@ -43,8 +43,7 @@ inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*
 inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
 inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
 inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
-inline void cGfSub64::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
-inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
+
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { ((cNetworkControl*) g_unk0x5544b0)->LetsGoNextRaceDriverTypePeople(); }
 inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)->ThatsItManGameOverManGameOver(); }
@@ -1414,7 +1413,7 @@ void cSecondaryManager::ReturnCamera3D(cObject** p_out, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x429180
-int cSecondaryManager::GetMiniFig(cObject** p_out)
+int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 {
 	if (m_unk0x130 != -1) {
 		return -1;
@@ -1425,16 +1424,16 @@ int cSecondaryManager::GetMiniFig(cObject** p_out)
 		m_unk0x130 = 0;
 	}
 
-	*p_out = m_unk0x12c;
+	p_out = m_unk0x12c;
 	return m_unk0x130;
 }
 
 // FUNCTION: LEGORACERS2 0x4291e0
-void cSecondaryManager::ReturnMiniFig(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 {
 	m_unk0x130 = -1;
-	*p_out = 0;
-	((cHudSprite*) m_unk0x12c)->ChangeMiniFigMode(5);
+	p_out = 0;
+	m_unk0x12c->ChangeMiniFigMode(5);
 	m_unk0x12c->m_unk0x64->HeadOverride(0);
 }
 
@@ -1581,8 +1580,7 @@ void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 
 	SetSoundSettings();
 	SetSoundQuality();
-	((cDisplay*) gpRenderer)
-		->SetOptions(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
+	gpRenderer->SetOptions(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
 
 	int value;
 	if (GfSave()->FUN_0040a540(0, &value)) {
@@ -1604,8 +1602,8 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 		unit = *(int*) ((char*) g_unk0x554488 + 0xdec);
 	}
 
-	cGfDisplayView* display = (cGfDisplayView*) gpRenderer;
-	display->VTable0x180(unit);
+	cRenderer* display = gpRenderer;
+	display->SetUnk0x810(unit);
 
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
 	// it in memory from the start, address taken below); `old` is the copy the retry uses, copied
@@ -1615,11 +1613,11 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	old.m_width = mode.m_width;
 	old.m_height = mode.m_height;
 	old.m_bpp = mode.m_bpp;
-	display = (cGfDisplayView*) gpRenderer;
+	display = gpRenderer;
 	int ok = display->SetMode(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
 	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
 	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
-	if (ok == 0 && ((cGfDisplayView*) gpRenderer)->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
+	if (ok == 0 && gpRenderer->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
 		RequestExitGame();
 	} else {
 		ResetCameraViewport();
@@ -1721,17 +1719,17 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	m_unk0x64 = 1;
 	m_unk0x68 = p_world;
-	((cGfDisplayView*) gpRenderer)->VTable0x188(((sGfSettings*) gpGameData)->m_unk0x21c);
-	((cGfDisplayView*) gpRenderer)->VTable0x08(0);
+	gpRenderer->VTable0x188(((sGfSettings*) gpGameData)->m_unk0x21c);
+	gpRenderer->VTable0x08(0);
 	g_overlayManager.SetNumLayersOnTop(2);
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	progress->Begin(1);
-	if (((cGfDisplayView*) gpRenderer)->VTable0x08(2) == 0) {
+	if (gpRenderer->VTable0x08(2) == 0) {
 		RequestExitGame();
 	}
 
 	progress->Update(1);
-	((cGfDisplayView*) gpRenderer)->VTable0x08(1);
+	gpRenderer->VTable0x08(1);
 	m_unk0x110->SetCameraActive();
 	FUN_004af2f0(1)->VTable0x70((String24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
 	FUN_004af2f0(1)->VTable0x28(0.0f, 0.0f);
@@ -1779,7 +1777,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
-	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
+	m_unk0x12c = new cLegoMiniFig(&figure);
 	m_unk0x12c->InitialiseObject();
 	progress->FUN_00502a10(0.33f);
 	progress->Update(0);
@@ -1861,12 +1859,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->FUN_00502a10(1.0f);
 	progress->Update(0);
 	g_unk0x5544cc->End();
-	if (((cGfDisplayView*) gpRenderer)->VTable0x08(2) == 0) {
+	if (gpRenderer->VTable0x08(2) == 0) {
 		RequestExitGame();
 	}
 
 	ResetCameraViewport();
-	((sGfSettings*) gpGameData)->m_unk0x21c = ((cGfDisplayView*) gpRenderer)->VTable0x184();
+	((sGfSettings*) gpGameData)->m_unk0x21c = gpRenderer->GetUnk0x7ec();
 	m_unk0x7c->Begin();
 	FUN_004af2f0(1)->VTable0x2c(0);
 	GfSave()->PlayMusic(0, 1);
@@ -2024,12 +2022,12 @@ void cSecondaryManager::SetNewLanguage(int p_index)
 // FUNCTION: LEGORACERS2 0x42a6f0
 void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
-	cGfDisplayView* display = (cGfDisplayView*) gpRenderer;
+	cRenderer* display = gpRenderer;
 	display->VTable0x08(0);
 	((cGmObj0xcc*) g_unk0x5544c4)->LoadFonts(2);
 	g_unk0x5544ac->LoadTextures();
 	m_unk0x110->SetCameraActive();
-	display = (cGfDisplayView*) gpRenderer;
+	display = gpRenderer;
 	if (display->VTable0x08(2) == 0) {
 		RequestExitGame();
 	}
@@ -2103,18 +2101,18 @@ void RequestExitGame()
 void cSecondaryManager::FindAndStoreAvailableScreenReses()
 {
 	m_unk0x4bc = 0;
-	int count = ((cGfDisplayView*) gpRenderer)->GetModeCount();
+	int count = gpRenderer->GetModeCount();
 	for (int index = 0; index < count; index++) {
 		sDisplayMode mode;
 		int refresh;
 
-		((cGfDisplayView*) gpRenderer)->GetMode(index, &mode.m_width, &mode.m_height, &mode.m_bpp, &refresh);
+		gpRenderer->GetMode(index, &mode.m_width, &mode.m_height, &mode.m_bpp, &refresh);
 		if (mode.m_bpp != 0x10 && mode.m_bpp != 0x20) {
 			continue;
 		}
 
 		int slow = 0;
-		int level = ((cGfDisplayView*) gpRenderer)->VTable0x194();
+		int level = gpRenderer->VTable0x194();
 		if (level != 0 && level <= 0x18) {
 			slow = 1;
 		}

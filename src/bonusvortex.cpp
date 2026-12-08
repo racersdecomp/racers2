@@ -97,14 +97,14 @@ void cBonusVortex::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
 			nameA[54] = (char) ((i + 1) % 10) + '0';
-			m_funnelTex[i] = g_renderer->LoadTexture(nameA, 0, -1, 1, 1);
+			m_funnelTex[i] = gpRenderer->LoadTexture(nameA, 0, -1, 1, 1);
 		}
 
 		char nameB[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			nameB[54] = (char) ((i + 1) / 10) + '0';
 			nameB[55] = (char) ((i + 1) % 10) + '0';
-			m_coneTex[i] = g_renderer->LoadTexture(nameB, 0, -1, 1, 1);
+			m_coneTex[i] = gpRenderer->LoadTexture(nameB, 0, -1, 1, 1);
 		}
 	}
 
@@ -225,7 +225,7 @@ void cBonusVortex::ShutDownObject()
 	int* tex = &m_coneTex[5];
 	int i = 6;
 	do {
-		g_renderer->UnloadTexture(*tex, 1);
+		gpRenderer->UnloadTexture(*tex, 1);
 		tex--;
 		i--;
 	} while (i != 0);
@@ -233,7 +233,7 @@ void cBonusVortex::ShutDownObject()
 	tex = &m_funnelTex[15];
 	i = 16;
 	do {
-		g_renderer->UnloadTexture(*tex, 1);
+		gpRenderer->UnloadTexture(*tex, 1);
 		tex--;
 		i--;
 	} while (i != 0);
@@ -388,8 +388,8 @@ void cBonusVortex::Render()
 				quad->m_v[1].m_pos = WhorlPoints[r][next];
 				quad->m_v[3].m_pos = WhorlPoints[r + 1][next];
 				quad->m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
-				cRenderer* renderer = g_renderer;
-				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, 100);
+				cRenderer* renderer = gpRenderer;
+				renderer->m_caches[0]->VTable0x00(3, 0, quad, 100);
 			}
 		}
 
@@ -402,8 +402,8 @@ void cBonusVortex::Render()
 				quad->m_v[1].m_pos = p[2];
 				quad->m_v[2].m_pos = p[1];
 				quad->m_v[3].m_pos = p[3];
-				cRenderer* renderer = g_renderer;
-				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, 100);
+				cRenderer* renderer = gpRenderer;
+				renderer->m_caches[0]->VTable0x00(3, 0, quad, 100);
 				quad++;
 				p += 2;
 			}
