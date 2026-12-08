@@ -333,6 +333,12 @@ static inline void FUN_inline_FxRandVec(Vector& p_v, float p_scale)
 	p_v.FUN_inline_Set(x, y, rnd->m_float1.rand() * p_scale);
 }
 
+// FUNCTION: LEGORACERS2 0x4718c0
+void cExplosionHotFragments::Shutdown()
+{
+	Reinitialise();
+}
+
 // FUNCTION: LEGORACERS2 0x4718d0
 void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {

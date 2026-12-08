@@ -220,6 +220,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	int oldBlend;
 	float oldOpacity;
 	int savedMaterial;
+	void* data; // the link's render data (PS2 cRenderLink::pRenderData)
 
 	if (p_entry.m_type == 0) {
 		inst = (cRenderObject*) p_entry.m_transform;
@@ -329,32 +330,36 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			break;
 		}
 		case 2: {
+			data = p_entry.m_data;
 			SetRenderPipeline(this, 5);
 
 			m_unk0x4cc = 0;
-			VTable0x14c((sRenderItem*) p_entry.m_data);
+			VTable0x14c((sRenderItem*) data);
 			break;
 		}
 		case 4: {
+			data = p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			((cEffectRenderer*) p_entry.m_data)->RenderDirectly(p_entry.m_transform);
+			((cEffectRenderer*) data)->RenderDirectly(p_entry.m_transform);
 			m_unk0x4c8 = 0;
 			break;
 		}
 		case 3: {
+			data = p_entry.m_data;
 			SetRenderPipeline(this, 7);
 
 			m_unk0x4cc = 0;
-			VTable0x140((sPrimitive*) p_entry.m_data);
+			VTable0x140((sPrimitive*) data);
 			break;
 		}
 		case 5: {
+			data = p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
 			m_unk0x4cc = 0;
-			((cObject*) p_entry.m_data)->RenderDirectly(p_entry.m_transform);
+			((cObject*) data)->RenderDirectly(p_entry.m_transform);
 			break;
 		}
 		}
