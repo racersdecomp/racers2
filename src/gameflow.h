@@ -342,7 +342,6 @@ public:
 typedef cGmMoviePlayer cGfMoviePlayer;
 cGmMoviePlayer* FUN_0049a390();
 
-// FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
 void RequestExitGame();
