@@ -886,17 +886,6 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		return ((p_p.m_z * p_axis.m_z) + (p_p.m_y * p_axis.m_y)) + (p_p.m_x * p_axis.m_x);
 	}
-	void FUN_inline_Extents(float p_s, float p_sign)
-	{
-		float sum = p_sign + p_s;
-		if ((*(unsigned int*) &p_sign) & 0x80000000) {
-			m_max = p_s;
-			m_min = sum;
-		} else {
-			m_min = p_s;
-			m_max = sum;
-		}
-	}
 	// axes 1-3: one of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into
 	// the projections of its other two vertices in place
 	int FUN_inline_BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
@@ -919,7 +908,14 @@ struct sHullSatAxis : public sSatAxis {
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
 		float sign = FUN_inline_DotCut(*p_q, m_axis);
-		FUN_inline_Extents(s, sign);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign) & 0x80000000) {
+			m_max = s;
+			m_min = sum;
+		} else {
+			m_min = s;
+			m_max = sum;
+		}
 		return FUN_0050d740();
 	}
 	// axes 7-9: 0x50d770 with every helper called
@@ -929,7 +925,14 @@ struct sHullSatAxis : public sSatAxis {
 		m_radius = p_radius;
 		float s = FUN_inline_DotCut(*p_p, m_axis);
 		float sign = FUN_inline_DotCut(*p_q, m_axis);
-		FUN_inline_Extents(s, sign);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign) & 0x80000000) {
+			m_max = s;
+			m_min = sum;
+		} else {
+			m_min = s;
+			m_max = sum;
+		}
 		return FUN_0050d740();
 	}
 };
