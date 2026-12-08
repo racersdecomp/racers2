@@ -434,8 +434,8 @@ int cWeaponIcespikes::DropASpike()
 	m_unk0x9d8 = 0.0f;
 	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
 
-	static sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
-	static sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
+	static const sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
+	static const sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
 	Quaternion rot;
 	rot.CreateLineOfSightOri(ForwardDir, Empty, direction, 0);
