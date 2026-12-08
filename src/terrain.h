@@ -80,6 +80,9 @@ struct sGameState {
 	int m_kind[10];             // 0x1a78
 	int m_item[10];             // 0x1aa0
 	int m_value[10];            // 0x1ac8
+
+	// The players of the race are the AI / driver objects (aisupervisor.h).
+	class cLegoRacer* FUN_inline_Racer(int p_index) { return (class cLegoRacer*) m_players[p_index]; }
 };
 
 typedef sGameState sUnk0x53e3c0;
