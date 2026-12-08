@@ -5,3 +5,4 @@
 0x475900	100.00	call-shape: inline budget - FUN_inline_EffectView / FUN_inline_SetSprite inline sites removed	sic2 cRenderer fold (firework.cpp)
 0x470a00	100.00	call-shape: inline budget - FUN_inline_EffectView / FUN_inline_SetSprite inline sites removed	sic2 cRenderer fold (dustpuffs.cpp)
 0x47a3f0	100.00	call-shape: inline budget - renderer view casts removed, sUnk0x08 array ctor called where the original uses the vector constructor iterator	sic2 cRenderer fold (skidmark.cpp)
+0x4bda20	99.99	call-shape: inline budget - sUnk0x08 array ctor now expanded inline (effective match at base)	sic2 cRenderer fold (rendergroupcache.cpp)
