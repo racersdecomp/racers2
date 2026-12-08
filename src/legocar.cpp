@@ -1296,7 +1296,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		if (fwd.FUN_inline_Dot(m_unk0xc0) < 0.3f) {
+		if (fwd.Dot(m_unk0xc0) < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
@@ -2123,7 +2123,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	if (other == cObject::m_unk0x54) {
 		other = contact->m_a;
 	}
-	float impact = -contact->m_unk0x30.FUN_inline_Dot(contact->m_normal);
+	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
 	FUN_inline_At<float>(this, 0x2c8) = impact + FUN_inline_At<float>(this, 0x2c8);
 	if (other->VTable0x00(0) != 0) {
 		float otherMass = other->m_unk0x120;

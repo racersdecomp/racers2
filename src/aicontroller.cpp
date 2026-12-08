@@ -558,7 +558,7 @@ int cAIController::FUN_004541f0()
 	up.m_z = 0.0f;
 	perp.FUN_inline_Cross(up, tp);
 	perp.Normalise();
-	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
+	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
@@ -628,7 +628,7 @@ int cAIController::FUN_004544a0()
 			Vector perp;
 			perp.FUN_inline_Cross(axis, diff);
 			perp.Normalise();
-			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
+			float angle = (perp.Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(&fwd, &axis, (d * 0.5f) * angle, 0);
 			m_state = 2;

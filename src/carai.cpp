@@ -1063,7 +1063,7 @@ int cCarAIObject::DoObstacleAvoid()
 		side.Normalise();
 	}
 	float angle;
-	if (side.FUN_inline_Dot(aim) < 0.0f) {
+	if (side.Dot(aim) < 0.0f) {
 		angle = -((g_pi * 0.0055555557f) * 50.0f);
 	}
 	else {
@@ -1114,7 +1114,7 @@ int cCarAIObject::DoCarInteraction()
 	Vector theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
-	float relative = m_unk0x2cc - own.FUN_inline_Dot(theirs);
+	float relative = m_unk0x2cc - own.Dot(theirs);
 	if (theirs.GetLengthSquared() >= 0.001f) {
 		theirs.Normalise();
 	}

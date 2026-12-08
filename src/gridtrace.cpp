@@ -88,15 +88,15 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 				edge[0].m_x = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
 				edge[0].m_y = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
 				s = (edge[0].m_y * p_start[1] + edge[0].m_z * p_start[2]) + edge[0].m_x * p_start[0];
-				lo = ((Vector*) p_v2)->FUN_00431ef0(edge[0]);
-				hi = ((Vector*) p_v1)->FUN_00431ef0(edge[0]);
+				lo = ((Vector*) p_v2)->Dot(edge[0]);
+				hi = ((Vector*) p_v1)->Dot(edge[0]);
 				if (lo > hi) {
 					FUN_inline_SwapBits(lo, hi);
 				}
 
 				if (s >= lo && s <= hi) {
-					float num = plane - ((Vector*) p_start)->FUN_00431ef0(*(Vector*) p_normal);
-					float den = ((Vector*) p_dir)->FUN_00431ef0(*(Vector*) p_normal);
+					float num = plane - ((Vector*) p_start)->Dot(*(Vector*) p_normal);
+					float den = ((Vector*) p_dir)->Dot(*(Vector*) p_normal);
 					if (FUN_inline_GridAbs(den) >= 0.00001f) {
 						float f = num / den;
 						*(Vector*) p_hit = *(Vector*) p_start;

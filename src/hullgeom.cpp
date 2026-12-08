@@ -338,7 +338,7 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
 	float d = FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
-	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
+	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > c->m_unk0x00.Dot(c->m_unk0x0c);
 }
 
 // original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's

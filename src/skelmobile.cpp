@@ -144,7 +144,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	v *= m_unk0x2f4;
 	Vector d = v;
 	d -= m_unk0xc0;
-	float dot = d.FUN_inline_Dot(m_unk0x2ac);
+	float dot = d.Dot(m_unk0x2ac);
 	Vector e = d;
 	if (dot != 0.0f && e.GetLength() != 0.0f) {
 		e.Normalise();
@@ -283,7 +283,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
 		up = m_unk0x2ac;
 	}
-	float upDot = up.FUN_inline_Dot(m_unk0x2ac);
+	float upDot = up.Dot(m_unk0x2ac);
 	if (upDot < 0.2f) {
 		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
 		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)

@@ -1256,10 +1256,10 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 			for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
 				float* a = vectors;
 				vectors += 3;
-				float s = dir.FUN_inline_Dot(*(Vector*) a);
+				float s = dir.Dot(*(Vector*) a);
 				float* b = vectors;
 				vectors += 3;
-				float t = dir.FUN_inline_Dot(*(Vector*) b);
+				float t = dir.Dot(*(Vector*) b);
 				sUVPair uv = *(sUVPair*) source->VTable0x70(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;

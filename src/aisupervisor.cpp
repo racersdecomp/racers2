@@ -538,7 +538,7 @@ int cLegoRacer::UpdateObject(float p_time)
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
 			Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-			if (forward.FUN_inline_Dot(t->m_nodes[index].m_dir) < 0.9f) {
+			if (forward.Dot(t->m_nodes[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
 				up.m_x = 0.0f;

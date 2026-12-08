@@ -750,7 +750,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 			t *= -1.0f;
 		}
 
-		if (d.FUN_inline_Dot(t) < 0.0f) {
+		if (d.Dot(t) < 0.0f) {
 			break;
 		}
 

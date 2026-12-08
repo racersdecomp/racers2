@@ -627,7 +627,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	Vector* mine = GetPos();
 	dir -= *mine;
 	dir.Normalise();
-	float dot = dir.FUN_inline_Dot(fwd);
+	float dot = dir.Dot(fwd);
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {

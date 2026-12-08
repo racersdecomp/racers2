@@ -344,7 +344,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	matrix.FUN_004a4d30(&parentInv);
 	forward.FUN_004a4e00(matrix);
 
-	float dot = target.FUN_inline_Dot(forward);
+	float dot = target.Dot(forward);
 	if (dot < m_unk0x1b8) {
 		if (m_unk0x1d0 & 1) {
 			m_unk0x1cc = 0.0f;

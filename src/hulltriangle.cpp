@@ -219,7 +219,7 @@ inline int FUN_inline_FindFacing(scColl* p_h, scTriangle* p_tri)
 	scTriangle** t = p_h->m_tris;
 	int n = p_h->m_numA;
 	for (; n > 0; n--, t++) {
-		if ((*t)->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
+		if ((*t)->m_normal.Dot(p_tri->m_normal) > 0.99f) {
 			return p_h->m_numA - n;
 		}
 	}
@@ -449,9 +449,9 @@ void scColl::FUN_0050bf30(sHullVertex* p_v0, sHullVertex* p_v1)
 // FUNCTION: LEGORACERS2 0x50bfd0
 int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out)
 {
-	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
+	float dist = m_d - p_origin.Dot(m_normal);
 	if (dist <= 0.0000001f) {
-		float denom = p_dir.FUN_inline_Dot(m_normal);
+		float denom = p_dir.Dot(m_normal);
 		if (denom > -0.0000001f) {
 			return 0;
 		}
@@ -469,21 +469,21 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 			toHit -= hitPos;
 			Vector cross;
 			cross.FUN_inline_Cross(toHit, edge);
-			float side0 = m_normal.FUN_inline_Dot(cross);
+			float side0 = m_normal.Dot(cross);
 			if (side0 >= -0.0000001f) {
 				edge = m_verts[2]->m_unk0x00;
 				toHit = m_verts[1]->m_unk0x00;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.FUN_inline_Cross(toHit, edge);
-				float side1 = m_normal.FUN_inline_Dot(cross);
+				float side1 = m_normal.Dot(cross);
 				if (side1 >= -0.0000001f) {
 					edge = m_verts[0]->m_unk0x00;
 					toHit = m_verts[2]->m_unk0x00;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.FUN_inline_Cross(toHit, edge);
-					float side2 = m_normal.FUN_00431ef0(cross);
+					float side2 = m_normal.Dot(cross);
 					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 					if (side2 >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
@@ -618,7 +618,7 @@ inline float FUN_inline_SubDot(Vector p_a, const Vector& p_b, const Vector& p_n)
 	d.m_x = p_a.m_x - p_b.m_x;
 	d.m_y = p_a.m_y - p_b.m_y;
 	d.m_z = p_a.m_z - p_b.m_z;
-	return d.FUN_inline_Dot(p_n);
+	return d.Dot(p_n);
 }
 
 inline void FUN_inline_AddScaled(Vector& p_d, const Vector& p_v, float p_s)
@@ -732,7 +732,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			cr.FUN_inline_Cross(axis, *(const Vector*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
-			float cornerDot = corner.FUN_inline_Dot(cr);
+			float cornerDot = corner.Dot(cr);
 			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
 				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
@@ -920,7 +920,7 @@ struct sHullSatAxis : public sSatAxis {
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
-		float sign = p_q->FUN_00431ef0(m_axis);
+		float sign = p_q->Dot(m_axis);
 		FUN_inline_Extents(s, sign);
 		return FUN_0050d740();
 	}
@@ -929,8 +929,8 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
-		float s = p_p->FUN_00431ef0(m_axis);
-		float sign = p_q->FUN_00431ef0(m_axis);
+		float s = p_p->Dot(m_axis);
+		float sign = p_q->Dot(m_axis);
 		FUN_inline_Extents(s, sign);
 		return FUN_0050d740();
 	}
@@ -1095,8 +1095,8 @@ int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius,
 {
 	m_axis.FUN_inline_Cross(*p_u, *p_v);
 	m_radius = p_radius;
-	float lo = m_axis.FUN_inline_Dot(*p_p);
-	float hi = m_axis.FUN_inline_Dot(*p_q);
+	float lo = m_axis.Dot(*p_p);
+	float hi = m_axis.Dot(*p_q);
 	float sum = hi;
 	sum += lo;
 	if ((*(unsigned int*) &hi) & 0x80000000) {

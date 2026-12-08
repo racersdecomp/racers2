@@ -221,13 +221,13 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	n.FUN_inline_Cross(a, b);
 
 	Vector up(0.0f, 1.0f, 0.0f);
-	float ny = n.FUN_inline_Dot(up);
+	float ny = n.Dot(up);
 	if (FUN_inline_TerrainAbs(ny) < 0.00001f) {
 		return 0;
 	}
 
 	*p_a = pos;
-	AddScaled(*p_a, up, (n.FUN_inline_Dot(verts[0]) - pos.FUN_inline_Dot(n)) / ny);
+	AddScaled(*p_a, up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
 	n.Normalise();
 	*p_b = n;
 	FUN_inline_ToWorld(terrain, p_a, p_b);

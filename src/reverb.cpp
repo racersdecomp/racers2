@@ -147,12 +147,12 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
 			e = m_pos;
 			e -= *p_start;
-			float t0 = e.FUN_inline_Dot(m_normal);
+			float t0 = e.Dot(m_normal);
 			*p_t = t0;
 
 			e1 = m_pos;
 			e1 -= *p_end;
-			float t1 = e1.FUN_inline_Dot(m_normal);
+			float t1 = e1.Dot(m_normal);
 			if (t1 != 0.0f) {
 				int crossing = 1;
 				if (t0 == 0.0f) {
@@ -180,7 +180,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						b -= q;
 						Vector cross;
 						cross.FUN_inline_Cross(a, b);
-						if (cross.FUN_inline_Dot(m_normal) < 0.0f) {
+						if (cross.Dot(m_normal) < 0.0f) {
 							return 0;
 						}
 					}
@@ -203,7 +203,7 @@ int cReverbGateway::Contains(const Vector* p_pos)
 
 	Vector offset = m_pos;
 	offset -= *p_pos;
-	if (offset.FUN_inline_Dot(m_normal) < 0.0f) {
+	if (offset.Dot(m_normal) < 0.0f) {
 		return 1;
 	}
 

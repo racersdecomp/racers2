@@ -611,7 +611,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 					edge1 -= *(Vector*) vertices->S54(index[0]);
 					Vector n;
 					n.FUN_inline_Cross(edge0, edge1);
-					if (toEye.FUN_inline_Dot(n) <= 0.0f) {
+					if (toEye.Dot(n) <= 0.0f) {
 						m_hidden = 1;
 						break;
 					}
@@ -1322,7 +1322,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner1;
@@ -1333,7 +1333,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner3;
@@ -1344,7 +1344,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *corner2;
@@ -1355,7 +1355,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	toPoint = *point;
 	toPoint -= origin;
 	n.FUN_004d5be0(&edge1, &edge0);
-	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
+	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	return 1;
