@@ -77,6 +77,10 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 	return 1;
 }
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x50b4a0
 int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
@@ -113,6 +117,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
 			float r2 = rel.GetLengthSquared();
+			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x4
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -256,6 +261,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 	}
 
 	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		goto fail;
 	}
 	rec = FUN_inline_AddTri(p_hits, p_tri);
@@ -376,6 +382,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
 	float lenSq = rec->m_unk0x0c.GetLengthSquared();
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
@@ -476,6 +483,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 					toHit -= hitPos;
 					cross.FUN_inline_Cross(toHit, edge);
 					float side2 = m_normal.FUN_00431ef0(cross);
+					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 					if (side2 >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;

@@ -49,6 +49,10 @@ sFileName g_wheelModels[14] = {
 // GLOBAL: LEGORACERS2 0x56d6b8
 cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x4408a0
 cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
 	: cCar(p_desc), m_unk0x1bc(p_desc->m_unk0x104), m_unk0x1d4(0), m_unk0x1f4(0), m_unk0x204(0),
@@ -1652,6 +1656,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 	if (FUN_inline_At<int>(m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}

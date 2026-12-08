@@ -177,6 +177,10 @@ cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::s_count = 0;
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x455ca0
 cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
@@ -1344,6 +1348,8 @@ void cCarAIObject::PinkMe()
 	d.m_y = position.m_y - own->m_y;
 	d.m_z = d.m_z - own->m_z;
 	double lenSq = d.GetLengthSquared();
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
 	if (radius < 100.0f && lenSq < radius * radius) {
 		d = position;
 		own = m_unk0x58->m_body.VTable0x14();

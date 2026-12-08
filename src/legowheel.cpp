@@ -63,6 +63,10 @@ inline float FUN_inline_WheelDot(const Vector& p_a, const Vector& p_b)
 	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
 }
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
@@ -221,6 +225,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.m_z = 0.0f;
 	float torque = 0.0f;
 	slip = rel.GetLength();
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x15
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();

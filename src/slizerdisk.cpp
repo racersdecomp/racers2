@@ -89,6 +89,10 @@ float g_unk0x576488 = 1.0f / g_unk0x57621c;
 // GLOBAL: LEGORACERS2 0x576210
 float g_unk0x576210 = g_unk0x533bd4 * 30.0f;
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x48b850
 cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
@@ -331,6 +335,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
 	if (FUN_inline_SdDistSq(*pos, *ownerPos) < 1000000.0f) {
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;

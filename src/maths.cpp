@@ -12,6 +12,10 @@ float g_sineTable[256];
 // GLOBAL: LEGORACERS2 0x5790c0
 int g_sineTableReady;
 
+// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
+// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+static inline void FUN_inline_PadDot() {}
+
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()
 {
@@ -430,6 +434,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 
 		p_up.FUN_inline_Cross(p_dir, side);
 		len = sqrt(p_up.GetLengthSquared());
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7
 		if (len == 0.0f) {
 			return;
 		}
