@@ -177,7 +177,11 @@ int cFireWork::Update()
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	Vector w;
 	Vector vel;
-	float velX = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	// The pointer locals around the random draws give each draw the original's imul operand order
+	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
+	cRandomFloat* stream;
+	cRandom* random = GetRandomWrapper();
+	float velX = random->m_float1.FUN_inline_Range(-0.15f, 0.15f);
 	float velZ = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
 	vel.m_x = velX;
 	vel.m_y = 0.0f;
@@ -193,7 +197,8 @@ int cFireWork::Update()
 
 		{
 		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
-		switch (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) {
+		cRandomInt* colourStream = &GetRandomWrapper()->m_int1;
+		switch (colourStream->FUN_inline_Next() & 3) {
 		case 0:
 			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
 			m_colour = c;
@@ -267,10 +272,12 @@ int cFireWork::Update()
 				sColour colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
-				GetRandomWrapper()->m_int1.FUN_inline_Next();
+				cRandom* skip = GetRandomWrapper();
+				skip->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
+						stream = &GetRandomWrapper()->m_float1;
+						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
 						dir.m_x = sinf(angle2) * s1;
@@ -324,7 +331,8 @@ int cFireWork::Update()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				float jitterX = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
+				stream = &GetRandomWrapper()->m_float1;
+				float jitterX = stream->GetScaledRand(0.3f);
 				float jitterZ = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
 				v.m_x += jitterX - 0.15f;
