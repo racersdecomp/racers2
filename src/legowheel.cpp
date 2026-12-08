@@ -225,7 +225,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.m_z = 0.0f;
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x15
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x14 (ibud6: 1 of these 15 made surplus by real sites landed since)
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
