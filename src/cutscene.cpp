@@ -140,9 +140,12 @@ void cEventList::InitialiseObject()
 			}
 		}
 
-		for (i = 0; i < 12; i++) {
-			m_actors[i].Initialise();
-		}
+		cScriptActor* actor = m_actors;
+		int count = 12;
+		do {
+			actor->Initialise();
+			actor++;
+		} while (--count);
 	}
 
 	cObject::InitialiseObject();
