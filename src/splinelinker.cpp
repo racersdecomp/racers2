@@ -96,7 +96,7 @@ void cSplineLinker::InitialiseObject()
 
 			Vector pos = m_target->m_desc->m_placement.m_pos;
 			Vector out;
-			spline->GetPoint(&out, 0, 0);
+			spline->GetPoint(out, 0, 0);
 			Vector offset = pos;
 			offset -= out;
 			m_unk0xb4 = offset;

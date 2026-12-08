@@ -55,7 +55,7 @@ public:
 	virtual ~cSpline();           // 0x4d0e70 (scalar deleting) / 0x4d0ee0
 	virtual void InitialiseObject();  // 0x4d0e90
 
-	void GetPoint(Vector* p_out, int p_index, float p_t);              // position on a segment
+	void GetPoint(Vector& p_out, int p_index, float p_t) const;              // position on a segment
 	void GetDirection(Vector* p_out, int p_index, float p_t);              // tangent
 	void GetNormal(Vector* p_out, int p_index, float p_t);              // the up vector
 	void MakeSectionVertices(int* p_cursor, int p_index);                        // add the model samples of a segment

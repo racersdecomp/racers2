@@ -257,7 +257,7 @@ static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float 
 }
 
 // FUNCTION: LEGORACERS2 0x4d0f60
-void cSpline::GetPoint(Vector* p_out, int p_index, float p_t)
+void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -270,10 +270,10 @@ void cSpline::GetPoint(Vector* p_out, int p_index, float p_t)
 	}
 
 	if (m_points[p_index].m_flags & 1) {
-		*p_out = m_points[next].m_pos;
-		*p_out -= m_points[p_index].m_pos;
-		*p_out *= p_t;
-		*p_out += m_points[p_index].m_pos;
+		p_out = m_points[next].m_pos;
+		p_out -= m_points[p_index].m_pos;
+		p_out *= p_t;
+		p_out += m_points[p_index].m_pos;
 		return;
 	}
 
@@ -312,11 +312,11 @@ void cSpline::GetPoint(Vector* p_out, int p_index, float p_t)
 		w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + w3;
 	}
 
-	*p_out = m_points[prev].m_pos;
-	*p_out *= w0;
-	FUN_inline_AddScaled(*p_out, m_points[p_index].m_pos, w1);
-	FUN_inline_AddScaled(*p_out, m_points[next].m_pos, w2);
-	FUN_inline_AddScaled(*p_out, m_points[next2].m_pos, w3);
+	p_out = m_points[prev].m_pos;
+	p_out *= w0;
+	FUN_inline_AddScaled(p_out, m_points[p_index].m_pos, w1);
+	FUN_inline_AddScaled(p_out, m_points[next].m_pos, w2);
+	FUN_inline_AddScaled(p_out, m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
@@ -569,7 +569,7 @@ void cSpline::MakeSectionVertices(int* p_cursor, int p_index)
 		Vector pos;
 		Vector up;
 		Vector tangent;
-		GetPoint(&pos, p_index, t);
+		GetPoint(pos, p_index, t);
 		GetNormal(&up, p_index, t);
 		GetDirection(&tangent, p_index, t);
 		FUN_004d1800(&tangent, &up);
@@ -690,7 +690,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 			}
 			else {
 				Vector cur;
-				GetPoint(&cur, p_index, s);
+				GetPoint(cur, p_index, s);
 				delta = cur;
 				delta -= pos;
 				pos = cur;
@@ -801,7 +801,7 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 		}
 	}
 
-	GetPoint(p_out, index, t);
+	GetPoint(*p_out, index, t);
 	*p_index = index;
 	return t;
 }
@@ -811,7 +811,7 @@ void cSpline::MakeInitialVertices(int* p_cursor)
 {
 	Vector pos;
 	Vector tangent;
-	GetPoint(&pos, 0, 0.0f);
+	GetPoint(pos, 0, 0.0f);
 	GetDirection(&tangent, 0, 0.0f);
 	AddVerticesForCrossSection(p_cursor, &pos, &tangent, &m_points[0].m_up);
 }
