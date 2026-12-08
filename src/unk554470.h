@@ -9,6 +9,7 @@
 class cUnk0x42b330;
 class cCarBuilderChassis; // carbuilder.h
 class cNetSound;          // gamenet.h
+class cLegoMiniFig;       // minifig.h
 
 class cUnk0x554470 {
 public:
@@ -22,11 +23,11 @@ public:
 	cHudResources* FUN_inline_Hud() { return (cHudResources*) this; }
 	void StartMenu(eMenuType p_a) { FUN_inline_Hud()->StartMenu(p_a); }
 	int GetCamera3D(void** p_ptr) { return FUN_inline_Hud()->GetCamera3D((cObject**) p_ptr); }
-	int GetMiniFig(void** p_ptr) { return FUN_inline_Hud()->GetMiniFig((cObject**) p_ptr); }
+	int GetMiniFig(cLegoMiniFig*& p_ptr) { return FUN_inline_Hud()->GetMiniFig(p_ptr); }
 	int GetAmbientLight(void** p_ptr) { return FUN_inline_Hud()->GetAmbientLight((cObject**) p_ptr); }
 	int GetDirectionalLight(void** p_ptr) { return FUN_inline_Hud()->GetDirectionalLight((cObject**) p_ptr); }
 	void ReturnCamera3D(void** p_ptr, int p_handle) { FUN_inline_Hud()->ReturnCamera3D((cObject**) p_ptr, p_handle); }
-	void ReturnMiniFig(void** p_ptr, int p_handle) { FUN_inline_Hud()->ReturnMiniFig((cObject**) p_ptr, p_handle); }
+	void ReturnMiniFig(cLegoMiniFig*& p_ptr, int p_handle) { FUN_inline_Hud()->ReturnMiniFig(p_ptr, p_handle); }
 	void ReturnAmbientLight(void** p_ptr, int p_handle) { FUN_inline_Hud()->ReturnAmbientLight((cObject**) p_ptr, p_handle); }
 	void ReturnDirectionalLight(void** p_ptr, int p_handle) { FUN_inline_Hud()->ReturnDirectionalLight((cObject**) p_ptr, p_handle); }
 

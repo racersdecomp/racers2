@@ -3,13 +3,6 @@
 #include "hudiconselect.h"
 #include "minifig.h"
 
-// cHudSprite is a cLegoMiniFig (minifig.h).
-inline void cHudSprite::PickHead(int p_a) { ((cLegoMiniFig*) this)->PickHead(p_a); }
-inline void cHudSprite::PickTorso(int p_a, int p_b) { ((cLegoMiniFig*) this)->PickTorso(p_a, p_b); }
-inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a); }
-inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
-inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
-inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x56ba80), from maths.h. Not annotated. The thunks at 0x42c0c0 - 0x42c3e0 and the
@@ -65,7 +58,7 @@ void cMiniFigSelect::ShutDown()
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->ReturnMiniFig((cObject**) &m_sprite, m_spriteHandle);
+		g_unk0x554470->ReturnMiniFig(m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
@@ -82,7 +75,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_count = 0;
 	m_current = 0;
 	cHudResources* figs = g_unk0x554470;
-	m_spriteHandle = figs->GetMiniFig((cObject**) &m_sprite);
+	m_spriteHandle = figs->GetMiniFig(m_sprite);
 	cHudResources* cams = g_unk0x554470;
 	m_cameraHandle = cams->GetCamera3D((cObject**) &m_camera);
 	m_size = g_unk0x56ba58;
@@ -96,7 +89,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 
 	SetUpViewPort(&m_pos, &m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->m_unk0x58.VTable0x20((sHudVec3*) &g_unk0x56ba60);
+	m_sprite->m_unk0x64->SetPos((const Vector*) &g_unk0x56ba60);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();
@@ -179,7 +172,7 @@ void cMiniFigSelect::End()
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->ReturnMiniFig((cObject**) &m_sprite, m_spriteHandle);
+		g_unk0x554470->ReturnMiniFig(m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 

@@ -485,7 +485,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 void cCharacterBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x2720 == -1) {
-		m_unk0x2720 = FUN_inline_Unk554470()->GetMiniFig(&m_unk0x271c);
+		m_unk0x2720 = FUN_inline_Unk554470()->GetMiniFig(m_unk0x271c);
 	}
 	cBodypartManager* db = g_unk0x554494;
 	m_unk0x2788 = db->m_unk0x460 - 8;
@@ -510,23 +510,23 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	if (selection3 < 0 || selection3 >= 8) {
 		selection3 = 0;
 	}
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(m_unk0x2790 - 1);
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x2794 + face);
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(m_unk0x2788 - 1, 0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(m_unk0x278c - 1);
+	m_unk0x271c->PickHead(m_unk0x2790 - 1);
+	m_unk0x271c->PickFace(m_unk0x2794 + face);
+	m_unk0x271c->PickExpression(0);
+	m_unk0x271c->PickTorso(m_unk0x2788 - 1, 0);
+	m_unk0x271c->PickLegs(m_unk0x278c - 1);
 	m_unk0x410.SetDefaultSelection(0, face, 0);
 	m_unk0x410.SetDefaultSelection(1, head, 0);
 	m_unk0x410.SetDefaultSelection(2, selection2, 0);
 	m_unk0x410.SetDefaultSelection(3, selection3, 0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->ChangeMiniFigMode(3);
+	m_unk0x271c->ChangeMiniFigMode(3);
 }
 
 // FUNCTION: LEGORACERS2 0x464a60
 void cCharacterBuilderManager::ReturnMiniFig()
 {
 	if (m_unk0x2720 != -1) {
-		FUN_inline_Unk554470()->ReturnMiniFig(&m_unk0x271c, m_unk0x2720);
+		FUN_inline_Unk554470()->ReturnMiniFig(m_unk0x271c, m_unk0x2720);
 		m_unk0x271c = 0;
 		m_unk0x2720 = -1;
 	}
@@ -744,22 +744,22 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 	int result = 5;
 	switch (p_msg->m_type) {
 	case 0:
-		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
+		m_unk0x271c->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
 		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 1:
-		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
+		m_unk0x271c->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
 		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 2:
-		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
+		m_unk0x271c->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
 		InitScrollingState(4, c_unk0x5326c4);
 		break;
 	case 3:
-		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
+		m_unk0x271c->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
 		m_unk0x410.MoveDown(-1);
 		InitScrollingState(4, c_unk0x5326c4);
 		break;
@@ -767,7 +767,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 		switch (p_msg->m_value) {
 		case 0:
 			result = 0;
-			((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
+			m_unk0x271c->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
 			m_unk0x27b0 = 0;
 			break;
 		case 1:
@@ -797,26 +797,26 @@ void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
 	switch (p_msg->m_type) {
 	case 0:
 		part = m_unk0x2794 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(part);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
+		m_unk0x271c->PickFace(part);
+		m_unk0x271c->PickExpression(0);
 		m_unk0x279c = part;
 		m_unk0x27a8 = p_msg->m_value < 5;
 		return;
 	case 1:
 		part = m_unk0x2790 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(part);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x279c);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
+		m_unk0x271c->PickHead(part);
+		m_unk0x271c->PickFace(m_unk0x279c);
+		m_unk0x271c->PickExpression(0);
 		m_unk0x2798 = part;
 		return;
 	case 2:
 		part = m_unk0x2788 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(part, 0);
+		m_unk0x271c->PickTorso(part, 0);
 		m_unk0x27a0 = part;
 		return;
 	case 3:
 		part = m_unk0x278c + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(part);
+		m_unk0x271c->PickLegs(part);
 		m_unk0x27a4 = part;
 	}
 }

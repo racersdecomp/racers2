@@ -38,7 +38,7 @@
 #include "minifig.h"
 #include "materialfx.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
-inline void cGmObj0xb8::LoadingComplete() { ((cNetworkControl*) this)->LoadingComplete(); }
+
 
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0
@@ -304,7 +304,7 @@ void cGameManager::InitialiseObject()
 		m_unk0xb4->VTable0x00();
 
 		sGmHeadDesc networkDesc(sObjectDescHeader(2, String24("Network App Layer"), String24(g_unk0x553888)));
-		m_unk0xb8 = (cGmObj0xb8*) new cNetworkControl((sObjectDesc*) &networkDesc);
+		m_unk0xb8 = new cNetworkControl((sObjectDesc*) &networkDesc);
 		m_unk0xb8->m_flags |= 0x400000;
 		m_unk0xb8->InitialiseObject();
 
@@ -638,7 +638,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		if (m_unk0x5c == 0) {
 			LoadTrack();
-			if (m_unk0xb8->m_unk0x5c == 3) {
+			if (m_unk0xb8->m_mode == 3) {
 				m_unk0x7c->m_state = 0;
 			}
 
@@ -651,7 +651,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_unk0x5c == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
-			if (m_unk0xb8->m_unk0x5c == 3) {
+			if (m_unk0xb8->m_mode == 3) {
 				m_unk0x80->m_state = 0;
 			}
 
@@ -1310,7 +1310,7 @@ void cGameManager::LoadTrack()
 
 	cFireWorkManager* effects = m_unk0xa4->m_unk0x80;
 	effects->SwitchFireWorks((int) m_unk0x8c->ShouldFireworksBeOn());
-	if (m_unk0xb8->m_unk0x5c != 3) {
+	if (m_unk0xb8->m_mode != 3) {
 		m_unk0xb8->LoadingComplete();
 	}
 

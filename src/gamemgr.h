@@ -142,17 +142,7 @@ public:
 	char m_unk0x00[0xa4];
 };
 
-// The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0).
-// SIZE 0x2b0c
-class cGmObj0xb8 : public cObject {
-public:
-	cGmObj0xb8(sObjectDescHeader* p_desc); // 0x4935b0
-	void LoadingComplete();
-
-	char m_unk0x58[0x5c - 0x58];
-	int m_unk0x5c;               // 0x5c (3 = the network layer is active)
-	char m_unk0x60[0x2b0c - 0x60];
-};
+// The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
 
 // 0x20 bytes, ctor 0x42ce60 (no arguments), destructor body 0x42ce80.
 // SIZE 0x20
