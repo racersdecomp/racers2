@@ -75,16 +75,4 @@ inline void cLoadingScreensManager::FUN_00502a10(float p_a)
 }
 
 
-// One step of the float generator m_float1: a value in [1, 2).
-inline float FUN_inline_RandomOneToTwo(cRandomFloat* p_r)
-{
-	p_r->m_seed = p_r->m_mul * p_r->m_seed + p_r->m_add;
-	union {
-		unsigned int u;
-		float f;
-	} v;
-	v.u = (p_r->m_mask & p_r->m_seed) | *(unsigned int*) &p_r->m_scale;
-	return v.f;
-}
-
 #endif // UNK4337B0_H

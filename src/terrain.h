@@ -4,6 +4,7 @@
 #include "objectlist.h"
 #include "terrain2.h"
 #include "hullmodel.h"
+#include "brickcreation.h"
 
 // Engine terrain object: cTerrain2 (terrain2.h, ci-engine g-unit).
 typedef cTerrain2 cTerrain;
@@ -31,8 +32,7 @@ struct sGamePlayerSlot {
 	int m_unk0x14;                // 0x14
 	int m_unk0x18;                // 0x18
 	int m_unk0x1c;                // 0x1c
-	sFileName m_unk0x20;          // 0x20
-	char m_unk0xa0[0x314 - 0xa0];
+	sBrickCreationWrapper m_unk0x20; // 0x20 the car
 	Vector m_unk0x314;             // 0x314
 	void* m_unk0x320;             // 0x320
 	sInt4 m_unk0x324;             // 0x324

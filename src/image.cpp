@@ -5,7 +5,7 @@
 #include "app.h"
 #include "file.h"
 #include "memmanager.h"
-#include "stubs.h"
+#include "debug.h"
 
 #include <string.h>
 

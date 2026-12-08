@@ -23,7 +23,6 @@ extern cObject** g_collidableList;
 extern cUnk0x67a090 g_unk0x67a090;
 extern unsigned int g_unk0x549bb8; // frame counter: mobilebody.cpp (PS2 cAtomPhysics::UniqueFrameID, Rigid Physics.cpp)
 extern float g_unk0x5790d4;        // frame time step
-extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
@@ -219,12 +218,12 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			}
 
 			float approach = c->m_unk0x30.Dot(c->m_unk0x0c);
-			if (approach <= g_unk0x5368dc * -0.5f) {
+			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
 				c->m_unk0x48 = 1;
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
 			}
-			else if (approach >= g_unk0x5368dc) {
+			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
 				c->m_unk0x48 = 0x10;
 			}
 			else {

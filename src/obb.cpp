@@ -2,6 +2,7 @@
 #include "collisiongrid.h"
 #include "hullhits.h"
 #include "hullmodel.h"
+#include "sphere.h"
 
 #include "maths.h"
 
@@ -590,12 +591,10 @@ int scOBox::Intersect(scOBox* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x5069e0
-void sUnk0x5069e0Obj::GetBoundingSphere(sUnk0x4faea0Arg* p_out)
+void scOBox::GetBoundingSphere(scSphere& p_sphere) const
 {
-	float* src = (float*) this;
-	float* dst = (float*) p_out;
-	*(Vector*) dst = *(Vector*) src;
-	dst[3] = sqrtf(src[14] * src[14] + src[13] * src[13] + src[12] * src[12]);
+	p_sphere.m_centre = m_centre;
+	p_sphere.m_radius = sqrtf(m_half.m_z * m_half.m_z + m_half.m_y * m_half.m_y + m_half.m_x * m_half.m_x);
 }
 
 // 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's

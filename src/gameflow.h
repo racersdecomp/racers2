@@ -130,9 +130,6 @@ struct sGfRace {
 // gpRaceData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
 
 // One player record of the race set-up: 0x344 bytes, from 0x4c in sGfRace (= sGamePlayerSlot, terrain.h).
-struct sGfCarData {
-	unsigned int m_d[0xbd];
-};
 struct sGfTable570e08 {
 	int m_d[10];
 };
@@ -144,7 +141,7 @@ struct sGfPlayer {
 	int m_unk0x14;          // 0x14: finishing order slot
 	int m_unk0x18;          // 0x18: for type 4, the player to copy
 	int m_unk0x1c;
-	sGfCarData m_car;       // 0x20
+	sBrickCreationWrapper m_car; // 0x20
 	int m_unk0x314[3];
 	sGfTable570e08* m_unk0x320; // 0x320
 	sCharacterInfo m_color;       // 0x324
@@ -168,7 +165,8 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
 extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
-extern int g_unk0x53ee64[26];
+extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
+extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 extern sFileName g_uniqueBricksGeneric;
@@ -313,7 +311,6 @@ public:
 };
 cGmMoviePlayer* FUN_0049a390();
 
-// FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
 void RequestExitGame();
@@ -647,7 +644,7 @@ public:
 	int m_unk0x148[3];                // 0x148
 	cSoundVoice* m_unk0x154[10];      // 0x154
 	cGfMenuE* m_unk0x17c;             // 0x17c
-	void* m_unk0x180[0x2e];           // 0x180
+	sBrickCreationWrapper* m_unk0x180[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
 	int m_unk0x238;                   // 0x238
 	int m_unk0x23c;                   // 0x23c
 	int m_unk0x240;                   // 0x240

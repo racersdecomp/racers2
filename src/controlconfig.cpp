@@ -585,7 +585,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			return 0;
 		}
 
-		cControllerInputDevice* pad = gpInputSystem->VTable0x10(device, type);
+		cInputDevice* pad = gpInputSystem->VTable0x10(device, type);
 		if (pad == 0) {
 			m_editing = -1;
 			return 0;
