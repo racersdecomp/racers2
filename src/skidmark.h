@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 #include "particlepool.h"
-#include "rendererview.h"
+#include "model.h"
 
 // Unit 0x479ba0 - 0x47a9c0: the skidmark effect ("MaxQuads in Skidmark should be power of 2.").
 // A skidmark is a ribbon of quads laid behind a wheel; each quad is uploaded to a vertex buffer

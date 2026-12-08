@@ -74,8 +74,8 @@ int cExplosionFireball::Update()
 void cExplosionFireball::Render()
 {
 	if (m_node != 0) {
-		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_pos);
-		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) m_node, key);
+		int key = gpRenderer->FUN_004bdf00(&m_pos);
+		gpRenderer->m_caches[0]->VTable0x00(2, 0, m_node, key);
 	}
 }
 
@@ -198,8 +198,8 @@ void cExplosionHotFragments::Render()
 			}
 		}
 
-		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_pos);
-		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, key);
+		int key = gpRenderer->FUN_004bdf00(&m_pos);
+		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, key);
 	}
 }
 
@@ -259,16 +259,16 @@ void cExplosionHotFragments::RenderDirectly(int p_a)
 		phase = (g_pi + g_pi) * 0.0625f + phase;
 	}
 
-	((cRenderer*) gpRenderer)->VTable0x124(5);
+	gpRenderer->VTable0x124(5);
 	cParticle** node = m_nodes;
-	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
 		sFxColour colour = colours[idx & 0xf];
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
-		((cRenderer*) gpRenderer)->VTable0x148(m_nodes[idx]);
+		gpRenderer->VTable0x148((sRenderItem*) m_nodes[idx]);
 	}
 
-	((cRenderer*) gpRenderer)->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // The texture block of a pool node built as one temporary: the handle and two corners.
@@ -304,7 +304,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
 	m_phaseStep = (g_pi * 4.0f) * g_unk0x5790d0;
-	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
+	int detail = gpRenderer->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}
@@ -463,8 +463,8 @@ void cExplosionBlastRing::Render()
 			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
 		}
 
-		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&quad->m_v[0].m_pos);
-		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, key);
+		int key = gpRenderer->FUN_004bdf00(&quad->m_v[0].m_pos);
+		gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
 	}
 }
 
@@ -662,20 +662,20 @@ int cExplosionSmokingDebris::Update()
 // FUNCTION: LEGORACERS2 0x472490
 void cExplosionSmokingDebris::Render()
 {
-	int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(m_host->FUN_inline_GetPos());
-	((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, key);
+	int key = gpRenderer->FUN_004bdf00(m_host->FUN_inline_GetPos());
+	gpRenderer->m_caches[0]->VTable0x00(4, 0, this, key);
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
 void cExplosionSmokingDebris::RenderDirectly(int p_a)
 {
-	((cRenderer*) gpRenderer)->VTable0x124(5);
+	gpRenderer->VTable0x124(5);
 	int i = 0;
 	cParticle** node = m_nodes;
 	while (i < 110) {
 		if (*node != 0) {
 			cParticle* first = *node;
-			((cRenderer*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			break;
 		}
 
@@ -688,7 +688,7 @@ void cExplosionSmokingDebris::RenderDirectly(int p_a)
 			int left = 110 - i;
 			do {
 				if (*node != 0) {
-					((cRenderer*) gpRenderer)->VTable0x148(*node);
+					gpRenderer->VTable0x148((sRenderItem*) *node);
 				}
 
 				node++;
@@ -700,7 +700,7 @@ void cExplosionSmokingDebris::RenderDirectly(int p_a)
 		do {
 			if (*node != 0) {
 				SetupParticleTexture(*node);
-				((cRenderer*) gpRenderer)->VTable0x148(*node);
+				gpRenderer->VTable0x148((sRenderItem*) *node);
 			}
 
 			node++;
@@ -708,7 +708,7 @@ void cExplosionSmokingDebris::RenderDirectly(int p_a)
 		} while (left != 0);
 	}
 
-	((cRenderer*) gpRenderer)->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
@@ -949,13 +949,13 @@ void cBoulderObject::Render()
 		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
-		view->m_unk0xbc = ((cRenderer*) gpRenderer)->VTable0x58(radius, distance);
+		view->m_unk0xbc = gpRenderer->VTable0x58(radius, distance);
 		((cUnk0x48View*) m_unk0x48)->m_unk0xd4.m_unk0x00 = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {
-			int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(FUN_inline_GetPos());
-			((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, key);
+			int key = gpRenderer->FUN_004bdf00(FUN_inline_GetPos());
+			gpRenderer->m_caches[0]->VTable0x00(5, 0, this, key);
 		}
 	}
 }

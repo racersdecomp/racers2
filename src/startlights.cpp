@@ -120,7 +120,7 @@ int cStartLights::Update()
 void cStartLights::Render()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
+		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270;
@@ -138,8 +138,8 @@ void cStartLights::Render()
 				}
 			}
 
-			cRenderer* renderer = (cRenderer*) gpRenderer;
-			renderer->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, dist);
+			cRenderer* renderer = gpRenderer;
+			renderer->m_caches[0]->VTable0x00(4, 0, this, dist);
 		}
 	}
 }
@@ -150,16 +150,16 @@ void cStartLights::RenderDirectly(int p_unused)
 	cParticle** node = m_nodes;
 
 	if (*node) {
-		((cRenderer*) gpRenderer)->VTable0x124(5);
-		((cRenderer*) gpRenderer)->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->VTable0x124(5);
+		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
-				((cRenderer*) gpRenderer)->VTable0x148(*node);
+				gpRenderer->VTable0x148((sRenderItem*) *node);
 			}
 		}
 
-		((cRenderer*) gpRenderer)->VTable0x124(6);
+		gpRenderer->VTable0x124(6);
 	}
 }
 
@@ -293,7 +293,7 @@ struct sSlLightDesc {
 void cStartLightsManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		m_unk0xb0 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
+		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sObjectDescHeader head(0, String24("Start Light Source"), String24(g_unk0x553888));
 		sSlLightDesc desc(
@@ -341,7 +341,7 @@ void cStartLightsManager::ShutDownObject()
 		m_unk0xac = 0;
 	}
 
-	((cRenderer*) gpRenderer)->UnloadTexture(m_unk0xb0, 1);
+	gpRenderer->UnloadTexture(m_unk0xb0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40f7e0
@@ -392,9 +392,9 @@ struct sSlVec4B : public sVec4 {
 void cStartLightsManager::Begin(int p_a)
 {
 	if (p_a == 0) {
-		m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
-		m_unk0x8c[1] = g_renderer->FUN_004c06f0("LIGHT2");
-		m_unk0x8c[2] = g_renderer->FUN_004c06f0("LIGHT3");
+		m_unk0x8c[0] = gpRenderer->FUN_004c06f0("LIGHT1");
+		m_unk0x8c[1] = gpRenderer->FUN_004c06f0("LIGHT2");
+		m_unk0x8c[2] = gpRenderer->FUN_004c06f0("LIGHT3");
 
 		sUnk0x4c06d0** slot = m_unk0x8c;
 		for (int i = 0; i < 3; i++, slot++) {

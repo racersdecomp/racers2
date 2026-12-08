@@ -1,4 +1,5 @@
 #include "particlepool.h"
+#include "model.h" // cRenderer (gpRenderer)
 
 // Unit 0x4bd250 - 0x4bd5cc. Compiler-generated: the maths.h 2 pi initialiser (0x4bd250/0x4bd260,
 // DOUBLE_PI at 0x67a3c4) and g_unk0x67a318's constructor / atexit thunks (0x4bd270, 0x4bd280,
@@ -60,23 +61,23 @@ int cParticleManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4bd3f0
 void cParticleManager::Render()
 {
-	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) gpRenderer;
+	cRenderer* renderer = gpRenderer;
 	renderer->VTable0x124(0);
 	renderer->m_unk0x4c8 = 0;
 	renderer->m_unk0x4cc = 0;
-	renderer->m_unk0x80->VTable0x04();
+	renderer->m_caches[1]->Render();
 	if (renderer->m_unk0x4c8) {
 		renderer->VTable0x124(0xe);
 	}
 
-	((cUnk0x549dfcParticleView*) gpRenderer)->VTable0x124(5);
+	gpRenderer->VTable0x124(5);
 
 	cUnk0x67a318Client** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->Render();
 	}
 
-	((cUnk0x549dfcParticleView*) gpRenderer)->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480

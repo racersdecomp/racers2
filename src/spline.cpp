@@ -60,76 +60,6 @@ public:
 	virtual void V90(int p_set, const void* p_uv) = 0;
 };
 
-class cSplineRenderer {
-public:
-	virtual void S00() = 0;
-	virtual void S04() = 0;
-	virtual void S08() = 0;
-	virtual void S0c() = 0;
-	virtual void S10() = 0;
-	virtual void S14() = 0;
-	virtual void S18() = 0;
-	virtual void S1c() = 0;
-	virtual void S20() = 0;
-	virtual void S24() = 0;
-	virtual void S28() = 0;
-	virtual void S2c() = 0;
-	virtual void S30() = 0;
-	virtual void S34() = 0;
-	virtual void S38() = 0;
-	virtual void S3c() = 0;
-	virtual void S40() = 0;
-	virtual cSplineVertexView* S44(int p_a, int p_b, int p_c, int p_d) = 0;
-	virtual void S48() = 0;
-	virtual void S4c() = 0;
-	virtual void S50() = 0;
-	virtual void S54() = 0;
-	virtual void S58() = 0;
-	virtual void S5c() = 0;
-	virtual void S60() = 0;
-	virtual void S64() = 0;
-	virtual void S68() = 0;
-	virtual void S6c() = 0;
-	virtual void S70() = 0;
-	virtual void S74() = 0;
-	virtual void S78() = 0;
-	virtual void S7c() = 0;
-	virtual void S80() = 0;
-	virtual void S84() = 0;
-	virtual void S88() = 0;
-	virtual void S8c() = 0;
-	virtual void S90() = 0;
-	virtual void S94() = 0;
-	virtual void S98() = 0;
-	virtual void S9c() = 0;
-	virtual void Sa0() = 0;
-	virtual void Sa4() = 0;
-	virtual void Sa8() = 0;
-	virtual void Sac() = 0;
-	virtual void Sb0() = 0;
-	virtual void Sb4() = 0;
-	virtual void Sb8() = 0;
-	virtual void Sbc() = 0;
-	virtual void Sc0() = 0;
-	virtual void Sc4() = 0;
-	virtual void Sc8() = 0;
-	virtual void Scc() = 0;
-	virtual void Sd0() = 0;
-	virtual void Sd4() = 0;
-	virtual void Sd8() = 0;
-	virtual void Sdc() = 0;
-	virtual void Se0() = 0;
-	virtual void Se4() = 0;
-	virtual void Se8() = 0;
-	virtual void Sec() = 0;
-	virtual void Sf0() = 0;
-	virtual void Sf4() = 0;
-	virtual void Sf8() = 0;
-	virtual void Sfc() = 0;
-	virtual cIndexBufferView* S100(int p_a, int p_b) = 0;
-};
-
-
 // 4 equal bytes copied as one dword.
 struct sSplineColour {
 	sSplineColour(unsigned char p_v)
@@ -237,8 +167,8 @@ cSpline::~cSpline()
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		g_renderer->UnloadMaterial(g_unk0x67b798);
-		g_renderer->UnloadTexture(g_unk0x67b7c4, 1);
+		gpRenderer->UnloadMaterial(g_unk0x67b798);
+		gpRenderer->UnloadTexture(g_unk0x67b7c4, 1);
 	}
 
 	operator delete(m_basis);
@@ -546,9 +476,9 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
 	desc.m_blend = 0;
-	*p_material = ((cRenderer*) gpRenderer)->FUN_004be050(&desc, 1);
+	*p_material = gpRenderer->FUN_004be050(&desc, 1);
 	sFileName unused;
-	*p_texture = g_renderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
+	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980
@@ -969,7 +899,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) gpRenderer)->S44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
 	if (m_closed == 0) {
@@ -987,7 +917,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
 	int numIndices = mesh->GetNumIndices(tTriangleListPrimitive);
-	mesh->FUN_inline_SetIndices(((cSplineRenderer*) gpRenderer)->S100(0, numIndices));
+	mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
 	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
@@ -1039,7 +969,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
-	cSplineVertexView* vertices = ((cSplineRenderer*) gpRenderer)->S44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+	cSplineVertexView* vertices = (cSplineVertexView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 	mesh->m_unk0x0c = (cVertexBufferView*) vertices;
 	if (vertices->V04(0, 0, 1, 0) == 1) {
 		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V4c(0);
@@ -1066,7 +996,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V08(1);
 	}
 
-	cIndexBufferView* lines = ((cSplineRenderer*) gpRenderer)->S100(3, mesh->GetNumIndices(tLineListPrimitive));
+	cIndexBufferView* lines = (cIndexBufferView*) gpRenderer->VTable0x100(3, mesh->GetNumIndices(tLineListPrimitive));
 	mesh->m_unk0x10 = lines;
 	if (lines->VTable0x04(0, 0, 1) == 1) {
 		for (k = 0; k < m_count; k++) {

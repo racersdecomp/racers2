@@ -109,8 +109,6 @@ extern sUnk0x544b98 g_unk0x544b98[];
 extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 
-// The renderer gpRenderer: cRenderer (model.h).
-typedef cRenderer cUnk0x549dfcB;
 
 // SIZE 0x27b0 (at least)
 class cCharacterBuilderManager {

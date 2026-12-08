@@ -13,20 +13,6 @@
 
 extern float g_unk0x579114; // frame time
 
-// The draw queue at renderer + 0x7c.
-class cStarQueue {
-public:
-	virtual void VTable0x00(int p_type, int p_a, void* p_item, int p_b) = 0;
-
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-	int m_unk0x14; // 0x14 shift
-	int m_unk0x18;
-	int m_unk0x1c; // 0x1c count
-};
-
 // A colour value of the material description, built as a temporary and copied as one block.
 
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
@@ -62,7 +48,7 @@ void cShootingStars::InitialiseObject()
 	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
-	m_material = g_renderer->LoadMaterial(&material, 1);
+	m_material = gpRenderer->LoadMaterial(&material, 1);
 
 	m_mesh = new cRenderGroup;
 	int count = m_params.m_count;
@@ -70,8 +56,8 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(0xd, count * 4, 1, 1));
-	m_mesh->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(0, numIndices));
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xd, count * 4, 1, 1));
+	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
 
 	// One layer: id 0, no texture.
 	m_mesh->m_layers.FUN_inline_Reset(1);
@@ -101,7 +87,7 @@ void cShootingStars::InitialiseObject()
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
-	FUN_inline_Renderer()->VTable0x48(m_mesh);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0
@@ -111,7 +97,7 @@ void cShootingStars::ShutDownObject()
 		delete m_mesh;
 		m_mesh = 0;
 	}
-	g_renderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadMaterial(m_material);
 	if (m_stars) {
 		delete m_stars;
 		m_stars = 0;
@@ -240,10 +226,10 @@ int cShootingStars::UpdateObject(float p_time)
 void cShootingStars::Render()
 {
 	// The key comes from the queue read once; the submit goes through a second read of the renderer's
-	// queue pointer via a named view (0x479a90: that keeps the original's two queue registers).
-	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
-	cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-	((cStarQueue*) view->m_unk0x7c)->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
+	// cache pointer through a local copy of gpRenderer (0x479a90: that keeps the original's two cache registers).
+	cRenderGroupCache* queue = gpRenderer->m_caches[0];
+	cRenderer* view = gpRenderer;
+	view->m_caches[0]->VTable0x00(5, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
 }
 
 // FUNCTION: LEGORACERS2 0x479ac0
@@ -257,8 +243,8 @@ void cShootingStars::RenderDirectly(int p_unused)
 		Quaternion rot;
 		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
-		((cV4Renderer*) gpRenderer)->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
-		((cV4Renderer*) gpRenderer)->VTable0x4c(m_mesh);
+		gpRenderer->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
+		gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 	}
 }
 
