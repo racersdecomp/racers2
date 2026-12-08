@@ -47,13 +47,6 @@ public:
 	// A value in [p_lo, p_hi).
 	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
 
-	// A value in [-p_scale, p_scale) (windfx).
-	float FUN_inline_Signed(float p_scale)
-	{
-		float r = (FUN_inline_Next() - 1.0f) * p_scale;
-		return 2.0f * r - p_scale;
-	}
-
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
