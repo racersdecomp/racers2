@@ -13,16 +13,7 @@
 // One sprite: texture handle and UV rectangle (u0, v0, u1, v1).
 // SIZE 0x14
 struct sHudSprite {
-	// Full texture: (0, 1) - (1, 0). Inline; the out-of-line copy is emitted after LoadHUDTextures, whose last
-	// calls stay out of line (inliner budget).
-	// FUNCTION: LEGORACERS2 0x434b00
-	void FUN_00434b00()
-	{
-		m_uv[0].m_x = 0.0f;
-		m_uv[0].m_y = 1.0f;
-		m_uv[1].m_x = 1.0f;
-		m_uv[1].m_y = 0.0f;
-	}
+	void FUN_00434b00(); // full texture: (0, 1) - (1, 0)
 
 	sHudSprite() : m_tex(0) {}
 

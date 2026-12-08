@@ -23,6 +23,16 @@ char g_unk0x56be90[0x100];
 // GLOBAL: LEGORACERS2 0x56bfb0
 char g_unk0x56bfb0[0x20];
 
+// Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
+// alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
+inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
+{
+	p_sprite->m_uv[0].m_x = 0.0f;
+	p_sprite->m_uv[0].m_y = 1.0f;
+	p_sprite->m_uv[1].m_x = 1.0f;
+	p_sprite->m_uv[1].m_y = 0.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x434240
 cOverlayTextureManager::cOverlayTextureManager() : m_flags(0)
 {
@@ -103,37 +113,37 @@ void cOverlayTextureManager::LoadHUDTextures(void* p_owner)
 		SetTextureUVs(30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
 		TextureInfo[6].m_tex = tex;
-		TextureInfo[6].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[6]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
 		TextureInfo[7].m_tex = tex;
-		TextureInfo[7].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[7]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
 		TextureInfo[8].m_tex = tex;
-		TextureInfo[8].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[8]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
 		TextureInfo[9].m_tex = tex;
-		TextureInfo[9].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[9]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
 		TextureInfo[10].m_tex = tex;
-		TextureInfo[10].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[10]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
 		TextureInfo[11].m_tex = tex;
-		TextureInfo[11].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[11]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
 		TextureInfo[12].m_tex = tex;
-		TextureInfo[12].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[12]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
 		TextureInfo[13].m_tex = tex;
-		TextureInfo[13].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[13]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
 		TextureInfo[14].m_tex = tex;
-		TextureInfo[14].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[14]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
 		TextureInfo[15].m_tex = tex;
-		TextureInfo[15].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[15]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
 		TextureInfo[16].m_tex = tex;
-		TextureInfo[16].FUN_00434b00();
+		FUN_inline_SpriteFull(&TextureInfo[16]);
 		tex = FUN_inline_Renderer()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
 		TextureInfo[17].m_tex = tex;
 		TextureInfo[17].FUN_00434b00();
@@ -177,6 +187,15 @@ void cOverlayTextureManager::LoadHUDTextures(void* p_owner)
 		TextureInfo[28].m_tex = tex;
 		TextureInfo[28].FUN_00434b00();
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x434b00
+void sHudSprite::FUN_00434b00()
+{
+	m_uv[0].m_x = 0.0f;
+	m_uv[0].m_y = 1.0f;
+	m_uv[1].m_x = 1.0f;
+	m_uv[1].m_y = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
@@ -1119,7 +1138,7 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
 			TextureInfo[270 + i].m_tex = FUN_inline_Renderer()->LoadTexture(name.m_name, 0, -1, 1, 1);
-			TextureInfo[270 + i].FUN_00434b00();
+			FUN_inline_SpriteFull(&TextureInfo[270 + i]);
 		}
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);
