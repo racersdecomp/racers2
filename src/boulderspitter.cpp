@@ -94,13 +94,13 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				angle = FUN_inline_RandomFloat(&r->m_float0) * angle;
 			}
 
-			r = GetRandomWrapper();
-			float radius = params->m_radius;
-			if (r->m_unk0x48 == 0) {
+			cRandom* r2 = GetRandomWrapper();
+			double radius = params->m_radius;
+			if (r2->m_unk0x48 == 0) {
 				radius = 0.0f;
 			}
 			else {
-				radius = FUN_inline_RandomFloat(&r->m_float0) * radius;
+				radius = FUN_inline_RandomFloat(&r2->m_float0) * radius;
 			}
 
 			Vector pos = params->m_center;
