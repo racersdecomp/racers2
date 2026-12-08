@@ -296,8 +296,8 @@ void cShockwaveRing::Initialise()
 	m_mesh->m_layers.FUN_inline_Reset(1);
 	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(9, 0x63, 1, 1));
-	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, 0x180));
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, 0x180));
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
@@ -319,7 +319,7 @@ void cShockwaveRing::Initialise()
 		m_mesh->FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00

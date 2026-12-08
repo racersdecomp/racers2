@@ -50,7 +50,7 @@ void cGameManager::InitialiseGameData()
 	m_unk0x344 = 3;
 
 	int speed = gpTimer()->VTable0x1c();
-	if (gpRenderer->IsHardwareTnL() == 1) {
+	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
 		speed += 10;
 	}
 
