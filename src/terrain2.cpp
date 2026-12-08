@@ -100,12 +100,6 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
-static inline float FUN_inline_TerrainAbs(float p_value)
-{
-	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // match-only: the original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls
 // 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
 // (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
@@ -335,7 +329,7 @@ void cTerrain2::InitialiseObject()
 
 		Quaternion* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
-		int axisAligned = (w == 1.0f && FUN_inline_TerrainAbs(-rot->m_x) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_y) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		int axisAligned = (w == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f && FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {

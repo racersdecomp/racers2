@@ -629,14 +629,6 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 	}
 }
 
-// |f| through the float's bits (file-local inline; 0x44c750).
-static inline float FUN_inline_WheelAbs(float p_f)
-{
-	unsigned int bits = *(unsigned int*) &p_f & 0x7fffffff;
-	return *(float*) &bits;
-}
-
-
 // The same as cWheel::MoveTheWheel (rolling angle, suspension offset and the rotation of the wheel).
 // FUNCTION: LEGORACERS2 0x44c750
 void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
@@ -648,7 +640,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
-	float target = base + FUN_inline_WheelAbs(m_unk0x260) + 100.0f;
+	float target = base + FUN_inline_AbsBits(m_unk0x260) + 100.0f;
 	float speed = m_unk0x260;
 	if (speed < 0.0f) {
 		target = -target;

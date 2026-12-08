@@ -808,12 +808,6 @@ inline void FUN_inline_Conjugate(Quaternion* p_out, const Quaternion& p_in)
 	p_out->m_w = p_in.m_w;
 }
 
-inline float FUN_inline_Fabs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
@@ -828,7 +822,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				Matrix rot;
 				rot.FUN_004a4d30(&inv);
 				dir.FUN_004a4e00(rot);
-				float dist = FUN_inline_Fabs(dir.m_y);
+				float dist = FUN_inline_AbsBits(dir.m_y);
 				if (m_unk0x138 > dist) {
 					m_unk0x138 = dist;
 					Vector* n = &m_unk0x12c;
