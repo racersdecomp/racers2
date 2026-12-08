@@ -42,20 +42,6 @@ inline float FUN_inline_Random01()
 	return GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 }
 
-// One matrix element from a by-value float (the original copies each element through the FPU, in order).
-inline void FUN_inline_BoltSet(float& p_out, float p_v)
-{
-	p_out = p_v;
-}
-
-// A matrix column from a vector passed by reference.
-inline void FUN_inline_BoltColumn(Matrix& p_m, int p_col, const Vector& p_v)
-{
-	FUN_inline_BoltSet(p_m.m_m[0][p_col], p_v.m_x);
-	FUN_inline_BoltSet(p_m.m_m[1][p_col], p_v.m_y);
-	FUN_inline_BoltSet(p_m.m_m[2][p_col], p_v.m_z);
-}
-
 // A vector that is not (nearly) parallel to the direction, to build the side vector from. Written as a helper:
 // inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
 inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
@@ -281,9 +267,9 @@ int cLightningThread::Update()
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();
 
-	FUN_inline_BoltColumn(m_unk0x7d4, 0, m_unk0x790);
-	FUN_inline_BoltColumn(m_unk0x7d4, 1, dir);
-	FUN_inline_BoltColumn(m_unk0x7d4, 2, m_unk0x79c);
+	m_unk0x7d4.FUN_inline_SetColumn(0, m_unk0x790);
+	m_unk0x7d4.FUN_inline_SetColumn(1, dir);
+	m_unk0x7d4.FUN_inline_SetColumn(2, m_unk0x79c);
 
 	Vector offset;
 	int phaseIndex = 0;

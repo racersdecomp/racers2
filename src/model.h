@@ -675,6 +675,8 @@ struct sModelGroup {
 // SIZE 0x74
 struct sModelBounds {
 	sModelBounds() : m_unk0x60(1), m_radius(0) {}
+	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
+	float GetRadius() const { return m_radius; }
 	inline void FUN_inline_Set(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
