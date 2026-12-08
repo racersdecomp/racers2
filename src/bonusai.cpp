@@ -113,7 +113,8 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 		else {
 			Vector velocity = m_unk0x58->m_unk0x118;
-			if (velocity.GetLengthSquared() < 0.001f) {
+			if (velocity.m_x * velocity.m_x + velocity.m_y * velocity.m_y + velocity.m_z * velocity.m_z <
+				0.001f) {
 				m_unk0x264 = 0;
 			}
 			else {
