@@ -206,8 +206,8 @@ void cHUD::InitialiseObject()
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
-		unsigned int& flags = pCPArrow->m_flags;
-		flags |= 0x400000;
+		sObjectFlags& flags = pCPArrow->m_flags;
+		flags.m_bit22 = 1;
 	}
 
 	sOverlayTextDesc textDesc;
@@ -498,7 +498,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 		m_unk0x1c4 = -1.0f;
 	}
 	m_unk0x1d0 = -1;
-	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
+	m_flags.FUN_inline_ClearFlag(4);
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -2110,8 +2110,8 @@ void cHUDManager::InitialiseObject()
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
-		unsigned int& flags = pHUDs[i]->m_flags;
-		flags |= 0x400000;
+		sObjectFlags& flags = pHUDs[i]->m_flags;
+		flags.m_bit22 = 1;
 	}
 }
 

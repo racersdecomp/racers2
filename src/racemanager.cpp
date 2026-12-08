@@ -104,8 +104,8 @@ void cRaceManager::InitialiseObject()
 	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->InitialiseObject();
-	unsigned int& flags = m_unk0x6c->m_flags;
-	flags |= 0x400000;
+	sObjectFlags& flags = m_unk0x6c->m_flags;
+	flags.m_bit22 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0
@@ -267,7 +267,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		m_state = 4;
 		SetCinematicsEnabled(1);
-		cControllerInputManager* input = gpInputSystem;
+		cInputManager* input = gpInputSystem;
 		input->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);

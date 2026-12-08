@@ -57,14 +57,6 @@ cWeaponThunderBall::~cWeaponThunderBall()
 // Temporaries of the set-up (built in place, copied as blocks).
 
 
-// The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
-static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-	}
-}
-
 // The renderer seen as the TB (triangle-buffer) renderer.
 static inline cTBRenderer* TBRenderer()
 {
@@ -74,7 +66,7 @@ static inline cTBRenderer* TBRenderer()
 // FUNCTION: LEGORACERS2 0x48e570
 void cWeaponThunderBall::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sMaterialInfo material;
 		m_unk0x180 = 6;
 		m_mesh = new cRenderGroup;
@@ -164,10 +156,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_charge->VTable0x08(0x5c0);
 		m_charge->VTable0x38();
 	}
-	((sObjectFlags&) m_flags).FUN_inline_SetFlagNotify(8);
-	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
 	cWeapon::InitialiseObject();
-	m_flags &= ~0x1fe000;
+	m_flags.FUN_inline_SetMask(~0x1fe000, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
@@ -218,7 +210,7 @@ void cWeaponThunderBall::ActivateWeapon(int p_a)
 void cWeaponThunderBall::UseWeapon()
 {
 	m_unk0x184 = 5;
-	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 	int i = 0;
 	if (0 < gpRaceData->m_count) {
 		int* p = &m_hit[0];
@@ -241,12 +233,7 @@ void cWeaponThunderBall::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48f190
 void cWeaponThunderBall::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 	cWeapon::DeactivateWeapon();
 	m_state = 0;
 }
@@ -261,7 +248,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	unsigned short buttons = (unsigned short) ((unsigned char) in->m_unk0x00 << 8 | in->m_unk0x01);
 
 	// The owner's input device, if it is a human player's and has force feedback.
-	cTBDevice* dev;
+	cInputDevice* dev;
 	if (((cLegoRacer*) m_unk0x190)->m_unk0x68 != 1) {
 		dev = 0;
 	}
@@ -271,7 +258,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			dev = 0;
 		}
 		else {
-			cTBDevice* d = (cTBDevice*) rec->GetRealDevice();
+			cInputDevice* d = rec->GetRealDevice();
 			if (!d) {
 				dev = 0;
 			}

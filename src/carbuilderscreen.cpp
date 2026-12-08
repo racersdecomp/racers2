@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "light.h"
-#include "vec3init.h"
 #include "inputstate.h"
 #include "mousecursor.h"
 #include "display.h"

@@ -23,7 +23,6 @@ extern cObject** g_collidableList;
 extern cUnk0x67a090 g_unk0x67a090;
 extern unsigned int g_unk0x549bb8; // frame counter: mobilebody.cpp (PS2 cAtomPhysics::UniqueFrameID, Rigid Physics.cpp)
 extern float g_unk0x5790d4;        // frame time step
-extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
@@ -56,9 +55,9 @@ void cObjectList::MoveAllObjects(float p_time)
 			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
 			if (body && body->VTable0x00(0)) {
 				if (body->m_unk0xa1) {
-					unsigned int* flags = &body->m_owner->m_flags;
-					if ((*flags & 2) != 2) {
-						*flags |= 2;
+					sObjectFlags* flags = &body->m_owner->m_flags;
+					if ((flags->FUN_inline_Bits() & 2) != 2) {
+						flags->FUN_inline_Or(2);
 					}
 					body->m_unk0xa1 = 0;
 				}
@@ -66,9 +65,9 @@ void cObjectList::MoveAllObjects(float p_time)
 					continue;
 				}
 				if (body->m_unk0xa0) {
-					unsigned int* flags = &body->m_owner->m_flags;
-					if (*flags & 2) {
-						*flags &= ~2;
+					sObjectFlags* flags = &body->m_owner->m_flags;
+					if (flags->FUN_inline_Bits() & 2) {
+						flags->FUN_inline_SetMask(~2, 0);
 					}
 					body->m_unk0xa0 = 0;
 				}
@@ -219,12 +218,12 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			}
 
 			float approach = c->m_unk0x30.Dot(c->m_unk0x0c);
-			if (approach <= g_unk0x5368dc * -0.5f) {
+			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
 				c->m_unk0x48 = 1;
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
 			}
-			else if (approach >= g_unk0x5368dc) {
+			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
 				c->m_unk0x48 = 0x10;
 			}
 			else {
@@ -286,8 +285,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
 					a->UpdateVelAndw();
 
-					((sObjectFlags&) a->m_owner->m_flags).FUN_inline_ClearFlag(2);
-					((sObjectFlags&) b->m_owner->m_flags).FUN_inline_ClearFlag(2);
+					a->m_owner->m_flags.FUN_inline_ClearFlag(2);
+					b->m_owner->m_flags.FUN_inline_ClearFlag(2);
 				}
 			}
 		}

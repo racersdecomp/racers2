@@ -98,7 +98,7 @@ void cLegoMiniFig::InitialiseObject()
 {
 	cBodypartManager* db = g_unk0x554494;
 	int created = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		if (m_unk0x5c) {
 			int idx = m_unk0x5c->m_unk0x58;
@@ -132,11 +132,11 @@ void cLegoMiniFig::InitialiseObject()
 
 		desc->m_name = *(String24*) &m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
-		m_unk0x64->m_flags |= 0x400000;
+		m_unk0x64->m_flags.m_bit22 = 1;
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		g_unk0x56f530.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
-		m_unk0x68->m_flags |= 0x400000;
+		m_unk0x68->m_flags.m_bit22 = 1;
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;
 		m_unk0xdc = -1;
@@ -164,8 +164,8 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	unsigned int& flags = m_flags;
-	flags = flags & 0xffe0dfff | 0xc000;
+	sObjectFlags& flags = m_flags;
+	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
@@ -417,14 +417,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		((sObjectFlags&) m_unk0x68->m_flags).FUN_inline_SetFlagNotify(8);
+		m_unk0x68->m_flags.FUN_inline_SetFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		((sObjectFlags&) m_unk0x68->m_flags).FUN_inline_ClearFlagNotify(8);
+		m_unk0x68->m_flags.FUN_inline_ClearFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
@@ -1333,12 +1333,12 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 		if (car && car->m_unk0x68 == 1) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
-				cMiniFigDevice* device = (cMiniFigDevice*) record->GetRealDevice();
+				cInputDevice* device = record->GetRealDevice();
 				if (device && device->VTable0x24()) {
 					device->VTable0x2c(0.5f);
-					device->VTable0x30(0);
+					device->VTable0x30(0.0f);
 					cMiniFigCar* owner = m_unk0x39c->m_unk0x5c;
-					cMiniFigDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1f0;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();

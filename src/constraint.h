@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-#include "vec3init.h"
+#include "maths.h"
 
 // A rigid body (the physical part of a mobile object, a cUnk0x54 subclass) as the constraint code
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
@@ -24,8 +24,8 @@ public:
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
 	{
-		unsigned int& flags = m_owner->m_flags;
-		return ((flags >> 3) & 2) | (flags & 2);
+		sObjectFlags& flags = m_owner->m_flags;
+		return ((flags.FUN_inline_Bits() >> 3) & 2) | (flags.FUN_inline_Bits() & 2);
 	}
 
 	cObject* m_owner;          // 0x04
@@ -116,6 +116,9 @@ public:
 	void GetWorldVelocityDiff(Vector* p_out);      // relative velocity
 	void ApplyForce(int p_reverse);     // apply m_unk0x5c as an impulse
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
+
+	static const float m_MaxContactDepth;       // 0x5368d8
+	static const float m_MaxContactNormalSpeed; // 0x5368dc
 
 	cMaterialPoint m_ends[2]; // 0x04
 	Vector m_unk0x5c;    // 0x5c impulse

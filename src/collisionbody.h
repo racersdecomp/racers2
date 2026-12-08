@@ -31,6 +31,7 @@ public:
 	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
 	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
+	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
 
 	Vector m_centre;  // 0x00
 	Vector m_axis[3]; // 0x0c

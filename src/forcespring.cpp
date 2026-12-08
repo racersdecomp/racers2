@@ -33,10 +33,6 @@ int cForceContact::PreparePhysics()
 	return 0;
 }
 
-// 0.03 and 0.3 (wheel.cpp)
-extern const float g_unk0x5368d8;
-extern const float g_unk0x5368dc;
-
 // Squared length of three components passed by value (the original loads all three onto the FPU first).
 inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
 {
@@ -80,7 +76,7 @@ int cForceContact::UpdatePhysics()
 	normal *= v;
 	rel -= normal;
 
-	if (v < g_unk0x5368dc) {
+	if (v < cPassiveForceObject::m_MaxContactNormalSpeed) {
 		Vector accel;
 		GetWorldAccelDiff(&accel);
 		float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
@@ -90,8 +86,8 @@ int cForceContact::UpdatePhysics()
 		}
 	}
 
-	float limit = g_unk0x5368dc;
-	float half = g_unk0x5368d8 * 0.5f;
+	float limit = cPassiveForceObject::m_MaxContactNormalSpeed;
+	float half = cPassiveForceObject::m_MaxContactDepth * 0.5f;
 	float k = (half - scale) * -16.0f;
 	Vector spring;
 	spring = *dir;

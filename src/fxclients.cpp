@@ -443,15 +443,17 @@ void cExplosionBlastRing::Render()
 	// before the add; the 0.0 y term is what leaves the original's y self-copy).
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
-		float sinA = sinf(angle);
+		// DOUBLE-AUTHOR (user 2026-12-08): VC6-era double copy feeding sin/cos and the angle update; float forms ruled out (sva18, sva23).
+		double ang = angle;
+		float sinA = (float) sin(ang);
 		*vertex = FX_TRAIL_POS;
-		float cosA = cosf(angle);
+		float cosA = (float) cos(ang);
 		*vertex += Vector(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
 		vertex++;
 		*vertex = FX_TRAIL_POS;
 		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
-		angle = angleStep + angle;
+		angle = angleStep + ang;
 	}
 
 	float fade;
@@ -585,9 +587,9 @@ void cExplosionSmokingDebris::Reinitialise()
 		m_nodes[i] = 0;
 	}
 
-	unsigned int* flags = &m_host->m_flags;
-	if ((*flags & 1) != 1) {
-		*flags = (*flags & 0xfffffffe) ^ 1;
+	sObjectFlags* flags = &m_host->m_flags;
+	if ((flags->FUN_inline_Bits() & 1) != 1) {
+		flags->FUN_inline_SetBits((flags->FUN_inline_Bits() & 0xfffffffe) ^ 1);
 	}
 
 	m_host->InitialiseObject();
@@ -595,7 +597,7 @@ void cExplosionSmokingDebris::Reinitialise()
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
 	flags = &m_host->m_flags;
-	*flags = *flags | 0x400000;
+	flags->FUN_inline_SetBits(flags->FUN_inline_Bits() | 0x400000);
 	ToggleDebrisObject(0);
 }
 
@@ -940,20 +942,20 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
 	int id = host->m_unk0x08;
-	unsigned int flags = host->m_flags;
+	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
-		((sObjectFlags&) host->m_flags).FUN_inline_ClearFlagNotify(8);
+		host->m_flags.FUN_inline_ClearFlagNotify(8);
 
-		unsigned int* ptr = &m_host->m_flags;
-		flags = *ptr;
+		sObjectFlags* ptr = &m_host->m_flags;
+		flags = ptr->FUN_inline_Bits();
 		if ((flags & 4) != 0) {
-			*ptr = flags & 0xfffffffb;
+			ptr->FUN_inline_SetBits(flags & 0xfffffffb);
 		}
 
 		ptr = &m_host->m_flags;
-		flags = *ptr;
+		flags = ptr->FUN_inline_Bits();
 		if ((flags & 2) != 0) {
-			*ptr = flags & 0xfffffffd;
+			ptr->FUN_inline_SetBits(flags & 0xfffffffd);
 		}
 
 		FUN_004b9850(id);
@@ -963,18 +965,18 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	((sObjectFlags&) host->m_flags).FUN_inline_SetFlagNotify(8);
+	host->m_flags.FUN_inline_SetFlagNotify(8);
 
-	unsigned int* ptr = &m_host->m_flags;
-	flags = *ptr;
+	sObjectFlags* ptr = &m_host->m_flags;
+	flags = ptr->FUN_inline_Bits();
 	if ((flags & 4) != 4) {
-		*ptr = flags | 4;
+		ptr->FUN_inline_SetBits(flags | 4);
 	}
 
 	ptr = &m_host->m_flags;
-	flags = *ptr;
+	flags = ptr->FUN_inline_Bits();
 	if ((flags & 2) != 2) {
-		*ptr = flags | 2;
+		ptr->FUN_inline_SetBits(flags | 2);
 	}
 
 	FUN_004b9830((cCollisionObject*) id);

@@ -5,7 +5,6 @@
 #include "model.h"
 #include "wheel.h"
 #include "legocar.h"
-#include "vec3init.h"
 #include "app.h"
 #include "maths.h"
 #include "soundmanager.h"

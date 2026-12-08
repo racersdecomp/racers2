@@ -28,6 +28,10 @@ sObjectDescHeader g_unk0x56f950 = sObjectDescHeader(10, String24("NoName"), Stri
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* g_unk0x56f988;
 
+// The game's cinematic interface (PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
+// GLOBAL: LEGORACERS2 0x56fb34
+cCinematicGameInterfaceLR2* g_unk0x56fb34;
+
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
 	: cObject(9, (sObjectDesc*) &g_unk0x56f950, 0)
@@ -52,7 +56,7 @@ cCinematicDirector* cCinematicDirector::Instance()
 	if (!g_unk0x56f988) {
 		g_unk0x56f988 = new cCinematicDirector;
 		g_unk0x56f988->InitialiseObject();
-		g_unk0x56f988->m_flags |= 0x400000;
+		g_unk0x56f988->m_flags.m_bit22 = 1;
 	}
 
 	return g_unk0x56f988;
@@ -71,7 +75,7 @@ void cCinematicDirector::Delete()
 // FUNCTION: LEGORACERS2 0x45baa0
 void cCinematicDirector::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0x58->m_unk0x000 = new cCinematicGameInterfaceLR2;
 		m_unk0x58->m_unk0x000->VTable0x04();
 		g_unk0x56fb34 = m_unk0x58->m_unk0x000;
@@ -121,17 +125,17 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 	if (slot->m_unk0x00 != p_mode) {
 		slot->m_unk0x00 = p_mode;
 		if (!p_mode) {
-			unsigned int& flags = slot->m_unk0x04->m_flags;
-			if (flags & 4) {
-				flags &= ~4;
+			sObjectFlags& flags = slot->m_unk0x04->m_flags;
+			if (flags.FUN_inline_Bits() & 4) {
+				flags.FUN_inline_SetMask(~4, 0);
 			}
 			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
 		}
 		else {
-			unsigned int& flags = slot->m_unk0x04->m_flags;
+			sObjectFlags& flags = slot->m_unk0x04->m_flags;
 			slot->m_unk0x0c = 100.0f;
-			if ((flags & 4) != 4) {
-				flags |= 4;
+			if ((flags.FUN_inline_Bits() & 4) != 4) {
+				flags.FUN_inline_Or(4);
 			}
 			slot->m_entry = g_unk0x56fa28;
 			slot->m_entry.m_unk0x00 = 0;

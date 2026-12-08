@@ -96,7 +96,7 @@ sIceShardHead::sIceShardHead(int p_a)
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
@@ -154,21 +154,11 @@ void cWeaponIcespikes::InitialiseObject()
 
 	cWeapon::InitialiseObject();
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 // FUNCTION: LEGORACERS2 0x485f90 FOLDED
@@ -190,17 +180,11 @@ void cWeaponIcespikes::UseWeapon()
 
 	m_unk0x188 = 1;
 
-	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
+	m_flags.FUN_inline_ClearFlag(4);
 
-	if (m_flags & 8) {
-		m_flags &= ~8;
+	m_flags.FUN_inline_ClearFlagNotify(8);
 
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-
-	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
+	m_flags.FUN_inline_ClearFlag(2);
 
 	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
 	WakeWeaponCollision();
@@ -211,21 +195,11 @@ void cWeaponIcespikes::DeactivateWeapon()
 {
 	cWeapon::DeactivateWeapon();
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 // A random offset in [-p_scale, p_scale) from the first generator (0 while the generators are off). The
