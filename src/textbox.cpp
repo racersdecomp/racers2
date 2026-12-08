@@ -5,10 +5,6 @@
 #include "gameview.h"
 #include "aisupervisor.h"
 
-inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
-{
-	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
-}
 #include "random.h"
 #include "specialglyphs.h"
 

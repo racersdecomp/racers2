@@ -686,7 +686,7 @@ int cStartOfRace::UpdateObject(float p_time)
 			else {
 				m_unk0x64 = (void*) GetStartOfRaceScript();
 				if (m_unk0x64 != 0) {
-					((cEventList*) m_unk0x64)->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
+					((cEventList*) m_unk0x64)->Activate((cLegoRacer*) gpRaceData->m_players[0], 1);
 					m_state = 2;
 				}
 				else {

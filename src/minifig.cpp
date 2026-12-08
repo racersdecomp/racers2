@@ -183,7 +183,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
 	m_unk0x64->FUN_inline_Body()->SetRot(&m_unk0xc8);
-	m_unk0x64->InitialiseWalkingValues((cLegoRacer*) m_unk0x5c, 0); // (cMiniFigCar is a view of the AI object)
+	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
 	if (m_unk0x80 == 0) {
@@ -348,7 +348,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 
 // FUNCTION: LEGORACERS2 0x44f450
 cLegoMiniFig::cLegoMiniFig(sMiniFigDesc* p_desc)
-	: cObject(10, (sObjectDesc*) p_desc, 0), m_state(p_desc->m_unk0x38), m_unk0x5c((cMiniFigCar*) p_desc->m_unk0x34),
+	: cObject(10, (sObjectDesc*) p_desc, 0), m_state(p_desc->m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc->m_unk0x34),
 	  m_unk0x70(p_desc->m_unk0x3c), m_unk0x74(p_desc->m_unk0x40), m_unk0x78(p_desc->m_unk0x44),
 	  m_unk0x7c(p_desc->m_unk0x48), m_unk0xa4(p_desc->m_unk0x4c)
 {
@@ -470,7 +470,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x44f820
 void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 {
-	Quaternion rot = *m_unk0x5c->VTable0x58();
+	Quaternion rot = *m_unk0x5c->GetOrientation();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
 	Vector pos = entry->m_unk0x00;
 	Vector off;
@@ -480,7 +480,7 @@ void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);
 	if (!p_pos) {
-		p_pos = m_unk0x5c->VTable0x54();
+		p_pos = m_unk0x5c->GetPosition();
 	}
 
 	pos += *p_pos;
@@ -535,7 +535,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	DoSeatPositionThing(0);
 	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
-	unsigned int input = *m_unk0x5c->GetControlData(0);
+	unsigned int input = *(unsigned int*) m_unk0x5c->GetControlData(0);
 	float axis = (float) ((signed char*) &input)[2] * (1.0f / 127.0f);
 	if (axis < 0.0f) {
 		m_unk0xe4 = m_unk0xe4 - p_time * 4.0f;
@@ -826,10 +826,10 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x11c = 1;
 	m_unk0x120 = 0;
 	m_unk0x128 = 0;
-	Vector pos = *m_unk0x5c->VTable0x54();
+	Vector pos = *m_unk0x5c->GetPosition();
 	pos.m_y += 1.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
-	Quaternion rot = *m_unk0x5c->VTable0x58();
+	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	Vector dir;
@@ -855,7 +855,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
-	unsigned int input = *m_unk0x5c->GetControlData(0);
+	unsigned int input = *(unsigned int*) m_unk0x5c->GetControlData(0);
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	switch (m_unk0x11c) {
 	default:
@@ -1044,7 +1044,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 		}
 	}
 	else if (g_unk0x554450 == 4) {
-		sCarLink* link = m_unk0x5c->m_unk0x120;
+		sCarLink* link = (sCarLink*) m_unk0x5c->m_unk0x120;
 		if (link) {
 			int index = link->m_unk0x14;
 			cMiniFigTracks* tracks = FUN_inline_MiniFigTracks();
@@ -1063,7 +1063,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 // FUNCTION: LEGORACERS2 0x450e40
 int cLegoMiniFig::SpecialCameraControl(int p_camera, int p_b)
 {
-	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_b, 6.0f, 1.0f);
+	m_unk0x5c->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, 6.0f, 1.0f);
 	return 1;
 }
 
@@ -1320,7 +1320,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 void cLegoSkeleton::FUN_00451800(float p_speed)
 {
 	if (m_unk0x39c) {
-		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && car->m_unk0x68 == 1) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
@@ -1328,7 +1328,7 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 				if (device && device->VTable0x24()) {
 					device->VTable0x2c(0.5f);
 					device->VTable0x30(0.0f);
-					cMiniFigCar* owner = m_unk0x39c->m_unk0x5c;
+					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
 					cInputDevice* effect = owner->m_unk0x1f0;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
@@ -1352,14 +1352,14 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 int cLegoSkeleton::VTable0x20()
 {
 	if (!m_unk0x300) {
-		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && m_unk0x39c->m_state == 2) {
 			car->m_unk0xf4 = 0;
-			car->m_unk0xe8 = 1.0f;
-			car->m_unk0xe4 = 1.0f;
+			car->m_unk0xe4.m_unk0x04 = 1.0f;
+			car->m_unk0xe4.m_unk0x00 = 1.0f;
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
-				Vector* velocity = &car->m_unk0x1e8->m_unk0x118;
+				Vector* velocity = &((sCarPhysics*) car->m_unk0x1e8)->m_unk0x118;
 				float speed = (float) sqrt(velocity->GetLengthSquared());
 				FUN_00451800(speed * g_mpsToMph);
 			}
@@ -1374,12 +1374,12 @@ void cLegoSkeleton::ProcessMessage(const String24* p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
 	if (p_name->FUN_inline_Equals(&g_pitSurfaceContact)) {
-		m_unk0x39c->m_unk0x5c->VTable0x68(*p_value);
+		m_unk0x39c->m_unk0x5c->HitThePits(*(float*) p_value);
 	}
 	else if (p_name->FUN_inline_Equals(&g_hitAPickup)) {
 	}
 	else if (p_name->FUN_inline_Equals(&LRMSG_HitRacer)) {
-		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car) {
 			car->ProcessMessage(&LRMSG_HitRacer, p_value);
 		}

@@ -112,11 +112,6 @@ struct sCtlResources {
 	int m_language; // 0x4cc
 };
 
-// View of the timer at *0x554470 + 0x78.
-struct sCtlTimer {
-	int GetPauseButton(eDeviceType p_type);
-};
-
 // View of the object at *0x5544a8.
 struct sCtlPlayerState {
 	char m_unk0x00[0x218];

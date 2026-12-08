@@ -172,14 +172,14 @@ static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
-void cCharacterBuilderManager::Initialise(int p_font)
+void cCharacterBuilderManager::Initialise(cFont* p_font)
 {
 	m_unk0x08 = p_font;
 	m_unk0x0c.Build(g_unk0x543f50, g_unk0x5445f4);
 	BuildScrollingMenu();
-	m_unk0x2770 = m_unk0x08;
+	m_unk0x2770 = (int) m_unk0x08;
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = (cFont*) m_unk0x08;
+	textDesc.m_font = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
 	m_unk0x2774 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2774->SetLayer(6);
@@ -470,7 +470,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 			item++;
 		} while (i < g_unk0x5454f8);
 	}
-	m_unk0x410.SetFont((cFont*) m_unk0x08);
+	m_unk0x410.SetFont(m_unk0x08);
 	m_unk0x410.EndBuild();
 }
 

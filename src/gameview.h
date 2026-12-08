@@ -151,19 +151,7 @@ extern sIdleDemo g_unk0x53e390[];
 
 // The mode-4 object at 0x554474: cRaceManager (startlights.h).
 
-// A player (the pointers at sGameData + 0x28).
-struct sPlayerInfo {
-	int m_unk0x00;
-	unsigned int m_flags; // 0x04
-};
-
-struct sGamePlayer {
-	inline sPlayerInfo* GetEdgeControlData(int p_a); // = cLegoRacer::GetEdgeControlData (inline in pausescreen.cpp, textbox.cpp)
-	inline void FUN_0044abd0(int p_a);         // = cLegoRacer::FUN_0044abd0 (inline in frontend.cpp)
-
-	char m_unk0x00[0x6c];
-	int m_unk0x6c; // 0x6c
-};
+// The players (sGameState::m_players, PS2 sRaceData::pRacer) are aisupervisor.h cLegoRacer.
 
 // The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
 // here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gmglobals.h).

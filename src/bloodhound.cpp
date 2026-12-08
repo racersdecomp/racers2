@@ -214,7 +214,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1ec = 0;
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
-	cGeneralMobile* kart = (cGeneralMobile*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
+	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
 	m_unk0xc0 = kart->m_unk0xc0;
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
@@ -224,7 +224,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
-	SetPos(((cWeaponOwner*) m_unk0x190)->VTable0x54());
+	SetPos(m_unk0x190->GetPosition());
 	{
 		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
@@ -269,8 +269,8 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 	}
 	switch (m_unk0x188) {
 	case 1: {
-		Vector pos = *FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetPos();
-		Quaternion rot = *FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetRot();
+		Vector pos = *FUN_inline_Mobile(m_unk0x190)->GetPos();
+		Quaternion rot = *FUN_inline_Mobile(m_unk0x190)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -278,7 +278,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d8 = g_unk0x533570;
-		sBhAIEntity* entity = ((cBhAIManager*) g_unk0x554474->m_unk0x68)->GetAIObject((cObject*) FUN_inline_Mobile((cLegoRacer*) m_unk0x190));
+		sBhAIEntity* entity = ((cBhAIManager*) g_unk0x554474->m_unk0x68)->GetAIObject((cObject*) FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_unk0x68;
 		m_unk0x4c8 = entity->m_unk0x6c;
 		m_unk0x188 = 2;
@@ -299,7 +299,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
 		}
-		SetRot(FUN_inline_Mobile((cLegoRacer*) m_unk0x190)->GetRot());
+		SetRot(FUN_inline_Mobile(m_unk0x190)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {
@@ -354,7 +354,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	} else if (p_direction == 0 && gpRaceData->m_count <= 2) {
 		return;
 	}
-	unsigned int flags = ((cBhRacer*) m_unk0x190)->GetEdgeControlData(0)->m_flags;
+	unsigned int flags = m_unk0x190->GetEdgeControlData(0)->m_unk0x04;
 	if (p_direction == 0 && (flags & 0x80) == 0) {
 		if ((flags & 0x100) == 0) {
 			return;
@@ -367,7 +367,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	if (m_unk0x4cc != 0) {
 		index = m_unk0x4cc->m_unk0x120->m_unk0x3c;
 	} else {
-		index = ((cLegoRacer*) m_unk0x190)->m_unk0x120->m_unk0x3c;
+		index = m_unk0x190->m_unk0x120->m_unk0x3c;
 	}
 	sGameState* state = gpRaceData;
 	int remaining = state->m_count;
@@ -381,10 +381,10 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		}
 		steps--;
 		for (int i = 0; i < state->m_count; i++) {
-			cBhRacer* racer = (cBhRacer*) state->m_players[i];
+			cLegoRacer* racer = state->m_players[i];
 			if (racer->m_unk0x120->m_unk0x3c == index) {
-				if (racer != (cBhRacer*) m_unk0x190 && racer->m_unk0xdc == 1) {
-					if (FUN_inline_BhStealthed(racer) == 0) {
+				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
+					if (IsStealthy(racer) == 0) {
 						m_unk0x4cc = racer;
 						return;
 					}
@@ -422,7 +422,7 @@ int cWeaponBloodhound::VTable0x20()
 		switch (m_unk0x188) {
 		case 2:
 			float step = m_unk0x1d8;
-			cGeneralMobile* kart = (cGeneralMobile*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
 			Vector* pos = &m_unk0xc0;
 			*pos = kart->m_unk0xc0;
 			pos->m_x += step * m_unk0x1dc.m_x;

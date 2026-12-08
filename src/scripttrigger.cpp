@@ -155,20 +155,20 @@ void cScriptTrigger::Activate()
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript(arg) != 0) {
-			m_cutscene1->Activate((cCutsceneTarget*) player, 1);
+			m_cutscene1->Activate((cLegoRacer*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;
 			return;
 		}
 
 		if (m_cutscene2 != 0) {
-			m_cutscene2->Activate((cCutsceneTarget*) player, 1);
+			m_cutscene2->Activate((cLegoRacer*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene2;
 			return;
 		}
 	} else {
-		m_cutscene1->Activate((cCutsceneTarget*) player, 1);
+		m_cutscene1->Activate((cLegoRacer*) player, 1);
 		m_state = 1;
 		m_active = m_cutscene1;
 	}

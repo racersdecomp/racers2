@@ -6,7 +6,7 @@
 // cameras, models, scenes and lights by handle (the character builder, unk463b60.cpp).
 #include "hudwidget.h"
 
-class cUnk0x42b330;
+class cSecondaryControls; // inputstate.h
 class cCarBuilderChassis; // carbuilder.h
 class cNetSound;          // gamenet.h
 class cLegoMiniFig;       // minifig.h
@@ -36,14 +36,9 @@ public:
 	char m_unk0x5c[0x10];
 	cCarBuilderChassis* m_unk0x6c; // 0x6c (carbuilder.cpp)
 	char m_unk0x70[0x8];
-	cUnk0x42b330* m_unk0x78; // 0x78
+	cSecondaryControls* m_unk0x78; // 0x78
 	char m_unk0x7c[0x10];
 	cNetSound* m_unk0x8c;    // 0x8c sound / event object (gamenet.cpp)
-};
-
-class cUnk0x42b330 {
-public:
-	unsigned int ReadButtons();
 };
 
 inline cUnk0x554470* FUN_inline_Unk554470() { return (cUnk0x554470*) g_unk0x554470; }

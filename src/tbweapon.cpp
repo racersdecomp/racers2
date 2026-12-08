@@ -218,7 +218,7 @@ void cWeaponThunderBall::UseWeapon()
 	m_state = 2;
 	m_phase = 2;
 	m_charge->VTable0x34();
-	Vector* pos = ((cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
+	Vector* pos = ((cCarAICar*) m_unk0x190->m_unk0x1e8)->m_body.VTable0x14();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
 	m_fade = 0.0f;
@@ -238,12 +238,12 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	int r = cWeapon::UpdateObject(p_time);
 	int hit = 0;
 	// The two input bytes as one word, first byte high (orig: xor ebx; mov bh,[eax]; mov bl,[eax+1]).
-	cWeaponOwner::sUnk0x44a4f0* in = m_unk0x190->GetControlData(0);
-	unsigned short buttons = (unsigned short) ((unsigned char) in->m_unk0x00 << 8 | in->m_unk0x01);
+	unsigned char* in = (unsigned char*) m_unk0x190->GetControlData(0);
+	unsigned short buttons = (unsigned short) (in[0] << 8 | in[1]);
 
 	// The owner's input device, if it is a human player's and has force feedback.
 	cInputDevice* dev;
-	if (((cLegoRacer*) m_unk0x190)->m_unk0x68 != 1) {
+	if (m_unk0x190->m_unk0x68 != 1) {
 		dev = 0;
 	}
 	else {
@@ -284,7 +284,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		m_fire->VTable0x34();
 		m_charge->VTable0x38();
 		if (m_phase == 2) {
-			((cLegoRacer*) m_unk0x190)->HitRacerWithWeapon(6, 255.0f, 0);
+			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
 		}
 		m_unk0x184 = 4;
 		m_state = 4;
@@ -303,7 +303,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		Vector vel;
 		if (m_phase != 1) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
-			cCarAICar* car = (cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
+			cCarAICar* car = (cCarAICar*) m_unk0x190->m_unk0x1e8;
 			vel = car->m_unk0x118;
 			m_pos = *car->m_body.VTable0x14();
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
@@ -524,7 +524,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;
 	} else {
-		pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
+		pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
 	cRenderer::Instance()->VTable0x30(&rot, &pos);
 	cRenderer::Instance()->VTable0x4c((sDrawCall*) m_mesh);
