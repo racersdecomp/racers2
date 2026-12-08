@@ -57,7 +57,6 @@ public:
 		return 2.0f * r - p_scale;
 	}
 
-
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
