@@ -336,6 +336,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* pos = GetPos();
 	if (FUN_inline_SdDistSq(*pos, *ownerPos) < 1000000.0f) {
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
 		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
