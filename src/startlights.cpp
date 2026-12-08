@@ -151,9 +151,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 
 	if (*node) {
 		gpRenderer->VTable0x124(5);
-		float size = (*node)->m_unk0x38;
-		float unk = (*node)->m_unk0x34;
-		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, size, unk);
+		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {

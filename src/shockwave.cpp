@@ -584,13 +584,7 @@ void cShockwaveParticles::Render(const Vector* p_pos)
 	view->m_caches[0]->VTable0x00(4, 0, this, z);
 }
 
-// Pass-through of a float argument (the original loads it through the FPU) and the node offset
-// update of 0x48b330.
-static inline float FUN_inline_SparkArg(float p_value)
-{
-	return p_value;
-}
-
+// The node offset update of 0x48b330.
 static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 {
 	p_v->m_x = p_d.m_x + p_v->m_x;
@@ -606,7 +600,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, FUN_inline_SparkArg((*node)->m_unk0x38), FUN_inline_SparkArg((*node)->m_unk0x34));
+		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
 			gpRenderer->VTable0x148((sRenderItem*) *node);

@@ -446,7 +446,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 				}
 				cParticle** end = flake + (m_numFlakes >> 1);
 				cParticle* first = *m_flakes;
-				gpRenderer->VTable0x144(tex, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
+				gpRenderer->VTable0x144(tex, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
 					gpRenderer->VTable0x148((sRenderItem*) *flake);
 				}

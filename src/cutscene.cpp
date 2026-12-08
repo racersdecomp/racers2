@@ -769,13 +769,8 @@ void cEventList::PushEvents(float p_after, float p_delta)
 	m_endTime = p_delta + m_endTime;
 }
 
-// The event time is written through a reference parameter: the loads after it stay below the store
-// (REF-1; a direct member store lets c2 hoist them above it).
-static inline void FUN_inline_SetEventTime(float& p_time, float p_value)
-{
-	p_time = p_value;
-}
-
+// The event time is written through cEvent's setter: the vtable load for Stretch stays below the store
+// (REF-1; a direct member store lets c2 hoist it above).
 // FUNCTION: LEGORACERS2 0x480270
 void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 {
@@ -786,7 +781,7 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float time = event->m_time;
 		while (time < p_to) {
-			FUN_inline_SetEventTime(event->m_time, (time - p_from) * scale + p_from);
+			event->FUN_inline_SetTime((time - p_from) * scale + p_from);
 			event->Stretch(scale);
 			i++;
 			slot++;

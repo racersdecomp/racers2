@@ -169,11 +169,6 @@ static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 	return g_overlayManager.GetOverlay(p_desc);
 }
 
-static inline cOverlay* CbSprite(cOverlay* p_sprite)
-{
-	return p_sprite;
-}
-
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40

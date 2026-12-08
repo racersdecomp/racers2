@@ -302,9 +302,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			float size = (*p)->m_unk0x38;
-			float unk = (*p)->m_unk0x34;
-			gpRenderer->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
+			gpRenderer->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}

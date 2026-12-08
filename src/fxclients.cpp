@@ -261,9 +261,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle** node = m_nodes;
-	float sb = (*node)->m_unk0x38;
-	float sc = (*node)->m_unk0x34;
-	gpRenderer->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
+	gpRenderer->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
 		sFxColour colour = colours[idx & 0xf];
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
@@ -683,9 +681,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 	while (i < 110) {
 		if (*node != 0) {
 			cParticle* first = *node;
-			float b = first->m_unk0x38;
-			float c = first->m_unk0x34;
-			gpRenderer->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
+			gpRenderer->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			break;
 		}
 
