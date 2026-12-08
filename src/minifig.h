@@ -178,7 +178,7 @@ public:
 	float FUN_004403a0()
 	{
 		Vector* v = (Vector*) this;
-		return sqrt(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
+		return sqrtf(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
 	}
 };
 

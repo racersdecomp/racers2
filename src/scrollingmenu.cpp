@@ -1813,9 +1813,9 @@ inline Vector FUN_inline_MenuScaled(const Vector& p_v, float p_s)
 // Rotation of p_angle (already halved) about p_axis: PS2 Quaternion::Quaternion(const Vector&, float).
 inline void FUN_inline_MenuAxisAngle(Quaternion& p_q, const Vector& p_axis, float p_angle)
 {
-	float s = (float) sin(p_angle);
+	float s = sinf(p_angle);
 	(Vector&) p_q = FUN_inline_MenuScaled(p_axis, s);
-	p_q.m_w = (float) cos(p_angle);
+	p_q.m_w = cosf(p_angle);
 }
 
 // FUNCTION: LEGORACERS2 0x4637f0
