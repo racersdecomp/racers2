@@ -44,27 +44,27 @@ const float c_unk0x52fa50 = 0.554f;
 // Layout of the ring on the screen (screen fractions). The names are guesses.
 // 0x4120e0 / 0x4120f0: the centre of the ring.
 // GLOBAL: LEGORACERS2 0x55e610
-sVec2 CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
+const sVec2 CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
-sVec2 CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
+const sVec2 CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
-sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
+const sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630
-sVec2 g_unk0x55e630(0.0205f, -0.0169f);
+const sVec2 g_unk0x55e630(0.0205f, -0.0169f);
 
 // 0x4121c0 / 0x4121d0: x axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e628
-sVec2 g_unk0x55e628(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
+const sVec2 g_unk0x55e628(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
 
 // 0x4121c0 / 0x412210: y axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e640
-sVec2 g_unk0x55e640(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
+const sVec2 g_unk0x55e640(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c
@@ -76,7 +76,7 @@ float g_unk0x55e650 = g_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
-sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
+const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
 inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sSpriteTexEntry* p_template)

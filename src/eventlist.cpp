@@ -15,20 +15,8 @@
 // Unit 0x47cc30 - 0x47e130. Static initialisers: 0x47cc30/0x47cc40 (2 pi, from maths.h),
 // 0x47cc50/0x47cc60 (NoName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.
 
-// GLOBAL: LEGORACERS2 0x572f28
-char g_unk0x572f28[0x40]; // 0x572f68 is the next unit's g_noName
-
-// GLOBAL: LEGORACERS2 0x572f84
-char* g_unk0x572f84;
-
-// GLOBAL: LEGORACERS2 0x572f88
-char* g_unk0x572f88;
-
-// GLOBAL: LEGORACERS2 0x572f8c
-char* g_unk0x572f8c;
-
-// GLOBAL: LEGORACERS2 0x572f90
-float g_unk0x572f90;
+// cEventList's statics (0x572f28 token, 0x572f84 - 0x572f90 buffer / cursor / end / time) are defined in
+// cutscene.cpp: PS2 Scripted Event List.cpp, and the PC .bss block of that unit (gtu1).
 
 // FUNCTION: LEGORACERS2 0x47ccd0
 void cEventList::__NewEvent(cEvent* p_event)

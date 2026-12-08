@@ -12,15 +12,15 @@
 
 // Initial position of the pointer.
 // GLOBAL: LEGORACERS2 0x5619c8
-sVec2 g_cursorStart(0.9f, 0.1f);
+const sVec2 g_cursorStart(0.9f, 0.1f);
 
 // Size of the pointer sprite.
 // GLOBAL: LEGORACERS2 0x5619c0
-sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
+const sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
 
 // Offset of the hot spot from the sprite's top left corner.
 // GLOBAL: LEGORACERS2 0x5619d0
-sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
+const sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()

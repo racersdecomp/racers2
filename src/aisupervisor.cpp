@@ -637,12 +637,6 @@ void cLegoRacer::StartSequenceInitiated()
 	driver->VTable0x5c();
 }
 
-static inline float FUN_inline_AIAbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x449750
 int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
@@ -767,8 +761,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			lift.Normalise();
 		}
 	}
-	if (!(FUN_inline_AIAbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AIAbsBits(lift.m_y - forward.m_y) > 0.0001f)
-		&& !(FUN_inline_AIAbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
+	if (!(FUN_inline_AbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AbsBits(lift.m_y - forward.m_y) > 0.0001f)
+		&& !(FUN_inline_AbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
 		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {

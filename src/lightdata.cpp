@@ -187,13 +187,6 @@ void cDisplay::FUN_004bf0f0(int p_id)
 	}
 }
 
-// Absolute value by clearing the sign bit (same inline as cineslot.cpp).
-inline float FUN_inline_LightAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
 // lighting comes from. p_state is a cached result {mask of lights on, direction x, y, z}: when its
 // mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
@@ -298,8 +291,8 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 	}
 
 	if (p_computeDir == 1) {
-		if (FUN_inline_LightAbs(-sum.m_x) <= 0.0001f && FUN_inline_LightAbs(-sum.m_y) <= 0.0001f
-			&& FUN_inline_LightAbs(-sum.m_z) <= 0.0001f) {
+		if (FUN_inline_AbsBits(-sum.m_x) <= 0.0001f && FUN_inline_AbsBits(-sum.m_y) <= 0.0001f
+			&& FUN_inline_AbsBits(-sum.m_z) <= 0.0001f) {
 			fallback.m_x = 0.35f;
 			fallback.m_y = -1.0f;
 			fallback.m_z = 0.35f;
