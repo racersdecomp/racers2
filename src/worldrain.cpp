@@ -408,7 +408,6 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 
@@ -575,7 +574,7 @@ void cWorldRain::RenderDirectly(int p_a)
 	d -= side;
 	if (d.GetLength() > 5.0f) {
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
+		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (ibud6: 5 of these 6 made surplus by real sites landed since)
 		SetupRainDrops();
 	}
 

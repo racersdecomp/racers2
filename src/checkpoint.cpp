@@ -87,7 +87,7 @@ int cCheckPoint::VTable0x50()
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe0bfff, 0xa000);
+	m_flags.FUN_inline_SetMask(0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
 	m_model = model;
 	m_activeModel = model;
@@ -224,10 +224,10 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 // FUNCTION: LEGORACERS2 0x4bc050
 void cCheckPointSupervisor::InitialiseObject()
 {
-	if (!(m_flags & 0x800000) && !GetApp()->VTable0x14()) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !GetApp()->VTable0x14()) {
 		sObjectDescHeader desc(0, String24("Lap Timer Manager"), String24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
-		m_lapTimer->m_flags |= 0x400000;
+		m_lapTimer->m_flags.m_bit22 = 1;
 	}
 
 	cObject::InitialiseObject();

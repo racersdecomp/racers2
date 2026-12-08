@@ -12,7 +12,7 @@
 // The player is the AI object (cLegoNormalRacer, unk447190.h).
 inline void sCamOwner::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
 inline void cCamPlayer::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
-inline void sCamSub::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
+
 #include "random.h"
 #include "sharedchars.h"
 
@@ -82,13 +82,11 @@ void cScriptActor::Initialise()
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
-	camera->m_flags |= 0x400000;
+	camera->m_flags.m_bit22 = 1;
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
 	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
 	*state &= ~2;
-	if ((camera->m_flags & 4) != 4) {
-		camera->m_flags |= 4;
-	}
+	camera->m_flags.FUN_inline_SetFlag(4);
 
 	if (m_mode) {
 		m_owner = (sCamOwner*) cActorFactory::Instance()->NewActor(m_mode);

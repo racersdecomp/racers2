@@ -108,9 +108,6 @@ public:
 	virtual void VTable0x148(cParticle* p_node) = 0;
 	virtual void VTable0x14c(cParticle* p_node) = 0; // first particle of a batch
 
-	// The original pushes the floats through stack slots, as for a float parameter of an inline.
-	void FUN_inline_SetSprite(int p_tex, int p_a, float p_b, float p_c) { VTable0x144(p_tex, p_a, p_b, p_c); }
-
 	// Non-virtual renderer methods (declared on model.h's cRenderer).
 	int FUN_004bdf00(const Vector* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((Vector*) p_pos); }
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture

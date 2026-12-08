@@ -261,9 +261,7 @@ void cExplosionHotFragments::RenderDirectly(int p_a)
 
 	((cRenderer*) gpRenderer)->VTable0x124(5);
 	cParticle** node = m_nodes;
-	float sb = (*node)->m_unk0x38;
-	float sc = (*node)->m_unk0x34;
-	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
+	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
 		sFxColour colour = colours[idx & 0xf];
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
@@ -548,9 +546,9 @@ void cExplosionSmokingDebris::Reinitialise()
 		m_nodes[i] = 0;
 	}
 
-	unsigned int* flags = &m_host->m_flags;
-	if ((*flags & 1) != 1) {
-		*flags = (*flags & 0xfffffffe) ^ 1;
+	sObjectFlags* flags = &m_host->m_flags;
+	if ((flags->FUN_inline_Bits() & 1) != 1) {
+		flags->FUN_inline_SetBits((flags->FUN_inline_Bits() & 0xfffffffe) ^ 1);
 	}
 
 	m_host->InitialiseObject();
@@ -558,7 +556,7 @@ void cExplosionSmokingDebris::Reinitialise()
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
 	flags = &m_host->m_flags;
-	*flags = *flags | 0x400000;
+	flags->FUN_inline_SetBits(flags->FUN_inline_Bits() | 0x400000);
 	ToggleDebrisObject(0);
 }
 
@@ -677,9 +675,7 @@ void cExplosionSmokingDebris::RenderDirectly(int p_a)
 	while (i < 110) {
 		if (*node != 0) {
 			cParticle* first = *node;
-			float b = first->m_unk0x38;
-			float c = first->m_unk0x34;
-			((cRenderer*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
+			((cRenderer*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			break;
 		}
 
@@ -903,20 +899,20 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
 	int id = host->m_unk0x08;
-	unsigned int flags = host->m_flags;
+	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
-		FUN_inline_ClearFlagNotify(&host->m_flags, 8);
+		host->m_flags.FUN_inline_ClearFlagNotify(8);
 
-		unsigned int* ptr = &m_host->m_flags;
-		flags = *ptr;
+		sObjectFlags* ptr = &m_host->m_flags;
+		flags = ptr->FUN_inline_Bits();
 		if ((flags & 4) != 0) {
-			*ptr = flags & 0xfffffffb;
+			ptr->FUN_inline_SetBits(flags & 0xfffffffb);
 		}
 
 		ptr = &m_host->m_flags;
-		flags = *ptr;
+		flags = ptr->FUN_inline_Bits();
 		if ((flags & 2) != 0) {
-			*ptr = flags & 0xfffffffd;
+			ptr->FUN_inline_SetBits(flags & 0xfffffffd);
 		}
 
 		FUN_004b9850(id);
@@ -926,18 +922,18 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	FUN_inline_SetFlagNotify(&host->m_flags, 8);
+	host->m_flags.FUN_inline_SetFlagNotify(8);
 
-	unsigned int* ptr = &m_host->m_flags;
-	flags = *ptr;
+	sObjectFlags* ptr = &m_host->m_flags;
+	flags = ptr->FUN_inline_Bits();
 	if ((flags & 4) != 4) {
-		*ptr = flags | 4;
+		ptr->FUN_inline_SetBits(flags | 4);
 	}
 
 	ptr = &m_host->m_flags;
-	flags = *ptr;
+	flags = ptr->FUN_inline_Bits();
 	if ((flags & 2) != 2) {
-		*ptr = flags | 2;
+		ptr->FUN_inline_SetBits(flags | 2);
 	}
 
 	FUN_004b9830((cCollisionObject*) id);

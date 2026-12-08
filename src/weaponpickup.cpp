@@ -19,24 +19,14 @@ const float g_weaponPickupTime1 = 2.0f;
 const float g_weaponPickupTime3 = 10.0f;
 
 // Show/hide flag handling used on the pickup and on its child object.
-inline void FUN_inline_SetShown(unsigned int* p_flags)
+inline void FUN_inline_SetShown(sObjectFlags* p_flags)
 {
-	if ((*p_flags & 8) != 8) {
-		*p_flags |= 8;
-		if ((*p_flags & 8) == 0) {
-			*p_flags |= 0x2000000;
-		}
-	}
+	p_flags->FUN_inline_SetFlagNotify(8);
 }
 
-inline void FUN_inline_SetHidden(unsigned int* p_flags)
+inline void FUN_inline_SetHidden(sObjectFlags* p_flags)
 {
-	if ((*p_flags & 8) != 0) {
-		*p_flags &= ~8;
-		if ((*p_flags & 8) == 0) {
-			*p_flags |= 0x2000000;
-		}
-	}
+	p_flags->FUN_inline_ClearFlagNotify(8);
 }
 
 // 0x577078: g_hitAPickup (eventnames.cpp).
@@ -76,9 +66,9 @@ cWeaponPickup::~cWeaponPickup()
 void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
-		m_child->m_flags |= 0x400000;
+		m_child->m_flags.m_bit22 = 1;
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
@@ -101,7 +91,7 @@ void cWeaponPickup::InitialiseObject()
 	cGeneralStatic::InitialiseObject();
 	cObject::m_unk0x50 = 1.0f;
 	g_unk0x5544a4->RegisterPickup((int) this);
-	m_flags = (m_flags & 0xffe05fff) | 0x4000;
+	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe05fff) | 0x4000);
 	m_child->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;

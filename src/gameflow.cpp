@@ -43,8 +43,7 @@ inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*
 inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
 inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
 inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
-inline void cGfSub64::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
-inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
+
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { ((cNetworkControl*) g_unk0x5544b0)->LetsGoNextRaceDriverTypePeople(); }
 inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)->ThatsItManGameOverManGameOver(); }
@@ -270,8 +269,8 @@ void cSecondaryManager::InitialiseObject()
 	desc.m_unk0x64 = 0.01f;
 	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
 	m_unk0x110->InitialiseObject();
-	unsigned int* flags = &m_unk0x110->m_flags;
-	*flags |= 0x400000;
+	sObjectFlags* flags = &m_unk0x110->m_flags;
+	flags->m_bit22 = 1;
 	m_unk0x110->m_unk0x1cc = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
@@ -1414,7 +1413,7 @@ void cSecondaryManager::ReturnCamera3D(cObject** p_out, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x429180
-int cSecondaryManager::GetMiniFig(cObject** p_out)
+int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 {
 	if (m_unk0x130 != -1) {
 		return -1;
@@ -1425,16 +1424,16 @@ int cSecondaryManager::GetMiniFig(cObject** p_out)
 		m_unk0x130 = 0;
 	}
 
-	*p_out = m_unk0x12c;
+	p_out = m_unk0x12c;
 	return m_unk0x130;
 }
 
 // FUNCTION: LEGORACERS2 0x4291e0
-void cSecondaryManager::ReturnMiniFig(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 {
 	m_unk0x130 = -1;
-	*p_out = 0;
-	((cHudSprite*) m_unk0x12c)->ChangeMiniFigMode(5);
+	p_out = 0;
+	m_unk0x12c->ChangeMiniFigMode(5);
 	m_unk0x12c->m_unk0x64->HeadOverride(0);
 }
 
@@ -1766,8 +1765,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_unk0x114[i] = new cCamera((sCameraDesc*) &desc);
 		m_unk0x114[i]->InitialiseObject();
-		unsigned int& flags = m_unk0x114[i]->m_flags;
-		flags |= 0x400000;
+		sObjectFlags& flags = m_unk0x114[i]->m_flags;
+		flags.m_bit22 = 1;
 		m_unk0x114[i]->m_unk0x1c8 = -1;
 		m_unk0x114[i]->m_unk0x1c0 = 0;
 		m_unk0x114[i]->m_unk0x318 = 0;
@@ -1779,7 +1778,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
-	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
+	m_unk0x12c = new cLegoMiniFig(&figure);
 	m_unk0x12c->InitialiseObject();
 	progress->FUN_00502a10(0.33f);
 	progress->Update(0);
@@ -1876,13 +1875,13 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 // FUNCTION: LEGORACERS2 0x42a2e0
 void cDirectionalLight::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		FUN_004bece0();
 	}
 
 	cObject::InitialiseObject();
 	((cHudLight*) this)->FUN_004bef60();
-	FUN_004bed30(!((m_flags >> 1 & 8) | (m_flags & 8)));
+	FUN_004bed30(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
 }
 
 // 0x42a330 is cGfObj13c's scalar deleting destructor (compiler-generated).

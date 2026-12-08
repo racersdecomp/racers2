@@ -36,13 +36,7 @@ extern cPauseMode gPauseMode;
 // ci-ui merge: views forward inline to the real classes (gamenet.h cNetworkControl, controlconfig.h cControllerConfig).
 #include "gamenet.h"
 #include "controlconfig.h"
-inline int sFeNetState::StartServer() { return ((cNetworkControl*) this)->StartServer(); }
-inline void sFeNetState::StartTheRace() { ((cNetworkControl*) this)->StartTheRace(); }
-inline void sFeNetState::StartClient() { ((cNetworkControl*) this)->StartClient(); }
-inline void sFeNetState::SendPingResponse() { ((cNetworkControl*) this)->SendPingResponse(); }
-inline void sFeNetState::NeitherServerNorClient() { ((cNetworkControl*) this)->NeitherServerNorClient(); }
-inline int sFeNetState::ConnectToServer(int p_a) { return ((cNetworkControl*) this)->ConnectToServer(p_a); }
-inline void sFeNetState::ServerStartingPreRace() { ((cNetworkControl*) this)->ServerStartingPreRace(); }
+
 inline void sPageMode::Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b)
 {
 	((cControllerConfig*) this)->Begin(p_a, (sHudVec2*) p_pos, p_player, (sCtlConfig*) p_p1, (sCtlConfig*) p_p2, p_b);
@@ -1164,7 +1158,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[6]->FUN_004b3b10(0x65, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x75, 0, 0);
 		m_texts[1]->FUN_004b3b10(0x77, 0, 0);
-		if (FE_NET->m_unk0x58 != 7) {
+		if (FE_NET->m_state != 7) {
 			m_unk0x1f0[1] = 1;
 		}
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
@@ -1487,7 +1481,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_unk0x1e8 = 0;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xf1, 0, 0);
-		if (FE_NET->m_unk0x5c == 1) {
+		if (FE_NET->m_mode == 1) {
 			m_texts[0]->FUN_004b3b10(0xf2, 0, 0);
 			m_texts[1]->FUN_004b3b10(0xf3, 0, 0);
 		}
@@ -1789,7 +1783,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				if (n > 0) {
 					total += n;
 					do {
-						blob->AddCar((sHudModel*) *model);
+						blob->AddCar((sCarBrickData*) *model);
 						model++;
 						n--;
 					} while (n != 0);
@@ -1799,7 +1793,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				char* rec = (char*) gpGameData + 0x94c;
 				total += 0x28;
 				for (int n = 0x28; n != 0; n--) {
-					blob->AddCar((sHudModel*) rec);
+					blob->AddCar((sCarBrickData*) rec);
 					rec += 0x2f4;
 				}
 				cCarLockData* flags = &gpGameData->m_trackFlags;
@@ -1807,7 +1801,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				for (i = 0; i < NumUnlockableCars; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (flags->IsCarUnlocked(id) != 0) {
-						blob->AddCar((sHudModel*) table[id]);
+						blob->AddCar((sCarBrickData*) table[id]);
 						total++;
 					}
 				}
@@ -1822,7 +1816,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x22: {
 		m_unk0x1b0 = sVec2(0.4f, 0.36f);
-		if (gpRaceData->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2) {
+		if (gpRaceData->m_unk0x00 != 2 || FE_NET->m_mode != 2) {
 			m_unk0x1dc = 1;
 		}
 		unsigned int who = ~m_unk0x218 & 1;
@@ -1845,7 +1839,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
-			blob->AddCar((sHudModel*) player->m_unk0x20);
+			blob->AddCar((sCarBrickData*) player->m_unk0x20);
 			blob->SetCurrCar(0);
 			blob->m_unk0x1c = 1;
 		}
@@ -2302,7 +2296,7 @@ int cMenuManager::SelectMenuItem()
 	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cDemoManager, attractmode.cpp).
 	cDemoManager* demos = (cDemoManager*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
-	sFeNetState* net;
+	cNetworkControl* net;
 	sPlayerName buf;
 	switch (Level(m_depth).m_screen) {
 	case 0:
@@ -2611,14 +2605,14 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 			PushMenu(tMenuHost, tMenuControlSameAsParent, 0);
 			net = FE_NET;
-			net->m_unk0x5c = 1;
-			net->m_unk0x60 = 0;
+			net->m_mode = 1;
+			net->m_serverState = 0;
 			break;
 		case 1:
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			net = FE_NET;
-			net->m_unk0x5c = 2;
-			net->m_unk0x64 = 0;
+			net->m_mode = 2;
+			net->m_clientState = 0;
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -2692,7 +2686,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case 0x17:
-		if ((FE_NET->m_unk0x60 == 2 || FE_NET->m_unk0x64 == 4) && FE_NET->m_unk0x2a84 != 0) {
+		if ((FE_NET->m_serverState == 2 || FE_NET->m_clientState == 4) && FE_NET->m_unk0x2a84 != 0) {
 			break;
 		}
 		switch (item) {
@@ -2714,7 +2708,7 @@ int cMenuManager::SelectMenuItem()
 			SetControlsActive(0);
 			break;
 		case 5:
-			if (FE_NET->m_unk0x5c == 1) {
+			if (FE_NET->m_mode == 1) {
 				FE_NET->StartTheRace();
 			} else {
 				FE_NET->SendPingResponse();
@@ -3073,7 +3067,7 @@ int cMenuManager::SelectMenuItem()
 					}
 				}
 				if (gpRaceData->m_unk0x00 == 2) {
-					if (FE_NET->m_unk0x5c == 1) {
+					if (FE_NET->m_mode == 1) {
 						if (FE_NET->StartServer() != 0) {
 							PushMenu(tMenuLobby, tMenuControlSameAsParent, 0);
 						}
@@ -3090,7 +3084,7 @@ int cMenuManager::SelectMenuItem()
 						PlayMenuSound(2);
 					}
 				}
-			} else if (gpRaceData->m_unk0x08 != 2 && (gpRaceData->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2)) {
+			} else if (gpRaceData->m_unk0x08 != 2 && (gpRaceData->m_unk0x00 != 2 || FE_NET->m_mode != 2)) {
 				RestartMenu(tMenuControlSecondaries, tMenuChooseWorld);
 			} else {
 				RestartMenu(tMenuControlSecondaries, tMenuEnterName);
@@ -3579,7 +3573,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 				}
 			}
 			if ((m_unk0x1e0 & 1) &&
-				((FE_NET->m_unk0x60 != 2 && FE_NET->m_unk0x64 != 4) || FE_NET->m_unk0x2a84 == 0)) {
+				((FE_NET->m_serverState != 2 && FE_NET->m_clientState != 4) || FE_NET->m_unk0x2a84 == 0)) {
 				SetControlsActive(1);
 				return;
 			}
@@ -3650,11 +3644,11 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 		current.FUN_inline_Set(m_texts[sel]->m_text);
 	}
 	int matched = 0;
-	sFeNetState* state = FE_NET;
-	const char* record = state->m_names[0];
+	cNetworkControl* state = FE_NET;
+	const char* record = state->m_sessions;
 	for (int i = 0; i < 5; i++, record += 0x8c) {
 		const char* name = record;
-		if (i >= state->m_numNames || record == 0) {
+		if (i >= state->m_maxSessions || record == 0) {
 			name = "----------";
 		}
 		wide.FUN_inline_Set(name);
@@ -3918,7 +3912,7 @@ void cMenuManager::FindMenuBounds()
 		break;
 	}
 	case 0x17:
-		if (FE_NET->m_unk0x5c == 1) {
+		if (FE_NET->m_mode == 1) {
 			sVec2 topLeft;
 			sVec2 bottomRight;
 			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
@@ -4120,7 +4114,7 @@ int cMenuManager::GetCCData(int p_id, int* p_out)
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->GetCCData((sHudModel**) &blob);
+			int result = ((cCarSelect*) item)->GetCCData((sCarBrickData**) &blob);
 			if (blob == 0) {
 				return result;
 			}

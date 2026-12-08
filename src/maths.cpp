@@ -436,7 +436,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 
 		p_up.FUN_inline_Cross(p_dir, side);
 		len = sqrtf(p_up.GetLengthSquared());
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (ibud6: 1 of these 7 made surplus by real sites landed since)
 		if (len == 0.0f) {
 			return;
 		}

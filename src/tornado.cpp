@@ -70,10 +70,6 @@ struct sWhorlCircles {
 	Vector m_p[7][14];
 };
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
@@ -97,7 +93,7 @@ static inline void FUN_inline_QuadUV(sTornadoQuad* p_q)
 void cWeaponNemesis::InitialiseObject()
 {
 	int i;
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		char funnel[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
@@ -149,18 +145,9 @@ void cWeaponNemesis::InitialiseObject()
 		m_unk0x45a4->VTable0x38();
 	}
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlag(2);
 	// 4-byte colours built byte by byte (orig: byte stores into the local, read back as one dword).
 	struct sTorColor {
 		unsigned char m_b;
@@ -224,7 +211,7 @@ void cWeaponNemesis::InitialiseObject()
 		}
 		row += 6;
 	}
-	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe09fff) | 0x8000);
 }
 
 // FUNCTION: LEGORACERS2 0x487690
@@ -248,8 +235,8 @@ void cWeaponNemesis::ShutDownObject()
 void cWeaponNemesis::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *((cLegoRacer*) m_unk0x190)->GetPosition();
@@ -285,15 +272,8 @@ void cWeaponNemesis::UseWeapon()
 // FUNCTION: LEGORACERS2 0x487860
 void cWeaponNemesis::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 	cWeapon::DeactivateWeapon();
 	m_unk0x459c->VTable0x38();
 }
@@ -462,7 +442,6 @@ int cWeaponNemesis::VTable0x24()
 					Vector v = *other->GetPos();
 					v -= *centre;
 					float len = v.GetLength();
-					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
 					float t = f + f;
 					f = f - 0.3f;
@@ -493,10 +472,8 @@ int cWeaponNemesis::VTable0x24()
 					w *= 2.0f;
 					v += w;
 					cObject* body = other->m_owner;
-					if (((body->m_flags >> 3) & 2) | (body->m_flags & 2)) {
-						if (other->m_owner->m_flags & 2) {
-							other->m_owner->m_flags &= ~2;
-						}
+					if (((body->m_flags.FUN_inline_Bits() >> 3) & 2) | (body->m_flags.FUN_inline_Bits() & 2)) {
+						other->m_owner->m_flags.FUN_inline_ClearFlag(2);
 					}
 					v *= 0.2f;
 					float y = m_unk0x120;

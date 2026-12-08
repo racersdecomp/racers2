@@ -46,6 +46,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void Stretch(float p_scale) {}
 
+	void FUN_inline_SetTime(float p_time) { m_time = p_time; }
+
 	int m_type;        // 0x04
 	float m_time;      // 0x08
 	cEventList* m_list; // 0x0c

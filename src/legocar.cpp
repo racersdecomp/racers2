@@ -215,7 +215,7 @@ void cLegoCar::InitialiseObject()
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		created = 1;
 		m_unk0x1d0 = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 		m_unk0x248 = 0;
@@ -296,7 +296,7 @@ void cLegoCar::InitialiseObject()
 		// the brick sub-object (m_unk0x298)
 		sLcBricksDesc bricksDesc(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
-		m_unk0x298->m_flags |= 0x400000;
+		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
 		cPS2SoundInterface* snd = FUN_004af2f0(1);
 		String24 nameRev("Rev");
@@ -509,10 +509,10 @@ void cLegoCar::InitialiseObject()
 		}
 		FUN_inline_At<int>(w, 0xf4) = -4;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_ClearFlagNotify(&w->m_flags, 8);
+			w->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
 		else {
-			FUN_inline_SetFlagNotify(&w->m_flags, 8);
+			w->m_flags.FUN_inline_SetFlagNotify(8);
 		}
 	}
 	if (created == 1) {
@@ -1350,16 +1350,16 @@ void cLegoCar::SndCalcBestWheelSlip()
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	FUN_inline_SetFlagNotify(&m_flags, 8);
-	FUN_inline_SetFlag(&m_flags, 2);
-	FUN_inline_SetFlag(&m_flags, 4);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
+	m_flags.FUN_inline_SetFlag(4);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
-		FUN_inline_SetFlag(&thisWheel->m_flags, 2);
-		FUN_inline_SetFlag(&thisWheel->m_flags, 4);
+		thisWheel->m_flags.FUN_inline_SetFlagNotify(8);
+		thisWheel->m_flags.FUN_inline_SetFlag(2);
+		thisWheel->m_flags.FUN_inline_SetFlag(4);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
 	}
 	StopSounds();
@@ -1368,18 +1368,18 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
-	FUN_inline_ClearFlag(&m_flags, 4);
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
+	m_flags.FUN_inline_ClearFlag(4);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
+			thisWheel->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
-		FUN_inline_ClearFlag(&thisWheel->m_flags, 2);
-		FUN_inline_ClearFlag(&thisWheel->m_flags, 4);
+		thisWheel->m_flags.FUN_inline_ClearFlag(2);
+		thisWheel->m_flags.FUN_inline_ClearFlag(4);
 		FUN_004b9850(*(int*) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
@@ -1591,7 +1591,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
+	FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2 (ibud6: 1 of these 3 made surplus by real sites landed since)
 	if (FUN_inline_At<int>(m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}

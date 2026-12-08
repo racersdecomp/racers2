@@ -61,7 +61,7 @@ static inline void FUN_inline_SetSparkTexture(cShockwaveParticles& p_sparks, con
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_ring.Initialise();
 		m_unk0x5b0 = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
@@ -96,16 +96,9 @@ void cWeaponShockwave::InitialiseObject()
 	}
 
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
 	m_unk0x6ac = 0;
 }
@@ -127,7 +120,7 @@ void cWeaponShockwave::ShutDownObject()
 void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;
@@ -139,12 +132,7 @@ void cWeaponShockwave::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48a2b0
 void cWeaponShockwave::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
 	cWeapon::DeactivateWeapon();
 	m_sparks.Shutdown();
@@ -584,13 +572,7 @@ void cShockwaveParticles::Render(const Vector* p_pos)
 	view->m_drawer->VTable0x00(4, 0, this, z);
 }
 
-// Pass-through of a float argument (the original loads it through the FPU) and the node offset
-// update of 0x48b330.
-static inline float FUN_inline_SparkArg(float p_value)
-{
-	return p_value;
-}
-
+// The node offset update of 0x48b330.
 static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 {
 	p_v->m_x = p_d.m_x + p_v->m_x;
@@ -606,7 +588,7 @@ void cShockwaveParticles::RenderDirectly(int p_a)
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		g_renderer->VTable0x124(5);
-		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, FUN_inline_SparkArg((*node)->m_unk0x38), FUN_inline_SparkArg((*node)->m_unk0x34));
+		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
 			g_renderer->VTable0x148(*node);
