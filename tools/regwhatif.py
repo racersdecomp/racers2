@@ -102,6 +102,7 @@ COLL_USE = 0x10732876       # rpref1: ... from `mov P <- R` (ebx = instruction);
 REG = rp.REG
 PREFE = [None]              # rpref1: logged preference edges of the analysed function (prefcat.edges_by_desc)
 TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
+SEG_OFF = [False]    # tfix1: --old-votes = the line vote only (no segments, old hyp rule)
 PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
 EVENTS_MAX = [3]     # gcol2: mismatching picks given a source-event report (--events N)
 NUM = {v: k for k, v in REG.items()}
@@ -867,29 +868,261 @@ def norm(text):
     return tuple(key), regs
 
 
+PURE_DEF = ('mov', 'movzx', 'movsx', 'lea', 'pop')
+READ_ONLY = ('cmp', 'test', 'push')
+
+
+def roles(text):
+    """tfix1: -> ([role per register occurrence, in norm()'s order], implicit [(reg, role)] after the operands, copy src).
+    role 'r' = read (the value live before the instruction), 'w' = a new value (pure definition), 'rw' = modified in
+    place (same value continues). Partial-register writes count as 'rw'."""
+    t = text.lower().replace('short ', '')
+    t = re.sub(r'\b(dword|word|byte|qword|tbyte) ptr\b', '', t)
+    mn, _, ops = t.partition(' ')
+    if mn.startswith('j'):
+        return [], [], None
+    if mn == 'call':
+        return [], [('eax', 'w'), ('ecx', 'w'), ('edx', 'w')], None
+    imp = []
+    if mn == 'cdq':
+        imp = [('eax', 'r'), ('edx', 'w')]
+    elif mn in ('idiv', 'div') or (mn in ('imul', 'mul') and ops.count(',') == 0):
+        imp = [('eax', 'rw'), ('edx', 'rw')]
+    elif mn.startswith('rep') or mn.startswith(('movs', 'stos', 'scas', 'cmps')) and mn not in ('movsx',):
+        imp = [('ecx', 'rw'), ('esi', 'rw'), ('edi', 'rw')]
+    ol = [o.strip() for o in ops.split(',')] if ops else []
+    out = []
+    copy = None
+    for i, op in enumerate(ol):
+        rs = REG_RE.findall(op)
+        if '[' in op:
+            out += ['r' for r in rs if SUB.get(r, r) != 'esp']
+            continue
+        if not rs:
+            continue
+        part = len(rs[0]) == 2
+        if i == 1 and mn in ('xor', 'sub') and ol[0] == ol[1]:
+            out.append('d')                              # `xor r, r`: the second operand is the same new value
+        elif i > 0 or mn in READ_ONLY:
+            out += ['r'] * len(rs)
+        elif mn.startswith('set'):
+            out.append('rw')
+        elif mn in PURE_DEF or (mn == 'imul' and len(ol) == 3) or \
+                (mn in ('xor', 'sub') and len(ol) == 2 and ol[0] == ol[1]):
+            out.append('rw' if part and mn not in ('movzx', 'movsx') else 'w')
+        else:
+            out.append('rw')
+    if mn == 'mov' and len(ol) == 2 and '[' not in ol[1] and REG_RE.fullmatch(ol[1]) and len(ol[1]) == 3:
+        copy = ol[1]
+    return out, imp, copy
+
+
+def segments(listing):
+    """tfix1: linear value numbering of a listing -> per instruction [segment id per norm() register occurrence],
+    plus {segment: copy-source segment} for segments defined by `mov R, R2`. A segment is one register value from
+    its pure definition to the next one (reads before writes inside an instruction; calls end eax/ecx/edx)."""
+    cur = {}
+    nxt = [0]
+    copyof = {}
+
+    def new(r):
+        nxt[0] += 1
+        cur[r] = nxt[0]
+        return nxt[0]
+
+    per = []
+    nref = Counter()
+    copydef = {}
+    for idx, (t, _) in enumerate(listing):
+        _, regs = norm(t)
+        rl, imp, copy = roles(t)
+        if len(rl) != len(regs):
+            rl = ['r'] * len(regs)
+        ids = [None] * len(regs)
+        for i, (r, ro) in enumerate(zip(regs, rl)):
+            if ro in ('r', 'rw'):
+                ids[i] = cur.get(r) or new(r)
+        for r, ro in imp:
+            if ro != 'w' and r not in cur:
+                new(r)
+        for i, (r, ro) in enumerate(zip(regs, rl)):
+            if ro == 'w':
+                src = cur.get(SUB.get(copy, copy)) if copy else None
+                ids[i] = new(r)
+                if src:
+                    copyof[ids[i]] = src
+                    copydef[ids[i]] = idx
+            elif ro == 'd':
+                ids[i] = cur.get(r) or new(r)
+        for r, ro in imp:
+            if ro == 'w':
+                new(r)
+        for sid, ro in zip(ids, rl):
+            nref[sid] += {'rw': 2, 'd': 0}.get(ro, 1)     # c2 counts an in-place operand as a use and a def
+        per.append(ids)
+    segments.nref = nref
+    segments.copydef = copydef
+    return per, copyof
+
+
+def _consistency(mp, ok, gk, os_, gs_):
+    m = defaultdict(Counter)
+    for a, b in mp:
+        if len(ok[a][1]) == len(gk[b][1]):
+            for sa, sb in zip(os_[a], gs_[b]):
+                if sa is not None and sb is not None:
+                    m[sa][sb] += 1
+    return sum(max(c.values()) for c in m.values())
+
+
+def unswap(mp, ok, gk, os_, gs_):
+    """tfix1: the shape alignment pairs two same-shape instructions crosswise when the two listings emit them in the
+    other order (0x4f97f0: two pointer inits `lea esi / lea edi` vs `lea edi / lea esi`, and their two stores). Swap
+    such pairs (same shape, at most two apart in the matched list) while the swap makes the value correspondence
+    (our register value -> original register value, over every aligned operand) strictly more consistent."""
+    mp = list(mp)
+    base = _consistency(mp, ok, gk, os_, gs_)
+    for _ in range(4):
+        moved = False
+        for i in range(len(mp)):
+            for j in (i + 1, i + 2):
+                if j >= len(mp) or ok[mp[i][0]][0] != ok[mp[j][0]][0] or not ok[mp[i][0]][1]:
+                    continue
+                if mp[j][0] - mp[i][0] > 3 or mp[j][1] - mp[i][1] > 3:
+                    continue
+                if ok[mp[i][0]][1] == gk[mp[i][1]][1] and ok[mp[j][0]][1] == gk[mp[j][1]][1]:
+                    continue                             # both already pair identical registers
+                if len(gk[mp[i][1]][1]) != len(ok[mp[j][0]][1]) or len(gk[mp[j][1]][1]) != len(ok[mp[i][0]][1]):
+                    continue
+                trial = list(mp)
+                trial[i], trial[j] = (mp[i][0], mp[j][1]), (mp[j][0], mp[i][1])
+                sc = _consistency(trial, ok, gk, os_, gs_)
+                if sc > base:
+                    mp, base, moved = trial, sc, True
+        if not moved:
+            break
+    return mp
+
+
+class Pairs(list):
+    """align() result: list of (our reg, orig reg, our line); .seg = parallel (our segment, orig segment) ids,
+    .gcopy = the original's {segment: copy-source segment}, .oseg_lines = {our segment: lines}."""
+    seg = None
+
+
 def align(ours, orig):
     """-> list of (our reg, orig reg, our line) over the register-abstracted alignment."""
     ok = [norm(t) for t, _ in ours]
     gk = [norm(t) for t, _ in orig]
+    os_, _ = segments(ours)
+    onref = segments.nref
+    gs_, gcopy = segments(orig)
+    gcopydef = segments.copydef
     sm = difflib.SequenceMatcher(None, [k for k, _ in ok], [k for k, _ in gk], autojunk=False)
-    pairs = []
+    mp = [(a, b) for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag == 'equal'
+          for a, b in zip(range(i1, i2), range(j1, j2))]
+    if not SEG_OFF[0]:
+        mp = unswap(mp, ok, gk, os_, gs_)
+    gmatched = {b for a, b in mp}
+    pairs = Pairs()
+    pairs.seg = []
+    pairs.gcopy = gcopy
+    pairs.gcopy_unaligned = {s for s, idx in gcopydef.items() if idx not in gmatched}
+    pairs.oseg_lines = defaultdict(set)
+    pairs.oseg_reg = {}
+    pairs.oseg_nref = onref
+    pairs.greg_of = {}
+    for b in range(len(orig)):
+        for r, sid in zip(gk[b][1], gs_[b]):
+            if sid is not None and r in REGS:
+                pairs.greg_of[sid] = r
+    for a, (t, ln) in enumerate(ours):
+        for r, sid in zip(ok[a][1], os_[a]):
+            if sid is not None and ln is not None:
+                pairs.oseg_lines[sid].add(ln)
+                pairs.oseg_reg[sid] = r
     matched = 0
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag != 'equal':
+    for a, b in mp:
+        matched += 1
+        ra, rb = ok[a][1], gk[b][1]
+        if len(ra) != len(rb):
             continue
-        for a, b in zip(range(i1, i2), range(j1, j2)):
-            matched += 1
-            ra, rb = ok[a][1], gk[b][1]
-            if len(ra) != len(rb):
-                continue
-            for x, y in zip(ra, rb):
-                if x in REGS and y in REGS:
-                    pairs.append((x, y, ours[a][1]))
+        for x, y, sa, sb in zip(ra, rb, os_[a], gs_[b]):
+            if x in REGS and y in REGS:
+                pairs.append((x, y, ours[a][1]))
+                pairs.seg.append((sa, sb))
     return pairs, matched, len(ok), len(gk)
 
 
-def targets(seg_nodes, refs_lines, pairs):
-    """key -> (target reg number or None, votes Counter) from aligned pairs at the range's reference lines."""
+def seg_owner(sl, nref, cands):
+    """tfix1: the range (index into cands [(lines, refs)]) a listing segment with lines sl and nref references is.
+    Candidates = ranges whose reference-line span (+-1: the listing's line markers drift with scheduling) contains
+    every line of the segment; among several, the closest reference count (c2 counts an in-place operand twice), then
+    the best line overlap. -> index or None (a local-pass temporary / unattributed)."""
+    best = None
+    for i, (L, refs) in enumerate(cands):
+        if not L or min(sl) < min(L) - 1 or max(sl) > max(L) + 1:
+            continue
+        key = (abs(refs - nref), -len(sl & L) / float(len(sl | L)))
+        if best is None or key < best[0]:
+            best = (key, i)
+    return None if best is None else best[1]
+
+
+def seg_votes(r, lines, refs, pairs, ranges):
+    """tfix1: votes for the range in register r referenced at `lines` (refs references), from the listing segments
+    (register values) that ARE it (seg_owner over every coloured range of r in `ranges` [(reg, lines, refs)]). Votes
+    are counted per ORIGINAL segment; an original segment defined by a copy `mov Q, Q2` from another voted original
+    segment adds to that one (the original keeps the value in Q2 and modifies a copy where ours modifies the value in
+    place: 0x4d92a0 srcWidth). -> Counter or None (no segment: the caller falls back to the line vote)."""
+    if not lines or getattr(pairs, 'seg', None) is None:
+        return None
+    L = set(lines)
+    cands = [(set(l2), rf) for r2, l2, rf in ranges if r2 == r]
+    me = [i for i, c in enumerate(cands) if c[0] == L and c[1] == refs] or [len(cands)]
+    if me[0] == len(cands):
+        cands.append((L, refs))
+    mine = set()
+    for sid, sl in pairs.oseg_lines.items():
+        if pairs.oseg_reg.get(sid) != r or not (sl & L):
+            continue
+        if seg_owner(sl, pairs.oseg_nref.get(sid, 0), cands) in me:
+            mine.add(sid)
+    if not mine:
+        return None
+    g = Counter()
+    greg = {}
+    for (x, y, ln), (sa, sb) in zip(pairs, pairs.seg):
+        if sa in mine and x == r:
+            g[sb] += 1
+            greg[sb] = y
+    gun = getattr(pairs, 'gcopy_unaligned', set())
+    todo = sorted(g, reverse=True)
+    while todo:                                   # later segments first: chains fold onto their roots
+        sb = todo.pop(0)
+        src = pairs.gcopy.get(sb)
+        if src and src not in g and src not in todo and src != sb:
+            todo = sorted(todo + [src], reverse=True)
+        # fold when the copy source is also this value (voted), or when ours has no such copy (the original's
+        # `mov Q, Q2` is unaligned: ours keeps working on the one value the original copied)
+        if src and src != sb and g[sb] and (src in g or sb in gun):
+            if src not in greg:
+                greg[src] = pairs.greg_of.get(src)
+            if greg[src] is None:
+                continue
+            g[src] += g[sb]
+            g[sb] = 0
+    v = Counter()
+    for sb, c in g.items():
+        if c:
+            v[greg[sb]] += c
+    return v
+
+
+def targets(seg_nodes, refs_lines, pairs, ranges=None):
+    """key -> (target reg number or None, votes Counter) from aligned pairs at the range's reference lines.
+    tfix1: with `ranges` [(reg name, lines)] (every coloured range of the function) the votes come only from the
+    listing segments that are this range's value (seg_votes); the line vote is the fallback."""
     byline = defaultdict(Counter)
     whole = defaultdict(Counter)
     for x, y, ln in pairs:
@@ -900,6 +1133,22 @@ def targets(seg_nodes, refs_lines, pairs):
         if n.reg is None or n.reg not in REG:
             continue
         r = REG[n.reg]
+        v = seg_votes(r, refs_lines.get(k), getattr(n, 'refs', 0), pairs, ranges) if ranges is not None and not SEG_OFF[0] else None
+        if v and sum(v.values()) >= 2:
+            src = 'seg'
+            tot = sum(v.values())
+            q, c = v.most_common(1)[0]
+            if c * 10 >= tot * 7:
+                out[k] = (NUM[q], v, src)
+                continue
+            oth = [(cc, qq) for qq, cc in v.items() if qq != r]
+            if oth:
+                cc, qq = max(oth)
+                if cc >= 2 and cc * 3 >= tot and cc >= v.get(r, 0):   # never against a plurality for ours
+                    out[k] = (NUM[qq], v, src + ' hyp')
+                    continue
+            out[k] = (None, v, src)
+            continue
         v = Counter()
         for ln in refs_lines.get(k, ()):
             v.update(byline.get((r, ln), Counter()))
@@ -928,7 +1177,7 @@ def targets(seg_nodes, refs_lines, pairs):
         oth = [(cc, qq) for qq, cc in v.items() if qq != r]
         if oth:
             cc, qq = max(oth)
-            if cc >= 2 and cc * 3 >= tot:
+            if cc >= 2 and cc * 3 >= tot and (SEG_OFF[0] or cc >= v.get(r, 0)):  # tfix1: not against our plurality
                 out[k] = (NUM[qq], v, src + ' hyp')
                 continue
         out[k] = (None, v, src)
@@ -1616,10 +1865,14 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     # reference lines per key per round
     first_bad = None
     allt = {}
+    allr = []
     for s in segs:
         rnd = log['rounds'][s['r']]
-        lines = {k: {base + x['line'] - 1 for x in rnd.get('refs_any', rnd['refs']).get(k, [])} for k in s['nodes']}
-        s['tgt'] = targets(s['nodes'], lines, pairs)
+        s['lines'] = {k: {base + x['line'] - 1 for x in rnd.get('refs_any', rnd['refs']).get(k, [])} for k in s['nodes']}
+        allr += [(REG[n.reg], s['lines'][k], getattr(n, 'refs', 0)) for k, n in s['nodes'].items() if n.reg in REG and s['lines'][k]]
+    for s in segs:
+        lines = s['lines']
+        s['tgt'] = targets(s['nodes'], lines, pairs, allr)
         if TARGET_OVR:                         # pri2: manual targets (listing votes are unreliable where code differs)
             rev = {v: kk for kk, v in REG.items()}
             for k, n in s['nodes'].items():
@@ -2239,6 +2492,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('-v', action='store_true')
     ap.add_argument('--target', help='pri2: override target registers, DESC[/PRI]=REG,... (REG mem / - = no register)')
+    ap.add_argument('--old-votes', action='store_true', help='tfix1: pre-tfix1 target votes (line vote, old hyp rule)')
     ap.add_argument('--no-pairs', action='store_true', help='pri2: skip the two-edit search')
     ap.add_argument('--blk', action='append', type=int, default=[],
                     help='list every counted reference (all ranges) in this block; repeatable')
@@ -2263,6 +2517,7 @@ def main():
             kk, vv = t.split('=')
             TARGET_OVR[kk.strip()] = vv.strip()
     PAIRS[0] = not a.no_pairs
+    SEG_OFF[0] = a.old_votes
     if a.calibrate:
         calibrate(a.calibrate)
         return
