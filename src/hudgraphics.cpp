@@ -4,7 +4,7 @@
 
 #include "gamemanager.h"
 #include "maths.h"
-#include "minifigfactory.h"
+#include "chardb.h"
 #include "terrain.h"
 
 #include <stdio.h>

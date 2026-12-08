@@ -23,7 +23,6 @@
 #include <string.h>
 #include "factoryrefs.h"
 #include "memmanager.h"
-#include "random.h"
 #include <new>
 
 // ci-ui merge: gameflow.h views of other units' objects forward inline to the real classes.
@@ -36,6 +35,7 @@
 #include "objflags.h"
 #include "profile.h"
 #include "descinit.h"
+#include "carbuilder.h"
 inline void cGfScreen70::FUN_00463f20() { ((cCharacterBuilderManager*) this)->~cCharacterBuilderManager(); }
 inline void cGfScreen70::End() { ((cCharacterBuilderManager*) this)->End(); }
 inline void cGfScreen70::Destroy() { ((cCharacterBuilderManager*) this)->Destroy(); }
@@ -276,7 +276,7 @@ void cSecondaryManager::InitialiseObject()
 
 	for (int i = 0; i < 0x2e; i++) {
 		m_unk0x180[i] = cMemorySystem::GetMemorySys()->GetMemory(0x2f4, "Secondaries CCD Store");
-		FUN_00403380(sFileName(g_unk0x53ed54[i + 10]).m_name, m_unk0x180[i]);
+		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed54[i + 10]), (sBrickCreationWrapper*) m_unk0x180[i]);
 	}
 
 	m_unk0x70 = (cGfScreen70*) new cCharacterBuilderManager;

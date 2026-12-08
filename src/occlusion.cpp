@@ -8,7 +8,6 @@
 #include "gridtrace.h"
 #include "hullmodel.h"
 #include "memmanager.h"
-#include "memops.h"
 #include "asmmem.h"
 #include "model.h"
 #include "stubs.h"

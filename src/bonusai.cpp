@@ -6,7 +6,6 @@
 #include "maths.h"
 #include <math.h>
 #include <stdlib.h>
-#include "objectfactory.h"
 
 // LIBRARY: LEGORACERS2 0x51a0d0
 // __CIacos
