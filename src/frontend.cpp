@@ -43,11 +43,6 @@ inline void sPageMode::Begin(int p_a, sVec2* p_pos, int p_player, const void* p_
 }
 inline void sPageMode::FUN_00416a80(int p_value) { ((cControllerConfig*) this)->FUN_00416a80((sCtlConfig*) p_value); }
 
-inline void sGamePlayer::FUN_0044abd0(int p_a)
-{
-	((cLegoRacer*) this)->FUN_0044abd0(p_a);
-}
-
 // sFeCtorPoint (a pair of floats with a constructor): frontend.h.
 
 // sFeColour (a colour with a byte-wise constructor): frontend.h.

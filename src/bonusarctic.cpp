@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonusarctic.h"
+#include "unk447190.h"
 
 #include "bonuspickup.h"
 #include "voiceplayer.h"
@@ -126,7 +127,7 @@ int cArcticBonusGame::StateActive(float p_time)
 
 	if (m_unk0x78 != 0) {
 		Vector pos = m_unk0x88;
-		const Vector* target = m_unk0xe0->VTable0x54();
+		const Vector* target = m_unk0xe0->GetPosition();
 
 		pos -= *target;
 		float distSq = pos.GetLengthSquared();

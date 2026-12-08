@@ -70,18 +70,6 @@ struct sNetPlayer {
 	sNetRec m_recs[36];      // 0x64
 };
 
-// A racer, as far as the session uses it.
-class cNetRacer {
-public:
-	void SetRacerControl(int p_a); // cLegoRacer's (aisupervisor.h; inline in gamenet.cpp)
-
-	char m_unk0x00[0x5c];
-	int m_playerId; // 0x5c
-	int m_unk0x60;  // 0x60
-	int m_unk0x64;  // 0x64
-	int m_unk0x68;  // 0x68
-};
-
 // The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.
 struct sNetSettings {
 	char m_unk0x00[8];
@@ -91,7 +79,7 @@ struct sNetSettings {
 	char m_unk0x14[4];
 	int m_numRacers;              // 0x18
 	char m_unk0x1c[0xc];
-	cNetRacer* m_racers[1];       // 0x28
+	class cLegoRacer* m_racers[1]; // 0x28 (aisupervisor.h; m_unk0x5c is the network player id)
 	char m_unk0x2c[0x40];
 	sNetBlob m_blob;              // 0x6c
 	char m_unk0x360[0x10];

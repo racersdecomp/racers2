@@ -20,7 +20,7 @@
 // a cutscene / intro sequence player; the name and all member names are guesses. A global list
 // (0x572e1c, count 0x572f80) holds the instances by name (0x47f820 finds or creates one).
 
-class cCutsceneTarget;
+class cLegoRacer;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
@@ -122,55 +122,7 @@ inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) g
 extern const float g_unk0x52f2f0;
 extern int g_unk0x572f94;
 
-// An object with an animation state holder at 0x1e4 (the model of the target; not decompiled).
-class cCutsceneModel : public cObject {
-public:
-	char m_unk0x58[0x1e4 - 0x58];
-	cAnimMaster* m_unk0x1e4; // 0x1e4
-};
-
-class cCutsceneTargetPart {
-public:
-	char m_unk0x00[0x64];
-	cCutsceneModel* m_unk0x64; // 0x64
-};
-
-// The object the cutscene is attached to (not decompiled; a vehicle-like object, with the
-// player index at 0x58). Only the parts used here are declared.
-class cCutsceneTarget : public cObject {
-public:
-	virtual int VTable0x50();
-	virtual Vector* VTable0x54();                  // position
-	virtual Quaternion* VTable0x58();                  // rotation
-	virtual void VTable0x5c(Vector* p_pos, int p_flag);
-	virtual void VTable0x60(Quaternion* p_rot, int p_flag);
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual void VTable0x6c();
-	virtual void VTable0x70();
-	virtual void VTable0x74(int p_a);
-
-	// The AI object's methods (cLegoRacer 0x4483b0 - 0x44b0d0, cBonusAIObject 0x447190; not merged yet).
-	void FreezePlayer(int p_a) { ((cUnk0xe0*) this)->FreezePlayer(p_a); }
-	void SetModeDriving(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
-	void SetModeStanding(); // likewise
-	void BeginCutScene(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
-	void EndCutScene(); // likewise
-	void SetIgnoreControllerInputs(int p_a) { ((cUnk0xe0*) this)->SetIgnoreControllerInputs(p_a); }
-
-	int m_unk0x58;        // 0x58 player index
-	char m_unk0x5c[8];
-	int m_unk0x64;        // 0x64
-	char m_unk0x68[0x40];
-	int m_unk0xa8;        // 0xa8
-	int m_unk0xac;        // 0xac
-	char m_unk0xb0[0x2c];
-	int m_unk0xdc;        // 0xdc
-	char m_unk0xe0[0x108];
-	cCutsceneNode* m_unk0x1e8;  // 0x1e8
-	char m_unk0x1ec[8];
-	cCutsceneTargetPart* m_unk0x1f4; // 0x1f4
-};
+// The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).
 
 // SIZE 0xae0
 // VTABLE: LEGORACERS2 0x5332e8
@@ -188,7 +140,7 @@ public:
 	int ProcessStateSparkyMenu(float p_time);
 	void FlushPositionEvents();
 	void ExecutePendingEvents();
-	void Activate(cCutsceneTarget* p_target, int p_a);
+	void Activate(cLegoRacer* p_target, int p_a);
 	void DeActivate();
 	void Start();
 	void End();
@@ -242,7 +194,7 @@ public:
 
 	int m_state;                      // 0x58
 	int m_unk0x5c;                    // 0x5c
-	cCutsceneTarget* m_unk0x60;       // 0x60
+	cLegoRacer* m_unk0x60;            // 0x60
 	int m_unk0x64;                    // 0x64
 	int m_unk0x68;                    // 0x68 an object (by name), else an actor index
 	cScriptActor* m_actors;           // 0x6c array of 12
@@ -283,7 +235,7 @@ extern int g_unk0x572f80;          // count
 
 cEventList* FUN_0047f820(const char* p_name);
 void FUN_0047f910(const char* p_name);
-void OnFootHack(cCutsceneTarget* p_target);
+void OnFootHack(cLegoRacer* p_target);
 cEventList* FUN_0047f990(const char* p_name);
 
 #endif // CUTSCENE_H

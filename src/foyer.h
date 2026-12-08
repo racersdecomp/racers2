@@ -23,11 +23,8 @@ class cEventList;
 // its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHUDManager)
 // are Game Manager members (gmglobals.h).
 
-// The object at +0x64 of the controller (a camera or script target; not decompiled).
-class cFoyerTarget {
-public:
-	inline void FreezePlayer(int p_a); // = cLegoRacer::FreezePlayer (aisupervisor.cpp; inline in foyer.cpp)
-};
+// The object at +0x64 of the controller is the racer (aisupervisor.h cLegoRacer).
+class cLegoRacer;
 
 // Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
 class cFoyerNodeInner {
@@ -165,7 +162,7 @@ public:
 	int m_state;                 // 0x58
 	int m_nextState;             // 0x5c
 	int m_unk0x60;               // 0x60
-	cFoyerTarget* m_unk0x64;     // 0x64
+	cLegoRacer* m_unk0x64;      // 0x64
 	cFoyerHotSpot* m_hotSpots[13]; // 0x68
 	cFoyerStartPos* m_startPos[13]; // 0x9c
 	sFoyerVec3Zero m_pos;        // 0xd0

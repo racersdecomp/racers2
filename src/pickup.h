@@ -14,7 +14,7 @@
 
 class cWeaponsManager; // pickupmanager.h
 
-class cWeaponOwner; // weapon.h
+class cLegoRacer; // aisupervisor.h
 
 // States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
 // (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
@@ -57,7 +57,7 @@ public:
 		float m_unk0x18c;   // (ice crystal)
 		int m_unk0x18cInt;  // (stealth)
 	};
-	cWeaponOwner* m_unk0x190; // 0x190 the kart that owns / took it
+	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
 };
 
 #endif // PICKUP_H

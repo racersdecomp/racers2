@@ -27,7 +27,6 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
-inline void cFoyerTarget::FreezePlayer(int p_a) { ((cCutsceneTarget*) this)->FreezePlayer(p_a); }
 
 // Static initialisers: 0x43a0e0 (2 pi, from maths.h), 0x43a100 (NoName), 0x43a120 - 0x43a1b0
 // (float globals), 0x43a1e0 (the factory) and 0x43b1d0 (g_zeroVec). The matching jmp thunks
@@ -209,7 +208,7 @@ int cFoyerManager::UpdateObject(float p_time)
 				m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[scene].m_name);
 			}
 			if (m_unk0x150) {
-				m_unk0x150->Activate((cCutsceneTarget*) m_unk0x64, 1);
+				m_unk0x150->Activate(m_unk0x64, 1);
 				m_state = 2;
 				SetTargetPos(0);
 			}
@@ -267,7 +266,7 @@ int cFoyerManager::UpdateObject(float p_time)
 				int index = g_unk0x554484->FUN_00411cb0(0);
 				cEventList* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
 				if (scene) {
-					scene->Activate((cCutsceneTarget*) m_unk0x64, 1);
+					scene->Activate(m_unk0x64, 1);
 					m_unk0x154 = index;
 					m_unk0x150 = scene;
 					m_state = 2;
@@ -595,7 +594,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 	cEventList* cutscene = m_jumps[p_world][trigger - 7]; // FUN_00411cb0 returns 7 - 11
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
-			cutscene->Activate((cCutsceneTarget*) m_unk0x64, 1);
+			cutscene->Activate(m_unk0x64, 1);
 			m_unk0x154 = trigger;
 			m_unk0x150 = cutscene;
 			m_state = 2;
