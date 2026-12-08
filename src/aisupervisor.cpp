@@ -62,11 +62,6 @@ float g_unk0x56ec48;
 // GLOBAL: LEGORACERS2 0x56ec4c
 cLegoRacer* g_unk0x56ec4c;
 
-
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
@@ -678,7 +673,6 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			Vector target = position;
 			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
@@ -781,9 +775,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	float tmp_fy = forward.m_y;
 	want.m_y = tmp_fy * back;
 	want.m_z = back * forward.m_z;
-	want.m_x = up.m_x * raise + want.m_x;
-	want.m_y = up.m_y * raise + want.m_y;
-	want.m_z = up.m_z * raise + want.m_z;
+	want.AddScaled(up, raise);
 	want += pos;
 	Vector offset = want;
 	if (snap != 0) {
@@ -793,7 +785,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		offset -= current;
 		Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 		float blend = 0.04f;
-		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
+		float along = forward.Dot(*vel);
 		if (along < 0.0f) {
 			blend = along * -0.01f;
 			if (blend > 0.4f) {
@@ -821,9 +813,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		// offset below is taken from the overwritten values
 		want = pos;
 		pos = want;
-		want.m_x = lift.m_x * 3.0f + want.m_x;
-		want.m_y = lift.m_y * 3.0f + want.m_y;
-		want.m_z = lift.m_z * 3.0f + want.m_z;
+		want.AddScaled(lift, 3.0f);
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;
