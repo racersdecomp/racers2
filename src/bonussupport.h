@@ -30,12 +30,6 @@ typedef cWalkerSkeleton cBonusPerson;
 class cEventList;
 typedef cEventList cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 
-// Sink behind the 0x80 member of gpRenderer (renderer / sound?).
-class cBonusSink {
-public:
-	virtual int VTable0x00(int p_a, int p_b, void* p_c, int p_d);
-};
-
 struct sBonusListener {
 	char m_unk0x00[0x10]; // 0x00
 	Vector m_unk0x10;      // 0x10

@@ -16,13 +16,4 @@
 const float g_mpsToMph = 2.2374146f;
 const float g_mpsToKmh = 3.6f;
 
-inline float MpsToMph(float p_speed)
-{
-	return p_speed * g_mpsToMph;
-}
-inline float MpsToKmh(float p_speed)
-{
-	return p_speed * g_mpsToKmh;
-}
-
 #endif // SPEEDCONV_H
