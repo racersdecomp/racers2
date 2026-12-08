@@ -559,15 +559,32 @@ struct sModelMeshFlags {
 
 	short m_word;
 };
-// The flag word bit by bit (a view of sModelMeshFlags). Units that treat the low byte as one field have their
-// own view (hud.h, rageflame.cpp, skidmark.cpp).
-// match-only: one name per bit. The number of names declared in this header decides exact register ties in
-// other units (rule G10: 0x446790, 0x4297d0, 0x450e70, 0x49ae80 need this struct to weigh 17 symbols).
-struct sModelMeshFlagBits {
-	unsigned short m_unk0 : 3;
-	unsigned short m_unk3 : 1; // cleared / set by the hud for its arrow meshes
-	unsigned short m_unk4 : 4;
-	unsigned short m_hidden : 1; // set while drawing a model whose centre is outside the frustum
+// The flag word bit by bit: per-draw render-state overrides (PS2 DWARF sRenderEffects, the type of PS2
+// cRenderGroup::Effects: 2-byte bitfield struct, same bit order). sModelMeshFlags above is the same word.
+// SIZE 0x2
+struct sRenderEffects {
+	unsigned short m_zBiased : 1;       // bit 0
+	unsigned short m_wireframe : 1;     // bit 1
+	unsigned short m_noPolygons : 1;    // bit 2
+	unsigned short m_noZTesting : 1;    // bit 3 (the hud sets / clears it for its arrow meshes)
+	unsigned short m_noZWriting : 1;    // bit 4
+	unsigned short m_noCulling : 1;     // bit 5
+	unsigned short m_noLighting : 1;    // bit 6
+	unsigned short m_minimalSetup : 1;  // bit 7
+	unsigned short m_noClipping : 1;    // bit 8 (rendergroupcache: set when the object needs no clipping)
+	unsigned short m_vertexColour : 1;  // bit 9
+	unsigned short m_spare : 6;
+};
+
+// Primitive type of an index buffer (PS2 DWARF ePrimitiveType).
+enum ePrimitiveType {
+	tTriangleListPrimitive = 0,
+	tTriangleStripPrimitive = 1,
+	tTriangleFanPrimitive = 2,
+	tLineListPrimitive = 3,
+	tLineStripPrimitive = 4,
+	tPointListPrimitive = 5,
+	tPlatformSpecificPrimitive = 6
 };
 
 // SIZE 0x3c
@@ -606,6 +623,31 @@ struct cRenderGroup {
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
 	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
+	// Number of indices that draw m_unk0x00 primitives of the given type (PS2 cRenderGroup::GetNumIndices,
+	// Rendering.cpp; no default: platform-specific primitives are not counted).
+	int GetNumIndices(ePrimitiveType p_type)
+	{
+		int count;
+		switch (p_type) {
+		case tTriangleListPrimitive:
+			count = m_unk0x00 * 3;
+			break;
+		case tTriangleStripPrimitive:
+		case tTriangleFanPrimitive:
+			count = m_unk0x00 + 2;
+			break;
+		case tLineListPrimitive:
+			count = m_unk0x00 << 1;
+			break;
+		case tLineStripPrimitive:
+			count = m_unk0x00 + 1;
+			break;
+		case tPointListPrimitive:
+			count = m_unk0x00;
+			break;
+		}
+		return count;
+	}
 
 	unsigned short m_unk0x00;      // 0x00 PS2 NumFaces
 	unsigned short m_unk0x02;      // 0x02 PS2 NumVertices

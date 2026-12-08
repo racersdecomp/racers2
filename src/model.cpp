@@ -158,7 +158,7 @@ inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, 
 // mesh's other fields (Q6).
 static inline void FUN_inline_SetMeshHidden(cRenderGroup* p_mesh, int p_hidden)
 {
-	((sModelMeshFlagBits*) &p_mesh->m_flags)->m_hidden = p_hidden;
+	((sRenderEffects*) &p_mesh->m_flags)->m_noClipping = p_hidden;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
