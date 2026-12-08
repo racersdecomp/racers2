@@ -169,11 +169,6 @@ static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 	return g_overlayManager.GetOverlay(p_desc);
 }
 
-static inline cUnk0x549dfcB* CbTextures()
-{
-	return (cUnk0x549dfcB*) gpRenderer;
-}
-
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
@@ -214,7 +209,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
-	m_unk0x276c = CbTextures()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	End();
 }
 
@@ -450,7 +445,7 @@ void cCharacterBuilderManager::Destroy()
 	m_unk0x410.Destroy();
 	m_unk0x275c->Free();
 	m_unk0x2760->Free();
-	((cUnk0x549dfcB*) gpRenderer)->UnloadTexture(m_unk0x276c, 1);
+	gpRenderer->UnloadTexture(m_unk0x276c, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x464840

@@ -31,7 +31,7 @@ int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynam
 }
 
 // FUNCTION: LEGORACERS2 0x4e94b0
-cVertexBuffer* cDisplay::FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic)
+cVertexBuffer* cDisplay::VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	if (GetApp()->VTable0x14()) {
 		p_dynamic = 1;
@@ -346,17 +346,17 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9db0
-void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
+void cDisplay::VTable0x48(sVertexBufferInfo* p_info)
 {
 	if (p_info->m_unk0x14 & 8) {
-		VTable0x084((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
+		VTable0x84((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
 	}
 
 	if (p_info->m_unk0x0c->VTable0x28() & 4) {
 		p_info->m_unk0x07 |= 2;
 	}
 
-	FUN_004e24f0((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
+	VTable0x80((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
 }
 
 // FUNCTION: LEGORACERS2 0x4e9df0
@@ -368,16 +368,16 @@ void cVertexBuffer::FUN_004e9df0(int p_a)
 }
 
 // Points an index buffer's data at caller memory.
-static inline void FUN_inline_SetIndexData(cIndexBufferBase* p_buffer, void* p_source, int p_count, void* p_data)
+static inline void FUN_inline_SetIndexData(cIndexBufferBase* p_buffer, int p_primType, int p_count, void* p_data)
 {
-	p_buffer->m_unk0x0c = p_source;
+	p_buffer->m_primType = p_primType;
 	p_buffer->m_count = p_count;
 	p_buffer->m_unk0x14 = p_data;
 	p_buffer->m_data = p_data;
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
-sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
+sD3DIndexBuffer* cDisplay::VTable0x100(int p_primType, int p_count)
 {
 	int bytes = p_count * 2;
 	void* allocation;
@@ -415,7 +415,7 @@ sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
 	for (; i < 0x1388; i++, slot++) {
 		if ((~*(unsigned int*) &slot->m_flags & 1) == 1) {
 			sD3DIndexBuffer* buffer = (sD3DIndexBuffer*) slot;
-			FUN_inline_SetIndexData(slot, p_data, p_count, allocation);
+			FUN_inline_SetIndexData(slot, p_primType, p_count, allocation);
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
 			buffer->m_flags.m_bit1 = 0;

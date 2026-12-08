@@ -215,13 +215,13 @@ void cExplosionManager::Initialise()
 		// Direct cRenderer calls, as PS2 (cRenderer::LoadTexture): the gpRenderer load comes after the arguments, so
 		// the ring loop's path `lea` gets the original register (fx42: 90.34 -> 98.04 with the sites below; the
 		// effect-view inline put the load first). The cast stands in for gpRenderer's type (HEADER LANE: cRenderer*).
-		m_unk0xbc = ((cRenderer*) gpRenderer)->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-		m_unk0xc0 = ((cRenderer*) gpRenderer)->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
-		m_unk0xc4 = ((cRenderer*) gpRenderer)->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_unk0xbc = gpRenderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+		m_unk0xc0 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+		m_unk0xc4 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 		for (i = 0; i < 0x10; i++) {
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
-			m_unk0x7c[i] = ((cRenderer*) gpRenderer)->LoadTexture(path, 0, -1, 1, 1);
+			m_unk0x7c[i] = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
 		}
 
 		static String24 SoundName("Lava Fire");
@@ -341,11 +341,11 @@ void cExplosionManager::Shutdown()
 	}
 
 	for (i = 0xf; i >= 0; i--) {
-		FUN_inline_EffectView()->UnloadTexture(m_unk0x7c[i], 1);
+		gpRenderer->UnloadTexture(m_unk0x7c[i], 1);
 	}
-	FUN_inline_EffectView()->UnloadTexture(m_unk0xc4, 1);
-	FUN_inline_EffectView()->UnloadTexture(m_unk0xc0, 1);
-	FUN_inline_EffectView()->UnloadTexture(m_unk0xbc, 1);
+	gpRenderer->UnloadTexture(m_unk0xc4, 1);
+	gpRenderer->UnloadTexture(m_unk0xc0, 1);
+	gpRenderer->UnloadTexture(m_unk0xbc, 1);
 
 	m_unk0x6c.FUN_00473ec0();
 	m_unk0x5c.FUN_00473ec0();

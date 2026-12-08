@@ -162,7 +162,7 @@ void cWorldRain::Initialise()
 	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
 	m_detail = 1;
 	m_lineMode = 1;
-	m_detail = g_renderer->m_unk0x4d0 > 6;
+	m_detail = gpRenderer->m_unk0x4d0 > 6;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
@@ -176,15 +176,15 @@ void cWorldRain::Initialise()
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
-	m_material = ((cRenderer*) gpRenderer)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
-	m_texScale = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
+	m_material = gpRenderer->FUN_004be050((sMaterialParams*) &materialDesc, 0);
+	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
 	m_lines = new cRenderGroup;
 	m_lines->FUN_inline_SetNumPrims(m_numDrops);
 	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
+	m_lines->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1);
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
 	m_lines->m_layers.FUN_inline_Reset(1);
@@ -223,7 +223,7 @@ void cWorldRain::Initialise()
 	}
 
 	if (m_lineMode == 1) {
-		m_lines->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(3, m_numDrops * 2);
+		m_lines->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(3, m_numDrops * 2);
 		ib = m_lines->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = ib->m_unk0x10;
@@ -236,7 +236,7 @@ void cWorldRain::Initialise()
 		}
 	}
 
-	g_renderer->VTable0x48(m_lines);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_lines);
 
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
@@ -244,7 +244,7 @@ void cWorldRain::Initialise()
 		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
 		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
 		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
-		m_quads->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(0, m_numDrops * 12);
+		m_quads->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12);
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
 		m_quads->m_layers.FUN_inline_Reset(1);
@@ -270,11 +270,11 @@ void cWorldRain::Initialise()
 			}
 			ib->VTable0x08(1, 1);
 		}
-		g_renderer->VTable0x48(m_quads);
+		gpRenderer->VTable0x48((sVertexBufferInfo*) m_quads);
 	}
 
-	m_texDrop1 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
-	m_texDrop2 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
+	m_texDrop1 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
+	m_texDrop2 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
 
 	// The splash sprites, hidden until a splash starts.
 	desc.m_color = 0xffffffff;
@@ -509,8 +509,8 @@ void cWorldRain::Render()
 			m_splash[i].m_a->SetVisibility(m_splash[i].m_active);
 			m_splash[i].m_b->SetVisibility(m_splash[i].m_active);
 		}
-		cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
-		view2->m_unk0x7c->VTable0x00(4, 0, this, 1);
+		cRenderer* view2 = gpRenderer;
+		view2->m_caches[0]->VTable0x00(4, 0, this, 1);
 	}
 
 	int t = m_thunderTimer;
@@ -585,7 +585,7 @@ void cWorldRain::RenderDirectly(int p_a)
 
 	int drawn = 0;
 	sUnk0x48Tail lights; // PS2 cActiveLights (model.h)
-	sUnk0x4c06d0* material = g_renderer->GetMaterial(m_material);
+	sUnk0x4c06d0* material = gpRenderer->GetMaterial(m_material);
 
 	sRainColor color;
 	color.m_r = 0.75f;
@@ -599,10 +599,10 @@ void cWorldRain::RenderDirectly(int p_a)
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	g_renderer->VTable0x2c(&identity, &zero);
+	gpRenderer->VTable0x2c(&identity, &zero);
 
 	lights.m_unk0x00 = 0;
-	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &lights);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
@@ -699,7 +699,7 @@ void cWorldRain::RenderDirectly(int p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			g_renderer->VTable0x4c(m_lines);
+			gpRenderer->VTable0x4c((sDrawCall*) m_lines);
 		}
 
 		if (m_detail) {
@@ -715,7 +715,7 @@ void cWorldRain::RenderDirectly(int p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			g_renderer->VTable0x4c(m_quads);
+			gpRenderer->VTable0x4c((sDrawCall*) m_quads);
 		}
 	}
 }
@@ -733,8 +733,8 @@ void cWorldRain::Shutdown()
 		m_splash[i].m_b->Free();
 	}
 
-	g_renderer->UnloadTexture(m_texDrop2, 1);
-	g_renderer->UnloadTexture(m_texDrop1, 1);
+	gpRenderer->UnloadTexture(m_texDrop2, 1);
+	gpRenderer->UnloadTexture(m_texDrop1, 1);
 
 	if (m_quads != 0) {
 		m_quads->m_unk0x0c = 0;
@@ -749,8 +749,8 @@ void cWorldRain::Shutdown()
 		m_lines = 0;
 	}
 
-	g_renderer->UnloadTexture(m_texScale, 1);
-	g_renderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadTexture(m_texScale, 1);
+	gpRenderer->UnloadMaterial(m_material);
 
 	if (m_drops != 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -794,7 +794,7 @@ cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 void cWorldRainManager::InitialiseObject()
 {
 	int i;
-	int detail = g_renderer->m_unk0x4d0;
+	int detail = gpRenderer->m_unk0x4d0;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

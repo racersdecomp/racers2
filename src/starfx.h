@@ -2,7 +2,7 @@
 #define STARFX_H
 
 #include "particlepool.h"
-#include "rendererview.h"
+#include "model.h"
 #include "maths.h"
 
 // Texture coordinate pair built from two float parameters.

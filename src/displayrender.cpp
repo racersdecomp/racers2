@@ -178,7 +178,7 @@ void cDisplay::VTable0x10c(int p_start, int p_end)
 }
 
 // FUNCTION: LEGORACERS2 0x4dc7f0
-void cDisplay::VTable0x098(int p_value)
+void cDisplay::VTable0x98(int p_value)
 {
 	if (p_value == 1) {
 		SetRenderState(D3DRS_ZENABLE, 1);
@@ -192,7 +192,7 @@ void cDisplay::VTable0x098(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4dc8c0
-void cDisplay::VTable0x09c(unsigned int p_value)
+void cDisplay::VTable0x9c(unsigned int p_value)
 {
 	if (p_value > 0x10) {
 		p_value = 0x10;
@@ -201,14 +201,14 @@ void cDisplay::VTable0x09c(unsigned int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4dc900
-void cDisplay::VTable0x0a0()
+void cDisplay::VTable0xa0()
 {
 	SetRenderState(D3DRS_ZWRITEENABLE, 1);
 	SetRenderState(D3DRS_ZFUNC, 8);
 }
 
 // FUNCTION: LEGORACERS2 0x4dc960
-void cDisplay::VTable0x0a4(int p_value)
+void cDisplay::VTable0xa4(int p_value)
 {
 	if (p_value) {
 		m_unk0xc6268++;
@@ -219,7 +219,7 @@ void cDisplay::VTable0x0a4(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4dc990
-int cDisplay::VTable0x0a8()
+int cDisplay::VTable0xa8()
 {
 	if (m_fillMode != 3) {
 		return 0;
@@ -235,7 +235,7 @@ static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4dc9b0
-int cDisplay::VTable0x020(int p_flags)
+int cDisplay::VTable0x20(int p_flags)
 {
 	if (p_flags & 8) {
 		IDirect3DSurface8* target;
@@ -245,7 +245,7 @@ int cDisplay::VTable0x020(int p_flags)
 		m_device->GetRenderTarget(&target);
 		target->GetDesc(&desc);
 		VTable0x124(7);
-		VTable0x098(0);
+		VTable0x98(0);
 		SetRenderState(D3DRS_ZWRITEENABLE, ((unsigned int) p_flags >> 1) & 1);
 		if ((p_flags & 4) && m_unk0x24570 == 1) {
 			SetRenderState(D3DRS_STENCILENABLE, 1);
@@ -287,7 +287,7 @@ int cDisplay::VTable0x020(int p_flags)
 		PrimVertex(prim, 2).m_v = 0.0f;
 		PrimVertex(prim, 3).m_v = 0.0f;
 		VTable0x140(&prim);
-		VTable0x098(1);
+		VTable0x98(1);
 		VTable0x124(8);
 	}
 	else {
@@ -302,7 +302,7 @@ int cDisplay::VTable0x020(int p_flags)
 			flags |= D3DCLEAR_STENCIL;
 		}
 		if (flags) {
-			VTable0x0b8(m_unk0x24520);
+			VTable0xb8(m_unk0x24520);
 			int b = FloatToInt(m_clearColour[2] * 255.0f);
 			int g = FloatToInt(m_clearColour[1] * 255.0f);
 			int r = FloatToInt(m_clearColour[0] * 255.0f);
@@ -317,7 +317,7 @@ int cDisplay::VTable0x020(int p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4dccc0
-void cDisplay::VTable0x0c8(int p_mode)
+void cDisplay::VTable0xc8(int p_mode)
 {
 	if (m_unk0xc6288 == 1) {
 		p_mode = m_unk0xc628c;
@@ -363,7 +363,7 @@ void cDisplay::VTable0x0c8(int p_mode)
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_ref->m_index);
+	sUnk0x4c06d0* material = GetMaterial(p_ref->m_index);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -392,13 +392,13 @@ void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 		value = m_unk0xc6270;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	VTable0x0c8(material->m_unk0x48);
+	VTable0xc8(material->m_unk0x48);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::FUN_004dd0b0(int p_index)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_index);
+	sUnk0x4c06d0* material = GetMaterial(p_index);
 	material->FUN_004fb7f0(m_unk0x24528);
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	int value;
@@ -409,11 +409,11 @@ void cDisplay::FUN_004dd0b0(int p_index)
 		value = m_unk0xc6270;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	VTable0x0c8(material->m_unk0x48);
+	VTable0xc8(material->m_unk0x48);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd130
-int cDisplay::VTable0x00c()
+int cDisplay::VTable0x0c()
 {
 	if (m_unk0xc7ed0 != 0) {
 		cApplication* app = GetApp();
@@ -449,7 +449,7 @@ int cDisplay::VTable0x00c()
 }
 
 // FUNCTION: LEGORACERS2 0x4dd230
-void cDisplay::VTable0x010()
+void cDisplay::VTable0x10()
 {
 	m_device->EndScene();
 }
@@ -498,7 +498,7 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 }
 
 // The draw call's render-state overrides. An inline helper in the original: VC6 does not expand
-// SetRenderState inside it once it is itself expanded into VTable0x04c (0x4dd460 calls 0x4adfe0 for
+// SetRenderState inside it once it is itself expanded into VTable0x4c (0x4dd460 calls 0x4adfe0 for
 // these eight but inlines the restores below): its nested share (remaining budget - its size) / the
 // candidate sites left (it, SetGeometry, DrawGroup x2, the colour helper, ...) is below SetRenderState's
 // 76 IL (INLINER-BUDGET, notes/workers/srs1.md).
@@ -559,7 +559,7 @@ inline void cDisplay::FUN_inline_SetGeometry(cRenderSource* p_source, cRenderInd
 	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), info.m_unk0x04);
 }
 
-// Draws a draw call's indexed primitives with the bound stream and indices (VTable0x04c's two
+// Draws a draw call's indexed primitives with the bound stream and indices (VTable0x4c's two
 // identical draws; 0x4dd900 writes its own and keeps the result).
 inline HRESULT cDisplay::FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices)
 {
@@ -581,7 +581,7 @@ static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
 }
 
 // FUNCTION: LEGORACERS2 0x4dd460
-void cDisplay::VTable0x04c(sDrawCall* p_call)
+void cDisplay::VTable0x4c(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
@@ -609,14 +609,14 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	}
 	if (p_call->GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
-		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
-		VTable0x0c0(FUN_inline_EmissiveColour(material));
+		sUnk0x4c06d0* material = GetMaterial(p_call->m_material);
+		VTable0xc0(FUN_inline_EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
 		FUN_004e1e60(-1);
 		FUN_inline_DrawGroup(p_call, indices);
-		VTable0x0c4();
-		VTable0x0d0();
+		VTable0xc4();
+		VTable0xd0();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);
 	}
 	if (m_unk0xc7a28 != 0) {
@@ -654,7 +654,7 @@ static inline unsigned short FUN_inline_VertCount(const sDrawCall* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4dd900
-void cDisplay::FUN_004dd900(sDrawCall* p_call)
+void cDisplay::VTable0x50(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
@@ -664,10 +664,10 @@ void cDisplay::FUN_004dd900(sDrawCall* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
-int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
+int cDisplay::VTable0x54(const float* p_in, float* p_out)
 {
 	m_transforms.FUN_inline_UpdateProducts();
-	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
+	if (VTable0x64(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
 		return 1;
 	}
 	return 0;
@@ -687,7 +687,7 @@ void sDisplayTransforms::FUN_004ddad0(float* p_dst, const float* p_lhs, const fl
 }
 
 // FUNCTION: LEGORACERS2 0x4ddb30
-float cDisplay::FUN_004ddb30(float p_size, float p_depth)
+float cDisplay::VTable0x58(float p_size, float p_depth)
 {
 	if (p_depth < m_transforms.m_unk0x240) {
 		p_depth = m_transforms.m_unk0x240;
@@ -702,7 +702,7 @@ float cDisplay::FUN_004ddb30(float p_size, float p_depth)
 // Hand-written x87 code in the original (ebp frame, three interleaved dot products): transforms
 // p_in by the world * view matrix (m_transforms.m_matrices[5]) of the display object, not of this.
 // FUNCTION: LEGORACERS2 0x4ddb70
-void cDisplay::VTable0x05c(const float* p_in, float* p_out)
+void cDisplay::VTable0x5c(const float* p_in, float* p_out)
 {
 	__asm {
 		mov edx, p_in
@@ -748,12 +748,12 @@ void cDisplay::VTable0x05c(const float* p_in, float* p_out)
 
 
 // FUNCTION: LEGORACERS2 0x4ddc00
-float cDisplay::VTable0x060(const float* p_in, float* p_out)
+float cDisplay::VTable0x60(const Vector* p_pos, float* p_out)
 {
-	p_out[0] = ((m_transforms.m_matrices[6].m_m[8] * p_in[2]) + (m_transforms.m_matrices[6].m_m[0] * p_in[0])) + (m_transforms.m_matrices[6].m_m[4] * p_in[1]);
-	p_out[1] = ((m_transforms.m_matrices[6].m_m[9] * p_in[2]) + (m_transforms.m_matrices[6].m_m[1] * p_in[0])) + (m_transforms.m_matrices[6].m_m[5] * p_in[1]);
-	p_out[2] = ((m_transforms.m_matrices[6].m_m[10] * p_in[2]) + (m_transforms.m_matrices[6].m_m[2] * p_in[0])) + (m_transforms.m_matrices[6].m_m[6] * p_in[1]);
-	float w = ((m_transforms.m_matrices[6].m_m[11] * p_in[2]) + (m_transforms.m_matrices[6].m_m[3] * p_in[0])) + (m_transforms.m_matrices[6].m_m[7] * p_in[1]);
+	p_out[0] = ((m_transforms.m_matrices[6].m_m[8] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[0] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[4] * p_pos->m_y);
+	p_out[1] = ((m_transforms.m_matrices[6].m_m[9] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[1] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[5] * p_pos->m_y);
+	p_out[2] = ((m_transforms.m_matrices[6].m_m[10] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[2] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[6] * p_pos->m_y);
+	float w = ((m_transforms.m_matrices[6].m_m[11] * p_pos->m_z) + (m_transforms.m_matrices[6].m_m[3] * p_pos->m_x)) + (m_transforms.m_matrices[6].m_m[7] * p_pos->m_y);
 	p_out[0] += m_transforms.m_matrices[6].m_m[12];
 	p_out[1] += m_transforms.m_matrices[6].m_m[13];
 	p_out[2] += m_transforms.m_matrices[6].m_m[14];
@@ -768,7 +768,7 @@ float cDisplay::VTable0x060(const float* p_in, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ddce0
-float cDisplay::VTable0x064(const float* p_in, float* p_out)
+float cDisplay::VTable0x64(const float* p_in, float* p_out)
 {
 	p_out[0] = ((m_transforms.m_matrices[7].m_m[8] * p_in[2]) + (m_transforms.m_matrices[7].m_m[0] * p_in[0])) + (m_transforms.m_matrices[7].m_m[4] * p_in[1]);
 	p_out[1] = ((m_transforms.m_matrices[7].m_m[9] * p_in[2]) + (m_transforms.m_matrices[7].m_m[1] * p_in[0])) + (m_transforms.m_matrices[7].m_m[5] * p_in[1]);
@@ -846,19 +846,19 @@ void FUN_004ddeb0(float* p_lhs, const float* p_rhs)
 }
 
 // FUNCTION: LEGORACERS2 0x4ddf30
-void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
+void cDisplay::VTable0x2c(const Quaternion* p_rot, const Vector* p_pos)
 {
-	float w = p_quat[3];
+	float w = p_rot->m_w;
 	float w2 = w + w;
-	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
-	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
-	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
-	float wx = w2 * p_quat[0];
-	float wy = w2 * p_quat[1];
-	float wz = w2 * p_quat[2];
-	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
-	float xz = (p_quat[2] * p_quat[0]) + (p_quat[2] * p_quat[0]);
-	float yz = (p_quat[2] * p_quat[1]) + (p_quat[2] * p_quat[1]);
+	float xx = (p_rot->m_x * p_rot->m_x) + (p_rot->m_x * p_rot->m_x);
+	float yy = (p_rot->m_y * p_rot->m_y) + (p_rot->m_y * p_rot->m_y);
+	float zz = (p_rot->m_z * p_rot->m_z) + (p_rot->m_z * p_rot->m_z);
+	float wx = w2 * p_rot->m_x;
+	float wy = w2 * p_rot->m_y;
+	float wz = w2 * p_rot->m_z;
+	float xy = (p_rot->m_x * p_rot->m_y) + (p_rot->m_x * p_rot->m_y);
+	float xz = (p_rot->m_z * p_rot->m_x) + (p_rot->m_z * p_rot->m_x);
+	float yz = (p_rot->m_z * p_rot->m_y) + (p_rot->m_z * p_rot->m_y);
 	m_transforms.m_matrices[1].m_m[0] = 1.0f - yy - zz;
 	m_transforms.m_matrices[1].m_m[4] = xy - wz;
 	m_transforms.m_matrices[1].m_m[8] = xz + wy;
@@ -868,9 +868,9 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 	m_transforms.m_matrices[1].m_m[2] = xz - wy;
 	m_transforms.m_matrices[1].m_m[6] = yz + wx;
 	m_transforms.m_matrices[1].m_m[10] = 1.0f - xx - yy;
-	m_transforms.m_matrices[1].m_m[12] = p_pos[0];
-	m_transforms.m_matrices[1].m_m[13] = p_pos[1];
-	m_transforms.m_matrices[1].m_m[14] = p_pos[2];
+	m_transforms.m_matrices[1].m_m[12] = p_pos->m_x;
+	m_transforms.m_matrices[1].m_m[13] = p_pos->m_y;
+	m_transforms.m_matrices[1].m_m[14] = p_pos->m_z;
 	m_transforms.m_matrices[1].m_m[15] = 1.0f;
 	m_transforms.m_matrices[1].m_m[11] = 0.0f;
 	m_transforms.m_matrices[1].m_m[7] = 0.0f;
@@ -880,7 +880,7 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4de080
-void cDisplay::VTable0x030(const Matrix* p_rot, const Vector* p_pos)
+void cDisplay::VTable0x30(const Matrix* p_rot, const Vector* p_pos)
 {
 	float* world = m_transforms.m_matrices[1].m_m;
 	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
@@ -904,7 +904,7 @@ void cDisplay::VTable0x030(const Matrix* p_rot, const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4de110
-void cDisplay::VTable0x034()
+void cDisplay::VTable0x34()
 {
 	float* src = m_transforms.m_identity;
 	float* dst = m_transforms.m_matrices[1].m_m;
@@ -921,7 +921,7 @@ inline float FUN_inline_Cot(float p_angle)
 }
 
 // FUNCTION: LEGORACERS2 0x4de160
-void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
+void cDisplay::VTable0x38(const Matrix* p_rot, const Vector* p_pos)
 {
 	Matrix transposed;
 	transposed.Transpose(*p_rot);
@@ -977,7 +977,7 @@ void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4de2e0
-void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
+void cDisplay::VTable0x28(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
 {
 	float* projection = m_transforms.m_matrices[3].m_m;
 	FILL_MEMORY(projection, 0, 0x40, fill)
@@ -1018,7 +1018,7 @@ inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4de460
-void cDisplay::VTable0x084(sDrawCall* p_call)
+void cDisplay::VTable0x84(sDrawCall* p_call)
 {
 	LR2_DEAD_DEBUG_ASM();
 	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
@@ -1274,7 +1274,7 @@ sTexEntry* sTexSet::FUN_004dede0(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4dee20
-void cDisplay::VTable0x088(int p_value)
+void cDisplay::VTable0x88(int p_value)
 {
 	if (p_value == 1 && m_unk0x24570 == 1) {
 		SetRenderState((D3DRENDERSTATETYPE) 0x34, 1);
@@ -1285,17 +1285,17 @@ void cDisplay::VTable0x088(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4dee90
-void cDisplay::VTable0x08c(int)
+void cDisplay::VTable0x8c(int)
 {
 	if (m_unk0x24570 == 1) {
-		VTable0x094(0, 0, 0);
-		VTable0x094(1, 0, 0);
-		VTable0x094(2, 0, 0);
+		VTable0x94(0, 0, 0);
+		VTable0x94(1, 0, 0);
+		VTable0x94(2, 0, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4deed0
-void cDisplay::VTable0x090(unsigned int p_func)
+void cDisplay::VTable0x90(unsigned int p_func)
 {
 	if (m_unk0x24570 == 1) {
 		switch (p_func) {
@@ -1328,7 +1328,7 @@ void cDisplay::VTable0x090(unsigned int p_func)
 }
 
 // FUNCTION: LEGORACERS2 0x4deff0
-void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
+void cDisplay::VTable0x94(int p_which, unsigned int p_op, int p_ref)
 {
 	if (m_unk0x24570 == 1) {
 		// original: listing 0x4df029 reloads p_which because the switch has no default case and VC6
@@ -1376,7 +1376,7 @@ void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 }
 
 // FUNCTION: LEGORACERS2 0x4df190
-void cDisplay::VTable0x0c0(sColour4 p_colour)
+void cDisplay::VTable0xc0(sColour4 p_colour)
 {
 	m_unk0xc6274 = 1;
 	m_unk0xc6278[0] = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
@@ -1386,25 +1386,25 @@ void cDisplay::VTable0x0c0(sColour4 p_colour)
 }
 
 // FUNCTION: LEGORACERS2 0x4df220
-void cDisplay::VTable0x0c4()
+void cDisplay::VTable0xc4()
 {
 	m_unk0xc6274 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4df230
-void cDisplay::VTable0x0cc(int p_value)
+void cDisplay::VTable0xcc(int p_value)
 {
 	m_unk0xc6288 = 1;
 	m_unk0xc628c = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4df250
-void cDisplay::VTable0x0d0()
+void cDisplay::VTable0xd0()
 {
 	m_unk0xc6288 = 0;
 }
 
-// The clip copy in VTable0x0f4: sOverlaySpriteDesc's layout, but the texture handle is built
+// The clip copy in VTable0xf4: sOverlaySpriteDesc's layout, but the texture handle is built
 // by the out-of-line constructor 0x40b840 (the original calls it for this local).
 // SIZE 0x54
 struct sClipSpriteDesc {
@@ -1435,7 +1435,7 @@ struct sClipSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4df260
-void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
+void cDisplay::VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
@@ -1454,7 +1454,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 	if (blend == 7 && ((unsigned char*) &sprite->m_mat.m_color)[3] == 0xff) {
 		blend = 0;
 	}
-	VTable0x0c8(blend);
+	VTable0xc8(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
 	m_materialList.FUN_004e1e20(p_tex, 0);
 	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
@@ -1532,7 +1532,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 {
 	FUN_004df760();
-	VTable0x0c8(p_b);
+	VTable0xc8(p_b);
 	FUN_004e1e60(p_a);
 }
 
@@ -1731,7 +1731,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4dfb20
-int cDisplay::VTable0x024()
+int cDisplay::VTable0x24()
 {
 	m_device->Present(0, 0, 0, 0);
 	for (int i = 0; i < 8; i++) {
@@ -1790,7 +1790,7 @@ int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4dfd80
-void cDisplay::VTable0x0f0(cTexture* p_texture)
+void cDisplay::VTable0xf0(cTexture* p_texture)
 {
 	IDirect3DSurface8* depth;
 	m_device->GetDepthStencilSurface(&depth);
@@ -1889,7 +1889,7 @@ void cDisplay::VTable0x154()
 	verts[1].m_x = verts[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
 	verts[0].m_y = verts[1].m_y = m_unk0x78c[1];
 	verts[2].m_y = verts[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
-	VTable0x098(0);
+	VTable0x98(0);
 	if (m_unk0xc7ec8 == 0) {
 		SetRenderState(D3DRS_STENCILREF, 1);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
@@ -1902,7 +1902,7 @@ void cDisplay::VTable0x154()
 		m_device->SetVertexShader(0x1c4);
 	}
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
-	VTable0x098(1);
+	VTable0x98(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4e02d0
@@ -1917,9 +1917,9 @@ void cDisplay::VTable0x138(const void* p_vertices, int p_count)
 	FUN_004e1e60(-1);
 	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 0);
-	VTable0x09c(2);
+	VTable0x9c(2);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
-	VTable0x09c(0);
+	VTable0x9c(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
 }
 
@@ -1933,7 +1933,7 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 		m_device->SetVertexShader(0x12);
 	}
 	FUN_004e1e60(-1);
-	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(0);
+	sUnk0x4c06d0* material = GetMaterial(0);
 	material->FUN_004fb7f0(m_unk0x24528);
 	sFloat4 zero;
 	zero.m_v[0] = 0.0f;
@@ -1951,7 +1951,7 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
-	VTable0x0c8(0);
+	VTable0xc8(0);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
@@ -1984,9 +1984,9 @@ void cDisplay::VTable0x124(int p_mode)
 	}
 	switch (p_mode) {
 	case 1:
-		VTable0x098(0);
+		VTable0x98(0);
 		if (m_unk0xc7ec8 == 0) {
-			VTable0x08c(0);
+			VTable0x8c(0);
 		}
 		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
@@ -1995,7 +1995,7 @@ void cDisplay::VTable0x124(int p_mode)
 		break;
 	case 2:
 		SetRenderState(D3DRS_LIGHTING, 1);
-		VTable0x098(1);
+		VTable0x98(1);
 		break;
 	case 3: {
 		cRenderSource* source = (cRenderSource*) m_unk0xc7eec;
@@ -2033,7 +2033,7 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_LIGHTING, 1);
 		break;
 	case 5: {
-		VTable0x034();
+		VTable0x34();
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
@@ -2054,7 +2054,7 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-		VTable0x034();
+		VTable0x34();
 		FUN_004e1e60(-1);
 		break;
 	case 8:
@@ -2063,12 +2063,12 @@ void cDisplay::VTable0x124(int p_mode)
 		m_unk0xc7a24 = -1;
 		break;
 	case 9:
-		VTable0x098(0);
+		VTable0x98(0);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case 10:
 		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
-		VTable0x098(1);
+		VTable0x98(1);
 		break;
 	case 11:
 		m_unk0xc7ec8 = 1;
@@ -2146,7 +2146,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			FUN_inline_SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
-			VTable0x0c8(p_prim->m_blend);
+			VTable0xc8(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
 		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
@@ -2160,7 +2160,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
 			return;
 		}
-		VTable0x0c8(prim2->m_blend);
+		VTable0xc8(prim2->m_blend);
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
@@ -2176,7 +2176,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			FUN_inline_SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
-			VTable0x0c8(p_prim->m_blend);
+			VTable0xc8(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
 		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
@@ -2190,7 +2190,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
 			return;
 		}
-		VTable0x0c8(prim2->m_blend);
+		VTable0xc8(prim2->m_blend);
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
@@ -2207,7 +2207,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			FUN_inline_SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
-			VTable0x0c8(p_prim->m_blend);
+			VTable0xc8(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
 		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
@@ -2245,7 +2245,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
 			return;
 		}
-		VTable0x0c8(prim2->m_blend);
+		VTable0xc8(prim2->m_blend);
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
@@ -2263,7 +2263,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			FUN_inline_SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
-			VTable0x0c8(p_prim->m_blend);
+			VTable0xc8(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
 		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
@@ -2301,7 +2301,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, drawVerts, sizeof(sScreenVertex2));
 			return;
 		}
-		VTable0x0c8(prim2->m_blend);
+		VTable0xc8(prim2->m_blend);
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;

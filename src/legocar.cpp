@@ -500,7 +500,7 @@ void cLegoCar::InitialiseObject()
 			model->m_spin->m_b = 0.2f;
 		}
 		if (created == 1) {
-			if (*m_unk0x1d0 <= 8 && g_renderer->VTable0x190() == 1) {
+			if (*m_unk0x1d0 <= 8 && gpRenderer->VTable0x190() == 1) {
 				w->m_unk0x48->SetShadowable(1, 0, 1);
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
@@ -565,7 +565,7 @@ void cLegoCar::ShutDownObject()
 			g_unk0x5543f8.RemoveFromShieldAnimator(wheel->m_unk0x48);
 		}
 		if (*m_unk0x1d0 <= 8) {
-			if (g_renderer->VTable0x190() == 1) {
+			if (gpRenderer->VTable0x190() == 1) {
 				wheel->m_unk0x48->SetShadowable(0, 0, 1);
 			}
 		}
@@ -2094,7 +2094,7 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 		int numEntries = *(int*) (group + 8);
 		char* entry = *(char**) (group + 0x10);
 		for (; numEntries > 0; numEntries--, entry += 0x3c) {
-			sUnk0x4c06d0* material = g_renderer->GetMaterial(*(short*) (entry + 4));
+			sUnk0x4c06d0* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_enable == 1) {
 					g_unk0x5543f8.AddToTankTrackAnimator((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));

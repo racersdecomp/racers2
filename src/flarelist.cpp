@@ -57,7 +57,7 @@ void cEffectFlares::Render()
 {
 	if (m_count) {
 		sFlareEntry* entry = m_entries;
-		FUN_inline_EffectView()->VTable0x68();
+		gpRenderer->VTable0x68();
 
 		for (int i = 0; i != m_count; entry++) {
 			cParticle* node = entry->m_node;
@@ -67,13 +67,13 @@ void cEffectFlares::Render()
 				}
 
 				Vector screen;
-				FUN_inline_EffectView()->VTable0x60(&node->m_unk0x10, &screen);
+				gpRenderer->VTable0x60(&node->m_unk0x10, (float*) &screen);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
 				node->m_unk0x40 = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+				cRenderer* view = gpRenderer;
 				int depth = view->FUN_004bdf00(&node->m_unk0x10);
-				cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
-				view2->m_unk0x7c->VTable0x00(2, 0, node, depth);
+				cRenderer* view2 = gpRenderer;
+				view2->m_caches[0]->VTable0x00(2, 0, node, depth);
 				i++;
 			}
 		}
@@ -86,18 +86,18 @@ void cEffectFlares::LoadFlareTexture(int p_index, int p_load)
 	if (p_load) {
 		switch (p_index) {
 		case 0:
-			m_textures[0] = FUN_inline_EffectView()->LoadTexture("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
+			m_textures[0] = gpRenderer->LoadTexture("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
 			break;
 		case 1:
-			m_textures[1] = FUN_inline_EffectView()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
+			m_textures[1] = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
 			break;
 		case 2:
-			m_textures[2] = FUN_inline_EffectView()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
+			m_textures[2] = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
 			break;
 		}
 	}
 	else {
-		FUN_inline_EffectView()->UnloadTexture(m_textures[p_index], 1);
+		gpRenderer->UnloadTexture(m_textures[p_index], 1);
 	}
 }
 

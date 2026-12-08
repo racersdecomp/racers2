@@ -57,12 +57,6 @@ cWeaponThunderBall::~cWeaponThunderBall()
 // Temporaries of the set-up (built in place, copied as blocks).
 
 
-// The renderer seen as the TB (triangle-buffer) renderer.
-static inline cTBRenderer* TBRenderer()
-{
-	return (cTBRenderer*) gpRenderer;
-}
-
 // FUNCTION: LEGORACERS2 0x48e570
 void cWeaponThunderBall::InitialiseObject()
 {
@@ -76,8 +70,8 @@ void cWeaponThunderBall::InitialiseObject()
 		m_angle = Vector(0.0f, 0.0f, 0.0f);
 		m_angleSpeed = Vector(0.0f, 0.05f, 0.025f);
 
-		m_tex1 = g_renderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
-		m_tex2 = g_renderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
+		m_tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
 		*(sMaterialColourValue*) m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
@@ -88,13 +82,13 @@ void cWeaponThunderBall::InitialiseObject()
 		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_unk0x48 = 2;
-		m_material = g_renderer->LoadMaterial(&material, 0);
+		m_material = gpRenderer->LoadMaterial(&material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
 		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
-		m_mesh->FUN_inline_SetVertices(TBRenderer()->VTable0x44(0xb, m_NumVectors, 1, 1));
-		m_mesh->FUN_inline_SetIndices(TBRenderer()->VTable0x100(0, m_NumIndices));
+		m_mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, m_NumVectors, 1, 1));
+		m_mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_NumIndices));
 
 		m_mesh->m_layers.FUN_inline_Reset(1);
 		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -125,7 +119,7 @@ void cWeaponThunderBall::InitialiseObject()
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
-		TBRenderer()->VTable0x48(m_mesh);
+		gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 fireName("Fire");
@@ -170,9 +164,9 @@ void cWeaponThunderBall::ShutDownObject()
 	sm->VTable0x3c(m_fire);
 	sm->VTable0x3c(m_drop);
 	sm->VTable0x3c(m_charge);
-	g_renderer->UnloadMaterial(m_material);
-	g_renderer->UnloadTexture(m_tex2, 1);
-	g_renderer->UnloadTexture(m_tex1, 1);
+	gpRenderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadTexture(m_tex2, 1);
+	gpRenderer->UnloadTexture(m_tex1, 1);
 	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
 		delete mesh;
@@ -408,7 +402,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
-	m_params = (float*) g_renderer->GetMaterial(m_material);
+	m_params = (float*) gpRenderer->GetMaterial(m_material);
 	sMaterialColourValue c = *(sMaterialColourValue*) m_color0;
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[0] = c;
@@ -513,11 +507,11 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 void cWeaponThunderBall::Render()
 {
 	if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_pos, m_radius)) {
-		int n = ((cRendererView*) gpRenderer)->FUN_004bdf00(&m_pos) - 10;
+		int n = gpRenderer->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;
 		}
-		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(5, 0, this, n);
+		gpRenderer->m_caches[0]->VTable0x00(5, 0, this, n);
 	}
 }
 
@@ -532,6 +526,6 @@ void cWeaponThunderBall::RenderDirectly(int p_a)
 	} else {
 		pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
-	TBRenderer()->VTable0x30(&rot, &pos);
-	TBRenderer()->VTable0x4c(m_mesh);
+	gpRenderer->VTable0x30(&rot, &pos);
+	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 }

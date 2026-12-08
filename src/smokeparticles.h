@@ -20,7 +20,6 @@ union sSmokeColor {
 
 // g_unk0x55449c is the effects manager (cEffectsManager, effectsmanager.h); its m_unk0x5c (cEffectWind)
 // is the camera-like object whose 0x47b400 returns a random offset vector scaled by the argument.
-// The renderer gpRenderer is used as cUnk0x549dfcEffectView (effectsmanager.h).
 
 // SIZE 0x40c
 // VTABLE: LEGORACERS2 0x532d28
