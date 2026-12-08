@@ -67,11 +67,11 @@ inline void FUN_inline_RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int
 	}
 }
 
-// FUN_inline_FloatToInt: maths.h.
+// FloatToInt: maths.h.
 
 inline char FUN_inline_ToCell(float p_v, float p_inv)
 {
-	return (char) FUN_inline_FloatToInt(p_v * p_inv);
+	return (char) FloatToInt(p_v * p_inv);
 }
 
 inline void FUN_inline_Negate(Vector* p_v)

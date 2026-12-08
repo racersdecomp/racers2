@@ -412,7 +412,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				else {
 					speed = 0.0f;
 				}
-				g_unk0x570b18[i].m_acc += FUN_inline_FloatToInt(speed * 65536.0f);
+				g_unk0x570b18[i].m_acc += FloatToInt(speed * 65536.0f);
 			}
 			g_unk0x570c30 = 0;
 		}

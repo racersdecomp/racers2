@@ -24,15 +24,6 @@ sTerrainEdgeFlags g_unk0x67a688;
 // GLOBAL: LEGORACERS2 0x67a68c
 sTerrainEdgeFlags g_unk0x67a68c;
 
-// Converts with the FPU's current rounding mode (hand-written fistp).
-inline int FUN_inline_TerrainFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // Absolute value through the float's bits (the original's and-mask on a copy, not fabs).
 inline float FUN_inline_TerrainAbs(float p_x)
 {
@@ -482,10 +473,10 @@ int cTerrain2::GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xM
 	float rz = p_radius * m_unk0x14c;
 	int outside;
 
-	*p_xMin = FUN_inline_TerrainFloatToInt((cx - rx) - 0.5f);
-	*p_xMax = FUN_inline_TerrainFloatToInt((rx + cx) + 0.5f);
-	*p_zMin = FUN_inline_TerrainFloatToInt((cz - rz) - 0.5f);
-	*p_zMax = FUN_inline_TerrainFloatToInt((rz + cz) + 0.5f);
+	*p_xMin = FloatToInt((cx - rx) - 0.5f);
+	*p_xMax = FloatToInt((rx + cx) + 0.5f);
+	*p_zMin = FloatToInt((cz - rz) - 0.5f);
+	*p_zMax = FloatToInt((rz + cz) + 0.5f);
 
 	if (*p_xMax > 0 && *p_zMax > 0) {
 		outside = 0;

@@ -14,16 +14,6 @@
 #include <windows.h>
 
 
-// Rounds with the FPU's current rounding mode (hand-written fistp, which is why the callers have
-// an ebp frame).
-inline int FUN_inline_DisplayFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // Hand-written fill (same macro as in display.cpp): constant size, value replicated into bytes.
 #define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              \
 	{                                                                                              \
@@ -313,10 +303,10 @@ int cDisplay::VTable0x020(int p_flags)
 		}
 		if (flags) {
 			VTable0x0b8(m_unk0x24520);
-			int b = FUN_inline_DisplayFloatToInt(m_clearColour[2] * 255.0f);
-			int g = FUN_inline_DisplayFloatToInt(m_clearColour[1] * 255.0f);
-			int r = FUN_inline_DisplayFloatToInt(m_clearColour[0] * 255.0f);
-			int a = FUN_inline_DisplayFloatToInt(m_clearColour[3] * 255.0f);
+			int b = FloatToInt(m_clearColour[2] * 255.0f);
+			int g = FloatToInt(m_clearColour[1] * 255.0f);
+			int r = FloatToInt(m_clearColour[0] * 255.0f);
+			int a = FloatToInt(m_clearColour[3] * 255.0f);
 			g_unk0x67bd58 = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
 			if (g_unk0x67bd58 != 0) {
 				return 0;
@@ -582,11 +572,11 @@ static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
 {
 	sMaterialColourValue emissive = p_material->m_emissive;
 	sColour4 colour;
-	colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
-	colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
-	colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
+	colour.m_r = FloatToInt(emissive.m_r * 255.0f);
+	colour.m_g = FloatToInt(emissive.m_g * 255.0f);
+	colour.m_b = FloatToInt(emissive.m_b * 255.0f);
 	float alpha = p_material->m_unk0x44;
-	colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
+	colour.m_a = FloatToInt((1.0f - alpha) * 255.0f);
 	return colour;
 }
 
@@ -1185,9 +1175,9 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				// The colour is built in the parameter's stack slot; its top byte keeps whatever
 				// was there (the high byte of p_call).
 				unsigned char* colour = (unsigned char*) &p_call;
-				colour[2] = FUN_inline_DisplayFloatToInt(n.m_x * 127.0f + 128.0f);
-				colour[1] = FUN_inline_DisplayFloatToInt(n.m_z * 127.0f + 128.0f);
-				colour[0] = FUN_inline_DisplayFloatToInt(n.m_y * 127.0f + 128.0f);
+				colour[2] = FloatToInt(n.m_x * 127.0f + 128.0f);
+				colour[1] = FloatToInt(n.m_z * 127.0f + 128.0f);
+				colour[0] = FloatToInt(n.m_y * 127.0f + 128.0f);
 				source->VTable0x88((DWORD*) &p_call);
 				source->VTable0x50();
 			}
@@ -1844,10 +1834,10 @@ void cDisplay::FUN_004dfec0(float* p_colour)
 {
 	memcpy(m_unk0x24578, p_colour, 0x10);
 	unsigned char* bgra = (unsigned char*) &m_unk0x24598;
-	bgra[2] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[0] * 255.0f);
-	bgra[1] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[1] * 255.0f);
-	bgra[0] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[2] * 255.0f);
-	bgra[3] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[3] * 255.0f);
+	bgra[2] = (unsigned char) FloatToInt(p_colour[0] * 255.0f);
+	bgra[1] = (unsigned char) FloatToInt(p_colour[1] * 255.0f);
+	bgra[0] = (unsigned char) FloatToInt(p_colour[2] * 255.0f);
+	bgra[3] = (unsigned char) FloatToInt(p_colour[3] * 255.0f);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_unk0x24598);
 }
 

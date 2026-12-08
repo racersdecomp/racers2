@@ -1478,19 +1478,19 @@ void cCarBuilderManager::SetUpCameras()
 	float width = (float) gpDisplayChars->m_width;
 	cHudCamera* camera = (cHudCamera*) m_ptrs2[0];
 	float height = (float) gpDisplayChars->m_height;
-	int y1 = FUN_inline_FloatToInt(g_unk0x5327bc * height);
-	int x1 = FUN_inline_FloatToInt(g_unk0x5327b8 * width);
-	int y0 = FUN_inline_FloatToInt(g_unk0x5327b4 * height);
-	int x0 = FUN_inline_FloatToInt(g_unk0x5327b0 * width);
+	int y1 = FloatToInt(g_unk0x5327bc * height);
+	int x1 = FloatToInt(g_unk0x5327b8 * width);
+	int y0 = FloatToInt(g_unk0x5327b4 * height);
+	int x0 = FloatToInt(g_unk0x5327b0 * width);
 	camera->SetDimensions(sHudRect(x0, y0, x1, y1));
 	{ float fov = g_unk0x53291c; camera->m_unk0x1a4 = fov; }
 	camera->SetCameraActive();
 
 	camera = (cHudCamera*) m_ptrs2[1];
-	y1 = FUN_inline_FloatToInt(g_unk0x5327cc * height);
-	x1 = FUN_inline_FloatToInt(g_unk0x5327c8 * width);
-	y0 = FUN_inline_FloatToInt(g_unk0x5327c4 * height);
-	x0 = FUN_inline_FloatToInt(g_unk0x5327c0 * width);
+	y1 = FloatToInt(g_unk0x5327cc * height);
+	x1 = FloatToInt(g_unk0x5327c8 * width);
+	y0 = FloatToInt(g_unk0x5327c4 * height);
+	x0 = FloatToInt(g_unk0x5327c0 * width);
 	camera->SetDimensions(sHudRect(x0, y0, x1, y1));
 	{ float fov = g_unk0x532920; camera->m_unk0x1a4 = fov; }
 	camera->SetCameraActive();

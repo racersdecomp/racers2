@@ -4,7 +4,7 @@
 
 #include "maths.h"
 #include "objflags.h"
-#include "flare.h" // FUN_inline_FloatToInt
+#include "flare.h" // FloatToInt
 
 // Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (NoName),
 // 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.
@@ -45,7 +45,7 @@ void cWeaponOilslick::InitialiseObject()
 
 	cLegoWeapon::InitialiseObject();
 	sOilColour col;
-	col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(255.0f);
+	col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(255.0f);
 	sOilQuad& q = m_quad;
 	q.m_unk0x0c = m_unk0x194;
 	q.m_v[1].m_uv[0].m_x = 1.0f;
@@ -127,7 +127,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			if (p_dt > k_unk0x533910 - k_unk0x533914) {
 				sOilColour col;
 				p_dt = (1.0f - (1.0f / k_unk0x533910) * (p_dt - k_unk0x533914)) * 255.0f;
-				col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(p_dt);
+				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(p_dt);
 				FUN_inline_SetQuadColour(&m_quad, col);
 				if (m_timer >= k_unk0x533910) {
 					DeactivateWeapon();

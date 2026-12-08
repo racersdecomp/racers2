@@ -3489,15 +3489,6 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 	m_unk0x204 = 0;
 }
 
-// Converts with the FPU's current rounding mode (hand-written fistp, as in flare.h).
-inline int FrontEndFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // FUNCTION: LEGORACERS2 0x422710
 void cMenuManager::SaveMenuData()
 {
@@ -3515,9 +3506,9 @@ void cMenuManager::SaveMenuData()
 		gpGameData->m_unk0xa4 = GetOnOffValue(0);
 		break;
 	case 10: {
-		int a = FrontEndFloatToInt(GetSliderValue(0) * 9.0f) + 1;
-		int b = FrontEndFloatToInt(GetSliderValue(1) * 9.0f) + 1;
-		int c = FrontEndFloatToInt(GetSliderValue(2) * 4.0f) + 1;
+		int a = FloatToInt(GetSliderValue(0) * 9.0f) + 1;
+		int b = FloatToInt(GetSliderValue(1) * 9.0f) + 1;
+		int c = FloatToInt(GetSliderValue(2) * 4.0f) + 1;
 		int changed = 0;
 		if (a != gpGameData->m_unk0x20c || b != gpGameData->m_unk0x210 || c != gpGameData->m_unk0x214) {
 			gpGameData->m_unk0x20c = a;
@@ -3528,7 +3519,7 @@ void cMenuManager::SaveMenuData()
 		}
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {
-			int index = FrontEndFloatToInt(GetSliderValue(3) * (count - 1));
+			int index = FloatToInt(GetSliderValue(3) * (count - 1));
 			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
 			sDisplayMode cur;
 			cur.m_width = gpDisplayChars->m_width;

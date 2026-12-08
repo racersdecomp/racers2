@@ -389,7 +389,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
 			for (int row = 0; row < m_grid; row++) {
 				float height = m_heights[row];
-				int phase = FUN_inline_FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
+				int phase = FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
 					float wave = SineLookup(index) * p_amplitude;

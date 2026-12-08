@@ -516,7 +516,7 @@ void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_
 	Vector pos = *p_pos;
 	sWheelFxColourIn base(p_colour[2], p_colour[1], p_colour[0], p_colour[3]);
 	float scaled = fade * 255.0f;
-	unsigned int alpha = FUN_inline_FloatToInt(scaled);
+	unsigned int alpha = FloatToInt(scaled);
 	if (alpha & 0x80000000) {
 		alpha = 0;
 	}
@@ -568,7 +568,7 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 
 	cRandom* rand = GetRandomWrapper();
 	float scaled = rand->m_float1.FUN_inline_Next01() * 255.0f;
-	unsigned int alpha = FUN_inline_FloatToInt(scaled);
+	unsigned int alpha = FloatToInt(scaled);
 	if (alpha & 0x80000000) {
 		alpha = 0;
 	}

@@ -833,7 +833,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
 		float v = sinf(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
-		((unsigned char*) &color)[3] = (unsigned char) FUN_inline_FloatToInt(v);
+		((unsigned char*) &color)[3] = (unsigned char) FloatToInt(v);
 	}
 
 	quad.m_unk0x44 = 7;

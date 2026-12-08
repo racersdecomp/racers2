@@ -41,15 +41,6 @@ float g_unk0x576f20 = (g_pi * 2.0f) * 0.0625f;
 // GLOBAL: LEGORACERS2 0x576a48
 float g_unk0x576a48 = g_pi * 0.0625f;
 
-// Rounds with the FPU's rounding mode (hand-written fistp in the original).
-static inline int FUN_inline_Round(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // FUNCTION: LEGORACERS2 0x48e4f0
 cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
@@ -325,7 +316,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			DeactivateWeapon();
 		}
 		m_fade = 1.0f - m_radius * 0.02f;
-		RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
+		RadiusCollisionCheck(m_state, FloatToInt(m_fade * 255.0f));
 		return r;
 	case 2: {
 		Vector vel;
@@ -356,7 +347,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
 			body->UpdateVelAndw();
-			hit = RadiusCollisionCheck(m_state, FUN_inline_Round(m_fade * 255.0f));
+			hit = RadiusCollisionCheck(m_state, FloatToInt(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge;
 		if (m_time < 2.0f) {

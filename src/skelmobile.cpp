@@ -58,16 +58,6 @@ static const float k_unk0x52f440 = 3.0f;
 
 static const float k_unk0x52f2f0 = 0.0f;
 
-// Converts with the FPU's current rounding mode (hand-written fistp, which is why the caller has
-// an ebp frame).
-static inline int FloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 static inline Vector Add(Vector p_a, const Vector& p_b)
 {
 	p_a.m_x = p_a.m_x + p_b.m_x;

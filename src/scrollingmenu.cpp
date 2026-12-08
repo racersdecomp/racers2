@@ -541,10 +541,10 @@ void cScrollingMenu::SetUpCamera()
 	sDisplayOptions* options = gpDisplayChars;
 	float width = (float) options->m_width;
 	float height = (float) options->m_height;
-	int y0 = FUN_inline_FloatToInt(g_unk0x570c58.m_y * height);
-	int x1 = FUN_inline_FloatToInt(g_unk0x570c58.m_x * width);
-	int y1 = FUN_inline_FloatToInt(g_unk0x570c88.m_y * height);
-	int x0 = FUN_inline_FloatToInt(g_unk0x570c88.m_x * width);
+	int y0 = FloatToInt(g_unk0x570c58.m_y * height);
+	int x1 = FloatToInt(g_unk0x570c58.m_x * width);
+	int y1 = FloatToInt(g_unk0x570c88.m_y * height);
+	int x0 = FloatToInt(g_unk0x570c88.m_x * width);
 
 	m_camera->SetDimensions(sViewport(x0, y1, x1, y0));
 
@@ -1924,7 +1924,7 @@ void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_fl
 	float width = m_text->m_width;
 	m_width = width;
 	if (width > 0.0001f) {
-		count = FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8);
+		count = FloatToInt(1.0f / width + c_unk0x5326f8);
 	}
 
 	for (int i = 0; i < count; i++) {

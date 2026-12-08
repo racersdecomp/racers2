@@ -819,7 +819,7 @@ int cDisplay::Init()
 		ResetStates();
 
 		sColour4 black;
-		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FUN_inline_FloatToInt(0.0f);
+		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FloatToInt(0.0f);
 		VTable0x01c(black);
 		m_materialList.FUN_004e1960();
 		ResetStates();

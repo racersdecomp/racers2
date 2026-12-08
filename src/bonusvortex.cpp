@@ -168,7 +168,7 @@ void cBonusVortex::InitialiseObject()
 	}
 
 	sOilColour clear;
-	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	unsigned char zero = (unsigned char) FloatToInt(0.0f);
 	clear.m_r = clear.m_g = clear.m_b = clear.m_a = zero;
 
 	for (ring = 0; ring < 5; ring++) {

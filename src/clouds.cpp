@@ -22,7 +22,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 
 	m_total = 0;
 	for (int i = 0; i < 3; i++) {
-		int n = FUN_inline_FloatToInt((float) m_desc.m_counts[i] * scale);
+		int n = FloatToInt((float) m_desc.m_counts[i] * scale);
 		m_desc.m_counts[i] = n;
 		m_total += n;
 	}
@@ -180,7 +180,7 @@ void cClouds::Render()
 
 			alpha = alpha * cloud->m_alpha;
 			if (alpha > 0.0f) {
-				int a = FUN_inline_FloatToInt(alpha);
+				int a = FloatToInt(alpha);
 				unsigned int color = (a << 8 | a) << 8 | a;
 				sCloudVertex* verts = cloud->m_mesh.m_verts;
 				verts[0].m_color = color;

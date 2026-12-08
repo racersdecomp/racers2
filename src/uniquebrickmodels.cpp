@@ -342,7 +342,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	int remainder[2];
 	for (int axis = 0; axis < 2; axis++) {
 		float comp = axis == 0 ? size.m_x : size.m_z;
-		if ((float) FUN_inline_FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
+		if ((float) FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
 			remainder[axis] = 0;
 		}
 	}
@@ -365,9 +365,9 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 			float cellX = pos.m_x * invGrid;
 			float cellY = pos.m_y * invHeight;
 			float cellZ = pos.m_z * invGrid;
-			int indexX = FUN_inline_FloatToInt(cellX);
-			int indexY = FUN_inline_FloatToInt(cellY);
-			int indexZ = FUN_inline_FloatToInt(cellZ);
+			int indexX = FloatToInt(cellX);
+			int indexY = FloatToInt(cellY);
+			int indexZ = FloatToInt(cellZ);
 			float fracX = cellX - (float) indexX;
 			float fracY = cellY - (float) indexY;
 			float fracZ = cellZ - (float) indexZ;
@@ -392,18 +392,18 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	}
 	if (!found) {
 		float sx = size.m_x * invGrid;
-		if (FUN_inline_FloatToInt(sx) & 1) {
+		if (FloatToInt(sx) & 1) {
 			shift.m_x = -(m_unk0x58 * 0.5f);
 		}
 		float sz = size.m_z * invGrid;
-		if (FUN_inline_FloatToInt(sz) & 1) {
+		if (FloatToInt(sz) & 1) {
 			shift.m_z = -(m_unk0x58 * 0.5f);
 		}
 	}
 
 	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_unk0x84, p_rot, &base, 0)) {
 		float height = (base.m_y - min.m_y) * invHeight;
-		float rounded = (float) FUN_inline_FloatToInt(height + 0.49f);
+		float rounded = (float) FloatToInt(height + 0.49f);
 		shift.m_y = -((rounded - height) * m_unk0x5c);
 	}
 
@@ -441,8 +441,8 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	}
 	FUN_inline_Variants(p_brick)[p_rot].m_max = pos;
 
-	int cellsX = FUN_inline_FloatToInt((pos.m_x - lo.m_x) * invGrid);
-	int cellsZ = FUN_inline_FloatToInt((pos.m_z - lo.m_z) * invGrid);
+	int cellsX = FloatToInt((pos.m_x - lo.m_x) * invGrid);
+	int cellsZ = FloatToInt((pos.m_z - lo.m_z) * invGrid);
 	FUN_inline_Variants(p_brick)[p_rot].m_offset = lo;
 	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x =
 		(float) (cellsX >> 1) * m_unk0x58 + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x;
@@ -598,7 +598,7 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 			p_out[0] = m_unk0x58 * 0.5f + centre.m_x;
 		}
 		else {
-			if (fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX)) >= 0.05f) {
+			if (fabs(cellsX - (float) FloatToInt(cellsX)) >= 0.05f) {
 				return 0;
 			}
 			p_out[0] = min.m_x;
@@ -612,7 +612,7 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 			p_out[2] = m_unk0x58 * 0.5f + centre.m_z;
 			return 1;
 		}
-		if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) >= 0.05f) {
+		if (fabs(cellsZ - (float) FloatToInt(cellsZ)) >= 0.05f) {
 			return 0;
 		}
 		p_out[2] = min.m_z;

@@ -109,11 +109,11 @@ sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)
 int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback)
 {
 	if (FUN_004f8ab0(&p_x, &p_y, &p_dx, &p_dy, (float) p_w, (float) p_h)) {
-		float cellX = (float) FUN_inline_FloatToInt(p_x - 0.5f) + 0.5f;
-		float cellY = (float) FUN_inline_FloatToInt(p_y - 0.5f) + 0.5f;
+		float cellX = (float) FloatToInt(p_x - 0.5f) + 0.5f;
+		float cellY = (float) FloatToInt(p_y - 0.5f) + 0.5f;
 		while (1) {
-			int x = FUN_inline_FloatToInt(cellX - 0.5f);
-			int y = FUN_inline_FloatToInt(cellY - 0.5f);
+			int x = FloatToInt(cellX - 0.5f);
+			int y = FloatToInt(cellY - 0.5f);
 			if (!p_callback(x, y)) {
 				break;
 			}

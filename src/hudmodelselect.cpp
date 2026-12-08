@@ -306,8 +306,8 @@ void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 				corner += *p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sHudRect(FUN_inline_FloatToInt(corner.m_x * screenWidth), FUN_inline_FloatToInt(corner.m_y * screenHeight),
-					FUN_inline_FloatToInt(screenWidth * p_size->m_x), FUN_inline_FloatToInt(screenHeight * p_size->m_y)));
+				m_camera->SetDimensions(sHudRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
+					FloatToInt(screenWidth * p_size->m_x), FloatToInt(screenHeight * p_size->m_y)));
 			}
 			float fov = g_unk0x53063c;
 			m_camera->m_unk0x1a4 = fov;

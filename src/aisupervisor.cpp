@@ -278,7 +278,7 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xe4.m_unk0x04 = 0;
 	m_unk0xe4.m_unk0x00 = 1.0f;
 	m_unk0xe4.m_unk0x08 = 0;
-	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	unsigned char zero = (unsigned char) FloatToInt(0.0f);
 	m_unk0xe4.m_unk0x0c = zero;
 	m_unk0xe4.m_unk0x0d = zero;
 	m_unk0xe4.m_unk0x0e = zero;
