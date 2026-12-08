@@ -41,6 +41,7 @@ struct sTgaRgba;
 
 // SIZE 0x14
 struct cTGABitmap {
+	void ReleaseBitmap(); // PS2 name (no PC body; return type not attested)
 	cTGABitmap()
 	{
 		m_palette = 0;

@@ -31,6 +31,7 @@ struct sEdgeControlData {
 
 class cSecondaryControls {
 public:
+	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	// Inline in the original (expanded in cSecondaryManager::InitialiseObject 0x4270a0): clears the mask and the four records,
 	// then the raw mouse input. The records are cleared here in a pointer loop and not through a record constructor:
 	// one more declaration in this header flips a symbol tie in 0x446790 (G10; same code in 0x4270a0).

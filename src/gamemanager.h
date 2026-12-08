@@ -124,6 +124,9 @@ public:
 // up to five ids.
 // SIZE 0x20
 struct cTrackLockData {
+	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
+	void LockAll(); // PS2 name (no PC body; return type not attested)
+	void UnlockAll(); // PS2 name (no PC body; return type not attested)
 	cTrackLockData() { FUN_0040b000(); }
 	void FUN_0040b000(); // reset
 	void UnlockAllBonuses();

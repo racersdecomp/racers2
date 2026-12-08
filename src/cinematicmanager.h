@@ -85,6 +85,8 @@ extern sCineEntry g_unk0x56fa28;
 
 // One of the four cinematic slots, 0x100 bytes (methods: w/g15 cineslot.cpp).
 struct cCinematicOperator {
+	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
+	void InitShotObjectObject(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
 	~cCinematicOperator(); // 0x479030
 
@@ -154,6 +156,7 @@ struct cCinematicOperator {
 
 // State of the manager (0xc20 bytes).
 struct cCinematicDirectorImp {
+	void SelectShot(int p_shot); // PS2 name (no PC body; return type not attested)
 	void FUN_0045bb90();
 	void SortShotList();
 	void SelectObjectBoundShot(int p_slot);
