@@ -16,7 +16,6 @@
 #include "gameflow.h"
 inline int cUnk0x554470::IsYesNoSubMenuActive() { return ((cSecondaryManager*) this)->IsYesNoSubMenuActive(); }
 inline int cUnk0x554470::GetLastYesNoSubMenuResult() { return ((cSecondaryManager*) this)->GetLastYesNoSubMenuResult(); }
-inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"

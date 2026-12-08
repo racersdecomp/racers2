@@ -24,7 +24,6 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 #include <stdio.h>
 #include <string.h>
 
-inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
 
