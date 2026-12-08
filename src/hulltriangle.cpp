@@ -87,7 +87,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.FUN_inline_Cross(edge, m_normal);
-		float side = c.Dot(rel);
+		float side = rel.Dot(c);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
 			float inv = 1.0f / lenSq;
@@ -105,10 +105,10 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				float r2 = rel.GetLengthSquared();
+				float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
 				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
-			float r2 = rel.GetLengthSquared();
+			float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -373,8 +373,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
-	float lenSq = rec->m_unk0x0c.GetLengthSquared();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
+	float lenSq = FUN_inline_DotCut(rec->m_unk0x0c, rec->m_unk0x0c); // match-only DOT-CUT
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
