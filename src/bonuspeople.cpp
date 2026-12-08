@@ -411,7 +411,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	person->SetForwardDirFromQuat(rot);
 	person->m_unk0x2e8 = 0;
 	cMobilePhysics* body = (cMobilePhysics*) ((char*) person + 0x58);
-	FUN_004b9830((cCollisionObject*) body->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) body->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x499100

@@ -165,8 +165,8 @@ void cWeaponSlizer::ShutDownObject()
 void cWeaponSlizer::ActivateWeapon(int p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	FUN_004b9830((cCollisionObject*) m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	InitTrailParticles();
 	InitTrailPolys();
 }
@@ -298,9 +298,8 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
-		// match-only INLINE-PAD x3 (ibud6: sva24's sObjectFlags member sites replaced 9 of the 12)
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 		Vector* at = &m_pos;
+		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (pad2: GetCollisionObject() x2 are 2 of the 3 real sites)
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
 		colour.m_r = 0x40;
@@ -316,8 +315,8 @@ void cWeaponSlizer::DeactivateWeapon()
 	if ((sensorFlags.FUN_inline_Bits() & 2) != 2) {
 		sensorFlags.FUN_inline_Or(2);
 	}
-	FUN_004b9830((cCollisionObject*) m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	cWeapon::DeactivateWeapon();
 	FreeTrailParticles();
 	m_unk0x2cac->VTable0x38();
@@ -728,10 +727,10 @@ void cWeaponSensor::InitialiseObject()
 	m_flags.FUN_inline_SetFlag(2);
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(4);
-	FUN_004b9830((cCollisionObject*) m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
-	((cCollisionObject*) m_unk0x08)->SetupAsRay(&zero, &up, g_unk0x533bd0);
+	((cCollisionObject*) GetCollisionObject())->SetupAsRay(&zero, &up, g_unk0x533bd0);
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe03fff) | 0x2000);
 }
 
