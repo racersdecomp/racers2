@@ -252,7 +252,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 
 	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x8
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (ibud6: 2 of these 8 made surplus by real sites landed since)
 		goto fail;
 	}
 	rec = FUN_inline_AddTri(p_hits, p_tri);
