@@ -131,12 +131,19 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
+// match-only INLINE-PAD: stands in for a missing real inline (fpu4: the original calls Vector::operator-= and
+// Vector::Dot out of line at the first DistanceSquared, so it has more candidate sites between that statement and the
+// gate-plane GateSubs; 8 sites flip it, pads after the hit block instead break the later GateSub expansions)
+static inline void FUN_inline_PadGate() {}
+
 // FUNCTION: LEGORACERS2 0x4bbb70
 int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GetPos(*racer->cObject::m_unk0x54)->FUN_inline_DistanceSquared(m_gate.m_centre);
 	*p_distSq = distSq;
+	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); // match-only INLINE-PAD x8
+	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate();
 
 	if (distSq > m_radius * m_radius) {
 		return 0;
