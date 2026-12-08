@@ -231,7 +231,7 @@ class cNPCTextManager;
 class cGmObj0x9c;
 class cMenuManager;
 class cGmObj0xb4;
-class cGmObj0xb8;
+class cNetworkControl; // gamenet.h
 class cGmObj0xbc;
 class cGmObj0xc8;
 class cGmObj0xcc;
@@ -354,7 +354,7 @@ public:
 	cWeaponsManager* m_unk0xac;   // 0xac
 	cMenuManager* m_unk0xb0;        // 0xb0 "Menu Manager" (frontend.h)
 	cGmObj0xb4* m_unk0xb4;       // 0xb4
-	cGmObj0xb8* m_unk0xb8;       // 0xb8
+	cNetworkControl* m_unk0xb8;  // 0xb8 PS2 pNetControl
 	cGmObj0xbc* m_unk0xbc;       // 0xbc
 	cObject* m_unk0xc0;          // 0xc0
 	cObject* m_unk0xc4;          // 0xc4
