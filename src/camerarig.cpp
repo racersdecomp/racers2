@@ -12,7 +12,7 @@
 // The player is the AI object (cLegoNormalRacer, unk447190.h).
 inline void sCamOwner::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
 inline void cCamPlayer::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
-inline void sCamSub::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
+
 #include "random.h"
 #include "sharedchars.h"
 

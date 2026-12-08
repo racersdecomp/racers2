@@ -115,12 +115,12 @@ void cLoadingScreensManager::Update(int Begin)
 		m_time = DeltaTime + m_time;
 		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
-		if (((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x0c() == 1) {
+		if (gpRenderer->VTable0x0c() == 1) {
 			g_unk0x554470->m_unk0x110->Use();
 			g_overlayManager.RenderOverlay(0);
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x10();
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x24();
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x20(7);
+			gpRenderer->VTable0x10();
+			gpRenderer->VTable0x24();
+			gpRenderer->VTable0x20(7);
 		}
 	}
 }

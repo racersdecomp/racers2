@@ -97,7 +97,7 @@ sIceShardHead::sIceShardHead(int p_a)
 void cWeaponIcespikes::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+		m_unk0x194 = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
 		int i255 = FloatToInt(255.0f);
@@ -175,7 +175,7 @@ void cWeaponIcespikes::InitialiseObject()
 void cWeaponIcespikes::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
@@ -356,8 +356,8 @@ void cWeaponIcespikes::Render()
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				cRenderer* renderer = g_renderer;
-				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
+				cRenderer* renderer = gpRenderer;
+				renderer->m_caches[0]->VTable0x00(3, 0, shard, 100);
 				shard++;
 			}
 		} else {

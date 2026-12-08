@@ -2,7 +2,7 @@
 #define ICECRYSTAL_H
 
 #include "weapon.h"
-#include "model.h" // g_renderer
+#include "model.h" // gpRenderer
 #include "eventnames.h"
 
 // Unit 0x485a10 - 0x486a90: the ice crystal weapon (texture "game data\arctic\textures\icecrystal.tga",

@@ -13,7 +13,7 @@ extern float g_unk0x579114;
 
 // Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
 // neutral). Each has a six-slot vtable: init, update, queue for drawing, draw(int), shut down
-// (slot 4 is the shared 0x4718c0, a tail jump to slot 5), and the real shut down. Their
+// (slot 4 is 0x4718c0 = cExplosionHotFragments::Shutdown, a tail jump to slot 5, shared by folding), and the real shut down. Their
 // constructors and factory registrations are in the next unit (0x473150 onwards).
 
 // A particle's texture block (the five dwords at node + 0x20): texture handle and two corners.
@@ -37,20 +37,7 @@ struct sFxVec3 {
 };
 
 
-// PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers. Its empty inline
-// ctor is a nested inline site of the cFxClient ctor.
-class cEffectRenderer {
-public:
-	cEffectRenderer() {}
-	virtual void Initialise() = 0;
-	virtual int Update() = 0;
-	virtual void Render() = 0;
-	virtual void RenderDirectly(int p_a) = 0;
-	virtual void Shutdown() = 0;
-	virtual void Reinitialise() = 0;
-};
-
-// Common base of the clients in this unit (PS2 cExplosionRenderer). 0x4718c0 is slot 4 of every vtable here.
+// Common base of the clients in this unit (PS2 cExplosionRenderer).
 // VTABLE: LEGORACERS2 0x532db0
 class cFxClient : public cEffectRenderer {
 public:
@@ -59,9 +46,9 @@ public:
 	virtual void Initialise() = 0;        // init
 	virtual int Update() = 0;         // update
 	virtual void Render() = 0;        // queue for drawing
-	virtual void RenderDirectly(int p_a) = 0; // draw
-	virtual void Shutdown() { Reinitialise(); } // 0x4718c0
-	virtual void Reinitialise() = 0;        // shut down
+	// Shutdown stays pure here (slot 4 of 0x532db0 is _purecall); the derived classes define it.
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	virtual void Reinitialise() {}          // PS2 cExplosionRenderer::Reinitialise (empty)
 
 	int m_unk0x04; // 0x04
 };
@@ -75,7 +62,8 @@ public:
 	int Update();                     // 0x4711b0
 	void Render();                    // 0x471280
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {}
+	void RenderDirectly(void* p_a) {}
+	void Shutdown() { Reinitialise(); }     // identical to cExplosionHotFragments::Shutdown: folded at 0x4718c0
 	void Reinitialise();                    // 0x471190
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
@@ -101,7 +89,8 @@ public:
 	void Initialise();                    // 0x471450
 	int Update();                     // 0x4714d0
 	void Render();                    // 0x4715d0
-	void RenderDirectly(int p_a);             // 0x4716e0
+	void RenderDirectly(void* p_a);             // 0x4716e0
+	void Shutdown();                        // 0x4718c0
 	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
@@ -158,7 +147,7 @@ public:
 	int Update();                     // 0x471bc0
 	void Render();                    // 0x471c30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {}
+	void RenderDirectly(void* p_a) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Shutdown() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -214,7 +203,7 @@ public:
 	cBoulderObject(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
-	void RenderDirectly(int p_a);  // VTable0x34: 0x472e20: release the model instance
+	void RenderDirectly(void* p_a);  // VTable0x34: 0x472e20: release the model instance
 	// A contact with something that refuses (body slot 0x3c). In the class body: the original
 	// emits it in the inline flush after the constructor, before ??_G (b274).
 	// FUNCTION: LEGORACERS2 0x473ae0
@@ -250,7 +239,7 @@ public:
 	void Initialise();                    // 0x472110
 	int Update();                     // 0x4721b0
 	void Render();                    // 0x472490
-	void RenderDirectly(int p_a);             // 0x4724d0
+	void RenderDirectly(void* p_a);             // 0x4724d0
 	void Shutdown();                    // 0x4725a0
 	void Reinitialise();                    // 0x472120
 
@@ -288,7 +277,7 @@ public:
 	int Update();                     // 0x472f80
 	void Render();                    // 0x472ff0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {}
+	void RenderDirectly(void* p_a) {}
 	void Shutdown();                    // 0x4730d0
 	void Reinitialise();                    // 0x472f70
 

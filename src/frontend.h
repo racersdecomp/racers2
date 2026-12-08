@@ -22,7 +22,7 @@
 // cMenuItem widgets of menuitems.h and others). The class name is a guess.
 //
 // The Game Manager members it reads: g_unk0x554470 cSecondaryManager (gameflow.h), g_unk0x554484 cStoryManager,
-// g_unk0x554488 sUnk0x554488 (mousecursor.h), g_unk0x5544b0 the network layer (sFeNetState view),
+// g_unk0x554488 sUnk0x554488 (mousecursor.h), g_unk0x5544b0 the network layer (cNetworkControl),
 // g_unk0x5544c0 cDemoManager, g_unk0x5544c4 sHudFontHolder; the settings gpGameData (sGameSettings,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
 
@@ -133,28 +133,10 @@ struct sFrontEndLevel {
 	int m_style;     // 0x10
 };
 
-// The network application layer (g_unk0x5544b0, chatbox.h sUnk0x5544b0) as the front-end reads it.
-// Its methods (0x4937f0 - 0x4943b0) are not decompiled (stubs in stubs_ui.cpp).
-struct sFeNetState {
-	char m_unk0x00[0x58];
-	int m_unk0x58;       // 0x58
-	int m_unk0x5c;       // 0x5c
-	int m_unk0x60;       // 0x60
-	int m_unk0x64;       // 0x64
-	char m_unk0x68[0x89c - 0x68];
-	char m_names[5][0x8c]; // 0x89c profile names
-	int m_numNames;        // 0xb58
-	char m_unk0xb5c[0x2a84 - 0xb5c];
-	int m_unk0x2a84;     // 0x2a84
-	void StartTheRace();
-	void SendPingResponse();
-	int ConnectToServer(int p_a);
-	int StartServer();
-	void ServerStartingPreRace();
-	void NeitherServerNorClient();
-	void StartClient();
-};
-#define FE_NET ((sFeNetState*) g_unk0x5544b0)
+// The network application layer (g_unk0x5544b0, the Game Manager's pNetControl) is cNetworkControl
+// (gamenet.h).
+class cNetworkControl;
+#define FE_NET ((cNetworkControl*) g_unk0x5544b0)
 
 // One player slot of the game state (terrain.h sGamePlayerSlot, stride 0x344) as the front-end reads it.
 struct sFePlayerRec {

@@ -137,8 +137,8 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 
 	if (p_mode == 0) {
-		g_renderer->VTable0x168(1, &s_matrix, &s_offset);
-		g_renderer->VTable0x168(9, &s_matrix, &s_offset);
+		gpRenderer->VTable0x168(1, &s_matrix, &s_offset);
+		gpRenderer->VTable0x168(9, &s_matrix, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {
@@ -182,8 +182,8 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 
 	if (p_mode == 0) {
-		g_renderer->VTable0x168(1, &s_matrix, &s_offset);
-		g_renderer->VTable0x168(9, &s_matrix, &s_offset);
+		gpRenderer->VTable0x168(1, &s_matrix, &s_offset);
+		gpRenderer->VTable0x168(9, &s_matrix, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {
@@ -244,7 +244,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static int s_hueStep = 0x1680000 / (int) (g_unk0x579140 * 5);
 
 	if (p_mode == 0) {
-		cRenderer* renderer = g_renderer;
+		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
@@ -263,7 +263,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
 		sFxRgba colour;
-		FxSetRgba(&colour, g_renderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
+		FxSetRgba(&colour, gpRenderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
 		em->m_r = (float) colour.m_r * 0.003921569f;
 		em->m_g = (float) colour.m_g * 0.003921569f;
@@ -282,7 +282,7 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 Rotation;
 
 	if (p_mode == 0) {
-		cRenderer* renderer = g_renderer;
+		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &RotationMatrix, &Translation);
 		sFxFade* fade = g_unk0x570490;
@@ -387,7 +387,7 @@ static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	if (p_mode == 0) {
-		cRenderObject* instance = g_renderer->m_unk0x4cc;
+		cRenderObject* instance = gpRenderer->m_unk0x4cc;
 		if (g_unk0x570c30 == 1) {
 			int i;
 			for (i = 0; i < g_unk0x570c2c; i++) {
@@ -421,7 +421,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		for (i = 0; i < g_unk0x570c2c; i++, track++) {
 			if (track->m_key == instance) {
 				int param = track->m_param;
-				sModelTextureEntry* entry = g_renderer->GetTextureBind(param, 1);
+				sModelTextureEntry* entry = gpRenderer->GetTextureBind(param, 1);
 				if (entry != 0) {
 					entry->m_object->VTable0x14(track->m_acc);
 					return 1;
@@ -487,14 +487,14 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	float uv[2];
 
 	if (p_mode == 0) {
-		cModel* model = g_renderer->m_unk0x4cc->m_unk0x08;
+		cModel* model = gpRenderer->m_unk0x4cc->m_unk0x08;
 		int groups = model->m_numGroups;
 		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
 			cRenderGroup* mesh = model->m_groups[i].m_meshes;
 			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
-						sUnk0x4c06d0* material = g_renderer->GetMaterial(mesh->m_unk0x04);
+						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
 							cVertexBufferView* vb = mesh->m_unk0x0c;
 							mesh->m_flags.m_word |= 0x20;
@@ -549,8 +549,8 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				mesh++;
 			}
 		}
-		g_renderer->VTable0x168(1, &s_matrix0, &s_offset);
-		g_renderer->VTable0x168(9, &s_matrix0, &s_offset);
+		gpRenderer->VTable0x168(1, &s_matrix0, &s_offset);
+		gpRenderer->VTable0x168(9, &s_matrix0, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {
@@ -585,26 +585,26 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45f610
 void cGameManager::RegisterMaterialAnimators()
 {
-	g_renderer->RegisterMaterialAnimator("CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
-	g_renderer->RegisterMaterialAnimator("CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
-	g_renderer->RegisterMaterialAnimator("SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
-	g_renderer->RegisterMaterialAnimator("PORTAL", (tMaterialCallback) PortalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
+	gpRenderer->RegisterMaterialAnimator("CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
+	gpRenderer->RegisterMaterialAnimator("SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator("PORTAL", (tMaterialCallback) PortalMaterialAnimator);
 }
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
 void cGameManager::UnregisterMaterialAnimators()
 {
-	g_renderer->FUN_004c1150((tMaterialCallback) PortalMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) TankTrackMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) ShaftsMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) MechShieldMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) ShieldMaterialAnimator);
-	g_renderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator2);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e2b0);
-	g_renderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) PortalMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) TankTrackMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) ShaftsMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) MechShieldMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) ShieldMaterialAnimator);
+	gpRenderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator2);
+	gpRenderer->FUN_004c1150((tMaterialCallback) FUN_0045e2b0);
+	gpRenderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator);
 }

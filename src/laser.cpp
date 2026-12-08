@@ -197,8 +197,8 @@ void cQuadRing::Render()
 {
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
-		int handle = ((cRendererView*) gpRenderer)->FUN_004bdf00(&quad->m_verts[0]);
-		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(3, 0, quad, handle);
+		int handle = gpRenderer->FUN_004bdf00(&quad->m_verts[0].m_pos);
+		gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, handle);
 	}
 }
 

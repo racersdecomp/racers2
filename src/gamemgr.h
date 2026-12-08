@@ -142,17 +142,7 @@ public:
 	char m_unk0x00[0xa4];
 };
 
-// The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0).
-// SIZE 0x2b0c
-class cGmObj0xb8 : public cObject {
-public:
-	cGmObj0xb8(sObjectDescHeader* p_desc); // 0x4935b0
-	void LoadingComplete();
-
-	char m_unk0x58[0x5c - 0x58];
-	int m_unk0x5c;               // 0x5c (3 = the network layer is active)
-	char m_unk0x60[0x2b0c - 0x60];
-};
+// The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
 
 // 0x20 bytes, ctor 0x42ce60 (no arguments), destructor body 0x42ce80.
 // SIZE 0x20
@@ -219,110 +209,6 @@ int FUN_0042af30();
 
 
 // The movie player cGmMoviePlayer / FUN_0049a390: gameflow.h.
-
-// The renderer gpRenderer through the slots this unit calls (0x08 and 0x188).
-class cGmRenderer {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual int VTable0x08(int p_a);
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual void VTable0x6c();
-	virtual void VTable0x70();
-	virtual void VTable0x74();
-	virtual void VTable0x78();
-	virtual void VTable0x7c();
-	virtual void VTable0x80();
-	virtual void VTable0x84();
-	virtual void VTable0x88();
-	virtual void VTable0x8c();
-	virtual void VTable0x90();
-	virtual void VTable0x94();
-	virtual void VTable0x98();
-	virtual void VTable0x9c();
-	virtual void VTable0xa0();
-	virtual void VTable0xa4();
-	virtual void VTable0xa8();
-	virtual void VTable0xac();
-	virtual void VTable0xb0();
-	virtual void VTable0xb4();
-	virtual void VTable0xb8();
-	virtual void VTable0xbc();
-	virtual void VTable0xc0();
-	virtual void VTable0xc4();
-	virtual void VTable0xc8();
-	virtual void VTable0xcc();
-	virtual void VTable0xd0();
-	virtual void VTable0xd4();
-	virtual void VTable0xd8();
-	virtual void VTable0xdc();
-	virtual void VTable0xe0();
-	virtual void VTable0xe4();
-	virtual void VTable0xe8();
-	virtual void VTable0xec();
-	virtual void VTable0xf0();
-	virtual void VTable0xf4();
-	virtual void VTable0xf8();
-	virtual void VTable0xfc();
-	virtual void VTable0x100();
-	virtual void VTable0x104();
-	virtual void VTable0x108();
-	virtual void VTable0x10c();
-	virtual void VTable0x110();
-	virtual void VTable0x114();
-	virtual void VTable0x118();
-	virtual void VTable0x11c();
-	virtual void VTable0x120();
-	virtual void VTable0x124();
-	virtual void VTable0x128();
-	virtual void VTable0x12c();
-	virtual void VTable0x130();
-	virtual void VTable0x134();
-	virtual void VTable0x138();
-	virtual void VTable0x13c();
-	virtual void VTable0x140();
-	virtual void VTable0x144();
-	virtual void VTable0x148();
-	virtual void VTable0x14c();
-	virtual void VTable0x150();
-	virtual void VTable0x154();
-	virtual void VTable0x158();
-	virtual void VTable0x15c();
-	virtual void VTable0x160();
-	virtual void VTable0x164();
-	virtual void VTable0x168();
-	virtual void VTable0x16c();
-	virtual void VTable0x170();
-	virtual void VTable0x174();
-	virtual void VTable0x178();
-	virtual void VTable0x17c(int p_a);
-	virtual void VTable0x180();
-	virtual int VTable0x184();
-	virtual void VTable0x188(int p_a);
-};
 
 // One object record of a world file (.WRL): the record header (tag 'OBMG', class name, description
 // version), the description size, then the description itself (m_descSize bytes, of which only the

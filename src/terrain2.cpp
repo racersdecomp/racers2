@@ -91,7 +91,7 @@ inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
 
 inline int FUN_inline_LoadTexture(const char* p_name)
 {
-	return g_renderer->LoadTexture(p_name, 0, -1, 1, 1);
+	return gpRenderer->LoadTexture(p_name, 0, -1, 1, 1);
 }
 
 inline void FUN_inline_Probe(const char* p_name, int* p_found)
@@ -102,7 +102,10 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // match-only: the original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls
 // 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
 // (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
-// through helpers is inferred (index clamps, min / max tracking, vector copies), not known.
+// through helpers is inferred (index clamps, min / max tracking), not known. (rnd2 2026-12-08 removed the
+// identity vector-copy helper: plain Vector assignments; 0x4c84c0 lost three of those sites. rep2: one of them
+// is the real cTGABitmap::FUN_inline_Level(0) for the height-map pixels - PS2 InitialiseObject keeps its
+// `levels < 2` test, both arms reading m_data; with it the cut holds again.)
 static inline void FUN_inline_ClampLow(int& p_v)
 {
 	if (p_v < 0) {
@@ -131,11 +134,6 @@ static inline void FUN_inline_Raise(int& p_max, int p_v)
 	}
 }
 
-static inline void FUN_inline_VecCopy(Vector& p_dst, const Vector& p_src)
-{
-	p_dst = p_src;
-}
-
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -144,7 +142,7 @@ void cTerrain2::InitialiseObject()
 		char name[0x80];
 		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
 
-		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
+		m_unk0x4a0c = gpRenderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
@@ -224,7 +222,7 @@ void cTerrain2::InitialiseObject()
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_points = (sTerrainPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
 
-			unsigned char* pixels = tga.m_data;
+			unsigned char* pixels = tga.FUN_inline_Level(0);
 			int x;
 			for (x = 0; x < m_width; x++) {
 				int y;
@@ -254,7 +252,7 @@ void cTerrain2::InitialiseObject()
 			}
 
 			float scaleY = g_terrain2HeightScale * m_scaleY;
-			FUN_inline_VecCopy(*(Vector*) &m_unk0x150, *(Vector*) &m_scaleX);
+			*(Vector*) &m_unk0x150 = *(Vector*) &m_scaleX;
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
 			ApplyOffsetHeights();
@@ -332,13 +330,13 @@ void cTerrain2::InitialiseObject()
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
-			FUN_inline_VecCopy(m_origin, m_offset);
-			g_renderer->AddTerrainToShadowList(this);
+			m_origin = m_offset;
+			gpRenderer->AddTerrainToShadowList(this);
 		} else {
 			Vector* pos = cObject::m_unk0x54->GetPos();
-			FUN_inline_VecCopy(m_origin, *pos);
+			m_origin = *pos;
 			m_origin -= m_offset;
-			g_renderer->AddTerrainToShadowList(this);
+			gpRenderer->AddTerrainToShadowList(this);
 		}
 	}
 
@@ -365,7 +363,7 @@ void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
 	if ((m_flags & 1) == 0) {
-		g_renderer->RemoveTerrainFromShadowList(this);
+		gpRenderer->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_unk0x4a84;
 		if (shell != 0) {
 			delete shell;
@@ -395,7 +393,7 @@ void cTerrain2::ShutDownObject()
 			i--;
 		} while (i != 0);
 
-		g_renderer->UnloadMaterial(m_unk0x4a10);
+		gpRenderer->UnloadMaterial(m_unk0x4a10);
 		m_meshes[0].m_mesh.m_unk0x10->VTable0x00();
 		m_meshes[0].m_mesh.m_unk0x10 = 0;
 		int& cnt = m_unk0x4ae8;
@@ -433,13 +431,13 @@ void cTerrain2::ShutDownObject()
 			int* id = &m_layerIds[i];
 			int count = i + 1;
 			do {
-				g_renderer->UnloadTexture(*id, 1);
+				gpRenderer->UnloadTexture(*id, 1);
 				id--;
 				count--;
 			} while (count != 0);
 		}
 
-		g_renderer->UnloadTexture(m_unk0x4a58, 1);
+		gpRenderer->UnloadTexture(m_unk0x4a58, 1);
 		if (m_unk0x4a8c != 0) {
 			if (m_unk0x4ad8 != 0) {
 				eWriteDataToDisk(0);
@@ -461,7 +459,7 @@ void cTerrain2::ShutDownObject()
 			delete mesh;
 		}
 
-		g_renderer->UnloadMaterial(m_unk0x4a0c);
+		gpRenderer->UnloadMaterial(m_unk0x4a0c);
 	}
 
 	DeleteRenderObject();
@@ -844,7 +842,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int rows = ((m_height / 16) / 8) + 1;
 	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
-	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
+	cIndexBufferView* ib = (cIndexBufferView*) gpRenderer->VTable0x100(1, indexCount);
 	short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int written = 0;
@@ -903,7 +901,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	params.m_emissive = 0.0f;
 	params.m_power = 0.0f;
 	params.m_opacity = 0.0f;
-	m_unk0x4a10 = g_renderer->FUN_004be050(&params, 0);
+	m_unk0x4a10 = gpRenderer->FUN_004be050(&params, 0);
 
 	char fileName[0x80];
 	strcpy(fileName, "TerrainMipped.tga");
@@ -927,7 +925,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_unk0x04 = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_unk0x10 = ib;
 		mesh->m_layers.m_mask = 0;
 		mesh->m_layers.m_count = 0;
@@ -1009,7 +1007,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		vb->VTable0x08(1);
-		g_renderer->VTable0x48(mesh);
+		gpRenderer->VTable0x48((sVertexBufferInfo*) mesh);
 		slot++;
 	}
 
@@ -1450,8 +1448,8 @@ const float g_terrain2Base = 68.0f;
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
-	float size = g_renderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
-	int detail = g_renderer->m_unk0x4d0;
+	float size = gpRenderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
+	int detail = gpRenderer->m_unk0x4d0;
 	float scale;
 	if (detail >= 8) {
 		scale = (detail - 8) * 30.0f + g_terrain2Base; // 0x53156c (legocar.cpp)

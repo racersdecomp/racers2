@@ -31,8 +31,8 @@ void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
 {
 	int i;
 	for (i = 4; i > 0; i--) {
-		g_renderer->VTable0x20(7);
-		g_renderer->VTable0x24();
+		gpRenderer->VTable0x20(7);
+		gpRenderer->VTable0x24();
 	}
 
 	g_display.FUN_004e1e60(-1);
@@ -42,7 +42,7 @@ void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
 	for (i = 4; i > 0; i--) {
-		g_renderer->VTable0x20(7);
-		g_renderer->VTable0x24();
+		gpRenderer->VTable0x20(7);
+		gpRenderer->VTable0x24();
 	}
 }

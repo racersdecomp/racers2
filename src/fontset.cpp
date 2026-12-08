@@ -61,7 +61,7 @@ cLegoFontManager::cLegoFontManager()
 inline cFont::~cFont()
 {
 	for (int i = NumTextures - 1; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_ids[i], 1);
+		gpRenderer->UnloadTexture(m_ids[i], 1);
 	}
 }
 
