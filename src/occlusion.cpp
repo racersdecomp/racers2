@@ -253,17 +253,17 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
+	m_unk0xec = p_terrain->m_tilesY - 1;
 	m_log2Height = Power2Shift(p_terrain->m_tilesY);
 	m_unk0xf4 = Power2Shift(p_terrain->m_tilesX) - Power2Shift(m_width);
-	m_unk0xec = p_terrain->m_tilesY - 1;
 
 	m_visibleList = 0;
 	m_invisible = 0;
 	m_invisibleCount = 0;
 	m_visibleCount = 0;
 	int i;
-	for (i = 0; i < p_terrain->m_tileCount; i++) {
-		if ((p_terrain->m_tiles[i].m_flags & 0xfe) != 0xe) {
+	for (int tile = 0; tile < p_terrain->m_tileCount; tile++) {
+		if ((p_terrain->m_tiles[tile].m_flags & 0xfe) != 0xe) {
 			m_invisibleCount++;
 		}
 	}
