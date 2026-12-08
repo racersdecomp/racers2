@@ -115,7 +115,7 @@ def main():
         oldmq = os.path.join(tools_old, 'tools', 'mergequeue.py')
         with open(oldmq, 'w', newline='\n') as f:
             f.write(live.stdout if live.returncode == 0 else open(os.path.join(HERE, 'mergequeue.py')).read())
-        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py'):
+        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py', 'artifactcheck.py'):
             shutil.copy(os.path.join(HERE, f), os.path.join(tools_old, 'tools', f))
         newmq = os.path.join(HERE, 'mergequeue.py')
 
@@ -465,6 +465,73 @@ print('classfacts: %d facts -> %d pages' % (len(lines), bool(lines)))
         check('CLASS facts' not in r.stdout, 'no warning when src/ is untouched')
         queue(newmq, 'cancel', 'w/cf5')
         os.environ.pop('LR2_NOTES')
+
+        print('build artifacts in branch history (tools/artifactcheck.py): submit and land refuse')
+
+        def commit_on(name, files=None, delete=()):
+            g(repo, 'checkout', '-q', name)
+            write(repo, files or {})
+            for d in delete:
+                os.remove(os.path.join(repo, d))
+            g(repo, 'add', '-A')
+            g(repo, 'commit', '-q', '-m', name + ' more')
+            sha = g(repo, 'rev-parse', 'HEAD')
+            g(repo, 'checkout', '-q', '--detach')
+            return sha
+
+        def refused(br, *words):
+            r = queue(newmq, 'submit', br)
+            check(r.returncode == 2 and 'REFUSED' in r.stdout and 'rewrite the branch' in r.stdout
+                  and all(w in r.stdout for w in words) and br not in entries(), '%s refused (%s)' % (br, r.stdout.strip()[-80:] if r.returncode != 2 else words[-1]))
+
+        s_a1 = branch(repo, 'w/art1', {'src/art1.cpp': '// a\n', 'out/junk.OBJ': 'x\n'})
+        commit_on('w/art1', delete=('out/junk.OBJ',))
+        refused('w/art1', s_a1[:10], 'out/junk.OBJ')
+        s_a2 = branch(repo, 'w/art2', {'build/log.txt': 'x\n', 'ghidra_proj3/db.gbf': 'x\n'})
+        refused('w/art2', s_a2[:10], 'build/log.txt', 'ghidra_proj3/db.gbf')
+        s_a3 = branch(repo, 'w/art3', {'docs/blob.txt': 'x' * (1024 * 1024 + 1)})
+        commit_on('w/art3', delete=('docs/blob.txt',))
+        refused('w/art3', s_a3[:10], 'docs/blob.txt', 'MB')
+        # evil merge: the artifact exists only in a merge commit
+        branch(repo, 'w/side', {'src/side.cpp': '// side\n'})
+        branch(repo, 'w/art4', {'src/art4.cpp': '// a\n'})
+        g(repo, 'checkout', '-q', 'w/art4')
+        g(repo, 'merge', '-q', '--no-ff', '--no-commit', 'w/side')
+        write(repo, {'lib/x.lib': 'x\n'})
+        g(repo, 'add', '-A')
+        g(repo, 'commit', '-q', '-m', 'evil merge')
+        s_a4 = g(repo, 'rev-parse', 'HEAD')
+        g(repo, 'checkout', '-q', '--detach')
+        commit_on('w/art4', delete=('lib/x.lib',))
+        refused('w/art4', s_a4[:10], 'lib/x.lib')
+
+        # a bad commit that reaches the queue anyway (submitted by an older mergequeue.py): land.py refuses it
+        branch(repo, 'w/art5', {'src/art5.cpp': '// a\n'})
+        queue(newmq, 'submit', 'w/art5')
+        s_a5 = commit_on('w/art5', {'bin/y.dll': 'x\n'})
+        ent = entries()['w/art5']
+        ent['commit'] = s_a5
+        json.dump(ent, open(os.path.join(landq, 'e', ent['id'] + '.json'), 'w'))
+        head = state()[1]
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/art5']
+        check(e['status'] == 'FAILED' and e['reason'].startswith('ARTIFACT') and s_a5[:7] in e['reason'] and 'bin/y.dll' in e['reason'],
+              'land refuses (%s)' % e['reason'][:80])
+        check(state() == ('integration', head), 'land refusal: integration untouched')
+
+        # an artifact already on integration, brought in by merging integration, is not the branch's fault
+        branch(repo, 'w/clean', {'src/clean.cpp': '// c\n'})
+        g(integ, 'checkout', '-q', 'integration')
+        write(integ, {'third_party/prebuilt/p.obj': 'x\n'})
+        g(integ, 'add', 'third_party')
+        g(integ, 'commit', '-q', '-m', 'vendored object already published')
+        g(repo, 'checkout', '-q', 'w/clean')
+        g(repo, 'merge', '-q', '--no-edit', 'integration')
+        g(repo, 'checkout', '-q', '--detach')
+        r = queue(newmq, 'submit', 'w/clean')
+        check('submitted' in r.stdout, 'merge of integration with a published .obj is accepted (%s)' % r.stdout.strip()[:80])
+        queue(newmq, 'run', '--once', '--no-ship')
+        check(entries()['w/clean']['status'] == 'LANDED', 'and lands (%s)' % entries()['w/clean']['reason'][:60])
     finally:
         if not keep:
             shutil.rmtree(tmp, ignore_errors=True)

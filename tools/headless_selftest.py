@@ -154,6 +154,16 @@ if os.path.exists(waitany):
     check('waitany: BLOCKED is exited', out.startswith('exited: t2'), out)
 check('deps.log records it', 'BLOCKED t2' in open(os.path.join(STATE, 'deps.log')).read())
 
+# --- status over records without a model field (hand-written / non-worker json)
+h.save('nomodel', {'tag': 'nomodel', 'pid': None})
+h.save('nomodeloc', {'tag': 'nomodeloc', 'oc': True})
+h.save('nomodelw', {'tag': 'nomodelw', 'status': 'WAITING'})
+rc, out = cli('status')
+rows = {l.split()[0]: l for l in out.splitlines() if l.startswith('nomodel')}
+check('status (no tag) shows ? for a record without a model',
+      rc == 0 and ' ? ' in rows.get('nomodel', '') and ' ? ' in rows.get('nomodeloc', '')
+      and 'WAITING' in rows.get('nomodelw', ''), out)
+
 # --- merge queue --after
 es = [{'id': '1', 'branch': 'w/x', 'status': 'LANDED', 'commit': 'a'},
       {'id': '2', 'branch': 'w/y', 'status': 'PENDING', 'commit': 'b'}]

@@ -493,9 +493,9 @@ def scan(tag):
 def show(tag):
     st = load(tag)
     if st.get("status") == "WAITING":
-        _, rows = check_deps(st["after"])
+        _, rows = check_deps(st.get("after") or [])
         dead = "" if gate_alive(tag) else f"  GATE NOT RUNNING (restart: headless.py gate {tag})"
-        print(f"{tag:8} WAITING after {','.join(st['after'])}: {pending_text(rows) or 'all landed, starting'}{dead}")
+        print(f"{tag:8} WAITING after {','.join(st.get('after') or ['?'])}: {pending_text(rows) or 'all landed, starting'}{dead}")
         return
     if st.get("status") == "BLOCKED":
         print(f"{tag:8} BLOCKED {st.get('reason', '')}")
@@ -504,13 +504,13 @@ def show(tag):
         log = path(tag, "oc.log")
         last = datetime.fromtimestamp(os.path.getmtime(log)).strftime("%m-%d %H:%M") if os.path.exists(log) else "-"
         size = os.path.getsize(log) // 1024 if os.path.exists(log) else 0
-        print(f"{tag:8} {'RUNNING' if running(tag, st) else 'exited':7} {st['model']:16} opencode log {size}K  last {last}")
+        print(f"{tag:8} {'RUNNING' if running(tag, st) else 'exited':7} {st.get('model') or '?':16} opencode log {size}K  last {last}")
         return
     s = scan(tag)
     if s.get("conversation") and not st.get("conversation"):
         st["conversation"] = s["conversation"]; save(tag, st)
     a = "RUNNING" if st.get("pid") and alive(st["pid"]) else "exited"
-    print(f"{tag:8} {a:7} {st['model'][7:]:10} turns {s['turns']:4} ctx {s['ctx']//1000:4}K  read {s['cache_read']/1e6:6.1f}M"
+    print(f"{tag:8} {a:7} {st['model'][7:] if st.get('model') else '?':10} turns {s['turns']:4} ctx {s['ctx']//1000:4}K  read {s['cache_read']/1e6:6.1f}M"
           f"  w1h {s['w1h']/1e6:5.1f}M w5m {s['w5m']/1e6:4.1f}M  last {s['last']}")
     if a == "exited" and s["result"]:
         print("   result:", str(s["result"])[:300].replace("\n", " "))
