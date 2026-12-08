@@ -38,9 +38,12 @@ cCollisionShell::cCollisionShell(int p_source)
 	Vector tmp1;
 	Vector tmp2;
 	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
-	// match-only FSIZE-PAD (cfs1): dead IL that raises this ctor's F.size (inline budget = 2 * F.size, XR9d) by
-	// ~370 IL so all 8 corner Vector(x,y,z) of the bounds ctor inline and Dot stays a call. Window 39..43 of these
-	// 9-IL statements (38: 1 corner called; 44: Dot inlined). The original's real extra IL is unknown (no PS2 trace).
+	// match-only DEAD-DEBUG-PAD (cfs1, cfs2; accepted by the user 2026-12-08): stands in for the original's compiled-out
+	// collision debug block (PS2 map: scDebug Output.cpp debug-draw functions and pDebugStaticObject / pDebugMobileObject /
+	// pDebugStaticPhysics / pDebugMobilePhysics, every use compiled out). Dead code still counts toward the ctor's F.size
+	// (inline budget = 2 * F.size, CTOR-FSIZE-IMPLICIT) and emits nothing; the original carried ~370 IL of it, so all 8
+	// corner Vector(x,y,z) of the bounds ctor inline and Dot stays a call. Its content is not recoverable; window 39..43
+	// statements of 9 IL (38: 1 corner called; 44: Dot inlined). Replace with the real debug code if it ever turns up.
 	if (0) {
 		m_unk0x4c = p_source + 0; m_unk0x4c = p_source + 1; m_unk0x4c = p_source + 2; m_unk0x4c = p_source + 3;
 		m_unk0x4c = p_source + 4; m_unk0x4c = p_source + 5; m_unk0x4c = p_source + 6; m_unk0x4c = p_source + 7;
