@@ -1147,6 +1147,9 @@ def targets(seg_nodes, refs_lines, pairs, ranges=None):
                 if cc >= 2 and cc * 3 >= tot and cc >= v.get(r, 0):   # never against a plurality for ours
                     out[k] = (NUM[qq], v, src + ' hyp')
                     continue
+            if v.get(r, 0) > max([cc for cc, _ in oth] or [0]):   # strict plurality for ours: keep ours
+                out[k] = (NUM[r], v, src + ' plur')
+                continue
             out[k] = (None, v, src)
             continue
         v = Counter()
