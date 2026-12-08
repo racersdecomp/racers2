@@ -6,7 +6,7 @@
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a)
+inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a)
 {
 	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a);
 }
@@ -18,9 +18,9 @@ inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion*
 // GLOBAL: LEGORACERS2 0x53063c
 const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
-sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
+const sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
-sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
+const sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
 const sHudVec3 g_unk0x56b9c0 = sHudVec3(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
@@ -28,19 +28,19 @@ const sHudVec3 g_unk0x56ba10 = sHudVec3((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
 sHudColour g_unk0x56b968(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56b998
-sHudVec4 g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b980
-sHudVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
+const sHudVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b970
-sHudVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9e0
 const sHudVec3 g_unk0x56b9e0(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56b958
-sHudVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9f0
-sHudVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
+const sHudVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
-sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
+const sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
 const sHudVec3 g_unk0x56ba00 = sHudVec3(-0.707f, 0.0f, -0.707f);
 

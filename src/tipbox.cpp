@@ -39,34 +39,34 @@ const float g_menuBoxGrowEndTime = g_menuBoxGrowStartTime - g_menuBoxMainTime;
 // Corner/border sizes of the frame styles (standard, pause, viewport, tab), tab offset and shadow scale
 // (PS2 Menu Box.cpp .rodata 0x38c030-0x38c078).
 // GLOBAL: LEGORACERS2 0x5611d8
-sVec2 MenuBoxStandardCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
+const sVec2 MenuBoxStandardCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x561160
-sVec2 MenuBoxStandardBorderSize = sVec2(0.04f, 0.04f);
+const sVec2 MenuBoxStandardBorderSize = sVec2(0.04f, 0.04f);
 
 // GLOBAL: LEGORACERS2 0x5611b8
-sVec2 MenuBoxPauseCornerSize = sVec2(0.125f, 1.0f / 6.0f);
+const sVec2 MenuBoxPauseCornerSize = sVec2(0.125f, 1.0f / 6.0f);
 
 // GLOBAL: LEGORACERS2 0x561168
-sVec2 MenuBoxPauseBorderSize = sVec2(0.1f, 0.1f);
+const sVec2 MenuBoxPauseBorderSize = sVec2(0.1f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561198
-sVec2 MenuBoxViewPortCornerSize = sVec2(1.0f / 32.0f, 1.0f / 24.0f);
+const sVec2 MenuBoxViewPortCornerSize = sVec2(1.0f / 32.0f, 1.0f / 24.0f);
 
 // GLOBAL: LEGORACERS2 0x5611c8
-sVec2 MenuBoxViewPortBorderSize = sVec2(0.01f, 0.01f);
+const sVec2 MenuBoxViewPortBorderSize = sVec2(0.01f, 0.01f);
 
 // GLOBAL: LEGORACERS2 0x561178
-sVec2 MenuBoxTabCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
+const sVec2 MenuBoxTabCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x5611a8
-sVec2 MenuBoxTabBorderSize = sVec2(0.02f, 0.02f);
+const sVec2 MenuBoxTabBorderSize = sVec2(0.02f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561180
-sVec2 MenuBoxTabOffset = sVec2(-0.01f, 0.0f);
+const sVec2 MenuBoxTabOffset = sVec2(-0.01f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x561190
-sVec2 MenuBoxShadowOffsetMult = sVec2(0.015f, 0.015f);
+const sVec2 MenuBoxShadowOffsetMult = sVec2(0.015f, 0.015f);
 
 // FUNCTION: LEGORACERS2 0x417d10
 cMenuBox::cMenuBox()

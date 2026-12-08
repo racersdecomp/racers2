@@ -54,6 +54,95 @@ inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)
 // 0x426d60/0x426d70 (NoName), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
 // 0x426de0/0x426df0, 0x426e10/0x426e20, 0x426e40/0x426e50 (the sound names) and 0x426ef0/0x426f00.
 
+// Secondaries.cpp .data (PS2 map + PC layout: the block follows Menu.cpp's strings and precedes this unit's
+// initialiser strings; gtu1): first in this unit's .data, so defined before every function here.
+// GLOBAL: LEGORACERS2 0x53ed54
+const char* g_unk0x53ed54[10] = {
+	"Game Data\\sounds\\front end\\Select.vag",
+	"Game Data\\sounds\\front end\\Cancel.vag",
+	"Game Data\\sounds\\front end\\Invalid.vag",
+	"Game Data\\sounds\\front end\\Horizont.vag",
+	"Game Data\\sounds\\voices\\special\\1LAUGH1.vag",
+	"Game Data\\sounds\\front end\\Updown.vag",
+	"Game Data\\sounds\\front end\\Rotate.vag",
+	"Game Data\\sounds\\front end\\Newbrick.vag",
+	"Game Data\\sounds\\front end\\Delete.vag",
+	"Game Data\\sounds\\front end\\Cycle.vag",
+};
+
+// The car file table: 46 entries (Sandy 7, Arctic 8, Adventure 8, Mars 8, CarCraze 14 and the bonus car); the
+// first eight are the default players' cars. A table of eight read past its end for the other cars.
+// GLOBAL: LEGORACERS2 0x53ed7c
+const char* g_unk0x53ed7c[46] = {
+	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
+	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
+	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
+	"Game Data\\Car Builder\\Sandy\\Dump Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Fire Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Post Van.ccd",
+	"Game Data\\Car Builder\\Sandy\\Digger.ccd",
+	"Game Data\\Car Builder\\Arctic\\Snow buggy.ccd",
+	"Game Data\\Car Builder\\Arctic\\Polar Scout.ccd",
+	"Game Data\\Car Builder\\Arctic\\Small skidoo.ccd",
+	"Game Data\\Car Builder\\Arctic\\Mid skidoo.ccd",
+	"Game Data\\Car Builder\\Arctic\\Outpost Vehicle.ccd",
+	"Game Data\\Car Builder\\Arctic\\Snow Plough.ccd",
+	"Game Data\\Car Builder\\Arctic\\Arm Vehicle.ccd",
+	"Game Data\\Car Builder\\Arctic\\Arctic surfer.ccd",
+	"Game Data\\Car Builder\\Adventure\\Bugatti.ccd",
+	"Game Data\\Car Builder\\Adventure\\Brown Pickup.ccd",
+	"Game Data\\Car Builder\\Adventure\\Dino Catcher.ccd",
+	"Game Data\\Car Builder\\Adventure\\Jeep.ccd",
+	"Game Data\\Car Builder\\Adventure\\Cat Truck.ccd",
+	"Game Data\\Car Builder\\Adventure\\Dino Chase Car.ccd",
+	"Game Data\\Car Builder\\Adventure\\Truck.ccd",
+	"Game Data\\Car Builder\\Adventure\\TriTruck.ccd",
+	"Game Data\\Car Builder\\Mars\\ATV.ccd",
+	"Game Data\\Car Builder\\Mars\\Buggy1.ccd",
+	"Game Data\\Car Builder\\Mars\\Buggy2.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover1.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover2.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover3.ccd",
+	"Game Data\\Car Builder\\Mars\\Moon Rover.ccd",
+	"Game Data\\Car Builder\\Mars\\Moon Rover2.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax1.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax2.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax3.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax4.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax5.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax6.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Rocket Racer.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Chill.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Duster.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Freeze.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Ghost.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Lightor.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Snake.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Warrior.ccd",
+	"Game Data\\Car Builder\\Sandy\\Bonus Car.ccd"
+};
+
+// 0x53ee34 / 0x53ee48 follow the 0x53ed54 / 0x53ed7c string tables in .data (gameflow's loop ends at 0x53ee34).
+// GLOBAL: LEGORACERS2 0x53ee34
+int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
+
+// GLOBAL: LEGORACERS2 0x53ee48
+int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
+
+
+// GLOBAL: LEGORACERS2 0x53ee5c
+int g_unk0x53ee5c[2] = {15, 37};
+
+// 26 entries: gamemanager.h reads the table from its second entry (0x53ee68).
+// GLOBAL: LEGORACERS2 0x53ee64
+int g_unk0x53ee64[26] = { 2, 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
+
+// GLOBAL: LEGORACERS2 0x53eecc
+const char* g_unk0x53eecc = "Saved Games";
+
+// GLOBAL: LEGORACERS2 0x53eed0
+const char* g_unk0x53eed0 = "GameSave";
+
 // The names of the front end sounds (0x561a40 - 0x561b2f): "SecSoundSelect" ...
 // GLOBAL: LEGORACERS2 0x561a40
 static String24 g_secSounds[10] = {
@@ -1178,6 +1267,11 @@ void cSecondaryManager::ChooseCars()
 // FUNCTION: LEGORACERS2 0x428e40
 int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_models)
 {
+	// 0x53eed4 (PS2 GenericRacerNPCs$, Secondaries.cpp); paired by tools/staticpairs.py
+	static int GenericRacerNPCs[8] = { 0, 5, 2, 1, 3, 7, 6, 4 };
+	// 0x53eef4 (PS2 XalaxRacerNPCs$)
+	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
+
 	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
 	int base = g_unk0x53ee48[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int count = g_unk0x53ee34[((sGfRace*) gpRaceData)->m_unk0x0c];
@@ -1193,7 +1287,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 					index = 0x1f;
 				}
 				else {
-					index = g_unk0x53eed4[i];
+					index = GenericRacerNPCs[i];
 				}
 				break;
 			case 4:
@@ -1201,7 +1295,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 					index = 0x35;
 				}
 				else {
-					index = g_unk0x53eef4[i];
+					index = XalaxRacerNPCs[i];
 				}
 				break;
 			default:
@@ -1222,12 +1316,12 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 					}
 				}
 				else {
-					index = g_unk0x53eed4[i];
+					index = GenericRacerNPCs[i];
 				}
 				break;
 			case 1:
 			case 3:
-				index = g_unk0x53eed4[i];
+				index = GenericRacerNPCs[i];
 				break;
 			}
 

@@ -30,11 +30,11 @@ const float c_cineTwo = 2.0f;
 const float c_cineDegrees = 180.0f;
 
 // GLOBAL: LEGORACERS2 0x56fb18
-Vector g_unk0x56fb18 = Vector(0.0f, 0.0f, 1.0f);
+extern const Vector g_unk0x56fb18 = Vector(0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56fa90
-Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
+extern const Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
-Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
+extern const Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
 
 // The game's cinematic interface (cinematicmanager.cpp creates it).
 // GLOBAL: LEGORACERS2 0x56fb34
@@ -480,19 +480,12 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	}
 }
 
-// Absolute value by clearing the sign bit.
-inline float FUN_inline_CineAbs(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Nonzero when the offset is not (near) zero.
 static inline int FUN_inline_CineMoving(const Vector& p_v)
 {
-	if (FUN_inline_CineAbs(-p_v.m_x) <= 0.0001f) {
-		if (FUN_inline_CineAbs(-p_v.m_y) <= 0.0001f) {
-			if (FUN_inline_CineAbs(-p_v.m_z) <= 0.0001f) {
+	if (FUN_inline_AbsBits(-p_v.m_x) <= 0.0001f) {
+		if (FUN_inline_AbsBits(-p_v.m_y) <= 0.0001f) {
+			if (FUN_inline_AbsBits(-p_v.m_z) <= 0.0001f) {
 				return 0;
 			}
 		}

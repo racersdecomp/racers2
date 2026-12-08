@@ -29,12 +29,6 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 	p_p->m_y = p_v.m_y;
 }
 
-static inline float AbsF(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
 	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)
@@ -256,7 +250,7 @@ void cMenuItem::FindMenuItemBounds()
 }
 
 // GLOBAL: LEGORACERS2 0x5611e8
-sVec2 g_volumeOffsets[4] = {
+const sVec2 g_volumeOffsets[4] = {
 	sVec2(0.0f, 0.0f),
 	sVec2(0.0f, -25.0f / 384.0f),
 	sVec2(-0.08594f, -0.1149f),
@@ -264,7 +258,7 @@ sVec2 g_volumeOffsets[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x561218
-sVec2 g_volumeSizes[4] = {
+const sVec2 g_volumeSizes[4] = {
 	sVec2(1.0f / 4.0f, 1.0f / 3.0f),
 	sVec2(1.0f / 32.0f, 1.0f / 24.0f),
 	sVec2(1.0f / 16.0f, 1.0f / 12.0f),
@@ -272,7 +266,7 @@ sVec2 g_volumeSizes[4] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5611e0
-sVec2 g_volumeTextOffset(0.0f, 0.127f);
+const sVec2 g_volumeTextOffset(0.0f, 0.127f);
 
 // FUNCTION: LEGORACERS2 0x419c80
 cDial::cDial() : cMenuItem(-1)
@@ -504,7 +498,7 @@ void cDial::FindMenuItemBounds()
 }
 
 // GLOBAL: LEGORACERS2 0x561208
-sVec2 SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
+const sVec2 SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
 
 // FUNCTION: LEGORACERS2 0x41a2f0
 cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)
@@ -1155,7 +1149,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 		sPoint2 mouse;
 		cursor->GetCursorPosition((sVec2*) &mouse);
-		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f) {
+		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}

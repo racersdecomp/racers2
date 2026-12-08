@@ -449,7 +449,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 {
 	float dist = m_d - p_origin.Dot(m_normal);
 	if (dist <= 0.0000001f) {
-		float denom = p_dir.Dot(m_normal);
+		float denom = m_normal.Dot(p_dir);
 		if (denom > -0.0000001f) {
 			return 0;
 		}

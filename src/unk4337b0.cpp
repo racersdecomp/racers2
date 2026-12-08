@@ -23,19 +23,19 @@ const float g_unk0x5309cc = 0.6770833f;
 const float g_unk0x5309d8 = 0.15f;
 
 // GLOBAL: LEGORACERS2 0x56be80
-sVec2 g_unk0x56be80(0.029296875f, g_unk0x5309c8 + g_unk0x5309b8);
+const sVec2 g_unk0x56be80(0.029296875f, g_unk0x5309c8 + g_unk0x5309b8);
 
 // GLOBAL: LEGORACERS2 0x56be60
-sVec2 g_unk0x56be60(0.044921875f, 0.125f);
+const sVec2 g_unk0x56be60(0.044921875f, 0.125f);
 
 // GLOBAL: LEGORACERS2 0x56be78
-sVec2 g_unk0x56be78(0.60546875f, g_unk0x5309cc + g_unk0x5309b8);
+const sVec2 g_unk0x56be78(0.60546875f, g_unk0x5309cc + g_unk0x5309b8);
 
 // GLOBAL: LEGORACERS2 0x56be68
-sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
+const sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
 
 // GLOBAL: LEGORACERS2 0x56be58
-sVec2 LoadingWordSize(0.25f, 0.0416666679f);
+const sVec2 LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
 cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_unk0x04(-1), m_unk0x08(0), m_time(0)
