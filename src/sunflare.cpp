@@ -73,10 +73,10 @@ void cSunFlare::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	m_texture[0] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
-	m_texture[1] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);
-	m_texture[2] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", 0, -1, 1, 1);
-	m_texture[3] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
+	m_texture[0] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+	m_texture[1] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);
+	m_texture[2] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", 0, -1, 1, 1);
+	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
 		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
@@ -182,7 +182,7 @@ inline void FUN_inline_SunFlareMul(Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::Render()
 {
-	if (((cV4Renderer*) gpRenderer)->m_detail >= 5 && ((cV4Renderer*) gpRenderer)->m_detail2 >= 4 && m_time == 1) {
+	if (gpRenderer->m_unk0x4d0 >= 5 && gpRenderer->m_unk0x4d4 >= 4 && m_time == 1) {
 		float aspect = (float) gpCurrentCamera->m_viewport.m_height / (float) gpCurrentCamera->m_viewport.m_width;
 		Vector dir;
 		dir.m_x = 0.0f;
@@ -200,8 +200,8 @@ void cSunFlare::Render()
 			m_sprite[i]->SetVisibility(0);
 		}
 
-		((cV4Renderer*) gpRenderer)->VTable0x34();
-		((cV4Renderer*) gpRenderer)->VTable0x68();
+		gpRenderer->VTable0x34();
+		gpRenderer->VTable0x68();
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
 			Matrix matrix;
@@ -210,11 +210,11 @@ void cSunFlare::Render()
 		}
 		m_visible = 0;
 
-		if (((cV4Renderer*) gpRenderer)->VTable0x60(&dir, screen) > 0.0f) {
+		if (gpRenderer->VTable0x60(&dir, screen) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
 			float edge = 1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
-				if (((cV4Renderer*) gpRenderer)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
+				if (gpRenderer->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
 					m_visible = pCollisionSystem->RayIntersect(camPos, &dir, &hit) != 1;
 				}
@@ -273,7 +273,7 @@ void cSunFlare::ShutDownObject()
 		m_sprite[i]->Free();
 	}
 	for (i = 3; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_texture[i], 1);
+		gpRenderer->UnloadTexture(m_texture[i], 1);
 	}
 	cObject::ShutDownObject();
 }

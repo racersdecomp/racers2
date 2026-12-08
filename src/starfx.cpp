@@ -6,7 +6,7 @@
 // FUNCTION: LEGORACERS2 0x47a9e0
 void cEffectSparkles::Initialise()
 {
-	m_tex = ((cRendererView*) gpRenderer)->LoadTexture("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
+	m_tex = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
@@ -18,7 +18,7 @@ void cEffectSparkles::Shutdown()
 		g_unk0x67a318.FreeParticle(*node);
 	}
 	m_count = 0;
-	((cRendererView*) gpRenderer)->UnloadTexture(m_tex, 1);
+	gpRenderer->UnloadTexture(m_tex, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x47aa60
@@ -74,7 +74,7 @@ int cEffectSparkles::Update()
 void cEffectSparkles::Render()
 {
 	if (m_count > 0) {
-		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, 0, this, 0);
+		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, 0);
 	}
 }
 
@@ -82,19 +82,19 @@ void cEffectSparkles::Render()
 void cEffectSparkles::RenderDirectly(int)
 {
 	cParticle** slot = m_nodes;
-	((cRendererView*) gpRenderer)->VTable0x124(5);
+	gpRenderer->VTable0x124(5);
 	cParticle* node = *slot;
 	FUN_inline_SetSpriteState(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
 	for (int i = m_count; i > 0; i--, slot++) {
-		((cRendererView*) gpRenderer)->VTable0x148(*slot);
+		gpRenderer->VTable0x148((sRenderItem*) *slot);
 	}
-	((cRendererView*) gpRenderer)->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
 void cEffectSparkles::StartSparkle(const Vector* p_pos)
 {
-	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
+	if (gpRenderer->m_unk0x4d0 > 3 && m_count != 500) {
 		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
 			m_nodes[m_count] = node;

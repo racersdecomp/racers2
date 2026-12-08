@@ -53,13 +53,6 @@ inline unsigned int FUN_inline_RandomInt(cRandomInt* p_r)
 	return seed;
 }
 
-// The renderer gpRenderer as this unit uses it.
-class cUnk0x549dfcSpitterView {
-public:
-	char m_unk0x00[0x4d0];
-	int m_unk0x4d0; // 0x4d0 detail level
-};
-
 // Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
 
 

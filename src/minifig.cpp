@@ -143,15 +143,15 @@ void cLegoMiniFig::InitialiseObject()
 		m_unk0xe0 = -1;
 		switch (m_unk0x80) {
 		case 1:
-			m_unk0xd8 = g_renderer->LoadTexture("game data\\Aliens\\alien bodies\\textures\\default body.tga", 0, -1, 1, 1);
+			m_unk0xd8 = gpRenderer->LoadTexture("game data\\Aliens\\alien bodies\\textures\\default body.tga", 0, -1, 1, 1);
 			break;
 		case 2:
-			m_unk0xd8 = g_renderer->LoadTexture("game data\\ramas\\rama bodies\\textures\\default body.tga", 0, -1, 1, 1);
+			m_unk0xd8 = gpRenderer->LoadTexture("game data\\ramas\\rama bodies\\textures\\default body.tga", 0, -1, 1, 1);
 			break;
 		default:
-			m_unk0xd8 = g_renderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey torso.tga", 0, -1, 1, 1);
-			m_unk0xdc = g_renderer->LoadTexture("game data\\characters\\heads\\textures\\null face.tga", 0, -1, 1, 1);
-			m_unk0xe0 = g_renderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey legs.tga", 0, -1, 1, 1);
+			m_unk0xd8 = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey torso.tga", 0, -1, 1, 1);
+			m_unk0xdc = gpRenderer->LoadTexture("game data\\characters\\heads\\textures\\null face.tga", 0, -1, 1, 1);
+			m_unk0xe0 = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey legs.tga", 0, -1, 1, 1);
 		}
 
 		db->CacheTorso(m_unk0x88, m_unk0x80, 1);
@@ -229,11 +229,11 @@ void cLegoMiniFig::ShutDownObject()
 	cObject::ShutDownObject();
 	ShutdownFootsteps();
 	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
-		g_renderer->UnloadTexture(m_unk0xe0, 1);
-		g_renderer->UnloadTexture(m_unk0xdc, 1);
+		gpRenderer->UnloadTexture(m_unk0xe0, 1);
+		gpRenderer->UnloadTexture(m_unk0xdc, 1);
 	}
 
-	g_renderer->UnloadTexture(m_unk0xd8, 1);
+	gpRenderer->UnloadTexture(m_unk0xd8, 1);
 	cBodypartManager* db = g_unk0x554494;
 	if (db) {
 		if (m_unk0x5c) {
@@ -1189,8 +1189,8 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_unk0x44 = 0.5f;
 	desc.m_unk0x48 = 1;
 	desc.FUN_004c04e0("SHIELD");
-	m_unk0x17c = g_renderer->LoadMaterial(&desc, 1);
-	m_unk0x178 = g_renderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
+	m_unk0x17c = gpRenderer->LoadMaterial(&desc, 1);
+	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;
 	g_unk0x5543f8.AddToShieldAnimator(m_unk0x68->m_unk0x48, 0);
@@ -1202,8 +1202,8 @@ void cLegoMiniFig::ShutdownShield()
 {
 	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x64->m_unk0x48);
 	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x68->m_unk0x48);
-	g_renderer->UnloadTexture(m_unk0x178, 1);
-	g_renderer->UnloadMaterial(m_unk0x17c);
+	gpRenderer->UnloadTexture(m_unk0x178, 1);
+	gpRenderer->UnloadMaterial(m_unk0x17c);
 }
 
 // FUNCTION: LEGORACERS2 0x451440

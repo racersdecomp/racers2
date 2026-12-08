@@ -382,7 +382,7 @@ void cHUD::InitialiseObject()
 		map.m_uv[0].m_y = 1.0f;
 		map.m_uv[1].m_x = 1.0f;
 		map.m_uv[1].m_y = 0.0f;
-		int texture = g_renderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
+		int texture = gpRenderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
 		map.m_mat.m_texture = texture;
 		map.m_unk0x44 = 7;
 		map.m_mat.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
@@ -2185,13 +2185,13 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_power = 10.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 7;
-	m_unk0x18c = g_renderer->LoadMaterial(&material, 1);
+	m_unk0x18c = gpRenderer->LoadMaterial(&material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
 void cGreenHudArrowThing::ShutDownObject()
 {
-	g_renderer->UnloadMaterial(m_unk0x18c);
+	gpRenderer->UnloadMaterial(m_unk0x18c);
 	cGeneralMobile::ShutDownObject();
 }
 

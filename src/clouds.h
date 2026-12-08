@@ -55,20 +55,6 @@ inline Vector* FUN_inline_CameraPos()
 	return ((cCameraPosView*) ((char*) camera + 0x58))->VTable0x14();
 }
 
-// The mesh renderer gpRenderer->m_unk0x7c as this unit calls it (model.h declares the slot for
-// model meshes).
-class cCloudRenderer {
-public:
-	virtual void VTable0x00(int p_a, int p_b, sCloudMesh* p_mesh, int p_light) = 0;
-};
-
-// gpRenderer as far as the constructor uses it: the detail level (cFlareCircle's
-// m_unk0x4d0 reads the neighbouring field).
-struct sRendererDetail {
-	char m_unk0x00[0x4d4];
-	int m_detail; // 0x4d4
-};
-
 // One cloud.
 // SIZE 0x94
 struct sCloud {

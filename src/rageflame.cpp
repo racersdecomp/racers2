@@ -79,10 +79,10 @@ void cEffectFlameTrails::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
-	m_material = g_renderer->LoadMaterial(&material, 0);
+	m_material = gpRenderer->LoadMaterial(&material, 0);
 	for (; i < 8; i++) {
 		name[37] = (char) ('1' + i);
-		m_textures[i] = g_renderer->LoadTexture(name, 0, -1, 1, 1);
+		m_textures[i] = gpRenderer->LoadTexture(name, 0, -1, 1, 1);
 	}
 
 	// The mesh is filled through the cRenderGroup / layer-list inline members of model.h (base1): each is an
@@ -97,8 +97,8 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->m_layers.FUN_inline_Reset(1);
 	m_mesh->m_layers.FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) gpRenderer)->VTable0x44(0xd, 0x30, 1, 1);
-	m_mesh->m_unk0x10 = ((cRageRendererView*) gpRenderer)->VTable0x100(0, 0xb4);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
+	m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0xb4);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
 		short* index = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
@@ -120,7 +120,7 @@ void cEffectFlameTrails::Initialise()
 		m_mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	((cRageRendererView*) gpRenderer)->VTable0x48(m_mesh);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
 	Reset();
 }
 
@@ -134,10 +134,10 @@ void cEffectFlameTrails::Shutdown()
 	}
 
 	for (int i = 7; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_textures[i], 1);
+		gpRenderer->UnloadTexture(m_textures[i], 1);
 	}
 
-	g_renderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadMaterial(m_material);
 }
 
 // FUNCTION: LEGORACERS2 0x476040
@@ -225,10 +225,10 @@ int cEffectFlameTrails::Update()
 void cEffectFlameTrails::Render()
 {
 	if (m_count > 0) {
-		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
-		int mask = ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1;
-		cUnk0x549dfc* renderer = gpRenderer;
-		((cRageRenderer*) ((cRenderer*) renderer)->m_unk0x7c)->VTable0x00(4, 0, this, mask);
+		cRenderGroupCache* sub = gpRenderer->m_caches[0];
+		int mask = ((sub->m_tableSize - 1) << sub->m_shift) - 1;
+		cRenderer* renderer = gpRenderer;
+		renderer->m_caches[0]->VTable0x00(4, 0, this, mask);
 	}
 }
 
@@ -273,16 +273,16 @@ void cEffectFlameTrails::RenderDirectly(int p_a)
 		}
 	}
 
-	cRageRendererView* renderer = (cRageRendererView*) gpRenderer;
+	cRenderer* renderer = gpRenderer;
 	{
 		Vector origin;
 		origin.m_x = 0.0f;
 		origin.m_y = 0.0f;
 		origin.m_z = 0.0f;
 		lights.m_mask = 0;
-		renderer->VTable0x3c(&origin, 0, 0, &lights.m_mask);
+		renderer->VTable0x3c(&origin, 0, 0, (unsigned int*) &lights.m_mask);
 	}
-	renderer = (cRageRendererView*) gpRenderer;
+	renderer = gpRenderer;
 	renderer->VTable0x34();
 	sRageFlameTrail* trail = m_Trails;
 	for (i = 0; i < m_count; i++, trail++) {
@@ -348,8 +348,8 @@ void cEffectFlameTrails::RenderDirectly(int p_a)
 		vb->VTable0x08(1);
 		m_mesh->m_unk0x02 = (short) (trail->m_count * 3);
 		m_mesh->m_unk0x00 = (short) ((trail->m_count + 0x3fff) << 2);
-		renderer = (cRageRendererView*) gpRenderer;
-		renderer->VTable0x4c(m_mesh);
+		renderer = gpRenderer;
+		renderer->VTable0x4c((sDrawCall*) m_mesh);
 	}
 }
 
