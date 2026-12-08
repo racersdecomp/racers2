@@ -278,8 +278,8 @@ void cEffectSkidmarks::Initialise()
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_unk0x10 = (cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
@@ -300,7 +300,7 @@ void cEffectSkidmarks::Initialise()
 	}
 
 	Reset();
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0

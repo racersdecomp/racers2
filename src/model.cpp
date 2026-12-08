@@ -29,7 +29,7 @@ inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 
 inline int FUN_inline_Light(float p_value)
 {
-	return gpRenderer->FUN_004bdf30(p_value);
+	return cRenderer::Instance()->FUN_004bdf30(p_value);
 }
 
 inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
@@ -393,7 +393,7 @@ cModel::~cModel()
 		delete m_groups;
 	}
 
-	gpRenderer->VTable0x160(this);
+	cRenderer::Instance()->VTable0x160(this);
 	m_resources.Shutdown();
 
 	if (m_bounds) {
@@ -467,7 +467,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 		return 0;
 	}
 
-	gpRenderer->SetDelayedTextureLoading(1);
+	cRenderer::Instance()->SetDelayedTextureLoading(1);
 	model->ReadModel(p_name, &file, p_unique, p_unk);
 
 	int regenerate = 0;
@@ -549,7 +549,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	file.Size();
-	gpRenderer->SetDelayedTextureLoading(0);
+	cRenderer::Instance()->SetDelayedTextureLoading(0);
 	model->FinaliseRenderGroups();
 
 	if (regenerate) {

@@ -110,7 +110,7 @@ void cGoldenBrick::InitialiseObject()
 			m_nodes[j] = 0;
 		}
 
-		m_texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_texture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -120,7 +120,7 @@ void cGoldenBrick::InitialiseObject()
 void cGoldenBrick::ShutDownObject()
 {
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	gpRenderer->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -288,7 +288,7 @@ void cGoldenBrick::Render()
 			} while (i < m_NumShards);
 
 			int group = gpRenderer->FUN_004bdf00(GetPos());
-			gpRenderer->m_caches[0]->VTable0x00(5, 0, this, group);
+			cRenderer::Instance()->m_caches[0]->VTable0x00(5, 0, this, group);
 		}
 	}
 }
@@ -296,7 +296,7 @@ void cGoldenBrick::Render()
 // FUNCTION: LEGORACERS2 0x43bee0
 void cGoldenBrick::RenderDirectly(void* p_a)
 {
-	gpRenderer->VTable0x124(5);
+	cRenderer::Instance()->VTable0x124(5);
 
 	cParticle** p = m_nodes;
 	int i = 0;
@@ -316,12 +316,12 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
-				gpRenderer->VTable0x148((sRenderItem*) *p);
+				cRenderer::Instance()->VTable0x148((sRenderItem*) *p);
 			}
 		}
 	}
 
-	gpRenderer->VTable0x124(6);
+	cRenderer::Instance()->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x43c060

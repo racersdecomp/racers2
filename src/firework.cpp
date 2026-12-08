@@ -124,7 +124,7 @@ void cFireWork::Shutdown()
 		slot++;
 	}
 
-	gpRenderer->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 }
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
@@ -503,8 +503,8 @@ int cFireWork::Update()
 void cFireWork::Render()
 {
 	if (m_particles[0]) {
-		int h = gpRenderer->FUN_004bdf00(&m_pos);
-		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, h);
+		int h = cRenderer::Instance()->FUN_004bdf00(&m_pos);
+		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, h);
 	}
 }
 
@@ -512,22 +512,22 @@ void cFireWork::Render()
 void cFireWork::RenderDirectly(void* p_a)
 {
 	sFireWorkNode** slot = m_particles;
-	gpRenderer->VTable0x124(5);
+	cRenderer::Instance()->VTable0x124(5);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
-			gpRenderer->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
-					gpRenderer->VTable0x148((sRenderItem*) (cParticle*) *slot);
+					cRenderer::Instance()->VTable0x148((sRenderItem*) (cParticle*) *slot);
 				}
 			}
 			break;
 		}
 	}
 
-	gpRenderer->VTable0x124(6);
+	cRenderer::Instance()->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0

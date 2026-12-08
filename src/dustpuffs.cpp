@@ -26,7 +26,7 @@ void cEffectDustPuffs::Initialise()
 	// Original line 47 of Dust Puffs.cpp.
 	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !IsInitialised(), "Object Already Initialised");
 
-	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
+	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
 	m_head = 0;
 	m_tail = 0;
 	g_unk0x67a318.RegisterRenderer(this);
@@ -58,7 +58,7 @@ void cEffectDustPuffs::Shutdown()
 {
 	FreeAllParticles();
 	g_unk0x67a318.UnregisterRenderer(this);
-	gpRenderer->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 	m_texture = -1;
 }
 
@@ -125,13 +125,13 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 // FUNCTION: LEGORACERS2 0x4709e0
 void cEffectDustPuffs::Render()
 {
-	gpRenderer->m_caches[0]->VTable0x00(4, 0, this, 0);
+	cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
 void cEffectDustPuffs::RenderDirectly(void* p_a)
 {
-	gpRenderer->VTable0x124(5);
+	cRenderer::Instance()->VTable0x124(5);
 
 	unsigned int end = FUN_inline_End();
 	unsigned int i = m_head;
@@ -139,7 +139,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			gpRenderer->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -147,11 +147,11 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (i = m_head; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			gpRenderer->VTable0x148((sRenderItem*) node);
+			cRenderer::Instance()->VTable0x148((sRenderItem*) node);
 		}
 	}
 
-	gpRenderer->VTable0x124(6);
+	cRenderer::Instance()->VTable0x124(6);
 }
 
 // POD 4-byte colour (PS2 cBGRA): passing by value into the inline setters binds a struct temp
@@ -176,7 +176,7 @@ static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, sDustColorBGRA
 // FUNCTION: LEGORACERS2 0x470ad0
 void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
-	if (gpRenderer->m_unk0x4d0 > 3) {
+	if (cRenderer::Instance()->m_unk0x4d0 > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
 			FUN_inline_SetDustColor(node, *(const sDustColorBGRA*) p_color);

@@ -56,8 +56,8 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xd, count * 4, 1, 1));
-	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, count * 4, 1, 1));
+	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices));
 
 	// One layer: id 0, no texture.
 	m_mesh->m_layers.FUN_inline_Reset(1);
@@ -87,7 +87,7 @@ void cShootingStars::InitialiseObject()
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0
@@ -227,8 +227,8 @@ void cShootingStars::Render()
 {
 	// The key comes from the queue read once; the submit goes through a second read of the renderer's
 	// cache pointer through a local copy of gpRenderer (0x479a90: that keeps the original's two cache registers).
-	cRenderGroupCache* queue = gpRenderer->m_caches[0];
-	cRenderer* view = gpRenderer;
+	cRenderGroupCache* queue = cRenderer::Instance()->m_caches[0];
+	cRenderer* view = cRenderer::Instance();
 	view->m_caches[0]->VTable0x00(5, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
 }
 

@@ -531,7 +531,7 @@ void cWeaponBloodhound::Render()
 			}
 
 			for (i = 0; i < 8; i++) {
-				cRenderer* view = gpRenderer;
+				cRenderer* view = cRenderer::Instance();
 				view->m_caches[0]->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
 			}
 		}

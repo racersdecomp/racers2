@@ -74,7 +74,7 @@ float cCamera::VTable0x58()
 cCamera::~cCamera()
 {
 	if (!(m_flags & 1)) {
-		gpRenderer->VTable0xbc(m_unk0x1c4);
+		cRenderer::Instance()->VTable0xbc(m_unk0x1c4);
 	}
 
 	if (gpCurrentCamera == this) {
@@ -93,7 +93,7 @@ void cCamera::InitialiseObject()
 			m_viewport.m_height = gpDisplayChars->m_height;
 		}
 
-		m_unk0x1c4 = gpRenderer->VTable0xb0(m_viewport);
+		m_unk0x1c4 = cRenderer::Instance()->VTable0xb0(m_viewport);
 	}
 
 	cObject::InitialiseObject();
@@ -119,7 +119,7 @@ void cCamera::Use()
 	Matrix matrix;
 	matrix.FUN_004a4d30(&m_rot);
 	Vector pos = m_pos;
-	gpRenderer->VTable0x38(&matrix, &pos);
+	cRenderer::Instance()->VTable0x38(&matrix, &pos);
 
 	float fov;
 	if (m_unk0x314) {
@@ -129,7 +129,7 @@ void cCamera::Use()
 		fov = m_unk0x31c;
 	}
 
-	gpRenderer->VTable0x28(fov, m_unk0x1d0, m_unk0x1d4, m_near, m_far, m_unk0x314);
+	cRenderer::Instance()->VTable0x28(fov, m_unk0x1d0, m_unk0x1d4, m_near, m_far, m_unk0x314);
 
 	if (m_unk0x1cc) {
 		if (g_unk0x67bafc) {
@@ -173,7 +173,7 @@ void cCamera::SetCameraActive()
 
 	float halfX = m_unk0x1d0 * 0.5f;
 	float halfY = m_unk0x1d4 * 0.5f;
-	gpRenderer->VTable0xb8(m_unk0x1c4);
+	cRenderer::Instance()->VTable0xb8(m_unk0x1c4);
 
 	Matrix unused;
 	unused.FUN_004a4d30(&m_rot);
@@ -227,7 +227,7 @@ void cCamera::SetCameraActive()
 // FUNCTION: LEGORACERS2 0x4ba810
 void cCamera::SetDimensions(sViewport p_viewport)
 {
-	gpRenderer->VTable0xb4(m_unk0x1c4, p_viewport);
+	cRenderer::Instance()->VTable0xb4(m_unk0x1c4, p_viewport);
 	m_viewport = p_viewport;
 }
 
