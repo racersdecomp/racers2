@@ -656,9 +656,9 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	if (point->m_flags & 1) {
 		// A straight segment.
 		pos = other->m_pos;
-		pos -= point->m_pos;
+		pos -= delta;
 		pos *= p_t;
-		float length = (float) sqrt(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
+		float length = sqrtf(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
 		if (p_store != 0) {
 			point->m_length = length;
 		}
@@ -694,7 +694,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				delta = cur;
 				delta -= pos;
 				pos = cur;
-				float seg = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
+				float seg = sqrtf(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 				total = seg + total;
 				if (inRange) {
 					*cache = cur;
