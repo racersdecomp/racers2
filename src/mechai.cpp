@@ -10,6 +10,7 @@
 #include "terrain.h"
 
 #include <math.h>
+#include <stdlib.h>
 
 // Unit 0x4597b0 - 0x45b1d0 (see mechai.h). Static initialisers in order: 2 pi (0x4597c0, thunk
 // 0x4597b0, from maths.h), NoName (0x4597e0), MF_IntoRunBlend (0x459800), MF_BuilderAnimBlend
@@ -465,7 +466,7 @@ void cAIObject::FUN_0045a4e0()
 		}
 
 		float dist = m_dir.Normalise();
-		float width = (quad->m_width0 < (double) quad->m_width1) ? quad->m_width0 : quad->m_width1;
+		float width = __min(quad->m_width0, quad->m_width1);
 		if (dist < width) {
 			m_state = 1;
 			m_unk0x2c0 = 0.0f;
