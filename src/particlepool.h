@@ -39,6 +39,9 @@ public:
 		m_unk0x38 = p_w;
 		m_unk0x3c = p_h;
 	}
+	// Sizes read by value: the renderer's particle setup receives them through the FPU.
+	float FUN_inline_GetXSize() const { return m_unk0x38; }
+	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
 
 	Vector m_unk0x00;           // 0x00
 	unsigned int m_unk0x0c;    // 0x0c base colour (the effects fade it into m_unk0x1c)

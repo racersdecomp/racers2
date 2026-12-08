@@ -7,7 +7,7 @@
 #include "stubs.h"
 #include "display.h" // gpDisplayChars
 #include "gmglobals.h"
-#include "hudwidget.h" // cHudResources, cHudView
+#include "hudwidget.h" // cHudResources, cCarDisplay
 #include "gamemanager.h" // cGameManager::FUN_00479030
 
 // The scrolling menu of the car builder front-end (0x4604c0 - 0x463b20). A scrolling menu is a
@@ -175,8 +175,7 @@ enum {
 };
 
 // The object that hands out the menu's camera is the Game Manager's cHudResources (g_unk0x554470,
-// hudwidget.h); the effects in m_unk0x1e60 are hudwidget.h's cHudView (0x46a2e0 - 0x46a8e0).
-typedef cHudView cMenuEffect;
+// hudwidget.h); the effects in m_unk0x1e60 are cCarDisplay (carbrickdisplay.h, 0x46a2e0 - 0x46a8e0).
 
 // Hide / show an object the way the menu does.
 inline void FUN_inline_HideObject(cObject* p_object)
@@ -278,7 +277,7 @@ public:
 		}
 
 		for (i = m_numUnk0x1e60; i < 8; i++) {
-			cMenuEffect* e = m_unk0x1e60[i];
+			cCarDisplay* e = m_unk0x1e60[i];
 			if (e) {
 				e->DestroyCar();
 			}
@@ -318,7 +317,7 @@ public:
 	cObject* m_objects[0x32];         // 0x1d90
 	int m_numObjects;                 // 0x1e58
 	int m_hasObjects;                 // 0x1e5c
-	cMenuEffect* m_unk0x1e60[8];      // 0x1e60
+	cCarDisplay* m_unk0x1e60[8];      // 0x1e60
 	int m_numUnk0x1e60;               // 0x1e80
 	int m_hasUnk0x1e60;               // 0x1e84
 	cTextString* m_texts[8];         // 0x1e88

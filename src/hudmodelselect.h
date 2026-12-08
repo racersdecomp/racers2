@@ -19,20 +19,20 @@ public:
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void AddCar(sHudModel* p_model);
+	void AddCar(sCarBrickData* p_model);
 	void SetCurrCar(int p_index);
-	int GetCCData(sHudModel** p_out);
+	int GetCCData(sCarBrickData** p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size);
 
 	int m_unk0x48;                    // 0x48
-	sHudModel* m_models[80];          // 0x4c
+	sCarBrickData* m_models[80];      // 0x4c
 	int m_count;                      // 0x18c
 	int m_current;                    // 0x190
 	cHudCamera* m_camera;    // 0x194
 	int m_cameraHandle;               // 0x198
-	cHudView* m_view;                 // 0x19c
+	cCarDisplay* m_view;              // 0x19c
 	cHudScene* m_scene;      // 0x1a0
 	int m_sceneHandle;                // 0x1a4
 	cHudLight* m_lights[2];  // 0x1a8

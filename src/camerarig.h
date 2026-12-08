@@ -53,12 +53,7 @@ public:
 	virtual Quaternion* FUN_GetRot() { return 0; }       // 0x1c
 };
 
-struct sCamSub {
-	void PickExpression(int p_a); // cLegoMiniFig's (minifig.h; inline in camerarig.cpp)
-
-	char m_unk0x00[0x84];
-	int m_unk0x84; // 0x84
-};
+class cLegoMiniFig; // minifig.h (the skeleton's figure, 0x39c)
 
 struct sCamPlayerInfo {
 	char m_unk0x00[0x3c];
@@ -97,7 +92,7 @@ struct sCamOwner {
 	char m_unk0x190[0x1e4 - 0x190];
 	cUnk0x4c55f0* m_display;       // 0x1e4
 	char m_unk0x1e8[0x39c - 0x1e8];
-	sCamSub* m_unk0x39c;           // 0x39c
+	cLegoMiniFig* m_unk0x39c;      // 0x39c
 };
 
 // The camera object created at 0x4d62b0 (0xc0 bytes, type 7, vtable 0x536a54) = cSplineSkeleton.
@@ -150,7 +145,7 @@ public:
 
 	sCamOwner* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player
-	sCamSub* m_unk0x08;      // 0x08
+	cLegoMiniFig* m_unk0x08; // 0x08
 	String24 m_nameA;         // 0x0c
 	int m_unk0x24;           // 0x24
 	String24 m_nameB;         // 0x28

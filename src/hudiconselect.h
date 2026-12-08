@@ -3,6 +3,8 @@
 
 #include "hudwidget.h"
 
+class cLegoMiniFig; // minifig.h
+
 // One entry of cMiniFigSelect: four values, copied by value.
 // SIZE 0x10
 struct sHudIconEntry {
@@ -43,7 +45,7 @@ public:
 	int m_current;                    // 0xf0
 	cHudCamera* m_camera;    // 0xf4
 	int m_cameraHandle;               // 0xf8
-	cHudSprite* m_sprite;    // 0xfc
+	cLegoMiniFig* m_sprite;  // 0xfc
 	int m_spriteHandle;               // 0x100
 	cHudScene* m_scene;      // 0x104
 	int m_sceneHandle;                // 0x108

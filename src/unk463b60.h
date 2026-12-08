@@ -141,7 +141,7 @@ public:
 	int m_unk0x08;                  // 0x08
 	cUnk0x460680 m_unk0x0c;         // 0x0c
 	cScrollingMenu m_unk0x410;      // 0x410
-	void* m_unk0x271c;              // 0x271c
+	cLegoMiniFig* m_unk0x271c;      // 0x271c
 	int m_unk0x2720;                // 0x2720
 	void* m_unk0x2724;              // 0x2724
 	int m_unk0x2728;                // 0x2728
