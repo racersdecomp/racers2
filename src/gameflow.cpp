@@ -270,8 +270,8 @@ void cSecondaryManager::InitialiseObject()
 	desc.m_unk0x64 = 0.01f;
 	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
 	m_unk0x110->InitialiseObject();
-	unsigned int* flags = &m_unk0x110->m_flags;
-	*flags |= 0x400000;
+	sObjectFlags* flags = &m_unk0x110->m_flags;
+	flags->m_bit22 = 1;
 	m_unk0x110->m_unk0x1cc = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
@@ -1766,8 +1766,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_unk0x114[i] = new cCamera((sCameraDesc*) &desc);
 		m_unk0x114[i]->InitialiseObject();
-		unsigned int& flags = m_unk0x114[i]->m_flags;
-		flags |= 0x400000;
+		sObjectFlags& flags = m_unk0x114[i]->m_flags;
+		flags.m_bit22 = 1;
 		m_unk0x114[i]->m_unk0x1c8 = -1;
 		m_unk0x114[i]->m_unk0x1c0 = 0;
 		m_unk0x114[i]->m_unk0x318 = 0;
@@ -1876,13 +1876,13 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 // FUNCTION: LEGORACERS2 0x42a2e0
 void cDirectionalLight::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		FUN_004bece0();
 	}
 
 	cObject::InitialiseObject();
 	((cHudLight*) this)->FUN_004bef60();
-	FUN_004bed30(!((m_flags >> 1 & 8) | (m_flags & 8)));
+	FUN_004bed30(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
 }
 
 // 0x42a330 is cGfObj13c's scalar deleting destructor (compiler-generated).

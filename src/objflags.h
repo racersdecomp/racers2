@@ -3,42 +3,6 @@
 
 #include "name.h"
 
-// Flag helpers (inline in the original; they take the address of the flags word).
-inline void FUN_inline_SetFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-	}
-}
-
-inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if (*p_flags & p_flag) {
-		*p_flags &= ~p_flag;
-	}
-}
-
-// Flag helpers that notify (0x2000000 is set when the flag ends up clear).
-inline void FUN_inline_SetFlagNotify(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-		if (!(*p_flags & p_flag)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
-
-inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_flag)
-{
-	if (*p_flags & p_flag) {
-		*p_flags &= ~p_flag;
-		if (!(*p_flags & p_flag)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
-
 // The constructor (0x404150) is in carbuilderwheel.cpp.
 // sObjectDesc::m_flags. PS2: cObjectControl (Object Control.cpp), ctor (int PhysicsSleep, int RenderSleep,
 // int UpdateSleep, int NeedsIniting, unsigned char LayerNumber, int EditorSleepAll, unsigned char AIData,
@@ -52,10 +16,50 @@ inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_fla
 // SIZE 0x04
 struct sObjectFlags {
 	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
+	unsigned int& FUN_inline_BitsRef() { return *(unsigned int*) this; } // the word as an lvalue (raw RMW code)
+	void FUN_inline_SetBits(unsigned int p_bits) { *(unsigned int*) this = p_bits; }
 	// The word updated as a whole (the object units kept these as file-local twins; no PS2 member name survives).
 	void FUN_inline_Or(unsigned int p_bits) { *(unsigned int*) this |= p_bits; }
 	void FUN_inline_SetMask(unsigned int p_clear, unsigned int p_set) { *(unsigned int*) this = *(unsigned int*) this & p_clear | p_set; }
+	// Set / clear one bit. In the original the helper received the ADDRESS of the word (hst4); the member
+	// operates on *this through a pointer, which is the same thing at every call site.
+	void FUN_inline_SetFlag(unsigned int p_flag)
+	{
+		unsigned int* p_flags = (unsigned int*) this;
+		if ((*p_flags & p_flag) != p_flag) {
+			*p_flags |= p_flag;
+		}
+	}
+	void FUN_inline_ClearFlag(unsigned int p_flag)
+	{
+		unsigned int* p_flags = (unsigned int*) this;
+		if (*p_flags & p_flag) {
+			*p_flags &= ~p_flag;
+		}
+	}
+	// Flag set / clear that notify (0x2000000 is set when the flag ends up clear).
+	void FUN_inline_SetFlagNotify(unsigned int p_flag)
+	{
+		unsigned int* p_flags = (unsigned int*) this;
+		if ((*p_flags & p_flag) != p_flag) {
+			*p_flags |= p_flag;
+			if (!(*p_flags & p_flag)) {
+				*p_flags |= 0x2000000;
+			}
+		}
+	}
+	void FUN_inline_ClearFlagNotify(unsigned int p_flag)
+	{
+		unsigned int* p_flags = (unsigned int*) this;
+		if (*p_flags & p_flag) {
+			*p_flags &= ~p_flag;
+			if (!(*p_flags & p_flag)) {
+				*p_flags |= 0x2000000;
+			}
+		}
+	}
 	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
+	explicit sObjectFlags(unsigned int p_bits) { *(unsigned int*) this = p_bits; }
 
 	unsigned int m_bit0 : 1;
 	unsigned int m_bit1 : 1;

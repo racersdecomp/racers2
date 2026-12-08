@@ -28,12 +28,7 @@ cThePits::~cThePits()
 void cThePits::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 }
 
 // FUNCTION: LEGORACERS2 0x451be0

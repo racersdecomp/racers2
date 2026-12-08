@@ -149,7 +149,7 @@ void cWaterSheet::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4f75c0
 void cWaterSheet::ShutDownObject()
 {
-	if ((m_flags & 1) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 1) == 0) {
 		g_renderer->UnloadTexture(m_unk0xb0, 1);
 		g_renderer->UnloadTexture(m_unk0xac, 1);
 		m_unk0xd0->m_unk0x10 = 0;

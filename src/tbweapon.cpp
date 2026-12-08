@@ -57,14 +57,6 @@ cWeaponThunderBall::~cWeaponThunderBall()
 // Temporaries of the set-up (built in place, copied as blocks).
 
 
-// The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
-static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-	}
-}
-
 // The renderer seen as the TB (triangle-buffer) renderer.
 static inline cTBRenderer* TBRenderer()
 {
@@ -74,7 +66,7 @@ static inline cTBRenderer* TBRenderer()
 // FUNCTION: LEGORACERS2 0x48e570
 void cWeaponThunderBall::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sMaterialInfo material;
 		m_unk0x180 = 6;
 		m_mesh = new cRenderGroup;
@@ -164,10 +156,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_charge->VTable0x08(0x5c0);
 		m_charge->VTable0x38();
 	}
-	FUN_inline_SetFlagNotify((unsigned int*) &m_flags, 8);
-	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
 	cWeapon::InitialiseObject();
-	m_flags &= ~0x1fe000;
+	m_flags.FUN_inline_SetMask(~0x1fe000, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
@@ -218,7 +210,7 @@ void cWeaponThunderBall::ActivateWeapon(int p_a)
 void cWeaponThunderBall::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify((unsigned int*) &m_flags, 8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 	int i = 0;
 	if (0 < gpRaceData->m_count) {
 		int* p = &m_hit[0];
@@ -241,12 +233,7 @@ void cWeaponThunderBall::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48f190
 void cWeaponThunderBall::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 	cWeapon::DeactivateWeapon();
 	m_state = 0;
 }
