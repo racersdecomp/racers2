@@ -123,8 +123,8 @@ public:
 			float angle = 0.0f;
 			for (int i = 0; i < m_count; i++, angle += step) {
 				flare.m_pos = desc->m_placement.m_pos;
-				flare.m_pos.m_x += cos(angle) * params->m_radius;
-				flare.m_pos.m_z += sin(angle) * params->m_radius;
+				flare.m_pos.m_x += cosf(angle) * params->m_radius;
+				flare.m_pos.m_z += sinf(angle) * params->m_radius;
 				cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 				m_handles[i] = list->StartFlare(&flare);
 			}

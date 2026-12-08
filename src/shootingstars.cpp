@@ -127,17 +127,6 @@ static inline float FUN_inline_StarDrop(float p_d)
 	return drop;
 }
 
-// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
-static inline float TrigSin(float p_x)
-{
-	return (float) sin(p_x);
-}
-
-static inline float TrigCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 static inline float FUN_inline_RandRange(float p_lo, float p_hi)
 {
 	cRandom* r = GetRandomWrapper();
@@ -243,8 +232,8 @@ int cShootingStars::UpdateObject(float p_time)
 		float angle = rnd->m_float1.rand() * twoPi;
 		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
-		freeStar->m_pos.m_x = TrigSin(angle) * dist;
-		freeStar->m_pos.m_z = TrigCos(angle) * dist;
+		freeStar->m_pos.m_x = sinf(angle) * dist;
+		freeStar->m_pos.m_z = cosf(angle) * dist;
 		freeStar->m_end = freeStar->m_pos;
 	}
 

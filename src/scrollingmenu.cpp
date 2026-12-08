@@ -1583,7 +1583,7 @@ void cScrollingMenu::DoMoveUp()
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
+		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		value = -(wave * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1608,7 +1608,7 @@ void cScrollingMenu::DoMoveDown()
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float wave = (float) sin((frac * g_pi) * c_unk0x5326d8);
+		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		first = -(wave * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1813,9 +1813,9 @@ inline Vector FUN_inline_MenuScaled(const Vector& p_v, float p_s)
 // Rotation of p_angle (already halved) about p_axis: PS2 Quaternion::Quaternion(const Vector&, float).
 inline void FUN_inline_MenuAxisAngle(Quaternion& p_q, const Vector& p_axis, float p_angle)
 {
-	float s = (float) sin(p_angle);
+	float s = sinf(p_angle);
 	(Vector&) p_q = FUN_inline_MenuScaled(p_axis, s);
-	p_q.m_w = (float) cos(p_angle);
+	p_q.m_w = cosf(p_angle);
 }
 
 // FUNCTION: LEGORACERS2 0x4637f0

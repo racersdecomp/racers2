@@ -270,7 +270,7 @@ void cGoldenBrick::Render()
 			do {
 				Vector shardPos = base;
 				shardPos += offset;
-				shardPos.m_y = (float) sin(angle) * c_unk0x530ed0 + shardPos.m_y;
+				shardPos.m_y = sinf(angle) * c_unk0x530ed0 + shardPos.m_y;
 
 				Quaternion shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
@@ -387,9 +387,9 @@ void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis
 	Vector v = p_axis;
 	p_angle = p_angle * 0.5f;
 	v.Normalise();
-	v *= (float) sin(p_angle);
+	v *= sinf(p_angle);
 	Quaternion q;
 	*(Vector*) &q = v;
-	q.m_w = (float) cos(p_angle);
+	q.m_w = cosf(p_angle);
 	p_out = q;
 }

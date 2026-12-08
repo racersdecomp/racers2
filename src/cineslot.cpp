@@ -241,7 +241,7 @@ float cCinematicOperator::ZoomInHold(float p_dist)
 	else {
 		frac = m_unk0x88 * m_unk0x78;
 	}
-	float angle = atan(m_unk0x14 / p_dist);
+	float angle = atanf(m_unk0x14 / p_dist);
 	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
@@ -255,7 +255,7 @@ float cCinematicOperator::ZoomIn(float p_dist)
 	else {
 		frac = m_unk0x7c * m_unk0x78;
 	}
-	float angle = atan(m_unk0x14 / p_dist);
+	float angle = atanf(m_unk0x14 / p_dist);
 	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
@@ -272,7 +272,7 @@ float cCinematicOperator::HoldZoomOut(float p_dist)
 	else {
 		frac = 0.0f;
 	}
-	float angle = atan(m_unk0x14 / p_dist);
+	float angle = atanf(m_unk0x14 / p_dist);
 	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
@@ -286,14 +286,14 @@ float cCinematicOperator::ZoomOut(float p_dist)
 	else {
 		frac = 0.0f;
 	}
-	float angle = atan(m_unk0x14 / p_dist);
+	float angle = atanf(m_unk0x14 / p_dist);
 	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd60
 float cCinematicOperator::FixedSizeZoom(float p_dist)
 {
-	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist)) * c_cineD;
+	return FUN_inline_ToDegrees(atanf(m_unk0x14 / p_dist)) * c_cineD;
 }
 
 // FUNCTION: LEGORACERS2 0x45cd90
@@ -333,7 +333,7 @@ inline void FUN_inline_AimAtTarget(cCinematicOperator* p_op, const Vector& p_fro
 	float dy = v.m_y - p_from.m_y;
 	float dz = v.m_z - p_from.m_z;
 	v.m_z = dz;
-	p_op->SetZoom(sqrt(dx * dx + dy * dy + dz * dz));
+	p_op->SetZoom(sqrtf(dx * dx + dy * dy + dz * dz));
 }
 
 // FUNCTION: LEGORACERS2 0x45ce20
@@ -432,7 +432,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 	Vector delta = m_unk0xac;
 	delta -= pos;
 	float distSq = delta.GetLengthSquared();
-	SetZoom(sqrt(distSq));
+	SetZoom(sqrtf(distSq));
 	return TimeCondition(p_dt);
 }
 

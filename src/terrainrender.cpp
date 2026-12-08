@@ -189,9 +189,9 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 	}
 }
 
-// Sets all four components to one value. The double parameter keeps the value on the FPU: the original
-// loads it once and stores it with `fst` x3 + `fstp` (a float parameter gives integer moves).
-static inline void FUN_inline_SetAll4(sFloat4* p_v, double p_value)
+// Sets all four components to one value. The original loads the value once and stores it with `fst` x3 +
+// `fstp`; a float parameter gives integer moves instead (open diff in 0x4ea690).
+static inline void FUN_inline_SetAll4(sFloat4* p_v, float p_value)
 {
 	p_v->m_v[0] = p_value;
 	p_v->m_v[1] = p_value;

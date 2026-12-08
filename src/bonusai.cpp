@@ -5,6 +5,7 @@
 
 #include "maths.h"
 #include <math.h>
+#include <stdlib.h>
 #include "objectfactory.h"
 
 // LIBRARY: LEGORACERS2 0x51a0d0
@@ -296,7 +297,7 @@ void cBonusAIObject::Recovering()
 		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_unk0x278.Normalise();
-	float limit = (node->m_unk0x18 < (double) node->m_unk0x1c) ? node->m_unk0x18 : node->m_unk0x1c;
+	float limit = __min(node->m_unk0x18, node->m_unk0x1c);
 	if (len < limit) {
 		m_unk0x260 = 1;
 	}

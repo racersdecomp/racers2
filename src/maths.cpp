@@ -19,7 +19,7 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x4a4c80
 float Vector::Normalise()
 {
-	float len = sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
+	float len = sqrtf(m_x * m_x + m_y * m_y + m_z * m_z);
 	if (len == 0.0f) {
 		return 0.0f;
 	}
@@ -130,12 +130,12 @@ Matrix& Matrix::GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b)
 // FUNCTION: LEGORACERS2 0x4a4f60
 Matrix& Matrix::RotAnglesToMatrix(const Vector& p_angles)
 {
-	float sx = sin(p_angles.m_x);
-	float cx = cos(p_angles.m_x);
-	float sy = sin(p_angles.m_y);
-	float cy = cos(p_angles.m_y);
-	float sz = sin(p_angles.m_z);
-	float cz = cos(p_angles.m_z);
+	float sx = sinf(p_angles.m_x);
+	float cx = cosf(p_angles.m_x);
+	float sy = sinf(p_angles.m_y);
+	float cy = cosf(p_angles.m_y);
+	float sz = sinf(p_angles.m_z);
+	float cz = cosf(p_angles.m_z);
 	float sysx = sy * sx;
 	float sycx = sy * cx;
 
@@ -247,7 +247,7 @@ Matrix& Matrix::TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m)
 // FUNCTION: LEGORACERS2 0x4a5310
 float Quaternion::Normalise()
 {
-	float len = sqrt(((m_x * m_x) + (m_y * m_y) + (m_z * m_z)) + (m_w * m_w));
+	float len = sqrtf(((m_x * m_x) + (m_y * m_y) + (m_z * m_z)) + (m_w * m_w));
 	if (len == 0.0f) {
 		return 0.0f;
 	}
@@ -315,7 +315,7 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 	float trace = m[0][0];
 	trace += m[1][1] + m[2][2];
 	if (trace >= 0.0f) {
-		float s = sqrt(trace + 1.0f);
+		float s = sqrtf(trace + 1.0f);
 		m_w = s * 0.5f;
 		s = 0.5f / s;
 		m_x = (m[2][1] - m[1][2]) * s;
@@ -324,16 +324,16 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 	}
 	else {
 		int i = 0;
-		if (m[1][1] > (double) m[0][0]) {
+		if (((m[1][1]) > (m[0][0]))) { // match-only DOUBLE-PAREN: macro unknown
 			i = 1;
 		}
-		if (m[2][2] > (double) m[i][i]) {
+		if (((m[2][2]) > (m[i][i]))) { // match-only DOUBLE-PAREN: macro unknown
 			i = 2;
 		}
 
 		switch (i) {
 		case 0: {
-			float s = sqrt((m[0][0]) - (m[1][1] + m[2][2]) + 1.0f);
+			float s = sqrtf((m[0][0]) - (m[1][1] + m[2][2]) + 1.0f);
 			m_x = s * 0.5f;
 			s = 0.5f / s;
 			m_y = (m[1][0] + m[0][1]) * s;
@@ -342,7 +342,7 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 			break;
 		}
 		case 1: {
-			float s = sqrt((m[1][1]) - (m[0][0] + m[2][2]) + 1.0f);
+			float s = sqrtf((m[1][1]) - (m[0][0] + m[2][2]) + 1.0f);
 			m_y = s * 0.5f;
 			s = 0.5f / s;
 			m_z = (m[2][1] + m[1][2]) * s;
@@ -351,7 +351,7 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 			break;
 		}
 		case 2: {
-			float s = sqrt((p_m.m_m[2][2]) - (p_m.m_m[0][0] + p_m.m_m[1][1]) + 1.0f);
+			float s = sqrtf((p_m.m_m[2][2]) - (p_m.m_m[0][0] + p_m.m_m[1][1]) + 1.0f);
 			m_z = s * 0.5f;
 			s = 0.5f / s;
 			m_x = (p_m.m_m[2][0] + p_m.m_m[0][2]) * s;
@@ -386,7 +386,7 @@ void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, 
 	Vector dir = p_from;
 	dir -= p_to;
 	float len = dir.GetLengthSquared();
-	len = sqrt(len);
+	len = sqrtf(len);
 	if (len == 0.0f) {
 		return;
 	}
@@ -405,7 +405,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	if (p_flag) {
 		Vector up = p_up;
 		p_up.FUN_inline_Cross(p_dir, up);
-		len = sqrt(p_up.GetLengthSquared());
+		len = sqrtf(p_up.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -414,7 +414,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		p_up.m_z = p_up.m_z * len;
 
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.GetLengthSquared());
+		len = sqrtf(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -424,7 +424,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	}
 	else {
 		side.FUN_inline_Cross(p_up, p_dir);
-		len = sqrt(side.GetLengthSquared());
+		len = sqrtf(side.GetLengthSquared());
 		if (len == 0.0f) {
 			return;
 		}
@@ -433,7 +433,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		side.m_z = side.m_z * len;
 
 		p_up.FUN_inline_Cross(p_dir, side);
-		len = sqrt(p_up.GetLengthSquared());
+		len = sqrtf(p_up.GetLengthSquared());
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7
 		if (len == 0.0f) {
 			return;
@@ -492,13 +492,13 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 	}
 
 	float half = p_angle * 0.5f;
-	float s = sin(half);
+	float s = sinf(half);
 	axis.m_x *= s;
 	axis.m_y *= s;
 	axis.m_z *= s;
 	Quaternion q;
 	(Vector&) q = axis;
-	q.m_w = cos(half);
+	q.m_w = cosf(half);
 	Matrix m;
 	m.FUN_004a4d30(&q);
 	p_v->FUN_004a4e00(m);
@@ -533,6 +533,6 @@ void InitSineTable(float* p_table, int p_count)
 {
 	float inv = 1.0f / p_count;
 	for (int i = 0; i < p_count; i++) {
-		p_table[i] = sin(i * g_pi * inv * 2.0f);
+		p_table[i] = sinf(i * g_pi * inv * 2.0f);
 	}
 }

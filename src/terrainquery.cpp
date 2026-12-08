@@ -374,7 +374,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, f
 				nx = cz * by - cy * bz;
 				ny = cx * bz - cz * bx;
 				nz = cy * bx - cx * by;
-				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
+				inv = 1.0f / sqrtf((nz * nz + ny * ny) + nx * nx);
 				nx = inv * nx;
 				ny = inv * ny;
 				nz = inv * nz;
@@ -390,7 +390,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, f
 				nx = cy * az - cz * ay;
 				ny = cz * ax - cx * az;
 				nz = cx * ay - cy * ax;
-				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
+				inv = 1.0f / sqrtf((nz * nz + ny * ny) + nx * nx);
 				nx = inv * nx;
 				ny = inv * ny;
 				nz = inv * nz;

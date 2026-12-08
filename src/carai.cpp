@@ -1347,7 +1347,7 @@ void cCarAIObject::PinkMe()
 	d.m_x = dx;
 	d.m_y = position.m_y - own->m_y;
 	d.m_z = d.m_z - own->m_z;
-	double lenSq = d.GetLengthSquared();
+	float lenSq = d.GetLengthSquared();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
 	if (radius < 100.0f && lenSq < radius * radius) {
@@ -1468,7 +1468,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& (double) m_unk0x58->m_unk0x1bc->m_unk0x190 > m_unk0x24c * 0.5f) {
+			&& ((m_unk0x58->m_unk0x1bc->m_unk0x190)) > m_unk0x24c * 0.5f) { // match-only DOUBLE-PAREN: macro unknown
 			m_unk0x2bc = 1;
 		}
 	}

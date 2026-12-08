@@ -209,7 +209,7 @@ void cMobilePhysics::UpdateVelAndw()
 
 	float speed = m_unk0xc0.m_z * m_unk0xc0.m_z + m_unk0xc0.m_y * m_unk0xc0.m_y + m_unk0xc0.m_x * m_unk0xc0.m_x;
 	if (speed > MaxPhysicsSpeedSq) {
-		float scale = (float) sqrt(MaxPhysicsSpeedSq / speed);
+		float scale = sqrtf(MaxPhysicsSpeedSq / speed);
 		m_unk0xa8.m_x = scale * m_unk0xa8.m_x;
 		m_unk0xa8.m_y = scale * m_unk0xa8.m_y;
 		m_unk0xa8.m_z = scale * m_unk0xa8.m_z;
@@ -219,7 +219,7 @@ void cMobilePhysics::UpdateVelAndw()
 	}
 	float spin = angVel.m_z * angVel.m_z + angVel.m_y * angVel.m_y + angVel.m_x * angVel.m_x;
 	if (spin > MaxPhysicsAngSpeedSq) {
-		float scale = (float) sqrt(MaxPhysicsAngSpeedSq / spin);
+		float scale = sqrtf(MaxPhysicsAngSpeedSq / spin);
 		ang.m_x = scale * ang.m_x;
 		ang.m_y = scale * ang.m_y;
 		ang.m_z = scale * ang.m_z;

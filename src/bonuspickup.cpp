@@ -170,7 +170,7 @@ void cBonusPickup::StateActive(float p_time)
 	}
 
 	Vector pos = m_pos;
-	pos.m_y = (float) sin(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
+	pos.m_y = sinf(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
 	m_unk0x184->SetPos(&pos);
 }
 
@@ -191,7 +191,7 @@ void cBonusPickup::StateInAir(float p_time)
 	vel.m_x = vel.m_x * t;
 	vel.m_y = vel.m_y * t;
 	vel.m_z = vel.m_z * t;
-	vel.m_y = (float) sin(t * g_pi) * k_unk0x53448c + vel.m_y;
+	vel.m_y = sinf(t * g_pi) * k_unk0x53448c + vel.m_y;
 	pos += vel;
 	m_unk0x184->SetPos(&pos);
 }

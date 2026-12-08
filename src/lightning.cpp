@@ -297,7 +297,7 @@ int cLightningThread::Update()
 	i = 0;
 	if (0 < n) {
 		do {
-			float wave = (float) sin(half) * SineLookup(phaseIndex >> 16);
+			float wave = sinf(half) * SineLookup(phaseIndex >> 16);
 			phaseIndex += phaseStep;
 			half += m_unk0x7c0;
 			// The wave's offset of the point, (base + in) * wave, and the add written out: the loop's

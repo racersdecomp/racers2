@@ -32,15 +32,15 @@ inline float FUN_inline_GridAbs(float p_value)
 int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
 	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit)
 {
-	// The two edges: vector copies with an in-place subtract. The third edge reuses edge[1] and the last axis
-	// is written into edge[0]: the original's frame holds just these two vectors, edge[0] below edge[1].
-	Vector edge[2];
-	edge[0] = p_v1;
-	edge[0] -= p_v0;
-	edge[1] = p_v2;
-	edge[1] -= p_v1;
+	// The edges are separate vectors (copy, then subtract in place), not an array: the original drops the dead
+	// x / y stores of the third edge, which it can only do for a vector whose address never leaves the function.
+	// The compiler packs all of them and the test axis into two vector slots.
+	Vector edge0 = p_v1;
+	edge0 -= p_v0;
+	Vector edge1 = p_v2;
+	edge1 -= p_v1;
 
-	p_normal.FUN_inline_Cross(edge[0], edge[1]);
+	p_normal.FUN_inline_Cross(edge0, edge1);
 	float lo = p_start.Dot(p_normal);
 	float hi = p_dir.Dot(p_normal) * p_t + lo;
 	float plane = p_v0.Dot(p_normal);
@@ -50,7 +50,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 
 	if (plane >= lo && plane <= hi) {
 		Vector axis;
-		axis.FUN_inline_Cross(p_dir, edge[0]);
+		axis.FUN_inline_Cross(p_dir, edge0);
 		float s = p_start.Dot(axis);
 		lo = p_v0.Dot(axis);
 		hi = p_v2.Dot(axis);
@@ -59,7 +59,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 		}
 
 		if (s >= lo && s <= hi) {
-			axis.FUN_inline_Cross(p_dir, edge[1]);
+			axis.FUN_inline_Cross(p_dir, edge1);
 			s = p_start.Dot(axis);
 			lo = p_v1.Dot(axis);
 			hi = p_v0.Dot(axis);
@@ -68,12 +68,12 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 			}
 
 			if (s >= lo && s <= hi) {
-				edge[1] = p_v0;
-				edge[1] -= p_v2;
-				edge[0].FUN_inline_Cross(p_dir, edge[1]);
-				s = p_start.Dot(edge[0]);
-				lo = p_v2.Dot(edge[0]);
-				hi = p_v1.Dot(edge[0]);
+				Vector edge2 = p_v0;
+				edge2 -= p_v2;
+				axis.FUN_inline_Cross(p_dir, edge2);
+				s = p_start.Dot(axis);
+				lo = p_v2.Dot(axis);
+				hi = p_v1.Dot(axis);
 				if (lo > hi) {
 					SWAP_BITS(lo, hi);
 				}

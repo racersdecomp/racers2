@@ -253,10 +253,10 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	m_unk0xc8 = t;
 	p_dt = p_dt + m_unk0xc4;
 	m_unk0xc4 = p_dt;
-	pos.m_y = (float) sin(t * 3.0f) * 0.2f + pos.m_y;
+	pos.m_y = sinf(t * 3.0f) * 0.2f + pos.m_y;
 	Quaternion rot;
-	(Vector&) rot = Vector(0.0f, (float) cos(p_dt), 0.0f);
-	rot.m_w = (float) sin(p_dt);
+	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
+	rot.m_w = sinf(p_dt);
 	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }

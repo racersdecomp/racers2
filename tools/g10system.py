@@ -258,7 +258,11 @@ def cmd_score(jobs):
         text = g.read(g.src_path(u))
         lines = text.split('\n')
         if ps == 'after':
-            anchor = [l for l in lines if re.match(r'\s*#\s*include', l)][-1]
+            # the last #include before the first function (a later one, e.g. renderstate.cpp's second display.h,
+            # would pad behind the function); the whole prefix keeps the replacement unique
+            first = next((i for i, l in enumerate(lines) if l.startswith('// FUNCTION:')), len(lines))
+            last = max(i for i, l in enumerate(lines[:first]) if re.match(r'\s*#\s*include', l))
+            anchor = '\n'.join(lines[:last + 1])
         else:
             anchor = lines[0]
         reps = {}

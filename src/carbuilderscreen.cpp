@@ -236,27 +236,27 @@ sCbRgbInit g_unk0x571610(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
-Vector g_unk0x571488(0.0f, 34.0f, 0.0f);
+const Vector g_unk0x571488 = Vector(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0
-Vector g_unk0x5715c0 = Vector(-0.2f, 0.0f, 0.4f);
+const Vector g_unk0x5715c0 = Vector(-0.2f, 0.0f, 0.4f);
 
 // 0x4675e0
 // GLOBAL: LEGORACERS2 0x571470
-Vector g_unk0x571470(0.0f, 0.0f, 0.0f);
+const Vector g_unk0x571470(0.0f, 0.0f, 0.0f);
 
 // 0x467610
 // GLOBAL: LEGORACERS2 0x5714b8
-Vector g_unk0x5714b8 = Vector(-1.0f, 0.0f, 0.0f);
+const Vector g_unk0x5714b8 = Vector(-1.0f, 0.0f, 0.0f);
 
 // 0x467640
 // GLOBAL: LEGORACERS2 0x5714d8
-Vector g_unk0x5714d8(0.0f, 5.0f, 0.0f);
+const Vector g_unk0x5714d8(0.0f, 5.0f, 0.0f);
 
 // 0x467670
 // GLOBAL: LEGORACERS2 0x5714c8
-Vector g_unk0x5714c8(0.0f, 2.0f, 0.0f);
+const Vector g_unk0x5714c8(0.0f, 2.0f, 0.0f);
 
 // 0x4676a0
 // GLOBAL: LEGORACERS2 0x5715b8
@@ -272,7 +272,7 @@ float g_unk0x5715f4 = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
-Vector g_unk0x5715d0(0.0f, 1.0f, 0.0f);
+const Vector g_unk0x5715d0(0.0f, 1.0f, 0.0f);
 
 // 0x467760
 // GLOBAL: LEGORACERS2 0x5715e8
@@ -1516,6 +1516,15 @@ void cCarBuilderManager::ReturnCameras()
 	}
 }
 
+// A file-local max helper: the by-value float parameters are what the original's compare keeps on the x87 stack.
+static inline float MaxF(float p_a, float p_b)
+{
+	if (p_a > p_b) {
+		return p_a;
+	}
+	return p_b;
+}
+
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderManager::UpdateCameras(float p_dt)
 {
@@ -1550,11 +1559,9 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 			}
 			scale = dist;
 			float w = -box[3];
-			if (box[6] > w) {
-				w = box[6];
-			}
+			w = MaxF(box[6], w);
 			if (w > 2.2f) {
-				dist = w * 0.45454544f * dist;
+				dist = (w * 0.45454544f) * dist;
 			}
 			float h = box[8] - box[5];
 			if (h > 6.0f) {

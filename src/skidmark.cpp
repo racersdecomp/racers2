@@ -122,7 +122,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		return 0;
 	}
 	float len = delta.GetLengthSquared();
-	float t = (((((float) sqrt(len) / (m_width)))) * (p_skid->FUN_0047a990()) + (m_age)); // match-only DOUBLE-PAREN: likely MADD(DIV(x, y), b, c)
+	float t = ((((sqrtf(len) / (m_width)))) * (p_skid->FUN_0047a990()) + (m_age)); // match-only DOUBLE-PAREN: likely MADD(DIV(x, y), b, c)
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;

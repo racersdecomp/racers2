@@ -31,8 +31,8 @@ void cSpinner::CalculateRotationQuat()
 	// copy into m_rot is what keeps &m_rot (esi) and one element (edi) in callee-saved registers.
 	float half = m_angle * 0.5f;
 	Vector axis = m_axis;
-	axis *= (float) sin(half);
-	m_rot = Quaternion(axis, (float) cos(half));
+	axis *= sinf(half);
+	m_rot = Quaternion(axis, cosf(half));
 	m_rot.Normalise();
 }
 

@@ -407,7 +407,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 		if (other && other != (cLegoRacer*) m_unk0x190) {
 			Vector d = m_pos;
 			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
-			float len = (float) sqrt(d.GetLengthSquared());
+			float len = sqrtf(d.GetLengthSquared());
 			if (!(len > m_radius) && m_hit[i] == 0) {
 				float amount = (float) p_value;
 				m_hit[i] = 1;
@@ -448,14 +448,14 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 		i = 0;
 		do {
 			float u = 0.0f;
-			float ring = (float) sin((float) i * g_unk0x576a48) * p_radius;
+			float ring = sinf((float) i * g_unk0x576a48) * p_radius;
 			float fi = (float) i;
 			int j = 0;
 			do {
 				Vector pos;
-				pos.m_x = (float) sin((float) j * g_unk0x576f20) * ring;
-				pos.m_y = -((float) cos(g_unk0x576a48 * fi) * p_radius);
-				pos.m_z = -((float) cos((float) j * g_unk0x576f20) * ring);
+				pos.m_x = sinf((float) j * g_unk0x576f20) * ring;
+				pos.m_y = -(cosf(g_unk0x576a48 * fi) * p_radius);
+				pos.m_z = -(cosf((float) j * g_unk0x576f20) * ring);
 				vb->VTable0x78(&pos);
 				pos.Normalise();
 				vb->VTable0x80(&pos);

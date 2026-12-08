@@ -147,7 +147,7 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c18 = (g_pi + g_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
-		float wave = (float) sin(g_unk0x570c18);
+		float wave = sinf(g_unk0x570c18);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
@@ -192,7 +192,7 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c1c = (g_pi + g_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
-		float wave = (float) sin(g_unk0x570c1c);
+		float wave = sinf(g_unk0x570c1c);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
@@ -368,7 +368,7 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
-		float level = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
+		float level = sinf(g_unk0x570c28) * g_unk0x54363c + 0.5f;
 		s_colour = sMaterialColourValue(level, level, 0.0f, 0.0f);
 	}
 	return 1;
@@ -399,7 +399,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 					Matrix* matrix = body->GetMatrix();
 					Vector axis;
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-					float len = (float) sqrt(len2);
+					float len = sqrtf(len2);
 					v *= 1.0f / len;
 					speed = TrackDot(v, axis) * len * 0.02f;
 					if (speed > 0.6f) {

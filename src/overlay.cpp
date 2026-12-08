@@ -832,7 +832,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 	quad.m_clip[0] = m_desc.m_clip[0];
 	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
-		float v = (float) sin(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
+		float v = sinf(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
 		((unsigned char*) &color)[3] = (unsigned char) FUN_inline_FloatToInt(v);
 	}
 
@@ -854,7 +854,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 			quad.m_color = color;
 			quad.m_rect[0] = pen;
 			if (m_desc.m_flags & 0x20) {
-				float wave = (float) sin(m_time * m_desc.m_speed + (float) (index << 2)) * 0.01f;
+				float wave = sinf(m_time * m_desc.m_speed + (float) (index << 2)) * 0.01f;
 				if (scaled) {
 					wave = wave * scale;
 				}

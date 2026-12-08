@@ -534,7 +534,7 @@ int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 {
 	float lenSq = p_dir.GetLengthSquared();
 	if (lenSq > 0.0001f) {
-		float inv = 1.0f / (float) sqrt(lenSq);
+		float inv = 1.0f / sqrtf(lenSq);
 		p_dir *= inv;
 		if (FUN_inline_AbsBits(p_dir.Dot(Vector(0.0f, 1.0f, 0.0f))) > 0.75f) {
 			return 1;

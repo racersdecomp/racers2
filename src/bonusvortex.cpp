@@ -317,17 +317,6 @@ void cObject::SwitchVisOnOff(int p_param)
 }
 
 
-// Float sine / cosine (inline sites; their products are float products: see shockwave.cpp 0x48ae20).
-static inline float VortexSin(float p_x)
-{
-	return (float) sin(p_x);
-}
-
-static inline float VortexCos(float p_x)
-{
-	return (float) cos(p_x);
-}
-
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::Render()
 {
@@ -344,8 +333,8 @@ void cBonusVortex::Render()
 			float fi = (float) i;
 			float r = (float) (i + 1) * 0.2f;
 			float a = fi * 0.6f + m_angleA;
-			WhorlCentreLevels[i].m_x = VortexCos(a) * r;
-			WhorlCentreLevels[i].m_z = VortexSin(a) * r;
+			WhorlCentreLevels[i].m_x = cosf(a) * r;
+			WhorlCentreLevels[i].m_z = sinf(a) * r;
 			WhorlCentreLevels[i].m_y = fi * m_scale * 0.8f;
 			WhorlCentreLevels[i] += centre;
 		}
@@ -361,9 +350,9 @@ void cBonusVortex::Render()
 			Vector* p = WhorlPoints[i];
 			int n;
 			for (n = 0; n < 16; n++) {
-				p->m_x = VortexCos(aB) * radius + c->m_x;
-				p->m_y = VortexCos(aC) * radius * 0.1f + c->m_y;
-				p->m_z = VortexSin(aB) * radius + c->m_z;
+				p->m_x = cosf(aB) * radius + c->m_x;
+				p->m_y = cosf(aC) * radius * 0.1f + c->m_y;
+				p->m_z = sinf(aB) * radius + c->m_z;
 				p++;
 				aB = g_unk0x56c340 + aB;
 				aC = aC + g_unk0x56c340;
@@ -377,9 +366,9 @@ void cBonusVortex::Render()
 				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
 				Vector* p = CirclePoints[i * 7];
 				for (n = 0; n < 7; n++) {
-					p->m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
-					p->m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
-					p->m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
+					p->m_x = cosf(aW) * r2 * 1.1f + c->m_x;
+					p->m_y = cosf(aY) * r2 * 0.1f + c->m_y;
+					p->m_z = sinf(aW) * r2 * 1.1f + c->m_z;
 					p++;
 					*p = p[-1];
 					p->m_y = lift + p->m_y;
