@@ -767,9 +767,9 @@ inline void FUN_inline_FxSetVel(cMobilePhysics* p_body, const Vector& p_vel)
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	FUN_inline_FxSetVel(FUN_inline_FxBody(p_fx->m_host), p_vel);
-	float spinZ = FUN_inline_ScaledRandFloat(p_spin);
-	float spinY = FUN_inline_ScaledRandFloat(p_spin);
-	float spinX = FUN_inline_ScaledRandFloat(p_spin);
+	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);
 	Vector spin;
 	spin.FUN_inline_Set(spinX, spinY, spinZ);
 	FUN_inline_FxSetSpin(FUN_inline_FxBody(p_fx->m_host), spin);
@@ -807,9 +807,9 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 
-	float a = FUN_inline_ScaledRandFloat(g_pi + g_pi);
-	float pitch = FUN_inline_ScaledRandFloat(p_e) + g_pi;
-	Vector rnd(FUN_inline_ScaledRandFloat(scale), FUN_inline_ScaledRandFloat(scale), FUN_inline_ScaledRandFloat(scale));
+	float a = FUN_inline_ScaledRandFloatCall(g_pi + g_pi);
+	float pitch = FUN_inline_ScaledRandFloatCall(p_e) + g_pi;
+	Vector rnd(FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale));
 	// The original keeps sinf(pitch) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing sinf(pitch)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).

@@ -47,6 +47,13 @@ public:
 	// A value in [p_lo, p_hi).
 	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
 
+	// A value in [-p_scale, p_scale) (windfx).
+	float FUN_inline_Signed(float p_scale)
+	{
+		float r = (FUN_inline_Next() - 1.0f) * p_scale;
+		return 2.0f * r - p_scale;
+	}
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
@@ -81,6 +88,9 @@ public:
 	// A value in [0, p_max) from the second float generator (shockwave.cpp 0x47f560: the generator pointer is
 	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
 	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
+
+	// A value in [p_lo, p_hi) from the second float generator (shootingstars).
+	float FUN_inline_Range(float p_lo, float p_hi) { return (p_hi - p_lo) * m_float1.rand() + p_lo; }
 
 	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(),
 	// inline, 80 bytes, returns the value). The step is written on the wrapper's fields, so callers address them from
@@ -134,8 +144,17 @@ inline cRandom* gRandom()
 // call's arguments right to left, so the wrapper is fetched (0x4b99b0) before the scale is read - the order
 // every caller in the original shows (icecrystal, fxclients). 0 while the stream is disabled.
 
-// A value in [0, p_scale) through the out-of-line rand().
+// A value in [0, p_scale), stepping the generator inline (boulderspitter).
 inline float FUN_inline_ScaledRandFloat(float p_scale, cRandom* p_random = gRandom())
+{
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+	return p_random->m_float0.FUN_inline_Next01() * p_scale;
+}
+
+// A value in [0, p_scale) through the out-of-line rand().
+inline float FUN_inline_ScaledRandFloatCall(float p_scale, cRandom* p_random = gRandom())
 {
 	if (p_random->m_unk0x48 == 0) {
 		return 0.0f;
@@ -161,6 +180,12 @@ inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = g
 	}
 	float v = p_random->m_float0.rand() * p_scale;
 	return (v + v) - p_scale;
+}
+
+// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx).
+inline float FUN_inline_NonCriticalScaled(float p_max, cRandom* p_random = gRandom())
+{
+	return p_random->GetNonCriticalRandFloat() * p_max;
 }
 
 
