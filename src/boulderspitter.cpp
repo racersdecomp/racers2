@@ -108,11 +108,11 @@ int cBoulderSpitter::UpdateObject(float p_time)
 			}
 
 			cRandom* r2 = GetRandomWrapper();
-			double radius = ScaledRandom(r2, params->m_radius);
+			float radius = ScaledRandom(r2, params->m_radius);
 
 			Vector pos = params->m_center;
-			pos.m_x = sin(angle) * radius + pos.m_x;
-			pos.m_z = cos(angle) * radius + pos.m_z;
+			pos.m_x = sinf(angle) * radius + pos.m_x;
+			pos.m_z = cosf(angle) * radius + pos.m_z;
 			g_unk0x55449c->m_unk0x64->InitiateVolanicBoulder(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
 		}
 	}
