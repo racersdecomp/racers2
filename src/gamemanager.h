@@ -257,6 +257,31 @@ struct sWideSlots {
 	sWideSlot m_unk0x4b0[25]; // 0x4b0
 };
 
+// The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
+// cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it (other units read it through their own views).
+// SIZE 0x1af0
+struct sRaceData {
+	int m_gameType;                // 0x0000
+	int m_adventureMode;           // 0x0004
+	int m_raceType;                // 0x0008
+	int m_worldID;                 // 0x000c
+	int m_trackID;                 // 0x0010
+	int m_numberOfLaps;            // 0x0014
+	int m_numberOfRacers;          // 0x0018
+	int m_viewportSetup;           // 0x001c
+	float m_currentDifficulty;     // 0x0020
+	int m_catchUp;                 // 0x0024
+	int m_racers[8];               // 0x0028 cLegoRacer*
+	int m_baseTerrain;             // 0x0048 cLegoTerrain*
+	sGmView m_racerData[8];        // 0x004c sInitRacerData
+	int m_numLeagueRaces;          // 0x1a6c
+	int m_currLeagueRace;          // 0x1a70
+	int m_numLeagueWins;           // 0x1a74
+	int m_leagueWorldIDs[10];      // 0x1a78
+	int m_leagueTrackIDs[10];      // 0x1aa0
+	int m_leagueNumLaps[10];       // 0x1ac8
+};
+
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
 // own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
 // as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
@@ -392,27 +417,7 @@ public:
 	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
 	unsigned int m_unk0x80e4;               // 0x80e4
 	char m_unk0x80e8[0x4];
-	int m_unk0x80ec;                        // 0x80ec
-	char m_unk0x80f0[0x4];
-	int m_unk0x80f4;                        // 0x80f4
-	int m_unk0x80f8;                        // 0x80f8
-	int m_unk0x80fc;                        // 0x80fc
-	int m_unk0x8100;                        // 0x8100
-	int m_unk0x8104;                        // 0x8104
-	int m_unk0x8108;                        // 0x8108
-	float m_unk0x810c;                      // 0x810c
-	int m_unk0x8110;                        // 0x8110
-	int m_unk0x8114[8];                     // 0x8114
-	int m_unk0x8134;                        // 0x8134
-	sGmView m_unk0x8138[8];                 // 0x8138
-	// 0x9b58 - 0x9bdc: the league part of the race data (PS2 sRaceData NumLeagueRaces .. LeagueNumLaps, at the
-	// same place relative to the race data at +0x80ec; frontend.cpp reads it through gpRaceData at +0x1a6c ..).
-	int m_unk0x9b58;                        // 0x9b58 NumLeagueRaces
-	int m_unk0x9b5c;                        // 0x9b5c CurrLeagueRace
-	int m_numLeagueWins;                    // 0x9b60
-	int m_leagueWorldIDs[10];               // 0x9b64
-	int m_leagueTrackIDs[10];               // 0x9b8c
-	int m_leagueNumLaps[10];                // 0x9bb4
+	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
 	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
 };
 

@@ -102,22 +102,22 @@ void cGameManager::InitialiseGameData()
 // FUNCTION: LEGORACERS2 0x40abc0
 void cGameManager::InitialiseRaceData()
 {
-	m_unk0x80ec = 0;
-	m_unk0x80fc = 1;
-	m_unk0x8100 = 1;
-	m_unk0x8104 = 1;
-	m_unk0x80f4 = 0;
-	m_unk0x80f8 = 0;
-	m_unk0x810c = 1.0f;
-	m_unk0x8110 = 0;
+	m_raceData.m_gameType = 0;
+	m_raceData.m_trackID = 1;
+	m_raceData.m_numberOfLaps = 1;
+	m_raceData.m_numberOfRacers = 1;
+	m_raceData.m_raceType = 0;
+	m_raceData.m_worldID = 0;
+	m_raceData.m_currentDifficulty = 1.0f;
+	m_raceData.m_catchUp = 0;
 	for (int i = 0; i < 8; i++) {
-		m_unk0x8114[i] = 0;
+		m_raceData.m_racers[i] = 0;
 	}
 
-	m_unk0x8134 = 0;
-	m_unk0x8108 = 0;
-	m_unk0x9b58 = 0;
-	m_unk0x9b5c = 0;
+	m_raceData.m_baseTerrain = 0;
+	m_raceData.m_viewportSetup = 0;
+	m_raceData.m_numLeagueRaces = 0;
+	m_raceData.m_currLeagueRace = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40ac30
