@@ -175,7 +175,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		c *= -1.0f / len;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = n.GetLength();
+		float nlen = sqrtf(n.m_x * n.m_x + n.m_y * n.m_y + n.m_z * n.m_z); // the original inlines this length (its Dot nested share is large enough here; :149 and :173 call it)
 		if (nlen != 0.0f) {
 			n /= nlen;
 			m_unk0x2b8 = n;
