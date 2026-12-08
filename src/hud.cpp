@@ -1300,11 +1300,6 @@ static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 }
 
 // The cMobilePhysics part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
-static inline cMobilePhysics* FUN_inline_Mobile(void* p_object)
-{
-	return (cMobilePhysics*) ((char*) p_object + 0x58);
-}
-
 // Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).
 static inline void FUN_inline_SetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {
@@ -1323,12 +1318,12 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector* pos;
 	Vector camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-		camMatrix = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetMatrix();
-		camPos = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+		camMatrix = *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetMatrix();
+		camPos = *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
 	}
 	else {
-		camMatrix = *FUN_inline_Mobile(m_unk0x6c)->GetMatrix();
-		camPos = *FUN_inline_Mobile(m_unk0x6c)->GetPos();
+		camMatrix = *FUN_inline_BodyOf(m_unk0x6c)->GetMatrix();
+		camPos = *FUN_inline_BodyOf(m_unk0x6c)->GetPos();
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
@@ -1342,7 +1337,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	case 7:
 		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
 			delta = targetPos;
-			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+			delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
 			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
@@ -1354,12 +1349,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		return;
 	case 3: {
 		cHudCar* target = g_unk0x554478->GetOpponent(m_unk0x64);
-		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
-		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+		delta = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
+		delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
-		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
+		targetPos = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
 		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
 		break;
@@ -1369,7 +1364,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		dist = m_unk0x68->m_distance;
 		targetIndex = m_unk0x68->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
-		targetMatrix = *FUN_inline_Mobile(checkPoint)->GetMatrix();
+		targetMatrix = *FUN_inline_BodyOf(checkPoint)->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
 		threshold = checkPoint->m_radius;
 		break;
@@ -1482,7 +1477,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else if (state == 2) {
 		bobSize = g_unk0x530750;
 		if (g_unk0x554450 == 4) {
-			arrowPos = *FUN_inline_Mobile(pCPArrow)->GetPos();
+			arrowPos = *FUN_inline_BodyOf(pCPArrow)->GetPos();
 		}
 		else {
 			arrowPos = g_unk0x56bbc0;
@@ -1522,7 +1517,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
-		arrowPos = *FUN_inline_Mobile(pCPArrow)->GetPos();
+		arrowPos = *FUN_inline_BodyOf(pCPArrow)->GetPos();
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
@@ -1547,7 +1542,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
-		forward -= *FUN_inline_Mobile(pCPArrow)->GetPos();
+		forward -= *FUN_inline_BodyOf(pCPArrow)->GetPos();
 		forward.m_y = 0.0f;
 		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
 			forward.Normalise();
@@ -1564,7 +1559,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	FUN_inline_SetColumn(orientation, 2, forward);
 	Quaternion rotation;
 	rotation = orientation;
-	Quaternion current = *FUN_inline_Mobile(pCPArrow)->GetRot();
+	Quaternion current = *FUN_inline_BodyOf(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		Vector offset;
@@ -1579,8 +1574,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
 	}
-	FUN_inline_Mobile(pCPArrow)->SetPos(&arrowPos);
-	FUN_inline_Mobile(pCPArrow)->SetRot(&rotation);
+	FUN_inline_BodyOf(pCPArrow)->SetPos(&arrowPos);
+	FUN_inline_BodyOf(pCPArrow)->SetRot(&rotation);
 	pCPArrow->m_unk0x190 = m_unk0x1a8 == 0;
 }
 

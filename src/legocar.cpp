@@ -85,11 +85,6 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 
 // The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.
-inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
-{
-	return (cMobilePhysics*) ((char*) p_object + 0x58);
-}
-
 // Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
