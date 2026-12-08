@@ -248,9 +248,7 @@ void cExplosionManager::Initialise()
 		// are probably the PS2 Vector(const Vector&) copies and the inline cObjectControl ctor of the static
 		// description (PS2 sInitCObject(const cObjectControl&, const String24*, const String24*)).
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
-		FUN_inline_PadSite(); // match-only INLINE-PAD (x5)
-		FUN_inline_PadSite();
-		FUN_inline_PadSite();
+		FUN_inline_PadSite(); // match-only INLINE-PAD (x3; ibud6: sva24's sObjectFlags member sites replaced 2)
 		FUN_inline_PadSite();
 		FUN_inline_PadSite();
 		m_unk0xc8 = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;

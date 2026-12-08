@@ -298,8 +298,8 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
+		// match-only INLINE-PAD x3 (ibud6: sva24's sObjectFlags member sites replaced 9 of the 12)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;

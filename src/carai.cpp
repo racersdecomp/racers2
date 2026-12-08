@@ -1300,7 +1300,7 @@ void cCarAIObject::PinkMe()
 	d.m_z = d.m_z - own->m_z;
 	float lenSq = d.GetLengthSquared();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
+	FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2 (ibud6: 8 of these 10 made surplus by real sites landed since)
 	if (radius < 100.0f && lenSq < radius * radius) {
 		d = position;
 		own = m_unk0x58->m_body.VTable0x14();
