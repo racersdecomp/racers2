@@ -125,17 +125,12 @@ void cLoadingScreensManager::Update(int Begin)
 	}
 }
 
-inline float FUN_inline_RandomRange()
-{
-	return (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * g_unk0x5309d8 + 0.05f;
-}
-
 // FUNCTION: LEGORACERS2 0x433aa0
 void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float TargetDelta = FUN_inline_RandomRange();
+			float TargetDelta = GetRandomWrapper()->m_float1.FUN_inline_ScaledOffset(g_unk0x5309d8, 0.05f);
 			float Dir;
 			if (m_target[i] > 0.99f) {
 				Dir = -1.0f;
@@ -164,7 +159,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				m_target[i] = 0;
 			}
 			cRandomFloat* r = &GetRandomWrapper()->m_float1;
-			m_rate[i] = TargetDelta / ((r->FUN_inline_Next() - 1.0f) * g_unk0x5309d8 + 0.05f);
+			m_rate[i] = TargetDelta / r->FUN_inline_ScaledOffset(g_unk0x5309d8, 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];
 		float diff = m_target[i] - m_level[i];

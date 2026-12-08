@@ -50,6 +50,16 @@ public:
 	// A value in [-p_sub, p_mul - p_sub) through the out-of-line rand() (fxclients).
 	float FUN_inline_ScaledSub(float p_mul, float p_sub) { return rand() * p_mul - p_sub; }
 
+	// A value in [-p_scale, p_scale) over the inline step (windfx).
+	float FUN_inline_SignedScale(float p_scale)
+	{
+		float r = (FUN_inline_Next() - 1.0f) * p_scale;
+		return 2.0f * r - p_scale;
+	}
+
+	// A value in [p_add, p_mul + p_add) (unk4337b0).
+	float FUN_inline_ScaledOffset(float p_mul, float p_add) { return (FUN_inline_Next() - 1.0f) * p_mul + p_add; }
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
@@ -121,6 +131,21 @@ public:
 
 	// A value in [0, 1) from the cosmetic stream through the out-of-line rand() (worldsnow).
 	float FUN_inline_Rand() { return m_float1.rand(); }
+
+	// A value in [1, 2) from the cosmetic stream, stepped through a named generator pointer (worldrain).
+	float FUN_inline_RandNext()
+	{
+		cRandomFloat* r = &m_float1;
+		return r->FUN_inline_Next();
+	}
+
+	// A random 3-vector with each component in [0, p_scale) from the cosmetic stream (fxclients).
+	void FUN_inline_RandVec(Vector& p_v, float p_scale)
+	{
+		float y = m_float1.rand() * p_scale;
+		float x = m_float1.rand() * p_scale;
+		p_v.FUN_inline_Set(x, y, m_float1.rand() * p_scale);
+	}
 
 	// A value in [-p_sub, p_mul - p_sub), 0 while disabled (icecrystal).
 	float FUN_inline_RandSigned(float p_mul, float p_sub)

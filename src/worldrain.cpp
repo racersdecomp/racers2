@@ -324,13 +324,6 @@ void cWorldRain::Initialise()
 	}
 }
 
-// Helper with a named generator pointer so c2 chooses the original imul operand order (X15).
-static inline float FUN_inline_RandPtr()
-{
-	cRandomFloat* r = &GetRandomWrapper()->m_float1;
-	return r->FUN_inline_Next();
-}
-
 // FUNCTION: LEGORACERS2 0x46c360
 int cWorldRain::Update()
 {
@@ -367,9 +360,9 @@ int cWorldRain::Update()
 	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		float r = FUN_inline_RandPtr();
+		float r = GetRandomWrapper()->FUN_inline_RandNext();
 		if (r - 1.0f > 0.995f) {
-			m_gust = Vector(((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = Vector(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -421,14 +414,14 @@ int cWorldRain::Update()
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
-				float r = FUN_inline_RandPtr() - 1.0f;
+				float r = GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
-				 FUN_inline_RandPtr() - 1.0f > 0.95f) {
+				 GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
 	}
@@ -437,7 +430,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FloatToInt((FUN_inline_RandPtr() - 1.0f) * 8.0f) + 2;
+				s->m_target = FloatToInt((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
 				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -480,14 +473,14 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((FUN_inline_RandPtr() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
+		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FloatToInt(FUN_inline_RandPtr() - 1.0f);
+		m_flashing = FloatToInt(GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
-			float r = FUN_inline_RandPtr();
+			float r = GetRandomWrapper()->FUN_inline_RandNext();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}
