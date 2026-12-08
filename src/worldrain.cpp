@@ -336,12 +336,6 @@ inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
 	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
-// Third column of a matrix (the body's forward axis) by value: the original keeps the three
-// components on the FPU across both direction tests, which a by-value return does.
-static inline Vector FUN_inline_Column2(const Matrix& p_m)
-{
-	return Vector(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
-}
 
 // Helper with a named generator pointer so c2 chooses the original imul operand order (X15).
 static inline float FUN_inline_RandPtr()
@@ -436,7 +430,7 @@ int cWorldRain::Update()
 		m_speed = delta.GetLength();
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x11
 		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
-		Vector fwd = FUN_inline_Column2(m);
+		Vector fwd = m.FUN_inline_GetColumn(2);
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {

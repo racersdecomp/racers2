@@ -238,11 +238,6 @@ void cWorldSnow::Initialise()
 	}
 }
 
-// Third column of a matrix (the body's forward axis) by value.
-static inline Vector FUN_inline_Column2(const Matrix& p_m)
-{
-	return Vector(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
-}
 
 // FUNCTION: LEGORACERS2 0x46dcd0
 int cWorldSnow::Update()
@@ -355,7 +350,7 @@ int cWorldSnow::Update()
 		float dz = delta.m_z;
 		float speed = delta.GetLength();
 		Matrix m = *m_owner->GetMatrix();
-		Vector fwd = FUN_inline_Column2(m);
+		Vector fwd = m.FUN_inline_GetColumn(2);
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
