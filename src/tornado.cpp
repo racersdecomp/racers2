@@ -305,16 +305,6 @@ void cWeaponNemesis::DeactivateWeapon()
 	m_unk0x459c->VTable0x38();
 }
 
-// A random value in [p_min, p_max) from the generator's float state (p_min while it is off).
-inline float FUN_inline_TorRange(cRandom* p_r, float p_min, float p_max)
-{
-	if (p_r->m_unk0x48 == 0) {
-		return p_min;
-	}
-
-	return (p_r->m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
-}
-
 // FUNCTION: LEGORACERS2 0x4878b0
 int cWeaponNemesis::UpdateObject(float p_time)
 {
@@ -411,10 +401,10 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		m_unk0x459c->VTable0x18(p_time, p_time);
 		float s = m_unk0x1a4 * 0.5f;
 		Vector pos = m_unk0x198;
-		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_x;
+		pos.m_x = GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
 		cRandom* rnd = GetRandomWrapper(); // b330: the call object re-read through a named local
-		pos.m_y = FUN_inline_TorRange(rnd, 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
-		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
+		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
+		pos.m_z = GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;

@@ -113,53 +113,6 @@ static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 // GLOBAL: LEGORACERS2 0x56f7dc
 static float PickupMaxDotP = (float) cos((float) (g_pi * 0.0055555557f) * 20.0f);
 
-// A random float in [0, 1) from the shared generator (0 when it is not enabled).
-static inline float FUN_inline_RandFloat(cRandom* p_random)
-{
-	if (p_random->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	unsigned int seed = p_random->m_float0.m_mul * p_random->m_float0.m_seed + p_random->m_float0.m_add;
-	p_random->m_float0.m_seed = seed;
-	union {
-		unsigned int m_bits;
-		float m_float;
-	} u;
-	u.m_bits = (p_random->m_float0.m_mask & seed) | *(unsigned int*) &p_random->m_float0.m_scale;
-	return u.m_float - 1.0f;
-}
-
-static inline float FUN_inline_RandFloatE(cRandom* p_random)
-{
-	if (p_random->m_unk0x48 == 0) {
-		return 0.0f;
-	}
-	cRandomFloat* f = &p_random->m_float0;
-	f->m_seed = f->m_mul * f->m_seed + f->m_add;
-	unsigned int seed = f->m_seed;
-	union {
-		unsigned int m_bits;
-		float m_float;
-	} u;
-	u.m_bits = (f->m_mask & seed) | *(unsigned int*) &f->m_scale;
-	return u.m_float - 1.0f;
-}
-
-// Same step without the enable test, through a pointer to the generator (the pointer local is one of the
-// named values that set the RNG imul operand tie, matching_rules X15).
-static inline float FUN_inline_RandFloatB(cRandom* p_random)
-{
-	cRandomFloat* f = &p_random->m_float0;
-	unsigned int seed = f->m_mul * f->m_seed + f->m_add;
-	f->m_seed = seed;
-	union {
-		unsigned int m_bits;
-		float m_float;
-	} u;
-	u.m_bits = (f->m_mask & seed) | *(unsigned int*) &f->m_scale;
-	return u.m_float - 1.0f;
-}
-
 // VTABLE: LEGORACERS2 0x532170
 class cRegisterCarAIObject : public cObjectFactory {
 public:
@@ -292,7 +245,7 @@ void cCarAIObject::StartSequenceInitiated()
 {
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
 	cRandom* random = GetRandomWrapper();
-	float roll = FUN_inline_RandFloat(random);
+	float roll = random->FUN_inline_RandFloat();
 	if (roll < m_unk0x24c) {
 		cRandom* random2 = GetRandomWrapper();
 		float jitter;
@@ -302,7 +255,8 @@ void cCarAIObject::StartSequenceInitiated()
 		else {
 			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
 			// the RNG imul operand tie (matching_rules X15).
-			jitter = FUN_inline_RandFloatB(random2) * 2.0f - 1.0f;
+			cRandomFloat* stream = &random2->m_float0;
+			jitter = stream->FUN_inline_Next01() * 2.0f - 1.0f;
 		}
 		m_unk0x2c0 = RS_PowerStepTime * jitter + base;
 		m_unk0x320 = k_unk0x53208c;
@@ -952,7 +906,7 @@ void cCarAIObject::ExaminePerception()
 				switch (type) {
 				case 4: {
 					cRandom* r = GetRandomWrapper();
-					if (FUN_inline_RandFloatE(r) >= m_unk0x250) {
+					if (r->FUN_inline_RandFloat() >= m_unk0x250) {
 						break;
 					}
 				}
@@ -1010,7 +964,7 @@ void cCarAIObject::ExaminePerception()
 		F(int, 0x328) = 0;
 		if (FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
 			cRandom* r = GetRandomWrapper();
-			if (FUN_inline_RandFloat(r) < m_unk0x250) {
+			if (r->FUN_inline_RandFloat() < m_unk0x250) {
 				F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
 			}
 		}
@@ -1123,7 +1077,7 @@ int cCarAIObject::DoCarInteraction()
 		other -= position;
 		float dist = other.Normalise();
 		cRandom* rnd = GetRandomWrapper();
-		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
+		if (rnd->FUN_inline_RandFloat() >= m_unk0x240) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
 				result = DoObstacleAvoid();
 			}
@@ -1136,7 +1090,7 @@ int cCarAIObject::DoCarInteraction()
 				}
 				else {
 					cRandom* r2 = GetRandomWrapper();
-					if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
+					if (r2->m_unk0x48 != 0 && r2->FUN_inline_RandFloat() > 0.5f) {
 						*(int*) &m_unk0x314 = *(int*) &k_unk0x532070;
 					}
 					else {
@@ -1455,7 +1409,7 @@ void cCarAIObject::DoRageUsage()
 	cAIEntity* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
-		float roll = FUN_inline_RandFloat(GetRandomWrapper());
+		float roll = GetRandomWrapper()->FUN_inline_RandFloat();
 		if (roll < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
@@ -1588,9 +1542,9 @@ void cCarAIObject::UseThunderball(int p_flag)
 		m_unk0x5c.SetBit3(1);
 		if (p_flag != 0) {
 			cRandom* rand = GetRandomWrapper();
-			if (rand->m_unk0x48 != 0 && FUN_inline_RandFloat(rand) >= 0.3f) {
+			if (rand->m_unk0x48 != 0 && rand->FUN_inline_RandFloat() >= 0.3f) {
 				// the inline's 0.0f return is not folded: orig `fld 0.0; fadd 1.0` on that path
-				m_unk0x2e4 = FUN_inline_RandFloat(GetRandomWrapper()) + 1.0f;
+				m_unk0x2e4 = GetRandomWrapper()->FUN_inline_RandFloat() + 1.0f;
 				return;
 			}
 		}

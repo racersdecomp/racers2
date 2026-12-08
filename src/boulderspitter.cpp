@@ -59,7 +59,7 @@ static inline float ScaledRandom(cRandom* r, float max)
 		f = 0.0f;
 	}
 	else {
-		f = FUN_inline_RandomFloat(&r->m_float0) * f;
+		f = r->m_float0.FUN_inline_Next01() * f;
 	}
 	return f;
 }
@@ -80,7 +80,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				v = 0;
 			}
 			else {
-				v = FUN_inline_RandomInt(&r->m_int0);
+				v = r->m_int0.FUN_inline_Next();
 			}
 
 			if ((v & 3) == 0) {
@@ -93,7 +93,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 					f = 0.0f;
 				}
 				else {
-					f = FUN_inline_RandomFloat(&r->m_float0) * f;
+					f = r->m_float0.FUN_inline_Next01() * f;
 				}
 				m_interval = (params->m_rate * 0.5f + f) * 1000.0f;
 			}
@@ -104,7 +104,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				angle = 0.0f;
 			}
 			else {
-				angle = FUN_inline_RandomFloat(&r->m_float0) * angle;
+				angle = r->m_float0.FUN_inline_Next01() * angle;
 			}
 
 			cRandom* r2 = GetRandomWrapper();
