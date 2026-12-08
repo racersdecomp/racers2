@@ -624,9 +624,10 @@ void cSea::CreateRequiredGrids()
 			float twoWidth = size.m_x + size.m_x;
 			start.m_x = start.m_x - twoWidth;
 			float twoDepth = size.m_z + size.m_z;
-			start.m_z = start.m_z - twoDepth - m_desc.m_border;
+			start.m_z -= twoDepth;
+			start.m_z -= m_desc.m_border;
 			sSeaVec2 corner0 = start;
-			corner0.m_x = start.m_x - m_desc.m_border;
+			corner0.m_x -= m_desc.m_border;
 			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);
