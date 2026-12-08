@@ -107,7 +107,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	m_sprite->SetPosition(&sVec2(x, y));
 	m_sprite->SetSize(&sVec2(size, size * p_aspect));
 
-	FUN_inline_SetSpriteSpin(m_sprite, (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * (g_pi + g_pi));
+	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
 	m_life = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
 	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
@@ -185,8 +185,8 @@ void cWorldSnow::Initialise()
 	m_vel = FUN_inline_Vec3(0.0f, -0.1f, 0.0f);
 	m_aspect = (float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height;
 
-	m_tex1 = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
-	m_tex2 = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+	m_tex1 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
+	m_tex2 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_flakes = (cParticle**) mm->GetMemory(m_numFlakes * 4, "Snow particles");
@@ -407,13 +407,13 @@ void cWorldSnow::Render()
 		for (i = 0; i < 15; i++) {
 			m_slots[i].m_sprite->SetVisibility(m_slots[i].m_active);
 		}
-		cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
-		view2->m_unk0x7c->VTable0x00(4, 0, this, 1);
+		cRenderer* view2 = gpRenderer;
+		view2->m_caches[0]->VTable0x00(4, 0, this, 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x46e3a0
-void cWorldSnow::RenderDirectly(int p_a)
+void cWorldSnow::RenderDirectly(void* p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
@@ -432,10 +432,10 @@ void cWorldSnow::RenderDirectly(int p_a)
 			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
-			g_renderer->VTable0x2c(&identity, &Vector(0.0f, 0.0f, 0.0f));
+			gpRenderer->VTable0x2c(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
 			cParticle** flake = m_flakes;
-			FUN_inline_EffectView()->VTable0x124(5);
+			gpRenderer->VTable0x124(5);
 			for (i = 0; i < 2; i++) {
 				int tex;
 				if (i == 0) {
@@ -446,12 +446,12 @@ void cWorldSnow::RenderDirectly(int p_a)
 				}
 				cParticle** end = flake + (m_numFlakes >> 1);
 				cParticle* first = *m_flakes;
-				FUN_inline_EffectView()->VTable0x144(tex, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+				gpRenderer->VTable0x144(tex, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
-					FUN_inline_EffectView()->VTable0x148(*flake);
+					gpRenderer->VTable0x148((sRenderItem*) *flake);
 				}
 			}
-			FUN_inline_EffectView()->VTable0x124(6);
+			gpRenderer->VTable0x124(6);
 		}
 	}
 }
@@ -476,8 +476,8 @@ void cWorldSnow::Shutdown()
 	}
 	m_flakes = 0;
 
-	FUN_inline_EffectView()->UnloadTexture(m_tex2, 1);
-	FUN_inline_EffectView()->UnloadTexture(m_tex1, 1);
+	gpRenderer->UnloadTexture(m_tex2, 1);
+	gpRenderer->UnloadTexture(m_tex1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x46e650
@@ -552,7 +552,7 @@ cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
 void cWorldSnowManager::InitialiseObject()
 {
 	int i;
-	int detail = FUN_inline_EffectView()->m_unk0x4d0;
+	int detail = gpRenderer->m_unk0x4d0;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

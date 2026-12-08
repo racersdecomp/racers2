@@ -207,6 +207,7 @@ public:
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
+	void FXSmoke(); // PS2 name (no PC body; return type not attested)
 	void SetFeedback(float p_a); // 0x445640
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
 	virtual void CollisionEffectCallBack(int p_a);            // slot 4: 0x445990, contact response

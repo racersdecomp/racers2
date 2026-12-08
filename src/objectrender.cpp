@@ -97,8 +97,8 @@ int cObject::IsVisible()
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	if (map) {
 		VTable0x4c((int) map);
-		int row = (char) m_unk0x4c;
-		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[(short) m_unk0x4e] >> m_unk0x4d) & 3) == 2) {
+		int row = m_occlusion.m_layer;
+		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
 			return 0;
 		}
 	}
@@ -197,13 +197,11 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 	}
 }
 
-// The display gpRenderer.
-#define RENDER_DISPLAY ((cDisplay*) gpRenderer)
 
 // Resets the draw state, flushes one of the render group caches and restores the state.
 static inline void FUN_inline_FlushCache(int p_index)
 {
-	cDisplay* display = RENDER_DISPLAY;
+	cRenderer* display = gpRenderer;
 	display->VTable0x124(0);
 	display->m_unk0x4c8 = 0;
 	display->m_unk0x4cc = 0;
@@ -216,13 +214,13 @@ static inline void FUN_inline_FlushCache(int p_index)
 // Sets the same sampler mode on texture stages 2, 1 and 0.
 static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 {
-	RENDER_DISPLAY->VTable0x094(2, p_mode, p_value);
-	RENDER_DISPLAY->VTable0x094(1, p_mode, p_value);
-	RENDER_DISPLAY->VTable0x094(0, p_mode, p_value);
+	gpRenderer->VTable0x94(2, p_mode, p_value);
+	gpRenderer->VTable0x94(1, p_mode, p_value);
+	gpRenderer->VTable0x94(0, p_mode, p_value);
 }
 
 // Debug display of the application (cApplication::VTable0x34): a column of 32 bars down the left edge
-// (VTable0x094 selects the sampler states per bar) and a ring of colour bars over the view.
+// (VTable0x94 selects the sampler states per bar) and a ring of colour bars over the view.
 // REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
 static inline void FUN_DrawDebugBars()
 {
@@ -243,27 +241,27 @@ static inline void FUN_DrawDebugBars()
 	quad.m_unk0x44 = 0;
 	quad.m_mat.m_color = 0xffffffff;
 
-	RENDER_DISPLAY->VTable0x098(0);
+	gpRenderer->VTable0x98(0);
 	for (i = 0; i < 32; i++) {
 		quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
 		quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
 		FUN_inline_SetSamplers(2, i);
-		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
+		gpRenderer->VTable0xf4(&quad, (sTexSet*) &state);
 	}
 
 	FUN_inline_SetSamplers(0, i);
 
 	quad.m_rect[0] = sVec2(0.0f, 0.0f);
 	quad.m_rect[1] = sVec2(1.0f, 1.0f);
-	RENDER_DISPLAY->VTable0x124(0xb);
+	gpRenderer->VTable0x124(0xb);
 	for (j = 0x90; j < 400; j += 8) {
-		quad.m_mat.m_color = *(unsigned int*) &g_renderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
-		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
-		RENDER_DISPLAY->VTable0x124(0xc);
+		quad.m_mat.m_color = *(unsigned int*) &gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
+		gpRenderer->VTable0xf4(&quad, (sTexSet*) &state);
+		gpRenderer->VTable0x124(0xc);
 	}
 
-	RENDER_DISPLAY->VTable0x124(0xd);
-	RENDER_DISPLAY->VTable0x098(1);
+	gpRenderer->VTable0x124(0xd);
+	gpRenderer->VTable0x98(1);
 }
 
 // Draws all objects ("Begin Rendering", "Rendering Time"). The scene is drawn once per camera
@@ -295,7 +293,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	}
 
 	begin = TimeBar_Start(String24("Begin Rendering"));
-	canRender = RENDER_DISPLAY->VTable0x00c();
+	canRender = gpRenderer->VTable0x0c();
 	TimeBar_Stop(begin);
 	timer = TimeBar_Start(String24("Rendering Time"));
 	MoveRenderObjectsToSubFrame(p_dt);
@@ -328,7 +326,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				cObject** list;
 				cObject** end;
 
-				cDisplay* display = RENDER_DISPLAY;
+				cRenderer* display = gpRenderer;
 				for (j = 0; j < 3; j++) {
 					display->m_caches[j]->Clear();
 				}
@@ -346,7 +344,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				drawn = 0;
 				int count = g_objectCount;
-				if (RENDER_DISPLAY->VTable0x0a8()) {
+				if (gpRenderer->VTable0xa8()) {
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = g_objectList[drawn];
@@ -355,22 +353,22 @@ void cObjectList::RenderAllObjects(float p_dt)
 						}
 					}
 
-					RENDER_DISPLAY->VTable0x0a0();
-					RENDER_DISPLAY->VTable0x088(1);
-					RENDER_DISPLAY->VTable0x090(7);
-					RENDER_DISPLAY->VTable0x094(2, 1, 0);
+					gpRenderer->VTable0xa0();
+					gpRenderer->VTable0x88(1);
+					gpRenderer->VTable0x90(7);
+					gpRenderer->VTable0x94(2, 1, 0);
 					firstObject->Render();
 					FUN_inline_FlushCache(1);
-					RENDER_DISPLAY->VTable0x088(0);
-					RENDER_DISPLAY->VTable0x098(1);
+					gpRenderer->VTable0x88(0);
+					gpRenderer->VTable0x98(1);
 					drawn++;
 				}
 
 				if (GetApp()->DrawOverdrawMap()) {
-					RENDER_DISPLAY->VTable0x088(1);
-					RENDER_DISPLAY->VTable0x090(7);
-					RENDER_DISPLAY->VTable0x094(2, 6, 0);
-					RENDER_DISPLAY->VTable0x094(1, 6, 0);
+					gpRenderer->VTable0x88(1);
+					gpRenderer->VTable0x90(7);
+					gpRenderer->VTable0x94(2, 6, 0);
+					gpRenderer->VTable0x94(1, 6, 0);
 				}
 
 				list = &g_objectList[drawn];
@@ -385,21 +383,21 @@ void cObjectList::RenderAllObjects(float p_dt)
 				} while (list != end);
 
 				FUN_inline_FlushCache(1);
-				RENDER_DISPLAY->VTable0x014();
+				gpRenderer->VTable0x14();
 				FUN_inline_FlushCache(2);
-				RENDER_DISPLAY->VTable0x014();
+				gpRenderer->VTable0x14();
 				FUN_inline_FlushCache(0);
 			}
 			else {
 				if (GetApp()->DrawOverdrawMap()) {
-					RENDER_DISPLAY->VTable0x088(1);
-					RENDER_DISPLAY->VTable0x090(7);
-					RENDER_DISPLAY->VTable0x094(2, 6, 0);
-					RENDER_DISPLAY->VTable0x094(1, 6, 0);
+					gpRenderer->VTable0x88(1);
+					gpRenderer->VTable0x90(7);
+					gpRenderer->VTable0x94(2, 6, 0);
+					gpRenderer->VTable0x94(1, 6, 0);
 				}
 			}
 
-			RENDER_DISPLAY->VTable0x018();
+			gpRenderer->VTable0x18();
 			if (camera->m_unk0x1c8 != -1) {
 				g_overlayManager.RenderOverlay(0);
 			}
@@ -428,12 +426,12 @@ void cObjectList::RenderAllObjects(float p_dt)
 	TimeBar_Stop(timer);
 	finish = TimeBar_Start(String24("Finish Rendering"));
 	if (canRender == 1) {
-		RENDER_DISPLAY->VTable0x010();
+		gpRenderer->VTable0x10();
 	}
 
-	RENDER_DISPLAY->VTable0x024();
-	if (!RENDER_DISPLAY->VTable0x0a8()) {
-		RENDER_DISPLAY->VTable0x020(7);
+	gpRenderer->VTable0x24();
+	if (!gpRenderer->VTable0xa8()) {
+		gpRenderer->VTable0x20(7);
 	}
 
 	TimeBar_Stop(finish);

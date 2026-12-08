@@ -22,6 +22,7 @@ struct sFontPtrs {
 class cLegoFontManager {
 public:
 	cLegoFontManager();                     // 0x42ce60
+	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown();            // release all four fonts
 	void LoadFonts(unsigned int p_mode); // create the selected fonts
 	void DestroyFonts(int p_mode);          // release the selected fonts

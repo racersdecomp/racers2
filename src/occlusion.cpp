@@ -25,76 +25,6 @@
 #define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
 
-// The renderer gpRenderer, as far as this unit uses it (slots 0x44, 0xfc and 0x100).
-class cOcclusionRenderer {
-public:
-	virtual void S00() = 0;
-	virtual void S04() = 0;
-	virtual void S08() = 0;
-	virtual void S0c() = 0;
-	virtual void S10() = 0;
-	virtual void S14() = 0;
-	virtual void S18() = 0;
-	virtual void S1c() = 0;
-	virtual void S20() = 0;
-	virtual void S24() = 0;
-	virtual void S28() = 0;
-	virtual void S2c() = 0;
-	virtual void S30() = 0;
-	virtual void S34() = 0;
-	virtual void S38() = 0;
-	virtual void S3c() = 0;
-	virtual void S40() = 0;
-	virtual void* S44(int p_a, int p_b, int p_c, int p_d) = 0;
-	virtual void S48() = 0;
-	virtual void S4c() = 0;
-	virtual void S50() = 0;
-	virtual void S54() = 0;
-	virtual void S58() = 0;
-	virtual void S5c() = 0;
-	virtual void S60() = 0;
-	virtual void S64() = 0;
-	virtual void S68() = 0;
-	virtual void S6c() = 0;
-	virtual void S70() = 0;
-	virtual void S74() = 0;
-	virtual void S78() = 0;
-	virtual void S7c() = 0;
-	virtual void S80() = 0;
-	virtual void S84() = 0;
-	virtual void S88() = 0;
-	virtual void S8c() = 0;
-	virtual void S90() = 0;
-	virtual void S94() = 0;
-	virtual void S98() = 0;
-	virtual void S9c() = 0;
-	virtual void Sa0() = 0;
-	virtual void Sa4() = 0;
-	virtual void Sa8() = 0;
-	virtual void Sac() = 0;
-	virtual void Sb0() = 0;
-	virtual void Sb4() = 0;
-	virtual void Sb8() = 0;
-	virtual void Sbc() = 0;
-	virtual void Sc0() = 0;
-	virtual void Sc4() = 0;
-	virtual void Sc8() = 0;
-	virtual void Scc() = 0;
-	virtual void Sd0() = 0;
-	virtual void Sd4() = 0;
-	virtual void Sd8() = 0;
-	virtual void Sdc() = 0;
-	virtual void Se0() = 0;
-	virtual void Se4() = 0;
-	virtual void Se8() = 0;
-	virtual void Sec() = 0;
-	virtual void Sf0() = 0;
-	virtual void Sf4() = 0;
-	virtual void Sf8() = 0;
-	virtual void SFC(cTerrain2* p_terrain, void* p_out, Vector* p_pos, int p_a, cRenderGroup* p_mesh, int p_b) = 0;
-	virtual void* S100(int p_a, int p_b) = 0;
-};
-
 // The cUnk0x54 part of the terrain: slots 5 and 6 give its position and rotation matrix.
 class cOcclusionPart {
 public:
@@ -127,7 +57,7 @@ public:
 	virtual void S38() = 0;
 	virtual void S3c() = 0;
 	virtual void S40() = 0;
-	virtual void S44() = 0;
+	virtual void VTable0x44() = 0;
 	virtual void S48() = 0;
 	virtual void S4c() = 0;
 	virtual void S50() = 0;
@@ -408,8 +338,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_unk0x0c = (cVertexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = (cIndexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S100(0, 0x60);
+		m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(1, 0x10, 0, 1);
+		m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0x60);
 	}
 }
 
@@ -598,8 +528,8 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			cIndexBufferView* indices = m_mesh->m_unk0x10;
 			((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
 			indices->VTable0x04(0, 0, 1);
-			char ray[12];
-			((cOcclusionRenderer*) gpRenderer)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
+			float ray[3];
+			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, (sDrawCall*) m_mesh, 1);
 			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
 				unsigned short* index = (unsigned short*) indices->m_unk0x10;
 				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
@@ -712,14 +642,14 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 // Finds the level and the 2-bit cell that hold p_pos (within p_radius). Writes a 4-byte
 // reference (the object's m_unk0x4c..) to p_out; returns 1 if the position is in the map.
 // FUNCTION: LEGORACERS2 0x4d40a0
-int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out)
+int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out)
 {
 	int level = 0;
 	int cellX;
 	int cellZ;
-	p_out[0] = 0xfe;
-	p_out[1] = 0;
-	*(short*) (p_out + 2) = 0;
+	p_out.m_layer = -2;
+	p_out.m_bitShift = 0;
+	p_out.m_index = 0;
 	if (m_ready == 1) {
 		Vector pos = *p_pos;
 		if (m_rotated == 1) {
@@ -754,9 +684,9 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsign
 					max.m_y + m_unk0xcc >= top) {
 					unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
 					int index = (cellZ << log2) + cellX;
-					p_out[1] = (unsigned char) ((index & 3) << 1);
-					*(short*) (p_out + 2) = (short) (index >> 2);
-					p_out[0] = (unsigned char) level;
+					p_out.m_bitShift = (unsigned char) ((index & 3) << 1);
+					p_out.m_index = (short) (index >> 2);
+					p_out.m_layer = (signed char) level;
 					return 1;
 				}
 			}

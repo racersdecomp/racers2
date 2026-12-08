@@ -172,10 +172,6 @@ public:
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).
 
-typedef cRaceManager cNetScreenB; // (startlights.h)
-
-typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
-
 // 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
@@ -193,6 +189,8 @@ public:
 	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int UpdateObject(float p_time);                  // VTable0x18: 0x493a40
+	void StopServer(); // PS2 name (no PC body; return type not attested)
+	void StopClient(); // PS2 name (no PC body; return type not attested)
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x493680
 	virtual int GetObjectSize() { return sizeof(*this); }

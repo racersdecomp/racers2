@@ -20,7 +20,7 @@
 #include "objflags.h"
 
 // GLOBAL: LEGORACERS2 0x533830
-const float g_unk0x533830 = 30.0f;
+extern const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
 const float cWeaponNemesis::m_GrowTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533838
@@ -98,13 +98,13 @@ void cWeaponNemesis::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
 			funnel[54] = (char) ((i + 1) % 10) + '0';
-			m_unk0x32dc[i] = g_renderer->LoadTexture(funnel, 0, -1, 1, 1);
+			m_unk0x32dc[i] = gpRenderer->LoadTexture(funnel, 0, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			whisp[54] = (char) ((i + 1) / 10) + '0';
 			whisp[55] = (char) ((i + 1) % 10) + '0';
-			m_unk0x457c[i] = g_renderer->LoadTexture(whisp, 0, -1, 1, 1);
+			m_unk0x457c[i] = gpRenderer->LoadTexture(whisp, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static String24 SFXName1("Grow");
@@ -224,10 +224,10 @@ void cWeaponNemesis::ShutDownObject()
 	sm->VTable0x3c(m_unk0x45a0);
 	sm->VTable0x3c(m_unk0x45a4);
 	for (int i = 5; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_unk0x457c[i], 1);
+		gpRenderer->UnloadTexture(m_unk0x457c[i], 1);
 	}
 	for (int j = 15; j >= 0; j--) {
-		g_renderer->UnloadTexture(m_unk0x32dc[j], 1);
+		gpRenderer->UnloadTexture(m_unk0x32dc[j], 1);
 	}
 }
 
@@ -580,8 +580,8 @@ void cWeaponNemesis::Render()
 				q->m_v[1].m_pos = WhorlPoints.m_p[k][next];
 				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cRenderer* view = gpRenderer;
+				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
 			}
 		}
 		for (k = 0; k < 7; k++) {
@@ -593,8 +593,8 @@ void cWeaponNemesis::Render()
 				q->m_v[1].m_pos = b[2];
 				q->m_v[2].m_pos = b[1];
 				q->m_v[3].m_pos = b[3];
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cRenderer* view = gpRenderer;
+				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
 				quad++;
 				b += 2;
 			}

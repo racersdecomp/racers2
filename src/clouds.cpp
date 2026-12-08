@@ -15,7 +15,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 {
 	float scale = 1.0f;
 	m_desc = *(sCloudsDesc*) p_desc;
-	int detail = ((sRendererDetail*) gpRenderer)->m_detail;
+	int detail = gpRenderer->m_unk0x4d4;
 	if (detail < 8) {
 		scale = 1.0f - (float) (8 - detail) * 0.1f;
 	}
@@ -49,11 +49,11 @@ void cClouds::InitialiseObject()
 	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
 	cObject::InitialiseObject();
 	if (m_desc.m_tex[0].m_name[0]) {
-		m_tex0 = g_renderer->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
+		m_tex0 = gpRenderer->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_tex[1].m_name[0]) {
-		m_tex1 = g_renderer->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
 	}
 
 	m_clouds = new sCloud[m_total];
@@ -114,8 +114,8 @@ void cClouds::ShutDownObject()
 	}
 
 	m_clouds = 0;
-	g_renderer->UnloadTexture(m_tex1, 1);
-	g_renderer->UnloadTexture(m_tex0, 1);
+	gpRenderer->UnloadTexture(m_tex1, 1);
+	gpRenderer->UnloadTexture(m_tex0, 1);
 	cObject::ShutDownObject();
 }
 
@@ -156,7 +156,7 @@ void cClouds::Render()
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	float k = -(1.0f / (span * 15.0f));
-	g_renderer->VTable0x2c(&rot, &pos);
+	gpRenderer->VTable0x2c(&rot, &pos);
 	int i = 0;
 	sCloud* cloud = m_clouds;
 	for (; i < m_total; i++, cloud++) {
@@ -201,8 +201,8 @@ void cClouds::Render()
 					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
 				}
 
-				int light = g_renderer->FUN_004bdf00(&cloud->m_pos);
-				cCloudRenderer* cloudRenderer = (cCloudRenderer*) g_renderer->m_unk0x7c;
+				int light = gpRenderer->FUN_004bdf00(&cloud->m_pos);
+				cRenderGroupCache* cloudRenderer = gpRenderer->m_caches[0];
 				cloudRenderer->VTable0x00(3, 0, &cloud->m_mesh, light);
 			}
 		}

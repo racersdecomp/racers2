@@ -145,8 +145,8 @@ void cCarBrickManager::InitialiseObject()
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_unk0x60 = 0;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		cLegoCarBrick** bricks = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
-		m_unk0x64 = bricks;
+		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
+		cLegoCarBrick** bricks = m_unk0x64;
 		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
@@ -226,7 +226,7 @@ void cCarBrickManager::InitialiseObject()
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
-					if (g_renderer->VTable0x190() == 1) {
+					if (gpRenderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
 					brick->ManageTextureAnimation(1, m_unk0x58);
@@ -296,7 +296,7 @@ void cCarBrickManager::ShutDownObject()
 			cRenderObject* inst = brick->m_unk0x48;
 			cModel* model = inst->m_unk0x08;
 			brick->ManageTextureAnimation(0, m_unk0x58);
-			if (g_renderer->VTable0x190() == 1) {
+			if (gpRenderer->VTable0x190() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
 			int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);

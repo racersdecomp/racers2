@@ -8,6 +8,7 @@
 #include "file.h"
 #include "objectlist.h"
 #include "stubs.h"
+#include "rendergroupcache.h" // cRenderer's caches
 #include "camera.h"
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 
@@ -108,11 +109,6 @@ public:
 	short* m_unk0x14;       // 0x14 end of the indices / write position
 };
 
-// Mesh renderer: gpRenderer->m_unk0x7c / m_unk0x80.
-class cUnk0x549dfcSub {
-public:
-	virtual void VTable0x00(int p_a, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_d) = 0;
-};
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct sUnk0x4c06d0;
@@ -262,119 +258,144 @@ enum eMapType {
 
 class cBGRA; // bgra.h
 
-// The renderer object gpRenderer, as far as this unit uses it. Its class is not decompiled
-// yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
+// Types of the renderer interface (declared in display.h, d3dbuffer.h, texture.h, terrain2.h).
+struct sColour3;
+struct sColour4;
+struct sDrawCall;
+struct sMaterialDesc;
+struct sViewport; // camera.h
+struct sTextureSource;
+class cTexture;
+struct sOverlaySpriteDesc;
+struct sTexSet;
+struct sTextureRef;
+struct sDisplayStats;
+struct sPrimitive;
+struct sRenderItem;
+class cVertexBuffer;
+struct sVertexBufferInfo;
+class cTerrain2;
+class sD3DIndexBuffer;
+class cTextureObject;
+
+// The renderer (PS2 cRenderer, Renderer.cpp; gpRenderer). The PC implementation cDisplay (display.h)
+// derives from it, as cPS2Renderer does on the PS2. Its vtable is _purecall except the inline defaults;
+// its implicit constructor (expanded in cDisplay's) constructs the three render group caches.
+// VTABLE: LEGORACERS2 0x535728
+// SIZE 0x4fc
 class cRenderer {
 public:
 	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
 	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
 	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale);
 
-	virtual int VTable0x00() = 0; // init the renderer; returns what the first slot of the implementation returns
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20(int p_flag) = 0; // (7) clear the buffers? (0x4a3 movie player)
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(Quaternion* p_rot, Vector* p_pos) = 0; // set the world transform
-	virtual void VTable0x30(Matrix* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, sUnk0x48Tail& p_lights) = 0; // PS2 SetupLights(const Vector*, float, int, cActiveLights&)
-	virtual void VTable0x40() = 0;
-	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
-	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
-	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual float VTable0x58(float p_radius, float p_dist) = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual int VTable0x6c(int p_type) = 0; // texture type kept in a renderer slot
-	virtual int VTable0x70(int p_layer) = 0; // 1: the layer uses a texture stage
-	virtual int VTable0x74(int p_layer) = 0; // 1: the layer needs ...
-	virtual int VTable0x78(int p_type) = 0;  // 1: this bitmap type is loaded
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80(cRenderGroup* p_mesh) = 0; // apply the mesh's layers
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90() = 0;
-	virtual void VTable0x94() = 0;
-	virtual void VTable0x98() = 0;
-	virtual void VTable0x9c() = 0;
-	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4(int p_flag) = 0;
-	virtual void VTable0xa8() = 0;
-	virtual void VTable0xac() = 0;
-	virtual void VTable0xb0() = 0;
-	virtual void VTable0xb4() = 0;
-	virtual void VTable0xb8() = 0;
-	virtual void VTable0xbc() = 0;
-	virtual void VTable0xc0() = 0;
-	virtual void VTable0xc4() = 0;
-	virtual void VTable0xc8() = 0;
-	virtual void VTable0xcc() = 0;
-	virtual void VTable0xd0() = 0;
-	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
-	virtual void VTable0xdc(char* p_name, cTGABitmap* p_image) = 0; // write the normal map
-	virtual int VTable0xe0(int p_id, cTGABitmap* p_image, int p_type, char* p_name) = 0; // upload
-	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
-	virtual int VTable0xe8() = 0; // cube maps supported
-	virtual int VTable0xec(int p_id, cTGABitmap* p_image, char* p_name, int p_face) = 0; // upload a cube face
-	virtual void VTable0xf0() = 0;
-	virtual void VTable0xf4() = 0;
-	virtual void VTable0xf8(void* p_a) = 0;
-	virtual void VTable0xfc(cObject* p_object, Vector* p_origin, Vector* p_quad, int p_count, cRenderGroup* p_mesh, int p_flag) = 0; // clip a quad into a mesh
-	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
-	virtual void VTable0x104() = 0;
-	virtual void VTable0x108() = 0;
-	virtual void VTable0x10c() = 0;
-	virtual unsigned int VTable0x110(unsigned int p_layerMask) = 0; // vertex format flags for a layer mask
-	virtual cTextureObject* VTable0x114(int p_index) = 0; // texture slot
-	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // .AVI texture
-	virtual void VTable0x11c(int p_id, int p_frame) = 0;
-	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
-	virtual void VTable0x124(int p_state) = 0; // set render state
-	virtual void VTable0x128() = 0;
-	virtual void VTable0x12c(float p_a) = 0;
-	virtual void VTable0x130() = 0;
-	virtual void VTable0x134() = 0;
-	virtual void VTable0x138() = 0;
-	virtual void VTable0x13c() = 0;
-	virtual void VTable0x140(void* p_a) = 0;
-	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d) = 0;
-	virtual void VTable0x148(class cParticle* p_node) = 0;
-	virtual void VTable0x14c(void* p_a) = 0;
-	virtual void VTable0x150(int p_count) = 0; // draw the vertex buffer of VTable0x158
-	virtual void VTable0x154() = 0;
-	virtual cVertexBufferView* VTable0x158() = 0; // the shared dynamic vertex buffer
-	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // load a model chunk (P2G0) in the renderer's format
-	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
-	virtual int VTable0x164(int p_a, int p_group, int p_mesh) = 0;
-	virtual void VTable0x168(int p_slot, const Matrix* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
-	virtual void VTable0x16c() = 0;
-	virtual void VTable0x170() = 0;
-	virtual void VTable0x174() = 0;
-	virtual int VTable0x178() = 0; // high-res textures
-	virtual void VTable0x17c() = 0;
-	virtual void VTable0x180() = 0;
-	virtual void VTable0x184() = 0;
-	virtual void VTable0x188() = 0;
-	virtual void VTable0x18c() = 0;
-	virtual int VTable0x190() = 0;
+	virtual int Init() = 0; // 0x000
+	virtual void Shutdown() = 0; // 0x004
+	virtual int VTable0x08(int p_mode) = 0; // 0x008
+	virtual int VTable0x0c() = 0; // 0x00c
+	virtual void VTable0x10() = 0; // 0x010
+	virtual void VTable0x14() {} // 0x014
+	virtual void VTable0x18() {} // 0x018
+	virtual void VTable0x1c(sColour4) = 0; // 0x01c
+	virtual int VTable0x20(int p_flags) = 0; // 0x020
+	virtual int VTable0x24() = 0; // 0x024
+	virtual void VTable0x28(float, float, float, float, float, int) = 0; // 0x028
+	virtual void VTable0x2c(const Quaternion* p_rot, const Vector* p_pos) = 0; // 0x02c
+	virtual void VTable0x30(const Matrix*, const Vector*) = 0; // 0x030
+	virtual void VTable0x34() = 0; // 0x034
+	virtual void VTable0x38(const Matrix*, const Vector*) = 0; // 0x038
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
+	virtual void* VTable0x40() = 0; // 0x040
+	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
+	virtual void VTable0x48(sVertexBufferInfo* p_info) = 0; // 0x048
+	virtual void VTable0x4c(sDrawCall* p_call) = 0; // 0x04c
+	virtual void VTable0x50(sDrawCall* p_call) = 0; // 0x050
+	virtual int VTable0x54(const float* p_in, float* p_out) = 0; // 0x054
+	virtual float VTable0x58(float p_a, float p_b) = 0; // 0x058
+	virtual void VTable0x5c(const float* p_in, float* p_out) = 0; // 0x05c
+	virtual float VTable0x60(const Vector* p_pos, float* p_out) = 0; // 0x060
+	virtual float VTable0x64(const float* p_in, float* p_out) = 0; // 0x064
+	virtual void VTable0x68() = 0; // 0x068
+	virtual int VTable0x6c(int p_value) = 0; // 0x06c
+	virtual int VTable0x70(int p_value) = 0; // 0x070
+	virtual int VTable0x74(int p_value) = 0; // 0x074
+	virtual int VTable0x78(int) = 0; // 0x078
+	virtual int GetUnk0x24570() { return 0; } // 0x07c
+	virtual void VTable0x80(sMaterialDesc* p_desc) = 0; // 0x080
+	virtual void VTable0x84(sDrawCall* p_call) = 0; // 0x084
+	virtual void VTable0x88(int) = 0; // 0x088
+	virtual void VTable0x8c(int) = 0; // 0x08c
+	virtual void VTable0x90(unsigned int) = 0; // 0x090
+	virtual void VTable0x94(int, unsigned int, int) = 0; // 0x094
+	virtual void VTable0x98(int) = 0; // 0x098
+	virtual void VTable0x9c(unsigned int) = 0; // 0x09c
+	virtual void VTable0xa0() = 0; // 0x0a0
+	virtual void VTable0xa4(int) = 0; // 0x0a4
+	virtual int VTable0xa8() = 0; // 0x0a8
+	virtual int VTable0xac(float p_x, float p_y, int* p_visible); // 0x0ac: 0x4abdd0 screen point visibility (returns 0; cDisplay keeps it)
+	virtual int VTable0xb0(sViewport p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
+	virtual void VTable0xb4(int p_handle, sViewport p_viewport) = 0; // 0x0b4 move a viewport
+	virtual void VTable0xb8(int) = 0; // 0x0b8
+	virtual void VTable0xbc(int) = 0; // 0x0bc
+	virtual void VTable0xc0(sColour4 p_colour) = 0; // 0x0c0
+	virtual void VTable0xc4() = 0; // 0x0c4
+	virtual void VTable0xc8(int) = 0; // 0x0c8
+	virtual void VTable0xcc(int) = 0; // 0x0cc
+	virtual void VTable0xd0() = 0; // 0x0d0
+	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
+	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
+	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
+	virtual int VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name) = 0; // 0x0e0
+	virtual void VTable0xe4(int p_index) = 0; // 0x0e4
+	virtual int VTable0xe8() = 0; // 0x0e8
+	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode) = 0; // 0x0ec
+	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
+	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
+	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
+	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode) = 0; // 0x0fc
+	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count) = 0; // 0x100
+	virtual void VTable0x104(int) = 0; // 0x104
+	virtual void VTable0x108(sColour3 p_colour) = 0; // 0x108
+	virtual void VTable0x10c(int, int) = 0; // 0x10c
+	virtual unsigned int VTable0x110(unsigned char p_flags) = 0; // 0x110
+	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
+	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // 0x118
+	virtual void VTable0x11c(int p_index, int p_value) = 0; // 0x11c
+	virtual int VTable0x120(sTextureRef*, int) = 0; // 0x120
+	virtual void VTable0x124(int p_mode) = 0; // 0x124
+	virtual float GetUnk0xc7a2c() = 0; // 0x128
+	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
+	virtual void VTable0x130(sDisplayStats* p_out) = 0; // 0x130
+	virtual unsigned int GetMaxTextureSize() = 0; // 0x134
+	virtual void VTable0x138(const void*, int) = 0; // 0x138
+	virtual void VTable0x13c(const void*, int) = 0; // 0x13c
+	virtual void VTable0x140(sPrimitive* p_prim) = 0; // 0x140
+	virtual void VTable0x144(int, int, float, float) = 0; // 0x144
+	virtual void VTable0x148(sRenderItem*) = 0; // 0x148
+	virtual void VTable0x14c(sRenderItem*) = 0; // 0x14c
+	virtual void VTable0x150(int) = 0; // 0x150
+	virtual void VTable0x154() = 0; // 0x154
+	virtual int GetUnk0xc7eec() = 0; // 0x158
+	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
+	virtual void VTable0x160(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
+	virtual int VTable0x164(int, int, int) = 0; // 0x164
+	virtual void VTable0x168(int, const Matrix*, const Vector*) = 0; // 0x168
+	virtual unsigned int GetModeCount() = 0; // 0x16c
+	virtual void GetMode(unsigned int p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
+	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
+	virtual int VTable0x178() { return 0; } // 0x178
+	virtual void SetUnk0x80c(int) {} // 0x17c
+	virtual void SetUnk0x810(int) {} // 0x180
+	virtual int GetUnk0x7ec() { return 1; } // 0x184
+	virtual void VTable0x188(int) {} // 0x188
+	virtual int VTable0x18c() { return 0; } // 0x18c
+	virtual int VTable0x190() { return 0; } // 0x190
+	virtual int VTable0x194() { return 0; } // 0x194
+	virtual int IsHardwareTnL() { return 0; } // 0x198
 
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
-	int FUN_004bdf00(Vector* p_pos);
+	int FUN_004bdf00(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
 	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void FUN_004be330();
@@ -403,11 +424,13 @@ public:
 	void RemoveTerrainFromShadowList(cObject* p_object);
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
 	void SetDelayedTextureLoading(int p_flag);
+	void FUN_004c0910(); // texture.cpp
+	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
-	char m_unk0x04[0x78];       // 0x04
-	cUnk0x549dfcSub* m_unk0x7c; // 0x7c
-	cUnk0x549dfcSub* m_unk0x80; // 0x80
-	cUnk0x549dfcSub* m_unk0x84; // 0x84
+	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache
+	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache
+	cRenderGroupCacheC m_cacheC;     // 0x54 PS2 ShadowCache
+	cRenderGroupCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
 	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_unk0x8c;   // 0x8c texture list
 	int m_unk0x90;              // 0x90 count
@@ -435,14 +458,6 @@ public:
 	int m_unk0x4f8;             // 0x4f8
 };
 
-// gpRenderer seen through cRenderer (a macro, not an inline function, so that the
-// global is read where the original reads it).
-#define g_renderer ((cRenderer*) gpRenderer)
-
-inline cRenderer* FUN_inline_Renderer()
-{
-	return (cRenderer*) gpRenderer;
-}
 
 inline float FUN_inline_Abs(float p_value)
 {

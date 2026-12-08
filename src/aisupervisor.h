@@ -212,16 +212,6 @@ struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
 };
 
-// The renderer at 0x549dfc as the shield code uses it.
-class cAIRenderer {
-public:
-	int LoadMaterial(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->LoadMaterial(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
-	int LoadTexture(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
-	{
-		return ((cRenderer*) this)->LoadTexture(p_path, p_a, p_b, p_c, p_d);
-	}
-};
-
 // The data in the description a driver is made from (the sObjectDesc head is 0x34 bytes).
 struct sAIObjectDesc {
 	char m_unk0x00[0x34];

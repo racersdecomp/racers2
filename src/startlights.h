@@ -65,7 +65,7 @@ struct sStartLightsCars {
 // built inline by its constructor. The name is a guess.
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x52f900
-class cStartLights {
+class cStartLights : public cEffectRenderer {
 public:
 	cStartLights(cStartLightsManager* p_owner) : m_count(0), m_unk0x20(0), m_flag(0), m_owner(p_owner)
 	{
@@ -77,7 +77,7 @@ public:
 	virtual void Initialise(); // 0x00: take the six nodes from the pool
 	virtual int Update();  // 0x04: set the colour from m_unk0x28 and the owner's state
 	virtual void Render(); // 0x08: draw the first node if it is in view
-	virtual void RenderDirectly(int p_unused); // 0x0c: draw the nodes
+	virtual void RenderDirectly(void* p_unused); // 0x0c: draw the nodes
 	virtual void Shutdown(); // 0x10: give the nodes back
 
 	void SetupLights();         // not virtual: place the six lights around the car
@@ -140,6 +140,15 @@ class cEventList;
 cEventList* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
+
+// The description cStartOfRace is created from: the object description head and nothing
+// more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
+// and the constructor takes a pointer to one). Being a separate object copied from the head
+// temporary is what gives 0x40ba40 its second 0x34-byte stack slot. (Moved here from
+// racemanager.cpp by hdrsys2: its own class's header.)
+struct sStartLightsManagerDesc : public sObjectDescHeader {
+	sStartLightsManagerDesc(const sObjectDescHeader& p_head) : sObjectDescHeader(p_head) {}
+};
 
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLightsManager.
 // SIZE 0x68

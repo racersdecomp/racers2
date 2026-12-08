@@ -110,7 +110,7 @@ void cGoldenBrick::InitialiseObject()
 			m_nodes[j] = 0;
 		}
 
-		m_texture = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -120,7 +120,7 @@ void cGoldenBrick::InitialiseObject()
 void cGoldenBrick::ShutDownObject()
 {
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
+	gpRenderer->UnloadTexture(m_texture, 1);
 
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -287,22 +287,22 @@ void cGoldenBrick::Render()
 				i++;
 			} while (i < m_NumShards);
 
-			int group = g_renderer->FUN_004bdf00(GetPos());
-			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, group);
+			int group = gpRenderer->FUN_004bdf00(GetPos());
+			gpRenderer->m_caches[0]->VTable0x00(5, 0, this, group);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43bee0
-void cGoldenBrick::RenderDirectly(int p_a)
+void cGoldenBrick::RenderDirectly(void* p_a)
 {
-	FUN_inline_EffectView()->VTable0x124(5);
+	gpRenderer->VTable0x124(5);
 
 	cParticle** p = m_nodes;
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -316,12 +316,12 @@ void cGoldenBrick::RenderDirectly(int p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
-				FUN_inline_EffectView()->VTable0x148(*p);
+				gpRenderer->VTable0x148((sRenderItem*) *p);
 			}
 		}
 	}
 
-	FUN_inline_EffectView()->VTable0x124(6);
+	gpRenderer->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x43c060
@@ -335,7 +335,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 
 	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
-		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(dist, p_model->m_radius);
+		m_unk0x48->m_unk0xbc = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_unk0x48->m_lights.m_unk0x00 = -1;
 		p_model->RenderDirectly(m_unk0x48);
 	}

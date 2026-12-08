@@ -23,15 +23,6 @@
 // GLOBAL: LEGORACERS2 0x54ba4c
 static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 
-// Render queue object at gpRenderer + 0x7c, as far as Render reads it.
-struct sWaterCourseRenderSub {
-	int m_unk0x00;
-	char m_unk0x04[0x10];
-	int m_unk0x14; // 0x14 shift
-	int m_unk0x18;
-	int m_unk0x1c; // 0x1c
-};
-
 // Four floats built as one temporary and copied (the description's colours).
 
 // FUNCTION: LEGORACERS2 0x500290
@@ -75,7 +66,7 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_pathMesh = 0;
 	m_gridMesh = 0;
 	m_segments = 0;
-	if (g_renderer->m_unk0x4d0 <= 4) {
+	if (gpRenderer->m_unk0x4d0 <= 4) {
 		if (--m_desc.m_detail < 1) {
 			m_desc.m_detail = 1;
 		}
@@ -129,21 +120,21 @@ void cWaterCourse::InitialiseObject()
 	m_frame = 0;
 
 	m_segments = new cWaterCourseGrid[count];
-	m_material = ((cRenderer*) gpRenderer)->LoadMaterial(&m_desc.m_material, 1);
+	m_material = gpRenderer->LoadMaterial(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
-		m_texture0 = g_renderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
+		m_texture0 = gpRenderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_texture1.m_name[0]) {
-		m_texture1 = g_renderer->LoadTexture(m_desc.m_texture1.m_name, 4, -1, 1, 1);
+		m_texture1 = gpRenderer->LoadTexture(m_desc.m_texture1.m_name, 4, -1, 1, 1);
 	}
 
 	// The curve itself: one vertex per control point, drawn in the development build.
 	m_pathMesh = new cRenderGroup;
 	int segCount = m_desc.m_numPoints - 1;
 	int numIndices = segCount * 3;
-	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
-	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, numIndices);
+	cWaterVertexBuffer* pathVertices = (cWaterVertexBuffer*) gpRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
+	cWaterIndexBuffer* pathIndices = (cWaterIndexBuffer*) gpRenderer->VTable0x100(0, numIndices);
 	m_pathMesh->FUN_inline_SetVertices((cVertexBufferView*) pathVertices);
 	m_pathMesh->FUN_inline_SetIndices(pathIndices);
 	m_pathMesh->FUN_inline_SetNumPrims(segCount);
@@ -184,7 +175,7 @@ void cWaterCourse::InitialiseObject()
 	m_pathMesh->FUN_inline_SetFlag(4);
 	m_pathMesh->FUN_inline_SetFlag(2);
 	m_pathMesh->FUN_inline_SetFlag(0x20);
-	g_waterRenderer->VTable0x48(m_pathMesh);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_pathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
 	// vertex buffer is replaced by the segment's at draw time.
@@ -193,7 +184,7 @@ void cWaterCourse::InitialiseObject()
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
 	int primCount = indexCount - 2;
-	cWaterIndexBuffer* gridIndices = g_waterRenderer->VTable0x100(1, indexCount);
+	cWaterIndexBuffer* gridIndices = (cWaterIndexBuffer*) gpRenderer->VTable0x100(1, indexCount);
 	if (gridIndices->VTable0x04(0, 0, 1) == 1) {
 		gridIndices->SetRectangleStripIndices(m_grid, m_grid);
 		gridIndices->VTable0x08(1, 1);
@@ -216,7 +207,7 @@ void cWaterCourse::InitialiseObject()
 		cWaterCourseGrid* seg = &m_segments[i];
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		FUN_inline_SetHeights(seg, (float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
-		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
+		cWaterVertexBuffer* vb = (cWaterVertexBuffer*) gpRenderer->VTable0x44(0xb, vertexCount, 2, 1);
 		FUN_inline_SetVertices(seg, vb);
 		FUN_inline_SetOrigin(seg, uv);
 		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
@@ -255,7 +246,7 @@ void cWaterCourse::InitialiseObject()
 	}
 
 	m_gridMesh->FUN_inline_SetVertices((cVertexBufferView*) m_segments[0].m_vertices);
-	g_waterRenderer->VTable0x48(m_gridMesh);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_gridMesh);
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
@@ -301,9 +292,9 @@ void cWaterCourse::ShutDownObject()
 		m_pathMesh = 0;
 	}
 
-	g_renderer->UnloadTexture(m_texture1, 1);
-	g_renderer->UnloadTexture(m_texture0, 1);
-	g_renderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadTexture(m_texture1, 1);
+	gpRenderer->UnloadTexture(m_texture0, 1);
+	gpRenderer->UnloadMaterial(m_material);
 	if (m_segments) {
 		delete m_segments;
 		m_segments = 0;
@@ -419,9 +410,9 @@ void cWaterCourse::Render()
 		return;
 	}
 
-	sWaterCourseRenderSub* sub = (sWaterCourseRenderSub*) g_renderer->m_unk0x7c;
-	cRenderer* renderer = g_renderer;
-	renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
+	cRenderGroupCache* sub = gpRenderer->m_caches[0];
+	cRenderer* renderer = gpRenderer;
+	renderer->m_caches[0]->VTable0x00(5, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
@@ -433,7 +424,7 @@ static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsi
 }
 
 // FUNCTION: LEGORACERS2 0x501270
-void cWaterCourse::RenderDirectly(int p_unused)
+void cWaterCourse::RenderDirectly(void* p_unused)
 {
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
@@ -441,7 +432,7 @@ void cWaterCourse::RenderDirectly(int p_unused)
 	cWaterCourseGrid* seg;
 	if (map && m_segments[0].m_cell == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
+			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, *(cOcclusionLink*) &seg->m_cell);
 		}
 	}
 
@@ -463,8 +454,8 @@ void cWaterCourse::RenderDirectly(int p_unused)
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
 			Quaternion rot(zero, 1.0f);
-			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
-			g_waterRenderer->VTable0x4c(m_gridMesh);
+			gpRenderer->VTable0x2c(&rot, &seg->m_centre);
+			gpRenderer->VTable0x4c((sDrawCall*) m_gridMesh);
 		}
 	}
 
@@ -475,8 +466,8 @@ void cWaterCourse::RenderDirectly(int p_unused)
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
 		Quaternion rot(zero, 1.0f);
-		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
-		g_waterRenderer->VTable0x4c(m_pathMesh);
+		gpRenderer->VTable0x2c(&rot, &m_desc.m_origin);
+		gpRenderer->VTable0x4c((sDrawCall*) m_pathMesh);
 	}
 }
 

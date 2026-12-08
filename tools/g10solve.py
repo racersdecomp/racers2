@@ -67,8 +67,14 @@ sys.path.insert(0, HERE)
 C_CONST, C_WALK, C_PIECE = '10728158', '1072f5e5', '10721465'
 
 
+LOCAL_STATIC = re.compile(r'@\?(?:[0-9]|[A-P]+@)\?\?')     # `?x@?4??Fn@..` / `?x@?BC@??Fn@..`: function-local static
+
+
 def is_local(sym):
-    return sym.startswith('??_C@') or '?1??' in sym or sym.startswith('_$E') or sym.startswith('$S') or sym.startswith('_$S')
+    """numbered at the function: string literal, function-local static (any block scope; gtp1: scopes >= 2 were
+    missed), `$E` / `$S` thunks and guards."""
+    return sym.startswith('??_C@') or bool(LOCAL_STATIC.search(sym)) or sym.startswith('_$E') or \
+        sym.startswith('$S') or sym.startswith('_$S')
 
 
 def measure(unit, addr, src, work, refresh):

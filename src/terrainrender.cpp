@@ -209,10 +209,10 @@ static inline int FUN_inline_GridSize(sMapGrid* p_grid)
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
-void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
+void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 {
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
-	// The light state passed to VTable0x03c: a mask, then a direction (floats: the original stores 0.0f
+	// The light state passed to VTable0x3c: a mask, then a direction (floats: the original stores 0.0f
 	// immediates, not the cached integer zero).
 	struct {
 		unsigned int m_mask;
@@ -234,11 +234,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
 	Matrix* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
-	VTable0x030(rot, pos);
-	VTable0x068();
+	VTable0x30(rot, pos);
+	VTable0x68();
 	FUN_004dd0b0(m_unk0xc7ed8);
 	FUN_004dfec0(diffuse);
-	VTable0x098(1);
+	VTable0x98(1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
@@ -255,7 +255,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	cCamera* camera = gpCurrentCamera;
 	Vector* eye = camera->GetPos();
-	VTable0x03c(eye, 1000.0f, 0, &light.m_mask);
+	VTable0x3c(eye, 1000.0f, 0, &light.m_mask);
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
@@ -265,7 +265,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		material.m_v[1] = 1.0f;
 		material.m_v[2] = 1.0f;
 		material.m_v[3] = 1.0f;
-		sUnk0x4c06d0* mat = ((cRenderer*) this)->GetMaterial(m_unk0xc7ed8);
+		sUnk0x4c06d0* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
 			FUN_inline_SetAll4(&material, intensity);
@@ -326,7 +326,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				lod = maxLod;
 				float* f = thresholds;
 
-				VTable0x05c((float*) cursor, distance);
+				VTable0x5c((float*) cursor, distance);
 				float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 				while (distSq < *f) {
@@ -522,17 +522,17 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									// Yellow as one dword (the original pushes it from a register; a byte-wise
 									// sColour4 local costs a frame slot it does not have).
 									unsigned int wire = 0xff00ffff;
-									VTable0x0c0(*(sColour4*) &wire);
+									VTable0xc0(*(sColour4*) &wire);
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
 									FUN_inline_BindTexture(this, m_unk0x22cd8);
-									VTable0x09c(2);
+									VTable0x9c(2);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
-									VTable0x09c(0);
-									VTable0x0c4();
+									VTable0x9c(0);
+									VTable0xc4();
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-									VTable0x098(1);
+									VTable0x98(1);
 									SetRenderState((D3DRENDERSTATETYPE) 8, m_fillMode);
 								}
 							}
@@ -559,7 +559,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		}
 	}
 
-	VTable0x0c8(0);
+	VTable0xc8(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
@@ -884,7 +884,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_call, and returns in p_out the point of the terrain below the box's centre.
-// Small helpers of FUN_004eb9d0. The original has them as inline calls too: its cut inside
+// Small helpers of VTable0xfc. The original has them as inline calls too: its cut inside
 // FUN_inline_TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
 // points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
 // Appends one index to a triangle list.
@@ -922,7 +922,7 @@ static inline void FUN_inline_SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x4eb9d0
-void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode)
+void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode)
 {
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
@@ -1299,9 +1299,9 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_opacity = 0.0f;
 		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
 		material.Convert(params);
-		m_unk0xc7ed8 = ((cRenderer*) this)->LoadMaterial(&material, 0);
+		m_unk0xc7ed8 = LoadMaterial(&material, 0);
 		m_numVertices = 0x2420;
-		m_unk0xc7ee8 = FUN_004e9e10((void*) 1, 0x4a60);
+		m_unk0xc7ee8 = VTable0x100(1, 0x4a60);
 		m_unk0xc7ee8->FUN_004e9fa0(1);
 	}
 	else {

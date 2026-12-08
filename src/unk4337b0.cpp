@@ -115,12 +115,12 @@ void cLoadingScreensManager::Update(int Begin)
 		m_time = DeltaTime + m_time;
 		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
-		if (((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x0c() == 1) {
+		if (gpRenderer->VTable0x0c() == 1) {
 			g_unk0x554470->m_unk0x110->Use();
 			g_overlayManager.RenderOverlay(0);
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x10();
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x24();
-			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x20(7);
+			gpRenderer->VTable0x10();
+			gpRenderer->VTable0x24();
+			gpRenderer->VTable0x20(7);
 		}
 	}
 }
@@ -130,7 +130,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float TargetDelta = GetRandomWrapper()->m_float1.FUN_inline_ScaledOffset(g_unk0x5309d8, 0.05f);
+			float TargetDelta = GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
 			float Dir;
 			if (m_target[i] > 0.99f) {
 				Dir = -1.0f;
@@ -159,7 +159,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				m_target[i] = 0;
 			}
 			cRandomFloat* r = &GetRandomWrapper()->m_float1;
-			m_rate[i] = TargetDelta / r->FUN_inline_ScaledOffset(g_unk0x5309d8, 0.05f);
+			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_unk0x5309d8 + 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];
 		float diff = m_target[i] - m_level[i];

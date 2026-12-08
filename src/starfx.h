@@ -2,7 +2,7 @@
 #define STARFX_H
 
 #include "particlepool.h"
-#include "rendererview.h"
+#include "model.h"
 #include "maths.h"
 
 // Texture coordinate pair built from two float parameters.
@@ -44,7 +44,7 @@ struct sStarColor {
 // particle pool. It has the same five-slot interface as the skidmark effect. The name is a guess.
 // SIZE 0x7dc
 // VTABLE: LEGORACERS2 0x532d14
-class cEffectSparkles : public cUnk0x67a318Client {
+class cEffectSparkles : public cEffectRenderer {
 public:
 	void FreeAllParticles(); // PS2 name (no PC body; return type not attested)
 	cEffectSparkles() : m_count(0) {} // inline in the effects manager's init
@@ -52,7 +52,7 @@ public:
 	void Initialise();        // 0x47a9e0 initialise
 	int Update();         // VTable0x04: 0x47aa60 update
 	void Render();        // VTable0x08: 0x47aba0 draw
-	void RenderDirectly(int p_a); // 0x47abc0 draw (sprites)
+	void RenderDirectly(void* p_a); // 0x47abc0 draw (sprites)
 	void Shutdown();        // 0x47aa10 shut down
 
 	void StartSparkle(const Vector* p_pos); // spawn a star

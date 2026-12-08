@@ -188,7 +188,9 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 		return;
 	}
 	p_box->m_centre = model->m_bounds.m_max;
-	p_box->m_centre += model->m_bounds.m_min;
+	p_box->m_centre.m_x += model->m_bounds.m_min.m_x;
+	p_box->m_centre.m_y += model->m_bounds.m_min.m_y;
+	p_box->m_centre.m_z += model->m_bounds.m_min.m_z;
 	p_box->m_centre *= 0.5f;
 
 	p_box->m_half = model->m_bounds.m_max;

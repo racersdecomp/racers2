@@ -104,10 +104,10 @@ void cWeaponSlizer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (g_unk0x548c80 == -1) {
-			g_unk0x548c80 = g_renderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
+			g_unk0x548c80 = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
 		if (g_unk0x548c84 == -1) {
-			g_unk0x548c84 = g_renderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
+			g_unk0x548c84 = gpRenderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
 		}
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
@@ -148,11 +148,11 @@ void cWeaponSlizer::ShutDownObject()
 	FreeSounds();
 	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
-		g_renderer->UnloadTexture(g_unk0x548c80, 1);
+		gpRenderer->UnloadTexture(g_unk0x548c80, 1);
 		g_unk0x548c80 = -1;
 	}
 	if (g_unk0x548c84 != -1) {
-		g_renderer->UnloadTexture(g_unk0x548c84, 1);
+		gpRenderer->UnloadTexture(g_unk0x548c84, 1);
 		g_unk0x548c84 = -1;
 	}
 	cWeapon::ShutDownObject();
@@ -401,8 +401,8 @@ void cWeaponSlizer::Render()
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
 		if (node && *(int*) ((char*) node + 0x58)) {
-			int key = g_renderer->FUN_004bdf00(&node->m_unk0x10);
-			g_renderer->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) node, key);
+			int key = gpRenderer->FUN_004bdf00(&node->m_unk0x10);
+			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
 	}
 	sSlizerVertex* vert = m_unk0x10a4;
@@ -441,8 +441,8 @@ void cWeaponSlizer::Render()
 				pair[2].m_unk0x0c = colour2;
 				pair[3].m_unk0x0c = colour2;
 			}
-			int key = g_renderer->FUN_004bdf00(&pair[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) vert, key);
+			int key = gpRenderer->FUN_004bdf00(&pair[0].m_unk0x00);
+			gpRenderer->m_caches[0]->VTable0x00(3, 0, vert, key);
 		}
 	}
 }

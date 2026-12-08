@@ -3415,7 +3415,7 @@ void cMenuManager::SaveMenuData()
 			changed = 1;
 			gpGameData->m_unk0x210 = b;
 			gpGameData->m_unk0x214 = c;
-			((cDisplay*) gpRenderer)->SetOptions(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
+			gpRenderer->SetOptions(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
 		}
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {

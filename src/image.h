@@ -111,7 +111,7 @@ struct cTGABitmap {
 };
 
 // The same layout with an out-of-line constructor (0x4c3d70, font.cpp) and no destructor of its own: the
-// image the font loader and the mip builder (cDisplay::VTable0x0d8) work on, destroyed as an cTGABitmap.
+// image the font loader and the mip builder (cDisplay::VTable0xd8) work on, destroyed as an cTGABitmap.
 // SIZE 0x14
 struct sFontTga {
 	sFontTga(); // 0x4c3d70

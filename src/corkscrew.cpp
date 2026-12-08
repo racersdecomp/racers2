@@ -132,10 +132,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x1f8->m_flags.m_bit22 = 1;
 
 		if (m_unk0x218[0] == -1) {
-			m_unk0x218[0] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
-			m_unk0x218[1] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
-			m_unk0x218[2] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
-			m_unk0x218[3] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
+			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
+			m_unk0x218[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
+			m_unk0x218[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
+			m_unk0x218[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
@@ -211,10 +211,10 @@ void cWeaponCorkScrew::ShutDownObject()
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
 	cWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x218[3], 1);
-	g_renderer->UnloadTexture(m_unk0x218[2], 1);
-	g_renderer->UnloadTexture(m_unk0x218[1], 1);
-	g_renderer->UnloadTexture(m_unk0x218[0], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[3], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[2], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[1], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[0], 1);
 
 	if (m_unk0x208) {
 		delete m_unk0x208;
@@ -514,8 +514,8 @@ void cWeaponCorkScrew::Render()
 	if (m_unk0x1a0 == 3) {
 
 		for (int i = 8; i != 0; i--) {
-			int key = g_renderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, key);
+			int key = gpRenderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
+			gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
 			quad++;
 		}
 	}
