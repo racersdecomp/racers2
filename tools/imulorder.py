@@ -14,6 +14,14 @@ not guess: it FORCES each hash-decided compare the other way (tiepredict --poke 
 loser key := winner key + 1), compiles, and scores the forced object against the original with the normal scorer.
 A compare whose flip raises the score is a site compare; flips that lower it are kept compares.
 
+Scores here are LAYOUT-BLIND (imo1): a right flip that changes an instruction length moves jump distances, alignment
+padding and switch-table offsets, and the plain scorer then ranks it below base (0x474e70: both wrong RNG draws read
+`keep`). Jump targets are masked and padding / table lines dropped before the sequences are matched; the numbers are
+therefore not fscore numbers (--layout restores the plain scorer).
+A SITE compare that no small U / T shift can flip (two direct leaves such as vector pieces v+0 / w+0 order by their
+FULL ids; expression temps are not modelled) is listed as UNPLANNABLE and left out of the plan search, which still has
+to keep every `keep` compare.
+
 Output per compare: base / forced score, the two operands with their ids, and the minimal id shifts that flip it:
   U+c  the user symbol's id + c (mod 8: c more referenced locals / inline symbols before it)
   T+v  the temp's id + v (mod 4: v more distinct values before the temp's expression; X17)
@@ -22,6 +30,7 @@ no other compare moved. Realise the shift with natural source (named locals, dec
 INLINE-BIND-ORDER), then measure with fscore; the forced score is an upper bound, not a promise.
 """
 import argparse
+import difflib
 import os
 import re
 import shutil
@@ -38,6 +47,24 @@ SHAPE = False      # --shape: also force mem-vs-mem SHAPE compares (set in main)
 HITS = re.compile(r'^HITS (.*) \| (.*) : (.*)$')
 LOG = re.compile(r'^log: (.*)$', re.M)
 TDEF = re.compile(r't#([0-9a-f]+) \(temp #(\d+), id&3=\d\): (.*)$')
+
+
+LAYOUT_LINE = re.compile(r'^(start \+ |nop$|mov edi, edi$|lea ecx, \[ecx\]$|int3$)')
+
+
+def norm_line(text):
+    """instruction text without source-line suffix and jump distance; None for padding / switch-table lines"""
+    t = text.split('\t')[0].strip()
+    if LAYOUT_LINE.match(t):
+        return None
+    return re.sub(r'^(j\w+) -?(0x)?[0-9a-f]+$', r'\1 X', t)
+
+
+def layout_blind(res):
+    """percent match of the two instruction lists of a reccmp result with layout-derived text removed"""
+    d = res.diff
+    a, b = ([n for n in (norm_line(x[1]) for x in side) if n is not None] for side in (d.orig_inst, d.recomp_inst))
+    return 100.0 * difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
 def unit_of(addr):
@@ -153,6 +180,10 @@ def main():
     ap.add_argument('--pairs', type=int, default=0, metavar='N',
                     help='also force up to N PAIRS of memory-vs-memory compares together (sites whose single flip changes an '
                          'instruction length and mis-aligns the scorer)')
+    ap.add_argument('--layout', action='store_true', help='score with the plain scorer (jump distances, padding, tables count)')
+    ap.add_argument('--want', metavar='REGEX',
+                    help='plan only the SITE compares whose operand text matches REGEX (e.g. "this" = the RNG draws); the '
+                         'other SITEs are left free in the plan search')
     a = ap.parse_args()
     global SHAPE
     SHAPE = a.shape
@@ -163,7 +194,14 @@ def main():
     sc = c2replay.Score()
 
     def score(obj):
-        return sc.score(addr, unit, obj) if obj else None
+        if not obj:
+            return None
+        if a.layout:
+            return sc.score(addr, unit, obj)
+        r = sc.sc.score(addr, unit, obj)
+        if r is None or r.get('result') is None:
+            return None
+        return layout_blind(r['result'])
 
     txt, obj0 = tiepredict(src, addr)
     cmps, hits, temps = parse(txt)
@@ -226,11 +264,11 @@ def main():
         r = score(o)
         print('ALL %d SITE flips together: %.2f' % (len(good), r if r is not None else -1))
     if good:
-        plans(todo, res, base, temps)
+        plans(todo, res, base, temps, a.want)
     return 0
 
 
-def plans(todo, res, base, temps):
+def plans(todo, res, base, temps, want=None):
     """joint id-shift plans: T(v@p) = v more temps from temp ordinal p on, U(c@y) = c more user ids from sym id y on.
     A plan must flip every SITE compare and keep every `keep` compare (inert ones are free)."""
     roles = []
@@ -247,6 +285,12 @@ def plans(todo, res, base, temps):
                 break
             ordn = temps.get(idv, (None,))[0] if kind == 'tmp' else idv
             ops.append((c[side], c['k' + side], kind, idv, ordn))
+        if role == 'site' and (not ops or not shifts(c)):
+            kind = 'direct leaves, order = full ids' if ops else 'expression operand, not modelled'
+            print('UNPLANNABLE (%s): %s vs %s' % (kind, c['a'], c['b']))
+            continue
+        if role == 'site' and want and not re.search(want, c['a'] + ' ' + c['b']):
+            continue
         if ops:
             roles.append((role, ops, c['ka'] >= c['kb']))
 
@@ -280,6 +324,12 @@ def plans(todo, res, base, temps):
                 for w in (1, 2, 3):
                     cand.append(([(p, v), (q, w)], []))
     good = [x for x in cand if ok(*x)]
+    if not good:        # no one-shift plan: two user-id shifts, then two user-id shifts and one temp shift
+        two = [(y, c, z, e) for i, y in enumerate(up) for z in up[i + 1:] for c in range(1, 8) for e in range(1, 8)]
+        good = [([], [(y, c), (z, e)]) for y, c, z, e in two if ok([], [(y, c), (z, e)])]
+        if not good:
+            good = [([(p, v)], [(y, c), (z, e)]) for p in tp for v in (1, 2, 3) for y, c, z, e in two
+                    if ok([(p, v)], [(y, c), (z, e)])]
     good.sort(key=lambda x: (len(x[0]) + len(x[1]), x))
     print('id-shift plans fixing all %d SITE compares, keeping %d keep compares (%d found; T+v@#p = v more temps '
           '(mod 4) created before temp #p; U+c@y = c more user ids (mod 8) from sym id y on; -k = 4-k / 8-k):' % (

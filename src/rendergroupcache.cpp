@@ -224,7 +224,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	if (p_entry.m_unk0x00 == 0) {
 		inst = (cRenderObject*) p_entry.m_unk0x0c;
 		mesh = (cRenderGroup*) p_entry.m_unk0x08;
-		((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = ~(inst->m_flags >> 3) & 1;
+		((sRenderEffects*) &mesh->m_flags)->m_noClipping = ~(inst->m_flags >> 3) & 1;
 		SetRenderPipeline(this, 0);
 
 		if (m_unk0x4cc != inst) {

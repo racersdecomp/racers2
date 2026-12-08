@@ -365,21 +365,7 @@ public:
 	unsigned short* m_unk0x10;   // 0x10 index data
 };
 
-// Per-draw render-state overrides (PS2 DWARF sRenderEffects: 2-byte bitfield struct, same bit order).
-// SIZE 0x2
-struct sRenderEffects {
-	unsigned short m_zBiased : 1;       // bit 0
-	unsigned short m_wireframe : 1;     // bit 1
-	unsigned short m_noPolygons : 1;    // bit 2
-	unsigned short m_noZTesting : 1;    // bit 3
-	unsigned short m_noZWriting : 1;    // bit 4
-	unsigned short m_noCulling : 1;     // bit 5
-	unsigned short m_noLighting : 1;    // bit 6
-	unsigned short m_minimalSetup : 1;  // bit 7
-	unsigned short m_noClipping : 1;    // bit 8
-	unsigned short m_vertexColour : 1;  // bit 9
-	unsigned short m_spare : 6;
-};
+// sRenderEffects (PS2 per-draw render-state overrides) is declared in model.h next to cRenderGroup.
 
 // SIZE 0x5c
 struct sDrawCall {
