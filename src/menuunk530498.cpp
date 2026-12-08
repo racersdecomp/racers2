@@ -23,12 +23,6 @@ static const float k_unk0x530490 = 0.2f;
 // GLOBAL: LEGORACERS2 0x530494
 static const float k_unk0x530494 = 1.0f;
 
-static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
-{
-	p_p->m_x = p_v.m_x;
-	p_p->m_y = p_v.m_y;
-}
-
 // FUNCTION: LEGORACERS2 0x426430
 cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 {

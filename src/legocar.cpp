@@ -85,11 +85,6 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 
 // The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.
-inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
-{
-	return (cMobilePhysics*) ((char*) p_object + 0x58);
-}
-
 // Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
@@ -1352,44 +1347,17 @@ void cLegoCar::SndCalcBestWheelSlip()
 	m_unk0x260 = best;
 }
 
-// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
-inline void FUN_inline_Changed(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (!(flags & 8)) {
-		flags |= 0x2000000;
-	}
-}
-
-inline void FUN_inline_Show(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-inline void FUN_inline_Hide(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 8) {
-		flags &= ~8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	FUN_inline_Show(this);
+	FUN_inline_SetFlagNotify(&m_flags, 8);
 	FUN_inline_SetFlag(&m_flags, 2);
 	FUN_inline_SetFlag(&m_flags, 4);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		FUN_inline_Show(thisWheel);
+		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
 		FUN_inline_SetFlag(&thisWheel->m_flags, 2);
 		FUN_inline_SetFlag(&thisWheel->m_flags, 4);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
@@ -1400,7 +1368,7 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	FUN_inline_Hide(this);
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 	FUN_inline_ClearFlag(&m_flags, 2);
 	FUN_inline_ClearFlag(&m_flags, 4);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
@@ -1408,7 +1376,7 @@ void cLegoCar::EnableCar()
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_Hide(thisWheel);
+			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
 		}
 		FUN_inline_ClearFlag(&thisWheel->m_flags, 2);
 		FUN_inline_ClearFlag(&thisWheel->m_flags, 4);

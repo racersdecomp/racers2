@@ -47,11 +47,6 @@ D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 // GLOBAL: LEGORACERS2 0x67bb6c
 HRESULT g_unk0x67bb6c;
 
-inline cDisplay* GetDisplay()
-{
-	return &g_display;
-}
-
 // FUNCTION: LEGORACERS2 0x4d8800
 void cDisplay::FUN_004d8800(int p_value)
 {

@@ -58,27 +58,6 @@ struct sMiniFigDesc {
 // cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
 // cleared.
 struct sMiniFigFlags {
-	void FUN_inline_Changed()
-	{
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	void FUN_inline_Show()
-	{
-		if ((m_flags & 8) != 8) {
-			m_flags |= 8;
-			FUN_inline_Changed();
-		}
-	}
-	void FUN_inline_Hide()
-	{
-		if (m_flags & 8) {
-			m_flags &= ~8;
-			FUN_inline_Changed();
-		}
-	}
-
 	// Layer bits of a character part: clear 0x1f2000, set 0xc000 (body) / clear 0x1fc000, set 0x2000 (head).
 	void FUN_inline_SetBody()
 	{

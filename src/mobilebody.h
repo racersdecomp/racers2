@@ -180,4 +180,11 @@ public:
 	virtual void VTable0x0c(int p_out, int p_a, int p_b);
 };
 
+// The body of a mobile object: its second base, 0x58 into the object (cGeneralMobile, cCamera). Takes a void*
+// because several callers only know the object through a placeholder type.
+inline cMobilePhysics* FUN_inline_BodyOf(void* p_object)
+{
+	return (cMobilePhysics*) ((char*) p_object + 0x58);
+}
+
 #endif // MOBILEBODY_H

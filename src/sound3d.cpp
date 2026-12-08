@@ -290,7 +290,7 @@ int cSound3D::SetFrequency(IDirectSoundBuffer* p_buffer, int p_frequency)
 static cPS2SoundInterface* s_updateManager;
 
 // The 3D voices use a steeper curve than the mono / stereo ones (10, not 4: orig 0x4f02b9 fmul [0x52f3e4]).
-static inline long VolumeToDb(float p_volume)
+static inline long VolumeToDb3D(float p_volume)
 {
 	float level = FUN_00503340(p_volume);
 	return (long) ((level * 10.0f - 10.0f) * 1000.0f);
@@ -416,7 +416,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			buf3d->SetVelocity(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
 		}
 	}
-	buffer->SetVolume(VolumeToDb(s_updateManager->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan));
+	buffer->SetVolume(VolumeToDb3D(s_updateManager->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan));
 }
 
 // FUNCTION: LEGORACERS2 0x4f02f0

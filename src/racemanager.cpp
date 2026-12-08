@@ -62,15 +62,9 @@ const float g_k0x52f7a8 = 99999.9f;
 
 extern cUnk0x67a090 g_unk0x67a090;
 
-// The players of the race (gpRaceData + 0x28) are the AI / driver objects (aisupervisor.h).
-inline cLegoRacer* FUN_inline_Racer(int p_index)
-{
-	return (cLegoRacer*) gpRaceData->m_players[p_index];
-}
-
 inline sRaceCarState* FUN_inline_RaceState(int p_index)
 {
-	return (sRaceCarState*) FUN_inline_Racer(p_index)->m_unk0x120;
+	return (sRaceCarState*) gpRaceData->FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
 // The best race time of car p_index.
@@ -173,11 +167,11 @@ int cRaceManager::UpdateObject(float p_time)
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], m_unk0x60 == 0);
-			FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
+			gpRaceData->FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			if (FUN_inline_Racer(i)->m_unk0x68 == 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
 				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
 			}
 		}
@@ -226,7 +220,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cLegoRacer* racer = FUN_inline_Racer(i);
+			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
 				if (state->m_lap > state->m_laps) {
@@ -287,7 +281,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		if (gpRaceData->m_unk0x00 == 2) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Racer(i)->SetRacerControl(2);
+				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 				if (FUN_inline_Session()->m_mode == 1) {
 					m_state = 5;
 				}
@@ -392,7 +386,7 @@ int cRaceManager::UpdateObject(float p_time)
 		if (m_unk0x74->IsRunning() == 0) {
 			g_unk0x554480->ClearAllHUDs();
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cLegoRacer* racer = FUN_inline_Racer(i);
+				cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 				racer->FreezePlayer(1);
 				racer->SetIgnoreControllerInputs(1);
 			}
@@ -973,7 +967,7 @@ void cRaceManager::AdjustDynamicCatchup()
 
 		float mid = (low + high) * 0.5f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cLegoRacer* racer = FUN_inline_Racer(i);
+			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
 			float diff = mid - ((float) state->m_lap + state->m_unk0x34);
 			if (diff < g_k0x52f7a4) {
@@ -1014,9 +1008,9 @@ void cRaceManager::EndRace(int p_flag)
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cLegoRacer* racer = FUN_inline_Racer(i);
+		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->SetDefaultMode();
-		FUN_inline_Racer(i)->FreezePlayer(1);
+		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
 	m_state = 10;
@@ -1135,7 +1129,7 @@ void cRaceManager::StopRacersAndWeapons()
 {
 	g_unk0x5544a4->DeActivateAllWeapons();
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cLegoRacer* racer = FUN_inline_Racer(i);
+		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->RepairRacer();
 		racer->FreezePlayer(1);
 		racer->SetPosition(&Vector(0, 0, 0), 1);
