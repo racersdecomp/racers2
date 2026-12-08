@@ -56,22 +56,6 @@ public:
 	Vector m_unk0x208;             // 0x208
 };
 
-// The object at +0x1f4: a cLegoMiniFig (minifig.h) viewed; the methods forward to it.
-class cUnk0x1f4Obj : public cObject {
-public:
-	cLegoMiniFig* FUN_inline_Fig() { return (cLegoMiniFig*) this; }
-	void PickHead(int p_a) { FUN_inline_Fig()->PickHead(p_a); }
-	void PickTorso(int p_a, int p_b) { FUN_inline_Fig()->PickTorso(p_a, p_b); }
-	void PickLegs(int p_a) { FUN_inline_Fig()->PickLegs(p_a); }
-	void PickExpression(int p_a) { FUN_inline_Fig()->PickExpression(p_a); }
-	void PickFace(int p_a) { FUN_inline_Fig()->PickFace(p_a); }
-	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->SetNextBuilderAnim(p_name, p_a, p_b); }
-	void ChangeMiniFigMode(int p_a) { FUN_inline_Fig()->ChangeMiniFigMode(p_a); }
-	void ForceMinifigPosition(Vector* p_a) { FUN_inline_Fig()->ForceMinifigPosition(p_a); }
-
-	char m_unk0x58[0x64 - 0x58]; // 0x58
-	void* m_unk0x64;             // 0x64
-};
 
 // Object whose +0x180 holds a pointer to the car.
 struct sUnk0xa8 {
@@ -126,7 +110,7 @@ public:
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();
 
-	cUnk0x1f4Obj* m_unk0x1f4; // 0x1f4
+	cLegoMiniFig* m_unk0x1f4; // 0x1f4 the driver's figure
 	cUnk0x1f8Obj* m_unk0x1f8; // 0x1f8
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200

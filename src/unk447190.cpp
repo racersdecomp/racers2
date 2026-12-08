@@ -58,7 +58,7 @@ void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
-		m_unk0x1f4 = (cUnk0x1f4Obj*) new cLegoMiniFig(&desc);
+		m_unk0x1f4 = new cLegoMiniFig(&desc);
 		char name[24];
 		strcpy(name, m_name.m_name);
 		strcat(name, " Car");
@@ -179,7 +179,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
 				if (p_time != 0.0f) {
 					Vector dir;
-					m_unk0x1f4->FUN_inline_Fig()->TellMiniFigAboutCarHit(&dir);
+					m_unk0x1f4->TellMiniFigAboutCarHit(&dir);
 					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
 					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);

@@ -43,8 +43,7 @@ inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*
 inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
 inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
 inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
-inline void cGfSub64::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
-inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
+
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { ((cNetworkControl*) g_unk0x5544b0)->LetsGoNextRaceDriverTypePeople(); }
 inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)->ThatsItManGameOverManGameOver(); }
@@ -1410,7 +1409,7 @@ void cSecondaryManager::ReturnCamera3D(cObject** p_out, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x429180
-int cSecondaryManager::GetMiniFig(cObject** p_out)
+int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 {
 	if (m_unk0x130 != -1) {
 		return -1;
@@ -1421,16 +1420,16 @@ int cSecondaryManager::GetMiniFig(cObject** p_out)
 		m_unk0x130 = 0;
 	}
 
-	*p_out = m_unk0x12c;
+	p_out = m_unk0x12c;
 	return m_unk0x130;
 }
 
 // FUNCTION: LEGORACERS2 0x4291e0
-void cSecondaryManager::ReturnMiniFig(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 {
 	m_unk0x130 = -1;
-	*p_out = 0;
-	((cHudSprite*) m_unk0x12c)->ChangeMiniFigMode(5);
+	p_out = 0;
+	m_unk0x12c->ChangeMiniFigMode(5);
 	m_unk0x12c->m_unk0x64->HeadOverride(0);
 }
 
@@ -1775,7 +1774,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
-	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
+	m_unk0x12c = new cLegoMiniFig(&figure);
 	m_unk0x12c->InitialiseObject();
 	progress->FUN_00502a10(0.33f);
 	progress->Update(0);

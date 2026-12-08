@@ -26,12 +26,7 @@ inline void cCarBuilderObject::DeselectCurrentBrick() { ((cBrickManager*) this)-
 inline void cCarBuilderObject::ClearBrickManager() { ((cBrickManager*) this)->ClearBrickManager(); }
 inline int cCarBuilderPart::FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, p_out, p_flag); }
 #include "minifig.h"
-inline void cHudSprite::PickHead(int p_a) { ((cLegoMiniFig*) this)->PickHead(p_a); }
-inline void cHudSprite::PickTorso(int p_a, int p_b) { ((cLegoMiniFig*) this)->PickTorso(p_a, p_b); }
-inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a); }
-inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
-inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
-inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
+
 inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
@@ -1381,7 +1376,7 @@ struct sCbSliderRect {
 void cCarBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x27dc == -1) {
-		m_unk0x27dc = g_unk0x554470->GetMiniFig((cObject**) &m_unk0x27d8);
+		m_unk0x27dc = g_unk0x554470->GetMiniFig(m_unk0x27d8);
 	}
 	sCbSliderRect rect = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
 	int head = rect.m_v0;
@@ -1405,12 +1400,12 @@ void cCarBuilderManager::SetUpMiniFig()
 	if (legs < lim3 - 8 || legs >= lim3) {
 		legs = lim3 - 8;
 	}
-	((cHudSprite*) m_unk0x27d8)->PickHead(head);
-	((cHudSprite*) m_unk0x27d8)->PickFace(face);
-	((cHudSprite*) m_unk0x27d8)->PickExpression(0);
-	((cHudSprite*) m_unk0x27d8)->PickTorso(torso, 0);
-	((cHudSprite*) m_unk0x27d8)->PickLegs(legs);
-	((cHudSprite*) m_unk0x27d8)->ChangeMiniFigMode(4);
+	m_unk0x27d8->PickHead(head);
+	m_unk0x27d8->PickFace(face);
+	m_unk0x27d8->PickExpression(0);
+	m_unk0x27d8->PickTorso(torso, 0);
+	m_unk0x27d8->PickLegs(legs);
+	m_unk0x27d8->ChangeMiniFigMode(4);
 }
 
 // FUNCTION: LEGORACERS2 0x4698e0
@@ -1418,7 +1413,7 @@ void cCarBuilderManager::ReturnMiniFig()
 {
 	if (m_unk0x27dc != -1) {
 		cHudResources* mgr = g_unk0x554470;
-		mgr->ReturnMiniFig((cObject**) &m_unk0x27d8, m_unk0x27dc);
+		mgr->ReturnMiniFig(m_unk0x27d8, m_unk0x27dc);
 		m_unk0x27d8 = 0;
 		m_unk0x27dc = -1;
 	}

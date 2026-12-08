@@ -7,6 +7,8 @@
 #include "overlay.h"
 #include "uniquebricks.h"
 #include "gmglobals.h"
+
+class cLegoMiniFig; // minifig.h
 #include "hudwidget.h"
 #include "voiceplayer.h"
 #include "scrollingmenu.h"
@@ -157,7 +159,7 @@ public:
 	int m_unk0x27bc;                    // 0x27bc
 	void* m_ptrs3[3];                   // 0x27c0
 	int m_handles3[3];                  // 0x27cc
-	void* m_unk0x27d8;                  // 0x27d8
+	cLegoMiniFig* m_unk0x27d8;          // 0x27d8
 	int m_unk0x27dc;                    // 0x27dc
 	cModel** m_wheelModels;             // 0x27e0
 };
