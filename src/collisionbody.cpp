@@ -21,7 +21,9 @@ void cCollisionShell::ResetBoundingBox(scOBox* p_box)
 {
 	m_unk0x04.m_unk0x14 = 1;
 	*m_unk0x04.m_unk0x0c = *p_box;
-	FUN_inline_UpdateBounds();
+	Vector tmp1;
+	Vector tmp2;
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -33,7 +35,9 @@ cCollisionShell::~cCollisionShell()
 cCollisionShell::cCollisionShell(int p_source)
 	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
 {
-	FUN_inline_UpdateBounds();
+	Vector tmp1;
+	Vector tmp2;
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
 }
 
 // m_unk0x88 seen as the two bitfields the original writes separately in the constructor (the cleared

@@ -153,46 +153,32 @@ struct sUnk0x1c {
 	Vector m_max;    // 0x10
 };
 
+// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut at the corner loop of the
+// bounds ctor (dotib1 COLLISION-CORNERS, dcut1 BOUNDS-CTOR-SITES, open). Defined under inline_depth(0): its one Dot
+// site is always the out-of-line 0x431ef0.
+#pragma inline_depth(0)
+inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
+#pragma inline_depth()
+
+// scBoundingVolume (PS2: inline ctor scBoundingVolume(const Vector& min, const Vector& max), out-of-line copy kept by
+// scInterface Implementation.cpp; ResetBoundingBox and cCollisionShell(cTerrain2*) inline it).
 struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 	sUnk0x4d7bc0Bounds()
 	{
 		m_radius = 0;
 		m_min.m_x = m_max.m_x = m_min.m_y = m_max.m_y = m_min.m_z = m_max.m_z = 0;
 	}
-};
-
-// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut at the corner loop of
-// UpdateBounds (dotib1 COLLISION-CORNERS, open). Defined under inline_depth(0): its one Dot site is always the
-// out-of-line 0x431ef0.
-#pragma inline_depth(0)
-inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
-#pragma inline_depth()
-
-// Collision model. The type 0x82 is stored first.
-// SIZE 0x50
-class cCollisionShell {
-public:
-	cCollisionShell(scOBox* p_box); // 0x4d78b0
-	~cCollisionShell();                   // 0x4d7bc0
-	cCollisionShell(int p_source);        // 0x4d7be0
-
-	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
-	void FUN_inline_UpdateBounds()
+	sUnk0x4d7bc0Bounds(const Vector& p_min, const Vector& p_max)
 	{
-		Vector tmp1;
-		Vector tmp2;
-		const Vector& max = *m_unk0x04.FUN_004f9340(&tmp1);
-		const Vector& min = *m_unk0x04.FUN_004f91f0(&tmp2);
-		sUnk0x1c b;
-		b.m_max = max;
-		b.m_min = min;
+		m_max = p_max;
+		m_min = p_min;
 
-		Vector centre = max;
-		centre += b.m_min;
+		Vector centre = m_max;
+		centre += m_min;
 		centre *= 0.5f;
 
-		Vector half = max;
-		half -= b.m_min;
+		Vector half = m_max;
+		half -= m_min;
 		half *= 0.5f;
 
 		float maxSq = -1e6f;
@@ -217,9 +203,19 @@ public:
 			}
 		}
 
-		b.m_radius = sqrt(maxSq);
-		(sUnk0x1c&) m_bounds = b;
+		m_radius = sqrt(maxSq);
 	}
+};
+
+// Collision model. The type 0x82 is stored first.
+// SIZE 0x50
+class cCollisionShell {
+public:
+	cCollisionShell(scOBox* p_box); // 0x4d78b0
+	~cCollisionShell();                   // 0x4d7bc0
+	cCollisionShell(int p_source);        // 0x4d7be0
+
+	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
 	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);
