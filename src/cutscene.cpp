@@ -121,7 +121,7 @@ struct sCutsceneOverlayDesc {
 // FUNCTION: LEGORACERS2 0x47f0b0
 void cEventList::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_actors = new cScriptActor[12];
 
 		// The guard of s_desc.
@@ -137,7 +137,7 @@ void cEventList::InitialiseObject()
 		for (i = 0; i < 2; i++) {
 			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
 			m_overlays[i]->InitialiseObject();
-			FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
+			m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
 		}
 
 		if (gpRaceData->m_unk0x04 != 0 || g_unk0x554450 == 6) {
@@ -265,7 +265,7 @@ int cEventList::ProcessStateActive(float p_time)
 				cCutsceneNode* node = m_unk0x60->m_unk0x1e8;
 				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
 				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
-				FUN_inline_SetFlag(&node->m_flags, 2);
+				node->m_flags.FUN_inline_SetFlag(2);
 			}
 
 			g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
@@ -408,9 +408,9 @@ cEventList* FUN_0047f820(const char* p_name)
 	}
 
 	cEventList* scene = new cEventList((sFileName*) p_name);
-	((sObjectFlags&) scene->m_flags).FUN_inline_Or(0x400000);
+	scene->m_flags.FUN_inline_Or(0x400000);
 	scene->InitialiseObject();
-	FUN_inline_SetFlag(&scene->m_flags, 4);
+	scene->m_flags.FUN_inline_SetFlag(4);
 
 	g_cutTable[g_unk0x572f80] = scene;
 	g_unk0x572f80++;
@@ -463,7 +463,7 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 		SetSpeed(1.0f);
 		cObject* model = p_target->m_unk0x1f4->m_unk0x64;
 		m_actors->SetSkeleton((sCamOwner*) model);
-		FUN_inline_SetFlag(&model->m_flags, 2);
+		model->m_flags.FUN_inline_SetFlag(2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 		m_unk0x5c = state->GetViewportState(viewport);
@@ -487,13 +487,11 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 			Start();
 		}
 
-		FUN_inline_SetFlagNotify(&FUN_0047e360()->m_flags, 8);
+		FUN_0047e360()->m_flags.FUN_inline_SetFlagNotify(8);
 		g_unk0x5544a8->FinishMenu(1);
 		g_unk0x554490->FUN_00460070();
 		g_unk0x572f94 = 1;
-		if (m_flags & 4) {
-			m_flags &= ~4;
-		}
+		m_flags.FUN_inline_ClearFlag(4);
 	}
 }
 
@@ -525,7 +523,7 @@ void cEventList::DeActivate()
 		}
 
 		if (m_unk0x9ec != 0) {
-			FUN_inline_ClearFlag(&m_unk0x60->m_unk0x1e8->m_flags, 2);
+			m_unk0x60->m_unk0x1e8->m_flags.FUN_inline_ClearFlag(2);
 			if (m_unk0x64 != 2) {
 				m_unk0x60->SetModeDriving();
 			}
@@ -543,11 +541,9 @@ void cEventList::DeActivate()
 	g_unk0x554480->SetHUDArrowEnabled(m_unk0x60, 1);
 	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_state = 0;
-	FUN_inline_ClearFlagNotify(&FUN_0047e360()->m_flags, 8);
+	FUN_0047e360()->m_flags.FUN_inline_ClearFlagNotify(8);
 	g_unk0x572f94 = 0;
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 }
 
 // FUNCTION: LEGORACERS2 0x47fd10
@@ -565,7 +561,7 @@ void cEventList::Start()
 		m_unk0xa24[i] = 0.0f;
 	}
 	for (i = 0; i < 2; i++) {
-		FUN_inline_ClearFlag(&m_overlays[i]->m_flags, 4);
+		m_overlays[i]->m_flags.FUN_inline_ClearFlag(4);
 	}
 }
 
@@ -579,7 +575,7 @@ void cEventList::End()
 	}
 
 	for (i = 0; i < 2; i++) {
-		FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
+		m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
 	}
 }
 

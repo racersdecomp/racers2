@@ -382,7 +382,7 @@ void cBonusAIObject::PinkMe()
 	pos = m_unk0x1fc;
 	rot = m_unk0x208;
 	cBonusAICar* car = m_unk0x58;
-	if ((char) (car->m_flags >> 13) != 3) {
+	if ((char) (car->m_flags.FUN_inline_Bits() >> 13) != 3) {
 		m_unk0x58->m_body.VTable0x20(&pos);
 		m_unk0x58->m_body.VTable0x24(&rot);
 		m_unk0x58->m_body.VTable0x4c();

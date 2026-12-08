@@ -76,7 +76,7 @@ int cGoldenBrick::VTable0x50()
 // FUNCTION: LEGORACERS2 0x43b550
 void cGoldenBrick::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (((cStoryManager*) g_unk0x554484)->RegisterGoldenBrick((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 

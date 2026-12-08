@@ -176,11 +176,11 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 		cObject* object = *list;
 		cUnk0x54View* phys = (cUnk0x54View*) object->m_unk0x54;
 
-		if (phys && !(((object->m_flags >> 1) & 8) | (object->m_flags & 8))) {
+		if (phys && !(((object->m_flags.FUN_inline_Bits() >> 1) & 8) | (object->m_flags.FUN_inline_Bits() & 8))) {
 			phys->VTable0x44(&pos, &rot);
 
-			if (object->m_flags & 0x2000000) {
-				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
+			if (object->m_flags.FUN_inline_Bits() & 0x2000000) {
+				object->m_flags.FUN_inline_ClearFlag(0x2000000);
 
 				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 				phys->VTable0x40();
@@ -311,7 +311,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 == 0 || (camera->m_flags & 1)) {
+			if (camera->m_unk0x1c0 == 0 || (camera->m_flags.FUN_inline_Bits() & 1)) {
 				continue;
 			}
 
@@ -348,7 +348,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = g_objectList[drawn];
-						if (!(((firstObject->m_flags >> 1) & 8) | (firstObject->m_flags & 8)) && firstObject->m_unk0x48 != 0) {
+						if (!(((firstObject->m_flags.FUN_inline_Bits() >> 1) & 8) | (firstObject->m_flags.FUN_inline_Bits() & 8)) && firstObject->m_unk0x48 != 0) {
 							break;
 						}
 					}
@@ -375,7 +375,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				end = &g_objectList[count];
 				do {
 					cObject* drawable = *list;
-					if (!(((drawable->m_flags >> 1) & 8) | (drawable->m_flags & 8))) {
+					if (!(((drawable->m_flags.FUN_inline_Bits() >> 1) & 8) | (drawable->m_flags.FUN_inline_Bits() & 8))) {
 						drawable->Render();
 					}
 
@@ -414,7 +414,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
+			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags.FUN_inline_Bits() & 1)) {
 				camera->Use();
 				if (camera->m_unk0x1c8 != -1) {
 					g_overlayManager.RenderOverlay(1);
@@ -453,7 +453,7 @@ int cObjectList::GetNumWorldCameras()
 			break;
 		}
 
-		if (!(object->m_flags & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
 			n++;
 		}
 	}
@@ -476,7 +476,7 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 			break;
 		}
 
-		if (!(object->m_flags & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
 			if (n == p_index) {
 				return object;
 			}

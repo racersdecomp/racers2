@@ -149,7 +149,7 @@ void cCarAIObject::InitialiseObject()
 // An object is a car when the type byte in its flags is 3.
 static inline int FUN_inline_IsCar(cObject* p_object)
 {
-	return (char) (p_object->m_flags >> 13) == 3;
+	return (char) (p_object->m_flags.FUN_inline_Bits() >> 13) == 3;
 }
 
 // The AI object that drives a car (cars of the player have it directly, others through +0x39c).
@@ -898,7 +898,7 @@ void cCarAIObject::ExaminePerception()
 		found = 0;
 		for (int i = 0; i < m_unk0x1f4;) {
 			m_unk0x284 = m_unk0x74[i].m_unk0x08;
-			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
+			int type = (char) (m_unk0x284->m_unk0x04->m_flags.FUN_inline_Bits() >> 13);
 			if (type == PerceptPriority[j]) {
 				switch (type) {
 				case 4: {
@@ -1521,7 +1521,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 		sCarAINear* entry = m_unk0x74;
 		int n = m_unk0x1f4;
 		do {
-			if ((char) (entry->m_unk0x08->m_unk0x04->m_flags >> 13) == 3) {
+			if ((char) (entry->m_unk0x08->m_unk0x04->m_flags.FUN_inline_Bits() >> 13) == 3) {
 				if (entry->m_unk0x00 < k_unk0x5320b0) {
 					near2 = near2 + 1.0f;
 				}
@@ -1579,7 +1579,7 @@ void cCarAIObject::UseStealth(int p_flag)
 	int i = 0;
 	if (0 < n) {
 		do {
-			unsigned int type = (m_unk0x74[i].m_unk0x08->m_unk0x04->m_flags >> 13) & 0xff;
+			unsigned int type = (m_unk0x74[i].m_unk0x08->m_unk0x04->m_flags.FUN_inline_Bits() >> 13) & 0xff;
 			if (type == 3 || type == 4) {
 				m_unk0x5c.SetBit3(1);
 				n = m_unk0x1f4;
@@ -1698,7 +1698,7 @@ void cCarAIObject::StandardProjectileUsage()
 // FUNCTION: LEGORACERS2 0x459460
 void cCarAIObject::MrHatesHatesYouAll()
 {
-	if ((char) (m_unk0x58->m_flags >> 13) == 3) {
+	if ((char) (m_unk0x58->m_flags.FUN_inline_Bits() >> 13) == 3) {
 		sCarAIEventRecord rec;
 		rec.m_unk0x00 = m_unk0x58->m_unk0x1bc;
 		rec.m_unk0x04 = 8;

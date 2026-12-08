@@ -61,7 +61,7 @@ static inline void FUN_inline_SetSparkTexture(cShockwaveParticles& p_sparks, con
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_ring.Initialise();
 		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
@@ -96,16 +96,9 @@ void cWeaponShockwave::InitialiseObject()
 	}
 
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
 	m_unk0x6ac = 0;
 }
@@ -127,7 +120,7 @@ void cWeaponShockwave::ShutDownObject()
 void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;
@@ -139,12 +132,7 @@ void cWeaponShockwave::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48a2b0
 void cWeaponShockwave::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 
 	cWeapon::DeactivateWeapon();
 	m_sparks.Shutdown();

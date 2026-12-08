@@ -99,45 +99,15 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
-// match-only: the original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls
-// 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
-// (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
-// through helpers is inferred (index clamps, min / max tracking), not known. (rnd2 2026-12-08 removed the
-// identity vector-copy helper: plain Vector assignments; 0x4c84c0 lost three of those sites. rep2: one of them
-// is the real cTGABitmap::FUN_inline_Level(0) for the height-map pixels - PS2 InitialiseObject keeps its
-// `levels < 2` test, both arms reading m_data; with it the cut holds again.)
-static inline void FUN_inline_ClampLow(int& p_v)
-{
-	if (p_v < 0) {
-		p_v = 0;
-	}
-}
-
-static inline void FUN_inline_ClampHigh(int& p_v, int p_n)
-{
-	if (p_v >= p_n) {
-		p_v = p_n - 1;
-	}
-}
-
-static inline void FUN_inline_Lower(int& p_min, int p_v)
-{
-	if (p_v < p_min) {
-		p_min = p_v;
-	}
-}
-
-static inline void FUN_inline_Raise(int& p_max, int p_v)
-{
-	if (p_v > p_max) {
-		p_max = p_v;
-	}
-}
-
+// The original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls 0x43b860 in
+// the four-element loop). That needs about seven more inline call sites later in this function than the plain
+// clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
+// clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
+// cTGABitmap::FUN_inline_Level(0), rep2).
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
 		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
@@ -232,14 +202,22 @@ void cTerrain2::InitialiseObject()
 					int dx;
 					for (dx = -1; dx < 2; dx++) {
 						int cx = dx + x;
-						FUN_inline_ClampLow(cx);
-						FUN_inline_ClampHigh(cx, m_width);
+						if (cx < 0) {
+							cx = 0;
+						}
+						if (cx >= m_width) {
+							cx = m_width - 1;
+						}
 
 						int dy;
 						for (dy = -1; dy < 2; dy++) {
 							int cy = dy + y;
-							FUN_inline_ClampLow(cy);
-							FUN_inline_ClampHigh(cy, height);
+							if (cy < 0) {
+								cy = 0;
+							}
+							if (cy >= height) {
+								cy = height - 1;
+							}
 
 							sum += pixels[cy * height + cx];
 						}
@@ -349,8 +327,12 @@ void cTerrain2::InitialiseObject()
 		int y;
 		for (y = 0; y < m_height; y++) {
 			sTerrainPoint* point = GetHeightmapPoint(x, y);
-			FUN_inline_Lower(m_unk0x16c, point->m_height);
-			FUN_inline_Raise(m_unk0x170, point->m_height);
+			if (point->m_height < m_unk0x16c) {
+				m_unk0x16c = point->m_height;
+			}
+			if (point->m_height > m_unk0x170) {
+				m_unk0x170 = point->m_height;
+			}
 		}
 	}
 }
@@ -362,7 +344,7 @@ void cTerrain2::InitialiseObject()
 void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if ((m_flags & 1) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 1) == 0) {
 		gpRenderer->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_unk0x4a84;
 		if (shell != 0) {

@@ -67,7 +67,7 @@ cWeaponStealth::~cWeaponStealth()
 // FUNCTION: LEGORACERS2 0x48dbf0
 void cWeaponStealth::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 loopName("Stealth Loop");
 		String24 stealName("Stealth Steal");
@@ -89,18 +89,9 @@ void cWeaponStealth::InitialiseObject()
 		m_unk0x1ac->VTable0x38();
 	}
 	cWeapon::InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 // FUNCTION: LEGORACERS2 0x48dfe0
@@ -136,15 +127,8 @@ void cWeaponStealth::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48e090
 void cWeaponStealth::DeactivateWeapon()
 {
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
 	cWeapon::DeactivateWeapon();
 	if (m_unk0x190) {
 		m_unk0x190->m_unk0x70 = 0;

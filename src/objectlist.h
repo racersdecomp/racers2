@@ -2,6 +2,7 @@
 #define OBJECTLIST_H
 
 #include "stubs.h"
+#include "objflags.h"
 
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {
@@ -113,8 +114,8 @@ public:
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
 	cTypeId m_type;            // 0x04
-	unsigned int m_flags;      // 0x08
-	unsigned int m_savedFlags; // 0x0c
+	sObjectFlags m_flags;      // 0x08
+	sObjectFlags m_savedFlags; // 0x0c
 	String24 m_name;            // 0x10
 	String24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40

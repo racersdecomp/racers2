@@ -102,7 +102,7 @@ cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 // FUNCTION: LEGORACERS2 0x48b8d0
 void cWeaponSlizer::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (g_unk0x548c80 == -1) {
 			g_unk0x548c80 = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
@@ -112,23 +112,14 @@ void cWeaponSlizer::InitialiseObject()
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
 		m_unk0x1dc = sensor;
-		sensor->m_flags |= 0x400000;
+		sensor->m_flags.m_bit22 = 1;
 	}
 	cWeapon::InitialiseObject();
 	m_unk0x1dc->InitialiseObject();
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
-	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
+	m_flags.FUN_inline_SetFlag(2);
+	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe09fff) | 0x8000);
 	sSlizerVertex* vert = m_unk0x10a4;
 	int handle = g_unk0x548c84;
 	int i;
@@ -238,18 +229,11 @@ void cWeaponSlizer::Launch()
 	m_pos += offset;
 	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->VTable0x58());
 	m_unk0x1cc = m_unk0x1b0;
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if (m_flags & 2) {
-		m_flags &= ~2;
-	}
-	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
-	if (sensorFlags & 2) {
-		sensorFlags &= ~2;
+	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.FUN_inline_ClearFlag(2);
+	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags;
+	if (sensorFlags.FUN_inline_Bits() & 2) {
+		sensorFlags.FUN_inline_SetMask(~2, 0);
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
@@ -326,18 +310,11 @@ void cWeaponSlizer::DeactivateWeapon()
 		g_unk0x55449c->m_unk0x64->InitiateHotFragments(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
 	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
-	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
-	if ((sensorFlags & 2) != 2) {
-		sensorFlags |= 2;
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(2);
+	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags;
+	if ((sensorFlags.FUN_inline_Bits() & 2) != 2) {
+		sensorFlags.FUN_inline_Or(2);
 	}
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
@@ -748,23 +725,14 @@ cWeaponSensor::~cWeaponSensor()
 void cWeaponSensor::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(2);
+	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.FUN_inline_SetFlag(4);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	((cCollisionObject*) m_unk0x08)->SetupAsRay(&zero, &up, g_unk0x533bd0);
-	m_flags = (m_flags & 0xffe03fff) | 0x2000;
+	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe03fff) | 0x2000);
 }
 
 inline void FUN_inline_Conjugate(Quaternion* p_out, const Quaternion& p_in)

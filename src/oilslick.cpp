@@ -39,7 +39,7 @@ cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4889f0
 void cWeaponOilslick::InitialiseObject()
 {
-	if (!(m_flags & 0x800000)) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0x194 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
@@ -62,11 +62,11 @@ void cWeaponOilslick::InitialiseObject()
 	q.m_v[2].m_colour = col;
 	q.m_v[3].m_colour = col;
 
-	FUN_inline_SetFlagNotify(&m_flags, 8);
+	m_flags.FUN_inline_SetFlagNotify(8);
 
-	FUN_inline_SetFlag(&m_flags, 4);
+	m_flags.FUN_inline_SetFlag(4);
 
-	FUN_inline_SetFlag(&m_flags, 2);
+	m_flags.FUN_inline_SetFlag(2);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
@@ -81,9 +81,9 @@ void cWeaponOilslick::UseWeapon()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
-	FUN_inline_ClearFlag(&m_flags, 4);
+	m_flags.FUN_inline_ClearFlag(4);
 
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	m_flags.FUN_inline_ClearFlagNotify(8);
 
 	if (!DropASplat()) {
 		DeactivateWeapon();
@@ -94,16 +94,9 @@ void cWeaponOilslick::UseWeapon()
 void cWeaponOilslick::DeactivateWeapon()
 {
 	cLegoWeapon::DeactivateWeapon();
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	m_flags.FUN_inline_SetFlag(4);
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	m_flags.FUN_inline_SetFlagNotify(8);
 }
 
 // Colours the four corners of the slick's quad (through the quad's own pointer, Q6).

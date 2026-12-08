@@ -218,7 +218,7 @@ struct sAIAnalogC : sAIAnalog {
 // FUNCTION: LEGORACERS2 0x448980
 void cLegoRacer::InitialiseObject()
 {
-	if ((m_flags & 0x800000) == 0) {
+	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_unk0x88 = 0;
 		if (g_unk0x554450 == 4) {
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
@@ -260,8 +260,8 @@ void cLegoRacer::InitialiseObject()
 	ResetForcedMaterial();
 	if (m_unk0x88 != 0) {
 		m_unk0x8c->InitialiseObject();
-		unsigned int& flags = m_unk0x8c->m_flags;
-		flags = flags | 0x400000;
+		sObjectFlags& flags = m_unk0x8c->m_flags;
+		flags.FUN_inline_Or(0x400000);
 		m_unk0x88->FUN_00489970(m_unk0x1e8, 1);
 	}
 	if (m_unk0xa8 != 0) {
