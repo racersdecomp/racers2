@@ -443,15 +443,17 @@ void cExplosionBlastRing::Render()
 	// before the add; the 0.0 y term is what leaves the original's y self-copy).
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
-		float sinA = sinf(angle);
+		// DOUBLE-AUTHOR (user 2026-12-08): VC6-era double copy feeding sin/cos and the angle update; float forms ruled out (sva18, sva23).
+		double ang = angle;
+		float sinA = (float) sin(ang);
 		*vertex = FX_TRAIL_POS;
-		float cosA = cosf(angle);
+		float cosA = (float) cos(ang);
 		*vertex += Vector(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
 		vertex++;
 		*vertex = FX_TRAIL_POS;
 		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
-		angle = angleStep + angle;
+		angle = angleStep + ang;
 	}
 
 	float fade;
