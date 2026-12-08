@@ -347,8 +347,8 @@ def header_case(rev, header, d, unit):
             if f.endswith(('.h', '.inl')) or f == unit:
                 shutil.copyfile(os.path.join(src, f), os.path.join(tmp, f))
         hp = os.path.join(tmp, header)
-        open(hp, 'w', newline='').write(g.pad_header_top(g.read(hp), [g.PAD.replace('%d', 'hc_%d') % n
-                                                                         for n in range(d % 64)]))
+        text = g.pad_header_top(g.read(hp), [g.PAD.replace('%d', 'hc_%d') % n for n in range(d % 64)])
+        open(hp, 'w', newline='').write(text)       # read before the open: 'w' truncates
         return base, gb.compile_plain(os.path.join(tmp, unit))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
