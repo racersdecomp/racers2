@@ -1001,9 +1001,9 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	int numIndices = (unsigned short) mesh->FUN_inline_GetNumPrims() * 3;
+	int numIndices = mesh->GetNumIndices(tTriangleListPrimitive);
 	mesh->FUN_inline_SetIndices(((cSplineRenderer*) gpRenderer)->S100(0, numIndices));
-	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], (unsigned short) FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
+	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
 			total--;
@@ -1081,7 +1081,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V08(1);
 	}
 
-	cIndexBufferView* lines = ((cSplineRenderer*) gpRenderer)->S100(3, (unsigned short) mesh->FUN_inline_GetNumPrims() << 1);
+	cIndexBufferView* lines = ((cSplineRenderer*) gpRenderer)->S100(3, mesh->GetNumIndices(tLineListPrimitive));
 	mesh->m_unk0x10 = lines;
 	if (lines->VTable0x04(0, 0, 1) == 1) {
 		for (k = 0; k < m_count; k++) {
