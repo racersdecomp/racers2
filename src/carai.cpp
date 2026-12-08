@@ -595,8 +595,6 @@ int cCarAIObject::UpdateObject(float p_time)
 	return 1;
 }
 
-static inline float FUN_inline_MGet(Matrix* p_m, int p_r, int p_c) { return p_m->m_m[p_r][p_c]; }
-
 // FUNCTION: LEGORACERS2 0x456a00
 void cCarAIObject::DecideWhereToGo(float p_time)
 {
@@ -609,9 +607,9 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		Vector ref;
 		if (m_unk0x2ec.m_x == 0.0f && m_unk0x2ec.m_z == 0.0f) {
 			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-			ref.m_x = FUN_inline_MGet(matrix, 0, 2);
-			ref.m_y = FUN_inline_MGet(matrix, 1, 2);
-			ref.m_z = FUN_inline_MGet(matrix, 2, 2);
+			ref.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
+			ref.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 2);
+			ref.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 2);
 		}
 		else {
 			ref = m_unk0x2ec;
@@ -631,9 +629,9 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	Vector axis;
 	cCarAIBody* body = &m_unk0x58->m_body;
 	Matrix* matrix = body->VTable0x18();
-	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
-	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
-	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
+	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 2);
+	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 2);
+	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
 	if (target.GetLengthSquared() < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
@@ -642,7 +640,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	}
 	axis.Normalise();
 	target.Normalise();
-	float dot = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
+	float dot = cAIObject::FUN_inline_Dot(axis, target);
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -652,14 +650,14 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	float steer = (float) sqrt(1.0f - dot);
 	body = &m_unk0x58->m_body;
 	matrix = body->VTable0x18();
-	axis.m_x = FUN_inline_MGet(matrix, 0, 0);
-	axis.m_y = FUN_inline_MGet(matrix, 1, 0);
-	axis.m_z = FUN_inline_MGet(matrix, 2, 0);
+	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 0);
+	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 0);
+	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 0);
 	if (axis.GetLengthSquared() < 0.001f) {
 		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
-	float side = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
+	float side = cAIObject::FUN_inline_Dot(axis, target);
 	if (steer < 0.2f) {
 		m_unk0x2e0 += p_time;
 	}
@@ -687,7 +685,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		else {
 			cross.Normalise();
 		}
-		float lat = (axis.m_z * cross.m_z + axis.m_x * cross.m_x) + axis.m_y * cross.m_y;
+		float lat = cAIObject::FUN_inline_Dot(axis, cross);
 		float right18 = node->m_unk0x18;
 		float right1c = node->m_unk0x1c;
 		float absLat;

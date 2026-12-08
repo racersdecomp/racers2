@@ -52,6 +52,9 @@ inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_fla
 // SIZE 0x04
 struct sObjectFlags {
 	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
+	// The word updated as a whole (the object units kept these as file-local twins; no PS2 member name survives).
+	void FUN_inline_Or(unsigned int p_bits) { *(unsigned int*) this |= p_bits; }
+	void FUN_inline_SetMask(unsigned int p_clear, unsigned int p_set) { *(unsigned int*) this = *(unsigned int*) this & p_clear | p_set; }
 	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
 
 	unsigned int m_bit0 : 1;
