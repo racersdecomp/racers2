@@ -1333,12 +1333,12 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 		if (car && car->m_unk0x68 == 1) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
-				cMiniFigDevice* device = (cMiniFigDevice*) record->GetRealDevice();
+				cInputDevice* device = record->GetRealDevice();
 				if (device && device->VTable0x24()) {
 					device->VTable0x2c(0.5f);
-					device->VTable0x30(0);
+					device->VTable0x30(0.0f);
 					cMiniFigCar* owner = m_unk0x39c->m_unk0x5c;
-					cMiniFigDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1f0;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();

@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "hullmodel.h"
 #include "terrain2.h" // cTerrain2 (the hull's source terrain)
+#include "sphere.h"
 
 #include "maths.h"
 
@@ -32,15 +33,15 @@ int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faea0
-int scTerrain::Intersect(sUnk0x5069e0Obj* p_shape, int p_b)
+int scTerrain::Intersect(scOBox& p_box, scColl& p_coll)
 {
-	sUnk0x4faea0Arg local;
-	p_shape->GetBoundingSphere(&local);
-	if (!FUN_004fae40(&local)) {
+	scSphere sphere;
+	p_box.GetBoundingSphere(sphere);
+	if (!FUN_004fae40(&sphere)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb380(p_shape, p_b);
+	return m_mesh.FUN_004fb380(p_box, p_coll);
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0
