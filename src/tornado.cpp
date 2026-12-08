@@ -15,13 +15,6 @@
 // of the static sound descriptions / point tables of the functions below; 0x488890 is the
 // compiler's this-adjusting thunk for slot 12 of the cMobilePhysics vtable (to 0x487e20).
 
-// Raw access to fields of other objects (offsets from the decompilation).
-template <class T>
-static inline T& TorField(void* p_obj, int p_off)
-{
-	return *(T*) ((char*) p_obj + p_off);
-}
-
 #include "gamestatics.h"
 
 #include "objflags.h"
@@ -259,7 +252,7 @@ void cWeaponNemesis::UseWeapon()
 	FUN_inline_ClearFlag(&m_flags, 2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
-	m_unk0x198 = *((cTorKart*) m_unk0x190)->VTable0x54();
+	m_unk0x198 = *((cLegoRacer*) m_unk0x190)->GetPosition();
 	m_unk0x1a4 = 0.0f;
 	m_unk0x1b4 = 0.0f;
 	m_unk0x1b8 = 0.0f;
@@ -332,14 +325,14 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			}
 		}
 		if (m_unk0x4594 & 1) {
-			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
 			Vector base = *kart->GetPos();
 			Vector off;
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
 			Matrix mat;
-			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
+			mat.FUN_004a4d30(((cLegoRacer*) m_unk0x190)->GetOrientation());
 			off.FUN_004a4e00(mat);
 			base += off;
 			m_unk0x198 = base;
@@ -360,7 +353,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
 				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
-				((cTorKart*) m_unk0x190)->VTable0x80(m_unk0x180, 0, (float*) &force);
+				((cLegoRacer*) m_unk0x190)->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
@@ -415,7 +408,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		cRandom* rnd = GetRandomWrapper(); // b330: the call object re-read through a named local
 		pos.m_y = FUN_inline_TorRange(rnd, 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
 		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
-		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
+		g_unk0x55449c->m_unk0x58->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
 	}
@@ -434,14 +427,14 @@ int cWeaponNemesis::VTable0x24()
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
 		sTorForce force;
-		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
-		if (racer != (cTorKart*) m_unk0x190) {
-			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
+		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_players[i];
+		if (racer != (cLegoRacer*) m_unk0x190) {
+			cGeneralMobile* kart = (cGeneralMobile*) racer->m_unk0x1e8;
 			Vector d = *kart->GetPos();
 			d -= m_unk0x198;
 			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
-				float& stun = TorField<float>(racer, 0x110);
+				float& stun = racer->m_unk0x110;
 				stun = stun + 0.05f;
 				if (stun > 1.0f) {
 					stun = 1.0f;
@@ -457,7 +450,7 @@ int cWeaponNemesis::VTable0x24()
 				force.m_x = d.m_x;
 				force.m_y = d.m_y;
 				force.m_z = d.m_z;
-				racer->VTable0x80(m_unk0x180, 0, (float*) &force);
+				racer->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
 			}
 		}
 	}
@@ -516,9 +509,9 @@ int cWeaponNemesis::VTable0x24()
 						}
 					}
 					v *= 0.2f;
-					float y = TorField<float>(this, 0x178);
+					float y = m_unk0x120;
 					v.m_y = -(y * g_unk0x5790cc);
-					TorField<Vector>(other, 0x154) += v;
+					other->FUN_inline_GetVel() += v;
 				}
 			}
 			entry++;
@@ -534,14 +527,14 @@ void cWeaponNemesis::Render()
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		Vector pos;
 		if (m_unk0x4594 & 1) {
-			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-			Vector base = TorField<Vector>(kart->m_unk0x48, 0x9c);
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+			Vector base = kart->m_unk0x48->m_pos;
 			Vector off;
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
 			Matrix mat;
-			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
+			mat.FUN_004a4d30(((cLegoRacer*) m_unk0x190)->GetOrientation());
 			off.FUN_004a4e00(mat);
 			base.m_x = off.m_x + base.m_x;
 			base.m_y = base.m_y + off.m_y;
