@@ -46,4 +46,11 @@ void FUN_005032f0(int p_result, const char* p_format, ...);
 
 // The DirectSound 3D device is cSound3D (sound3d.h).
 
+// Linear volume to hundredths of a dB for the 2D (mono / stereo) voices. The 3D voices use their own, steeper
+// curve (sound3d.cpp).
+inline long VolumeToDb(float p_volume)
+{
+	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
+}
+
 #endif // SOUNDDEVICE_H

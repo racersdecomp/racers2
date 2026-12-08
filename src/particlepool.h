@@ -86,6 +86,15 @@ struct sColorBGRA {
 	// (push ecx; mov eax, esp; byte stores), which VC6 does only for a class with one (0x4cf2b0).
 	sColorBGRA(const sColorBGRA& p_o) { *(unsigned int*) this = *(const unsigned int*) &p_o; }
 
+	// From four bytes in R, G, B, A order (description data).
+	void FUN_inline_SetRGBA(const unsigned char* p_rgba)
+	{
+		m_r = p_rgba[0];
+		m_g = p_rgba[1];
+		m_b = p_rgba[2];
+		m_a = p_rgba[3];
+	}
+
 	// Scales all four channels by p_scale / 256.
 	void FUN_inline_Scale(unsigned int p_scale)
 	{

@@ -23,11 +23,6 @@ static cUnk0x4af2f0* s_sound;
 // GLOBAL: LEGORACERS2 0x6e47f8
 static float s_unk0x6e47f8;
 
-static inline long VolumeToDb(float p_volume)
-{
-	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
-}
-
 // original hand-written asm: the dot product with the sum started from s_unk0x6e47f8 (0x4f0730's three dots;
 // the pointer parameters and the result live in the caller's frame, which is why 0x4f0730 has an ebp frame).
 static inline float Dot(const Vector* p_a, const Vector* p_b)

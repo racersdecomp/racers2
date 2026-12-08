@@ -43,18 +43,6 @@ sBrickFileList UniqueBrickNamesWorldSpecific;
 // GLOBAL: LEGORACERS2 0x5533c0
 sSpecialBrickFileList UniqueBrickNamesWorldSpecificSpecial;
 
-// Shows a brick (cLegoBrickObject::FUN_inline_Show) through a reference to its flags.
-inline void FUN_inline_ShowBrick(cLegoBrickObject* p_brick)
-{
-	unsigned int& flags = p_brick->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		if (!(flags & 8)) {
-			flags |= 0x2000000;
-		}
-	}
-}
-
 // Swaps x and z of a cell for an odd rotation.
 inline void FUN_inline_RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
 {
@@ -485,7 +473,7 @@ int cBrickManager::DeactivateCurrentBrick()
 		m_heldBrick = 0;
 		for (int i = 0; i < 9; i++) {
 			for (int j = 0; j < 4; j++) {
-				FUN_inline_ShowBrick(m_pegs[i][j]);
+				FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
 			}
 		}
 	}
@@ -606,7 +594,7 @@ void cBrickManager::ClearBrickManager()
 
 	for (i = 0; i < 9; i++) {
 		for (j = 0; j < 4; j++) {
-			FUN_inline_ShowBrick(m_pegs[i][j]);
+			FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
 		}
 	}
 

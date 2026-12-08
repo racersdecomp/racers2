@@ -758,11 +758,6 @@ void cExplosionSmokingDebris::Shutdown()
 }
 
 // The cMobilePhysics of a hosted effect's object (at +0x58; no null test in the original).
-inline cMobilePhysics* FUN_inline_FxBody(cBoulderObject* p_host)
-{
-	return (cMobilePhysics*) ((char*) p_host + 0x58);
-}
-
 // Sets the body's angular momentum from an angular velocity given in world space.
 inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 {
@@ -791,13 +786,13 @@ inline void FUN_inline_FxSetVel(cMobilePhysics* p_body, const Vector& p_vel)
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
-	FUN_inline_FxSetVel(FUN_inline_FxBody(p_fx->m_host), p_vel);
+	FUN_inline_FxSetVel(FUN_inline_BodyOf(p_fx->m_host), p_vel);
 	float spinZ = FUN_inline_FxRandScaled(p_spin);
 	float spinY = FUN_inline_FxRandScaled(p_spin);
 	float spinX = FUN_inline_FxRandScaled(p_spin);
 	Vector spin;
 	spin.FUN_inline_Set(spinX, spinY, spinZ);
-	FUN_inline_FxSetSpin(FUN_inline_FxBody(p_fx->m_host), spin);
+	FUN_inline_FxSetSpin(FUN_inline_BodyOf(p_fx->m_host), spin);
 }
 
 // FUNCTION: LEGORACERS2 0x4725d0
@@ -846,7 +841,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
 	FUN_inline_FxLaunch(this, dir, 10.0f);
-	FUN_inline_FxBody(m_host)->SetPos(&p_pos);
+	FUN_inline_BodyOf(m_host)->SetPos(&p_pos);
 	m_host->m_unk0x48->m_unk0x08 = p_model;
 	float radius = m_host->m_unk0x48->m_unk0x08->m_radius;
 	m_host->cObject::m_unk0x50 = radius;

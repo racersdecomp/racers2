@@ -19,6 +19,7 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 }
 #include "unk679e34.h"
 #include "window.h"
+#include "objflags.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -604,32 +605,6 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 	}
 }
 
-static inline void FUN_inline_Changed(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (!(flags & 8)) {
-		flags |= 0x2000000;
-	}
-}
-
-static inline void FUN_inline_Show(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-static inline void FUN_inline_Hide(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 8) {
-		flags &= ~8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
@@ -639,22 +614,22 @@ void cFoyerManager::SetBossGate()
 		cObject* barrier2 = FUN_004a37f0(&String24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
-				FUN_inline_Show(barrier);
+				FUN_inline_SetFlagNotify(&barrier->m_flags, 8);
 				FUN_004b9830((cCollisionObject*) barrier->m_unk0x54->m_unk0x08);
 			}
 
 			if (barrier2) {
-				FUN_inline_Hide(barrier2);
+				FUN_inline_ClearFlagNotify(&barrier2->m_flags, 8);
 				FUN_004b9850(barrier2->m_unk0x54->m_unk0x08);
 			}
 		} else {
 			if (barrier2) {
-				FUN_inline_Show(barrier2);
+				FUN_inline_SetFlagNotify(&barrier2->m_flags, 8);
 				FUN_004b9830((cCollisionObject*) barrier2->m_unk0x54->m_unk0x08);
 			}
 
 			if (barrier) {
-				FUN_inline_Hide(barrier);
+				FUN_inline_ClearFlagNotify(&barrier->m_flags, 8);
 				FUN_004b9850(barrier->m_unk0x54->m_unk0x08);
 			}
 		}

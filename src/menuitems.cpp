@@ -23,12 +23,6 @@
 // below (0x419b70 / 0x419b80, 0x419be0 / 0x419bf0, 0x419c50 / 0x419c60, 0x41a2c0 / 0x41a2d0).
 // Not annotated.
 
-static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
-{
-	p_p->m_x = p_v.m_x;
-	p_p->m_y = p_v.m_y;
-}
-
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
 	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)

@@ -73,14 +73,18 @@ public:
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
-	char m_unk0x5c[0x110 - 0x5c];
+	char m_unk0x5c[0x70 - 0x5c];
+	float m_unk0x70;       // 0x70 (cLegoRacer::m_unk0x70 read as a float)
+	char m_unk0x74[0x110 - 0x74];
 	float m_unk0x110;      // 0x110
 	char m_unk0x114[0x130 - 0x114];
 	Vector m_unk0x130;      // 0x130
 	Quaternion m_unk0x13c;      // 0x13c
 	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
 	// still reads these two through FUN_inline_At.
-	char m_unk0x14c[0x1ec - 0x14c];
+	char m_unk0x14c[0x1b0 - 0x14c];
+	float m_unk0x1b0;      // 0x1b0 shield animator value
+	char m_unk0x1b4[0x1ec - 0x1b4];
 	int m_unk0x1ec;                      // 0x1ec engine voice playing flag
 	class cLegoEngineSound* m_unk0x1f0;  // 0x1f0 engine sound
 };

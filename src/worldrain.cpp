@@ -330,13 +330,6 @@ void cWorldRain::Initialise()
 	}
 }
 
-// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
-inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
-{
-	return (cMobilePhysics*) ((char*) p_camera + 0x58);
-}
-
-
 // Helper with a named generator pointer so c2 chooses the original imul operand order (X15).
 static inline float FUN_inline_RandPtr()
 {
@@ -424,12 +417,12 @@ int cWorldRain::Update()
 	}
 
 	if (m_owner != 0) {
-		delta = *FUN_inline_RainBody(m_owner)->GetPos();
+		delta = *FUN_inline_BodyOf(m_owner)->GetPos();
 		delta -= m_prevPos;
-		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
+		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x11
-		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
+		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 
 		if (m_speed > 0.005f) {
@@ -577,14 +570,14 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::RenderDirectly(int p_a)
 {
-	Matrix* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
+	Matrix* matrix = FUN_inline_BodyOf(m_owner)->GetMatrix();
 	Vector fwd;
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_x *= 10.0f;
 	fwd.m_y *= 10.0f;
 	fwd.m_z *= 10.0f;
 
-	Vector* camPos = FUN_inline_RainBody(m_owner)->GetPos();
+	Vector* camPos = FUN_inline_BodyOf(m_owner)->GetPos();
 	Vector cpos = *camPos;
 	Vector side = *camPos;
 	side += fwd;

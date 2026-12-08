@@ -85,11 +85,6 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 
 // The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.
-inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
-{
-	return (cMobilePhysics*) ((char*) p_object + 0x58);
-}
-
 // Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
@@ -610,12 +605,6 @@ void cLegoCar::ShutDownObject()
 // GLOBAL: LEGORACERS2 0x53159c
 const float g_unk0x53159c = 0.7f;
 
-// A float field read by value (the original copies these through the FPU: an inline getter).
-static inline float FUN_inline_CarFloat(void* p_base, int p_offset)
-{
-	return *(float*) ((char*) p_base + p_offset);
-}
-
 // The control word of a car as the update reads it.
 struct sLegoCarInput {
 	unsigned char m_unk0x00; // 0x00
@@ -623,6 +612,11 @@ struct sLegoCarInput {
 	signed char m_steer;     // 0x02
 	unsigned char m_unk0x03; // 0x03
 };
+
+// Float copies of two car-parameter fields (see legobrick.cpp): a by-value inline getter makes the
+// original's FPU copy.
+static inline float FUN_inline_GetUnk0x70(sLegoCarParams* p) { return p->m_unk0x70; }
+static inline float FUN_inline_GetUnk0x1b0(sLegoCarParams* p) { return p->m_unk0x1b0; }
 
 // FUNCTION: LEGORACERS2 0x442730
 int cLegoCar::UpdateObject(float p_time)
@@ -647,7 +641,7 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	sLegoCarParams* params = m_unk0x1bc;
 	if (params) {
-		m_unk0x180 = FUN_inline_CarFloat(params, 0x70);
+		m_unk0x180 = FUN_inline_GetUnk0x70(params);
 		int follow = FUN_inline_At<int>(params, 0x80);
 		int camera = FUN_inline_At<int>(params, 0x84);
 		if (follow != 0) {
@@ -667,14 +661,14 @@ int cLegoCar::UpdateObject(float p_time)
 			FUN_inline_At<unsigned int>(m_unk0x48, 0xb4) |= 0x20;
 			params = m_unk0x1bc;
 			if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-				g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
+				g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_GetUnk0x1b0(params));
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;
-			w->m_unk0x180 = FUN_inline_CarFloat(m_unk0x1bc, 0x70);
+			w->m_unk0x180 = FUN_inline_GetUnk0x70(m_unk0x1bc);
 			sLegoCarParams* p = m_unk0x1bc;
 			int wfollow = FUN_inline_At<int>(p, 0x80);
 			int wcamera = FUN_inline_At<int>(p, 0x84);
@@ -699,7 +693,7 @@ int cLegoCar::UpdateObject(float p_time)
 				FUN_inline_At<unsigned int>(w->m_unk0x48, 0xb4) |= 0x20;
 				params = m_unk0x1bc;
 				if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-					g_unk0x5543f8.SetShieldAnimator(w->m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
+					g_unk0x5543f8.SetShieldAnimator(w->m_unk0x48, FUN_inline_GetUnk0x1b0(params));
 				}
 			}
 			wheel++;
@@ -1353,44 +1347,17 @@ void cLegoCar::SndCalcBestWheelSlip()
 	m_unk0x260 = best;
 }
 
-// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
-inline void FUN_inline_Changed(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (!(flags & 8)) {
-		flags |= 0x2000000;
-	}
-}
-
-inline void FUN_inline_Show(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-inline void FUN_inline_Hide(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 8) {
-		flags &= ~8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	FUN_inline_Show(this);
+	FUN_inline_SetFlagNotify(&m_flags, 8);
 	FUN_inline_SetFlag(&m_flags, 2);
 	FUN_inline_SetFlag(&m_flags, 4);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		FUN_inline_Show(thisWheel);
+		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
 		FUN_inline_SetFlag(&thisWheel->m_flags, 2);
 		FUN_inline_SetFlag(&thisWheel->m_flags, 4);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
@@ -1401,7 +1368,7 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	FUN_inline_Hide(this);
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 	FUN_inline_ClearFlag(&m_flags, 2);
 	FUN_inline_ClearFlag(&m_flags, 4);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
@@ -1409,7 +1376,7 @@ void cLegoCar::EnableCar()
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_Hide(thisWheel);
+			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
 		}
 		FUN_inline_ClearFlag(&thisWheel->m_flags, 2);
 		FUN_inline_ClearFlag(&thisWheel->m_flags, 4);
