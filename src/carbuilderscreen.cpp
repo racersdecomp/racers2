@@ -27,10 +27,7 @@ inline void cCarBuilderObject::ClearBrickManager() { ((cBrickManager*) this)->Cl
 inline int cCarBuilderPart::FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, p_out, p_flag); }
 #include "minifig.h"
 
-inline void cHudView::SetNewCar(sHudModel* p_model, const sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
-inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
-inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
-inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
+
 
 // Compilation unit 0x4663c0 - 0x46a240: the car builder front-end screen (class name unknown;
 // "Stored wheel models for car builder", "Game Data\Frontend\Ch Builder Bits\blue_peg_tile.tga").
@@ -395,7 +392,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
 	m_object->InitialiseObject();
 
-	m_unk0x24 = new cCarBuilderSub24(m_object->m_unk0x1a0);
+	m_unk0x24 = new cCarDisplay(m_object->m_unk0x1a0);
 	m_unk0x24->Initialise();
 	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
 	BuildScrollingMenu();
@@ -734,7 +731,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
 						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
-						m_unk0x24->SetNewCar((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+						m_unk0x24->SetNewCar((sCarBrickData*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
@@ -788,7 +785,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->SetNewCar((sHudModel*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 				m_state = 3;
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
@@ -894,10 +891,10 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			m_menuB.GetCurrentSelection(&sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				m_unk0x24->SetNewCar((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &CarDisplayCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) m_list[sel2.m_id], (Vector*) &CarDisplayCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else if (bList) {
-				m_unk0x24->SetNewCar((sHudModel*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], (sHudVec3*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {

@@ -2,6 +2,7 @@
 #define GAMEFLOW_H
 
 #include "camera.h"
+#include "carbrickdisplay.h"
 #include "file.h"
 #include "gfmenuc.h"
 #include "memmanager.h"
@@ -733,7 +734,7 @@ public:
 	void* m_unk0x4d4[9];              // 0x4d4
 };
 
-// hudwidget.h's view constructor reads the mode at 0x74 of this object.
-inline cHudView::cHudView() : m_unk0x04((int) g_unk0x554470->m_unk0x74), m_unk0x08(0), m_unk0x0c(0) {}
+// cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_unk0x74), m_count(0), m_unk0x0c(0) {}
 
 #endif // GAMEFLOW_H

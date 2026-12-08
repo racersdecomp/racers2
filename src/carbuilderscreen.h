@@ -69,8 +69,7 @@ struct sCarBuilderItemDesc {
 // scrollingmenu.h. The resource tracker g_unk0x554470 is cHudResources (hudwidget.h), the object
 // g_unk0x554490 cNPCTextManager (voiceplayer.h): Game Manager members (gmglobals.h).
 
-// The object at cCarBuilderManager::m_unk0x24 (hudwidget.h cHudView).
-typedef cHudView cCarBuilderSub24;
+
 
 // The object at cCarBuilderObject::m_unk0x1a0. Provisional.
 class cCarBuilderPart {
@@ -141,7 +140,7 @@ public:
 	float m_unk0x18;                    // 0x18 timer
 	cFont* m_font;                      // 0x1c
 	cCarBuilderObject* m_object;        // 0x20
-	cCarBuilderSub24* m_unk0x24;        // 0x24
+	cCarDisplay* m_unk0x24;             // 0x24
 	int m_countA;                       // 0x28
 	int m_countB;                       // 0x2c
 	int m_selected;                     // 0x30

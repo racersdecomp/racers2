@@ -1789,7 +1789,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				if (n > 0) {
 					total += n;
 					do {
-						blob->AddCar((sHudModel*) *model);
+						blob->AddCar((sCarBrickData*) *model);
 						model++;
 						n--;
 					} while (n != 0);
@@ -1799,7 +1799,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				char* rec = (char*) gpGameData + 0x94c;
 				total += 0x28;
 				for (int n = 0x28; n != 0; n--) {
-					blob->AddCar((sHudModel*) rec);
+					blob->AddCar((sCarBrickData*) rec);
 					rec += 0x2f4;
 				}
 				cCarLockData* flags = &gpGameData->m_trackFlags;
@@ -1807,7 +1807,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (flags->IsCarUnlocked(id) != 0) {
-						blob->AddCar((sHudModel*) table[id]);
+						blob->AddCar((sCarBrickData*) table[id]);
 						total++;
 					}
 				}
@@ -1845,7 +1845,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
-			blob->AddCar((sHudModel*) player->m_unk0x20);
+			blob->AddCar((sCarBrickData*) player->m_unk0x20);
 			blob->SetCurrCar(0);
 			blob->m_unk0x1c = 1;
 		}
@@ -4120,7 +4120,7 @@ int cMenuManager::GetCCData(int p_id, int* p_out)
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->GetCCData((sHudModel**) &blob);
+			int result = ((cCarSelect*) item)->GetCCData((sCarBrickData**) &blob);
 			if (blob == 0) {
 				return result;
 			}
