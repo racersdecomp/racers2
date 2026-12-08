@@ -3,7 +3,7 @@
 
 #include "modelinstance.h"
 #include "objectlist.h"
-#include "vec3init.h"
+#include "maths.h"
 
 // Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
 struct sVec4 {

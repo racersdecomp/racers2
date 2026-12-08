@@ -7,7 +7,6 @@
 #include "maths.h"
 #include "engineconsts.h"
 #include <math.h>
-#include "objectfactory.h"
 #include "legocar.h"
 #include "tornado.h"
 

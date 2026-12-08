@@ -35,7 +35,6 @@ fill_done:
 }
 
 #include "maths.h"
-#include "vec3init.h"
 
 // The thunks at 0x4e83b0, 0x4e83d0, 0x4e8490, ... and the global initialisers behind them are
 // compiler-generated.

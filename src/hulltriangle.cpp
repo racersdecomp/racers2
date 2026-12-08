@@ -1,5 +1,4 @@
 #include "maths.h"
-#include "mathmacros.h"
 #include "hullhits.h"
 #include "sphere.h"
 

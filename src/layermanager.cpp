@@ -7,9 +7,6 @@
 
 #include "layermanager.h"
 
-#include "file.h"
-#include "memmanager.h"
-#include "objectfactory.h"
 
 #include <string.h>
 

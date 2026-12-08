@@ -36,7 +36,6 @@
 #include "gamenet.h"
 #include "aitrack.h"
 #include "minifig.h"
-#include "materialfx.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
 inline void cGmObj0xb8::LoadingComplete() { ((cNetworkControl*) this)->LoadingComplete(); }
 

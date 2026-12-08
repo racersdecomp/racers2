@@ -23,7 +23,6 @@
 #include <string.h>
 #include "factoryrefs.h"
 #include "memmanager.h"
-#include "random.h"
 #include <new>
 
 // ci-ui merge: gameflow.h views of other units' objects forward inline to the real classes.
