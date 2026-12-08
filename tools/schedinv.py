@@ -364,7 +364,7 @@ def span_search(w, t, target, maxlen=8, budget=20.0):
                 mm = _mismatch(sw.reprio(w, add=A[5] + B[5]), t, target)
                 if mm < best[0]:
                     best = (mm, [A, B])
-                if time.time() - t0 > budget * 2:
+                if time.time() - t0 > budget * 1.5:
                     break
 
     def desc(s):

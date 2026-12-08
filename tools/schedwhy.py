@@ -1074,6 +1074,7 @@ def is_x87(n):
 # statement, and a height / latency hint. All compare the CODE order only (no-code entries 0x162 / 0x8 / 0x1ae are
 # left out on both sides: their place in the target is a guess, see analyse()).
 
+SPAN_VERDICTS = ('UNEXPLAINED', 'KNOCK-ON', 'PARTS', 'EDGE-ORIG', 'ALIAS-ORIG', 'CTOR-ALIAS-ORIG', 'X87-ORDER')
 INVERT = [False]  # (sch2) --invert: append schedinv's inverse-replay conflict list to every in-window verdict
 ALSO = [False]   # --also: on PRE-ORDER verdicts, also report the pseudo / operand-order / height what-ifs
 FIRST = [False]  # --first: only the first SCHEDULING cluster of a function
@@ -2129,7 +2130,7 @@ def analyse(addr, verbose=False, quiet=False):
                 text += ' [INVERSE: MODEL-GAP, our own order conflicts]'
             else:
                 text += ' [' + si.summary(w, si.invert(w, t, target), ntext, t=t, target=target) + ']'
-                sp = si.span_search(w, t, target)
+                sp = si.span_search(w, t, target, budget=6.0) if verdict in SPAN_VERDICTS else None
                 if sp and sp[2]:
                     text += ' [SUBOBJ-SPAN %s: mismatch %d -> %d with %s]' % ('EXACT' if sp[1] == 0 else 'partial', sp[0], sp[1], '; '.join(sp[2]))
         res.append((num, verdict, 'window %d: ' % wi + text))
@@ -2682,6 +2683,8 @@ def main():
             if not ln.strip():
                 continue
             addr = int(ln.split()[0], 16)
+            sys.stderr.write('[schedwhy] 0x%x\n' % addr)
+            sys.stderr.flush()
             try:
                 res = analyse(addr)
             except SystemExit as e:
