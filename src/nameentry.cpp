@@ -12,12 +12,6 @@
 // 0x4242b0); the dynamic initialisers behind the thunks 0x4242c0 - 0x424380 set the globals below
 // in this order. Not annotated.
 
-static inline float AbsF(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // GLOBAL: LEGORACERS2 0x5619e8
 sVec2 g_unk0x5619e8(0.06f, 0.06f); // key spacing
 
@@ -387,7 +381,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 		}
 		sPoint2 mouse;
 		cursor->GetCursorPosition((sVec2*) &mouse);
-		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
+		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
 				col = m_hoverCol;

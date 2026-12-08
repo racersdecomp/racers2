@@ -18,13 +18,6 @@ static const float k_gridEpsilon = 0.001f;
 // four Dot calls (dotrep1) needs it free.
 #define SWAP_BITS(a, b) { *(int*) &(a) ^= *(int*) &(b); *(int*) &(b) ^= *(int*) &(a); *(int*) &(a) ^= *(int*) &(b); }
 
-// Absolute value by masking the sign bit in place (model.h's FUN_inline_Abs shape).
-inline float FUN_inline_GridAbs(float p_value)
-{
-	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // Sweeps the segment p_start + t * p_dir, t in [0, p_t], against the triangle p_v0 p_v1 p_v2. On a hit
 // the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and p_t
 // becomes the fraction of the original length at which it was hit.
@@ -81,7 +74,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 				if (s >= lo && s <= hi) {
 					float num = plane - p_start.Dot(p_normal);
 					float den = p_dir.Dot(p_normal);
-					if (FUN_inline_GridAbs(den) >= 0.00001f) {
+					if (FUN_inline_AbsBits(den) >= 0.00001f) {
 						float f = num / den;
 						p_hit = p_start;
 						((sGridVec3&) p_hit).FUN_004f88c0(f, (const sGridVec3*) &p_dir);

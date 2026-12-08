@@ -1091,13 +1091,6 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 	return *this;
 }
 
-// The sign bit masked through an unsigned copy (stored, masked in a register, reloaded).
-static inline float FUN_inline_AbsCopy(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // A new vertex buffer with the format and size of the group's buffer. The member is read at each use
 // through p_group inside the helper: the inlined parameter is a separate value-numbering base, so the caller's
 // earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
@@ -1121,8 +1114,8 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
 	if (m_unk0x0c) {
-		if (FUN_inline_AbsCopy(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsCopy(-p_offset.m_y) <= 0.0001f &&
-			FUN_inline_AbsCopy(-p_offset.m_z) <= 0.0001f) {
+		if (FUN_inline_AbsBits(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsBits(-p_offset.m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-p_offset.m_z) <= 0.0001f) {
 			m_unk0x0c = CloneVertexBuffer(this);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 		}

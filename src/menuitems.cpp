@@ -29,12 +29,6 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 	p_p->m_y = p_v.m_y;
 }
 
-static inline float AbsF(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
 	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)
@@ -1155,7 +1149,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 		sPoint2 mouse;
 		cursor->GetCursorPosition((sVec2*) &mouse);
-		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f) {
+		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}
