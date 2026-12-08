@@ -30,7 +30,8 @@ void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
 // Object type id; the constructor at 0x401410 stores p_category << 8. The name is a guess.
 class cTypeId {
 public:
-	cTypeId(int p_category);
+	// FUNCTION: LEGORACERS2 0x401410
+	cTypeId(int p_category) { m_id = p_category << 8; }
 
 	unsigned int m_id; // 0x00
 };
