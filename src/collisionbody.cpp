@@ -206,53 +206,6 @@ inline void FUN_inline_SetFixed(cCollisionObject* p_body)
 	p_body->m_unk0x88 |= 0x80000000;
 }
 
-// The model's bounds again (cCollisionShell::FUN_inline_UpdateBounds), as the original has them in 0x4d8460: the
-// model pointer is read from the body at each use, the corner vectors are built by calls of 0x404100 and the
-// vector operators after the first are calls.
-inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
-{
-	Vector tmp1;
-	Vector tmp2;
-	const Vector& max = *p_body->m_model->m_unk0x04.FUN_004f9340(&tmp1);
-	const Vector& min = *p_body->m_model->m_unk0x04.FUN_004f91f0(&tmp2);
-	sUnk0x1c b;
-	b.m_max = max;
-	b.m_min = min;
-
-	Vector centre = b.m_max;
-	centre += b.m_min;
-	centre *= 0.5f;
-
-	Vector half = b.m_max;
-	half -= b.m_min;
-	half *= 0.5f;
-
-	float maxSq = -1e6f;
-	Vector corners[8] = {
-		Vector(-1.0f, -1.0f, -1.0f),
-		Vector(1.0f, -1.0f, -1.0f),
-		Vector(-1.0f, 1.0f, -1.0f),
-		Vector(1.0f, 1.0f, -1.0f),
-		Vector(-1.0f, -1.0f, 1.0f),
-		Vector(1.0f, -1.0f, 1.0f),
-		Vector(-1.0f, 1.0f, 1.0f),
-		Vector(1.0f, 1.0f, 1.0f),
-	};
-	for (int i = 0; i < 8; i++) {
-		Vector c = centre;
-		c.m_x += half.m_x * corners[i].m_x;
-		c.m_y += half.m_y * corners[i].m_y;
-		c.m_z += half.m_z * corners[i].m_z;
-		float d = c.GetLengthSquared();
-		if (d > maxSq) {
-			maxSq = d;
-		}
-	}
-
-	b.m_radius = sqrt(maxSq);
-	(sUnk0x1c&) p_body->m_model->m_bounds = b;
-}
-
 inline float FUN_inline_MatAt(const Matrix& p_m, int p_row, int p_col)
 {
 	return p_m.m_m[p_row][p_col];
@@ -280,7 +233,9 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 	box->m_half = Vector(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();
-	FUN_inline_UpdateModelBounds(this);
+	Vector tmp1;
+	Vector tmp2;
+	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.FUN_004f91f0(&tmp2), *m_model->m_unk0x04.FUN_004f9340(&tmp1));
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();

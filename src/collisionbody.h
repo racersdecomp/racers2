@@ -153,9 +153,8 @@ struct sUnk0x1c {
 	Vector m_max;    // 0x10
 };
 
-// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut at the corner loop of the
-// bounds ctor (dotib1 COLLISION-CORNERS, dcut1 BOUNDS-CTOR-SITES, open). Defined under inline_depth(0): its one Dot
-// site is always the out-of-line 0x431ef0.
+// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cuts in hullgeom.cpp / hulltriangle.cpp.
+// Defined under inline_depth(0): its one Dot site is always the out-of-line 0x431ef0.
 #pragma inline_depth(0)
 inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
 #pragma inline_depth()
@@ -182,22 +181,22 @@ struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 		half *= 0.5f;
 
 		float maxSq = -1e6f;
-		float corners[8][3] = {
-			{-1.0f, -1.0f, -1.0f},
-			{1.0f, -1.0f, -1.0f},
-			{-1.0f, 1.0f, -1.0f},
-			{1.0f, 1.0f, -1.0f},
-			{-1.0f, -1.0f, 1.0f},
-			{1.0f, -1.0f, 1.0f},
-			{-1.0f, 1.0f, 1.0f},
-			{1.0f, 1.0f, 1.0f},
+		Vector corners[8] = {
+			Vector(-1.0f, -1.0f, -1.0f),
+			Vector(1.0f, -1.0f, -1.0f),
+			Vector(-1.0f, 1.0f, -1.0f),
+			Vector(1.0f, 1.0f, -1.0f),
+			Vector(-1.0f, -1.0f, 1.0f),
+			Vector(1.0f, -1.0f, 1.0f),
+			Vector(-1.0f, 1.0f, 1.0f),
+			Vector(1.0f, 1.0f, 1.0f),
 		};
 		for (int i = 0; i < 8; i++) {
 			Vector c = centre;
-			c.m_x += half.m_x * corners[i][0];
-			c.m_y += half.m_y * corners[i][1];
-			c.m_z += half.m_z * corners[i][2];
-			float d = FUN_inline_DotCut(c, c);
+			c.m_x += half.m_x * corners[i].m_x;
+			c.m_y += half.m_y * corners[i].m_y;
+			c.m_z += half.m_z * corners[i].m_z;
+			float d = c.GetLengthSquared();
 			if (d > maxSq) {
 				maxSq = d;
 			}
