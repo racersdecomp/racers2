@@ -1,2 +1,3 @@
 # address	old	mechanism	evidence
-0x434ed0	100	G10 header tie (one real member added to particlepool.h; equivalent code)	colour-from-bytes is an sColorBGRA member (two identical copies in sea and waterfall); no existing count placeholder to remove
+0x434ed0	100	G10 header tie (net symbol shift from real members / inlines in camera.h, particlepool.h, mobilebody.h and removed duplicates in minifig.h; equivalent code)	helper families moved to their owning headers (hst4); no existing count placeholder to remove
+0x446790	100	G10 header tie, effective match only (same header shift; duplicate Show/Hide members removed from minifig.h, which mech.h includes)	duplicates of objflags.h FUN_inline_SetFlagNotify/ClearFlagNotify; the shift is downward, so no placeholder removal can restore it
