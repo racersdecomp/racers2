@@ -241,13 +241,6 @@ int cMobilePhysics::AttachedUpdatePhysics()
 	return 0;
 }
 
-// d = v * s (file-local inline; the scale stays on the FPU stack).
-static inline void FUN_inline_MbScaled(Vector& p_d, const Vector& p_v, float p_s)
-{
-	p_d.m_x = p_s * p_v.m_x;
-	p_d.m_y = p_s * p_v.m_y;
-	p_d.m_z = p_s * p_v.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x4a6620
 int cMobilePhysics::StandardPreparePhysics()
@@ -255,8 +248,8 @@ int cMobilePhysics::StandardPreparePhysics()
 	if (m_unk0xa4) {
 		return AttachedPreparePhysics();
 	}
-	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
-	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
+	m_unk0x108.FUN_inline_SetScaled(m_unk0xb4, g_unk0x579118);
+	m_unk0xfc.FUN_inline_SetScaled(m_unk0xa8, g_unk0x579118);
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
 		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -277,13 +270,6 @@ void cMobilePhysics::FUN_004a6710()
 	m_unk0x0c &= ~2;
 }
 
-// d += v * s (file-local inline; the scale stays on the FPU stack).
-static inline void FUN_inline_MbAddScaled(Vector& p_d, const Vector& p_v, float p_s)
-{
-	p_d.m_x = p_s * p_v.m_x + p_d.m_x;
-	p_d.m_y = p_s * p_v.m_y + p_d.m_y;
-	p_d.m_z = p_s * p_v.m_z + p_d.m_z;
-}
 
 // A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
 static inline void FUN_inline_QuatScale(Quaternion& p_q, float p_s)
@@ -310,9 +296,9 @@ int cMobilePhysics::StandardUpdatePhysics()
 	}
 
 	// Semi-implicit Euler step: position, momenta, then the rotation quaternion.
-	FUN_inline_MbAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
-	FUN_inline_MbAddScaled(m_unk0xa8, m_unk0xfc, g_unk0x5790d4);
-	FUN_inline_MbAddScaled(m_unk0xb4, m_unk0x108, g_unk0x5790d4);
+	m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
+	m_unk0xa8.AddScaled(m_unk0xfc, g_unk0x5790d4);
+	m_unk0xb4.AddScaled(m_unk0x108, g_unk0x5790d4);
 
 	Quaternion spinQuat(m_unk0xcc, 0.0f);
 	spinQuat.FUN_004a5500(m_rot);
@@ -320,7 +306,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	FUN_inline_QuatScale(spinQuat, half);
 
 	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
-	FUN_inline_MbAddScaled(m_pos, m_unk0xfc, halfSq * m_unk0x124);
+	m_pos.AddScaled(m_unk0xfc, halfSq * m_unk0x124);
 
 	Vector torque = m_unk0x108;
 	torque.FUN_004a4e00(m_unk0xd8);
@@ -395,7 +381,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		Vector velocity;
 		self->GetOffsetFromParentVelWS(&self->m_unk0x7c, &velocity);
 		float scale = self->m_unk0x120;
-		FUN_inline_MbScaled(self->m_unk0xa8, velocity, scale);
+		self->m_unk0xa8.FUN_inline_SetScaled(velocity, scale);
 		self->m_unk0xb4 = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 

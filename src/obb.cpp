@@ -501,13 +501,6 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	return 1;
 }
 
-// p_out += p_v * p_s (csx2: the second use of m_axis[ib] in 0x5066f0 keeps ib at its definition)
-static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
-	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
-	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x5066f0
 int scOBox::Intersect(scOBox* p_other)
@@ -585,7 +578,7 @@ int scOBox::Intersect(scOBox* p_other)
 		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
 		float t = (((((pB.m_z * cx) + pB.m_y * cz) + (pB.m_x * cy))) - ((((pA.m_z * cx) + pA.m_y * cz) + (pA.m_x * cy)))) / denom; // match-only DOUBLE-PAREN: likely PROJECT(p)
-		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
+		c->m_unk0x00.AddScaled(axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
 	}

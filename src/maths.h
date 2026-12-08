@@ -86,6 +86,27 @@ public:
 		return *this;
 	}
 	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
+	// this += p_v * p_s (the add-scaled triple; was a file-local twin in nine units, vec2).
+	void AddScaled(const Vector& p_v, float p_s)
+	{
+		m_x = p_s * p_v.m_x + m_x;
+		m_y = p_s * p_v.m_y + m_y;
+		m_z = p_s * p_v.m_z + m_z;
+	}
+	// this = p_v * p_s (scaled copy; was MbScaled / LinkScale / SkelScale, vec2).
+	void FUN_inline_SetScaled(const Vector& p_v, float p_s)
+	{
+		m_x = p_s * p_v.m_x;
+		m_y = p_s * p_v.m_y;
+		m_z = p_s * p_v.m_z;
+	}
+	// |this - p_v|^2 (was GateDistSq / SdDistSq, vec2).
+	float FUN_inline_DistanceSquared(const Vector& p_v) const
+	{
+		Vector d = *this;
+		d -= p_v;
+		return d.GetLengthSquared();
+	}
 	void FUN_inline_Set(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -197,6 +218,8 @@ struct Matrix {
 		m_m[1][p_col] = p_y;
 		m_m[2][p_col] = p_z;
 	}
+	void FUN_inline_SetColumn(int p_col, const Vector& p_v) { FUN_inline_SetColumn(p_col, p_v.m_x, p_v.m_y, p_v.m_z); }
+	Vector FUN_inline_GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
 
 	float m_m[3][3]; // 0x00
 };

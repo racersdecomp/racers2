@@ -142,14 +142,6 @@ static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p
 	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
 }
 
-// p_out += p_v * p_s. PS2 GetSupportPoint: the height is measured along an up vector (0, 1, 0) (n . up is the
-// divisor) and added back along it; 0 * h becomes one stack zero shared by the x and z adds.
-static inline void AddScaled(Vector& p_out, const Vector& p_v, float p_s)
-{
-	p_out.m_x += p_s * p_v.m_x;
-	p_out.m_y += p_s * p_v.m_y;
-	p_out.m_z += p_s * p_v.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x4c4200
 int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
@@ -218,7 +210,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	}
 
 	*p_a = pos;
-	AddScaled(*p_a, up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
+	p_a->AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
 	n.Normalise();
 	*p_b = n;
 	FUN_inline_ToWorld(terrain, p_a, p_b);
