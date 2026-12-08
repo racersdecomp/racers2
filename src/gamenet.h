@@ -189,6 +189,8 @@ public:
 	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int UpdateObject(float p_time);                  // VTable0x18: 0x493a40
+	void StopServer(); // PS2 name (no PC body; return type not attested)
+	void StopClient(); // PS2 name (no PC body; return type not attested)
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x493680
 	virtual int GetObjectSize() { return sizeof(*this); }

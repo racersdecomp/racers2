@@ -547,6 +547,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);
+	void CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // PS2 name (no PC body; return type not attested)
+	void SetMemoryCardSlot(int p_slot); // PS2 name (no PC body; return type not attested)
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this

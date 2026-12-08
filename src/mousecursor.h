@@ -93,6 +93,8 @@ public:
 class cMouseControl {
 public:
 	cMouseControl() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
+	void Initialise(); // PS2 name (no PC body; return type not attested)
+	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin();                       // create the sprite
 	void End();                       // free it
 	void Update(const sRawInput* p_input);

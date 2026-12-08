@@ -40,6 +40,8 @@ public:
 class cLoadingScreensManager {
 public:
 	cLoadingScreensManager();          // 0x4338c0
+	void Initialise(); // PS2 name (no PC body; return type not attested)
+	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin(int p_a); // start
 	void End();     // stop
 	void Update(int p_paused); // update
