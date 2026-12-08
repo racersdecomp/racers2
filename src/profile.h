@@ -10,10 +10,12 @@
 // ---------------------------------------------------------------------------
 // Placeholder declarations of what the profiler passes to the overlay manager (overlay.h).
 // sUnk0x4b33b0Desc and sUnk0x4b3470Desc have the layouts of sOverlaySpriteDesc and
-// sOverlayTextDesc, but the constructor shapes seen in 0x4e74c0 (one vector-constructed sVec2
-// array at 0x10, a texture handle at 0x2c with the out-of-line constructor 0x40b840, and no
-// constructed sVec2 at 0x00 / 0x30); overlay.h's descriptions should adopt them, after which
-// these go. cUnk0x4c3540 is probably overlay.h's cFont.
+// sOverlayTextDesc, but the constructor shapes seen in 0x4e74c0 (a texture handle at 0x2c with the
+// out-of-line constructor 0x40b840 = PS2 cTextureRect); overlay.h's descriptions should adopt them,
+// after which these go. cUnk0x4c3540 is probably overlay.h's cFont.
+// The corners at 0x00 are an sVec2[2] array like PS2 sOverlayProps::Positions (rep2): the budget expands
+// its (empty) vector constructor iterator and has too little left for the clip array's, which 0x4e74c0
+// calls (0x401020) as the original does - no extra inline sites needed.
 // ---------------------------------------------------------------------------
 
 // Two floats without a constructor (members that the descriptions fill from sVec2 temporaries).
@@ -63,7 +65,7 @@ typedef cFont cUnk0x4c3540;
 struct sUnk0x4b33b0Desc {
 	sUnk0x4b33b0Desc() : m_unk0x28(0xffffffff)
 	{
-		m_unk0x00 = m_unk0x08 = *(sUnkFloat2*) &sVec2(0.0f, 0.0f);
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_unk0x10[0] = sVec2(0.0f, 0.0f);
 		m_unk0x10[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
@@ -73,8 +75,7 @@ struct sUnk0x4b33b0Desc {
 		m_unk0x50 = 0;
 	}
 
-	sUnkFloat2 m_unk0x00;    // 0x00
-	sUnkFloat2 m_unk0x08;    // 0x08
+	sVec2 m_rect[2];         // 0x00 PS2 sOverlayProps::Positions (sPoint[2])
 	sVec2 m_unk0x10[2];      // 0x10
 	sUnkFloat2 m_unk0x20;    // 0x20
 	unsigned int m_unk0x28;  // 0x28 colour
@@ -104,7 +105,7 @@ struct sUnk0x4b3470Desc {
 
 	cUnk0x4c3540* m_font; // 0x00
 	int m_unk0x04;        // 0x04
-	sUnkFloat2 m_pos;     // 0x08
+	sVec2 m_pos;          // 0x08 PS2 sTextStringProps::Position (sPoint)
 	sUnkFloat2 m_unk0x10; // 0x10
 	sUnkFloat2 m_unk0x18; // 0x18
 	int m_unk0x20;        // 0x20

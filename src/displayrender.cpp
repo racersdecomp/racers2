@@ -1536,15 +1536,10 @@ void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 	FUN_004e1e60(p_a);
 }
 
-inline float FUN_inline_Pass(float p_value)
-{
-	return p_value;
-}
-
 // FUNCTION: LEGORACERS2 0x4df6e0
 void cDisplay::VTable0x14c(sRenderItem* p_item)
 {
-	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, FUN_inline_Pass(p_item->m_unk0x38), FUN_inline_Pass(p_item->m_unk0x34));
+	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, p_item->FUN_inline_GetXSize(), p_item->FUN_inline_GetMaxSize());
 	VTable0x148(p_item);
 }
 
