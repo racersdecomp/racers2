@@ -118,7 +118,7 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb380
-int scMesh::FUN_004fb380(void* p_shape, int p_collisions)
+int scMesh::FUN_004fb380(scOBox& p_box, scColl& p_coll)
 {
 	if (!m_numTris) {
 		return 0;
@@ -128,7 +128,7 @@ int scMesh::FUN_004fb380(void* p_shape, int p_collisions)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->FUN_0050c410(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
+		if (tri->FUN_0050c410(p_box, p_coll)) {
 			hit = 1;
 		}
 	}

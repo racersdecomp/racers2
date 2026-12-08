@@ -99,10 +99,10 @@ void cEffectCameraShaker::Update(float p_time)
 					if (kart->m_unk0x68 == 1) {
 						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
-							cControllerInputDevice* device = record->GetRealDevice();
+							cInputDevice* device = record->GetRealDevice();
 							if (device && device->VTable0x24()) {
 								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
-									cUnk0x684Rumble* rumble = kart->m_unk0x1f0;
+									cInputDevice* rumble = kart->m_unk0x1f0;
 									float life = item->m_unk0x10;
 									if (rumble) {
 										float mag = (float) sqrt(((const sShakerVec&) push).LengthSqZyx());
