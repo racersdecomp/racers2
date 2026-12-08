@@ -122,12 +122,6 @@ struct sSlWheelDesc {
 
 // A rotation from a vector part and w.
 
-// Sets bits in a flags word through its address.
-inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
-{
-	*p_flags |= p_bits;
-}
-
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
 void cBrickManager::InitialiseObject()
@@ -162,7 +156,7 @@ void cBrickManager::InitialiseObject()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_pegs[wheel][corner] = (cLegoBrickObject*) object;
 			object->InitialiseObject();
-			FUN_inline_SlOrFlags(&m_pegs[wheel][corner]->m_flags, 0x400000);
+			((sObjectFlags&) m_pegs[wheel][corner]->m_flags).FUN_inline_Or(0x400000);
 		}
 	}
 

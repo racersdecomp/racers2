@@ -1348,51 +1348,19 @@ void cLegoCar::SndCalcBestWheelSlip()
 	m_unk0x260 = best;
 }
 
-inline void FUN_inline_SetBit2(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 2) != 2) {
-		flags |= 2;
-	}
-}
-
-inline void FUN_inline_SetBit4(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 4) != 4) {
-		flags |= 4;
-	}
-}
-
-inline void FUN_inline_ClearBit2(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 2) {
-		flags &= ~2;
-	}
-}
-
-inline void FUN_inline_ClearBit4(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 4) {
-		flags &= ~4;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
 	FUN_inline_SetFlagNotify(&m_flags, 8);
-	FUN_inline_SetBit2(this);
-	FUN_inline_SetBit4(this);
+	FUN_inline_SetFlag(&m_flags, 2);
+	FUN_inline_SetFlag(&m_flags, 4);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
-		FUN_inline_SetBit2(thisWheel);
-		FUN_inline_SetBit4(thisWheel);
+		FUN_inline_SetFlag(&thisWheel->m_flags, 2);
+		FUN_inline_SetFlag(&thisWheel->m_flags, 4);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
 	}
 	StopSounds();
@@ -1402,8 +1370,8 @@ void cLegoCar::DisableCar()
 void cLegoCar::EnableCar()
 {
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearBit2(this);
-	FUN_inline_ClearBit4(this);
+	FUN_inline_ClearFlag(&m_flags, 2);
+	FUN_inline_ClearFlag(&m_flags, 4);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
@@ -1411,8 +1379,8 @@ void cLegoCar::EnableCar()
 		if (*m_unk0x1d0 <= 8) {
 			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
 		}
-		FUN_inline_ClearBit2(thisWheel);
-		FUN_inline_ClearBit4(thisWheel);
+		FUN_inline_ClearFlag(&thisWheel->m_flags, 2);
+		FUN_inline_ClearFlag(&thisWheel->m_flags, 4);
 		FUN_004b9850(*(int*) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);

@@ -11,6 +11,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "speedconv.h"
 #include "checkpoint.h"
 #include "generalmobile.h"
+#include "objflags.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -82,17 +83,11 @@ int cCheckPoint::VTable0x50()
 	return sizeof(*this);
 }
 
-// Flags word update through its address (a may-alias store: the loads after it stay below it).
-static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
-{
-	*p_flags = *p_flags & p_clear | p_set;
-}
-
 // FUNCTION: LEGORACERS2 0x4bbb10
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	FUN_inline_Flags(&m_flags, 0xffe0bfff, 0xa000);
+	((sObjectFlags&) m_flags).FUN_inline_SetMask(0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
 	m_model = model;
 	m_activeModel = model;
