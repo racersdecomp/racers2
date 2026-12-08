@@ -14,13 +14,13 @@
 // sVec2 globals below.
 
 // GLOBAL: LEGORACERS2 0x561a10
-sVec2 g_unk0x561a10(0.18f, 0.1f);
+const sVec2 g_unk0x561a10(0.18f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561a20
-sVec2 g_unk0x561a20(0.18f, 0.17f);
+const sVec2 g_unk0x561a20(0.18f, 0.17f);
 
 // GLOBAL: LEGORACERS2 0x561a08
-sVec2 g_unk0x561a08(0.18f, 0.0f);
+const sVec2 g_unk0x561a08(0.18f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x53042c
 static const float k_unk0x53042c = 0.05f;

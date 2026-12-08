@@ -13,7 +13,7 @@
 // in this order. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x5619e8
-sVec2 g_unk0x5619e8(0.06f, 0.06f); // key spacing
+const sVec2 g_unk0x5619e8(0.06f, 0.06f); // key spacing
 
 // GLOBAL: LEGORACERS2 0x5303e0
 static const float k_unk0x5303e0 = 0.08f;
@@ -38,9 +38,9 @@ float g_unk0x5619f0 = g_unk0x5619e8.m_x * 3.0f; // offsets of the second and thi
 float g_unk0x5619f4 = g_unk0x5619e8.m_x * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
-sVec2 g_unk0x5619e0(0.25f, 1.0f / 24.0f); // size of the first button
+const sVec2 g_unk0x5619e0(0.25f, 1.0f / 24.0f); // size of the first button
 // GLOBAL: LEGORACERS2 0x5619f8
-sVec2 g_unk0x5619f8(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
+const sVec2 g_unk0x5619f8(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
 
 // Menu text description with the menu code's default order (color, flags, scale, speed, viewport,
 // clip rectangle) in an inline constructor: field stores inside an inline do not take user symbol

@@ -55,6 +55,9 @@ const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
 int g_unk0x549bb0 = MobilePhysicsGroupValueMin; // body group counter
 // GLOBAL: LEGORACERS2 0x549bb4
 int g_unk0x549bb4 = 1; // body serial number
+// PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0, gtu1)
+// GLOBAL: LEGORACERS2 0x549bb8
+unsigned int g_unk0x549bb8 = 0x40000000; // frame counter
 
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int g_unk0x579140 = GetApp()->GetPhysicsFPS();

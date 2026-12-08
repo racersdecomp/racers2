@@ -662,7 +662,7 @@ void cFoyerManager::SetBossGate()
 }
 
 // GLOBAL: LEGORACERS2 0x56cb80
-sFoyerVec3Zero g_unk0x56cb80;
+const sFoyerVec3Zero g_unk0x56cb80;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
 void cFoyerManager::SetChallengePositions(int p_state)

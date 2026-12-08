@@ -65,7 +65,7 @@ sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 float g_unk0x576218 = 1.0f / g_unk0x533bb0;
 
 // GLOBAL: LEGORACERS2 0x576360
-Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
+const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
 
 // An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
 // .bss: built by a function call rather than a constant, D15).
