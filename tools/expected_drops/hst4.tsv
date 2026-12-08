@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence
+0x434ed0	100	G10 header tie (D=-12 from removing duplicate Show/Hide/Changed members in carbuilderbrick.h and minifig.h; equivalent code)	bodies identical to objflags.h FUN_inline_SetFlagNotify/ClearFlagNotify(&word, 8); PS2 cObject::m_State is a cObjectControl; no existing count placeholder rebalances (D must go up)

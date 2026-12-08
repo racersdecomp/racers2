@@ -1353,33 +1353,6 @@ void cLegoCar::SndCalcBestWheelSlip()
 	m_unk0x260 = best;
 }
 
-// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
-inline void FUN_inline_Changed(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (!(flags & 8)) {
-		flags |= 0x2000000;
-	}
-}
-
-inline void FUN_inline_Show(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-inline void FUN_inline_Hide(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 8) {
-		flags &= ~8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
 inline void FUN_inline_SetBit2(cObject* p_object)
 {
 	unsigned int& flags = p_object->m_flags;
@@ -1415,14 +1388,14 @@ inline void FUN_inline_ClearBit4(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	FUN_inline_Show(this);
+	FUN_inline_SetFlagNotify(&m_flags, 8);
 	FUN_inline_SetBit2(this);
 	FUN_inline_SetBit4(this);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		FUN_inline_Show(thisWheel);
+		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
 		FUN_inline_SetBit2(thisWheel);
 		FUN_inline_SetBit4(thisWheel);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
@@ -1433,7 +1406,7 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	FUN_inline_Hide(this);
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 	FUN_inline_ClearBit2(this);
 	FUN_inline_ClearBit4(this);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
@@ -1441,7 +1414,7 @@ void cLegoCar::EnableCar()
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_Hide(thisWheel);
+			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
 		}
 		FUN_inline_ClearBit2(thisWheel);
 		FUN_inline_ClearBit4(thisWheel);

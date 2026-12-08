@@ -43,30 +43,6 @@ public:
 		return base->GetPos();
 	}
 
-	// cObject::m_flags bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is cleared.
-	void FUN_inline_Changed()
-	{
-		unsigned int& flags = m_flags;
-		if (!(flags & 8)) {
-			flags |= 0x2000000;
-		}
-	}
-	void FUN_inline_Show()
-	{
-		unsigned int& flags = m_flags;
-		if ((flags & 8) != 8) {
-			flags |= 8;
-			FUN_inline_Changed();
-		}
-	}
-	void FUN_inline_Hide()
-	{
-		unsigned int& flags = m_flags;
-		if (flags & 8) {
-			flags &= ~8;
-			FUN_inline_Changed();
-		}
-	}
 	float FUN_inline_GoalY() { return m_phase == 1 ? m_target.m_y : m_destY; }
 
 	unsigned int m_state;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating
