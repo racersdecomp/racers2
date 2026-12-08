@@ -417,7 +417,7 @@ public:
 	short m_unk0xf4;                   // 0xf4 surface type
 	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
-	int m_unk0x110;                    // 0x110
+	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c

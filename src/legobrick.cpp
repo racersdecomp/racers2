@@ -569,11 +569,10 @@ struct sBrickRotations2 {
 	Quaternion m_q[4];
 };
 
-// A float of the car parameters read by value (fld / fstp copies in 0x43f9b0).
-static inline float BrickFloatAt(void* p_base, int p_offset)
-{
-	return *(float*) ((char*) p_base + p_offset);
-}
+// Float copies of two car-parameter fields: the original copies them through the FPU, which a
+// by-value inline getter reproduces (a direct member read compiles to an integer mov).
+static inline float FUN_inline_GetUnk0x70(sLegoCarParams* p) { return p->m_unk0x70; }
+static inline float FUN_inline_GetUnk0x1b0(sLegoCarParams* p) { return p->m_unk0x1b0; }
 
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
@@ -630,7 +629,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_unk0x180 = BrickFloatAt(params, 0x70);
+				m_unk0x180 = FUN_inline_GetUnk0x70(params);
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
@@ -638,7 +637,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, BrickFloatAt(params, 0x1b0));
+						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_GetUnk0x1b0(params));
 					}
 				}
 			}
