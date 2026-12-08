@@ -350,7 +350,7 @@ found:
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
-				FUN_inline_SetFlagNotify(&m_pegs[row][corner]->m_flags, 8);
+				((sObjectFlags&) m_pegs[row][corner]->m_flags).FUN_inline_SetFlagNotify(8);
 			}
 		}
 
@@ -418,7 +418,7 @@ found:
 				else {
 					pegBase->SetRot(&flipped);
 				}
-				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+				((sObjectFlags&) peg->m_flags).FUN_inline_ClearFlagNotify(8);
 			}
 		}
 	}
@@ -473,7 +473,7 @@ int cBrickManager::DeactivateCurrentBrick()
 		m_heldBrick = 0;
 		for (int i = 0; i < 9; i++) {
 			for (int j = 0; j < 4; j++) {
-				FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
+				((sObjectFlags&) m_pegs[i][j]->m_flags).FUN_inline_SetFlagNotify(8);
 			}
 		}
 	}
@@ -594,7 +594,7 @@ void cBrickManager::ClearBrickManager()
 
 	for (i = 0; i < 9; i++) {
 		for (j = 0; j < 4; j++) {
-			FUN_inline_SetFlagNotify(&m_pegs[i][j]->m_flags, 8);
+			((sObjectFlags&) m_pegs[i][j]->m_flags).FUN_inline_SetFlagNotify(8);
 		}
 	}
 

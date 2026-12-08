@@ -294,12 +294,12 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1e8 = 50.0f;
 	m_unk0x1a0 = 1;
 
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
-	FUN_inline_ClearFlagNotify(&m_unk0x1f4->m_flags, 8);
-	FUN_inline_ClearFlag(&m_unk0x1f4->m_flags, 2);
-	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 2);
-	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
+	((sObjectFlags&) m_unk0x1f4->m_flags).FUN_inline_ClearFlagNotify(8);
+	((sObjectFlags&) m_unk0x1f4->m_flags).FUN_inline_ClearFlag(2);
+	((sObjectFlags&) m_unk0x208->m_flags).FUN_inline_ClearFlag(2);
+	((sObjectFlags&) m_unk0x208->m_flags).FUN_inline_ClearFlag(4);
 
 	m_unk0x1d0.m_z = 0.0f;
 	m_unk0x1d0.m_x = 0.0f;

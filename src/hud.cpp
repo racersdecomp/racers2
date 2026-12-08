@@ -498,7 +498,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 		m_unk0x1c4 = -1.0f;
 	}
 	m_unk0x1d0 = -1;
-	FUN_inline_ClearFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
 }
 
 // FUNCTION: LEGORACERS2 0x42f600

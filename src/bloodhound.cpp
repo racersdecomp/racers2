@@ -216,8 +216,8 @@ void cWeaponBloodhound::UseWeapon()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
 	m_unk0x1d4 = 0;
 	m_unk0x1d8 = 0;
 	m_unk0x1ec = 0;

@@ -164,7 +164,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_charge->VTable0x08(0x5c0);
 		m_charge->VTable0x38();
 	}
-	FUN_inline_SetFlagNotify((unsigned int*) &m_flags, 8);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlagNotify(8);
 	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
 	cWeapon::InitialiseObject();
 	m_flags &= ~0x1fe000;
@@ -218,7 +218,7 @@ void cWeaponThunderBall::ActivateWeapon(int p_a)
 void cWeaponThunderBall::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify((unsigned int*) &m_flags, 8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
 	int i = 0;
 	if (0 < gpRaceData->m_count) {
 		int* p = &m_hit[0];

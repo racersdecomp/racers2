@@ -189,7 +189,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 			timer->m_lap.m_sec = 0;
 			timer->m_numBest = 0;
 			timer->m_numLaps = 0;
-			FUN_inline_ClearFlag(&timer->m_flags, 4);
+			((sObjectFlags&) timer->m_flags).FUN_inline_ClearFlag(4);
 			return timer;
 		}
 	}

@@ -417,14 +417,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		FUN_inline_SetFlagNotify(&m_unk0x68->m_flags, 8);
+		((sObjectFlags&) m_unk0x68->m_flags).FUN_inline_SetFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		FUN_inline_ClearFlagNotify(&m_unk0x68->m_flags, 8);
+		((sObjectFlags&) m_unk0x68->m_flags).FUN_inline_ClearFlagNotify(8);
 
 		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;

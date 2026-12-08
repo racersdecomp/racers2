@@ -509,10 +509,10 @@ void cLegoCar::InitialiseObject()
 		}
 		FUN_inline_At<int>(w, 0xf4) = -4;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_ClearFlagNotify(&w->m_flags, 8);
+			((sObjectFlags&) w->m_flags).FUN_inline_ClearFlagNotify(8);
 		}
 		else {
-			FUN_inline_SetFlagNotify(&w->m_flags, 8);
+			((sObjectFlags&) w->m_flags).FUN_inline_SetFlagNotify(8);
 		}
 	}
 	if (created == 1) {
@@ -1350,16 +1350,16 @@ void cLegoCar::SndCalcBestWheelSlip()
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	FUN_inline_SetFlagNotify(&m_flags, 8);
-	FUN_inline_SetFlag(&m_flags, 2);
-	FUN_inline_SetFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlagNotify(8);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlag(2);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlag(4);
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		FUN_inline_SetFlagNotify(&thisWheel->m_flags, 8);
-		FUN_inline_SetFlag(&thisWheel->m_flags, 2);
-		FUN_inline_SetFlag(&thisWheel->m_flags, 4);
+		((sObjectFlags&) thisWheel->m_flags).FUN_inline_SetFlagNotify(8);
+		((sObjectFlags&) thisWheel->m_flags).FUN_inline_SetFlag(2);
+		((sObjectFlags&) thisWheel->m_flags).FUN_inline_SetFlag(4);
 		FUN_004b9830((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
 	}
 	StopSounds();
@@ -1368,18 +1368,18 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
-	FUN_inline_ClearFlag(&m_flags, 2);
-	FUN_inline_ClearFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(2);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
 	FUN_004b9850(*(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_ClearFlagNotify(&thisWheel->m_flags, 8);
+			((sObjectFlags&) thisWheel->m_flags).FUN_inline_ClearFlagNotify(8);
 		}
-		FUN_inline_ClearFlag(&thisWheel->m_flags, 2);
-		FUN_inline_ClearFlag(&thisWheel->m_flags, 4);
+		((sObjectFlags&) thisWheel->m_flags).FUN_inline_ClearFlag(2);
+		((sObjectFlags&) thisWheel->m_flags).FUN_inline_ClearFlag(4);
 		FUN_004b9850(*(int*) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);

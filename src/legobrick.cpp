@@ -587,7 +587,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
-		FUN_inline_SetFlag(&m_flags, 2);
+		((sObjectFlags&) m_flags).FUN_inline_SetFlag(2);
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
@@ -596,9 +596,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		if (done) {
 			m_unk0x1b0 = (state & 0xffffffef) | 8;
-			FUN_inline_SetFlag(&m_flags, 2);
-			FUN_inline_SetFlagNotify(&m_flags, 8);
-			FUN_inline_SetFlag(&m_flags, 4);
+			((sObjectFlags&) m_flags).FUN_inline_SetFlag(2);
+			((sObjectFlags&) m_flags).FUN_inline_SetFlagNotify(8);
+			((sObjectFlags&) m_flags).FUN_inline_SetFlag(4);
 			SetFading(1);
 			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 			FUN_004b9830((cCollisionObject*) m_unk0x08);

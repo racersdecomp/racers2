@@ -127,7 +127,7 @@ void cWeaponShockwave::ShutDownObject()
 void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;

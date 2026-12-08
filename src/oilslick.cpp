@@ -62,11 +62,11 @@ void cWeaponOilslick::InitialiseObject()
 	q.m_v[2].m_colour = col;
 	q.m_v[3].m_colour = col;
 
-	FUN_inline_SetFlagNotify(&m_flags, 8);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlagNotify(8);
 
-	FUN_inline_SetFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlag(4);
 
-	FUN_inline_SetFlag(&m_flags, 2);
+	((sObjectFlags&) m_flags).FUN_inline_SetFlag(2);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
@@ -81,9 +81,9 @@ void cWeaponOilslick::UseWeapon()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
-	FUN_inline_ClearFlag(&m_flags, 4);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlag(4);
 
-	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	((sObjectFlags&) m_flags).FUN_inline_ClearFlagNotify(8);
 
 	if (!DropASplat()) {
 		DeactivateWeapon();

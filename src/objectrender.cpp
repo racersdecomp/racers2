@@ -180,7 +180,7 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 			phys->VTable0x44(&pos, &rot);
 
 			if (object->m_flags & 0x2000000) {
-				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
+				((sObjectFlags&) object->m_flags).FUN_inline_ClearFlag(0x2000000);
 
 				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 				phys->VTable0x40();
