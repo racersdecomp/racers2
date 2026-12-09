@@ -107,3 +107,9 @@ cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 void cUnk0x67a090::SetMobileReplayCheckerMode(int)
 {
 }
+
+// Empty on PC; shares the `ret 8` body kept in the weapon pickup unit.
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cUnk0x67a090::DoMobileReplayCheck(int, int)
+{
+}

@@ -63,15 +63,15 @@ const float g_k0x52f7a8 = 99999.9f;
 
 extern cUnk0x67a090 g_unk0x67a090;
 
-inline sRaceCarState* FUN_inline_RaceState(int p_index)
+inline cCheckPointObjectInfo* FUN_inline_RaceState(int p_index)
 {
-	return (sRaceCarState*) gpRaceData->FUN_inline_Racer(p_index)->m_unk0x120;
+	return gpRaceData->FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
 // The best race time of car p_index.
 inline float FUN_inline_RaceTime(int p_index)
 {
-	float t = FUN_inline_RaceState(p_index)->m_unk0x40->m_unk0x6c;
+	float t = FUN_inline_RaceState(p_index)->m_timer->m_lastLap;
 	return t;
 }
 
@@ -173,7 +173,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
-				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
+				g_unk0x554480->GetHUDForRacer(gpRaceData->m_players[i]);
 			}
 		}
 
@@ -223,7 +223,7 @@ int cRaceManager::UpdateObject(float p_time)
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
-				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
+				cCheckPointObjectInfo* state = racer->m_unk0x120;
 				if (state->m_lap > state->m_laps) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
@@ -890,27 +890,27 @@ void cRaceManager::AdjustDynamicDifficulty()
 	sGamePlayerSlot* slot = gpRaceData->m_slots;
 	int i;
 	for (i = 0; i < count; i++, slot++) {
-		sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
+		cLapTimer* record = FUN_inline_RaceState(i)->m_timer;
 		if (slot->m_unk0x0c == 1) {
-			if (record->m_unk0x60 + record->m_unk0x5c < best) {
+			if (record->m_total.m_frac + record->m_total.m_sec < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
-				best = FUN_inline_RaceState(bestPlayer)->m_unk0x40->m_unk0x60 + FUN_inline_RaceState(bestPlayer)->m_unk0x40->m_unk0x5c;
+				best = FUN_inline_RaceState(bestPlayer)->m_timer->m_total.m_frac + FUN_inline_RaceState(bestPlayer)->m_timer->m_total.m_sec;
 			}
 		}
 		else {
-			int laps = record->m_unk0x78;
+			int laps = record->m_numLaps;
 			float high = 0.0f;
 			float low = g_k0x52f79c;
 			if (laps > 0) {
 				sets++;
 				for (int k = 0; k < laps; k++) {
-					if (record->m_unk0x7c[k] > high) {
-						high = record->m_unk0x7c[k];
+					if (record->m_laps[k] > high) {
+						high = record->m_laps[k];
 					}
 
-					if (record->m_unk0x7c[k] < low) {
-						low = record->m_unk0x7c[k];
+					if (record->m_laps[k] < low) {
+						low = record->m_laps[k];
 					}
 				}
 
@@ -921,15 +921,15 @@ void cRaceManager::AdjustDynamicDifficulty()
 	}
 
 	if (sets != 0) {
-		sRaceLapRecord* record = FUN_inline_RaceState(bestPlayer)->m_unk0x40;
-		int laps = record->m_unk0x78;
+		cLapTimer* record = FUN_inline_RaceState(bestPlayer)->m_timer;
+		int laps = record->m_numLaps;
 		if (laps != 0) {
 			float n = (float) sets;
 			lowSum = lowSum / n;
 			highSum = highSum / n;
 			float sum = 0.0f;
-			for (i = 0; i < record->m_unk0x78; i++) {
-				sum = sum + record->m_unk0x7c[i];
+			for (i = 0; i < record->m_numLaps; i++) {
+				sum = sum + record->m_laps[i];
 			}
 
 			float average = sum / (float) laps;
@@ -955,8 +955,8 @@ void cRaceManager::AdjustDynamicCatchup()
 		float low = g_k0x52f7a8;
 		int i;
 		for (i = 0; i < count; i++) {
-			sRaceCarState* state = FUN_inline_RaceState(i);
-			float progress = (float) state->m_lap + state->m_unk0x34;
+			cCheckPointObjectInfo* state = FUN_inline_RaceState(i);
+			float progress = (float) state->m_lap + state->m_progress;
 			if (progress > high) {
 				high = progress;
 			}
@@ -969,8 +969,8 @@ void cRaceManager::AdjustDynamicCatchup()
 		float mid = (low + high) * 0.5f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
-			float diff = mid - ((float) state->m_lap + state->m_unk0x34);
+			cCheckPointObjectInfo* state = racer->m_unk0x120;
+			float diff = mid - ((float) state->m_lap + state->m_progress);
 			if (diff < g_k0x52f7a4) {
 				diff = g_k0x52f7a4;
 			}

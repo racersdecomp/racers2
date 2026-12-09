@@ -461,7 +461,7 @@ void cHUD::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x42f490
-void cHUD::StartHUD(cHudCar* p_car)
+void cHUD::StartHUD(cLegoRacer* p_car)
 {
 	cCamera* camera;
 	cGreenHudArrowThing* arrow;
@@ -1034,7 +1034,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	unsigned short* name;
 	for (int i = 0; i < count; i++) {
 		for (int n = 0; n < count; n++) {
-			cHudCar* car = ((cHudCar**) gpRaceData->m_players)[n];
+			cLegoRacer* car = gpRaceData->m_players[n];
 			cGeneralMobile* mob = (cGeneralMobile*) car->m_unk0x1e8;
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->m_place == i + 1) {
@@ -1240,7 +1240,7 @@ void cHUD::UpdateRacePosition()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	Vector* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
+	Vector* velocity = &m_unk0x64->m_unk0x1e8->m_unk0xc0;
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
 	if (speed < m_unk0x1f4) {
 		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
@@ -1337,7 +1337,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case 3: {
-		cHudCar* target = g_unk0x554478->GetOpponent(m_unk0x64);
+		cLegoRacer* target = g_unk0x554478->GetOpponent(m_unk0x64);
 		delta = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
 		delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
 		Vector direction = delta;
@@ -1647,11 +1647,11 @@ void cHUD::UpdateGoldenBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x432260
-float cHUD::CalcPulseTimeForWeapon(cHudCar* p_car)
+float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 {
 	float value = 0.0f;
-	if (p_car) {
-		value = p_car->VTable0x54();
+	if (p_weapon) {
+		value = p_weapon->GetVersionNumber();
 	}
 	if (value < g_unk0x53076c) {
 		value = g_unk0x53076c;
@@ -1660,10 +1660,10 @@ float cHUD::CalcPulseTimeForWeapon(cHudCar* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x4322a0
-float cHUD::FUN_004322a0(cHudCar* p_car)
+float cHUD::FUN_004322a0(cLegoWeapon* p_weapon)
 {
 	float twice = g_unk0x53076c + g_unk0x53076c;
-	float value = CalcPulseTimeForWeapon(p_car);
+	float value = CalcPulseTimeForWeapon(p_weapon);
 	float count = (float) FloatToInt((1.0f / twice) * value);
 	if (count < 0.00001f) {
 		return 0.0f;
@@ -1791,8 +1791,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			m_unk0x1c8 = 0.0f;
 			m_unk0x1e4 = 0;
 			m_unk0x1cc = 0.0f;
-			m_unk0x1e0 = CalcPulseTimeForWeapon((cHudCar*) player);
-			float step = FUN_004322a0((cHudCar*) player);
+			m_unk0x1e0 = CalcPulseTimeForWeapon(player);
+			float step = FUN_004322a0(player);
 			m_unk0x1e8 = step;
 			if (step > 0.0f) {
 				m_unk0x1ec = 1.0f / step;
@@ -1928,7 +1928,7 @@ void cHUD::UpdateStealWeaponIcons()
 		}
 	}
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cHudCar* car = ((cHudCar**) gpRaceData->m_players)[i];
+		cLegoRacer* car = gpRaceData->m_players[i];
 		if (car != m_unk0x64) {
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
@@ -1970,8 +1970,8 @@ void cHUD::UpdateTarget()
 	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon(m_unk0x64);
 	m_texts[15]->FUN_004b3b10(-1, 0, 0);
 	if (player) {
-		cHudCar* car;
-		if (player->GetWeaponTarget((cLegoRacer*&) car)) { // cHudCar: a cLegoRacer view
+		cLegoRacer* car;
+		if (player->GetWeaponTarget(car)) {
 			sHudScreenPos pos;
 			float distance;
 			cObject* target = car->m_unk0x1e8;
@@ -2128,7 +2128,7 @@ void cHUDManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x433050
-void cHUDManager::GetHUDForRacer(cHudCar* p_car)
+void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x58 == 7) {

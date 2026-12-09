@@ -217,7 +217,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	g_unk0x554480->GetHUDForRacer(m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
 
@@ -266,7 +266,7 @@ void cBonusGameManager::Restart()
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	g_unk0x554480->GetHUDForRacer(m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);

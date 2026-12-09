@@ -21,25 +21,12 @@ inline int cAIWorld::TestPosition(Vector* p_pos)
 class cGeneralMobile;
 class cCheckPointSupervisor;
 class cCamera;
+struct cCheckPointObjectInfo;
 
 // Unit 0x4483b0 - 0x44b0d0: the abstract base of the AI driver objects (derived classes include
 // the cBonusAIObject of 0x447190, vtables 0x5313c4 / 0x53175c / 0x53180c; its own vtable is
 // 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cRacerGhostCar. All names
 // are guesses.
-
-// The manager at +0x88 of the AI object.
-class cAIManager {
-public:
-	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
-	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
-	cAIObject* GetAIObject(void* p_key) { return FUN_inline_Sup()->GetAIObject((int) p_key); }
-	cObject* RegisterObject(void* p_key, String24 p_name, int p_flag)
-	{
-		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
-	}
-	void ChangeRegisteredObject(void* p_a, void* p_b) { FUN_inline_Sup()->ChangeRegisteredObject((int) p_a, (int) p_b); }
-	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
-};
 
 // The object at 0x5544b4 (virtual 0x68 takes the data of a message, 0x6c nothing).
 class cAIOverlay {
@@ -316,7 +303,7 @@ public:
 	float m_unk0x7c;                   // 0x7c
 	int m_unk0x80;                     // 0x80
 	int m_unk0x84;                     // 0x84
-	cAIManager* m_unk0x88;             // 0x88
+	cAISupervisor* m_unk0x88;          // 0x88 (PS2 cAISupervisor)
 	cObject* m_unk0x8c;                // 0x8c
 	String24 m_unk0x90;                 // 0x90
 	cCamera* m_unk0xa8;                // 0xa8 the racer's camera (bonus games: SetCameraActive)
@@ -336,7 +323,7 @@ public:
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c
-	struct sAIState* m_unk0x120;       // 0x120
+	cCheckPointObjectInfo* m_unk0x120; // 0x120 race progress (cCheckPointSupervisor::RegisterObject)
 	int m_unk0x124;                    // 0x124
 	float m_unk0x128;                  // 0x128
 	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
@@ -362,7 +349,7 @@ public:
 	sAIVoiceTail m_unk0x1c8;           // 0x1c8 (with 0x1c4: the voice record, 0x44ace0)
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
-	cObject* m_unk0x1e8;               // 0x1e8
+	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	int m_unk0x1ec;                    // 0x1ec
 	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
@@ -372,15 +359,6 @@ struct sAIVoiceRecord {
 	short m_unk0x04;
 	char m_unk0x06;
 	char m_unk0x07;
-};
-
-struct sAIState {
-	char m_unk0x00[0x2c];
-	int m_unk0x2c; // 0x2c lap
-	int m_unk0x30; // 0x30 laps
-	char m_unk0x34[4];
-	unsigned int m_unk0x38; // 0x38 flags
-	int m_unk0x3c; // 0x3c
 };
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
