@@ -20,11 +20,9 @@ cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 // GLOBAL: LEGORACERS2 0x53fb90
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
-// Distance between two points on the ground plane; both points lose their height.
-static inline float FUN_inline_FlatDistance(Vector& p_a, Vector& p_b)
+// Distance between two points (the callers have already dropped the heights: ground-plane distance).
+static inline float FUN_inline_Distance(const Vector& p_a, const Vector& p_b)
 {
-	p_a.m_y = 0.0f;
-	p_b.m_y = 0.0f;
 	Vector d = p_a;
 	d -= p_b;
 	float len = d.GetLength();
@@ -49,11 +47,7 @@ static inline int FUN_inline_AllFound(cMapMarker** p_markers)
 // FUNCTION: LEGORACERS2 0x42d270
 void cHUDManager::CalcMapParameters()
 {
-	cMapMarker* markers[4];
-	markers[0] = 0;
-	markers[1] = 0;
-	markers[2] = 0;
-	markers[3] = 0;
+	cMapMarker* markers[4] = { 0, 0, 0, 0 };
 	int n = 0;
 	do {
 		char name[24] = "cMapMarker";
@@ -96,10 +90,13 @@ void cHUDManager::CalcMapParameters()
 		c = markers[2]->m_pos;
 	}
 
+	a.m_y = 0.0f;
+	b.m_y = 0.0f;
+	c.m_y = 0.0f;
 	m_origin.m_x = a.m_x;
 	m_origin.m_y = a.m_z;
-	float lenBC = FUN_inline_FlatDistance(c, b);
-	float lenAB = FUN_inline_FlatDistance(a, b);
+	float lenBC = FUN_inline_Distance(c, b);
+	float lenAB = FUN_inline_Distance(a, b);
 	float dx = c.m_x - a.m_x;
 	float dz = c.m_z - a.m_z;
 	float inv = 1.0f / (dz * dz + dx * dx);
