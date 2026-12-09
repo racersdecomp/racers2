@@ -6,6 +6,22 @@
 #include "objectfactory.h"
 #include "oilslick.h" // sOilQuad: the quad primitive handed to the renderer sink
 
+// A vertex colour, stored b, g, r, a (the byte order of sOilColour).
+struct sVortexColour {
+	sVortexColour(int p_r, int p_g, int p_b, int p_a)
+	{
+		m_b = p_b;
+		m_g = p_g;
+		m_r = p_r;
+		m_a = p_a;
+	}
+
+	unsigned char m_b;
+	unsigned char m_g;
+	unsigned char m_r;
+	unsigned char m_a;
+};
+
 // Unit 0x439380 - 0x43a0d0: cBonusVortex, a whirlwind effect (textures "tornado\test01.tga" /
 // "tornado\whisp01.tga") that a golden-brick style object shows in the world: five rings of 16
 // quads (the funnel) and five cones of 6 quads (the whisps), animated by a few phase angles. It
@@ -22,6 +38,12 @@
 class cBonusVortex : public cGeneralStatic {
 public:
 	static float m_WhorlCircleAngle; // PS2 cBonusVortex::m_WhorlCircleAngle (0x56c340)
+	static sVortexColour VortexColourUndetermined; // PS2 cBonusVortex::VortexColourUndetermined (0x56c33c)
+	static sVortexColour VortexColourEasy; // PS2 cBonusVortex::VortexColourEasy (0x56c310)
+	static sVortexColour VortexColourHard; // PS2 cBonusVortex::VortexColourHard (0x56cb70)
+	static sVortexColour VortexCircleColourUndetermined; // PS2 cBonusVortex::VortexCircleColourUndetermined (0x56c344)
+	static sVortexColour VortexCircleColourEasy; // PS2 cBonusVortex::VortexCircleColourEasy (0x56cb20)
+	static sVortexColour VortexCircleColourHard; // PS2 cBonusVortex::VortexCircleColourHard (0x56c334)
 	cBonusVortex(sObjectDesc* p_desc); // 0x4395b0, out of line (called from the factory)
 
 	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads

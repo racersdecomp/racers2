@@ -23,35 +23,19 @@
 const float c_unk0x530b98 = 1.0f;
 
 
-// A vertex colour, stored b, g, r, a (the byte order of sOilColour).
-struct sVortexColour {
-	sVortexColour(int p_r, int p_g, int p_b, int p_a)
-	{
-		m_b = p_b;
-		m_g = p_g;
-		m_r = p_r;
-		m_a = p_a;
-	}
-
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
-};
-
 // GLOBAL: LEGORACERS2 0x56cb70
-sVortexColour g_unk0x56cb70(0xa0, 0xa0, 0xff, 0x46);
+sVortexColour cBonusVortex::VortexColourHard = sVortexColour(0xa0, 0xa0, 0xff, 0x46);
 // GLOBAL: LEGORACERS2 0x56c310
-sVortexColour g_unk0x56c310(0xa0, 0xff, 0xa0, 0x46);
+sVortexColour cBonusVortex::VortexColourEasy = sVortexColour(0xa0, 0xff, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c33c
-sVortexColour g_unk0x56c33c(0xff, 0xa0, 0xa0, 0x46);
+sVortexColour cBonusVortex::VortexColourUndetermined = sVortexColour(0xff, 0xa0, 0xa0, 0x46);
 // GLOBAL: LEGORACERS2 0x56c334
-sVortexColour g_unk0x56c334(0xff, 0xff, 0x00, 0x80);
-// Story state 0, colour B (NECESSARY name - the original is unknown; D10: its bucket puts it right after Render's CirclePoints, as in the original).
+sVortexColour cBonusVortex::VortexCircleColourHard = sVortexColour(0xff, 0xff, 0x00, 0x80);
+// PS2 cBonusVortex::VortexCircleColourEasy (PS2 __sinit_Bonus Vortex.cpp stores (ff, 00, ff, 80) into it).
 // GLOBAL: LEGORACERS2 0x56cb20
-sVortexColour g_vortexState0TintB(0xff, 0x00, 0xff, 0x80);
+sVortexColour cBonusVortex::VortexCircleColourEasy = sVortexColour(0xff, 0x00, 0xff, 0x80);
 // GLOBAL: LEGORACERS2 0x56c344
-sVortexColour g_unk0x56c344(0x00, 0xff, 0xff, 0x80);
+sVortexColour cBonusVortex::VortexCircleColourUndetermined = sVortexColour(0x00, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x56c340
 float cBonusVortex::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
@@ -118,16 +102,16 @@ void cBonusVortex::InitialiseObject()
 	unsigned int colB;
 	switch (r) {
 	case 1:
-		colB = *(unsigned int*) &g_unk0x56c344;
-		colA = *(unsigned int*) &g_unk0x56c33c;
+		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourUndetermined;
+		colA = *(unsigned int*) &cBonusVortex::VortexColourUndetermined;
 		break;
 	case 0:
-		colA = *(unsigned int*) &g_unk0x56c310;
-		colB = *(unsigned int*) &g_vortexState0TintB;
+		colA = *(unsigned int*) &cBonusVortex::VortexColourEasy;
+		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourEasy;
 		break;
 	default:
-		colA = *(unsigned int*) &g_unk0x56cb70;
-		colB = *(unsigned int*) &g_unk0x56c334;
+		colA = *(unsigned int*) &cBonusVortex::VortexColourHard;
+		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourHard;
 		break;
 	}
 
