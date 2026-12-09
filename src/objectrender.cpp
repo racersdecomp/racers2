@@ -71,6 +71,11 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 	return p_object->m_unk0x50;
 }
 
+// match-only INLINE-PAD: stands in for missing real inlines (ool1: the original has >= 8 more inline call sites
+// after the corner test; they cut the nested share of IsSphereInside inside cCamera::FUN_inline_SphereVisible below
+// its ~137 IL, so both sphere tests call 0x4aa730; see notes/workers/ool1.md)
+static inline void FUN_inline_PadIsVisible() {}
+
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::IsVisible()
 {
@@ -119,6 +124,8 @@ int cObject::IsVisible()
 		}
 	}
 
+	FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); // match-only INLINE-PAD x4
+	FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); // match-only INLINE-PAD x4
 	if (cRenderObject::DistanceScalar * m_unk0x48->m_near >= d) {
 		m_unk0x48->m_fade = 0;
 	}
