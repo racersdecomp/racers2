@@ -21,6 +21,13 @@ struct sVec2 {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec2() {}
 	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+	// Both components in place (no temporary): texture corners (0x40b6f0, the 0x47e3e0 node texture) and the
+	// whole-texture uv pairs; the original stores the constants straight into the member.
+	void Set(float p_x, float p_y)
+	{
+		m_x = p_x;
+		m_y = p_y;
+	}
 
 	sVec2& operator+=(const sVec2& p_other)
 	{
