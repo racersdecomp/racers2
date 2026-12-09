@@ -328,7 +328,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->m_unk0x13c;
+	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->FUN_inline_GetTilt();
 	rot.FUN_004a5500(carRot);
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;

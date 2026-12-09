@@ -365,6 +365,7 @@ public:
 	int CanHaveShield();
 	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
+	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
