@@ -655,7 +655,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
-	if (other == gpRaceData->m_unk0x48 || other->m_unk0x54->VTable0x04() == 0 || other->m_unk0x54->VTable0x04() >= 0x400) {
+	if (other == gpRaceData->m_unk0x48 || other->m_unk0x54->GetPhysicsGroup() == 0 || other->m_unk0x54->GetPhysicsGroup() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
 		other->ProcessMessage(&LRMSG_HitByBloodhound, MISSILE);
 	}

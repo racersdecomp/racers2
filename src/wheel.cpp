@@ -158,7 +158,7 @@ int cWheel::VTable0x20()
 
 	cCar* car = FUN_004cca50();
 	if (car->m_unk0x1b0 > 0.0f) {
-		FUN_inline_Body().VTable0x4c();
+		FUN_inline_Body().ZeroKineticEnergy();
 	}
 
 	if (!(car->m_unk0x1b4 & m_unk0x238)) {
@@ -395,7 +395,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 }
 
 // FUNCTION: LEGORACERS2 0x4cd6a0
-void cWheel::VTable0x4c()
+void cWheel::ZeroKineticEnergy()
 {
 	Vector zero;
 	zero.m_x = 0;
