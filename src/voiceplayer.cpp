@@ -216,7 +216,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		}
 		break;
 	case 2:
-		switch (*(int*) g_unk0x554470->m_unk0x70) {
+		switch (*(int*) g_unk0x554470->m_pCharacterBuilder) {
 		case 0:
 			textId = 0x36;
 			break;
@@ -243,7 +243,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case 3: {
-		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
+		cGfScreen6c* screen = g_unk0x554470->m_pCarBuilder;
 		switch (screen->GetState((int*) &p_flags)) {
 		case 0:
 			if (gpRaceData->m_unk0x04 != 0) {

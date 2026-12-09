@@ -292,7 +292,7 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 		return;
 	}
 notify:
-	cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_unk0x154[4]; // 0x164: a sound voice of the game flow
+	cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_pSounds[4]; // 0x164: a sound voice of the game flow
 	ui->VTable0x38();
 	ui->VTable0x34();
 }

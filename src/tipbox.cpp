@@ -878,7 +878,7 @@ void cMenuBoxManager::Update(float p_time)
 		else if (box2->m_kind != tMenuBoxModeOff) {
 			box2->End();
 		}
-		cMessageBox* pair = g_unk0x554470->m_unk0x8c;
+		cMessageBox* pair = g_unk0x554470->m_pMessageBox;
 		cMenuBox* box1 = m_boxes[1];
 		eMenuBoxMode kind = box1->m_kind;
 		if (pair->m_texts[0] != 0) {

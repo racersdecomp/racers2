@@ -553,7 +553,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
 		side = Vector(1.0f, 0.0f, 1.0f);
 	}
-	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
+	if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 		side = Vector(0.0f, -1.0f, 0.0f);
 	}
 	side.Normalise();

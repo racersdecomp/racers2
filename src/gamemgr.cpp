@@ -492,7 +492,7 @@ int cGameManager::UpdateObject(float p_time)
 		break;
 	case 1: {
 		int ok = 1;
-		if (m_pSecondaryManager->m_unk0x64) {
+		if (m_pSecondaryManager->m_frontEndStarted) {
 			ok = m_pSecondaryManager->DoCDCheck(1);
 			if (ok) {
 				m_pSecondaryManager->FinishFrontEnd(1);
@@ -534,7 +534,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		m_waiting = 0;
 		LoadWorld();
-		unsigned int option = (m_pSecondaryManager->m_unk0x17c->m_active >> 11) & 1;
+		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> 11) & 1;
 		gpRenderer->SetUnk0x80c(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;

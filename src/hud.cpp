@@ -1248,7 +1248,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Matrix camMatrix;
 	Vector* pos;
 	Vector camPos;
-	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
+	if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 		camMatrix = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetMatrix();
 		camPos = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
 	}
@@ -1309,7 +1309,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (g_unk0x554450 == 4 && g_unk0x554474->m_state != 2) {
 		wanted = 0;
 	}
-	else if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
+	else if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 		wanted = 0;
 	}
 	else if (dist > 100.0f) {
@@ -1364,7 +1364,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
 		FUN_inline_ChaseOffset(&arrowPos, gpRaceData->m_splitMode);
-		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
+		if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (gpRaceData->m_unk0x00 == 1) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
@@ -1384,7 +1384,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
-		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
+		if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
@@ -1961,7 +1961,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 		local.FUN_004a4e00(transposed);
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
-			float x = (g_unk0x554470->m_unk0x17c->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
+			float x = (g_unk0x554470->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
 			p_screen->m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
 			p_screen->m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
 			float dist = delta.GetLength();

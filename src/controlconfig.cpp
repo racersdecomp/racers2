@@ -624,7 +624,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 		}
 
 		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
-		    pressed == g_unk0x554470->m_unk0x78->GetPauseButton(type)) {
+		    pressed == g_unk0x554470->m_pControls->GetPauseButton(type)) {
 			if (input->m_buttons == 0 && input->m_nav == 0) {
 				return 0;
 			}

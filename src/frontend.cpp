@@ -204,7 +204,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 {
 	g_unk0x554488->LoadMenuTextures(p_flag);
 	CreateMenuItems(p_flag);
-	g_unk0x554470->m_unk0x84->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
+	g_unk0x554470->m_pMenuBoxManager->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
 	sOverlayProps desc;
 	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
@@ -221,7 +221,7 @@ void cMenuManager::ModeShutDown(int p_flag)
 		m_sprite->Free();
 		m_sprite = 0;
 	}
-	g_unk0x554470->m_unk0x84->End();
+	g_unk0x554470->m_pMenuBoxManager->End();
 	DestroyMenuItems(p_flag);
 	g_unk0x554488->RemoveMenuTextures(p_flag);
 }
@@ -402,7 +402,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	m_mouseActiveItem = -1;
 	if ((m_menuFlags & 2) != 0 && (rect.m_pressed != 0 || (mouse != 0 && mouse->m_enabled != 0 && mouse->m_pressed != 0))) {
 		FUN_00422fa0(0);
-		g_unk0x554470->m_unk0x8c->End();
+		g_unk0x554470->m_pMessageBox->End();
 		return 0;
 	}
 	if (m_deBounce != 0) {
@@ -1188,7 +1188,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[1]->FUN_004b3d00("2", 1);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->FUN_004b3b10(0xa8, 0, 0);
-		p_selected = g_unk0x554470->m_unk0x240 == 2;
+		p_selected = g_unk0x554470->m_memoryCardSlot == 2;
 		break;
 	}
 	case 8:
@@ -2273,7 +2273,7 @@ int cMenuManager::SelectMenuItem()
 	}
 	int result = 1;
 	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cDemoManager, attractmode.cpp).
-	cDemoManager* demos = (cDemoManager*) g_unk0x554470->m_unk0x78;
+	cDemoManager* demos = (cDemoManager*) g_unk0x554470->m_pControls;
 	int item = Selected(m_depth);
 	cNetworkControl* net;
 	sPlayerName buf;
@@ -3000,7 +3000,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
 				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_activePlayers & 1].m_unk0x20 =
-					*(sFeProfileCopy*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
+					*(sFeProfileCopy*) g_unk0x554470->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
 				PushMenu(tMenuChooseCar, tMenuControlSameAsParent, 0);
@@ -3704,7 +3704,7 @@ void cMenuManager::FUN_00422ff0(int p_style)
 // FUNCTION: LEGORACERS2 0x423000
 void cMenuManager::PlayMenuSound(int p_index)
 {
-	g_unk0x554470->m_unk0x154[p_index]->VTable0x34();
+	g_unk0x554470->m_pSounds[p_index]->VTable0x34();
 }
 
 // FUNCTION: LEGORACERS2 0x423020

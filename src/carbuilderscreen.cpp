@@ -398,7 +398,7 @@ void cCarBuilderManager::LoadPreBuiltCars()
 	int last = g_unk0x53ee34[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
-		int* src = (int*) g_unk0x554470->m_unk0x180;
+		int* src = (int*) g_unk0x554470->m_pCarCreationData;
 		for (int i = first; i <= last; i++) {
 			m_list[n++] = (void*) src[i];
 			m_countA++;
@@ -575,7 +575,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			i++;
 		} while (i <= 2);
 	}
-	cMouseControl* mouse = g_unk0x554470->m_unk0x7c;
+	cMouseControl* mouse = g_unk0x554470->m_pMouseControl;
 	if (mouse) {
 		mouse->SetCursorActive(0);
 	}
@@ -907,7 +907,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		break;
 	}
 	if (sound != -1) {
-		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_unk0x154[sound];
+		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_pSounds[sound];
 		if (ui) {
 			ui->VTable0x34();
 		}
@@ -1017,7 +1017,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 
 			int first = g_unk0x53ee48[world];
 			int last = g_unk0x53ee34[world] - 1 + first;
-			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_unk0x180;
+			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_pCarCreationData;
 			for (i = first; i <= last; i++) {
 				MakePreBuiltCarMenuItem(i - first, i, ids[i], desc);
 				m_menuB.AddItem((sItemDesc*) &desc, mask);

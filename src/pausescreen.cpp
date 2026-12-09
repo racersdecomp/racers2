@@ -172,7 +172,7 @@ void cLegoPauseController::EndPauseMode()
 		m_sprite = 0;
 	}
 	gPauseMode.FUN_004bb8f0(0.3f);
-	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
+	unsigned int bit = (g_unk0x554470->m_pCheatDetector->m_active >> 0xb) & 1;
 	cRenderer::Instance()->SetUnk0x80c(bit);
 	gpControlInterface->m_unk0x68 = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init

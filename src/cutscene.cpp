@@ -300,7 +300,7 @@ int cEventList::ProcessStateYesNo(float p_time)
 
 static inline int FUN_inline_GetState(cSecondaryManager* p_state)
 {
-	return p_state->m_unk0x58;
+	return p_state->m_secState;
 }
 
 // FUNCTION: LEGORACERS2 0x47f6a0
@@ -308,7 +308,7 @@ int cEventList::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
 	cSecondaryManager* manager = FUN_inline_Unk554470();
-	if (manager->m_unk0x58 != 2 && manager->m_unk0x58 != 3 && manager->m_unk0x58 != 4) {
+	if (manager->m_secState != 2 && manager->m_secState != 3 && manager->m_secState != 4) {
 		m_state = 2;
 	}
 
@@ -343,7 +343,7 @@ void cEventList::ExecutePendingEvents()
 		}
 
 		if (m_unk0x9c8) {
-			unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
+			unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
 			if (!buttons && !m_unk0x9d0) {
 				m_unk0x9d0 = 1;
 			}
@@ -595,7 +595,7 @@ void cEventList::ProcessFastForward(float* p_time)
 	float t;
 	float f;
 	float q;
-	unsigned int bit = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 1;
+	unsigned int bit = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 1;
 	switch (m_unk0xa10) {
 	case 0:
 		if (bit != 0) {

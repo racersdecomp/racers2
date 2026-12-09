@@ -807,7 +807,7 @@ const float g_unk0x531c8c = -0.4f;
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
-	FUN_inline_Unk554470()->m_unk0x6c->GetDriverPos(&driverPos);
+	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(&driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);

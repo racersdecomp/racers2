@@ -88,7 +88,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 		SetUpLights();
 	}
 
-	m_view->m_unk0x04 = (char*) g_unk0x554470->m_unk0x74;
+	m_view->m_unk0x04 = (char*) g_unk0x554470->m_pUniqueBlocksManager;
 	SetUpViewPort(&m_pos, &m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();

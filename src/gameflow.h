@@ -403,60 +403,60 @@ public:
 	void LoadStuffNeededForCDCheck();
 
 	union {
-		int m_unk0x58;                // 0x58 state
+		int m_secState;                // 0x58 state
 		int m_state;
 	};
-	int m_unk0x5c;                    // 0x5c
-	int m_unk0x60;                    // 0x60
-	int m_unk0x64;                    // 0x64
-	int m_unk0x68;                    // 0x68
-	cGfScreen6c* m_unk0x6c;          // 0x6c
-	class cCharacterBuilderManager* m_unk0x70; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
-	cLegoUniqueBlocks* m_unk0x74;     // 0x74 the brick table
+	int m_loadSaveState;                    // 0x5c
+	int m_bootState;                    // 0x60
+	int m_frontEndStarted;                    // 0x64
+	int m_minimalFrontEndWorldID;                    // 0x68
+	cGfScreen6c* m_pCarBuilder;          // 0x6c
+	class cCharacterBuilderManager* m_pCharacterBuilder; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
+	cLegoUniqueBlocks* m_pUniqueBlocksManager;     // 0x74 the brick table
 	union {
-		cGfInput* m_unk0x78;          // 0x78
+		cGfInput* m_pControls;          // 0x78
 		cSecondaryControls* m_input;
 	};
 	union {
-		cGfObj7c* m_unk0x7c;          // 0x7c
+		cGfObj7c* m_pMouseControl;          // 0x7c
 		cMouseControl* m_cursor;
 	};
-	cGfMenuA* m_unk0x80;              // 0x80
-	cMenuBoxManager* m_unk0x84;              // 0x84
-	cCircularThing* m_unk0x88;              // 0x88
-	cGfMenuD* m_unk0x8c;              // 0x8c
-	sFileName m_unk0x90;              // 0x90
-	cCamera* m_unk0x110;              // 0x110
-	cCamera* m_unk0x114[3];         // 0x114
-	int m_unk0x120[3];                // 0x120
-	cLegoMiniFig* m_unk0x12c;         // 0x12c PS2 pMiniFig
-	int m_unk0x130;                   // 0x130
-	cAmbientLight* m_unk0x134;        // 0x134
-	int m_unk0x138;                   // 0x138
-	cDirectionalLight* m_unk0x13c[3]; // 0x13c
-	int m_unk0x148[3];                // 0x148
-	cSoundVoice* m_unk0x154[10];      // 0x154
-	cGfMenuE* m_unk0x17c;             // 0x17c
-	sBrickCreationWrapper* m_unk0x180[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
-	int m_unk0x238;                   // 0x238
-	int m_unk0x23c;                   // 0x23c
-	int m_unk0x240;                   // 0x240
-	int m_unk0x244;                   // 0x244
-	int m_unk0x248;                   // 0x248
-	int m_unk0x24c;                   // 0x24c
-	int m_unk0x250;                   // 0x250
-	int m_unk0x254;                   // 0x254
-	int m_unk0x258[3];                // 0x258
+	cGfMenuA* m_pBackGroundManager;              // 0x80
+	cMenuBoxManager* m_pMenuBoxManager;              // 0x84
+	cCircularThing* m_pCircularThing;              // 0x88
+	cGfMenuD* m_pMessageBox;              // 0x8c
+	sFileName m_videoName;              // 0x90
+	cCamera* m_pCamera;              // 0x110
+	cCamera* m_pCamera3D[3];         // 0x114
+	int m_camera3DKey[3];                // 0x120
+	cLegoMiniFig* m_pMiniFig;         // 0x12c PS2 pMiniFig
+	int m_miniFigKey;                   // 0x130
+	cAmbientLight* m_pAmbLight;        // 0x134
+	int m_ambLightKey;                   // 0x138
+	cDirectionalLight* m_pDirLight[3]; // 0x13c
+	int m_dirLightKey[3];                // 0x148
+	cSoundVoice* m_pSounds[10];      // 0x154
+	cGfMenuE* m_pCheatDetector;             // 0x17c
+	sBrickCreationWrapper* m_pCarCreationData[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
+	int m_loadSaveSuccess;                   // 0x238
+	int m_loadSaveAborted;                   // 0x23c
+	int m_memoryCardSlot;                   // 0x240
+	int m_formatAskCounter;                   // 0x244
+	int m_interrogateCounter;                   // 0x248
+	int m_newFileCreated;                   // 0x24c
+	int m_memCard1NotPresent;                   // 0x250
+	int m_memCardFull;                   // 0x254
+	int m_memCardCheckOK[3];                // 0x258
 	sDisplayMode m_unk0x264[0x32];    // 0x264
 	int m_unk0x4bc;                   // 0x4bc
 	int m_unk0x4c0;                   // 0x4c0
-	int m_unk0x4c4[2];                // 0x4c4
-	int m_unk0x4cc;                   // 0x4cc
+	int m_numAvailableScreenReses[2];                // 0x4c4
+	int m_pCDCheckStrings;                   // 0x4cc
 	void* m_unk0x4d0;                 // 0x4d0
-	void* m_unk0x4d4[9];              // 0x4d4
+	void* m_keyboardLayoutLanguage[9];              // 0x4d4
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
-inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_unk0x74), m_count(0), m_unk0x0c(0) {}
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_pUniqueBlocksManager), m_count(0), m_unk0x0c(0) {}
 
 #endif // GAMEFLOW_H

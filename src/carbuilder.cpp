@@ -115,7 +115,7 @@ public:
 // FUNCTION: LEGORACERS2 0x4011b0
 void cBrickManager::InitialiseObject()
 {
-	m_uniqueBricks = FUN_inline_Unk554470()->m_unk0x74;
+	m_uniqueBricks = FUN_inline_Unk554470()->m_pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
 			m_uniqueBricks->SetWorldMask(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
@@ -267,7 +267,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 		}
 	}
 
-	cBuilderSound* sound = (cBuilderSound*) FUN_inline_Unk554470()->m_unk0x154[result];
+	cBuilderSound* sound = (cBuilderSound*) FUN_inline_Unk554470()->m_pSounds[result];
 	if (sound) {
 		sound->VTable0x34();
 	}
@@ -333,7 +333,7 @@ found:
 		m_heldBrick = m_currentBrick;
 		int category;
 		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
-		int chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name);
+		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) ChassisTable + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
@@ -1128,7 +1128,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	int category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
-	m_saved.m_chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name);
+	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
 		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
