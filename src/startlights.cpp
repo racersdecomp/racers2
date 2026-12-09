@@ -155,7 +155,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
-				gpRenderer->VTable0x148((sRenderItem*) *node);
+				gpRenderer->VTable0x148(**node);
 			}
 		}
 
@@ -235,7 +235,7 @@ void cStartLights::SetupLights()
 			FUN_inline_SlSize(*node, 1.2f);
 			(*node)->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			(*node)->m_unk0x48 = 4;
-			*(float*) &(*node)->m_unk0x44 = -0.001f;
+			(*node)->m_unk0x44 = -0.001f;
 		}
 	}
 

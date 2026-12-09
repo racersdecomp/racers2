@@ -334,7 +334,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			SetRenderPipeline(this, 5);
 
 			m_unk0x4cc = 0;
-			VTable0x14c((sRenderItem*) data);
+			VTable0x14c(*(cParticle*) data);
 			break;
 		}
 		case 4: {

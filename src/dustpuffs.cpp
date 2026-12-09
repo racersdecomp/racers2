@@ -147,7 +147,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (i = m_head; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->VTable0x148((sRenderItem*) node);
+			cRenderer::Instance()->VTable0x148(*node);
 		}
 	}
 
