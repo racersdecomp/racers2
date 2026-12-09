@@ -10,7 +10,6 @@
 #include "image.h"
 #include "model.h"
 
-extern float g_unk0x579114; // frame time step
 
 int FUN_004bffb0(const char* p_str); // name hash (byte sum)
 

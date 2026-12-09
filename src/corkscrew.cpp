@@ -711,9 +711,9 @@ int cWeaponCorkScrew::VTable0x20()
 
 		Vector diff = m_unk0x20c;
 		diff -= m_unk0xc0;
-		float step = g_unk0x5790d4;
+		float step = cMobilePhysics::DeltaTime;
 		m_unk0xc0.AddScaled(diff, step * 10.0f);
-		m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
+		m_pos.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
 		CS_V3(0x100) = m_unk0xc0;
 
 		Vector smoke = m_pos;
@@ -721,7 +721,7 @@ int cWeaponCorkScrew::VTable0x20()
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = m_pos;
-		ahead.AddScaled(m_unk0xc0, g_unk0x5790d4);
+		ahead.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
 		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_unk0xc0);
 		return 1;
 	}

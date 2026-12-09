@@ -7,8 +7,6 @@
 
 #include <math.h>
 
-extern float g_unk0x579118;
-extern float g_unk0x5790cc;
 #include "gmglobals.h" // g_unk0x55dfd4
 #include "screenprinter.h"
 #include "bonusai.h"
@@ -149,7 +147,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	}
 
 	Vector w = d;
-	w *= 1.0f / g_unk0x5790d4;
+	w *= 1.0f / cMobilePhysics::DeltaTime;
 	w *= m_unk0x120 * 0.4f;
 	if (p_a == 0) {
 		m_unk0x2f8 = 0;
@@ -190,7 +188,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		SetRot(&q);
 	}
 
-	m_unk0x2f8 -= g_unk0x5790d4;
+	m_unk0x2f8 -= cMobilePhysics::DeltaTime;
 	if (m_unk0x2f8 < 0.0f) {
 		m_unk0x2f8 = 0;
 	}
@@ -213,7 +211,7 @@ void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion* p_rot)
 void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 {
 	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
-	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
+	p_time = (((g_pi * 0.0055555557f) * p_time) * cMobilePhysics::DeltaTime) * 0.5f;
 	// the angle is reused for its sine: redefining it pins the cosine before it (X64)
 	float c = cosf(p_time);
 	p_time = sinf(p_time);
@@ -310,9 +308,9 @@ int cWalkerSkeleton::VTable0x24()
 	}
 	m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	float mass = owner->m_unk0xf8.m_unk0x04;
-	Scale(&m_unk0x108, g_unk0x579118, m_unk0xb4);
-	Scale(&m_unk0xfc, g_unk0x579118, m_unk0xa8);
-	float gravity = g_unk0x5790cc * m_unk0x120;
+	Scale(&m_unk0x108, cMobilePhysics::PhysicsDampingConst, m_unk0xb4);
+	Scale(&m_unk0xfc, cMobilePhysics::PhysicsDampingConst, m_unk0xa8);
+	float gravity = cMobilePhysics::AccelDueToGravity * m_unk0x120;
 	Vector force = m_unk0x2c4;
 	force *= gravity * mass;
 	m_unk0xfc += force;
@@ -351,7 +349,7 @@ int cWalkerSkeleton::VTable0x20()
 		m_unk0x2d0 = m_unk0x2c4;
 		return StandardUpdatePhysics();
 	}
-	m_unk0x2f0 = g_unk0x5790d4 + m_unk0x2f0;
+	m_unk0x2f0 = cMobilePhysics::DeltaTime + m_unk0x2f0;
 	float blend = m_unk0x2f0;
 	if (blend > 1.0f) {
 		blend = 1.0f;

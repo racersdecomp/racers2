@@ -56,7 +56,7 @@ void cArcticBonusGame::Begin(int p_flag)
 	m_unk0x64 = m_unk0x68;
 	m_unk0x70 = 5;
 	m_unk0x94 = 1;
-	m_unk0x15c = g_unk0x5790cc;
+	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
 }
 
 // FUNCTION: LEGORACERS2 0x495730
@@ -75,7 +75,7 @@ void cArcticBonusGame::Restart()
 	m_unk0x64 = m_unk0x68;
 	m_unk0x70 = 5;
 	m_unk0x94 = 1;
-	m_unk0x15c = g_unk0x5790cc;
+	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
 }
 
 // FUNCTION: LEGORACERS2 0x495780
@@ -155,7 +155,7 @@ int cArcticBonusGame::StateActive(float p_time)
 		case 1:
 			if (m_unk0x160 > k_unk0x53446c) {
 				DropAllPickups();
-				FUN_004a6020(m_unk0x15c);
+				cMobilePhysics::ChangeGravity(m_unk0x15c);
 				g_unk0x554490->FUN_00460050(0);
 				m_unk0x164 = 2;
 				return 1;

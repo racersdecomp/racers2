@@ -9,7 +9,6 @@
 
 #include <math.h>
 
-extern float g_unk0x5790d4; // frame time
 
 // Static initialisers: 0x4774e0 (2 pi, from maths.h), 0x477500 (the factory).
 
@@ -108,7 +107,7 @@ int cGeyserObject::Update()
 		}
 		break;
 	case 2:
-		m_timer = m_timer - g_unk0x5790d4;
+		m_timer = m_timer - cMobilePhysics::DeltaTime;
 		if (rnd > 0x78) {
 			m_ramp = m_ramp > gust ? gust : m_ramp;
 		}
@@ -128,7 +127,7 @@ int cGeyserObject::Update()
 		}
 		break;
 	default:
-		WaitingTime -= g_unk0x5790d4;
+		WaitingTime -= cMobilePhysics::DeltaTime;
 		if (WaitingTime <= 0.0f) {
 			m_state = 1;
 		}
@@ -139,7 +138,7 @@ int cGeyserObject::Update()
 		sGeyserParticle* p = (sGeyserParticle*) *part;
 
 		if (p->m_life > 0.0f) {
-			p->m_age = g_unk0x5790d4 + p->m_age;
+			p->m_age = cMobilePhysics::DeltaTime + p->m_age;
 			if (p->m_age < m_ParticleLife) {
 				sGeyserColor c = p->m_color;
 				if (c.m_r > 0) {

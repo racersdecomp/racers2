@@ -181,6 +181,13 @@ public:
 	float m_unk0x54;                    // 0x54
 	int m_unk0x58;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
 
+	// PS2 cAtomPhysics statics (LR2.MAP, Rigid Physics.cpp; defined in mobilebody.cpp): the physics frame rate and
+	// the per-frame values derived from it (dynamically initialised), and the frame counter (.data).
+	static unsigned int PhysicsFPS;      // GetApp()->GetPhysicsFPS()
+	static float PhysicsDeltaTime;       // 1 / PhysicsFPS
+	static float PhysicsDeltaMS;         // 1000 / PhysicsFPS
+	static float Physics30FPSRatio;      // 30 / PhysicsFPS
+	static unsigned int UniqueFrameID;   // frame counter
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
 	int GetCollisionObject() { return m_unk0x08; }
@@ -209,7 +216,6 @@ class cPauseMode;
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
-void ResetPhysicsValues();
 void FUN_004e7080();
 void FUN_0049a490();
 void FUN_004e7b10();
@@ -236,12 +242,9 @@ public:
 	String24 m_name; // 0x04
 };
 
-extern unsigned int g_unk0x579140;
 int InitialiseEngine();  // set up the display (not decompiled)
 void ShutDownEngine(); // shut down the display
 
-extern float g_unk0x5790d0; // frame time
-extern float g_unk0x5790d4; // frame time step (stubs.cpp)
 extern cControlInterface* gpControlInterface;
 class ciCollisionSystem;
 extern ciCollisionSystem* pCollisionSystem; // the collision interface (collision.h)

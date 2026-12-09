@@ -143,7 +143,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	renderer = gpRenderer;
 	renderer->VTable0x48((sVertexBufferInfo*) m_unk0x7c8);
 	m_unk0x7c4 = i;
-	m_unk0x604 = FloatToInt((float) (int) g_unk0x579140 * m_desc->m_unk0x60);
+	m_unk0x604 = FloatToInt((float) (int) cUnk0x54::PhysicsFPS * m_desc->m_unk0x60);
 	m_unk0x608 = i;
 
 	int n = 2;

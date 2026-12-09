@@ -15,7 +15,6 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
 
-extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 // Calls a vertex buffer slot that cVertexBuffer declares without a return value.
 inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
@@ -156,7 +155,7 @@ void cWorldRain::Initialise()
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
 	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
 	m_vel = Vector(0.0f, -0.3f, 0.0f);
-	m_thunderTimer = g_unk0x579140 * 7;
+	m_thunderTimer = cUnk0x54::PhysicsFPS * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
 	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
@@ -341,7 +340,7 @@ int cWorldRain::Update()
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
-			m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
+			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
 		}
 		if (m_intensity > 1.0f) {
 			m_intensity = 1.0f;
@@ -349,7 +348,7 @@ int cWorldRain::Update()
 	}
 	else {
 		if (m_intensity > 0.0f) {
-			m_intensity = m_intensity - g_unk0x579128 * 0.06666667f;
+			m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
 		}
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
@@ -473,7 +472,7 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
+		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {

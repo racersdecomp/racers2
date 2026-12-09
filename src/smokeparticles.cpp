@@ -78,14 +78,14 @@ int cEffectCarSmoke::Update()
 		node->m_unk0x00 = d;
 
 		if (state->m_phase == 1) {
-			state->m_time = state->m_time - g_unk0x5790d0;
+			state->m_time = state->m_time - cUnk0x54::PhysicsDeltaTime;
 			if (state->m_time <= 0.0f) {
 				state->m_phase = 2;
 				state->m_time = state->m_duration;
 			}
 		}
 		else if (state->m_phase == 2) {
-			float t = state->m_time - g_unk0x5790d0;
+			float t = state->m_time - cUnk0x54::PhysicsDeltaTime;
 			state->m_time = t;
 			if (t <= 0.0f) {
 				m_count--;

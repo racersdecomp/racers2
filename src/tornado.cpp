@@ -32,7 +32,6 @@ const float g_unk0x533840 = 1.3f;
 // GLOBAL: LEGORACERS2 0x533844
 const float g_unk0x533844 = 0.4f;
 
-extern float g_unk0x5790cc;
 
 // GLOBAL: LEGORACERS2 0x5753f8
 float g_unk0x5753f8 = 1.0f / g_unk0x533830;
@@ -461,7 +460,7 @@ int cWeaponNemesis::VTable0x24()
 					}
 					v.m_y = 0.0f;
 					v /= len;
-					v /= g_unk0x5790d4;
+					v /= cMobilePhysics::DeltaTime;
 					Vector w = v;
 					v *= t;
 					v *= -10.0f;
@@ -477,7 +476,7 @@ int cWeaponNemesis::VTable0x24()
 					}
 					v *= 0.2f;
 					float y = m_unk0x120;
-					v.m_y = -(y * g_unk0x5790cc);
+					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
 					other->FUN_inline_GetVel() += v;
 				}
 			}

@@ -11,7 +11,6 @@
 
 #include <math.h>
 
-extern float g_unk0x579114; // frame time
 
 // A colour value of the material description, built as a temporary and copied as one block.
 
@@ -86,7 +85,7 @@ void cShootingStars::InitialiseObject()
 
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
-	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
+	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cUnk0x54::PhysicsFPS * 0.25f);
 	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
@@ -131,7 +130,7 @@ int cShootingStars::UpdateObject(float p_time)
 			// original: PC listing 0x4795a2..0x4795ac tests the sign bit via mov/not/test 0x80000000 (codebase float sign-bit idiom)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				Vector dir = m_dir;
-				star->m_time = g_unk0x579114 + star->m_time;
+				star->m_time = cUnk0x54::PhysicsDeltaMS + star->m_time;
 				if (star->m_time < 250.0f) {
 					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
 					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;
@@ -204,7 +203,7 @@ int cShootingStars::UpdateObject(float p_time)
 	vb->VTable0x1c(0);
 
 	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
-		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
+		float base = ((1.0f / (float) (int) cUnk0x54::PhysicsFPS) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
 		freeStar->m_speed = GetRandomWrapper()->FUN_inline_Range(base * 0.75f, base);
 		cRandom* rnd = GetRandomWrapper();

@@ -259,7 +259,6 @@ public:
 	sUnk0x554474Inner* m_unk0x64; // 0x64
 };
 inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) g_unk0x554474; }
-extern float g_unk0x579128;
 
 // Per-character table entry of the table gpRaceData points at (entries 0x344 bytes apart,
 // starting at 0x360). Provisional.

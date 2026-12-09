@@ -8,7 +8,6 @@
 #include <math.h>
 
 extern char g_unk0x553888[];
-extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
@@ -297,7 +296,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				}
 
 				shard->m_unk0x58 += *vel;
-				float fall = g_unk0x5790cc * p_time;
+				float fall = cMobilePhysics::AccelDueToGravity * p_time;
 				shard->m_unk0x70.m_y = fall + shard->m_unk0x70.m_y;
 				int colour = m_unk0x9f4;
 				vertices[0].m_color = colour;

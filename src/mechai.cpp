@@ -19,7 +19,6 @@
 
 #include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
 
-extern float g_unk0x5790d4;                // frame time step
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).
 
@@ -432,7 +431,7 @@ void cAIObject::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
-		m_unk0x2c0 += (FMUL(g_unk0x5790d4, 0.2f));
+		m_unk0x2c0 += (FMUL(cMobilePhysics::DeltaTime, 0.2f));
 		m_dir = quad->m_pos;
 		Vector carPos = *m_car->GetPos();
 		carPos.m_y -= 4.0f;

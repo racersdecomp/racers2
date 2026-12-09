@@ -193,7 +193,7 @@ def layout(build, pairs_file):
     return res
 
 
-def report_layout(build, pairs_file):
+def report_layout(build, pairs_file, every=False):
     """Per unit: the original's order of our paired function-local statics vs ours (= the hash order)."""
     nunits = 0
     for obj, rows in sorted(layout(build, pairs_file).items()):

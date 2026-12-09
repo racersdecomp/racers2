@@ -320,7 +320,7 @@ void cLegoNormalRacer::StopPlayerMoving(int p_on)
 // FUNCTION: LEGORACERS2 0x447b70
 void cLegoNormalRacer::KillPlayerMotion()
 {
-	m_unk0x1f8->DamageChassis(g_unk0x5790d0 * 4.0f);
+	m_unk0x1f8->DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x447b90

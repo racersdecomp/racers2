@@ -145,7 +145,7 @@ void cEffectFlameTrails::Reset()
 {
 	m_count = 0;
 	m_frame = 0;
-	int step = FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
+	int step = FloatToInt((cUnk0x54::PhysicsDeltaMS * 0.0125f) * 65536.0f);
 	TextureFrameMax = 0x80000;
 	TextureFrameDelta = step;
 	UpdateIntensities = 0;
@@ -154,7 +154,7 @@ void cEffectFlameTrails::Reset()
 // FUNCTION: LEGORACERS2 0x476090
 int cEffectFlameTrails::Update()
 {
-	float dt = g_unk0x5790d0;
+	float dt = cUnk0x54::PhysicsDeltaTime;
 	m_frame += TextureFrameDelta;
 	if (m_frame >= TextureFrameMax) {
 		m_frame -= TextureFrameMax;

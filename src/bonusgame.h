@@ -31,7 +31,6 @@ typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
 // The racer the bonus games drive: cLegoNormalRacer (unk447190.h; PS2 cBonusGameManager::m_pRacer).
 class cLegoNormalRacer;
 
-extern float g_unk0x5790cc;
 
 // Config table of the game manager (g_unk0x554480 + 0x64): one entry per id, each a few floats.
 class cBonusConfig {
@@ -95,7 +94,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x70(int) {}          // 0x403930
 	// FUNCTION: LEGORACERS2 0x4954b0
-	virtual float BonusGameGravity() { return g_unk0x5790cc; }
+	virtual float BonusGameGravity() { return cMobilePhysics::AccelDueToGravity; }
 	virtual void DropPickup();               // 0x4974f0
 	virtual int StateActive(float p_time);    // 0x4973c0
 	virtual void InitCarriedHUDItems();               // 0x497c80

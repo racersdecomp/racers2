@@ -15,7 +15,6 @@
 #include "gameprogress.h"
 
 extern char g_unk0x553888[];
-extern float g_unk0x579114; // frame time step (texture.h)
 
 // Static initialisers of this unit (in this order): 0x43b370/0x43b380 (DOUBLE_PI, 0x56cbfc, from
 // maths.h), 0x43b390/0x43b3a0, 0x43b3c0/0x43b3d0, 0x43b3f0/0x43b400, 0x43b420/0x43b430 and
@@ -92,7 +91,7 @@ void cGoldenBrick::InitialiseObject()
 			m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			m_counter = 0;
 			CalculateRotationQuat(m_spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
-			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * cUnk0x54::PhysicsDeltaTime);
 			CalculateRotationQuat(m_tilt, Vector(1.0f, 0.0f, 0.0f), g_unk0x56cc00);
 		}
 		else {
@@ -163,7 +162,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 			m_angle -= g_pi * 2.0f;
 		}
 
-		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
+		m_spawnTimer = cUnk0x54::PhysicsDeltaMS + m_spawnTimer;
 		while (m_spawnTimer > m_spawnInterval) {
 			m_spawnTimer -= m_spawnInterval;
 			cParticle** slot = &m_nodes[m_head];
@@ -200,7 +199,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_unk0x48 = 4;
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
-				int life = FloatToInt(g_unk0x579128 * 50.0f);
+				int life = FloatToInt(cUnk0x54::Physics30FPSRatio * 50.0f);
 				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
 			}
 		}
