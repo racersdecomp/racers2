@@ -15,10 +15,7 @@
 #include "hud.h"
 
 
-inline int* cBonusConfig::GetHUDPosition(int p_id)
-{
-	return (int*) ((cHUDPositions*) this)->GetHUDPosition(p_id);
-}
+
 
 #include "random.h"
 
@@ -595,9 +592,9 @@ void cBonusGameManager::SetUpHUD(sBonusHudSetup* p_setup)
 // FUNCTION: LEGORACERS2 0x497b10
 void cBonusGameManager::InitMapHUDItems()
 {
-	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	*(sVec2*) &m_unk0x12c = *(sVec2*) config->GetHUDPosition(0x41);
-	*(sVec2*) &m_unk0x134 = *(sVec2*) config->GetHUDPosition(0x42);
+	cHUDPositions* config = &g_unk0x554480->m_positions;
+	*(sVec2*) &m_unk0x12c = *config->GetHUDPosition(0x41);
+	*(sVec2*) &m_unk0x134 = *config->GetHUDPosition(0x42);
 
 	Vector extent;
 	cTerrain2* bounds;
@@ -633,10 +630,10 @@ struct sBonusSpriteStep {
 // FUNCTION: LEGORACERS2 0x497c80
 void cBonusGameManager::InitCarriedHUDItems()
 {
-	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
+	cHUDPositions* config = &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
-	*(sVec2*) step.m_pos = *(sVec2*) config->GetHUDPosition(0x47);
-	*(sVec2*) step.m_size = *(sVec2*) config->GetHUDPosition(0x48);
+	*(sVec2*) step.m_pos = *config->GetHUDPosition(0x47);
+	*(sVec2*) step.m_size = *config->GetHUDPosition(0x48);
 
 	for (int i = 0; i < 5; i++) {
 		cOverlay* sprite = m_unk0x104[i];

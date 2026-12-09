@@ -152,7 +152,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		ModeRunning(p_time);
 		break;
 	case c_mechModeJumping:
-		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
+		ModeJumping(p_time);
 		break;
 	}
 
@@ -405,4 +405,10 @@ void cLegoMechRacer::ShutdownFootsteps()
 	sound->VTable0x3c(steps->m_voices[2]);
 	sound->VTable0x3c(steps->m_voices[1]);
 	sound->VTable0x3c(steps->m_voices[0]);
+}
+
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::ModeJumping(float)
+{
 }

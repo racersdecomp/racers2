@@ -833,7 +833,7 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	SndCalcBestWheelSpeed();
 	SndCalcBestWheelSlip();
-	((cGameManager*) this)->FUN_00479030(); // the shared empty function (orig calls 0x479030 here)
+	FXSmoke();
 	SetFeedback(speed);
 	params = m_unk0x1bc;
 	if ((FUN_inline_At<unsigned char>(params, 0xd8) & 4) && FUN_inline_At<int>(this, 0x1d8) != 0 && FUN_inline_At<short>(params, 0xf4) != 100) {
@@ -2103,4 +2103,10 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 			}
 		}
 	}
+}
+
+// Empty on PC (PS2 has a body); the linker shared it with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoCar::FXSmoke()
+{
 }

@@ -529,7 +529,7 @@ void cCharacterBuilderManager::ReturnMiniFig()
 void cCharacterBuilderManager::SetUpLights()
 {
 	if (m_unk0x2730 == -1) {
-		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight(&m_unk0x272c);
+		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight((cObject**) &m_unk0x272c);
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
@@ -537,7 +537,7 @@ void cCharacterBuilderManager::SetUpLights()
 	int i = 0;
 	for (; (int) &def->m_direction < (int) &s_characterLights[2].m_direction; def++, i++) {
 		if (m_unk0x273c[i] == -1) {
-			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(&m_unk0x2734[i]);
+			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight((cObject**) &m_unk0x2734[i]);
 			def->m_direction.Normalise();
 			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
 			light->m_params.m_diffuse = def->m_diffuse;
@@ -555,13 +555,13 @@ void cCharacterBuilderManager::ReturnLights()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_unk0x273c[i] != -1) {
-			FUN_inline_Unk554470()->ReturnDirectionalLight(&m_unk0x2734[i], m_unk0x273c[i]);
+			FUN_inline_Unk554470()->ReturnDirectionalLight((cObject**) &m_unk0x2734[i], m_unk0x273c[i]);
 			m_unk0x273c[i] = -1;
 			m_unk0x2734[i] = 0;
 		}
 	}
 	if (m_unk0x2730 != -1) {
-		FUN_inline_Unk554470()->ReturnAmbientLight(&m_unk0x272c, m_unk0x2730);
+		FUN_inline_Unk554470()->ReturnAmbientLight((cObject**) &m_unk0x272c, m_unk0x2730);
 		m_unk0x2730 = -1;
 		m_unk0x272c = 0;
 	}
@@ -570,7 +570,7 @@ void cCharacterBuilderManager::ReturnLights()
 // FUNCTION: LEGORACERS2 0x464c20
 void cCharacterBuilderManager::SetUpCamera()
 {
-	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(&m_unk0x2724);
+	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D((cObject**) &m_unk0x2724);
 	sDisplayOptions* display = gpDisplayChars;
 	// The four factors are literals: a named constant global would be loaded first (fx4 FX-N3).
 	float fw = (float) display->m_width;
@@ -592,7 +592,7 @@ void cCharacterBuilderManager::SetUpCamera()
 void cCharacterBuilderManager::ReturnCamera()
 {
 	if (m_unk0x2728 != -1) {
-		FUN_inline_Unk554470()->ReturnCamera3D(&m_unk0x2724, m_unk0x2728);
+		FUN_inline_Unk554470()->ReturnCamera3D((cObject**) &m_unk0x2724, m_unk0x2728);
 		m_unk0x2724 = 0;
 		m_unk0x2728 = -1;
 	}

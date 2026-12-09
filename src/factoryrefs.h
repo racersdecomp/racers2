@@ -6,9 +6,5 @@
 
 // The global object at 0x5543f8 is the Game Manager (cGameManager, gamemanager.h / gmglobals.h).
 
-inline void cGameManager::FUN_00479030()
-{
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
-}
 
 #endif // FACTORYREFS_H

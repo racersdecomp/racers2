@@ -36,7 +36,7 @@
 #include "profile.h"
 #include "descinit.h"
 #include "carbuilder.h"
-inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
+
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
 inline void LetsGoNextRaceDriverTypePeople() { ((cNetworkControl*) g_unk0x5544b0)->LetsGoNextRaceDriverTypePeople(); }
@@ -740,7 +740,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			g_unk0x554478->RestartBattle();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 4) {
-			((cGfG5544b4*) g_unk0x5544b4)->VTable0x58();
+			g_unk0x5544b4->Restart();
 		}
 		else {
 			((cGfG554474*) g_unk0x554474)->RestartRace(0);
@@ -758,7 +758,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 				((cGfG554474*) g_unk0x554474)->QuitRace(0);
 			}
 			else if (g_unk0x554450 == 6) {
-				((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
+				g_unk0x5544b4->QuitBonus(0);
 			}
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 2) {
@@ -784,13 +784,13 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			((cGfG554474*) g_unk0x554474)->QuitRace(0);
 		}
 		else if (g_unk0x554450 == 6) {
-			((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
+			g_unk0x5544b4->QuitBonus(0);
 		}
 
 		idle = 1;
 		break;
 	case 0xb:
-		((cGfG5544b4*) g_unk0x5544b4)->CheckForNewRecordTime();
+		g_unk0x5544b4->CheckForNewRecordTime();
 		idle = 1;
 		break;
 	case 0xc:
@@ -819,7 +819,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			GfFoyer()->QuitFoyer();
 		}
 		else if (g_unk0x554450 == 6) {
-			((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(1);
+			g_unk0x5544b4->QuitBonus(1);
 		}
 
 		idle = 1;

@@ -120,6 +120,7 @@ class cUnk0x67a090 {
 public:
 	cUnk0x67a090();
 	~cUnk0x67a090();
+	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4 at 0x4ef550); PS2 cGeneralMobileReplayChecker
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04

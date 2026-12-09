@@ -19,8 +19,7 @@ inline sNetName::sNetName()
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "textpair.h"
-inline void cNetSound::End() { ((cMessageBox*) this)->End(); }
-inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cMessageBox*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
+
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
 // further dynamic initialisers are 0x493480 (RS_PowerBias), 0x4934b0 (RS_PowerRate), 0x4934e0

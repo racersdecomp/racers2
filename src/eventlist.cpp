@@ -624,3 +624,9 @@ void cEventList::KeywordSparkyMenu()
 	desc.m_list = this;
 	__NewEvent(new cEvent0x480f90((sEventDesc*) &desc));
 }
+
+// Empty on PC (no PS2 call at these points: a debug hook compiled out); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cEventList::FUN_00479030()
+{
+}

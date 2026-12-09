@@ -16,8 +16,7 @@ cUnk0x67a090::~cUnk0x67a090()
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
-	// 0x4ef550 is the empty cPS2SoundInterface::FUN_004ef550, which the linker shared with this call.
-	((cPS2SoundInterface*) this)->FUN_004ef550(0);
+	SetMobileReplayCheckerMode(0);
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
 }
@@ -102,3 +101,9 @@ cRegisterGenMobile g_generalMobileFactory = cRegisterGenMobile("cGeneralMobile")
 
 // GLOBAL: LEGORACERS2 0x54a430
 cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
+
+// Empty on PC; the linker shared the body with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cUnk0x67a090::SetMobileReplayCheckerMode(int)
+{
+}

@@ -1375,18 +1375,18 @@ void cGameManager::DestroyTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x409fc0
-void cGameManager::AssignController(cGmPlayerObj* p_obj)
+void cGameManager::AssignController(cLegoRacer* p_racer)
 {
-	if (p_obj->m_unk0x58 < 8) {
-		gpControlInterface->ReassignController(this, p_obj, p_obj->m_unk0x58, 0);
+	if (p_racer->m_unk0x58 < 8) {
+		gpControlInterface->ReassignController(this, p_racer, p_racer->m_unk0x58, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x409fe0
-void cGameManager::UnassignController(cGmPlayerObj* p_obj)
+void cGameManager::UnassignController(cLegoRacer* p_racer)
 {
-	if (p_obj->m_unk0x58 < 8) {
-		gpControlInterface->ReassignController(p_obj, this, 0, p_obj->m_unk0x58);
+	if (p_racer->m_unk0x58 < 8) {
+		gpControlInterface->ReassignController(p_racer, this, 0, p_racer->m_unk0x58);
 	}
 }
 
@@ -1447,12 +1447,13 @@ void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDe
 }
 
 // FUNCTION: LEGORACERS2 0x40a150
-void cGameManager::SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value)
+void cGameManager::SetHumanInputRecorded(cLegoRacer* p_racer, int p_value)
 {
-	if (p_obj->m_unk0x58 < 8) {
-		m_unk0xf0[p_obj->m_unk0x58]->m_unk0x170 = p_value;
+	if (p_racer->m_unk0x58 < 8) {
+		m_unk0xf0[p_racer->m_unk0x58]->m_unk0x170 = p_value;
 	}
 }
+
 
 // FUNCTION: LEGORACERS2 0x40a170
 void cGameManager::LoadEverPresentThings(int p_a)
@@ -1703,4 +1704,10 @@ void cGameManager::FUN_0040a7d0(char* p_path, int p_create)
 	if (p_create) {
 		CreateDirectoryA(p_path, 0);
 	}
+}
+
+// Empty; called by FUN_0049a490 (factoryrefs.cpp); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cGameManager::FUN_00479030()
+{
 }

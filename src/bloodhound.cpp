@@ -205,7 +205,7 @@ void cWeaponBloodhound::ActivateWeapon(int p_a)
 // FUNCTION: LEGORACERS2 0x4821d0
 void cWeaponBloodhound::UseWeapon()
 {
-	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
+	cLegoWeapon::UseWeapon();
 	m_unk0x184 = 4;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);

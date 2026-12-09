@@ -25,9 +25,7 @@ extern const float g_unk0x533728;
 #include <math.h>
 #include <string.h>
 #include "bgra.h"
-inline void cPickupItem::SelectWeapon() { ((cLegoWeapon*) this)->SelectWeapon(); }
-inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
-inline void cPickupWeaponUser::PlayPickupSound() { ((cWeaponPickup*) this)->PlayPickupSound(); }
+
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
 // (float globals). The jmp thunks in front of them are compiler generated.
@@ -149,18 +147,19 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
-			((cPickupWeaponUser*) data[1])->PlayPickupSound();
-			((cPickupWeaponUser*) data[1])->SetStatus(3);
+			((cWeaponPickup*) data[1])->PlayPickupSound();
+			((cWeaponPickup*) data[1])->SetStatus(3);
+
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
 		RacerDemandsAWeapon((cObject*) data[0], data[1]);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
-		cPickupItem* item = DoesRacerHaveAWeapon((cObject*) p_data);
+		cLegoWeapon* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
 			if (item->m_state == 2) {
 				item->SelectWeapon();
 			} else if (item->m_state == 3) {
-				item->VTable0x5c();
+				item->UseWeapon();
 			}
 		}
 	}
@@ -197,14 +196,14 @@ int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x490130
-cPickupItem* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
+cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 {
 	int count = m_pairCount;
 	int i = 0;
 	if (i < count) {
 		cObject** owner = &m_pairs[0].m_owner;
 		do {
-			cPickupItem* item = ((cPickupItem**) owner)[-1];
+			cLegoWeapon* item = ((cLegoWeapon**) owner)[-1];
 			if (item->m_state != 4 && *owner == p_racer) {
 				return item;
 			}
@@ -218,7 +217,7 @@ cPickupItem* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490170
-void cWeaponsManager::WeaponIsActive(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer)
 {
 	m_pairs[m_pairCount].m_owner = p_racer;
 	m_pairs[m_pairCount].m_item = p_item;
@@ -226,7 +225,7 @@ void cWeaponsManager::WeaponIsActive(cPickupItem* p_item, cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
-void cWeaponsManager::WeaponIsInactive(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsInactive(cLegoWeapon* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -248,7 +247,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x490210
-void cWeaponsManager::WeaponIsStolen(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, int p_unused)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -259,7 +258,7 @@ void cWeaponsManager::WeaponIsStolen(cPickupItem* p_item, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x490250
-void cWeaponsManager::GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -285,21 +284,21 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponNemesis((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponThunderBall((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
@@ -311,7 +310,7 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 		strcat((char*) &g_unk0x573fb0.m_head.m_name, *suffix);
 		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &g_unk0x573fb0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		n--;
 		m_count++;
 		suffix++;
@@ -320,35 +319,35 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponSlizer((sGeneralMobileDesc*) &g_unk0x576490);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponOilslick((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponIcespikes((sGeneralMobileDesc*) &g_unk0x5740a8);
 		object->m_flags.m_bit22 = 1;
-		m_items[m_count] = (cPickupItem*) object;
+		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 }
@@ -367,7 +366,7 @@ void cWeaponsManager::FUN_00490570()
 int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 {
 	float weights[7];
-	cPickupItem* found;
+	cLegoWeapon* found;
 	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
 	cRandom* random = GetRandomWrapper();
 	float roll;
@@ -390,8 +389,8 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 		if (roll < weights[type] && weights[type] != 0.0f) {
 			int wanted = type + 1;
 			for (int i = 0; i < m_count; i++) {
-				cPickupItem* item = m_items[i];
-				if (item->m_type == wanted && item->m_state == 0) {
+				cLegoWeapon* item = m_items[i];
+				if (item->m_unk0x180 == wanted && item->m_state == 0) {
 					found = item;
 					break;
 				}
@@ -400,7 +399,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 
 		roll -= weights[type];
 		if (found) {
-			found->VTable0x58(p_racer);
+			found->ActivateWeapon((int) p_racer);
 			return 1;
 		}
 
@@ -417,9 +416,9 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
-		cPickupItem* item = m_items[i];
-		if (item->m_type == p_type && item->m_state == 0) {
-			item->VTable0x58(p_racer);
+		cLegoWeapon* item = m_items[i];
+		if (item->m_unk0x180 == p_type && item->m_state == 0) {
+			item->ActivateWeapon((int) p_racer);
 			return;
 		}
 	}
@@ -480,7 +479,7 @@ void cWeaponsManager::DeActivateAllWeapons()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_items[i]->m_state != 0) {
-			m_items[i]->VTable0x60();
+			m_items[i]->DeactivateWeapon();
 		}
 	}
 }

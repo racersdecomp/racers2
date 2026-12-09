@@ -38,7 +38,8 @@ struct sCarBrickData {
 class cCarDisplay {
 public:
 	cCarDisplay(); // inline, gameflow.h (reads the cSecondaryManager's unique-brick table)
-	cCarDisplay(class cCarBuilderPart* p_bricks) : m_unk0x04((char*) p_bricks), m_count(0), m_unk0x0c(0) {} // the car builder's own bricks
+	cCarDisplay(class cLegoUniqueBlocks* p_bricks) : m_unk0x04((char*) p_bricks), m_count(0), m_unk0x0c(0) {} // the car builder's own bricks
+
 
 	void Initialise();
 	void ShutDown();

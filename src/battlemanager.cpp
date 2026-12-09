@@ -68,7 +68,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 1);
+			g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 1);
 			gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			m_slots[i].m_score = 100.0f;
 			m_slots[i].m_out = 0;
@@ -122,7 +122,7 @@ int cBattleManager::UpdateObject(float p_dt)
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
-					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+					g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
 						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(i)));
@@ -141,7 +141,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
-					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+					g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 				}
 			}
 
