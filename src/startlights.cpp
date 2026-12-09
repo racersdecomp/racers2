@@ -66,8 +66,8 @@ void cStartLights::Initialise()
 int cStartLights::Update()
 {
 	if (m_count >= 6) {
-		unsigned int red = 0xffff0000;
-		unsigned int green = 0xff00ff00;
+		cBGRA red(0xffff0000);
+		cBGRA green(0xff00ff00);
 
 		unsigned int intensity = (unsigned int) FloatToInt(m_unk0x28 * 255.0f);
 		if (intensity & 0x80000000) {
@@ -76,7 +76,7 @@ int cStartLights::Update()
 		else if (intensity > 0xff) {
 			intensity = 0xff;
 		}
-		((sColorBGRA*) &red)->FUN_inline_Scale(intensity);
+		red.FUN_inline_Scale(intensity);
 
 		float level = m_unk0x28;
 		intensity = (unsigned int) FloatToInt(level * 255.0f);
@@ -86,30 +86,30 @@ int cStartLights::Update()
 		else if (intensity > 0xff) {
 			intensity = 0xff;
 		}
-		((sColorBGRA*) &green)->FUN_inline_Scale(intensity);
+		green.FUN_inline_Scale(intensity);
 
 		switch (m_owner->m_unk0x98) {
 		case 1:
-			m_nodes[0]->m_unk0x1c = red;
-			m_nodes[1]->m_unk0x1c = red;
+			m_nodes[0]->m_colour = red;
+			m_nodes[1]->m_colour = red;
 			return 1;
 		case 2:
-			m_nodes[2]->m_unk0x1c = red;
-			m_nodes[3]->m_unk0x1c = red;
+			m_nodes[2]->m_colour = red;
+			m_nodes[3]->m_colour = red;
 			return 1;
 		case 3:
-			m_nodes[4]->m_unk0x1c = red;
-			m_nodes[5]->m_unk0x1c = red;
+			m_nodes[4]->m_colour = red;
+			m_nodes[5]->m_colour = red;
 			return 1;
 		case 4:
 		case 5:
 		case 6:
-			m_nodes[0]->m_unk0x1c = green;
-			m_nodes[1]->m_unk0x1c = green;
-			m_nodes[2]->m_unk0x1c = green;
-			m_nodes[3]->m_unk0x1c = green;
-			m_nodes[4]->m_unk0x1c = green;
-			m_nodes[5]->m_unk0x1c = green;
+			m_nodes[0]->m_colour = green;
+			m_nodes[1]->m_colour = green;
+			m_nodes[2]->m_colour = green;
+			m_nodes[3]->m_colour = green;
+			m_nodes[4]->m_colour = green;
+			m_nodes[5]->m_colour = green;
 		}
 	}
 
@@ -176,11 +176,6 @@ void cStartLights::Shutdown()
 	m_count = 0;
 }
 
-struct sSlColor {
-	unsigned char m_b, m_g, m_r, m_a;
-	sSlColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
-};
-
 // Both sizes of a light node (one node pointer for the two stores).
 static inline void FUN_inline_SlSize(cParticle* p_node, float p_size)
 {
@@ -230,7 +225,7 @@ void cStartLights::SetupLights()
 		pos.m_z = carPos.m_z + pos.m_z;
 
 		if (*node) {
-			(*node)->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
+			(*node)->m_colour = cBGRA(0, 0, 0, 0);
 			(*node)->m_unk0x10 = pos;
 			FUN_inline_SlSize(*node, 1.2f);
 			(*node)->m_unk0x20 = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));

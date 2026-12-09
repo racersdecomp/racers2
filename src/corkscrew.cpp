@@ -522,18 +522,6 @@ void cWeaponCorkScrew::Render()
 	}
 }
 
-// 4-byte colour built on the stack (R, G, B, A).
-struct sCorkColourT {
-	sCorkColourT(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-	unsigned char m_r, m_g, m_b, m_a;
-};
-
 // FUNCTION: LEGORACERS2 0x485160
 void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 {
@@ -541,11 +529,11 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
-		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
+		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20));
 	}
 	else {
 		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
-		trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
+		trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &cBGRA(0x80, 0x80, 0x80, 0xff));
 	}
 	m_unk0x5ac[3]->VTable0x34();
 }
@@ -718,7 +706,7 @@ int cWeaponCorkScrew::VTable0x20()
 
 		Vector smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
-		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
+		g_unk0x55449c->m_unk0x78->MakeDustParticle(smoke, cBGRA(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = m_pos;
 		ahead.AddScaled(m_vel, cMobilePhysics::DeltaTime);

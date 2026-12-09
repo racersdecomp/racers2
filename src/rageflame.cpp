@@ -298,7 +298,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 
 			float alphaF = fade * FMIN(FMIN(a, b), 1.0f);
 			float height = FMIN(FMIN(a, FMAX(b, 0.5f)), 1.0f) * size;
-			sColorBGRA colour;
+			cBGRA colour;
 			*(unsigned int*) &colour = 0xffffffff;
 			unsigned int alpha = FUN_inline_ClampByte(FloatToInt(alphaF * 255.0f));
 			colour.FUN_inline_Scale(alpha);

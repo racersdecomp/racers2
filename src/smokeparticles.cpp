@@ -9,13 +9,6 @@
 // Static initialisers: 0x4700f0/0x470100 (2 pi, from maths.h).
 
 
-// State of a particle, overlaying cParticle::m_unk0x4c.
-struct sSmokeNodeState {
-	float m_time;     // 0x4c time left in the current phase
-	float m_duration; // 0x50
-	int m_phase;      // 0x54 1: waiting, 2: fading
-};
-
 // FUNCTION: LEGORACERS2 0x470110
 void cEffectCarSmoke::Initialise()
 {
@@ -47,7 +40,6 @@ int cEffectCarSmoke::Update()
 	cParticle** slot = m_particles;
 	for (int i = 0; i < m_count; i++) {
 		cParticle* node = *slot;
-		sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 
 		Vector d = node->m_unk0x00;
 		float grownA = node->m_unk0x38 + 0.005f;
@@ -58,16 +50,16 @@ int cEffectCarSmoke::Update()
 		d += newPos;
 		node->m_unk0x00 = d;
 
-		if (state->m_phase == 1) {
-			state->m_time = state->m_time - cAtomPhysics::PhysicsDeltaTime;
-			if (state->m_time <= 0.0f) {
-				state->m_phase = 2;
-				state->m_time = state->m_duration;
+		if (node->m_userInts[2] == 1) {
+			node->m_userFloats[0] = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
+			if (node->m_userFloats[0] <= 0.0f) {
+				node->m_userInts[2] = 2;
+				node->m_userFloats[0] = node->m_userFloats[1];
 			}
 		}
-		else if (state->m_phase == 2) {
-			float t = state->m_time - cAtomPhysics::PhysicsDeltaTime;
-			state->m_time = t;
+		else if (node->m_userInts[2] == 2) {
+			float t = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
+			node->m_userFloats[0] = t;
 			if (t <= 0.0f) {
 				m_count--;
 				*slot = m_particles[m_count];
@@ -75,9 +67,8 @@ int cEffectCarSmoke::Update()
 				continue;
 			}
 
-			sSmokeColor c;
-			c.m_value = node->m_unk0x0c;
-			float scaled = (t / state->m_duration) * 255.0f;
+			cBGRA c = node->m_colourStore;
+			float scaled = (t / node->m_userFloats[1]) * 255.0f;
 			int a;
 			__asm fld scaled
 			__asm fistp a
@@ -89,11 +80,11 @@ int cEffectCarSmoke::Update()
 				alpha = 0xff;
 			}
 
-			c.m_bytes[2] = (c.m_bytes[2] * alpha) >> 8;
-			c.m_bytes[1] = (c.m_bytes[1] * alpha) >> 8;
-			c.m_bytes[0] = (c.m_bytes[0] * alpha) >> 8;
-			c.m_bytes[3] = (c.m_bytes[3] * alpha) >> 8;
-			node->m_unk0x1c = c.m_value;
+			c.m_red = (c.m_red * alpha) >> 8;
+			c.m_green = (c.m_green * alpha) >> 8;
+			c.m_blue = (c.m_blue * alpha) >> 8;
+			c.m_alpha = (c.m_alpha * alpha) >> 8;
+			node->m_colour = c;
 		}
 
 		slot++;
@@ -147,8 +138,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float size = random->m_float1.rand() * 0.5f;
-	node->m_unk0x1c = p_color;
-	node->m_unk0x0c = p_color;
+	node->m_colour = cBGRA(p_color);
+	node->m_colourStore = cBGRA(p_color);
 	node->m_unk0x10 = *p_pos;
 	node->m_unk0x48 = 2;
 	size = size + 0.5f;
@@ -164,21 +155,20 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	v.m_y = v.m_y + 0.01f;
 	node->m_unk0x00 = v;
 
-	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
 		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
-		state->m_duration = 3.0f;
-		state->m_phase = 2;
-		state->m_time = r * 4.0f + 2.0f;
+		node->m_userFloats[1] = 3.0f;
+		node->m_userInts[2] = 2;
+		node->m_userFloats[0] = r * 4.0f + 2.0f;
 		return 1;
 	}
 
-	state->m_duration = p_life;
+	node->m_userFloats[1] = p_life;
 	float half = p_life * 0.5f;
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
-	state->m_phase = 2;
+	node->m_userInts[2] = 2;
 	float t = r * half;
-	state->m_time = t + half;
+	node->m_userFloats[0] = t + half;
 	return 1;
 }
 

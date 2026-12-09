@@ -121,7 +121,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			}
 			break;
 		}
-		file.FUN_004a2290(FUN_inline_Level(0), min(remaining, FUN_inline_DataSize()), 1);
+		file.FUN_004a2290(GetMipMapData(0), min(remaining, FUN_inline_DataSize()), 1);
 	}
 	else {
 		m_flagBits &= 0xfe00;
@@ -133,7 +133,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			m_flags.m_bit11 = 1;
 		}
 		int bytes = m_bpp >> 3;
-		file.FUN_004a2290(FUN_inline_Level(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
+		file.FUN_004a2290(GetMipMapData(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
 	}
 	return 1;
 }
@@ -143,7 +143,7 @@ void cTGABitmap::FUN_004f59c0()
 {
 	// The pixel pointer goes through the mip-level accessor (orig: its dead `cmp al, 1`).
 
-	unsigned char* data = FUN_inline_Level(0);
+	unsigned char* data = GetMipMapData(0);
 	if (data != 0) {
 		cMemorySystem::GetMemorySys()->Free(data);
 		m_data = 0;
@@ -219,7 +219,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 				file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
 			}
 		}
-		file.Write(FUN_inline_Level(0), FUN_inline_DataSize());
+		file.Write(GetMipMapData(0), FUN_inline_DataSize());
 		return 1;
 	}
 	return 0;
@@ -228,7 +228,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4f5c40
 unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 {
-	unsigned char* data = FUN_inline_Level(0);
+	unsigned char* data = GetMipMapData(0);
 	int bytes = m_bpp >> 3;
 	int row = m_width * bytes;
 	switch (bytes) {

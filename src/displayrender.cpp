@@ -1689,7 +1689,7 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 		v[3].m_y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
-	DWORD colour = p_particle.m_unk0x1c;
+	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
 	v[0].m_u = v[2].m_u = p_particle.m_unk0x20.m_uv[0].m_x;
 	v[0].m_v = v[1].m_v = p_particle.m_unk0x20.m_uv[0].m_y;
 	v[1].m_u = v[3].m_u = p_particle.m_unk0x20.m_uv[1].m_x;

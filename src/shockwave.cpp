@@ -461,7 +461,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 	m_unk0x418 = 0.005f;
 
 	for (int i = 0; i < 0xfa; i++) {
-		sShockNode* node = (sShockNode*) g_unk0x67a318.GetParticle();
+		cParticle* node = g_unk0x67a318.GetParticle();
 		if (!node) {
 			return;
 		}
@@ -472,7 +472,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_x = sinf(a) * sinf(b) * speed;
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
-		*(Vector*) &node->m_unk0x4c = v;
+		*(Vector*) node->m_userFloats = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
@@ -491,21 +491,15 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x48b0c0
-void cParticle::FUN_0048b0c0(sColorBGRA p_color)
-{
-	m_unk0x1c = *(unsigned int*) &p_color;
-}
-
 // FUNCTION: LEGORACERS2 0x48b0d0
 int cShockwaveParticles::Update(float p_time, float p_total)
 {
 	if (m_count > 0) {
-		unsigned int colors[4];
-		colors[0] = 0xffff3000;
-		colors[1] = 0xffff4000;
-		colors[2] = 0xffff5000;
-		colors[3] = 0xffff6000;
+		cBGRA colors[4];
+		colors[0] = cBGRA(0xffff3000);
+		colors[1] = cBGRA(0xffff4000);
+		colors[2] = cBGRA(0xffff5000);
+		colors[3] = cBGRA(0xffff6000);
 
 		float rise = p_total * g_unk0x52f49c;
 		float fall = p_total * 0.9f;
@@ -520,7 +514,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 
 		fade = fade * 255.0f;
 		for (int corner = 0; corner < 4; corner++) {
-			((sColorBGRA*) &colors[corner])->FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
+			colors[corner].FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
 		}
 
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
@@ -532,15 +526,15 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		Vector axisZ;
 		axisZ.FUN_inline_Set(rot.m_m[0][2], rot.m_m[1][2], rot.m_m[2][2]);
 
-		sShockNode** nodes = m_nodes;
+		cParticle** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {
-			sShockNode* node = nodes[i];
-			Vector* rel = (Vector*) &node->m_unk0x4c;
+			cParticle* node = nodes[i];
+			Vector* rel = (Vector*) node->m_userFloats;
 			*rel -= node->m_unk0x00;
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_unk0x10.m_y = rel->m_y;
 			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
-			nodes[i]->m_unk0x1c = colors[i & 3];
+			nodes[i]->m_colour = colors[i & 3];
 		}
 
 		m_unk0x40c = Vector(0.0f, 0.0f, 0.0f);
@@ -569,7 +563,7 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 void cShockwaveParticles::RenderDirectly(void* p_a)
 {
 	Vector delta = m_unk0x400;
-	sShockNode** node = m_nodes;
+	cParticle** node = m_nodes;
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		gpRenderer->VTable0x124(5);

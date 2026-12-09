@@ -140,7 +140,7 @@ int cSunFlare::UpdateObject(float p_time)
 	return 0;
 }
 
-// The flare's 4-byte colour (sColorBGRA's layout): a grey of one byte (the constructor stores alpha first),
+// The flare's 4-byte colour (cBGRA's layout): a grey of one byte (the constructor stores alpha first),
 // modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
 struct sSunFlareColor {
 	sSunFlareColor() {}
