@@ -11,6 +11,7 @@
 #include "unk447190.h"
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
+#include "surfacemanager.h"
 
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,
@@ -2024,29 +2025,6 @@ void cLegoCar::SetFeedback(float p_feedback)
 	}
 }
 
-// Impact record handed to the other body's slot 3 (0x0c); 0x14 bytes.
-struct sLegoCarImpact {
-	float m_unk0x00;
-	float m_unk0x04;
-	float m_unk0x08;
-	unsigned char m_colour[4]; // 0x0c
-	short m_amount;            // 0x10
-	struct {
-		unsigned short m_bit0 : 1;
-		unsigned short m_bit1 : 1;
-		unsigned short m_unk2 : 14;
-	} m_flags;                 // 0x12
-
-	// Same flag setter as sMiniFigImpulse (sibling 0x451640): the flag word is
-	// updated field by field, which keeps the load / and / or / and / store chain.
-	void FUN_inline_SetFlags(int p_bit0, int p_bit1, int p_rest)
-	{
-		m_flags.m_bit0 = p_bit0;
-		m_flags.m_bit1 = p_bit1;
-		m_flags.m_unk2 = p_rest;
-	}
-};
-
 // FUNCTION: LEGORACERS2 0x445990
 void cLegoCar::CollisionEffectCallBack(int p_a)
 {
@@ -2063,19 +2041,10 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
 	FUN_inline_At<float>(this, 0x2c4) = impact + FUN_inline_At<float>(this, 0x2c4);
-	sLegoCarImpact rec;
-	rec.m_unk0x00 = 1.0f;
-	rec.m_unk0x04 = 0.0f;
-	rec.m_unk0x08 = 0.0f;
-	rec.m_colour[0] = 0;
-	rec.m_colour[1] = 0;
-	rec.m_colour[2] = 0;
-	rec.m_colour[3] = 0;
-	rec.m_amount = 0;
-	rec.FUN_inline_SetFlags(0, 1, 0);
-	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
-	if (rec.m_amount > 0) {
-		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;
+	sSurface rec;
+	other->GetSurfacePropsAtPos(rec, m_pos, 1.0f);
+	if (rec.m_type > 0) {
+		FUN_inline_At<int>(this, 0x2cc) = rec.m_type;
 	}
 }
 

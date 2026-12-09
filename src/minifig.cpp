@@ -16,6 +16,7 @@
 #include "carbuilderscreen.h"
 #include "objflags.h"
 #include "unk554470.h"
+#include "surfacemanager.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -1273,16 +1274,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (g_unk0x572f94 == 0) {
 		cMobilePhysics* mine = contact->m_unk0x28;
-		sMiniFigImpulse params;
-		params.m_unk0x00 = 1.0f;
-		params.m_unk0x04 = 0.0f;
-		params.m_unk0x08 = 0.0f;
-		params.m_colour[0] = 0;
-		params.m_colour[1] = 0;
-		params.m_colour[2] = 0;
-		params.m_colour[3] = 0;
-		params.m_unk0x10 = 0;
-		params.FUN_inline_SetFlags(0, 1, 0);
+		sSurface params;
 		cMobilePhysics* other = contact->m_unk0x2c;
 		if (other == (cMobilePhysics*) cObject::m_unk0x54) {
 			mine = other;
@@ -1294,7 +1286,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 		point.m_x = point.m_x + pos->m_x;
 		point.m_y = point.m_y + pos->m_y;
 		point.m_z = point.m_z + pos->m_z;
-		((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
+		other->GetSurfacePropsAtPos(params, point, 1.0f);
 		Vector* normal = &contact->m_unk0x30;
 		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
