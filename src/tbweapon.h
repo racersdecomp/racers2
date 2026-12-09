@@ -27,7 +27,7 @@ struct sTBUV {
 	float m_v;
 };
 
-// The vertex buffer (cRenderGroup::m_unk0x0c) with the slots this unit uses (cVertexBufferView stops at 0x58).
+// The vertex buffer (cRenderGroup::m_unk0x0c) with the slots this unit uses (cVertexBuffer stops at 0x58).
 class cTBVertexBuffer {
 public:
 	virtual void VTable0x00() = 0;

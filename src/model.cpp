@@ -430,7 +430,7 @@ cRenderGroup::~cRenderGroup()
 	}
 
 	if (m_unk0x0c) {
-		m_unk0x0c->VTable0x00();
+		m_unk0x0c->Delete();
 	}
 }
 
@@ -660,9 +660,9 @@ inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
 // The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
 // ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FUN_inline_FillVertices(cVertexBufferView* const& p_buffer, sModelVertexHeader* p_header)
+static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
 {
-	p_buffer->VTable0x10(p_header, 0);
+	p_buffer->AddVertices(*(sVertexSource*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
 }
 
 static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
@@ -922,7 +922,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					unsigned int format = gpRenderer->VTable0x110(mask);
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
-					mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
+					mesh->m_unk0x0c = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
 					FUN_inline_FillVertices(mesh->m_unk0x0c, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->Free(header.m_data);
@@ -1086,17 +1086,17 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 // A new vertex buffer with the format and size of the group's buffer. The member is read at each use
 // through p_group inside the helper: the inlined parameter is a separate value-numbering base, so the caller's
 // earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
-static inline cVertexBufferView* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
+static inline cVertexBuffer* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
 {
-	return (cVertexBufferView*) gpRenderer->VTable0x44(p_group->m_unk0x0c->VTable0x28(), p_group->m_unk0x0c->VTable0x30(), p_group->m_unk0x0c->VTable0x34(), p_unique);
+	return gpRenderer->VTable0x44(p_group->m_unk0x0c->GetFlags(), p_group->m_unk0x0c->GetNumVertices(), p_group->m_unk0x0c->GetNumTextureCoords(), p_unique);
 }
 
 // The same, keeping the buffer's own m_unk0x04.
-static inline cVertexBufferView* CloneVertexBuffer(cRenderGroup* p_group)
+static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 {
-	return (cVertexBufferView*) gpRenderer->VTable0x44(
-		p_group->m_unk0x0c->VTable0x28(), p_group->m_unk0x0c->VTable0x30(), p_group->m_unk0x0c->VTable0x34(),
-		p_group->m_unk0x0c->m_unk0x04
+	return gpRenderer->VTable0x44(
+		p_group->m_unk0x0c->GetFlags(), p_group->m_unk0x0c->GetNumVertices(), p_group->m_unk0x0c->GetNumTextureCoords(),
+		p_group->m_unk0x0c->m_modifiable
 	);
 }
 
@@ -1109,25 +1109,25 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 		if (FUN_inline_AbsBits(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsBits(-p_offset.m_y) <= 0.0001f &&
 			FUN_inline_AbsBits(-p_offset.m_z) <= 0.0001f) {
 			m_unk0x0c = CloneVertexBuffer(this);
-			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
+			m_unk0x0c->AddVertices(*p_other.m_unk0x0c, 0);
 		}
 		else {
 			m_unk0x0c = NewVertexBufferLike(this, 1);
-			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
+			m_unk0x0c->AddVertices(*p_other.m_unk0x0c, 0);
 
-			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {
-				m_unk0x0c->VTable0x4c(0);
-				for (int i = 0; i < m_unk0x0c->VTable0x30(); i++) {
-					Vector* v = m_unk0x0c->VTable0x58();
+			if (m_unk0x0c->Open(0, m_unk0x0c->GetNumVertices(), 0, 0) == 1) {
+				m_unk0x0c->SetVertex(0);
+				for (int i = 0; i < m_unk0x0c->GetNumVertices(); i++) {
+					Vector* v = m_unk0x0c->GetVector();
 					v->m_x += p_offset.m_x;
 					v->m_y += p_offset.m_y;
 					v->m_z += p_offset.m_z;
-					m_unk0x0c->VTable0x50();
+					m_unk0x0c->SetNextVertex();
 				}
-				m_unk0x0c->VTable0x08(1);
+				m_unk0x0c->Close(1);
 			}
 
-			m_unk0x0c->VTable0x18(m_unk0x0c->m_unk0x04);
+			m_unk0x0c->SetModifiable(m_unk0x0c->m_modifiable);
 		}
 	}
 

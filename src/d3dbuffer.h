@@ -2,6 +2,9 @@
 #define D3DBUFFER_H
 
 #include <d3d8.h>
+#include "vertexbuffer.h"
+
+struct sSurfaceInfo; // display.h
 
 
 // Direct3D 8 vertex and index buffer management (0x4e9400 - 0x4ea420). The class names are guesses.
@@ -104,7 +107,7 @@ public:
 	virtual void VTable0x0c(unsigned int p_flag);       // 0x4ab9c0: sets bit 4
 	virtual void FUN_004e9fa0(int p_a);
 	virtual void VTable0x14() = 0; // pure in the original (_purecall in the vtable)
-	virtual void* VTable0x18() { return m_buffer; } // 0x4ab850 (shared with cVertexBuffer::VTable0x2c)
+	virtual void* VTable0x18() { return m_buffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();
@@ -130,13 +133,8 @@ struct sVertexBufferObjectFlags {
 	unsigned int m_locked : 2;
 };
 
-// Source buffer passed to FUN_004e9d00; only the data pointer at 0x20 is known.
-struct sD3DSource {
-	char m_unk0x00[0x20];
-	char* m_data; // 0x20
-};
-
-// Description of vertex data in memory, read by FUN_004e9960.
+// Description of vertex data in memory (PS2 cSourceVertexBuffer; the PC string "cSourceVertexBuffer"
+// tags its allocations), read by cD3DVertexBuffer::AddVertices / Copy.
 struct sVertexSource {
 	// FUNCTION: LEGORACERS2 0x4b5f10
 	void Setup(unsigned int p_flags, short p_count, int p_texCount, int p_align) // lay out the vertex (aitrack.cpp)
@@ -197,8 +195,8 @@ struct sVertexSource {
 	char* m_cursor;             // 0x24
 };
 
-// The vertex data of a vertex buffer object: sVertexSource as cVertexBuffer's base at +0x08. Evidence:
-// the inlined cVertexBuffer destructor in 0x4ab470 converts `this ? this + 8 : 0` and then frees m_data
+// The vertex data of a vertex buffer object: sVertexSource as cD3DVertexBuffer's base at +0x08. Evidence:
+// the inlined cD3DVertexBuffer destructor in 0x4ab470 converts `this ? this + 8 : 0` and then frees m_data
 // when owned (this base's destructor, written there by hand: see display.cpp); the constructor 0x4abde0
 // stores the layout of format 0xb (position, normal, one texture set, stride 0x20) before the vtable.
 struct sVertexBufferData : public sVertexSource {
@@ -217,64 +215,60 @@ struct sVertexBufferData : public sVertexSource {
 	~sVertexBufferData(); // inline in display.cpp
 };
 
-// The dword at +0x04 of a vertex buffer object (never set by the constructor). In the original this is
-// probably the data of an abstract interface base (model.h cVertexBufferView: vtable + this dword) whose
-// vtable store the compiler dropped (UNVERIFIED); a plain base gives the same layout.
-struct sVertexBufferHead {
-	int m_unk0x04; // 0x04
-};
-
-// Vertex buffer object, 0x50 bytes. The class has 37 virtual functions; slots 8 and up belong to
-// a base class that is not decompiled (0x4ab5xx). The vertex data 0x08-0x2f is the base sVertexBufferData.
+// The PC vertex buffer, 0x50 bytes: the platform implementation of the abstract cVertexBuffer
+// (vertexbuffer.h; PS2 analogue cPS2VertexBuffer). The PC class name is unknown: no string or RTTI names
+// it (cD3DVertexBuffer is ours, UNVERIFIED). 0x04 is the base's Modifiable; the vertex data 0x08-0x2f is
+// the base sVertexBufferData. Slot 0x20 (Optimise) is pure in the original (_purecall in the vtable).
 // VTABLE: LEGORACERS2 0x535488
-class cVertexBuffer : public sVertexBufferHead, public sVertexBufferData {
+class cD3DVertexBuffer : public cVertexBuffer, public sVertexBufferData {
 public:
-	cVertexBuffer(); // 0x4abde0
-	~cVertexBuffer(); // inline in display.cpp
+	cD3DVertexBuffer(); // 0x4abde0
+	~cD3DVertexBuffer(); // inline in display.cpp
 
-	virtual void FUN_004e9540();
-	virtual int FUN_004e9770(int p_first, int p_count, int p_mode, int p_discard);
-	virtual void FUN_004e9810(int p_flag);
-	virtual void FUN_004e9b20(cVertexBuffer* p_other, int p_first);
-	virtual void FUN_004e9960(sVertexSource* p_source, int p_first);
-	virtual void FUN_004e9d00(sD3DSource* p_other);
-	virtual void FUN_004e9df0(int p_a);
-	virtual void FUN_004e9d80(int p_a);
-	virtual void VTable0x20() = 0; // pure
-	virtual IDirect3DVertexBuffer8* VTable0x24();           // 0x4ab590: the Direct3D buffer
-	virtual int VTable0x28();                               // 0x4ab5a0: m_unk0x20
-	virtual int VTable0x2c();                               // 0x4ab850: m_stride
-	virtual int VTable0x30();                               // 0x4ab5b0: m_unk0x22 (vertex count)
-	virtual int VTable0x34();                               // 0x4ab5c0: m_texCount
-	virtual void* VTable0x38(int p_index);                  // 0x4ab5d0: address of vertex p_index
-	virtual int VTable0x3c();                               // 0x4ab5e0: offset of the position
-	virtual int VTable0x40();                               // 0x4ab5f0: offset of the normal
+	virtual void Delete();                                                 // 0x00 0x4e9540
+	virtual int Open(int p_first, int p_count, int p_mode, int p_discard); // 0x04 0x4e9770
+	virtual void Close(int p_written);                                     // 0x08 0x4e9810
+	virtual void AddVertices(sVertexSource& p_source, int p_first);        // 0x10 0x4e9960
+	virtual void AddVertices(cVertexBuffer& p_other, int p_first);         // 0x0c 0x4e9b20
+	virtual void Copy(sVertexSource& p_source);                            // 0x14 0x4e9d00
+	virtual void SetModifiable(int p_modifiable);                          // 0x18 0x4e9df0
+	virtual void SetDirectAccess(int p_direct);                            // 0x1c 0x4e9d80
+	virtual void Optimise() = 0;                                           // 0x20 pure
+	virtual void* GetHardwareBuffer();                                     // 0x24 0x4ab590: the Direct3D buffer
+	virtual int GetFlags();                                                // 0x28 0x4ab5a0
+	virtual int GetVertexSize();                                           // 0x2c 0x4ab850
+	virtual int GetNumVertices();                                          // 0x30 0x4ab5b0
+	virtual int GetNumTextureCoords();                                     // 0x34 0x4ab5c0
+	virtual char* GetVertexOffset(int p_index);                            // 0x38 0x4ab5d0
+	virtual int GetVectorOffset();                                         // 0x3c 0x4ab5e0
+	virtual int GetNormalOffset();                                         // 0x40 0x4ab5f0
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int VTable0x44() { return m_diffuseOffset; }    // 0x49a6a0 (the same body as cLegoRacer2Application::VTable0x34)
-	virtual int VTable0x48();                               // 0x4ab600: offset of the texture coordinates
-	virtual void VTable0x4c(int p_index);                   // 0x4ab610: select the current vertex
-	virtual void VTable0x50();                              // 0x4ab630: advance the current vertex
-	virtual void* VTable0x54(int p_index);                  // 0x4ab650: position of vertex p_index
-	virtual void* VTable0x58();                             // 0x4ab640: position of the current vertex
-	virtual void* VTable0x5c(int p_index);                  // 0x4ab680: normal of vertex p_index
-	virtual void* VTable0x60();                             // 0x4ab670: normal of the current vertex
-	virtual void* VTable0x64(int p_index);                  // 0x4ab6b0: diffuse of vertex p_index
-	virtual void* VTable0x68();                             // 0x4ab6a0: diffuse of the current vertex
-	virtual void* VTable0x6c(int p_index, int p_set);       // 0x4ab6f0: texture coordinates of vertex p_index
-	virtual void* VTable0x70(int p_set);                    // 0x4ab6d0: texture coordinates of the current vertex
-	virtual void VTable0x74(int p_index, const void* p_src); // 0x4ab730: set the position of vertex p_index
-	virtual void VTable0x78(const void* p_src);              // 0x4ab710: set the position of the current vertex
-	virtual void VTable0x7c(int p_index, const void* p_src); // 0x4ab780: set the normal
-	virtual void VTable0x80(const void* p_src);              // 0x4ab760
-	virtual void VTable0x84(int p_index, const void* p_src); // 0x4ab7d0: set the diffuse colour
-	virtual void VTable0x88(const void* p_src);              // 0x4ab7b0
-	virtual void VTable0x8c(int p_index, int p_set, const void* p_src); // 0x4ab820: set texture coordinates
-	virtual void VTable0x90(int p_set, const void* p_src);   // 0x4ab7f0
+	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (the same body as cLegoRacer2Application::VTable0x34)
+	virtual int GetTextureCoordsOffset();                                  // 0x48 0x4ab600
+	virtual void SetVertex(int p_index);                                   // 0x4c 0x4ab610
+	virtual void SetNextVertex();                                          // 0x50 0x4ab630
+	virtual Vector* GetVector();                                           // 0x58 0x4ab640
+	virtual Vector* GetVector(int p_index);                                // 0x54 0x4ab650
+	virtual Vector* GetNormal();                                           // 0x60 0x4ab670
+	virtual Vector* GetNormal(int p_index);                                // 0x5c 0x4ab680
+	virtual cBGRA* GetColour();                                            // 0x68 0x4ab6a0
+	virtual cBGRA* GetColour(int p_index);                                 // 0x64 0x4ab6b0
+	virtual float* GetTextureCoord(int p_set);                             // 0x70 0x4ab6d0
+	virtual float* GetTextureCoord(int p_index, int p_set);                // 0x6c 0x4ab6f0
+	virtual void SetVector(const Vector& p_pos);                           // 0x78 0x4ab710
+	virtual void SetVector(int p_index, const Vector& p_pos);              // 0x74 0x4ab730
+	virtual void SetNormal(const Vector& p_normal);                        // 0x80 0x4ab760
+	virtual void SetNormal(int p_index, const Vector& p_normal);           // 0x7c 0x4ab780
+	virtual void SetColour(const cBGRA& p_colour);                         // 0x88 0x4ab7b0
+	virtual void SetColour(int p_index, const cBGRA& p_colour);            // 0x84 0x4ab7d0
+	virtual void SetTextureCoord(int p_set, const float* p_uv);            // 0x90 0x4ab7f0
+	virtual void SetTextureCoord(int p_index, int p_set, const float* p_uv); // 0x8c 0x4ab820
 
 	int FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);
+	void FUN_004dd8d0(sSurfaceInfo* p_out); // inline, displayrender.cpp: the stream record the display binds
 
-	// 0x04: sVertexBufferHead; 0x08-0x2f: sVertexBufferData (m_cursor = current vertex)
+	// 0x04: cVertexBuffer::m_modifiable; 0x08-0x2f: sVertexBufferData (m_cursor = current vertex)
 	sD3DVertexBuffer* m_entry;          // 0x30
 	char* m_savedData;                  // 0x34
 	int m_savedStride;                  // 0x38

@@ -558,7 +558,7 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
+	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
@@ -584,7 +584,7 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetNormal(source, 3, up);
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
-	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
+	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	m_model->FUN_inline_SetRadius(g_unk0x535458);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;

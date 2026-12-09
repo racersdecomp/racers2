@@ -11,6 +11,7 @@
 #include "rendergroupcache.h" // cRenderer's caches
 #include "camera.h"
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
+#include "vertexbuffer.h"
 
 class cModel;
 struct cRenderGroup;
@@ -39,53 +40,8 @@ inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
 	}
 }
 
-// Vertex / index buffers of a mesh (renderer objects). Slot 0 is called on both when a mesh is
-// destroyed (release?).
-// Vertex buffer as used by cRenderGroup (renderer object, only reached through its vtable).
-class cVertexBufferView {
-public:
-	virtual void VTable0x00() = 0;
-	virtual int VTable0x04(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void VTable0x08(int p_flag) = 0;                                     // unlock
-	virtual void VTable0x0c(cVertexBufferView* p_other, int p_unk) = 0;         // copy from
-	virtual void VTable0x10(void* p_header, int p_flag) = 0; // fill from the model file's vertex header (sModelVertexHeader, model.cpp)
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18(int p_unk) = 0;
-	virtual void VTable0x1c(int p_flag) = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual int VTable0x28() = 0;
-	virtual int VTable0x2c() = 0; // vertex size
-	virtual int VTable0x30() = 0; // vertex count
-	virtual int VTable0x34() = 0; // format flags
-	virtual char* VTable0x38(int p_index) = 0; // data pointer; the vertex data is VTable0x38(0) + VTable0x3c()
-	virtual int VTable0x3c() = 0;
-	virtual int VTable0x40() = 0; // offset of the normals
-	virtual int VTable0x44() = 0; // offset of the colours
-	virtual int VTable0x48() = 0; // offset of the texture coordinates
-	virtual void VTable0x4c(int p_index) = 0; // seek
-	virtual void VTable0x50() = 0;           // next vertex
-	virtual float* VTable0x54(int p_index) = 0; // position of a vertex
-	virtual Vector* VTable0x58() = 0; // current vertex position
-	virtual void VTable0x5c() = 0;
-	virtual Vector* VTable0x60() = 0; // current vertex normal
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual float* VTable0x70(int p_set) = 0; // texture coordinates of the current vertex
-	virtual void VTable0x74(int p_index, const Vector* p_pos) = 0;
-	virtual void VTable0x78(const Vector* p_pos) = 0;    // set the position of the current vertex
-	virtual void VTable0x7c(int p_index, const Vector* p_normal) = 0;
-	virtual void VTable0x80(const Vector* p_normal) = 0; // set the normal of the current vertex
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88(const unsigned char* p_colour) = 0; // set the colour (4 bytes) of the current vertex
-	virtual void VTable0x8c(int p_index, int p_set, const float* p_uv) = 0;
-	virtual void VTable0x90(int p_set, const float* p_uv) = 0; // set the texture coordinates of the current vertex
-
-	int m_unk0x04; // 0x04
-};
-
-// Index buffer as used by cRenderGroup.
+// Index buffer as used by cRenderGroup (slot 0 releases it when a mesh is destroyed). The vertex
+// buffer is cVertexBuffer (vertexbuffer.h).
 class cIndexBufferView {
 public:
 	virtual void VTable0x00() = 0;
@@ -289,7 +245,6 @@ struct sTextureRef;
 struct sDisplayStats;
 struct sPrimitive;
 struct sRenderItem;
-class cVertexBuffer;
 class cTerrain2;
 class sD3DIndexBuffer;
 class cTextureObject;
@@ -327,7 +282,7 @@ public:
 	virtual void VTable0x38(const Matrix*, const Vector*) = 0; // 0x038
 	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
 	virtual void* VTable0x40() = 0; // 0x040
-	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
+	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044 PS2 CreateVertexBuffer
 	virtual void VTable0x48(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
 	virtual void VTable0x4c(cRenderGroup& p_group) = 0; // 0x04c PS2 ProcessAndRenderGeometry
 	virtual void VTable0x50(cRenderGroup& p_group) = 0; // 0x050 PS2 ProcessAndRenderGeometryNoSetup
@@ -396,7 +351,7 @@ public:
 	virtual void VTable0x14c(sRenderItem*) = 0; // 0x14c
 	virtual void VTable0x150(int) = 0; // 0x150
 	virtual void VTable0x154() = 0; // 0x154
-	virtual int GetUnk0xc7eec() = 0; // 0x158
+	virtual cVertexBuffer* GetUnk0xc7eec() = 0; // 0x158 PS2 GetShadowBuffer
 	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
 	virtual void VTable0x160(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
 	virtual int VTable0x164(int, int, int) = 0; // 0x164
@@ -631,9 +586,9 @@ struct cRenderGroup {
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
-	void FUN_inline_SetVertices(cVertexBufferView* p_vertices) { m_unk0x0c = p_vertices; }
+	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_unk0x0c = p_vertices; }
 	void FUN_inline_SetIndices(cIndexBufferView* p_indices) { m_unk0x10 = p_indices; }
-	cVertexBufferView* FUN_inline_GetVertices() { return m_unk0x0c; }
+	cVertexBuffer* FUN_inline_GetVertices() { return m_unk0x0c; }
 	cIndexBufferView* FUN_inline_GetIndices() { return m_unk0x10; }
 	void FUN_inline_SetNumPrims(int p_count) { m_unk0x00 = (short) p_count; }
 	void FUN_inline_SetNumVertices(int p_count) { m_unk0x02 = (short) p_count; }
@@ -676,7 +631,7 @@ struct cRenderGroup {
 	short m_unk0x04;               // 0x04 material
 	sModelMeshFlags m_flags;       // 0x06
 	void* m_unk0x08;               // 0x08
-	cVertexBufferView* m_unk0x0c;  // 0x0c
+	cVertexBuffer* m_unk0x0c;  // 0x0c
 	cIndexBufferView* m_unk0x10;   // 0x10
 	sModelMeshLayers m_layers;     // 0x14
 };

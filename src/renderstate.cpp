@@ -1453,7 +1453,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 	}
 	{
 		sTexSet* tex = (sTexSet*) &p_group->m_layers;
-		cRenderSource* source = (cRenderSource*) p_group->m_unk0x0c;
+		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_unk0x0c;
 		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
 		IDirect3DIndexBuffer8* indexBuffer;
@@ -1485,12 +1485,12 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		m_device->SetMaterial(&d3dMaterial);
 
 		IDirect3DDevice8* device = m_device; // C1: the original loads the device before the arguments
-		int fvf = source->m_unk0x30[2];
-		device->CreateVertexBuffer(source->VTable0x2c() * 3, 8, fvf, D3DPOOL_DEFAULT, &vertexBuffer);
+		int fvf = source->m_entry->m_fvf;
+		device->CreateVertexBuffer(source->GetVertexSize() * 3, 8, fvf, D3DPOOL_DEFAULT, &vertexBuffer);
 		m_device->CreateIndexBuffer(6, 8, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
 
-		int shader = source->m_unk0x30[2];
-		int stride = source->VTable0x2c();
+		int shader = source->m_entry->m_fvf;
+		int stride = source->GetVertexSize();
 		if (vertexBuffer == 0) {
 			m_unk0xc761c = 0;
 			if (m_unk0xc7620 != shader) {

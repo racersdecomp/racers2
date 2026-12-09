@@ -296,7 +296,7 @@ void cShockwaveRing::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
 	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, 0x180));
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {

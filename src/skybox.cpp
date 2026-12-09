@@ -48,14 +48,14 @@ void cSkyBox::InitialiseObject()
 	cModel* model = m_unk0x48->m_unk0x08;
 	sModelGroup* group = model->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
-	cVertexBufferView* buffer = meshes->m_unk0x0c;
+	cVertexBuffer* buffer = meshes->m_unk0x0c;
 	group = model->FUN_inline_FindGroup(1);
 	int numMeshes = group ? group->m_numMeshes : 0;
 
-	if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
-		buffer->VTable0x4c(0);
-		for (int i = 0; i < buffer->VTable0x30(); i++) {
-			Vector* v = buffer->VTable0x58();
+	if (buffer->Open(0, 0, 0, 0) == 1) {
+		buffer->SetVertex(0);
+		for (int i = 0; i < buffer->GetNumVertices(); i++) {
+			Vector* v = buffer->GetVector();
 			if (x < v->m_x) {
 				x = v->m_x;
 			}
@@ -65,9 +65,9 @@ void cSkyBox::InitialiseObject()
 			if (z < v->m_z) {
 				z = v->m_z;
 			}
-			buffer->VTable0x50();
+			buffer->SetNextVertex();
 		}
-		buffer->VTable0x08(0);
+		buffer->Close(0);
 	}
 
 	// A max macro: the inner max is evaluated again when it wins.
@@ -78,16 +78,16 @@ void cSkyBox::InitialiseObject()
 		group = model->FUN_inline_FindGroup(1);
 		meshes = group ? group->m_meshes : 0;
 		buffer = meshes[m].m_unk0x0c;
-		if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
-			buffer->VTable0x4c(0);
-			for (int i = 0; i < buffer->VTable0x30(); i++) {
-				Vector* v = buffer->VTable0x58();
+		if (buffer->Open(0, 0, 0, 0) == 1) {
+			buffer->SetVertex(0);
+			for (int i = 0; i < buffer->GetNumVertices(); i++) {
+				Vector* v = buffer->GetVector();
 				v->m_x = scale * v->m_x;
 				v->m_y = scale * v->m_y;
 				v->m_z = scale * v->m_z;
-				buffer->VTable0x50();
+				buffer->SetNextVertex();
 			}
-			buffer->VTable0x08(1);
+			buffer->Close(1);
 		}
 	}
 

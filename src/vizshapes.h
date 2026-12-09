@@ -28,8 +28,6 @@ struct sVizVertex {
 
 int VizCubeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount);
 
-// Vertex buffer the batches write to: cVertexBuffer (d3dbuffer.h, vtable 0x535488).
-typedef cVertexBuffer cVizVertexBuffer;
 
 // Triangle index buffer the batches write to (interface only).
 class cVizIndexBuffer {
@@ -70,7 +68,7 @@ public:
 
 	void* m_data;   // 0x00
 	int m_stride;   // 0x04
-	void* m_buffer; // 0x08 cVizVertexBuffer or cVizIndexBuffer
+	void* m_buffer; // 0x08 cVertexBuffer or cVizIndexBuffer
 	int m_count;    // 0x0c
 };
 
@@ -79,7 +77,7 @@ public:
 	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int Overflow(int p_count);
 
-	cVizVertexBuffer* FUN_inline_Buffer() { return (cVizVertexBuffer*) m_buffer; }
+	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_buffer; }
 };
 
 class vzTrianglePack : public cVizBatch {

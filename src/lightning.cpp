@@ -84,7 +84,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7c8->FUN_inline_SetNumVertices(m_unk0x7d0);
 
 	renderer = gpRenderer;
-	m_unk0x7c8->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
+	m_unk0x7c8->FUN_inline_SetVertices(renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
 	renderer = gpRenderer;
 	m_unk0x7c8->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(0, indexCount));
 	m_unk0x7c8->FUN_inline_SetFlag(0x20);

@@ -938,10 +938,10 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 	max.m_z = -2147483648.0f;
 
 	Vector scale = *(Vector*) &p_terrain->m_scaleX;
-	cRenderSource* source = (cRenderSource*) p_group.m_unk0x0c;
+	cVertexBuffer* source = p_group.m_unk0x0c;
 	char* indexObject = (char*) p_group.m_unk0x10;
-	int capacity = source->VTable0x30();
-	int stride = source->VTable0x2c();
+	int capacity = source->GetNumVertices();
+	int stride = source->GetVertexSize();
 
 	p_group.m_unk0x00 = 0;
 	p_group.m_unk0x02 = 0;
@@ -1088,12 +1088,12 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 				int needed = ((cz1 - cz0) + 1) * ((cx1 - cx0) + 1) + vertexCount;
 
 				if (needed <= capacity) {
-					float* vertex = source->VTable0x54(vertexCount);
+					Vector* vertex = source->GetVector(vertexCount);
 					int step = 1 << level;
 					int xFirst = cx0 << level;
 					int xLast = cx1 << level;
 
-					source->VTable0x4c(vertexCount);
+					source->SetVertex(vertexCount);
 
 					int z;
 

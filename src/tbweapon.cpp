@@ -87,7 +87,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
 		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
-		m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
+		m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
 		m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, m_NumIndices));
 
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);

@@ -278,7 +278,7 @@ void cEffectSkidmarks::Initialise()
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_unk0x0c = cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
 	m_mesh->m_unk0x10 = (cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);

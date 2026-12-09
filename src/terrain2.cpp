@@ -351,10 +351,10 @@ void cTerrain2::ShutDownObject()
 			i--;
 		} while (i != 0);
 
-		cVertexBufferView** vb = &m_meshes[0xff].m_mesh.m_unk0x0c;
+		cVertexBuffer** vb = &m_meshes[0xff].m_mesh.m_unk0x0c;
 		i = 0x100;
 		do {
-			(*vb)->VTable0x00();
+			(*vb)->Delete();
 			*vb = 0;
 			vb -= 0x12;
 			i--;
@@ -892,16 +892,16 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_unk0x04 = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->m_unk0x0c = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_unk0x10 = ib;
 		mesh->FUN_inline_GetLayers()->m_mask = 0;
 		mesh->FUN_inline_GetLayers()->m_count = 0;
 		mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
 		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
-		cVertexBufferView* vb = mesh->m_unk0x0c;
-		vb->VTable0x04(0, 0, 1, 0);
-		vb->VTable0x4c(0);
+		cVertexBuffer* vb = mesh->m_unk0x0c;
+		vb->Open(0, 0, 1, 0);
+		vb->SetVertex(0);
 		for (int ci = 0; ci < cols; ci++) {
 			for (int ri = 0; ri < rows; ri++) {
 				if (p_file == 0) {
@@ -940,17 +940,17 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					int z = tile->m_originY + zi * 8;
 					Vector pos;
 					GetVertexPos(x, z, point->m_height, &pos);
-					vb->VTable0x78(&pos);
+					vb->SetVector(pos);
 					Vector normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
 					normal.m_y = (float) point->m_unk0x03 * 127.0f;
 					normal.m_z = (float) point->m_unk0x04 * 127.0f;
 					normal.Normalise();
-					vb->VTable0x80(&normal);
+					vb->SetNormal(normal);
 					float uv[2];
 					uv[0] = (float) x / m_width;
 					uv[1] = (float) z / m_height;
-					vb->VTable0x90(0, uv);
+					vb->SetTextureCoord(0, uv);
 				} else {
 					Vector pos;
 					Vector normal;
@@ -964,16 +964,16 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					void* du = uv;
 					COPY_VARS(du, cursor, 8, copyUv);
 					cursor += 8;
-					vb->VTable0x78(&pos);
-					vb->VTable0x80(&normal);
-					vb->VTable0x90(0, uv);
+					vb->SetVector(pos);
+					vb->SetNormal(normal);
+					vb->SetTextureCoord(0, uv);
 				}
 
-				vb->VTable0x50();
+				vb->SetNextVertex();
 			}
 		}
 
-		vb->VTable0x08(1);
+		vb->Close(1);
 		gpRenderer->VTable0x48(*mesh);
 		slot++;
 	}
@@ -1834,17 +1834,17 @@ void cTerrain2::WriteTerrainData()
 
 	sTerrainMeshSlot* slot = m_meshes;
 	for (j = 0x100; j != 0; j--) {
-		cVertexBufferView* vb = slot->m_mesh.m_unk0x0c;
-		vb->VTable0x4c(0);
+		cVertexBuffer* vb = slot->m_mesh.m_unk0x0c;
+		vb->SetVertex(0);
 		int v = 0;
-		if (vb->VTable0x30() > 0) {
+		if (vb->GetNumVertices() > 0) {
 			do {
-				file.Write(vb->VTable0x58(), 0xc);
-				file.Write(vb->VTable0x60(), 0xc);
-				file.Write(vb->VTable0x70(0), 8);
-				vb->VTable0x50();
+				file.Write(vb->GetVector(), 0xc);
+				file.Write(vb->GetNormal(), 0xc);
+				file.Write(vb->GetTextureCoord(0), 8);
+				vb->SetNextVertex();
 				v++;
-			} while (v < vb->VTable0x30());
+			} while (v < vb->GetNumVertices());
 		}
 
 		slot++;

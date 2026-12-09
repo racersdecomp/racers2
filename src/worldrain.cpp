@@ -17,13 +17,6 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
 
 
-// Calls a vertex buffer slot that cVertexBuffer declares without a return value.
-inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
-{
-	typedef int(__fastcall * tSlot)(void*, int);
-	return ((tSlot)(*(void***) p_buffer)[p_slot / 4])(p_buffer, 0);
-}
-
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
 static inline void FUN_inline_PadDot() {}
@@ -184,42 +177,42 @@ void cWorldRain::Initialise()
 	m_lines = new cRenderGroup;
 	m_lines->FUN_inline_SetNumPrims(m_numDrops);
 	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_lines->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
+	m_lines->FUN_inline_SetVertices(gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
 	m_lines->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_lines->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
-	cVertexBuffer* vb = (cVertexBuffer*) m_lines->FUN_inline_GetVertices();
-	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
-		vb->VTable0x4c(0);
+	cVertexBuffer* vb = m_lines->FUN_inline_GetVertices();
+	if (vb->Open(0, 0, 1, 0) == 1) {
+		vb->SetVertex(0);
 		for (i = 0; i < m_numDrops; i++) {
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(0.5f, 1.0f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(0.5f, 1.0f));
+			vb->SetNextVertex();
 
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(0.5f, 0.0f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(0.5f, 0.0f));
+			vb->SetNextVertex();
 
 			// The four corners of the drop's quad.
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetNextVertex();
 
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetNextVertex();
 
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetNextVertex();
 
-			vb->VTable0x78(&Vector(0.0f, 0.0f, 0.0f));
-			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
-			vb->VTable0x50();
+			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
+			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetNextVertex();
 		}
-		vb->FUN_004e9810(1);
+		vb->Close(1);
 	}
 
 	if (m_lineMode == 1) {
@@ -243,7 +236,7 @@ void cWorldRain::Initialise()
 		m_quads = new cRenderGroup;
 		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
 		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
-		m_quads->FUN_inline_SetVertices((cVertexBufferView*) vb);
+		m_quads->FUN_inline_SetVertices(vb);
 		m_quads->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
@@ -620,11 +613,11 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Vector dir = side;
 	dir *= 0.8f;
 
-	cVertexBufferView* vb = m_lines->FUN_inline_GetVertices();
-	vb->VTable0x1c(1);
-	if (vb->VTable0x04(0, 0, 1, 1) == 1) {
-		char* out = vb->VTable0x38(0) + vb->VTable0x3c();
-		int stride = vb->VTable0x2c();
+	cVertexBuffer* vb = m_lines->FUN_inline_GetVertices();
+	vb->SetDirectAccess(1);
+	if (vb->Open(0, 0, 1, 1) == 1) {
+		char* out = vb->GetVertexOffset(0) + vb->GetVectorOffset();
+		int stride = vb->GetVertexSize();
 		Vector* drop = m_drops;
 		for (int i = 0; i < m_numDrops; i++, drop++) {
 			d.m_x = drop->m_x - cpos.m_x;
@@ -675,9 +668,9 @@ void cWorldRain::RenderDirectly(void* p_a)
 				drawn++;
 			}
 		}
-		vb->VTable0x08(1);
+		vb->Close(1);
 	}
-	vb->VTable0x1c(0);
+	vb->SetDirectAccess(0);
 
 	m_lines->FUN_inline_SetNumPrims(drawn);
 	m_lines->FUN_inline_SetNumVertices(drawn * 6);

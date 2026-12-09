@@ -97,7 +97,7 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
-	m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
+	m_mesh->m_unk0x0c = gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
 	m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0xb4);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
