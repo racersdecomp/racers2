@@ -227,7 +227,7 @@ int cLegoWheel::VTable0x20()
 	slip = rel.GetLength();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x14 (ibud6: 1 of these 15 made surplus by real sites landed since)
 	if (slip > 0.0001f) {
-		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
+		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
@@ -273,17 +273,17 @@ int cLegoWheel::VTable0x20()
 	if (front && params) {
 		int moving = 0;
 		unsigned int fast = 0;
-		if (FUN_inline_At<float>(params, 0x194) != 0.0f) {
+		if (params->m_unk0x194 != 0.0f) {
 			moving = 1;
 		}
-		if (FUN_inline_At<float>(car, 0x218) != 0.0f
-			&& sqrtf(((Vector*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->GetLengthSquared())
+		if (car->m_unk0x218 != 0.0f
+			&& sqrtf(((Vector*) ((char*) params->m_unk0x1e8 + 0x118))->GetLengthSquared())
 					* g_mpsToMph
 				> 50.0f) {
 			fast = 1;
 		}
 		if (fast || moving) {
-			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
+			cObject* driver = params->m_unk0x1e8;
 			Matrix mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir;
@@ -328,7 +328,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
+	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->FUN_inline_GetTilt();
 	rot.FUN_004a5500(carRot);
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
@@ -353,13 +353,13 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 
 	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cUnk0x54::UniqueFrameID) {
 		FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
-		if (FUN_inline_At<int>(this, 0x2ac) == 0) {
+		if (m_unk0x2ac == 0) {
 			if (contact->m_unk0x0c.m_y < 0.25f) {
 				return;
 			}
 		}
 		else {
-			Vector up = FUN_inline_At<Vector>(car->m_unk0x1bc, 0x104);
+			Vector up = car->m_unk0x1bc->m_unk0xf8.m_unk0x0c;
 			float dy = up.m_y * contact->m_unk0x0c.m_y;
 			if ((up.m_z * contact->m_unk0x0c.m_z + dy) + up.m_x * contact->m_unk0x0c.m_x < 0.7f) {
 				return;

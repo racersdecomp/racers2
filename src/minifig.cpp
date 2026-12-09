@@ -1329,17 +1329,17 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 					device->VTable0x2c(0.5f);
 					device->VTable0x30(0.0f);
 					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
-					cInputDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1ec.m_device;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();
-							owner->m_unk0x1ec = 0;
+							owner->m_unk0x1ec.m_sinePlaying = 0;
 							return;
 						}
 
-						if (!owner->m_unk0x1ec) {
+						if (!owner->m_unk0x1ec.m_sinePlaying) {
 							effect->VTable0x38(100.0f, 0.5f);
-							owner->m_unk0x1ec = 1;
+							owner->m_unk0x1ec.m_sinePlaying = 1;
 						}
 					}
 				}
@@ -1354,9 +1354,7 @@ int cLegoSkeleton::VTable0x20()
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && m_unk0x39c->m_state == 2) {
-			car->m_unk0xf4 = 0;
-			car->m_unk0xe4.m_unk0x04 = 1.0f;
-			car->m_unk0xe4.m_unk0x00 = 1.0f;
+			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
 				Vector* velocity = &((sCarPhysics*) car->m_unk0x1e8)->m_unk0x118;
