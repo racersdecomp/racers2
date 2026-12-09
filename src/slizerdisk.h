@@ -104,6 +104,8 @@ struct sSlizerTrail {
 // VTABLE: LEGORACERS2 0x533be4 cMobilePhysics
 class cWeaponSlizer : public cWeapon {
 public:
+	static int m_ParticleTextureIndex; // PS2 cWeaponSlizer::m_ParticleTextureIndex (0x548c80)
+	static int m_PolygonTextureIndex; // PS2 cWeaponSlizer::m_PolygonTextureIndex (0x548c84)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);

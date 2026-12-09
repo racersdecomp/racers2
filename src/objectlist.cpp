@@ -258,7 +258,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 // FUNCTION: LEGORACERS2 0x4a3290
 void cObjectList::AddObjectToList(cObject* p_object)
 {
-	if (StaticBuff && cMemorySystem::GetMemorySys()->g_unk0x578c9c == 1) {
+	if (StaticBuff && cMemorySystem::GetMemorySys()->MemorySystemOK == 1) {
 		ReallocList(0);
 	}
 

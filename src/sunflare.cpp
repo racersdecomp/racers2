@@ -187,7 +187,7 @@ void cSunFlare::Render()
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;
 		dir.m_z = 8192.0f;
-		cOcclusionDeterminer* occlusion = g_unk0x67bafc;
+		cOcclusionDeterminer* occlusion = cOcclusionDeterminer::pOcclusionDeter;
 		// x, y and a third float: the original's frame has it, and the original copies it onto itself after
 		// the * 0.5f / * -0.5f below (not reproduced; the two instructions are the rest of the diff).
 		float screen[3];

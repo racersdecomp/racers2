@@ -419,10 +419,10 @@ sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by ShutDownObject).
 // GLOBAL: LEGORACERS2 0x679bc4
-short g_aiQuadMaterial;
+short cAIQuad::MaterialIndex;
 
 // GLOBAL: LEGORACERS2 0x679c44
-short g_aiQuadTexture;
+short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
@@ -465,8 +465,8 @@ void cAIQuad::ShutDownObject()
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		gpRenderer->UnloadMaterial(g_aiQuadMaterial);
-		gpRenderer->UnloadTexture(g_aiQuadTexture, 1);
+		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
+		gpRenderer->UnloadTexture(cAIQuad::BitMapNum, 1);
 	}
 
 	cObject::ShutDownObject();
@@ -543,16 +543,16 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	g_aiQuadMaterial = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
-	g_aiQuadTexture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	cAIQuad::MaterialIndex = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
+	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, cAIQuad::BitMapNum, 0, 0);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;

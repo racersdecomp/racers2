@@ -46,6 +46,7 @@ public:
 // VTABLE: LEGORACERS2 0x532310
 class cCinematicCamera : public cObject {
 public:
+	static const float MAX_DISTANCE_TO_CAMERA; // PS2 cCinematicCamera::MAX_DISTANCE_TO_CAMERA (0x5322e8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cCinematicCamera(sObjectDesc* p_desc);

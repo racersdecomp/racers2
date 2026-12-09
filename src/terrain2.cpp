@@ -15,6 +15,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "surfacemanager.h"
 
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
@@ -1528,7 +1529,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 				float weight = (float) (int) nibble;
 				total = weight + total;
-				sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetpSurface(m_unk0x4a90[layer]);
+				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_unk0x4a90[layer]);
 				nx = weight * surface->m_unk0x00 + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_unk0x08 + nz;

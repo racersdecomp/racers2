@@ -51,13 +51,13 @@ static const float k_unk0x531958 = 3.6f;
 static const float k_unk0x53195c = 3.9f;
 
 // GLOBAL: LEGORACERS2 0x56ec44
-float g_unk0x56ec44;
+float cLegoRacer::m_CDMutedForFanfare;
 
 // GLOBAL: LEGORACERS2 0x56ec48
-float g_unk0x56ec48;
+float cLegoRacer::m_CDOrigVolBeforeMute;
 
 // GLOBAL: LEGORACERS2 0x56ec4c
-cLegoRacer* g_unk0x56ec4c;
+cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
@@ -341,9 +341,9 @@ void cLegoRacer::InitialiseObject()
 	AF(Vector, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
-	g_unk0x56ec44 = 0.0f;
-	g_unk0x56ec48 = 0.0f;
-	g_unk0x56ec4c = 0;
+	cLegoRacer::m_CDMutedForFanfare = 0.0f;
+	cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
+	cLegoRacer::m_CDMuteLastRacer = 0;
 	if (m_unk0x11c != 0) {
 		m_unk0x11c->ResetGhostCar((sAIReplayTarget*) this);
 	}
@@ -495,14 +495,14 @@ int cLegoRacer::UpdateObject(float p_time)
 		flags = m_unk0xd8 & 0xfffffeff;
 	}
 	m_unk0xd8 = flags;
-	if (g_unk0x56ec44 > 0.0f && this == g_unk0x56ec4c) {
-		g_unk0x56ec44 = g_unk0x56ec44 - p_time;
-		if (g_unk0x56ec44 <= 0.0f) {
-			g_unk0x56ec44 = 0.0f;
+	if (cLegoRacer::m_CDMutedForFanfare > 0.0f && this == cLegoRacer::m_CDMuteLastRacer) {
+		cLegoRacer::m_CDMutedForFanfare = cLegoRacer::m_CDMutedForFanfare - p_time;
+		if (cLegoRacer::m_CDMutedForFanfare <= 0.0f) {
+			cLegoRacer::m_CDMutedForFanfare = 0.0f;
 			cPS2SoundInterface* sound = FUN_004af2f0(1);
-			sound->VTable0x68(g_unk0x56ec48, g_unk0x56ec48);
-			g_unk0x56ec48 = 0.0f;
-			g_unk0x56ec4c = 0;
+			sound->VTable0x68(cLegoRacer::m_CDOrigVolBeforeMute, cLegoRacer::m_CDOrigVolBeforeMute);
+			cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
+			cLegoRacer::m_CDMuteLastRacer = 0;
 		}
 	}
 	unsigned int bits;
@@ -1187,23 +1187,23 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 	default:
 		return;
 	}
-	if (g_unk0x56ec44 == 0.0f) {
-		g_unk0x56ec44 = level;
+	if (cLegoRacer::m_CDMutedForFanfare == 0.0f) {
+		cLegoRacer::m_CDMutedForFanfare = level;
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		float left;
 		sound->VTable0x6c(&left, &left);
 		float volume = 0.11f;
-		g_unk0x56ec48 = left;
+		cLegoRacer::m_CDOrigVolBeforeMute = left;
 		if (left < 0.11f) {
 			volume = left;
 		}
-		g_unk0x56ec4c = this;
+		cLegoRacer::m_CDMuteLastRacer = this;
 		sound->VTable0x68(volume, volume);
 		return;
 	}
-	if (level > g_unk0x56ec44) {
-		g_unk0x56ec44 = level;
-		g_unk0x56ec4c = this;
+	if (level > cLegoRacer::m_CDMutedForFanfare) {
+		cLegoRacer::m_CDMutedForFanfare = level;
+		cLegoRacer::m_CDMuteLastRacer = this;
 	}
 }
 

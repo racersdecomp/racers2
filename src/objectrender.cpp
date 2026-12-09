@@ -44,7 +44,7 @@ public:
 	virtual void VTable0x44(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
 };
 
-// cOcclusionDeterminer, g_unk0x67bafc: camera.h.
+// cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
 
 // Category 3 objects (racers?) have this field.
 struct sUnk0x1cc {
@@ -82,7 +82,7 @@ int cObject::IsVisible()
 	}
 
 	float d = dist - FUN_inline_Radius(this);
-	if (!(d < cRenderObject::g_unk0x549c7c * m_unk0x48->m_far)) {
+	if (!(d < cRenderObject::DistanceScalar * m_unk0x48->m_far)) {
 		return 0;
 	}
 
@@ -90,7 +90,7 @@ int cObject::IsVisible()
 		return 0;
 	}
 
-	cOcclusionDeterminer* map = g_unk0x67bafc;
+	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 	if (map) {
 		VTable0x4c((int) map);
 		int row = m_occlusion.m_layer;
@@ -117,7 +117,7 @@ int cObject::IsVisible()
 		}
 	}
 
-	if (cRenderObject::g_unk0x549c7c * m_unk0x48->m_near >= d) {
+	if (cRenderObject::DistanceScalar * m_unk0x48->m_near >= d) {
 		m_unk0x48->m_fade = 0;
 	}
 	else {
@@ -278,7 +278,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	int finish;
 
 	if (cObject::ObjectsNeedOccluding != 0) {
-		cOcclusionDeterminer* map = g_unk0x67bafc;
+		cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 		if (map != 0) {
 			for (i = 0; i < NumOfWorldObjects; i++) {
 				MainpObjectList[i]->LinkToOcclusion((int) map);

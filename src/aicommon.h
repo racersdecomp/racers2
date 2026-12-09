@@ -127,7 +127,6 @@ public:
 	inline int TestPosition(class Vector* p_pos); // 0x4b55c0 = cKillSphereSupervisor's (aitrack.h; defined in aisupervisor.h)
 };
 
-extern int g_unk0x572f94;
 
 class cWeaponsManager;
 inline cAIEvents* FUN_inline_AIEvents() { return (cAIEvents*) g_unk0x5544a4; }

@@ -12,6 +12,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
+#include "cutscene.h"
 
 
 inline void cCarAICar::PinkEffectRepair() { ((cLegoCar*) this)->PinkEffectRepair(); }
@@ -126,7 +127,7 @@ cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject")
 cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f818
-int cCarAIObject::s_count = 0;
+int cCarAIObject::RefCount = 0;
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
@@ -135,7 +136,7 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x455ca0
 cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
-	m_unk0x2a8 = ++s_count;
+	m_unk0x2a8 = ++RefCount;
 }
 
 // FUNCTION: LEGORACERS2 0x455d60
@@ -538,7 +539,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		}
 	}
 	char* owner = FUN_inline_Driver(m_unk0x58);
-	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && m_unk0x2c8 != 0) || g_unk0x572f94 != 0) {
+	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && m_unk0x2c8 != 0) || cEventList::m_bAnyScriptActive != 0) {
 		m_unk0x5c.m_unk0x02 = 0;
 		m_unk0x5c.m_unk0x03 = 0;
 		m_unk0x5c.m_unk0x00 = 0;

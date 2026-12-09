@@ -3,6 +3,7 @@
 #include "racestart.h"
 #include "gameprogress.h"
 #include "scripttrigger.h"
+#include "cutscene.h"
 
 // Static initialisers: 0x47e7e0 (2 pi, maths.h), 0x47e800 (NoName), 0x47e820, 0x47e850,
 // 0x47e880 and 0x47e8b0 (the derived floats below), 0x47ede0 (the factory).
@@ -83,7 +84,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
 	cTriggerManager* marker = FUN_0047e360();
-	if (marker->m_unk0x58 != 0 && g_unk0x572f94 == 0 && FUN_inline_Unk554470()->m_unk0x58 == 9) {
+	if (marker->m_unk0x58 != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_Unk554470()->m_unk0x58 == 9) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
 		int inside = 1;
 		if (player->m_unk0x68 != 1) {

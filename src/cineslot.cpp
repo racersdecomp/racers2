@@ -8,6 +8,7 @@
 #include "descinit.h"
 
 #include <math.h>
+#include "cinematicmanager.h"
 
 // 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
@@ -38,7 +39,7 @@ extern const Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
 // The game's cinematic interface (created in cCinematicDirector::InitialiseObject, cinematicmanager.cpp;
 // PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fa28
-sCineEntry g_unk0x56fa28;
+sCineEntry cCinematicOperator::m_ClearShot;
 // GLOBAL: LEGORACERS2 0x56fa88
 cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) gpNULLCamera;
 

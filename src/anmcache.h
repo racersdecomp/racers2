@@ -5,7 +5,7 @@
 #include "name.h"
 
 // Reference-counted cache of loaded .bsa animation files ("ANIMBIN") (0x4f63a0 - 0x4f6820).
-// One shared instance (g_unk0x6e4e9c, reference count g_unk0x6e4e98), acquired by the animation
+// One shared instance (cAnimHandler::m_pHandler, reference count cAnimHandler::m_ActiveHandlers), acquired by the animation
 // master at 0x4c5230 and released at 0x4c52e0. The class name is a guess.
 
 // First 0x20 bytes of a .bsa file.
@@ -39,6 +39,8 @@ struct sAnmEntry {
 // SIZE 0xa404
 class cAnimHandler {
 public:
+	static int m_ActiveHandlers; // PS2 cAnimHandler::m_ActiveHandlers (0x6e4e98)
+	static cAnimHandler* m_pHandler; // PS2 cAnimHandler::m_pHandler (0x6e4e9c)
 	cAnimHandler();
 	~cAnimHandler();
 

@@ -10,6 +10,7 @@
 #include "reverb.h"
 
 #include <math.h>
+#include "occlusion.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46d7d0 / 0x46d7e0, DOUBLE_PI at 0x571b98).
 
@@ -232,8 +233,8 @@ int cWorldSnow::Update()
 	Vector lo = m_pos;
 	Vector oldVel = m_vel;
 
-	if (g_unk0x67bafc != 0) {
-		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
+	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
+		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 
 	int fade = 0;
@@ -498,8 +499,8 @@ void cWorldSnow::SetupParticles()
 	int pass;
 	unsigned int color = FUN_inline_Grey((unsigned char) FloatToInt(m_intensity * 255.0f));
 
-	if (g_unk0x67bafc != 0) {
-		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
+	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
+		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 	if (m_outside == 1) {
 		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);

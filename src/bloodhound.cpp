@@ -25,12 +25,6 @@ static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
 	return (cGeneralMobile*) p_racer->m_unk0x1e8;
 }
 
-// A packed colour given by one constant.
-struct sBhStaticColour {
-	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
-	unsigned int m_c;
-};
-
 // GLOBAL: LEGORACERS2 0x53356c
 const float cWeaponBloodhound::m_LaunchTime = 1.2f; // PS2 name
 // GLOBAL: LEGORACERS2 0x533570
@@ -60,11 +54,11 @@ float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
-extern const Vector g_unk0x5736f8 = Vector(0.0f, 0.3f, -2.2f);
+const Vector cWeaponBloodhound::m_FlareOffset= Vector(0.0f, 0.3f, -2.2f);
 
 // The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
-sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
+sBhStaticColour cWeaponBloodhound::m_EngineColour = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
@@ -75,13 +69,13 @@ sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 
 // Cosine and sine of the two turn limits (4 and 8 degrees), set by the constructor.
 // GLOBAL: LEGORACERS2 0x5737b8
-float g_unk0x5737b8;
+float cWeaponBloodhound::m_BestAngleDot;
 // GLOBAL: LEGORACERS2 0x5737bc
-float g_unk0x5737bc;
+float cWeaponBloodhound::m_BestAngleRemainder;
 // GLOBAL: LEGORACERS2 0x5737c0
-float g_unk0x5737c0;
+float cWeaponBloodhound::m_FastAngleDot;
 // GLOBAL: LEGORACERS2 0x5737c4
-float g_unk0x5737c4;
+float cWeaponBloodhound::m_FastAngleRemainder;
 
 // The frame time scale (engine global).
 
@@ -90,10 +84,10 @@ cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_des
 {
 	m_unk0x180 = 3;
 	float radian = g_pi * 0.0055555557f;
-	g_unk0x5737b8 = cosf(radian * 4.0f);
-	g_unk0x5737bc = sqrtf(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
-	g_unk0x5737c0 = cosf(radian * 8.0f);
-	g_unk0x5737c4 = sqrtf(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
+	cWeaponBloodhound::m_BestAngleDot = cosf(radian * 4.0f);
+	cWeaponBloodhound::m_BestAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_BestAngleDot * cWeaponBloodhound::m_BestAngleDot);
+	cWeaponBloodhound::m_FastAngleDot = cosf(radian * 8.0f);
+	cWeaponBloodhound::m_FastAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_FastAngleDot * cWeaponBloodhound::m_FastAngleDot);
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
@@ -228,7 +222,7 @@ void cWeaponBloodhound::UseWeapon()
 		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
 		flare.m_attach = this;
-		flare.m_pos = g_unk0x5736f8;
+		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
 		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
@@ -447,7 +441,7 @@ void cWeaponBloodhound::Render()
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
 		Quaternion rot = placement->m_rot;
-		unsigned int colour = g_unk0x5737b4.m_c;
+		unsigned int colour = cWeaponBloodhound::m_EngineColour.m_c;
 		unsigned int alpha = FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
@@ -474,11 +468,11 @@ void cWeaponBloodhound::Render()
 				Vector top;
 				top.m_y = table[0];
 				top.m_x = table[-2];
-				top.m_y = g_unk0x5736f8.m_y + top.m_y;
-				top.m_z = g_unk0x5736f8.m_z;
+				top.m_y = cWeaponBloodhound::m_FlareOffset.m_y + top.m_y;
+				top.m_z = cWeaponBloodhound::m_FlareOffset.m_z;
 				Vector base = top;
 				base.m_x = 0.0f;
-				base.m_y = g_unk0x5736f8.m_y;
+				base.m_y = cWeaponBloodhound::m_FlareOffset.m_y;
 				base.m_z -= m_unk0x1f0 * 3.0f;
 				{
 					Matrix rotA;
@@ -607,11 +601,11 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {
-		cosLimit = g_unk0x5737c0;
-		sinLimit = g_unk0x5737c4;
+		cosLimit = cWeaponBloodhound::m_FastAngleDot;
+		sinLimit = cWeaponBloodhound::m_FastAngleRemainder;
 	} else {
-		cosLimit = g_unk0x5737b8;
-		sinLimit = g_unk0x5737bc;
+		cosLimit = cWeaponBloodhound::m_BestAngleDot;
+		sinLimit = cWeaponBloodhound::m_BestAngleRemainder;
 	}
 	if (dot < cosLimit) {
 		// Turn limit: rotate the heading towards the target by the limit angle only.

@@ -10,6 +10,7 @@
 #include "overlay.h" // sVec2
 #include <math.h>
 #include <string.h>
+#include "occlusion.h"
 
 
 // VC6 leaks the variable of a for loop into the enclosing scope; give it standard scoping.
@@ -426,7 +427,7 @@ static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsi
 // FUNCTION: LEGORACERS2 0x501270
 void cWaterCourse::RenderDirectly(void* p_unused)
 {
-	cOcclusionDeterminer* map = g_unk0x67bafc;
+	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
 	int i;
 	cWaterCourseGrid* seg;

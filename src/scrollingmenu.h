@@ -220,6 +220,17 @@ struct sMenuBox {
 // SIZE 0x230c at least
 class cScrollingMenu {
 public:
+	static const float ENLARGED_ICON_SIZE; // PS2 cScrollingMenu::ENLARGED_ICON_SIZE (0x5326a8)
+	static const float ICON_Y_POSITION; // PS2 cScrollingMenu::ICON_Y_POSITION (0x5326bc)
+	static const float LEFT_RIGHT_TIME; // PS2 cScrollingMenu::LEFT_RIGHT_TIME (0x5326c0)
+	static const float UP_DOWN_TIME; // PS2 cScrollingMenu::UP_DOWN_TIME (0x5326c4)
+	static const float FADE_TEXT_TIME; // PS2 cScrollingMenu::FADE_TEXT_TIME (0x5326c8)
+	static const float TEXT_Y_POSITION; // PS2 cScrollingMenu::TEXT_Y_POSITION (0x5326cc)
+	static const float TEXT_SCALE; // PS2 cScrollingMenu::TEXT_SCALE (0x5326d0)
+	static const char* DISABLED_ICON_NAME; // PS2 cScrollingMenu::DISABLED_ICON_NAME (0x543e48)
+	static const char* ARROW_INACTIVE_NAME; // PS2 cScrollingMenu::ARROW_INACTIVE_NAME (0x543e4c)
+	static const char* ARROW_ACTIVE_NAME; // PS2 cScrollingMenu::ARROW_ACTIVE_NAME (0x543e50)
+	static const sVec2 ARROW_SIZE; // PS2 cScrollingMenu::ARROW_SIZE (0x570c60)
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate

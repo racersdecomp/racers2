@@ -221,7 +221,6 @@ public:
 // seen from the character code.
 
 
-extern int g_unk0x572f94;
 
 class cMiniFigGame {
 public:

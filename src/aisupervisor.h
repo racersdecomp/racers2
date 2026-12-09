@@ -114,9 +114,6 @@ struct sAIMessage {
 class cBonusGameManager;
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
-extern float g_unk0x56ec44;
-extern float g_unk0x56ec48;
-extern class cLegoRacer* g_unk0x56ec4c;
 
 
 // The object whose +0x70 the replay sets.
@@ -290,6 +287,9 @@ struct sAIQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
 public:
+	static float m_CDMutedForFanfare; // PS2 cLegoRacer::m_CDMutedForFanfare (0x56ec44)
+	static float m_CDOrigVolBeforeMute; // PS2 cLegoRacer::m_CDOrigVolBeforeMute (0x56ec48)
+	static cLegoRacer* m_CDMuteLastRacer; // PS2 cLegoRacer::m_CDMuteLastRacer (0x56ec4c)
 	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
 	virtual void InitialiseObject();                   // 0x448980 (not done)
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)

@@ -40,7 +40,7 @@ const float c_unk0x5326a0 = 80.0f;
 const float c_unk0x5326a4 = 0.08f;
 
 // GLOBAL: LEGORACERS2 0x5326a8
-const float c_unk0x5326a8 = 0.115f;
+const float cScrollingMenu::ENLARGED_ICON_SIZE= 0.115f;
 
 // GLOBAL: LEGORACERS2 0x5326ac
 const float c_unk0x5326ac = 0.03f;
@@ -55,22 +55,22 @@ const float c_unk0x5326b4 = 0.025f;
 extern const float c_unk0x5326b8 = 1.3333334f;
 
 // GLOBAL: LEGORACERS2 0x5326bc
-const float c_unk0x5326bc = 0.19f;
+const float cScrollingMenu::ICON_Y_POSITION= 0.19f;
 
 // GLOBAL: LEGORACERS2 0x5326c0
-extern const float c_unk0x5326c0 = 0.3f;
+const float cScrollingMenu::LEFT_RIGHT_TIME= 0.3f;
 
 // GLOBAL: LEGORACERS2 0x5326c4
-extern const float c_unk0x5326c4 = 0.4f; // also read by unk463b60.cpp
+const float cScrollingMenu::UP_DOWN_TIME= 0.4f; // also read by unk463b60.cpp
 
 // GLOBAL: LEGORACERS2 0x5326c8
-const float c_unk0x5326c8 = 0.2f;
+const float cScrollingMenu::FADE_TEXT_TIME= 0.2f;
 
 // GLOBAL: LEGORACERS2 0x5326cc
-const float c_unk0x5326cc = 0.252f;
+const float cScrollingMenu::TEXT_Y_POSITION= 0.252f;
 
 // GLOBAL: LEGORACERS2 0x5326d0
-const float c_unk0x5326d0 = 0.4f;
+const float cScrollingMenu::TEXT_SCALE= 0.4f;
 
 // GLOBAL: LEGORACERS2 0x5326d4
 const float c_unk0x5326d4 = -0.125f;
@@ -130,13 +130,13 @@ const sVec2 g_unk0x570c58(1.0f, 0.12f);
 // are in the middle of the unit; they are defined further down.
 
 // GLOBAL: LEGORACERS2 0x543e48
-const char* g_unk0x543e48 = "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga";
+const char* cScrollingMenu::DISABLED_ICON_NAME= "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga";
 
 // GLOBAL: LEGORACERS2 0x543e4c
-const char* g_unk0x543e4c = "Game Data\\Frontend\\Ch Builder Bits\\Arrows Inactive.tga";
+const char* cScrollingMenu::ARROW_INACTIVE_NAME= "Game Data\\Frontend\\Ch Builder Bits\\Arrows Inactive.tga";
 
 // GLOBAL: LEGORACERS2 0x543e50
-const char* g_unk0x543e50 = "Game Data\\Frontend\\Ch Builder Bits\\Arrows Active.tga";
+const char* cScrollingMenu::ARROW_ACTIVE_NAME= "Game Data\\Frontend\\Ch Builder Bits\\Arrows Active.tga";
 
 // The icons of the menu (0x5447f8, 3 entries; the count is at 0x5448c4).
 // GLOBAL: LEGORACERS2 0x5447f8
@@ -427,7 +427,7 @@ void cScrollingMenu::EndBuild()
 		}
 	}
 
-	m_unk0x2300 = gpRenderer->LoadTexture(g_unk0x543e48, 0, -1, 1, 1);
+	m_unk0x2300 = gpRenderer->LoadTexture(cScrollingMenu::DISABLED_ICON_NAME, 0, -1, 1, 1);
 	InitIconOverlays();
 	InitIconObjects();
 	InitIconCarDisplays();
@@ -439,7 +439,7 @@ void cScrollingMenu::EndBuild()
 
 	sColor color(0xff, 0xff, 0xff, 0xff);
 	sMenuPairRaw pos;
-	float y = c_unk0x5326cc;
+	float y = cScrollingMenu::TEXT_Y_POSITION;
 	pos.m_y = y;
 	pos.m_x = 0.0f;
 
@@ -569,8 +569,8 @@ void cScrollingMenu::ShowText()
 	if (m_state == 0) {
 		m_flip = (m_flip == 0);
 		m_state = 5;
-		m_time = c_unk0x5326c8;
-		m_invTime = 1.0f / c_unk0x5326c8;
+		m_time = cScrollingMenu::FADE_TEXT_TIME;
+		m_invTime = 1.0f / cScrollingMenu::FADE_TEXT_TIME;
 		m_labels[0]->m_text->SetVisibility(1);
 		m_labels[1]->m_text->SetVisibility(1);
 	}
@@ -583,8 +583,8 @@ void cScrollingMenu::HideText()
 	m_labels[m_flip]->SetText(-1, 0, 0);
 	m_labels[m_flip]->m_text->SetVisibility(1);
 	m_state = 5;
-	m_time = c_unk0x5326c8;
-	m_invTime = 1.0f / c_unk0x5326c8;
+	m_time = cScrollingMenu::FADE_TEXT_TIME;
+	m_invTime = 1.0f / cScrollingMenu::FADE_TEXT_TIME;
 }
 
 // FUNCTION: LEGORACERS2 0x461230
@@ -602,8 +602,8 @@ void cScrollingMenu::HideIcons()
 // FUNCTION: LEGORACERS2 0x461260
 void cScrollingMenu::SetFont(cFont* p_font)
 {
-	m_labels[0]->SetFontAndSize(p_font, c_unk0x5326d0);
-	m_labels[1]->SetFontAndSize(p_font, c_unk0x5326d0);
+	m_labels[0]->SetFontAndSize(p_font, cScrollingMenu::TEXT_SCALE);
+	m_labels[1]->SetFontAndSize(p_font, cScrollingMenu::TEXT_SCALE);
 }
 
 // FUNCTION: LEGORACERS2 0x4612a0
@@ -717,8 +717,8 @@ int cScrollingMenu::MoveLeft()
 
 				m_arrows[0]->SetTexturePage(m_arrowTex1);
 				m_state = 1;
-				m_time = c_unk0x5326c0;
-				m_invTime = 1.0f / c_unk0x5326c0;
+				m_time = cScrollingMenu::LEFT_RIGHT_TIME;
+				m_invTime = 1.0f / cScrollingMenu::LEFT_RIGHT_TIME;
 
 				if (found) {
 					m_speed = 2.0f;
@@ -781,8 +781,8 @@ int cScrollingMenu::MoveRight()
 
 				m_arrows[1]->SetTexturePage(m_arrowTex1);
 				m_state = 2;
-				m_time = c_unk0x5326c0;
-				m_invTime = 1.0f / c_unk0x5326c0;
+				m_time = cScrollingMenu::LEFT_RIGHT_TIME;
+				m_invTime = 1.0f / cScrollingMenu::LEFT_RIGHT_TIME;
 
 				if (found) {
 					m_speed = 2.0f;
@@ -844,8 +844,8 @@ void cScrollingMenu::MoveUp()
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 3;
-		m_time = c_unk0x5326c4;
-		m_invTime = 1.0f / c_unk0x5326c4;
+		m_time = cScrollingMenu::UP_DOWN_TIME;
+		m_invTime = 1.0f / cScrollingMenu::UP_DOWN_TIME;
 		m_speed = 1.0f;
 	}
 }
@@ -909,8 +909,8 @@ void cScrollingMenu::MoveDown(int p_row)
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 4;
-		m_time = c_unk0x5326c4;
-		m_invTime = 1.0f / c_unk0x5326c4;
+		m_time = cScrollingMenu::UP_DOWN_TIME;
+		m_invTime = 1.0f / cScrollingMenu::UP_DOWN_TIME;
 		m_speed = 1.0f;
 	}
 }
@@ -1039,11 +1039,11 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 		i++;
 		arrow++;
 	} while (i < 2);
-	float half = c_unk0x5326a8 * 0.5f;
+	float half = cScrollingMenu::ENLARGED_ICON_SIZE * 0.5f;
 	float x0 = 0.5f - half;
-	float x1 = c_unk0x5326a8 + x0;
-	float y0 = c_unk0x5326bc - half;
-	float y1 = c_unk0x5326a8 + y0;
+	float x1 = cScrollingMenu::ENLARGED_ICON_SIZE + x0;
+	float y0 = cScrollingMenu::ICON_Y_POSITION - half;
+	float y1 = cScrollingMenu::ENLARGED_ICON_SIZE + y0;
 	sMenuPairRaw pos;
 	p_in->GetCursorPosition((sVec2*) &pos);
 	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->SetCursorActive(1), pressed != 0)))) {
@@ -1118,7 +1118,7 @@ int cScrollingMenu::FUN_00461de0(float p_dt)
 
 // 0x462120 / 0x462130
 // GLOBAL: LEGORACERS2 0x570cc0
-float g_unk0x570cc0 = 1.0f / (c_unk0x5326a8 - c_unk0x5326a4);
+float g_unk0x570cc0 = 1.0f / (cScrollingMenu::ENLARGED_ICON_SIZE - c_unk0x5326a4);
 
 // 0x462150 / 0x462160
 // GLOBAL: LEGORACERS2 0x570c7c
@@ -1126,7 +1126,7 @@ float g_unk0x570c7c = 1.0f / c_unk0x5326ac;
 
 // 0x462180 / 0x462190
 // GLOBAL: LEGORACERS2 0x570c60
-extern const sVec2 g_unk0x570c60(0.0537f, 0.1224f);
+const sVec2 cScrollingMenu::ARROW_SIZE = sVec2(0.0537f, 0.1224f);
 
 // FUNCTION: LEGORACERS2 0x4621b0
 sMenuItem* cScrollingMenu::GetNewItem()
@@ -1301,7 +1301,7 @@ void cScrollingMenu::InitIconCarDisplays()
 // FUNCTION: LEGORACERS2 0x4626e0
 void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y)
 {
-	float y = c_unk0x5326bc + p_y;
+	float y = cScrollingMenu::ICON_Y_POSITION + p_y;
 	float x = p_x + 0.5f;
 	sMenuItem* startItem = p_item;
 	float step = c_unk0x5326a4 + c_unk0x5326b0;
@@ -1314,7 +1314,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 		if (x > -0.1f && x < 1.1f) {
 			float size = c_unk0x5326a4;
 			if (0.5f - c_unk0x5326ac <= x && x <= c_unk0x5326ac + 0.5f) {
-				size = (((c_unk0x5326ac - FUN_inline_AbsBits(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
+				size = (((c_unk0x5326ac - FUN_inline_AbsBits(x - 0.5f)) * g_unk0x570c7c) * (cScrollingMenu::ENLARGED_ICON_SIZE - c_unk0x5326a4)) + c_unk0x5326a4;
 			}
 			if (p_item->m_unk0x34 == 0) {
 				cOverlay* sprite = m_sprites[m_numSprites];
@@ -1732,13 +1732,13 @@ void cScrollingMenu::InitArrows()
 {
 	int i;
 
-	m_arrowTex0 = gpRenderer->LoadTexture(g_unk0x543e4c, 0, -1, 1, 1);
-	m_arrowTex1 = gpRenderer->LoadTexture(g_unk0x543e50, 0, -1, 1, 1);
+	m_arrowTex0 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_INACTIVE_NAME, 0, -1, 1, 1);
+	m_arrowTex1 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_ACTIVE_NAME, 0, -1, 1, 1);
 
 	sArrowSpriteDesc desc;
 
 	desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] += g_unk0x570c60;
+	desc.m_rect[1] += cScrollingMenu::ARROW_SIZE;
 	desc.m_mode = 1;
 	desc.m_texture.m_unk0x00 = m_arrowTex0;
 
@@ -1760,7 +1760,7 @@ void cScrollingMenu::InitArrows()
 		m_arrows[i]->SetVisibility(0);
 
 		sMenuPairRaw pos;
-		pos.m_x = ((c_unk0x5326a4 + c_unk0x5326a8) * 0.5f + c_unk0x5326b0) * 0.5f;
+		pos.m_x = ((c_unk0x5326a4 + cScrollingMenu::ENLARGED_ICON_SIZE) * 0.5f + c_unk0x5326b0) * 0.5f;
 
 		if (i == 0) {
 			pos.m_x = 0.5f - pos.m_x;
@@ -1769,7 +1769,7 @@ void cScrollingMenu::InitArrows()
 			pos.m_x = pos.m_x + 0.5f;
 		}
 
-		pos.m_y = c_unk0x5326bc + 0.002f;
+		pos.m_y = cScrollingMenu::ICON_Y_POSITION + 0.002f;
 		m_arrows[i]->SetPosition((const sVec2*) &pos);
 	}
 }

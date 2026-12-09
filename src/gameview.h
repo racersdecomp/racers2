@@ -175,6 +175,5 @@ public:
 
 // The object at 0x5544bc is cReverbAreaManager (reverb.h).
 
-extern int g_unk0x572f94;
 
 #endif // GAMEVIEW_H

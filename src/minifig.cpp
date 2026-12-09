@@ -16,6 +16,7 @@
 #include "carbuilderscreen.h"
 #include "objflags.h"
 #include "unk554470.h"
+#include "cutscene.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -280,7 +281,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	int camera = 0;
 	int active = shadowFlag;
 	if (m_unk0x5c) {
-		if (g_unk0x572f94 == 0) {
+		if (cEventList::m_bAnyScriptActive == 0) {
 			speed = m_unk0x5c->m_unk0x70;
 		}
 
@@ -1201,7 +1202,7 @@ void cLegoMiniFig::ShutdownShield()
 void cLegoMiniFig::UpdateShield()
 {
 	if (m_unk0x170 > 0.0f) {
-		if (g_unk0x572f94 != 1) {
+		if (cEventList::m_bAnyScriptActive != 1) {
 			float alpha;
 			if (m_unk0x174 - 0.2f < m_unk0x170) {
 				alpha = 1.0f - (m_unk0x174 - m_unk0x170) * 5.0f;
@@ -1241,7 +1242,7 @@ struct sMiniFigAnimId {
 // FUNCTION: LEGORACERS2 0x451540
 void cLegoMiniFig::FUN_00451540(float p_duration)
 {
-	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
+	if (cEventList::m_bAnyScriptActive != 1 && m_unk0x170 <= 0.0f) {
 		sMiniFigAnimId id;
 		id.m_unk0x00 = 1;
 		id.m_unk0x04 = (short) m_unk0x178;
@@ -1271,7 +1272,7 @@ cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
 void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
-	if (g_unk0x572f94 == 0) {
+	if (cEventList::m_bAnyScriptActive == 0) {
 		cMobilePhysics* mine = contact->m_unk0x28;
 		sMiniFigImpulse params;
 		params.m_unk0x00 = 1.0f;

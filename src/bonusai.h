@@ -161,14 +161,14 @@ struct sBonusAIPlayer {
 };
 
 // The game state at 0x53e3c0: sGameState (terrain.h); the player at 0x28 is read as an sBonusAIPlayer.
-// cMobilePhysics::DeltaTime (frame time): stubs.h; g_unk0x572f94: gameview.h.
+// cMobilePhysics::DeltaTime (frame time): stubs.h; cEventList::m_bAnyScriptActive: cutscene.h.
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x531fd4
 class cBonusAIObject : public cObject {
 public:
 	cBonusAIObject(sObjectDesc* p_desc);
-	virtual ~cBonusAIObject() { s_count--; } // 0x454d40 (scalar deleting destructor, not annotated)
+	virtual ~cBonusAIObject() { RefCount--; } // 0x454d40 (scalar deleting destructor, not annotated)
 
 	virtual void InitialiseObject(); // 0x455d60 (not in this unit)
 	virtual int UpdateObject(float p_time); // VTable0x18
@@ -219,7 +219,7 @@ public:
 	float m_unk0x2ac;                // 0x2ac
 	float m_unk0x2b0;                // 0x2b0
 
-	static int s_count; // 0x56f7c0
+	static int RefCount; // 0x56f7c0
 };
 
 #endif // BONUSAI_H

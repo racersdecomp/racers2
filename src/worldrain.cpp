@@ -13,6 +13,7 @@
 #include "soundmanager.h"
 
 #include <math.h>
+#include "occlusion.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
 
@@ -332,8 +333,8 @@ int cWorldRain::Update()
 	Vector hi = m_pos;
 	Vector lo = m_pos;
 
-	if (g_unk0x67bafc != 0) {
-		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
+	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
+		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 
 	if (m_outside == 1) {
@@ -757,8 +758,8 @@ void cWorldRain::Shutdown()
 void cWorldRain::SetupRainDrops()
 {
 	int i;
-	if (g_unk0x67bafc != 0) {
-		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
+	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
+		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 	if (m_outside == 1) {
 		cReverbAreaManager* areas = g_unk0x5544bc;

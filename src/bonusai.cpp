@@ -17,6 +17,7 @@
 inline void cBonusAIObject::InitialiseObject() { ((cCarAIObject*) this)->cCarAIObject::InitialiseObject(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::HasAIReachedTarget(); }
 #include "aicontroller.h"
+#include "cutscene.h"
 
 // 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
 // FUNCTION: LEGORACERS2 0x4534b0 FOLDED
@@ -53,12 +54,12 @@ cRegisterBonusAIObject g_bonusAIObjectFactory = cRegisterBonusAIObject("cBonusAI
 cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f7c0
-int cBonusAIObject::s_count = 0;
+int cBonusAIObject::RefCount = 0;
 
 // FUNCTION: LEGORACERS2 0x454ce0
 cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
-	m_unk0x2a8 = ++s_count;
+	m_unk0x2a8 = ++RefCount;
 }
 
 // FUNCTION: LEGORACERS2 0x454d80
@@ -341,7 +342,7 @@ static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
 // FUNCTION: LEGORACERS2 0x4557a0
 void cBonusAIObject::ChaseStuff()
 {
-	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
+	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;
 		Vector* target = m_unk0x284->VTable0x14();
 		Vector toTarget;

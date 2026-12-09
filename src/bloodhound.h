@@ -82,6 +82,12 @@ class cBhEffects {
 public:
 	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
 };
+// A packed colour given by one constant.
+struct sBhStaticColour {
+	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
+	unsigned int m_c;
+};
+
 // The bloodhound weapon, 0x4f0 bytes. State (m_unk0x184, the pickup base's state) 4 = fired; its
 // sub-state m_unk0x188: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
 // 5 = explode.
@@ -90,6 +96,12 @@ public:
 // VTABLE: LEGORACERS2 0x533590 cMobilePhysics
 class cWeaponBloodhound : public cWeapon {
 public:
+	static float m_BestAngleDot; // PS2 cWeaponBloodhound::m_BestAngleDot (0x5737b8)
+	static float m_BestAngleRemainder; // PS2 cWeaponBloodhound::m_BestAngleRemainder (0x5737bc)
+	static float m_FastAngleDot; // PS2 cWeaponBloodhound::m_FastAngleDot (0x5737c0)
+	static float m_FastAngleRemainder; // PS2 cWeaponBloodhound::m_FastAngleRemainder (0x5737c4)
+	static const Vector m_FlareOffset; // PS2 cWeaponBloodhound::m_FlareOffset (0x5736f8)
+	static sBhStaticColour m_EngineColour; // PS2 cWeaponBloodhound::m_EngineColour (0x5737b4)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);

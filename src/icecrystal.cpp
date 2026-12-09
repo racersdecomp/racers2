@@ -52,21 +52,10 @@ extern const float g_unk0x533748 = 1.4f;
 
 // Set to 1 once the shard directions have been computed (0x485d40).
 // GLOBAL: LEGORACERS2 0x5740a0
-int g_unk0x5740a0;
-
-// Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
-// outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
-struct sIceShardDirs {
-	sIceShardDirs() {}
-
-	Vector m_centre; // 0x00 (four named members: an array of Vector would be built with the vector ctor iterator, 0x485ac0 has none)
-	Vector m_outer1; // 0x0c
-	Vector m_outer2; // 0x18
-	Vector m_inner;  // 0x24
-};
+int cWeaponIcespikes::m_PositionsSet;
 
 // GLOBAL: LEGORACERS2 0x5741c0
-sIceShardDirs g_unk0x5741c0[16];
+sIceShardDirs cWeaponIcespikes::m_ShardPositions[16];
 
 // Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
 // filled by the compiler's initialiser 0x485ae0.
@@ -80,7 +69,7 @@ sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 cWeaponIcespikes::cWeaponIcespikes(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 9;
-	g_unk0x5740a0 = 0;
+	cWeaponIcespikes::m_PositionsSet = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x485d00
@@ -122,10 +111,10 @@ void cWeaponIcespikes::InitialiseObject()
 			shard++;
 		}
 
-		if (g_unk0x5740a0 == 0) {
-			g_unk0x5740a0 = 1;
+		if (cWeaponIcespikes::m_PositionsSet == 0) {
+			cWeaponIcespikes::m_PositionsSet = 1;
 			Vector up(0.0f, g_unk0x53374c, 0.0f);
-			sIceShardDirs* dirs = g_unk0x5741c0;
+			sIceShardDirs* dirs = cWeaponIcespikes::m_ShardPositions;
 			Vector p1;
 			Vector p2;
 			p1.m_y = 0.0f;
@@ -389,7 +378,7 @@ void cWeaponIcespikes::ShatterSpike()
 	SleepWeaponCollision();
 
 	sIceShard* shard = m_unk0x198;
-	sIceShardDirs* dirs = g_unk0x5741c0;
+	sIceShardDirs* dirs = cWeaponIcespikes::m_ShardPositions;
 
 	for (int i = 0; i < 16; i++) {
 		shard->m_unk0x58 = dirs->m_centre;

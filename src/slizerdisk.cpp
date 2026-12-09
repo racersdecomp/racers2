@@ -20,9 +20,9 @@ const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.
 // GLOBAL: LEGORACERS2 0x548c7c
 const char* g_unk0x548c7c = "game data\\common\\effects\\common\\textures\\disc trail\\trail01.tga";
 // GLOBAL: LEGORACERS2 0x548c80
-int g_unk0x548c80 = -1;
+int cWeaponSlizer::m_ParticleTextureIndex= -1;
 // GLOBAL: LEGORACERS2 0x548c84
-int g_unk0x548c84 = -1;
+int cWeaponSlizer::m_PolygonTextureIndex= -1;
 
 // GLOBAL: LEGORACERS2 0x533bb0
 const float g_unk0x533bb0 = 0.6f;
@@ -103,11 +103,11 @@ cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 void cWeaponSlizer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		if (g_unk0x548c80 == -1) {
-			g_unk0x548c80 = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
+		if (cWeaponSlizer::m_ParticleTextureIndex == -1) {
+			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
-		if (g_unk0x548c84 == -1) {
-			g_unk0x548c84 = gpRenderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
+		if (cWeaponSlizer::m_PolygonTextureIndex == -1) {
+			cWeaponSlizer::m_PolygonTextureIndex = gpRenderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
 		}
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
@@ -121,7 +121,7 @@ void cWeaponSlizer::InitialiseObject()
 	m_flags.FUN_inline_SetFlag(2);
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe09fff) | 0x8000);
 	sSlizerVertex* vert = m_unk0x10a4;
-	int handle = g_unk0x548c84;
+	int handle = cWeaponSlizer::m_PolygonTextureIndex;
 	int i;
 	for (i = 0x40; i != 0; i--, vert++) {
 		vert->m_unk0x0c = handle;
@@ -147,13 +147,13 @@ void cWeaponSlizer::ShutDownObject()
 	m_unk0x1dc->ShutDownObject();
 	FreeSounds();
 	FreeTrailParticles();
-	if (g_unk0x548c80 != -1) {
-		gpRenderer->UnloadTexture(g_unk0x548c80, 1);
-		g_unk0x548c80 = -1;
+	if (cWeaponSlizer::m_ParticleTextureIndex != -1) {
+		gpRenderer->UnloadTexture(cWeaponSlizer::m_ParticleTextureIndex, 1);
+		cWeaponSlizer::m_ParticleTextureIndex = -1;
 	}
-	if (g_unk0x548c84 != -1) {
-		gpRenderer->UnloadTexture(g_unk0x548c84, 1);
-		g_unk0x548c84 = -1;
+	if (cWeaponSlizer::m_PolygonTextureIndex != -1) {
+		gpRenderer->UnloadTexture(cWeaponSlizer::m_PolygonTextureIndex, 1);
+		cWeaponSlizer::m_PolygonTextureIndex = -1;
 	}
 	cWeapon::ShutDownObject();
 	if (m_unk0x1dc) {
@@ -533,7 +533,7 @@ struct sSlizerTex {
 // FUNCTION: LEGORACERS2 0x48c910
 void cWeaponSlizer::InitTrailParticles()
 {
-	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	sSlizerTex tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = g_unk0x67a318.GetParticle();
