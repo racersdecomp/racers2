@@ -529,7 +529,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
 			indices->VTable0x04(0, 0, 1);
 			float ray[3];
-			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, (sDrawCall*) m_mesh, 1);
+			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
 				unsigned short* index = (unsigned short*) indices->m_unk0x10;
 				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {

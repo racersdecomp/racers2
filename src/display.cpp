@@ -887,7 +887,7 @@ int cDisplay::Init()
 		cRenderGroup mesh;
 		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
 		FUN_inline_AddLayer(mesh.FUN_inline_GetLayers(), 0, 0, 0, 0);
-		VTable0x80((sMaterialDesc*) &mesh);
+		VTable0x80(mesh);
 
 		if (m_unk0xc7ed4 == 1) {
 			CreateVertexBuffers();

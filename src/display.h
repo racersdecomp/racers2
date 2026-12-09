@@ -369,22 +369,7 @@ public:
 	unsigned short* m_unk0x10;   // 0x10 index data
 };
 
-// sRenderEffects (PS2 per-draw render-state overrides) is declared in model.h next to cRenderGroup.
 
-// SIZE 0x5c
-struct sDrawCall {
-	unsigned short m_unk0x00;    // 0x00 primitive count
-	unsigned short m_unk0x02;    // 0x02 vertex count
-	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
-	// The overrides by value (VTable0x4c re-reads them as a whole word at each test).
-	sRenderEffects GetEffects() const { return m_effects; }
-
-	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x4c (PS2 cRenderGroup::Effects)
-	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
-	cRenderSource* m_source;     // 0x0c
-	cRenderIndices* m_indices;   // 0x10
-	sTexSet m_tex;               // 0x14 texture set (material id + stages)
-};
 
 // Four floats copied as one block.
 struct sFloat4 {
@@ -669,9 +654,9 @@ public:
 	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
 	virtual void* VTable0x40();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
-	virtual void VTable0x48(sVertexBufferInfo* p_info);               // 0x048
-	virtual void VTable0x4c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
-	virtual void VTable0x50(sDrawCall* p_call);                       // 0x050: 0x4dd900
+	virtual void VTable0x48(cRenderGroup& p_group);                   // 0x048
+	virtual void VTable0x4c(cRenderGroup& p_group);                   // 0x04c: 0x4dd460 draw an indexed mesh
+	virtual void VTable0x50(cRenderGroup& p_group);                   // 0x050: 0x4dd900
 	virtual int VTable0x54(const float* p_in, float* p_out);          // 0x054: 0x4dd9f0
 	virtual float VTable0x58(float p_a, float p_b);                   // 0x058: 0x4ddb30
 	virtual void VTable0x5c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
@@ -683,8 +668,8 @@ public:
 	virtual int VTable0x74(int p_value);                              // 0x074: 0x4e1f80
 	virtual int VTable0x78(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void VTable0x80(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
-	virtual void VTable0x84(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
+	virtual void VTable0x80(cRenderGroup& p_group);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
+	virtual void VTable0x84(cRenderGroup& p_group);                   // 0x084: 0x4de460 build bump map vectors
 	virtual void VTable0x88(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x8c(int);                                         // 0x08c: 0x4dee90
 	virtual void VTable0x90(unsigned int);                                         // 0x090: 0x4deed0
@@ -714,7 +699,7 @@ public:
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
-	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
+	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count);  // 0x100
 	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
@@ -799,13 +784,13 @@ public:
 	void FUN_004ae480(int* p_viewport);
 	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
-	void FUN_004de990(sDrawCall* p_call);
+	void FUN_004de990(cRenderGroup* p_call);
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
 	void FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices); // displayrender.cpp, both draw virtuals
-	HRESULT FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
+	HRESULT FUN_inline_DrawGroup(cRenderGroup* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
@@ -813,7 +798,7 @@ public:
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
 	void FUN_inline_SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
-	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
+	int FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
 	int FUN_004e6380();
 	int FUN_004dff90();
 	void FUN_00479030(); // empty on PC (FOLDED; sRenderPass 0x4e2160 calls it)

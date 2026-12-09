@@ -346,17 +346,17 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9db0
-void cDisplay::VTable0x48(sVertexBufferInfo* p_info)
+void cDisplay::VTable0x48(cRenderGroup& p_group)
 {
-	if (p_info->m_unk0x14 & 8) {
-		VTable0x84((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
+	if (p_group.m_layers.m_mask & 8) {
+		VTable0x84(p_group);
 	}
 
-	if (p_info->m_unk0x0c->VTable0x28() & 4) {
-		p_info->m_unk0x07 |= 2;
+	if (p_group.m_unk0x0c->VTable0x28() & 4) {
+		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
 	}
 
-	VTable0x80((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
+	VTable0x80(p_group);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9df0

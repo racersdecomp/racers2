@@ -593,7 +593,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->VTable0x08(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_unk0x54);
+	cRenderer::Instance()->VTable0x48(*m_unk0x54);
 	material.m_unk0x48 = 2;
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
@@ -666,14 +666,14 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	colour *= intensity * m_unk0xd4;
 	m_unk0xc0->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_unk0x98, mobile.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
+	gpRenderer->VTable0x4c(*m_unk0xbc);
 	colour = m_unk0x5c;
 	colour *= intensity * m_unk0x6c;
 	m_unk0xc0->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_unk0x30, mobile.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
+	gpRenderer->VTable0x4c(*m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x54);
+	gpRenderer->VTable0x4c(*m_unk0x54);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
@@ -719,7 +719,7 @@ void cBonusPickupRenderer::Initialise()
 		vertices->VTable0x08(1);
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_unk0x74);
+	gpRenderer->VTable0x48(*m_unk0x74);
 	Update();
 }
 
@@ -778,12 +778,12 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
 	gpRenderer->VTable0x30(&m_matrixA, body.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
+	gpRenderer->VTable0x4c(*m_unk0x74);
 	colour = *(sMaterialColourValue*) &m_colourB;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_matrixB, body.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
+	gpRenderer->VTable0x4c(*m_unk0x74);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0

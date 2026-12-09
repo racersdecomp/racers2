@@ -120,7 +120,7 @@ void cSea::InitialiseObject()
 
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
 	renderer = gpRenderer;
-	renderer->VTable0x48((sVertexBufferInfo*) m_unk0x1bc);
+	renderer->VTable0x48(*m_unk0x1bc);
 	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
 	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
 	cSeaVertexBuffer* vb = m_unk0x1c0;
@@ -249,7 +249,7 @@ void cSea::FlushVertexBatch()
 		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
 		Matrix* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
 		gpRenderer->VTable0x30(matrix, m_unk0x248->GetPos());
-		gpRenderer->VTable0x4c((sDrawCall*) m_unk0x1bc);
+		gpRenderer->VTable0x4c(*m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}

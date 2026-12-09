@@ -236,7 +236,7 @@ void cWorldRain::Initialise()
 		}
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_lines);
+	gpRenderer->VTable0x48(*m_lines);
 
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
@@ -270,7 +270,7 @@ void cWorldRain::Initialise()
 			}
 			ib->VTable0x08(1, 1);
 		}
-		gpRenderer->VTable0x48((sVertexBufferInfo*) m_quads);
+		gpRenderer->VTable0x48(*m_quads);
 	}
 
 	m_texDrop1 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
@@ -693,7 +693,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			gpRenderer->VTable0x4c((sDrawCall*) m_lines);
+			gpRenderer->VTable0x4c(*m_lines);
 		}
 
 		if (m_detail) {
@@ -709,7 +709,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			gpRenderer->VTable0x4c((sDrawCall*) m_quads);
+			gpRenderer->VTable0x4c(*m_quads);
 		}
 	}
 }

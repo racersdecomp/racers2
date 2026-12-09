@@ -288,16 +288,6 @@ public:
 	};
 };
 
-// Argument of cDisplay::VTable0x48; only some members are known.
-struct sVertexBufferInfo {
-	char m_unk0x00[7];
-	unsigned char m_unk0x07;   // 0x07
-	char m_unk0x08[4];
-	cVertexBuffer* m_unk0x0c;  // 0x0c
-	char m_unk0x10[4];
-	unsigned int m_unk0x14;    // 0x14
-};
-
 // The buffer manager is the display object at 0x58b140 (cDisplay, display.h): its arrays of vertex
 // buffer objects, D3D vertex buffers, index buffers and allocation blocks, and the methods
 // 0x4e9420 - 0x4e9640, 0x4e9db0, 0x4e9e10, 0x4e9fd0 and 0x4ea000.

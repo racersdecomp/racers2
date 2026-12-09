@@ -113,7 +113,8 @@ struct sTexEntry {
 	unsigned char m_flags7;      // 0x07 address mode bits (stage states 0xd / 0xe)
 };
 
-// The part of the material description at +0x14.
+// The texture blends of a cRenderGroup (+0x14; PS2 cTextureBlends, the same record as model.h sModelMeshLayers:
+// the display casts cRenderGroup::m_layers to it until the two are folded - standin_classes.md sTexSet row).
 struct sTexSet {
 	inline void FUN_004e2750(unsigned int p_id);      // remove the entry with this id and clear its mask bit
 	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose kind is not in the mask
@@ -123,15 +124,6 @@ struct sTexSet {
 	short m_count;               // 0x04 number of entries
 	short m_unk0x06;             // 0x06
 	sTexEntry m_entries[8];      // 0x08
-};
-
-// Description passed to the material builders. The first part is a draw call (see cDisplay's sDrawCall).
-class cRenderSource;
-struct sMaterialDesc {
-	char m_unk0x00[0x0c];        // 0x00
-	cRenderSource* m_source;     // 0x0c vertex source used by the validation draw
-	int m_unk0x10;               // 0x10
-	sTexSet m_tex;               // 0x14
 };
 
 // Entry of the tier table at 0x3490.
@@ -167,10 +159,10 @@ public:
 	int FUN_004e1e20(sTexSet* p_tex, int p_pass);
 	sMaterial* FUN_004e24c0(int p_id);
 	sMaterial* FUN_004e27c0(int p_id);
-	int FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia);
-	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia);
+	int FUN_004e2850(cRenderGroup* p_group, int p_nvidia);
+	int FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia);
 	void FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
-	int FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
+	int FUN_004e5f30(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
 	void FUN_004e6360(int p_id, int p_other);
 
 	sMaterial m_materials[32];       // 0x0000

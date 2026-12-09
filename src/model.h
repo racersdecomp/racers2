@@ -280,8 +280,6 @@ class cBGRA; // bgra.h
 // Types of the renderer interface (declared in display.h, d3dbuffer.h, texture.h, terrain2.h).
 struct sColour3;
 struct sColour4;
-struct sDrawCall;
-struct sMaterialDesc;
 struct sViewport; // camera.h
 struct sTextureSource;
 class cTexture;
@@ -292,7 +290,6 @@ struct sDisplayStats;
 struct sPrimitive;
 struct sRenderItem;
 class cVertexBuffer;
-struct sVertexBufferInfo;
 class cTerrain2;
 class sD3DIndexBuffer;
 class cTextureObject;
@@ -331,9 +328,9 @@ public:
 	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
 	virtual void* VTable0x40() = 0; // 0x040
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
-	virtual void VTable0x48(sVertexBufferInfo* p_info) = 0; // 0x048
-	virtual void VTable0x4c(sDrawCall* p_call) = 0; // 0x04c
-	virtual void VTable0x50(sDrawCall* p_call) = 0; // 0x050
+	virtual void VTable0x48(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
+	virtual void VTable0x4c(cRenderGroup& p_group) = 0; // 0x04c PS2 ProcessAndRenderGeometry
+	virtual void VTable0x50(cRenderGroup& p_group) = 0; // 0x050 PS2 ProcessAndRenderGeometryNoSetup
 	virtual int VTable0x54(const float* p_in, float* p_out) = 0; // 0x054
 	virtual float VTable0x58(float p_a, float p_b) = 0; // 0x058
 	virtual void VTable0x5c(const float* p_in, float* p_out) = 0; // 0x05c
@@ -345,8 +342,8 @@ public:
 	virtual int VTable0x74(int p_value) = 0; // 0x074
 	virtual int VTable0x78(int) = 0; // 0x078
 	virtual int GetUnk0x24570() { return 0; } // 0x07c
-	virtual void VTable0x80(sMaterialDesc* p_desc) = 0; // 0x080
-	virtual void VTable0x84(sDrawCall* p_call) = 0; // 0x084
+	virtual void VTable0x80(cRenderGroup& p_group) = 0; // 0x080 PS2 CreateRenderSetup
+	virtual void VTable0x84(cRenderGroup& p_group) = 0; // 0x084 PS2 CreateBumpMapDirections
 	virtual void VTable0x88(int) = 0; // 0x088
 	virtual void VTable0x8c(int) = 0; // 0x08c
 	virtual void VTable0x90(unsigned int) = 0; // 0x090
@@ -376,7 +373,7 @@ public:
 	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
 	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
-	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode) = 0; // 0x0fc
+	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
 	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count) = 0; // 0x100
 	virtual void VTable0x104(int) = 0; // 0x104
 	virtual void VTable0x108(sColour3 p_colour) = 0; // 0x108
@@ -645,6 +642,8 @@ struct cRenderGroup {
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
 	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
+	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
+	sRenderEffects GetEffects() const { return *(const sRenderEffects*) &m_flags; }
 	unsigned short FUN_inline_GetNumVertices() const { return m_unk0x02; }
 	// Number of indices that draw m_unk0x00 primitives of the given type (PS2 cRenderGroup::GetNumIndices,
 	// Rendering.cpp; no default: platform-specific primitives are not counted).
