@@ -78,14 +78,14 @@ cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x459910
-cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIObject(p_desc)
+cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
 }
 
-// Slot 4 of cAIObject's vtable. The original defines it in this unit (0x459950, after this ctor and the
-// inline VTable0x54 the ctor's vtable reference flushes).
-// FUNCTION: LEGORACERS2 0x459950
-void cAIObject::InitialiseObject()
+// Slot 4 (PS2 cMechAIObject::InitialiseObject; cAIController's identical copy folds into it). After this ctor
+// and the inline GetObjectSize the ctor's vtable reference flushes.
+// FUNCTION: LEGORACERS2 0x459950 FOLDED
+void cMechAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
@@ -93,11 +93,11 @@ void cAIObject::InitialiseObject()
 	m_unk0x244 = 0.3f;
 	m_unk0x250 = 1.0f;
 	m_unk0x248 = 1.0f;
-	VTable0x50();
+	ResetObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4599a0
-void cMechAIObject::VTable0x50()
+void cMechAIObject::ResetObject()
 {
 	m_radiusSq = 1400.0f;
 	if (m_supervisor->m_count > 0) {
@@ -140,7 +140,7 @@ void cMechAIObject::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x459ab0
-void cMechAIObject::VTable0x5c()
+void cMechAIObject::StartSequenceInitiated()
 {
 	m_unk0x2a8 = RS_PowerWindowTime * 4.0f;
 }
@@ -195,7 +195,7 @@ int cMechAIObject::UpdateObject(float p_time)
 			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
 			float limit2 = *(float*) &m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
-				VTable0x60();
+				PinkMe();
 			}
 		}
 	}
@@ -250,7 +250,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_input.m_steer = 0x7f;
 		m_input.SetBit0(0);
 		m_input.SetBit2(1);
-		VTable0x60();
+		PinkMe();
 		m_unk0x2c0 = 0.0f;
 	}
 	else {
@@ -426,8 +426,8 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the
 // quad's width again, then go back to state 1. Called from the update of both classes.
-// FUNCTION: LEGORACERS2 0x45a4e0
-void cAIObject::FUN_0045a4e0()
+// FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
+void cMechAIObject::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
@@ -663,7 +663,7 @@ int cMechAIObject::FUN_0045ab70()
 // Put the car back on the track, see cAIController::VTable0x60 (here the track position is raised
 // by 10).
 // FUNCTION: LEGORACERS2 0x45ae60
-void cMechAIObject::VTable0x60()
+void cMechAIObject::PinkMe()
 {
 	Vector pos;
 	Quaternion rot;

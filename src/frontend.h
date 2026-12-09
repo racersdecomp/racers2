@@ -22,8 +22,8 @@
 // cMenuItem widgets of menuitems.h and others). The class name is a guess.
 //
 // The Game Manager members it reads: g_unk0x554470 cSecondaryManager (gameflow.h), g_unk0x554484 cStoryManager,
-// g_unk0x554488 sUnk0x554488 (mousecursor.h), g_unk0x5544b0 the network layer (cNetworkControl),
-// g_unk0x5544c0 cDemoManager, g_unk0x5544c4 sHudFontHolder; the settings gpGameData (sGameSettings,
+// g_unk0x554488 cOverlayTextureManager (hudgraphics.h), g_unk0x5544b0 the network layer (cNetworkControl),
+// g_unk0x5544c0 cDemoManager, g_unk0x5544c4 cLegoFontManager; the settings gpGameData (sGameSettings,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
@@ -109,10 +109,6 @@ inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 }
 
 
-// Five ints (a texture entry as copied out of the table at 0x554488 + 0x147c).
-struct sFeTex5 {
-	int m_v[5];
-};
 
 // One level of the screen stack (the stack starts at 0x58, level 1; level 0 is unused).
 // SIZE 0x14
@@ -127,7 +123,7 @@ struct sFrontEndLevel {
 // The network application layer (g_unk0x5544b0, the Game Manager's pNetControl) is cNetworkControl
 // (gamenet.h).
 class cNetworkControl;
-#define FE_NET ((cNetworkControl*) g_unk0x5544b0)
+#define FE_NET g_unk0x5544b0
 
 // One player slot of the game state (terrain.h sGamePlayerSlot, stride 0x344) as the front-end reads it.
 struct sFePlayerRec {

@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "scrollingmenu.h"
+#include "fontset.h"
 #include "mathmacros.h"
 
 #include "maths.h"
@@ -660,13 +661,7 @@ void cScrollingMenu::Destroy()
 
 	for (i = 1; i >= 0; i--) {
 		m_labels[i]->ShutDown();
-
-		cScrollingTextString* label = m_labels[i];
-
-		if (label) {
-			((cGameManager*) label)->FUN_00479030();
-			delete label;
-		}
+		delete m_labels[i];
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -1469,7 +1464,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
 					sOverlayTextDesc desc;
-					desc.m_font = (cFont*) g_unk0x5544c4->m_font;
+					desc.m_font = g_unk0x5544c4->m_pFonts[1];
 					desc.m_layer = 3;
 					m_texts[m_numTexts] = g_overlayManager.GetTextString(&desc, -1);
 				}
@@ -1936,5 +1931,10 @@ void cScrollingTextString::FUN_00463af0(float p_dt)
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 cStaticOverlayManager::~cStaticOverlayManager()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cScrollingTextString::~cScrollingTextString()
 {
 }

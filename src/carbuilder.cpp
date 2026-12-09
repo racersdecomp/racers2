@@ -344,7 +344,7 @@ found:
 		m_heldBrick = m_currentBrick;
 		int category;
 		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
-		int chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name.m_name);
+		int chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) ChassisTable + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
@@ -623,7 +623,7 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 		rot = m_heldBrick->m_unk0xd0;
 	}
 
-	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
+	int result = m_uniqueBricks->FindSeatPosition(id, rot, *p_out, 0);
 	if (p_absolute != 0 && result != 0) {
 		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
 		Vector seatOffset = *offset;
@@ -1139,7 +1139,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	int category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
-	m_saved.m_chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name.m_name);
+	m_saved.m_chassis = g_unk0x554470->m_unk0x6c->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
 		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);

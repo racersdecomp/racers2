@@ -225,7 +225,7 @@ class cBattleManager;
 class cFoyerManager;
 class cWeaponsManager;
 class cStoryManager;
-class sUnk0x554488;
+class cOverlayTextureManager;
 class cTextBoxManager; typedef cTextBoxManager cUnk0x55448c; // textbox.h
 class cNPCTextManager;
 class cGmObj0x9c;
@@ -234,7 +234,7 @@ class cGmObj0xb4;
 class cNetworkControl; // gamenet.h
 class cGmObj0xbc;
 class cGmObj0xc8;
-class cGmObj0xcc;
+class cLegoFontManager;
 class cLoadingScreensManager;
 class cCredits;
 class cLegoWorld;
@@ -399,11 +399,11 @@ public:
 	cFoyerManager* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
 	cStoryManager* m_unk0x8c;       // 0x8c
-	sUnk0x554488* m_unk0x90;     // 0x90
+	cOverlayTextureManager* m_unk0x90; // 0x90 PS2 pOverlayTextureManager
 	cUnk0x55448c* m_unk0x94;       // 0x94
 	cNPCTextManager* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
-	cObject* m_unk0xa0;          // 0xa0
+	cLegoUniqueBlocks* m_unk0xa0; // 0xa0 PS2 pUniqueBlocksManager
 	cEffectsManager* m_unk0xa4;  // 0xa4
 	cSecondaryEffectsManager* m_unk0xa8; // 0xa8
 	cWeaponsManager* m_unk0xac;   // 0xac
@@ -414,7 +414,7 @@ public:
 	cObject* m_unk0xc0;          // 0xc0
 	cObject* m_unk0xc4;          // 0xc4
 	cDemoManager* m_unk0xc8;     // 0xc8
-	cGmObj0xcc* m_unk0xcc;       // 0xcc
+	cLegoFontManager* m_unk0xcc; // 0xcc
 	cObject* m_unk0xd0;                // 0xd0
 	cLoadingScreensManager* m_unk0xd4;   // 0xd4
 	cCredits* m_unk0xd8;      // 0xd8

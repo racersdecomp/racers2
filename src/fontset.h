@@ -7,27 +7,20 @@
 // "game data\fonts\small_font.tga" / "normal_font.tga" and two variants derived from them), built
 // from the table at 0x53fa20. The class name is a guess. The mode argument of the load / release
 // functions selects which fonts: 0 = all four, 2 = only the last (index 1), else the first two.
-// SIZE 0x20
-struct sFontPtrs {
-	sFontPtrs()
-	{
-		for (int i = 0; i < 4; i++)
-			m_p[i] = 0;
-	}
-	cUnk0x4c3540*& operator[](int p_i) { return m_p[p_i]; }
-
-	cUnk0x4c3540* m_p[4];
-};
+// SIZE 0x20 (PS2 DWARF: m_pFonts cFont*[4], m_FontCharOrderIndex int[4]). The Game Manager holds it at +0xcc
+// (g_unk0x5544c4, PS2 pFontManager); index 0 is the screen printer's font, 1 the normal one, 2 the large one,
+// 3 the HUD's.
 
 class cLegoFontManager {
 public:
 	cLegoFontManager();                     // 0x42ce60
+	~cLegoFontManager();                    // empty (FOLDED 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown();            // release all four fonts
 	void LoadFonts(unsigned int p_mode); // create the selected fonts
 	void DestroyFonts(int p_mode);          // release the selected fonts
 
-	sFontPtrs m_pFonts;        // 0x00
+	cFont* m_pFonts[4];        // 0x00
 	int m_FontCharOrderIndex[4];           // 0x10 character set index of each font
 };
 

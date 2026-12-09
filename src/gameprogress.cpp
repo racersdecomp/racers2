@@ -12,7 +12,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "goldenbrick.h"
-inline void cSaveTracked::GoldenBrickCollected() { ((cGoldenBrick*) this)->GoldenBrickCollected(); }
+#include "bonusvortex.h"
 
 // 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
@@ -67,7 +67,7 @@ void cStoryManager::SetDefaultValues()
 	m_unk0x1dec = 10;
 	m_unk0x1df0 = 8;
 	m_unlocks.Reset();
-	m_medals.LockAll();
+	m_medals.Reset();
 	m_unk0x1e00 = 0;
 	m_raceBits.FUN_0040b000();
 	m_unk0x1e24.LockAll();
@@ -352,12 +352,12 @@ void cStoryManager::SetStoryRaceDifficulty()
 }
 
 // FUNCTION: LEGORACERS2 0x4111b0
-int cStoryManager::RegisterGoldenBrick(cSaveTracked* p_obj)
+int cStoryManager::RegisterGoldenBrick(cGoldenBrick* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
-	const char* end = p_obj->m_name;
+	const char* end = p_obj->m_name.m_name;
 	if (*end) {
 		do {
 			end++;
@@ -379,7 +379,7 @@ int cStoryManager::RegisterGoldenBrick(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411230
-void cStoryManager::UnregisterGoldenBrick(cSaveTracked* p_obj)
+void cStoryManager::UnregisterGoldenBrick(cGoldenBrick* p_obj)
 {
 	for (int i = 0; i < 3; i++) {
 		if (m_tracked[i] == p_obj) {
@@ -390,7 +390,7 @@ void cStoryManager::UnregisterGoldenBrick(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411260
-void cStoryManager::GoldenBrickCollected(cSaveTracked* p_obj)
+void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -405,13 +405,13 @@ void cStoryManager::GoldenBrickCollected(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4112b0
-int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
+int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return -2;
 	}
 	int obj = p_obj->m_unk0xb4;
-	sRaceBits bits = m_raceBits;
+	cTrackLockData bits = m_raceBits;
 	int bonus = -1;
 	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 0);
 	int bonus1 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 1);
@@ -456,7 +456,7 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4113e0
-void cStoryManager::BonusVortexActivated(cSaveTracked* p_obj)
+void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 {
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_unk0x0c, flag)) {
@@ -945,7 +945,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	if (bSetB) {
 		m_unlocks.AwardAll();
 		for (i = 0; i < 3; i++) {
-			if (m_tracked[i] && m_tracked[i]->m_unk0xb4) {
+			if (m_tracked[i] && m_tracked[i]->m_state) {
 				m_tracked[i]->GoldenBrickCollected();
 			}
 		}
@@ -983,4 +983,29 @@ int cStoryManager::ActivateCheat(int p_i)
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 sSaveCell::sSaveCell()
 {
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::ShutDown()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cStoryManager::~cStoryManager()
+{
+}
+
+// PS2 cCarUpgradeAwards::Reset; the same body as cCarLockData::LockAll, so the link shares it.
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
+void cCarUpgradeAwards::Reset()
+{
+	m_bits = 0;
 }

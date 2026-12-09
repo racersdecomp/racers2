@@ -131,6 +131,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
+	void FUN_00479030(); // empty on PC (FOLDED; FUN_004e7080 calls it)
 
 	void InitialiseObject();                 // vtable+0x10
 	int UpdateObject(float p_time);        // VTable0x18: vtable+0x18

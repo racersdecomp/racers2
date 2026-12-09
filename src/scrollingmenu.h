@@ -128,6 +128,7 @@ public:
 class cScrollingTextString {
 public:
 	cScrollingTextString();                     // 0x463870 (out of line)
+	~cScrollingTextString();                    // empty, out of line (FOLDED 0x479030)
 	void Initialise();             // create the text
 	void FUN_00463af0(float p_dt);   // scroll
 	void ShutDown();             // free the text

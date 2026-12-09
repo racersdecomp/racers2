@@ -168,7 +168,7 @@ public:
 	int VTable0x14() { return 0; }
 	cNetworkControl(sObjectDesc* p_desc);
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
-	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
+	~cNetworkControl() {}
 
 	int UpdateObject(float p_time);                  // VTable0x18: 0x493a40
 	void StopServer(); // PS2 name (no PC body; return type not attested)
@@ -219,6 +219,17 @@ public:
 		return -1;
 	}
 
+	// Inline in the chat box and the network results (no out-of-line copy; 0x494cd0 GetPlayerName also tests the
+	// ready flag and the player count).
+	sNetName* FUN_inline_GetPlayerName(int p_index)
+	{
+		if (p_index == -1) {
+			return 0;
+		}
+
+		return &m_players[p_index].m_name;
+	}
+
 	int m_state;                  // 0x58
 	int m_mode;                   // 0x5c 1 = server, 2 = client, 3 = none
 	int m_serverState;            // 0x60
@@ -246,7 +257,7 @@ public:
 	int m_unk0x2b08;              // 0x2b08
 };
 
-// The global at 0x5544b0 (declared as chatbox.h's view sUnk0x5544b0) is this session.
-inline cNetworkControl* FUN_inline_Session() { return (cNetworkControl*) g_unk0x5544b0; }
+// The Game Manager member at 0x5544b0 (pNetControl) is this session.
+inline cNetworkControl* FUN_inline_Session() { return g_unk0x5544b0; }
 
 #endif // GAMENET_H

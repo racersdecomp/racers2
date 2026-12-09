@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "racestart.h"
 #include "bonusgame.h"
+#include "fontset.h"
 #include "unk447190.h"
 
 #include "bonusarctic.h"
@@ -139,7 +140,7 @@ void cBonusGameManager::InitialiseObject()
 		m_unk0x100 = g_overlayManager.GetTextString(&textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_unk0x100->SetPosition(&pos, -1);
-		m_unk0x100->SetFont((cFont*) g_unk0x5544c4->m_font);
+		m_unk0x100->SetFont(g_unk0x5544c4->m_pFonts[1]);
 
 		static sSoundDesc s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sSoundDesc s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
@@ -611,7 +612,7 @@ void cBonusGameManager::InitScoreHUDItems()
 {
 	cHUDManager* hud = g_unk0x554480;
 	m_unk0x11c->SetPosition(hud->m_positions.GetHUDPosition(0x45), -1);
-	cFont* font = FUN_inline_FontHolder()->m_unk0x0c;
+	cFont* font = FUN_inline_FontHolder()->m_pFonts[3];
 	m_unk0x11c->SetFont(font);
 	m_unk0x11c->SetLayer(4);
 	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);

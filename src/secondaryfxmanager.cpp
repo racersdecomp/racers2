@@ -4,11 +4,6 @@
 #include "maths.h"
 #include "gamemanager.h"
 
-// The original calls the folded copy at 0x40b340 (cCarLockData::LockAll, gamemanager.cpp).
-inline void cUnk0x478bc0::LockAll()
-{
-	((cCarLockData*) this)->LockAll();
-}
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x478f10/0x478f20) and the scalar deleting
 // destructor (0x478f60).
@@ -31,7 +26,7 @@ void cSecondaryEffectsManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	m_unk0x58 = new cUnk0x478bc0;
-	m_unk0x58->LockAll();
+	m_unk0x58->Initialise();
 }
 
 // FUNCTION: LEGORACERS2 0x478fe0

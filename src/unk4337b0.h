@@ -17,7 +17,7 @@
 // loading / level-meter display. Called from code that is not decompiled yet.
 
 // The SecondaryFX manager (g_unk0x5544a0, gameview.h view; its m_unk0x58 is secondaryfxmanager.h's
-// cUnk0x478bc0), the sprite table g_unk0x554488 (mousecursor.h sUnk0x554488) and the game state
+// cUnk0x478bc0), the sprite table g_unk0x554488 (hudgraphics.h cOverlayTextureManager) and the game state
 // gpRaceData (terrain.h sGameState) are Game Manager members (gmglobals.h).
 
 // The Game Manager's m_unk0xd4 (g_unk0x5544cc), a loading progress display.
@@ -25,6 +25,7 @@
 class cLoadingScreensManager {
 public:
 	cLoadingScreensManager();          // 0x4338c0
+	~cLoadingScreensManager();         // empty (FOLDED 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin(int p_a); // start

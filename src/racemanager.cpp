@@ -2,6 +2,7 @@
 #include "racestart.h"
 #include "gamestatics.h"
 #include "racemanager.h"
+#include "fontset.h"
 #include "mathmacros.h"
 
 #include "battlemanager.h"
@@ -356,7 +357,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	case 6:
 		AdjustDynamicCatchup();
-		if (((cBattleManager*) this)->CheckHumanRacersForButtonPress(-1) != 0) { // 0x406810 ignores its this
+		if (CheckHumanRacersForButtonPress(-1) != 0) {
 			if (m_unk0x60 == 0) {
 				AdjustDynamicDifficulty();
 			}
@@ -470,8 +471,8 @@ struct sCreditsTextDesc {
 // FUNCTION: LEGORACERS2 0x40c460
 void cCredits::InitText()
 {
-	sHudFontHolder* fontHolder = g_unk0x5544c4;
-	cFont* font = (cFont*) fontHolder->m_unk0x0c;
+	cLegoFontManager* fontHolder = g_unk0x5544c4;
+	cFont* font = fontHolder->m_pFonts[3];
 
 	m_unk0x2d8 = sVec2(0.0f, 0.0f);
 	m_unk0x2e0 = sVec2(1.0f, 1.0f);
@@ -1157,4 +1158,20 @@ void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrr
 void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_unk0x6c->m_lights->RemoveStartSounds();
+}
+
+// PS2 cRaceManager::CheckHumanRacersForButtonPress: the same body as cBattleManager's, so the link shares it.
+// FUNCTION: LEGORACERS2 0x406810 FOLDED
+int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
+{
+	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
+			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->GetControlData(1);
+			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
+				return 1;
+			}
+		}
+	}
+
+	return g_unk0x554470->GetButtonPressed(1);
 }

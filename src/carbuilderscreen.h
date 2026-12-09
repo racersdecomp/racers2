@@ -112,6 +112,7 @@ public:
 	int GetState(int* p_out);
 	int GetChooseBrickState();
 	int GetChassisIndexFromChassisName(const char* p_name);
+	int GetChassisIndexFromChassisName(sFileName& p_name) { return GetChassisIndexFromChassisName(p_name.m_name); }
 
 	int m_unk0x00;                      // 0x00
 	int m_player;                       // 0x04 index into the per-player data

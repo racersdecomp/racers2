@@ -46,46 +46,8 @@ struct sSpriteDescPod {
 	int m_layer;       // 0x50
 };
 
-// Texture rectangle in the table of the global 0x554488 (20 byte records starting at 0x04).
-// SIZE 0x14
-struct sSpriteTexEntry {
-	int m_texture;  // 0x00
-	sVec2 m_uv[2];  // 0x04
-};
-
-// The sprite sheet / texture table global at 0x554488 (the Game Manager's m_unk0x90, gmglobals.h;
-// 0x15ec bytes, ctor 0x434240).
-// SIZE 0x15ec
-class sUnk0x554488 {
-public:
-	// The object is hudgraphics.h's cOverlayTextureManager (w/u15; its functions are real there). This view
-	// keeps the names the UI code uses and forwards to it.
-	cOverlayTextureManager* FUN_inline_Gfx() { return (cOverlayTextureManager*) this; }
-	void LoadSecondaryBackGroundTextures() { FUN_inline_Gfx()->LoadSecondaryBackGroundTextures(); } // acquire
-	void RemoveSecondaryBackGroundTextures() { FUN_inline_Gfx()->RemoveSecondaryBackGroundTextures(); } // release
-	void LoadTextBoxTextures() { FUN_inline_Gfx()->LoadTextBoxTextures(); }
-	void RemoveTextBoxTextures() { FUN_inline_Gfx()->RemoveTextBoxTextures(); }
-	void FUN_00435b40(void* p_flags) { FUN_inline_Gfx()->FUN_00435b40((int*) p_flags); }
-	void RemovePlayerFaceTextures(void* p_flags) { FUN_inline_Gfx()->RemovePlayerFaceTextures((int*) p_flags); }
-	void LoadMouseCursorTextures() { FUN_inline_Gfx()->LoadMouseCursorTextures(); } // (w/g38)
-	void RemoveMouseCursorTextures() { FUN_inline_Gfx()->RemoveMouseCursorTextures(); }
-	void LoadLoadingScreenTextures(int p_a) { FUN_inline_Gfx()->LoadLoadingScreenTextures(p_a); }
-	void RemoveLoadingScreenTextures(int p_a) { FUN_inline_Gfx()->RemoveLoadingScreenTextures(p_a); }
-	void LoadCharacterFaceTextures(int p_speaker) { FUN_inline_Gfx()->LoadCharacterFaceTextures(p_speaker); }
-	void RemoveCharacterFaceTextures(int p_speaker) { FUN_inline_Gfx()->RemoveCharacterFaceTextures(p_speaker); }
-	void RemoveHUDTextures(void* p_owner) { FUN_inline_Gfx()->RemoveHUDTextures(p_owner); } // (hud.cpp)
-	void LoadHUDTextures(void* p_owner) { FUN_inline_Gfx()->LoadHUDTextures(p_owner); } // (hud.cpp)
-	void LoadMenuTextures(int p_flag) { FUN_inline_Gfx()->LoadMenuTextures(p_flag); } // (frontend.cpp)
-	void RemoveMenuTextures(int p_flag) { FUN_inline_Gfx()->RemoveMenuTextures(p_flag); } // (frontend.cpp)
-	void LoadMenuBoxTextures(int p_a) { FUN_inline_Gfx()->LoadMenuBoxTextures(p_a); } // (tipbox.cpp)
-	void RemoveMenuBoxTextures(int p_a) { FUN_inline_Gfx()->RemoveMenuBoxTextures(p_a); }
-
-	sSpriteTexEntry* FUN_inline_Entry(int p_index) { return &m_entries[p_index]; }
-
-	int m_unk0x00;
-	sSpriteTexEntry m_entries[0x116]; // 0x04
-	char m_unk0x15e0[0x15ec - 0x15e0];
-};
+// The sprite / texture table at 0x554488 (the Game Manager's m_unk0x90, PS2 pOverlayTextureManager) is
+// hudgraphics.h cOverlayTextureManager; its records are sHudSprite.
 
 // The mouse pointer sprite, 0x10 bytes (the pointer is at +0x7c of the global at 0x554470).
 // The name is a guess from the behaviour (a sprite moved by relative x / y bytes and clamped to

@@ -1198,3 +1198,9 @@ void cOverlayTextureManager::RemoveLoadingScreenTextures(int p_unused)
 		}
 	}
 }
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cOverlayTextureManager::~cOverlayTextureManager()
+{
+}

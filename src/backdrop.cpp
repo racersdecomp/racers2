@@ -49,7 +49,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 		if (m_mode == 2) {
 			m_target = FUN_00426c00();
 		}
-		sUnk0x554488* table = g_unk0x554488;
+		cOverlayTextureManager* table = g_unk0x554488;
 		if (m_target != m_current) {
 			m_previous = m_current;
 			m_current = m_target;
@@ -74,7 +74,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->m_entries[base + i];
+					*(sHudSprite*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->TextureInfo[base + i];
 					m_sprites[i + 4]->SetAlpha(alpha);
 					m_sprites[i + 4]->SetVisibility(1);
 				}
@@ -98,7 +98,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->m_entries[base + i];
+					*(sHudSprite*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->TextureInfo[base + i];
 					m_sprites[i + 0]->SetAlpha(alpha);
 					m_sprites[i + 0]->SetVisibility(1);
 				}

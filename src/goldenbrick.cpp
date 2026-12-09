@@ -76,7 +76,7 @@ int cGoldenBrick::VTable0x50()
 void cGoldenBrick::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		if (((cStoryManager*) g_unk0x554484)->RegisterGoldenBrick((cSaveTracked*) this)) {
+		if (((cStoryManager*) g_unk0x554484)->RegisterGoldenBrick(this)) {
 			FUN_0043c140(1);
 
 			m_inst = new cRenderObject(this, g_unk0x553888);
@@ -142,7 +142,7 @@ void cGoldenBrick::ShutDownObject()
 	}
 
 	if (g_unk0x554484) {
-		((cStoryManager*) g_unk0x554484)->UnregisterGoldenBrick((cSaveTracked*) this);
+		((cStoryManager*) g_unk0x554484)->UnregisterGoldenBrick(this);
 	}
 }
 

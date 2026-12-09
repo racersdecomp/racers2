@@ -57,7 +57,7 @@ public:
 	cEffectScreenFades() : m_mode(0), m_sprite(0), m_speed(1.0f) {}
 	~cEffectScreenFades() {}
 
-	void LockAll();                           // m_mode = 0 (a shared folded function)
+	void Initialise();                        // m_mode = 0 (PS2 name; FOLDED 0x40b340)
 	void FUN_00478be0();                           // shut down
 	void GetOverlay();                           // create the sprite if there is none
 	void ReturnOverlay();                           // free the sprite

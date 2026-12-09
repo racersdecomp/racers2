@@ -32,10 +32,8 @@ struct cGoldenBrickAwards {
 struct cCarUpgradeAwards {
 	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
 	int HasCarUpgradeForWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
-	void Reset(); // PS2 name (no PC body; return type not attested)
-	cCarUpgradeAwards() { LockAll(); }
-	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
-	void LockAll() { ((cCarLockData*) this)->LockAll(); }
+	void Reset(); // m_bits = 0 (FOLDED 0x40b340 with cCarLockData::LockAll)
+	cCarUpgradeAwards() { Reset(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
@@ -50,10 +48,6 @@ struct cCarUpgradeAwards {
 	int m_bits; // 0x00
 };
 
-// Flag dword with two special values (gamemanager.h cCarLockData); also the dword at 0x240 of the
-// settings. Per-race flags, 0x20 bytes (gamemanager.h cTrackLockData; the settings have one at 0x220).
-typedef cCarLockData sRaceFlags;
-typedef cTrackLockData sRaceBits;
 
 // Player name, wide characters (filled with '-'): gamemanager.h sPlayerName.
 typedef sPlayerName sSaveName;
@@ -116,27 +110,18 @@ struct sSaveDataT {
 	cGoldenBrickAwards m_unlocks;       // 0x1df4
 	cCarUpgradeAwards m_medals;         // 0x1dfc
 	int m_unk0x1e00;          // 0x1e00
-	sRaceBits m_raceBits;     // 0x1e04
-	sRaceFlags m_unk0x1e24;   // 0x1e24
+	cTrackLockData m_raceBits; // 0x1e04
+	cCarLockData m_unk0x1e24; // 0x1e24
 	float m_unk0x1e28;        // 0x1e28
 	int m_magic;              // 0x1e2c 0xb00bface
 	int m_unk0x1e30;          // 0x1e30
 };
 typedef sSaveDataT<sSaveRecord> sSaveData;
 
-// Objects (foyer hot spots) tracked in the three slots at 0x3c68 of the save game; their class is
-// not decompiled.
-class cSaveTracked {
-public:
-	void GoldenBrickCollected();
-
-	char m_unk0x00[0x10];
-	char m_name[0x5c]; // 0x10 name; its last character is a digit 1-3
-	int m_unk0x6c;     // 0x6c
-	char m_unk0x70[0x44];
-	int m_unk0xb4;     // 0xb4
-	int m_unk0xb8;     // 0xb8
-};
+// The golden bricks of a world (cGoldenBrick, goldenbrick.h) register in the three slots at 0x3c68 of the
+// save game; the bonus vortex (cBonusVortex, bonusvortex.h) asks for its colour scheme and reports activation.
+class cGoldenBrick;
+class cBonusVortex;
 
 // The other objects this unit uses are Game Manager members (gmglobals.h): 0x554470 cHudResources,
 // 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
@@ -153,6 +138,7 @@ public:
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	cStoryManager();                                  // 0x410fc0
+	~cStoryManager();                                 // empty (FOLDED 0x479030)
 	void SetDefaultValues();                          // reset to a new game
 	void SetPlayerName(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
@@ -161,11 +147,11 @@ public:
 	sSaveVec4* GetCharacter(int p_i, int* p_value);
 	void FUN_004110e0();
 	void SetStoryRaceDifficulty();
-	int RegisterGoldenBrick(cSaveTracked* p_obj);
-	void UnregisterGoldenBrick(cSaveTracked* p_obj);
-	void GoldenBrickCollected(cSaveTracked* p_obj);
-	int FUN_004112b0(cSaveTracked* p_obj);
-	void BonusVortexActivated(cSaveTracked* p_obj);
+	int RegisterGoldenBrick(cGoldenBrick* p_obj);
+	void UnregisterGoldenBrick(cGoldenBrick* p_obj);
+	void GoldenBrickCollected(cGoldenBrick* p_obj);
+	int FUN_004112b0(cBonusVortex* p_obj);
+	void BonusVortexActivated(const cBonusVortex* p_obj);
 	int NotifyBonusGameWon();
 	void AwardCarBonus(int p_i);
 	void SetNewUnlockedTracks();
@@ -188,7 +174,7 @@ public:
 	int ActivateCheat(int p_i);
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
-	cSaveTracked* m_tracked[3];       // 0x3c68
+	cGoldenBrick* m_tracked[3];       // 0x3c68
 };
 
 // 0x53eb08: the five movies of the career.

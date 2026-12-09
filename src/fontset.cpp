@@ -56,6 +56,9 @@ inline void FUN_inline_Range(int p_mode, int* p_first, int* p_last)
 // FUNCTION: LEGORACERS2 0x42ce60
 cLegoFontManager::cLegoFontManager()
 {
+	for (int i = 0; i < 4; i++) {
+		m_pFonts[i] = 0;
+	}
 }
 
 inline cFont::~cFont()
@@ -69,10 +72,10 @@ inline cFont::~cFont()
 void cLegoFontManager::ShutDown()
 {
 	for (int i = 3; i >= 0; i--) {
-		cUnk0x4c3540* font = m_pFonts.m_p[i];
+		cUnk0x4c3540* font = m_pFonts[i];
 		if (font != 0) {
 			delete font;
-			m_pFonts.m_p[i] = 0;
+			m_pFonts[i] = 0;
 		}
 	}
 }
@@ -91,20 +94,20 @@ void cLegoFontManager::LoadFonts(unsigned int FontMode)
 	int LastFont;
 	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
 	for (int i = FirstFont; i <= LastFont; i++) {
-		if (m_pFonts.m_p[i] == 0) {
+		if (m_pFonts[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
 			if (def->m_parent == -1) {
-				m_pFonts.m_p[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_pFonts[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
 				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {
-				m_pFonts.m_p[i] = new cUnk0x4c3540(2, m_pFonts.m_p[def->m_parent]);
+				m_pFonts[i] = new cUnk0x4c3540(2, m_pFonts[def->m_parent]);
 				m_FontCharOrderIndex[i] = g_unk0x53fa20[def->m_parent].m_kind;
 			}
-			cUnk0x4c3540* font = m_pFonts.m_p[i];
+			cUnk0x4c3540* font = m_pFonts[i];
 			FUN_inline_SetSize(font, def->m_scale, def->m_scale);
 			float unk = def->m_unk0x14;
-			m_pFonts.m_p[i]->m_unk0x2c = unk;
+			m_pFonts[i]->m_unk0x2c = unk;
 		}
 	}
 }
@@ -116,10 +119,22 @@ void cLegoFontManager::DestroyFonts(int FontMode)
 	int LastFont;
 	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
 	for (int i = LastFont; i >= FirstFont; i--) {
-		cUnk0x4c3540* font = m_pFonts.m_p[i];
+		cUnk0x4c3540* font = m_pFonts[i];
 		if (font != 0) {
 			delete font;
-			m_pFonts.m_p[i] = 0;
+			m_pFonts[i] = 0;
 		}
 	}
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoFontManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cLegoFontManager::~cLegoFontManager()
+{
 }

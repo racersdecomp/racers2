@@ -144,17 +144,7 @@ public:
 
 // The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
 
-// 0x20 bytes, ctor 0x42ce60 (no arguments), destructor body 0x42ce80.
-// SIZE 0x20
-class cGmObj0xcc {
-public:
-	// The real class is fontset.h cLegoFontManager (gamemgr.cpp allocates that one).
-	void ShutDown() { ((cLegoFontManager*) this)->ShutDown(); }
-	void LoadFonts(int p_a) { ((cLegoFontManager*) this)->LoadFonts(p_a); }
-	void DestroyFonts(int p_a) { ((cLegoFontManager*) this)->DestroyFonts(p_a); }
-
-	char m_unk0x00[0x20];
-};
+// The font manager (0x20 bytes, ctor 0x42ce60) at m_unk0xcc is fontset.h cLegoFontManager.
 
 // The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cStoryManager.
 

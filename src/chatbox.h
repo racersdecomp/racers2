@@ -6,46 +6,13 @@
 #include "controller.h" // gpNetworkManager (cControllerSync): VTable0x48 sends a message
 #include "stubs.h"
 
-// One player slot (0x334 bytes) of the structure behind g_unk0x5544b0.
-struct sPlayerSlot {
-	int m_id;                 // 0x00
-	unsigned short m_name[3]; // 0x04
-	char m_unk0x0a[0x334 - 0x0a];
-};
-
-// Game state structure; only the parts used so far.
-struct sUnk0x5544b0 {
-	int FUN_inline_FindPlayer(int p_id)
-	{
-		for (int i = 0; i < 8; i++) {
-			if (m_players[i].m_id == p_id) {
-				return i;
-			}
-		}
-
-		return -1;
-	}
-
-	unsigned short* FUN_inline_GetPlayerName(int p_index)
-	{
-		if (p_index == -1) {
-			return 0;
-		}
-
-		return m_players[p_index].m_name;
-	}
-
-	char m_unk0x0000[0xe50];
-	sPlayerSlot m_players[8]; // 0xe50
-	char m_unk0x27f0[0x2a84 - 0x27f0];
-	int m_unk0x2a84;          // 0x2a84
-};
 
 
 // Ring buffer of 0x40 UTF-16 key codes, 0x8c bytes.
 class cKeyQueue {
 public:
 	cKeyQueue();                         // 0x494f20
+	~cKeyQueue();                        // empty, out of line (ICF 0x479030)
 	void WriteChar(unsigned short p_key); // push
 	unsigned short ReadChar();           // pop, 0 when empty
 	void FUN_00495010();                 // clear the buffer

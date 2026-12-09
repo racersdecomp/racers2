@@ -200,7 +200,7 @@ struct sAISectionDesc {
 	int m_prev[8];        // 0x58 predecessor section indices
 	short m_unk0x78;      // 0x78
 	short m_unk0x7a;      // 0x7a
-	int m_unk0x7c;        // 0x7c
+	float m_unk0x7c;      // 0x7c speed limit (cAISection::m_unk0xa4)
 	sAIQuadRec m_quads[8]; // 0x80
 };
 
@@ -233,7 +233,7 @@ public:
 	int m_prev[8];               // 0x80 predecessor indices
 	short m_unk0xa0;             // 0xa0 nonzero: section has special handling
 	short m_unk0xa2;             // 0xa2
-	int m_unk0xa4;               // 0xa4
+	float m_unk0xa4;             // 0xa4 speed limit of the section (cCarAIObject)
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 
@@ -279,7 +279,6 @@ struct sRendererMaterialDesc {
 
 // The AI driver objects (cAIObject, aicontroller.h, and its subclasses) are what the supervisor calls agents.
 class cAIObject;
-typedef cAIObject sAIAgent;
 
 // The AI track. Sections are 1-based: m_sections[i - 1] is section i; m_count is the number of
 // sections. Section / quad positions are passed around as a (cAISection*, int quad) pair, always by
@@ -303,7 +302,7 @@ public:
 	void RegisterAISection(cAISection* p_section);                  // register a section
 	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
 	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
-	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
+	cAIObject* GetAIObject(int p_car);                         // find the agent of a car
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is
 	// set) while the position is past the quad: at most 100 steps.
@@ -332,7 +331,7 @@ public:
 	int m_unk0x864;                   // 0x864
 	float m_scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
 	int m_agentCount;                 // 0x888
-	sAIAgent* m_agents[32];           // 0x88c
+	cAIObject* m_agents[32];           // 0x88c
 };
 
 // VTABLE: LEGORACERS2 0x535e68

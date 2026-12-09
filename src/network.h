@@ -341,6 +341,7 @@ public:
 	virtual int FUN_004b1500();                                    // 0x40
 	virtual int FUN_004b1510();                                    // 0x44 session state
 	virtual int FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
+	int FUN_004047a0(int p_id); // returns 0 (out of line; ICF group 0x4047a0, library_folds.txt)
 	virtual int FUN_004f37d0(int p_id);                // 0x4c state of a send
 	virtual void FUN_004f37f0(int p_id);               // 0x50 release a send
 	virtual int FUN_004b2410();                          // 0x54 service

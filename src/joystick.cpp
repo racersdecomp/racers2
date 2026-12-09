@@ -23,9 +23,9 @@ HRESULT g_unk0x6e4634;
 // (a local one-slot redeclaration was an ODR conflict, 0x4 vs 0x5c bytes; typeaudit ta2).
 #include "secondaryfxmanager.h"
 
-inline cForceEffect::~cForceEffect()
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cForceEffect::~cForceEffect()
 {
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
 // GLOBAL: LEGORACERS2 0x6e47d0

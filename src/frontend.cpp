@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "frontend.h"
+#include "fontset.h"
 #include "display.h"
 #include "maths.h"
 #include "app.h"
@@ -241,9 +242,9 @@ void cMenuManager::ModeShutDown(int p_flag)
 // FUNCTION: LEGORACERS2 0x41c6d0
 void cMenuManager::FixUpFonts()
 {
-	sHudFontHolder* fonts = g_unk0x5544c4;
-	cFont* largeFont = fonts->m_unk0x08;
-	cFont* smallFont = fonts->m_font;
+	cLegoFontManager* fonts = g_unk0x5544c4;
+	cFont* largeFont = fonts->m_pFonts[2];
+	cFont* smallFont = fonts->m_pFonts[1];
 	for (int i = 0; i < 14; i++) {
 		cFont* font = (i == 6) ? smallFont : largeFont;
 		if (m_texts[i]) {
@@ -273,7 +274,7 @@ void cMenuManager::DestroyMenuItems(int p_flag)
 // FUNCTION: LEGORACERS2 0x41c750
 void cMenuManager::CreateUbiquitousMenuItems()
 {
-	cFont* font = g_unk0x5544c4->m_unk0x08;
+	cFont* font = g_unk0x5544c4->m_pFonts[2];
 	cMenuItem* page;
 
 	page = new cDial;
@@ -313,7 +314,7 @@ void cMenuManager::DestroyUbiquitousMenuItems()
 // FUNCTION: LEGORACERS2 0x41c890
 void cMenuManager::CreateSecondaryOnlyMenuItems()
 {
-	cFont* font = g_unk0x5544c4->m_unk0x08;
+	cFont* font = g_unk0x5544c4->m_pFonts[2];
 	cMenuItem* page;
 	int i;
 
@@ -690,7 +691,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	if (m_unk0x1dc == 0) {
 		return;
 	}
-	char* table = (char*) g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 	if (p_a == 0) {
 		*(sVec2*) p_size = sVec2(0.0f, 0.0f);
 	}
@@ -699,7 +700,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	ext.m_x = 0.0f;
 	ext.m_y = 0.0f;
 	int count = 9;
-	sFeTex5 tex;
+	sHudSprite tex;
 	float yoff;
 	sFeRecord24 name;
 	int id;
@@ -735,7 +736,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		if (state->m_unk0x08 == 2) {
 			index = state->m_kind[state->m_unk0x1a70[0]];
 		}
-		tex = *(sFeTex5*) (table + 0x147c + index * 0x14);
+		tex = table->TextureInfo[0x106 + index];
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
@@ -771,7 +772,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	}
 	case 0x1e: {
 		sGameState* state = gpRaceData;
-		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
+		tex = table->TextureInfo[0x106 + state->m_unk0x0c];
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
 		if (p_c >= 0 && p_c <= 4) {
@@ -838,7 +839,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		m_texts[9]->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
 		sGameState* state = gpRaceData;
-		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
+		tex = table->TextureInfo[0x106 + state->m_unk0x0c];
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		at = *(sVec2*) p_pos;
@@ -890,14 +891,14 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	}
 	case 0xd:
 	case 0xe:
-		tex = *(sFeTex5*) (table + 0xd4c);
+		tex = table->TextureInfo[0xaa];
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
 		break;
 	default:
 		return;
 	}
-	if (tex.m_v[0] != -1) {
+	if (tex.m_tex != -1) {
 		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		float y = at.m_y + yoff;
@@ -906,7 +907,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition((sVec2*) &at);
 			m_sprite->SetSize((sVec2*) &ext);
-			*(sFeTex5*) &m_sprite->m_desc.m_mat.m_texture = tex;
+			*(sHudSprite*) &m_sprite->m_desc.m_mat.m_texture = tex;
 			m_sprite->SetVisibility(1);
 		} else {
 			if (ext.m_x > p_size[0]) {
