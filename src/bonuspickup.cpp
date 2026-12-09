@@ -164,7 +164,7 @@ void cBonusPickup::StateInAir(float p_time)
 }
 
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
-// COMDAT the link folds with cMobilePhysics::VTable0x28 (the original's cMobilePhysics slot 0x28 is 0x496120).
+// COMDAT the link folds with cMobilePhysics::GetpParentPhysics (the original's cMobilePhysics slot 0x28 is 0x496120).
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
 inline cUnk0x496120* cGameManager::FUN_00496120()
 {
@@ -193,7 +193,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 		other = p_contact->m_shapeB->m_owner;
 	}
 
-	if (other->m_unk0x54->VTable0x00(0)) {
+	if (other->m_unk0x54->IsMobile(0)) {
 		other->ProcessMessage(&g_hitABonusPickup, this);
 		return 1;
 	}

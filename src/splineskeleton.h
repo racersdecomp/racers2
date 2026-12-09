@@ -12,18 +12,15 @@ typedef cSpline cSplineObject;
 inline void FUN_inline_SyncBody(cUnk0x54* p_body)
 {
 	unsigned int on = 1;
-	if (!p_body->VTable0x00(0)) {
+	if (!p_body->IsMobile(0)) {
 		on = 0;
 	}
 
 	p_body->m_unk0x0cBits.m_bit0 = on;
 }
 
-// The moved object: a game object with an animation state at 0x1e4. Provisional.
-struct cSplineTarget : public cObject {
-	char m_unk0x58[0x1e4 - 0x58];
-	cAnimMaster* m_unk0x1e4; // 0x1e4 animation master (animmaster.h)
-};
+// The moved object (PS2 SetSplineAndSkeleton(cSpline*, cSkeleton*)): skeleton.h.
+class cSkeleton;
 
 // Object description of a cSplineSkeleton: two names (a spline and a target object) overlay the
 // placement, then parameters.
@@ -48,7 +45,7 @@ public:
 	int VTable0x14() { return 1; }
 	int UpdateObject(float p_time); // VTable0x18: 0x4d65d0, not decompiled
 
-	void SetSplineAndSkeleton(cSplineObject* p_spline, cObject* p_target);
+	void SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p_target);
 	void StartMotion();
 	void FUN_004d65a0();
 	void ResetAnimParams();
@@ -56,7 +53,7 @@ public:
 	String24 m_name;           // 0x58
 	String24 m_targetName;     // 0x70
 	cSplineObject* m_spline;  // 0x88
-	cObject* m_target;        // 0x8c
+	cSkeleton* m_target;      // 0x8c
 	float m_length;           // 0x90
 	int m_unk0x94;            // 0x94
 	float m_unk0x98;          // 0x98

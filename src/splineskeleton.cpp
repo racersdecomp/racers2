@@ -2,8 +2,7 @@
 #include "maths.h"
 #include "splineskeleton.h"
 #include "generalmobile.h"
-
-#define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
+#include "skeleton.h"
 
 // Static initialisers: 0x4d6290/0x4d62a0 (2 pi, from maths.h), 0x4d69d0/0x4d69e0 (the factory).
 
@@ -40,7 +39,7 @@ void cSplineSkeleton::InitialiseObject()
 
 		if (!same) {
 			cObject* target = FUN_004a37f0(&m_targetName, 1, 0);
-			m_target = target;
+			m_target = (cSkeleton*) target;
 			cUnk0x54* body = target->m_unk0x54;
 			FUN_inline_SyncBody(body);
 			float len = m_spline->m_length;
@@ -49,7 +48,7 @@ void cSplineSkeleton::InitialiseObject()
 			len = len * *scale;
 			m_unk0xbc = 1;
 			m_unk0x98 = len * 0.01f;
-			if (((cSplineTarget*) m_target)->m_unk0x1e4) {
+			if (m_target->m_unk0x1e4) {
 				ResetAnimParams();
 			}
 			Vector zero;
@@ -65,11 +64,11 @@ void cSplineSkeleton::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d64d0
-void cSplineSkeleton::SetSplineAndSkeleton(cSplineObject* p_spline, cObject* p_target)
+void cSplineSkeleton::SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p_target)
 {
 	m_spline = p_spline;
 	m_target = p_target;
-	cUnk0x54* body = p_target->m_unk0x54;
+	cUnk0x54* body = p_target->cObject::m_unk0x54;
 	FUN_inline_SyncBody(body);
 	float len = m_spline->m_length;
 	m_length = len;
@@ -82,7 +81,7 @@ void cSplineSkeleton::StartMotion()
 		float distance = *(float*) &m_unk0xb4 * m_length * 0.01f;
 		m_unk0x9c &= 0xffffffdf;
 		m_unk0x98 = distance;
-		cUnk0x54* body = m_target->m_unk0x54;
+		cUnk0x54* body = m_target->cObject::m_unk0x54;
 		FUN_inline_SyncBody(body);
 	}
 }
@@ -91,14 +90,11 @@ void cSplineSkeleton::StartMotion()
 void cSplineSkeleton::FUN_004d65a0()
 {
 	if (m_target && m_spline) {
-		cUnk0x54* body = m_target->m_unk0x54;
+		cUnk0x54* body = m_target->cObject::m_unk0x54;
 		body->SetPathedMobile(0);
 		m_unk0x9c |= 0x20;
 	}
 }
-
-// The moved object's body (the sub-object at 0x58), read through m_target at each use.
-#define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
 
 // FUNCTION: LEGORACERS2 0x4d65d0
@@ -108,12 +104,12 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		return 0;
 	}
 
-	if (m_unk0xbc && ((cSplineTarget*) m_target)->m_unk0x1e4) {
+	if (m_unk0xbc && m_target->m_unk0x1e4) {
 		ResetAnimParams();
 	}
 
 	// x, y: sideways drift speeds; z: speed along the spline
-	Vector drift = AT(Vector, m_target, 0x1f8);
+	Vector drift = m_target->m_unk0x1f8;
 	*(float*) &m_unk0x94 = drift.m_z;
 	*(float*) &m_unk0xa0 = drift.m_x * p_time + *(float*) &m_unk0xa0;
 	*(float*) &m_unk0xa4 = drift.m_y * p_time + *(float*) &m_unk0xa4;
@@ -161,20 +157,20 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	offset.FUN_004a4e00(matrix);
 	point += offset;
 
-	if (SKEL_BODY(m_target)->VTable0x00(0)) {
+	if (m_target->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		Vector delta = point;
-		delta -= *SKEL_BODY(m_target)->GetPos();
-		Vector& velocity = ((cGeneralMobile*) m_target)->GetVel();
+		delta -= *m_target->GetPos();
+		Vector& velocity = m_target->GetVel();
 		delta *= 1.0f / p_time;
 		velocity = delta;
-		((cGeneralMobile*) m_target)->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
-		((cGeneralMobile*) m_target)->m_unk0xb4.FUN_inline_SetScaled(((cGeneralMobile*) m_target)->GetVel(), ((cGeneralMobile*) m_target)->m_unk0x120);
-		((cGeneralMobile*) m_target)->m_unk0xa8 = Vector(0.0f, 0.0f, 0.0f);
+		m_target->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
+		m_target->m_unk0xb4.FUN_inline_SetScaled(m_target->GetVel(), m_target->m_unk0x120);
+		m_target->m_unk0xa8 = Vector(0.0f, 0.0f, 0.0f);
 	}
 
-	SKEL_BODY(m_target)->SetPos(&point);
-	SKEL_BODY(m_target)->SetRot(&rot);
+	m_target->SetPos(&point);
+	m_target->SetRot(&rot);
 	return 1;
 }
 
@@ -217,8 +213,8 @@ int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, int* p_bV, i
 // FUNCTION: LEGORACERS2 0x4d6aa0
 void cSplineSkeleton::ResetAnimParams()
 {
-	((cSplineTarget*) m_target)->m_unk0x1e4->ResetAnimations();
+	m_target->m_unk0x1e4->ResetAnimations();
 	float runSpeed = *(float*) &m_unk0xb8;
-	((cSplineTarget*) m_target)->m_unk0x1e4->m_runSpeed = runSpeed;
+	m_target->m_unk0x1e4->m_runSpeed = runSpeed;
 	m_unk0xbc = 0;
 }
