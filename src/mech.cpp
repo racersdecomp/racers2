@@ -289,10 +289,10 @@ void cLegoMechRacer::VTable0x7c(int p_flag)
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoMechRacer::SetPosition(Vector* p_pos, int p_flag)
 {
-	m_unk0x1f4->FUN_inline_Body()->VTable0x20(p_pos);
+	m_unk0x1f4->SetPos(p_pos);
 	if (p_flag) {
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = m_unk0x1f4->FUN_inline_Body()->VTable0x14();
+		Vector* pos = m_unk0x1f4->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -304,10 +304,10 @@ void cLegoMechRacer::SetPosition(Vector* p_pos, int p_flag)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
 {
-	m_unk0x1f4->FUN_inline_Body()->VTable0x24(p_rot);
+	m_unk0x1f4->SetRot(p_rot);
 	if (p_flag) {
 		Quaternion* dst = &m_unk0x158;
-		Quaternion* rot = m_unk0x1f4->FUN_inline_Body()->VTable0x1c();
+		Quaternion* rot = m_unk0x1f4->GetRot();
 		*dst = *rot;
 		dst->FUN_004a5500(m_unk0x13c);
 	}

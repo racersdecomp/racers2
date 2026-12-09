@@ -215,7 +215,7 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
-	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
+	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetVel();
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
 	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);

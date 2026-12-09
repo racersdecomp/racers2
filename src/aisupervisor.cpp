@@ -70,8 +70,7 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_unk0x13c(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
-	  m_unk0x1ec(0), m_unk0x1f0(0)
+	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1)
 {
 	m_unk0x13c.Normalise();
 	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
@@ -670,7 +669,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 				}
 			}
 			Vector target = position;
-			Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
+			Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
@@ -782,7 +781,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	else {
 		offset -= current;
-		Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
+		Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
 		float blend = 0.04f;
 		float along = forward.Dot(*vel);
 		if (along < 0.0f) {
@@ -820,7 +819,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
-		Vector* v = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
+		Vector* v = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
 		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;

@@ -81,7 +81,7 @@ struct sAIReplayTarget {
 };
 
 // One recorded frame: a position and a packed rotation.
-// SIZE 0x10
+// SIZE 0x14
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
@@ -193,6 +193,17 @@ struct sAIAnalogRec : public sAIAnalog {
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); }
 };
+// The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
+// sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
+struct sLegoCarForceFeedback {
+	sLegoCarForceFeedback() : m_sinePlaying(0), m_device(0) {}
+
+	void FUN_inline_SetLoad(float p_load, float p_speed);
+	void FUN_inline_SetRevs(float p_gear, float p_speed);
+
+	int m_sinePlaying;      // 0x00 the sine-periodic force is on
+	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)
+};
 // The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
 struct sAIVoiceTail {
 	sAIVoiceTail() : m_unk0x00(-1), m_unk0x02(0xf), m_unk0x03(3) {}
@@ -274,6 +285,7 @@ public:
 	int CanHaveShield();
 	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
+	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
@@ -333,8 +345,7 @@ public:
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
-	int m_unk0x1ec;                    // 0x1ec
-	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
+	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
 };
 
 struct sAIVoiceRecord {

@@ -87,11 +87,11 @@ struct sUnk0x4d81b0 {
 	cUnk0x54* m_unk0x2c;    // 0x2c
 };
 
-// A model vertex? (0x14 bytes, position first).
+// A collision sphere of a shell (0x14 bytes): centre, radius and a second float (the car wheels write 0.5 / 0.2, 0x4409a0).
 struct sUnk0x14 {
 	Vector m_pos;      // 0x00
-	int m_unk0x0c;    // 0x0c
-	int m_unk0x10;    // 0x10
+	float m_unk0x0c;  // 0x0c radius
+	float m_unk0x10;  // 0x10
 };
 
 // Collision geometry of a model (0x4f9100 - ~0x4fa5e0).

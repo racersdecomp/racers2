@@ -16,47 +16,6 @@
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 #endif
 
-// The body sub-object at +0x58 of a mobile object (see cMobilePhysics in generalmobile.h).
-class cUnk0x58Body {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();      // position
-	virtual Matrix* VTable0x18();  // rotation matrix
-	virtual Quaternion* VTable0x1c();      // rotation
-	virtual void VTable0x20(Vector* p_a);
-	virtual void VTable0x24(Quaternion* p_a);
-};
-
-// The car (+0x1f8): a cLegoCar (legocar.h) viewed with its body at +0x58; the methods forward to cLegoCar's.
-class cUnk0x1f8Obj : public cObject {
-public:
-	virtual int VTable0x50();
-	virtual void DamageChassis(float p_a);
-
-	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
-
-	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
-	void SpeedBoost(float p_a) { FUN_inline_Car()->SpeedBoost(p_a); }
-	void CalcWheeliePosOffset(Vector* p_a, Quaternion* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
-	void DisableCar() { FUN_inline_Car()->DisableCar(); }
-	void EnableCar() { FUN_inline_Car()->EnableCar(); }
-	void RepairChassis(float p_a) { FUN_inline_Car()->RepairChassis(p_a); }
-	void RepairTheCarTotally() { FUN_inline_Car()->RepairTheCarTotally(); }
-	void NotifyPitFix(float p_a) { FUN_inline_Car()->NotifyPitFix(p_a); }
-
-	char m_unk0x58[0x1ac - 0x58]; // 0x58
-	unsigned int m_unk0x1ac;      // 0x1ac
-	char m_unk0x1b0[0x1f4 - 0x1b0]; // 0x1b0
-	float m_unk0x1f4;             // 0x1f4
-	char m_unk0x1f8[0x208 - 0x1f8]; // 0x1f8
-	Vector m_unk0x208;             // 0x208
-};
-
-
 // Object whose +0x180 holds a pointer to the car.
 struct sUnk0xa8 {
 	char m_unk0x00[0x180];
@@ -101,7 +60,7 @@ public:
 	void SetWeaponFiredTimer();
 
 	cLegoMiniFig* m_unk0x1f4; // 0x1f4 the driver's figure
-	cUnk0x1f8Obj* m_unk0x1f8; // 0x1f8
+	cLegoCar* m_unk0x1f8;      // 0x1f8 the car (PS2 CreateALegoCar)
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200
 	cSpotLight* m_unk0x204; // 0x204 headlight

@@ -1224,7 +1224,7 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 		return 255.0f;
 	}
 
-	Vector velocity = m_car->m_unk0xc0;
+	Vector velocity = m_car->GetVel();
 	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.Normalise() < 1.0f) {
 		return 255.0f;
 	}
