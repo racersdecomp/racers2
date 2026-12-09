@@ -419,7 +419,7 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
-// sCameraFrustum and the camera at gpCurrentCamera: camera.h.
+// cCullingPlanes and the camera at gpCurrentCamera: camera.h.
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: the original orders this store against the mesh constructor's other stores, which is what a
@@ -599,8 +599,8 @@ struct sModelBounds {
 class sShadowInfo {
 public:
 	sShadowInfo()
-		: m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(1), m_unk0x14(1.0f), m_unk0x18(1.0f),
-		  m_unk0x1c(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_unk0x28(-1), m_unk0x2c(0), m_unk0x30(0), m_unk0x34(0)
+		: m_pEdges(0), m_pNormals(0), m_numEdges(0), m_numNormals(0), m_visible(1), m_width(1.0f), m_length(1.0f),
+		  m_unk0x1c(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
 	{
 	}
 
@@ -609,20 +609,20 @@ public:
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
 
-	char* m_unk0x00; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
-	char* m_unk0x04; // 0x04 face normals (Vector each), "Shadow face info"
-	int m_unk0x08;   // 0x08 edge count
-	int m_unk0x0c;   // 0x0c face count
-	int m_unk0x10;   // 0x10 shadow enabled
-	float m_unk0x14; // 0x14 half width of the projected shadow
-	float m_unk0x18; // 0x18 half depth of the projected shadow
+	char* m_pEdges; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
+	char* m_pNormals; // 0x04 face normals (Vector each), "Shadow face info"
+	int m_numEdges;   // 0x08 edge count
+	int m_numNormals;   // 0x0c face count
+	int m_visible;   // 0x10 shadow enabled
+	float m_width; // 0x14 half width of the projected shadow
+	float m_length; // 0x18 half depth of the projected shadow
 	float m_unk0x1c; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
 	float m_unk0x20; // 0x20 centre y
 	float m_unk0x24; // 0x24 centre z
-	int m_unk0x28;   // 0x28 texture id, -1 = the renderer's default
-	unsigned int m_unk0x2c; // 0x2c bit per user: the texture was loaded for that user
-	unsigned int m_unk0x30; // 0x30 bit per user: that user owns the edge / face data
-	int m_unk0x34;   // 0x34 number of users
+	int m_textureIndex;   // 0x28 texture id, -1 = the renderer's default
+	unsigned int m_projected; // 0x2c bit per user: the texture was loaded for that user
+	unsigned int m_volumes; // 0x30 bit per user: that user owns the edge / face data
+	int m_instance;   // 0x34 number of users
 };
 
 // One entry of a skin's blend vertex table: the lookup array (one 16-bit index per blend) and

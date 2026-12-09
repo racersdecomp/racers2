@@ -257,9 +257,6 @@ class cLegoMiniFig; // minifig.h
 
 
 // The brick list and its init block: uniquebricks.h.
-typedef sUniqueBricksInit sGfBricksInit;
-
-typedef cLegoUniqueBlocks cGfUniqueBricks;
 
 // The pointer at 0x7c is mousecursor.h cMouseControl.
 class cMouseControl;
@@ -415,7 +412,7 @@ public:
 	int m_unk0x68;                    // 0x68
 	cGfScreen6c* m_unk0x6c;          // 0x6c
 	class cCharacterBuilderManager* m_unk0x70; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
-	cLegoUniqueBlocks* m_unk0x74;     // 0x74 the brick table (cGfUniqueBricks)
+	cLegoUniqueBlocks* m_unk0x74;     // 0x74 the brick table
 	union {
 		cGfInput* m_unk0x78;          // 0x78
 		cSecondaryControls* m_input;

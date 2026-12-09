@@ -89,11 +89,11 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		m_shadow = new sShadowInfo;
 	}
 
-	int user = m_shadow->m_unk0x34++;
+	int user = m_shadow->m_instance++;
 	if (p_texture != 0) {
-		m_shadow->m_unk0x28 = gpRenderer->LoadTexture((const char*) p_texture, 0, -1, 1, 1);
+		m_shadow->m_textureIndex = gpRenderer->LoadTexture((const char*) p_texture, 0, -1, 1, 1);
 		if (user < 0x20) {
-			m_shadow->m_unk0x2c |= 1 << user;
+			m_shadow->m_projected |= 1 << user;
 		}
 	}
 
@@ -101,7 +101,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		return;
 	}
 
-	if (m_shadow->m_unk0x04 == 0) {
+	if (m_shadow->m_pNormals == 0) {
 		if (FUN_inline_FindGroup(2) == 0) {
 			type = 1;
 		}
@@ -332,12 +332,12 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			}
 		}
 
-		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
-		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
-		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
-		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
-		m_shadow->m_unk0x08 = retry;
-		m_shadow->m_unk0x0c = kept;
+		m_shadow->m_pNormals = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
+		Vector* outFace = (Vector*) m_shadow->m_pNormals;
+		m_shadow->m_pEdges = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
+		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_pEdges;
+		m_shadow->m_numEdges = retry;
+		m_shadow->m_numNormals = kept;
 		for (i = 0; i < kept; i++) {
 			*outFace = faces[i].m_normal;
 			outFace++;
@@ -377,7 +377,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 	}
 
 	if (user < 0x20) {
-		m_shadow->m_unk0x30 |= 1 << user;
+		m_shadow->m_volumes |= 1 << user;
 	}
 }
 
@@ -404,7 +404,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 	Quaternion* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
 	Vector light = p_inst->m_lights.m_globalDirection;
-	if (gpRenderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
+	if (gpRenderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
 		light.FUN_004a4e00(transposed);
@@ -412,8 +412,8 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 		ext *= 50.0f;
 
 		float* dots = g_unk0x67a698;
-		int n = m_shadow->m_unk0x0c;
-		Vector* face = (Vector*) m_shadow->m_unk0x04;
+		int n = m_shadow->m_numNormals;
+		Vector* face = (Vector*) m_shadow->m_pNormals;
 		for (; n > 0; n--) {
 			float z = light.m_z * face->m_z;
 			*dots = light.m_y * face->m_y + z + light.m_x * face->m_x;
@@ -421,7 +421,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 			dots++;
 		}
 
-		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_unk0x00 + m_shadow->m_unk0x08;
+		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_pEdges + m_shadow->m_numEdges;
 		cVertexBuffer* vb = gpRenderer->GetUnk0xc7eec();
 		int count = 0;
 		if (vb != 0 && vb->Open(0, 0, 1, 1) == 1) {
@@ -429,7 +429,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 			int stride = vb->GetVertexSize();
 			vb->SetVertex(0);
 			int selected;
-			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00; edge < end; edge++) {
+			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_pEdges; edge < end; edge++) {
 				int front = 0;
 				if ((*(unsigned int*) &g_unk0x67a698[edge->m_face[0]] & 0x80000000) == 0) {
 					front = 1;
@@ -489,29 +489,29 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 void cModel::DeleteShadowInfo()
 {
 	if (m_shadow != 0) {
-		m_shadow->m_unk0x34--;
-		if (m_shadow->m_unk0x34 <= 0x1f) {
-			unsigned int bit = 1 << m_shadow->m_unk0x34;
-			if ((bit & m_shadow->m_unk0x30) != 0) {
-				m_shadow->m_unk0x30 &= ~bit;
-				if (m_shadow->m_unk0x30 == 0) {
-					if (m_shadow->m_unk0x00 != 0) {
+		m_shadow->m_instance--;
+		if (m_shadow->m_instance <= 0x1f) {
+			unsigned int bit = 1 << m_shadow->m_instance;
+			if ((bit & m_shadow->m_volumes) != 0) {
+				m_shadow->m_volumes &= ~bit;
+				if (m_shadow->m_volumes == 0) {
+					if (m_shadow->m_pEdges != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_unk0x00);
+						mm->Free(m_shadow->m_pEdges);
 					}
 
-					if (m_shadow->m_unk0x04 != 0) {
+					if (m_shadow->m_pNormals != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_unk0x04);
+						mm->Free(m_shadow->m_pNormals);
 					}
 				}
 			}
 
-			if ((m_shadow->m_unk0x2c & (1 << m_shadow->m_unk0x34)) != 0) {
-				gpRenderer->UnloadTexture(m_shadow->m_unk0x28, 1);
+			if ((m_shadow->m_projected & (1 << m_shadow->m_instance)) != 0) {
+				gpRenderer->UnloadTexture(m_shadow->m_textureIndex, 1);
 			}
 
-			if (m_shadow->m_unk0x34 == 0) {
+			if (m_shadow->m_instance == 0) {
 				delete m_shadow;
 				m_shadow = 0;
 			}
@@ -526,29 +526,29 @@ void cModel::DeleteShadowInfo()
 // FUNCTION: LEGORACERS2 0x4c6d60
 sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 {
-	m_unk0x08 = p_other->m_unk0x08;
-	m_unk0x0c = p_other->m_unk0x0c;
-	m_unk0x10 = p_other->m_unk0x10;
-	m_unk0x28 = p_other->m_unk0x28;
-	m_unk0x2c = 0;
-	m_unk0x30 = 0;
-	m_unk0x34 = 0;
-	if (p_other->m_unk0x28 != -1) {
-		gpRenderer->FUN_004c0ec0(m_unk0x28);
-		m_unk0x2c |= 1 << m_unk0x34;
+	m_numEdges = p_other->m_numEdges;
+	m_numNormals = p_other->m_numNormals;
+	m_visible = p_other->m_visible;
+	m_textureIndex = p_other->m_textureIndex;
+	m_projected = 0;
+	m_volumes = 0;
+	m_instance = 0;
+	if (p_other->m_textureIndex != -1) {
+		gpRenderer->FUN_004c0ec0(m_textureIndex);
+		m_projected |= 1 << m_instance;
 	}
 
-	if (p_other->m_unk0x04 != 0) {
+	if (p_other->m_pNormals != 0) {
 		cMemorySystem* faces = cMemorySystem::GetMemorySys();
-		m_unk0x04 = (char*) faces->GetMemory(m_unk0x0c * 12, "Shadow face info");
+		m_pNormals = (char*) faces->GetMemory(m_numNormals * 12, "Shadow face info");
 		cMemorySystem* edges = cMemorySystem::GetMemorySys();
-		m_unk0x00 = (char*) edges->GetMemory(m_unk0x08 * 0x24, "Shadow edge info");
-		FUN_inline_Memcpy(m_unk0x00, p_other->m_unk0x00, m_unk0x08 * 0x24);
-		FUN_inline_Memcpy(m_unk0x04, p_other->m_unk0x04, m_unk0x0c * 12);
-		m_unk0x30 |= 1 << m_unk0x34;
+		m_pEdges = (char*) edges->GetMemory(m_numEdges * 0x24, "Shadow edge info");
+		FUN_inline_Memcpy(m_pEdges, p_other->m_pEdges, m_numEdges * 0x24);
+		FUN_inline_Memcpy(m_pNormals, p_other->m_pNormals, m_numNormals * 12);
+		m_volumes |= 1 << m_instance;
 	}
 
-	m_unk0x34++;
+	m_instance++;
 	return this;
 }
 
@@ -561,16 +561,16 @@ void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 		if (gpRenderer->VTable0x190() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
-			p_file->FUN_004a2290(&m_shadow->m_unk0x0c, 4, 1);
+			p_file->FUN_004a2290(&m_shadow->m_numNormals, 4, 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			m_shadow->m_unk0x04 = (char*) mm->GetMemory(m_shadow->m_unk0x0c * 12, "Shadow face info");
-			p_file->FUN_004a2290(m_shadow->m_unk0x04, m_shadow->m_unk0x0c * 12, 1);
-			p_file->FUN_004a2290(&m_shadow->m_unk0x08, 4, 1);
+			m_shadow->m_pNormals = (char*) mm->GetMemory(m_shadow->m_numNormals * 12, "Shadow face info");
+			p_file->FUN_004a2290(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
+			p_file->FUN_004a2290(&m_shadow->m_numEdges, 4, 1);
 			mm = cMemorySystem::GetMemorySys();
-			m_shadow->m_unk0x00 = (char*) mm->GetMemory(m_shadow->m_unk0x08 * 0x24, "Shadow edge info");
-			p_file->FUN_004a2290(m_shadow->m_unk0x00, m_shadow->m_unk0x08 * 0x24, 1);
-			m_shadow->m_unk0x30 |= 1 << m_shadow->m_unk0x34;
-			m_shadow->m_unk0x34++;
+			m_shadow->m_pEdges = (char*) mm->GetMemory(m_shadow->m_numEdges * 0x24, "Shadow edge info");
+			p_file->FUN_004a2290(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
+			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
+			m_shadow->m_instance++;
 			m_unk0x04 = 1;
 			return;
 		}
@@ -595,8 +595,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 	flat.m_y = 0;
 	flat.m_z = 0;
 	sShadowInfo* shadow = p_inst->m_unk0x08->m_shadow;
-	if (shadow->m_unk0x10 != 0 && m_unk0x4c0 >= 1) {
-		int texture = shadow->m_unk0x28;
+	if (shadow->m_visible != 0 && m_unk0x4c0 >= 1) {
+		int texture = shadow->m_textureIndex;
 		if (texture == -1) {
 			texture = m_unk0x4bc;
 		}
@@ -634,8 +634,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			shadow->GetCorners(corners);
 			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
 			// reciprocals to the same two slots), so the source reused up
-			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14);
-			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
+			up.m_x = 1.0f / (shadow->m_width + shadow->m_width);
+			up.m_z = 1.0f / (shadow->m_length + shadow->m_length);
 			for (int c = 0; c < 4; c++) {
 				Vector* corner = &corners[c];
 				flat.m_x = side.Dot(*corner);
@@ -794,11 +794,11 @@ void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 	}
 
 	// Width and length hold the half extents until they are scaled (PS2 store order).
-	m_unk0x14 = (max.m_x - min.m_x) * 0.5f;
-	m_unk0x18 = (max.m_z - min.m_z) * 0.5f;
-	*(Vector*) &m_unk0x1c = FUN_inline_Vec3(m_unk0x14 + min.m_x, 0, m_unk0x18 + min.m_z);
-	m_unk0x14 *= p_a;
-	m_unk0x18 *= p_b;
+	m_width = (max.m_x - min.m_x) * 0.5f;
+	m_length = (max.m_z - min.m_z) * 0.5f;
+	*(Vector*) &m_unk0x1c = FUN_inline_Vec3(m_width + min.m_x, 0, m_length + min.m_z);
+	m_width *= p_a;
+	m_length *= p_b;
 }
 
 // FUNCTION: LEGORACERS2 0x4c7700
@@ -817,19 +817,19 @@ void sShadowInfo::SetNoOffset()
 void sShadowInfo::GetCorners(Vector* p_out)
 {
 	Vector* p = p_out;
-	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;
+	p->m_x = *(float*) &m_unk0x1c - m_width;
 	p->m_y = 0;
-	p->m_z = m_unk0x18 + *(float*) &m_unk0x24;
+	p->m_z = m_length + *(float*) &m_unk0x24;
 	p++;
-	p->m_x = m_unk0x14 + *(float*) &m_unk0x1c;
+	p->m_x = m_width + *(float*) &m_unk0x1c;
 	p->m_y = 0;
-	p->m_z = m_unk0x18 + *(float*) &m_unk0x24;
+	p->m_z = m_length + *(float*) &m_unk0x24;
 	p++;
-	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;
+	p->m_x = *(float*) &m_unk0x1c - m_width;
 	p->m_y = 0;
-	p->m_z = *(float*) &m_unk0x24 - m_unk0x18;
+	p->m_z = *(float*) &m_unk0x24 - m_length;
 	p++;
-	p->m_x = m_unk0x14 + *(float*) &m_unk0x1c;
+	p->m_x = m_width + *(float*) &m_unk0x1c;
 	p->m_y = 0;
-	p->m_z = *(float*) &m_unk0x24 - m_unk0x18;
+	p->m_z = *(float*) &m_unk0x24 - m_length;
 }

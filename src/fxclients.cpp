@@ -187,7 +187,7 @@ void cExplosionHotFragments::Render()
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(delta.GetLength() + size);
-		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270; // world space
+		cCullingPlanes* frustum = &gpCurrentCamera->m_unk0x270; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			Vector* point = normal + 6;
 			float dist = (pos.m_x - point->m_x) * normal->m_x;

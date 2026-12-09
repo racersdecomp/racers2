@@ -4,6 +4,7 @@
 #include "objectlist.h"
 #include "mobilebody.h"
 #include "objectfactory.h"
+#include "cullingplanes.h"
 
 // Camera game object ("cCamera", 0x4b9a20 - 0x4bb1a8). World files (RC2W) carry cCamera records
 // named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..
@@ -78,73 +79,7 @@ struct sCameraDesc {
 
 // sInitMobilePhysics and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
 
-// Six planes (normal, point) plus a pointer and a count. The camera keeps one in camera space
-// (0x1d8) and one in world space (0x270).
-// SIZE 0x98
-struct sCameraFrustum {
-	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
-
-	int IsSphereClipped(const Vector* p_pos, float p_radius); // model.cpp
-	int IsSphereInside(const Vector* p_pos, float p_radius); // objectrender.cpp
-
-	// Inline copy of IsSphereInside = the real 0x4aa730 body (nx local: x, y, then z evaluation order; used by cWaterFall::Render).
-	int FUN_inline_IsVisibleXYZ(const Vector* p_pos, float p_radius)
-	{
-		p_radius = -p_radius;
-		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
-			Vector* point = normal + 6;
-			float nx = normal->m_x;
-			if ((p_pos->m_z - point->m_z) * normal->m_z +
-					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
-				p_radius) {
-				return 0;
-			}
-		}
-
-		return 1;
-	}
-
-	// Inline copy of IsSphereInside (used by cModel::RenderShadowVolume).
-	int FUN_inline_IsVisible(const Vector* p_pos, float p_radius)
-	{
-		p_radius = -p_radius;
-		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
-			Vector* point = normal + 6;
-			if ((p_pos->m_z - point->m_z) * normal->m_z +
-					((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y) <=
-				p_radius) {
-				return 0;
-			}
-		}
-
-		return 1;
-	}
-
-	// Bit of the first plane p_pos is behind, 0 if it is inside.
-	int FUN_inline_Outcode(const Vector* p_pos)
-	{
-		for (int i = 0; i < m_count; i++) {
-			const Vector* normal = &m_normals[i];
-			const Vector* point = &m_points[i];
-			float d = (p_pos->m_z - point->m_z) * normal->m_z +
-					  ((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y);
-			if (*(unsigned int*) &d & 0x80000000) {
-				return 1 << i;
-			}
-		}
-
-		return 0;
-	}
-
-
-	// Both arrays are Vector[6] (PS2 cCullingPlanes Normals/Positions). In cCamera's ctor (0x4b9e40) the nested
-	// inline share covers the m_normals iterator (empty ctor, folded away) but not m_points (I2), so only
-	// m_points gets the vector constructor iterator (hdm2).
-	Vector m_normals[6]; // 0x00
-	Vector m_points[6]; // 0x48
-	Vector* m_normalsEnd; // 0x90 end of m_normals
-	int m_count;        // 0x94
-};
+// The camera frustum planes (camera space 0x1d8, world space 0x270): cullingplanes.h cCullingPlanes.
 
 // SIZE 0x350
 // VTABLE: LEGORACERS2 0x536050 cObject
@@ -206,8 +141,8 @@ public:
 	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
 	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
 	// points (a plain member is expanded to nothing).
-	sCameraFrustum m_unk0x1d8; // 0x1d8 camera space
-	sCameraFrustum m_unk0x270; // 0x270 world space
+	cCullingPlanes m_unk0x1d8; // 0x1d8 camera space
+	cCullingPlanes m_unk0x270; // 0x270 world space
 	Vector m_unk0x308;           // 0x308 view direction
 	int m_unk0x314;             // 0x314
 	int m_unk0x318;             // 0x318

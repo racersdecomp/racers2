@@ -132,7 +132,7 @@ void cModel::Render(cRenderObject* p_inst)
 }
 
 // FUNCTION: LEGORACERS2 0x4a74b0
-int sCameraFrustum::IsSphereClipped(const Vector* p_pos, float p_radius)
+int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
 {
 	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
 		Vector* point = normal + 6;

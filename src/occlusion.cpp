@@ -742,7 +742,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 {
 #define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
-	sOcclusionFrustum* frustum = &m_frustum;
+	cCullingPlanes* frustum = &m_frustum;
 	float negRadius = -p_info->m_radius;
 	int i;
 	Vector* n;
@@ -785,7 +785,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
 // below, where they straddle a plane).
 // Sets a frustum's plane count and the end of its used normals.
-inline void FUN_inline_SetFrustumCount(sOcclusionFrustum* p_frustum, int p_count)
+inline void FUN_inline_SetFrustumCount(cCullingPlanes* p_frustum, int p_count)
 {
 	p_frustum->m_count = p_count;
 	p_frustum->m_normalsEnd = &p_frustum->m_normals[p_count];
@@ -807,9 +807,9 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	Matrix product;
 	product.GetMatMul(camera, m_matrix);
 
-	sOcclusionFrustum* dst = &m_frustum;
+	cCullingPlanes* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8;
+	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_unk0x1d8;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];

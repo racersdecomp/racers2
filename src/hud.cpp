@@ -109,18 +109,6 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // SIZE 0x38
 
 
-// Argument of sUnk0x5544b4::SetUpHUD (the bonus game map).
-struct sHudBonusMap {
-	cOverlay** m_unk0x00; // &m_sprites[36]
-	cOverlay* m_unk0x04;  // the map sprite
-	cOverlay** m_unk0x08; // &m_sprites[41]
-	cOverlay* m_unk0x0c;
-	cOverlay* m_unk0x10;
-	cOverlay* m_unk0x14;
-	cTextString* m_unk0x18;
-	int m_unk0x1c;              // the texture
-};
-
 // 4-byte colour built from int components.
 struct sHudColorC {
 	sHudColorC(int p_r, int p_g, int p_b, int p_a)
@@ -329,7 +317,7 @@ void cHUD::InitialiseObject()
 
 	if (m_manager->HUDMode == (void*) 1) {
 		sOverlayProps map;
-		sHudBonusMap bonus;
+		sBonusGameHUDItems bonus;
 		map.m_rect[1] = map.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
 		map.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x42);
 		map.m_mode = 0;
@@ -341,7 +329,7 @@ void cHUD::InitialiseObject()
 		map.m_texture.m_page = texture;
 		map.m_unk0x44 = 7;
 		map.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-		bonus.m_unk0x04 = m_sprites[34] = g_overlayManager.GetOverlay(&map);
+		bonus.m_pMapOverlay = m_sprites[34] = g_overlayManager.GetOverlay(&map);
 		m_sprites[34]->SetVisibility(0);
 		map.m_unk0x44 = 0;
 		map.m_color = 0xffffffff;
@@ -351,14 +339,14 @@ void cHUD::InitialiseObject()
 			m_sprites[35 + i]->SetVisibility(0);
 		}
 		m_sprites[57]->SetLayer(3);
-		bonus.m_unk0x00 = &m_sprites[36];
-		bonus.m_unk0x08 = &m_sprites[41];
-		bonus.m_unk0x0c = m_sprites[57];
-		bonus.m_unk0x10 = m_sprites[58];
-		bonus.m_unk0x14 = m_sprites[35];
-		bonus.m_unk0x18 = m_texts[6];
-		bonus.m_unk0x1c = texture;
-		g_unk0x5544b4->SetUpHUD((sBonusHudSetup*) &bonus);
+		bonus.m_ppCarriedOverlays = &m_sprites[36];
+		bonus.m_ppPickupOverlays = &m_sprites[41];
+		bonus.m_pPlayerOverlay = m_sprites[57];
+		bonus.m_pTargetOverlay = m_sprites[58];
+		bonus.m_pScoreOverlay = m_sprites[35];
+		bonus.m_pScoreString = m_texts[6];
+		bonus.m_mapTexture = texture;
+		g_unk0x5544b4->SetUpHUD(bonus);
 	}
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);

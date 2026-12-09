@@ -311,23 +311,6 @@ extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
 extern const int CarDisplayInfo[]; // pairs of floats (copied as raw dwords)
 
-// match-only (I10): inline twins of the description constructors of carbuilderwheel.h / carbuilder.h. The original
-// expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'
-// returned `this`), while the out-of-line copies are called elsewhere.
-
-struct sCBScreenDDesc {
-	sCBScreenDDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
-		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
-	{
-	}
-
-	sInitCObject m_head; // 0x00
-	unsigned int m_worlds; // 0x34
-	Vector m_origin;        // 0x38
-	sBrickCell m_dims;     // 0x44
-	sBrickCell m_cell;     // 0x48
-};
-
 // FUNCTION: LEGORACERS2 0x467ba0
 void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 {
@@ -340,8 +323,10 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_font = p_font;
 	LoadWheelModels();
 
-	sCBScreenDDesc desc(
-		sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
+	// A named head (top-level &String24 arguments are built right to left: parent first; lint3).
+	sInitCObject head(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
+	sCarBuilderDesc desc(
+		head,
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
