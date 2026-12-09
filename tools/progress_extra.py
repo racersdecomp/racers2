@@ -60,6 +60,7 @@ CAUSES = [  # diffsites class -> plain words
     ('FRAME', 'Different stack frame size'),
     ('OPERAND-ORDER', 'Operands swapped'),
     ('BRANCH', 'Different branch layout'),
+    ('CALL-INLINE', 'A function call on one side, copied-in code on the other'),
     ('NODIFF', 'No instruction difference found (size or padding only)'),
     ('OTHER', 'Other'),
 ]
@@ -137,7 +138,8 @@ def parse_diffsites(md):
 def cause_rows(total, cls):
     crow = [{'order': i + 1, 'cause': w, 'functions': cls.get(c, (0, 0))[0], 'bytes_differing': cls.get(c, (0, 0))[1]}
             for i, (c, w) in enumerate(CAUSES)]
-    assert sum(r['functions'] for r in crow) == total, 'cause rows do not sum to the census total'
+    assert sum(r['functions'] for r in crow) == total, 'cause rows do not sum to the census total (%d; classes with no row: %s)' % (
+        total, ', '.join(sorted(set(cls) - {c for c, _ in CAUSES})) or 'none')
     return crow
 
 
@@ -258,6 +260,10 @@ def selftest():
         chk(False, 'mismatched census total not caught')
     except AssertionError:
         pass
+    import diffsites
+    keys = [c for c, _ in CAUSES]
+    chk(len(keys) == len(set(keys)) and set(keys) == set(diffsites.CLASSES) | {'NODIFF'},
+        'every diffsites class needs exactly one cause row: %s' % sorted(set(keys) ^ (set(diffsites.CLASSES) | {'NODIFF'})))
     e = {k: [1, 4] for _, k, _ in EXE_ROWS}
     e[EXE_ROWS[0][1]] = [0, 0]
     xr = exe_rows(e)

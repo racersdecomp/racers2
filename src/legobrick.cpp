@@ -560,7 +560,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if (m_unk0x1b4 < g_unk0x531458 && fading) {
 			m_unk0x1b4 = g_unk0x531458;
 		}
-		FUN_004b9830((cCollisionObject*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		{
 			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
 			SetFading(0);
@@ -580,7 +580,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			m_flags.FUN_inline_SetFlag(4);
 			SetFading(1);
 			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
-			FUN_004b9830((cCollisionObject*) m_unk0x08);
+			FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		}
 		goto end;
 	}

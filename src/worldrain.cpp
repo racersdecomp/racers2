@@ -183,13 +183,13 @@ void cWorldRain::Initialise()
 	m_lines = new cRenderGroup;
 	m_lines->FUN_inline_SetNumPrims(m_numDrops);
 	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_lines->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1);
+	m_lines->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
 	m_lines->m_layers.FUN_inline_Reset(1);
 	m_lines->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
-	cVertexBuffer* vb = (cVertexBuffer*) m_lines->m_unk0x0c;
+	cVertexBuffer* vb = (cVertexBuffer*) m_lines->FUN_inline_GetVertices();
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
 		vb->VTable0x4c(0);
 		for (i = 0; i < m_numDrops; i++) {
@@ -222,8 +222,8 @@ void cWorldRain::Initialise()
 	}
 
 	if (m_lineMode == 1) {
-		m_lines->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(3, m_numDrops * 2);
-		ib = m_lines->m_unk0x10;
+		m_lines->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(3, m_numDrops * 2));
+		ib = m_lines->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = ib->m_unk0x10;
 			for (i = 0; i < m_numDrops; i++) {
@@ -242,14 +242,14 @@ void cWorldRain::Initialise()
 		m_quads = new cRenderGroup;
 		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
 		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
-		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
-		m_quads->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12);
+		m_quads->FUN_inline_SetVertices((cVertexBufferView*) vb);
+		m_quads->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
 		m_quads->m_layers.FUN_inline_Reset(1);
 		m_quads->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
-		ib = m_quads->m_unk0x10;
+		ib = m_quads->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = ib->m_unk0x10;
 			for (i = 0; i < m_numDrops; i++) {
@@ -407,7 +407,7 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12 (fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 
@@ -573,8 +573,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	*pos = side;
 	d -= side;
 	if (d.GetLength() > 5.0f) {
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5
-		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (ibud6: 5 of these 6 made surplus by real sites landed since)
+		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (rmg1: without it ours inlines Vector::Dot where the original calls it; temporary scaffolding until the real site is found)
 		SetupRainDrops();
 	}
 
@@ -625,7 +624,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Vector dir = side;
 	dir *= 0.8f;
 
-	cVertexBufferView* vb = (cVertexBufferView*) m_lines->m_unk0x0c;
+	cVertexBufferView* vb = m_lines->FUN_inline_GetVertices();
 	vb->VTable0x1c(1);
 	if (vb->VTable0x04(0, 0, 1, 1) == 1) {
 		char* out = vb->VTable0x38(0) + vb->VTable0x3c();
@@ -684,8 +683,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 	}
 	vb->VTable0x1c(0);
 
-	m_lines->m_unk0x00 = (short) drawn;
-	m_lines->m_unk0x02 = (short) (drawn * 6);
+	m_lines->FUN_inline_SetNumPrims(drawn);
+	m_lines->FUN_inline_SetNumVertices(drawn * 6);
 	if (drawn > 0) {
 		if (m_lineMode) {
 			float f = m_intensity;
@@ -702,8 +701,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 		}
 
 		if (m_detail) {
-			m_quads->m_unk0x00 = (short) (drawn * 4);
-			m_quads->m_unk0x02 = (short) (drawn * 6);
+			m_quads->FUN_inline_SetNumPrims(drawn * 4);
+			m_quads->FUN_inline_SetNumVertices(drawn * 6);
 			float f = m_intensity;
 			if (m_lineMode) {
 				f *= 0.125f;
@@ -736,7 +735,7 @@ void cWorldRain::Shutdown()
 	gpRenderer->UnloadTexture(m_texDrop1, 1);
 
 	if (m_quads != 0) {
-		m_quads->m_unk0x0c = 0;
+		m_quads->FUN_inline_SetVertices(0);
 		if (m_quads != 0) {
 			delete m_quads;
 		}

@@ -57,12 +57,6 @@ public:
 		return 2.0f * r - p_scale;
 	}
 
-	// A value in [p_add, p_mul + p_add). No caller since fpu3: unk4337b0 writes the expression out, because a named
-	// const passed as the by-value p_mul becomes a stack variable (`fmul [slot]`) where the original has `fmul [g]`.
-	// match-only COUNT-ONLY: kept only for its G10 declaration count (fpu4 measured: removing it drops gameflow.cpp
-	// 0x4297d0 100 -> 99.85, nothing else; not 0x450e70). Replace by the real missing declaration when one is found.
-	float FUN_inline_ScaledOffset(float p_mul, float p_add) { return (FUN_inline_Next() - 1.0f) * p_mul + p_add; }
-
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f

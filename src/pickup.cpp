@@ -43,7 +43,7 @@ void cLegoWeapon::InitialiseObject()
 void cLegoWeapon::SleepWeaponCollision()
 {
 	if (m_unk0x08) {
-		FUN_004b9830((cCollisionObject*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	}
 }
 
