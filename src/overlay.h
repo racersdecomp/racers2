@@ -60,6 +60,14 @@ struct sOverlayProps {
 			|| m_rect[1].m_y > m_clip[1].m_y;
 	}
 
+	// Overlaps the clip window at all (otherwise nothing is drawn): the overlay manager and the text
+	// string both test this before handing the quad to the renderer.
+	int IsInClipWindow() const
+	{
+		return m_rect[1].m_x >= m_clip[0].m_x && m_rect[1].m_y >= m_clip[0].m_y && m_rect[0].m_x <= m_clip[1].m_x
+			&& m_rect[0].m_y <= m_clip[1].m_y;
+	}
+
 	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
 	sVec2 m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
 	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
@@ -156,6 +164,12 @@ struct cFont {
 
 	int GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width);
 	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
+
+	// Scaled metrics: the same products are written at every text layout site (text string, text box,
+	// HUD, special glyphs), i.e. one accessor each.
+	float GetHeight() const { return m_maxHeight * m_yScale; }
+	float GetSpaceWidth() const { return m_spaceWidth * m_xScale; }
+	float GetNumberWidth() const { return (m_pixelsBetweenCharacters + m_maxNumberWidth) * m_xScale; }
 
 	int m_id;                       // 0x00
 	int m_bits;                     // 0x04 bits per pixel of the glyph bitmaps

@@ -366,6 +366,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 				continue;
 			}
 
+			// written out: through sOverlayProps::IsInClipWindow the inlined `this` (&m_desc) gets its own
+			// register (lea edx,[ebp+4]); the original addresses the sprite directly (91.07 vs 99.11)
 			if (sprite->m_desc.m_rect[1].m_x < sprite->m_desc.m_clip[0].m_x ||
 				sprite->m_desc.m_rect[1].m_y < sprite->m_desc.m_clip[0].m_y ||
 				!(sprite->m_desc.m_rect[0].m_x <= sprite->m_desc.m_clip[1].m_x) ||
@@ -710,7 +712,7 @@ float cTextString::GetScale()
 float cTextString::GetStringHeight()
 {
 	cFont* font = m_desc.m_font;
-	return GetScale() * (font->m_maxHeight * font->m_yScale);
+	return GetScale() * (font->m_maxHeight * font->m_yScale); // plain product (orig keeps the grouping after the call; the accessor would flatten it)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
@@ -759,9 +761,9 @@ void cTextString::Render(cTextureBlends& p_blends)
 {
 	sOverlayProps quad;
 	cFont* font = m_desc.m_font;
-	float lineHeight = font->m_maxHeight * font->m_yScale;
-	float spaceWidth = font->m_spaceWidth * font->m_xScale;
-	float digitWidth = (font->m_pixelsBetweenCharacters + font->m_maxNumberWidth) * font->m_xScale;
+	float lineHeight = font->GetHeight();
+	float spaceWidth = font->GetSpaceWidth();
+	float digitWidth = font->GetNumberWidth();
 	int next = -1;
 	sVec2 pen = m_desc.m_pos;
 	const wchar_t* text = m_text;
@@ -872,8 +874,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 					pen.m_x = width + pen.m_x;
 				}
 
-				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
-					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
+				if (quad.IsInClipWindow()) {
 					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
 					cRenderer::Instance()->VTable0xf4(&quad, p_blends);
 				}
@@ -953,10 +954,10 @@ float cTextString::CalcStringWidth()
 			}
 		}
 		else if (*text == ' ') {
-			charWidth = m_desc.m_font->m_spaceWidth * m_desc.m_font->m_xScale;
+			charWidth = m_desc.m_font->GetSpaceWidth();
 		}
 		else if ((m_desc.m_flags & 4) && *text >= '0' && *text <= '9') {
-			charWidth = (m_desc.m_font->m_pixelsBetweenCharacters + m_desc.m_font->m_maxNumberWidth) * m_desc.m_font->m_xScale;
+			charWidth = m_desc.m_font->GetNumberWidth();
 		}
 		else {
 			m_desc.m_font->GetCharacterWidth(text, &length, &charWidth);

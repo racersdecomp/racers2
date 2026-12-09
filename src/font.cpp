@@ -353,7 +353,7 @@ int cFont::GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width)
 int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width)
 {
 	if (*p_text == ' ') {
-		float w = m_spaceWidth * m_xScale;
+		float w = GetSpaceWidth();
 		*p_width = w;
 		return 1;
 	}
