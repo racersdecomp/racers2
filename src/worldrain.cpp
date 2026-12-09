@@ -575,7 +575,6 @@ void cWorldRain::RenderDirectly(void* p_a)
 	*pos = side;
 	d -= side;
 	if (d.GetLength() > 5.0f) {
-		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (rmg1: without it ours inlines Vector::Dot where the original calls it; temporary scaffolding until the real site is found)
 		SetupRainDrops();
 	}
 
@@ -595,10 +594,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Quaternion identity;
 	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
-	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->VTable0x2c(&identity, &zero);
 
 	lights.m_unk0x00 = 0;
@@ -606,8 +602,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
-	side.m_x = cpos.m_x - pos->m_x;
-	side.m_z -= pos->m_z;
+	side -= *pos;
 	side.m_y = 0.0f;
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
 		side = Vector(1.0f, 0.0f, 1.0f);
