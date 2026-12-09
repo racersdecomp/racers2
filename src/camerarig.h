@@ -65,7 +65,7 @@ public:
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
 	void SetSplineAndSkeleton(int p_a, cSkeleton* p_owner)
 	{
-		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, (cObject*) (void*) p_owner);
+		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, p_owner);
 	}
 	void StartMotion() { ((cSplineSkeleton*) this)->StartMotion(); }
 	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); }
