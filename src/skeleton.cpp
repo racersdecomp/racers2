@@ -132,7 +132,7 @@ void cSkeleton::InitialiseObject()
 	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);
 	RefreshSkeletonForNewFrame();
 
-	m_unk0x284 = (cUnk0x284*) m_unk0x48->m_pModel->m_pRenderSkin;
+	m_unk0x284 = (cUnk0x284*) m_pRenderObject->m_pModel->m_pRenderSkin;
 	if (m_unk0x284) {
 		m_unk0x284->m_unk0x00 = (int) this;
 		m_unk0x284->m_unk0x14 = 1;
@@ -241,7 +241,7 @@ int cSkeleton::VTable0x20()
 
 	if (!(m_unk0x18c & 0x10000)) {
 		m_unk0x18c |= 0x10000;
-		Vector* bodyPos = cObject::m_unk0x54->GetPos();
+		Vector* bodyPos = cObject::m_pPhysicsObject->GetPos();
 		m_unk0x298 = *bodyPos;
 		m_unk0x294 = 0;
 	}
@@ -257,7 +257,7 @@ int cSkeleton::VTable0x20()
 	pos.m_x += vel.m_x;
 	pos.m_y += vel.m_y;
 	pos.m_z += vel.m_z;
-	cObject::m_unk0x54->SetPos(&pos);
+	cObject::m_pPhysicsObject->SetPos(&pos);
 	return 1;
 }
 

@@ -65,7 +65,7 @@ public:
 	int VTable0x24();
 	void VTable0x4c(int p_a);
 
-	float FUN_inline_Unk0x50() { return cObject::m_unk0x50; }
+	float FUN_inline_Unk0x50() { return cObject::m_radius; }
 
 };
 

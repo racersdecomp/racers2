@@ -1271,7 +1271,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
-			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
+			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(pCPArrow, 1);
 			break;
@@ -1286,8 +1286,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		dist = direction.Normalise();
 		targetIndex = 1;
 		targetPos = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
-		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
-		threshold = target->m_unk0x1e8->m_unk0x48->m_pModel->m_radius;
+		targetMatrix = *target->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
+		threshold = target->m_unk0x1e8->m_pRenderObject->m_pModel->m_radius;
 		break;
 	}
 	default: {
@@ -1949,8 +1949,8 @@ const double g_unk0x530938 = 0.001f; // the original widens the float constant
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
 	m_unk0x6c->Use();
-	if (p_object->IsVisible() != 0 && p_object->m_unk0x54 != 0) {
-		Vector delta = *((cUnk0x54Pos&) *p_object->m_unk0x54).VTable0x14();
+	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
+		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).VTable0x14();
 		Vector* camPos = (*m_unk0x6c).GetPos();
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
@@ -2145,21 +2145,21 @@ void cGreenHudArrowThing::Render()
 		if (IsVisible() == 1) {
 			if (m_onTop == 1) {
 				SetZTesting(0);
-				Vector* centre = &m_unk0x48->m_bounds->m_centre;
+				Vector* centre = &m_pRenderObject->m_bounds->m_centre;
 				Vector saved = *centre;
 				Matrix matrix;
 				matrix.FUN_004a4d30(&gpCurrentCamera->m_rot);
 				Vector dir = Vector(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				Vector pos = gpCurrentCamera->m_pos;
 				pos += dir;
-				m_unk0x48->m_bounds->m_centre = pos;
-				m_unk0x48->Render();
-				centre = &m_unk0x48->m_bounds->m_centre;
+				m_pRenderObject->m_bounds->m_centre = pos;
+				m_pRenderObject->Render();
+				centre = &m_pRenderObject->m_bounds->m_centre;
 				*centre = saved;
 				return;
 			}
 			SetZTesting(1);
-			m_unk0x48->Render();
+			m_pRenderObject->Render();
 		}
 	}
 }
@@ -2167,7 +2167,7 @@ void cGreenHudArrowThing::Render()
 // FUNCTION: LEGORACERS2 0x433400
 void cGreenHudArrowThing::SetZTesting(int p_a)
 {
-	cModel* model = m_unk0x48->m_pModel;
+	cModel* model = m_pRenderObject->m_pModel;
 	int groups = model->m_numGroups;
 	for (int i = 0; i < groups; i++) {
 		sModelGroup* group = &model->m_groups[i];

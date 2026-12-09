@@ -133,8 +133,8 @@ void cWeaponBloodhound::InitialiseObject()
 	}
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
-		m_unk0x48->SetShadowable(1, 0, 0);
-		cModel* model = m_unk0x48->m_pModel;
+		m_pRenderObject->SetShadowable(1, 0, 0);
+		cModel* model = m_pRenderObject->m_pModel;
 		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
@@ -173,7 +173,7 @@ void cWeaponBloodhound::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x482100
 void cWeaponBloodhound::ShutDownObject()
 {
-	m_unk0x48->SetShadowable(0, 0, 1);
+	m_pRenderObject->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x4ec);
@@ -436,7 +436,7 @@ void cWeaponBloodhound::Render()
 {
 	if (m_unk0x184 >= 4 && m_unk0x188 > 1) {
 		cObject::Render();
-		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_unk0x48;
+		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_pRenderObject;
 		Vector pos = placement->m_pos;
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
@@ -655,7 +655,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
-	if (other == gpRaceData->m_unk0x48 || other->m_unk0x54->GetPhysicsGroup() == 0 || other->m_unk0x54->GetPhysicsGroup() >= 0x400) {
+	if (other == gpRaceData->m_unk0x48 || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
 		other->ProcessMessage(&LRMSG_HitByBloodhound, MISSILE);
 	}

@@ -22,7 +22,7 @@ cGeneralStatic::~cGeneralStatic()
 // FUNCTION: LEGORACERS2 0x4a3de0
 void cGeneralStatic::InitialiseObject()
 {
-	m_unk0x48->Initialise();
+	m_pRenderObject->Initialise();
 	cObject::InitialiseObject();
 }
 
@@ -71,5 +71,5 @@ cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 void cGeneralStatic::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_unk0x48->ShutDown();
+	m_pRenderObject->ShutDown();
 }

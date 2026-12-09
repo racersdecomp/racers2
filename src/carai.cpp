@@ -975,7 +975,7 @@ int cCarAIObject::DoObstacleAvoid()
 	}
 	Vector position = *m_target->GetPos();
 	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
-	float closeness = m_target->m_owner->m_unk0x50;
+	float closeness = m_target->m_owner->m_radius;
 	float hitFrac = ApproxCollisionPredict(&position, closeness);
 	if (hitFrac > 1.0f) {
 		return 0;
@@ -1053,7 +1053,7 @@ int cCarAIObject::DoCarInteraction()
 		return 0;
 	}
 	Vector other = *m_target->GetPos();
-	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_unk0x48, 8))->m_radius;
+	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
 	r = ApproxCollisionPredict(&other, r);
 	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
@@ -1145,7 +1145,7 @@ int cCarAIObject::DoCheckpointInteraction()
 		back.m_z = -toTarget.m_z;
 		if (FindQuadrant(&right2, &back, &up) == 0) {
 			Vector other = *m_target->GetPos();
-			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_unk0x48, 8))->m_radius;
+			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
 			distance = ApproxCollisionPredict(&other, distance);
 			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
@@ -1290,7 +1290,7 @@ void cCarAIObject::PinkMe()
 		position = m_savedPos;
 		rotation = m_savedRot;
 	}
-	float radius = m_car->cObject::m_unk0x50;
+	float radius = m_car->cObject::m_radius;
 	Vector* own = m_car->GetPos();
 	float dx = position.m_x - own->m_x;
 	Vector d = position;

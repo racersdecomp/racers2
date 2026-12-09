@@ -300,7 +300,7 @@ void cObject::SwitchVisOnOff(int p_param)
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::Render()
 {
-	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
+	if (m_active && (m_pRenderObject == 0 || IsVisible())) {
 		Vector centre = m_pos;
 
 		static cVortexVector WhorlCentreLevels[6];

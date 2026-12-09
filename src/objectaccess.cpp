@@ -20,14 +20,14 @@ int FUN_004f11c0(cObject* p_object)
 		return 0;
 	}
 
-	return p_object->m_unk0x54 != 0;
+	return p_object->m_pPhysicsObject != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f11e0
 void FUN_004f11e0(cObject* p_object, Vector* p_out)
 {
 	if (FUN_004f11c0(p_object)) {
-		Vector pos = *p_object->m_unk0x54->GetPos();
+		Vector pos = *p_object->m_pPhysicsObject->GetPos();
 		p_out->m_x = pos.m_x;
 		p_out->m_y = pos.m_y;
 		p_out->m_z = pos.m_z;
@@ -43,7 +43,7 @@ void FUN_004f11e0(cObject* p_object, Vector* p_out)
 void FUN_004f1240(cObject* p_object, Vector* p_out)
 {
 	if (p_object) {
-		*p_out = ((cMobilePhysics*) p_object->m_unk0x54)->GetVel();
+		*p_out = ((cMobilePhysics*) p_object->m_pPhysicsObject)->GetVel();
 	}
 }
 
@@ -51,7 +51,7 @@ void FUN_004f1240(cObject* p_object, Vector* p_out)
 void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 {
 	if (p_object) {
-		Matrix m = *p_object->m_unk0x54->GetMatrix();
+		Matrix m = *p_object->m_pPhysicsObject->GetMatrix();
 		p_x->m_x = m.FUN_inline_Get(0);
 		p_x->m_y = m.FUN_inline_Get(3);
 		p_x->m_z = m.FUN_inline_Get(6);

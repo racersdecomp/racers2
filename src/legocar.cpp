@@ -376,7 +376,7 @@ void cLegoCar::InitialiseObject()
 	}
 	cCar::InitialiseObject();
 	if (created == 1 && m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
+		g_unk0x5543f8.AddToShieldAnimator(m_pRenderObject, 0);
 	}
 	m_unk0x298->InitialiseObject();
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
@@ -466,10 +466,10 @@ void cLegoCar::InitialiseObject()
 		}
 		if (created == 1) {
 			if (*m_unk0x1d0 <= 8 && gpRenderer->VTable0x190() == 1) {
-				w->m_unk0x48->SetShadowable(1, 0, 1);
+				w->m_pRenderObject->SetShadowable(1, 0, 1);
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
-				g_unk0x5543f8.AddToShieldAnimator(w->m_unk0x48, 0);
+				g_unk0x5543f8.AddToShieldAnimator(w->m_pRenderObject, 0);
 			}
 		}
 		w->m_physicsGroup = -4;
@@ -481,7 +481,7 @@ void cLegoCar::InitialiseObject()
 		}
 	}
 	if (created == 1) {
-		ManageTextureAnimation(1, m_unk0x48);
+		ManageTextureAnimation(1, m_pRenderObject);
 	}
 	m_wheels[0]->m_unk0x27c = m_wheels[1];
 	m_wheels[1]->m_unk0x27c = m_wheels[0];
@@ -522,23 +522,23 @@ void cLegoCar::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4425a0
 void cLegoCar::ShutDownObject()
 {
-	ManageTextureAnimation(0, m_unk0x48);
+	ManageTextureAnimation(0, m_pRenderObject);
 	int i;
 	for (i = 3; i >= 0; i--) {
 		cLegoWheel* wheel = m_wheels[i];
 		if (m_unk0x1bc->CanHaveShield() == 1) {
-			g_unk0x5543f8.RemoveFromShieldAnimator(wheel->m_unk0x48);
+			g_unk0x5543f8.RemoveFromShieldAnimator(wheel->m_pRenderObject);
 		}
 		if (*m_unk0x1d0 <= 8) {
 			if (gpRenderer->VTable0x190() == 1) {
-				wheel->m_unk0x48->SetShadowable(0, 0, 1);
+				wheel->m_pRenderObject->SetShadowable(0, 0, 1);
 			}
 		}
 		wheel->ShutDownObject();
 	}
 	m_unk0x298->ShutDownObject();
 	if (m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -617,14 +617,14 @@ int cLegoCar::UpdateObject(float p_time)
 		if (params->CanHaveShield() == 1) {
 			// The model named once for the store and the call (the original keeps it in ecx for the call;
 			// b349 95.66 -> 96.74, lever b330).
-			cRenderObject* model = m_unk0x48;
+			cRenderObject* model = m_pRenderObject;
 			model->m_materialIndex = (short) m_unk0x1bc->m_unk0x1cc;
 			model->FUN_0043ff70();
-			m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
-			m_unk0x48->m_flags |= 0x20;
+			m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
+			m_pRenderObject->m_flags |= 0x20;
 			params = m_unk0x1bc;
 			if (params->m_unk0x1ac > 0.0f) {
-				g_unk0x5543f8.SetShieldAnimator(m_unk0x48, params->FUN_inline_GetUnk0x1b0());
+				g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
@@ -643,7 +643,7 @@ int cLegoCar::UpdateObject(float p_time)
 				w->m_unk0x184 = 0;
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
-				cRenderObject* model = w->m_unk0x48;
+				cRenderObject* model = w->m_pRenderObject;
 				int index = (short) m_unk0x1bc->m_unk0x1cc;
 				model->m_materialIndex = index;
 				if (index == -1 && model->m_textureBlend.m_effect == -1) {
@@ -652,11 +652,11 @@ int cLegoCar::UpdateObject(float p_time)
 				else {
 					model->m_flags |= 0x10;
 				}
-				w->m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
-				w->m_unk0x48->m_flags |= 0x20;
+				w->m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
+				w->m_pRenderObject->m_flags |= 0x20;
 				params = m_unk0x1bc;
 				if (params->m_unk0x1ac > 0.0f) {
-					g_unk0x5543f8.SetShieldAnimator(w->m_unk0x48, params->FUN_inline_GetUnk0x1b0());
+					g_unk0x5543f8.SetShieldAnimator(w->m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 				}
 			}
 			wheel++;
@@ -1509,7 +1509,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	sUnk0x4fc050Body* p_impact = (sUnk0x4fc050Body*) p_b;
 	int touching = 0;
 	cMobilePhysics* other = p_contact->m_a;
-	if (other == cObject::m_unk0x54) {
+	if (other == cObject::m_pPhysicsObject) {
 		other = p_contact->m_b;
 	}
 	float scale = m_unk0x29c->m_unk0x30;
@@ -1778,7 +1778,7 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
 	m_unk0x08 = *(int*) ((char*) p_car + 0x60);
-	m_unk0x0c = *(int*) (*(int*) ((char*) p_car->m_unk0x48 + 8) + 0x40);
+	m_unk0x0c = *(int*) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
 	m_unk0x10 = FUN_004b9810(m_unk0x0c, 0);
 	FUN_004b9830((cCollisionObject*) m_unk0x10);
 	cCarBrickManager* sub = p_car->m_unk0x298;
@@ -1977,7 +1977,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cMobilePhysics* other = contact->m_b;
-	if (other == cObject::m_unk0x54) {
+	if (other == cObject::m_pPhysicsObject) {
 		other = contact->m_a;
 	}
 	float impact = -contact->m_unk0x30.Dot(contact->m_normal);

@@ -92,7 +92,7 @@ void cCinematicEvent::Initialise()
 	case 5:
 	case 6:
 		if (m_unk0x6c > 0xc) {
-			m_shot.m_unk0x14 = ((cObject*) m_unk0x6c)->m_unk0x54;
+			m_shot.m_unk0x14 = ((cObject*) m_unk0x6c)->m_pPhysicsObject;
 		}
 		break;
 	case 7:
@@ -119,7 +119,7 @@ void cCinematicEvent::Initialise()
 	case 5:
 	case 8:
 		if (m_unk0x70 > 0xc) {
-			m_shot.m_unk0x34 = ((cObject*) m_unk0x70)->m_unk0x54;
+			m_shot.m_unk0x34 = ((cObject*) m_unk0x70)->m_pPhysicsObject;
 			return;
 		}
 		break;

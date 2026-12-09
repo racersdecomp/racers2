@@ -499,7 +499,7 @@ int cAIController::FUN_004541f0()
 	}
 
 	Vector tp = *m_target->GetPos();
-	float radius = m_target->m_owner->m_unk0x50;
+	float radius = m_target->m_owner->m_radius;
 	float d = ApproxCollisionPredict(&tp, radius);
 	if (d > 1.0f) {
 		return 0;
@@ -583,7 +583,7 @@ int cAIController::FUN_004544a0()
 		negDiff.m_z = -diff.m_z;
 		if (FindQuadrant(&tf, &negDiff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 			Vector tp = *m_target->GetPos();
-			float radius = m_target->m_owner->m_unk0x50;
+			float radius = m_target->m_owner->m_radius;
 			float d = ApproxCollisionPredict(&tp, radius);
 			if (d > 1.0f) {
 				d = 1.0f;

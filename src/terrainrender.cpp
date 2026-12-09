@@ -223,8 +223,8 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 	diffuse[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
 	diffuse[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
 
-	Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
-	Matrix* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
+	Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
+	Matrix* rot = p_terrain->cObject::m_pPhysicsObject->GetMatrix();
 	VTable0x30(rot, pos);
 	VTable0x68();
 	FUN_004dd0b0(m_unk0xc7ed8);
@@ -864,7 +864,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 {
 	if (p_terrain->m_rotated == 1) {
-		Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
+		Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
 
 		p_v -= *pos;
 		p_v.FUN_004a4e00(p_terrain->m_matrix);

@@ -183,7 +183,7 @@ void cScriptTrigger::Render()
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
-			Vector pos = *object->m_unk0x54->GetPos();
+			Vector pos = *object->m_pPhysicsObject->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = cTriggerManager::Instance()->m_node;
 			node->m_position = pos;

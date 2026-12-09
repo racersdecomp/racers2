@@ -257,7 +257,7 @@ int cCamera::VTable0x20()
 			return result;
 		}
 
-		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_unk0x54;
+		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_pPhysicsObject;
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
@@ -269,7 +269,7 @@ int cCamera::VTable0x20()
 			case 2:
 				return CameraBackAbove(target);
 			case 4: {
-				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_unk0x54;
+				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_pPhysicsObject;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -436,7 +436,7 @@ int cCamera::FlyCamera()
 int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
-	((cMobilePhysics*) m_pHost->m_unk0x54)->GetPos();
+	((cMobilePhysics*) m_pHost->m_pPhysicsObject)->GetPos();
 
 	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_hostOffset;

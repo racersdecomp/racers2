@@ -1284,7 +1284,7 @@ void cLegoRacer::UpdateShield()
 				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
 			}
 		}
-		g_unk0x5543f8.SetShieldAnimator(m_unk0x48, m_unk0x1b0);
+		g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, m_unk0x1b0);
 		m_unk0x1a8 = m_unk0x1a8 - cAtomPhysics::PhysicsDeltaTime;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;

@@ -88,7 +88,7 @@ void cWeaponPickup::InitialiseObject()
 	}
 
 	cGeneralStatic::InitialiseObject();
-	cObject::m_unk0x50 = 1.0f;
+	cObject::m_radius = 1.0f;
 	g_unk0x5544a4->RegisterPickup((int) this);
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe05fff) | 0x4000);
 	m_child->InitialiseObject();

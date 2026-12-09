@@ -88,7 +88,7 @@ void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
 	m_flags.FUN_inline_SetMask(0xffe0bfff, 0xa000);
-	cModel* model = m_unk0x48->m_pModel;
+	cModel* model = m_pRenderObject->m_pModel;
 	m_model = model;
 	m_activeModel = model;
 	FUN_004b9850(GetCollisionObject());
@@ -97,7 +97,7 @@ void cCheckPoint::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4bbb50
 void cCheckPoint::ShutDownObject()
 {
-	m_unk0x48->m_pModel = m_model;
+	m_pRenderObject->m_pModel = m_model;
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
@@ -140,7 +140,7 @@ static inline void FUN_inline_PadGate() {}
 int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
-	float distSq = FUN_inline_GetPos(*racer->cObject::m_unk0x54)->FUN_inline_DistanceSquared(m_gate.m_centre);
+	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->FUN_inline_DistanceSquared(m_gate.m_centre);
 	*p_distSq = distSq;
 	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); // match-only INLINE-PAD x5 (pad3: hit.AddScaled(dir, t) is the real site that replaced 3)
 
@@ -149,7 +149,7 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	}
 
 	Vector p = p_racer->m_lastPos;
-	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
+	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject);
 	Vector cur = pos;
 	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
 	sGateVec db_v = FUN_inline_GateSub(m_gate.m_centre, cur);
@@ -378,7 +378,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		if (m_humanCount) {
 			for (i = 1; i <= m_count; i++) {
 				cCheckPoint* cp = m_checkPoints[i - 1];
-				cp->m_unk0x48->m_pModel = cp->m_model;
+				cp->m_pRenderObject->m_pModel = cp->m_model;
 			}
 
 			if (m_racers[0].m_lap <= m_laps) {
@@ -396,7 +396,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				for (int j = nextCount; j > 0; j--, next++) {
 					if (*next) {
 						cCheckPoint* cp = m_checkPoints[*next - 1];
-						cp->m_unk0x48->m_pModel = cp->m_activeModel;
+						cp->m_pRenderObject->m_pModel = cp->m_activeModel;
 					}
 				}
 			}
@@ -556,13 +556,13 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
-			Vector from = *FUN_inline_GetPos(*cp->cObject::m_unk0x54);
+			Vector from = *FUN_inline_GetPos(*cp->cObject::m_pPhysicsObject);
 			from += Vector(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
-					Vector to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_unk0x54);
+					Vector to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_pPhysicsObject);
 					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;

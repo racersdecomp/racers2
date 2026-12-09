@@ -171,7 +171,7 @@ int cWheel::VTable0x20()
 		return 1;
 	}
 
-	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_unk0x54;
+	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_pPhysicsObject;
 	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*body->VTable0x18());
 	int other = 0;

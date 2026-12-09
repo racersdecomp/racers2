@@ -187,7 +187,7 @@ public:
 	{
 		m_direction = *p_direction;
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-		m_unk0x48->SetOrientation(m_rotation);
+		m_pRenderObject->SetOrientation(m_rotation);
 	}
 
 	// FUNCTION: LEGORACERS2 0x4fffc0
@@ -201,9 +201,9 @@ public:
 		}
 
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-		m_unk0x48->SetPosition(m_position);
-		m_unk0x48->SetOrientation(m_rotation);
-		m_unk0x48->Initialise();
+		m_pRenderObject->SetPosition(m_position);
+		m_pRenderObject->SetOrientation(m_rotation);
+		m_pRenderObject->Initialise();
 		cSpotLight::InitialiseObject();
 	}
 
@@ -213,7 +213,7 @@ public:
 	virtual void ShutDownObject()
 	{
 		cObject::ShutDownObject();
-		m_unk0x48->ShutDown();
+		m_pRenderObject->ShutDown();
 	}
 
 	sLightQuat m_rotation; // 0xc8

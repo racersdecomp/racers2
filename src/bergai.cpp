@@ -56,7 +56,7 @@ void cLegoBergRacer::InitialiseObject()
 	m_body->InitialiseObject();
 	m_unk0x1e8 = m_body;
 	if (created == 1) {
-		cRenderObject* instance = m_body->m_unk0x48;
+		cRenderObject* instance = m_body->m_pRenderObject;
 		cModel* model = instance->m_pModel;
 		instance->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(model->m_bounds, 0.8f, 1.25f);
@@ -84,14 +84,14 @@ void cLegoBergRacer::InitialiseObject()
 	m_body->InitialiseWalkingValues(0, 0);
 	cLegoRacer::InitialiseObject();
 	SetDefaultMode();
-	m_body->m_unk0x48->SetFading(0);
+	m_body->m_pRenderObject->SetFading(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e330
 void cLegoBergRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
-	((cBergBody*) m_unk0x1e8)->m_unk0x48->SetShadowable(0, 0, 1);
+	((cBergBody*) m_unk0x1e8)->m_pRenderObject->SetShadowable(0, 0, 1);
 	m_body->ShutDownObject();
 	ShutdownFootsteps();
 	if (m_body) {

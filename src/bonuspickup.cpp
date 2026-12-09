@@ -193,7 +193,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 		other = p_contact->m_shapeB->m_owner;
 	}
 
-	if (other->m_unk0x54->IsMobile(0)) {
+	if (other->m_pPhysicsObject->IsMobile(0)) {
 		other->ProcessMessage(&g_hitABonusPickup, this);
 		return 1;
 	}

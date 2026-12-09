@@ -143,7 +143,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		Vector pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
+		Vector pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject)->m_pos;
 		int i;
 
 		switch (m_unk0x188) {
@@ -179,7 +179,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
 				g_unk0x55449c->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48);
+				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				cBGRA orange(0xffff4000);
 				cBGRA yellow(0xffffff00);
@@ -239,7 +239,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
-		Vector raw = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
+		Vector raw = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject)->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 

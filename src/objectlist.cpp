@@ -59,8 +59,8 @@ cObjectList* cObjectList::GetpObjList()
 
 // FUNCTION: LEGORACERS2 0x4a2e20
 cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
-	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_unk0x48(0), 
-	  m_unk0x50(2147483648.0f), m_unk0x54(p_unk0x54)
+	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_pRenderObject(0), 
+	  m_radius(2147483648.0f), m_pPhysicsObject(p_unk0x54)
 {
 	if (p_desc) {
 		m_desc = p_desc;
@@ -104,19 +104,19 @@ void cObject::InitialiseObject()
 		m_savedFlags = m_flags;
 	}
 
-	if (m_unk0x54) {
-		m_unk0x54->StoreOldPQ();
+	if (m_pPhysicsObject) {
+		m_pPhysicsObject->StoreOldPQ();
 	}
 
 	cModel* inner;
-	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_pModel) != 0) {
+	if (m_pRenderObject && m_pPhysicsObject && (inner = m_pRenderObject->m_pModel) != 0) {
 		if (first) {
-			int handle = FUN_004b9810((int) inner->m_pCollData, m_unk0x54);
-			m_unk0x54->m_pCollObject = handle;
+			int handle = FUN_004b9810((int) inner->m_pCollData, m_pPhysicsObject);
+			m_pPhysicsObject->m_pCollObject = handle;
 		}
 
 		if (inner->m_pCollData) {
-			FUN_004b9850(m_unk0x54->GetCollisionObject());
+			FUN_004b9850(m_pPhysicsObject->GetCollisionObject());
 			UpdateCollObjectPosition();
 		}
 	}
@@ -135,8 +135,8 @@ void cObject::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4a2fe0
 void cObject::ShutDownObject()
 {
-	if (m_unk0x48 && m_unk0x54 && m_unk0x48->m_pModel) {
-		int handle = m_unk0x54->m_pCollObject;
+	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
+		int handle = m_pPhysicsObject->m_pCollObject;
 		if (handle) {
 			FUN_004b9870(&handle);
 		}
@@ -146,15 +146,15 @@ void cObject::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4a3010
 void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
-	m_unk0x48->SetPosition(p_pos);
-	m_unk0x48->SetOrientation(p_rot);
+	m_pRenderObject->SetPosition(p_pos);
+	m_pRenderObject->SetOrientation(p_rot);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3040
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
-	if (m_unk0x54 && m_unk0x54->IsMobile(0) && p_parent->m_unk0x54) {
-		m_unk0x54->LinkToParentPhysics(p_parent->m_unk0x54, p_flag);
+	if (m_pPhysicsObject && m_pPhysicsObject->IsMobile(0) && p_parent->m_pPhysicsObject) {
+		m_pPhysicsObject->LinkToParentPhysics(p_parent->m_pPhysicsObject, p_flag);
 	}
 
 	m_parent = p_parent;
@@ -167,8 +167,8 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 // FUNCTION: LEGORACERS2 0x4a3090
 void cObject::UnlinkFromParent(int p_flag)
 {
-	if (m_unk0x54 && m_unk0x54->IsMobile(0) && m_parent->m_unk0x54) {
-		m_unk0x54->UnlinkFromParentPhysics(p_flag);
+	if (m_pPhysicsObject && m_pPhysicsObject->IsMobile(0) && m_parent->m_pPhysicsObject) {
+		m_pPhysicsObject->UnlinkFromParentPhysics(p_flag);
 	}
 
 	m_parent = 0;
@@ -181,19 +181,19 @@ void cObject::UnlinkFromParent(int p_flag)
 // FUNCTION: LEGORACERS2 0x4a30e0
 void cObject::LinkToOcclusion(int p_a)
 {
-	if (m_unk0x48 && m_unk0x48->m_pModel) {
-		float tmp = m_unk0x48->m_pModel->m_radius;
+	if (m_pRenderObject && m_pRenderObject->m_pModel) {
+		float tmp = m_pRenderObject->m_pModel->m_radius;
 		float radius = tmp;
-		m_unk0x50 = radius;
-		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, radius, m_occlusion);
+		m_radius = radius;
+		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_pRenderObject->m_pos, radius, m_occlusion);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3120
 void cObject::SetFading(int p_a)
 {
-	if (m_unk0x48) {
-		m_unk0x48->SetFading(p_a);
+	if (m_pRenderObject) {
+		m_pRenderObject->SetFading(p_a);
 	}
 }
 
@@ -346,7 +346,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 	for (int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		int physical = 0;
-		cAtomPhysics* unk = object->m_unk0x54;
+		cAtomPhysics* unk = object->m_pPhysicsObject;
 
 		if (unk) {
 			if (unk->IsMobile(0)) {

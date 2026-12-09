@@ -121,7 +121,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 		if (fast || moving) {
 			cGeneralMobile* driver = params->GetCurrentMobile();
 			Matrix mat;
-			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
+			mat.FUN_004a4d30(&driver->m_pRenderObject->m_rot);
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
 				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(&groundPoint, &dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
@@ -174,7 +174,7 @@ int cLegoWheel::VTable0x20()
 
 	Vector force;
 	force.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_unk0x54;
+	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_pPhysicsObject;
 	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
@@ -198,7 +198,7 @@ int cLegoWheel::VTable0x20()
 			}
 		}
 		if (!(car->m_unk0x214 & 1)) {
-			sSurface* record = ((cAtomPhysics*) m_unk0x280->m_unk0x54)->GetSurfaceProps();
+			sSurface* record = ((cAtomPhysics*) m_unk0x280->m_pPhysicsObject)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
 					m_unk0x2ac = 5;
@@ -335,7 +335,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 
 	Vector pos = p_pos;
 	Quaternion rot = p_rot;
-	cRenderObject* model = m_parent->m_unk0x48;
+	cRenderObject* model = m_parent->m_pRenderObject;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->FUN_inline_GetTilt();
 	rot.FUN_004a5500(carRot);
@@ -602,7 +602,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 		worldPos.m_x = worldPos.m_x + pos->m_x;
 		worldPos.m_y = worldPos.m_y + pos->m_y;
 		worldPos.m_z = worldPos.m_z + pos->m_z;
-		if ((cAtomPhysics*) contact->m_b == cObject::m_unk0x54) {
+		if ((cAtomPhysics*) contact->m_b == cObject::m_pPhysicsObject) {
 			float depth = contact->m_depth;
 			worldPos.m_x = depth * contact->m_normal.m_x + worldPos.m_x;
 			worldPos.m_y = depth * contact->m_normal.m_y + worldPos.m_y;

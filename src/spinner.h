@@ -54,7 +54,7 @@ public:
 	void CalculateRotationQuat();
 
 	sSpinnerDesc* FUN_inline_Desc() { return (sSpinnerDesc*) m_desc; }
-	cSpinnerBodyView* FUN_inline_Body() { return (cSpinnerBodyView*) m_parent->m_unk0x54; }
+	cSpinnerBodyView* FUN_inline_Body() { return (cSpinnerBodyView*) m_parent->m_pPhysicsObject; }
 
 	Vector m_axis;      // 0x58
 	float m_speed;     // 0x64

@@ -108,10 +108,10 @@ public:
 	String24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40
 	sObjectDesc* m_desc;       // 0x44
-	cRenderObject* m_unk0x48;       // 0x48
+	cRenderObject* m_pRenderObject;       // 0x48
 	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
-	float m_unk0x50;           // 0x50
-	cAtomPhysics* m_unk0x54;       // 0x54
+	float m_radius;           // 0x50
+	cAtomPhysics* m_pPhysicsObject;       // 0x54
 };
 
 // "Main Object List" manager. The list itself lives in globals; the instance only has a flag.

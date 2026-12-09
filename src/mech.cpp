@@ -74,8 +74,8 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1e8 = m_unk0x1f4;
 	if (created == 1) {
-		cModel* model = m_unk0x1f4->m_unk0x48->m_pModel;
-		m_unk0x1f4->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		cModel* model = m_unk0x1f4->m_pRenderObject->m_pModel;
+		m_unk0x1f4->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
@@ -98,10 +98,10 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f4->InitialiseWalkingValues(this, 1);
 	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {
-		g_unk0x5543f8.AddToShieldAnimator(m_unk0x1f4->m_unk0x48, 0);
+		g_unk0x5543f8.AddToShieldAnimator(m_unk0x1f4->m_pRenderObject, 0);
 	}
 
-	m_unk0x1f4->m_unk0x48->SetFading(0);
+	m_unk0x1f4->m_pRenderObject->SetFading(0);
 	SetDefaultMode();
 }
 
@@ -109,11 +109,11 @@ void cLegoMechRacer::InitialiseObject()
 void cLegoMechRacer::ShutDownObject()
 {
 	if (CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x1f4->m_unk0x48);
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x1f4->m_pRenderObject);
 	}
 
 	cLegoRacer::ShutDownObject();
-	m_unk0x1e8->m_unk0x48->SetShadowable(0, 0, 1);
+	m_unk0x1e8->m_pRenderObject->SetShadowable(0, 0, 1);
 	m_unk0x1f4->ShutDownObject();
 	ShutdownFootsteps();
 	if (m_unk0x1f4) {
@@ -126,7 +126,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
 	if (CanHaveShield() == 1) {
-		cRenderObject* model = m_unk0x1f4->m_unk0x48;
+		cRenderObject* model = m_unk0x1f4->m_pRenderObject;
 		int id = (short) m_unk0x1cc;
 		model->m_materialIndex = id;
 		if (id == -1 && model->m_textureBlend.m_effect == -1) {
@@ -136,11 +136,11 @@ int cLegoMechRacer::UpdateObject(float p_time)
 			model->m_flags |= 0x10;
 		}
 
-		m_unk0x1f4->m_unk0x48->SetForcedTexture(m_unk0x1c4);
-		m_unk0x1f4->m_unk0x48->m_flags |= 0x20;
+		m_unk0x1f4->m_pRenderObject->SetForcedTexture(m_unk0x1c4);
+		m_unk0x1f4->m_pRenderObject->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x1f4->m_unk0x48, fade);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x1f4->m_pRenderObject, fade);
 		}
 	}
 

@@ -95,7 +95,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(9, m_tex2, 1, 0);
 		m_mesh->FUN_inline_SetFlag(0x20);
 
-		GenerateVertices(cObject::m_unk0x50, 0);
+		GenerateVertices(cObject::m_radius, 0);
 
 		cPrimitiveBuffer* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->Open(0, m_NumIndices, 1) == 1) {
@@ -505,7 +505,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;
 	} else {
-		pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
+		pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject)->m_pos;
 	}
 	cRenderer::Instance()->VTable0x30(&rot, &pos);
 	cRenderer::Instance()->VTable0x4c(*m_mesh);

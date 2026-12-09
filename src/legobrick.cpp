@@ -147,7 +147,7 @@ void cCarBrickManager::InitialiseObject()
 					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
 					int category;
 					sFileName* name = unique->GetName(entry->m_brickId, &category);
-					cRenderObject* inst = m_unk0x58->m_unk0x48;
+					cRenderObject* inst = m_unk0x58->m_pRenderObject;
 					int length = strlen(name->m_name);
 					const char* shadow = 0;
 					m_unk0x68 = (int) inst->m_pModel;
@@ -215,7 +215,7 @@ void cCarBrickManager::InitialiseObject()
 					brick->m_flags.m_bit22 = 1;
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
-					brick->m_unk0x48->m_pModel = model;
+					brick->m_pRenderObject->m_pModel = model;
 					if (gpRenderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
@@ -283,13 +283,13 @@ void cCarBrickManager::ShutDownObject()
 	for (i = last; i >= 0; i--) {
 		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 			cLegoCarBrick* brick = slots[i];
-			cRenderObject* inst = brick->m_unk0x48;
+			cRenderObject* inst = brick->m_pRenderObject;
 			cModel* model = inst->m_pModel;
 			brick->ManageTextureAnimation(0, m_unk0x58);
 			if (gpRenderer->VTable0x190() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
-			int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);
+			int handle = *(int*) ((char*) brick->cObject::m_pPhysicsObject + 8);
 			if (handle) {
 				FUN_004b9870(&handle);
 			}
@@ -297,7 +297,7 @@ void cCarBrickManager::ShutDownObject()
 			brick->ShutDownObject();
 		}
 	}
-	m_unk0x58->m_unk0x48->m_pModel = 0;
+	m_unk0x58->m_pRenderObject->m_pModel = 0;
 	cObject::ShutDownObject();
 	if (m_flags.FUN_inline_Bits() & 0x800000) {
 		m_unk0x58->m_unk0x29c->DeleteBricks();
@@ -317,7 +317,7 @@ void cCarBrickManager::ShutDownObject()
 					unsigned int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
-					m_unk0x58->m_unk0x48->m_pModel = (cModel*) m_unk0x68;
+					m_unk0x58->m_pRenderObject->m_pModel = (cModel*) m_unk0x68;
 				}
 				else {
 					unique->GetUniqueModel(entry->m_brickId, 0);
@@ -477,7 +477,7 @@ void cLegoCarBrick::InitialiseObject()
 	m_flags.FUN_inline_SetMask(0xffe03fff, 0x2000);
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
-			g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
+			g_unk0x5543f8.AddToShieldAnimator(m_pRenderObject, 0);
 		}
 	}
 }
@@ -486,7 +486,7 @@ void cLegoCarBrick::InitialiseObject()
 void cLegoCarBrick::ShutDownObject()
 {
 	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
 }
@@ -569,7 +569,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			m_flags.FUN_inline_SetFlagNotify(8);
 			m_flags.FUN_inline_SetFlag(4);
 			SetFading(1);
-			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
+			*((char*) cObject::m_pPhysicsObject + 0xa0) = 0;
 			FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		}
 		goto end;
@@ -593,19 +593,19 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			if (params != 0) {
 				m_unk0x180 = params->FUN_inline_GetUnk0x70();
 				if (params->CanHaveShield() == 1) {
-					cRenderObject* model = m_unk0x48;
+					cRenderObject* model = m_pRenderObject;
 					model->m_materialIndex = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
-					m_unk0x48->SetForcedTexture(params->m_unk0x1c4);
-					m_unk0x48->m_flags |= 0x20;
+					m_pRenderObject->SetForcedTexture(params->m_unk0x1c4);
+					m_pRenderObject->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, params->FUN_inline_GetUnk0x1b0());
+						g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 					}
 				}
 			}
 		}
 		else {
-			cRenderObject* inst = m_unk0x48;
+			cRenderObject* inst = m_pRenderObject;
 			m_unk0x180 = 0;
 			inst->m_materialIndex = -1;
 			if (*(int*) &inst->m_textureBlend == -1) {
@@ -614,7 +614,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			else {
 				inst->m_flags |= 0x10;
 			}
-			*(int*) &m_unk0x48->m_textureBlend = -1;
+			*(int*) &m_pRenderObject->m_textureBlend = -1;
 		}
 		if (params != 0) {
 			int follow = *(int*) ((char*) params + 0x80);
@@ -757,7 +757,7 @@ void cLegoCarBrick::CollisionEffectCallBack(int p_contact)
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
-	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_unk0x54) {
+	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_pPhysicsObject) {
 		other = contact->m_unk0x28;
 	}
 	sSurface params;
@@ -815,5 +815,5 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 // FUNCTION: LEGORACERS2 0x4405d0
 void cLegoCarBrick::ManageTextureAnimation(int p_flag, cLegoCar* p_car)
 {
-	p_car->ManageTextureAnimation(p_flag, m_unk0x48);
+	p_car->ManageTextureAnimation(p_flag, m_pRenderObject);
 }

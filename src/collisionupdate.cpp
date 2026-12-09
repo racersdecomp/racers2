@@ -46,7 +46,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	for (i = 0; i < NumPhysicalObjects; i++) {
 		cObject* object = MainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
-			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
+			cMobilePhysics* body = (cMobilePhysics*) object->m_pPhysicsObject;
 			if (body && body->IsMobile(0)) {
 				if (body->m_delayedSleep) {
 					sObjectFlags* flags = &body->m_owner->m_flags;
@@ -113,8 +113,8 @@ void cObjectList::StoreOldPQ()
 	cObject** list = MainpPhysicalList;
 
 	for (unsigned int i = 0; i < count; i++, list++) {
-		if ((*list)->m_unk0x54) {
-			(*list)->m_unk0x54->StoreOldPQ();
+		if ((*list)->m_pPhysicsObject) {
+			(*list)->m_pPhysicsObject->StoreOldPQ();
 		}
 	}
 }
@@ -122,7 +122,7 @@ void cObjectList::StoreOldPQ()
 // FUNCTION: LEGORACERS2 0x4e6a30
 void cObject::UpdateCollObjectPosition()
 {
-	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_unk0x54;
+	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_pPhysicsObject;
 	int handle;
 
 	if (unk->m_unk0x0c.m_bit0) {

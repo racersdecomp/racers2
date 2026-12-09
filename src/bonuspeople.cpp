@@ -546,7 +546,7 @@ void cSandyBonusGame::DropAllPickups()
 void cSandyBonusGame::Render()
 {
 	if (m_unk0x204 != -1) {
-		Vector pos = *m_pickups[m_unk0x204]->cObject::m_unk0x54->GetPos();
+		Vector pos = *m_pickups[m_unk0x204]->cObject::m_pPhysicsObject->GetPos();
 
 		pos.m_y = k_unk0x53477c + pos.m_y;
 

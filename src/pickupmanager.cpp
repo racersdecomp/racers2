@@ -660,7 +660,7 @@ int cWeaponPickupBandRenderer::Update()
 void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	float fade = mobile.m_unk0x48->m_fade;
+	float fade = mobile.m_pRenderObject->m_fade;
 	float intensity = 1.0f - fade;
 	sMaterialColourValue colour = m_unk0xc4;
 	colour *= intensity * m_unk0xd4;
@@ -771,7 +771,7 @@ int cBonusPickupRenderer::Update()
 // FUNCTION: LEGORACERS2 0x491650
 void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
-	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	float fade = ((cGeneralMobile*) p_object)->m_pRenderObject->m_fade;
 	float intensity = 1.0f - fade;
 	sMaterialColourValue colour = *(sMaterialColourValue*) &m_colourA;
 	colour *= intensity;

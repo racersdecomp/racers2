@@ -110,7 +110,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
 	*p_out = zero;
-	cModel* model = m_unk0x48->m_pModel;
+	cModel* model = m_pRenderObject->m_pModel;
 	int count = model->m_groups->m_numMeshes;
 	int i;
 	int offset = 0;

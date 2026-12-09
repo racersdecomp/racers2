@@ -780,9 +780,9 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_z = rnd.m_z + dir.m_z;
 	FUN_inline_FxLaunch(this, dir, 10.0f);
 	FUN_inline_BodyOf(m_host)->SetPos(&p_pos);
-	m_host->m_unk0x48->m_pModel = p_model;
-	float radius = m_host->m_unk0x48->m_pModel->m_radius;
-	m_host->cObject::m_unk0x50 = radius;
+	m_host->m_pRenderObject->m_pModel = p_model;
+	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
+	m_host->cObject::m_radius = radius;
 	ToggleDebrisObject(1);
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
@@ -918,14 +918,14 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 void cBoulderObject::Render()
 {
 	if (IsVisible() == 1) {
-		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
+		cUnk0x48View* inst = (cUnk0x48View*) m_pRenderObject;
 		float opacity = *(float*) &m_unk0x184;
 		*(float*) &inst->m_unk0xc0 = opacity;
-		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
+		cUnk0x48View* view = (cUnk0x48View*) m_pRenderObject;
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
 		view->m_unk0xbc = gpRenderer->VTable0x58(radius, distance);
-		((cUnk0x48View*) m_unk0x48)->m_unk0xd4.m_lightMask = -1;
+		((cUnk0x48View*) m_pRenderObject)->m_unk0xd4.m_lightMask = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {
@@ -938,7 +938,7 @@ void cBoulderObject::Render()
 // FUNCTION: LEGORACERS2 0x472e20
 void cBoulderObject::RenderDirectly(void* p_a)
 {
-	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
+	cUnk0x48View* inst = (cUnk0x48View*) m_pRenderObject;
 	inst->m_model->RenderDirectly((cRenderObject*) inst);
 }
 

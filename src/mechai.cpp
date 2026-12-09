@@ -540,7 +540,7 @@ int cMechAIObject::FUN_0045a8c0()
 	}
 
 	Vector tp = *m_target->GetPos();
-	float radius = m_target->m_owner->m_unk0x50;
+	float radius = m_target->m_owner->m_radius;
 	float d = ApproxCollisionPredict(&tp, radius);
 	if (d > 1.0f) {
 		return 0;
@@ -624,7 +624,7 @@ int cMechAIObject::FUN_0045ab70()
 		negDiff.m_z = -diff.m_z;
 		if (FindQuadrant(&tf, &negDiff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 			Vector tp = *m_target->GetPos();
-			float radius = m_target->m_owner->m_unk0x50;
+			float radius = m_target->m_owner->m_radius;
 			float d = ApproxCollisionPredict(&tp, radius);
 			if (d > 1.0f) {
 				d = 1.0f;

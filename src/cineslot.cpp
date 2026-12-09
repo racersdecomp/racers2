@@ -449,7 +449,7 @@ int cCinematicOperator::UpdateShotPathPath(float p_dt)
 float cCinematicOperator::GetBoundingRadius(cCineTarget* p_target)
 {
 	if (p_target != 0) {
-		return p_target->m_unk0x04->m_unk0x50;
+		return p_target->m_unk0x04->m_radius;
 	}
 	return 0.0f;
 }

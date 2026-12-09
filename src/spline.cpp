@@ -98,7 +98,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 		cModel* model = new cModel;
 		m_model = model;
 		FUN_004d2670(model);
-		m_unk0x48->m_pModel = m_model;
+		m_pRenderObject->m_pModel = m_model;
 	}
 }
 
@@ -121,8 +121,8 @@ void cSpline::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (cApplication::GetApp()->VTable0x14() && m_unk0x48) {
-		m_unk0x48->ShutDown();
+	if (cApplication::GetApp()->VTable0x14() && m_pRenderObject) {
+		m_pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(MaterialIndex);
 		gpRenderer->UnloadTexture(BitMapNum, 1);

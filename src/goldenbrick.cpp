@@ -246,13 +246,13 @@ float cRandomFloat::rand()
 // FUNCTION: LEGORACERS2 0x43bce0
 void cGoldenBrick::Render()
 {
-	if (m_state && m_unk0x48) {
+	if (m_state && m_pRenderObject) {
 		if (IsVisible()) {
 			if (m_fade > 0.0f) {
-				FUN_inline_SetFade(m_unk0x48, m_fade);
+				FUN_inline_SetFade(m_pRenderObject, m_fade);
 			}
 
-			m_unk0x48->Render();
+			m_pRenderObject->Render();
 
 			Vector base = *GetPos();
 			base.m_y = cGoldenBrick::m_ShardOffsetY + base.m_y;
@@ -326,21 +326,21 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x43c060
 void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model)
 {
-	cRenderObject* saved = m_unk0x48;
-	m_unk0x48 = m_inst;
-	m_unk0x48->SetPosition(*p_pos);
-	m_unk0x48->SetOrientation(*p_rot);
-	m_unk0x48->m_pModel = p_model;
+	cRenderObject* saved = m_pRenderObject;
+	m_pRenderObject = m_inst;
+	m_pRenderObject->SetPosition(*p_pos);
+	m_pRenderObject->SetOrientation(*p_rot);
+	m_pRenderObject->m_pModel = p_model;
 
 	if (IsVisible() == 1) {
-		float dist = m_unk0x48->m_dist;
-		m_unk0x48->m_projectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
-		m_unk0x48->m_lights.m_lightMask = -1;
-		p_model->RenderDirectly(m_unk0x48);
+		float dist = m_pRenderObject->m_dist;
+		m_pRenderObject->m_projectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
+		m_pRenderObject->m_lights.m_lightMask = -1;
+		p_model->RenderDirectly(m_pRenderObject);
 	}
 
-	m_unk0x48->m_pModel = 0;
-	m_unk0x48 = saved;
+	m_pRenderObject->m_pModel = 0;
+	m_pRenderObject = saved;
 }
 
 // FUNCTION: LEGORACERS2 0x43c100

@@ -203,7 +203,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	sCollisionShape* side = p_contact->m_shapeA;
 	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
 	// compared the shape's owner, never equal, so `other` was this object itself whenever it was shape A
-	if (side == (sCollisionShape*) cObject::m_unk0x54) {
+	if (side == (sCollisionShape*) cObject::m_pPhysicsObject) {
 		side = p_contact->m_shapeB;
 	}
 	cObject* other = side->m_owner;
@@ -229,8 +229,8 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
 			gpRaceData->m_unk0x48->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
 		}
-		else if (other->m_unk0x54) {
-			sSurface* rec = other->m_unk0x54->GetSurfaceProps();
+		else if (other->m_pPhysicsObject) {
+			sSurface* rec = other->m_pPhysicsObject->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
 				m_unk0x2c4 = p_contact->m_unk0x0c;
 				m_unk0x2ac = p_contact->m_unk0x0c;

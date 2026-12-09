@@ -55,38 +55,38 @@ struct sUnk0x1cc {
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
 {
-	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, (Vector*) p_b, (Quaternion*) p_c, p_d);
+	m_pRenderObject = new cRenderObject(this, *(sFileName*) p_a, (Vector*) p_b, (Quaternion*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
 void cObject::DeleteRenderObject()
 {
-	if (m_unk0x48) {
-		delete m_unk0x48;
+	if (m_pRenderObject) {
+		delete m_pRenderObject;
 	}
 }
 
 static inline float FUN_inline_Radius(const cObject* p_object)
 {
-	return p_object->m_unk0x50;
+	return p_object->m_radius;
 }
 
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::IsVisible()
 {
-	float dist = gpCurrentCamera->GetZOrder(&m_unk0x48->m_pos);
-	m_unk0x48->m_dist = dist;
+	float dist = gpCurrentCamera->GetZOrder(&m_pRenderObject->m_pos);
+	m_pRenderObject->m_dist = dist;
 
 	if (FUN_inline_Radius(this) + dist <= 0.1f) {
 		return 0;
 	}
 
 	float d = dist - FUN_inline_Radius(this);
-	if (!(d < cRenderObject::DistanceScalar * m_unk0x48->m_far)) {
+	if (!(d < cRenderObject::DistanceScalar * m_pRenderObject->m_far)) {
 		return 0;
 	}
 
-	if (!gpCurrentCamera->FUN_inline_SphereVisible(&m_unk0x48->m_pos, FUN_inline_Radius(this))) {
+	if (!gpCurrentCamera->FUN_inline_SphereVisible(&m_pRenderObject->m_pos, FUN_inline_Radius(this))) {
 		return 0;
 	}
 
@@ -99,7 +99,7 @@ int cObject::IsVisible()
 		}
 	}
 
-	sModelBounds* bounds = m_unk0x48->m_bounds;
+	sModelBounds* bounds = m_pRenderObject->m_bounds;
 	if (bounds) {
 		if (!gpCurrentCamera->FUN_inline_SphereVisible(&bounds->m_centre, bounds->m_radius)) {
 			return 0;
@@ -117,11 +117,11 @@ int cObject::IsVisible()
 		}
 	}
 
-	if (cRenderObject::DistanceScalar * m_unk0x48->m_near >= d) {
-		m_unk0x48->m_fade = 0;
+	if (cRenderObject::DistanceScalar * m_pRenderObject->m_near >= d) {
+		m_pRenderObject->m_fade = 0;
 	}
 	else {
-		m_unk0x48->m_fade = (d - m_unk0x48->m_near) * m_unk0x48->m_fadeScalar;
+		m_pRenderObject->m_fade = (d - m_pRenderObject->m_near) * m_pRenderObject->m_fadeScalar;
 	}
 
 	return 1;
@@ -147,8 +147,8 @@ int cCullingPlanes::IsSphereInside(const Vector* p_pos, float p_radius)
 // FUNCTION: LEGORACERS2 0x4aa790
 void cObject::Render()
 {
-	if (m_unk0x48 && IsVisible()) {
-		m_unk0x48->Render();
+	if (m_pRenderObject && IsVisible()) {
+		m_pRenderObject->Render();
 	}
 }
 
@@ -170,7 +170,7 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		cObject* object = *list;
-		cUnk0x54View* phys = (cUnk0x54View*) object->m_unk0x54;
+		cUnk0x54View* phys = (cUnk0x54View*) object->m_pPhysicsObject;
 
 		if (phys && !(((object->m_flags.FUN_inline_Bits() >> 1) & 8) | (object->m_flags.FUN_inline_Bits() & 8))) {
 			phys->VTable0x44(&pos, &rot);
@@ -341,7 +341,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = MainpObjectList[drawn];
-						if (!(((firstObject->m_flags.FUN_inline_Bits() >> 1) & 8) | (firstObject->m_flags.FUN_inline_Bits() & 8)) && firstObject->m_unk0x48 != 0) {
+						if (!(((firstObject->m_flags.FUN_inline_Bits() >> 1) & 8) | (firstObject->m_flags.FUN_inline_Bits() & 8)) && firstObject->m_pRenderObject != 0) {
 							break;
 						}
 					}

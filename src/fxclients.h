@@ -200,7 +200,7 @@ public:
 	void Body0x3c(int p_a, int p_b)
 	{
 		sContact* contact = (sContact*) p_a;
-		void* self = (void*) cObject::m_unk0x54;
+		void* self = (void*) cObject::m_pPhysicsObject;
 		void* other;
 		if (contact->m_shapeA == self) {
 			other = contact->m_shapeB;

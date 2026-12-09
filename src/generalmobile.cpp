@@ -41,7 +41,7 @@ cGeneralMobile::~cGeneralMobile()
 // FUNCTION: LEGORACERS2 0x4bced0
 void cGeneralMobile::InitialiseObject()
 {
-	m_unk0x48->Initialise();
+	m_pRenderObject->Initialise();
 	InitMobilePhysics(this);
 	cObject::InitialiseObject();
 }
@@ -50,7 +50,7 @@ void cGeneralMobile::InitialiseObject()
 void cGeneralMobile::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_unk0x48->ShutDown();
+	m_pRenderObject->ShutDown();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf10
@@ -68,29 +68,29 @@ int cGeneralMobile::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4bcf30
 void cGeneralMobile::VTable0x4c(int p_a)
 {
-	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, FUN_inline_Unk0x50(), m_occlusion);
+	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(&m_pRenderObject->m_pos, FUN_inline_Unk0x50(), m_occlusion);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
 void cUnk0x5308d0::Render()
 {
-	if (m_unk0x48 && (m_unk0x184 || gpCurrentCamera == m_unk0x188)) {
+	if (m_pRenderObject && (m_unk0x184 || gpCurrentCamera == m_unk0x188)) {
 		if (IsVisible() == 1) {
 			if (m_unk0x180 > 0.0f) {
-				FUN_inline_SetFade(m_unk0x48, m_unk0x180);
+				FUN_inline_SetFade(m_pRenderObject, m_unk0x180);
 			}
 
 			if (m_unk0x180 < 1.0f) {
-				m_unk0x48->Render();
+				m_pRenderObject->Render();
 			}
 		}
 		else {
 			if (m_unk0x180 > 0.0f) {
-				FUN_inline_SetFade(m_unk0x48, m_unk0x180);
+				FUN_inline_SetFade(m_pRenderObject, m_unk0x180);
 			}
 
 			if (m_unk0x180 < 1.0f) {
-				m_unk0x48->RenderShadow();
+				m_pRenderObject->RenderShadow();
 			}
 		}
 	}

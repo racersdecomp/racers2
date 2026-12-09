@@ -443,7 +443,7 @@ void cAIQuad::InitialiseObject()
 		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &Vector(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		MakeModel();
-		m_unk0x48->m_pModel = m_model;
+		m_pRenderObject->m_pModel = m_model;
 	}
 
 	cObject::InitialiseObject();
@@ -462,8 +462,8 @@ void cAIQuad::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::ShutDownObject()
 {
-	if (cApplication::GetApp()->VTable0x14() && m_unk0x48) {
-		m_unk0x48->ShutDown();
+	if (cApplication::GetApp()->VTable0x14() && m_pRenderObject) {
+		m_pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
 		gpRenderer->UnloadTexture(cAIQuad::BitMapNum, 1);
@@ -1133,7 +1133,7 @@ cRegisterKillSphereSupervisor g_killSphereSupervisorFactory = cRegisterKillSpher
 void cAIObject::PerceiveEnvironment()
 {
 	Vector carPos = *m_car->GetPos();
-	cAtomPhysics* carBody = m_car->cObject::m_unk0x54;
+	cAtomPhysics* carBody = m_car->cObject::m_pPhysicsObject;
 
 	sAINear* end = &m_near[32];
 	sAINear* entry = m_near;
@@ -1149,8 +1149,8 @@ void cAIObject::PerceiveEnvironment()
 	cObject** list = cObjectList::MainpCollidableList;
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
-		cAtomPhysics* body = object->m_unk0x54;
-		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&
+		cAtomPhysics* body = object->m_pPhysicsObject;
+		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_pRenderObject && body != carBody &&
 			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
@@ -1213,7 +1213,7 @@ void cAIObject::PerceiveEnvironment()
 float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
-	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
+	float chalf = m_car->cObject::m_radius * 0.5f;
 	float radius = rhalf + chalf;
 	Vector offset = *p_target;
 	Vector* pos = m_car->GetPos();

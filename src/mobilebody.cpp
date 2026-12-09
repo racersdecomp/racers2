@@ -162,7 +162,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 void cAtomPhysics::SetPos(const Vector* p_pos)
 {
 	m_pos = *p_pos;
-	if (m_owner->m_unk0x48) {
+	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }
@@ -172,7 +172,7 @@ void cAtomPhysics::SetRot(const Quaternion* p_rot)
 {
 	m_rot = *p_rot;
 	m_matrix.FUN_004a4d30(&m_rot);
-	if (m_owner->m_unk0x48) {
+	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }

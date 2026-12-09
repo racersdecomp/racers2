@@ -172,8 +172,8 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
 	if (created == 1) {
-		cModel* model = m_unk0x64->m_unk0x48->m_pModel;
-		m_unk0x64->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		cModel* model = m_unk0x64->m_pRenderObject->m_pModel;
+		m_unk0x64->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(model->m_bounds, 1.75f, 3.5f);
 		InitialiseShield();
 	}
@@ -221,12 +221,12 @@ void cLegoMiniFig::InitialiseObject()
 void cLegoMiniFig::ShutDownObject()
 {
 	if (m_unk0x6c) {
-		m_unk0x68->m_unk0x48->m_pModel = m_unk0x6c;
+		m_unk0x68->m_pRenderObject->m_pModel = m_unk0x6c;
 	}
 
 	m_unk0x68->ShutDownObject();
 	ShutdownShield();
-	m_unk0x64->m_unk0x48->SetShadowable(0, 0, 1);
+	m_unk0x64->m_pRenderObject->SetShadowable(0, 0, 1);
 	m_unk0x64->ShutDownObject();
 	cObject::ShutDownObject();
 	ShutdownFootsteps();
@@ -294,15 +294,15 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		}
 	}
 
-	m_unk0x64->m_unk0x48->m_pModel->m_shadow->m_visible = shadowFlag;
+	m_unk0x64->m_pRenderObject->m_pModel->m_shadow->m_visible = shadowFlag;
 	m_unk0x68->m_unk0x180 = speed;
 	m_unk0x64->m_unk0x180 = speed;
-	cRenderObject* model = m_unk0x68->m_unk0x48;
+	cRenderObject* model = m_unk0x68->m_pRenderObject;
 	model->m_materialIndex = (short) m_unk0x188;
 	model->FUN_0043ff70();
-	m_unk0x68->m_unk0x48->SetForcedTexture(m_unk0x180);
-	m_unk0x68->m_unk0x48->m_flags |= 0x20;
-	cRenderObject* instance = m_unk0x64->m_unk0x48;
+	m_unk0x68->m_pRenderObject->SetForcedTexture(m_unk0x180);
+	m_unk0x68->m_pRenderObject->m_flags |= 0x20;
+	cRenderObject* instance = m_unk0x64->m_pRenderObject;
 	int id = (short) m_unk0x188;
 	instance->m_materialIndex = id;
 	if (id == -1 && instance->m_textureBlend.m_effect == -1) {
@@ -312,8 +312,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		instance->m_flags |= 0x10;
 	}
 
-	m_unk0x64->m_unk0x48->SetForcedTexture(m_unk0x180);
-	m_unk0x64->m_unk0x48->m_flags |= 0x20;
+	m_unk0x64->m_pRenderObject->SetForcedTexture(m_unk0x180);
+	m_unk0x64->m_pRenderObject->m_flags |= 0x20;
 	UpdateShield();
 	if (active != 0) {
 		m_unk0x68->m_unk0x184 = 1;
@@ -369,11 +369,11 @@ void cLegoMiniFig::PickHead(int p_head)
 {
 	cBodypartManager* db = g_unk0x554494;
 	if (!m_unk0x6c) {
-		m_unk0x6c = m_unk0x68->m_unk0x48->m_pModel;
+		m_unk0x6c = m_unk0x68->m_pRenderObject->m_pModel;
 	}
 
-	m_unk0x68->m_unk0x48->m_pModel->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_unk0x48->m_pModel = (cModel*) db->GetHeadModel(p_head);
+	m_unk0x68->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0xa0, m_unk0xdc);
+	m_unk0x68->m_pRenderObject->m_pModel = (cModel*) db->GetHeadModel(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
@@ -382,7 +382,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
 	cBodypartManager* db = g_unk0x554494;
 	int texture = db->GetTorsoTextureID(p_torso, p_variant);
-	cModel* model = m_unk0x64->m_unk0x48->m_pModel;
+	cModel* model = m_unk0x64->m_pRenderObject->m_pModel;
 	model->ReplaceTexture(m_unk0x98, texture);
 	m_unk0x98 = texture;
 }
@@ -391,7 +391,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 void cLegoMiniFig::PickLegs(int p_legs)
 {
 	int texture = g_unk0x554494->GetLegTextureID(p_legs);
-	m_unk0x64->m_unk0x48->m_pModel->ReplaceTexture(m_unk0x9c, texture);
+	m_unk0x64->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0x9c, texture);
 	m_unk0x9c = texture;
 }
 
@@ -400,7 +400,7 @@ void cLegoMiniFig::PickExpression(int p_expression)
 {
 	cBodypartManager* db = g_unk0x554494;
 	int texture = db->GetFaceTextureID(m_unk0x90, p_expression);
-	cModel* model = m_unk0x68->m_unk0x48->m_pModel;
+	cModel* model = m_unk0x68->m_pRenderObject->m_pModel;
 	model->ReplaceTexture(m_unk0xa0, texture);
 	m_unk0xa0 = texture;
 }
@@ -409,7 +409,7 @@ void cLegoMiniFig::PickExpression(int p_expression)
 void cLegoMiniFig::PickFace(int p_face)
 {
 	int texture = g_unk0x554494->GetFaceTextureID(p_face, 0);
-	m_unk0x68->m_unk0x48->m_pModel->ReplaceTexture(m_unk0xa0, texture);
+	m_unk0x68->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0xa0, texture);
 	m_unk0xa0 = texture;
 	m_unk0x90 = p_face;
 }
@@ -941,13 +941,13 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(&m_unk0x64->m_unk0x48->m_rot);
+			matrix.FUN_004a4d30(&m_unk0x64->m_pRenderObject->m_rot);
 			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
 				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;
-				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(&pos, &dir, m_unk0x54, 1);
+				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(&pos, &dir, m_pPhysicsObject, 1);
 			}
 		}
 		else {
@@ -1186,15 +1186,15 @@ void cLegoMiniFig::InitialiseShield()
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;
-	g_unk0x5543f8.AddToShieldAnimator(m_unk0x68->m_unk0x48, 0);
-	g_unk0x5543f8.AddToShieldAnimator(m_unk0x64->m_unk0x48, 0);
+	g_unk0x5543f8.AddToShieldAnimator(m_unk0x68->m_pRenderObject, 0);
+	g_unk0x5543f8.AddToShieldAnimator(m_unk0x64->m_pRenderObject, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4513f0
 void cLegoMiniFig::ShutdownShield()
 {
-	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x64->m_unk0x48);
-	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x68->m_unk0x48);
+	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x64->m_pRenderObject);
+	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x68->m_pRenderObject);
 	gpRenderer->UnloadTexture(m_unk0x178, 1);
 	gpRenderer->UnloadMaterial(m_unk0x17c);
 }
@@ -1218,8 +1218,8 @@ void cLegoMiniFig::UpdateShield()
 				}
 			}
 
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_unk0x48, alpha);
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_unk0x48, alpha);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_pRenderObject, alpha);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_pRenderObject, alpha);
 			m_unk0x170 = m_unk0x170 - cAtomPhysics::Physics30FPSRatio * 0.033333335f;
 			if (m_unk0x170 >= 0.0f) {
 				return;
@@ -1270,7 +1270,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 		cMobilePhysics* mine = contact->m_unk0x28;
 		sSurface params;
 		cMobilePhysics* other = contact->m_unk0x2c;
-		if (other == (cMobilePhysics*) cObject::m_unk0x54) {
+		if (other == (cMobilePhysics*) cObject::m_pPhysicsObject) {
 			mine = other;
 			other = contact->m_unk0x28;
 		}

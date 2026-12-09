@@ -96,7 +96,7 @@ void cTerrain2::InitialiseObject()
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888);
+		m_pRenderObject = new cRenderTerrain(this, g_unk0x553888);
 
 		m_unk0x4a0c = gpRenderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
@@ -155,7 +155,7 @@ void cTerrain2::InitialiseObject()
 		cAtomPhysics* body;
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			body = cObject::m_unk0x54;
+			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();
@@ -269,7 +269,7 @@ void cTerrain2::InitialiseObject()
 			CreateMip4Accels(0);
 
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			body = cObject::m_unk0x54;
+			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();
@@ -283,12 +283,12 @@ void cTerrain2::InitialiseObject()
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
 		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
-		m_matrix.Transpose(*cObject::m_unk0x54->GetMatrix());
+		m_matrix.Transpose(*cObject::m_pPhysicsObject->GetMatrix());
 		m_offset.m_y = 0.0f;
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		Quaternion* rot = cObject::m_unk0x54->GetRot();
+		Quaternion* rot = cObject::m_pPhysicsObject->GetRot();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f && FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -297,7 +297,7 @@ void cTerrain2::InitialiseObject()
 			m_origin = m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
 		} else {
-			Vector* pos = cObject::m_unk0x54->GetPos();
+			Vector* pos = cObject::m_pPhysicsObject->GetPos();
 			m_origin = *pos;
 			m_origin -= m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
@@ -342,7 +342,7 @@ void cTerrain2::ShutDownObject()
 			Fatal("Terrain should have a collision shell.");
 		}
 
-		FUN_004b9870(&cObject::m_unk0x54->m_pCollObject);
+		FUN_004b9870(&cObject::m_pPhysicsObject->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
 		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;
@@ -1475,11 +1475,11 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
 void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
 {
 	Vector local = p_pos;
-	Vector* origin = cObject::m_unk0x54->GetPos();
+	Vector* origin = cObject::m_pPhysicsObject->GetPos();
 	local.m_x = local.m_x - origin->m_x;
 	local.m_y = local.m_y - origin->m_y;
 	local.m_z = local.m_z - origin->m_z;
-	local.TransposedMatMul(*cObject::m_unk0x54->GetMatrix());
+	local.TransposedMatMul(*cObject::m_pPhysicsObject->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (GetTerrainCoverage(&local, p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
 		GetSurfacePropsCoverage(xMin, zMin, xMax, zMax, p_out);

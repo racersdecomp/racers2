@@ -671,9 +671,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			if (list->m_count > 0) {
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
-					Vector* ilp = object->m_unk0x54->GetPos();
+					Vector* ilp = object->m_pPhysicsObject->GetPos();
 					ox = *ilp;
-					objectMatrix = *object->m_unk0x54->GetMatrix();
+					objectMatrix = *object->m_pPhysicsObject->GetMatrix();
 					ShadowMaterialIndex->m_numFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
@@ -734,8 +734,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					}
 
 					if ((unsigned short) ShadowMaterialIndex->m_numFaces > 0) {
-						Vector* objectPos = object->m_unk0x54->GetPos();
-						Matrix* objectMat = object->m_unk0x54->GetMatrix();
+						Vector* objectPos = object->m_pPhysicsObject->GetPos();
+						Matrix* objectMat = object->m_pPhysicsObject->GetMatrix();
 						VTable0x30(objectMat, objectPos);
 						VTable0x4c(*ShadowMaterialIndex);
 					}

@@ -54,7 +54,7 @@ void cSplineLinker::InitialiseObject()
 		if (FUN_inline_IsNamed(&m_targetName)) {
 			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
 			m_target = (cGeneralMobile*) target;
-			FUN_inline_SyncBody(target->m_unk0x54);
+			FUN_inline_SyncBody(target->m_pPhysicsObject);
 			cSplineObject* spline = m_spline;
 			if (spline) {
 				float len = spline->m_length;

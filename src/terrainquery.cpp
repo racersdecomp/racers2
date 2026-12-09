@@ -129,9 +129,9 @@ Vector* cTerrain2::GetPmax(Vector* p_out)
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
 static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
-	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-	*p_a += *terrain->cObject::m_unk0x54->GetPos();
-	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+	p_a->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
+	*p_a += *terrain->cObject::m_pPhysicsObject->GetPos();
+	p_b->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
 }
 
 
@@ -140,8 +140,8 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 {
 	cTerrain2* terrain = this;
 	Vector pos = *p_pos;
-	pos -= *terrain->cObject::m_unk0x54->GetPos();
-	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
+	pos -= *terrain->cObject::m_pPhysicsObject->GetPos();
+	pos.TransposedMatMul(*terrain->cObject::m_pPhysicsObject->GetMatrix());
 
 	int xMin;
 	int zMin;

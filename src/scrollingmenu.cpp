@@ -599,7 +599,7 @@ void cScrollingMenu::Destroy()
 
 	for (i = 0x32; i != 0; i--, object--) {
 		if (*object) {
-			((int*) (*object)->m_unk0x48)[2] = m_unk0x1ebc;
+			((int*) (*object)->m_pRenderObject)[2] = m_unk0x1ebc;
 			(*object)->ShutDownObject();
 			delete *object;
 			*object = 0;
@@ -1214,7 +1214,7 @@ void cScrollingMenu::InitIconObjects()
 			flags.FUN_inline_Or(0x400000);
 			object++;
 		}
-		m_unk0x1ebc = ((int*) m_objects[0]->m_unk0x48)[2];
+		m_unk0x1ebc = ((int*) m_objects[0]->m_pRenderObject)[2];
 	}
 }
 
@@ -1269,7 +1269,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cObject* obj = m_objects[m_numObjects];
 				float fx = x - 0.5f;
 				m_numObjects++;
-				((int*) obj->m_unk0x48)[2] = (int) p_item->m_model;
+				((int*) obj->m_pRenderObject)[2] = (int) p_item->m_model;
 				Vector pos = g_unk0x570cc8;
 				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
@@ -1308,7 +1308,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];
 							m_numObjects++;
-							((int*) obj->m_unk0x48)[2] = wheel;
+							((int*) obj->m_pRenderObject)[2] = wheel;
 							Vector wv;
 							if (entry->m_type >= 2 && entry->m_type <= 8) {
 								switch (i) {

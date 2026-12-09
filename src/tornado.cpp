@@ -494,7 +494,7 @@ void cWeaponNemesis::Render()
 		Vector pos;
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-			Vector base = kart->m_unk0x48->m_pos;
+			Vector base = kart->m_pRenderObject->m_pos;
 			Vector off;
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;

@@ -177,7 +177,7 @@ inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
 	if (m_target) {
-		cModel* model = m_target->m_unk0x48->m_pModel;
+		cModel* model = m_target->m_pRenderObject->m_pModel;
 		if (!model) {
 			m_target = 0;
 			return;
@@ -189,10 +189,10 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
-		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
+		matrix.FUN_004a4d30(&m_target->m_pRenderObject->m_rot);
 		float bestLength = 0.0f;
 		cObject* target = m_target;
-		Vector offset = target->m_unk0x48->m_pos;
+		Vector offset = target->m_pRenderObject->m_pos;
 		int count = vertices->VTable0x30();
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
@@ -361,7 +361,7 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 // FUNCTION: LEGORACERS2 0x4cef80
 void cWaterFall::UpdateModel()
 {
-	sModelGroup* group = m_target->m_unk0x48->m_pModel->FUN_inline_FindGroup(1);
+	sModelGroup* group = m_target->m_pRenderObject->m_pModel->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
 	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_pVertexBuffer;
 	float deltaU;
@@ -683,7 +683,7 @@ void cWaterFall::Render()
 
 			cObject* second = m_target2;
 			int detail = 1;
-			cRenderObject* instance = m_target->m_unk0x48;
+			cRenderObject* instance = m_target->m_pRenderObject;
 			if (instance) {
 				detail = gpRenderer->FUN_004bdf00(&instance->m_pos) - 2;
 			}
@@ -830,7 +830,7 @@ void cSteamPoint::InitialiseObject()
 	String24 empty(g_unk0x553888);
 	if (!m_desc.m_target.FUN_inline_Equals(&empty)) {
 		cObject* object = cObject::GetcObject(&m_desc.m_target, 1, 0);
-		m_attached = object->m_unk0x54;
+		m_attached = object->m_pPhysicsObject;
 	}
 
 	unsigned int visible = m_desc.m_unk0x9c != 0;
