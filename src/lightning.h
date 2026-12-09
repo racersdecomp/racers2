@@ -6,6 +6,7 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "particlepool.h"
+#include "objectfactory.h"
 
 extern char g_unk0x553888[]; // ""
 

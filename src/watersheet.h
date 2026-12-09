@@ -5,6 +5,7 @@
 #include "name.h"
 #include "objectlist.h"
 #include "objflags.h"
+#include "objectfactory.h"
 
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
 

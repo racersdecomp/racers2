@@ -5,7 +5,7 @@
 
 // Sprite description as this unit builds it (cf. sUnk0x4b33b0Desc in profile.h): plain colour and
 // texture fields and only the uv pair is constructed (vector constructor).
-// SIZE 0x54
+// SIZE 0x08 (two floats; the pairs of sFadeSpriteDesc sit 8 apart: 0x00 0x08 0x10 0x18 0x20)
 struct sFadePair {
 	void operator=(const sVec2& p_v)
 	{

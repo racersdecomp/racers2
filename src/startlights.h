@@ -12,6 +12,7 @@
 #include "soundmanager.h"
 #include "posobject.h"
 #include "terrain.h"
+#include "objectfactory.h"
 
 // Race start position (a position and a rotation). The description's rotation is copied inline.
 // SIZE 0x74

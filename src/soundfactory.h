@@ -2,6 +2,7 @@
 #define SOUNDFACTORY_H
 
 #include "objectlist.h"
+#include "objectfactory.h"
 
 // Object factory "Sound" (0x6f9ae0, vtable 0x537320). Its create slot does not build an object: the
 // description carries a sound description at +0x34, which is played through the sound manager.

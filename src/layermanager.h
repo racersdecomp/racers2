@@ -2,6 +2,7 @@
 #define LAYERMANAGER_H
 
 #include "objectlist.h"
+#include "objectfactory.h"
 
 #include <string.h>
 

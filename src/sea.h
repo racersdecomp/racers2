@@ -7,6 +7,7 @@
 #include "terrain2.h"
 #include "seaviews.h"
 #include "particlepool.h" // sColorBGRA
+#include "objectfactory.h"
 
 // Unit 0x4fdd20 - 0x4ff8f0. The boundary at 0x4ff8e0 / 0x4ff8f0 belongs to the next unit, whose
 // first function is the pi initialiser of the sound unit; 0x4fdd10 / 0x4fdd20 is this unit's own.

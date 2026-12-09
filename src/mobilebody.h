@@ -2,6 +2,7 @@
 #define MOBILEBODY_H
 
 #include "objectlist.h"
+#include "maths.h"
 
 struct sSurface;
 
@@ -10,8 +11,21 @@ struct sSurface;
 // (unit 0x4a5e60 - 0x4a7230); the virtual slots at 0x42f190 - 0x42f350 are in the camera /
 // general mobile units.
 
-// Description passed to the constructor of cMobilePhysics (0x4a6070).
+// Description passed to the constructor of cMobilePhysics (0x4a6070): PS2 sInitMobilePhysics, the physics
+// part of a mobile description (description + 0x34, the argument of cMobilePhysics's constructor
+// 0x4a6070); constructor sInitMobilePhysics(const sInitAtomPhysics&, float, const MatDiag&) (PS2 Weapon
+// Slizer.cpp). The copy constructor is PS2 Lego Car.cpp. Inline.
 // SIZE 0x38
+struct sInitMobilePhysics {
+	sInitMobilePhysics(const sInitAtomPhysics& p_initAtomPhys, float p_mass, const MatDiag& p_unitInvIBody)
+		: m_placement(p_initAtomPhys), m_mass(p_mass), m_unitInvIBody(p_unitInvIBody)
+	{
+	}
+
+	sInitAtomPhysics m_placement; // 0x00 InitAtomPhys
+	float m_mass;                 // 0x28 Mass
+	MatDiag m_unitInvIBody;       // 0x2c UnitInvIBody (the scale)
+};
 
 // Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
 // constructor inlines cUnk0x54's (stores 0x531c3c, then 0x535398), and the derived vtables keep

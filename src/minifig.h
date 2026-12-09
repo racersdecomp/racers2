@@ -158,7 +158,9 @@ struct sUnk0x55449cView {
 // Description of the body of a character (model, skeleton and animation files): a cSkeleton
 // description (sSkeletonDesc, skeleton.h: its 0x80 bytes at 0xf0 are the "bsb" skeleton file name)
 // plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
-// SIZE 0x1f0
+// SIZE 0x1f0 as the real desc object (sBodyDescInit: 0xf0 mobile desc + 0x80 bsb + 0x80 skn, 0x44e4c0
+// copies 0x3c/0x20/0x20 dwords to 0x56f020/0x56f110/0x56f190). This view is 0x260 because it derives
+// from sSkeletonDesc (0x170): its m_skn would sit at 0x1e0 instead of 0x170 - LEAD, not restructured.
 struct sMiniFigBodyDesc : public sSkeletonDesc {
 	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
 	// description of a general mobile is 0xf0 bytes long).

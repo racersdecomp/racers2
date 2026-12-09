@@ -4,6 +4,7 @@
 #include "effectsmanager.h"
 #include "gmglobals.h"
 #include "particlepool.h"
+#include "objectfactory.h"
 
 // Unit 0x4774e0 - 0x4780f0: cGeyserObject, a particle effect (the five-slot client interface of
 // particlepool.h) that throws up to 128 particles in a fountain. Eight of them are created up front

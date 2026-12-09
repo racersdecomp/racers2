@@ -46,6 +46,7 @@ struct sGeneralMobileDesc : public sObjectDesc {
 
 // The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
 #include "occlusion.h"
+#include "objectfactory.h"
 typedef cOcclusionDeterminer cUnk0x4d40a0;
 
 // Moving scenery object. Its cObject vtable is shared by the subclasses (0x532e48 ...), which

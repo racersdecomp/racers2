@@ -2,6 +2,7 @@
 #include "surfacemanager.h"
 
 #include "maths.h"
+#include "objectfactory.h"
 
 // The 5-byte jmp thunk at 0x4e7dc0 and the 15-byte initialiser at 0x4e7dd0 (DOUBLE_PI) are
 // compiler-generated; so are the thunk at 0x4e7df0 and the factory's initialiser at 0x4e7e00.

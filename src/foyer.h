@@ -8,6 +8,7 @@
 #include "gameprogress.h"
 #include "secondaryfxmanager.h"
 #include "hud.h"
+#include "objectfactory.h"
 
 // Unit 0x43a0d0 - 0x43b370: the foyer (the hub the player walks around in between races): its
 // start positions (cFoyerStartPos), the hot spots registered with it (cFoyerHotSpot, in

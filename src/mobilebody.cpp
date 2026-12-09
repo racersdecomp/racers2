@@ -4,6 +4,7 @@
 #include "mobilebody.h"
 #include "surfacemanager.h"
 #include "worldproperties.h"
+#include "objectfactory.h"
 
 #include <math.h>
 
