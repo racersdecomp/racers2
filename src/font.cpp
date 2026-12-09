@@ -22,10 +22,8 @@
 // glyph index. With p_caseMode 1 the upper and lower case variants share a glyph.
 
 
-// Layout of cTGABitmap (image.h). The image the font is loaded into has an out-of-line constructor
-// (0x4c3d70) and the cTGABitmap destructor; the surface description passed to the texture upload is
-// the same layout with an inline constructor and no destructor.
-// sFontTga (the image with the out-of-line constructor 0x4c3d70): image.h.
+// The image the font is loaded into is a cTGABitmap (destroyed at the end); the surface passed to the texture
+// upload is a plain cBitmap (no destructor). Both in image.h.
 
 // GLOBAL: LEGORACERS2 0x54a69c
 const unsigned char g_unk0x54a69c[0x31] = {
@@ -92,7 +90,7 @@ static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, i
 }
 
 // The font image: the TGA image with a bit-depth accessor.
-struct sFontImage : public sFontTga {
+struct sFontImage : public cTGABitmap {
 	unsigned char GetBitsPerPixel() const { return m_bpp; }
 };
 
@@ -189,7 +187,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	m_ids[NumTextures] = tex;
 	NumTextures++;
 
-	((cTGABitmap*) &image)->LoadFile(p_file, 1);
+	image.LoadFile(p_file, 1);
 
 	float w = image.m_width;
 	float root = sqrtf(w * image.m_height);
@@ -248,7 +246,6 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		if (cellH + cursorY > TextureSize) {
 			ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
-				((cTGABitmap*) &image)->~cTGABitmap();
 				return 0;
 			}
 			gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
@@ -286,14 +283,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		surf.m_height = (short) height;
 		ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 		if (!ok) {
-			((cTGABitmap*) &image)->~cTGABitmap();
 			return 0;
 		}
 		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->Free(bitmap);
-	((cTGABitmap*) &image)->FUN_004f59c0();
+	image.FUN_004f59c0();
 
 	glyph = m_glyphs;
 	for (n = numGlyphs; n > 0; n--) {
@@ -336,24 +332,9 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	}
 
 	MemCopy(CharacterLookup, charmap, 0x100);
-	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4c3d70
-sFontTga::sFontTga()
-{
-	m_palette = 0;
-	m_data = 0;
-	m_width = 0;
-	m_height = 0;
-	m_bpp = 0;
-	m_levels = 1;
-	m_flags.m_unk0 = 0x100;
-	m_flags.m_bit9 = 0;
-	m_flags.m_bit10 = 1;
-	m_kind = -1;
-}
 
 // Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
 // position must already be set) for character p_char and returns its width.

@@ -45,6 +45,12 @@ struct sTgaRgba;
 // (0x4d92a0's rescaled copy, 0x4ac130's 4x4 white texture), which free only what they allocated.
 // SIZE 0x14
 struct cBitmap {
+	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
+	// constructor, called only in cFont::Load and cDisplay::VTable0xd8 / 0xdc; every other cTGABitmap local
+	// (texture.cpp, terrain2.cpp) expands it. Open (rpt5 TGA-CTOR-SHARE): our build expands it there too; read as
+	// the nested share inside cTGABitmap() running out (I2), the original has more inline candidate sites after
+	// the local than our reconstructions of those three functions (inlprobe 0x4db650: remaining ~1546, share ~196).
+	// FUNCTION: LEGORACERS2 0x4c3d70
 	cBitmap()
 	{
 		m_palette = 0;
@@ -121,20 +127,5 @@ struct cTGABitmap : public cBitmap {
 	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
 };
 
-// The same layout with an out-of-line constructor (0x4c3d70, font.cpp) and no destructor of its own: the
-// image the font loader and the mip builder (cDisplay::VTable0xd8) work on, destroyed as an cTGABitmap.
-// SIZE 0x14
-struct sFontTga {
-	sFontTga(); // 0x4c3d70
-
-	unsigned char* m_palette; // 0x00
-	unsigned char* m_data;    // 0x04
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_bpp;      // 0x0c
-	unsigned char m_levels;   // 0x0d
-	sTgaImageFlags m_flags;   // 0x0e
-	int m_kind;               // 0x10
-};
 
 #endif // IMAGE_H

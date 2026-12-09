@@ -1287,7 +1287,7 @@ int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_im
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
-	sFontTga image;
+	cTGABitmap image;
 	char path[0x104];
 	sMipOptions options;
 	options.m_magic = 0x31464941; // "AIF1"
@@ -1308,7 +1308,7 @@ int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_im
 	options.m_recommend = 1;
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
-	*(cTGABitmap*) &image = *p_image;
+	image = *p_image;
 	int size;
 	if (image.m_width < image.m_height) {
 		size = image.m_width;
@@ -1368,7 +1368,7 @@ flags:
 	for (level = 0; level < levels3; level++) {
 		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * bpp;
 	}
-	MemCopy(((cTGABitmap*) &image)->FUN_inline_Level(0), p_image->m_levels > 1 ? p_image->m_data : p_image->m_data, bytes);
+	MemCopy(image.FUN_inline_Level(0), p_image->m_levels > 1 ? p_image->m_data : p_image->m_data, bytes);
 	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
@@ -1383,9 +1383,9 @@ flags:
 		}
 	}
 	for (i = 1; i < image.m_levels; i++) {
-		FUN_004dac90(i, (cTGABitmap*) &image);
+		FUN_004dac90(i, &image);
 	}
-	((cTGABitmap*) &image)->LoadHeader(path);
+	image.LoadHeader(path);
 	for (i = strlen(path); i > 0; i--) {
 		if (path[i] == '.') {
 			break;
@@ -1393,8 +1393,7 @@ flags:
 	}
 	strcpy(&path[i], ".NOMIP");
 	image.m_levels = 1;
-	((cTGABitmap*) &image)->LoadHeader(path);
-	((cTGABitmap*) &image)->~cTGABitmap();
+	image.LoadHeader(path);
 	return 1;
 }
 
@@ -1618,17 +1617,16 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 {
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
-	sFontTga image;
+	cTGABitmap image;
 	if (p_image->m_bpp != 8 && p_image->m_bpp != 32) {
-		((cTGABitmap*) &image)->~cTGABitmap();
 		return 0;
 	}
 
 	int height = p_image->m_height;
 	int width = p_image->m_width;
 	int y = p_image->m_height * width;
-	*(cTGABitmap*) &image = *p_image;
-	*(unsigned short*) &image.m_flags &= 0xfe00;
+	image = *p_image;
+	image.m_flagBits &= 0xfe00;
 	image.m_bpp = 32;
 	image.m_palette = 0;
 	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(y * 4, "Temporary normal map");
@@ -1673,8 +1671,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 		}
 	}
 
-	((cTGABitmap*) &image)->LoadHeader(p_name);
-	((cTGABitmap*) &image)->~cTGABitmap();
+	image.LoadHeader(p_name);
 	return 1;
 }
 
