@@ -114,8 +114,7 @@ public:
 	float m_step;                // 0x4c
 	int m_flags;                 // 0x50 bit 0: effects volume, bit 1: music volume
 	cTextString* m_text;        // 0x54
-	float m_x;                   // 0x58
-	float m_y;                   // 0x5c
+	sVec2 m_pos;                 // 0x58 PS2 sPoint
 	cOverlay* m_sprites[4]; // 0x60
 };
 

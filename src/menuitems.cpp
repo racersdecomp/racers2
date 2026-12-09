@@ -195,7 +195,7 @@ void cMenuItem::FindMenuItemBounds()
 			sPoint2 pos;
 			pos = sprite->m_desc.m_rect[0];
 			sPoint2 size;
-			sprite->GetSize((sVec2*) &size);
+			sprite->GetSize(&size);
 			max = pos;
 			max += size;
 			if (pos.m_x < m_boundsMin.m_x) {
@@ -269,9 +269,9 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	m_value = p_value;
 	m_step = p_step;
 	m_flags = p_flags;
-	*(sVec2*) &m_x = *p_pos;
+	m_pos = *p_pos;
 	float half = g_volumeSizes[0].m_y * 0.5f;
-	m_y = half + m_y;
+	m_pos.m_y = half + m_pos.m_y;
 
 	sTextStringProps textDesc;
 	textDesc.m_color = 0xffffffff;
@@ -285,7 +285,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	textDesc.m_layer = 9;
 	m_text = g_overlayManager.GetTextString(&textDesc, -1);
 	m_text->FUN_004b3b10(0x1a, 1, 0);
-	sVec2 textPos = *(sVec2*) &m_x;
+	sVec2 textPos = m_pos;
 	textPos += g_volumeTextOffset;
 	m_text->SetPosition(&textPos, -1);
 
@@ -296,7 +296,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	int i = 0;
 	do {
 		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
-		sVec2 pos = *(sVec2*) &m_x;
+		sVec2 pos = m_pos;
 		pos += g_volumeOffsets[i];
 		m_sprites[i]->SetPosition(&pos);
 		m_sprites[i]->SetSize(&g_volumeSizes[i]);
@@ -306,7 +306,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	} while (i < 4);
 	m_sprites[1]->SetLayer(10);
 	SetDotPosition();
-	sVec2 bracketPos = *(sVec2*) &m_x;
+	sVec2 bracketPos = m_pos;
 	bracketPos.m_y += c_volumeBracketY;
 	SetUpArrowOverlays(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
@@ -375,9 +375,8 @@ void cDial::SetDotPosition()
 	sPoint2 pos;
 	pos.m_x = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
 	pos.m_y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
-	pos.m_x += m_x;
-	pos.m_y += m_y;
-	m_sprites[1]->SetPosition((sVec2*) &pos);
+	pos += m_pos;
+	m_sprites[1]->SetPosition(&pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
@@ -404,7 +403,7 @@ void cDial::FindMenuItemBounds()
 	cMenuItem::FindMenuItemBounds();
 	cTextString* text = m_text;
 	sPoint2 pos;
-	pos = *(sPoint2*) &text->m_desc.m_pos;
+	pos = text->m_desc.m_pos;
 	sPoint2 max;
 	max = pos;
 	sPoint2 size;
@@ -430,7 +429,7 @@ void cDial::FindMenuItemBounds()
 		sPoint2 pos;
 		pos = (*sprite)->m_desc.m_rect[0];
 		sPoint2 size;
-		(*sprite)->GetSize((sVec2*) &size);
+		(*sprite)->GetSize(&size);
 		sPoint2 max;
 		max = pos;
 		max += size;
@@ -581,9 +580,9 @@ void cSlider::End()
 void cSlider::SetSliderPosition()
 {
 	sPoint2 pos;
-	pos = *(sPoint2*) &m_pos.m_x;
+	pos = m_pos;
 	pos.m_x += (m_shown - 0.5f) * (m_width - SliderSize.m_x);
-	m_sprites[3]->SetPosition((sVec2*) &pos);
+	m_sprites[3]->SetPosition(&pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
@@ -706,12 +705,12 @@ void cSlider::FindMenuItemBounds()
 		sPoint2 max;
 		if (i < 3) {
 			if ((*item)->m_text[0] != 0) {
-				(*item)->GetStringBounds((sVec2*) &min, (sVec2*) &max);
+				(*item)->GetStringBounds(&min, &max);
 				goto bounds;
 			}
 		}
 		else {
-			((cOverlay*) *item)->GetOverlayBounds((sVec2*) &min, (sVec2*) &max);
+			((cOverlay*) *item)->GetOverlayBounds(&min, &max);
 bounds:
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
@@ -735,7 +734,7 @@ bounds:
 float cSlider::FindMouseSliderVal()
 {
 	sPoint2 mouse;
-	g_unk0x554470->m_cursor->GetCursorPosition((sVec2*) &mouse);
+	g_unk0x554470->m_cursor->GetCursorPosition(&mouse);
 	float width = m_width - SliderSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
@@ -781,9 +780,9 @@ void cSlider::SetMessageText()
 		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
 		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
-		pos = *(sPoint2*) &m_pos.m_x;
+		pos = m_pos;
 		pos.m_y += SliderSize.m_y * 0.5f + c_sliderLabelOffset;
-		m_texts[2]->SetPosition((sVec2*) &pos, -1);
+		m_texts[2]->SetPosition(&pos, -1);
 	}
 }
 
@@ -814,15 +813,15 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
-	pos = *(sPoint2*) p_pos;
+	pos = *p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition((sVec2*) &pos, -1);
+		m_text->SetPosition(&pos, -1);
 	}
 	sPoint2 bracketPos;
 	bracketPos = pos;
 	bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
-	SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, 1.0f);
+	SetUpArrowOverlays(&bracketPos, width * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -868,7 +867,7 @@ void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
 	int i = 0;
 	do {
 		m_text->FUN_004b3b10(i == 0, 1, 0);
-		m_text->GetStringBounds((sVec2*) &min, (sVec2*) &max);
+		m_text->GetStringBounds(&min, &max);
 		if (min.m_x < p_min->m_x) {
 			p_min->m_x = min.m_x;
 		}
@@ -901,7 +900,7 @@ void cOnOff::FindMenuItemBounds()
 	cMenuItem::FindMenuItemBounds();
 	sPoint2 min;
 	sPoint2 max;
-	FindMaxOnOffStringBounds((sVec2*) &min, (sVec2*) &max);
+	FindMaxOnOffStringBounds(&min, &max);
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;
 	}
@@ -1087,7 +1086,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 			cursor->SetCursorActive(1);
 		}
 		sPoint2 mouse;
-		cursor->GetCursorPosition((sVec2*) &mouse);
+		cursor->GetCursorPosition(&mouse);
 		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
@@ -1160,7 +1159,7 @@ void cYesNo::FindMenuItemBounds()
 	do {
 		cTextString* item = *text;
 		if (item->m_text[0] != 0) {
-			sPoint2 min = *(sPoint2*) &item->m_desc.m_pos;
+			sPoint2 min = item->m_desc.m_pos;
 			sPoint2 max = min;
 			sPoint2 size;
 			size.m_x = item->m_width;
@@ -1230,7 +1229,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 		pos = m_boundsMin;
 		pos += m_boundsMax;
 		pos *= 0.5f;
-		SetUpArrowOverlays((sVec2*) &pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
+		SetUpArrowOverlays(&pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
 	}
 	FindMenuItemBounds();
 }
@@ -1300,7 +1299,7 @@ void cNumberSelect::FindMenuItemBounds()
 	FUN_0041b840();
 	m_text->FUN_004b3b70(m_digits, 1, 0);
 	cTextString* item = m_text;
-	sPoint2 min = *(sPoint2*) &item->m_desc.m_pos;
+	sPoint2 min = item->m_desc.m_pos;
 	sPoint2 max = min;
 	sPoint2 size;
 	size.m_x = item->m_width;
@@ -1375,16 +1374,16 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
-	pos = *(sPoint2*) p_pos;
+	pos = *p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition((sVec2*) &pos, -1);
+		m_text->SetPosition(&pos, -1);
 	}
 	if (m_count > 1) {
 		sPoint2 bracketPos;
 		bracketPos = pos;
 		bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
-		SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, m_scale);
+		SetUpArrowOverlays(&bracketPos, width * 0.5f, -1, m_scale);
 	}
 	FindMenuItemBounds();
 }
@@ -1447,7 +1446,7 @@ void cStringSelect::FindMenuItemBounds()
 	for (int i = 0; i < m_count; i++) {
 		SetText(i);
 		sPoint2 pos;
-		pos = *(sPoint2*) &m_text->m_desc.m_pos;
+		pos = m_text->m_desc.m_pos;
 		float height = m_text->GetStringHeight();
 		float width = m_text->m_width;
 		if (width < m_width) {
