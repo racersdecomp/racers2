@@ -360,10 +360,10 @@ void cDisplay::FUN_004e1fa0()
 }
 
 // The body of sTexSet::FUN_004dede0 (displayrender.cpp), which the original expands inline here.
-inline sTexEntry* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
+inline cTextureBlend* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
 {
 	for (short i = 0; i < p_set->m_count; i++) {
-		if (p_set->m_entries[i].m_id == p_id) {
+		if (p_set->m_entries[i].m_effect == p_id) {
 			return &p_set->m_entries[i];
 		}
 	}
@@ -438,18 +438,18 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 		int* cache = (int*) &g_display.m_stageTextures[stage];
 		do {
 			if (*slot != -1) {
-				sTexEntry* entry = FUN_inline_FindEntry(p_tex, *slot);
-				unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
-				int texture = g_display.m_unk0x22cdc[entry->m_index];
+				cTextureBlend* entry = FUN_inline_FindEntry(p_tex, *slot);
+				unsigned int texcoord = (((int) entry->m_coordIndex & 0xfffffff0U) << 12) | ((int) entry->m_coordIndex & 0xf);
+				int texture = g_display.m_unk0x22cdc[entry->m_textureIndex];
 				if (*cache != texture) {
 					*cache = texture;
 					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
 				}
 
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_tilingInfo & 5]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_tilingInfo & 10]);
 				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
-				g_display.FUN_004dfb60((sTextureRef*) entry, stage);
+				g_display.FUN_004dfb60(entry, stage);
 			}
 			stage--, slot--, cache--;
 		} while (stage >= 0);
@@ -485,25 +485,17 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 // member of sTexSet in the original (same IL); kept file-local so the header is untouched.
 inline int GetMaterialId(sTexSet* p_tex) { return p_tex->m_mask; }
 
-// FUNCTION: LEGORACERS2 0x4e2730
-inline sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
-{
-	m_id = p_other.m_id;
-	*(int*) &m_index = *(const int*) &p_other.m_index;
-	return *this;
-}
-
 // FUNCTION: LEGORACERS2 0x4e2750
 inline void sTexSet::FUN_004e2750(unsigned int p_id)
 {
 	short count = m_count;
 	short i;
 	for (i = 0; i < count; i++) {
-		if ((unsigned int) m_entries[i].m_id == p_id) {
+		if ((unsigned int) m_entries[i].m_effect == p_id) {
 			int n = i;
 			if (n < count - 1) {
 				do {
-					m_entries[n].FUN_004e2730(m_entries[n + 1]);
+					m_entries[n] = m_entries[n + 1];
 					i++;
 					n = i;
 				} while (n < m_count - 1);
@@ -522,8 +514,8 @@ inline void sTexSet::FUN_004e2750(unsigned int p_id)
 inline void sTexSet::FUN_inline_KeepKinds(unsigned int p_mask)
 {
 	for (short i = 0; i < m_count; i++) {
-		if ((p_mask & (1 << m_entries[i].m_id)) == 0) {
-			FUN_004e2750(m_entries[i].m_id);
+		if ((p_mask & (1 << m_entries[i].m_effect)) == 0) {
+			FUN_004e2750(m_entries[i].m_effect);
 		}
 	}
 	m_mask = m_mask & p_mask;
@@ -539,7 +531,7 @@ void cDisplay::VTable0x80(cRenderGroup& p_group)
 	int i;
 
 	for (i = 0; i < p_group.m_layers.m_count; i++) {
-		VTable0x120((sTextureRef*) &((sTexSet&) p_group.m_layers).m_entries[i], 0);
+		VTable0x120(&((sTexSet&) p_group.m_layers).m_entries[i], 0);
 	}
 
 	unsigned int id0 = tex->m_mask;
@@ -1508,8 +1500,8 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		m_device->SetIndices(indexBuffer, 0);
 
 		for (i = 0; i < tex->m_count; i++) {
-			if (tex->m_entries[i].m_index != -1) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_index]];
+			if (tex->m_entries[i].m_textureIndex != -1) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_textureIndex]];
 				saved[i] = texture->m_d3dTextures[1];
 				if (saved[i] == 0) {
 					FUN_004d9160(texture);
@@ -1535,8 +1527,8 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		}
 
 		for (i = tex->m_count - 1; i >= 0; i--) {
-			if (tex->m_entries[i].m_index != -1 && saved[i] == 0) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_index]];
+			if (tex->m_entries[i].m_textureIndex != -1 && saved[i] == 0) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_textureIndex]];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture != 0) {
 					if (texture->m_d3d.m_cube == 1) {

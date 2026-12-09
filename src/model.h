@@ -13,12 +13,12 @@
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
+#include "textureblend.h"
 
 class cModel;
 struct cRenderGroup;
 struct sRenderGroupEntry;
 struct sSimpleList;
-struct sUnk0x08;
 struct cActiveLights;
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
@@ -222,7 +222,6 @@ struct sTextureSource;
 class cTexture;
 struct sOverlaySpriteDesc;
 struct sTexSet;
-struct sTextureRef;
 struct sDisplayStats;
 struct sPrimitive;
 class cParticle;
@@ -317,7 +316,7 @@ public:
 	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
 	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // 0x118
 	virtual void VTable0x11c(int p_index, int p_value) = 0; // 0x11c
-	virtual int VTable0x120(sTextureRef*, int) = 0; // 0x120
+	virtual int VTable0x120(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
 	virtual void VTable0x124(int p_mode) = 0; // 0x124
 	virtual float GetUnk0xc7a2c() = 0; // 0x128
 	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
@@ -423,49 +422,6 @@ inline float FUN_inline_Abs(float p_value)
 
 // sCameraFrustum and the camera at gpCurrentCamera: camera.h.
 
-// Texture part of sUnk0x08 (copied as one dword). The name is a guess.
-// SIZE 0x04
-struct sUnk0x04 {
-	short m_unk0x00;         // 0x00 texture
-	unsigned char m_unk0x02; // 0x02
-	unsigned char m_unk0x03; // 0x03
-};
-
-// 8 bytes; render state of a mesh layer. The name is a guess. Copies are member-wise (int, then
-// the 4-byte sUnk0x04), so it has a user-defined operator=.
-// SIZE 0x08
-struct sUnk0x08 {
-	// FUNCTION: LEGORACERS2 0x43b860
-	sUnk0x08() : m_unk0x00(-1)
-	{
-		m_unk0x04.m_unk0x00 = -1;
-		m_unk0x04.m_unk0x02 = 0xf;
-		m_unk0x04.m_unk0x03 = 3;
-	}
-
-	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
-	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::MakeModel calls it), expanded
-	// elsewhere.
-	// FUNCTION: LEGORACERS2 0x4b5fd0
-	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
-	{
-		m_unk0x00 = p_id;
-		m_unk0x04.m_unk0x00 = p_texture;
-		m_unk0x04.m_unk0x02 = p_a;
-		m_unk0x04.m_unk0x03 = p_b;
-	}
-
-	sUnk0x08& operator=(const sUnk0x08& p_other)
-	{
-		m_unk0x00 = p_other.m_unk0x00;
-		m_unk0x04 = p_other.m_unk0x04;
-		return *this;
-	}
-
-	int m_unk0x00;      // 0x00 layer id (bit index in sModelMeshLayers::m_mask)
-	sUnk0x04 m_unk0x04; // 0x04
-};
-
 // The layer part of a mesh (0x14 - 0x3c of cRenderGroup). The name is a guess.
 // SIZE 0x28
 struct sModelMeshLayers {
@@ -473,11 +429,11 @@ struct sModelMeshLayers {
 	// FUNCTION: LEGORACERS2 0x479490
 	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
 
-	void FUN_inline_Add(const sUnk0x08& p_layer)
+	void FUN_inline_Add(const cTextureBlend& p_layer)
 	{
 		if (m_count < 4) {
 			m_layers[m_count++] = p_layer;
-			m_mask |= 1 << p_layer.m_unk0x00;
+			m_mask |= 1 << p_layer.m_effect;
 		}
 	}
 
@@ -502,7 +458,7 @@ struct sModelMeshLayers {
 	short m_count;           // 0x04 number of used m_layers entries
 	unsigned char m_unk0x06; // 0x06
 	unsigned char m_unk0x07; // 0x07
-	sUnk0x08 m_layers[4];    // 0x08
+	cTextureBlend m_layers[4];    // 0x08
 };
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
@@ -542,10 +498,10 @@ struct cRenderGroup {
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	sUnk0x08* FUN_inline_FindLayer(int p_id)
+	cTextureBlend* FUN_inline_FindLayer(int p_id)
 	{
 		for (short i = 0; i < m_layers.m_count; i++) {
-			if (m_layers.m_layers[i].m_unk0x00 == p_id) {
+			if (m_layers.m_layers[i].m_effect == p_id) {
 				return &m_layers.m_layers[i];
 			}
 		}
@@ -846,7 +802,7 @@ public:
 	Quaternion m_rot;               // 0x8c
 	Vector m_pos;               // 0x9c
 	int m_unk0xa8;             // 0xa8 material override, -1 = none
-	sUnk0x08 m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
+	cTextureBlend m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
 	sUnk0x48Flags m_unk0xb4;   // 0xb4
 	float m_unk0xb8;           // 0xb8
 	float m_unk0xbc;           // 0xbc distance to the camera?

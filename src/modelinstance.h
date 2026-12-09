@@ -49,11 +49,11 @@ public:
 	void SetPosition(const Vector& p_pos);
 	void SetOrientation(const Quaternion& p_rot);
 	void SetShadowable(int p_a, int p_b, int p_c);
-	void SetForcedTexture(const sUnk0x08* p_state);
+	void SetForcedTexture(cTextureBlend& p_texture); // PS2 signature
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac
 	void SetFading(int p_a);
 	int IsFading() { return *(int*) &m_fade != 0; }
-	int HasLayer() { return m_unk0xac.m_unk0x00 != -1; }
+	int HasLayer() { return m_unk0xac.m_effect != -1; }
 
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);
@@ -75,7 +75,7 @@ public:
 	Quaternion m_rot;  // 0x8c
 	Vector m_pos;      // 0x9c
 	int m_unk0xa8;      // 0xa8 material index
-	sUnk0x08 m_unk0xac; // 0xac texture blend
+	cTextureBlend m_unk0xac; // 0xac texture blend
 	union {
 		unsigned int m_flags; // 0xb4
 		struct {

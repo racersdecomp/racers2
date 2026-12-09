@@ -1,6 +1,8 @@
 #ifndef RENDERSTATE_H
 #define RENDERSTATE_H
 
+#include "textureblend.h"
+
 // Render-state lists built for each material by the large material builders 0x4e2850 / 0x4e4fd0.
 // These are the tail of the compilation unit that starts at 0x4e1930 (see renderstate.cpp).
 // All struct and class names here are guesses.
@@ -102,28 +104,17 @@ struct sMaterial {
 	int m_numPasses;         // 0xc0
 };
 
-// One texture of a material description (the sTextureRef at its start is what cDisplay::FUN_004dfb60 reads).
-// SIZE 0x08
-struct sTexEntry {
-	inline sTexEntry& FUN_004e2730(const sTexEntry& p_other); // copy (renderstate.cpp)
-
-	int m_id;                    // 0x00 texture kind (bit number in the mask)
-	short m_index;               // 0x04 texture index or -1
-	signed char m_flags6;        // 0x06 low nibble and high nibble go to the texcoord index (stage state 0xb)
-	unsigned char m_flags7;      // 0x07 address mode bits (stage states 0xd / 0xe)
-};
-
 // The texture blends of a cRenderGroup (+0x14; PS2 cTextureBlends, the same record as model.h sModelMeshLayers:
 // the display casts cRenderGroup::m_layers to it until the two are folded - standin_classes.md sTexSet row).
 struct sTexSet {
 	inline void FUN_004e2750(unsigned int p_id);      // remove the entry with this id and clear its mask bit
 	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose kind is not in the mask
-	sTexEntry* FUN_004dede0(int p_id);    // entry of that kind, or 0 (displayrender.cpp)
+	cTextureBlend* FUN_004dede0(int p_id);    // entry of that kind, or 0 (displayrender.cpp)
 
 	unsigned int m_mask;         // 0x00 material id: set of texture kinds (bit n = kind n); also indexes cMaterialList::m_index
 	short m_count;               // 0x04 number of entries
 	short m_unk0x06;             // 0x06
-	sTexEntry m_entries[8];      // 0x08
+	cTextureBlend m_entries[8];      // 0x08
 };
 
 // Entry of the tier table at 0x3490.

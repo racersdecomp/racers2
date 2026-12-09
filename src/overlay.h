@@ -3,6 +3,7 @@
 
 #include "camera.h" // gpCurrentCamera (viewport)
 #include "objectlist.h"
+#include "textureblend.h"
 
 #include <stddef.h>
 
@@ -45,17 +46,6 @@ struct sVec2 {
 	float m_y; // 0x04
 };
 
-// One texture stage of sOverlayRenderState.
-// SIZE 0x08
-struct sOverlayRenderStage {
-	sOverlayRenderStage() : m_unk0x00(-1), m_texture(-1), m_unk0x06(0xf), m_unk0x07(3) {}
-
-	int m_unk0x00;           // 0x00
-	short m_texture;         // 0x04
-	unsigned char m_unk0x06; // 0x06
-	unsigned char m_unk0x07; // 0x07
-};
-
 // Render state passed to the renderer's quad drawing call (renderer vtable +0xf4).
 // SIZE 0x28
 struct sOverlayRenderState {
@@ -65,7 +55,7 @@ struct sOverlayRenderState {
 	short m_unk0x04;                   // 0x04
 	unsigned char m_unk0x06;           // 0x06
 	unsigned char m_unk0x07;           // 0x07
-	sOverlayRenderStage m_stages[4];   // 0x08
+	cTextureBlend m_stages[4];         // 0x08
 };
 
 // Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the

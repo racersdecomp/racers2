@@ -122,14 +122,6 @@ struct sSpriteVertex {
 	float m_v;           // 0x1c
 };
 
-// Texture / material reference with a type (1 or 9) and an index into cDisplay::m_textures.
-struct sTextureRef {
-	int m_type;                    // 0x00
-	short m_index;                 // 0x04
-	unsigned char m_flags;         // 0x06
-	unsigned char m_unk0x07;       // 0x07
-};
-
 // The texture set at cDisplay+0xc7f04: a renderstate.h sTexSet with room for four entries (the
 // display object ends at 0xc7f2c); passed to cMaterialList::FUN_004e1e20 as a sTexSet.
 // SIZE 0x28
@@ -139,7 +131,7 @@ struct sTexSet4 {
 	unsigned int m_mask;    // 0x00
 	short m_count;          // 0x04
 	short m_unk0x06;        // 0x06
-	sTexEntry m_entries[4]; // 0x08
+	cTextureBlend m_entries[4]; // 0x08
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
@@ -622,7 +614,7 @@ public:
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
 	virtual cTextureObject* VTable0x118(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void VTable0x11c(int p_index, int p_value);                  // 0x11c: 0x4db900
-	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
+	virtual int VTable0x120(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int p_mode);                               // 0x124: 0x4e0560 render-pass states
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
@@ -696,8 +688,8 @@ public:
 	int FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
 	void FUN_004ae480(int* p_viewport);
-	void FUN_004dcf30(sTextureRef* p_ref);
-	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
+	void FUN_004dcf30(cRenderGroup& p_group); // sets up the group's material
+	void FUN_004dfb60(cTextureBlend* p_ref, int p_stage);
 	void FUN_004de990(cRenderGroup* p_call);
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();

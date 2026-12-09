@@ -334,7 +334,7 @@ public:
 	void FUN_00451540(float p_a);
 	void ShutdownFootsteps();
 
-	void TriggerShield(const sUnk0x08* p_a);
+	void TriggerShield(const cTextureBlend* p_a);
 	void FUN_00451270(int p_a);
 	void ResetForcedTexture();
 	void ResetForcedMaterial();
@@ -400,7 +400,7 @@ public:
 	float m_unk0x174;             // 0x174
 	int m_unk0x178;               // 0x178
 	int m_unk0x17c;               // 0x17c
-	sUnk0x08 m_unk0x180;          // 0x180
+	cTextureBlend m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
 	Vector m_unk0x18c;             // 0x18c
 };
