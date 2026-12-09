@@ -156,13 +156,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	node->m_unk0x3c = size;
 	node->m_unk0x34 = 1.0f / 3.0f;
 
-	cTextureRect tex;
-	sVec2 uv0(0.0f, 1.0f);
-	tex.m_page = m_texture;
-	sVec2 uv1(1.0f, 0.0f);
-	tex.m_uv[0] = uv0;
-	tex.m_uv[1] = uv1;
-	node->m_unk0x20 = tex;
+	node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	cEffectsManager* effects = g_unk0x55449c;
 	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);

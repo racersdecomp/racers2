@@ -407,15 +407,15 @@ void cScrollingMenu::EndBuild()
 	m_unk0x2304 = background->m_desc.m_texture.m_page;
 
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
-	sMenuPairRaw pos;
+	sVec2 pos;
 	float y = cScrollingMenu::TEXT_Y_POSITION;
 	pos.m_y = y;
 	pos.m_x = 0.0f;
 
 	m_labels[0]->m_text->SetColour((unsigned int*) &color);
 	m_labels[1]->m_text->SetColour((unsigned int*) &color);
-	m_labels[0]->m_text->SetPosition((const sVec2*) &pos, -1);
-	m_labels[1]->m_text->SetPosition((const sVec2*) &pos, -1);
+	m_labels[0]->m_text->SetPosition(&pos, -1);
+	m_labels[1]->m_text->SetPosition(&pos, -1);
 	m_labels[0]->m_text->SetLayer(6);
 	m_labels[1]->m_text->SetLayer(6);
 	m_labels[0]->m_text->SetVisibility(0);
@@ -1007,8 +1007,8 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 	float x1 = cScrollingMenu::ENLARGED_ICON_SIZE + x0;
 	float y0 = cScrollingMenu::ICON_Y_POSITION - half;
 	float y1 = cScrollingMenu::ENLARGED_ICON_SIZE + y0;
-	sMenuPairRaw pos;
-	p_in->GetCursorPosition((sVec2*) &pos);
+	sVec2 pos;
+	p_in->GetCursorPosition(&pos);
 	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->SetCursorActive(1), pressed != 0)))) {
 		result = 3;
 	}
@@ -1281,16 +1281,16 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			}
 			if (p_item->m_unk0x34 == 0) {
 				cOverlay* sprite = m_sprites[m_numSprites];
-				sMenuPairRaw spos;
+				sVec2 spos;
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
-				sprite->SetPosition((const sVec2*) &spos);
+				sprite->SetPosition(&spos);
 				sprite->SetTexturePage(p_item->m_unk0x28);
-				sMenuPairRaw ssize;
+				sVec2 ssize;
 				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
 				ssize.m_x = size;
-				sprite->SetSize((const sVec2*) &ssize);
+				sprite->SetSize(&ssize);
 				sprite->SetVisibility(1);
 			}
 			else if (p_item->m_unk0x34 == 1) {
@@ -1441,10 +1441,10 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				String24 name;
 				sprintf((char*) &name, "%d", p_item->m_values[dir]);
 				text->SetScale(0.7f);
-				sMenuPairRaw tpos;
+				sVec2 tpos;
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
-				text->SetPosition((const sVec2*) &tpos, -1);
+				text->SetPosition(&tpos, -1);
 				text->FUN_004b3b70((const char*) &name, 9, 0);
 			}
 		}
@@ -1690,7 +1690,7 @@ void cScrollingMenu::InitArrows()
 		m_arrows[i]->SetLayer(0xe);
 		m_arrows[i]->SetVisibility(0);
 
-		sMenuPairRaw pos;
+		sVec2 pos;
 		pos.m_x = ((cScrollingMenu::ICON_SIZE + cScrollingMenu::ENLARGED_ICON_SIZE) * 0.5f + cScrollingMenu::ICON_SPACING) * 0.5f;
 
 		if (i == 0) {
@@ -1701,7 +1701,7 @@ void cScrollingMenu::InitArrows()
 		}
 
 		pos.m_y = cScrollingMenu::ICON_Y_POSITION + 0.002f;
-		m_arrows[i]->SetPosition((const sVec2*) &pos);
+		m_arrows[i]->SetPosition(&pos);
 	}
 }
 

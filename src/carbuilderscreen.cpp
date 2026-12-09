@@ -560,10 +560,10 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	if (size < lower) {
 		size = lower;
 	}
-	m_texts[0]->SetPosition((const sVec2*) &sMenuPair(size, g_unk0x532900), -1);
-	m_texts[1]->SetPosition((const sVec2*) &sMenuPair(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
-	m_texts[2]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532908, g_unk0x532904), -1);
-	m_texts[3]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
+	m_texts[0]->SetPosition(&sVec2(size, g_unk0x532900), -1);
+	m_texts[1]->SetPosition(&sVec2(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
+	m_texts[2]->SetPosition(&sVec2(g_unk0x532908, g_unk0x532904), -1);
+	m_texts[3]->SetPosition(&sVec2(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
 	desc.m_scale = 1.0f;
 	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);

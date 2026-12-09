@@ -17,24 +17,6 @@
 // functions of 600 bytes or less are decompiled; the larger ones are in scrollingmenu.cpp as stubs.
 // All names are guesses.
 
-// Sprite description as this unit builds it: the same fields and constructor as profile.h's
-// sOverlayProps, but the clip rectangle is not an array of sVec2 (no vector constructor is
-// called in the original). SIZE 0x54
-// A pair of floats with an empty inline default constructor (unlike sVec2, whose constructor is
-// out of line): assigning a temporary copies it through the stack.
-struct sMenuPairRaw {
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
-
-struct sMenuPair : public sMenuPairRaw {
-	sMenuPair(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-};
-
 // Description of an item for cScrollingMenu::AddItem. SIZE 0x44
 struct sItemDesc {
 	int m_row;              // 0x00
