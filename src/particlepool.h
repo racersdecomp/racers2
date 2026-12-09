@@ -11,8 +11,6 @@
 // take nodes from the pool and fill in position, velocity and colour, so these are most likely
 // particles; the names here stay neutral.
 
-struct sColorBGRA;
-
 // PS2 name cParticle (Particles.cpp; the pool is cParticleManager)
 // SIZE 0x68
 class cParticle {
