@@ -421,6 +421,10 @@ def main():
         queue(newmq, 'run', '--once', '--no-ship')
         e = entries()['w/xb2']
         check(e['status'] == 'LANDED', 'carrying entry lands past its FAILED dependency (%s)' % e['reason'][:70])
+        branch(repo, 'w/xb3', {'src/xb3.cpp': '// xb3\n'}, base='w/xb2')
+        r = queue(newmq, 'submit', 'w/xb3')
+        check('carries w/xb1' not in r.stdout, 'no warning for a FAILED entry already landed through another branch')
+        queue(newmq, 'cancel', 'w/xb3')
         # PENDING carried entry: warning, and --cancel-carried cancels it
         s_c1 = branch(repo, 'w/xc1', {'src/xc1.cpp': '// xc1\n'})
         queue(newmq, 'submit', 'w/xc1')

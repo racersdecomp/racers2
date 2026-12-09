@@ -309,8 +309,12 @@ def carried_entries(branch, sha, es):
     for x in es:
         if x['branch'] != branch and (x['branch'] not in newest or int(x['id']) > int(newest[x['branch']]['id'])):
             newest[x['branch']] = x
+    integ = integrator()
+    ref, cwd = (target_ref(integ), integ) if os.path.isdir(integ) else ('integration', None)
     return sorted((x for x in newest.values() if x['status'] in ('FAILED', 'PENDING') and x['commit'] != sha
-                   and is_ancestor(x['commit'], sha)), key=lambda x: int(x['id']))
+                   and is_ancestor(x['commit'], sha)
+                   and git('merge-base', '--is-ancestor', x['commit'], ref, cwd=cwd)[0] != 0),   # not landed via another branch
+                  key=lambda x: int(x['id']))
 
 
 def branch_drop_files(sha, integ):
