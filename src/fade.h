@@ -1,52 +1,7 @@
 #ifndef FADE_H
 #define FADE_H
 
-#include "profile.h" // sUnk0x4b33b0Desc, cRGBA (placeholder overlay descriptions)
-
-// Sprite description as this unit builds it (cf. sUnk0x4b33b0Desc in profile.h): plain colour and
-// texture fields and only the uv pair is constructed (vector constructor).
-// SIZE 0x54
-struct sFadePair {
-	void operator=(const sVec2& p_v)
-	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-	}
-
-	float m_x;
-	float m_y;
-};
-
-struct sFadeUv {
-	sVec2 m_v[2];
-};
-
-struct sFadeSpriteDesc {
-	sFadeSpriteDesc() : m_color(0xffffffff), m_texture(0)
-	{
-		m_clip0 = *(sFadePair*) &sVec2(0.0f, 0.0f);
-		m_clip1 = *(sFadePair*) &sVec2(1.0f, 1.0f);
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_unk0x48 = 0;
-		m_unk0x4c = 0;
-		m_unk0x50 = 0;
-	}
-
-	sFadePair m_rect0;    // 0x00
-	sFadePair m_rect1;    // 0x08
-	sFadePair m_clip0;    // 0x10
-	sFadePair m_clip1;    // 0x18
-	sFadePair m_tile;     // 0x20
-	unsigned int m_color;  // 0x28
-	int m_texture;         // 0x2c
-	sFadeUv m_uv[1];        // 0x30
-	float m_unk0x40;       // 0x40 rotation (sOverlaySpriteDesc)
-	int m_unk0x44;         // 0x44
-	int m_unk0x48;         // 0x48
-	int m_unk0x4c;         // 0x4c
-	int m_unk0x50;         // 0x50
-};
+#include "profile.h" // sOverlayProps, cRGBA (placeholder overlay descriptions)
 
 // Full-screen fade (0x478bc0 - 0x478f10, follows cLaserEffect): one black overlay sprite whose alpha is
 // ramped over a duration. The class name is a guess; there is no constructor in this unit.

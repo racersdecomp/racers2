@@ -384,15 +384,15 @@ sFontTga::sFontTga()
 // Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
 // position must already be set) for character p_char and returns its width.
 // FUNCTION: LEGORACERS2 0x4c3db0
-int cFont::GetCharacter(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
+int cFont::GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width)
 {
 	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
 
-	p_quad->m_mat.m_texture = glyph->m_texture;
-	p_quad->m_uv[0].m_x = glyph->m_u;
-	p_quad->m_uv[0].m_y = glyph->m_v;
-	p_quad->m_uv[1].m_x = glyph->m_du + glyph->m_u;
-	p_quad->m_uv[1].m_y = glyph->m_dv + glyph->m_v;
+	p_quad->m_texture.m_page = glyph->m_texture;
+	p_quad->m_texture.m_uv[0].m_x = glyph->m_u;
+	p_quad->m_texture.m_uv[0].m_y = glyph->m_v;
+	p_quad->m_texture.m_uv[1].m_x = glyph->m_du + glyph->m_u;
+	p_quad->m_texture.m_uv[1].m_y = glyph->m_dv + glyph->m_v;
 	*p_width = (m_unk0x2c + glyph->m_w) * m_unk0x14;
 	p_quad->m_rect[1].m_x = glyph->m_w * m_unk0x14 + p_quad->m_rect[0].m_x;
 	p_quad->m_rect[1].m_y = glyph->m_h * m_unk0x18 + p_quad->m_rect[0].m_y;

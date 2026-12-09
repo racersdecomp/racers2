@@ -9,7 +9,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
@@ -1134,37 +1134,6 @@ void cDisplay::GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int
 	*p_bpp = FormatToBpp(mode.Format);
 }
 
-// The sprite description of the loading texture in SetMode: sOverlaySpriteDesc's layout, but the
-// texture handle is built by the out-of-line constructor 0x40b840 (the original calls it for this
-// local, as for the clip copy in displayrender.cpp's VTable0xf4).
-// SIZE 0x54
-struct sSetModeSpriteDesc {
-	sSetModeSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // The texture block copied into it (texture handle + two uv corners, 5 dwords).
 struct sSetModeTexEntry {
 	int m_texture; // 0x00
@@ -1210,7 +1179,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_device->TestCooperativeLevel();
 			ResetStates();
 
-			sSetModeSpriteDesc desc;
+			sOverlayProps desc;
 			sModelMeshLayers state;
 			sSetModeTexEntry texture;
 			int tex = m_unk0x810;
@@ -1234,7 +1203,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x20(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0xf4((sOverlaySpriteDesc*) &desc, (sTexSet*) &state);
+					VTable0xf4(&desc, (sTexSet*) &state);
 					VTable0x124(10);
 				}
 				VTable0x24();

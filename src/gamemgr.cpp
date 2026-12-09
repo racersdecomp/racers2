@@ -589,8 +589,8 @@ int cGameManager::UpdateObject(float p_time)
 				cTextString* item = *it;
 				int visible;
 				if (item) {
-					float top = item->m_desc.m_y;
-					if (item->GetStringHeight() + item->m_desc.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
+					float top = item->m_desc.m_pos.m_y;
+					if (item->GetStringHeight() + item->m_desc.m_pos.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
 						visible = 1;
 					}
 					else {
@@ -610,7 +610,7 @@ int cGameManager::UpdateObject(float p_time)
 				bottom = -1.0f;
 			}
 			else {
-				bottom = (*last)->GetStringHeight() + (*last)->m_desc.m_y;
+				bottom = (*last)->GetStringHeight() + (*last)->m_desc.m_pos.m_y;
 			}
 
 			if (bottom < list->m_unk0x2d8.m_y) {

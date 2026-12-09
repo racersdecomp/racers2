@@ -13,32 +13,6 @@ typedef sEdgeControlData sMenuInput;
 // The base of the front-end menus (vtable 0x530200, ctor 0x4196f0) is w/g21's cMenuItem.
 typedef cMenuItem cMenuBase;
 
-// The text description as the front-end code builds it (the clip rectangle is plain floats built
-// inline); passed to the overlay manager by cast.
-struct sTextDescPod {
-	sTextDescPod() : m_font(0), m_color(0xffffffff)
-	{
-		m_flags = 0;
-		m_layer = 0;
-		*(sVec2*) &m_clip[0] = sVec2(0.0f, 0.0f);
-		*(sVec2*) &m_clip[1] = sVec2(1.0f, 1.0f);
-		m_scale = 1.0f;
-		m_speed = 0;
-		m_viewport = 0;
-	}
-
-	cFont* m_font;         // 0x00
-	unsigned int m_color;  // 0x04
-	float m_x;             // 0x08
-	float m_y;             // 0x0c
-	sPoint2 m_clip[2];     // 0x10
-	unsigned int m_flags;  // 0x20
-	int m_layer;           // 0x24
-	float m_scale;         // 0x28
-	float m_speed;         // 0x2c
-	int m_viewport;        // 0x30
-};
-
 struct sPointInit {
 	sPointInit(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
 	float m_x;

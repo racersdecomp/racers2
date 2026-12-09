@@ -154,7 +154,7 @@ extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.
 extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
-static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
+static inline cOverlay* CbCreateSprite(sOverlayProps* p_desc)
 {
 	return g_overlayManager.GetOverlay(p_desc);
 }
@@ -168,7 +168,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x0c.Build(g_unk0x543f50, g_unk0x5445f4);
 	BuildScrollingMenu();
 	m_unk0x2770 = (int) m_unk0x08;
-	sOverlayTextDesc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_font = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
 	m_unk0x2774 = g_overlayManager.GetTextString(&textDesc, -1);
@@ -186,14 +186,14 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->SetLayer(6);
 	m_unk0x2784->SetScale(0.6857143f);
-	sOverlaySpriteDesc spriteDesc;
-	*(cRGBA*) &spriteDesc.m_mat.m_color = cRGBA(0xff, 0xff, 0xff, 0xff);
+	sOverlayProps spriteDesc;
+	*(cRGBA*) &spriteDesc.m_color = cRGBA(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
 	// oa1: the original stores m_mode and m_unk0x44 after the other constructor zeros: they are set again here
 	// (c2 drops the constructor's dead stores).
 	spriteDesc.m_mode = 0;
 	spriteDesc.m_unk0x44 = 0;
-	spriteDesc.m_mat.m_texture = -1;
+	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
 	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);

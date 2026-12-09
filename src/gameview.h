@@ -26,19 +26,6 @@
 
 // sHudVec2: hudwidget.h.
 
-// Two floats that are assigned from an sHudVec2 temporary.
-struct sHudFloat2 {
-	sHudFloat2& operator=(const sHudVec2& p_v)
-	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
-
 // 4-byte colour.
 struct sHudColor {
 	sHudColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
@@ -55,72 +42,11 @@ struct sHudColor {
 	unsigned char m_a; // 0x03
 };
 
-// Texture handle with an out-of-line constructor that zeroes it (0x40b840, pausescreen.cpp):
-// profile.h's cUnk0x40b840.
-typedef cUnk0x40b840 cHudTexture;
-
 typedef cFont sHudFont;
 
-// Text description (sOverlayTextDesc in overlay.h).
-// SIZE 0x34
-struct sHudTextDesc {
-	sHudTextDesc()
-		: m_font(0), m_color(0xffffffff), m_flags(0), m_layer(0), m_scale(1.0f), m_speed(0), m_viewport(0)
-	{
-		m_clip0 = sHudVec2(0.0f, 0.0f);
-		m_clip1 = sHudVec2(1.0f, 1.0f);
-	}
-
-	sHudFont* m_font;      // 0x00
-	unsigned int m_color;  // 0x04
-	sHudVec2 m_pos;        // 0x08
-	sHudVec2 m_clip0;      // 0x10
-	sHudVec2 m_clip1;      // 0x18
-	unsigned int m_flags;  // 0x20
-	int m_layer;           // 0x24
-	float m_scale;         // 0x28
-	float m_speed;         // 0x2c
-	int m_viewport;        // 0x30
-};
-
-// Sprite description (sOverlaySpriteDesc in overlay.h).
-// SIZE 0x54
-struct sHudSpriteDesc {
-	sHudSpriteDesc() : m_color(0xffffffff)
-	{
-		sHudVec2 zero(0.0f, 0.0f);
-		m_pos.m_x = zero.m_x;
-		m_pos.m_y = zero.m_y;
-		m_size.m_x = zero.m_x;
-		m_size.m_y = zero.m_y;
-		m_clip0 = sHudVec2(0.0f, 0.0f);
-		m_clip1 = sHudVec2(1.0f, 1.0f);
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-	}
-
-	sHudVec2 m_pos;          // 0x00
-	sHudVec2 m_size;         // 0x08
-	sHudVec2 m_clip0;        // 0x10
-	sHudVec2 m_clip1;        // 0x18
-	sHudFloat2 m_tile;       // 0x20
-	unsigned int m_color;    // 0x28
-	cHudTexture m_texture;   // 0x2c
-	sHudVec2 m_uv0;          // 0x30
-	sHudVec2 m_uv1;          // 0x38
-	int m_unk0x40;           // 0x40
-	int m_unk0x44;           // 0x44
-	int m_mode;              // 0x48
-	int m_viewport;          // 0x4c
-	int m_layer;             // 0x50
-};
-
 // The sprite and text handles and the overlay manager are overlay.h's cOverlay, cTextString
-// and g_overlayManager (0x655228); sHudSpriteDesc / sHudTextDesc are views of sOverlaySpriteDesc /
-// sOverlayTextDesc with the constructor shapes these units need (cast when passing them).
+// and g_overlayManager (0x655228); sOverlayProps / sTextStringProps are views of sOverlayProps /
+// sTextStringProps with the constructor shapes these units need (cast when passing them).
 
 // ---------------------------------------------------------------------------
 // Game objects

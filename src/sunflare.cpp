@@ -55,7 +55,7 @@ cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 // FUNCTION: LEGORACERS2 0x46ec10
 void cSunFlare::InitialiseObject()
 {
-	sOverlaySpriteDesc desc;
+	sOverlayProps desc;
 	int i;
 
 	cObjectList* list = cObjectList::GetpObjList();
@@ -84,25 +84,25 @@ void cSunFlare::InitialiseObject()
 		desc.m_unk0x40 = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_mat.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
+		desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 		desc.m_mode = 1;
 		desc.m_unk0x44 = 4;
-		desc.m_mat.m_texture = m_texture[c_sunFlareTexture[i]];
-		desc.m_uv[0] = sVec2(0.0f, 0.0f);
-		desc.m_uv[1] = sVec2(1.0f, 1.0f);
+		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
+		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
+		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
 		m_sprite[i] = g_overlayManager.GetOverlay(&desc);
 		m_sprite[i]->SetVisibility(0);
 	}
 
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_mat.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
+	desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 	desc.m_unk0x40 = 0.0f;
 	desc.m_mode = 0;
 	desc.m_unk0x44 = 2;
-	desc.m_mat.m_texture = -1;
-	desc.m_uv[0] = sVec2(0.0f, 0.0f);
-	desc.m_uv[1] = sVec2(1.0f, 1.0f);
+	desc.m_texture.m_page = -1;
+	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
+	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
 	m_sprite[i] = g_overlayManager.GetOverlay(&desc);
 	m_sprite[i]->SetVisibility(0);
 

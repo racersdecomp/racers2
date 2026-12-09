@@ -2283,7 +2283,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		}
 		else {
 			if (m_unk0x4c4[0] == 0) {
-				sOverlayTextDesc desc;
+				sTextStringProps desc;
 				desc.m_font = g_unk0x5544c4->m_pFonts[1];
 				desc.m_layer = 0xf;
 				m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);

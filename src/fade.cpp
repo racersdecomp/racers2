@@ -21,18 +21,18 @@ void cEffectScreenFades::FUN_00478be0()
 void cEffectScreenFades::GetOverlay()
 {
 	if (!m_sprite) {
-		sFadeSpriteDesc desc;
+		sOverlayProps desc;
 		desc.m_color = *(unsigned int*) &cRGBA(0, 0, 0, 0xff);
-		desc.m_rect0 = *(sFadePair*) &sVec2(0.0f, 0.0f);
-		desc.m_rect1 = *(sFadePair*) &sVec2(1.0f, 1.0f);
-		desc.m_texture = -1;
-		desc.m_uv[0].m_v[0].m_x = 0.0f;
-		desc.m_uv[0].m_v[0].m_y = 1.0f;
-		desc.m_uv[0].m_v[1].m_x = 1.0f;
-		desc.m_uv[0].m_v[1].m_y = 0.0f;
+		desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = sVec2(1.0f, 1.0f);
+		desc.m_texture.m_page = -1;
+		desc.m_texture.m_uv[0].m_x = 0.0f;
+		desc.m_texture.m_uv[0].m_y = 1.0f;
+		desc.m_texture.m_uv[1].m_x = 1.0f;
+		desc.m_texture.m_uv[1].m_y = 0.0f;
 		desc.m_unk0x44 = 7;
-		desc.m_unk0x50 = 10;
-		m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		desc.m_layer = 10;
+		m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_sprite->SetVisibility(0);
 	}
 }

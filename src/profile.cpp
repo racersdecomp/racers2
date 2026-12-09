@@ -31,14 +31,14 @@ const float c_profile120Hz = 1000.0f / 120.0f;
 // GLOBAL: LEGORACERS2 0x536ce4
 const float c_profile60Hz = 1000.0f / 60.0f;
 
-static inline cTextString* ProfCreateText(sUnk0x4b3470Desc* p_desc)
+static inline cTextString* ProfCreateText(sTextStringProps* p_desc)
 {
-	return g_overlayManager.GetTextString((const sOverlayTextDesc*) p_desc, -1);
+	return g_overlayManager.GetTextString((const sTextStringProps*) p_desc, -1);
 }
 
-static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
+static inline cOverlay* ProfCreate(sOverlayProps* p_desc)
 {
-	return g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) p_desc);
+	return g_overlayManager.GetOverlay((const sOverlayProps*) p_desc);
 }
 
 
@@ -163,12 +163,12 @@ cTimeBar::cTimeBar()
 	font->m_unk0x14 = 0.3f / 640.0f;
 	font->m_unk0x18 = 0.3f / 480.0f;
 
-	sUnk0x4b33b0Desc spriteDesc;
-	spriteDesc.m_unk0x28 = *(unsigned int*) &cRGBA(0x80, 0x80, 0xff, 0x10);
-	spriteDesc.m_unk0x2c.m_unk0x00 = -1;
+	sOverlayProps spriteDesc;
+	spriteDesc.m_color = *(unsigned int*) &cRGBA(0x80, 0x80, 0xff, 0x10);
+	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_unk0x44 = 2;
 
-	sUnk0x4b3470Desc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_font = m_font;
 
 	float y = c_profileTop + 0.05f;

@@ -68,27 +68,25 @@ struct sOverlayRenderState {
 	sOverlayRenderStage m_stages[4];   // 0x08
 };
 
-// Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the
-// strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0). The PS2 build's sOverlayProps
-// has the same offsets: a 4-byte colour class (cBGRA) at 0x28, set to white with the members, and the
-// texture page int at 0x2c; it does not show whether the two were wrapped in one struct.
-// SIZE 0x08
-struct sOverlaySpriteMat {
-	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
+// A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
+// here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
+// (PS2 sOverlayProps::sOverlayProps runs it for Texture after Colour's).
+// SIZE 0x14
+struct cTextureRect {
+	// FUNCTION: LEGORACERS2 0x40b840
+	cTextureRect() : m_page(0) {}
 
-	// Used by cOverlay::SetAlpha. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
-	// the removed duplicate sObjectDescHead (-16) leave the symbol count after overlay.h unchanged; 0x4e2850,
-	// 0x434ed0, 0x4360d0, 0x446790 and 0x4297d0 move when it changes (tools/g10predict.py before editing).
-	void SetAlpha(unsigned char p_alpha) { ((unsigned char*) &m_color)[3] = p_alpha; }
-
-	unsigned int m_color; // 0x00 ARGB, alpha at 0x03
-	int m_texture;        // 0x04 the low 16 bits go to the render state
+	int m_page;     // 0x00 PS2 Index
+	sVec2 m_uv[2];  // 0x04 PS2 Coords
 };
 
-// Description of a sprite; also the quad passed to the renderer.
+// Description of a sprite; also the quad passed to the renderer (PS2 sOverlayProps, size 0x54). PS2 has the
+// constructor out of line in Overlay.cpp (192 bytes): member constructors (Positions / ClipWindow sPoint loops,
+// Colour white, Texture), then Angle .. Layer zeroed, Positions[0] = Positions[1] = (0, 0), ClipWindow (0, 0) -
+// (1, 1). On PC it is inline.
 // SIZE 0x54
-struct sOverlaySpriteDesc {
-	sOverlaySpriteDesc()
+struct sOverlayProps {
+	sOverlayProps() : m_color(0xffffffff)
 	{
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
@@ -100,24 +98,23 @@ struct sOverlaySpriteDesc {
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (screen fractions)
-	sVec2 m_clip[2];        // 0x10 drawn only when m_rect overlaps this
-	float m_tileW;          // 0x20 tile size for m_mode 2
-	float m_tileH;          // 0x24
-	sOverlaySpriteMat m_mat; // 0x28
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40: rotation angle
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48 bit 0: position is the centre; 2: tiled
-	int m_viewport;         // 0x4c 3 = all viewports
-	int m_layer;            // 0x50 0 - 15
+	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
+	sVec2 m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
+	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
+	unsigned int m_color;   // 0x28 PS2 Colour (cBGRA): ARGB, alpha at 0x2b
+	cTextureRect m_texture; // 0x2c PS2 Texture
+	float m_unk0x40;        // 0x40 PS2 Angle
+	int m_unk0x44;          // 0x44 PS2 Transparency
+	int m_mode;             // 0x48 PS2 OverlayFlags: bit 0 position is the centre; 2: tiled
+	int m_viewport;         // 0x4c PS2 OverlayCamera: 3 = all viewports
+	int m_layer;            // 0x50 PS2 Layer: 0 - 15
 };
 
 // SIZE 0x58
 struct cOverlay {
 	cOverlay() : m_flags(0) {}
 
-	void ReInitialise(const sOverlaySpriteDesc* p_desc);                  // init
+	void ReInitialise(const sOverlayProps* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sVec2* p_pos);
@@ -134,13 +131,13 @@ struct cOverlay {
 	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
 
 	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
-	sOverlaySpriteDesc m_desc; // 0x04
+	sOverlayProps m_desc; // 0x04
 };
 
-// Description of a text.
+// Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
-struct sOverlayTextDesc {
-	sOverlayTextDesc() : m_font(0), m_color(0xffffffff)
+struct sTextStringProps {
+	sTextStringProps() : m_font(0), m_color(0xffffffff)
 	{
 		m_flags = 0;
 		m_layer = 0;
@@ -153,9 +150,8 @@ struct sOverlayTextDesc {
 
 	struct cFont* m_font;  // 0x00
 	unsigned int m_color;  // 0x04 ARGB, alpha at 0x07
-	float m_x;             // 0x08
-	float m_y;             // 0x0c
-	sVec2 m_clip[2];       // 0x10
+	sVec2 m_pos;           // 0x08 PS2 Position
+	sVec2 m_clip[2];       // 0x10 PS2 ClipWindow
 	unsigned int m_flags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,
 	                       //      3: scaled, 4: typewriter, 5: wave, 6: pulse
 	int m_layer;           // 0x24
@@ -196,7 +192,7 @@ struct cFont {
 	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
-	int GetCharacter(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
+	int GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width);
 	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
 
 	int m_id;                       // 0x00
@@ -231,7 +227,7 @@ public:
 	virtual void Update(float p_dt);                        // 0x4b43d0: update
 	virtual void Render(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
 
-	void ReInitialise(int p_id, const sOverlayTextDesc* p_desc); // init
+	void ReInitialise(int p_id, const sTextStringProps* p_desc); // init
 	void Free();                                         // free
 	void SetVisibility(int p_visible);
 	void FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, float p_speed);
@@ -255,7 +251,7 @@ public:
 
 	wchar_t m_text[0x100];          // 0x004
 	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
-	sOverlayTextDesc m_desc;        // 0x208
+	sTextStringProps m_desc;        // 0x208
 	unsigned char m_markers[8];     // 0x23c positions of the special glyphs in m_text
 	int m_numMarkers;               // 0x244
 	float m_time;                   // 0x248
@@ -285,9 +281,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b3320
 	virtual int GetObjectSize() { return sizeof(cOverlayManager); }
 
-	cOverlay* GetOverlay(const sOverlaySpriteDesc* p_desc);     // allocate
+	cOverlay* GetOverlay(const sOverlayProps* p_desc);     // allocate
 	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
-	cTextString* GetTextString(const sOverlayTextDesc* p_desc, int p_id);
+	cTextString* GetTextString(const sTextStringProps* p_desc, int p_id);
 	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw

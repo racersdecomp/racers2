@@ -4,7 +4,7 @@
 extern char g_unk0x553888[];
 
 #include "localisation.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "specialglyphs.h"
 
 #include <math.h>
@@ -36,7 +36,7 @@ wchar_t g_unk0x654e20[0x100];
 wchar_t g_unk0x655020[0x100];
 
 // FUNCTION: LEGORACERS2 0x4b2de0
-void cOverlay::ReInitialise(const sOverlaySpriteDesc* p_desc)
+void cOverlay::ReInitialise(const sOverlayProps* p_desc)
 {
 	m_desc = *p_desc;
 	m_flags = 3;
@@ -130,29 +130,29 @@ void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max)
 void cOverlay::SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
-		m_desc.m_mat.m_texture = p_texture;
+		m_desc.m_texture.m_page = p_texture;
 	}
 
-	m_desc.m_uv[0] = *p_uv0;
-	m_desc.m_uv[1] = *p_uv1;
+	m_desc.m_texture.m_uv[0] = *p_uv0;
+	m_desc.m_texture.m_uv[1] = *p_uv1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3030
 void cOverlay::SetTexturePage(int p_texture)
 {
-	m_desc.m_mat.m_texture = p_texture;
+	m_desc.m_texture.m_page = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3040
 void cOverlay::SetColour(const unsigned int* p_color)
 {
-	m_desc.m_mat.m_color = *p_color;
+	m_desc.m_color = *p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
 void cOverlay::SetAlpha(unsigned char p_alpha)
 {
-	m_desc.m_mat.SetAlpha(p_alpha);
+	((unsigned char*) &m_desc.m_color)[3] = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
@@ -223,7 +223,7 @@ int cOverlayManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b33b0
-cOverlay* cOverlayManager::GetOverlay(const sOverlaySpriteDesc* p_desc)
+cOverlay* cOverlayManager::GetOverlay(const sOverlayProps* p_desc)
 {
 	sOverlaySpriteNode* node = m_spriteFree;
 	if (!node) {
@@ -267,7 +267,7 @@ void cOverlayManager::UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3470
-cTextString* cOverlayManager::GetTextString(const sOverlayTextDesc* p_desc, int p_id)
+cTextString* cOverlayManager::GetTextString(const sTextStringProps* p_desc, int p_id)
 {
 	sOverlayTextNode* node = m_textFree;
 	if (!node) {
@@ -373,22 +373,22 @@ void cOverlayManager::RenderOverlay(int p_front)
 				continue;
 			}
 
-			state.m_stages[0].m_texture = sprite->m_desc.m_mat.m_texture;
+			state.m_stages[0].m_texture = sprite->m_desc.m_texture.m_page;
 
 			if (sprite->m_desc.m_mode != 2) {
 				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, (sTexSet*) &state);
 				continue;
 			}
 
-			sOverlaySpriteDesc quad = sprite->m_desc;
-			float endX = quad.m_rect[1].m_x - quad.m_tileW * 0.5f;
-			float endY = quad.m_rect[1].m_y - quad.m_tileH * 0.5f;
+			sOverlayProps quad = sprite->m_desc;
+			float endX = quad.m_rect[1].m_x - quad.m_tile.m_x * 0.5f;
+			float endY = quad.m_rect[1].m_y - quad.m_tile.m_y * 0.5f;
 
 			sVec2 pos;
-			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tileW) {
-				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tileH) {
+			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tile.m_x) {
+				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
 					quad.m_rect[0] = pos;
-					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tileW, pos.m_y + quad.m_tileH);
+					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
 					cRenderer::Instance()->VTable0xf4(&quad, (sTexSet*) &state);
 				}
 			}
@@ -438,12 +438,12 @@ void cOverlayManager::RegisterSpecialCharManager(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38c0
-void cTextString::ReInitialise(int p_id, const sOverlayTextDesc* p_desc)
+void cTextString::ReInitialise(int p_id, const sTextStringProps* p_desc)
 {
 	m_desc = *p_desc;
 	m_flags = 3;
 	FUN_004b3b10(p_id, m_desc.m_flags, m_desc.m_speed);
-	SetPosition((sVec2*) &m_desc.m_x, m_desc.m_flags);
+	SetPosition(&m_desc.m_pos, m_desc.m_flags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3920
@@ -520,7 +520,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 		src += length;
 	} while (!done);
 
-	sVec2 pos = *(sVec2*) &m_desc.m_x; // copied as two dwords
+	sVec2 pos = m_desc.m_pos; // copied as two dwords
 	if (oldFlags & 1) {
 		pos.m_x += m_width * 0.5f;
 	}
@@ -632,8 +632,8 @@ void cTextString::FUN_004b3d00(const char* p_text, int p_space)
 // FUNCTION: LEGORACERS2 0x4b3d40
 void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 {
-	m_desc.m_x = p_pos->m_x;
-	m_desc.m_y = p_pos->m_y;
+	m_desc.m_pos.m_x = p_pos->m_x;
+	m_desc.m_pos.m_y = p_pos->m_y;
 
 	if (p_align != -1) {
 		m_desc.m_flags = (m_desc.m_flags & ~3) | p_align;
@@ -642,10 +642,10 @@ void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 	float width = CalcStringWidth();
 	m_width = width;
 	if (m_desc.m_flags & 1) {
-		m_desc.m_x -= width * 0.5f;
+		m_desc.m_pos.m_x -= width * 0.5f;
 	}
 	else if (m_desc.m_flags & 2) {
-		m_desc.m_x -= width;
+		m_desc.m_pos.m_x -= width;
 	}
 }
 
@@ -653,7 +653,7 @@ void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 void cTextString::MovePosition(const sVec2* p_delta)
 {
 	// match-only: the position is one sVec2 in the original (operator+=); here it is two floats
-	sVec2* pos = (sVec2*) &m_desc.m_x;
+	sVec2* pos = &m_desc.m_pos;
 	*pos += *p_delta;
 }
 
@@ -742,42 +742,13 @@ void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max)
 		return;
 	}
 
-	p_min->m_x = m_desc.m_x;
-	p_min->m_y = m_desc.m_y;
-	p_max->m_x = m_desc.m_x;
-	p_max->m_y = m_desc.m_y;
+	p_min->m_x = m_desc.m_pos.m_x;
+	p_min->m_y = m_desc.m_pos.m_y;
+	p_max->m_x = m_desc.m_pos.m_x;
+	p_max->m_y = m_desc.m_pos.m_y;
 	p_max->m_x = m_width + p_max->m_x;
 	p_max->m_y += GetStringHeight();
 }
-
-// The glyph quad: sOverlaySpriteDesc with the texture as the out-of-line-constructed handle
-// (cUnk0x40b840, 0x40b840), as the original builds it here (as displayrender.cpp's sClipSpriteDesc).
-struct sTextGlyphQuad {
-	sTextGlyphQuad() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
 
 // Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
 // down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
@@ -786,15 +757,15 @@ struct sTextGlyphQuad {
 // FUNCTION: LEGORACERS2 0x4b3fd0
 void cTextString::Render(sOverlayRenderState* p_state)
 {
-	sTextGlyphQuad quad;
+	sOverlayProps quad;
 	cFont* font = m_desc.m_font;
 	float lineHeight = font->m_unk0x20 * font->m_unk0x18;
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
 	int next = -1;
 	sVec2 pen;
-	pen.m_x = m_desc.m_x;
-	pen.m_y = m_desc.m_y;
+	pen.m_x = m_desc.m_pos.m_x;
+	pen.m_y = m_desc.m_pos.m_y;
 	const wchar_t* text = m_text;
 	int index = 0;
 	int marker = 0;
@@ -846,7 +817,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 			pen.m_x = pen.m_x + spaceWidth;
 			break;
 		case '\r':
-			pen.m_x = m_desc.m_x;
+			pen.m_x = m_desc.m_pos.m_x;
 			break;
 		case '\n':
 			pen.m_y = pen.m_y + lineHeight;
@@ -879,11 +850,11 @@ void cTextString::Render(sOverlayRenderState* p_state)
 			}
 
 			if (special) {
-				glyphs->SetSpecialCharOverlayInfo(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
+				glyphs->SetSpecialCharOverlayInfo(c - 0xd903, this, &quad, &width);
 				drawn = 1;
 			}
 			else {
-				drawn = m_desc.m_font->GetCharacter(c, (sOverlaySpriteDesc*) &quad, &width);
+				drawn = m_desc.m_font->GetCharacter(c, &quad, &width);
 			}
 
 			if (drawn == 1) {
@@ -907,8 +878,8 @@ void cTextString::Render(sOverlayRenderState* p_state)
 
 				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
 					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
-					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_unk0x00;
-					cRenderer::Instance()->VTable0xf4((sOverlaySpriteDesc*) &quad, (sTexSet*) p_state);
+					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_page;
+					cRenderer::Instance()->VTable0xf4(&quad, (sTexSet*) p_state);
 				}
 			}
 			break;

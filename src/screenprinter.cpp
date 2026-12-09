@@ -14,53 +14,23 @@ cScreenPrint::cScreenPrint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 }
 
-// sOverlayTextDesc as the original builds it here: the clip rectangle is two plain pairs, so no
-// vector constructor iterator runs.
-
-struct sRawTextDesc {
-	// oa1 (scheduler pre-order): the original's store order is color, the scalars, the clip rectangle, then the
-	// font; c2 keeps these independent stores in source order.
-	sRawTextDesc()
-	{
-		m_color = 0xffffffff;
-		m_flags = 0;
-		m_layer = 0;
-		m_scale = 1.0f;
-		m_speed = 0;
-		m_viewport = 0;
-		m_clipMin = sVec2(0.0f, 0.0f);
-		m_clipMax = sVec2(1.0f, 1.0f);
-		m_font = 0;
-	}
-
-	void FUN_inline_SetPos(float p_x, float p_y)
-	{
-		m_pos = sVec2(p_x, p_y);
-	}
-
-	struct cFont* m_font;
-	unsigned int m_color;
-	sVec2 m_pos;
-	sVec2 m_clipMin;
-	sVec2 m_clipMax;
-	unsigned int m_flags;
-	int m_layer;
-	float m_scale;
-	float m_speed;
-	int m_viewport;
-};
+// Sets a text description's position (a file-local inline helper).
+static inline void FUN_inline_SetPos(sTextStringProps& p_desc, float p_x, float p_y)
+{
+	p_desc.m_pos = sVec2(p_x, p_y);
+}
 
 // FUNCTION: LEGORACERS2 0x45f7a0
 void cScreenPrint::InitialiseObject()
 {
 	cObject::InitialiseObject();
 
-	sRawTextDesc desc;
+	sTextStringProps desc;
 	desc.m_layer = 14;
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
-		desc.FUN_inline_SetPos(0.1f, y + 0.7f);
-		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		FUN_inline_SetPos(desc, 0.1f, y + 0.7f);
+		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
 		y = y + 0.04f;
 	}
 }

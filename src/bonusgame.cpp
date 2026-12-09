@@ -136,7 +136,7 @@ cBonusGameManager* FUN_00496760(int p_type)
 void cBonusGameManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sOverlayTextDesc textDesc;
+		sTextStringProps textDesc;
 		m_unk0x100 = g_overlayManager.GetTextString(&textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_unk0x100->SetPosition(&pos, -1);

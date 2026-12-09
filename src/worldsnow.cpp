@@ -5,7 +5,7 @@
 
 #include "memmanager.h"
 #include "model.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "random.h"
 #include "reverb.h"
 
@@ -140,40 +140,11 @@ struct sSnowSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// SIZE 0x54
-struct sSnowSpriteDesc {
-	sSnowSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x46da20
 void cWorldSnow::Initialise()
 {
 	int i;
-	sSnowSpriteDesc desc;
+	sOverlayProps desc;
 
 	m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_prevPos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -216,7 +187,7 @@ void cWorldSnow::Initialise()
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_unk0x40 = 0.0f;
-		m_slots[i].m_sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_slots[i].m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_slots[i].m_sprite->SetVisibility(0);
 		m_slots[i].m_active = 0;
 	}

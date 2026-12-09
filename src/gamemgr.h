@@ -38,7 +38,7 @@
 // The address of one entry of cCredits::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
 struct sGmTextSlot {
-	inline void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
+	inline void FUN_0040e360(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag); // create a text under the previous one
 	inline float FUN_0040e430();                                                                    // bottom edge of the text
 	inline void FitToScreenWidth();                                                                     // shrink it to fit the screen
 

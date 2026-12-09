@@ -99,38 +99,6 @@ struct sRainSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip rectangle
-// is a plain array, the texture handle is built by the out-of-line constructor
-// 0x40b840, the other pairs are single vectors.
-// SIZE 0x54
-struct sRainSpriteDesc {
-	sRainSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // Material description passed to the renderer's FUN_004be050 (layout of sMaterialParams, the
 // three colours as byte quads and the three values stored as integers).
 // SIZE 0x1c
@@ -150,7 +118,7 @@ void cWorldRain::Initialise()
 {
 	int i;
 	cIndexBufferView* ib;
-	sRainSpriteDesc desc;
+	sOverlayProps desc;
 
 	m_gustTimer = -300;
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
@@ -285,26 +253,26 @@ void cWorldRain::Initialise()
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
-		desc.m_texture.m_unk0x00 = m_texDrop2;
+		desc.m_texture.m_page = m_texDrop2;
 		desc.m_unk0x44 = 2;
-		m_splash[i].m_a = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_a = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_a->SetVisibility(0);
 
-		desc.m_texture.m_unk0x00 = m_texDrop1;
+		desc.m_texture.m_page = m_texDrop1;
 		desc.m_unk0x44 = 6;
-		m_splash[i].m_b = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_b = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
 	}
 
 	// The lightning flash covers the whole screen.
 	desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xc0, 0xc0, 0);
-	desc.m_texture.m_unk0x00 = -1;
+	desc.m_texture.m_page = -1;
 	desc.m_viewport = 3;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
-	m_flash = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+	m_flash = g_overlayManager.GetOverlay(&desc);
 	m_flash->SetVisibility(0);
 
 	// Thunder sounds: names, files and descriptions built once (cr8: the previous names were picked

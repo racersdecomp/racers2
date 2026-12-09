@@ -2,7 +2,7 @@
 #define MENUITEMS_H
 
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "gmglobals.h"
 #include "inputstate.h"
 #include "mousecursor.h"
@@ -51,52 +51,6 @@ public:
 	virtual void VTable0x60();
 	virtual void VTable0x64();
 	virtual void VTable0x68(float p_left, float p_right); // effects volume?
-};
-
-// Sprite description as the menu code builds it: plain floats for the rectangles, vector
-// constructed uv pair, the texture handle at 0x2c built by the out-of-line constructor 0x40b840
-// (cUnk0x40b840, profile.h). Same layout as sOverlaySpriteDesc.
-// SIZE 0x54
-struct sMenuSpriteDesc {
-	sMenuSpriteDesc() : m_color(0xffffffff), m_unk0x40(0)
-	{
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-		m_rect[0] = sVec2(0.0f, 0.0f);
-		m_rect[1] = sVec2(0.0f, 0.0f);
-	}
-
-	sPoint2 m_rect[2];       // 0x00
-	sPoint2 m_clip[2];       // 0x10
-	float m_tileW;           // 0x20
-	float m_tileH;           // 0x24
-	unsigned int m_color;    // 0x28
-	cUnk0x40b840 m_texture;  // 0x2c
-	sPoint2 m_uv[2];         // 0x30
-	float m_unk0x40;         // 0x40
-	int m_unk0x44;           // 0x44
-	int m_mode;              // 0x48
-	int m_viewport;          // 0x4c
-	int m_layer;             // 0x50
-};
-
-// Text description as the menu code builds it (layout of sOverlayTextDesc).
-// SIZE 0x34
-struct sMenuTextDesc {
-	cFont* m_font;         // 0x00
-	unsigned int m_color;  // 0x04
-	float m_x;             // 0x08
-	float m_y;             // 0x0c
-	sPoint2 m_clip[2];     // 0x10
-	unsigned int m_flags;  // 0x20
-	int m_layer;           // 0x24
-	float m_scale;         // 0x28
-	float m_speed;         // 0x2c
-	int m_viewport;        // 0x30
 };
 
 // Base class: two selection bracket sprites and the common state.

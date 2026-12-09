@@ -158,38 +158,6 @@ cStaticOverlayManager::cStaticOverlayManager()
 {
 }
 
-// Sprite description as the icon set builds it (layout of sOverlaySpriteDesc; the shapes of
-// worldrain.cpp's): position, size, tile and
-// uv corners are single vectors, the texture handle is built by the out-of-line constructor
-// 0x40b840.
-// SIZE 0x54
-struct sIconSpriteDesc {
-	sIconSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	sVec2 m_tile;           // 0x20
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40 rotation angle
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x460690
 void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 {
@@ -197,16 +165,16 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 
 	m_count = 0;
 
-	sIconSpriteDesc desc;
+	sOverlayProps desc;
 
 	for (i = 0; i < p_count; i++, p_descs++) {
 		cRGBA color(p_descs->m_r, p_descs->m_g, p_descs->m_b, p_descs->m_a);
 		sVec2 uv0(p_descs->m_unk0x24, p_descs->m_unk0x28);
 		sVec2 uv1(p_descs->m_unk0x2c, p_descs->m_unk0x30);
 		desc.m_color = *(unsigned int*) &color;
-		desc.m_uv0 = uv0;
-		desc.m_uv1 = uv1;
-		desc.m_texture.m_unk0x00 = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
+		desc.m_texture.m_uv[0] = uv0;
+		desc.m_texture.m_uv[1] = uv1;
+		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
 		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
@@ -217,7 +185,7 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		desc.m_tile = tile;
 		desc.m_mode = p_descs->m_unk0x3c;
 
-		m_sprites[m_count] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprites[m_count] = g_overlayManager.GetOverlay(&desc);
 		m_sprites[m_count]->SetLayer(p_descs->m_unk0x40);
 		m_names[m_count] = p_descs->m_name;
 		m_sprites[m_count]->SetVisibility(0);
@@ -253,7 +221,7 @@ void cStaticOverlayManager::Destroy()
 	for (i = 0; i < m_count; i++) {
 		m_names[i] = 0;
 		m_sprites[i]->SetVisibility(0);
-		gpRenderer->UnloadTexture(m_sprites[i]->m_desc.m_mat.m_texture, 1);
+		gpRenderer->UnloadTexture(m_sprites[i]->m_desc.m_texture.m_page, 1);
 		m_sprites[i]->Free();
 		m_sprites[i] = 0;
 	}
@@ -436,7 +404,7 @@ void cScrollingMenu::EndBuild()
 	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
 
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
-	m_unk0x2304 = background->m_desc.m_mat.m_texture;
+	m_unk0x2304 = background->m_desc.m_texture.m_page;
 
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	sMenuPairRaw pos;
@@ -1196,28 +1164,28 @@ sMenuItem* cScrollingMenu::FindTierItemWithId(int p_row, int p_id, int p_dir)
 // FUNCTION: LEGORACERS2 0x462350
 void cScrollingMenu::InitIconOverlays()
 {
-	sScrollSpriteDesc desc;
+	sOverlayProps desc;
 	int i;
 
-	desc.m_unk0x10[0] = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x10[1] = sMenuPair(1.0f, 1.0f);
-	desc.m_unk0x00 = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x08 = sMenuPair(c_unk0x5326a4, c_unk0x5326a4 * c_unk0x5326b8);
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(c_unk0x5326a4, c_unk0x5326a4 * c_unk0x5326b8);
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
-	desc.m_unk0x28 = *(unsigned int*) &color;
-	desc.m_unk0x2c.m_unk0x00 = -1;
+	desc.m_color = *(unsigned int*) &color;
+	desc.m_texture.m_page = -1;
 	desc.m_unk0x40 = 0;
-	desc.m_unk0x4c = 0;
-	desc.m_unk0x50 = 0;
-	desc.m_unk0x48 = 1;
-	desc.m_unk0x30[0] = sMenuPair(0.0f, 1.0f);
-	desc.m_unk0x30[1] = sMenuPair(1.0f, 0.0f);
+	desc.m_viewport = 0;
+	desc.m_layer = 0;
+	desc.m_mode = 1;
+	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
+	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
 	desc.m_unk0x44 = 7;
 
 	cOverlay** sprite = m_sprites;
 
 	for (i = 0x20; i != 0; i--) {
-		cOverlay* icon = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		cOverlay* icon = g_overlayManager.GetOverlay(&desc);
 		icon->SetLayer(2);
 		icon->SetVisibility(0);
 		icon->SetTexturePage(-1);
@@ -1463,7 +1431,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 
 			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
-					sOverlayTextDesc desc;
+					sTextStringProps desc;
 					desc.m_font = g_unk0x5544c4->m_pFonts[1];
 					desc.m_layer = 3;
 					m_texts[m_numTexts] = g_overlayManager.GetTextString(&desc, -1);
@@ -1690,38 +1658,6 @@ void cScrollingMenu::FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out)
 	p_out->m_y = p_out->m_y * -0.5f;
 }
 
-// Sprite description as the arrow set-up builds it (layout of sOverlaySpriteDesc; the shapes
-// of worldrain.cpp's): position, size and uv corners are single vectors, the texture handle is
-// built by the out-of-line constructor 0x40b840.
-// SIZE 0x54
-struct sArrowSpriteDesc {
-	sArrowSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x4635c0
 void cScrollingMenu::InitArrows()
 {
@@ -1730,12 +1666,12 @@ void cScrollingMenu::InitArrows()
 	m_arrowTex0 = gpRenderer->LoadTexture(g_unk0x543e4c, 0, -1, 1, 1);
 	m_arrowTex1 = gpRenderer->LoadTexture(g_unk0x543e50, 0, -1, 1, 1);
 
-	sArrowSpriteDesc desc;
+	sOverlayProps desc;
 
 	desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] += g_unk0x570c60;
 	desc.m_mode = 1;
-	desc.m_texture.m_unk0x00 = m_arrowTex0;
+	desc.m_texture.m_page = m_arrowTex0;
 
 	for (i = 0; i < 2; i++) {
 		float x;
@@ -1747,10 +1683,10 @@ void cScrollingMenu::InitArrows()
 			x = c_unk0x5326f0;
 		}
 
-		desc.m_uv0 = sVec2(x * 0.0078125f, 0.1328125f);
-		desc.m_uv1 = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
+		desc.m_texture.m_uv[0] = sVec2(x * 0.0078125f, 0.1328125f);
+		desc.m_texture.m_uv[1] = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
 
-		m_arrows[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_arrows[i] = g_overlayManager.GetOverlay(&desc);
 		m_arrows[i]->SetLayer(0xe);
 		m_arrows[i]->SetVisibility(0);
 
@@ -1825,19 +1761,19 @@ cScrollingTextString::cScrollingTextString()
 // FUNCTION: LEGORACERS2 0x463880
 void cScrollingTextString::Initialise()
 {
-	sScrollTextDesc desc;
+	sTextStringProps desc;
 
 	desc.m_font = 0;
-	desc.m_unk0x04 = -1;
-	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x20 = 0;
-	desc.m_unk0x24 = 0;
-	desc.m_unk0x28 = 1.0f;
-	desc.m_unk0x2c = 0.0f;
-	desc.m_unk0x30 = 0;
-	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
+	desc.m_color = -1;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_flags = 0;
+	desc.m_layer = 0;
+	desc.m_scale = 1.0f;
+	desc.m_speed = 0.0f;
+	desc.m_viewport = 0;
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 
-	m_text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString(&desc, -1);
 	m_width = 0.0f;
 }
 
@@ -1853,7 +1789,7 @@ void cScrollingTextString::ShutDown()
 // FUNCTION: LEGORACERS2 0x463920
 void cScrollingTextString::MovePosition(const sVec2* p_pos)
 {
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_x;
+	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
 
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
@@ -1893,7 +1829,7 @@ void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed
 		RepeatString((const wchar_t*) p_id, p_flags, p_speed);
 	}
 
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_x;
+	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
 	m_text->SetPosition((const sVec2*) &pos, -1);

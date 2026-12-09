@@ -57,35 +57,6 @@ void cMenuItem::End()
 	m_unk0x24 = 0;
 }
 
-// Sprite description as 0x419780 builds it: the layout of sMenuSpriteDesc, with the scalar fields
-// cleared before the rectangles (the original caches the zero from the first integer store on) and a
-// float at 0x40 (stored as an immediate). File-local: 0x41a340 builds its description another way.
-// SIZE 0x54
-struct sMenuBracketDesc {
-	sMenuBracketDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_clip[0] = sVec2(0.0f, 0.0f);
-	}
-
-	sPoint2 m_rect[2];       // 0x00
-	sPoint2 m_clip[2];       // 0x10
-	float m_tileW;           // 0x20
-	float m_tileH;           // 0x24
-	unsigned int m_color;    // 0x28
-	cUnk0x40b840 m_texture;  // 0x2c
-	sPoint2 m_uv[2];         // 0x30
-	float m_unk0x40;         // 0x40
-	int m_unk0x44;           // 0x44
-	int m_mode;              // 0x48
-	int m_viewport;          // 0x4c
-	int m_layer;             // 0x50
-};
-
 // GLOBAL: LEGORACERS2 0x530218
 extern const float c_bracketScaleY = 19.0f / 384.0f;
 
@@ -101,7 +72,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 	p_width = p_width + 0.03f;
 	cOverlayTextureManager* table = g_unk0x554488;
 
-	sMenuSpriteDesc desc;
+	sOverlayProps desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sVec2 size;
@@ -111,7 +82,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 
 	int i = 0;
 	do {
-		cOverlay* sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		cOverlay* sprite = g_overlayManager.GetOverlay(&desc);
 		m_brackets[i] = sprite;
 		sVec2 pos = *p_pos;
 		if (!i) {
@@ -122,7 +93,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		}
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&size);
-		*(sHudSprite*) &sprite->m_desc.m_mat.m_texture = table->TextureInfo[0xa8 + i];
+		*(sHudSprite*) &sprite->m_desc.m_texture = table->TextureInfo[0xa8 + i];
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -315,7 +286,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	float half = g_volumeSizes[0].m_y * 0.5f;
 	m_y = half + m_y;
 
-	sMenuTextDesc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_color = 0xffffffff;
 	textDesc.m_flags = 0;
 	textDesc.m_scale = 1.0f;
@@ -325,24 +296,24 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
+	m_text = g_overlayManager.GetTextString(&textDesc, -1);
 	m_text->FUN_004b3b10(0x1a, 1, 0);
 	sVec2 textPos = *(sVec2*) &m_x;
 	textPos += g_volumeTextOffset;
 	m_text->SetPosition(&textPos, -1);
 
-	sOverlaySpriteDesc desc;
+	sOverlayProps desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
 	cOverlayTextureManager* table = g_unk0x554488;
 	int i = 0;
 	do {
-		VolSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		VolSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
 		sVec2 pos = *(sVec2*) &m_x;
 		pos += g_volumeOffsets[i];
 		VolSprite(m_sprites, i)->SetPosition(&pos);
 		VolSprite(m_sprites, i)->SetSize(&g_volumeSizes[i]);
-		*(sHudSprite*) &VolSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->TextureInfo[0xa4 + i];
+		*(sHudSprite*) &VolSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xa4 + i];
 		VolSprite(m_sprites, i)->SetVisibility(1);
 		i++;
 	} while (i < 4);
@@ -446,7 +417,7 @@ void cDial::FindMenuItemBounds()
 	cMenuItem::FindMenuItemBounds();
 	cTextString* text = m_text;
 	sPoint2 pos;
-	pos = *(sPoint2*) &text->m_desc.m_x;
+	pos = *(sPoint2*) &text->m_desc.m_pos;
 	sPoint2 max;
 	max = pos;
 	sPoint2 size;
@@ -550,13 +521,13 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_labels = (const char*) p_labels;
 
 	cOverlayTextureManager* table = g_unk0x554488;
-	sOverlaySpriteDesc desc;
+	sOverlayProps desc;
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
 		SliderSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sHudSprite*) &SliderSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->TextureInfo[0xab + i];
+		*(sHudSprite*) &SliderSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xab + i];
 		SliderSprite(m_sprites, i)->SetLayer((i == 3) + 9);
 		SliderSprite(m_sprites, i)->SetVisibility(1);
 	}
@@ -576,7 +547,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	SliderSprite(m_sprites, 3)->SetSize(&SliderSize);
 	SetSliderPosition();
 
-	sMenuTextDesc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_flags = 0;
 	textDesc.m_speed = 0;
 	textDesc.m_viewport = 0;
@@ -587,7 +558,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	for (i = 0; i < 3; i++) {
-		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(&textDesc, -1);
 	}
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
 	m_texts[0]->SetScale(c_sliderLabelScale);
@@ -852,7 +823,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	m_state = p_state;
 	int label = p_state == 0;
 
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
@@ -862,7 +833,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString(&desc, -1);
 	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b10(label, 1, 0);
 	FindMenuItemBounds();
@@ -995,7 +966,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 	m_wrap = p_wrap;
 	m_selected = p_selected;
 
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	desc.m_flags = 0;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
@@ -1008,7 +979,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 	desc.m_layer = layer;
 	int i;
 	for (i = 0; i < 5; i++) {
-		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
 	}
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
@@ -1215,7 +1186,7 @@ void cYesNo::FindMenuItemBounds()
 	do {
 		cTextString* item = *text;
 		if (item->m_text[0] != 0) {
-			sPoint2 min = *(sPoint2*) &item->m_desc.m_x;
+			sPoint2 min = *(sPoint2*) &item->m_desc.m_pos;
 			sPoint2 max = min;
 			sPoint2 size;
 			size.m_x = item->m_width;
@@ -1265,7 +1236,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 	m_min = p_min;
 	m_max = p_max;
 
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
@@ -1275,7 +1246,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString(&desc, -1);
 	FUN_0041b840();
 	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b70(m_digits, 1, 0);
@@ -1355,7 +1326,7 @@ void cNumberSelect::FindMenuItemBounds()
 	FUN_0041b840();
 	m_text->FUN_004b3b70(m_digits, 1, 0);
 	cTextString* item = m_text;
-	sPoint2 min = *(sPoint2*) &item->m_desc.m_x;
+	sPoint2 min = *(sPoint2*) &item->m_desc.m_pos;
 	sPoint2 max = min;
 	sPoint2 size;
 	size.m_x = item->m_width;
@@ -1412,7 +1383,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 	m_scale = p_scale;
 	m_width = p_width;
 
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
@@ -1422,7 +1393,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString(&desc, -1);
 	m_text->SetScale(m_scale);
 	SetText(m_selected);
 	m_text->SetPosition(p_pos, -1);
@@ -1502,7 +1473,7 @@ void cStringSelect::FindMenuItemBounds()
 	for (int i = 0; i < m_count; i++) {
 		SetText(i);
 		sPoint2 pos;
-		pos = *(sPoint2*) &m_text->m_desc.m_x;
+		pos = *(sPoint2*) &m_text->m_desc.m_pos;
 		float height = m_text->GetStringHeight();
 		float width = m_text->m_width;
 		if (width < m_width) {

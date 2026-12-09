@@ -494,7 +494,7 @@ void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig
 	m_waiting = 0;
 	m_selected = 0;
 
-	sOverlayTextDesc desc;
+	sTextStringProps desc;
 	desc.m_font = m_font;
 	desc.m_layer = 9;
 	desc.m_scale = g_unk0x52fa80;

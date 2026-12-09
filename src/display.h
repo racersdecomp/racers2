@@ -9,7 +9,7 @@
 #include "renderstate.h"
 #include "visualise.h"
 struct Matrix;
-struct sOverlaySpriteDesc;
+struct sOverlayProps;
 struct sSpriteQuad;
 struct cTGABitmap;
 struct cRenderGroup;
@@ -712,7 +712,7 @@ public:
 	virtual int VTable0xe8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
 	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
+	virtual void VTable0xf4(sOverlayProps* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count);  // 0x100

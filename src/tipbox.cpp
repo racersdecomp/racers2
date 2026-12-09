@@ -176,18 +176,18 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 void cMenuBox::GrabOverlays(int p_main, int p_extra)
 {
 	if (p_main || p_extra) {
-		sSpriteDescPod desc;
+		sOverlayProps desc;
 		desc.m_unk0x44 = 7;
 		*(cRGBA*) &desc.m_color = cRGBA(0xff, 0xff, 0xff, 0xc8);
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_pOverlays[i]) {
-					m_pOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_pOverlays[i] = g_overlayManager.GetOverlay(&desc);
 					m_pOverlays[i]->SetVisibility(0);
 					m_pOverlays[i]->SetLayer(m_type);
 				}
 				if (!m_shadow[i]) {
-					m_shadow[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_shadow[i] = g_overlayManager.GetOverlay(&desc);
 					m_shadow[i]->SetVisibility(0);
 					m_shadow[i]->SetLayer(5);
 					m_shadow[i]->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
@@ -197,12 +197,12 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 		if (p_extra) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_extra[i]) {
-					m_extra[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_extra[i] = g_overlayManager.GetOverlay(&desc);
 					m_extra[i]->SetVisibility(0);
 					m_extra[i]->SetLayer(7);
 				}
 				if (!m_pTabShadowOverlays[i]) {
-					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 					m_pTabShadowOverlays[i]->SetVisibility(0);
 					m_pTabShadowOverlays[i]->SetLayer(5);
 					m_pTabShadowOverlays[i]->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
