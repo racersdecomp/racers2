@@ -1528,16 +1528,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 
 		for (i = tex->m_numEffects - 1; i >= 0; i--) {
 			if (tex->m_blends[i].m_textureIndex != -1 && saved[i] == 0) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]];
-				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
-				if (d3dTexture != 0) {
-					if (texture->m_d3d.m_cube == 1) {
-						d3dTexture->Release();
-					} else {
-						d3dTexture->Release();
-					}
-					texture->m_d3dTextures[1] = 0;
-				}
+				m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]].ReleaseSystemCopy();
 			}
 		}
 

@@ -365,6 +365,19 @@ public:
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
 	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
 
+	void ReleaseSystemCopy()
+	{
+		IDirect3DBaseTexture8* d3dTexture = m_d3dTextures[1];
+		if (d3dTexture) {
+			if (m_d3d.m_cube == 1) {
+				((IDirect3DCubeTexture8*) d3dTexture)->Release();
+			}
+			else {
+				((IDirect3DTexture8*) d3dTexture)->Release();
+			}
+			m_d3dTextures[1] = 0;
+		}
+	}
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
 	void FUN_004db920(const cBitmap* p_source, int p_totalPhys);

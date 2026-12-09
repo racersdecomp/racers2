@@ -1724,14 +1724,8 @@ void cDisplay::FUN_004db9c0()
 {
 	int i;
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3dTextures[1]) {
-			if (m_textures[i].m_d3d.m_cube == 1) {
-				m_textures[i].m_d3dTextures[1]->Release();
-			}
-			else {
-				m_textures[i].m_d3dTextures[1]->Release();
-			}
-			m_textures[i].m_d3dTextures[1] = 0;
+		if (m_textures[i].m_unk0x06 & 1) {
+			m_textures[i].ReleaseSystemCopy();
 		}
 	}
 	for (i = 0; i < 0x80; i++) {

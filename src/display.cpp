@@ -1205,17 +1205,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			}
 
 			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_unk0x06 & 1)) {
-				cTexture* texture = &m_textures[m_unk0x810];
-				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
-				if (d3dTexture) {
-					if (texture->m_d3d.m_cube == 1) {
-						((IDirect3DCubeTexture8*) d3dTexture)->Release();
-					}
-					else {
-						((IDirect3DTexture8*) d3dTexture)->Release();
-					}
-					texture->m_d3dTextures[1] = 0;
-				}
+				m_textures[m_unk0x810].ReleaseSystemCopy();
 			}
 
 			FUN_004bf6e0();
