@@ -154,20 +154,6 @@ cGameManager::~cGameManager()
 
 // File-local helpers for InitialiseObject (0x407250).
 
-// The shared empty function 0x479030; the original calls it on some freshly built objects.
-inline void FUN_inline_GmEmpty(void* p_this)
-{
-	((cSecondaryEffectsManager*) p_this)->cSecondaryEffectsManager::Render();
-}
-
-// `delete` of an object whose (out-of-line, empty) destructor is the shared function 0x479030.
-inline void FUN_inline_GmDelete(void* p_this)
-{
-	if (p_this) {
-		FUN_inline_GmEmpty(p_this);
-		operator delete(p_this);
-	}
-}
 
 // A description whose header is copied in from a temporary (the original builds the header at one
 // fixed stack slot and copies it into each of these).
@@ -222,8 +208,8 @@ void cGameManager::InitialiseObject()
 		m_unk0x74->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
 		g_overlayManager.RegisterLocalisationManager((int) m_unk0x74);
 		SetDefaultPlayerNames();
-		m_unk0xcc = (cGmObj0xcc*) new cLegoFontManager;
-		FUN_inline_GmEmpty(m_unk0xcc);
+		m_unk0xcc = new cLegoFontManager;
+		m_unk0xcc->Initialise();
 
 		sObjectDescHeader pauseDesc(10, String24("Pause Detector"), String24(g_unk0x553888));
 		m_unk0x6c = new cPauseDetector((sObjectDesc*) &pauseDesc);
@@ -247,9 +233,9 @@ void cGameManager::InitialiseObject()
 		m_unk0x9c->m_flags.m_bit22 = 1;
 		m_unk0x9c->InitialiseObject();
 
-		m_unk0x90 = (sUnk0x554488*) new cOverlayTextureManager;
+		m_unk0x90 = new cOverlayTextureManager;
 		m_unk0x8c = new cStoryManager;
-		FUN_inline_GmEmpty(m_unk0x8c);
+		m_unk0x8c->Initialise();
 
 		sGmHeadDesc secondaryDesc(sObjectDescHeader(2, String24("Secondary Manager"), String24(g_unk0x553888)));
 		m_unk0x78 = new cHudResources((sObjectDesc*) &secondaryDesc);
@@ -317,7 +303,7 @@ void cGameManager::InitialiseObject()
 		}
 
 		m_unk0xd4 = new cLoadingScreensManager;
-		FUN_inline_GmEmpty(m_unk0xd4);
+		m_unk0xd4->Initialise();
 
 		sGmHeadDesc printerDesc(sObjectDescHeader(2, String24("ScreenPrinter"), String24(g_unk0x553888)));
 		m_unk0x9bdc = new cScreenPrint((sObjectDesc*) &printerDesc);
@@ -365,8 +351,8 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0xd4) {
-		FUN_inline_GmEmpty(m_unk0xd4);
-		FUN_inline_GmDelete(m_unk0xd4);
+		m_unk0xd4->ShutDown();
+		delete m_unk0xd4;
 		m_unk0xd4 = 0;
 	}
 
@@ -453,13 +439,13 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0x8c) {
-		FUN_inline_GmEmpty(m_unk0x8c);
-		FUN_inline_GmDelete(m_unk0x8c);
+		m_unk0x8c->ShutDown();
+		delete m_unk0x8c;
 		m_unk0x8c = 0;
 	}
 
 	if (m_unk0x90) {
-		FUN_inline_GmDelete(m_unk0x90);
+		delete m_unk0x90;
 		m_unk0x90 = 0;
 	}
 
@@ -482,13 +468,13 @@ void cGameManager::ShutDownObject()
 
 	if (m_unk0xcc) {
 		m_unk0xcc->ShutDown();
-		FUN_inline_GmDelete(m_unk0xcc);
+		delete m_unk0xcc;
 	}
 
 	if (m_unk0x74) {
 		g_overlayManager.UnregisterLocalisationManager((int) m_unk0x74);
 		m_unk0x74->Destroy();
-		FUN_inline_GmDelete(m_unk0x74);
+		delete m_unk0x74;
 		m_unk0x74 = 0;
 	}
 

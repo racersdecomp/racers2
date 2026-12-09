@@ -25,6 +25,7 @@
 class cLoadingScreensManager {
 public:
 	cLoadingScreensManager();          // 0x4338c0
+	~cLoadingScreensManager();         // empty (FOLDED 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin(int p_a); // start

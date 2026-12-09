@@ -153,6 +153,7 @@ public:
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	cStoryManager();                                  // 0x410fc0
+	~cStoryManager();                                 // empty (FOLDED 0x479030)
 	void SetDefaultValues();                          // reset to a new game
 	void SetPlayerName(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);

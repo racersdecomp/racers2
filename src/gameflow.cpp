@@ -2014,7 +2014,7 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cRenderer* display = gpRenderer;
 	display->VTable0x08(0);
-	((cGmObj0xcc*) g_unk0x5544c4)->LoadFonts(2);
+	g_unk0x5543f8.m_unk0xcc->LoadFonts(2);
 	g_unk0x5544ac->LoadTextures();
 	m_unk0x110->SetCameraActive();
 	display = gpRenderer;
@@ -2028,7 +2028,7 @@ void cSecondaryManager::DestroyStuffNeededForCDCheck()
 {
 	m_unk0x110->m_unk0x1c0 = 0;
 	g_unk0x5544ac->UnloadTextures();
-	((cGmObj0xcc*) g_unk0x5544c4)->DestroyFonts(2);
+	g_unk0x5543f8.m_unk0xcc->DestroyFonts(2);
 }
 
 // FUNCTION: LEGORACERS2 0x42a770

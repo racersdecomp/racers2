@@ -28,6 +28,7 @@ struct sHudSprite {
 class cOverlayTextureManager {
 public:
 	cOverlayTextureManager();                       // 0x434240
+	~cOverlayTextureManager();                      // empty (FOLDED 0x479030)
 	void LoadHUDTextures(void* p_owner);              // load the HUD graphics (numbers, weapon icons, map)
 	void RemoveHUDTextures(void* p_owner);              // release them
 	void LoadTextBoxTextures();                // load the text box pieces

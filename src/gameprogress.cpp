@@ -984,3 +984,21 @@ int cStoryManager::ActivateCheat(int p_i)
 sSaveCell::sSaveCell()
 {
 }
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStoryManager::ShutDown()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cStoryManager::~cStoryManager()
+{
+}

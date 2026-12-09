@@ -6,10 +6,10 @@
 
 #include "secondaryfxmanager.h"
 
-// The empty destructor is the shared bare ret 0x479030 (cSecondaryEffectsManager::Render carries the annotation).
-inline cCinematicOperator::~cCinematicOperator()
+// The empty destructor is out of line: the shared bare ret 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cCinematicOperator::~cCinematicOperator()
 {
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950

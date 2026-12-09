@@ -660,13 +660,7 @@ void cScrollingMenu::Destroy()
 
 	for (i = 1; i >= 0; i--) {
 		m_labels[i]->ShutDown();
-
-		cScrollingTextString* label = m_labels[i];
-
-		if (label) {
-			((cGameManager*) label)->FUN_00479030();
-			delete label;
-		}
+		delete m_labels[i];
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -1936,5 +1930,10 @@ void cScrollingTextString::FUN_00463af0(float p_dt)
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 cStaticOverlayManager::~cStaticOverlayManager()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cScrollingTextString::~cScrollingTextString()
 {
 }

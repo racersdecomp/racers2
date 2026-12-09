@@ -391,16 +391,15 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 			int alpha;
 			switch (rs->m_type) {
 			case 2:
-				// The shared empty function 0x479030 (reccmp names it cSecondaryEffectsManager::Render), called on
-				// the display before the value is fetched.
-				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::Render();
+				// An empty display member (FOLDED 0x479030), called before the value is fetched.
+				g_display.FUN_00479030();
 				{
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
 			case 3:
-				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::Render();
+				g_display.FUN_00479030();
 				{
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());

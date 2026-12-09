@@ -816,6 +816,7 @@ public:
 	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
 	int FUN_004e6380();
 	int FUN_004dff90();
+	void FUN_00479030(); // empty on PC (FOLDED; sRenderPass 0x4e2160 calls it)
 	unsigned int FUN_004dffa0();
 	void FUN_004dbbe0();
 	int FUN_004d8840();

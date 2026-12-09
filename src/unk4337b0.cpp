@@ -288,3 +288,21 @@ float cPauseMode::GetCurrentTimeInSeconds()
 	gpTimer()->VTable0x0c(&sec, &usec);
 	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
 }
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLoadingScreensManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLoadingScreensManager::ShutDown()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cLoadingScreensManager::~cLoadingScreensManager()
+{
+}
