@@ -96,7 +96,7 @@ struct sAIReplayTarget {
 };
 
 // One recorded frame: a position and a packed rotation.
-// SIZE 0x10
+// SIZE 0x14
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
@@ -204,26 +204,49 @@ struct sAIAnalogRec : public sAIAnalog {
 		m_unk0x00 = 0;
 	}
 };
-// The head of the surface record at +0xe4 (cWalkerSkeleton 0x452b30 writes 5 dwords: this, then the
-// type short at 0xf4 and the short at 0xf6, which are cLegoRacer members: 0x4484b0 = 100 only that way).
-// SIZE 0x10
+// The surface record at +0xe4 (0x14 bytes, = sSurface in surfacemanager.h / PS2 sPhysicalSurfaceProps; cWalkerSkeleton
+// 0x452b30 copies all 5 dwords; car2: the type short 0x10 belongs here: PreparePhysics resets it through this).
+// SIZE 0x14
 struct sAISurface {
 	sAISurface()
-		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0)
+		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0), m_unk0x10(0),
+		  m_unk0x12(2)
 	{
 	}
 
-	float m_unk0x00;         // 0x00
+	// Reset at the start of each physics step (cLegoCar::PreparePhysics 0x442f20, after the type short at +0x10;
+	// the two stores go through the materialised `add eax, 0xe4`).
+	void FUN_inline_ResetGrip()
+	{
+		m_unk0x10 = 0;
+		m_unk0x04 = 1.0f;
+		m_unk0x00 = 1.0f;
+	}
+
+	float m_unk0x00;         // 0x00 grip scale (cLegoCar::m_unk0x1d4 points here)
 	float m_unk0x04;         // 0x04 (cLegoMiniFig writes 1.0)
 	int m_unk0x08;           // 0x08
 	unsigned char m_unk0x0c; // 0x0c
 	unsigned char m_unk0x0d; // 0x0d
 	unsigned char m_unk0x0e; // 0x0e
 	unsigned char m_unk0x0f; // 0x0f
+	short m_unk0x10;         // 0x10 surface type (racer 0xf4)
+	short m_unk0x12;         // 0x12 (racer 0xf6)
 };
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); }
+};
+// The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
+// sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
+struct sLegoCarForceFeedback {
+	sLegoCarForceFeedback() : m_sinePlaying(0), m_device(0) {}
+
+	void FUN_inline_SetLoad(float p_load, float p_speed);
+	void FUN_inline_SetRevs(float p_gear, float p_speed);
+
+	int m_sinePlaying;      // 0x00 the sine-periodic force is on
+	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
 // The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
 struct sAIVoiceTail {
@@ -302,6 +325,7 @@ public:
 	int CanHaveShield();
 	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
+	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
@@ -329,8 +353,6 @@ public:
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
 	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cWalkerSkeleton 0x452b30
-	short m_unk0xf4;                   // 0xf4 surface type
-	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
@@ -363,8 +385,7 @@ public:
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cObject* m_unk0x1e8;               // 0x1e8
-	int m_unk0x1ec;                    // 0x1ec
-	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
+	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec
 };
 
 struct sAIVoiceRecord {

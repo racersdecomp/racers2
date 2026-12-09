@@ -357,21 +357,21 @@ void cMobileMotionEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480dc0
-cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(13, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
+cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(13, p_desc), m_unk0x10((cGeneralMobile*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480e00
 void cMobilePositionEvent::Execute()
 {
-	m_unk0x10->FUN_inline_Body()->VTable0x20((char*) m_unk0x14 + 0x58);
-	m_unk0x10->FUN_inline_Body()->VTable0x24((char*) m_unk0x14 + 0x64);
+	m_unk0x10->SetPos(&m_unk0x14->m_pos);
+	m_unk0x10->SetRot((Quaternion*) ((char*) m_unk0x14 + 0x64));
 	sObjectFlags& flags = m_unk0x10->m_flags;
 	if ((flags.FUN_inline_Bits() & 2) != 2) {
 		flags.FUN_inline_Or(2);
 	}
 
-	FUN_004b9830((cCollisionObject*) m_unk0x10->FUN_inline_Body()->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x10->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x480e50

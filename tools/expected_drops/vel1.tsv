@@ -1,0 +1,5 @@
+# address	old	mechanism	evidence of correctness
+0x446790	100	tie: G10 key residue (minifig.h -1 sCarPhysics, weapon.h -1 sWeaponKartBody, hud.h -1 sHudBody view); mech.cpp untouched; effective match	vel1: unit source unchanged; header declaration counts only
+0x450e70	100	tie: G10 key residue (minifig.h -1 sCarPhysics stand-in view); SetupLegodudeFootsteps untouched; effective match	vel1: function source unchanged; header declaration counts only
+0x428650	99.24	tie: G10 (gameflow.cpp includes hud.h / cutscene.h; stand-in views removed); unit untouched	vel1: unit source unchanged
+0x4484b0	100	tie: cLegoRacer ctor schedules `lea ecx,[ebp+0xf8]` one store earlier now that the 0xf4/0xf6 shorts are sAISurface members (0x14 record, = sSurface); effective match	car2: same stores/values; ctor-body forms 99.36/98.73
