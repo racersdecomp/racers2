@@ -294,10 +294,6 @@ typedef cSecondaryControls cGfInput;
 class cLegoMiniFig; // minifig.h
 
 
-// The objects at 0x13c are light.h cDirectionalLight.
-typedef cDirectionalLight cGfObj13c;
-
-typedef cAmbientLight cGfAmbientLight;
 
 
 // The brick list and its init block: uniquebricks.h.
@@ -417,10 +413,10 @@ public:
 	void ReturnCamera3D(cObject** p_out, int p_id);
 	int GetMiniFig(cLegoMiniFig*& p_out);
 	void ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused);
-	int GetAmbientLight(cObject** p_out);
-	void ReturnAmbientLight(cObject** p_out, int p_unused);
-	int GetDirectionalLight(cObject** p_out);
-	void ReturnDirectionalLight(cObject** p_out, int p_id);
+	int GetAmbientLight(cAmbientLight*& p_out);
+	void ReturnAmbientLight(cAmbientLight*& p_out, int p_unused);
+	int GetDirectionalLight(cDirectionalLight*& p_out);
+	void ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id);
 	void LoadGame();
 	void FUN_004293b0();
 	void FUN_004293d0();
@@ -477,9 +473,9 @@ public:
 	int m_unk0x120[3];                // 0x120
 	cLegoMiniFig* m_unk0x12c;         // 0x12c PS2 pMiniFig
 	int m_unk0x130;                   // 0x130
-	cObject* m_unk0x134;              // 0x134
+	cAmbientLight* m_unk0x134;        // 0x134
 	int m_unk0x138;                   // 0x138
-	cGfObj13c* m_unk0x13c[3];         // 0x13c
+	cDirectionalLight* m_unk0x13c[3]; // 0x13c
 	int m_unk0x148[3];                // 0x148
 	cSoundVoice* m_unk0x154[10];      // 0x154
 	cGfMenuE* m_unk0x17c;             // 0x17c

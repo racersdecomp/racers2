@@ -22,7 +22,7 @@ void cEffectScreenFades::GetOverlay()
 {
 	if (!m_sprite) {
 		sFadeSpriteDesc desc;
-		desc.m_color = *(unsigned int*) &sColor(0, 0, 0, 0xff);
+		desc.m_color = *(unsigned int*) &cRGBA(0, 0, 0, 0xff);
 		desc.m_rect0 = *(sFadePair*) &sVec2(0.0f, 0.0f);
 		desc.m_rect1 = *(sFadePair*) &sVec2(1.0f, 1.0f);
 		desc.m_texture = -1;

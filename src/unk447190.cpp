@@ -13,6 +13,7 @@
 #include "aicontroller.h"
 #include "aicommon.h"
 #include "eventnames.h"
+#include "pickup.h"
 
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
@@ -100,7 +101,7 @@ void cLegoNormalRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
 	if (m_unk0x204) {
-		m_unk0x204->FUN_inline_Sub()->FUN_004bed30(0);
+		m_unk0x204->FUN_004bed30(0);
 		delete m_unk0x204;
 		m_unk0x204 = 0;
 	}
@@ -187,7 +188,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
-					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);
+					FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerFiresWeapon, this);
 					SetWeaponFiredTimer();
 				}
 				if (GetControlData(0)->m_flags & 0x10) {
@@ -220,15 +221,15 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
 			aim.FUN_004a4e00(m);
-			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
+			m_unk0x204->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
 			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
-			((cSpotLight*) m_unk0x204)->m_position = pos;
-			((cSpotLight*) m_unk0x204)->FUN_004befe0();
-			((cSpotLight*) m_unk0x204)->FUN_004bed30(lit);
+			m_unk0x204->m_position = pos;
+			m_unk0x204->FUN_004befe0();
+			m_unk0x204->FUN_004bed30(lit);
 		}
 	}
 	return 1;
@@ -501,7 +502,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 // FUNCTION: LEGORACERS2 0x448330
 void cLegoNormalRacer::SetWeaponFiredTimer()
 {
-	sUnk0x490130* weapon = (sUnk0x490130*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) this);
+	cLegoWeapon* weapon = g_unk0x5544a4->DoesRacerHaveAWeapon(this);
 	if (!weapon) {
 		m_unk0x1a0 = 0.0f;
 		return;

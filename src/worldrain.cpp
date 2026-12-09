@@ -136,9 +136,9 @@ struct sRainSpriteDesc {
 // SIZE 0x1c
 struct sRainMaterialParams {
 	int m_blend;       // 0x00
-	sColor m_diffuse;  // 0x04
-	sColor m_ambient;  // 0x08
-	sColor m_specular; // 0x0c
+	cRGBA m_diffuse;  // 0x04
+	cRGBA m_ambient;  // 0x08
+	cRGBA m_specular; // 0x0c
 	int m_emissive;    // 0x10
 	int m_power;       // 0x14
 	int m_opacity;     // 0x18
@@ -169,9 +169,9 @@ void cWorldRain::Initialise()
 	SetupRainDrops();
 
 	sRainMaterialParams materialDesc;
-	materialDesc.m_diffuse = sColor(0, 0, 0, 0);
-	materialDesc.m_ambient = sColor(0, 0, 0, 0);
-	materialDesc.m_specular = sColor(0, 0, 0, 0);
+	materialDesc.m_diffuse = cRGBA(0, 0, 0, 0);
+	materialDesc.m_ambient = cRGBA(0, 0, 0, 0);
+	materialDesc.m_specular = cRGBA(0, 0, 0, 0);
 	materialDesc.m_emissive = 0;
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
@@ -298,7 +298,7 @@ void cWorldRain::Initialise()
 	}
 
 	// The lightning flash covers the whole screen.
-	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
+	desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xc0, 0xc0, 0);
 	desc.m_texture.m_unk0x00 = -1;
 	desc.m_viewport = 3;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);

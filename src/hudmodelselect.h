@@ -33,9 +33,9 @@ public:
 	cHudCamera* m_camera;    // 0x194
 	int m_cameraHandle;               // 0x198
 	cCarDisplay* m_view;              // 0x19c
-	cHudScene* m_scene;      // 0x1a0
+	cAmbientLight* m_scene;  // 0x1a0
 	int m_sceneHandle;                // 0x1a4
-	cHudLight* m_lights[2];  // 0x1a8
+	cDirectionalLight* m_lights[2]; // 0x1a8
 	int m_lightHandles[2];            // 0x1b0
 	sHudVec2 m_size;                  // 0x1b8
 	sHudVec2 m_pos;                   // 0x1c0

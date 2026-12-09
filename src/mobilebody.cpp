@@ -184,9 +184,9 @@ sSurface* cUnk0x54::GetSurfaceProps()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
-void cUnk0x54::GetSurfacePropsAtPos(sSurface* p_out, int p_a, int p_b)
+void cUnk0x54::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
 {
-	*p_out = *GetSurfaceProps();
+	p_out = *GetSurfaceProps();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480

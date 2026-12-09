@@ -4,6 +4,7 @@
 #include "modelinstance.h"
 #include "objectlist.h"
 #include "maths.h"
+#include "rgba.h"
 
 // Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
 struct sVec4 {
@@ -72,22 +73,32 @@ public:
 
 	void InitialiseObject(); // 0x42a2e0 (slot 4; in the game flow unit)
 
-	void FUN_004bef60();
+	void SetLightInfo(); // 0x4bef60
 
 	Vector m_direction;  // 0x94
 };
 
-// What the front end copies into its directional lights (w/g38): the three colours in the order of
-// cLightData (the game flow unit called them ambient, diffuse, specular), then the direction.
+// A directional light's settings as the builder scenes store them (tables at 0x5714e8 and 0x570d88): the
+// three colours in the order of cLightData, then the direction. The tables are built with by-value
+// temporaries passed to this inline constructor (dynamic initialisers 0x4677c0 / 0x463ca0).
+// SIZE 0x3c
 struct sLightInit {
-	sVec4 m_ambient;   // -> cLightData 0x00
-	sVec4 m_diffuse;   // -> 0x10
-	sVec4 m_specular;  // -> 0x20
-	Vector m_direction; // -> cDirectionalLight 0x94
+	sLightInit(const sVec4& p_ambient, const sVec4& p_diffuse, const sVec4& p_specular, const Vector& p_direction)
+	{
+		m_ambient = p_ambient;
+		m_diffuse = p_diffuse;
+		m_specular = p_specular;
+		m_direction = p_direction;
+	}
+
+	sVec4 m_ambient;    // 0x00 -> cLightData 0x00
+	sVec4 m_diffuse;    // 0x10 -> 0x10
+	sVec4 m_specular;   // 0x20 -> 0x20
+	Vector m_direction; // 0x30 -> cDirectionalLight 0x94
 };
 
 inline cLightData::cLightData(const sLightInit* p_init)
-	: m_diffuse(p_init->m_ambient), m_specular(p_init->m_diffuse), m_ambient(p_init->m_specular)
+	: m_ambient(p_init->m_ambient), m_diffuse(p_init->m_diffuse), m_specular(p_init->m_specular)
 {
 	m_unk0x30 = 0;
 	m_unk0x38 = -1;
@@ -209,23 +220,23 @@ public:
 	Vector m_up;       // 0xd8
 };
 
-// 0x38 bytes.
+// 0x38 bytes (PS2 sInitAmbientLight: sInitCObject + cRGBA Colour).
 struct sAmbientLightDesc {
-	sAmbientLightDesc(const String24& p_name, const String24& p_parentName, unsigned int p_unk0x34)
-		: m_flags(0), m_name(p_name), m_parentName(p_parentName), m_unk0x34(p_unk0x34)
+	sAmbientLightDesc(const String24& p_name, const String24& p_parentName, cRGBA p_colour)
+		: m_flags(0), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
 	{
 	}
 
 	unsigned int m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
-	int m_unk0x34;        // 0x34
+	cRGBA m_colour;        // 0x34 (object 0x8c)
 };
 
 // VTABLE: LEGORACERS2 0x530584 cAmbientLight
 class cAmbientLight : public cObject {
 public:
-	void SetLightInfo(); // PS2 name (no PC body; return type not attested)
+	void SetLightInfo(); // 0x4bedb0: the display's ambient colour from m_desc.m_colour
 	cAmbientLight(sObjectDesc* p_desc)
 		: cObject(9, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
 	{
@@ -237,13 +248,5 @@ public:
 };
 
 extern char g_unk0x553888[]; // ""
-// Scene resource (created at 0x429220, not decompiled here); its ambient colour is four bytes at 0x8c.
-class cSceneAmbient {
-public:
-	void FUN_004bedb0(); // sets the display's ambient colour
-
-	char m_unk0x00[0x8c];
-	unsigned char m_ambient[4]; // 0x8c r, g, b, a
-};
 
 #endif // LIGHT_H

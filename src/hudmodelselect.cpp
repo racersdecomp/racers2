@@ -12,29 +12,29 @@ const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
 const sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
-const sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
+const Vector CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
-const sHudVec3 g_unk0x56b9c0 = sHudVec3(116.0f, 8.4f, 10.0f);
+const Vector g_unk0x56b9c0 = Vector(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
-const sHudVec3 g_unk0x56ba10 = sHudVec3((-16.2f), -6.0f, -10.0f);
+const Vector g_unk0x56ba10 = Vector((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
-sHudColour g_unk0x56b968(150, 150, 150, 255);
+cRGBA g_unk0x56b968(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56b998
-const sHudVec4 g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b980
-const sHudVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
+const sVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b970
-const sHudVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9e0
-const sHudVec3 g_unk0x56b9e0(0.0f, -0.707f, -0.707f);
+const Vector g_unk0x56b9e0(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56b958
-const sHudVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9f0
-const sHudVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
+const sVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
-const sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
-const sHudVec3 g_unk0x56ba00 = sHudVec3(-0.707f, 0.0f, -0.707f);
+const Vector g_unk0x56ba00 = Vector(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42b690
 cCarSelect::cCarSelect()
@@ -243,43 +243,43 @@ int cCarSelect::GetCCData(sCarBrickData** p_out)
 void cCarSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->GetAmbientLight((cObject**) &m_scene);
+		m_sceneHandle = g_unk0x554470->GetAmbientLight(m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->GetDirectionalLight((cObject**) &m_lights[i]);
+			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}
 
-	m_scene->m_ambient = g_unk0x56b968;
-	m_scene->FUN_004bedb0();
-	m_lights[0]->m_params.m_ambient = g_unk0x56b998;
-	m_lights[0]->m_params.m_diffuse = g_unk0x56b980;
-	m_lights[0]->m_params.m_specular = g_unk0x56b970;
-	m_lights[0]->m_params.m_direction = g_unk0x56b9e0;
-	m_lights[0]->m_params.FUN_004bed30(1);
-	m_lights[0]->FUN_004bef60();
-	m_lights[1]->m_params.m_ambient = g_unk0x56b958;
-	m_lights[1]->m_params.m_diffuse = g_unk0x56b9f0;
-	m_lights[1]->m_params.m_specular = g_unk0x56b9a8;
-	m_lights[1]->m_params.m_direction = g_unk0x56ba00;
-	m_lights[1]->m_params.FUN_004bed30(1);
-	m_lights[1]->FUN_004bef60();
+	m_scene->m_desc.m_colour = g_unk0x56b968;
+	m_scene->SetLightInfo();
+	m_lights[0]->m_ambient = g_unk0x56b998;
+	m_lights[0]->m_diffuse = g_unk0x56b980;
+	m_lights[0]->m_specular = g_unk0x56b970;
+	m_lights[0]->m_direction = g_unk0x56b9e0;
+	m_lights[0]->FUN_004bed30(1);
+	m_lights[0]->SetLightInfo();
+	m_lights[1]->m_ambient = g_unk0x56b958;
+	m_lights[1]->m_diffuse = g_unk0x56b9f0;
+	m_lights[1]->m_specular = g_unk0x56b9a8;
+	m_lights[1]->m_direction = g_unk0x56ba00;
+	m_lights[1]->FUN_004bed30(1);
+	m_lights[1]->SetLightInfo();
 }
 
 // FUNCTION: LEGORACERS2 0x42bea0
 void cCarSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->ReturnAmbientLight((cObject**) &m_scene, m_sceneHandle);
+		g_unk0x554470->ReturnAmbientLight(m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->ReturnDirectionalLight((cObject**) &m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}
@@ -288,8 +288,8 @@ void cCarSelect::RemoveLights()
 // FUNCTION: LEGORACERS2 0x42bf00
 void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 {
-	sHudVec3 target;
-	sHudVec3 eye;
+	Vector target;
+	Vector eye;
 	if (m_camera) {
 		if (p_size->m_x >= 0.01f && p_size->m_y >= 0.01f) {
 			{
@@ -308,7 +308,7 @@ void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 			target += g_unk0x56ba10;
 			eye = g_unk0x56b9c0;
 			{
-				sHudVec3 up;
+				Vector up;
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;

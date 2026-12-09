@@ -43,7 +43,7 @@ public:
 	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // VTable0x6c
 
 	void UpdateLockedState();
-	void DoWeaponUsage(cAIEntity* p_aux);
+	void DoWeaponUsage(cLegoWeapon* p_weapon);
 	void UseThunderball(int p_flag);
 	void UseSlizer(int p_flag);
 	void UseBloodhound(int p_flag);

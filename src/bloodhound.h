@@ -110,7 +110,7 @@ public:
 	void ActivateWeapon(int p_a);
 	void UseWeapon();
 	void DeactivateWeapon();
-	int VTable0x64(int* p_out);
+	int GetWeaponTarget(cLegoRacer*& p_target);
 
 	void CheckForTargettingChange(int p_direction);
 	int TrackTarget();

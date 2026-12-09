@@ -112,34 +112,12 @@ struct sMiniFigContact {
 	Vector m_unk0x30;               // 0x30
 };
 
-// What the body's slot 3 (0x0c) takes as its first argument.
-struct sMiniFigImpulse {
-	float m_unk0x00;               // 0x00
-	float m_unk0x04;               // 0x04 (float: the zero is stored as an immediate)
-	float m_unk0x08;               // 0x08 amount, passed on as a float
-	unsigned char m_colour[4];     // 0x0c
-	short m_unk0x10;               // 0x10
-	struct {
-		unsigned short m_bit0 : 1;
-		unsigned short m_bit1 : 1;
-		unsigned short m_unk2 : 14; // cleared too (and ax, 3)
-	} m_flags;                     // 0x12
-
-	// The contact handlers (0x451640, 0x4402b0) update the flag word field by field (load / and / or / and / store
-	// on the uninitialised word): a member setter keeps that chain, direct stores on the local fold to one constant.
-	void FUN_inline_SetFlags(int p_bit0, int p_bit1, int p_rest)
-	{
-		m_flags.m_bit0 = p_bit0;
-		m_flags.m_bit1 = p_bit1;
-		m_flags.m_unk2 = p_rest;
-	}
-};
-
 // 4-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
 // reversed). The callers build it in place in the argument slot (push the scale, reserve a dword,
 // mov ecx, esp, call 0x4403d0), so the scale is a separate float argument, not a member.
+class cRGBA; // rgba.h
 struct sMiniFigColour {
-	sMiniFigColour(const unsigned char* p_bytes); // 0x4403d0 (legobrick.cpp)
+	sMiniFigColour(const cRGBA& p_colour); // 0x4403d0 (legobrick.cpp): rgba -> bgra
 	// match-only: a user copy constructor makes VC6 build the by-value argument in place (as the
 	// original does) instead of in a local that is then copied (0x44c630, 0x4402b0, 0x451640)
 	sMiniFigColour(const sMiniFigColour& p_other) { *(int*) m_bytes = *(const int*) p_other.m_bytes; }

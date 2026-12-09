@@ -37,7 +37,7 @@ public:
 	virtual void UseWeapon(); // empty (pickup.cpp; the vtable slot holds the shared ret 0x479030)
 	virtual void DeactivateWeapon();
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x64(int* p_out) { return 0; } // 0x403900 (the bloodhound overrides it: writes its target through p_out)
+	virtual int GetWeaponTarget(cLegoRacer*& p_target) { return 0; } // 0x403900 (PS2 name; the bloodhound overrides it)
 
 	void SleepWeaponCollision();
 	void WakeWeaponCollision();

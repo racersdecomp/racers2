@@ -164,7 +164,7 @@ cTimeBar::cTimeBar()
 	font->m_unk0x18 = 0.3f / 480.0f;
 
 	sUnk0x4b33b0Desc spriteDesc;
-	spriteDesc.m_unk0x28 = *(unsigned int*) &sColor(0x80, 0x80, 0xff, 0x10);
+	spriteDesc.m_unk0x28 = *(unsigned int*) &cRGBA(0x80, 0x80, 0xff, 0x10);
 	spriteDesc.m_unk0x2c.m_unk0x00 = -1;
 	spriteDesc.m_unk0x44 = 2;
 
