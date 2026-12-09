@@ -8,6 +8,14 @@
 class cBGRA {
 public:
 	cBGRA() {}
+	// Channels given red first, stored red, green, blue, alpha (the faded skid-mark colour, 0x44c340).
+	cBGRA(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_red = p_r;
+		m_green = p_g;
+		m_blue = p_b;
+		m_alpha = p_a;
+	}
 	unsigned char m_blue;
 	unsigned char m_green;
 	unsigned char m_red;
