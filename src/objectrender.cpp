@@ -234,7 +234,7 @@ static inline void FUN_DrawDebugBars()
 	quad.m_rect[1] = sVec2(1.0f, 1.0f);
 	gpRenderer->VTable0x124(0xb);
 	for (j = 0x90; j < 400; j += 8) {
-		quad.m_color = *(unsigned int*) &gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
+		quad.m_color = gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
 		gpRenderer->VTable0xf4(&quad, state);
 		gpRenderer->VTable0x124(0xc);
 	}
