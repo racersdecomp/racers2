@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x4e0db0	100.00	tie: header-count shift (MatDiag moved into maths.h, which displayrender.cpp includes); a function-local static's reccmp pairing/address moves, no source in displayrender.cpp changed	tools/diff.sh 0x4e0db0: same instruction shape, only data operands differ: mov eax,0x67bd04 vs 0x679bb4, cmp g_unk0x67bd58 vs g_unk0x67bd5c. Rebuild of the merged tree: 5971/5972, accuracy 99.82% unchanged
