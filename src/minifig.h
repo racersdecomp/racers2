@@ -199,7 +199,6 @@ public:
 // seen from the character code.
 
 
-extern int g_unk0x572f94;
 
 class cMiniFigGame {
 public:
@@ -255,12 +254,6 @@ struct sCarLink {
 	int m_unk0x14;        // 0x14
 };
 
-// Provisional: the car's physics state, only the velocity.
-struct sCarPhysics {
-	char m_unk0x00[0x118];  // 0x00
-	Vector m_unk0x118;       // 0x118
-};
-
 // The vehicle a character stands next to or rides in is its racer (aisupervisor.h cLegoRacer).
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
@@ -298,6 +291,9 @@ struct sMiniFigQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x531be4
 class cLegoMiniFig : public cObject {
 public:
+	static const float m_FigRunSpeedDefault; // PS2 cLegoMiniFig::m_FigRunSpeedDefault (0x531b30)
+	static const float m_FigRunSpeedHigh; // PS2 cLegoMiniFig::m_FigRunSpeedHigh (0x531b34)
+	static const float m_FigRunSpeedHighest; // PS2 cLegoMiniFig::m_FigRunSpeedHighest (0x531b38)
 	void ModeNoAnimation(float p_time); // PS2 name (no PC body; return type not attested)
 	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560

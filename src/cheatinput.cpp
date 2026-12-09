@@ -63,7 +63,7 @@ const sComboStep LegoCheatEnableStreamReplay[] = { { 0, 10, 1 }, { -1, -1, 0 } }
 const sComboStep LegoCheatEnableStreamStore[] = { { 1, 10, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x53ec88
-const sComboStep* g_cheatSequences[16] = {
+const sComboStep* cLegoCheatDetector::m_pLegoCheatInits[16] = {
 	LegoCheatAwardEverything,
 	LegoCheatUnlockAllTracks,
 	LegoCheatUnlockBonusGames,
@@ -92,14 +92,14 @@ int FUN_004b4a60(const char* p_switch); // is a command line switch present
 // FUNCTION: LEGORACERS2 0x4175d0
 void cLegoCheatDetector::Initialise()
 {
-	// Both bounds strength-reduce to &g_cheatSequences[16], i.e. the address of g_cheatSwitch.
+	// Both bounds strength-reduce to &cLegoCheatDetector::m_pLegoCheatInits[16], i.e. the address of g_cheatSwitch.
 	for (int i = 0; i < 16; i++) {
-		if (i >= (int) (sizeof(g_cheatSequences) / sizeof(g_cheatSequences[0]))) {
+		if (i >= (int) (sizeof(cLegoCheatDetector::m_pLegoCheatInits) / sizeof(cLegoCheatDetector::m_pLegoCheatInits[0]))) {
 			m_LegoCheats[i].m_begin = 0;
 			m_LegoCheats[i].m_last = 0;
 		}
 		else {
-			const sComboStep* step = g_cheatSequences[i];
+			const sComboStep* step = cLegoCheatDetector::m_pLegoCheatInits[i];
 			m_LegoCheats[i].m_begin = step;
 			while (step->m_key >= 0) {
 				step++;

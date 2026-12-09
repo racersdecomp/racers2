@@ -72,9 +72,6 @@ struct sAIMessage {
 class cBonusGameManager;
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
-extern float g_unk0x56ec44;
-extern float g_unk0x56ec48;
-extern class cLegoRacer* g_unk0x56ec4c;
 
 
 // The object whose +0x70 the replay sets.
@@ -84,7 +81,7 @@ struct sAIReplayTarget {
 };
 
 // One recorded frame: a position and a packed rotation.
-// SIZE 0x10
+// SIZE 0x14
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
@@ -196,6 +193,17 @@ struct sAIAnalogRec : public sAIAnalog {
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); }
 };
+// The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
+// sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
+struct sLegoCarForceFeedback {
+	sLegoCarForceFeedback() : m_sinePlaying(0), m_device(0) {}
+
+	void FUN_inline_SetLoad(float p_load, float p_speed);
+	void FUN_inline_SetRevs(float p_gear, float p_speed);
+
+	int m_sinePlaying;      // 0x00 the sine-periodic force is on
+	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)
+};
 // The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
 struct sAIVoiceTail {
 	sAIVoiceTail() : m_unk0x00(-1), m_unk0x02(0xf), m_unk0x03(3) {}
@@ -220,6 +228,9 @@ struct sAIQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
 public:
+	static float m_CDMutedForFanfare; // PS2 cLegoRacer::m_CDMutedForFanfare (0x56ec44)
+	static float m_CDOrigVolBeforeMute; // PS2 cLegoRacer::m_CDOrigVolBeforeMute (0x56ec48)
+	static cLegoRacer* m_CDMuteLastRacer; // PS2 cLegoRacer::m_CDMuteLastRacer (0x56ec4c)
 	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
 	int IsStealthy(); // 0x44b0a0
 	virtual void InitialiseObject();                   // 0x448980 (not done)
@@ -274,6 +285,7 @@ public:
 	int CanHaveShield();
 	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
+	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
@@ -333,8 +345,7 @@ public:
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
-	int m_unk0x1ec;                    // 0x1ec
-	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
+	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
 };
 
 struct sAIVoiceRecord {
@@ -374,6 +385,12 @@ public:
 	virtual void KillPlayerMotion() {}
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
+
+	// Run animation scale (PS2 cLegoMechRacer statics, the Lego Mech Racer.cpp dead-data list; mech.cpp)
+	static const float m_MinRunScale;
+	static const float m_MaxRunScale;
+	static const float m_RunScaleAddition;
+	static const float m_IdleToRunFade;
 
 	void ChangeMechMode(int p_mode);
 	void InitModeStanding();

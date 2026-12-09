@@ -11,6 +11,7 @@
 #include "tornado.h"
 
 #include "inputstate.h"
+#include "cutscene.h"
 #include "pickup.h"
 
 
@@ -125,7 +126,7 @@ cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject")
 cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f818
-int cCarAIObject::s_count = 0;
+int cCarAIObject::RefCount = 0;
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
@@ -134,7 +135,7 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x455ca0
 cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
-	m_unk0x2a8 = ++s_count;
+	m_unk0x2a8 = ++RefCount;
 }
 
 // FUNCTION: LEGORACERS2 0x455d60 FOLDED
@@ -351,7 +352,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		float fz = matrix->m_m[2][2];
 		facing.m_z = fz;
 		Vector& velocity = m_unk0x2ec;
-		velocity = m_car->m_unk0xc0;
+		velocity = m_car->GetVel();
 		if (velocity.GetLengthSquared() < 0.0001f) {
 			m_unk0x2cc = 0.0f;
 		}
@@ -537,7 +538,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		}
 	}
 	char* owner = FUN_inline_Driver(m_car);
-	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && m_unk0x2c8 != 0) || g_unk0x572f94 != 0) {
+	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && m_unk0x2c8 != 0) || cEventList::m_bAnyScriptActive != 0) {
 		m_input.m_unk0x02 = 0;
 		m_input.m_unk0x03 = 0;
 		m_input.m_unk0x00 = 0;
@@ -1054,13 +1055,13 @@ int cCarAIObject::DoCarInteraction()
 	Vector other = *m_target->GetPos();
 	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_unk0x48, 8))->m_radius;
 	r = ApproxCollisionPredict(&other, r);
-	Vector* velocity = &m_car->m_unk0xc0;
+	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
 	Vector own = *velocity;
 	if (own.GetLengthSquared() > 0.001f) {
 		own.Normalise();
 	}
-	Vector theirs = ((cGeneralMobile*) m_target->m_owner)->m_unk0xc0;
+	Vector theirs = ((cGeneralMobile*) m_target->m_owner)->GetVel();
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
 	float relative = m_unk0x2cc - own.Dot(theirs);

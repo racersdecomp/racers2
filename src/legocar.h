@@ -47,11 +47,6 @@ struct sLegoCarContact {
 	Vector m_unk0x30;       // 0x30 relative velocity
 };
 
-// Field at a byte offset (the layouts of the parameter blocks are not worked out).
-template <class T> inline T& FUN_inline_At(void* p_base, int p_offset)
-{
-	return *(T*) ((char*) p_base + p_offset);
-}
 
 // A virtual object at 0x5544b4 (bonusgame.h cBonusGameManager; slot 0x74 returns a float), viewed here.
 class cUnk0x5544b4 {
@@ -141,6 +136,11 @@ cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos);
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
+	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
+	static const float m_cMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)
+	static const float m_cMaxPitHumVol; // PS2 cLegoCar::m_cMaxPitHumVol (0x53159c)
+	static const float m_MinCollisionVelThreshold; // PS2 cLegoCar::m_MinCollisionVelThreshold (0x5315a0)
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
 	void InitialiseObject(); // slot 4: 0x4409a0
@@ -194,25 +194,28 @@ public:
 	int m_unk0x1e0;           // 0x1e0 frames in the current upright state
 	Quaternion m_unk0x1e4;    // 0x1e4 rotation saved by the upright recovery
 	float m_unk0x1f4;         // 0x1f4 (0x447bb0 adds to it and clamps at 1)
-	char m_unk0x1f8[0x204 - 0x1f8];
+	Vector m_unk0x1f8;        // 0x1f8 velocity saved by the upright recovery
 	int m_unk0x204;           // 0x204
 	Vector m_unk0x208;         // 0x208
 	unsigned int m_unk0x214;  // 0x214
-	int m_unk0x218;           // 0x218
-	float m_unk0x21c;         // 0x21c
-	char m_unk0x220[0x228 - 0x220];
+	float m_unk0x218;         // 0x218 twice the driver's 0x7c
+	float m_unk0x21c;         // 0x21c the driver's 0x74
+	float m_unk0x220;         // 0x220 the driver's 0x78
+	float m_unk0x224;         // 0x224 engine time (0.3 at init, counts up to 5)
 	int m_unk0x228;           // 0x228
-	char m_unk0x22c[0x240 - 0x22c];
+	float m_unk0x22c;         // 0x22c collision sound hold-off (0.2 s)
+	float m_unk0x230;         // 0x230 collision strength
+	Vector m_unk0x234;        // 0x234 collision normal
 	float m_unk0x240;         // 0x240
 	float m_unk0x244;         // 0x244
 	int m_unk0x248;           // 0x248
 	void* m_unk0x24c[4];      // 0x24c
 	float m_unk0x25c;         // 0x25c
 	float m_unk0x260;         // 0x260
-	int m_unk0x264;           // 0x264
-	int m_unk0x268;           // 0x268
+	float m_unk0x264;         // 0x264 engine sound fade
+	float m_unk0x268;         // 0x268 boost sound level (0 - 1)
 	cSoundVoice* m_voices[9]; // 0x26c
-	int m_unk0x290;           // 0x290
+	unsigned int m_unk0x290;  // 0x290 frame of the last collision sound
 	int m_unk0x294;           // 0x294
 	cCarBrickManager* m_unk0x298; // 0x298
 	cCarShellManager* m_unk0x29c; // 0x29c
@@ -225,9 +228,9 @@ public:
 	float m_unk0x2b8;         // 0x2b8
 	float m_unk0x2bc;         // 0x2bc
 	float m_unk0x2c0;         // 0x2c0
-	int m_unk0x2c4;           // 0x2c4
-	int m_unk0x2c8;           // 0x2c8
-	int m_unk0x2cc;           // 0x2cc
+	float m_unk0x2c4;         // 0x2c4 impact this frame, mass-weighted (0x445990)
+	float m_unk0x2c8;         // 0x2c8 impact this frame
+	int m_unk0x2cc;           // 0x2cc impact sound id (0x445990)
 };
 
 // FUNCTION: LEGORACERS2 0x440830

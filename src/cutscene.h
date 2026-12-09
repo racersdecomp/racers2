@@ -84,7 +84,7 @@ public:
 
 // g_unk0x554490: cUnk0x554490 (bonusgame.h). g_unk0x55447c: cFoyerManager (foyerhotspot.h).
 
-// g_unk0x572b58: camerarig.h.
+// cScriptActor::m_Speed: camerarig.h.
 extern const float g_unk0x5332d8;
 extern const float g_unk0x5332dc;
 extern const float g_unk0x5332e0;
@@ -102,7 +102,7 @@ public:
 	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
 	void StartMotion(int p_a, int p_b, int p_c, float p_d)
 	{
-		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
+		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
 	}
 	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
 };
@@ -120,7 +120,6 @@ inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) g
 // cUnk0x5544a8: unk5544a8.h.
 
 extern const float g_unk0x52f2f0;
-extern int g_unk0x572f94;
 
 // The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).
 
@@ -128,6 +127,14 @@ extern int g_unk0x572f94;
 // VTABLE: LEGORACERS2 0x5332e8
 class cEventList : public cObject {
 public:
+	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
+	static cEventList* m_pListsLoaded[64]; // PS2 cEventList::m_pListsLoaded (0x572e1c)
+	static int m_numLoaded; // PS2 cEventList::m_numLoaded (0x572f80)
+	static char* m_pBuffer; // PS2 cEventList::m_pBuffer (0x572f84)
+	static char* m_pCurrent; // PS2 cEventList::m_pCurrent (0x572f88)
+	static char* m_pEnd; // PS2 cEventList::m_pEnd (0x572f8c)
+	static float m_TimeStamp; // PS2 cEventList::m_TimeStamp (0x572f90)
+	static int m_bAnyScriptActive; // PS2 cEventList::m_bAnyScriptActive (0x572f94)
 	cEventList(sFileName* p_name); // 0x47efa0
 	~cEventList();                 // 0x47f0a0
 
@@ -230,8 +237,6 @@ public:
 	int m_unk0xadc;                   // 0xadc
 };
 
-extern cEventList* g_cutTable[]; // 0x572e1c
-extern int g_unk0x572f80;          // count
 
 cEventList* FUN_0047f820(const char* p_name);
 void FUN_0047f910(const char* p_name);

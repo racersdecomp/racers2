@@ -69,7 +69,6 @@ public:
 	inline int TestPosition(class Vector* p_pos); // 0x4b55c0 = cKillSphereSupervisor's (aitrack.h; defined in aisupervisor.h)
 };
 
-extern int g_unk0x572f94;
 
 class cWeaponsManager;
 // The weapons manager (Game Manager +0xac): the AI asks it which weapon a racer holds and sends it messages.

@@ -27,7 +27,7 @@ public:
 	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_unk0xa8(-1),
 		  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_unk0xc4(1.0f / (g_unk0x549c78 - g_unk0x549c74)), m_near(g_unk0x549c74), m_far(g_unk0x549c78), m_bounds(0)
+		  m_unk0xc4(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
 	{
 	}
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550; the PS2
@@ -35,7 +35,7 @@ public:
 	cRenderObject(cObject* p_owner, const char* p_name)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_pos(0.0f, 0.0f, 0.0f),
 		  m_unk0xa8(-1), m_bit0(0), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_unk0xc4(1.0f / (g_unk0x549c78 - g_unk0x549c74)), m_near(g_unk0x549c74), m_far(g_unk0x549c78), m_bounds(0)
+		  m_unk0xc4(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
 	{
 	}
 
@@ -61,13 +61,13 @@ public:
 	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src);
 
 	// GLOBAL: LEGORACERS2 0x549c74
-	static float g_unk0x549c74; // fade start distance
+	static float DefaultFadeFront; // fade start distance
 
 	// GLOBAL: LEGORACERS2 0x549c78
-	static float g_unk0x549c78; // fade end distance
+	static float DefaultFadeBack; // fade end distance
 
 	// GLOBAL: LEGORACERS2 0x549c7c
-	static float g_unk0x549c7c; // distance scale
+	static float DistanceScalar; // distance scale
 
 	cObject* m_owner;  // 0x04
 	cModel* m_unk0x08; // 0x08 model

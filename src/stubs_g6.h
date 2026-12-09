@@ -77,7 +77,7 @@ struct sFlagBits {
 // The constructor copies the default (a rep movsd of 0x17 dwords).
 // SIZE 0x5c
 struct sShotState : public sShotStateData {
-	sShotState() { *(sCineEntry*) this = g_unk0x56fa28; } // the default (cinematicmanager.h)
+	sShotState() { *(sCineEntry*) this = cCinematicOperator::m_ClearShot; } // the default (cinematicmanager.h)
 };
 
 
@@ -88,30 +88,10 @@ public:
 	Vector m_pos; // 0x58
 };
 
-// Body of an object that has a cMobilePhysics at +0x58.
-class cEventBody {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20(void* p_a) = 0;
-	virtual void VTable0x24(void* p_a) = 0;
-
-	cObject* m_owner; // 0x04
-	int m_unk0x08;    // 0x08
-};
-
 // Object with an embedded body at +0x58.
 class cEventMobile : public cObject {
 public:
 	virtual int VTable0x50() { return 0; }
-	cEventBody* FUN_inline_Body() { return (cEventBody*) ((char*) this + 0x58); }
-
 	void CalculateRotationQuat() { ((cSpinner*) this)->CalculateRotationQuat(); } // (spinner.h)
 	char m_unk0x58[0xc]; // 0x58 (the body)
 	float m_unk0x64;     // 0x64

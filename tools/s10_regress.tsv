@@ -1,0 +1,20 @@
+# s10system regression rows: plan (in-class static data members added per header, RELATIVE TO THE TREE OF w/g10r3 @
+# the cModel commit = integration 0a528d3f + g10r2 + cLegoMechRacer/cObjectList/cModel statics) <TAB> unit <TAB> addr
+# <TAB> full-build score <TAB> source. Measured by g10r3 with full tools/cmp.sh builds (combo trees in lr2-wt/g10r3x).
+# The builds are also the table's observations (in-sample); the out-of-sample checks were: model.h=+2 predicted
+# 0x439bd0 98.09 / 0x4fcba0 100 and the joint set predicted 0x4fcba0 100 BEFORE those builds (both right), and
+# part 1 of --selftest (model vs compiler).
+model.h=-2,objectlist.h=-9	bonusvortex.cpp	0x439bd0	98.09	g10r3 combo mech (cLegoMechRacer statics)
+model.h=-2,objectlist.h=-9	tornado.cpp	0x486c60	98.88	g10r3 combo mech
+model.h=-2,objectlist.h=-9	tornado.cpp	0x4882e0	93.87	g10r3 combo mech
+model.h=-2,objectlist.h=-9	lightning.cpp	0x4fcba0	100.00	g10r3 combo mech
+aisupervisor.h=-4,model.h=-2	bonusvortex.cpp	0x439bd0	95.91	g10r3 combo OL (cObjectList statics)
+aisupervisor.h=-4,model.h=-2	lightning.cpp	0x4fcba0	98.45	g10r3 combo OL
+aisupervisor.h=-4,model.h=-2	tornado.cpp	0x4882e0	94.12	g10r3 combo OL
+model.h=-2	bonusvortex.cpp	0x439bd0	97.55	g10r3 combo both
+model.h=-2	lightning.cpp	0x4fcba0	98.45	g10r3 combo both
+model.h=-2	tornado.cpp	0x4882e0	94.61	g10r3 combo both
+aisupervisor.h=-4,objectlist.h=-9	bonusvortex.cpp	0x439bd0	98.09	g10r3 combo model-only
+aisupervisor.h=-4,objectlist.h=-9	lightning.cpp	0x4fcba0	100.00	g10r3 combo model-only
+aisupervisor.h=-4,objectlist.h=-9	tornado.cpp	0x4882e0	93.87	g10r3 combo model-only
+aisupervisor.h=-4,objectlist.h=-9	tornado.cpp	0x486c60	98.88	g10r3 combo model-only

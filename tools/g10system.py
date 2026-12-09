@@ -34,6 +34,10 @@ shift string at index D as if the scanned tree were the current one. Every landi
                                                          D measured per function, code compared plain
   python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build and a fresh
                                                          scan) -> tools/g10_classes.tsv (~5 min)
+S SYSTEM (g10r3): every in-class static DATA member declaration also advances the unit's `$S<n>` counter by 1
+(rule D35 / STATIC-MEMBER-SCOUNTER); guard names decide the .bss walk (D10). tools/s10system.py holds that second
+table (tools/s10_scan.tsv); --system prints both, --plan "h=+d/+s" plans both (s = static data members added;
+d still counts them: static member 2 each), --diff measures both.
 Weights to turn an edit into d: accessor 3, setter 4, member function 1 + params, data member 1, static member 2,
 class 8 + members, enum 1 + enumerators, an EMPTY header file still counts (tuinc1) (vc6_g10.md section 2;
 `g10predict.py --weights`). The compiled --plan takes d as given: get d right, or use --diff on the real edit.
@@ -262,10 +266,13 @@ def compile_plan(units, spec, jobs):
 
 
 def cmd_plan(rows, closure, plan, fast, jobs):
-    spec = {}
+    spec, sspec = {}, {}
     for part in plan.split(','):
         h, _, v = part.partition('=')
-        spec[h.strip()] = int(v)
+        d, _, s = v.partition('/')       # "h=+d/+s": d G10 symbols, s in-class static DATA members (S system)
+        spec[h.strip()] = int(d)
+        if s:
+            sspec[h.strip()] = int(s)
     for h in spec:
         if not os.path.exists(os.path.join(SRC, h)):
             sys.exit('no src/%s' % h)
@@ -316,6 +323,12 @@ def cmd_plan(rows, closure, plan, fast, jobs):
     if any(r['top_only'] for r in rows):
         print('top-only rows (*): the compile places the pads at the top of each edited header = the real position')
     print('%d function(s) at 100%% would change code' % bad)
+    import s10system as s10
+    if sspec:
+        bad += s10.print_plan(s10.plan_rows(sspec, closure, jobs))
+    else:
+        print('S system: no static data members in the plan (write "h=+d/+s" when the edit adds or removes in-class '
+              'static data members; s10system.py --count h)')
     return 1 if bad else 0
 
 
@@ -447,12 +460,17 @@ def main(argv=None):
     rows = fn_rows(load_scan(), load_classes())
     if a.diff:
         place(rows, a.jobs)
-        return cmd_diff(rows, a.diff, a.jobs)
+        rc = cmd_diff(rows, a.diff, a.jobs)
+        import s10system as s10
+        return rc | s10.cmd_diff(a.diff, a.jobs)
     closure = headers_seen()
     place(rows, a.jobs)
     if a.plan:
         return cmd_plan(rows, closure, a.plan, a.fast, a.jobs)
-    return cmd_table(rows, closure)
+    rc = cmd_table(rows, closure)
+    import s10system as s10
+    s10.cmd_table(a.jobs)
+    return rc
 
 
 if __name__ == '__main__':

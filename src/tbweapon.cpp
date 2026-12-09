@@ -304,13 +304,11 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		if (m_phase != 1) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
 			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-			vel = car->m_unk0xc0;
+			vel = car->GetVel();
 			m_pos = *car->GetPos();
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			body->SetPos(&m_pos);
-			body->m_unk0xa8 = vel;
-			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
-			body->UpdateVelAndw();
+			body->SetVelocity(vel);
 			float v = (m_time * 0.5f) / m_ThunderBuildTime;
 			if (dev) {
 				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);
@@ -325,9 +323,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			vel.m_x = 0.0f;
 			vel.m_y = 0.0f;
 			vel.m_z = 0.0f;
-			body->m_unk0xa8 = vel;
-			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
-			body->UpdateVelAndw();
+			body->SetVelocity(vel);
 			hit = RadiusCollisionCheck(m_state, FloatToInt(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge;

@@ -74,7 +74,6 @@ class cTBBody : public cMobilePhysics {
 public:
 	// UpdateVelAndw (the velocity update) is cMobilePhysics's (mobilebody.cpp).
 
-	float FUN_inline_Unk0x120() { return *(float*) ((char*) this + 0x120); }
 };
 
 // The effects manager's cExplosionManager (flare.h: g_unk0x55449c->m_unk0x64) with the spawner this unit calls.

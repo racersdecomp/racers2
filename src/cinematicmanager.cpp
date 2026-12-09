@@ -5,6 +5,7 @@
 #include "maths.h"
 
 #include "secondaryfxmanager.h"
+#include "cinematiccamera.h"
 
 // The empty destructor is out of line: the shared bare ret 0x479030.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
@@ -26,11 +27,11 @@ extern char g_unk0x553888[];
 sObjectDescHeader g_unk0x56f950 = sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x56f988
-cCinematicDirector* g_unk0x56f988;
+cCinematicDirector* cCinematicDirector::m_pInstance;
 
 // The game's cinematic interface (PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fb34
-cCinematicGameInterfaceLR2* g_unk0x56fb34;
+cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
 
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
@@ -53,22 +54,22 @@ cCinematicDirector::~cCinematicDirector()
 // FUNCTION: LEGORACERS2 0x45ba20
 cCinematicDirector* cCinematicDirector::Instance()
 {
-	if (!g_unk0x56f988) {
-		g_unk0x56f988 = new cCinematicDirector;
-		g_unk0x56f988->InitialiseObject();
-		g_unk0x56f988->m_flags.m_bit22 = 1;
+	if (!cCinematicDirector::m_pInstance) {
+		cCinematicDirector::m_pInstance = new cCinematicDirector;
+		cCinematicDirector::m_pInstance->InitialiseObject();
+		cCinematicDirector::m_pInstance->m_flags.m_bit22 = 1;
 	}
 
-	return g_unk0x56f988;
+	return cCinematicDirector::m_pInstance;
 }
 
 // FUNCTION: LEGORACERS2 0x45ba70
 void cCinematicDirector::Delete()
 {
-	if (g_unk0x56f988) {
-		g_unk0x56f988->ShutDownObject();
-		delete g_unk0x56f988;
-		g_unk0x56f988 = 0;
+	if (cCinematicDirector::m_pInstance) {
+		cCinematicDirector::m_pInstance->ShutDownObject();
+		delete cCinematicDirector::m_pInstance;
+		cCinematicDirector::m_pInstance = 0;
 	}
 }
 
@@ -78,7 +79,7 @@ void cCinematicDirector::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0x58->m_unk0x000 = new cCinematicGameInterfaceLR2;
 		m_unk0x58->m_unk0x000->VTable0x04();
-		g_unk0x56fb34 = m_unk0x58->m_unk0x000;
+		cCinematicOperator::m_pGame = m_unk0x58->m_unk0x000;
 	}
 
 	cObject::InitialiseObject();
@@ -113,7 +114,7 @@ void cCinematicDirectorImp::FUN_0045bb90()
 	cCinematicOperator* slot = m_slots;
 	for (int i = 0; i < m_slotCount; i++, slot++) {
 		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->GetViewportCamera(i);
-		slot->m_entry = g_unk0x56fa28;
+		slot->m_entry = cCinematicOperator::m_ClearShot;
 		slot->m_unk0x00 = 0;
 	}
 }
@@ -137,7 +138,7 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 			if ((flags.FUN_inline_Bits() & 4) != 4) {
 				flags.FUN_inline_Or(4);
 			}
-			slot->m_entry = g_unk0x56fa28;
+			slot->m_entry = cCinematicOperator::m_ClearShot;
 			slot->m_entry.m_unk0x00 = 0;
 			slot->m_unk0x90 = 1;
 		}
@@ -200,8 +201,8 @@ int cCinematicDirectorImp::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x45bdd0
 cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 {
-	float bestDist = g_unk0x5322e8;
-	float bestAhead = g_unk0x5322e8;
+	float bestDist = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
+	float bestAhead = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	cCinematicCamera* best = 0;
 	cCineTarget* target = p_entry->m_unk0x34;
 
@@ -304,7 +305,7 @@ void cCinematicDirectorImp::FUN_0045c100(int p_slot)
 {
 	sCineEntry* entry = &m_slots[p_slot].m_entry;
 	if (entry->m_unk0x00 != 4) {
-		*entry = g_unk0x56fa28;
+		*entry = cCinematicOperator::m_ClearShot;
 		entry->m_unk0x14 = m_sorted[0]->m_unk0x34;
 		entry->m_unk0x00 = 4;
 		entry->m_unk0x08 = 1;
@@ -343,11 +344,11 @@ void cCinematicDirectorImp::FUN_0045c160(sCineEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x45c1d0
 int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 {
-	if (g_unk0x5322e8 * 0.6f > p_value) {
+	if (cCinematicCamera::MAX_DISTANCE_TO_CAMERA * 0.6f > p_value) {
 		return 0;
 	}
 
-	float range = g_unk0x5322e8;
+	float range = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	if (range * g_unk0x53246c > p_value) {
 		return 1;
 	}

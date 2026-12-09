@@ -11,29 +11,29 @@
 // dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e94), from maths.h. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6e4e98
-int g_unk0x6e4e98;
+int cAnimHandler::m_ActiveHandlers;
 
 // GLOBAL: LEGORACERS2 0x6e4e9c
-cAnimHandler* g_unk0x6e4e9c;
+cAnimHandler* cAnimHandler::m_pHandler;
 
 // FUNCTION: LEGORACERS2 0x4f63c0
 cAnimHandler* cAnimHandler::GetHandler()
 {
-	if (!g_unk0x6e4e98) {
-		g_unk0x6e4e9c = new cAnimHandler();
-		g_unk0x6e4e98++;
-		return g_unk0x6e4e9c;
+	if (!cAnimHandler::m_ActiveHandlers) {
+		cAnimHandler::m_pHandler = new cAnimHandler();
+		cAnimHandler::m_ActiveHandlers++;
+		return cAnimHandler::m_pHandler;
 	}
 
-	g_unk0x6e4e98++;
-	return g_unk0x6e4e9c;
+	cAnimHandler::m_ActiveHandlers++;
+	return cAnimHandler::m_pHandler;
 }
 
 // FUNCTION: LEGORACERS2 0x4f6410
 void cAnimHandler::FreeHandler()
 {
-	if (--g_unk0x6e4e98 == 0) {
-		delete g_unk0x6e4e9c;
+	if (--cAnimHandler::m_ActiveHandlers == 0) {
+		delete cAnimHandler::m_pHandler;
 	}
 }
 

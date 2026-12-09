@@ -52,6 +52,11 @@ struct sTornadoQuad : public sTornadoQuadHead {
 // VTABLE: LEGORACERS2 0x533848 cMobilePhysics
 class cWeaponNemesis : public cWeapon {
 public:
+	static const float m_EffectRadius; // PS2 cWeaponNemesis::m_EffectRadius (0x533830)
+	static const float m_WhorlMaxSizeAttached; // PS2 cWeaponNemesis::m_WhorlMaxSizeAttached (0x533840)
+	static const float m_WhorlMaxSize; // PS2 cWeaponNemesis::m_WhorlMaxSize (0x533844)
+	static float m_WhorlCircleAngle; // PS2 cWeaponNemesis::m_WhorlCircleAngle (0x575260)
+	static float m_OneOverEffectRadius; // PS2 cWeaponNemesis::m_OneOverEffectRadius (0x5753f8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponNemesis(sGeneralMobileDesc* p_desc);

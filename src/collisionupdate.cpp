@@ -16,10 +16,6 @@
 #include "mobilebody.h"
 #include "objflags.h"
 
-extern int g_collidableCount;
-extern int g_physicalCount;
-extern cObject** g_physicalList;
-extern cObject** g_collidableList;
 extern cUnk0x67a090 g_unk0x67a090;
 
 // GLOBAL: LEGORACERS2 0x67dd40
@@ -47,8 +43,8 @@ void cObjectList::MoveAllObjects(float p_time)
 	}
 
 	int i;
-	for (i = 0; i < g_physicalCount; i++) {
-		cObject* object = g_physicalList[i];
+	for (i = 0; i < NumPhysicalObjects; i++) {
+		cObject* object = MainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
 			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
 			if (body && body->VTable0x00(0)) {
@@ -74,8 +70,8 @@ void cObjectList::MoveAllObjects(float p_time)
 		}
 	}
 
-	for (i = g_physicalCount - 1; i >= 0; i--) {
-		cObject* object = g_physicalList[i];
+	for (i = NumPhysicalObjects - 1; i >= 0; i--) {
+		cObject* object = MainpPhysicalList[i];
 		if (object->VTable0x38() == 1) {
 			break;
 		}
@@ -88,7 +84,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	int pass = 4;
 	do {
 		for (i = saved; i >= 0; i--) {
-			cObject* object = g_physicalList[i];
+			cObject* object = MainpPhysicalList[i];
 			if (object->VTable0x38() != 1) {
 				break;
 			}
@@ -100,7 +96,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	} while (pass);
 
 	for (; i >= 0; i--) {
-		cObject* object = g_physicalList[i];
+		cObject* object = MainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
 			object->VTable0x20();
 		}
@@ -113,8 +109,8 @@ void cObjectList::MoveAllObjects(float p_time)
 // FUNCTION: LEGORACERS2 0x4e6a00
 void cObjectList::StoreOldPQ()
 {
-	unsigned int count = g_physicalCount;
-	cObject** list = g_physicalList;
+	unsigned int count = NumPhysicalObjects;
+	cObject** list = MainpPhysicalList;
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		if ((*list)->m_unk0x54) {
@@ -145,9 +141,9 @@ void cObject::UpdateCollObjectPosition()
 // FUNCTION: LEGORACERS2 0x4e6aa0
 void cObjectList::FUN_004e6aa0()
 {
-	cObject** end = g_collidableList + g_collidableCount;
+	cObject** end = MainpCollidableList + NumCollidableObjects;
 
-	for (cObject** it = g_collidableList; it != end; it++) {
+	for (cObject** it = MainpCollidableList; it != end; it++) {
 		(*it)->UpdateCollObjectPosition();
 	}
 }
@@ -207,11 +203,11 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 
 			// velocity of the contact point on a, minus that on b
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
-			c->m_unk0x30 += a->m_unk0xc0;
+			c->m_unk0x30 += a->GetVel();
 			if (b->VTable0x00(0)) {
 				Vector vb;
 				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
-				vb += b->m_unk0xc0;
+				vb += b->GetVel();
 				c->m_unk0x30 -= vb;
 			}
 

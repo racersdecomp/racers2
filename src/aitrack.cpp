@@ -16,8 +16,6 @@
 // maths.h 2 pi initialiser (not annotated); it is also this unit's DOUBLE_PI at 0x679c04.
 
 // The racers / other mobile objects live in these lists (objectlist.cpp).
-extern int g_collidableCount;
-extern cObject** g_collidableList;
 
 // Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
 extern Quaternion g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
@@ -421,10 +419,10 @@ sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by ShutDownObject).
 // GLOBAL: LEGORACERS2 0x679bc4
-short g_aiQuadMaterial;
+short cAIQuad::MaterialIndex;
 
 // GLOBAL: LEGORACERS2 0x679c44
-short g_aiQuadTexture;
+short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
@@ -467,8 +465,8 @@ void cAIQuad::ShutDownObject()
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		gpRenderer->UnloadMaterial(g_aiQuadMaterial);
-		gpRenderer->UnloadTexture(g_aiQuadTexture, 1);
+		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
+		gpRenderer->UnloadTexture(cAIQuad::BitMapNum, 1);
 	}
 
 	cObject::ShutDownObject();
@@ -545,16 +543,16 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	g_aiQuadMaterial = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
-	g_aiQuadTexture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	cAIQuad::MaterialIndex = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
+	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, cAIQuad::BitMapNum, 0, 0);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
@@ -1148,8 +1146,8 @@ void cAIObject::PerceiveEnvironment()
 	m_nearCount = 0;
 	cObjectList::GetpObjList();
 	entry = m_near;
-	cObject** list = g_collidableList;
-	for (int n = g_collidableCount; n > 0; n--, list++) {
+	cObject** list = cObjectList::MainpCollidableList;
+	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&
@@ -1226,7 +1224,7 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 		return 255.0f;
 	}
 
-	Vector velocity = m_car->m_unk0xc0;
+	Vector velocity = m_car->GetVel();
 	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.Normalise() < 1.0f) {
 		return 255.0f;
 	}
