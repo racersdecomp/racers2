@@ -304,7 +304,7 @@ void cTerrain2::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	FUN_004b9850(cUnk0x54::m_unk0x08);
+	FUN_004b9850(GetCollisionObject());
 	m_unk0x16c = 10000000;
 	m_unk0x170 = 0xff676980;
 	int x;
