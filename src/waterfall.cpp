@@ -177,7 +177,7 @@ inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
 	if (m_target) {
-		cModel* model = m_target->m_unk0x48->m_unk0x08;
+		cModel* model = m_target->m_unk0x48->m_pModel;
 		if (!model) {
 			m_target = 0;
 			return;
@@ -187,7 +187,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Vector dir;
 		Vector min;
 		int bestIndex = 0;
-		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_unk0x0c;
+		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
 		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
@@ -361,9 +361,9 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 // FUNCTION: LEGORACERS2 0x4cef80
 void cWaterFall::UpdateModel()
 {
-	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
+	sModelGroup* group = m_target->m_unk0x48->m_pModel->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
-	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
+	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_pVertexBuffer;
 	float deltaU;
 	float deltaV;
 	int offset;
@@ -483,7 +483,7 @@ void cWaterFall::CreateWaterSplashes()
 				node->m_unk0x10 = pos;
 				node->FUN_0048b0c0(0);
 				node->m_userInts[0] = 0;
-				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
+				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 				cRandom* rnd = cRandom::GetRandomWrapper();
 				float random = rnd->m_float1.rand();
 				node->m_userInts[1] = FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
@@ -526,7 +526,7 @@ void cWaterFall::CreateWaterSplashes()
 				cRandomFloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
 				node->m_userInts[0] = FloatToInt(value);
-				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.0025f;
+				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.0025f;
 				rnd = cRandom::GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 				node->m_userInts[1] = FloatToInt(spin);
@@ -677,7 +677,7 @@ void cWaterFall::Render()
 	if (m_target) {
 		float distance = gpCurrentCamera->GetZOrder(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
+			if (!gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -765,7 +765,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_color2.FUN_inline_Scale(alpha);
 
 	m_numParticles = FloatToInt(m_desc.m_unk0x68 * 16.0f);
-	m_rate = m_desc.m_unk0x64 / ((float) (int) cUnk0x54::PhysicsFPS * m_desc.m_unk0x54);
+	m_rate = m_desc.m_unk0x64 / ((float) (int) cAtomPhysics::PhysicsFPS * m_desc.m_unk0x54);
 
 	m_unk0x138 = FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
 	m_unk0x13c = m_unk0x138 + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
@@ -906,7 +906,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(0);
-					float rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
+					float rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
 					node->m_userFloats[1] = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					node->m_userFloats[0] = 0.0f;
@@ -970,7 +970,7 @@ int cSteamPoint::UpdateObject(float p_time)
 void cSteamPoint::Render()
 {
 	if (gpCurrentCamera->GetZOrder(&m_centre) + m_radius > 0.1f) {
-		if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
+		if (!gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 
@@ -1003,7 +1003,7 @@ void cSteamPoint::RenderDirectly(void* p_a)
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::AttachToObject(cUnk0x54* p_object, const Vector* p_offset)
+void cSteamPoint::AttachToObject(cAtomPhysics* p_object, const Vector* p_offset)
 {
 	m_attached = p_object;
 	m_desc.m_offset = *p_offset;

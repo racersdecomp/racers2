@@ -103,8 +103,8 @@ void cHUDManager::CalcMapParameters()
 	float dx = c.m_x - a.m_x;
 	float dz = c.m_z - a.m_z;
 	float inv = 1.0f / (dz * dz + dx * dx);
-	m_unk0x3d4 = (dx * lenBC - dz * lenAB) * inv;
-	m_unk0x3d8 = (dx * lenAB + dz * lenBC) * inv;
+	m_cosTheta = (dx * lenBC - dz * lenAB) * inv;
+	m_sinTheta = (dx * lenAB + dz * lenBC) * inv;
 	float ratio = lenAB / lenBC;
 
 	sVec2* size;

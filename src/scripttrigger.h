@@ -14,7 +14,7 @@
 #include "cutscene.h"
 
 // Something with a vtable whose slot 5 returns a position (the body at +0x58 of the player's
-// +0x1e8 object, and the cUnk0x54 of an object).
+// +0x1e8 object, and the cAtomPhysics of an object).
 class cPosSource {
 public:
 	virtual void VTable0x00();

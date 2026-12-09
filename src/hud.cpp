@@ -166,9 +166,9 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 1);
 	desc.m_texture = *table->FUN_inline_Entry(1);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[0] = g_overlayManager.GetOverlay(&desc);
 	m_sprites[0]->SetVisibility(0);
@@ -177,9 +177,9 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 2);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 3);
 	desc.m_texture = *table->FUN_inline_Entry(3);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[1] = g_overlayManager.GetOverlay(&desc);
 	m_sprites[1]->SetVisibility(0);
@@ -188,9 +188,9 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 4);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 5);
 	desc.m_texture = *table->FUN_inline_Entry(5);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[2] = g_overlayManager.GetOverlay(&desc);
 	m_sprites[2]->SetVisibility(0);
@@ -202,9 +202,9 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
 	desc.m_rect[1] += size;
 	desc.m_texture = *table->FUN_inline_Entry(21);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_mode = 0;
 	for (i = 0; i < 6; i++) {
 		m_sprites[3 + i] = g_overlayManager.GetOverlay(&desc);
@@ -236,9 +236,9 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 8);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
 		desc.m_texture = *table->FUN_inline_Entry(6);
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-		desc.m_unk0x40 = 0;
+		desc.m_angle = 0;
 		desc.m_mode = 0;
 		m_sprites[9] = g_overlayManager.GetOverlay(&desc);
 		m_sprites[9]->SetVisibility(0);
@@ -257,9 +257,9 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xc);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xd);
 		desc.m_texture = *table->FUN_inline_Entry(7);
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-		desc.m_unk0x40 = 0;
+		desc.m_angle = 0;
 		desc.m_mode = 1;
 		m_sprites[14] = g_overlayManager.GetOverlay(&desc);
 		m_sprites[14]->SetVisibility(0);
@@ -271,7 +271,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x11);
 		desc.m_texture = *table->FUN_inline_Entry(27);
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_mode = 1;
 		m_sprites[16] = g_overlayManager.GetOverlay(&desc);
 		m_sprites[16]->SetVisibility(0);
@@ -287,8 +287,8 @@ void cHUD::InitialiseObject()
 		}
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_texture = *table->FUN_inline_Entry(28);
-		desc.m_unk0x44 = 7;
-		desc.m_unk0x40 = 0;
+		desc.m_transparency = 7;
+		desc.m_angle = 0;
 		desc.m_mode = 1;
 		m_sprites[17] = g_overlayManager.GetOverlay(&desc);
 		m_sprites[17]->SetVisibility(0);
@@ -297,16 +297,16 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
 		desc.m_texture = *table->FUN_inline_Entry(29);
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-		desc.m_unk0x40 = 0;
+		desc.m_angle = 0;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
 			m_sprites[18 + i] = g_overlayManager.GetOverlay(&desc);
 			m_sprites[18 + i]->SetVisibility(0);
 			m_sprites[18 + i]->SetLayer(3);
 		}
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
 			m_sprites[26 + i] = g_overlayManager.GetOverlay(&desc);
@@ -327,11 +327,11 @@ void cHUD::InitialiseObject()
 		map.m_texture.m_uv[1].m_y = 0.0f;
 		int texture = gpRenderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
 		map.m_texture.m_page = texture;
-		map.m_unk0x44 = 7;
+		map.m_transparency = 7;
 		map.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		bonus.m_pMapOverlay = m_sprites[34] = g_overlayManager.GetOverlay(&map);
 		m_sprites[34]->SetVisibility(0);
-		map.m_unk0x44 = 0;
+		map.m_transparency = 0;
 		map.m_color = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
 			m_sprites[35 + i] = g_overlayManager.GetOverlay(&map);
@@ -420,15 +420,15 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_unk0x64 = p_car;
 	camera = p_car->m_unk0xa8;
 	m_unk0x6c = camera;
-	SetOverlayCameraType(camera->m_unk0x1c8);
+	SetOverlayCameraType(camera->m_viewOverlaysType);
 	arrow = pCPArrow;
 	if (arrow) {
 		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
 	}
 	m_unk0x1f4 = 0.0f;
 	m_unk0x1f8 = 1.0f;
-	m_unk0x200 = 0.5f / tanf(m_unk0x6c->m_unk0x1d0 * 0.5f);
-	m_unk0x204 = 0.5f / tanf(m_unk0x6c->m_unk0x1d4 * 0.5f);
+	m_unk0x200 = 0.5f / tanf(m_unk0x6c->m_horizFOV * 0.5f);
+	m_unk0x204 = 0.5f / tanf(m_unk0x6c->m_vertFOV * 0.5f);
 	m_unk0x58 = 0;
 	m_unk0x5c = 0;
 	height = m_unk0x64->m_unk0x190;
@@ -1287,7 +1287,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		targetIndex = 1;
 		targetPos = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
 		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
-		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
+		threshold = target->m_unk0x1e8->m_unk0x48->m_pModel->m_radius;
 		break;
 	}
 	default: {
@@ -1507,7 +1507,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	FUN_inline_BodyOf(pCPArrow)->SetPos(&arrowPos);
 	FUN_inline_BodyOf(pCPArrow)->SetRot(&rotation);
-	pCPArrow->m_unk0x190 = m_unk0x1a8 == 0;
+	pCPArrow->m_onTop = m_unk0x1a8 == 0;
 }
 
 // GLOBAL: LEGORACERS2 0x530754
@@ -2128,13 +2128,13 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_power = 10.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 7;
-	m_unk0x18c = gpRenderer->LoadMaterial(&material, 1);
+	m_materialIndex = gpRenderer->LoadMaterial(&material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
 void cGreenHudArrowThing::ShutDownObject()
 {
-	gpRenderer->UnloadMaterial(m_unk0x18c);
+	gpRenderer->UnloadMaterial(m_materialIndex);
 	cGeneralMobile::ShutDownObject();
 }
 
@@ -2143,7 +2143,7 @@ void cGreenHudArrowThing::Render()
 {
 	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
 		if (IsVisible() == 1) {
-			if (m_unk0x190 == 1) {
+			if (m_onTop == 1) {
 				SetZTesting(0);
 				Vector* centre = &m_unk0x48->m_bounds->m_centre;
 				Vector saved = *centre;
@@ -2167,7 +2167,7 @@ void cGreenHudArrowThing::Render()
 // FUNCTION: LEGORACERS2 0x433400
 void cGreenHudArrowThing::SetZTesting(int p_a)
 {
-	cModel* model = m_unk0x48->m_unk0x08;
+	cModel* model = m_unk0x48->m_pModel;
 	int groups = model->m_numGroups;
 	for (int i = 0; i < groups; i++) {
 		sModelGroup* group = &model->m_groups[i];
@@ -2175,7 +2175,7 @@ void cGreenHudArrowThing::SetZTesting(int p_a)
 		int numMeshes = group->m_numMeshes;
 		for (int j = 0; j < numMeshes; j++) {
 			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);
-			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
+			meshes[j].FUN_inline_SetMaterial(m_materialIndex);
 		}
 	}
 }

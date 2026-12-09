@@ -65,7 +65,7 @@ void cSea::InitialiseObject()
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
-	if (gpRenderer->m_unk0x4d0 <= 2) {
+	if (gpRenderer->m_detailLevel <= 2) {
 		m_unk0x1e4[1].m_columns = 3;
 		m_unk0x1e4[1].m_rows = 3;
 		m_unk0x24c = 0;
@@ -169,7 +169,7 @@ const float g_unk0x537300 = 0.075f;
 // FUNCTION: LEGORACERS2 0x4fe3b0
 int cSea::UpdateObject(float p_time)
 {
-	float phase = cUnk0x54::Physics30FPSRatio * 0.02f + m_unk0x22c;
+	float phase = cAtomPhysics::Physics30FPSRatio * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
 	if (phase > g_pi + g_pi) {
 		m_unk0x22c = phase - (g_pi + g_pi);
@@ -442,7 +442,7 @@ void cSea::CreateRequiredGrids()
 			unsigned int* list =
 				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
-			cUnk0x54* body = (cUnk0x54*) ((char*) m_unk0x248 + 0x58); // the cUnk0x54 base, without the null test of a conversion
+			cAtomPhysics* body = (cAtomPhysics*) ((char*) m_unk0x248 + 0x58); // the cAtomPhysics base, without the null test of a conversion
 			float seaTop = top + body->GetPos()->m_y;
 			sTerrainTile* tile;
 			m_unk0x228 = m_unk0x248->m_scaleY;

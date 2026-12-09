@@ -168,7 +168,7 @@ static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, cBGRA p_color)
 // FUNCTION: LEGORACERS2 0x470ad0
 void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_color, float p_size, float p_unused)
 {
-	if (cRenderer::Instance()->m_unk0x4d0 > 3) {
+	if (cRenderer::Instance()->m_detailLevel > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
 			FUN_inline_SetDustColor(node, p_color);

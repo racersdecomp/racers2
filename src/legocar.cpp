@@ -385,7 +385,7 @@ void cLegoCar::InitialiseObject()
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(&origin);
 	SetRot(&rot);
-	FUN_inline_BodyOf(this)->m_unk0x9c = m_unk0x1bc->m_unk0x60;
+	FUN_inline_BodyOf(this)->m_physicsGroup = m_unk0x1bc->m_unk0x60;
 	m_unk0x1d0 = (int*) gpRaceData->m_slots[m_unk0x1bc->m_unk0x58].m_unk0x320;
 	m_unk0x224 = 0.3f;
 	m_unk0x208 = ((sLcLayout*) m_unk0x1d0)->m_unk0x1c;
@@ -472,7 +472,7 @@ void cLegoCar::InitialiseObject()
 				g_unk0x5543f8.AddToShieldAnimator(w->m_unk0x48, 0);
 			}
 		}
-		w->m_unk0x9c = -4;
+		w->m_physicsGroup = -4;
 		if (*m_unk0x1d0 <= 8) {
 			w->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
@@ -618,7 +618,7 @@ int cLegoCar::UpdateObject(float p_time)
 			// The model named once for the store and the call (the original keeps it in ecx for the call;
 			// b349 95.66 -> 96.74, lever b330).
 			cRenderObject* model = m_unk0x48;
-			model->m_unk0xa8 = (short) m_unk0x1bc->m_unk0x1cc;
+			model->m_materialIndex = (short) m_unk0x1bc->m_unk0x1cc;
 			model->FUN_0043ff70();
 			m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 			m_unk0x48->m_flags |= 0x20;
@@ -645,8 +645,8 @@ int cLegoCar::UpdateObject(float p_time)
 			if (m_unk0x1bc->CanHaveShield() == 1) {
 				cRenderObject* model = w->m_unk0x48;
 				int index = (short) m_unk0x1bc->m_unk0x1cc;
-				model->m_unk0xa8 = index;
-				if (index == -1 && model->m_unk0xac.m_effect == -1) {
+				model->m_materialIndex = index;
+				if (index == -1 && model->m_textureBlend.m_effect == -1) {
 					model->m_flags &= 0xffffffef;
 				}
 				else {
@@ -692,7 +692,7 @@ int cLegoCar::UpdateObject(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = m_unk0xc0.GetLength();
+	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
@@ -815,10 +815,10 @@ int cLegoCar::VTable0x24()
 	cLegoRacer* params = m_unk0x1bc;
 	params->m_unk0xe4.FUN_inline_ResetGrip();
 	params = m_unk0x1bc;
-	Vector* velocity = &m_unk0xa8;
-	Vector* angular = &m_unk0xb4;
-	Vector* force = &m_unk0xfc;
-	Vector* torque = &m_unk0x108;
+	Vector* velocity = &m_p;
+	Vector* angular = &m_l;
+	Vector* force = &m_f;
+	Vector* torque = &m_t;
 	if (params->m_unk0xd8 & 4) {
 		float normalShare = params->m_unk0xf8.m_unk0x04;
 		Vector sum;
@@ -851,13 +851,13 @@ int cLegoCar::VTable0x24()
 		force->m_x = drag * velocity->m_x;
 		force->m_y = drag * velocity->m_y;
 		force->m_z = drag * velocity->m_z;
-		float weight = cMobilePhysics::AccelDueToGravity * m_unk0x120;
+		float weight = cMobilePhysics::AccelDueToGravity * m_mass;
 		float scale;
 		sum.m_x *= (scale = weight * normalShare);
 		sum.m_y *= scale;
 		sum.m_z *= scale;
 		*force += sum;
-		m_unk0xfc.m_y = (1.0f - normalShare) * weight + m_unk0xfc.m_y;
+		m_f.m_y = (1.0f - normalShare) * weight + m_f.m_y;
 		return 0;
 	}
 	if (g_unk0x554450 == 6 && params->m_unk0x58 == 0) {
@@ -870,7 +870,7 @@ int cLegoCar::VTable0x24()
 		force->m_y = drag * velocity->m_y;
 		force->m_z = drag * velocity->m_z;
 		float gravity = FUN_inline_CarGame()->VTable0x74();
-		force->m_y = gravity * m_unk0x120 + force->m_y;
+		force->m_y = gravity * m_mass + force->m_y;
 		return 0;
 	}
 	return FUN_inline_BodyOf(this)->StandardPreparePhysics();
@@ -882,14 +882,14 @@ int cLegoCar::VTable0x20()
 	unsigned int& flags = m_unk0x1ac;
 	float throttle = m_unk0x18c;
 	flags &= ~8;
-	Vector* vel = &m_unk0xc0;
+	Vector* vel = &m_vel;
 	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
-		m_unk0xa8 = FUN_inline_Vec3(0, 0, 0);
-		m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
-		m_unk0x108 = FUN_inline_Vec3(0, 0, 0);
-		m_unk0xb4 = FUN_inline_Vec3(0, 0, 0);
-		m_unk0xcc = FUN_inline_Vec3(0, 0, 0);
+		m_p = FUN_inline_Vec3(0, 0, 0);
+		m_f = FUN_inline_Vec3(0, 0, 0);
+		m_t = FUN_inline_Vec3(0, 0, 0);
+		m_l = FUN_inline_Vec3(0, 0, 0);
+		m_w = FUN_inline_Vec3(0, 0, 0);
 		flags |= 8;
 	}
 	return cGeneralMobile::VTable0x20();
@@ -1008,14 +1008,14 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x443790
 void cLegoCar::SpeedBoost(float p_boost)
 {
-	p_boost = (g_unk0x531584 * p_boost) * m_unk0x120;
+	p_boost = (g_unk0x531584 * p_boost) * m_mass;
 	Matrix mat = *FUN_inline_BodyOf(this)->GetMatrix();
 	Vector dir;
 	dir.m_x = mat.FUN_inline_Get(2);
 	dir.m_y = mat.FUN_inline_Get(5);
 	dir.m_z = mat.FUN_inline_Get(8);
 	dir *= p_boost;
-	m_unk0xa8 += dir;
+	m_p += dir;
 }
 
 // FUNCTION: LEGORACERS2 0x443830
@@ -1159,7 +1159,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	Quaternion rot = *body->GetRot();
 	int backwards = 0;
 	Vector from = fwd;
-	Vector vel = m_unk0xc0;
+	Vector vel = m_vel;
 	float fwdX = fwd.m_x; // b329: own copy of fwd.m_x for the dot (IL target deep11)
 	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwdX < 0.0f) {
 		backwards = 1;
@@ -1177,9 +1177,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		m_unk0x1e0 = 0;
 		return;
 	}
-	m_unk0xb4 *= 0.8f;
-	m_unk0xcc *= 0.8f;
-	m_unk0x108 *= 0.8f;
+	m_l *= 0.8f;
+	m_w *= 0.8f;
+	m_t *= 0.8f;
 	int state = m_unk0x1dc;
 	if (count < 2) {
 		if (state == -1) {
@@ -1193,7 +1193,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			m_unk0x1dc = 0;
 			m_unk0x1e0 = 0;
 			m_unk0x1e4 = rot;
-			from = m_unk0xc0;
+			from = m_vel;
 			from.m_y = 0.0f;
 			if (from.m_x == 0.0f && from.m_z == 0.0f) {
 				from = fwd;
@@ -1234,7 +1234,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			m_unk0x1dc = 1;
 			m_unk0x1e0 = 0;
 		}
-		if (fwd.Dot(m_unk0xc0) < 0.3f) {
+		if (fwd.Dot(m_vel) < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
@@ -1329,7 +1329,7 @@ void cLegoCar::EnableCar()
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->GetOrientation());
 	body->SetPos(m_unk0x1bc->GetPosition());
-	DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
+	DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x444530
@@ -1528,8 +1528,8 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	p_impact->m_unk0x20.m_z = scale * p_impact->m_unk0x20.m_z;
 	float ratio = 1.0f;
 	if (other->IsMobile(0) != 0) {
-		float mine = m_unk0x120;
-		float theirs = other->m_unk0x120;
+		float mine = m_mass;
+		float theirs = other->m_mass;
 		if (mine + theirs > 0.1f) {
 			ratio = theirs / (mine + theirs);
 		}
@@ -1539,7 +1539,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
-	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
+	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
 	// match-only INLINE-PAD x9: stand in for missing real inlines (car2: exactly 10 sites are needed anywhere between the
 	// speed GetLength and vel.GetLength, so speed's nested Dot is refused and vel's inlined; GetVel() below is one real
 	// site (car3). The PS2 CollisionCallBack has no debug / trace code here (frame: one local Vector), only the two
@@ -1924,7 +1924,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 		load = acc * tuning[1];
 		revs = acc * tuning[0];
 	}
-	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
+	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
 		if (m_unk0x2c4 > 0.0f) {
 			float boost = m_unk0x2c4;
 			if (params->m_unk0x1ec.m_device != 0 && boost >= 5.0f) {
@@ -1939,10 +1939,10 @@ void cLegoCar::SetFeedback(float p_feedback)
 			}
 			if (m_unk0x2cc != 0) {
 				unsigned int last = m_unk0x290;
-				if (cUnk0x54::UniqueFrameID - last > 3) {
+				if (cAtomPhysics::UniqueFrameID - last > 3) {
 					float size = m_unk0x2c8;
 					g_unk0x5544c8->StartCollSFX(m_unk0x2cc, &m_pos, size);
-					last = cUnk0x54::UniqueFrameID;
+					last = cAtomPhysics::UniqueFrameID;
 				}
 				m_unk0x290 = last;
 				m_unk0x2cc = 0;
@@ -1964,10 +1964,10 @@ void cLegoCar::SetFeedback(float p_feedback)
 			params->m_unk0x1ec.m_sinePlaying = 1;
 		}
 	}
-	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
+	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
 		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetLoad(load, p_feedback);
 	}
-	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
+	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
 		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetRevs(revs, p_feedback);
 	}
 }
@@ -1983,8 +1983,8 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
 	m_unk0x2c8 = impact + m_unk0x2c8;
 	if (other->IsMobile(0) != 0) {
-		float otherMass = other->m_unk0x120;
-		float myMass = m_unk0x120;
+		float otherMass = other->m_mass;
+		float myMass = m_mass;
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
 	m_unk0x2c4 = impact + m_unk0x2c4;

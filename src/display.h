@@ -371,10 +371,10 @@ public:
 
 	short m_width;                        // 0x88
 	short m_height;                       // 0x8a
-	short m_unk0x8c;                      // 0x8c type (3: normal map, 9: sky box)
-	short m_unk0x8e;                      // 0x8e
+	short m_mapType;                      // 0x8c type (3: normal map, 9: sky box)
+	short m_alphaMapType;                      // 0x8e
 	union {
-		unsigned short m_unk0x90;         // 0x90
+		unsigned short m_shared;         // 0x90
 		sTextureMipBits m_mip;            // 0x90
 	};
 	char m_unk0x92[2];                    // 0x92

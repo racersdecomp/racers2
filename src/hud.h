@@ -132,7 +132,7 @@ class cGreenHudArrowThing : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x42f140
 	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc)
-		: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
+		: cUnk0x5308d0(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
 	{
 	}
 
@@ -141,8 +141,8 @@ public:
 	void Render();   // 0x4332d0
 	void SetZTesting(int p_a);
 
-	int m_unk0x18c; // 0x18c
-	int m_unk0x190; // 0x190
+	int m_materialIndex; // 0x18c
+	int m_onTop; // 0x190
 };
 
 inline void FUN_inline_SetArrowCamera(cGreenHudArrowThing* p_arrow, int p_visible, cCamera* p_camera)
@@ -260,16 +260,16 @@ public:
 		p.m_x = p_x;
 		p.m_y = p_z;
 		p -= m_origin;
-		p_out->m_x = p.m_x * m_unk0x3d4 + p.m_y * m_unk0x3d8;
-		p_out->m_y = p.m_x * m_unk0x3d8 - p.m_y * m_unk0x3d4;
+		p_out->m_x = p.m_x * m_cosTheta + p.m_y * m_sinTheta;
+		p_out->m_y = p.m_x * m_sinTheta - p.m_y * m_cosTheta;
 	}
 
 	cHUD* pHUDs[2];            // 0x58
 	int m_count;                // 0x60
 	cHUDPositions m_positions;  // 0x64
 	void* HUDMode;           // 0x3d0 (nonzero: front-end use, no race HUD)
-	float m_unk0x3d4;           // 0x3d4
-	float m_unk0x3d8;           // 0x3d8
+	float m_cosTheta;           // 0x3d4
+	float m_sinTheta;           // 0x3d8
 	sVec2 m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin
 	sVec2 m_size;               // 0x3e4 PS2 DWARF: sPoint MapSize
 	float m_scaleX;             // 0x3ec

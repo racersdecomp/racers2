@@ -5,7 +5,7 @@
 
 // Terrain object, 0x4af0 bytes. Derives from the engine's terrain class and adds no data.
 // VTABLE: LEGORACERS2 0x5319c0 cObject
-// VTABLE: LEGORACERS2 0x531970 cUnk0x54
+// VTABLE: LEGORACERS2 0x531970 cAtomPhysics
 class cLegoTerrain : public cTerrain {
 public:
 	cLegoTerrain(sObjectDesc* p_desc);

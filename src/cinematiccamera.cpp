@@ -48,7 +48,7 @@ cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
 // FUNCTION: LEGORACERS2 0x45b2b0
 cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x1c)
+	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_coF)
 {
 	Matrix matrix;
 	const Quaternion& rot = p_desc->m_placement.m_rot;

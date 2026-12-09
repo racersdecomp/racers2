@@ -475,7 +475,7 @@ int cWeaponNemesis::VTable0x24()
 						other->m_owner->m_flags.FUN_inline_ClearFlag(2);
 					}
 					v *= 0.2f;
-					float y = m_unk0x120;
+					float y = m_mass;
 					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
 					other->FUN_inline_GetForce() += v;
 				}

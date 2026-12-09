@@ -36,143 +36,11 @@ public:
 	unsigned int m_id; // 0x00
 };
 
-// Placement part of an object description: PS2 sInitAtomPhysics (Pos, Q, CoF, CoR, SurfaceIndex) with its
-// constructor sInitAtomPhysics(const Vector&, const Quaternion&, float, float, int) (PS2 Lego Car.cpp).
-// Inline; carbuilderwheel.cpp's copy is the out-of-line one at 0x404210. The empty default constructor is
-// not in the PS2 symbols (an empty inline one never is) but descriptions that leave the placement unset
-// (boulderspitter.h sObjectDescMember) need it.
-// SIZE 0x28
-struct sInitAtomPhysics {
-	sInitAtomPhysics() {}
-	// FUNCTION: LEGORACERS2 0x404210
-	sInitAtomPhysics(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
-	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_unk0x1c = p_coF;
-		m_unk0x20 = p_coR;
-		m_unk0x24 = p_surfaceIndex;
-	}
-
-	Vector m_pos;     // 0x00
-	Quaternion m_rot; // 0x0c
-	float m_unk0x1c;  // 0x1c CoF
-	float m_unk0x20;  // 0x20 CoR
-	int m_unk0x24;    // 0x24 SurfaceIndex
-};
-typedef sInitAtomPhysics sPlacementDesc;
-
-struct sUnk0x54Flags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-};
+// Placement description, physics flags and the physical part of an object (PS2 cAtomPhysics): atomphysics.h.
+#include "atomphysics.h"
 
 // The model instance (cObject::m_unk0x48): decompiled, see modelinstance.h.
 class cRenderObject;
-
-struct sSurface; // surfacemanager.h
-
-// Physical part of an object; cObject::m_unk0x54 points at one. Base class of cMobilePhysics
-// (mobilebody.h): cMobilePhysics's constructor 0x4a6070 inlines this constructor (vtable 0x531c3c,
-// then 0x535398). The slot names are cMobilePhysics's: GetPos .. SetRot for 0x14 - 0x24, and the
-// slots 0x08 / 0x2c / 0x30 / 0x3c are named so that a class deriving from cObject and a body
-// overrides cObject's slot 8 / 9 together with body slot 0x2c / 0x30 (cGeneralMobile), but
-// cObject's slot 2 / 15 apart from body slot 0x08 / 0x3c.
-// VTABLE: LEGORACERS2 0x531c3c
-class cUnk0x54 {
-public:
-	cUnk0x54() : m_owner(0), m_unk0x08(0)
-	{
-		m_unk0x0cBits.m_bit0 = 0;
-		m_unk0x0cBits.m_bit1 = 0;
-	}
-	// The placement is copied in the init list (before the vtable pointer store, which the
-	// original makes after these members: 0x4a3cd0, 0x4a6070); members of one class so that
-	// &m_rot is one value for the copy and both calls.
-	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc)
-		: m_owner(p_owner), m_unk0x08(0),
-		  m_unk0x0c(m_unk0x0c & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
-		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_unk0x50(p_desc->m_unk0x1c),
-		  m_unk0x54(p_desc->m_unk0x20), m_unk0x58(p_desc->m_unk0x24)
-	{
-		m_unk0x0c &= ~2;
-		m_rot.Normalise();
-		m_matrix.FUN_004a4d30(&m_rot);
-	}
-	// Slot order from the vtables at 0x531c3c (cUnk0x54) and 0x52f318 / 0x53529c. The inline
-	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int IsMobile(int) { return 0; }        // 0x00: 0x403900
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int GetPhysicsGroup() { return 0; }           // 0x04: 0x403910
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
-	// PS2 GetSurfacePropsAtPos(sPhysicalSurfaceProps&, const Vector&, float); the base version copies the
-	// surface m_unk0x58 and ignores the position and radius.
-	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void CollisionEffectCallBack(int) {}                  // 0x10: 0x403930
-	// FUNCTION: LEGORACERS2 0x403940
-	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
-	// FUNCTION: LEGORACERS2 0x403950
-	virtual Matrix* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
-	// FUNCTION: LEGORACERS2 0x403960
-	virtual Quaternion* GetRot() { return &m_rot; }       // 0x1c: 0x403960
-	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
-	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x20() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x24() { return 0; }           // 0x30: 0x403910 (same name as cObject's slot 9)
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void StoreSpecialContact(int) {}                  // VTable0x38: 0x38: 0x403930
-	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void Body0x3c(int, int) {}               // 0x3c: 0x4038e0
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void StoreOldPQ() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
-	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int GetOldPQ(Vector*, Quaternion*) { return 0; } // 0x44: 0x4038f0
-	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ZeroKineticEnergy() {}                     // 0x4c: 0x4038d0
-
-	cObject* m_owner;                   // 0x04
-	int m_unk0x08;                      // 0x08
-	union {
-		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
-		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
-	};
-	Quaternion m_rot;                        // 0x10
-	Vector m_pos;                        // 0x20
-	Matrix m_matrix;                 // 0x2c
-	float m_unk0x50;                    // 0x50
-	float m_unk0x54;                    // 0x54
-	int m_unk0x58;                      // 0x58 SurfaceIndex (PS2 cAtomPhysics int)
-
-	// PS2 cAtomPhysics statics (LR2.MAP, Rigid Physics.cpp; defined in mobilebody.cpp): the physics frame rate and
-	// the per-frame values derived from it (dynamically initialised), and the frame counter (.data).
-	static unsigned int PhysicsFPS;      // cApplication::GetApp()->GetPhysicsFPS()
-	static float PhysicsDeltaTime;       // 1 / PhysicsFPS
-	static float PhysicsDeltaMS;         // 1000 / PhysicsFPS
-	static float Physics30FPSRatio;      // 30 / PhysicsFPS
-	static unsigned int UniqueFrameID;   // frame counter
-
-	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
-	int GetCollisionObject() { return m_unk0x08; }
-	// Sets bit 0 (PS2 cAtomPhysics::PathedMobile). The `!= 0` normalisation keeps a load / and / store through a
-	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
-	// Inline everywhere on PS2 (no symbol), so the name is ours.
-	void SetPathedMobile(int p_on) { m_unk0x0cBits.m_bit0 = p_on != 0; }
-	sSurface* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_unk0x58)
-	void LinkToParentPhysics(cUnk0x54* p_other, int p_flag);
-	void TryToSleep();
-	void GetRelativeAttachedPos(Vector* p_out);
-	void UnlinkFromParentPhysics(int p_flag);
-};
 
 // The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
 #include "soundmanager.h"
@@ -185,7 +53,7 @@ class cRenderer; // model.h
 // The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
 #include "timer.h" // cMDTimer, gpTimer (decompiled in timer.cpp)
-int FUN_004b9810(int p_a, cUnk0x54* p_b);
+int FUN_004b9810(int p_a, cAtomPhysics* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
 void FUN_004e7080();

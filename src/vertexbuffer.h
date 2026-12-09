@@ -3,7 +3,7 @@
 
 class Vector;
 class cBGRA;
-struct sVertexSource; // PS2 cSourceVertexBuffer (d3dbuffer.h)
+class cSourceVertexBuffer; // d3dbuffer.h
 
 // The renderer's vertex buffer: an abstract interface (PS2 DWARF: cVertexBuffer, size 8 = vptr +
 // Modifiable; all 37 slots pure, slot names and order from the PS2 vtable). The renderer creates the
@@ -18,9 +18,9 @@ public:
 	virtual void Delete() = 0;                                                   // 0x00
 	virtual int Open(int p_first, int p_count, int p_mode, int p_discard) = 0;   // 0x04 lock, 1 = ok
 	virtual void Close(int p_written) = 0;                                       // 0x08 unlock
-	virtual void AddVertices(sVertexSource& p_source, int p_first) = 0;          // 0x10
+	virtual void AddVertices(cSourceVertexBuffer& p_source, int p_first) = 0;          // 0x10
 	virtual void AddVertices(cVertexBuffer& p_other, int p_first) = 0;           // 0x0c
-	virtual void Copy(sVertexSource& p_source) = 0;                              // 0x14
+	virtual void Copy(cSourceVertexBuffer& p_source) = 0;                              // 0x14
 	virtual void SetModifiable(int p_modifiable) = 0;                            // 0x18
 	virtual void SetDirectAccess(int p_direct) = 0;                              // 0x1c
 	virtual void Optimise() = 0;                                                 // 0x20

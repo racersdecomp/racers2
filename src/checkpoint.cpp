@@ -17,7 +17,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include <stdio.h>
 
 // Static initialisers: 0x4bb9d0/0x4bb9e0 (2 pi, from maths.h); 0x4bcc10/0x4bcc20 and
-// 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cUnk0x54 adjustor
+// 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cAtomPhysics adjustor
 // thunk for the deleting destructor (sub ecx, 0x58; jmp 0x4391c0).
 
 // Defined further down, where the original has its initialiser 0x4bcc20: its name string follows the
@@ -88,7 +88,7 @@ void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
 	m_flags.FUN_inline_SetMask(0xffe0bfff, 0xa000);
-	cModel* model = m_unk0x48->m_unk0x08;
+	cModel* model = m_unk0x48->m_pModel;
 	m_model = model;
 	m_activeModel = model;
 	FUN_004b9850(GetCollisionObject());
@@ -97,7 +97,7 @@ void cCheckPoint::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4bbb50
 void cCheckPoint::ShutDownObject()
 {
-	m_unk0x48->m_unk0x08 = m_model;
+	m_unk0x48->m_pModel = m_model;
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
@@ -378,7 +378,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		if (m_humanCount) {
 			for (i = 1; i <= m_count; i++) {
 				cCheckPoint* cp = m_checkPoints[i - 1];
-				cp->m_unk0x48->m_unk0x08 = cp->m_model;
+				cp->m_unk0x48->m_pModel = cp->m_model;
 			}
 
 			if (m_racers[0].m_lap <= m_laps) {
@@ -396,7 +396,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 				for (int j = nextCount; j > 0; j--, next++) {
 					if (*next) {
 						cCheckPoint* cp = m_checkPoints[*next - 1];
-						cp->m_unk0x48->m_unk0x08 = cp->m_activeModel;
+						cp->m_unk0x48->m_pModel = cp->m_activeModel;
 					}
 				}
 			}

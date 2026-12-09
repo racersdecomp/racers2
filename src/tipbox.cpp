@@ -88,7 +88,7 @@ void cMenuBox::ShutDown()
 	m_phase = tMenuBoxFadeModeOff;
 	m_velocity = sVec2(0.0f, 0.0f);
 	m_timer = 0.0f;
-	m_unk0x64 = -1;
+	m_currMenuType = -1;
 	m_style = -1;
 	m_NextMenuBoxType = -1;
 	m_pos = sVec2(0.0f, 0.0f);
@@ -121,18 +121,18 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 	switch (p_kind) {
 	case tMenuBoxModeMenuItem: {
 		cMenuItem* item = (cMenuItem*) p_source;
-		int flag = item->m_unk0x24;
+		int flag = item->m_separateFromMenu;
 		cUnk0x5544a8* mgr = g_unk0x5544a8;
 		if (flag == 0) {
 			m_NextMenuBoxType = 3;
 		}
-		else if ((~mgr->m_unk0x218 & 1) == 0) {
+		else if ((~mgr->m_activePlayers & 1) == 0) {
 			m_NextMenuBoxType = 0;
 		}
 		else {
 			m_NextMenuBoxType = 1;
 		}
-		m_NextTabActive = item->m_unk0x20;
+		m_NextTabActive = item->m_needsTab;
 		int type = 6;
 		if (flag == 0) {
 			type = 7;
@@ -177,7 +177,7 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 {
 	if (p_main || p_extra) {
 		sOverlayProps desc;
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		*(cRGBA*) &desc.m_color = cRGBA(0xff, 0xff, 0xff, 0xc8);
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
@@ -283,8 +283,8 @@ void cMenuBox::Update(float p_time)
 	}
 	if (kind == tMenuBoxModeMenu) {
 		page = GetNextMenuType(&m_NextMenuBoxType, &m_NextTabActive);
-		if (page != m_unk0x64 && g_unk0x5544a8->m_unk0x1a4 != 0) {
-			m_unk0x64 = page;
+		if (page != m_currMenuType && g_unk0x5544a8->m_menuHasStarted != 0) {
+			m_currMenuType = page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
 			m_timer = g_menuBoxTotalTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
@@ -455,7 +455,7 @@ void cMenuBox::SetClipWindow()
 void cMenuBox::FUN_004189a0()
 {
 	ReturnOverlays();
-	m_unk0x64 = -1;
+	m_currMenuType = -1;
 	m_style = -1;
 	m_size = sVec2(0.0f, 0.0f);
 	m_CurrTabActive = 0;
@@ -647,28 +647,28 @@ int cMenuBox::GetNextMenuType(int* p_style, int* p_extra)
 	int page = menu->m_target;
 	if (page >= 1 && page <= 0x22) {
 		// char local + if/else (as 0x410d70): the if/else folds to `and 1` after the char's movsx is fixed
-		char c = ~menu->m_unk0x218;
+		char c = ~menu->m_activePlayers;
 		if (c & 1) {
 			*p_style = 1;
 		}
 		else {
 			*p_style = 0;
 		}
-		*p_extra = menu->m_unk0x1dc;
+		*p_extra = menu->m_menuHasTab;
 		return page;
 	}
 	if ((page >= 0x23 && page <= 0x28) || page == 0x29) {
 		*p_style = 2;
-		*p_extra = menu->m_unk0x1dc;
+		*p_extra = menu->m_menuHasTab;
 		return page;
 	}
 	if (page == 0x2b || page == 0x2d || page == 0x2e || page == 0x2f || page == 0x30) {
 		*p_style = 0;
-		*p_extra = menu->m_unk0x1dc;
+		*p_extra = menu->m_menuHasTab;
 		return page;
 	}
 	*p_style = page != 0x2a ? -1 : 0;
-	*p_extra = menu->m_unk0x1dc;
+	*p_extra = menu->m_menuHasTab;
 	return page;
 }
 
@@ -709,11 +709,11 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			if (!menu->FindMenuMaxStringWidth((float*) &min, (float*) &max)) {
 				return 0;
 			}
-			if (menu->m_unk0x1dc != 0) {
+			if (menu->m_menuHasTab != 0) {
 				hasExtra = 1;
 				menu->GetMenuBounds((float*) &extraMin, (float*) &extraMax);
 			}
-			*p_dim = menu->m_unk0x1ec;
+			*p_dim = menu->m_menuTransparent;
 			break;
 		}
 		case tMenuBoxModeMenuItem:
@@ -721,10 +721,10 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			cMenuItem* item = (cMenuItem*) m_source;
 			min = item->m_boundsMin;
 			max = item->m_boundsMax;
-			if (item->m_unk0x20 != 0) {
+			if (item->m_needsTab != 0) {
 				hasExtra = 1;
-				extraMin = item->m_unk0x38;
-				extraMax = item->m_unk0x40;
+				extraMin = item->m_menuItemTabBoundMin;
+				extraMax = item->m_menuItemTabBoundMax;
 			}
 			*p_dim = (p_style == 3);
 			break;
@@ -851,7 +851,7 @@ void cMenuBoxManager::Update(float p_time)
 			cMenuItem** item = menu->pMenuItems;
 			for (int i = 18; i; i--) {
 				cMenuItem* it = *item;
-				if (it && it->m_active && it->m_unk0x1c) {
+				if (it && it->m_active && it->m_needsMenuBox) {
 					count++;
 					(*box++)->Begin(tMenuBoxModeMenuItem, it);
 				}
@@ -870,9 +870,9 @@ void cMenuBoxManager::Update(float p_time)
 			}
 		}
 		cMenuBox* box2 = m_boxes[2];
-		if (menu->m_unk0x208 != 0) {
+		if (menu->m_yesNoSubMenuActive != 0) {
 			if (box2->m_kind == tMenuBoxModeOff) {
-				box2->Begin(tMenuBoxModeYesNoSubMenu, (void*) menu->m_unk0x20c);
+				box2->Begin(tMenuBoxModeYesNoSubMenu, (void*) menu->m_pYesNoSubItem);
 			}
 		}
 		else if (box2->m_kind != tMenuBoxModeOff) {

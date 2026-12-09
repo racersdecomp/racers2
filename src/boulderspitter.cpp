@@ -40,9 +40,9 @@ void cBoulderSpitter::InitialiseObject()
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_model = cModel::FUN_004a7d40("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
-		if (renderer->m_unk0x4d0 < 5) {
+		if (renderer->m_detailLevel < 5) {
 			sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
-			params->m_rate = (5.0f / (float) renderer->m_unk0x4d0) * params->m_rate;
+			params->m_rate = (5.0f / (float) renderer->m_detailLevel) * params->m_rate;
 		}
 	}
 
@@ -56,7 +56,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 {
 	sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
 
-	m_timer = cUnk0x54::PhysicsDeltaMS + m_timer;
+	m_timer = cAtomPhysics::PhysicsDeltaMS + m_timer;
 	if (m_interval <= m_timer) {
 		if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 			m_timer = m_timer - m_interval;

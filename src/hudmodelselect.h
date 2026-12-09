@@ -30,7 +30,7 @@ public:
 	sCarBrickData* m_models[80];      // 0x4c
 	int m_count;                      // 0x18c
 	int m_current;                    // 0x190
-	cHudCamera* m_camera;    // 0x194
+	cCamera* m_camera;      // 0x194
 	int m_cameraHandle;               // 0x198
 	cCarDisplay* m_view;              // 0x19c
 	cAmbientLight* m_scene;  // 0x1a0

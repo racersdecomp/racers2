@@ -4,7 +4,7 @@
 
 // Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs g_unk0x67a090
 // (0x4bcde0) and registers its destructor (0x4bcdf0 / 0x4bce00); 0x4bd010/0x4bd020 build the
-// factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cUnk0x54 adjustor thunk
+// factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cAtomPhysics adjustor thunk
 // of the checkpoint unit's deleting destructor.
 
 
@@ -27,7 +27,7 @@ cUnk0x67a090 g_unk0x67a090;
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cObject(p_type, p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &p_desc->m_placement)
+	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &p_desc->m_placement)
 {
 	CreateRenderObject(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
 }

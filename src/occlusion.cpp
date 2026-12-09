@@ -25,7 +25,7 @@
 #define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
 
-// The cUnk0x54 part of the terrain: slots 5 and 6 give its position and rotation matrix.
+// The cAtomPhysics part of the terrain: slots 5 and 6 give its position and rotation matrix.
 class cOcclusionPart {
 public:
 	virtual void S00() = 0;
@@ -95,7 +95,7 @@ public:
 	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
 	{
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_data = (unsigned char*) mm->GetMemory(m_count * m_stride, "cSourceVertexBuffer");
+		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
 		m_owned = 1;
 	}
 };
@@ -137,7 +137,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	m_hidden = 0;
 	m_unk0xc8 = 5.0f;
 
-	// The terrain's position and rotation (slots 5 and 6 of its cUnk0x54 part).
+	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
 	Vector* pos = TERRAIN_PART(p_terrain)->S14();
 	m_origin = *pos;
 	m_rot = *TERRAIN_PART(p_terrain)->S18();
@@ -311,8 +311,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_unk0x0c = gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
+		m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(1, 0x10, 0, 1);
+		m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -497,15 +497,15 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			m_hidden = 1;
 		}
 		else {
-			cVertexBuffer* vertices = m_mesh->m_unk0x0c;
-			cPrimitiveBuffer* indices = m_mesh->m_unk0x10;
+			cVertexBuffer* vertices = m_mesh->m_pVertexBuffer;
+			cPrimitiveBuffer* indices = m_mesh->m_pPrimitiveBuffer;
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
 			float ray[3];
 			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
-			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
+			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
-				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
+				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {
 					Vector toEye = pos;
 					toEye -= *(Vector*) vertices->GetVector(index[0]);
 					Vector edge0 = *(Vector*) vertices->GetVector(index[1]);
@@ -809,7 +809,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 	cCullingPlanes* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_unk0x1d8;
+	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_cullingPlanes;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
@@ -1149,12 +1149,12 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 // Position of vertex p_index / of the vertex at the cursor, and the cursor's step.
 inline Vector* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_positionOffset);
 }
 
 inline Vector* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
 {
-	return (Vector*) (p_vb->m_cursor + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_cursor + p_vb->m_positionOffset);
 }
 
 inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
@@ -1205,7 +1205,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 // Position of vertex p_index of a source vertex buffer.
 inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_positionOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720

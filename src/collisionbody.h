@@ -10,7 +10,7 @@
 // collision interface (ciCollisionSystem, 0x4f4cc0 - 0x4f5000, decompiled separately) creates a model
 // from a terrain source (0x4d7be0) or from a box (0x4d78b0), and a body from a model (0x4d7eb0).
 
-class cUnk0x54;
+class cAtomPhysics;
 class cCollisionObject;
 struct sContact;
 struct scSphere;
@@ -83,8 +83,8 @@ struct sUnk0x4d81b0 {
 	Vector m_pos;            // 0x00
 	Vector m_normal;         // 0x0c
 	int m_unk0x18[4];       // 0x18
-	cUnk0x54* m_unk0x28;    // 0x28
-	cUnk0x54* m_unk0x2c;    // 0x2c
+	cAtomPhysics* m_unk0x28;    // 0x28
+	cAtomPhysics* m_unk0x2c;    // 0x2c
 };
 
 // A collision sphere of a shell (0x14 bytes): centre, radius and a second float (the car wheels write 0.5 / 0.2, 0x4409a0).
@@ -244,7 +244,7 @@ struct sUnk0x70 {
 // SIZE 0x98
 class cCollisionObject {
 public:
-	cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner); // 0x4d7eb0
+	cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
 	void FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c);
@@ -283,7 +283,7 @@ public:
 
 	cCollisionShell* m_model;          // 0x00
 	cUnk0x4f50e0 m_placement;       // 0x04
-	cUnk0x54* m_owner;              // 0x34
+	cAtomPhysics* m_owner;              // 0x34
 	int m_unk0x38;                  // 0x38
 	scPartitionerInfo m_unk0x3c;      // 0x3c
 	sUnk0x70 m_unk0x70;             // 0x70

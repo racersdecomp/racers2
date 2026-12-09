@@ -131,7 +131,7 @@ int cRaceManager::UpdateObject(float p_time)
 	switch (m_state) {
 	case 0: {
 		float fade = g_k0x52f73c;
-		g_unk0x5544a0->m_unk0x58->ScreenFade(2, fade);
+		g_unk0x5544a0->m_pScreenFades->ScreenFade(2, fade);
 		cCheckPointSupervisor* cps = m_unk0x64;
 		sGameState* gs = gpRaceData;
 		int loop = gs->m_unk0x08 == 5;
@@ -322,7 +322,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_time = 0;
 			m_state = 9;
 			float fade = g_k0x52f738;
-			g_unk0x5544a0->m_unk0x58->ScreenFade(3, fade);
+			g_unk0x5544a0->m_pScreenFades->ScreenFade(3, fade);
 			g_unk0x5544c0->Sleep();
 			return 1;
 		}
@@ -800,7 +800,7 @@ void cCredits::InitText()
 		Fatal("Too Many Strings in credits.");
 	}
 
-	float fps = (float) (int) cUnk0x54::PhysicsFPS;
+	float fps = (float) (int) cAtomPhysics::PhysicsFPS;
 	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798)); // match-only DOUBLE-PAREN: likely FADD(a, b)
 }
 

@@ -38,41 +38,13 @@ struct sHudVec2 {
 	float m_y; // 0x04
 };
 
-// Pixel rectangle, passed by value to the camera.
-// SIZE 0x10
-struct sHudRect {
-	sHudRect(int p_x, int p_y, int p_w, int p_h) : m_x(p_x), m_y(p_y), m_w(p_w), m_h(p_h) {}
-
-	int m_x; // 0x00
-	int m_y; // 0x04
-	int m_w; // 0x08
-	int m_h; // 0x0c
-};
+// The pixel rectangle passed by value to the camera is camera.h sViewport (PS2 cRect).
 
 // ---------------------------------------------------------------------------
 // Not decompiled yet.
 // ---------------------------------------------------------------------------
 
-// Camera (the resource at 0x4290b0). Its rectangle is set in pixels and it looks at a point.
-// A view of cCamera (camera.h): the methods forward to the real ones.
-class cHudCamera {
-public:
-	void SetDimensions(sHudRect p_rect) { ((cCamera*) this)->SetDimensions(*(sViewport*) &p_rect); } // set the viewport rectangle
-	void SetCameraActive() { ((cCamera*) this)->SetCameraActive(); }
-	void PointAtThereFromHere(const Vector& p_eye, const Vector& p_target, const Vector& p_up)
-	{
-		((cCamera*) this)->PointAtThereFromHere(p_eye, p_target, p_up);
-	}
-
-	char m_unk0x00[0x1a4];
-	float m_unk0x1a4; // 0x1a4
-	char m_unk0x1a8[0x08];
-	int m_x;          // 0x1b0 viewport rectangle in pixels
-	int m_y;          // 0x1b4
-	int m_w;          // 0x1b8
-	int m_h;          // 0x1bc
-	int m_unk0x1c0;   // 0x1c0
-};
+// The camera resource at 0x4290b0 is a cCamera (camera.h); its rectangle is cCamera::SetDimensions(sViewport).
 
 // The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).
 

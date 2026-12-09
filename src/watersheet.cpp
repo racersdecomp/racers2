@@ -19,7 +19,7 @@
 cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_desc = *(sWaterSheetDesc*) p_desc;
-	int detail = gpRenderer->m_unk0x4d0;
+	int detail = gpRenderer->m_detailLevel;
 	if (detail <= 3) {
 		if (m_desc.m_unk0x150 > 1 && m_desc.m_unk0x154 > 1) {
 			float damping = m_desc.m_unk0x1d0 * 0.5f;
@@ -132,7 +132,7 @@ void cWaterSheet::InitialiseObject()
 		m_unk0x2a8[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
 	}
 
-	for (i = 0; i < (int) cUnk0x54::PhysicsFPS; i++) {
+	for (i = 0; i < (int) cAtomPhysics::PhysicsFPS; i++) {
 		m_unk0xb4 = 1;
 		UpdateObject(0.0f);
 	}
@@ -144,7 +144,7 @@ void cWaterSheet::ShutDownObject()
 	if ((m_flags.FUN_inline_Bits() & 1) == 0) {
 		gpRenderer->UnloadTexture(m_unk0xb0, 1);
 		gpRenderer->UnloadTexture(m_unk0xac, 1);
-		m_unk0xd0->m_unk0x10 = 0;
+		m_unk0xd0->m_pPrimitiveBuffer = 0;
 		delete m_unk0xd0;
 		m_unk0xd0 = 0;
 		gpRenderer->UnloadMaterial(m_unk0xa8);
@@ -215,7 +215,7 @@ int cWaterSheet::UpdateObject(float p_time)
 {
 	if (m_unk0xb4 != 0) {
 		m_unk0xb4 = 0;
-		if (gpRenderer->m_unk0x4d0 > 2) {
+		if (gpRenderer->m_detailLevel > 2) {
 			int w = m_desc.m_unk0x150;
 			if (m_desc.m_unk0x16c != 0) {
 				m_unk0x80++;
@@ -388,10 +388,10 @@ void cWaterSheet::Render()
 			m_unk0xa4 = lod;
 			UpdateVertexBuffer();
 			int count = m_unk0x84[m_unk0xa4] - 2;
-			m_unk0xd0->m_unk0x00 = count;
+			m_unk0xd0->m_numFaces = count;
 			int first = m_unk0x94[m_unk0xa4];
-			m_unk0xd0->m_unk0x02 = first;
-			m_unk0xd0->m_unk0x10 = m_unk0xbc[m_unk0xa4];
+			m_unk0xd0->m_numVertices = first;
+			m_unk0xd0->m_pPrimitiveBuffer = m_unk0xbc[m_unk0xa4];
 		}
 
 		if (m_desc.m_material.m_unk0x48 == 0) {

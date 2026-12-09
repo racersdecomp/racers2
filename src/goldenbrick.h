@@ -15,7 +15,7 @@
 // object's name) are hidden in each world; once collected they are recorded in the save game and
 // are not created again.
 //
-// The brick is a cGeneralStatic with a collision body (cUnk0x54 part at +0x58) and no model of its
+// The brick is a cGeneralStatic with a collision body (cAtomPhysics part at +0x58) and no model of its
 // own: when it is alive it draws six copies of one of two shard models ("gbshard_01.MD2" /
 // "gbshard_02.MD2", alternating) arranged in a ring that spins around it, plus a trail of dust
 // sprites from the particle pool (85 slots, texture "snowflake2.tga"). Hitting it while it is in
@@ -32,7 +32,7 @@
 //
 // SIZE 0x128
 // VTABLE: LEGORACERS2 0x530f3c cObject
-// VTABLE: LEGORACERS2 0x530eec cUnk0x54
+// VTABLE: LEGORACERS2 0x530eec cAtomPhysics
 class cGoldenBrick : public cGeneralStatic {
 public:
 	static const float m_ShardRotSpeed; // PS2 cGoldenBrick::m_ShardRotSpeed (0x530ec4)
@@ -65,8 +65,8 @@ public:
 	// Slot 20 (0x43b540): returns 0x128.
 	virtual int VTable0x50();
 
-	// cUnk0x54 slot 13 (0x43c100): collision response. In state 1 it notifies the other object.
-	// The original function is entered with this = the cUnk0x54 part (this - 0x58 is the brick); here
+	// cAtomPhysics slot 13 (0x43c100): collision response. In state 1 it notifies the other object.
+	// The original function is entered with this = the cAtomPhysics part (this - 0x58 is the brick); here
 	// the compiler generates an adjusting thunk instead.
 	int VTable0x34(sContact* p_contact);
 

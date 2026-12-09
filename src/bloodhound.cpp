@@ -134,7 +134,7 @@ void cWeaponBloodhound::InitialiseObject()
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
 		m_unk0x48->SetShadowable(1, 0, 0);
-		cModel* model = m_unk0x48->m_unk0x08;
+		cModel* model = m_unk0x48->m_pModel;
 		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
@@ -188,7 +188,7 @@ void cWeaponBloodhound::ShutDownObject()
 void cWeaponBloodhound::ActivateWeapon(int p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	m_unk0x9c = m_unk0x190->m_unk0x60;
+	m_physicsGroup = m_unk0x190->m_unk0x60;
 	m_unk0x4cc = 0;
 	m_unk0x188 = 1;
 	CheckForTargettingChange(1);
@@ -208,12 +208,12 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-	m_unk0xc0 = kart->GetVel();
+	m_vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = sqrtf(m_unk0xc0.GetLengthSquared());
+	float speed = sqrtf(m_vel.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -301,7 +301,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
-			m_unk0xc0 = zero;
+			m_vel = zero;
 			m_unk0x1d8 = 0;
 			m_unk0x1d4 = 0;
 			m_unk0x188 = 3;
@@ -394,17 +394,17 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 int cWeaponBloodhound::VTable0x24()
 {
 	if (m_unk0x188 < 3) {
-		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float drag = cMobilePhysics::PhysicsDampingConst;
-	m_unk0x108.m_x = drag * m_unk0xb4.m_x;
-	m_unk0x108.m_y = drag * m_unk0xb4.m_y;
-	m_unk0x108.m_z = drag * m_unk0xb4.m_z;
+	m_t.m_x = drag * m_l.m_x;
+	m_t.m_y = drag * m_l.m_y;
+	m_t.m_z = drag * m_l.m_z;
 	drag = cMobilePhysics::PhysicsDampingConst;
-	m_unk0xfc.m_x = drag * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = drag * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = drag * m_unk0xa8.m_z;
+	m_f.m_x = drag * m_p.m_x;
+	m_f.m_y = drag * m_p.m_y;
+	m_f.m_z = drag * m_p.m_z;
 	return 0;
 }
 
@@ -416,15 +416,15 @@ int cWeaponBloodhound::VTable0x20()
 		case 2:
 			float step = m_unk0x1d8;
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-			Vector* pos = &m_unk0xc0;
+			Vector* pos = &m_vel;
 			*pos = kart->GetVel();
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;
-			m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_unk0xb4 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_unk0xcc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_l = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}
@@ -644,7 +644,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		}
 	}
 	dir *= m_unk0x4dc;
-	m_unk0xc0 = dir;
+	m_vel = dir;
 }
 
 // FUNCTION: LEGORACERS2 0x483460

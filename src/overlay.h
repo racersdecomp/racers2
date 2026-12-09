@@ -81,8 +81,8 @@ struct cTextureRect {
 struct sOverlayProps {
 	sOverlayProps() : m_color(0xffffffff)
 	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
+		m_angle = 0;
+		m_transparency = 0;
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
@@ -96,8 +96,8 @@ struct sOverlayProps {
 	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
 	unsigned int m_color;   // 0x28 PS2 Colour (cBGRA): ARGB, alpha at 0x2b
 	cTextureRect m_texture; // 0x2c PS2 Texture
-	float m_unk0x40;        // 0x40 PS2 Angle
-	int m_unk0x44;          // 0x44 PS2 Transparency
+	float m_angle;        // 0x40 PS2 Angle
+	int m_transparency;          // 0x44 PS2 Transparency
 	int m_mode;             // 0x48 PS2 OverlayFlags: bit 0 position is the centre; 2: tiled
 	int m_viewport;         // 0x4c PS2 OverlayCamera: 3 = all viewports
 	int m_layer;            // 0x50 PS2 Layer: 0 - 15
@@ -293,9 +293,9 @@ public:
 	sOverlayTextNode* m_textFree;           // 0x248fc
 	sOverlayTextNode* m_textLayers[16];     // 0x24900
 	int m_numFrontLayers;                   // 0x24940 layers drawn by RenderOverlay(1)
-	int m_unk0x24944;                       // 0x24944
-	int m_unk0x24948;                       // 0x24948
-	int m_unk0x2494c;                       // 0x2494c
+	int m_bSplitScreenHorizontal;                       // 0x24944
+	int m_pLocalisationManager;                       // 0x24948
+	int m_pSpecialCharManager;                       // 0x2494c
 };
 
 extern cOverlayManager g_overlayManager;
@@ -309,8 +309,8 @@ class cSpecialCharManager; // special glyph table: specialglyphs.h
 // 0x679b6c / 0x679b70 / 0x679b74 are the last members of g_overlayManager (0x655228 + 0x24944 / 0x24948 /
 // 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay
 // manager's setters write its members): null localisation in the standalone build (notes/workers/sb1.md).
-#define g_unk0x679b6c (g_overlayManager.m_unk0x24944)
-#define g_unk0x679b70 ((cLocalisationStringsManager*) g_overlayManager.m_unk0x24948)
-#define g_unk0x679b74 ((cSpecialCharManager*) g_overlayManager.m_unk0x2494c)
+#define g_unk0x679b6c (g_overlayManager.m_bSplitScreenHorizontal)
+#define g_unk0x679b70 ((cLocalisationStringsManager*) g_overlayManager.m_pLocalisationManager)
+#define g_unk0x679b74 ((cSpecialCharManager*) g_overlayManager.m_pSpecialCharManager)
 
 #endif // OVERLAY_H

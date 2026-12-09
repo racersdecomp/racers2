@@ -150,8 +150,8 @@ void cCarBrickManager::InitialiseObject()
 					cRenderObject* inst = m_unk0x58->m_unk0x48;
 					int length = strlen(name->m_name);
 					const char* shadow = 0;
-					m_unk0x68 = (int) inst->m_unk0x08;
-					inst->m_unk0x08 = model;
+					m_unk0x68 = (int) inst->m_pModel;
+					inst->m_pModel = model;
 					int index = length;
 					while (index >= 0 && name->m_name[index] != '\\') {
 						index--;
@@ -215,7 +215,7 @@ void cCarBrickManager::InitialiseObject()
 					brick->m_flags.m_bit22 = 1;
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
-					brick->m_unk0x48->m_unk0x08 = model;
+					brick->m_unk0x48->m_pModel = model;
 					if (gpRenderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
@@ -284,7 +284,7 @@ void cCarBrickManager::ShutDownObject()
 		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 			cLegoCarBrick* brick = slots[i];
 			cRenderObject* inst = brick->m_unk0x48;
-			cModel* model = inst->m_unk0x08;
+			cModel* model = inst->m_pModel;
 			brick->ManageTextureAnimation(0, m_unk0x58);
 			if (gpRenderer->VTable0x190() == 1) {
 				model->SetShadowable(0, 0, 1);
@@ -293,11 +293,11 @@ void cCarBrickManager::ShutDownObject()
 			if (handle) {
 				FUN_004b9870(&handle);
 			}
-			inst->m_unk0x08 = 0;
+			inst->m_pModel = 0;
 			brick->ShutDownObject();
 		}
 	}
-	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
+	m_unk0x58->m_unk0x48->m_pModel = 0;
 	cObject::ShutDownObject();
 	if (m_flags.FUN_inline_Bits() & 0x800000) {
 		m_unk0x58->m_unk0x29c->DeleteBricks();
@@ -317,7 +317,7 @@ void cCarBrickManager::ShutDownObject()
 					unsigned int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
-					m_unk0x58->m_unk0x48->m_unk0x08 = (cModel*) m_unk0x68;
+					m_unk0x58->m_unk0x48->m_pModel = (cModel*) m_unk0x68;
 				}
 				else {
 					unique->GetUniqueModel(entry->m_brickId, 0);
@@ -416,7 +416,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	FUN_004b9850(brick->GetCollisionObject());
 	void* p = m_unk0x58->m_unk0x1bc;
 	int t = *(int*) ((char*) p + 0x60);
-	brick->m_unk0x9c = t + 2;
+	brick->m_physicsGroup = t + 2;
 	Vector v;
 	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
@@ -438,7 +438,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.FUN_0043eb10(brick);
 	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
+	brick->m_physicsGroup = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
 	brick->m_flags.FUN_inline_ClearFlag(2);
 	brick->m_flags.FUN_inline_ClearFlagNotify(8);
@@ -594,7 +594,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 				m_unk0x180 = params->FUN_inline_GetUnk0x70();
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_unk0x48;
-					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
+					model->m_materialIndex = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
 					m_unk0x48->SetForcedTexture(params->m_unk0x1c4);
 					m_unk0x48->m_flags |= 0x20;
@@ -607,14 +607,14 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		else {
 			cRenderObject* inst = m_unk0x48;
 			m_unk0x180 = 0;
-			inst->m_unk0xa8 = -1;
-			if (*(int*) &inst->m_unk0xac == -1) {
+			inst->m_materialIndex = -1;
+			if (*(int*) &inst->m_textureBlend == -1) {
 				inst->m_flags &= ~0x10;
 			}
 			else {
 				inst->m_flags |= 0x10;
 			}
-			*(int*) &m_unk0x48->m_unk0xac = -1;
+			*(int*) &m_unk0x48->m_textureBlend = -1;
 		}
 		if (params != 0) {
 			int follow = *(int*) ((char*) params + 0x80);
@@ -675,7 +675,7 @@ end:
 // FUNCTION: LEGORACERS2 0x43ff70
 void cRenderObject::FUN_0043ff70()
 {
-	if (m_unk0xa8 == -1 && *(int*) &m_unk0xac == -1) {
+	if (m_materialIndex == -1 && *(int*) &m_textureBlend == -1) {
 		m_flags &= ~0x10;
 	}
 	else {
@@ -729,17 +729,17 @@ int cLegoCarBrick::VTable0x20()
 	}
 	if (m_unk0x1ac != 0) {
 		if (m_unk0x1ac & 1) {
-			Vector& dst = m_unk0xfc;
+			Vector& dst = m_f;
 			Vector& src = m_unk0x194;
 			dst = src;
 		}
 		if (m_unk0x1ac & 2) {
 			Vector& src = m_unk0x1a0;
-			Vector& dst = m_unk0xc0;
+			Vector& dst = m_vel;
 			Vector v = src;
 			dst = v;
-			v *= m_unk0x120;
-			m_unk0xa8 = v;
+			v *= m_mass;
+			m_p = v;
 		}
 		m_unk0x1ac = 0;
 	}

@@ -175,7 +175,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		cOverlayTextureManager* table = g_unk0x554488;
 		sOverlayProps spriteDesc;
 		spriteDesc.m_mode = 1;
-		spriteDesc.m_unk0x44 = 7;
+		spriteDesc.m_transparency = 7;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
 			m_sprites[i] = sprite;
@@ -321,7 +321,7 @@ void cNameEntry::HighlightActiveChars(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
-		if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
+		if ((~g_unk0x5544a8->m_activePlayers & 1) == 0) {
 			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
@@ -346,7 +346,7 @@ void cNameEntry::HighlightUnderString(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
-		if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
+		if ((~g_unk0x5544a8->m_activePlayers & 1) == 0) {
 			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
@@ -782,8 +782,8 @@ void cNameEntry::FindMenuItemBounds()
 {
 	m_boundsMin = sVec2(1.0f, 1.0f);
 	m_boundsMax = sVec2(0.0f, 0.0f);
-	m_unk0x38 = sVec2(1.0f, 1.0f);
-	m_unk0x40 = sVec2(0.0f, 0.0f);
+	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
+	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
 
 	sPoint2 lo;
 	sPoint2 hi;

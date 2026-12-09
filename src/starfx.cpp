@@ -29,7 +29,7 @@ int cEffectSparkles::Update()
 	if (m_count > 0) {
 		do {
 			cParticle* node = *slot;
-			float age = *(float*) &cUnk0x54::PhysicsDeltaTime + node->m_userFloats[0];
+			float age = *(float*) &cAtomPhysics::PhysicsDeltaTime + node->m_userFloats[0];
 			node->m_userFloats[0] = age;
 			if (age > 0.5f) {
 				m_count--;
@@ -93,7 +93,7 @@ void cEffectSparkles::RenderDirectly(void*)
 // FUNCTION: LEGORACERS2 0x47ac40
 void cEffectSparkles::StartSparkle(const Vector* p_pos)
 {
-	if (gpRenderer->m_unk0x4d0 > 3 && m_count != 500) {
+	if (gpRenderer->m_detailLevel > 3 && m_count != 500) {
 		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
 			m_nodes[m_count] = node;

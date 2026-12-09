@@ -15,7 +15,7 @@ static inline void FUN_inline_PadQuad(const Matrix& p_m, sObjectDesc* p_desc)
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
-	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
+	  m_unk0xa0(*(int*) &p_desc->m_placement.m_surfaceIndex),
 	  m_radiusSq(-1.0f)
 {
 	FUN_inline_InitQuad(p_desc);
@@ -39,11 +39,11 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 
 	Vector c0;
 	c0.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-	float halfWidth = p_desc->m_placement.m_unk0x1c * 0.5f;
+	float halfWidth = p_desc->m_placement.m_coF * 0.5f;
 	c0 *= halfWidth;
 	Vector c1;
 	c1.FUN_inline_Set(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
-	float halfHeight = p_desc->m_placement.m_unk0x20 * 0.5f;
+	float halfHeight = p_desc->m_placement.m_coR * 0.5f;
 	c1 *= halfHeight;
 
 	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);

@@ -98,7 +98,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 		cModel* model = new cModel;
 		m_model = model;
 		FUN_004d2670(model);
-		m_unk0x48->m_unk0x08 = m_model;
+		m_unk0x48->m_pModel = m_model;
 	}
 }
 
@@ -701,12 +701,12 @@ struct sSplineUV {
 
 inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_posOffset) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
 }
 
 inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_normalOffset) = p_v;
 }
 
 static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_z)
@@ -718,7 +718,7 @@ static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_
 
 inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_uv)
 {
-	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x0c) = *(const sSplineUV*) &p_uv;
+	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_texCoordOffset) = *(const sSplineUV*) &p_uv;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
@@ -737,7 +737,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
 	cMemorySystem* mm0 = cMemorySystem::GetMemorySys();
-	source.m_data = (unsigned char*) mm0->GetMemory(source.m_count * source.m_stride, "cSourceVertexBuffer");
+	source.m_data = (char*) mm0->GetMemory(source.m_numVertices * source.m_stride, "cSourceVertexBuffer");
 	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
@@ -794,7 +794,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 7, t);
 
-	(m_model->m_groups->m_meshes[0].m_unk0x0c)->AddVertices(*(sVertexSource*) &source, *p_cursor); // occlusion.h cSourceVertexBuffer: a view of sVertexSource
+	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, *p_cursor);
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -852,7 +852,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetNumPrims(quads * 4);
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetNumVertices(quads * 8);
 	if (m_closed == 0) {
-		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x02 += 8;
+		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_numVertices += 8;
 	}
 
 	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
@@ -916,7 +916,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
-		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x10->Close(1, 1);
+		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_pPrimitiveBuffer->Close(1, 1);
 	}
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
@@ -927,7 +927,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
 	cVertexBuffer* vertices = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
-	mesh->m_unk0x0c = vertices;
+	mesh->m_pVertexBuffer = vertices;
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		(mesh->FUN_inline_GetVertices())->SetVertex(0);
 		for (k = 0; k < m_count; k++) {
@@ -954,7 +954,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	cPrimitiveBuffer* lines = gpRenderer->VTable0x100(tLineListPrimitive, mesh->GetNumIndices(tLineListPrimitive));
-	mesh->m_unk0x10 = lines;
+	mesh->m_pPrimitiveBuffer = lines;
 	if (lines->Open(0, 0, 1) == 1) {
 		for (k = 0; k < m_count; k++) {
 			unsigned short pair[2];
@@ -963,7 +963,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			mesh->FUN_inline_GetIndices()->FUN_inline_AddIndices(pair, sizeof(pair) / 2);
 		}
 
-		mesh->m_unk0x10->Close(1, 1);
+		mesh->m_pPrimitiveBuffer->Close(1, 1);
 	}
 
 	p_model->FUN_inline_SetRadius(g_unk0x535458);

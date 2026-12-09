@@ -4,7 +4,7 @@
 #include "collisionworld.h"
 #include "collisionbody.h"
 
-class cUnk0x54;
+class cAtomPhysics;
 
 // ---------------------------------------------------------------------------
 // Placeholders for classes decompiled elsewhere (bodies in the stubs copy)
@@ -54,7 +54,7 @@ public:
 	void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	cUnk0x4fa8f0* FixUpPointersInternal(cUnk0x4fa8f0* p_buffer);
-	cCollisionObject* AddInternal(int p_model, cUnk0x54* p_owner);
+	cCollisionObject* AddInternal(int p_model, cAtomPhysics* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
 	int DeleteInternal(cCollisionObject** p_body);                  // delete
 	void DisableObjectInternal(cCollisionObject* p_body);

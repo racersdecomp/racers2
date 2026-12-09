@@ -85,7 +85,7 @@ void cShootingStars::InitialiseObject()
 
 	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
-	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cUnk0x54::PhysicsFPS * 0.25f);
+	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cAtomPhysics::PhysicsFPS * 0.25f);
 	cRenderer::Instance()->VTable0x48(*m_mesh);
 }
 
@@ -115,7 +115,7 @@ static inline float FUN_inline_StarDrop(float p_d)
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::UpdateObject(float p_time)
 {
-	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_unk0x0c;
+	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_pVertexBuffer;
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
 
@@ -130,7 +130,7 @@ int cShootingStars::UpdateObject(float p_time)
 			// original: PC listing 0x4795a2..0x4795ac tests the sign bit via mov/not/test 0x80000000 (codebase float sign-bit idiom)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				Vector dir = m_dir;
-				star->m_time = cUnk0x54::PhysicsDeltaMS + star->m_time;
+				star->m_time = cAtomPhysics::PhysicsDeltaMS + star->m_time;
 				if (star->m_time < 250.0f) {
 					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
 					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;
@@ -203,7 +203,7 @@ int cShootingStars::UpdateObject(float p_time)
 	vb->VTable0x1c(0);
 
 	if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
-		float base = ((1.0f / (float) (int) cUnk0x54::PhysicsFPS) * 1536.0f) * 4.0f;
+		float base = ((1.0f / (float) (int) cAtomPhysics::PhysicsFPS) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
 		freeStar->m_speed = cRandom::GetRandomWrapper()->FUN_inline_Range(base * 0.75f, base);
 		cRandom* rnd = cRandom::GetRandomWrapper();
@@ -216,8 +216,8 @@ int cShootingStars::UpdateObject(float p_time)
 		freeStar->m_end = freeStar->m_pos;
 	}
 
-	m_mesh->m_unk0x02 = (short) vertices;
-	m_mesh->m_unk0x00 = (short) (vertices >> 1);
+	m_mesh->m_numVertices = (short) vertices;
+	m_mesh->m_numFaces = (short) (vertices >> 1);
 	return 0;
 }
 
@@ -234,7 +234,7 @@ void cShootingStars::Render()
 // FUNCTION: LEGORACERS2 0x479ac0
 void cShootingStars::RenderDirectly(void* p_unused)
 {
-	if ((unsigned short) m_mesh->m_unk0x00 > 0) {
+	if ((unsigned short) m_mesh->m_numFaces > 0) {
 		Vector pos;
 		pos.m_z = 0.0f;
 		pos.m_y = 0.0f;

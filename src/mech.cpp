@@ -74,7 +74,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1e8 = m_unk0x1f4;
 	if (created == 1) {
-		cModel* model = m_unk0x1f4->m_unk0x48->m_unk0x08;
+		cModel* model = m_unk0x1f4->m_unk0x48->m_pModel;
 		m_unk0x1f4->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
 		model->m_shadow->SetNoOffset();
@@ -128,8 +128,8 @@ int cLegoMechRacer::UpdateObject(float p_time)
 	if (CanHaveShield() == 1) {
 		cRenderObject* model = m_unk0x1f4->m_unk0x48;
 		int id = (short) m_unk0x1cc;
-		model->m_unk0xa8 = id;
-		if (id == -1 && model->m_unk0xac.m_effect == -1) {
+		model->m_materialIndex = id;
+		if (id == -1 && model->m_textureBlend.m_effect == -1) {
 			model->m_flags &= ~0x10;
 		}
 		else {

@@ -22,7 +22,7 @@ struct sAwardDisplayParams {
 // a guess (the factory is registered as "cAwardDisplay").
 // SIZE 0x1c4
 // VTABLE: LEGORACERS2 0x530b30 cObject
-// VTABLE: LEGORACERS2 0x530ae0 cUnk0x54
+// VTABLE: LEGORACERS2 0x530ae0 cAtomPhysics
 class cAwardDisplay : public cGeneralStatic {
 public:
 	cAwardDisplay(sObjectDesc* p_desc)

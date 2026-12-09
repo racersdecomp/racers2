@@ -447,12 +447,12 @@ void cAIController::FUN_00454070()
 			} while (swapped);
 		}
 
-		cUnk0x54* oldTarget = m_target;
+		cAtomPhysics* oldTarget = m_target;
 		for (int k = 0; k < 2; k++) {
 			int found = 0;
 			int i = 0;
 			while (i < m_nearCount) {
-				cUnk0x54* body = m_near[i].m_body;
+				cAtomPhysics* body = m_near[i].m_body;
 				char cls = (char) (body->m_owner->m_flags.FUN_inline_Bits() >> 13);
 				m_target = body;
 				if (cls == g_unk0x531f18[k]) {

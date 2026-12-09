@@ -42,7 +42,7 @@ void cLegoWeapon::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x481450
 void cLegoWeapon::SleepWeaponCollision()
 {
-	if (m_unk0x08) {
+	if (m_pCollObject) {
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	}
 }
@@ -50,7 +50,7 @@ void cLegoWeapon::SleepWeaponCollision()
 // FUNCTION: LEGORACERS2 0x481460
 void cLegoWeapon::WakeWeaponCollision()
 {
-	if (m_unk0x08) {
+	if (m_pCollObject) {
 		FUN_004b9850(GetCollisionObject());
 	}
 }

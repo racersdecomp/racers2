@@ -890,7 +890,7 @@ void cCarAIObject::ExaminePerception()
 			}
 		} while (swapped);
 	}
-	cUnk0x54* saved = m_target;
+	cAtomPhysics* saved = m_target;
 	int selected = -1;
 	int found = 0;
 	for (int j = 0; j < 6;) {
@@ -1335,7 +1335,7 @@ void cCarAIObject::PinkMe()
 		ai->SetOrientation(&rotation, 0);
 		car->SetPos(&position);
 		car->SetRot(&rotation);
-		car->DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
+		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
 	if (g_unk0x554450 == 4 && 0 < m_supervisor->m_count) {

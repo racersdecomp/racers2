@@ -132,7 +132,7 @@ void cSkeleton::InitialiseObject()
 	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);
 	RefreshSkeletonForNewFrame();
 
-	m_unk0x284 = (cUnk0x284*) m_unk0x48->m_unk0x08->m_unk0x18;
+	m_unk0x284 = (cUnk0x284*) m_unk0x48->m_pModel->m_pRenderSkin;
 	if (m_unk0x284) {
 		m_unk0x284->m_unk0x00 = (int) this;
 		m_unk0x284->m_unk0x14 = 1;

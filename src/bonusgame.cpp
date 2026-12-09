@@ -201,7 +201,7 @@ int cBonusGameManager::UpdateObject(float p_time)
 // Inline wrapper: its float parameter stays on the FPU stack until the call.
 inline void FUN_inline_BonusHud(int p_a, float p_b)
 {
-	g_unk0x5544a0->m_unk0x58->ScreenFade(p_a, p_b);
+	g_unk0x5544a0->m_pScreenFades->ScreenFade(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x496f00
@@ -452,7 +452,7 @@ void cBonusGameManager::DropAllPickups()
 				float rx = r - 1.0f;
 				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
 				velocity.m_z = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
-				pickup->cMobilePhysics::m_unk0xa8 = velocity;
+				pickup->cMobilePhysics::m_p = velocity;
 				pickup->GetVel() = velocity;
 				m_numCarriedItems--;
 				pickup->SetState(4, 0, 0);

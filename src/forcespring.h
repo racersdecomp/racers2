@@ -26,7 +26,7 @@ public:
 	Vector m_unk0xc0;      // 0xc0
 };
 
-// What a contact's shapes are (a cUnk0x54, stubs.h) with the one virtual this unit calls: slot 0x38,
+// What a contact's shapes are (a cAtomPhysics, stubs.h) with the one virtual this unit calls: slot 0x38,
 // told about the contact when both bodies of a contact are dynamic.
 class cForceShapeView {
 public:

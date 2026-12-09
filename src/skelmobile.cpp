@@ -108,7 +108,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	v *= p_time;
 	v *= m_unk0x2f4;
 	Vector d = v;
-	d -= m_unk0xc0;
+	d -= m_vel;
 	float dot = d.Dot(m_unk0x2ac);
 	Vector e = d;
 	if (dot != 0.0f && e.GetLength() != 0.0f) {
@@ -119,7 +119,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 
 	Vector w = d;
 	w *= 1.0f / cMobilePhysics::DeltaTime;
-	w *= m_unk0x120 * 0.4f;
+	w *= m_mass * 0.4f;
 	if (p_a == 0) {
 		m_unk0x2f8 = 0;
 	}
@@ -265,9 +265,9 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 // FUNCTION: LEGORACERS2 0x452dd0
 int cWalkerSkeleton::VTable0x24()
 {
-	m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0xcc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0xb4 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_l = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	if (m_unk0x2a8 & 2) {
 		m_unk0x18c |= 0x40000;
 		return 0;
@@ -277,15 +277,15 @@ int cWalkerSkeleton::VTable0x24()
 		StandardPreparePhysics();
 		return 0;
 	}
-	m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	float mass = owner->m_unk0xf8.m_unk0x04;
-	Scale(&m_unk0x108, cMobilePhysics::PhysicsDampingConst, m_unk0xb4);
-	Scale(&m_unk0xfc, cMobilePhysics::PhysicsDampingConst, m_unk0xa8);
-	float gravity = cMobilePhysics::AccelDueToGravity * m_unk0x120;
+	Scale(&m_t, cMobilePhysics::PhysicsDampingConst, m_l);
+	Scale(&m_f, cMobilePhysics::PhysicsDampingConst, m_p);
+	float gravity = cMobilePhysics::AccelDueToGravity * m_mass;
 	Vector force = m_unk0x2c4;
 	force *= gravity * mass;
-	m_unk0xfc += force;
-	m_unk0xfc.m_y = (1.0f - mass) * gravity + m_unk0xfc.m_y;
+	m_f += force;
+	m_f.m_y = (1.0f - mass) * gravity + m_f.m_y;
 	return 0;
 }
 
@@ -294,15 +294,15 @@ int cWalkerSkeleton::VTable0x20()
 {
 	if (m_unk0x18c & 0x40000) {
 		m_unk0x18c &= ~0x40000;
-		m_unk0xfc.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		m_f.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	}
 	if (m_unk0x18c & 0x20000) {
-		AddTo(&m_unk0xfc, m_unk0x288);
+		AddTo(&m_f, m_unk0x288);
 		m_unk0x18c &= ~0x20000;
 	}
-	if ((m_unk0x2a8 & 8) && m_unk0xc0.GetLengthSquared() < 0.1f) {
-		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		Vector& momentum = m_unk0xa8;
+	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {
+		m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		Vector& momentum = m_p;
 		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	m_unk0x2a8 &= ~4;

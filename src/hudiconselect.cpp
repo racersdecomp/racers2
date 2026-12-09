@@ -220,9 +220,9 @@ void cMiniFigSelect::FindMenuItemBounds()
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
 		float invW = 1.0f / min.m_x;
 		max.m_x = 1.0f / max.m_x;
-		min.m_x = m_camera->m_x * invW;
-		min.m_y = m_camera->m_y * max.m_x;
-		sHudVec2 size(invW * m_camera->m_w, m_camera->m_h * max.m_x);
+		min.m_x = m_camera->m_windowCoords.m_x * invW;
+		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
+		sHudVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
 		size += min;
 		if (min.m_x < HudMin().m_x) {
 			HudMin().m_x = min.m_x;
@@ -308,11 +308,11 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 				corner += *p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sHudRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
+				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
 					FloatToInt(screenWidth * p_size->m_x), FloatToInt(screenHeight * p_size->m_y)));
 			}
 			float fov = g_unk0x53066c;
-			m_camera->m_unk0x1a4 = fov;
+			m_camera->m_fov = fov;
 			m_camera->SetCameraActive();
 			target = g_unk0x56ba48;
 			target += g_unk0x56ba70;
@@ -326,7 +326,7 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 			}
 		}
 		else {
-			m_camera->m_unk0x1c0 = 0;
+			m_camera->m_cameraIsActive = 0;
 		}
 	}
 }

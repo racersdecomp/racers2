@@ -27,16 +27,16 @@ struct sInitMobilePhysics {
 	MatDiag m_unitInvIBody;       // 0x2c UnitInvIBody (the scale)
 };
 
-// Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
-// constructor inlines cUnk0x54's (stores 0x531c3c, then 0x535398), and the derived vtables keep
-// cUnk0x54's slot 0x0c (0x4a6460). The inline functions are the copies at 0x42f190 - 0x42f350,
+// Physical body derived from cAtomPhysics (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
+// constructor inlines cAtomPhysics's (stores 0x531c3c, then 0x535398), and the derived vtables keep
+// cAtomPhysics's slot 0x0c (0x4a6460). The inline functions are the copies at 0x42f190 - 0x42f350,
 // which the camera constructor inlines. cObject::m_unk0x54 of other objects points at bodies like
-// this one. A body can be attached to a parent body (m_unk0xa4, set by cUnk0x54::LinkToParentPhysics):
+// this one. A body can be attached to a parent body (m_unk0xa4, set by cAtomPhysics::LinkToParentPhysics):
 // then it has no motion of its own, its position / rotation are relative to the parent and
 // GetPos / GetMatrix / GetRot compute the world values into function statics.
 // SIZE 0x128
 // VTABLE: LEGORACERS2 0x535398
-class cMobilePhysics : public cUnk0x54 {
+class cMobilePhysics : public cAtomPhysics {
 public:
 	cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc); // 0x4a6070
 
@@ -68,21 +68,21 @@ public:
 	virtual Quaternion* GetRot();
 	virtual void SetPos(const Vector* p_pos);
 	virtual void SetRot(const Quaternion* p_rot);
-	// Inline: the original's slot is 0x496120, the folded copy of `return m_unk0xa4` shared with
+	// Inline: the original's slot is 0x496120, the folded copy of `return m_pParentPhys` shared with
 	// cGameManager::FUN_00496120 (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
-	virtual int GetpParentPhysics() { return (int) m_unk0xa4; } // 0x28: 0x496120, the parent body
+	virtual int GetpParentPhysics() { return (int) m_pParentPhys; } // 0x28: 0x496120, the parent body
 	// FUNCTION: LEGORACERS2 0x42f190
 	virtual void StoreOldPQ()                      // 0x40: 0x42f190, store the current state
 	{
-		m_unk0x5c = *GetPos();
-		m_unk0x68 = *GetRot();
+		m_oldPosition = *GetPos();
+		m_oldOrientation = *GetRot();
 	}
 	// FUNCTION: LEGORACERS2 0x42f1d0
 	virtual int GetOldPQ(Vector* p_pos, Quaternion* p_rot)
 	{
-		*p_pos = m_unk0x5c;
-		*p_rot = m_unk0x68;
+		*p_pos = m_oldPosition;
+		*p_rot = m_oldOrientation;
 		return 1;
 	}
 	// FUNCTION: LEGORACERS2 0x42f210
@@ -96,7 +96,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x42f230
 	virtual int GetPhysicsGroup()
 	{
-		return m_unk0x9c;
+		return m_physicsGroup;
 	}
 	// FUNCTION: LEGORACERS2 0x42f240
 	virtual void ZeroKineticEnergy()
@@ -105,19 +105,19 @@ public:
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
-		m_unk0xa8 = m_unk0xb4 = m_unk0xc0 = m_unk0xcc = zero;
+		m_p = m_l = m_vel = m_w = zero;
 	}
 	virtual ~cMobilePhysics() {}                       // 0x48
 
 	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
-	void StoreCurrentInvI();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
+	void StoreCurrentInvI();                   // m_invI = world inverse inertia from m_matrix and m_invIBody
 	void UpdateVelAndw();                   // derive velocities from the momenta, clamp the speeds
 	// Momentum from a velocity (momentum = velocity * mass), then the derived velocities. Inline: callers reach it
 	// through the owner (`car->SetVelocity(v)`: this = owner + 0x58, no null check) [car2: 0x447e50, fxclients, tbweapon].
 	void SetVelocity(const Vector& p_vel)
 	{
-		m_unk0xa8 = p_vel;
-		m_unk0xa8 *= m_unk0x120;
+		m_p = p_vel;
+		m_p *= m_mass;
 		UpdateVelAndw();
 	}
 	int AttachedPreparePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
@@ -135,32 +135,32 @@ public:
 	// The body itself. Called on an object that derives from cMobilePhysics, it adjusts `this` without the null
 	// check a pointer conversion gets.
 	cMobilePhysics* FUN_inline_MobileBody() { return this; }
-	Vector& FUN_inline_GetForce() { return m_unk0xfc; } // the force accumulator (no PS2 name; was mislabelled GetVel)
+	Vector& FUN_inline_GetForce() { return m_f; } // the force accumulator (no PS2 name; was mislabelled GetVel)
 	// cMobilePhysics::GetVel (PS2 inline, out-of-line copy kept only in Minifigs.cpp: `return this + 0xc0`) [car3: 0x444a00]
-	Vector& GetVel() { return m_unk0xc0; }
-	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : GetAttachedPos(); }
-	Quaternion* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
+	Vector& GetVel() { return m_vel; }
+	Vector* FUN_inline_GetPos() { return !m_pParentPhys ? &m_pos : GetAttachedPos(); }
+	Quaternion* FUN_inline_GetRot() { return !m_pParentPhys ? &m_rot : GetAttachedQ(); }
 
-	Vector m_unk0x5c;                    // 0x5c position stored by VTable0x40
-	Quaternion m_unk0x68;                    // 0x68 rotation stored by VTable0x40
-	sInitMobilePhysics* m_unk0x78;        // 0x78 the description
-	Vector m_unk0x7c;                    // 0x7c position relative to the parent
-	Quaternion m_unk0x88;                    // 0x88 rotation relative to the parent
-	int m_unk0x98;                      // 0x98 previous parent id
-	int m_unk0x9c;                      // 0x9c id (object counter / parent's id)
-	unsigned char m_unk0xa0;            // 0xa0
-	unsigned char m_unk0xa1;            // 0xa1
-	cMobilePhysics* m_unk0xa4;             // 0xa4 parent body
-	Vector m_unk0xa8;                    // 0xa8 linear momentum
-	Vector m_unk0xb4;                    // 0xb4 angular momentum
-	Vector m_unk0xc0;                    // 0xc0 velocity
-	Vector m_unk0xcc;                    // 0xcc angular velocity
-	Matrix m_unk0xd8;                // 0xd8 world inverse inertia tensor
-	Vector m_unk0xfc;                    // 0xfc force
-	Vector m_unk0x108;                   // 0x108 torque
-	Vector m_unk0x114;                   // 0x114 inverse inertia (body frame diagonal)
-	float m_unk0x120;                   // 0x120 mass
-	float m_unk0x124;                   // 0x124 1 / mass
+	Vector m_oldPosition;                    // 0x5c position stored by VTable0x40
+	Quaternion m_oldOrientation;                    // 0x68 rotation stored by VTable0x40
+	sInitMobilePhysics* m_pInitDataStore;        // 0x78 the description
+	Vector m_offsetPos;                    // 0x7c position relative to the parent
+	Quaternion m_offsetOri;                    // 0x88 rotation relative to the parent
+	int m_oldPhysicsGroup;                      // 0x98 previous parent id
+	int m_physicsGroup;                      // 0x9c id (object counter / parent's id)
+	unsigned char m_delayedWakeup;            // 0xa0
+	unsigned char m_delayedSleep;            // 0xa1
+	cMobilePhysics* m_pParentPhys;             // 0xa4 parent body
+	Vector m_p;                    // 0xa8 linear momentum
+	Vector m_l;                    // 0xb4 angular momentum
+	Vector m_vel;                    // 0xc0 velocity
+	Vector m_w;                    // 0xcc angular velocity
+	Matrix m_invI;                // 0xd8 world inverse inertia tensor
+	Vector m_f;                    // 0xfc force
+	Vector m_t;                   // 0x108 torque
+	Vector m_invIBody;                   // 0x114 inverse inertia (body frame diagonal)
+	float m_mass;                   // 0x120 mass
+	float m_invMass;                   // 0x124 1 / mass
 };
 
 // The slots 0x14 - 0x24 are inline but defined after the class: the original emits them after the in-class
@@ -169,7 +169,7 @@ public:
 // FUNCTION: LEGORACERS2 0x42f2b0
 inline Vector* cMobilePhysics::GetPos()
 {
-	if (!m_unk0xa4) {
+	if (!m_pParentPhys) {
 		return &m_pos;
 	}
 	return GetAttachedPos();
@@ -178,7 +178,7 @@ inline Vector* cMobilePhysics::GetPos()
 // FUNCTION: LEGORACERS2 0x42f2d0
 inline Matrix* cMobilePhysics::GetMatrix()
 {
-	if (!m_unk0xa4) {
+	if (!m_pParentPhys) {
 		return &m_matrix;
 	}
 	return GetAttachedMat();
@@ -187,7 +187,7 @@ inline Matrix* cMobilePhysics::GetMatrix()
 // FUNCTION: LEGORACERS2 0x42f2f0
 inline Quaternion* cMobilePhysics::GetRot()
 {
-	if (!m_unk0xa4) {
+	if (!m_pParentPhys) {
 		return &m_rot;
 	}
 	return GetAttachedQ();
@@ -196,7 +196,7 @@ inline Quaternion* cMobilePhysics::GetRot()
 // FUNCTION: LEGORACERS2 0x42f310
 inline void cMobilePhysics::SetPos(const Vector* p_pos)
 {
-	if (!m_unk0xa4) {
+	if (!m_pParentPhys) {
 		m_pos = *p_pos;
 	}
 	else {
@@ -207,7 +207,7 @@ inline void cMobilePhysics::SetPos(const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x42f350
 inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
 {
-	if (!m_unk0xa4) {
+	if (!m_pParentPhys) {
 		m_rot = *p_rot;
 		m_matrix.FUN_004a4d30(&m_rot);
 	}

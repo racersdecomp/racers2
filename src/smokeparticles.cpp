@@ -51,14 +51,14 @@ int cEffectCarSmoke::Update()
 		node->m_unk0x00 = d;
 
 		if (node->m_userInts[2] == 1) {
-			node->m_userFloats[0] = node->m_userFloats[0] - cUnk0x54::PhysicsDeltaTime;
+			node->m_userFloats[0] = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
 			if (node->m_userFloats[0] <= 0.0f) {
 				node->m_userInts[2] = 2;
 				node->m_userFloats[0] = node->m_userFloats[1];
 			}
 		}
 		else if (node->m_userInts[2] == 2) {
-			float t = node->m_userFloats[0] - cUnk0x54::PhysicsDeltaTime;
+			float t = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
 			node->m_userFloats[0] = t;
 			if (t <= 0.0f) {
 				m_count--;

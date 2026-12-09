@@ -221,7 +221,7 @@ int cEventList::UpdateObject(float p_time)
 	case 1:
 		Start();
 		m_state = 2;
-		g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
+		g_unk0x5544a0->m_pScreenFades->ScreenFade(2, 0);
 		return 1;
 	case 2:
 		return ProcessStateActive(p_time);
@@ -262,7 +262,7 @@ int cEventList::ProcessStateActive(float p_time)
 				node->m_flags.FUN_inline_SetFlag(2);
 			}
 
-			g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
+			g_unk0x5544a0->m_pScreenFades->ScreenFade(1, 0);
 			m_state = 1;
 			return 1;
 		}
@@ -513,7 +513,7 @@ void cEventList::DeActivate()
 		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
-			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
+			g_unk0x5544a0->m_pScreenFades->ScreenFade(2, 0);
 		}
 
 		if (m_unk0x9ec != 0) {
@@ -664,7 +664,7 @@ void cEventList::SetSpeed(float p_speed)
 		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
 	}
 
-	g_unk0x5544a0->m_unk0x58->m_speed = p_speed;
+	g_unk0x5544a0->m_pScreenFades->m_speed = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x480060

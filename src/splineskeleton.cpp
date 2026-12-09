@@ -40,7 +40,7 @@ void cSplineSkeleton::InitialiseObject()
 		if (!same) {
 			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
 			m_target = (cSkeleton*) target;
-			cUnk0x54* body = target->m_unk0x54;
+			cAtomPhysics* body = target->m_unk0x54;
 			FUN_inline_SyncBody(body);
 			float len = m_spline->m_length;
 			m_length = len;
@@ -68,7 +68,7 @@ void cSplineSkeleton::SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p
 {
 	m_spline = p_spline;
 	m_target = p_target;
-	cUnk0x54* body = p_target->cObject::m_unk0x54;
+	cAtomPhysics* body = p_target->cObject::m_unk0x54;
 	FUN_inline_SyncBody(body);
 	float len = m_spline->m_length;
 	m_length = len;
@@ -81,7 +81,7 @@ void cSplineSkeleton::StartMotion()
 		float distance = *(float*) &m_unk0xb4 * m_length * 0.01f;
 		m_unk0x9c &= 0xffffffdf;
 		m_unk0x98 = distance;
-		cUnk0x54* body = m_target->cObject::m_unk0x54;
+		cAtomPhysics* body = m_target->cObject::m_unk0x54;
 		FUN_inline_SyncBody(body);
 	}
 }
@@ -90,7 +90,7 @@ void cSplineSkeleton::StartMotion()
 void cSplineSkeleton::FUN_004d65a0()
 {
 	if (m_target && m_spline) {
-		cUnk0x54* body = m_target->cObject::m_unk0x54;
+		cAtomPhysics* body = m_target->cObject::m_unk0x54;
 		body->SetPathedMobile(0);
 		m_unk0x9c |= 0x20;
 	}
@@ -164,9 +164,9 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		Vector& velocity = m_target->GetVel();
 		delta *= 1.0f / p_time;
 		velocity = delta;
-		m_target->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
-		m_target->m_unk0xb4.FUN_inline_SetScaled(m_target->GetVel(), m_target->m_unk0x120);
-		m_target->m_unk0xa8 = Vector(0.0f, 0.0f, 0.0f);
+		m_target->m_w = Vector(0.0f, 0.0f, 0.0f);
+		m_target->m_l.FUN_inline_SetScaled(m_target->GetVel(), m_target->m_mass);
+		m_target->m_p = Vector(0.0f, 0.0f, 0.0f);
 	}
 
 	m_target->SetPos(&point);

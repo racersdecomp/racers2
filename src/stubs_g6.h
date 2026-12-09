@@ -110,7 +110,7 @@ class cEventList;
 
 
 
-// The camera target of a shot: a cUnk0x54 (vtable 0x531c3c) whose slot 0x48 is the scalar deleting
+// The camera target of a shot: a cAtomPhysics (vtable 0x531c3c) whose slot 0x48 is the scalar deleting
 // destructor.
 class cShotTarget {
 public:

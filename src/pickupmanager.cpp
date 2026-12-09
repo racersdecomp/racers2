@@ -517,16 +517,16 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x10 = 0;
 	m_unk0x18 = Vector(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
-	m_unk0x14 = 0x1680000 / (int) (cUnk0x54::PhysicsFPS * 5);
+	m_unk0x14 = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 	m_unk0x24 = Vector(g_pi, g_unk0x533728 * g_pi, 0.0f);
-	m_unk0x24 *= 1.0f / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS);
+	m_unk0x24 *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	m_unk0x04 = 0x20;
 	m_unk0x80 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x78 = 0xb40000;
 	m_unk0xd4 = 0.0f;
-	m_unk0x7c = 0x1680000 / (int) (cUnk0x54::PhysicsFPS * 5);
+	m_unk0x7c = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 	m_unk0x8c = Vector(-g_pi, g_pi + g_pi, 0.0f);
-	m_unk0x8c *= 1.0f / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS);
+	m_unk0x8c *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
 	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
@@ -598,7 +598,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 
@@ -691,9 +691,9 @@ void cBonusPickupRenderer::Initialise()
 	sMaterialInfo material;
 	m_angle = 0xb40000;
 	m_rot = Vector(0.0f, 0.0f, 0.0f);
-	m_angleSpeed = 0x1680000 / (int) (cUnk0x54::PhysicsFPS * 5);
+	m_angleSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 	m_rotSpeed = Vector(0.0f, g_pi + g_pi, g_pi);
-	m_rotSpeed *= 1.0f / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS);
+	m_rotSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
@@ -704,8 +704,8 @@ void cBonusPickupRenderer::Initialise()
 	m_unk0x04 = gpRenderer->LoadMaterial(&material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
-	cVertexBuffer* vertices = m_unk0x74->m_unk0x0c;
+	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
+	cVertexBuffer* vertices = m_unk0x74->m_pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {
 		vertices->SetVertex(0);
 		int count = vertices->GetNumVertices();

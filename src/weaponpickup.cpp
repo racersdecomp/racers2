@@ -78,13 +78,13 @@ void cWeaponPickup::InitialiseObject()
 		m_sound->VTable0x1c(1.0f);
 		m_sound->VTable0x08(0x80);
 		m_sound->VTable0x38();
-		Vector* p = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
+		Vector* p = ((cAtomPhysics*) ((char*) this + 0x58))->GetPos();
 		Vector pos;
 		pos.m_x = p->m_x;
 		pos.m_y = p->m_y;
 		pos.m_z = p->m_z;
 		pos.m_y = pos.m_y + 0.5f;
-		((cUnk0x54*) ((char*) this + 0x58))->SetPos(&pos);
+		((cAtomPhysics*) ((char*) this + 0x58))->SetPos(&pos);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -155,7 +155,7 @@ int cWeaponPickup::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4896e0
 void cWeaponPickup::SetStatus(int p_state)
 {
-	int handle = m_unk0x08;
+	int handle = m_pCollObject;
 	switch (p_state) {
 	default:
 		m_state = 0;
@@ -203,7 +203,7 @@ struct sPickupRot {
 	float m_d;
 };
 
-// Slot 13 (0x34) of the cUnk0x54 vtable at 0x5339e8 (an override from the second base, so `this`
+// Slot 13 (0x34) of the cAtomPhysics vtable at 0x5339e8 (an override from the second base, so `this`
 // arrives as the object + 0x58): tells the other party of a collision about the pickup.
 // FUNCTION: LEGORACERS2 0x489860
 int cWeaponPickup::VTable0x34(sContact* p_contact)
@@ -217,8 +217,8 @@ int cWeaponPickup::VTable0x34(sContact* p_contact)
 	return 1;
 }
 
-// The child's body (cUnk0x54 at +0x58) with slot 0x24 typed: it sets the rotation (stubs.h
-// declares cUnk0x54::VTable0x24 without a parameter).
+// The child's body (cAtomPhysics at +0x58) with slot 0x24 typed: it sets the rotation (stubs.h
+// declares cAtomPhysics::VTable0x24 without a parameter).
 class cPickupBodyView {
 public:
 	virtual void VTable0x00();
@@ -237,7 +237,7 @@ public:
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
-	Vector pos = *((cUnk0x54*) ((char*) this + 0x58))->GetPos();
+	Vector pos = *((cAtomPhysics*) ((char*) this + 0x58))->GetPos();
 	float t = p_dt + m_unk0xc8;
 	m_unk0xc8 = t;
 	p_dt = p_dt + m_unk0xc4;
@@ -246,7 +246,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	Quaternion rot;
 	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.m_w = sinf(p_dt);
-	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
+	((cAtomPhysics*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }
 

@@ -7,8 +7,8 @@
 // Unit 0x4bcd90 - 0x4bd088: cGeneralMobile, its factory, the slot 0x30 function of a subclass
 // (cUnk0x5308d0) and the static object g_unk0x67a090.
 
-// cUnk0x54 (stubs.h) with slot 0x14 typed: it returns the position (0x403940 in cUnk0x54's own
-// vtable: return &m_pos). Fold into cUnk0x54 when merging.
+// cAtomPhysics (stubs.h) with slot 0x14 typed: it returns the position (0x403940 in cAtomPhysics's own
+// vtable: return &m_pos). Fold into cAtomPhysics when merging.
 class cUnk0x54Pos {
 public:
 	virtual int VTable0x00(int);
@@ -20,7 +20,7 @@ public:
 };
 
 // Taking a reference (not a pointer) keeps the derived-to-base conversion free of a null check.
-inline Vector* FUN_inline_GetPos(cUnk0x54& p_body)
+inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 {
 	return ((cUnk0x54Pos&) p_body).VTable0x14();
 }

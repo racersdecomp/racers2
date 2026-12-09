@@ -67,7 +67,7 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_pathMesh = 0;
 	m_gridMesh = 0;
 	m_segments = 0;
-	if (gpRenderer->m_unk0x4d0 <= 4) {
+	if (gpRenderer->m_detailLevel <= 4) {
 		if (--m_desc.m_detail < 1) {
 			m_desc.m_detail = 1;
 		}
@@ -280,7 +280,7 @@ void cWaterCourse::ShutDownObject()
 	}
 
 	if (m_gridMesh) {
-		m_gridMesh->m_unk0x0c = 0;
+		m_gridMesh->m_pVertexBuffer = 0;
 		if (m_gridMesh) {
 			delete m_gridMesh;
 		}
@@ -449,7 +449,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 
 		{
 			seg->UpdateUVCoords(0, i, m_frame, amplitude);
-			m_gridMesh->m_unk0x0c = seg->m_vertices;
+			m_gridMesh->m_pVertexBuffer = seg->m_vertices;
 			Vector zero;
 			zero.m_z = 0.0f;
 			zero.m_y = 0.0f;
@@ -460,7 +460,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 		}
 	}
 
-	m_gridMesh->m_unk0x0c = 0;
+	m_gridMesh->m_pVertexBuffer = 0;
 	if (cApplication::GetApp()->VTable0x14()) {
 		Vector zero;
 		zero.m_z = 0.0f;

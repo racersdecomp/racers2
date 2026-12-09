@@ -48,7 +48,7 @@ void cSecondaryControls::Initialise()
 		if (IsControllerActive(device)) {
 			if (device != 3) {
 				gpControlInterface->AssignControls(game, device, 0, 0);
-				gpControlInterface->GetController(game, device, 0, 1)->m_unk0x174 = 1;
+				gpControlInterface->GetController(game, device, 0, 1)->m_doesNotReplay = 1;
 			}
 			else {
 				gpControlInterface->AssignControls(game, 3, 1, 0);

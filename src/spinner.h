@@ -18,7 +18,7 @@ struct sSpinnerDesc {
 	float m_start;          // 0x58 starting offset
 };
 
-// The physical part of the parent object, as cSpinner uses it: a cUnk0x54 subclass with its
+// The physical part of the parent object, as cSpinner uses it: a cAtomPhysics subclass with its
 // position / rotation accessors typed and velocities at 0xc0 / 0xcc. Slots are named by offset.
 class cSpinnerBodyView {
 public:

@@ -23,7 +23,7 @@ public:
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
 
-	cUnk0x478bc0* m_unk0x58; // 0x58
+	cUnk0x478bc0* m_pScreenFades; // 0x58
 };
 
 #endif // SECONDARYFXMANAGER_H

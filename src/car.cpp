@@ -272,10 +272,10 @@ int cCar::DetachWheels()
 void cCar::ZeroKineticEnergy()
 {
 	Vector zero(0, 0, 0);
-	m_unk0xcc = zero;
-	m_unk0xc0 = zero;
-	m_unk0xb4 = zero;
-	m_unk0xa8 = zero;
+	m_w = zero;
+	m_vel = zero;
+	m_l = zero;
+	m_p = zero;
 	m_unk0x18c = 0;
 }
 

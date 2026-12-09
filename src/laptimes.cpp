@@ -52,7 +52,7 @@ void cTimerText::ConvertTimeToText(float p_time)
 // FUNCTION: LEGORACERS2 0x4c17b0
 cLapTimer::cLapTimer(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
-	  m_unk0x70(0), m_maxLaps(((sLapTimerDesc*) p_desc)->m_maxLaps), m_numLaps(0), m_laps(0),
+	  m_splitTime(0), m_maxLaps(((sLapTimerDesc*) p_desc)->m_maxLaps), m_numLaps(0), m_laps(0),
 	  m_maxBest(((sLapTimerDesc*) p_desc)->m_maxBest), m_numBest(0), m_best(0)
 {
 }
@@ -65,7 +65,7 @@ void cLapTimer::InitialiseObject()
 	cObject::InitialiseObject();
 	m_paused = 1;
 	m_lastLap = 0;
-	m_unk0x70 = 0;
+	m_splitTime = 0;
 	m_numLaps = 0;
 	m_numBest = 0;
 	m_laps = 0;

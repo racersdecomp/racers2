@@ -143,10 +143,10 @@ extern const float g_unk0x5302ac = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41c310
 cMenuManager::cMenuManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_unk0x1a4(0), m_state(0), m_unk0x1d8(0),
-	  m_unk0x1dc(0), m_unk0x1e0(0), m_unk0x1e8(0), m_unk0x1ec(0), m_unk0x204(0), m_unk0x208(0), m_unk0x20c(0),
-	  m_unk0x210(0), m_unk0x214(-1), m_unk0x218(3), m_unk0x21c(0), m_unk0x220(-1.0f, -1.0f),
-	  m_unk0x228(-1), m_numTexts(0), m_sprite(0)
+	: cObject(9, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_state(0), m_menuReturnVal(0),
+	  m_menuHasTab(0), m_menuFlags(0), m_menuCancellable(0), m_menuTransparent(0), m_loadSaveState(0), m_yesNoSubMenuActive(0), m_pYesNoSubItem(0),
+	  m_lastYesNoMenuResult(0), m_yesNoSubMenuCurrTask(-1), m_activePlayers(3), m_nextActivePlayers(0), m_mousePosition(-1.0f, -1.0f),
+	  m_mouseActiveItem(-1), m_numTexts(0), m_sprite(0)
 {
 	int i;
 	for (i = 0; i < 14; i++) {
@@ -276,17 +276,17 @@ void cMenuManager::CreateUbiquitousMenuItems()
 	pMenuItems[2] = page;
 	page->Initialise(font);
 
-	m_unk0x20c = new cYesNo;
-	m_unk0x20c->Initialise(font);
+	m_pYesNoSubItem = new cYesNo;
+	m_pYesNoSubItem->Initialise(font);
 }
 
 // FUNCTION: LEGORACERS2 0x41c810
 void cMenuManager::DestroyUbiquitousMenuItems()
 {
-	if (m_unk0x20c) {
-		m_unk0x20c->ShutDown();
-		delete m_unk0x20c;
-		m_unk0x20c = 0;
+	if (m_pYesNoSubItem) {
+		m_pYesNoSubItem->ShutDown();
+		delete m_pYesNoSubItem;
+		m_pYesNoSubItem = 0;
 	}
 
 	for (int i = 2; i >= 0; i--) {
@@ -371,13 +371,13 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if (depth > 0 && p_item != Level(depth).m_item) {
 		return 0;
 	}
-	m_unk0x1a4 = 1;
+	m_menuHasStarted = 1;
 	unsigned int result;
 	int active = 1;
-	if (depth == 0 && m_unk0x208 == 0) {
+	if (depth == 0 && m_yesNoSubMenuActive == 0) {
 		active = 0;
 	}
-	if ((m_unk0x1e0 & 1) != 0) {
+	if ((m_menuFlags & 1) != 0) {
 		active = 0;
 	}
 	if (m_state != 0) {
@@ -399,63 +399,63 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if (mouse != 0) {
 		mouse->SetCursorActive(0);
 	}
-	m_unk0x228 = -1;
-	if ((m_unk0x1e0 & 2) != 0 && (rect.m_pressed != 0 || (mouse != 0 && mouse->m_enabled != 0 && mouse->m_pressed != 0))) {
+	m_mouseActiveItem = -1;
+	if ((m_menuFlags & 2) != 0 && (rect.m_pressed != 0 || (mouse != 0 && mouse->m_enabled != 0 && mouse->m_pressed != 0))) {
 		FUN_00422fa0(0);
 		g_unk0x554470->m_unk0x8c->End();
 		return 0;
 	}
-	if (m_unk0x1e4 != 0) {
+	if (m_deBounce != 0) {
 		if (rect.m_pressed == 0) {
-			m_unk0x1e4 = 0;
+			m_deBounce = 0;
 		} else {
 			active = 0;
 		}
 	}
-	if (m_unk0x208 != 0 && active != 0) {
+	if (m_yesNoSubMenuActive != 0 && active != 0) {
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
 		result = 0;
-		int r = m_unk0x20c->Update(&choice, &rect);
+		int r = m_pYesNoSubItem->Update(&choice, &rect);
 		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
 		if (accept || (rect.m_pressed & 0x202) != 0) {
 			if (accept) {
-				m_unk0x210 = m_unk0x20c->m_selected;
+				m_lastYesNoMenuResult = m_pYesNoSubItem->m_selected;
 				choice = 0;
 			} else {
-				m_unk0x210 = 0;
+				m_lastYesNoMenuResult = 0;
 				choice = 1;
 			}
-			m_unk0x20c->End();
-			int mode = m_unk0x214;
-			m_unk0x208 = 0;
-			m_unk0x214 = -1;
+			m_pYesNoSubItem->End();
+			int mode = m_yesNoSubMenuCurrTask;
+			m_yesNoSubMenuActive = 0;
+			m_yesNoSubMenuCurrTask = -1;
 			switch (mode) {
 			case 0:
-				if (m_unk0x210 != 0) {
+				if (m_lastYesNoMenuResult != 0) {
 					result = 5;
 				} else {
 					result = 0;
 				}
 				break;
 			case 1:
-				if (m_unk0x210 != 0) {
+				if (m_lastYesNoMenuResult != 0) {
 					g_unk0x554484->StartLoadedAdventure();
 					FinishMenu(1);
-					m_unk0x1d8 = 4;
+					m_menuReturnVal = 4;
 				} else {
 					result = 0;
 				}
 				break;
 			case 2:
-				if (m_unk0x210 != 0) {
+				if (m_lastYesNoMenuResult != 0) {
 					gpRaceData->m_unk0x1a70[0] = 0;
 					gpRaceData->m_unk0x1a70[1] = 0;
 					gpRaceData->m_unk0x0c = gpRaceData->m_kind[0];
 					gpRaceData->m_unk0x10 = gpRaceData->m_item[0];
 					gpRaceData->m_unk0x14 = gpRaceData->m_value[0];
 					FinishMenu(1);
-					m_unk0x1d8 = 1;
+					m_menuReturnVal = 1;
 				} else {
 					result = 0;
 				}
@@ -503,22 +503,22 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			}
 			for (int i = 0; i <= 5; i++) {
 				if (IsOptionValid(i) != 0 && mouse->IsCursorWithinStringBounds(m_texts[i]) != 0) {
-					m_unk0x228 = i;
+					m_mouseActiveItem = i;
 					break;
 				}
 			}
 			float pos[2];
 			mouse->GetCursorPosition((sVec2*) pos);
-			bool mouseMoved = FUN_inline_AbsBits(m_unk0x220.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x220.m_y - pos[1]) > 0.0001f;
+			bool mouseMoved = FUN_inline_AbsBits(m_mousePosition.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_mousePosition.m_y - pos[1]) > 0.0001f;
 			if (mouseMoved) {
-				if (m_unk0x228 != -1) {
-					step = m_unk0x228 - sel;
+				if (m_mouseActiveItem != -1) {
+					step = m_mouseActiveItem - sel;
 				}
-				m_unk0x220.m_x = pos[0];
-				m_unk0x220.m_y = pos[1];
+				m_mousePosition.m_x = pos[0];
+				m_mousePosition.m_y = pos[1];
 			}
-			if (clickLeft != 0 && m_unk0x228 != -1) {
-				step = m_unk0x228 - sel;
+			if (clickLeft != 0 && m_mouseActiveItem != -1) {
+				step = m_mouseActiveItem - sel;
 			}
 		}
 		int moved = 0;
@@ -551,7 +551,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 				goto finish;
 			}
 		}
-		if ((rect.m_pressed & 1) != 0 || (clickLeft != 0 && m_unk0x228 == cur)) {
+		if ((rect.m_pressed & 1) != 0 || (clickLeft != 0 && m_mouseActiveItem == cur)) {
 			if (SelectMenuItem() != 0) {
 				PlayMenuSound(0);
 				goto finish;
@@ -568,7 +568,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			if ((rect.m_pressed & 0x42) != 0) {
 				PopMenu(0, 1);
 				PlayMenuSound(1);
-				m_unk0x1d8 = 7;
+				m_menuReturnVal = 7;
 			}
 		}
 		else if (m_screen == 1) {
@@ -594,7 +594,7 @@ finish:
 	if (m_state != 0) {
 		result = UpdateMenuFade(p_dt);
 	}
-	else if (mouse != 0 && m_unk0x228 != -1) {
+	else if (mouse != 0 && m_mouseActiveItem != -1) {
 		mouse->SetCursorActive(1);
 	}
 	return result;
@@ -619,10 +619,10 @@ int cMenuManager::UpdateMenuFade(float p_dt)
 	}
 
 	if (m_state == 2 && g_unk0x530284 * 0.5f <= m_timer) {
-		result = m_unk0x1d8;
+		result = m_menuReturnVal;
 		m_state = 0;
 		m_timer = 0;
-		m_unk0x1d8 = 0;
+		m_menuReturnVal = 0;
 	}
 	return result;
 }
@@ -630,12 +630,12 @@ int cMenuManager::UpdateMenuFade(float p_dt)
 // FUNCTION: LEGORACERS2 0x41d1e0
 void cMenuManager::UpdateMenuTab(int p_flag)
 {
-	if (m_unk0x1dc != 0) {
+	if (m_menuHasTab != 0) {
 		sVec2 size;
 		sVec2 max;
 		sVec2 pos;
-		pos.m_x = m_unk0x1c0;
-		pos.m_y = m_unk0x1bc;
+		pos.m_x = m_menuBoundMax.m_x;
+		pos.m_y = m_menuBoundMin.m_y;
 		pos.m_x = MenuTabOffset.m_x + pos.m_x;
 		pos.m_y = MenuTabOffset.m_y + pos.m_y;
 		if (p_flag != 0) {
@@ -653,13 +653,13 @@ void cMenuManager::UpdateMenuTab(int p_flag)
 				}
 			}
 			size = max;
-			*(sVec2*) &m_unk0x1c8 = pos;
-			*(sVec2*) &m_unk0x1d0 = pos;
-			*(sVec2*) &m_unk0x1d0 += max;
+			*(sVec2*) &m_menuTabBoundMin.m_x = pos;
+			*(sVec2*) &m_menuTabBoundMax.m_x = pos;
+			*(sVec2*) &m_menuTabBoundMax.m_x += max;
 		} else {
-			size = *(sVec2*) &m_unk0x1d0;
-			size.m_x = size.m_x - m_unk0x1c8;
-			size.m_y = size.m_y - m_unk0x1cc;
+			size = *(sVec2*) &m_menuTabBoundMax.m_x;
+			size.m_x = size.m_x - m_menuTabBoundMin.m_x;
+			size.m_y = size.m_y - m_menuTabBoundMin.m_y;
 		}
 		SetUpMenuTab(1, m_screen, Selected(m_depth), (float*) &pos, (float*) &size);
 	}
@@ -675,7 +675,7 @@ struct sFeRecord24 {
 // FUNCTION: LEGORACERS2 0x41d360
 void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, float* p_size)
 {
-	if (m_unk0x1dc == 0) {
+	if (m_menuHasTab == 0) {
 		return;
 	}
 	cOverlayTextureManager* table = g_unk0x554488;
@@ -938,16 +938,16 @@ void cMenuManager::PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_t
 	Level(m_depth + 1).m_item = p_item;
 	Level(m_depth + 1).m_transient = p_transient;
 	Selected(m_depth + 1) = 0;
-	if (m_unk0x21c) {
-		Level(m_depth + 1).m_style = m_unk0x21c;
+	if (m_nextActivePlayers) {
+		Level(m_depth + 1).m_style = m_nextActivePlayers;
 	} else {
-		Level(m_depth + 1).m_style = m_unk0x218;
+		Level(m_depth + 1).m_style = m_activePlayers;
 	}
 	m_state = 1;
 	m_timer = 0;
 	m_depth++;
 	m_target = p_screen;
-	m_unk0x21c = 0;
+	m_nextActivePlayers = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x41dcc0
@@ -984,7 +984,7 @@ void cMenuManager::ClearMenuStack()
 void cMenuManager::FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item)
 {
 	m_screen = tMenuTypeInvalid;
-	m_unk0x1a4 = 0;
+	m_menuHasStarted = 0;
 	PushMenu(p_screen, p_item, 1);
 }
 
@@ -1019,17 +1019,17 @@ void cMenuManager::RestartMenu(eMenuControllers p_flag, eMenuType p_screen)
 	if (m_depth > 0) {
 		eMenuType screen = Level(m_depth).m_screen;
 		m_target = screen;
-		m_unk0x1a4 = 0;
+		m_menuHasStarted = 0;
 		return;
 	}
 	m_target = tMenuTypeInvalid;
-	m_unk0x1a4 = 0;
+	m_menuHasStarted = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x41de40
 int cMenuManager::CanCancelMenu()
 {
-	if (m_unk0x1e8 == 0 || m_depth < 2 || Level(m_depth).m_transient != 0) {
+	if (m_menuCancellable == 0 || m_depth < 2 || Level(m_depth).m_transient != 0) {
 		return 0;
 	}
 	return 1;
@@ -1062,10 +1062,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	int style = -1;
 	int i;
 
-	m_unk0x218 = Level(m_depth).m_style;
-	m_unk0x1b0 = *(sVec2*) &g_unk0x561750;
+	m_activePlayers = Level(m_depth).m_style;
+	m_menuPos = *(sVec2*) &g_unk0x561750;
 	if (p_screen >= 0x23 && p_screen <= 0x28) {
-		m_unk0x1b0 = *(sVec2*) &g_unk0x561708;
+		m_menuPos = *(sVec2*) &g_unk0x561708;
 	}
 	// The layout values are copied into locals (the screens below change some of them).
 	float titleOffset = g_unk0x56123c;
@@ -1077,18 +1077,18 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = *(sVec2*) &g_unk0x561728;
 	int rec[4];
-	m_unk0x1dc = 0;
-	m_unk0x1e8 = 1;
-	m_unk0x228 = -1;
-	m_unk0x1ec = 0;
-	m_unk0x1e0 = 0;
+	m_menuHasTab = 0;
+	m_menuCancellable = 1;
+	m_mouseActiveItem = -1;
+	m_menuTransparent = 0;
+	m_menuFlags = 0;
 	for (i = 0; i < 5; i++) {
-		m_unk0x1f0[i] = 0;
+		m_greyedOutOptions[i] = 0;
 	}
-	m_unk0x1e4 = 1;
+	m_deBounce = 1;
 	switch (p_screen) {
 	case 0:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x1de, 0, 0);
 		m_texts[1]->FUN_004b3b10(0x1df, 0, 0);
 		m_texts[2]->FUN_004b3b10(5, 0, 0);
@@ -1099,7 +1099,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		break;
 	case 1:
-		m_unk0x1ec = 1;
+		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x8c, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x64, 0, 0);
@@ -1116,7 +1116,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		g_unk0x5544c0->StartTimer();
 		break;
 	case 2:
-		m_unk0x1ec = 1;
+		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x64, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x67, 0, 0);
@@ -1132,13 +1132,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(1);
 		break;
 	case 3:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x65, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x75, 0, 0);
 		m_texts[1]->FUN_004b3b10(0x77, 0, 0);
 		if (FE_NET->m_state != 7) {
-			m_unk0x1f0[1] = 1;
+			m_greyedOutOptions[1] = 1;
 		}
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
@@ -1147,7 +1147,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		break;
 	case 4:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x11, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x12, 0, 0);
@@ -1156,7 +1156,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 5:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xf, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x7b, 0, 0);
@@ -1170,7 +1170,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 6:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x66, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x83, 0, 0);
@@ -1179,9 +1179,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 7: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10((m_unk0x204 == 1 || m_unk0x204 == 2) ? 0x83 : 0x19, 0, 0);
+		m_texts[6]->FUN_004b3b10((m_loadSaveState == 1 || m_loadSaveState == 2) ? 0x83 : 0x19, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x31e, 0, 0);
 		m_texts[0]->FUN_004b3d00("1", 1);
 		m_texts[1]->FUN_004b3b10(0x31e, 0, 0);
@@ -1192,7 +1192,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 8:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x7b, 0, 0);
 		m_texts[0]->FUN_004b3b10(9, 0, 0);
@@ -1202,7 +1202,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 9:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x7c, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xa9, 0, 0);
@@ -1214,7 +1214,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		break;
 	case 10: {
-		m_unk0x1b0 = sVec2(0.375f, 0.4f);
+		m_menuPos = sVec2(0.375f, 0.4f);
 		rowGap = 0.12f;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x7a, 0, 0);
@@ -1224,7 +1224,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[3]->FUN_004b3b10(0x80, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		sVec2 at = m_unk0x1b0;
+		sVec2 at = m_menuPos;
 		at.m_x = FUN_00423540(titleScale, 1.0f) * 0.5f - 0.08f + at.m_x;
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
 		cSlider* slider = (cSlider*) FUN_00420c80(3);
@@ -1289,7 +1289,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0xb: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x23d, 0, 0);
 		int back;
 		if (GetRootMenuType() != 0xb) {
@@ -1321,7 +1321,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0xc: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(10, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
@@ -1331,33 +1331,33 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0xd: {
-		m_unk0x1b0 = sVec2(0.5f, 0.44f);
-		m_unk0x1dc = 1;
+		m_menuPos = sVec2(0.5f, 0.44f);
+		m_menuHasTab = 1;
 		m_texts[0]->FUN_004b3b10(9, 0, 0);
 		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
 			volume->Begin(0, &at, gpGameData->m_unk0x9c, 2, 0);
 		}
 		break;
 	}
 	case 0xe: {
-		m_unk0x1b0 = sVec2(0.5f, 0.44f);
-		m_unk0x1dc = 1;
+		m_menuPos = sVec2(0.5f, 0.44f);
+		m_menuHasTab = 1;
 		m_texts[0]->FUN_004b3b10(8, 0, 0);
 		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
 			volume->Begin(0, &at, gpGameData->m_musicVolume, 1, 0);
 		}
 		break;
 	}
 	case 0xf: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x20c, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
@@ -1371,7 +1371,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0x10:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xaa, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
@@ -1380,30 +1380,30 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 0x11: {
-		m_unk0x1e8 = 0;
-		m_unk0x1b0 = sVec2(0.5f, 0.37f);
+		m_menuCancellable = 0;
+		m_menuPos = sVec2(0.5f, 0.37f);
 		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
 		cControllerConfig* mode = (cControllerConfig*) FUN_00420c80(0xd);
 		if (mode != 0) {
-			sVec2 at = m_unk0x1b0;
-			unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+			sVec2 at = m_menuPos;
+			unsigned int player = ~(unsigned int) m_activePlayers & 1;
 			at.m_y = at.m_y - 0.11f;
 			mode->Begin(0, (sHudVec2*) &at, player, (sCtlConfig*) ((char*) gpGameData + player * 0xac + 0xb4), (sCtlConfig*) ((char*) gpGameData + 0x160 - player * 0xac), 1);
 		}
 		break;
 	}
 	case 0x12: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0xab, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
 		if (toggle != 0) {
-			toggle->Begin(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa8[~(unsigned int) m_unk0x218 & 1], 1, 1);
+			toggle->Begin(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa8[~(unsigned int) m_activePlayers & 1], 1, 1);
 		}
 		break;
 	}
 	case 0x13:
-		m_unk0x1ec = 1;
+		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x75, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x68, 0, 0);
@@ -1417,7 +1417,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		break;
 	case 0x14:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x77, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xb4, 0, 0);
@@ -1430,7 +1430,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		FE_NET->NeitherServerNorClient();
 		break;
 	case 0x15:
-		m_unk0x1ec = 1;
+		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xb4, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x68, 0, 0);
@@ -1442,7 +1442,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_unk0x08 = -1;
 		break;
 	case 0x16:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xf0, 0, 0);
 		m_texts[0]->FUN_004b3b70("SESSION1", 0, 0);
@@ -1456,8 +1456,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		FE_NET->StartClient();
 		break;
 	case 0x17: {
-		m_unk0x1b0 = sVec2(0.8f, 0.78f);
-		m_unk0x1e8 = 0;
+		m_menuPos = sVec2(0.8f, 0.78f);
+		m_menuCancellable = 0;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xf1, 0, 0);
 		if (FE_NET->m_mode == 1) {
@@ -1470,26 +1470,26 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		cLobbyDetailsDisplay* page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->Begin(-1, &sVec2(0.68f, 0.07f), 0);
-			page->m_unk0x1c = 1;
-			page->m_unk0x20 = 1;
-			page->m_unk0x24 = 1;
+			page->m_needsMenuBox = 1;
+			page->m_needsTab = 1;
+			page->m_separateFromMenu = 1;
 		}
 		page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->Begin(-1, &sVec2(0.07f, 0.84f), 1);
-			page->m_unk0x1c = 1;
-			page->m_unk0x24 = 1;
+			page->m_needsMenuBox = 1;
+			page->m_separateFromMenu = 1;
 		}
 		page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->Begin(-1, &sVec2(0.07f, 0.22f), 2);
-			page->m_unk0x1c = 1;
-			page->m_unk0x24 = 1;
+			page->m_needsMenuBox = 1;
+			page->m_separateFromMenu = 1;
 		}
 		break;
 	}
 	case 0x18:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[6]->FUN_004b3b10(0x11, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xa9, 0, 0);
 		m_texts[0]->FUN_004b3d00("1", 1);
@@ -1500,7 +1500,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		break;
 	case 0x19:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x67, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xac, 0, 0);
@@ -1508,12 +1508,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		if (*(int*) &g_unk0x554484->m_backup != 1) {
-			m_unk0x1f0[1] = 1;
+			m_greyedOutOptions[1] = 1;
 		}
 		break;
 	case 0x1a: {
-		m_unk0x1b0 = sVec2(0.32f, 0.5f);
-		m_unk0x1dc = 1;
+		m_menuPos = sVec2(0.32f, 0.5f);
+		m_menuHasTab = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x78, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xf2, 0, 0);
@@ -1524,24 +1524,24 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		if (gpRaceData->m_unk0x1a6c == 0) {
-			m_unk0x1f0[0] = 1;
-			m_unk0x1f0[2] = 1;
-			m_unk0x1f0[3] = 1;
+			m_greyedOutOptions[0] = 1;
+			m_greyedOutOptions[2] = 1;
+			m_greyedOutOptions[3] = 1;
 			p_selected = 1;
 		} else if (gpRaceData->m_unk0x1a6c >= 10) {
-			m_unk0x1f0[1] = 1;
-			m_unk0x1f0[4] = 1;
+			m_greyedOutOptions[1] = 1;
+			m_greyedOutOptions[4] = 1;
 			p_selected = 0;
 		}
 		cLeagueTracks* page = (cLeagueTracks*) FUN_00420c80(0x11);
 		if (page != 0) {
 			page->Begin(-1, &sVec2(0.73f, 0.35f), 1);
-			page->m_unk0x24 = 1;
+			page->m_separateFromMenu = 1;
 		}
 		break;
 	}
 	case 0x1b: {
-		m_unk0x1ec = 1;
+		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0x6b, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x84, 0, 0);
@@ -1568,7 +1568,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					slot = i;
 					break;
 				}
-				m_unk0x1f0[slot] = 1;
+				m_greyedOutOptions[slot] = 1;
 			}
 		}
 		unsigned int choice;
@@ -1589,14 +1589,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			choice = 0;
 			break;
 		}
-		if (m_unk0x1f0[choice] == 0) {
+		if (m_greyedOutOptions[choice] == 0) {
 			p_selected = choice;
 		}
 		break;
 	}
 	case 0x1c: {
-		m_unk0x1b0 = sVec2(0.42f, 0.5f);
-		m_unk0x1dc = 1;
+		m_menuPos = sVec2(0.42f, 0.5f);
+		m_menuHasTab = 1;
 		int car = gpRaceData->m_unk0x0c;
 		if (gpRaceData->m_unk0x08 == 2) {
 			car = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
@@ -1634,17 +1634,17 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < count; i++) {
 			if (gpGameData->m_unlocks.IsTrackUnlocked(car, i + 1) == 0) {
-				m_unk0x1f0[i] = 1;
+				m_greyedOutOptions[i] = 1;
 			}
 		}
 		int chosen = gpGameData->m_unk0x7fa0[car] - 1;
-		if (m_unk0x1f0[chosen] == 0) {
+		if (m_greyedOutOptions[chosen] == 0) {
 			p_selected = chosen;
 		}
 		break;
 	}
 	case 0x1d: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0xb, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cNumberSelect* number = (cNumberSelect*) FUN_00420c80(8);
@@ -1665,8 +1665,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0x1e:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
-		m_unk0x1dc = 1;
+		m_menuPos = sVec2(0.5f, 0.5f);
+		m_menuHasTab = 1;
 		style = 0;
 		m_texts[6]->FUN_004b3b10(0xb0, 0, 0);
 		m_texts[0]->FUN_004b3b10(0xad, 0, 0);
@@ -1675,30 +1675,30 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
 			if (gpGameData->m_unlocks.IsBonusUnlocked(gpRaceData->m_unk0x0c, i) == 0) {
-				m_unk0x1f0[i] = 1;
+				m_greyedOutOptions[i] = 1;
 			}
 		}
 		break;
 	case 0x1f: {
-		m_unk0x1e8 = 0;
-		m_unk0x1b0 = sVec2(0.5f, 0.36f);
+		m_menuCancellable = 0;
+		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0xb6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb1, 0, 0);
 		sPageFlag* flag = (sPageFlag*) FUN_00420c80(0xc);
 		if (flag != 0) {
 			flag->Begin(0, &sVec2(0.5f, 0.25f),
-				(const wchar_t*) ((char*) gpGameData + (~(unsigned int) m_unk0x218 & 1) * 0x14 + 4), 1);
+				(const wchar_t*) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0x14 + 4), 1);
 		}
 		break;
 	}
 	case 0x20: {
-		m_unk0x1b0 = sVec2(0.5f, 0.36f);
+		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0x6e, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
 			choice->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
-			choice->m_unk0x1c = 1;
+			choice->m_needsMenuBox = 1;
 			int* db = (int*) g_unk0x554494;
 			int windowStart0 = db[0x458 / 4] - 8;
 			int windowStart1 = db[0x470 / 4] - 8;
@@ -1714,12 +1714,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			for (int off = 0; off < 0x20; off += 0x10) {
 				choice->AddMiniFig((sHudIconEntry*) ((char*) gpGameData + 0x7f6c + off));
 			}
-			choice->FUN_0042c6b0(gpGameData->m_unk0x7f8c[~m_unk0x218 & 1]);
+			choice->FUN_0042c6b0(gpGameData->m_unk0x7f8c[~m_activePlayers & 1]);
 		}
 		break;
 	}
 	case 0x21: {
-		m_unk0x1b0 = sVec2(0.5f, 0.36f);
+		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0x6d, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cCarSelect* blob = (cCarSelect*) FUN_00420c80(0xb);
@@ -1755,7 +1755,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				counts[4] = g_unk0x53ee34[4];
 			}
 			blob->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, first, 1, 1);
-			blob->m_unk0x1c = 1;
+			blob->m_needsMenuBox = 1;
 			for (i = 0; i < 5; i++) {
 				int* model = (int*) ((char*) g_unk0x554470 + 0x180) + ids[i];
 				int n = counts[i];
@@ -1785,7 +1785,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					}
 				}
 			}
-			int sel = gpGameData->m_unk0x7f94[~m_unk0x218 & 1];
+			int sel = gpGameData->m_unk0x7f94[~m_activePlayers & 1];
 			if (sel >= total) {
 				sel = 0;
 			}
@@ -1794,40 +1794,40 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0x22: {
-		m_unk0x1b0 = sVec2(0.4f, 0.36f);
+		m_menuPos = sVec2(0.4f, 0.36f);
 		if (gpRaceData->m_unk0x00 != 2 || FE_NET->m_mode != 2) {
-			m_unk0x1dc = 1;
+			m_menuHasTab = 1;
 		}
-		unsigned int who = ~m_unk0x218 & 1;
+		unsigned int who = ~m_activePlayers & 1;
 		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb7, 0, 0);
 		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
 		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
 			choice->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 0, 1);
 			choice->AddMiniFig((sHudIconEntry*) &player->m_unk0x324);
 			choice->FUN_0042c6b0(0);
-			choice->m_unk0x1c = 1;
+			choice->m_needsMenuBox = 1;
 		}
 		cCarSelect* blob = (cCarSelect*) FUN_00420c80(0xb);
 		if (blob != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
 			blob->AddCar((sCarBrickData*) player->m_unk0x20);
 			blob->SetCurrCar(0);
-			blob->m_unk0x1c = 1;
+			blob->m_needsMenuBox = 1;
 		}
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at(0.5f, m_unk0x1b0.m_y + 0.44f);
+			sVec2 at(0.5f, m_menuPos.m_y + 0.44f);
 			ch->Begin(0, &at, 1, -1, -1, 0xb8, -1, 0.8f, 0, 1);
-			ch->m_unk0x1c = 1;
-			ch->m_unk0x24 = 1;
+			ch->m_needsMenuBox = 1;
+			ch->m_separateFromMenu = 1;
 		}
 		break;
 	}
@@ -1875,7 +1875,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
 			ch->Begin(0, &at, 0, -1, -1, 0x1b, -1, 0.8f, 0, 1);
 			sPoint2 lo = ch->m_boundsMin;
@@ -1891,7 +1891,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
 			volume->Begin(0, &at, gpGameData->m_musicVolume, 1, 0);
 			sPoint2 lo = volume->m_boundsMin;
@@ -1907,7 +1907,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
 			volume->Begin(0, &at, gpGameData->m_unk0x9c, 2, 0);
 			sPoint2 lo = volume->m_boundsMin;
@@ -1942,7 +1942,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
 			int entry;
 			int noEntry;
@@ -1962,15 +1962,15 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x2a: {
 		if (GetRootMenuType() == 0x2d) {
-			m_unk0x1b0 = *(sVec2*) &g_unk0x561720;
+			m_menuPos = *(sVec2*) &g_unk0x561720;
 		} else {
-			m_unk0x1b0 = sVec2(0.5f, 0.45f);
+			m_menuPos = sVec2(0.5f, 0.45f);
 		}
 		int id;
-		if (m_unk0x204 == 2) {
+		if (m_loadSaveState == 2) {
 			id = 0x340;
 		} else {
-			id = m_unk0x204 != 1 ? 0x19 : 0x83;
+			id = m_loadSaveState != 1 ? 0x19 : 0x83;
 		}
 		m_texts[0]->FUN_004b3b10(id, 0, 0);
 		int row;
@@ -1982,7 +1982,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[row]->FUN_004b3b10(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.06f;
 			ch->Begin(0, &at, 0, -1, -1, 0x1b, -1, 0.8f, 0, 1);
 			sPoint2 lo = ch->m_boundsMin;
@@ -1992,18 +1992,18 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0x2b: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x83, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + titleGap + titleOffset + 0.08f;
 			ch->Begin(0, &at, 0, -1, -1, -1, -1, 0.8f, 0, 1);
 		}
 		break;
 	}
 	case 0x29: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		int title = 99;
 		if (gpRaceData->m_unk0x08 == 4) {
@@ -2024,11 +2024,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			}
 			cPostRaceInfo* page = (cPostRaceInfo*) FUN_00420c80(2);
 			if (page != 0) {
-				sVec2 at = m_unk0x1b0;
+				sVec2 at = m_menuPos;
 				at.m_y = rowGap * 3.0f + at.m_y + titleGap + titleOffset + 0.1f;
 				page->Begin(-1, &at);
-				page->m_unk0x1c = 1;
-				page->m_unk0x24 = 1;
+				page->m_needsMenuBox = 1;
+				page->m_separateFromMenu = 1;
 			}
 		} else {
 			// cmp 2 / jne, then a sub 3 / je / dec chain whose three arms are identical (orig 0x420643).
@@ -2058,24 +2058,24 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case 0x2d:
-		m_unk0x1b0 = *(sVec2*) &g_unk0x561720;
+		m_menuPos = *(sVec2*) &g_unk0x561720;
 		m_texts[0]->FUN_004b3b10(0x17, 0, 0);
 		m_texts[1]->FUN_004b3b10(0x19, 0, 0);
 		m_texts[2]->FUN_004b3b10(0x23b, 0, 0);
 		break;
 	case 0x2e: {
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x19, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
-			sVec2 at = m_unk0x1b0;
+			sVec2 at = m_menuPos;
 			at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
 			ch->Begin(0, &at, 0, -1, -1, -1, -1, 0.8f, 0, 1);
 		}
 		break;
 	}
 	case 0x2f:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		m_texts[6]->FUN_004b3b10(0x14e, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x86, 0, 0);
@@ -2084,7 +2084,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[3]->FUN_004b3b10(0x88, 0, 0);
 		break;
 	case 0x30:
-		m_unk0x1b0 = sVec2(0.5f, 0.5f);
+		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		m_texts[6]->FUN_004b3b10(0x1da, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x1db, 0, 0);
@@ -2094,7 +2094,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	FindNumMenuOptions();
 	for (i = 0; i < 5; i++) {
-		if (m_unk0x1f0[i] != 0) {
+		if (m_greyedOutOptions[i] != 0) {
 			m_texts[i]->SetColour(&GreyedOutColour.m_value);
 		} else {
 			unsigned int white = 0xffffffff;
@@ -2120,7 +2120,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	Selected(m_depth) = sel;
 	HighlightItem(Selected(m_depth), 1);
-	sVec2 pos = m_unk0x1b0;
+	sVec2 pos = m_menuPos;
 	pos.m_y = pos.m_y + titleOffset;
 	m_texts[6]->SetScale(titleScale);
 	m_texts[6]->SetPosition(&pos, 1);
@@ -2321,7 +2321,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuLoadSave, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
-			m_unk0x214 = 0;
+			m_yesNoSubMenuCurrTask = 0;
 			StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
 			break;
 		default:
@@ -2380,7 +2380,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			FinishMenu(0);
-			m_unk0x1d8 = 2;
+			m_menuReturnVal = 2;
 			break;
 		case 1:
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
@@ -2421,11 +2421,11 @@ int cMenuManager::SelectMenuItem()
 	case 6:
 		switch (item) {
 		case 0:
-			m_unk0x204 = 1;
+			m_loadSaveState = 1;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			m_unk0x204 = 3;
+			m_loadSaveState = 3;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
@@ -2475,7 +2475,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 		case 1:
 			if (demos->StateMenu(item + 1) != 0) {
-				m_unk0x21c = item + 1;
+				m_nextActivePlayers = item + 1;
 				PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2535,7 +2535,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x11:
 		if (item == 0
-			&& GetControllerConfigMapping(0, (int) ((char*) gpGameData + (~(unsigned int) m_unk0x218 & 1) * 0xac + 0xb4)) != 0) {
+			&& GetControllerConfigMapping(0, (int) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0xac + 0xb4)) != 0) {
 			PopMenu(1, 1);
 		} else {
 			result = 0;
@@ -2554,7 +2554,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			if (demos->StateMenu(1) != 0) {
 				gpRaceData->m_unk0x08 = 2;
-				m_unk0x21c = 1;
+				m_nextActivePlayers = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 				gpRaceData->m_unk0x1a6c = 0;
 				gpRaceData->m_unk0x1a70[0] = 0;
@@ -2609,7 +2609,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 1:
 			gpRaceData->m_unk0x08 = 2;
-			m_unk0x21c = 1;
+			m_nextActivePlayers = 1;
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 2:
@@ -2649,7 +2649,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 		case 1:
 			if (demos->StateMenu(item + 1) != 0) {
-				m_unk0x21c = item + 1;
+				m_nextActivePlayers = item + 1;
 				PushMenu(tMenuBuilder, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2706,7 +2706,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			m_unk0x214 = 1;
+			m_yesNoSubMenuCurrTask = 1;
 			StartYesNoSubMenu((int) &sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
 			break;
 		case 5:
@@ -2721,7 +2721,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(3) != 0) {
-				m_unk0x214 = 2;
+				m_yesNoSubMenuCurrTask = 2;
 				StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
 			} else {
 				result = 0;
@@ -2737,7 +2737,7 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 			if (gpRaceData->m_unk0x1a6c > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
-				if ((m_unk0x1e0 & 1) != 0) {
+				if ((m_menuFlags & 1) != 0) {
 					int slot = list->m_selected;
 					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c - 1;
 					while (slot < gpRaceData->m_unk0x1a6c) {
@@ -2757,23 +2757,23 @@ int cMenuManager::SelectMenuItem()
 				Selected(m_depth) = 1;
 				HighlightItem(2, 0);
 				HighlightItem(1, 1);
-				m_unk0x1f0[0] = 1;
+				m_greyedOutOptions[0] = 1;
 				m_texts[0]->SetColour(&GreyedOutColour.m_value);
-				m_unk0x1f0[2] = 1;
+				m_greyedOutOptions[2] = 1;
 				m_texts[2]->SetColour(&GreyedOutColour.m_value);
-				m_unk0x1f0[3] = 1;
+				m_greyedOutOptions[3] = 1;
 				m_texts[3]->SetColour(&GreyedOutColour.m_value);
 			} else {
-				m_unk0x1f0[1] = 0;
+				m_greyedOutOptions[1] = 0;
 				m_texts[1]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
-				m_unk0x1f0[4] = 0;
+				m_greyedOutOptions[4] = 0;
 				m_texts[4]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
 			}
 			break;
 		case 3:
 			if (gpRaceData->m_unk0x1a6c > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
-				if ((m_unk0x1e0 & 1) != 0) {
+				if ((m_menuFlags & 1) != 0) {
 					gpRaceData->m_unk0x1a70[0] = list->m_selected;
 					PushMenu(tMenuChooseWorld, tMenuControlSecondaries, 0);
 				} else {
@@ -2820,16 +2820,16 @@ int cMenuManager::SelectMenuItem()
 				Selected(m_depth) = 0;
 				HighlightItem(4, 0);
 				HighlightItem(0, 1);
-				m_unk0x1f0[4] = 1;
+				m_greyedOutOptions[4] = 1;
 				m_texts[4]->SetColour(&GreyedOutColour.m_value);
-				m_unk0x1f0[1] = 1;
+				m_greyedOutOptions[1] = 1;
 				m_texts[1]->SetColour(&GreyedOutColour.m_value);
 			} else {
-				m_unk0x1f0[0] = 0;
+				m_greyedOutOptions[0] = 0;
 				m_texts[0]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
-				m_unk0x1f0[2] = 0;
+				m_greyedOutOptions[2] = 0;
 				m_texts[2]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
-				m_unk0x1f0[3] = 0;
+				m_greyedOutOptions[3] = 0;
 				m_texts[3]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
 			}
 			break;
@@ -2878,7 +2878,7 @@ int cMenuManager::SelectMenuItem()
 			gpGameData->m_unk0x7f9c = kind;
 			if (gpRaceData->m_unk0x08 == 3) {
 				if (demos->StateMenu(1) != 0) {
-					m_unk0x21c = 1;
+					m_nextActivePlayers = 1;
 					PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 				} else {
 					result = 0;
@@ -2888,7 +2888,7 @@ int cMenuManager::SelectMenuItem()
 				PushMenu(tMenuChooseBonusGame, tMenuControlSameAsParent, 0);
 			} else if (GetParentMenuType() == 4) {
 				FinishMenu(0);
-				m_unk0x1d8 = 3;
+				m_menuReturnVal = 3;
 			} else {
 				PushMenu(tMenuChooseTrack, tMenuControlSameAsParent, 0);
 			}
@@ -2947,7 +2947,7 @@ int cMenuManager::SelectMenuItem()
 				}
 				RestartMenu(tMenuControlSecondaries, tMenuLeague);
 			} else if (demos->StateMenu(1) != 0) {
-				m_unk0x21c = 1;
+				m_nextActivePlayers = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2963,7 +2963,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			gpRaceData->m_unk0x10 = item + 1;
 			if (demos->StateMenu(1) != 0) {
-				m_unk0x21c = 1;
+				m_nextActivePlayers = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2985,11 +2985,11 @@ int cMenuManager::SelectMenuItem()
 			if (GetNameEntryString(0, &name) != 0) {
 				gpGameData->m_controls.SetPlayerName(
 					buf.FUN_0040af30((const wchar_t*) name),
-					~(unsigned int) m_unk0x218 & 1
+					~(unsigned int) m_activePlayers & 1
 				);
 				if (gpRaceData->m_unk0x04 != 0) {
 					FinishMenu(0);
-					m_unk0x1d8 = 2;
+					m_menuReturnVal = 2;
 				} else {
 					PushMenu(tMenuChooseRacer, tMenuControlSameAsParent, 0);
 				}
@@ -2999,7 +2999,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x20:
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
-				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_unk0x218 & 1].m_unk0x20 =
+				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_activePlayers & 1].m_unk0x20 =
 					*(sFeProfileCopy*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
@@ -3012,16 +3012,16 @@ int cMenuManager::SelectMenuItem()
 	case 0x21:
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 2) {
-				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
+				if (gpRaceData->m_unk0x00 == 1 && m_activePlayers == 1) {
 					if (demos->StateMenu(2) != 0) {
-						m_unk0x21c = 2;
+						m_nextActivePlayers = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
 						result = 0;
 						PlayMenuSound(2);
 					}
 				} else {
-					m_unk0x21c = m_unk0x218 | 1;
+					m_nextActivePlayers = m_activePlayers | 1;
 					PushMenu(tMenuLeague, tMenuControlSameAsParent, 0);
 				}
 			} else {
@@ -3035,10 +3035,10 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				int flag = 1;
-				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
+				if (gpRaceData->m_unk0x00 == 1 && m_activePlayers == 1) {
 					flag = 0;
 					if (demos->StateMenu(2) != 0) {
-						m_unk0x21c = 2;
+						m_nextActivePlayers = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
 						result = 0;
@@ -3054,10 +3054,10 @@ int cMenuManager::SelectMenuItem()
 						PushMenu(tMenuChooseSession, tMenuControlSameAsParent, 0);
 					}
 				} else if (flag != 0) {
-					if (demos->StateMenu(m_unk0x218 | 1) != 0) {
-						m_unk0x218 = m_unk0x218 | 1;
+					if (demos->StateMenu(m_activePlayers | 1) != 0) {
+						m_activePlayers = m_activePlayers | 1;
 						FinishMenu(1);
-						m_unk0x1d8 = 1;
+						m_menuReturnVal = 1;
 					} else {
 						result = 0;
 						PlayMenuSound(2);
@@ -3075,9 +3075,9 @@ int cMenuManager::SelectMenuItem()
 	case 0x23:
 		switch (item) {
 		case 0:
-			if (demos->StateMenu(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_unk0x1d8 = 7;
+				m_menuReturnVal = 7;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3094,9 +3094,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 4:
 			if (gpRaceData->m_unk0x04 != 0) {
-				m_unk0x204 = 4;
+				m_loadSaveState = 4;
 			} else {
-				m_unk0x204 = 3;
+				m_loadSaveState = 3;
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
@@ -3111,9 +3111,9 @@ int cMenuManager::SelectMenuItem()
 	case 0x24:
 		switch (item) {
 		case 0:
-			if (demos->StateMenu(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_unk0x1d8 = 7;
+				m_menuReturnVal = 7;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3127,9 +3127,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 3:
 			if (gpRaceData->m_unk0x04 != 0) {
-				m_unk0x204 = 4;
+				m_loadSaveState = 4;
 			} else {
-				m_unk0x204 = 3;
+				m_loadSaveState = 3;
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
@@ -3144,9 +3144,9 @@ int cMenuManager::SelectMenuItem()
 	case 0x25:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				if (demos->StateMenu(m_unk0x218) != 0) {
+				if (demos->StateMenu(m_activePlayers) != 0) {
 					FinishMenu(1);
-					m_unk0x1d8 = 8;
+					m_menuReturnVal = 8;
 				} else {
 					result = 0;
 					PlayMenuSound(2);
@@ -3178,7 +3178,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				FinishMenu(1);
-				m_unk0x1d8 = 0xd;
+				m_menuReturnVal = 0xd;
 			} else {
 				PopMenu(1, 1);
 			}
@@ -3189,7 +3189,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x2a:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				if (m_unk0x204 != 1 && m_unk0x204 != 2) {
+				if (m_loadSaveState != 1 && m_loadSaveState != 2) {
 					g_unk0x554470->LoadGame();
 				} else {
 					g_unk0x554470->FUN_004293b0();
@@ -3204,7 +3204,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x2b:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				m_unk0x204 = 1;
+				m_loadSaveState = 1;
 				g_unk0x554470->FUN_004293b0();
 			} else {
 				StartNewRootMenu(tMenuMainMenu);
@@ -3216,18 +3216,18 @@ int cMenuManager::SelectMenuItem()
 	case 0x29:
 		switch (item) {
 		case 1:
-			if (demos->StateMenu(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_unk0x1d8 = 8;
+				m_menuReturnVal = 8;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
 			}
 			break;
 		case 0:
-			if (demos->StateMenu(m_unk0x218) != 0) {
+			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_unk0x1d8 = 9;
+				m_menuReturnVal = 9;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3235,18 +3235,18 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 2:
 			PopMenu(1, 1);
-			m_unk0x1d8 = 0xc;
+			m_menuReturnVal = 0xc;
 			break;
 		case 3:
 			PopMenu(1, 1);
-			m_unk0x1d8 = 10;
+			m_menuReturnVal = 10;
 			break;
 		case 5:
 			if (gpRaceData->m_unk0x04 != 0) {
 				PushMenu(tMenuPauseQuitYesNo, tMenuControlSameAsParent, 0);
 			} else {
 				FinishMenu(1);
-				m_unk0x1d8 = 0xd;
+				m_menuReturnVal = 0xd;
 			}
 			break;
 		default:
@@ -3261,15 +3261,15 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			PopMenu(1, 1);
-			m_unk0x1d8 = 7;
+			m_menuReturnVal = 7;
 			break;
 		case 1:
-			m_unk0x204 = 4;
+			m_loadSaveState = 4;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 2:
 			PopMenu(1, 1);
-			m_unk0x1d8 = 10;
+			m_menuReturnVal = 10;
 			break;
 		default:
 			result = 0;
@@ -3279,11 +3279,11 @@ int cMenuManager::SelectMenuItem()
 	case 0x2e:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				m_unk0x204 = 4;
+				m_loadSaveState = 4;
 				g_unk0x554470->LoadGame();
 			} else {
 				FinishMenu(1);
-				m_unk0x1d8 = 4;
+				m_menuReturnVal = 4;
 			}
 		} else {
 			result = 0;
@@ -3308,7 +3308,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			g_unk0x554484->SetTargetJumpPoint(kind);
 			FinishMenu(1);
-			m_unk0x1d8 = 4;
+			m_menuReturnVal = 4;
 		} else {
 			result = 0;
 		}
@@ -3321,7 +3321,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			result = 0;
 			FinishMenu(1);
-			m_unk0x1d8 = 0xb;
+			m_menuReturnVal = 0xb;
 		} else {
 			result = 0;
 		}
@@ -3335,13 +3335,13 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 {
 	switch (Level(m_depth).m_screen) {
 	case 0x2a:
-		switch (m_unk0x204) {
+		switch (m_loadSaveState) {
 		case 1:
 		case 3:
 		case 4:
 			if (GetGrannyMenuType() == 0x2e && p_flag) {
 				FinishMenu(1);
-				m_unk0x1d8 = 4;
+				m_menuReturnVal = 4;
 			} else if (GetRootMenuType() == 0x2b && p_flag) {
 				StartNewRootMenu(tMenuMainMenu);
 			} else {
@@ -3351,7 +3351,7 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 		case 2:
 			if (p_flag != 0) {
 				FinishMenu(1);
-				m_unk0x1d8 = 4;
+				m_menuReturnVal = 4;
 			} else {
 				RestartMenu(tMenuControlSecondaries, tMenuAdventure);
 			}
@@ -3362,10 +3362,10 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 		break;
 	case 0x2e:
 		FinishMenu(1);
-		m_unk0x1d8 = 4;
+		m_menuReturnVal = 4;
 		break;
 	}
-	m_unk0x204 = 0;
+	m_loadSaveState = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x422710
@@ -3433,7 +3433,7 @@ void cMenuManager::SaveMenuData()
 		break;
 	}
 	case 0x12: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		gpGameData->m_unk0xa8[player] = GetOnOffValue(0);
 		break;
 	}
@@ -3447,7 +3447,7 @@ void cMenuManager::SaveMenuData()
 		break;
 	}
 	case 0x20: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
 		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, (int) &rec->m_unk0x324);
 		if (rec->m_unk0x328 < 5) {
@@ -3458,7 +3458,7 @@ void cMenuManager::SaveMenuData()
 		break;
 	}
 	case 0x21: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
 		int value = GetCCData(0, rec->m_unk0x20);
 		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
@@ -3537,7 +3537,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 			if ((int) p_input != -1) {
 				PlayMenuSound((int) p_input);
 			}
-			if ((m_unk0x1e0 & 1) && ((int*) item)[0x12] == 0) {
+			if ((m_menuFlags & 1) && ((int*) item)[0x12] == 0) {
 				SetControlsActive(1);
 				return;
 			}
@@ -3551,7 +3551,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 					(*page)->Update((int*) &p_input, (sEdgeControlData*) input);
 				}
 			}
-			if ((m_unk0x1e0 & 1) &&
+			if ((m_menuFlags & 1) &&
 				((FE_NET->m_serverState != 2 && FE_NET->m_clientState != 4) || FE_NET->m_unk0x2a84 == 0)) {
 				SetControlsActive(1);
 				return;
@@ -3642,10 +3642,10 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 		}
 		unsigned int color;
 		if (name != "----------") {
-			m_unk0x1f0[i] = 0;
+			m_greyedOutOptions[i] = 0;
 			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
 		} else {
-			m_unk0x1f0[i] = 1;
+			m_greyedOutOptions[i] = 1;
 			color = GreyedOutColour.m_value;
 		}
 		if (!keep || sel != i) {
@@ -3670,9 +3670,9 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 void cMenuManager::SetControlsActive(int p_flag)
 {
 	if (p_flag) {
-		m_unk0x1e0 = m_unk0x1e0 & ~1;
+		m_menuFlags = m_menuFlags & ~1;
 	} else {
-		m_unk0x1e0 = m_unk0x1e0 | 1;
+		m_menuFlags = m_menuFlags | 1;
 	}
 	HighlightItem(m_depth == 0 ? -1 : Selected(m_depth), 1);
 }
@@ -3681,9 +3681,9 @@ void cMenuManager::SetControlsActive(int p_flag)
 void cMenuManager::FUN_00422fa0(int p_flag)
 {
 	if (p_flag) {
-		m_unk0x1e0 = m_unk0x1e0 | 2;
+		m_menuFlags = m_menuFlags | 2;
 	} else {
-		m_unk0x1e0 = m_unk0x1e0 & ~2;
+		m_menuFlags = m_menuFlags & ~2;
 	}
 	SetControlsActive(p_flag == 0);
 }
@@ -3692,13 +3692,13 @@ void cMenuManager::FUN_00422fa0(int p_flag)
 void cMenuManager::SetActivePlayers(int p_style)
 {
 	Level(m_depth).m_style = p_style;
-	m_unk0x218 = p_style;
+	m_activePlayers = p_style;
 }
 
 // FUNCTION: LEGORACERS2 0x422ff0
 void cMenuManager::FUN_00422ff0(int p_style)
 {
-	m_unk0x21c = p_style;
+	m_nextActivePlayers = p_style;
 }
 
 // FUNCTION: LEGORACERS2 0x423000
@@ -3710,7 +3710,7 @@ void cMenuManager::PlayMenuSound(int p_index)
 // FUNCTION: LEGORACERS2 0x423020
 int cMenuManager::IsOptionValid(int p_index)
 {
-	if (p_index < 0 || p_index > 5 || m_texts[p_index]->m_text[0] == 0 || (p_index <= 4 && m_unk0x1f0[p_index] != 0)) {
+	if (p_index < 0 || p_index > 5 || m_texts[p_index]->m_text[0] == 0 || (p_index <= 4 && m_greyedOutOptions[p_index] != 0)) {
 		return 0;
 	}
 	return 1;
@@ -3734,20 +3734,20 @@ int cMenuManager::FindMenuMaxStringWidth(float* p_pos, float* p_size)
 	if (m_state == 1) {
 		return 0;
 	}
-	p_pos[0] = m_unk0x1b8;
-	p_pos[1] = m_unk0x1bc;
-	p_size[0] = m_unk0x1c0;
-	p_size[1] = m_unk0x1c4;
+	p_pos[0] = m_menuBoundMin.m_x;
+	p_pos[1] = m_menuBoundMin.m_y;
+	p_size[0] = m_menuBoundMax.m_x;
+	p_size[1] = m_menuBoundMax.m_y;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4230d0
 void cMenuManager::GetMenuBounds(float* p_pos, float* p_size)
 {
-	p_pos[0] = m_unk0x1c8;
-	p_pos[1] = m_unk0x1cc;
-	p_size[0] = m_unk0x1d0;
-	p_size[1] = m_unk0x1d4;
+	p_pos[0] = m_menuTabBoundMin.m_x;
+	p_pos[1] = m_menuTabBoundMin.m_y;
+	p_size[0] = m_menuTabBoundMax.m_x;
+	p_size[1] = m_menuTabBoundMax.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x423100
@@ -3831,10 +3831,10 @@ found:
 // FUNCTION: LEGORACERS2 0x423260
 void cMenuManager::FindMenuBounds()
 {
-	*(sVec2*) &m_unk0x1b8 = sVec2(1.0f, 1.0f);
-	*(sVec2*) &m_unk0x1c0 = sVec2(0.0f, 0.0f);
-	sVec2& mn = *(sVec2*) &m_unk0x1b8;
-	sVec2& mx = *(sVec2*) &m_unk0x1c0;
+	*(sVec2*) &m_menuBoundMin.m_x = sVec2(1.0f, 1.0f);
+	*(sVec2*) &m_menuBoundMax.m_x = sVec2(0.0f, 0.0f);
+	sVec2& mn = *(sVec2*) &m_menuBoundMin.m_x;
+	sVec2& mx = *(sVec2*) &m_menuBoundMax.m_x;
 	cTextString** text = m_texts;
 	int i;
 	for (i = 8; i != 0; i--, text++) {
@@ -3859,7 +3859,7 @@ void cMenuManager::FindMenuBounds()
 	cMenuItem** page = pMenuItems;
 	for (i = 18; i != 0; i--, page++) {
 		cMenuItem* item = *page;
-		if (item != 0 && item->m_active != 0 && item->m_unk0x24 == 0) {
+		if (item != 0 && item->m_active != 0 && item->m_separateFromMenu == 0) {
 			sVec2 lo = item->m_boundsMin;
 			sVec2 hi = item->m_boundsMax;
 			if (lo.m_x < mn.m_x) {
@@ -3880,13 +3880,13 @@ void cMenuManager::FindMenuBounds()
 	case 0x16: {
 		sVec2 lo;
 		sVec2 hi;
-		lo.m_x = m_unk0x1b0.m_x - 0.25f;
-		hi.m_x = m_unk0x1b0.m_x + 0.25f;
+		lo.m_x = m_menuPos.m_x - 0.25f;
+		hi.m_x = m_menuPos.m_x + 0.25f;
 		if (lo.m_x >= 0.0f) {
-			m_unk0x1b8 = lo.m_x;
+			m_menuBoundMin.m_x = lo.m_x;
 		}
 		if (hi.m_x >= 0.0f) {
-			m_unk0x1c0 = hi.m_x;
+			m_menuBoundMax.m_x = hi.m_x;
 		}
 		break;
 	}
@@ -3940,13 +3940,13 @@ void cMenuManager::HighlightItem(int p_index, int p_selected)
 {
 	cTextString* text = m_texts[p_index];
 	if (p_selected) {
-		if ((~m_unk0x218 & 1) == 0) {
+		if ((~m_activePlayers & 1) == 0) {
 			p_index = NiceRedColour.m_value;
 		} else {
 			p_index = NiceBlueColour.m_value;
 		}
 		text->SetColour((unsigned int*) &p_index);
-		if (m_numTexts > 1 && (m_unk0x1e0 & 1) == 0) {
+		if (m_numTexts > 1 && (m_menuFlags & 1) == 0) {
 			text->m_desc.m_flags |= 0x40;
 			return;
 		}
@@ -3960,10 +3960,10 @@ void cMenuManager::HighlightItem(int p_index, int p_selected)
 // FUNCTION: LEGORACERS2 0x423640
 void cMenuManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
-	if (m_unk0x208 == 0) {
-		m_unk0x20c->Begin(-1, (const sVec2*) p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
-		m_unk0x208 = 1;
-		m_unk0x1e4 = 1;
+	if (m_yesNoSubMenuActive == 0) {
+		m_pYesNoSubItem->Begin(-1, (const sVec2*) p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
+		m_yesNoSubMenuActive = 1;
+		m_deBounce = 1;
 	}
 }
 
@@ -3976,7 +3976,7 @@ void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
 	}
 	for (i = 0; i < 18; i++) {
 		cMenuItem* page = pMenuItems[i];
-		if (page && page->m_active && page->m_unk0x24 == 0 && page->m_unk0x1c == 0 && page->m_unk0x20 == 0) {
+		if (page && page->m_active && page->m_separateFromMenu == 0 && page->m_needsMenuBox == 0 && page->m_needsTab == 0) {
 			page->SetClipWindow(p_min, p_max);
 		}
 	}

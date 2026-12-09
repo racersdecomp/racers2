@@ -81,12 +81,12 @@ void cSunFlare::InitialiseObject()
 		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
 		m_color[i] = *(unsigned int*) &colors[i];
 
-		desc.m_unk0x40 = 0.0f;
+		desc.m_angle = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 		desc.m_mode = 1;
-		desc.m_unk0x44 = 4;
+		desc.m_transparency = 4;
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
 		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
@@ -97,9 +97,9 @@ void cSunFlare::InitialiseObject()
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
-	desc.m_unk0x40 = 0.0f;
+	desc.m_angle = 0.0f;
 	desc.m_mode = 0;
-	desc.m_unk0x44 = 2;
+	desc.m_transparency = 2;
 	desc.m_texture.m_page = -1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
@@ -118,7 +118,7 @@ void cSunFlare::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x46f0a0
 int cSunFlare::UpdateObject(float p_time)
 {
-	float step = (1.0f / (150.0f / cUnk0x54::PhysicsDeltaMS)) * m_maxFade;
+	float step = (1.0f / (150.0f / cAtomPhysics::PhysicsDeltaMS)) * m_maxFade;
 
 	if (m_visible == 0) {
 		if (m_fade > 0.0f) {
@@ -181,8 +181,8 @@ inline void FUN_inline_SunFlareMul(Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::Render()
 {
-	if (gpRenderer->m_unk0x4d0 >= 5 && gpRenderer->m_unk0x4d4 >= 4 && m_time == 1) {
-		float aspect = (float) gpCurrentCamera->m_viewport.m_height / (float) gpCurrentCamera->m_viewport.m_width;
+	if (gpRenderer->m_detailLevel >= 5 && gpRenderer->m_qualityLevel >= 4 && m_time == 1) {
+		float aspect = (float) gpCurrentCamera->m_windowCoords.m_height / (float) gpCurrentCamera->m_windowCoords.m_width;
 		Vector dir;
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;

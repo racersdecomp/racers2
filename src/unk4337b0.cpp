@@ -38,7 +38,7 @@ const sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
 const sVec2 LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
-cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_unk0x04(-1), m_unk0x08(0), m_time(0)
+cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_worldLoading(-1), m_loadProgress(0), m_time(0)
 {
 	for (int i = 0; i < 18; i++) {
 		m_sprites[i] = 0;
@@ -50,13 +50,13 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 {
 	m_active = 1;
 	if (LoadingSecondaries) {
-		m_unk0x04 = -1;
+		m_worldLoading = -1;
 	}
 	else {
-		m_unk0x04 = gpRaceData->m_unk0x0c;
+		m_worldLoading = gpRaceData->m_unk0x0c;
 	}
-	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->ScreenFade(0, 0);
-	m_unk0x08 = 0;
+	((cUnk0x478bc0*) g_unk0x5544a0->m_pScreenFades)->ScreenFade(0, 0);
+	m_loadProgress = 0;
 	m_time = 0;
 	int i = 5;
 	float* p = &m_level[0];
@@ -75,7 +75,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 		p[4] = 0;
 		i--;
 	} while (i != 0);
-	g_unk0x554488->LoadLoadingScreenTextures(m_unk0x04);
+	g_unk0x554488->LoadLoadingScreenTextures(m_worldLoading);
 	InitialiseOverlays();
 }
 
@@ -93,7 +93,7 @@ void cLoadingScreensManager::End()
 		p--;
 		i--;
 	} while (i != 0);
-	g_unk0x554488->RemoveLoadingScreenTextures(m_unk0x04);
+	g_unk0x554488->RemoveLoadingScreenTextures(m_worldLoading);
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
@@ -249,7 +249,7 @@ void cLoadingScreensManager::SetOverlayPositions()
 	sVec2 Pos(g_unk0x56be80);
 	m_sprites[4]->SetPosition(&Pos);
 	Pos.m_x = g_unk0x56be60.m_x + Pos.m_x;
-	sVec2 Size(g_unk0x5309bc * m_unk0x08, g_unk0x56be60.m_y);
+	sVec2 Size(g_unk0x5309bc * m_loadProgress, g_unk0x56be60.m_y);
 	m_sprites[5]->SetPosition(&Pos);
 	m_sprites[5]->SetSize(&Size);
 	Pos.m_x = Size.m_x + Pos.m_x;

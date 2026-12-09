@@ -178,8 +178,8 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
-		desc.m_unk0x40 = p_descs->m_unk0x34;
-		desc.m_unk0x44 = p_descs->m_unk0x38;
+		desc.m_angle = p_descs->m_unk0x34;
+		desc.m_transparency = p_descs->m_unk0x38;
 		desc.m_rect[0] = pos;
 		desc.m_rect[1] = size;
 		desc.m_tile = tile;
@@ -1174,13 +1174,13 @@ void cScrollingMenu::InitIconOverlays()
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	desc.m_color = *(unsigned int*) &color;
 	desc.m_texture.m_page = -1;
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_viewport = 0;
 	desc.m_layer = 0;
 	desc.m_mode = 1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 
 	cOverlay** sprite = m_sprites;
 
@@ -1275,7 +1275,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1288,7 +1288,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + p_item->m_offset[0];
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
-				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
+				cAtomPhysics* body = (cAtomPhysics*) ((char*) obj + 0x58);
 				body->SetPos(&pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
@@ -1355,7 +1355,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
-							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
+							cAtomPhysics* wbody = (cAtomPhysics*) ((char*) obj + 0x58);
 							wbody->SetPos(&wv);
 							if (i & 1) wbody->SetRot(&quat);
 							else wbody->SetRot(&flip);
@@ -1378,7 +1378,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
 				Vector center;
 				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, &center);
 				Vector w = v;
@@ -1577,7 +1577,7 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 
 	int meshes = p_model->m_groups->m_numMeshes;
 	for (int i = 0; i < meshes; i++) {
-		cVertexBuffer* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
+		cVertexBuffer* vb = p_model->m_groups->m_meshes[i].m_pVertexBuffer;
 		int count = vb->GetNumVertices();
 		vb->Open(0, count, 0, 0);
 		int vert;

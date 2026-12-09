@@ -503,11 +503,11 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 		}
 		p_texture->m_d3d.m_bit4 = other != entry;
 		if (p_texture->m_d3d.m_cube == 1) {
-			g_unk0x67bb6c = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
+			g_unk0x67bb6c = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
 													  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
 		}
 		else {
-			g_unk0x67bb6c = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+			g_unk0x67bb6c = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
 												  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
 		}
 		if (g_unk0x67bb6c != 0) {
@@ -529,11 +529,11 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 		if (p_texture->m_d3d.m_bit2 == 1) {
 			int result;
 			if (p_texture->m_d3d.m_cube == 1) {
-				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this), D3DPOOL_DEFAULT,
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this), D3DPOOL_DEFAULT,
 												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			else {
-				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this),
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this),
 											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			if (result != 0) {
@@ -550,11 +550,11 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 			}
 			int result;
 			if (p_texture->m_d3d.m_cube == 1) {
-				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_DEFAULT,
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_DEFAULT,
 												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			else {
-				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
 											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			if (result != 0) {
@@ -648,7 +648,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			face = D3DCUBEMAP_FACE_POSITIVE_X;
 			break;
 		}
-		for (level = 0; level < (p_texture->m_unk0x90 >> 9); level++) {
+		for (level = 0; level < (p_texture->m_shared >> 9); level++) {
 			((IDirect3DCubeTexture8*) p_texture->m_d3dTextures[0])->GetCubeMapSurface(face, level, &surface);
 			if (FUN_004aeac0(0, surface, &rect) == 1) {
 				FUN_004d8c90(level + start, &image, m_unk0x824[p_texture->m_d3d.m_format], &rect);
@@ -658,7 +658,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 		}
 	}
 	else {
-		for (level = 0; level < (p_texture->m_unk0x90 >> 9); level++) {
+		for (level = 0; level < (p_texture->m_shared >> 9); level++) {
 			((IDirect3DTexture8*) p_texture->m_d3dTextures[0])->GetSurfaceLevel(level, &surface);
 			if (FUN_004aeac0(0, surface, &rect) == 1) {
 				FUN_004d8c90(level + start, &image, m_unk0x824[p_texture->m_d3d.m_format], &rect);
@@ -682,14 +682,14 @@ void cTexture::FUN_004d9610()
 	if (m_d3d.m_bit5 == 1) {
 		return;
 	}
-	unsigned short bits = m_unk0x90;
+	unsigned short bits = m_shared;
 	unsigned short levels = bits & 0xfe00;
 	if (levels < 0x400) {
 		return;
 	}
 	m_width >>= 1;
 	m_height >>= 1;
-	m_unk0x90 = (levels - 0x200) | (bits & 0x1ff);
+	m_shared = (levels - 0x200) | (bits & 0x1ff);
 	m_d3d.m_bit5 = 1;
 	int i;
 	int j;
@@ -727,7 +727,7 @@ void cTexture::FUN_004d9610()
 				d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
 				break;
 			}
-			for (j = 0; j < (m_unk0x90 >> 9); j++) {
+			for (j = 0; j < (m_shared >> 9); j++) {
 				IDirect3DSurface8* surface[2];
 				D3DLOCKED_RECT rect[2];
 				oldCube->GetCubeMapSurface(d3dFace, j + 1, &surface[0]);
@@ -757,7 +757,7 @@ void cTexture::FUN_004d9610()
 		if (oldTexture == 0) {
 			return;
 		}
-		for (i = 0; i < (m_unk0x90 >> 9); i++) {
+		for (i = 0; i < (m_shared >> 9); i++) {
 			IDirect3DSurface8* surface[2];
 			D3DLOCKED_RECT rect[2];
 			oldTexture->GetSurfaceLevel(i + 1, &surface[0]);
@@ -812,7 +812,7 @@ chosen:
 	if (levels >= (unsigned int) FUN_004d9030(width, height)) {
 		levels = FUN_004d9030(width, height);
 	}
-	if ((GetUnk0x7ec() >= 7 || m_unk0x4d8 >= 8) && levels > 4) {
+	if ((GetUnk0x7ec() >= 7 || m_compressionLevel >= 8) && levels > 4) {
 		width >>= 1;
 		height >>= 1;
 		levels--;
@@ -822,7 +822,7 @@ chosen:
 	p_texture->m_d3dTextures[0] = 0;
 	p_texture->m_width = (short) width;
 	p_texture->m_height = (short) height;
-	p_texture->m_unk0x8e = 0;
+	p_texture->m_alphaMapType = 0;
 	p_texture->m_mip.m_unk2 = p_byte;
 	p_texture->m_mip.m_levels = levels;
 	p_texture->m_d3d.m_bit2 = p_flag1;
@@ -963,13 +963,13 @@ int cDisplay::VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_nam
 	}
 	texture->FUN_004db920(&p_source, m_totalPhys);
 	unsigned int bits;
-	if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
+	if (GetUnk0x7ec() < 5 && m_compressionLevel < 6) {
 		bits = (p_source.m_flagBits >> 9) & 1;
 	}
 	else {
 		bits = (p_source.m_flagBits >> 10) & 1;
 	}
-	if (m_unk0x4d8 == 1) {
+	if (m_compressionLevel == 1) {
 		if (GetUnk0x7ec() <= 1) {
 			bits = 0;
 		}
@@ -1009,13 +1009,13 @@ int cDisplay::VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mod
 		}
 		texture->FUN_004db920(&p_source, m_totalPhys);
 		unsigned int bits;
-		if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
+		if (GetUnk0x7ec() < 5 && m_compressionLevel < 6) {
 			bits = (p_source.m_flagBits >> 9) & 1;
 		}
 		else {
 			bits = (p_source.m_flagBits >> 10) & 1;
 		}
-			if (m_unk0x4d8 == 1) {
+			if (m_compressionLevel == 1) {
 			if (GetUnk0x7ec() <= 1) {
 				bits = 0;
 			}
@@ -1100,16 +1100,16 @@ void cTexture::FUN_004da020()
 		surface->Release();
 		HRESULT result;
 		if (m_d3d.m_cube == 1) {
-			result = GetDisplay()->m_device->CreateCubeTexture(m_width, m_unk0x90 >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM,
+			result = GetDisplay()->m_device->CreateCubeTexture(m_width, m_shared >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM,
 															   (IDirect3DCubeTexture8**) &temp);
 		}
 		else {
-			result = GetDisplay()->m_device->CreateTexture(m_width, m_height, m_unk0x90 >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM, &temp);
+			result = GetDisplay()->m_device->CreateTexture(m_width, m_height, m_shared >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM, &temp);
 		}
 		if (result != 0) {
 			return;
 		}
-		for (int level = 0; level < (m_unk0x90 >> 9); level++) {
+		for (int level = 0; level < (m_shared >> 9); level++) {
 			IDirect3DSurface8* src;
 			IDirect3DSurface8* dst;
 			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(level, &src);
@@ -1201,7 +1201,7 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 			}
 		}
 	}
-	if (p_exact == 0 && (GetUnk0x7ec() >= 5 || m_unk0x4d8 >= 6) && bits > 0x10) {
+	if (p_exact == 0 && (GetUnk0x7ec() >= 5 || m_compressionLevel >= 6) && bits > 0x10) {
 		bits = 0x10;
 	}
 search:
@@ -1833,7 +1833,7 @@ void cDisplay::FUN_004dbbe0()
 	// With a sky box: refreshes every texture whose VTable0x18 says it mirrors the sky (cube
 	// textures from the six face textures m_unk0x4e0, others from m_unk0x4f8): same format as the
 	// source, then each mip level copied surface to surface.
-	if (m_unk0x4dc != 1) {
+	if (m_defaultSkyBox != 1) {
 		return;
 	}
 	cTexture* texture = m_textures;
@@ -1845,7 +1845,7 @@ void cDisplay::FUN_004dbbe0()
 		cTexture* source;
 		unsigned int tflags = texture->m_d3dFlags;
 		if ((tflags & 8) == 8) {
-			index = m_unk0x4e0[0];
+			index = m_defaultSkyBoxTextures[0];
 			source = &m_textures[index];
 		}
 		else {
@@ -1885,8 +1885,8 @@ void cDisplay::FUN_004dbbe0()
 		int level;
 		if (texture->m_d3d.m_cube == 1) {
 			for (int face = 0; face < 6; face++) {
-				source = &m_textures[m_unk0x4e0[face]];
-				for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
+				source = &m_textures[m_defaultSkyBoxTextures[face]];
+				for (level = 0; level < (texture->m_shared >> 9); level++) {
 					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(FUN_inline_CubeFace(face), level, &dst);
 					FUN_004aeac0(0, src, &srcLocked);
@@ -1905,7 +1905,7 @@ void cDisplay::FUN_004dbbe0()
 		}
 		else {
 			source = &m_textures[m_unk0x4f8];
-			for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
+			for (level = 0; level < (texture->m_shared >> 9); level++) {
 				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
 				FUN_004aeac0(0, src, &srcLocked);
@@ -2128,7 +2128,7 @@ int cDisplay::VTable0x178()
 	if ((int) m_totalPhys < 0x9600000) {
 		return 0;
 	}
-	if (m_unk0x4d8 >= 4) {
+	if (m_compressionLevel >= 4) {
 		return 0;
 	}
 	if (GetUnk0x7ec() > 0) {

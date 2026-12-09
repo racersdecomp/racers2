@@ -103,13 +103,13 @@ void cWorldRain::Initialise()
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
 	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
 	m_vel = Vector(0.0f, -0.3f, 0.0f);
-	m_thunderTimer = cUnk0x54::PhysicsFPS * 7;
+	m_thunderTimer = cAtomPhysics::PhysicsFPS * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
-	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
+	m_aspect = ((float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height) * 1.3f;
 	m_detail = 1;
 	m_lineMode = 1;
-	m_detail = gpRenderer->m_unk0x4d0 > 6;
+	m_detail = gpRenderer->m_detailLevel > 6;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
@@ -228,17 +228,17 @@ void cWorldRain::Initialise()
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
 	desc.m_texture = cTextureRect(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	desc.m_unk0x40 = 0.0f;
+	desc.m_angle = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_texture.m_page = m_texDrop2;
-		desc.m_unk0x44 = 2;
+		desc.m_transparency = 2;
 		m_splash[i].m_a = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_a->SetVisibility(0);
 
 		desc.m_texture.m_page = m_texDrop1;
-		desc.m_unk0x44 = 6;
+		desc.m_transparency = 6;
 		m_splash[i].m_b = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
@@ -250,7 +250,7 @@ void cWorldRain::Initialise()
 	desc.m_viewport = 3;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_unk0x44 = 3;
+	desc.m_transparency = 3;
 	m_flash = g_overlayManager.GetOverlay(&desc);
 	m_flash->SetVisibility(0);
 
@@ -288,7 +288,7 @@ int cWorldRain::Update()
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
-			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
+			m_intensity = cAtomPhysics::Physics30FPSRatio * 0.008333334f + m_intensity;
 		}
 		if (m_intensity > 1.0f) {
 			m_intensity = 1.0f;
@@ -296,7 +296,7 @@ int cWorldRain::Update()
 	}
 	else {
 		if (m_intensity > 0.0f) {
-			m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
+			m_intensity = m_intensity - cAtomPhysics::Physics30FPSRatio * 0.06666667f;
 		}
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
@@ -420,7 +420,7 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
+		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
@@ -735,7 +735,7 @@ cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 void cWorldRainManager::InitialiseObject()
 {
 	int i;
-	int detail = gpRenderer->m_unk0x4d0;
+	int detail = gpRenderer->m_detailLevel;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

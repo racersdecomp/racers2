@@ -212,13 +212,13 @@ void cD3DVertexBuffer::Close(int p_flag)
 	}
 }
 
-inline int FUN_inline_TexCount(sVertexSource* p_source)
+inline int FUN_inline_TexCount(cSourceVertexBuffer* p_source)
 {
 	return p_source->m_texCount;
 }
 
 // FUNCTION: LEGORACERS2 0x4e9960
-void cD3DVertexBuffer::AddVertices(sVertexSource& p_source, int p_first)
+void cD3DVertexBuffer::AddVertices(cSourceVertexBuffer& p_source, int p_first)
 {
 	if (Open(p_first, p_source.m_numVertices, 1, 0) == 1) {
 		if (p_source.m_format == GetFlags() && FUN_inline_TexCount(&p_source) == GetNumTextureCoords()) {
@@ -324,7 +324,7 @@ void cD3DVertexBuffer::AddVertices(cVertexBuffer& p_other, int p_first)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9d00
-void cD3DVertexBuffer::Copy(sVertexSource& p_source)
+void cD3DVertexBuffer::Copy(cSourceVertexBuffer& p_source)
 {
 	if (Open(0, GetNumVertices(), 0, 0) == 1) {
 		char* data = p_source.m_data;
@@ -352,7 +352,7 @@ void cDisplay::VTable0x48(cRenderGroup& p_group)
 		VTable0x84(p_group);
 	}
 
-	if (p_group.m_unk0x0c->GetFlags() & 4) {
+	if (p_group.m_pVertexBuffer->GetFlags() & 4) {
 		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
 	}
 

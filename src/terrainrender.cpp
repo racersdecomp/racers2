@@ -295,7 +295,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 
 	p_terrain->SetupDynamicMipDists();
 
-	if (m_unk0x4d0 <= 3) {
+	if (m_detailLevel <= 3) {
 		maxLod--;
 		thresholds--;
 		indexLimit = indexLimit >> 3;
@@ -929,13 +929,13 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 	max.m_z = -2147483648.0f;
 
 	Vector scale = *(Vector*) &p_terrain->m_scaleX;
-	cVertexBuffer* source = p_group.m_unk0x0c;
-	char* indexObject = (char*) p_group.m_unk0x10;
+	cVertexBuffer* source = p_group.m_pVertexBuffer;
+	char* indexObject = (char*) p_group.m_pPrimitiveBuffer;
 	int capacity = source->GetNumVertices();
 	int stride = source->GetVertexSize();
 
-	p_group.m_unk0x00 = 0;
-	p_group.m_unk0x02 = 0;
+	p_group.m_numFaces = 0;
+	p_group.m_numVertices = 0;
 
 	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
 	unsigned short* indices = out;
@@ -1198,8 +1198,8 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 			}
 		}
 
-		p_group.m_unk0x00 = (unsigned short) ((out - indices) / 3);
-		p_group.m_unk0x02 = (unsigned short) vertexCount;
+		p_group.m_numFaces = (unsigned short) ((out - indices) / 3);
+		p_group.m_numVertices = (unsigned short) vertexCount;
 
 		int cx = FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
 		int cz = FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);

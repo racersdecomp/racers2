@@ -179,7 +179,7 @@ class cLegoSkeleton : public cWalkerSkeleton {
 public:
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
-	cUnk0x54* FUN_inline_Body() { return (cUnk0x54*) ((char*) this + 0x58); }
+	cAtomPhysics* FUN_inline_Body() { return (cAtomPhysics*) ((char*) this + 0x58); }
 
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 

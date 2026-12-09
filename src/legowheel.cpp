@@ -124,7 +124,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
-				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cUnk0x54*) (cMobilePhysics*) this, fast);
+				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
 		}
 	}
@@ -198,7 +198,7 @@ int cLegoWheel::VTable0x20()
 			}
 		}
 		if (!(car->m_unk0x214 & 1)) {
-			sSurface* record = ((cUnk0x54*) m_unk0x280->m_unk0x54)->GetSurfaceProps();
+			sSurface* record = ((cAtomPhysics*) m_unk0x280->m_unk0x54)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
 					m_unk0x2ac = 5;
@@ -232,7 +232,7 @@ int cLegoWheel::VTable0x20()
 	}
 
 	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
-	v.FUN_inline_Cross(body->m_unk0xcc, p);
+	v.FUN_inline_Cross(body->m_w, p);
 	Vector vel = body->GetVel();
 	v += vel;
 	Vector groundVel;
@@ -360,7 +360,7 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 	cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
 	cLegoCar* car = (cLegoCar*) m_parent;
 
-	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cUnk0x54::UniqueFrameID) {
+	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cAtomPhysics::UniqueFrameID) {
 		SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 		if (m_unk0x2ac == 0) {
 			if (contact->m_unk0x0c.m_y < 0.25f) {
@@ -376,7 +376,7 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 		}
 		m_unk0x240 = contact->m_unk0x0c;
 		m_unk0x258 = contact->m_unk0x24;
-		m_unk0x23c = cUnk0x54::UniqueFrameID;
+		m_unk0x23c = cAtomPhysics::UniqueFrameID;
 	}
 }
 
@@ -392,7 +392,7 @@ int cLegoWheel::VTable0x34(sContact* p_contact)
 int cLegoWheel::VTable0x24()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
-	if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
+	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
 		if (!m_unk0x274) {
 			m_unk0x278++;
 			return 0;
@@ -602,7 +602,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 		worldPos.m_x = worldPos.m_x + pos->m_x;
 		worldPos.m_y = worldPos.m_y + pos->m_y;
 		worldPos.m_z = worldPos.m_z + pos->m_z;
-		if ((cUnk0x54*) contact->m_b == cObject::m_unk0x54) {
+		if ((cAtomPhysics*) contact->m_b == cObject::m_unk0x54) {
 			float depth = contact->m_depth;
 			worldPos.m_x = depth * contact->m_normal.m_x + worldPos.m_x;
 			worldPos.m_y = depth * contact->m_normal.m_y + worldPos.m_y;
@@ -616,7 +616,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 				vel = car->GetVel();
 			}
 			else {
-				vel = m_unk0xc0;
+				vel = m_vel;
 			}
 			g_unk0x5430f8->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
 		}
@@ -677,7 +677,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	Vector axis = m_unk0x204;
 	axis *= offset;
 	axis += m_unk0x268;
-	m_unk0x7c = axis;
+	m_offsetPos = axis;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	axis.FUN_inline_Set(sinf(angle * 0.5f), 0.0f, 0.0f);
@@ -688,5 +688,5 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	Quaternion orientation;
 	GetWheelDirection(&orientation, 1);
 	orientation.FUN_004a5500(spinQuat);
-	m_unk0x88 = orientation;
+	m_offsetOri = orientation;
 }

@@ -43,7 +43,7 @@ public:
 	sHudIconEntry m_entries[10];      // 0x4c
 	int m_count;                      // 0xec
 	int m_current;                    // 0xf0
-	cHudCamera* m_camera;    // 0xf4
+	cCamera* m_camera;      // 0xf4
 	int m_cameraHandle;               // 0xf8
 	cLegoMiniFig* m_sprite;  // 0xfc
 	int m_spriteHandle;               // 0x100

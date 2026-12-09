@@ -67,7 +67,7 @@ struct sBodyBits {
 };
 
 // FUNCTION: LEGORACERS2 0x4d7eb0
-cCollisionObject::cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner)
+cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner)
 	: m_model(p_model), m_unk0x38(0), m_unk0x3c(this)
 {
 	m_owner = p_owner;

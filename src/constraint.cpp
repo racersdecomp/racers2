@@ -93,10 +93,10 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 	int static0 = m_ends[0].m_static;
 	int static1 = m_ends[1].m_static;
 	if (!static0 && static1) {
-		((cUnk0x54*) m_ends[0].m_body)->TryToSleep();
+		((cAtomPhysics*) m_ends[0].m_body)->TryToSleep();
 	}
 	else if (static0 && !static1) {
-		((cUnk0x54*) m_ends[1].m_body)->TryToSleep();
+		((cAtomPhysics*) m_ends[1].m_body)->TryToSleep();
 	}
 }
 
@@ -111,7 +111,7 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 		cUnk0x54RigidView* parent = body->VTable0x28();
 		while (parent) {
 			Vector offset;
-			((cUnk0x54*) body)->GetRelativeAttachedPos(&offset);
+			((cAtomPhysics*) body)->GetRelativeAttachedPos(&offset);
 			point += offset;
 			body = parent;
 			parent = body->VTable0x28();

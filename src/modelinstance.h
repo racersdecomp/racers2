@@ -25,17 +25,17 @@ public:
 	// emits the out-of-line copy 0x4c8e90.
 	// FUNCTION: LEGORACERS2 0x4c8e90
 	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector* p_pos, const Quaternion* p_rot, int p_flag)
-		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_unk0xa8(-1),
+		: m_owner(p_owner), m_pModel(0), m_name(p_name), m_rot(*p_rot), m_pos(*p_pos), m_materialIndex(-1),
 		  m_bit0(p_flag), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_unk0xc4(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
+		  m_fadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
 	{
 	}
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550; the PS2
 	// goldenbrick expands the same sFileName(const char*) form).
 	cRenderObject(cObject* p_owner, const char* p_name)
-		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_pos(0.0f, 0.0f, 0.0f),
-		  m_unk0xa8(-1), m_bit0(0), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
-		  m_unk0xc4(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
+		: m_owner(p_owner), m_pModel(0), m_name(p_name), m_rot(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_pos(0.0f, 0.0f, 0.0f),
+		  m_materialIndex(-1), m_bit0(0), m_bit1(0), m_bit2(0), m_bit3(1), m_bit4(0), m_bit5(0), m_fade(0.0f),
+		  m_fadeScalar(1.0f / (DefaultFadeBack - DefaultFadeFront)), m_near(DefaultFadeFront), m_far(DefaultFadeBack), m_bounds(0)
 	{
 	}
 
@@ -50,10 +50,10 @@ public:
 	void SetOrientation(const Quaternion& p_rot);
 	void SetShadowable(int p_a, int p_b, int p_c);
 	void SetForcedTexture(cTextureBlend& p_texture); // PS2 signature
-	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac
+	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_materialIndex / m_textureBlend
 	void SetFading(int p_a);
 	int IsFading() { return *(int*) &m_fade != 0; }
-	int HasLayer() { return m_unk0xac.m_effect != -1; }
+	int HasLayer() { return m_textureBlend.m_effect != -1; }
 
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);
@@ -70,12 +70,12 @@ public:
 	static float DistanceScalar; // distance scale
 
 	cObject* m_owner;  // 0x04
-	cModel* m_unk0x08; // 0x08 model
+	cModel* m_pModel; // 0x08 model
 	sFileName m_name;  // 0x0c
 	Quaternion m_rot;  // 0x8c
 	Vector m_pos;      // 0x9c
-	int m_unk0xa8;      // 0xa8 material index
-	cTextureBlend m_unk0xac; // 0xac texture blend
+	int m_materialIndex;      // 0xa8 material index
+	cTextureBlend m_textureBlend; // 0xac texture blend
 	union {
 		unsigned int m_flags; // 0xb4
 		struct {
@@ -88,9 +88,9 @@ public:
 		};
 	};
 	float m_dist;           // 0xb8 distance to the camera
-	float m_unk0xbc;        // 0xbc
+	float m_projectedRadius;        // 0xbc
 	float m_fade;           // 0xc0
-	float m_unk0xc4;        // 0xc4 1 / (m_far - m_near)
+	float m_fadeScalar;        // 0xc4 1 / (m_far - m_near)
 	float m_near;           // 0xc8
 	float m_far;            // 0xcc
 	sModelBounds* m_bounds; // 0xd0

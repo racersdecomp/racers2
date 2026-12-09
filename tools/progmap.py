@@ -417,6 +417,10 @@ class Map:
                     if v in P.vtpair:
                         ps2, conf, how = P.vtpair[v], 'HIGH', 'vtable'
                         break
+                # a base-class vtable can pair with the derived PS2 class (folded slots): an exact PS2 class name
+                # whose DWARF size equals our PDB size wins (lint4: cAtomPhysics vtable 0x531c3c -> cMobilePhysics)
+                if ps2 and ps2 != n and n in P.classes and c['pdb'] and (P.dwarf.get(n) or {}).get('size') == c['pdb']['size']:
+                    ps2, conf, how = None, None, None
             if not ps2 and n in P.classes:
                 ps2, conf, how = n, 'NAME', 'same name'
             if not ps2 and n in P.pair:

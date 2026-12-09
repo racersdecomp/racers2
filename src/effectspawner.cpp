@@ -221,7 +221,7 @@ void cExplosionManager::Initialise()
 		FUN_inline_PadSite(); // match-only INLINE-PAD (x3; ibud6: sva24's sObjectFlags member sites replaced 2)
 		FUN_inline_PadSite();
 		FUN_inline_PadSite();
-		m_pRockModel = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
+		m_pRockModel = FUN_inline_Host(first)->m_unk0x48->m_pModel;
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.
@@ -300,7 +300,7 @@ void cExplosionManager::Shutdown()
 	for (i = 0x1f; i >= 0; i--) {
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
-		item->m_host->m_unk0x48->m_unk0x08 = m_pRockModel;
+		item->m_host->m_unk0x48->m_pModel = m_pRockModel;
 		item->m_host->ShutDownObject();
 		if (item->m_host) {
 			delete item->m_host;
@@ -392,7 +392,7 @@ void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_explosionHotFragments);
 	if (burst != 0) {
-		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cUnk0x54::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
+		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
 	}
 }
 
@@ -401,7 +401,7 @@ void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, f
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_explosionBlastRings);
 	if (trail != 0) {
-		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cUnk0x54::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
 	}
 }
 
@@ -446,7 +446,7 @@ void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, Vector* p_pos, float
 	if (sprite == 0) {
 		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->Initiate(p_colour, 1.0f, 1.0f / ((float) (int) cUnk0x54::PhysicsFPS * p_speed), p_pos, p_range);
+	sprite->Initiate(p_colour, 1.0f, 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170

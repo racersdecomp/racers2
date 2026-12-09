@@ -47,7 +47,7 @@ struct cOcclusionLink {
 class cObject {
 public:
 	static cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
-	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
+	cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54);
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -72,7 +72,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void PreRenderFunc() {}
 	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
-	                             // its address because cUnk0x54 has an int VTable0x30
+	                             // its address because cAtomPhysics has an int VTable0x30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RenderDirectly(void*) {} // VTable0x34
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -111,7 +111,7 @@ public:
 	cRenderObject* m_unk0x48;       // 0x48
 	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
 	float m_unk0x50;           // 0x50
-	cUnk0x54* m_unk0x54;       // 0x54
+	cAtomPhysics* m_unk0x54;       // 0x54
 };
 
 // "Main Object List" manager. The list itself lives in globals; the instance only has a flag.

@@ -71,7 +71,7 @@ struct sCheckPointDesc : public sObjectDesc {
 // One checkpoint gate. Its parent object is the supervisor, which it registers with.
 // SIZE 0x180
 // VTABLE: LEGORACERS2 0x53617c cObject
-// VTABLE: LEGORACERS2 0x53612c cUnk0x54
+// VTABLE: LEGORACERS2 0x53612c cAtomPhysics
 class cCheckPoint : public cGeneralStatic {
 public:
 	cCheckPoint(sCheckPointDesc* p_desc);

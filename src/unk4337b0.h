@@ -41,8 +41,8 @@ public:
 	void FUN_00502a10(float p_a);
 
 	int m_active;            // 0x00
-	int m_unk0x04;           // 0x04 -1 or an id
-	float m_unk0x08;         // 0x08
+	int m_worldLoading;           // 0x04 -1 or an id
+	float m_loadProgress;         // 0x08
 	float m_time;            // 0x0c
 	float m_TimeOfLastRender;        // 0x10
 	float m_target[5];       // 0x14

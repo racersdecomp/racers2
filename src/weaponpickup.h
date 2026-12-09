@@ -34,7 +34,7 @@ struct sHitInfo {
 
 // SIZE 0xd0
 // VTABLE: LEGORACERS2 0x533a38 cObject
-// VTABLE: LEGORACERS2 0x5339e8 cUnk0x54
+// VTABLE: LEGORACERS2 0x5339e8 cAtomPhysics
 class cWeaponPickup : public cGeneralStatic {
 public:
 	static const float m_SpawnTime; // PS2 cWeaponPickup::m_SpawnTime (0x5339e0)
@@ -48,7 +48,7 @@ public:
 	void Render();        // slot 12 (0x489980; cObject slot 0x30)
 	// FUNCTION: LEGORACERS2 0x489250
 	virtual int VTable0x50() { return 0xd0; }
-	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
+	virtual int VTable0x34(sContact* p_contact); // cAtomPhysics slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
 
 	void SetStatus(int p_state);
 	void UpdateFloatingBrick(float p_dt);

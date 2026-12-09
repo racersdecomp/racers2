@@ -1285,7 +1285,7 @@ void cLegoRacer::UpdateShield()
 			}
 		}
 		g_unk0x5543f8.SetShieldAnimator(m_unk0x48, m_unk0x1b0);
-		m_unk0x1a8 = m_unk0x1a8 - cUnk0x54::PhysicsDeltaTime;
+		m_unk0x1a8 = m_unk0x1a8 - cAtomPhysics::PhysicsDeltaTime;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;
 			ResetForcedTexture();

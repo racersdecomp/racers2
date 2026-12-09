@@ -146,10 +146,10 @@ struct cTrackLockData {
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
 	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
-	unsigned int m_unk0x00; // 0x00
-	unsigned int m_unk0x04; // 0x04
+	unsigned int m_trackLockData; // 0x00
+	unsigned int m_bonusLockData; // 0x04
 	int m_ids[5];           // 0x08 -1 terminated
-	unsigned int m_unk0x1c; // 0x1c
+	unsigned int m_visitedWorlds; // 0x1c
 };
 
 // Five slot numbers (reset to 0 - 4), 0x1c bytes.

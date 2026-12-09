@@ -63,10 +63,10 @@ void cParticleManager::Render()
 {
 	cRenderer* renderer = gpRenderer;
 	renderer->VTable0x124(0);
-	renderer->m_unk0x4c8 = 0;
-	renderer->m_unk0x4cc = 0;
+	renderer->m_lastRenderPipeState = 0;
+	renderer->m_pLastRenderObject = 0;
 	renderer->m_caches[1]->Render();
-	if (renderer->m_unk0x4c8) {
+	if (renderer->m_lastRenderPipeState) {
 		renderer->VTable0x124(0xe);
 	}
 
