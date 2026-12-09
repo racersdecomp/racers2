@@ -417,8 +417,8 @@ int cLegoRacer::UpdateObject(float p_time)
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
 		sAIInputRec state;
-		cAIEntity* entity = m_unk0x88->GetAIObject(m_unk0x1e8);
-		*(int*) &state = AT(int, entity, 0x5c);
+		cAIObject* agent = m_unk0x88->GetAIObject(m_unk0x1e8);
+		*(int*) &state = *(int*) &agent->m_input;
 		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xc4) = *(int*) &state;
 	}
@@ -516,22 +516,22 @@ int cLegoRacer::UpdateObject(float p_time)
 		else {
 			bit2 = 0;
 		}
-		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
-		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(car);
-		Quaternion* rotation = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x1c();
-		Vector* position = car->m_body.VTable0x14();
-		AT(Vector, ai, 0x21c) = *position;
-		AT(Quaternion, ai, 0x228) = *rotation;
-		sCarAITrack** track = &ai->m_unk0x68;
+		cGeneralMobile* car = (cGeneralMobile*) m_unk0x1e8;
+		cLegoAIObject* ai = (cLegoAIObject*) m_unk0x88->GetAIObject(car);
+		Quaternion* rotation = ((cGeneralMobile*) m_unk0x1e8)->GetRot();
+		Vector* position = car->GetPos();
+		ai->m_savedPos2 = *position;
+		ai->m_savedRot2 = *rotation;
+		cAISection** track = &ai->m_section;
 		if (*track != 0) {
-			ai->m_unk0x270 = (int) *track;
-			ai->m_unk0x274 = ai->m_unk0x6c;
-			((cAISupervisor*) ai->m_unk0x60)->FindWhereIAm((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
-			Matrix* matrix = ai->m_unk0x58->m_body.VTable0x18();
-			int index = ai->m_unk0x6c;
-			sCarAITrack* t = *track;
+			ai->m_lastSection = *track;
+			ai->m_lastQuad = ai->m_quad;
+			ai->m_supervisor->FindWhereIAm(track, &ai->m_quad, (float*) ai->m_car->GetPos());
+			Matrix* matrix = ai->m_car->GetMatrix();
+			int index = ai->m_quad;
+			cAISection* t = *track;
 			Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-			if (forward.Dot(t->m_nodes[index].m_dir) < 0.9f) {
+			if (forward.Dot(t->m_quads[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
 				up.m_x = 0.0f;
@@ -540,13 +540,13 @@ int cLegoRacer::UpdateObject(float p_time)
 				none.m_x = 0.0f;
 				none.m_y = 0.0f;
 				none.m_z = 0.0f;
-				AT(Vector, ai, 0x21c) = t->m_nodes[index].m_pos;
-				AT(float, ai, 0x220) = AT(float, ai, 0x220) + 0.5f;
-				AT(Quaternion, ai, 0x228).CreateLineOfSightOri(t->m_nodes[index].m_dir, none, up, 0);
+				ai->m_savedPos2 = t->m_quads[index].m_pos;
+				ai->m_savedPos2.m_y = ai->m_savedPos2.m_y + 0.5f;
+				ai->m_savedRot2.CreateLineOfSightOri(t->m_quads[index].m_dir, none, up, 0);
 			}
 		}
-		AT(int, ai, 0x238) = 0;
-		AT(int, ai, 0x218) = 1;
+		ai->m_unk0x238 = 0;
+		ai->m_hasSaved2 = 1;
 		// One PlaySound call (PS2: a single call after an `s0 != -1` test). c2 threads the -1 test on every edge
 		// where `sound` is a constant (THREAD-1), so each arm reaches the call directly and the 20-byte
 		// call + epilogue tail is copied into each arm (TAIL-DUP); the 2/3 arms are if/else of constants so the
@@ -592,8 +592,8 @@ int cLegoRacer::UpdateObject(float p_time)
 void cLegoRacer::SetRacerControl(int p_mode)
 {
 	if (m_unk0x68 != 2 && p_mode == 2) {
-		cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
-		driver->VTable0x58();
+		cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+		driver->SwitchingToAIControl();
 	}
 	m_unk0x68 = p_mode;
 	if (g_unk0x554450 != 3) {
@@ -626,8 +626,8 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 // FUNCTION: LEGORACERS2 0x449730
 void cLegoRacer::StartSequenceInitiated()
 {
-	cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
-	driver->VTable0x5c();
+	cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+	driver->StartSequenceInitiated();
 }
 
 // FUNCTION: LEGORACERS2 0x449750
@@ -639,7 +639,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
 	// The car (m_unk0x1e8) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		Vector position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		Vector position = *((cGeneralMobile*) m_unk0x1e8)->GetPos();
 		cReverbAreaManager* reverb = g_unk0x5544bc;
 		int blocked = (int) reverb->GetReverbArea(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
@@ -669,14 +669,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 				}
 			}
 			Vector target = position;
-			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+			Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
 			p_camera->PointAtThereFromHere(target, position, dir);
-			Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+			Matrix* matrix = ((cGeneralMobile*) m_unk0x1e8)->GetMatrix();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			raise = (right.m_z * p_distance) * 0.5f;
@@ -730,8 +730,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		}
 		break;
 	}
-	Vector pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
-	Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+	Vector pos = *((cGeneralMobile*) m_unk0x1e8)->GetPos();
+	Matrix* matrix = ((cGeneralMobile*) m_unk0x1e8)->GetMatrix();
 	Vector forward;
 	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector up;
@@ -781,7 +781,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	else {
 		offset -= current;
-		Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
 		float blend = 0.04f;
 		float along = forward.Dot(*vel);
 		if (along < 0.0f) {
@@ -819,7 +819,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
-		Vector* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		Vector* v = &((cGeneralMobile*) m_unk0x1e8)->m_unk0xc0;
 		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
@@ -921,7 +921,7 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
 		HitRacerWithWeapon(5, 0.0f, 0);
-		((cAIDriver*) p_data)->VTable0x60();
+		((cLegoAIObject*) p_data)->PinkMe();
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
 		HitRacerWithWeapon(3, 170.0f, 0);

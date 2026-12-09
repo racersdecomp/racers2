@@ -194,7 +194,10 @@ public:
 	cLegoWheel* m_wheels[4];  // 0x1c0
 	int* m_unk0x1d0;          // 0x1d0
 	float* m_unk0x1d4;        // 0x1d4
-	char m_unk0x1d8[0x1f4 - 0x1d8];
+	int m_unk0x1d8;           // 0x1d8 wheels touching the ground (0x443cd0)
+	int m_unk0x1dc;           // 0x1dc upright state: -1 unset, 0 recovering, 1 upright (0x443cd0)
+	int m_unk0x1e0;           // 0x1e0 frames in the current upright state
+	Quaternion m_unk0x1e4;    // 0x1e4 rotation saved by the upright recovery
 	float m_unk0x1f4;         // 0x1f4 (0x447bb0 adds to it and clamps at 1)
 	char m_unk0x1f8[0x204 - 0x1f8];
 	int m_unk0x204;           // 0x204

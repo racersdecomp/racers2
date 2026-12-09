@@ -643,7 +643,7 @@ cObject* cAISupervisor::RegisterObject(int p_car, String24 p_className, int p_ex
 	sObjectDescHeader desc(0, String24("NoName"), String24(g_unk0x553888));
 	desc.m_name = p_className;
 	cObject* object = g_objectFactoryList.ObjectFactory((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
-	m_agents[m_agentCount] = (sAIAgent*) object;
+	m_agents[m_agentCount] = (cAIObject*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
 	m_agents[m_agentCount]->m_car = (cGeneralMobile*) p_car;
 	m_agents[m_agentCount]->m_unk0x64 = p_extra;
@@ -654,7 +654,7 @@ cObject* cAISupervisor::RegisterObject(int p_car, String24 p_className, int p_ex
 // FUNCTION: LEGORACERS2 0x4b61b0
 void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
 {
-	sAIAgent* agent = GetAIObject(p_car);
+	cAIObject* agent = GetAIObject(p_car);
 	if (agent) {
 		agent->m_car = (cGeneralMobile*) p_newCar;
 		sAINear* entry = agent->m_near;
@@ -669,13 +669,13 @@ void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
 }
 
 // FUNCTION: LEGORACERS2 0x4b61f0
-sAIAgent* cAISupervisor::GetAIObject(int p_car)
+cAIObject* cAISupervisor::GetAIObject(int p_car)
 {
-	sAIAgent* result = 0;
+	cAIObject* result = 0;
 	int i = 0;
-	sAIAgent** agent = m_agents;
+	cAIObject** agent = m_agents;
 	for (; i < 0x20; i++, agent++) {
-		sAIAgent* candidate = *agent;
+		cAIObject* candidate = *agent;
 		if (candidate && (int) candidate->m_car == p_car) {
 			result = m_agents[i];
 			break;
@@ -832,7 +832,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		}
 	}
 	else {
-		sAIAgent* agent = GetAIObject(p_agent);
+		cAIObject* agent = GetAIObject(p_agent);
 		if (agent) {
 			cAISection* target = agent->m_section;
 			for (i = 0; i < 8; i++) {

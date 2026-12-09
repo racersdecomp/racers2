@@ -6,6 +6,7 @@
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "inputstate.h"
+#include "mathmacros.h"
 #include "eventnames.h"
 #include "terrain.h"
 
@@ -75,18 +76,18 @@ cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObje
 cObjectFactory* g_unk0x543560 = &g_aiControllerFactory;
 
 // FUNCTION: LEGORACERS2 0x453480
-cAIController::cAIController(sObjectDesc* p_desc) : cAIObject(p_desc)
+cAIController::cAIController(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4534d0
-int cAIController::VTable0x54()
+int cAIController::GetObjectSize()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x453500
-void cAIController::VTable0x50()
+void cAIController::ResetObject()
 {
 	m_radiusSq = 1400.0f;
 	if (m_supervisor->m_count > 0) {
@@ -131,7 +132,7 @@ void cAIController::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x453620
-void cAIController::VTable0x5c()
+void cAIController::StartSequenceInitiated()
 {
 	m_unk0x2a8 = RS_PowerWindowTime;
 	m_unk0x2e4 = g_unk2;
@@ -194,7 +195,7 @@ int cAIController::UpdateObject(float p_time)
 			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
 			float limit2 = *(float*) &m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
-				VTable0x60();
+				PinkMe();
 			}
 		}
 	}
@@ -249,7 +250,7 @@ int cAIController::UpdateObject(float p_time)
 		m_input.m_steer = 0x7f;
 		m_input.SetBit0(0);
 		m_input.SetBit2(1);
-		VTable0x60();
+		PinkMe();
 		m_unk0x26c = 1;
 		m_unk0x2c0 = 0.0f;
 	}
@@ -622,7 +623,7 @@ int cAIController::FUN_004544a0()
 // position saved every two seconds, or the centre of the current quad in a race), facing along the
 // track, and restart the controller in state 1.
 // FUNCTION: LEGORACERS2 0x454790
-void cAIController::VTable0x60()
+void cAIController::PinkMe()
 {
 	Vector pos;
 	Quaternion rot;
@@ -748,4 +749,58 @@ void cAIController::FUN_00454b00()
 
 // The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
 
-// cAIObject::InitialiseObject (slot 4, 0x459950) is defined in mechai.cpp: the original has it in that unit.
+// PS2 cBergAIObject has its own InitialiseObject and state-7 handler: Berg AI.cpp is a copy of Mech AI.cpp, and
+// the PC linker folded both identical bodies into the mech unit's (0x459950, 0x45a4e0).
+// FUNCTION: LEGORACERS2 0x459950 FOLDED
+void cAIController::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x244 = 0.3f;
+	m_unk0x250 = 1.0f;
+	m_unk0x248 = 1.0f;
+	ResetObject();
+}
+
+// FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
+void cAIController::FUN_0045a4e0()
+{
+	if (m_supervisor->m_count > 0 && m_section != 0) {
+		sAIQuadRec* quad = &m_section->m_quads[m_quad];
+		m_unk0x2c0 += (FMUL(g_unk0x5790d4, 0.2f));
+		m_dir = quad->m_pos;
+		Vector carPos = *m_car->GetPos();
+		carPos.m_y -= 4.0f;
+		m_dir -= carPos;
+		if (m_dir.GetLengthSquared() < 0.001f) {
+			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+		}
+
+		float dist = m_dir.Normalise();
+		float width = __min(quad->m_width0, quad->m_width1);
+		if (dist < width) {
+			m_state = 1;
+			m_unk0x2c0 = 0.0f;
+		}
+		else if (width * 4.0f > dist) {
+			dist = (dist - width) / (width * 3.0f);
+			Matrix* matrix = m_car->GetMatrix();
+			Vector fwd;
+			fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			Vector track;
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &track, 0, fwd);
+			track.m_x = (1.0f - dist) * track.m_x;
+			track.m_y = (1.0f - dist) * track.m_y;
+			track.m_z = (1.0f - dist) * track.m_z;
+			m_dir.m_x = dist * m_dir.m_x;
+			m_dir.m_y = dist * m_dir.m_y;
+			m_dir.m_z = dist * m_dir.m_z;
+			m_dir += track;
+		}
+	}
+
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
+}
