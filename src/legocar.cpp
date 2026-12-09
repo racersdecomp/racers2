@@ -1588,7 +1588,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2 (ibud6: 1 of these 3 made surplus by real sites landed since)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 	if (FUN_inline_At<int>(m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
