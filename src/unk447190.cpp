@@ -100,7 +100,7 @@ void cLegoNormalRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
 	if (m_unk0x204) {
-		m_unk0x204->FUN_inline_Sub()->FUN_004bed30(0);
+		m_unk0x204->FUN_004bed30(0);
 		delete m_unk0x204;
 		m_unk0x204 = 0;
 	}
@@ -220,15 +220,15 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
 			aim.FUN_004a4e00(m);
-			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
+			m_unk0x204->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
 			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
-			((cSpotLight*) m_unk0x204)->m_position = pos;
-			((cSpotLight*) m_unk0x204)->FUN_004befe0();
-			((cSpotLight*) m_unk0x204)->FUN_004bed30(lit);
+			m_unk0x204->m_position = pos;
+			m_unk0x204->FUN_004befe0();
+			m_unk0x204->FUN_004bed30(lit);
 		}
 	}
 	return 1;

@@ -72,15 +72,6 @@ struct sUnk0x490130 {
 
 // Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
 
-// The light data at +0x58 of the +0x204 object: cLightData (light.h).
-typedef cLightData cUnk0x4bed30;
-
-// The object at +0x204 (a cObject with a helper at +0x58).
-class cUnk0x204Obj : public cObject {
-public:
-	cUnk0x4bed30* FUN_inline_Sub() { return (cUnk0x4bed30*) ((char*) this + 0x58); }
-};
-
 // SIZE 0x208
 // VTABLE: LEGORACERS2 0x53180c
 class cLegoNormalRacer : public cLegoRacer {
@@ -114,7 +105,7 @@ public:
 	cUnk0x1f8Obj* m_unk0x1f8; // 0x1f8
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200
-	cUnk0x204Obj* m_unk0x204; // 0x204
+	cSpotLight* m_unk0x204; // 0x204 headlight
 };
 
 #endif // UNK447190_H

@@ -1429,7 +1429,7 @@ void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x429220
-int cSecondaryManager::GetAmbientLight(cObject** p_out)
+int cSecondaryManager::GetAmbientLight(cAmbientLight*& p_out)
 {
 	if (m_unk0x138 != -1) {
 		return -1;
@@ -1440,19 +1440,19 @@ int cSecondaryManager::GetAmbientLight(cObject** p_out)
 		m_unk0x138 = 0;
 	}
 
-	*p_out = m_unk0x134;
+	p_out = m_unk0x134;
 	return m_unk0x138;
 }
 
 // FUNCTION: LEGORACERS2 0x429280
-void cSecondaryManager::ReturnAmbientLight(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnAmbientLight(cAmbientLight*& p_out, int p_unused)
 {
 	m_unk0x138 = -1;
-	*p_out = 0;
+	p_out = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4292a0
-int cSecondaryManager::GetDirectionalLight(cObject** p_out)
+int cSecondaryManager::GetDirectionalLight(cDirectionalLight*& p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1471,12 +1471,12 @@ int cSecondaryManager::GetDirectionalLight(cObject** p_out)
 		m_unk0x148[i] = 0;
 	}
 
-	*p_out = m_unk0x13c[i];
+	p_out = m_unk0x13c[i];
 	return m_unk0x148[i];
 }
 
 // FUNCTION: LEGORACERS2 0x429320
-void cSecondaryManager::ReturnDirectionalLight(cObject** p_out, int p_id)
+void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1487,7 +1487,7 @@ void cSecondaryManager::ReturnDirectionalLight(cObject** p_out, int p_id)
 
 	if (i < 3) {
 		m_unk0x148[i] = -1;
-		*p_out = 0;
+		p_out = 0;
 		m_unk0x13c[i]->FUN_004bed30(0);
 	}
 }
@@ -1673,7 +1673,7 @@ struct sGfLightDesc {
 // The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary
 // and a 4-byte colour built byte by byte.
 struct sGfAmbientLightDesc {
-	sGfAmbientLightDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName, sColor p_colour)
+	sGfAmbientLightDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName, cRGBA p_colour)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
 	{
 	}
@@ -1681,7 +1681,7 @@ struct sGfAmbientLightDesc {
 	sObjectFlags m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
-	sColor m_colour;      // 0x34
+	cRGBA m_colour;      // 0x34
 };
 
 // The brick list's description: the header copied from a temporary, then sUniqueBricksInit (as
@@ -1775,8 +1775,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The ambient light.
 	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888),
-		sColor(0x96, 0x96, 0x96, 0xff));
-	m_unk0x134 = new cGfAmbientLight((sObjectDesc*) &ambient);
+		cRGBA(0x96, 0x96, 0x96, 0xff));
+	m_unk0x134 = new cAmbientLight((sObjectDesc*) &ambient);
 	m_unk0x134->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
@@ -1786,7 +1786,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	sGfLightDesc lightDesc(head, sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		sVec4(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
-		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &lightDesc);
+		m_unk0x13c[i] = new cDirectionalLight((sObjectDesc*) &lightDesc);
 		m_unk0x13c[i]->InitialiseObject();
 		m_unk0x13c[i]->FUN_004bed30(0);
 	}
@@ -1870,18 +1870,18 @@ void cDirectionalLight::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	((cHudLight*) this)->FUN_004bef60();
+	SetLightInfo();
 	FUN_004bed30(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
 }
 
-// 0x42a330 is cGfObj13c's scalar deleting destructor (compiler-generated).
+// 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x42a360
 void cAmbientLight::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
-		((cHudScene*) this)->FUN_004bedb0();
+		SetLightInfo();
 	}
 }
 

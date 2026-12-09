@@ -137,9 +137,9 @@ public:
 	void* m_ptrs2[2];                   // 0x27a8
 	float m_unk0x27b0;                  // 0x27b0 angle
 	float m_unk0x27b4;                  // 0x27b4 speed
-	void* m_unk0x27b8;                  // 0x27b8
+	cAmbientLight* m_unk0x27b8;         // 0x27b8
 	int m_unk0x27bc;                    // 0x27bc
-	void* m_ptrs3[3];                   // 0x27c0
+	cDirectionalLight* m_ptrs3[3];      // 0x27c0
 	int m_handles3[3];                  // 0x27cc
 	cLegoMiniFig* m_unk0x27d8;          // 0x27d8
 	int m_unk0x27dc;                    // 0x27dc
