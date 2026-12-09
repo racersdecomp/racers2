@@ -39,7 +39,7 @@ public:
 	cBGRA m_colour;                    // 0x28
 	int m_stage;                       // 0x2c explosion stage (0, 1 or 2)
 	int m_crackle;                     // 0x30 the explosion crackles
-	float m_unk0x34;                   // 0x34
+	float m_fireWorkSize;                   // 0x34
 	int m_next;                        // 0x38 next spark particle
 	cSoundVoice* m_voices[5];          // 0x3c launch, squeal, explode1, explode2, crackle
 	cParticle* m_particles[256];       // 0x50
