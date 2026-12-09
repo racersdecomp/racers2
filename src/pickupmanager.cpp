@@ -496,19 +496,19 @@ static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const v
 // `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
 // renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp
 // and shockwave.cpp, I11).
-static inline void FUN_inline_PickupBegin(cVertexBufferView* p_vb)
+static inline void FUN_inline_PickupBegin(cVertexBuffer* p_vb)
 {
-	p_vb->VTable0x4c(0);
+	p_vb->SetVertex(0);
 }
 
-static inline void FUN_inline_PickupNormal(cVertexBufferView* p_vb, Vector* p_normal)
+static inline void FUN_inline_PickupNormal(cVertexBuffer* p_vb, Vector* p_normal)
 {
-	p_vb->VTable0x80(p_normal);
+	p_vb->SetNormal(*p_normal);
 }
 
-static inline void FUN_inline_PickupNext(cVertexBufferView* p_vb)
+static inline void FUN_inline_PickupNext(cVertexBuffer* p_vb)
 {
-	p_vb->VTable0x50();
+	p_vb->SetNextVertex();
 }
 
 // FUNCTION: LEGORACERS2 0x490830
@@ -543,13 +543,13 @@ void cWeaponPickupBandRenderer::Initialise()
 	n <<= 1;
 	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
 	m_unk0x54->FUN_inline_SetNumVertices(n);
-	m_unk0x54->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
+	m_unk0x54->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
 	m_unk0x54->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(1, n));
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
-	cVertexBufferView* vertices = m_unk0x54->FUN_inline_GetVertices();
-	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+	cVertexBuffer* vertices = m_unk0x54->FUN_inline_GetVertices();
+	if (vertices->Open(0, 0, 1, 0) == 1) {
 		float angle = 0.0f;
 		float v = 1.0f;
 		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
@@ -561,13 +561,13 @@ void cWeaponPickupBandRenderer::Initialise()
 				float c = (float) cos(angle);
 				Vector normal;
 				normal = Vector(-c, 0.0f, (float) sin(angle));
-				vertices->VTable0x78(&Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
+				vertices->SetVector(Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
-				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
+				vertices->SetTextureCoord(0, (float*) &sPickupUv(0.0f, v));
 				FUN_inline_PickupNext(vertices);
-				vertices->VTable0x78(&Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
+				vertices->SetVector(Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				FUN_inline_PickupNormal(vertices, &normal);
-				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
+				vertices->SetTextureCoord(0, (float*) &sPickupUv(1.0f, v));
 				FUN_inline_PickupNext(vertices);
 				v = vStep + v;
 				angle = angleStep + angle;
@@ -575,7 +575,7 @@ void cWeaponPickupBandRenderer::Initialise()
 			} while (i < m_unk0x04);
 		}
 
-		vertices->VTable0x08(1);
+		vertices->Close(1);
 	}
 
 	cIndexBufferView* indices = m_unk0x54->FUN_inline_GetIndices();
@@ -593,7 +593,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->VTable0x08(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_unk0x54);
+	cRenderer::Instance()->VTable0x48(*m_unk0x54);
 	material.m_unk0x48 = 2;
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
@@ -666,14 +666,14 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	colour *= intensity * m_unk0xd4;
 	m_unk0xc0->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_unk0x98, mobile.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
+	gpRenderer->VTable0x4c(*m_unk0xbc);
 	colour = m_unk0x5c;
 	colour *= intensity * m_unk0x6c;
 	m_unk0xc0->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_unk0x30, mobile.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
+	gpRenderer->VTable0x4c(*m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x54);
+	gpRenderer->VTable0x4c(*m_unk0x54);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
@@ -705,21 +705,21 @@ void cBonusPickupRenderer::Initialise()
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
 	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
-	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
-	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
-		vertices->VTable0x4c(0);
-		int count = vertices->VTable0x30();
+	cVertexBuffer* vertices = m_unk0x74->m_unk0x0c;
+	if (vertices->Open(0, 0, 0, 0) == 1) {
+		vertices->SetVertex(0);
+		int count = vertices->GetNumVertices();
 		for (int i = 0; i < count; i++) {
-			vertices->VTable0x58()->m_x *= 1.5f;
-			vertices->VTable0x58()->m_y *= 0.8f;
-			vertices->VTable0x58()->m_z *= 1.5f;
-			vertices->VTable0x50();
+			vertices->GetVector()->m_x *= 1.5f;
+			vertices->GetVector()->m_y *= 0.8f;
+			vertices->GetVector()->m_z *= 1.5f;
+			vertices->SetNextVertex();
 		}
 
-		vertices->VTable0x08(1);
+		vertices->Close(1);
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_unk0x74);
+	gpRenderer->VTable0x48(*m_unk0x74);
 	Update();
 }
 
@@ -778,12 +778,12 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
 	gpRenderer->VTable0x30(&m_matrixA, body.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
+	gpRenderer->VTable0x4c(*m_unk0x74);
 	colour = *(sMaterialColourValue*) &m_colourB;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_matrixB, body.GetPos());
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
+	gpRenderer->VTable0x4c(*m_unk0x74);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0

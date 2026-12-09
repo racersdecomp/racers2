@@ -124,22 +124,22 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			numVerts = 0;
 			vbase = 0;
 			for (meshIndex = 0; meshIndex < FUN_inline_GroupCount(this, type); meshIndex++) {
-				cVertexBufferView* vb = FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x0c;
+				cVertexBuffer* vb = FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x0c;
 				cIndexBufferView* ib = FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x10;
 				int numTris = (unsigned short) FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x00;
-				int vcount = vb->VTable0x30();
+				int vcount = vb->GetNumVertices();
 				if (ib->m_unk0x0c == 0) {
-					if (vb->VTable0x04(0, vcount, 0, 0) == 1) {
-						vb->VTable0x4c(0);
+					if (vb->Open(0, vcount, 0, 0) == 1) {
+						vb->SetVertex(0);
 						if (vcount > 0) {
 							for (n = 0; n < vcount; n++) {
-								vectors[numVerts] = *vb->VTable0x58();
+								vectors[numVerts] = *vb->GetVector();
 								numVerts++;
-								vb->VTable0x50();
+								vb->SetNextVertex();
 							}
 						}
 
-						vb->VTable0x08(0);
+						vb->Close(0);
 					}
 
 					int locked = ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0);
@@ -422,12 +422,12 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 		}
 
 		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_unk0x00 + m_shadow->m_unk0x08;
-		cVertexBufferView* vb = (cVertexBufferView*) gpRenderer->GetUnk0xc7eec();
+		cVertexBuffer* vb = gpRenderer->GetUnk0xc7eec();
 		int count = 0;
-		if (vb != 0 && vb->VTable0x04(0, 0, 1, 1) == 1) {
-			char* dst = vb->VTable0x38(0) + vb->VTable0x3c();
-			int stride = vb->VTable0x2c();
-			vb->VTable0x4c(0);
+		if (vb != 0 && vb->Open(0, 0, 1, 1) == 1) {
+			char* dst = vb->GetVertexOffset(0) + vb->GetVectorOffset();
+			int stride = vb->GetVertexSize();
+			vb->SetVertex(0);
 			int selected;
 			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00; edge < end; edge++) {
 				int front = 0;
@@ -474,7 +474,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 				count += 4;
 			}
 
-			vb->VTable0x08(1);
+			vb->Close(1);
 			if (count > 0) {
 				gpRenderer->VTable0x2c(rot, &p_inst->m_pos);
 				gpRenderer->VTable0x150(count);
@@ -602,7 +602,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		}
 
 		ShadowMaterialIndex->FUN_inline_GetLayers()->m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
-		cVertexBufferView* vb = ShadowMaterialIndex->m_unk0x0c;
+		cVertexBuffer* vb = ShadowMaterialIndex->m_unk0x0c;
 		cIndexBufferView* ib = ShadowMaterialIndex->m_unk0x10;
 		float uv[2];
 		Matrix matrix;
@@ -664,7 +664,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 
 			ox.FUN_inline_Set(0, 0, 0);
 			q = ox;
-			vb->VTable0x1c(1);
+			vb->SetDirectAccess(1);
 			ib->VTable0x10(1);
 			sSimpleList* list = m_unk0x4c4;
 			int index = 0;
@@ -675,9 +675,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					ox = *ilp;
 					objectMatrix = *object->m_unk0x54->GetMatrix();
 					ShadowMaterialIndex->m_unk0x00 = 0;
-					if (vb->VTable0x04(0, 0, 0, 0) == 1) {
+					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->VTable0x04(0, 0, 1) == 1) {
-							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, (sDrawCall*) ShadowMaterialIndex, 0);
+							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
 							int n = (unsigned short) ShadowMaterialIndex->m_unk0x02;
 							q.FUN_004a4e00(objectMatrix);
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
@@ -708,18 +708,18 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 								}
 
 								FUN_inline_ScaleColour((unsigned char*) &colour2, alpha2);
-								vb->VTable0x4c(0);
+								vb->SetVertex(0);
 								do {
-									r = *vb->VTable0x58();
+									r = *vb->GetVector();
 									r.FUN_004a4e00(objectMatrix);
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
 									uv[0] = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
 									uv[1] = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
-									vb->VTable0x90(0, uv);
-									vb->VTable0x88((unsigned char*) &colour2);
-									vb->VTable0x50();
+									vb->SetTextureCoord(0, uv);
+									vb->SetColour(*(cBGRA*) &colour2);
+									vb->SetNextVertex();
 									n--;
 								} while (n != 0);
 							}
@@ -730,14 +730,14 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 							ib->VTable0x08(1, 0);
 						}
 
-						vb->VTable0x08(1);
+						vb->Close(1);
 					}
 
 					if ((unsigned short) ShadowMaterialIndex->m_unk0x00 > 0) {
 						Vector* objectPos = object->m_unk0x54->GetPos();
 						Matrix* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
-						VTable0x4c((sDrawCall*) ShadowMaterialIndex);
+						VTable0x4c(*ShadowMaterialIndex);
 					}
 
 					list = m_unk0x4c4;
@@ -746,7 +746,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			}
 
 			ib->VTable0x10(0);
-			vb->VTable0x1c(0);
+			vb->SetDirectAccess(0);
 		}
 	}
 }

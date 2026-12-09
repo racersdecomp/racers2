@@ -183,14 +183,14 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	sBlendVertex* list = p_skin->m_vertices;
 	cRenderGroup* mesh = p_skin->m_model->m_groups[0].m_meshes;
 	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
-		cVertexBufferView* buffer = mesh->m_unk0x0c;
+		cVertexBuffer* buffer = mesh->m_unk0x0c;
 		int count = list->m_count;
-		buffer->VTable0x1c(1);
-		if (buffer->VTable0x04(0, count, 1, 0) == 1) {
+		buffer->SetDirectAccess(1);
+		if (buffer->Open(0, count, 1, 0) == 1) {
 			short* index = list->m_lookup;
 			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_blend;
-			char* dst = (char*) buffer->VTable0x54(0);
-			int stride = buffer->VTable0x2c();
+			char* dst = (char*) buffer->GetVector(0);
+			int stride = buffer->GetVertexSize();
 			// copies the skinned position (3 floats at +0x20 of a 0x30-byte vertex) of every index
 			// into the vertex buffer (original hand-written asm)
 			__asm {
@@ -213,9 +213,9 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 				mov [edi + 8], ecx
 				jne copyPos
 			}
-			buffer->VTable0x08(1);
+			buffer->Close(1);
 		}
-		buffer->VTable0x1c(0);
+		buffer->SetDirectAccess(0);
 	}
 	return 1;
 }

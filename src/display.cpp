@@ -87,99 +87,99 @@ void cIndexBufferBase::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab590
-IDirect3DVertexBuffer8* cVertexBuffer::VTable0x24()
+void* cD3DVertexBuffer::GetHardwareBuffer()
 {
 	return m_entry->m_buffer;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5a0
-int cVertexBuffer::VTable0x28()
+int cD3DVertexBuffer::GetFlags()
 {
 	return m_format;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5b0
-int cVertexBuffer::VTable0x30()
+int cD3DVertexBuffer::GetNumVertices()
 {
 	return m_numVertices;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5c0
-int cVertexBuffer::VTable0x34()
+int cD3DVertexBuffer::GetNumTextureCoords()
 {
 	return m_texCount;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5d0
-void* cVertexBuffer::VTable0x38(int p_index)
+char* cD3DVertexBuffer::GetVertexOffset(int p_index)
 {
 	return m_data + m_stride * p_index;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5e0
-int cVertexBuffer::VTable0x3c()
+int cD3DVertexBuffer::GetVectorOffset()
 {
 	return m_positionOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5f0
-int cVertexBuffer::VTable0x40()
+int cD3DVertexBuffer::GetNormalOffset()
 {
 	return m_normalOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab600
-int cVertexBuffer::VTable0x48()
+int cD3DVertexBuffer::GetTextureCoordsOffset()
 {
 	return m_texCoordOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab610
-void cVertexBuffer::VTable0x4c(int p_index)
+void cD3DVertexBuffer::SetVertex(int p_index)
 {
 	m_cursor = m_data + m_stride * p_index;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab630
-void cVertexBuffer::VTable0x50()
+void cD3DVertexBuffer::SetNextVertex()
 {
 	m_cursor += m_stride;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab640
-void* cVertexBuffer::VTable0x58()
+Vector* cD3DVertexBuffer::GetVector()
 {
-	return m_cursor + m_positionOffset;
+	return (Vector*) (m_cursor + m_positionOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab650
-void* cVertexBuffer::VTable0x54(int p_index)
+Vector* cD3DVertexBuffer::GetVector(int p_index)
 {
-	return m_data + m_stride * p_index + m_positionOffset;
+	return (Vector*) (m_data + m_stride * p_index + m_positionOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab670
-void* cVertexBuffer::VTable0x60()
+Vector* cD3DVertexBuffer::GetNormal()
 {
-	return m_cursor + m_normalOffset;
+	return (Vector*) (m_cursor + m_normalOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab680
-void* cVertexBuffer::VTable0x5c(int p_index)
+Vector* cD3DVertexBuffer::GetNormal(int p_index)
 {
-	return m_data + m_stride * p_index + m_normalOffset;
+	return (Vector*) (m_data + m_stride * p_index + m_normalOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6a0
-void* cVertexBuffer::VTable0x68()
+cBGRA* cD3DVertexBuffer::GetColour()
 {
-	return m_cursor + m_diffuseOffset;
+	return (cBGRA*) (m_cursor + m_diffuseOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6b0
-void* cVertexBuffer::VTable0x64(int p_index)
+cBGRA* cD3DVertexBuffer::GetColour(int p_index)
 {
-	return m_data + m_stride * p_index + m_diffuseOffset;
+	return (cBGRA*) (m_data + m_stride * p_index + m_diffuseOffset);
 }
 
 // One texture coordinate pair of a vertex (8 bytes per set).
@@ -189,21 +189,21 @@ struct sVertexTexCoord {
 };
 
 // FUNCTION: LEGORACERS2 0x4ab6d0
-void* cVertexBuffer::VTable0x70(int p_set)
+float* cD3DVertexBuffer::GetTextureCoord(int p_set)
 {
-	return (sVertexTexCoord*) GetTextureCoords() + p_set;
+	return (float*) ((sVertexTexCoord*) GetTextureCoords() + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6f0
-void* cVertexBuffer::VTable0x6c(int p_index, int p_set)
+float* cD3DVertexBuffer::GetTextureCoord(int p_index, int p_set)
 {
-	return (sVertexTexCoord*) GetTextureCoords(p_index) + p_set;
+	return (float*) ((sVertexTexCoord*) GetTextureCoords(p_index) + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab710
-void cVertexBuffer::VTable0x78(const void* p_src)
+void cD3DVertexBuffer::SetVector(const Vector& p_pos)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_pos;
 	int* dst = (int*) (m_cursor + m_positionOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
@@ -211,9 +211,9 @@ void cVertexBuffer::VTable0x78(const void* p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4ab730
-void cVertexBuffer::VTable0x74(int p_index, const void* p_src)
+void cD3DVertexBuffer::SetVector(int p_index, const Vector& p_pos)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_pos;
 	int* dst = (int*) (m_data + m_stride * p_index + m_positionOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
@@ -221,9 +221,9 @@ void cVertexBuffer::VTable0x74(int p_index, const void* p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4ab760
-void cVertexBuffer::VTable0x80(const void* p_src)
+void cD3DVertexBuffer::SetNormal(const Vector& p_normal)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_normal;
 	int* dst = (int*) (m_cursor + m_normalOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
@@ -231,9 +231,9 @@ void cVertexBuffer::VTable0x80(const void* p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4ab780
-void cVertexBuffer::VTable0x7c(int p_index, const void* p_src)
+void cD3DVertexBuffer::SetNormal(int p_index, const Vector& p_normal)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_normal;
 	int* dst = (int*) (m_data + m_stride * p_index + m_normalOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
@@ -241,35 +241,35 @@ void cVertexBuffer::VTable0x7c(int p_index, const void* p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7b0
-void cVertexBuffer::VTable0x88(const void* p_src)
+void cD3DVertexBuffer::SetColour(const cBGRA& p_colour)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_colour;
 	*(int*) (m_cursor + m_diffuseOffset) = *src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7d0
-void cVertexBuffer::VTable0x84(int p_index, const void* p_src)
+void cD3DVertexBuffer::SetColour(int p_index, const cBGRA& p_colour)
 {
-	const int* src = (const int*) p_src;
+	const int* src = (const int*) &p_colour;
 	*(int*) (m_data + m_stride * p_index + m_diffuseOffset) = *src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7f0
-void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
+void cD3DVertexBuffer::SetTextureCoord(int p_set, const float* p_src)
 {
 	((sVertexTexCoord*) GetTextureCoords())[p_set] = *(const sVertexTexCoord*) p_src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820
-void cVertexBuffer::VTable0x8c(int p_index, int p_set, const void* p_src)
+void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const float* p_src)
 {
 	((sVertexTexCoord*) GetTextureCoords(p_index))[p_set] = *(const sVertexTexCoord*) p_src;
 }
 
-// 0x4ab850 returns the dword at +0x18 (shared by cVertexBuffer::VTable0x2c and
+// 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
 // sD3DIndexBuffer::VTable0x18).
 // FUNCTION: LEGORACERS2 0x4ab850
-int cVertexBuffer::VTable0x2c()
+int cD3DVertexBuffer::GetVertexSize()
 {
 	return m_stride;
 }
@@ -393,7 +393,7 @@ int cRenderer::VTable0xac(float, float, int*)
 }
 
 // FUNCTION: LEGORACERS2 0x4abde0
-cVertexBuffer::cVertexBuffer()
+cD3DVertexBuffer::cD3DVertexBuffer()
 {
 	m_entry = 0;
 	m_unk0x3c = 0;
@@ -512,9 +512,9 @@ UINT cDisplay::GetMaxTextureSize()
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0d0
-int cDisplay::GetUnk0xc7eec()
+cVertexBuffer* cDisplay::GetUnk0xc7eec()
 {
-	return (int) m_unk0xc7eec;
+	return m_unk0xc7eec;
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0e0
@@ -847,8 +847,8 @@ int cDisplay::Init()
 		FILL_MEMORY(pixels, -1, 0x40, fillPixels);
 		GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
 
-		m_unk0xc7eec = (int) VTable0x44(1, 12000, 0, 1);
-		((cVertexBuffer*) m_unk0xc7eec)->FUN_004e9d80(1);
+		m_unk0xc7eec = VTable0x44(1, 12000, 0, 1);
+		m_unk0xc7eec->SetDirectAccess(1);
 
 		m_unk0xc7ef0 = VTable0x100(0, 18000);
 		if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
@@ -887,7 +887,7 @@ int cDisplay::Init()
 		cRenderGroup mesh;
 		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
 		FUN_inline_AddLayer(mesh.FUN_inline_GetLayers(), 0, 0, 0, 0);
-		VTable0x80((sMaterialDesc*) &mesh);
+		VTable0x80(mesh);
 
 		if (m_unk0xc7ed4 == 1) {
 			CreateVertexBuffers();
@@ -978,7 +978,7 @@ void cDisplay::Shutdown()
 
 	for (i = 0; i < 5000; i++) {
 		if (m_vertexBufferObjects[i].m_entry) {
-			m_vertexBufferObjects[i].FUN_004e9540();
+			m_vertexBufferObjects[i].Delete();
 		}
 	}
 
@@ -1847,9 +1847,9 @@ inline sD3DVertexBuffer::~sD3DVertexBuffer()
 	FUN_004ea2f0();
 }
 
-inline cVertexBuffer::~cVertexBuffer()
+inline cD3DVertexBuffer::~cD3DVertexBuffer()
 {
-	FUN_004e9540();
+	Delete();
 }
 
 inline sVertexBufferData::~sVertexBufferData()
