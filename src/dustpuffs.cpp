@@ -114,10 +114,10 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	}
 
 	fade *= 255.0f;
-	sColorBGRA color = *(sColorBGRA*) &p_node->m_unk0x0c;
+	cBGRA color = p_node->m_colourStore;
 	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(fade));
 	color.FUN_inline_Scale(alpha);
-	p_node->m_unk0x1c = *(unsigned int*) &color;
+	p_node->m_colour = color;
 	p_node->m_userInts[0]++;
 	return 1;
 }
@@ -154,23 +154,15 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	cRenderer::Instance()->VTable0x124(6);
 }
 
-// POD 4-byte colour (PS2 cBGRA): passing by value into the inline setters binds a struct temp
-// without triggering sColorBGRA's user copy constructor, matching the original's register sequence.
-struct sDustColorBGRA {
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
-};
-
-static inline void FUN_inline_SetDustColor(cParticle* p_node, sDustColorBGRA p_color)
+// Colour setters taking the cBGRA by value (no user copy constructor: the temporary binds without a copy).
+static inline void FUN_inline_SetDustColor(cParticle* p_node, cBGRA p_color)
 {
-	*(sDustColorBGRA*) &p_node->m_unk0x1c = p_color;
+	p_node->m_colour = p_color;
 }
 
-static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, sDustColorBGRA p_color)
+static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, cBGRA p_color)
 {
-	*(sDustColorBGRA*) &p_node->m_unk0x0c = p_color;
+	p_node->m_colourStore = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
@@ -179,8 +171,8 @@ void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int*
 	if (cRenderer::Instance()->m_unk0x4d0 > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
-			FUN_inline_SetDustColor(node, *(const sDustColorBGRA*) p_color);
-			FUN_inline_SetDustBaseColor(node, *(const sDustColorBGRA*) p_color);
+			FUN_inline_SetDustColor(node, *(const cBGRA*) p_color);
+			FUN_inline_SetDustBaseColor(node, *(const cBGRA*) p_color);
 			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_unk0x34 = 0.25f;
 			node->m_unk0x10 = *p_pos;

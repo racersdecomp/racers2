@@ -140,17 +140,17 @@ int cGeyserObject::Update()
 		if (p->m_userFloats[1] > 0.0f) {
 			p->m_userFloats[0] = cMobilePhysics::DeltaTime + p->m_userFloats[0];
 			if (p->m_userFloats[0] < m_ParticleLife) {
-				sGeyserColor c = *(sGeyserColor*) &p->m_unk0x1c;
-				if (c.m_r > 0) {
-					c.m_r--;
+				cBGRA c = p->m_colour;
+				if (c.m_red > 0) {
+					c.m_red--;
 				}
-				if (c.m_g > 0) {
-					c.m_g--;
+				if (c.m_green > 0) {
+					c.m_green--;
 				}
-				if (c.m_b > 0) {
-					c.m_b--;
+				if (c.m_blue > 0) {
+					c.m_blue--;
 				}
-				*(sGeyserColor*) &p->m_unk0x1c = c;
+				p->m_colour = c;
 
 				Vector oldPos = p->m_unk0x10;
 				Vector& pos = p->m_unk0x10 += p->m_unk0x00;
@@ -158,8 +158,7 @@ int cGeyserObject::Update()
 				delta -= oldPos;
 				p->m_unk0x10 = pos;
 				float lenSq = delta.GetLengthSquared();
-				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x34
-				FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2 (ibud6: 11 of these 12 made surplus by real sites landed since; ptc1: +1 after the sGeyserParticle fold)
+				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x32 (ptc2: was x36; the PS2 wind update as Vector -= / += replaces 4)
 				p->m_unk0x38 = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_unk0x3c = sqrtf(lenSq) * 3.0f;
 
@@ -169,14 +168,13 @@ int cGeyserObject::Update()
 				oldWind *= 30.0f;
 				Vector newWind = wind->m_pos;
 				newWind *= 30.0f;
-				p->m_unk0x00.m_x = (p->m_unk0x00.m_x - oldWind.m_x) + newWind.m_x;
-				p->m_unk0x00.m_y = (p->m_unk0x00.m_y - oldWind.m_y) + newWind.m_y;
-				p->m_unk0x00.m_z = (p->m_unk0x00.m_z - oldWind.m_z) + newWind.m_z;
+				p->m_unk0x00 -= oldWind;
+				p->m_unk0x00 += newWind;
 
 				if (p->m_unk0x00.m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_unk0x10, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_unk0x10, (unsigned int*) &cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
@@ -199,13 +197,13 @@ int cGeyserObject::Update()
 			pos.m_y = pos.m_y - p->m_userFloats[3];
 			p->m_unk0x10 = pos;
 
-			sGeyserColor c = *(sGeyserColor*) &p->m_unk0x0c;
-			c.m_b = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
-			*(sGeyserColor*) &p->m_unk0x1c = c;
+			cBGRA c = p->m_colourStore;
+			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
+			p->m_colour = c;
 
 			if ((i & 0xf) == 0) {
 				float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				g_unk0x55449c->m_unk0x78->MakeDustParticle(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, size);
+				g_unk0x55449c->m_unk0x78->MakeDustParticle(&pos, (unsigned int*) &cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			p->m_unk0x00 = up;
@@ -223,7 +221,7 @@ int cGeyserObject::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyserObject::GetParticles(const Vector* p_pos, sGeyserColor p_color, float p_strength)
+void cGeyserObject::GetParticles(const Vector* p_pos, cBGRA p_color, float p_strength)
 {
 	int i;
 
@@ -250,8 +248,8 @@ void cGeyserObject::GetParticles(const Vector* p_pos, sGeyserColor p_color, floa
 		node->m_unk0x34 = 5.0f;
 		// The colour passes through a value of its own (as a by-value setter would give): it is then not a
 		// one-use temporary and takes no step of the scratch rotation.
-		sGeyserColor color = m_color;
-		*(sGeyserColor*) &node->m_unk0x0c = color;
+		cBGRA color = m_color;
+		node->m_colourStore = color;
 	}
 }
 
@@ -347,5 +345,5 @@ void cEffectGeyser::FUN_004780b0(const Vector* p_pos, const int* p_color, float 
 	if (m_CurrentGeyserIndex == 8) {
 		Fatal("Trying to allocate Too many Geysers\r\n");
 	}
-	geyser->GetParticles(p_pos, *(const sGeyserColor*) p_color, p_strength);
+	geyser->GetParticles(p_pos, *(const cBGRA*) p_color, p_strength);
 }

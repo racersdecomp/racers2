@@ -140,13 +140,13 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 		m_next = 0;
 	}
 
-	unsigned char bytes[4];
-	bytes[0] = 0x34;
-	bytes[1] = (unsigned char) green;
-	bytes[2] = 0xfc;
-	bytes[3] = 0xff;
+	cBGRA colour;
+	colour.m_blue = 0x34;
+	colour.m_green = (unsigned char) green;
+	colour.m_red = 0xfc;
+	colour.m_alpha = 0xff;
 	if (node) {
-		node->m_unk0x1c = *(unsigned int*) bytes;
+		node->m_colour = colour;
 		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
 		node->m_userInts[3] = 0;
 		node->m_unk0x10 = p_pos;
@@ -277,7 +277,7 @@ int cFireWork::Update()
 						dir.m_y = -cosf(angle1);
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
-						*(sColour*) &(*slot)->m_unk0x1c = colour;
+						*(sColour*) &(*slot)->m_colour = colour;
 						(*slot)->m_unk0x10 = m_rocketPos;
 						(*slot)->m_unk0x00 = dir;
 						slot++;
@@ -354,9 +354,9 @@ int cFireWork::Update()
 			continue;
 		}
 
-		int red = ((sColorBGRA*) &p->m_unk0x1c)->m_r;
-		int green = ((sColorBGRA*) &p->m_unk0x1c)->m_g;
-		int blue = ((sColorBGRA*) &p->m_unk0x1c)->m_b;
+		int red = p->m_colour.m_red;
+		int green = p->m_colour.m_green;
+		int blue = p->m_colour.m_blue;
 		Vector v = p->m_unk0x10;
 		w = p->m_unk0x00;
 		v += w;
@@ -484,9 +484,9 @@ int cFireWork::Update()
 		p->m_unk0x10 = v;
 		p->FUN_inline_SetSize(p->m_userFloats[2], p->m_userFloats[2]);
 		p->m_unk0x00 = w;
-		((sColorBGRA*) &p->m_unk0x1c)->m_r = (unsigned char) red;
-		((sColorBGRA*) &p->m_unk0x1c)->m_g = (unsigned char) green;
-		((sColorBGRA*) &p->m_unk0x1c)->m_b = (unsigned char) blue;
+		p->m_colour.m_red = (unsigned char) red;
+		p->m_colour.m_green = (unsigned char) green;
+		p->m_colour.m_blue = (unsigned char) blue;
 	}
 
 	return 1;

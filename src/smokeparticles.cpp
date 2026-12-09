@@ -67,8 +67,7 @@ int cEffectCarSmoke::Update()
 				continue;
 			}
 
-			sSmokeColor c;
-			c.m_value = node->m_unk0x0c;
+			cBGRA c = node->m_colourStore;
 			float scaled = (t / node->m_userFloats[1]) * 255.0f;
 			int a;
 			__asm fld scaled
@@ -81,11 +80,11 @@ int cEffectCarSmoke::Update()
 				alpha = 0xff;
 			}
 
-			c.m_bytes[2] = (c.m_bytes[2] * alpha) >> 8;
-			c.m_bytes[1] = (c.m_bytes[1] * alpha) >> 8;
-			c.m_bytes[0] = (c.m_bytes[0] * alpha) >> 8;
-			c.m_bytes[3] = (c.m_bytes[3] * alpha) >> 8;
-			node->m_unk0x1c = c.m_value;
+			c.m_red = (c.m_red * alpha) >> 8;
+			c.m_green = (c.m_green * alpha) >> 8;
+			c.m_blue = (c.m_blue * alpha) >> 8;
+			c.m_alpha = (c.m_alpha * alpha) >> 8;
+			node->m_colour = c;
 		}
 
 		slot++;
@@ -139,8 +138,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float size = random->m_float1.rand() * 0.5f;
-	node->m_unk0x1c = p_color;
-	node->m_unk0x0c = p_color;
+	node->m_colour = cBGRA(p_color);
+	node->m_colourStore = cBGRA(p_color);
 	node->m_unk0x10 = *p_pos;
 	node->m_unk0x48 = 2;
 	size = size + 0.5f;

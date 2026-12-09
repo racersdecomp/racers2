@@ -473,7 +473,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
 		*(Vector*) node->m_userFloats = v;
-		node->FUN_0048b0c0(sColorBGRA(0xffff8000));
+		node->FUN_0048b0c0(cBGRA(0xffff8000));
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
 		node->m_unk0x20 = tex;
@@ -492,20 +492,20 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x48b0c0
-void cParticle::FUN_0048b0c0(sColorBGRA p_color)
+void cParticle::FUN_0048b0c0(cBGRA p_color)
 {
-	m_unk0x1c = *(unsigned int*) &p_color;
+	m_colour = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x48b0d0
 int cShockwaveParticles::Update(float p_time, float p_total)
 {
 	if (m_count > 0) {
-		unsigned int colors[4];
-		colors[0] = 0xffff3000;
-		colors[1] = 0xffff4000;
-		colors[2] = 0xffff5000;
-		colors[3] = 0xffff6000;
+		cBGRA colors[4];
+		colors[0] = cBGRA(0xffff3000);
+		colors[1] = cBGRA(0xffff4000);
+		colors[2] = cBGRA(0xffff5000);
+		colors[3] = cBGRA(0xffff6000);
 
 		float rise = p_total * g_unk0x52f49c;
 		float fall = p_total * 0.9f;
@@ -520,7 +520,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 
 		fade = fade * 255.0f;
 		for (int corner = 0; corner < 4; corner++) {
-			((sColorBGRA*) &colors[corner])->FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
+			colors[corner].FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
 		}
 
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
@@ -540,7 +540,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_unk0x10.m_y = rel->m_y;
 			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
-			nodes[i]->m_unk0x1c = colors[i & 3];
+			nodes[i]->m_colour = colors[i & 3];
 		}
 
 		m_unk0x40c = Vector(0.0f, 0.0f, 0.0f);

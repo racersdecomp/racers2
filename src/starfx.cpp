@@ -44,8 +44,7 @@ int cEffectSparkles::Update()
 				else {
 					intensity = (0.4f - (age - 0.1f)) * 2.5f;
 				}
-				sStarColor colour;
-				*(unsigned int*) &colour = 0xfffae01e;
+				cBGRA colour(0xfffae01e);
 				unsigned int alpha = FloatToInt(intensity * 255.0f);
 				if ((alpha & 0x80000000) != 0) {
 					alpha = 0;
@@ -53,11 +52,11 @@ int cEffectSparkles::Update()
 				else if (alpha > 0xff) {
 					alpha = 0xff;
 				}
-				colour.m_r = (unsigned char) ((colour.m_r * alpha) >> 8);
-				colour.m_g = (unsigned char) ((colour.m_g * alpha) >> 8);
-				colour.m_b = (unsigned char) ((colour.m_b * alpha) >> 8);
-				colour.m_a = (unsigned char) ((colour.m_a * alpha) >> 8);
-				*(sStarColor*) &node->m_unk0x1c = colour;
+				colour.m_red = (unsigned char) ((colour.m_red * alpha) >> 8);
+				colour.m_green = (unsigned char) ((colour.m_green * alpha) >> 8);
+				colour.m_blue = (unsigned char) ((colour.m_blue * alpha) >> 8);
+				colour.m_alpha = (unsigned char) ((colour.m_alpha * alpha) >> 8);
+				node->m_colour = colour;
 				Vector& pos = node->m_unk0x10;
 				pos.m_x = pos.m_x + node->m_unk0x00.m_x;
 				pos.m_y = node->m_unk0x00.m_y + pos.m_y;
@@ -99,7 +98,7 @@ void cEffectSparkles::StartSparkle(const Vector* p_pos)
 		if (node) {
 			m_nodes[m_count] = node;
 			m_count++;
-			node->m_unk0x1c = 0xfffae01e;
+			node->m_colour = cBGRA(0xfffae01e);
 			node->m_unk0x48 = 2;
 			node->m_unk0x10 = *p_pos;
 			node->m_unk0x34 = 0.1f;

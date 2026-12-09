@@ -526,7 +526,7 @@ void cWeaponSlizer::InitTrailParticles()
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
-			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
+			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
 			node->m_unk0x48 = 2;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
 			node->m_unk0x20 = tex;
@@ -600,19 +600,15 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 				node->m_userFloats[1] = 0.0f;
 			}
 			float fade = node->m_userFloats[1];
-			unsigned int colour = SLIZER_PARTICLE_COLOUR;
+			cBGRA colour(SLIZER_PARTICLE_COLOUR);
 			unsigned int alpha = FloatToInt(fade * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
 			} else if (alpha > 0xff) {
 				alpha = 0xff;
 			}
-			unsigned char* cb = (unsigned char*) &colour;
-			cb[2] = (unsigned char) ((cb[2] * alpha) >> 8);
-			cb[1] = (unsigned char) ((cb[1] * alpha) >> 8);
-			cb[0] = (unsigned char) ((cb[0] * alpha) >> 8);
-			cb[3] = (unsigned char) ((cb[3] * alpha) >> 8);
-			node->m_unk0x1c = colour;
+			colour.FUN_inline_Scale(alpha);
+			node->m_colour = colour;
 			float size = g_unk0x533bb8 * p_time + node->m_userFloats[0];
 			node->m_userFloats[0] = size;
 			node->m_unk0x38 = size;

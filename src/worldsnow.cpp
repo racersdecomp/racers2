@@ -276,7 +276,7 @@ int cWorldSnow::Update()
 			node->m_unk0x00 += m_vel;
 			node = *flake;
 			node->m_unk0x10 += node->m_unk0x00;
-			(*flake)->m_unk0x1c = *(unsigned int*) &color;
+			(*flake)->m_colour = *(cBGRA*) &color;
 		}
 	}
 
@@ -475,7 +475,7 @@ void cWorldSnow::SetupParticles()
 			do {
 				cParticle* node = *flake;
 				FUN_0046e650(&node->m_unk0x00);
-				(*flake)->m_unk0x1c = color;
+				(*flake)->m_colour = cBGRA(color);
 				(*flake)->m_unk0x48 = 2;
 				float z = FUN_0046d9e0();
 				float y = FUN_0046d9e0();

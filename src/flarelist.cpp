@@ -101,18 +101,11 @@ void cEffectFlares::LoadFlareTexture(int p_index, int p_load)
 	}
 }
 
-// Plain 4-byte colour POD (matches PS2 cParticle::SetColour(cBGRA) without a user copy ctor,
-// so VC6 loads p_desc->m_color into eax without advancing the local-pass round-robin cursor).
-struct sFlareColorPOD {
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
-};
-
-static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, sFlareColorPOD p_color)
+// The colour setter takes the cBGRA by value (no user copy constructor: VC6 loads the colour into eax
+// without advancing the local-pass round-robin cursor).
+static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, cBGRA p_color)
 {
-	*(sFlareColorPOD*) &p_node->m_unk0x1c = p_color;
+	p_node->m_colour = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x477170
@@ -144,7 +137,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		LoadFlareTexture(p_desc->m_texture, 1);
 	}
 
-	FUN_inline_SetFlareNodeColor(node, *(sFlareColorPOD*) &p_desc->m_color);
+	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc->m_color);
 	entry->m_color = p_desc->m_color.m_value;
 	node->m_unk0x48 = 2;
 	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
@@ -182,9 +175,9 @@ void cEffectFlares::StopFlare(int p_handle)
 // FUNCTION: LEGORACERS2 0x4773a0
 void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 {
-	sColorBGRA color = *(sColorBGRA*) &m_entries[p_handle].m_color;
+	cBGRA color = *(cBGRA*) &m_entries[p_handle].m_color;
 	color.FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(p_alpha * 255.0f)));
-	m_entries[p_handle].m_node->m_unk0x1c = *(unsigned int*) &color;
+	m_entries[p_handle].m_node->m_colour = color;
 }
 
 // FUNCTION: LEGORACERS2 0x477440
