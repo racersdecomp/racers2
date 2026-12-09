@@ -142,7 +142,7 @@ public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
 	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); }
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
-	void Update() { ((sUnk0x44cbe0*) this)->Update(); }
+	void Update() { ((cMagnaTrack*) this)->Update(); }
 
 	float m_unk0x00;
 	float m_unk0x04;

@@ -10,10 +10,10 @@
 // (0x44ca70/0x44ca80), then the floats at 0x44ca90, 0x44cac0, 0x44caf0, 0x44cb20 and 0x44cb50.
 
 // GLOBAL: LEGORACERS2 0x531b04
-const float g_unk0x1000 = 1.0f;
+const float cMagnaTrack::m_MaxTimer = 1.0f;
 
 // GLOBAL: LEGORACERS2 0x56ecc8
-float g_unk0x56ecc8 = 1.0f / g_unk0x1000;
+float cMagnaTrack::m_MaxTimerInv = 1.0f / cMagnaTrack::m_MaxTimer;
 
 // FUNCTION: LEGORACERS2 0x44cb80
 sUnk0x44cb80::sUnk0x44cb80()
@@ -36,11 +36,11 @@ void sUnk0x44cb90::FUN_0044cb90()
 }
 
 // FUNCTION: LEGORACERS2 0x44cbe0
-void sUnk0x44cbe0::Update()
+void cMagnaTrack::Update()
 {
 	if (m_owner->m_unk0xf4 == 100) {
 		m_owner->m_flags |= 4;
-		m_timer = g_unk0x1000;
+		m_timer = m_MaxTimer;
 	}
 
 	if (m_timer != 0) {
@@ -52,7 +52,7 @@ void sUnk0x44cbe0::Update()
 			}
 		}
 
-		m_fade = (m_timer + m_timer) * g_unk0x56ecc8;
+		m_fade = (m_timer + m_timer) * m_MaxTimerInv;
 		if (m_fade > 1.0f) {
 			m_fade = 1.0f;
 		}

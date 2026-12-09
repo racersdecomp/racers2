@@ -33,10 +33,15 @@
 int g_unk0x549780[2] = {BST_UNCHECKED, BST_CHECKED};
 
 // GLOBAL: LEGORACERS2 0x549788
-const char* g_unk0x549788 = "Saved Games";
+const char* cLegoRacer2Application::m_pConfigFileDirName = "Saved Games";
 
 // GLOBAL: LEGORACERS2 0x54978c
-const char* g_unk0x54978c = "LR2.cfg";
+const char* cLegoRacer2Application::m_pConfigFileName = "LR2.cfg";
+
+// The config record's magic word. Its uses below fold to the immediate; the definition itself is the
+// unreferenced .rdata word between the unit's pi block and the vtables (PS2 dead-strips it).
+// GLOBAL: LEGORACERS2 0x534990
+const int cLegoRacer2Application::m_ConfigMagicNumber = 0xc0f1c0f1;
 
 // FUNCTION: LEGORACERS2 0x49a610
 cLegoRacer2Application::cLegoRacer2Application()
@@ -553,7 +558,7 @@ struct sModeInit : sDisplayMode {
 	}
 };
 
-// Loads the display mode from <user directory>\<g_unk0x549788>\LR2.cfg: a 16-byte record (magic,
+// Loads the display mode from <user directory>\<cLegoRacer2Application::m_pConfigFileDirName>\LR2.cfg: a 16-byte record (magic,
 // width, height, bits per pixel). Defaults to 640x480x16 when the file is missing or invalid.
 // FUNCTION: LEGORACERS2 0x49b5d0
 void cLegoRacer2Application::LoadConfigFile()
@@ -565,9 +570,9 @@ void cLegoRacer2Application::LoadConfigFile()
 	sFileName path;
 	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x549788);
+	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x54978c);
+	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
 
 	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
@@ -578,7 +583,7 @@ void cLegoRacer2Application::LoadConfigFile()
 			file.FUN_004a2290(&record, size, 1);
 			file.Size();
 
-			if (record.m_magic == 0xc0f1c0f1) {
+			if (record.m_magic == m_ConfigMagicNumber) {
 				m_mode = record.m_mode;
 			}
 		}
@@ -596,13 +601,13 @@ void cLegoRacer2Application::SaveConfigFile()
 	sFileName path;
 	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x549788);
+	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	CreateDirectoryA(path.m_name, NULL);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x54978c);
+	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
 
 	static sAppSettingsRecord s_record;
-	s_record.m_magic = 0xc0f1c0f1;
+	s_record.m_magic = m_ConfigMagicNumber;
 	s_record.m_mode = m_mode;
 
 	cFile file(path.m_name, 1, 0);
