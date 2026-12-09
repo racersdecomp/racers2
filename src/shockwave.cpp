@@ -72,12 +72,12 @@ void cWeaponShockwave::InitialiseObject()
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
-		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
-		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
-		sm->SfxAddSound((sSoundDesc*) &SFXCharge, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXFire, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXRumble, this, 0);
+		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, m_name);
+		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, m_name);
+		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXCharge, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXRumble, this, 0);
 		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
 		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);

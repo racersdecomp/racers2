@@ -661,32 +661,29 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	}
 }
 
-// The weapon sound descriptions are built from (name, file, owner): the original constructs the owner name first,
-// then the file, then the name (right-to-left argument order), and copies them in member order.
-struct sSlizerSoundDesc : public sInitSoundEffect {
-	sSlizerSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_owner) : sInitSoundEffect(p_owner, p_name, p_file) {}
-};
+// The weapon sound descriptions: the original constructs the arguments right to left (owner name, file, name)
+// and copies them in member order.
 
 // GLOBAL: LEGORACERS2 0x576228
-sSlizerSoundDesc g_unk0x576228 = sSlizerSoundDesc("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
+sInitSoundEffect g_unk0x576228 = sInitSoundEffect("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576370
-sSlizerSoundDesc g_unk0x576370 = sSlizerSoundDesc("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
+sInitSoundEffect g_unk0x576370 = sInitSoundEffect("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
+sInitSoundEffect g_unk0x5760f8 = sInitSoundEffect("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576580
-sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
+sInitSoundEffect g_unk0x576580 = sInitSoundEffect("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cWeaponSlizer::LoadSounds()
 {
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576228, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576370, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x5760f8, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576580, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576228, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576580, this, 0);
 	m_unk0x2cac = sm->VTable0x44(this, &String24("SL_FLY"));
 	m_unk0x2cb0 = sm->VTable0x44(this, &String24("SL_BOUNCE"));
 	m_unk0x2ca8 = sm->VTable0x44(this, &String24("SL_FIRE"));

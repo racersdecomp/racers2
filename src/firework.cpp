@@ -6,7 +6,7 @@
 #include "flare.h"
 #include "maths.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 
 #include <math.h>
 
@@ -51,17 +51,17 @@ void cFireWork::Initialise()
 	static sFileName SFXFile3("Game Data\\sounds\\Firework\\bang04.vag");
 	static sFileName SFXFile4("Game Data\\sounds\\Firework\\bang03.vag");
 	static sFileName SFXFile5("Game Data\\sounds\\Firework\\bang02.vag");
-	static sInitSoundEffect SFXLaunch(String24("NON C OBJECT"), launchName, SFXFile1);
-	static sInitSoundEffect SFXSqueal(String24("NON C OBJECT"), squealName, SFXFile2);
-	static sInitSoundEffect SFXExplode1(String24("NON C OBJECT"), explode1Name, SFXFile3);
-	static sInitSoundEffect SFXExplode2(String24("NON C OBJECT"), explode2Name, SFXFile4);
-	static sInitSoundEffect SFXCrackle(String24("NON C OBJECT"), crackleName, SFXFile5);
+	static sInitSoundEffect SFXLaunch(launchName, SFXFile1, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXSqueal(squealName, SFXFile2, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXExplode1(explode1Name, SFXFile3, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXExplode2(explode2Name, SFXFile4, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXCrackle(crackleName, SFXFile5, String24("NON C OBJECT"));
 
-	sm->SfxAddSound((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXExplode1, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXExplode2, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXCrackle, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXLaunch, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXSqueal, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode1, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode2, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXCrackle, (cObject*) this, 0);
 
 	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
 	m_voices[0]->VTable0x18(1.0f, 1.0f);

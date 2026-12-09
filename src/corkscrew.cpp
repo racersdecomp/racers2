@@ -92,10 +92,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
 		static sFileName s_hitFile("Game Data\\sounds\\weapons\\bhhit.vag");
 		static sFileName s_drillFile("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
-		static sSoundDesc s_launchDesc(launch, s_launchFile, m_name);
-		static sSoundDesc s_flyDesc(flyLoop, s_flyFile, m_name);
-		static sSoundDesc s_hitDesc(explode, s_hitFile, m_name);
-		static sSoundDesc s_drillDesc(drill, s_drillFile, m_name);
+		static sInitSoundEffect s_launchDesc(launch, s_launchFile, m_name);
+		static sInitSoundEffect s_flyDesc(flyLoop, s_flyFile, m_name);
+		static sInitSoundEffect s_hitDesc(explode, s_hitFile, m_name);
+		static sInitSoundEffect s_drillDesc(drill, s_drillFile, m_name);
 
 		sound->SfxAddSound(&s_launchDesc, this, 0);
 		sound->SfxAddSound(&s_flyDesc, this, 0);

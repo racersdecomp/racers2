@@ -32,7 +32,7 @@ struct sObjectDescHeadG6 {
 	String24 m_parentName; // 0x1c
 };
 
-// sSoundDesc (soundmanager.h) as this unit builds it: an inline constructor copies the owner
+// sInitSoundEffect (soundmanager.h) as this unit builds it: an inline constructor copies the owner
 // name, sample name and file name and sets the defaults.
 // SIZE 0x118
 struct sSoundDescInline {

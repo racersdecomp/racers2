@@ -5,7 +5,7 @@
 #include "effectsmanager.h"
 #include "maths.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "smokeparticles.h"
 
 // Unit 0x486aa0 - 0x4888a0: the tornado weapon. Evidence: the textures

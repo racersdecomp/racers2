@@ -35,7 +35,7 @@ void cCollisionSFXManager::InitialiseObject()
 
 			sFileName file(path);
 			String24 sample(name);
-			sSoundDesc desc(sample, file, m_name);
+			sInitSoundEffect desc(sample, file, m_name);
 			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);

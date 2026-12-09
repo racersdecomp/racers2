@@ -9,7 +9,7 @@
 #include "engineconsts.h"
 #include "collisiongrid.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "terrain.h"
 
 #include <stdio.h>
@@ -237,8 +237,8 @@ void cExplosionManager::Initialise()
 			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 
-			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
-			sm->SfxAddSound((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
+			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
+			sm->SfxAddSound((sInitSoundEffect*) &sound, FUN_inline_Host(item), 0);
 			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
 			FUN_inline_SetVoice(item->m_sound, 0x180);
 			item->m_sound->VTable0x2c(150.0f, 250.0f);

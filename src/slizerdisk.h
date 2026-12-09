@@ -2,7 +2,7 @@
 #define SLIZERDISK_H
 
 #include "weapon.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "particlepool.h"
 #include "collision.h"
 #include "unk679e34.h"

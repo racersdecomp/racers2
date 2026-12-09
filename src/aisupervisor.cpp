@@ -1131,7 +1131,7 @@ void cLegoRacer::LoadSounds()
 		}
 		else {
 			sFileName file(s_files[i]);
-			sSoundDesc desc(s_names[i], file, m_name);
+			sInitSoundEffect desc(s_names[i], file, m_name);
 			sound->SfxAddSound(&desc, this, 0);
 			cSoundVoice* voice = sound->VTable0x44(this, &s_names[i]);
 			m_unk0x1d0[i] = voice;

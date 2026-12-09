@@ -90,7 +90,7 @@ void cTriggerManager::InitialiseObject()
 		cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
-		sound->SfxAddSound((sSoundDesc*) &g_unk0x572bf0, this, 0);
+		sound->SfxAddSound((sInitSoundEffect*) &g_unk0x572bf0, this, 0);
 		m_voice = sound->VTable0x44(this, &String24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 

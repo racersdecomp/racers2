@@ -353,8 +353,8 @@ void cStartLightsManager::LoadStartSounds()
 		String24 nameGo("Go");
 		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
-		static sSoundDesc EffectGo(nameGo, FilenameGo, m_name, 0);
+		static sInitSoundEffect Effect321(name321, Filename321, m_name, 0);
+		static sInitSoundEffect EffectGo(nameGo, FilenameGo, m_name, 0);
 		sound->SfxAddSound(&Effect321, this, 0);
 		sound->SfxAddSound(&EffectGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);

@@ -430,7 +430,7 @@ void cEventList::KeywordSetSound()
 	}
 
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
-	sSoundDesc desc(entry->m_name, entry->m_file, String24(g_unk0x553888));
+	sInitSoundEffect desc(entry->m_name, entry->m_file, String24(g_unk0x553888));
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
 	sound->SfxAddSound(&desc, entry->m_obj, 0);

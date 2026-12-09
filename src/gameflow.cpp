@@ -429,9 +429,9 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 		}
 		else {
 			sFileName file(g_unk0x53ed54[i]);
-			sGfSoundDesc desc(m_name, g_secSounds[i], file);
+			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
 			desc.m_unk0x114 = 1;
-			sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
+			sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
 			m_unk0x154[i] = sound->VTable0x44(this, &g_secSounds[i]);
 		}
 	}

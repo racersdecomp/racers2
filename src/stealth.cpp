@@ -5,7 +5,7 @@
 
 #include "engineconsts.h"
 #include "maths.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 
 #include <math.h>
 
@@ -73,10 +73,10 @@ void cWeaponStealth::InitialiseObject()
 		String24 stealName("Stealth Steal");
 		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
 		static sFileName stealFile("Game Data\\sounds\\weapons\\Ststeal.vag");
-		static sInitSoundEffect loopDesc(m_name, loopName, loopFile);
-		static sInitSoundEffect stealDesc(m_name, stealName, stealFile);
-		sm->SfxAddSound((sSoundDesc*) &loopDesc, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &stealDesc, this, 0);
+		static sInitSoundEffect loopDesc(loopName, loopFile, m_name);
+		static sInitSoundEffect stealDesc(stealName, stealFile, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &loopDesc, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &stealDesc, this, 0);
 		m_unk0x1a8 = sm->VTable0x44(this, &loopName);
 		m_unk0x1ac = sm->VTable0x44(this, &stealName);
 		m_unk0x1a8->VTable0x18(0.85f, 0.85f);

@@ -142,9 +142,9 @@ void cBonusGameManager::InitialiseObject()
 		m_unk0x100->SetPosition(&pos, -1);
 		m_unk0x100->SetFont(g_unk0x5544c4->m_pFonts[1]);
 
-		static sSoundDesc s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
-		static sSoundDesc s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
-		static sSoundDesc s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
+		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
+		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
+		static sInitSoundEffect s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
 		s_scoreDesc.m_unk0xd8 = 0;
 		s_guardDesc.m_unk0xd8 = 0;
 		s_timerDesc.m_unk0xd8 = 0;

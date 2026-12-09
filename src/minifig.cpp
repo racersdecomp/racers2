@@ -1075,8 +1075,8 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	String24* owner = &m_unk0x64->m_name;
-	static sSoundDesc Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
-	static sSoundDesc Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
+	static sInitSoundEffect Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
+	static sInitSoundEffect Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->SfxAddSound(&Step1, m_unk0x64, 0);
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));

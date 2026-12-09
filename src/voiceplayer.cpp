@@ -450,8 +450,8 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 				} else {
 					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_unk0x5436e0[bit].m_stem, i);
 				}
-				sVoiceSoundDesc desc(m_name, sample, file);
-				sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
+				sInitSoundEffect desc(sample, file, m_name, 0);
+				sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
 				i++;
 			} while (i - 1 < count);
 		}

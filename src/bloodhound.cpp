@@ -115,12 +115,12 @@ void cWeaponBloodhound::InitialiseObject()
 		static sFileName launchFile("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName flyFile("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName explodeFile("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sInitSoundEffect launchDesc(m_name, launchName, launchFile);
-		static sInitSoundEffect flyDesc(m_name, flyName, flyFile);
-		static sInitSoundEffect explodeDesc(m_name, explodeName, explodeFile);
-		sm->SfxAddSound((sSoundDesc*) &launchDesc, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &flyDesc, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &explodeDesc, this, 0);
+		static sInitSoundEffect launchDesc(launchName, launchFile, m_name);
+		static sInitSoundEffect flyDesc(flyName, flyFile, m_name);
+		static sInitSoundEffect explodeDesc(explodeName, explodeFile, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &launchDesc, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &flyDesc, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &explodeDesc, this, 0);
 		m_unk0x4e4 = sm->VTable0x44(this, &launchName);
 		m_unk0x4e4->VTable0x18(1.0f, 1.0f);
 		m_unk0x4e4->VTable0x1c(1.0f);

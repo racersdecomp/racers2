@@ -147,14 +147,16 @@ public:
 	float m_distance;            // 0xd4
 };
 
-// Description passed to cPS2SoundInterface::VTable0x34. The inline constructor is what
-// cCollisionSFXManager (0x43ca10) expands.
+// Description of a sound effect passed to cPS2SoundInterface::VTable0x34 (PS2 sInitSoundEffect, SfxAddSound's
+// argument; PS2 has its constructor out of line in Rain.cpp, 488 bytes). The inline constructor is what
+// cCollisionSFXManager (0x43ca10) expands. The name enters the .bss order key of every function-local static of
+// this type (rule D17; cFireWork::Initialise's statics, b213).
 // SIZE 0x118
-struct sSoundDesc {
+struct sInitSoundEffect {
 	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0) and the HUD's "Power spin" (0x42e070), built with 0.
 	// Argument order (name, file, owner) as the PS2 build's sInitSoundEffect constructor; the original's callers
 	// build their temporaries right to left: owner, file, name (0x496860).
-	sSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_unk0xd8 = 1)
+	sInitSoundEffect(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_unk0xd8 = 1)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(p_unk0xd8), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
@@ -223,7 +225,7 @@ public:
 	virtual void VTable0x28(float p_a, float p_b) = 0;
 	virtual void VTable0x2c(int p_flag) = 0;
 	virtual void VTable0x30(int, int) = 0;
-	virtual void SfxAddSound(sSoundDesc* p_desc, cObject* p_owner, int p_unused) = 0;
+	virtual void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, int p_unused) = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(cSoundVoice* p_voice) = 0;
 	virtual void VTable0x40(cObject* p_owner) = 0;
@@ -278,7 +280,7 @@ public:
 	void VTable0x2c(int p_flag);                                          // vtable+0x2c
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void VTable0x30(int, int) {}                                          // vtable+0x30
-	void SfxAddSound(sSoundDesc* p_desc, cObject* p_owner, int p_unused);  // vtable+0x34 play
+	void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, int p_unused);  // vtable+0x34 play
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x38() {}                                                  // vtable+0x38
 	void VTable0x3c(cSoundVoice* p_voice);                                // vtable+0x3c

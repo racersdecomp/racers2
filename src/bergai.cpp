@@ -232,7 +232,7 @@ void cLegoBergRacer::SetupFootsteps()
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
-	static sSoundDesc BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
+	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
 	sound->SfxAddSound(&BergSound1, m_body, 0);
 	voice->m_voice = sound->VTable0x44(m_body, &String24("Thud"));
 	voice->m_unk0x04 = 1;

@@ -81,7 +81,7 @@ struct sThunderDescs {
 		  m_c(p_names.m_c, p_files.m_c, "NON C OBJECT")
 	{
 	}
-	sSoundDesc m_a, m_b, m_c;
+	sInitSoundEffect m_a, m_b, m_c;
 };
 
 // The texture part of the sprite description (0x2c - 0x40) as the rain builds it: one temporary
@@ -282,7 +282,7 @@ void cWorldRain::Initialise()
 	static sThunderDescs s_descs(s_names, s_files);
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sSoundDesc* descs = &s_descs.m_a;
+	sInitSoundEffect* descs = &s_descs.m_a;
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);

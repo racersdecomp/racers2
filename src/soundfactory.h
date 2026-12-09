@@ -16,7 +16,7 @@ public:
 		char* name = (char*) p_desc + 0x34;
 
 		if (strlen(name) != 0) {
-			FUN_004af2f0(1)->SfxAddSound((sSoundDesc*) name, 0, 1);
+			FUN_004af2f0(1)->SfxAddSound((sInitSoundEffect*) name, 0, 1);
 		}
 
 		return (cObject*) 1;
