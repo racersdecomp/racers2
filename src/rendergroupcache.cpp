@@ -142,7 +142,7 @@ inline int FUN_inline_HasShadow(cModel* p_model)
 	if (p_model->m_shadow == 0) {
 		return 0;
 	}
-	return p_model->m_shadow->m_unk0x04 != 0;
+	return p_model->m_shadow->m_pNormals != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd900

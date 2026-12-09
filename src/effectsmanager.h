@@ -96,22 +96,22 @@ public:
 	void InitiateScreenFlash(sColour p_colour, Vector* p_pos, float p_speed, float p_range); // spawn a sprite
 	void Initiate(Vector* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
-	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)
-	int m_unk0x04;          // 0x04 capacity
-	int m_unk0x08;          // 0x08 count
-	sFxPool m_unk0x0c;      // 0x0c 32 flipbooks (cExplosionFireball)
-	sFxPool m_unk0x1c;      // 0x1c 8 bursts (cExplosionHotFragments)
-	sFxPool m_unk0x2c;      // 0x2c 8 trails (cExplosionBlastRing)
-	sFxPool m_unk0x3c;      // 0x3c 16 idle clients (vtable 0x532d98)
-	sFxPool m_unk0x4c;      // 0x4c 32 hosted effects (cExplosionSmokingDebris)
-	sFxPool m_unk0x5c;      // 0x5c 1 sprite (cExplosionScreenFlash)
-	sFxPool m_unk0x6c;      // 0x6c 8 idle clients (vtable 0x532d68)
-	int m_unk0x7c[16];      // 0x7c ring textures
-	int m_unk0xbc;          // 0xbc explosion texture
-	int m_unk0xc0;          // 0xc0 fireball texture
-	int m_unk0xc4;          // 0xc4 snowflake texture
-	cModel* m_unk0xc8;      // 0xc8 the rock model
-	int m_unk0xcc;          // 0xcc set once the terrain's sound id has been applied
+	sFxActive* m_pElements;   // 0x00 active list (0x69 entries)
+	int m_maxElements;          // 0x04 capacity
+	int m_numElements;          // 0x08 count
+	sFxPool m_explosionFireballs;      // 0x0c 32 flipbooks (cExplosionFireball)
+	sFxPool m_explosionHotFragments;      // 0x1c 8 bursts (cExplosionHotFragments)
+	sFxPool m_explosionBlastRings;      // 0x2c 8 trails (cExplosionBlastRing)
+	sFxPool m_explosionCampFires;      // 0x3c 16 idle clients (vtable 0x532d98)
+	sFxPool m_explosionSmokingDebris;      // 0x4c 32 hosted effects (cExplosionSmokingDebris)
+	sFxPool m_explosionScreenFlash;      // 0x5c 1 sprite (cExplosionScreenFlash)
+	sFxPool m_explosionSparks;      // 0x6c 8 idle clients (vtable 0x532d68)
+	int m_blastRingTextures[16];      // 0x7c ring textures
+	int m_fireballTexture;          // 0xbc explosion texture
+	int m_firetrailTexture;          // 0xc0 fireball texture
+	int m_hotFragmentsTexture;          // 0xc4 snowflake texture
+	cModel* m_pRockModel;      // 0xc8 the rock model
+	int m_rockMapped;          // 0xcc set once the terrain's sound id has been applied
 };
 
 // No vtable: cEffectCameraShaker (unk0x684.h), unit 0x46fab0.

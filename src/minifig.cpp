@@ -294,7 +294,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		}
 	}
 
-	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = shadowFlag;
+	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_visible = shadowFlag;
 	m_unk0x68->m_unk0x180 = speed;
 	m_unk0x64->m_unk0x180 = speed;
 	cRenderObject* model = m_unk0x68->m_unk0x48;
