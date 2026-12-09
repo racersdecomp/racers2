@@ -340,8 +340,10 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_font = p_font;
 	LoadWheelModels();
 
+	// A named head (top-level &String24 arguments are built right to left: parent first; lint3).
+	sInitCObject head(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
 	sCBScreenDDesc desc(
-		sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
+		head,
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
