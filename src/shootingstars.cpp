@@ -83,7 +83,7 @@ void cShootingStars::InitialiseObject()
 		ib->VTable0x08(1, 1);
 	}
 
-	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
+	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cUnk0x54::PhysicsFPS * 0.25f);
 	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);

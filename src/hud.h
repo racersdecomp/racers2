@@ -83,23 +83,6 @@ typedef cCheckPointObjectInfo sHudRacer;
 
 class cHudCar;
 
-// Per-car record of the pickup manager (cWeaponsManager::DoesRacerHaveAWeapon returns a cPickupItem): a view
-// with the virtual at +0x64 that returns the car and the field at +0x188.
-class sHudPlayer : public cObject {
-public:
-	virtual int VTable0x50() = 0;
-	virtual int VTable0x54() = 0;
-	virtual int VTable0x58() = 0;
-	virtual int VTable0x5c() = 0;
-	virtual int VTable0x60() = 0;
-	virtual int VTable0x64(cHudCar** p_car) = 0; // returns whether there is a car
-
-	char m_unk0x58[0x180 - 0x58]; // 0x58
-	int m_unk0x180;               // 0x180 icon index
-	int m_unk0x184;               // 0x184 state
-	int m_unk0x188;               // 0x188
-};
-
 // A screen position as plain floats (sVec2's default constructor is a call).
 struct sHudScreenPos {
 	float m_x;

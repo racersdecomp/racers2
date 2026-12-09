@@ -27,6 +27,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "pickup.h"
 
 
 // The lap timer of a racer as the HUD reads it (sHudStats is a view of cLapTimer, laptimes.h).
@@ -1693,7 +1694,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		return;
 	}
 	cWeaponsManager* table = g_unk0x5544a4;
-	sHudPlayer* player = (sHudPlayer*) table->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* player = table->DoesRacerHaveAWeapon(m_unk0x64);
 	int icon = 0;
 	int flag;
 	int kind = -1;
@@ -1914,7 +1915,7 @@ void cHUD::UpdateStealWeaponIcons()
 {
 	int hide = 0;
 	cWeaponsManager* table = g_unk0x5544a4;
-	sHudPlayer* me = (sHudPlayer*) table->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* me = table->DoesRacerHaveAWeapon(m_unk0x64);
 	if (me == 0) {
 		hide = 1;
 	}
@@ -1931,10 +1932,10 @@ void cHUD::UpdateStealWeaponIcons()
 		if (car != m_unk0x64) {
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
-			sHudPlayer* player;
+			cLegoWeapon* player;
 			sHudScreenPos pos;
 			float distance;
-			if (!hide && (player = (sHudPlayer*) table->DoesRacerHaveAWeapon(car)) != 0 && player->m_unk0x184 == 3) {
+			if (!hide && (player = table->DoesRacerHaveAWeapon(car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->m_unk0x1e8;
 				if (CalcScreenPosOfObject(body, (sVec2*) &pos, &distance) != 0) {
 					float clamped = distance;
@@ -1966,11 +1967,11 @@ void cHUD::UpdateTarget()
 {
 	int shown = 0;
 	cOverlay* sprite = m_sprites[16];
-	sHudPlayer* player = (sHudPlayer*) g_unk0x5544a4->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon(m_unk0x64);
 	m_texts[15]->FUN_004b3b10(-1, 0, 0);
 	if (player) {
 		cHudCar* car;
-		if (player->VTable0x64(&car)) {
+		if (player->GetWeaponTarget((cLegoRacer*&) car)) { // cHudCar: a cLegoRacer view
 			sHudScreenPos pos;
 			float distance;
 			cObject* target = car->m_unk0x1e8;

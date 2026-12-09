@@ -383,7 +383,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 			cLegoRacer* racer = state->m_players[i];
 			if (racer->m_unk0x120->m_unk0x3c == index) {
 				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
-					if (IsStealthy(racer) == 0) {
+					if (racer->IsStealthy() == 0) {
 						m_unk0x4cc = racer;
 						return;
 					}
@@ -669,7 +669,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4834c0
-int cWeaponBloodhound::VTable0x64(int* p_out)
+int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 {
 	if (m_unk0x190->m_unk0xdc != 1) {
 		return 0;
@@ -680,7 +680,7 @@ int cWeaponBloodhound::VTable0x64(int* p_out)
 	if (m_unk0x4cc == 0) {
 		return 0;
 	}
-	*p_out = (int) m_unk0x4cc;
+	p_target = m_unk0x4cc;
 	return 1;
 }
 

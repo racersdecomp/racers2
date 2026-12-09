@@ -18,6 +18,7 @@
 #include "flare.h"
 
 #include "dustpuffs.h"
+#include "surfacemanager.h"
 
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -770,27 +771,18 @@ void cLegoCarBrick::CollisionEffectCallBack(int p_contact)
 	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_unk0x54) {
 		other = contact->m_unk0x28;
 	}
-	sMiniFigImpulse params;
-	params.m_unk0x00 = 1.0f;
-	params.m_unk0x04 = 0.0f;
-	params.m_unk0x08 = 0.0f;
-	params.m_colour[0] = 0;
-	params.m_colour[1] = 0;
-	params.m_colour[2] = 0;
-	params.m_colour[3] = 0;
-	params.m_unk0x10 = 0;
-	params.FUN_inline_SetFlags(0, 1, 0);
-	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
+	sSurface params;
+	other->GetSurfacePropsAtPos(params, point, 1.0f);
 	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
-sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
+sMiniFigColour::sMiniFigColour(const cRGBA& p_colour)
 {
-	m_bytes[2] = p_bytes[0];
-	m_bytes[1] = p_bytes[1];
-	m_bytes[0] = p_bytes[2];
-	m_bytes[3] = p_bytes[3];
+	m_bytes[2] = p_colour.m_r;
+	m_bytes[1] = p_colour.m_g;
+	m_bytes[0] = p_colour.m_b;
+	m_bytes[3] = p_colour.m_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0

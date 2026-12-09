@@ -477,7 +477,7 @@ void cExplosionBlastRing::Render()
 // The zero colour as a packed value: one by-value temporary per use (the orig builds it twice, in p_a's slot).
 static inline unsigned int FUN_inline_FxZeroColor()
 {
-	sColor c(0, 0, 0, 0);
+	cRGBA c(0, 0, 0, 0);
 	return *(unsigned int*) &c;
 }
 
@@ -851,7 +851,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	}
 
 	off += *m_host->FUN_inline_GetPos();
-	node->m_unk0x1c = *(unsigned int*) &sColor(0, 0, 0, 0);
+	node->m_unk0x1c = *(unsigned int*) &cRGBA(0, 0, 0, 0);
 	node->m_unk0x10 = off;
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;

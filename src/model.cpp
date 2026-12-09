@@ -856,8 +856,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				mesh->m_unk0x0c = 0;
 				mesh->m_unk0x10 = 0;
 
-				for (j = 0; j < mesh->FUN_inline_GetLayers()->m_count; j++) {
-					sUnk0x08* layer = &mesh->FUN_inline_GetLayers()->m_layers[j];
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
 					int id = layer->m_unk0x00;
 					if (gpRenderer->VTable0x74(id) == 1) {
 						usesLayers = 1;
@@ -872,30 +872,30 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				mesh->m_unk0x04 = (short) m_resources.GetMaterial(mesh->m_unk0x04);
 
-				for (j = 0; j < mesh->FUN_inline_GetLayers()->m_count; j++) {
-					int id = mesh->FUN_inline_GetLayers()->m_layers[j].m_unk0x00;
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					int id = mesh->m_layers.m_layers[j].m_unk0x00;
 					if (gpRenderer->VTable0x70(id) == 0) {
-						mesh->FUN_inline_GetLayers()->m_layers[j].m_unk0x04.m_unk0x02 = 0xf;
+						mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 = 0xf;
 					}
 				}
 
-				short count = mesh->FUN_inline_GetLayers()->m_count;
+				short count = mesh->m_layers.m_count;
 				int maxValue = 0;
 				for (short k = 0; k < count; k++) {
-					int value = mesh->FUN_inline_GetLayers()->m_layers[k].m_unk0x04.m_unk0x02 & 0xf;
+					int value = mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf;
 					if (value != 0xf && value > maxValue) {
 						maxValue = value;
 					}
 				}
-				mesh->FUN_inline_GetLayers()->m_unk0x07 = (unsigned char) (maxValue + 1);
+				mesh->m_layers.m_unk0x07 = (unsigned char) (maxValue + 1);
 
-				for (j = 0; j < mesh->FUN_inline_GetLayers()->m_count; j++) {
-					sUnk0x08* layer = &mesh->FUN_inline_GetLayers()->m_layers[j];
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
 					int value = 0;
 					if (gpRenderer->VTable0x70(layer->m_unk0x00) == 1) {
 						value = layer->m_unk0x04.m_unk0x02 & 0xf;
 						if (value == 0xf) {
-							value = FUN_inline_FreeChannel(mesh->FUN_inline_GetLayers());
+							value = FUN_inline_FreeChannel(&mesh->m_layers);
 						}
 					}
 					layer->m_unk0x04.m_unk0x02 = (unsigned char) value;
@@ -918,11 +918,11 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
-					unsigned int mask = mesh->FUN_inline_GetLayers()->m_mask;
+					unsigned int mask = mesh->m_layers.m_mask;
 					unsigned int format = gpRenderer->VTable0x110(mask);
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
-					mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->FUN_inline_GetLayers()->m_unk0x07, unique);
+					mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
 					FUN_inline_FillVertices(mesh->m_unk0x0c, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->Free(header.m_data);
@@ -996,7 +996,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				}
 
 				gpRenderer->VTable0x48((sVertexBufferInfo*) mesh);
-				if (mesh->FUN_inline_GetLayers()->m_mask & 8) {
+				if (mesh->m_layers.m_mask & 8) {
 					m_unk0x04 = 1;
 				}
 

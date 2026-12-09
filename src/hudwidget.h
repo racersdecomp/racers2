@@ -38,53 +38,6 @@ struct sHudVec2 {
 	float m_y; // 0x04
 };
 
-// SIZE 0x0c
-struct sHudVec3 {
-	sHudVec3() {}
-	sHudVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
-
-	sHudVec3& operator+=(const sHudVec3& p_other)
-	{
-		m_x += p_other.m_x;
-		m_y += p_other.m_y;
-		m_z += p_other.m_z;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
-};
-
-// SIZE 0x10
-struct sHudVec4 {
-	sHudVec4() {}
-	sHudVec4(float p_x, float p_y, float p_z, float p_w) : m_x(p_x), m_y(p_y), m_z(p_z), m_w(p_w) {}
-	sHudVec4(const sHudVec3& p_v, float p_w) : m_x(p_v.m_x), m_y(p_v.m_y), m_z(p_v.m_z), m_w(p_w) {}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
-	float m_w; // 0x0c
-};
-
-// SIZE 0x04
-struct sHudColour {
-	sHudColour() {}
-	sHudColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_a = p_a;
-		m_b = p_b;
-		m_g = p_g;
-		m_r = p_r;
-	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
-
 // Pixel rectangle, passed by value to the camera.
 // SIZE 0x10
 struct sHudRect {
@@ -106,9 +59,9 @@ class cHudCamera {
 public:
 	void SetDimensions(sHudRect p_rect) { ((cCamera*) this)->SetDimensions(*(sViewport*) &p_rect); } // set the viewport rectangle
 	void SetCameraActive() { ((cCamera*) this)->SetCameraActive(); }
-	void PointAtThereFromHere(const sHudVec3& p_eye, const sHudVec3& p_target, const sHudVec3& p_up)
+	void PointAtThereFromHere(const Vector& p_eye, const Vector& p_target, const Vector& p_up)
 	{
-		((cCamera*) this)->PointAtThereFromHere((const Vector&) p_eye, (const Vector&) p_target, (const Vector&) p_up);
+		((cCamera*) this)->PointAtThereFromHere(p_eye, p_target, p_up);
 	}
 
 	char m_unk0x00[0x1a4];
@@ -119,38 +72,6 @@ public:
 	int m_w;          // 0x1b8
 	int m_h;          // 0x1bc
 	int m_unk0x1c0;   // 0x1c0
-};
-
-// Scene and its ambient colour (the resource at 0x429220).
-// A view of cSceneAmbient (light.h).
-class cHudScene {
-public:
-	void FUN_004bedb0() { ((cSceneAmbient*) this)->FUN_004bedb0(); }
-
-	char m_unk0x00[0x8c];
-	sHudColour m_ambient; // 0x8c
-};
-
-// The light description part of a light (like D3DLIGHT8 after the type).
-// A view of cLightData (light.h).
-struct sHudLightParams {
-	void FUN_004bed30(int p_enable) { ((cLightData*) this)->FUN_004bed30(p_enable); }
-
-	sHudVec4 m_ambient;   // 0x00 (names as cLightData, fixed by ci-engine g48)
-	sHudVec4 m_diffuse;   // 0x10
-	sHudVec4 m_specular;  // 0x20
-	char m_unk0x30[0x0c];
-	sHudVec3 m_direction; // 0x3c
-};
-
-// Directional light (the resource at 0x4292a0).
-// A view of cDirectionalLight (light.h).
-class cHudLight {
-public:
-	void FUN_004bef60() { ((cDirectionalLight*) this)->FUN_004bef60(); }
-
-	char m_unk0x00[0x58];
-	sHudLightParams m_params; // 0x58
 };
 
 // The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).

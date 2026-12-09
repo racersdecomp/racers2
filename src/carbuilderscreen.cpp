@@ -45,19 +45,6 @@ struct sCbRgbInit {
 	unsigned char m_b;
 };
 
-struct sCbRgbaInit {
-	sCbRgbaInit(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
 
 // Constants of this unit (.rdata, loaded rather than folded).
 // GLOBAL: LEGORACERS2 0x5327b0
@@ -268,36 +255,19 @@ const Vector CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
 
 // 0x467790
 // GLOBAL: LEGORACERS2 0x5714b0
-sCbRgbaInit g_unk0x5714b0(100, 100, 100, 255);
+cRGBA g_unk0x5714b0(100, 100, 100, 255);
 
-// A directional light (three colours and a direction), the layout of sLightInit (light.h).
-// SIZE 0x3c
-// The original builds each colour and the direction as a by-value temporary (stack stores, then
-// copies: 0x4677c0), so the constructor takes them by reference (V1/V2).
-
-struct sCbLight {
-	sCbLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
-	{
-		*(sVec4*) m_a = p_a;
-		*(sVec4*) m_b = p_b;
-		*(sVec4*) m_c = p_c;
-		*(Vector*) m_dir = p_dir;
-	}
-
-	float m_a[4];   // 0x00
-	float m_b[4];   // 0x10
-	float m_c[4];   // 0x20
-	float m_dir[3]; // 0x30
-};
+// The three directional lights of the car builder scene (light.h sLightInit). The original builds each
+// colour and the direction as a by-value temporary (stack stores, then copies: 0x4677c0).
 
 // 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
 // GLOBAL: LEGORACERS2 0x5714e8
-sCbLight g_unk0x5714e8[3] = {
-	sCbLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.5f, 0.5f, 0.5f, 1.0f),
+sLightInit g_unk0x5714e8[3] = {
+	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.5f, 0.5f, 0.5f, 1.0f),
 		Vector(0.0f, -1.0f, 0.0f)),
-	sCbLight(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		Vector(3.0f, -1.0f, 1.0f)),
-	sCbLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.2f, 0.2f, 0.3f, 1.0f),
+	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.2f, 0.2f, 0.3f, 1.0f),
 		Vector(-1.0f, -1.0f, 0.0f))
 };
 
@@ -576,7 +546,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
 		if (odd) {
-			(*text)->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
+			(*text)->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
 		}
 	}
 
@@ -1416,24 +1386,24 @@ void cCarBuilderManager::ReturnMiniFig()
 void cCarBuilderManager::SetUpLights()
 {
 	if (m_unk0x27bc == -1) {
-		m_unk0x27bc = g_unk0x554470->GetAmbientLight((cObject**) &m_unk0x27b8);
+		m_unk0x27bc = g_unk0x554470->GetAmbientLight(m_unk0x27b8);
 	}
-	((cHudScene*) m_unk0x27b8)->m_ambient = *(sHudColour*) &g_unk0x5714b0;
-	((cHudScene*) m_unk0x27b8)->FUN_004bedb0();
+	m_unk0x27b8->m_desc.m_colour = g_unk0x5714b0;
+	m_unk0x27b8->SetLightInfo();
 
 	for (int i = 0; i < 3; i++) {
-		sCbLight* lt = &g_unk0x5714e8[i];
-		void** ptr = &m_ptrs3[i];
+		sLightInit* lt = &g_unk0x5714e8[i];
+		cDirectionalLight** ptr = &m_ptrs3[i];
 		if (((int*) ptr)[3] == -1) {
-			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight((cObject**) ptr);
-			((Vector*) lt->m_dir)->Normalise();
-			cHudLight* light = (cHudLight*) *ptr;
-			light->m_params.m_ambient = *(sHudVec4*) lt->m_a;
-			light->m_params.m_diffuse = *(sHudVec4*) lt->m_b;
-			light->m_params.m_specular = *(sHudVec4*) lt->m_c;
-			light->m_params.m_direction = *(sHudVec3*) lt->m_dir;
-			light->m_params.FUN_004bed30(1);
-			light->FUN_004bef60();
+			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight(*ptr);
+			lt->m_direction.Normalise();
+			cDirectionalLight* light = *ptr;
+			light->m_ambient = lt->m_ambient;
+			light->m_diffuse = lt->m_diffuse;
+			light->m_specular = lt->m_specular;
+			light->m_direction = lt->m_direction;
+			light->FUN_004bed30(1);
+			light->SetLightInfo();
 		}
 	}
 }
@@ -1444,14 +1414,14 @@ void cCarBuilderManager::ReturnLights()
 	for (int i = 2; i >= 0; i--) {
 		if (m_handles3[i] != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->ReturnDirectionalLight((cObject**) &m_ptrs3[i], m_handles3[i]);
+			mgr->ReturnDirectionalLight(m_ptrs3[i], m_handles3[i]);
 			m_handles3[i] = -1;
 			m_ptrs3[i] = 0;
 		}
 	}
 	if (m_unk0x27bc != -1) {
 		cHudResources* mgr = g_unk0x554470;
-		mgr->ReturnAmbientLight((cObject**) &m_unk0x27b8, m_unk0x27bc);
+		mgr->ReturnAmbientLight(m_unk0x27b8, m_unk0x27bc);
 		m_unk0x27bc = -1;
 		m_unk0x27b8 = 0;
 	}
@@ -1571,7 +1541,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	Vector b = off;
 	a += t;
 	b += t;
-	((cHudCamera*) m_ptrs2[0])->PointAtThereFromHere((sHudVec3&) a, (sHudVec3&) b, (sHudVec3&) g_unk0x5714b8);
+	((cHudCamera*) m_ptrs2[0])->PointAtThereFromHere(a, b, g_unk0x5714b8);
 
 	Vector orbit;
 	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, sinf(m_unk0x27b0) * g_unk0x532924);
@@ -1583,7 +1553,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	eye += orbit;
 	Vector target = off;
 	target += g_unk0x5714c8;
-	((cHudCamera*) m_ptrs2[1])->PointAtThereFromHere((sHudVec3&) eye, (sHudVec3&) target, (sHudVec3&) g_unk0x5715d0);
+	((cHudCamera*) m_ptrs2[1])->PointAtThereFromHere(eye, target, g_unk0x5715d0);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
 

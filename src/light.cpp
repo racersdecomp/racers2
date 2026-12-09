@@ -95,7 +95,7 @@ public:
 			sAmbientLightDesc local(
 				String24("NoName"),
 				String24(g_unk0x553888),
-				desc->m_flags);
+				*(cRGBA*) p_buffer);
 			*desc = local;
 			desc->m_name = String24("Ambient Light");
 			*p_size = 0x38;

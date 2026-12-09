@@ -13,29 +13,29 @@ const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
 const sHudVec2 g_unk0x56ba58(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
-const sHudVec3 g_unk0x56ba60 = sHudVec3(-100.0f, 0.0f, 0.0f);
+const Vector g_unk0x56ba60 = Vector(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
-const sHudVec3 g_unk0x56ba48 = sHudVec3(-99.6f, 1.5f, 3.0f);
+const Vector g_unk0x56ba48 = Vector(-99.6f, 1.5f, 3.0f);
 // GLOBAL: LEGORACERS2 0x56ba70
-const sHudVec3 g_unk0x56ba70 = sHudVec3(-0.4f, -0.9f, -3.0f);
+const Vector g_unk0x56ba70 = Vector(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
-sHudColour g_unk0x56ba7c(150, 150, 150, 255);
+cRGBA g_unk0x56ba7c(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
-const sHudVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bac0
-const sHudVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
+const sVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bae0
-const sHudVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56baf0
-const sHudVec3 g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
+const Vector g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
 // GLOBAL: LEGORACERS2 0x56baa0
-const sHudVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba38
-const sHudVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
+const sVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
-const sHudVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
+const sVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
-const sHudVec3 g_unk0x56bad0 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
+const Vector g_unk0x56bad0 = Vector(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()
@@ -253,43 +253,43 @@ int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry* p_out)
 void cMiniFigSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->GetAmbientLight((cObject**) &m_scene);
+		m_sceneHandle = g_unk0x554470->GetAmbientLight(m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->GetDirectionalLight((cObject**) &m_lights[i]);
+			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}
 
-	m_scene->m_ambient = g_unk0x56ba7c;
-	m_scene->FUN_004bedb0();
-	m_lights[0]->m_params.m_ambient = g_unk0x56bab0;
-	m_lights[0]->m_params.m_diffuse = g_unk0x56bac0;
-	m_lights[0]->m_params.m_specular = g_unk0x56bae0;
-	m_lights[0]->m_params.m_direction = g_unk0x56baf0;
-	m_lights[0]->m_params.FUN_004bed30(1);
-	m_lights[0]->FUN_004bef60();
-	m_lights[1]->m_params.m_ambient = g_unk0x56baa0;
-	m_lights[1]->m_params.m_diffuse = g_unk0x56ba38;
-	m_lights[1]->m_params.m_specular = g_unk0x56ba28;
-	m_lights[1]->m_params.m_direction = g_unk0x56bad0;
-	m_lights[1]->m_params.FUN_004bed30(1);
-	m_lights[1]->FUN_004bef60();
+	m_scene->m_desc.m_colour = g_unk0x56ba7c;
+	m_scene->SetLightInfo();
+	m_lights[0]->m_ambient = g_unk0x56bab0;
+	m_lights[0]->m_diffuse = g_unk0x56bac0;
+	m_lights[0]->m_specular = g_unk0x56bae0;
+	m_lights[0]->m_direction = g_unk0x56baf0;
+	m_lights[0]->FUN_004bed30(1);
+	m_lights[0]->SetLightInfo();
+	m_lights[1]->m_ambient = g_unk0x56baa0;
+	m_lights[1]->m_diffuse = g_unk0x56ba38;
+	m_lights[1]->m_specular = g_unk0x56ba28;
+	m_lights[1]->m_direction = g_unk0x56bad0;
+	m_lights[1]->FUN_004bed30(1);
+	m_lights[1]->SetLightInfo();
 }
 
 // FUNCTION: LEGORACERS2 0x42cc40
 void cMiniFigSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->ReturnAmbientLight((cObject**) &m_scene, m_sceneHandle);
+		g_unk0x554470->ReturnAmbientLight(m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->ReturnDirectionalLight((cObject**) &m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}
@@ -298,8 +298,8 @@ void cMiniFigSelect::RemoveLights()
 // FUNCTION: LEGORACERS2 0x42cca0
 void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 {
-	sHudVec3 target;
-	sHudVec3 eye;
+	Vector target;
+	Vector eye;
 	if (m_camera) {
 		if (p_size->m_x >= 0.01f && p_size->m_y >= 0.01f) {
 			{
@@ -318,7 +318,7 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 			target += g_unk0x56ba70;
 			eye = g_unk0x56ba48;
 			{
-				sHudVec3 up;
+				Vector up;
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;

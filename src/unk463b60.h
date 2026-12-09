@@ -45,50 +45,6 @@ struct sUnk0x4653b0Msg {
 	int m_value;     // 0x08
 };
 
-struct sUnk0x570d88Vec4 {
-	float m_x;
-	float m_y;
-	float m_z;
-	float m_w;
-};
-
-// One directional light of the builder scene, as stored in the table at 0x570d88 (two entries)
-// and copied into the light object.
-// SIZE 0x3c
-struct sUnk0x570d88 {
-	sUnk0x570d88Vec4 m_diffuse;  // 0x00
-	sUnk0x570d88Vec4 m_specular; // 0x10
-	sUnk0x570d88Vec4 m_ambient;  // 0x20
-	Vector m_direction;           // 0x30
-};
-
-// The light part of a light object (it starts at +0x58).
-struct sUnk0x4292a0Params {
-	sUnk0x570d88Vec4 m_diffuse;  // 0x00
-	sUnk0x570d88Vec4 m_specular; // 0x10
-	sUnk0x570d88Vec4 m_ambient;  // 0x20
-	char m_unk0x30[0x0c];        // 0x30
-	Vector m_direction;           // 0x3c
-};
-
-// Light resource (0x4292a0).
-class cUnk0x4292a0 {
-public:
-	void FUN_004bef60() { ((cDirectionalLight*) this)->FUN_004bef60(); } // light.h
-
-	char m_unk0x00[0x58];
-	sUnk0x4292a0Params m_params; // 0x58
-};
-
-// Scene resource (0x429220); its ambient colour is at +0x8c.
-class cUnk0x429220 {
-public:
-	void FUN_004bedb0() { ((cSceneAmbient*) this)->FUN_004bedb0(); } // light.h
-
-	char m_unk0x00[0x8c];
-	sColor m_ambient; // 0x8c
-};
-
 // Character database behind 0x554494: cBodypartManager (minifigfactory.h).
 // Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
 struct sGameSettings; // gamesettings.h
@@ -143,9 +99,9 @@ public:
 	int m_unk0x2720;                // 0x2720
 	void* m_unk0x2724;              // 0x2724
 	int m_unk0x2728;                // 0x2728
-	void* m_unk0x272c;              // 0x272c
+	cAmbientLight* m_unk0x272c;     // 0x272c
 	int m_unk0x2730;                // 0x2730
-	void* m_unk0x2734[2];           // 0x2734
+	cDirectionalLight* m_unk0x2734[2]; // 0x2734
 	int m_unk0x273c[2];             // 0x273c
 	int m_unk0x2744;                // 0x2744
 	int m_unk0x2748;                // 0x2748

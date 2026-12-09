@@ -231,9 +231,9 @@ void cEffectSkidmarks::Reset()
 // SIZE 0x1c
 struct sSkidMaterialParams {
 	int m_blend;          // 0x00
-	sColor m_diffuse;  // 0x04
-	sColor m_ambient;  // 0x08
-	sColor m_specular; // 0x0c
+	cRGBA m_diffuse;  // 0x04
+	cRGBA m_ambient;  // 0x08
+	cRGBA m_specular; // 0x0c
 	float m_emissive;     // 0x10
 	float m_power;        // 0x14
 	float m_opacity;      // 0x18
@@ -253,9 +253,9 @@ void cEffectSkidmarks::Initialise()
 	m_used = 0;
 
 	sSkidMaterialParams desc;
-	desc.m_diffuse = sColor(0, 0, 0, 0);
-	desc.m_ambient = sColor(0, 0, 0, 0);
-	desc.m_specular = sColor(0, 0, 0, 0);
+	desc.m_diffuse = cRGBA(0, 0, 0, 0);
+	desc.m_ambient = cRGBA(0, 0, 0, 0);
+	desc.m_specular = cRGBA(0, 0, 0, 0);
 	desc.m_emissive = 0.0f;
 	desc.m_opacity = 1.0f;
 	desc.m_blend = 6;

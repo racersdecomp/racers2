@@ -13,48 +13,6 @@
 
 class cLegoCar;
 
-// A four-byte colour (0x44bda0), built in place by the surface lookup.
-struct sWheelColour {
-	sWheelColour(char p_a, char p_b, char p_c, char p_d); // 0x44bda0
-
-	unsigned char m_bytes[4];
-};
-
-// What the surface slot of a body fills in (and the 0x14-byte record at the car parameters + 0xe4).
-// SIZE 0x14
-struct sWheelSurface {
-	float m_unk0x00;           // 0x00
-	int m_unk0x04;             // 0x04
-	float m_unk0x08;           // 0x08 amount (the dust effect needs >= 0.1)
-	unsigned char m_colour[4]; // 0x0c
-	short m_type;              // 0x10 priority; 100 = the surface that sets the wheel's m_unk0x2ac to 5
-	struct {
-		unsigned short m_bit0 : 1;
-		unsigned short m_bit1 : 1;
-	} m_flags;                 // 0x12 bit 0: skid mark, bit 1: dust
-};
-
-// The same record built on the stack, with the colour initialised by its constructor.
-struct sWheelImpulse {
-	sWheelImpulse() : m_unk0x00(1.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_colour(0, 0, 0, 0), m_type(0)
-	{
-		m_flags.m_bit0 = 0;
-		m_flags.m_bit1 = 1;
-		m_flags.m_rest = 0; // the original clears the other 14 bits too (and ax, 3)
-	}
-
-	float m_unk0x00;
-	float m_unk0x04;
-	float m_unk0x08;
-	sWheelColour m_colour;
-	short m_type;
-	struct {
-		unsigned short m_bit0 : 1;
-		unsigned short m_bit1 : 1;
-		unsigned short m_rest : 14;
-	} m_flags;
-};
-
 // The skid-mark / dust trail state of one wheel (0x18 bytes, at +0x2b0): two handles into the effects
 // manager's trail lists (-1 = none) and the tuning values.
 // SIZE 0x18

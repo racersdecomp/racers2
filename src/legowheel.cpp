@@ -1,6 +1,8 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "legowheel.h"
+#include "surfacemanager.h"
+#include "terrain2.h"
 
 #include "legocar.h"
 #include "bgra.h"
@@ -86,7 +88,7 @@ int cLegoWheel::VTable0x20()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_unk0x1bc;
-	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
+	sSurface* surface = (sSurface*) ((char*) params + 0xe4); // the racer's record (aisupervisor.h sAISurface + 0xf4 / 0xf6)
 
 	if (car->m_unk0x1b0 > 0.0f) {
 		((cMobilePhysics*) ((char*) this + 0x58))->VTable0x4c();
@@ -120,24 +122,24 @@ int cLegoWheel::VTable0x20()
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	if (surface) {
-		cObject* terrain = (cObject*) gpRaceData->m_unk0x48;
-		sWheelImpulse impulse;
+		cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
+		sSurface impulse;
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;
-			((cMobileBodySurfaceView*) ((char*) terrain + 0x58))->VTable0x0c((int) &impulse, (int) &carPos, 0x3f800000);
+			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
 			if (impulse.m_type >= surface->m_type) {
-				*(sWheelImpulse*) surface = impulse;
+				*surface = impulse;
 			}
 		}
 		if (!(car->m_unk0x214 & 1)) {
 			sSurface* record = ((cUnk0x54*) m_unk0x280->m_unk0x54)->GetSurfaceProps();
 			if (record) {
-				if (((sWheelSurface*) record)->m_type == 100) {
+				if (record->m_type == 100) {
 					m_unk0x2ac = 5;
 				}
 				car->m_unk0x214 |= 2;
-				if (((sWheelSurface*) record)->m_type >= surface->m_type) {
-					*surface = *(sWheelSurface*) record;
+				if (record->m_type >= surface->m_type) {
+					*surface = *record;
 				}
 			}
 		}
@@ -252,7 +254,7 @@ int cLegoWheel::VTable0x20()
 	}
 	FUN_inline_Link()->ApplyForce(0);
 
-	if (((sWheelSurface*) car->m_unk0x1d4)->m_flags.m_bit1) {
+	if (((sSurface*) car->m_unk0x1d4)->m_flags.m_bit1) {
 		unsigned char colour[4];
 		colour[0] = 0xc8;
 		colour[1] = 0xc8;
@@ -263,7 +265,7 @@ int cLegoWheel::VTable0x20()
 	else {
 		m_unk0x2b0.StopSkidding();
 	}
-	if (((sWheelSurface*) car->m_unk0x1d4)->m_flags.m_bit0 && front) {
+	if (((sSurface*) car->m_unk0x1d4)->m_flags.m_bit0 && front) {
 		m_unk0x2b0.AddIceCracks(&groundPoint, normal);
 	}
 	else {
@@ -298,14 +300,6 @@ int cLegoWheel::VTable0x20()
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x44bda0
-sWheelColour::sWheelColour(char p_a, char p_b, char p_c, char p_d)
-{
-	m_bytes[0] = p_a;
-	m_bytes[1] = p_b;
-	m_bytes[2] = p_c;
-	m_bytes[3] = p_d;
-}
 
 // FUNCTION: LEGORACERS2 0x44bdc0
 void cLegoWheel::InitialiseObject()
@@ -616,7 +610,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
-		sWheelSurface* surface = (sWheelSurface*) ((char*) car->m_unk0x1bc + 0xe4);
+		sSurface* surface = (sSurface*) ((char*) car->m_unk0x1bc + 0xe4);
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();

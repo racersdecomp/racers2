@@ -1,7 +1,7 @@
 #ifndef FADE_H
 #define FADE_H
 
-#include "profile.h" // sUnk0x4b33b0Desc, sColor (placeholder overlay descriptions)
+#include "profile.h" // sUnk0x4b33b0Desc, cRGBA (placeholder overlay descriptions)
 
 // Sprite description as this unit builds it (cf. sUnk0x4b33b0Desc in profile.h): plain colour and
 // texture fields and only the uv pair is constructed (vector constructor).

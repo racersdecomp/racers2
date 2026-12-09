@@ -11,6 +11,7 @@
 #include "tornado.h"
 
 #include "inputstate.h"
+#include "pickup.h"
 
 
 
@@ -397,7 +398,7 @@ int cCarAIObject::UpdateObject(float p_time)
 	}
 	if (F(int, 0x1f8) == 17) {
 		if (FUN_inline_IsCar(m_car) && m_unk0x26c == 0) {
-			cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
+			cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
 			if (entity != 0) {
 				DoWeaponUsage(entity);
 			}
@@ -509,7 +510,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			F(float, 0x2d8) = 0.0f;
 		}
 	}
-	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
+	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
 	if (entity != 0 && m_unk0x2e4 <= 0.0f) {
 		F(float, 0x2e8) += p_time;
 	}
@@ -1400,7 +1401,7 @@ void cCarAIObject::CheckpointTest(float p_time)
 void cCarAIObject::DoRageUsage()
 {
 	cLegoCar* car = (cLegoCar*) m_car;
-	cAIEntity* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
+	cLegoWeapon* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_input.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
 		float roll = GetRandomWrapper()->FUN_inline_RandFloat();
@@ -1474,7 +1475,7 @@ void cCarAIObject::UpdateLockedState()
 }
 
 // FUNCTION: LEGORACERS2 0x458dc0
-void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
+void cCarAIObject::DoWeaponUsage(cLegoWeapon* p_aux)
 {
 	if (!(m_input.m_flags & 8)) {
 		int big = m_unk0x24c > 0.6f;
@@ -1699,8 +1700,8 @@ void cCarAIObject::MrHatesHatesYouAll()
 		sCarAIEventRecord rec;
 		rec.m_unk0x00 = ((cLegoCar*) m_car)->m_unk0x1bc;
 		rec.m_unk0x04 = 8;
-		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerDemandsWeapon, &rec);
-		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_unk0x1bc);
+		FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerDemandsWeapon, &rec);
+		FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_unk0x1bc);
 	}
 	float scale = m_unk0x320 - 0.05f;
 	m_unk0x31c = 0;

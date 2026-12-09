@@ -3,6 +3,7 @@
 
 #include "overlay.h" // sVec2, cOverlay, cTextString, g_overlayManager
 #include "stubs.h"
+#include "rgba.h"
 
 // On-screen profiler (0x4e71a0 - 0x4e7abf): named timers drawn as bars, with marker lines at
 // 1/60, 1/120 and 1/240 s. TimeBar_UserFunc_SetParams reports it as disabled in the shipped game.
@@ -31,22 +32,7 @@ struct sUnkFloat2 {
 	float m_y; // 0x04
 };
 
-// 4-byte colour.
-struct sColor {
-	sColor() {}
-	sColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-
-	unsigned char m_r; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_b; // 0x02
-	unsigned char m_a; // 0x03
-};
+// 4-byte colour: rgba.h cRGBA (its twin sColor was folded into it, sic9).
 
 // Handle with an out-of-line constructor (0x40b840) that zeroes it.
 class cUnk0x40b840 {

@@ -24,21 +24,7 @@ struct sUnk0xa8 {
 
 // The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
 
-struct sUnk0x490130 {
-	char m_unk0x00[0x180];
-	int m_unk0x180; // 0x180
-};
-
 // Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
-
-// The light data at +0x58 of the +0x204 object: cLightData (light.h).
-typedef cLightData cUnk0x4bed30;
-
-// The object at +0x204 (a cObject with a helper at +0x58).
-class cUnk0x204Obj : public cObject {
-public:
-	cUnk0x4bed30* FUN_inline_Sub() { return (cUnk0x4bed30*) ((char*) this + 0x58); }
-};
 
 // SIZE 0x208
 // VTABLE: LEGORACERS2 0x53180c
@@ -73,7 +59,7 @@ public:
 	cLegoCar* m_unk0x1f8;      // 0x1f8 the car (PS2 CreateALegoCar)
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200
-	cUnk0x204Obj* m_unk0x204; // 0x204
+	cSpotLight* m_unk0x204; // 0x204 headlight
 };
 
 #endif // UNK447190_H

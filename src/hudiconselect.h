@@ -47,9 +47,9 @@ public:
 	int m_cameraHandle;               // 0xf8
 	cLegoMiniFig* m_sprite;  // 0xfc
 	int m_spriteHandle;               // 0x100
-	cHudScene* m_scene;      // 0x104
+	cAmbientLight* m_scene;  // 0x104
 	int m_sceneHandle;                // 0x108
-	cHudLight* m_lights[2];  // 0x10c
+	cDirectionalLight* m_lights[2]; // 0x10c
 	int m_lightHandles[2];            // 0x114
 	sHudVec2 m_size;                  // 0x11c
 	sHudVec2 m_pos;                   // 0x124
