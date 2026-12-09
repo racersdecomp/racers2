@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "scrollingmenu.h"
+#include "fontset.h"
 #include "mathmacros.h"
 
 #include "maths.h"
@@ -1463,7 +1464,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
 					sOverlayTextDesc desc;
-					desc.m_font = (cFont*) g_unk0x5544c4->m_font;
+					desc.m_font = g_unk0x5544c4->m_pFonts[1];
 					desc.m_layer = 3;
 					m_texts[m_numTexts] = g_overlayManager.GetTextString(&desc, -1);
 				}

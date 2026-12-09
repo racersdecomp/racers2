@@ -2,6 +2,7 @@
 #include "racestart.h"
 #include "gamestatics.h"
 #include "racemanager.h"
+#include "fontset.h"
 #include "mathmacros.h"
 
 #include "battlemanager.h"
@@ -470,8 +471,8 @@ struct sCreditsTextDesc {
 // FUNCTION: LEGORACERS2 0x40c460
 void cCredits::InitText()
 {
-	sHudFontHolder* fontHolder = g_unk0x5544c4;
-	cFont* font = (cFont*) fontHolder->m_unk0x0c;
+	cLegoFontManager* fontHolder = g_unk0x5544c4;
+	cFont* font = fontHolder->m_pFonts[3];
 
 	m_unk0x2d8 = sVec2(0.0f, 0.0f);
 	m_unk0x2e0 = sVec2(1.0f, 1.0f);

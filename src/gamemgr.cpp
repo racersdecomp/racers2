@@ -891,10 +891,10 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_unk0xd4->FUN_00502a10(span * 0.75f + p_start);
 	m_unk0xd4->Update(0);
 
-	sUnk0x554488* list = g_unk0x554488;
+	cOverlayTextureManager* list = g_unk0x554488;
 	for (int j = 0; j < g_gmData->m_unk0x18; j++) {
 		if (GmPlayerInt(j, 0x58) == 1) {
-			list->FUN_00435b40((char*) gpRaceData + j * 0x344 + 0x370);
+			list->FUN_00435b40((int*) ((char*) gpRaceData + j * 0x344 + 0x370));
 		}
 	}
 
@@ -962,7 +962,7 @@ void cGameManager::DestroyInGameManagers()
 		m_unk0xbc = 0;
 	}
 
-	g_unk0x554488->RemovePlayerFaceTextures(&g_gmData->m_unk0x370);
+	g_unk0x554488->RemovePlayerFaceTextures((int*) &g_gmData->m_unk0x370);
 	m_unk0x98->DestroyNPCs(m_unk0xe0);
 
 	if (m_unk0xa0) {

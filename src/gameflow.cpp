@@ -13,6 +13,7 @@
 #include "cheatinput.h"
 #include "carbuilderscreen.h"
 #include "gameflow.h"
+#include "fontset.h"
 #include "battlemanager.h"
 
 #include "gamestatics.h"
@@ -38,9 +39,9 @@
 #include "carbuilder.h"
 
 
-inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
-inline void LetsGoNextRaceDriverTypePeople() { ((cNetworkControl*) g_unk0x5544b0)->LetsGoNextRaceDriverTypePeople(); }
-inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)->ThatsItManGameOverManGameOver(); }
+inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }
+inline void LetsGoNextRaceDriverTypePeople() { g_unk0x5544b0->LetsGoNextRaceDriverTypePeople(); }
+inline void ThatsItManGameOverManGameOver() { g_unk0x5544b0->ThatsItManGameOverManGameOver(); }
 
 
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
@@ -513,7 +514,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		else {
 			StartFrontEnd(-1);
-			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+			if (g_unk0x5544b0->m_mode != 3) {
 				RestartMenu();
 			}
 			else {
@@ -733,7 +734,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+		if (g_unk0x5544b0->m_mode != 3) {
 			IQuiteEnjoyedThatSoLetsDoItAgain();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 3) {
@@ -762,7 +763,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			}
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 2) {
-			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+			if (g_unk0x5544b0->m_mode != 3) {
 				LetsGoNextRaceDriverTypePeople();
 			}
 			else {
@@ -806,7 +807,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+		if (g_unk0x5544b0->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}
 		else if (g_unk0x554450 == 5) {
@@ -1589,7 +1590,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 
 	int unit = -1;
 	if (m_unk0x64) {
-		unit = *(int*) ((char*) g_unk0x554488 + 0xdec);
+		unit = g_unk0x554488->TextureInfo[0xb2].m_tex;
 	}
 
 	cRenderer* display = gpRenderer;
@@ -1830,11 +1831,11 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
 	m_unk0x74->InitialiseObject();
 
-	m_unk0x6c->Initialise(g_unk0x5544c4->m_font, p_world);
+	m_unk0x6c->Initialise(g_unk0x5544c4->m_pFonts[1], p_world);
 	progress->FUN_00502a10(0.8f);
 	progress->Update(0);
 	if (p_world == -1) {
-		m_unk0x70->Initialise(g_unk0x5544c4->m_font);
+		m_unk0x70->Initialise(g_unk0x5544c4->m_pFonts[1]);
 		progress->FUN_00502a10(0.9f);
 		progress->Update(0);
 		g_unk0x554488->FUN_00435b40(0);
@@ -2283,7 +2284,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		else {
 			if (m_unk0x4c4[0] == 0) {
 				sOverlayTextDesc desc;
-				desc.m_font = g_unk0x5544c4->m_font;
+				desc.m_font = g_unk0x5544c4->m_pFonts[1];
 				desc.m_layer = 0xf;
 				m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);
 				m_unk0x4c4[1] = (int) g_overlayManager.GetTextString(&desc, -1);

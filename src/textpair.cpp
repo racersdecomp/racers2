@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "textpair.h"
+#include "fontset.h"
 
 #include "gameview.h"
 #include "maths.h"
@@ -84,7 +85,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 	do {
 		if (*text == 0) {
 			FUN_inline_InitDesc(&desc);
-			desc.m_font = g_unk0x5544c4->m_font;
+			desc.m_font = g_unk0x5544c4->m_pFonts[1];
 			desc.m_layer = 0xb;
 			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		}

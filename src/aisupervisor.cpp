@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include "aisupervisor.h"
+#include "gamenet.h"
 #include "inputstate.h"
 inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues((const sRawInput*) p_state); }
 #include "bergai.h"
@@ -235,7 +236,7 @@ void cLegoRacer::InitialiseObject()
 				device->VTable0x18(1);
 			}
 		}
-		if (FUN_inline_AIModeHolder()->m_unk0x5c != 3) {
+		if (g_unk0x5544b0->m_mode != 3) {
 			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {

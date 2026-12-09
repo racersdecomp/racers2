@@ -99,7 +99,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		p_layer = 9;
 	}
 	p_width = p_width + 0.03f;
-	sUnk0x554488* table = g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 
 	sMenuSpriteDesc desc;
 	float scaleX = p_scale;
@@ -122,7 +122,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		}
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&size);
-		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xa8 + i];
+		*(sHudSprite*) &sprite->m_desc.m_mat.m_texture = table->TextureInfo[0xa8 + i];
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -334,7 +334,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	sOverlaySpriteDesc desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
-	sUnk0x554488* table = g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 	int i = 0;
 	do {
 		VolSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
@@ -342,7 +342,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 		pos += g_volumeOffsets[i];
 		VolSprite(m_sprites, i)->SetPosition(&pos);
 		VolSprite(m_sprites, i)->SetSize(&g_volumeSizes[i]);
-		*(sSpriteTexEntry*) &VolSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xa4 + i];
+		*(sHudSprite*) &VolSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->TextureInfo[0xa4 + i];
 		VolSprite(m_sprites, i)->SetVisibility(1);
 		i++;
 	} while (i < 4);
@@ -549,14 +549,14 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_dragging = 0;
 	m_labels = (const char*) p_labels;
 
-	sUnk0x554488* table = g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 	sOverlaySpriteDesc desc;
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
 		SliderSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xab + i];
+		*(sHudSprite*) &SliderSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->TextureInfo[0xab + i];
 		SliderSprite(m_sprites, i)->SetLayer((i == 3) + 9);
 		SliderSprite(m_sprites, i)->SetVisibility(1);
 	}

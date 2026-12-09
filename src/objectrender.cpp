@@ -222,13 +222,19 @@ static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 // Debug display of the application (cApplication::VTable0x34): a column of 32 bars down the left edge
 // (VTable0x94 selects the sampler states per bar) and a ring of colour bars over the view.
 // REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
+// The texture part of an overlay quad (texture handle and uv rectangle), copied over sOverlaySpriteDesc::m_mat.
+struct sQuadTexture {
+	int m_texture;  // 0x00
+	sVec2 m_uv[2];  // 0x04
+};
+
 static inline void FUN_DrawDebugBars()
 {
 	int i;
 	int j;
 	sOverlaySpriteDesc quad;
 	sModelMeshLayers state;
-	sSpriteTexEntry texture;
+	sQuadTexture texture;
 
 	state.FUN_inline_Reset(1);
 	state.FUN_inline_AddLayer(0, -1, 0, 0);
@@ -237,7 +243,7 @@ static inline void FUN_DrawDebugBars()
 	sVec2 lo(0.0f, 0.0f);
 	texture.m_uv[0] = lo;
 	texture.m_uv[1] = hi;
-	*(sSpriteTexEntry*) &quad.m_mat.m_texture = texture;
+	*(sQuadTexture*) &quad.m_mat.m_texture = texture;
 	quad.m_unk0x44 = 0;
 	quad.m_mat.m_color = 0xffffffff;
 

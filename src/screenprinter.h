@@ -9,7 +9,7 @@
 // guess from that string. Created by code that is not decompiled yet (the constructor at
 // 0x45f770 has one caller).
 
-// The font holder g_unk0x5544c4 (sHudFontHolder, gameview.h) is a Game Manager member (gmglobals.h).
+// The font holder g_unk0x5544c4 (cLegoFontManager, fontset.h) is a Game Manager member (gmglobals.h).
 
 // SIZE 0x68
 // VTABLE: LEGORACERS2 0x5325b8

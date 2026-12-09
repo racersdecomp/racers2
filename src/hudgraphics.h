@@ -67,6 +67,8 @@ public:
 		TextureInfo[p_idx].m_uv[1].m_y = p_v1;
 	}
 
+	sHudSprite* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }
+
 	unsigned int m_flags; // 0x00
 	sHudSprite TextureInfo[280];  // 0x04
 	int m_slot[2];        // 0x15e4

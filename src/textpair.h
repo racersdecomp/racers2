@@ -6,7 +6,7 @@
 #include "gmglobals.h"
 #include "overlay.h"
 
-// The font holder at 0x5544c4 (sHudFontHolder, gameview.h) and the localisation object at 0x55446c
+// The font holder at 0x5544c4 (cLegoFontManager, fontset.h) and the localisation object at 0x55446c
 // are Game Manager members (gmglobals.h).
 
 // sOverlayTextDesc with the same inline constructor, but without sVec2's out-of-line default

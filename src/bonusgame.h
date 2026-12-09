@@ -42,10 +42,6 @@ extern float g_unk0x5790cc;
 // g_unk0x5544a0: cSecondaryEffectsManager (its m_unk0x58 is the cEffectScreenFades). FUN_0047f990 returns the
 // cEventList (cBonusSound, bonussupport.h).
 
-struct sUnk0x5544c4 {
-	char m_unk0x00[0x0c]; // 0x00
-	cFont* m_unk0x0c;     // 0x0c
-};
 
 // One record of the table behind gpGameData + 0x244: five ints and a time.
 struct sBonusRecord {
@@ -177,8 +173,7 @@ public:
 cBonusGameManager* FUN_00496760(int p_type);
 int FUN_00498270(int p_index);
 
-struct sHudFontHolder; // gameview.h
-inline sUnk0x5544c4* FUN_inline_FontHolder() { return (sUnk0x5544c4*) g_unk0x5544c4; }
+inline cLegoFontManager* FUN_inline_FontHolder() { return g_unk0x5544c4; }
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
 extern float g_unk0x54934c[]; // warning times (bonusgame.cpp)

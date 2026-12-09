@@ -16,31 +16,16 @@
 // speaker's "Jibber" voice clips, and the manager object (cTextBoxManager, vtable 0x530a68, name
 // "Text Box Manager") that owns one box. All class and member names are guesses from behaviour.
 
-// One 0x14 byte sprite template of the HUD resources object at 0x554488: a texture and its
-// uv rectangle. Copied over sOverlaySpriteDesc::m_texture / m_uv.
-struct sTextBoxSpriteTemplate {
-	int m_texture;  // 0x00
-	float m_uv[4];  // 0x04
-};
 
-// The object at 0x554488 = cGameManager::m_unk0x90, u15's cOverlayTextureManager (hudgraphics.h); this is a view of it (its flags, then 0x14 byte templates from 0x04:
-// the 9 frame pieces at 0x324 (index 40), the cursor at 0x3d8 (index 49), the speaker icons at
-// index 50 and up).
-class cTextBoxResources {
-public:
-	// icon template index for a player's minifig, or -1 (0x4359a0)
-	int FUN_004359a0(const void* p_player) { return ((cOverlayTextureManager*) this)->FUN_004359a0((int*) p_player); }
-
-	int m_unk0x00;                                // 0x00
-	sTextBoxSpriteTemplate m_templates[100];      // 0x04
-};
+// The sprite table at 0x554488 is cOverlayTextureManager (hudgraphics.h): the 9 frame pieces at index 40,
+// the cursor at 49, the speaker icons from 50.
 
 
 // One entry of the speaker table at 0x543728 (63 entries, 0x14 bytes).
 // SIZE 0x14
 struct sTextBoxSpeaker {
 	int m_textId;       // 0x00 localised text for the speaker's name
-	int m_icon;         // 0x04 index into cTextBoxResources::m_templates, -1 none
+	int m_icon;         // 0x04 index into cOverlayTextureManager::TextureInfo, -1 none
 	int m_voiceSet;     // 0x08 index into g_textBoxVoices
 	const char* m_name; // 0x0c
 	int m_unk0x10;      // 0x10
