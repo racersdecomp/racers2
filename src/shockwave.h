@@ -86,13 +86,6 @@ struct sShockMaterial {
 
 // The effect spawner at g_unk0x55449c->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
 
-// The spark nodes of the particle pool (cParticle), with the colour setter 0x48b0c0.
-class sShockNode : public cParticle {
-public:
-	// set the colour: the pool node's 0x48b0c0 (particlepool.h; defined in shockwave.cpp)
-	void FUN_0048b0c0(unsigned int p_color) { cParticle::FUN_0048b0c0(*(sColorBGRA*) &p_color); }
-};
-
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x533b70
@@ -138,7 +131,7 @@ public:
 	int Update(float p_t, float p_total); // update them
 	void Render(const Vector* p_pos);
 
-	sShockNode* m_nodes[250];  // 0x004
+	cParticle* m_nodes[250];  // 0x004
 	int m_count;               // 0x3ec
 	int m_tex;                 // 0x3f0
 	Vector m_unk0x3f4;          // 0x3f4 rotation angles
