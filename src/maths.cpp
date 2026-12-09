@@ -411,9 +411,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		if (len == 0.0f) {
 			return;
 		}
-		p_up.m_x = p_up.m_x * (len = 1.0f / len);
-		p_up.m_y = p_up.m_y * len;
-		p_up.m_z = p_up.m_z * len;
+		p_up /= len;
 
 		side.FUN_inline_Cross(p_up, p_dir);
 		len = sqrtf(side.GetLengthSquared());
@@ -436,13 +434,11 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 
 		p_up.FUN_inline_Cross(p_dir, side);
 		len = sqrtf(p_up.GetLengthSquared());
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (ibud6: 1 of these 7 made surplus by real sites landed since)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3 (pad3: p_up /= len at both up normalisations replaced 3)
 		if (len == 0.0f) {
 			return;
 		}
-		p_up.m_x = p_up.m_x * (len = 1.0f / len);
-		p_up.m_y = p_up.m_y * len;
-		p_up.m_z = p_up.m_z * len;
+		p_up /= len;
 	}
 
 	Matrix m;

@@ -440,7 +440,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	}
 
 	body->m_unk0x0cBits.m_bit0 = on;
-	FUN_004b9850(person->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(person->cMobilePhysics::GetCollisionObject());
 
 	cBonusLoops* loops = person->m_unk0x1e4;
 
@@ -494,7 +494,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
 
-	FUN_004b9850(person->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(person->cMobilePhysics::GetCollisionObject());
 
 	person->m_flags.FUN_inline_ClearFlag(2);
 

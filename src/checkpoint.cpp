@@ -142,8 +142,7 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GetPos(*racer->cObject::m_unk0x54)->FUN_inline_DistanceSquared(m_gate.m_centre);
 	*p_distSq = distSq;
-	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); // match-only INLINE-PAD x8
-	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate();
+	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); // match-only INLINE-PAD x5 (pad3: hit.AddScaled(dir, t) is the real site that replaced 3)
 
 	if (distSq > m_radius * m_radius) {
 		return 0;
@@ -177,9 +176,7 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 			sGateVec dir = FUN_inline_GateSub(pos, p);
 			hit = p;
 			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
-			hit.m_x = dir.m_x * t + hit.m_x;
-			hit.m_y = dir.m_y * t + hit.m_y;
-			hit.m_z = dir.m_z * t + hit.m_z;
+			hit.AddScaled(dir, t);
 		}
 		else {
 			return 0;
