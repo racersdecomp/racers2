@@ -361,11 +361,11 @@ void cAtomPhysics::LinkToParentPhysics(cAtomPhysics* p_other, int p_flag)
 		self->m_offsetOri = *self->GetRot();
 		self->m_oldPhysicsGroup = self->m_physicsGroup;
 		int id = p_other->GetPhysicsGroup();
-		self->m_pParentPhys = (cMobilePhysics*) p_other;
+		self->m_pParentPhys = p_other;
 		self->m_physicsGroup = id;
 		return;
 	}
-	self->m_pParentPhys = (cMobilePhysics*) p_other;
+	self->m_pParentPhys = p_other;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6c30
@@ -439,7 +439,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out
 		*p_out = r;
 		return;
 	}
-	cMobilePhysics* parent = m_pParentPhys;
+	cMobilePhysics* parent = (cMobilePhysics*) m_pParentPhys;
 	r = *p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
