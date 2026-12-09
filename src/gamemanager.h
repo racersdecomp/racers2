@@ -331,7 +331,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4071c0
 	virtual int GetObjectSize() { return 0x9be0; } // slot 20
 
-	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
+	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_pEffectsManager (bonuspickup.h)
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryEffectsManager::Render, so call that copy.
@@ -382,43 +382,43 @@ public:
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);
 
-	int m_unk0x58;               // 0x58
-	int m_unk0x5c;               // 0x5c
-	int m_unk0x60;               // 0x60
-	int m_unk0x64;               // 0x64
-	int m_unk0x68;               // 0x68
-	cPauseDetector* m_unk0x6c;   // 0x6c
-	cLegoPauseController* m_unk0x70;     // 0x70
-	cLocalisationStringsManager* m_unk0x74;    // 0x74
-	cHudResources* m_unk0x78;    // 0x78 (0x554470)
-	cGmObj0x7c* m_unk0x7c;       // 0x7c
-	cBattleManager* m_unk0x80;       // 0x80
-	cFoyerManager* m_unk0x84;       // 0x84
-	cHUDManager* m_unk0x88;      // 0x88 PS2 pHUDManager
-	cStoryManager* m_unk0x8c;       // 0x8c
-	cOverlayTextureManager* m_unk0x90; // 0x90 PS2 pOverlayTextureManager
-	cUnk0x55448c* m_unk0x94;       // 0x94
-	cNPCTextManager* m_unk0x98;       // 0x98
-	cBodypartManager* m_unk0x9c; // 0x9c PS2 pBodypartManager
-	cLegoUniqueBlocks* m_unk0xa0; // 0xa0 PS2 pUniqueBlocksManager
-	cEffectsManager* m_unk0xa4;  // 0xa4
-	cSecondaryEffectsManager* m_unk0xa8; // 0xa8
-	cWeaponsManager* m_unk0xac;   // 0xac
-	cMenuManager* m_unk0xb0;        // 0xb0 "Menu Manager" (frontend.h)
-	cSpecialCharManager* m_unk0xb4; // 0xb4 PS2 cLegoSpecialCharManager*
-	cNetworkControl* m_unk0xb8;  // 0xb8 PS2 pNetControl
-	cBonusGameManager* m_unk0xbc; // 0xbc PS2 cBonusGameManager*
-	cKillSphereSupervisor* m_unk0xc0; // 0xc0 PS2 pKillSphereSupervisor
-	cReverbAreaManager* m_unk0xc4; // 0xc4 PS2 pReverbAreaManager
-	cDemoManager* m_unk0xc8;     // 0xc8
-	cLegoFontManager* m_unk0xcc; // 0xcc
-	cCollisionSFXManager* m_unk0xd0; // 0xd0 PS2 pCollSFXManager
-	cLoadingScreensManager* m_unk0xd4;   // 0xd4
-	cCredits* m_unk0xd8;      // 0xd8
-	cLegoWorld* m_unk0xdc;         // 0xdc
-	int m_unk0xe0;               // 0xe0
-	cCamera* m_unk0xe4[3];       // 0xe4
-	cController* m_unk0xf0[8];   // 0xf0 PS2 cController*[8]
+	int m_gameState;               // 0x58
+	int m_waiting;               // 0x5c
+	int m_nextWorld;               // 0x60
+	int m_initialisedOK;               // 0x64
+	int m_bootVideosPlayed;               // 0x68
+	cPauseDetector* m_pPauseDetector;   // 0x6c
+	cLegoPauseController* m_pPauseController;     // 0x70
+	cLocalisationStringsManager* m_pLocalisationStringsManager;    // 0x74
+	cHudResources* m_pSecondaryManager;    // 0x78 (0x554470)
+	cGmObj0x7c* m_pRaceManager;       // 0x7c
+	cBattleManager* m_pBattleManager;       // 0x80
+	cFoyerManager* m_pFoyerManager;       // 0x84
+	cHUDManager* m_pHUDManager;      // 0x88 PS2 pHUDManager
+	cStoryManager* m_pStoryManager;       // 0x8c
+	cOverlayTextureManager* m_pOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager
+	cUnk0x55448c* m_pTextBoxManager;       // 0x94
+	cNPCTextManager* m_pNPCTextManager;       // 0x98
+	cBodypartManager* m_pBodypartManager; // 0x9c PS2 pBodypartManager
+	cLegoUniqueBlocks* m_pUniqueBlocksManager; // 0xa0 PS2 pUniqueBlocksManager
+	cEffectsManager* m_pEffectsManager;  // 0xa4
+	cSecondaryEffectsManager* m_pSecondaryEffectsManager; // 0xa8
+	cWeaponsManager* m_pWeaponsManager;   // 0xac
+	cMenuManager* m_pMenuManager;        // 0xb0 "Menu Manager" (frontend.h)
+	cSpecialCharManager* m_pSpecialCharManager; // 0xb4 PS2 cLegoSpecialCharManager*
+	cNetworkControl* m_pNetControl;  // 0xb8 PS2 pNetControl
+	cBonusGameManager* m_pBonusGameManager; // 0xbc PS2 cBonusGameManager*
+	cKillSphereSupervisor* m_pKillSphereSupervisor; // 0xc0 PS2 pKillSphereSupervisor
+	cReverbAreaManager* m_pReverbAreaManager; // 0xc4 PS2 pReverbAreaManager
+	cDemoManager* m_pDemoManager;     // 0xc8
+	cLegoFontManager* m_pFontManager; // 0xcc
+	cCollisionSFXManager* m_pCollSFXManager; // 0xd0 PS2 pCollSFXManager
+	cLoadingScreensManager* m_pLoadingScreensManager;   // 0xd4
+	cCredits* m_pEndCredits;      // 0xd8
+	cLegoWorld* m_pWorld;         // 0xdc
+	int m_loadedWorldID;               // 0xe0
+	cCamera* m_pCameras[3];       // 0xe4
+	cController* m_pControllers[8];   // 0xf0 PS2 cController*[8]
 	sGmPlayerRec* m_unk0x110[8]; // 0x110
 	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)

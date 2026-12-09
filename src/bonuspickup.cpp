@@ -168,7 +168,7 @@ void cBonusPickup::StateInAir(float p_time)
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
 inline cUnk0x496120* cGameManager::FUN_00496120()
 {
-	return (cUnk0x496120*) m_unk0xa4; // the "Effects Manager"
+	return (cUnk0x496120*) m_pEffectsManager; // the "Effects Manager"
 }
 
 // FUNCTION: LEGORACERS2 0x496130

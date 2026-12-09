@@ -252,7 +252,7 @@ int cRaceManager::UpdateObject(float p_time)
 				return 1;
 			}
 
-			if (g_unk0x5543f8.m_unk0xd8 != 0 && g_unk0x5543f8.m_unk0xd8->m_active != 0) {
+			if (g_unk0x5543f8.m_pEndCredits != 0 && g_unk0x5543f8.m_pEndCredits->m_active != 0) {
 				return 1;
 			}
 		}
@@ -294,7 +294,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	}
 	case 12: {
-		cCredits* list = g_unk0x5543f8.m_unk0xd8;
+		cCredits* list = g_unk0x5543f8.m_pEndCredits;
 		if (list != 0 && list->m_active == 0) {
 			list->InitText();
 			float bottom = list->m_unk0x2d4 + 1.0f;
@@ -957,7 +957,7 @@ void cRaceManager::EndRace(int p_flag)
 {
 	int i;
 
-	cCredits* list = g_unk0x5543f8.m_unk0xd8;
+	cCredits* list = g_unk0x5543f8.m_pEndCredits;
 	if (list != 0 && list->m_active != 0) {
 		cTextString** text = list->m_items;
 		int index;

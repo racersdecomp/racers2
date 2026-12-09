@@ -94,8 +94,8 @@ void cGameManager::InitialiseGameData()
 	}
 
 	PlayMusic(0, -1);
-	m_unk0x78->SetSoundSettings();
-	m_unk0x78->SetSoundQuality();
+	m_pSecondaryManager->SetSoundSettings();
+	m_pSecondaryManager->SetSoundQuality();
 	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
 }
 
