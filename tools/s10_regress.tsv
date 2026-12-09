@@ -1,0 +1,15 @@
+# s10system regression rows: plan (static data members added per header, relative to the tree of w/g10r3 = integration
+# 0a528d3f + w/g10r2 529fed97) <TAB> unit <TAB> addr <TAB> full-build score <TAB> source.
+# Measured by g10r3 with full tools/cmp.sh builds of w/g10r2-next's two sets (cherry-picked c8b6ef4e) on that tree.
+# NOTE: these builds are also the observations the table holds (in-sample); the out-of-sample check is part 1 of
+# --selftest (model vs compiler). Add rows from NEW full builds before trusting a plan outside these shifts.
+aisupervisor.h=+4	bonusvortex.cpp	0x439bd0	98.09	g10r3 combo mech (cLegoMechRacer statics)
+aisupervisor.h=+4	tornado.cpp	0x486c60	98.88	g10r3 combo mech
+aisupervisor.h=+4	tornado.cpp	0x4882e0	93.87	g10r3 combo mech
+aisupervisor.h=+4	lightning.cpp	0x4fcba0	100.00	g10r3 combo mech
+objectlist.h=+9	bonusvortex.cpp	0x439bd0	95.91	g10r3 combo OL (cObjectList statics)
+objectlist.h=+9	lightning.cpp	0x4fcba0	98.45	g10r3 combo OL
+objectlist.h=+9	tornado.cpp	0x4882e0	94.12	g10r3 combo OL
+aisupervisor.h=+4,objectlist.h=+9	bonusvortex.cpp	0x439bd0	97.55	g10r3 combo both
+aisupervisor.h=+4,objectlist.h=+9	lightning.cpp	0x4fcba0	98.45	g10r3 combo both
+aisupervisor.h=+4,objectlist.h=+9	tornado.cpp	0x4882e0	94.61	g10r3 combo both
