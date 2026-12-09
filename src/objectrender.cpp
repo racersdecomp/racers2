@@ -129,23 +129,6 @@ int cObject::IsVisible()
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4aa730
-int cCullingPlanes::IsSphereInside(const Vector* p_pos, float p_radius)
-{
-	p_radius = -p_radius;
-	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
-		Vector* point = normal + 6;
-		float nx = normal->m_x;
-		if ((p_pos->m_z - point->m_z) * normal->m_z +
-				((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
-			p_radius) {
-			return 0;
-		}
-	}
-
-	return 1;
-}
-
 // FUNCTION: LEGORACERS2 0x4aa790
 void cObject::Render()
 {

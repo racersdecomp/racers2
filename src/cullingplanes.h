@@ -11,10 +11,11 @@ struct cCullingPlanes {
 	cCullingPlanes() : m_normalsEnd(m_points), m_count(6) {}
 
 	int IsSphereClipped(const Vector* p_pos, float p_radius); // model.cpp
-	int IsSphereInside(const Vector* p_pos, float p_radius); // objectrender.cpp
-
-	// Inline copy of IsSphereInside = the real 0x4aa730 body (nx local: x, y, then z evaluation order; used by cWaterFall::Render).
-	int FUN_inline_IsVisibleXYZ(const Vector* p_pos, float p_radius)
+	// PS2 header inline (multidef in several PS2 TUs). Inlined where called directly; called out of line
+	// through cCamera::FUN_inline_SphereVisible (nested share, notes/workers/ool1.md). The out-of-line copy
+	// follows its first caller, cObject::IsVisible.
+	// FUNCTION: LEGORACERS2 0x4aa730
+	int IsSphereInside(const Vector* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
 		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
@@ -22,22 +23,6 @@ struct cCullingPlanes {
 			float nx = normal->m_x;
 			if ((p_pos->m_z - point->m_z) * normal->m_z +
 					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
-				p_radius) {
-				return 0;
-			}
-		}
-
-		return 1;
-	}
-
-	// Inline copy of IsSphereInside (used by cModel::RenderShadowVolume).
-	int FUN_inline_IsVisible(const Vector* p_pos, float p_radius)
-	{
-		p_radius = -p_radius;
-		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
-			Vector* point = normal + 6;
-			if ((p_pos->m_z - point->m_z) * normal->m_z +
-					((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y) <=
 				p_radius) {
 				return 0;
 			}

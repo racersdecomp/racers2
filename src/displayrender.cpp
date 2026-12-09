@@ -1491,11 +1491,7 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		*(DWORD*) &vertices[i].m_diffuse = colour;
 		vertices[i].m_specular = specular;
 	}
-	m_unk0xc761c = 0;
-	if (m_unk0xc7620 != 0x1c4) {
-		m_unk0xc7620 = 0x1c4;
-		m_device->SetVertexShader(0x1c4);
-	}
+	FUN_004e0d40(0, sizeof(sSpriteVertex), 0x1c4);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
 }
 
@@ -1867,11 +1863,7 @@ void cDisplay::VTable0x154()
 		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
 	}
 	SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-	m_unk0xc761c = 0;
-	if (m_unk0xc7620 != 0x1c4) {
-		m_unk0xc7620 = 0x1c4;
-		m_device->SetVertexShader(0x1c4);
-	}
+	FUN_004e0d40(0, sizeof(sShadeVertex), 0x1c4);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
 	VTable0x98(1);
 }
