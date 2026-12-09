@@ -26,13 +26,13 @@ char g_unk0x542c58[] = "cCarAIObject";
 char g_unk0x542c68[] = "cBonusAIObject";
 
 // GLOBAL: LEGORACERS2 0x531808
-static const float k_unk0x531808 = 0.5f;
+const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x531804
-static const float k_unk0x531804 = 5.0f;
+const float cLegoNormalRacer::m_MaxWheelieTime = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x531800
-static const float k_unk0x531800 = 0.2f;
+const float cLegoNormalRacer::m_MaxWheelieAngle = 0.2f;
 
 // shared pool constant at 0x5317f8; the original's float argument is a load from the pool
 // GLOBAL: LEGORACERS2 0x5317f8
@@ -41,7 +41,7 @@ static const float k_unk0x5317f8 = 8.0f;
 // 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
 
 // GLOBAL: LEGORACERS2 0x56eb50
-static float g_unk0x56eb50 = 1.0f / k_unk0x531808;
+float cLegoNormalRacer::m_WheelieInvUpTime = 1.0f / cLegoNormalRacer::m_WheelieUpTime;
 
 // FUNCTION: LEGORACERS2 0x4472c0
 cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
@@ -343,7 +343,7 @@ void cLegoNormalRacer::TurboBoost(float p_boost)
 		car->m_unk0x1f4 = 1.0f;
 	}
 	m_unk0x1f8->SpeedBoost(p_boost);
-	FUN_00447c50(k_unk0x531804 * p_boost);
+	FUN_00447c50(cLegoNormalRacer::m_MaxWheelieTime * p_boost);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
@@ -378,7 +378,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	offset.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
 	(Vector&) m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
-		float amount = g_unk0x56eb50 * p_dt;
+		float amount = cLegoNormalRacer::m_WheelieInvUpTime * p_dt;
 		if (m_unk0x1fc > 0.0f) {
 			p_dt = m_unk0x1fc - p_dt;
 			m_unk0x1fc = p_dt;
@@ -399,7 +399,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 			}
 		}
 		Quaternion* tilt = &m_unk0x13c;
-		*tilt = Quaternion(Vector(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
+		*tilt = Quaternion(Vector(-(cLegoNormalRacer::m_MaxWheelieAngle * m_unk0x200), 0.0f, 0.0f), 0.9f);
 		tilt->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, tilt);
 	}

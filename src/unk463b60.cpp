@@ -5,6 +5,7 @@
 #include "factoryrefs.h"
 #include "maths.h"
 #include "profile.h"
+#include "scrollingmenu.h"
 
 // Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
@@ -151,8 +152,6 @@ extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.
 // parens at 4 sites (`k - (c * 0.25f)`, `(c * 0.25f) * 0.5f`), and the macro at all 10 sites puts the whole unit at
 // 100% exact (0x463f40 99.46 -> 100; its sprite rect argument is the one site where the macro's layer is visible).
 #define CB_TILE_HEIGHT (c_unk0x5326b8 * 0.25f)
-extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
-extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
 static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 {
@@ -265,13 +264,13 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 
 			if (nav == 1) {
 				if (menu->MoveLeft()) {
-					InitScrollingState(1, c_unk0x5326c0);
+					InitScrollingState(1, cScrollingMenu::LEFT_RIGHT_TIME);
 					idx = 3;
 				}
 			}
 			else if (nav == 2) {
 				if (menu->MoveRight()) {
-					InitScrollingState(2, c_unk0x5326c0);
+					InitScrollingState(2, cScrollingMenu::LEFT_RIGHT_TIME);
 					idx = 3;
 				}
 			}
@@ -282,7 +281,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				idx = 2;
 				if (selection.m_row != 0) {
 					menu->MoveUp();
-					InitScrollingState(3, c_unk0x5326c4);
+					InitScrollingState(3, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
 					g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
 				}
@@ -719,7 +718,6 @@ void cCharacterBuilderManager::InitScrollingState(int p_a, float p_b)
 	m_unk0x27ac = 1;
 }
 
-extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
 // FUNCTION: LEGORACERS2 0x465240
 int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
@@ -729,22 +727,22 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 	case 0:
 		m_unk0x271c->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, c_unk0x5326c4);
+		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case 1:
 		m_unk0x271c->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, c_unk0x5326c4);
+		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case 2:
 		m_unk0x271c->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, c_unk0x5326c4);
+		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case 3:
 		m_unk0x271c->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, c_unk0x5326c4);
+		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case 4:
 		switch (p_msg->m_value) {
@@ -756,7 +754,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 		case 1:
 			result = 2;
 			m_unk0x410.MoveDown(-1);
-			InitScrollingState(4, c_unk0x5326c4);
+			InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 			m_unk0x410.SetDefaultSelection(4, 0, 0);
 			m_unk0x00 = 0;
 			goto done;

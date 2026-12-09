@@ -57,7 +57,7 @@ inline void FUN_inline_SetUnk0x1a4(cCineSlotObject* p_object, float p_value)
 	p_object->m_unk0x1a4 = p_value;
 }
 
-// A candidate cinematic (0x5c bytes); g_unk0x56fa28 is the default value (w/g15 cineslot.cpp).
+// A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value (w/g15 cineslot.cpp).
 class cCineTarget; // cineslot.h
 struct sCineEntry {
 	sCineEntry(); // 0x45c660
@@ -81,10 +81,14 @@ struct sCineEntry {
 	float m_unk0x58;             // 0x58 end time
 };
 
-extern sCineEntry g_unk0x56fa28;
 
 // One of the four cinematic slots, 0x100 bytes (methods: w/g15 cineslot.cpp).
 struct cCinematicOperator {
+	static sCineEntry m_ClearShot; // PS2 cCinematicOperator::m_ClearShot (0x56fa28)
+	static cCinematicGameInterfaceLR2* m_pGame; // PS2 cCinematicOperator::m_pGame (0x56fb34)
+	static const float MIN_ZOOM_FACTOR; // PS2 cCinematicOperator::MIN_ZOOM_FACTOR (0x5324d0)
+	static const float MAX_ZOOM_FACTOR; // PS2 cCinematicOperator::MAX_ZOOM_FACTOR (0x5324d4)
+	static const float ZOOM_FACTOR_RANGE; // PS2 cCinematicOperator::ZOOM_FACTOR_RANGE (0x5324d8)
 	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
 	void InitShotObjectObject(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
@@ -184,6 +188,7 @@ struct cCinematicDirectorImp {
 // VTABLE: LEGORACERS2 0x53241c
 class cCinematicDirector : public cObject {
 public:
+	static cCinematicDirector* m_pInstance; // PS2 cCinematicDirector::m_pInstance (0x56f988)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cCinematicDirector();
@@ -203,8 +208,6 @@ public:
 	cCinematicDirectorImp* m_unk0x58; // 0x58
 };
 
-extern const float g_unk0x5322e8;
-extern cCinematicGameInterfaceLR2* g_unk0x56fb34;
 #include "gmglobals.h" // g_unk0x5544dc
 
 #endif // CINEMATICMANAGER_H

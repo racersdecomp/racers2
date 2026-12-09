@@ -1,0 +1,5 @@
+# g10r4 (2026-12-09): PS2 class statics held as globals -> class static members (120 statics, LR2.MAP evidence). address	old	mechanism	evidence
+0x43a1b0	100	data label (bonusvortex.cpp .bss, D10): the 6 PS2 cBonusVortex colour statics (PS2 __sinit bytes) replace the placeholder names incl. the NECESSARY g_vortexState0TintB, and the unit's $S counter moves (S system); equiv EQUIVALENT	LR2.MAP Bonus Vortex.cpp VortexColour*/VortexCircleColour*; PS2 __sinit_Bonus Vortex.cpp stores
+0x47f910	100	data label (cutscene.cpp .bss, D10): real cEventList static names reorder the hashed .bss, the neighbour of m_pListsLoaded[-1] is NoName instead of the original's MF_IntoRunBlend; same instructions; equiv DIFFERENT only through that neighbour read	LR2.MAP Scripted Event List.cpp cEventList statics; PS2/PC reference order in Build/Create
+0x450e70	100	G10 counting tie (minifig.cpp): joint header shift of the class-static declarations (class B 99.54*); equiv EQUIVALENT	same batch
+0x4fed90	100	data label (sea.cpp .bss): $S counter shift (surfacemanager.h +1 static seen by sea.cpp); array end 0x6f9abc names g_soundFactory+4; equiv SKIPPED (timeout)	same batch

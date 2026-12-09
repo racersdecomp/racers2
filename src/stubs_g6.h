@@ -77,7 +77,7 @@ struct sFlagBits {
 // The constructor copies the default (a rep movsd of 0x17 dwords).
 // SIZE 0x5c
 struct sShotState : public sShotStateData {
-	sShotState() { *(sCineEntry*) this = g_unk0x56fa28; } // the default (cinematicmanager.h)
+	sShotState() { *(sCineEntry*) this = cCinematicOperator::m_ClearShot; } // the default (cinematicmanager.h)
 };
 
 

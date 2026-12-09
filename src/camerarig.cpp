@@ -31,7 +31,7 @@ extern const float g_unk0x5331b8 = 0.4f;
 float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
 
 // GLOBAL: LEGORACERS2 0x572b58
-float g_unk0x572b58;
+float cScriptActor::m_Speed;
 
 // FUNCTION: LEGORACERS2 0x47c060
 cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
@@ -217,8 +217,8 @@ void cScriptActor::Update(float p_dt)
 		SetNextAnim(&m_nameA, 1.0f, 3.4028235e38f);
 	}
 
-	display->SetManualSpeed(0, g_unk0x572b58 * m_scale[0]);
-	display->SetManualSpeed(1, g_unk0x572b58 * m_scale[1]);
+	display->SetManualSpeed(0, cScriptActor::m_Speed * m_scale[0]);
+	display->SetManualSpeed(1, cScriptActor::m_Speed * m_scale[1]);
 
 	int state = m_state;
 

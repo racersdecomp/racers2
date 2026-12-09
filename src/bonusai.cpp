@@ -14,6 +14,7 @@
 #include "aitrack.h"
 #include "aicontroller.h"
 #include "legocar.h"
+#include "cutscene.h"
 
 // m_supervisor is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
 // order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
@@ -45,12 +46,12 @@ cRegisterBonusAIObject g_bonusAIObjectFactory = cRegisterBonusAIObject("cBonusAI
 cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f7c0
-int cBonusAIObject::s_count = 0;
+int cBonusAIObject::RefCount = 0;
 
 // FUNCTION: LEGORACERS2 0x454ce0
 cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
-	m_unk0x2a8 = ++s_count;
+	m_unk0x2a8 = ++RefCount;
 }
 
 // PS2 cBonusAIObject::InitialiseObject: the same body as cCarAIObject's, folded into it by the linker.
@@ -341,7 +342,7 @@ static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
 // FUNCTION: LEGORACERS2 0x4557a0
 void cBonusAIObject::ChaseStuff()
 {
-	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
+	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
 		m_target = (cUnk0x54*) gpRaceData->m_players[0]->m_unk0x1e8->m_unk0x54;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;

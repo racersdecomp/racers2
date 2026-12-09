@@ -199,7 +199,6 @@ public:
 // seen from the character code.
 
 
-extern int g_unk0x572f94;
 
 class cMiniFigGame {
 public:
@@ -298,6 +297,9 @@ struct sMiniFigQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x531be4
 class cLegoMiniFig : public cObject {
 public:
+	static const float m_FigRunSpeedDefault; // PS2 cLegoMiniFig::m_FigRunSpeedDefault (0x531b30)
+	static const float m_FigRunSpeedHigh; // PS2 cLegoMiniFig::m_FigRunSpeedHigh (0x531b34)
+	static const float m_FigRunSpeedHighest; // PS2 cLegoMiniFig::m_FigRunSpeedHighest (0x531b38)
 	void ModeNoAnimation(float p_time); // PS2 name (no PC body; return type not attested)
 	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
