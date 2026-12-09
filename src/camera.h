@@ -309,7 +309,7 @@ struct sUnk0x448750 {
 
 class cCamera;
 
-// The occlusion map cOcclusionDeterminer::pOcclusionDeter (cOcclusionDeterminer): occlusion.h.
+// The occlusion map g_unk0x67bafc (cOcclusionDeterminer): occlusion.h.
 #include "occlusion.h"
 
 

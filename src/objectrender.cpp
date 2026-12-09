@@ -44,7 +44,7 @@ public:
 	virtual void VTable0x44(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
 };
 
-// cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
+// cOcclusionDeterminer, g_unk0x67bafc: camera.h.
 
 // Category 3 objects (racers?) have this field.
 struct sUnk0x1cc {
@@ -90,7 +90,7 @@ int cObject::IsVisible()
 		return 0;
 	}
 
-	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
+	cOcclusionDeterminer* map = g_unk0x67bafc;
 	if (map) {
 		VTable0x4c((int) map);
 		int row = m_occlusion.m_layer;
@@ -284,7 +284,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	int finish;
 
 	if (cObject::ObjectsNeedOccluding != 0) {
-		cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
+		cOcclusionDeterminer* map = g_unk0x67bafc;
 		if (map != 0) {
 			for (i = 0; i < NumOfWorldObjects; i++) {
 				MainpObjectList[i]->LinkToOcclusion((int) map);

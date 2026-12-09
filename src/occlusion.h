@@ -85,7 +85,6 @@ public:
 // SIZE 0x1b4
 class cOcclusionDeterminer {
 public:
-	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
 	cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
@@ -155,5 +154,6 @@ public:
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
 };
 
+extern cOcclusionDeterminer* g_unk0x67bafc;
 
 #endif // OCCLUSION_H

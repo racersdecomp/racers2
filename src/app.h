@@ -113,8 +113,6 @@ public:
 // SIZE 0x14
 class cLegoRacer2Application : public cApplication {
 public:
-	static const char* m_pConfigFileDirName; // PS2 cLegoRacer2Application::m_pConfigFileDirName (0x549788)
-	static const char* m_pConfigFileName; // PS2 cLegoRacer2Application::m_pConfigFileName (0x54978c)
 	cLegoRacer2Application();
 
 	void LoadConfigFile();                                                           // 0x49b5d0, not in this unit
