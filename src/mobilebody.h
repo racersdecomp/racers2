@@ -89,6 +89,14 @@ public:
 	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
 	void StoreCurrentInvI();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
 	void UpdateVelAndw();                   // derive velocities from the momenta, clamp the speeds
+	// Momentum from a velocity (momentum = velocity * mass), then the derived velocities. Inline: callers reach it
+	// through the owner (`car->SetVelocity(v)`: this = owner + 0x58, no null check) [car2: 0x447e50, fxclients, tbweapon].
+	void SetVelocity(const Vector& p_vel)
+	{
+		m_unk0xa8 = p_vel;
+		m_unk0xa8 *= m_unk0x120;
+		UpdateVelAndw();
+	}
 	int AttachedPreparePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
 	void FUN_004a6710();                   // sleep test

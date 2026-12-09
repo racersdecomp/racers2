@@ -744,18 +744,10 @@ inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p
 	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
 }
 
-// Sets the body's linear momentum from a velocity.
-inline void FUN_inline_FxSetVel(cMobilePhysics* p_body, const Vector& p_vel)
-{
-	p_body->m_unk0xa8 = p_vel;
-	p_body->m_unk0xa8 *= p_body->m_unk0x120;
-	p_body->UpdateVelAndw();
-}
-
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
-	FUN_inline_FxSetVel(FUN_inline_BodyOf(p_fx->m_host), p_vel);
+	FUN_inline_BodyOf(p_fx->m_host)->SetVelocity(p_vel);
 	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);

@@ -403,14 +403,6 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	}
 }
 
-// Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
-static inline void FUN_inline_SetVelocity(cLegoCar* p_car, const Vector& p_vel)
-{
-	p_car->m_unk0xa8 = p_vel;
-	p_car->m_unk0xa8 *= p_car->m_unk0x120;
-	p_car->UpdateVelAndw();
-}
-
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
 // is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
 // FUNCTION: LEGORACERS2 0x447e50
@@ -427,14 +419,14 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
-					FUN_inline_SetVelocity(car, vel);
+					car->SetVelocity(vel);
 					return;
 				}
 				case 1: {
 					Vector vel = car->m_unk0xc0;
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
-					FUN_inline_SetVelocity(car, vel);
+					car->SetVelocity(vel);
 					m_unk0x19c = m_unk0x19c + 2.0f;
 					m_unk0xd8 |= 2;
 					return;
@@ -460,7 +452,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				return;
 			}
 			break;
@@ -476,7 +468,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				return;
 			}
 			break;
@@ -490,7 +482,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 				cLegoCar* body = m_unk0x1f8;
 				vel.m_z = vel.m_z * 0.5f;
 				vel.m_y = vel.m_y + 20.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				m_unk0x19c = m_unk0x19c + 2.0f;
 				m_unk0xd8 |= 2;
 				return;
