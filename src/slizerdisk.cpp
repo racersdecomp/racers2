@@ -399,7 +399,7 @@ void cWeaponSlizer::Render()
 	int i;
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
-		if (node && *(int*) ((char*) node + 0x58)) {
+		if (node && node->m_userInts[3]) {
 			int key = gpRenderer->FUN_004bdf00(&node->m_unk0x10);
 			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
@@ -530,8 +530,8 @@ void cWeaponSlizer::InitTrailParticles()
 			node->m_unk0x48 = 2;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
 			node->m_unk0x20 = tex;
-			*(int*) ((char*) node + 0x58) = 0;
-			*(float*) ((char*) node + 0x50) = 1.0f;
+			node->m_userInts[3] = 0;
+			node->m_userFloats[1] = 1.0f;
 		}
 		*slot = node;
 		slot++;
@@ -572,14 +572,14 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		Vector fwd;
 		fwd.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector pos = m_pos;
-		*(int*) ((char*) node + 0x58) = 1;
+		node->m_userInts[3] = 1;
 		pos.m_y -= 0.5f;
 		pos += fwd;
 		node->m_unk0x10 = pos;
 		fwd.m_y += 0.81525f;
 		node->m_unk0x00 = fwd;
-		node->m_unk0x4cf = g_unk0x533bb4;
-		node->m_unk0x50 = 1.0f;
+		node->m_userFloats[0] = g_unk0x533bb4;
+		node->m_userFloats[1] = 1.0f;
 	}
 	Vector side;
 	side.m_z = up.m_x * m_unk0xc0.m_y - up.m_y * m_unk0xc0.m_x;
@@ -595,11 +595,11 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	for (i = 0; i < 0x30; i++) {
 		node = m_unk0x1e0[i];
 		if (node) {
-			node->m_unk0x50 = node->m_unk0x50 - g_unk0x533bbc * p_time;
-			if (node->m_unk0x50 < 0.0f) {
-				node->m_unk0x50 = 0.0f;
+			node->m_userFloats[1] = node->m_userFloats[1] - g_unk0x533bbc * p_time;
+			if (node->m_userFloats[1] < 0.0f) {
+				node->m_userFloats[1] = 0.0f;
 			}
-			float fade = node->m_unk0x50;
+			float fade = node->m_userFloats[1];
 			unsigned int colour = SLIZER_PARTICLE_COLOUR;
 			unsigned int alpha = FloatToInt(fade * 255.0f);
 			if (alpha & 0x80000000) {
@@ -613,8 +613,8 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			cb[0] = (unsigned char) ((cb[0] * alpha) >> 8);
 			cb[3] = (unsigned char) ((cb[3] * alpha) >> 8);
 			node->m_unk0x1c = colour;
-			float size = g_unk0x533bb8 * p_time + node->m_unk0x4cf;
-			node->m_unk0x4cf = size;
+			float size = g_unk0x533bb8 * p_time + node->m_userFloats[0];
+			node->m_userFloats[0] = size;
 			node->m_unk0x38 = size;
 			*(int*) &node->m_unk0x3c = *(int*) &size;
 			float step = p_time * 4.0f;

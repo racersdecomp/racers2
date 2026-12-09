@@ -111,7 +111,7 @@ void cFireWork::Initialise()
 // FUNCTION: LEGORACERS2 0x474d20
 void cFireWork::Shutdown()
 {
-	sFireWorkNode** slot = m_particles;
+	cParticle** slot = m_particles;
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_voices[4]);
 	sm->VTable0x3c(m_voices[3]);
@@ -119,7 +119,7 @@ void cFireWork::Shutdown()
 	sm->VTable0x3c(m_voices[1]);
 	sm->VTable0x3c(m_voices[0]);
 	for (int i = 0x100; i != 0; i--) {
-		g_unk0x67a318.FreeParticle((cParticle*) *slot);
+		g_unk0x67a318.FreeParticle(*slot);
 		*slot = 0;
 		slot++;
 	}
@@ -131,7 +131,7 @@ void cFireWork::Shutdown()
 // FUNCTION: LEGORACERS2 0x474db0
 void cFireWork::SetNextTrailParticle(Vector p_pos)
 {
-	sFireWorkNode* node = m_particles[m_next];
+	cParticle* node = m_particles[m_next];
 	m_next++;
 	cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_int1;
 	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
@@ -146,27 +146,20 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 	bytes[2] = 0xfc;
 	bytes[3] = 0xff;
 	if (node) {
-		*(unsigned int*) &node->m_blue = *(unsigned int*) bytes;
-		node->m_delay = cMobilePhysics::DeltaTime;
-		node->m_flag = 0;
-		node->m_pos = p_pos;
-		node->m_state = 1;
-		node->m_size = 0.15f;
-		node->m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		node->m_unk0x1c = *(unsigned int*) bytes;
+		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
+		node->m_userInts[3] = 0;
+		node->m_unk0x10 = p_pos;
+		node->m_userInts[1] = 1;
+		node->m_userFloats[2] = 0.15f;
+		node->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
-}
-
-// Sprite size of a particle (the original reloads the source float for each store: fld / fstp twice).
-static inline void FUN_inline_FwSize(sFireWorkNode* p_node, float p_w, float p_h)
-{
-	p_node->m_width = p_w;
-	p_node->m_height = p_h;
 }
 
 // FUNCTION: LEGORACERS2 0x474e70
 int cFireWork::Update()
 {
-	sFireWorkNode** slot = m_particles;
+	cParticle** slot = m_particles;
 	int i;
 	if (!*slot) {
 		return 0;
@@ -284,14 +277,14 @@ int cFireWork::Update()
 						dir.m_y = -cosf(angle1);
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
-						*(sColour*) &(*slot)->m_blue = colour;
-						(*slot)->m_pos = m_rocketPos;
-						(*slot)->m_vel = dir;
+						*(sColour*) &(*slot)->m_unk0x1c = colour;
+						(*slot)->m_unk0x10 = m_rocketPos;
+						(*slot)->m_unk0x00 = dir;
 						slot++;
-						slot[-1]->m_delay = (r - 1.0f) * 2.0f;
-						slot[-1]->m_state = 1;
-						slot[-1]->m_size = 0.5f;
-						slot[-1]->m_flag = 1;
+						slot[-1]->m_userFloats[0] = (r - 1.0f) * 2.0f;
+						slot[-1]->m_userInts[1] = 1;
+						slot[-1]->m_userFloats[2] = 0.5f;
+						slot[-1]->m_userInts[3] = 1;
 					}
 				}
 			}
@@ -301,9 +294,9 @@ int cFireWork::Update()
 	}
 		// fall through
 	case 5: {
-		sFireWorkNode** scan = m_particles;
+		cParticle** scan = m_particles;
 		i = 0;
-		while (i < 0x100 && (*scan)->m_state == 0) {
+		while (i < 0x100 && (*scan)->m_userInts[1] == 0) {
 			i++;
 			scan++;
 		}
@@ -356,22 +349,22 @@ int cFireWork::Update()
 
 	slot = m_particles;
 	for (i = 0; i < 0x100; i++, slot++) {
-		sFireWorkNode* p = *slot;
-		if (!p || p->m_state == 0) {
+		cParticle* p = *slot;
+		if (!p || p->m_userInts[1] == 0) {
 			continue;
 		}
 
-		int red = p->m_red;
-		int green = p->m_green;
-		int blue = p->m_blue;
-		Vector v = p->m_pos;
-		w = p->m_vel;
+		int red = ((sColorBGRA*) &p->m_unk0x1c)->m_r;
+		int green = ((sColorBGRA*) &p->m_unk0x1c)->m_g;
+		int blue = ((sColorBGRA*) &p->m_unk0x1c)->m_b;
+		Vector v = p->m_unk0x10;
+		w = p->m_unk0x00;
 		v += w;
 		int count;
-		switch (p->m_state) {
+		switch (p->m_userInts[1]) {
 		case 1:
 			count = 0;
-			if (p->m_flag == 0) {
+			if (p->m_userInts[3] == 0) {
 				green += 0x10;
 			}
 			else {
@@ -380,8 +373,8 @@ int cFireWork::Update()
 				blue += 4;
 			}
 
-			if (p->m_size < 0.3f) {
-				p->m_size += 0.04f;
+			if (p->m_userFloats[2] < 0.3f) {
+				p->m_userFloats[2] += 0.04f;
 			}
 
 			if (red < 0xff) {
@@ -406,12 +399,12 @@ int cFireWork::Update()
 			}
 
 			if ((unsigned int) count < 3) {
-				p->m_state = 2;
+				p->m_userInts[1] = 2;
 			}
 			break;
 		case 2:
 			count = 0;
-			if (p->m_flag == 0) {
+			if (p->m_userInts[3] == 0) {
 				red -= 0x10;
 				green -= 0x10;
 				blue -= 0x10;
@@ -422,8 +415,8 @@ int cFireWork::Update()
 				blue -= 2;
 			}
 
-			if (p->m_size > 0.0f) {
-				p->m_size -= 0.001f;
+			if (p->m_userFloats[2] > 0.0f) {
+				p->m_userFloats[2] -= 0.001f;
 			}
 
 			if (red > 0) {
@@ -448,39 +441,39 @@ int cFireWork::Update()
 			}
 
 			if (count == 0) {
-				p->m_delay -= cMobilePhysics::DeltaTime;
-				if (p->m_delay < 0.0f) {
-					if (m_crackle != 0 && p->m_flag == 1 && (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
+				p->m_userFloats[0] -= cMobilePhysics::DeltaTime;
+				if (p->m_userFloats[0] < 0.0f) {
+					if (m_crackle != 0 && p->m_userInts[3] == 1 && (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
 						green = 0xfa;
 						blue = 0xfa;
 						red = 0xfa;
-						p->m_size = 2.0f;
-						p->m_state++;
+						p->m_userFloats[2] = 2.0f;
+						p->m_userInts[1]++;
 						if (i & 1) {
 							m_voices[4]->VTable0x34();
 						}
 
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_pos, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_unk0x10, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
-						p->m_state = 0;
+						p->m_userInts[1] = 0;
 					}
-					p->m_delay = 0.0f;
+					p->m_userFloats[0] = 0.0f;
 				}
 			}
 			break;
 		case 3:
-			p->m_size -= 0.2f;
+			p->m_userFloats[2] -= 0.2f;
 			red -= 0x19;
 			green -= 0x19;
 			blue -= 0x19;
-			if (p->m_size <= 0.0f) {
-				p->m_state = 0;
+			if (p->m_userFloats[2] <= 0.0f) {
+				p->m_userInts[1] = 0;
 			}
 			break;
 		}
 
-		if (p->m_flag == 0) {
+		if (p->m_userInts[3] == 0) {
 			w.m_y -= 0.0005f;
 		}
 		else {
@@ -488,12 +481,12 @@ int cFireWork::Update()
 			w.m_y -= 0.005f;
 		}
 
-		p->m_pos = v;
-		FUN_inline_FwSize(p, p->m_size, p->m_size);
-		p->m_vel = w;
-		p->m_red = (unsigned char) red;
-		p->m_green = (unsigned char) green;
-		p->m_blue = (unsigned char) blue;
+		p->m_unk0x10 = v;
+		p->FUN_inline_SetSize(p->m_userFloats[2], p->m_userFloats[2]);
+		p->m_unk0x00 = w;
+		((sColorBGRA*) &p->m_unk0x1c)->m_r = (unsigned char) red;
+		((sColorBGRA*) &p->m_unk0x1c)->m_g = (unsigned char) green;
+		((sColorBGRA*) &p->m_unk0x1c)->m_b = (unsigned char) blue;
 	}
 
 	return 1;
@@ -511,16 +504,16 @@ void cFireWork::Render()
 // FUNCTION: LEGORACERS2 0x475900
 void cFireWork::RenderDirectly(void* p_a)
 {
-	sFireWorkNode** slot = m_particles;
+	cParticle** slot = m_particles;
 	cRenderer::Instance()->VTable0x124(5);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
-		if (*slot && (*slot)->m_state != 0) {
-			sFireWorkNode* first = *slot;
-			cRenderer::Instance()->VTable0x144(first->m_tex.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+		if (*slot && (*slot)->m_userInts[1] != 0) {
+			cParticle* first = *slot;
+			cRenderer::Instance()->VTable0x144(first->m_unk0x20.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
-				if (*slot && (*slot)->m_state != 0) {
-					cRenderer::Instance()->VTable0x148(*(cParticle*) *slot);
+				if (*slot && (*slot)->m_userInts[1] != 0) {
+					cRenderer::Instance()->VTable0x148(**slot);
 				}
 			}
 			break;
@@ -539,19 +532,19 @@ void cFireWork::GetParticles(Vector* p_pos)
 	m_next = 0;
 	m_crackle = 0;
 	if (!m_particles[0]) {
-		sFireWorkNode** slot = m_particles;
+		cParticle** slot = m_particles;
 		for (int i = 0x100; i != 0; i--) {
-			sFireWorkNode* node = (sFireWorkNode*) g_unk0x67a318.GetParticle();
+			cParticle* node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
-				node->m_delay = 0.0f;
-				node->m_state = 0;
-				node->m_size = 0.0f;
-				node->m_flag = 0;
-				node->m_unk0x5c = 0;
+				node->m_userFloats[0] = 0.0f;
+				node->m_userInts[1] = 0;
+				node->m_userFloats[2] = 0.0f;
+				node->m_userInts[3] = 0;
+				node->m_userInts[4] = 0;
 				node->m_unk0x48 = 4;
 				node->m_unk0x34 = 1.0f;
-				node->m_tex = m_tex;
+				node->m_unk0x20 = m_tex;
 			}
 
 			slot++;

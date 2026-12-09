@@ -472,7 +472,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_x = sinf(a) * sinf(b) * speed;
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
-		*(Vector*) &node->m_unk0x4c = v;
+		*(Vector*) node->m_userFloats = v;
 		node->FUN_0048b0c0(sColorBGRA(0xffff8000));
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
@@ -535,7 +535,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		cParticle** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {
 			cParticle* node = nodes[i];
-			Vector* rel = (Vector*) &node->m_unk0x4c;
+			Vector* rel = (Vector*) node->m_userFloats;
 			*rel -= node->m_unk0x00;
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_unk0x10.m_y = rel->m_y;

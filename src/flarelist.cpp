@@ -163,9 +163,9 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	}
 
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
-	node->m_unk0x4cf = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
-	node->m_unk0x50 = 0.5f;
-	node->m_unk0x54 = i;
+	node->m_userFloats[0] = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
+	node->m_userFloats[1] = 0.5f;
+	node->m_userInts[2] = i;
 	return i;
 }
 

@@ -40,13 +40,12 @@ public:
 	int m_unk0x40;             // 0x40
 	float m_unk0x44;           // 0x44 PS2 ZBias (depth bias)
 	int m_unk0x48;             // 0x48
+	// PS2 DWARF: an anonymous union of five per-effect user slots (PS2 UserFloats / UserInts); each effect
+	// gives them its own meaning (age, life, state, size, ...).
 	union {
-		int m_unk0x4c;         // 0x4c age (dust puffs)
-		float m_unk0x4cf;      // 0x4c (flares)
+		float m_userFloats[5]; // 0x4c
+		int m_userInts[5];     // 0x4c
 	};
-	float m_unk0x50;           // 0x50
-	int m_unk0x54;             // 0x54
-	char m_unk0x58[0x08];      // 0x58
 	cParticle* m_prev;  // 0x60
 	cParticle* m_next;  // 0x64
 };

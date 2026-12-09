@@ -609,8 +609,8 @@ int cExplosionSmokingDebris::Update()
 	for (int n = 110; n != 0; n--, np++) {
 		cParticle* node = *np;
 		if (node != 0) {
-			node->m_unk0x4c++;
-			int count = node->m_unk0x4c;
+			node->m_userInts[0]++;
+			int count = node->m_userInts[0];
 			if (count >= 0x1e) {
 				g_unk0x67a318.FreeParticle(*np);
 				*np = 0;
@@ -621,11 +621,11 @@ int cExplosionSmokingDebris::Update()
 					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.001f;
 				}
 				else {
-					node->m_unk0x54 = (*(int*) &node->m_unk0x58[0] + node->m_unk0x54) & m_unk0x1e0;
+					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_unk0x1e0;
 				}
 
 				int ramp;
-				int life = node->m_unk0x4c;
+				int life = node->m_userInts[0];
 				if (life < 3) {
 					ramp = (life * 0x5500) >> 8;
 				}
@@ -637,7 +637,7 @@ int cExplosionSmokingDebris::Update()
 				}
 
 				unsigned int colour = *(unsigned int*) &m_unk0x1d4;
-				unsigned int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
+				unsigned int level = (node->m_userInts[1] * ramp) >> 8;
 				unsigned char* b = (unsigned char*) &colour;
 				b[2] = (unsigned char) (b[2] * level >> 8);
 				b[1] = (unsigned char) (b[1] * level >> 8);
@@ -844,10 +844,10 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
-	node->m_unk0x4c = 0;
-	*(int*) &node->m_unk0x50 = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
-	node->m_unk0x54 = 0;
-	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
+	node->m_userInts[0] = 0;
+	node->m_userInts[1] = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
+	node->m_userInts[2] = 0;
+	node->m_userInts[3] = m_unk0x1dc;
 	SetupParticleTexture(node);
 	return node;
 }
@@ -858,13 +858,13 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 	cTextureRect tex;
 	if (m_unk0x1dc != 0) {
 		tex.m_page = m_unk0x1e4;
-		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
+		int packed = p_node->m_userInts[2];
 		tex.m_uv[0].m_x = (float) ((packed >> 16) & 3) * 0.25f;
 		tex.m_uv[0].m_y = 1.0f - (float) (packed >> 18) * 0.5f;
 		tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
 		tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.5f;
 		p_node->m_unk0x20 = tex;
-		float age = (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
+		float age = (float) p_node->m_userInts[0] * c_fxSixtieth;
 		float size = 1.5f - age;
 		p_node->m_unk0x38 = size;
 		p_node->m_unk0x3c = size;

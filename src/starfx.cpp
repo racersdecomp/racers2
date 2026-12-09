@@ -29,8 +29,8 @@ int cEffectSparkles::Update()
 	if (m_count > 0) {
 		do {
 			cParticle* node = *slot;
-			float age = *(float*) &cUnk0x54::PhysicsDeltaTime + *(float*) &node->m_unk0x4c;
-			*(float*) &node->m_unk0x4c = age;
+			float age = *(float*) &cUnk0x54::PhysicsDeltaTime + node->m_userFloats[0];
+			node->m_userFloats[0] = age;
 			if (age > 0.5f) {
 				m_count--;
 				*slot = m_nodes[m_count];
@@ -113,7 +113,7 @@ void cEffectSparkles::StartSparkle(const Vector* p_pos)
 			tex.m_uv[0] = uv0;
 			tex.m_uv[1] = uv1;
 			node->m_unk0x20 = tex;
-			node->m_unk0x4c = 0;
+			node->m_userFloats[0] = 0.0f;
 		}
 	}
 }

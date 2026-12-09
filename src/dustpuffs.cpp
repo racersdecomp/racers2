@@ -100,7 +100,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 
 	static float s_fadeOutFactor = FUN_inline_Recip(10.0f);
 
-	int age = p_node->m_unk0x4c;
+	int age = p_node->m_userInts[0];
 	if (age >= 15) {
 		return 0;
 	}
@@ -118,7 +118,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(fade));
 	color.FUN_inline_Scale(alpha);
 	p_node->m_unk0x1c = *(unsigned int*) &color;
-	p_node->m_unk0x4c++;
+	p_node->m_userInts[0]++;
 	return 1;
 }
 
@@ -184,7 +184,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int*
 			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_unk0x34 = 0.25f;
 			node->m_unk0x10 = *p_pos;
-			node->m_unk0x4c = 0;
+			node->m_userInts[0] = 0;
 			node->m_unk0x48 = 2;
 			node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 		}

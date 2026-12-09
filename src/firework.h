@@ -17,36 +17,6 @@
 // "Squeal", "Explode1", "Explode2", "Crackle"). The effects manager (cEffectsManager::m_unk0x80)
 // owns four of them in a cFireWorkSet (0x475a50).
 
-// A particle of the firework as the node pool's 0x68-byte node is used here. The names are
-// guesses from behaviour (the dust puffs use the same node differently).
-// SIZE 0x68
-struct sFireWorkNode {
-	Vector m_vel;                // 0x00
-	unsigned int m_unk0x0c;     // 0x0c
-	Vector m_pos;                // 0x10
-	unsigned char m_blue;       // 0x1c
-	unsigned char m_green;      // 0x1d
-	unsigned char m_red;        // 0x1e
-	unsigned char m_alpha;      // 0x1f
-	cTextureRect m_tex;      // 0x20
-	float m_unk0x34;            // 0x34
-	float m_width;              // 0x38
-	float m_height;             // 0x3c
-	int m_unk0x40;              // 0x40
-	int m_unk0x44;              // 0x44
-	int m_unk0x48;              // 0x48 sprite mode (4)
-	float m_delay;              // 0x4c
-	int m_state;                // 0x50 0 unused, 1 fading in, 2 fading out, 3 dying
-	float m_size;               // 0x54
-	int m_flag;                 // 0x58 1 for the explosion ring, 0 for the rocket trail
-	int m_unk0x5c;              // 0x5c
-	char m_unk0x60[8];          // 0x60
-
-	// Sizes read by value: the renderer's particle setup receives them through the FPU.
-	float FUN_inline_GetXSize() const { return m_width; }
-	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
-};
-
 // SIZE 0x470
 // VTABLE: LEGORACERS2 0x532ee4
 class cFireWork : public cEffectRenderer {
@@ -71,7 +41,7 @@ public:
 	float m_unk0x34;                   // 0x34
 	int m_next;                        // 0x38 next spark particle
 	cSoundVoice* m_voices[5];          // 0x3c launch, squeal, explode1, explode2, crackle
-	sFireWorkNode* m_particles[256];   // 0x50
+	cParticle* m_particles[256];       // 0x50
 	cTextureRect m_tex;                // 0x450
 	int m_texture;                     // 0x464
 	int m_state;                       // 0x468 0 idle, 1 waiting, 2 and 3 rising, 4 exploding, 5 settling
