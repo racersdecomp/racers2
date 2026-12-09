@@ -417,7 +417,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			if (m_unk0x1e8 == car) {
 				switch (p_c[0]) {
 				default: {
-					Vector vel = car->m_unk0xc0;
+					Vector vel = car->GetVel();
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
@@ -425,7 +425,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 					return;
 				}
 				case 1: {
-					Vector vel = car->m_unk0xc0;
+					Vector vel = car->GetVel();
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
 					car->SetVelocity(vel);
@@ -446,7 +446,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;
 				p_b = p_b * 0.029297162f;
-				Vector vel = car->m_unk0xc0;
+				Vector vel = car->GetVel();
 				car->DamageCar(p_b);
 				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
@@ -461,7 +461,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 9:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;
-				Vector vel = car->m_unk0xc0;
+				Vector vel = car->GetVel();
 				p_b = p_b * 0.029297162f;
 				car->DamageCar(p_b * 0.1f);
 				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
@@ -477,7 +477,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 5:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;
-				Vector vel = car->m_unk0xc0;
+				Vector vel = car->GetVel();
 				car->DamageCar(k_unk0x5317f8);
 				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;

@@ -613,7 +613,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 		sSurface* surface = (sSurface*) ((char*) car->m_unk0x1bc + 0xe4);
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
-				vel = ((cMobilePhysics*) car)->m_unk0xc0;
+				vel = car->GetVel();
 			}
 			else {
 				vel = m_unk0xc0;

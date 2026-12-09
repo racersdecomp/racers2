@@ -304,7 +304,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		if (m_phase != 1) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
 			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-			vel = car->m_unk0xc0;
+			vel = car->GetVel();
 			m_pos = *car->GetPos();
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			body->SetPos(&m_pos);

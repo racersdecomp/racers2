@@ -847,7 +847,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
 	m_unk0x64->SetExternalForce(&up);
-	m_unk0x64->m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
@@ -1349,7 +1349,7 @@ int cLegoSkeleton::VTable0x20()
 			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
-				Vector* velocity = &((sCarPhysics*) car->m_unk0x1e8)->m_unk0x118;
+				Vector* velocity = &((cGeneralMobile*) car->m_unk0x1e8)->GetVel();
 				float speed = (float) sqrt(velocity->GetLengthSquared());
 				FUN_00451800(speed * g_mpsToMph);
 			}
