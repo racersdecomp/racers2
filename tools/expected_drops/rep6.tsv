@@ -1,0 +1,5 @@
+# rep6: cRGBA ctor -> inline Set (0x44bda0 restored, 0x44b3d0 64.21->95.03); carries vel1/car2 0x4484b0
+# address	old	mechanism	evidence of correctness
+0x4b5a60	100	call-shape/inline: the three sColour temporaries now call cRGBA::Set out of line (nested share < 48 IL at the first site vs Set 51..62); the original has about 7 fewer later candidate sites here (LEAD in notes/workers/rep6.md)	equiv EQUIVALENT; same stores/values
+0x4e2850	97.16	counting/tie: G10 shift from rgba.h +1 declaration (Set)	unit source unchanged
+0x4484b0	100	tie: cLegoRacer ctor schedules lea ecx,[ebp+0xf8] one store earlier now that the 0xf4/0xf6 shorts are sAISurface members (carried from vel1/car2, not landed)	car2: same stores/values
