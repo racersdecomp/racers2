@@ -82,7 +82,7 @@ void cLegoMechRacer::InitialiseObject()
 
 	sObjectFlags& flags = m_unk0x1f4->m_flags;
 	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
-	FUN_004b9850(m_unk0x1f4->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;

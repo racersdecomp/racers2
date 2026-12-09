@@ -116,7 +116,7 @@ void cObject::InitialiseObject()
 		}
 
 		if (inner->m_unk0x40) {
-			FUN_004b9850(m_unk0x54->m_unk0x08);
+			FUN_004b9850(m_unk0x54->GetCollisionObject());
 			UpdateCollObjectPosition();
 		}
 	}
