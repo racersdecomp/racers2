@@ -1233,7 +1233,7 @@ void cGameManager::LoadTrack()
 
 		cObject* supervisor = FUN_004a37f0(&aiName, 1, 0);
 		if (m_unk0x7c) {
-			m_unk0x7c->m_unk0x68 = (cAIManager*) supervisor;
+			m_unk0x7c->m_unk0x68 = (cAISupervisor*) supervisor;
 		}
 	}
 

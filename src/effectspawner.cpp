@@ -444,10 +444,10 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 
 	if (GetRandomWrapper()->m_unk0x48 != 0) {
 		if (m_unk0xcc == 0) {
-			cObject* terrain = gpRaceData->m_unk0x48;
+			cTerrain2* terrain = gpRaceData->m_unk0x48;
 			m_unk0xcc = 1;
 			if (terrain != 0) {
-				int id = *(int*) ((char*) terrain + 0x4a58);
+				int id = terrain->m_unk0x4a58;
 				if (id != -1) {
 					m_unk0xc8->ReplaceTexture(-1, id);
 				}

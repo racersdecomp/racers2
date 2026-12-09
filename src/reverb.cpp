@@ -450,7 +450,7 @@ void cReverbAreaManager::ListenerHasCutToNewPosition()
 cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 {
 	int flag;
-	cUnk0x4c4140* partition = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
+	cTerrain2* partition = gpRaceData->m_unk0x48;
 	if (partition) {
 		Vector support;
 		Vector normal;

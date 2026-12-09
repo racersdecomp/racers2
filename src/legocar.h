@@ -88,8 +88,6 @@ struct cRaceManager;
 extern char g_unk0x553888[];
 // gpRaceData (terrain.h sGameState) is read as the car type table (0x344-byte entries).
 
-// Object at *(gpRaceData + 0x48): ground probe cUnk0x4c4200 (terrain.h).
-
 // Sub-object at cLegoRacer + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;
 

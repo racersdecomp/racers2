@@ -287,7 +287,7 @@ class cAIObject;
 // VTABLE: LEGORACERS2 0x535e14
 class cAISupervisor : public cObject {
 public:
-	void SetAIObjectSleeping(cGeneralMobile* p_object, int p_sleeping); // PS2 name (no PC body; return type not attested)
+	void SetAIObjectSleeping(cGeneralMobile* p_object, int p_sleeping); // empty on PC (0x489970)
 	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -300,16 +300,16 @@ public:
 
 	void InitialiseObject();                                       // 0x4b6060: copy the description, clear the tables
 	void RegisterAISection(cAISection* p_section);                  // register a section
-	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
-	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
-	cAIObject* GetAIObject(int p_car);                         // find the agent of a car
+	cObject* RegisterObject(cGeneralMobile* p_car, String24 p_className, int p_extra); // create an AI agent for a car
+	void ChangeRegisteredObject(cGeneralMobile* p_car, cGeneralMobile* p_newCar);                // retarget an agent and clear its list
+	cAIObject* GetAIObject(cGeneralMobile* p_car);                         // find the agent of a car
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is
 	// set) while the position is past the quad: at most 100 steps.
-	void FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7);
+	void FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7);
 	// Step to the next / previous section when the quad index overflows: picks the successor whose
 	// quad faces p_dir best (p_agent != 0: the one with the shortest route to the agent's section).
-	void AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent);
+	void AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent);
 	int RecurseDistToSection(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth); // route length in sections
 	// Average direction of the next four quads; written to p_out (x and z negated when not forward).
 	void GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, Vector p_dir);
