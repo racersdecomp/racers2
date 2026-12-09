@@ -12,7 +12,6 @@
 #include "overlay.h"
 #include "gmglobals.h"
 
-// cUnk0x4c4140 (the terrain bounds object, typedef of cTerrain2): bonuspickup.h.
 
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 
@@ -73,7 +72,8 @@ struct sHudStats {
 struct cCheckPointObjectInfo;
 typedef cCheckPointObjectInfo sHudRacer;
 
-class cHudCar;
+class cLegoRacer;
+class cLegoWeapon;
 
 // A screen position as plain floats (sVec2's default constructor is a call).
 struct sHudScreenPos {
@@ -96,26 +96,6 @@ inline float FUN_inline_Float(float p_f)
 {
 	return p_f;
 }
-
-// The car object as far as the HUD uses it: slot 0x54 returns a float.
-class cHudCar : public cObject {
-public:
-	virtual int VTable0x50() = 0;
-	virtual float VTable0x54() = 0;
-
-	int m_unk0x58;               // 0x58
-	int m_unk0x5c;               // 0x5c player index
-	char m_unk0x60[0xa8 - 0x60]; // 0x60
-	cCamera* m_unk0xa8;          // 0xa8
-	char m_unk0xac[0xdc - 0xac]; // 0xac
-	int m_unk0xdc;               // 0xdc
-	char m_unk0xe0[0x120 - 0xe0]; // 0xe0
-	sHudRacer* m_unk0x120;       // 0x120
-	char m_unk0x124[0x190 - 0x124];
-	float m_unk0x190;            // 0x190
-	char m_unk0x194[0x1e8 - 0x194]; // 0x194
-	cGeneralMobile* m_unk0x1e8; // 0x1e8 the car's body object (driver mobile)
-};
 
 // Bit fields of cObject::m_flags used by the HUD.
 struct sHudObjectFlags {
@@ -184,7 +164,7 @@ public:
 	void ShutDownObject();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 
-	void StartHUD(cHudCar* p_car); // 0x42f490: attach to a car
+	void StartHUD(cLegoRacer* p_car); // 0x42f490: attach to a car
 	void EndHUD();               // 0x42f600
 	void SetOverlayCameraType(int p_value);    // 0x4302c0
 	void SetUpCarUpgrades();               // 0x430090: show the lap / position text of all three players
@@ -206,14 +186,14 @@ public:
 	int CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
 	void UpdateGoldenBrick();               // 0x4321f0
 	void ClearHUD();               // 0x432d90
-	float CalcPulseTimeForWeapon(cHudCar* p_car);  // 0x432260
-	float FUN_004322a0(cHudCar* p_car);  // 0x4322a0
+	float CalcPulseTimeForWeapon(cLegoWeapon* p_weapon);  // 0x432260
+	float FUN_004322a0(cLegoWeapon* p_weapon);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
 	float m_unk0x5c;            // 0x5c time in the current state
 	class cHUDManager* m_manager; // 0x60
-	cHudCar* m_unk0x64;         // 0x64 the car this HUD follows
+	cLegoRacer* m_unk0x64;         // 0x64 the car this HUD follows
 	sHudRacer* m_unk0x68;       // 0x68
 	cCamera* m_unk0x6c;         // 0x6c the camera of the car
 	cTextString* m_texts[0x11];    // 0x70
@@ -284,7 +264,7 @@ public:
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
 	void CalcMapPosition(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
-	void GetHUDForRacer(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
+	void GetHUDForRacer(cLegoRacer* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
 	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0
 	void NotifyBonusHasBeenAwarded();               // 0x433130

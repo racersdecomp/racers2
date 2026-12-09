@@ -16,6 +16,15 @@ struct sSurface {
 		m_flags.m_rest = 0;
 	}
 
+	// Reset at the start of each physics step (cLegoCar::PreparePhysics 0x442f20, cLegoMiniFig; the racer's record):
+	// the type first, then the two scales (car2: through the materialised `add eax, 0xe4`).
+	void FUN_inline_ResetGrip()
+	{
+		m_type = 0;
+		m_unk0x04 = 1.0f;
+		m_unk0x00 = 1.0f;
+	}
+
 	float m_unk0x00;           // 0x00
 	float m_unk0x04;           // 0x04
 	float m_unk0x08;           // 0x08 amount (the dust / spark effects need >= 0.1)

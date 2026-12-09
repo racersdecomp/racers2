@@ -32,7 +32,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		return;
 	}
 
-	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 10);
+	g_unk0x67a090.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 10);
 	cUnk0x54::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
@@ -106,7 +106,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		}
 	}
 
-	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 0x14);
+	g_unk0x67a090.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 0x14);
 }
 
 // Fills a body record for the impulse solver.

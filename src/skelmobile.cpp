@@ -211,13 +211,13 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	m_unk0x2a8 |= 1;
 	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
-		sSurface* record = (sSurface*) &m_unk0x2a4->m_unk0xe4; // aisupervisor.h sAISurface + 0xf4 / 0xf6
+		sSurface* record = &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
 		if (other == gpRaceData->m_unk0x48) {
 			Vector pos = *GetPos();
 			Vector out;
 			char scratch[12];
-			((cTerrain2*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (Vector*) scratch, &out);
+			gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
@@ -227,7 +227,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 				m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
 			}
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
-			((cTerrain2*) gpRaceData->m_unk0x48)->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
+			gpRaceData->m_unk0x48->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
 		}
 		else if (other->m_unk0x54) {
 			sSurface* rec = other->m_unk0x54->GetSurfaceProps();

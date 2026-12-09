@@ -824,7 +824,7 @@ int cLegoCar::UpdateObject(float p_time)
 	FXSmoke();
 	SetFeedback(speed);
 	params = m_unk0x1bc;
-	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xe4.m_unk0x10 != 100) {
+	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xe4.m_type != 100) {
 		((cUnk0x44cb90*) ((char*) params + 0xf8))->FUN_0044cb90();
 		m_unk0x1bc->m_unk0xd8 &= 0xfffffffb;
 	}
@@ -1236,9 +1236,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			Vector pos = *body->GetPos();
 			Vector hit;
 			char scratch[12];
-			// called on the real class: the inline forwarder cUnk0x4c4200::GetSupportPoint loads the object
-			// before the arguments (scratch rotation, G4)
-			if (((cTerrain2*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
+			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
+			if (gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}

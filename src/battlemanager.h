@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-class cHudCar;
+class cLegoRacer;
 
 // One player's entry in the battle manager: the score that decides the ranking, whether the
 // player is out, and the ranking position.
@@ -30,7 +30,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void UpdateBattleInfo();                  // score and rank the players
-	cHudCar* GetOpponent(cObject* p_car); // the other player (the last one that is not p_car)
+	cLegoRacer* GetOpponent(cLegoRacer* p_car); // the other player (the last one that is not p_car)
 	int CheckHumanRacersForButtonPress(int p_mask); // true when a button of the mask is held (does not use this)
 	void EndBattle(int p_flag);        // shut the round down
 	void RestartBattle();                  // shut down and go back to state 0

@@ -217,15 +217,15 @@ void cLegoRacer::InitialiseObject()
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
 		}
 		else if (g_unk0x554450 == 5) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Battle"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Battle"), 1, 0);
 		}
 		else if (g_unk0x554450 == 6) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Bonus"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Bonus"), 1, 0);
 		}
 		else if (g_unk0x554450 == 3) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Explore"), 0, 0);
+			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Explore"), 0, 0);
 			if (m_unk0x88 == 0) {
-				m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
+				m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
 		g_unk0x5543f8.AssignController(this);
@@ -240,7 +240,7 @@ void cLegoRacer::InitialiseObject()
 			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
-			m_unk0x8c = m_unk0x88->RegisterObject(m_unk0x1e8, m_unk0x90, 1);
+			m_unk0x8c = m_unk0x88->RegisterObject(GetCurrentMobile(), m_unk0x90, 1);
 		}
 		LoadSounds();
 		InitialiseShield();
@@ -255,7 +255,7 @@ void cLegoRacer::InitialiseObject()
 		m_unk0x8c->InitialiseObject();
 		sObjectFlags& flags = m_unk0x8c->m_flags;
 		flags.FUN_inline_Or(0x400000);
-		m_unk0x88->FUN_00489970(m_unk0x1e8, 1);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, 1);
 	}
 	if (m_unk0xa8 != 0) {
 		AT(int, m_unk0xa8, 0x180) = (int) m_unk0x1e8;
@@ -272,11 +272,11 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xe4.m_unk0x00 = 1.0f;
 	m_unk0xe4.m_unk0x08 = 0;
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
-	m_unk0xe4.m_unk0x0c = zero;
-	m_unk0xe4.m_unk0x0d = zero;
-	m_unk0xe4.m_unk0x0e = zero;
-	m_unk0xe4.m_unk0x0f = zero;
-	m_unk0xe4.m_unk0x10 = 0;
+	m_unk0xe4.m_colour.m_r = zero;
+	m_unk0xe4.m_colour.m_g = zero;
+	m_unk0xe4.m_colour.m_b = zero;
+	m_unk0xe4.m_colour.m_a = zero;
+	m_unk0xe4.m_type = 0;
 	m_unk0x110 = 0;
 	AF(cAITilt, 0xf8).FUN_0044cb90();
 	AF(cLegoRacer*, 0x100) = this;
@@ -327,7 +327,7 @@ void cLegoRacer::InitialiseObject()
 		SetOrientation((Quaternion*) ((char*) start + 100), 1);
 		if (mode == 4) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_unk0x1e8;
-			m_unk0x120 = (sAIState*) FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
+			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
 		}
 	}
 	else {
@@ -417,7 +417,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
 		sAIInputRec state;
-		cAIObject* agent = m_unk0x88->GetAIObject(m_unk0x1e8);
+		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
 		*(int*) &state = *(int*) &agent->m_input;
 		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xc4) = *(int*) &state;
@@ -444,7 +444,7 @@ int cLegoRacer::UpdateObject(float p_time)
 				Quaternion* rotation = GetOrientation();
 				m_unk0x11c->m_unk0x46520 = *rotation;
 				m_unk0x11c->GenerateGhostDataForFrame();
-				unsigned int flags = m_unk0x120->m_unk0x38;
+				unsigned int flags = m_unk0x120->m_flags;
 				if ((flags & 4) != 0) {
 					// char copy + if/else (as 0x410d70): keeps the original's `movsx; and 8; shr 3`
 					char c = flags;
@@ -507,7 +507,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 	}
 	unsigned int bits;
-	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_unk0x38) & 1) != 0) {
+	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_flags) & 1) != 0) {
 		char c = bits;
 		int bit2;
 		if (c & 4) {
@@ -553,8 +553,8 @@ int cLegoRacer::UpdateObject(float p_time)
 		// threading sees them before c2 if-converts them to `setne; add 2` (a `(x != 1) + 2` keeps the -1 test).
 		int sound = -1;
 		if (m_unk0x68 != 1) {
-			if (m_unk0x6c == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
-				if (m_unk0x120->m_unk0x3c == 1) {
+			if (m_unk0x6c == 1 && m_unk0x120->m_lap > m_unk0x120->m_laps && bit2 != 0) {
+				if (m_unk0x120->m_place == 1) {
 					sound = 2;
 				}
 				else {
@@ -564,12 +564,12 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 		else {
 			if (bit2 != 0) {
-				sAIState* progress = m_unk0x120;
-				if (progress->m_unk0x2c == progress->m_unk0x30) {
+				cCheckPointObjectInfo* progress = m_unk0x120;
+				if (progress->m_lap == progress->m_laps) {
 					sound = 1;
 				}
-				else if (m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30) {
-					if (m_unk0x120->m_unk0x3c == 1) {
+				else if (m_unk0x120->m_lap > m_unk0x120->m_laps) {
+					if (m_unk0x120->m_place == 1) {
 						sound = 2;
 					}
 					else {
@@ -577,7 +577,7 @@ int cLegoRacer::UpdateObject(float p_time)
 					}
 				}
 			}
-			if (sound == -1 && (m_unk0x120->m_unk0x38 & 2) == 0) {
+			if (sound == -1 && (m_unk0x120->m_flags & 2) == 0) {
 				sound = 0;
 			}
 		}
@@ -592,12 +592,12 @@ int cLegoRacer::UpdateObject(float p_time)
 void cLegoRacer::SetRacerControl(int p_mode)
 {
 	if (m_unk0x68 != 2 && p_mode == 2) {
-		cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+		cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 		driver->SwitchingToAIControl();
 	}
 	m_unk0x68 = p_mode;
 	if (g_unk0x554450 != 3) {
-		m_unk0x88->FUN_00489970(m_unk0x1e8, 0);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, 0);
 	}
 }
 
@@ -626,7 +626,7 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 // FUNCTION: LEGORACERS2 0x449730
 void cLegoRacer::StartSequenceInitiated()
 {
-	cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+	cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 	driver->StartSequenceInitiated();
 }
 
@@ -978,7 +978,7 @@ void cLegoRacer::SetIgnoreControllerInputs(int p_flag)
 		m_unk0xd8 = m_unk0xd8 & 0xfffffffe;
 	}
 	if (g_unk0x554450 != 3) {
-		m_unk0x88->FUN_00489970(m_unk0x1e8, p_flag);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, p_flag);
 	}
 }
 
@@ -1102,7 +1102,7 @@ int cLegoRacer::GetCinematicInterestRating()
 		return 5;
 	}
 	if (m_unk0xdc != 2) {
-		return m_unk0x120->m_unk0x3c != 1 ? 4 : 7;
+		return m_unk0x120->m_place != 1 ? 4 : 7;
 	}
 	return 3;
 }
