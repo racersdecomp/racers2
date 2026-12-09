@@ -435,7 +435,7 @@ int cWeaponNemesis::VTable0x24()
 			float distSq = p.GetLengthSquared();
 			if (distSq <= range2) {
 				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
-				int type = other->VTable0x04();
+				int type = other->GetPhysicsGroup();
 				if ((type < 0x400 || (type & 0x7f) == 2) && type != -4) {
 					other = (cGeneralMobile*) item->m_owner;
 					Vector v = *other->GetPos();

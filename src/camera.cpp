@@ -37,7 +37,7 @@ cCamera::cCamera(sCameraDesc* p_desc)
 	m_viewport = p_desc->m_viewport;
 	SetPos(&p_desc->m_pos);
 	SetRot(&p_desc->m_rot);
-	FUN_0042f190();
+	StoreOldPQ();
 	m_unk0x1c0 = 1;
 	m_unk0x314 = (p_desc->m_unk0x60 >> 7) & 1;
 	m_unk0x31c = p_desc->m_unk0x64;

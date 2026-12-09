@@ -105,7 +105,7 @@ void cObject::InitialiseObject()
 	}
 
 	if (m_unk0x54) {
-		m_unk0x54->FUN_0042f190();
+		m_unk0x54->StoreOldPQ();
 	}
 
 	cModel* inner;
@@ -153,7 +153,7 @@ void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 // FUNCTION: LEGORACERS2 0x4a3040
 void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
-	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && p_parent->m_unk0x54) {
+	if (m_unk0x54 && m_unk0x54->IsMobile(0) && p_parent->m_unk0x54) {
 		m_unk0x54->LinkToParentPhysics(p_parent->m_unk0x54, p_flag);
 	}
 
@@ -167,7 +167,7 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 // FUNCTION: LEGORACERS2 0x4a3090
 void cObject::UnlinkFromParent(int p_flag)
 {
-	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && m_parent->m_unk0x54) {
+	if (m_unk0x54 && m_unk0x54->IsMobile(0) && m_parent->m_unk0x54) {
 		m_unk0x54->UnlinkFromParentPhysics(p_flag);
 	}
 
@@ -349,7 +349,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 		cUnk0x54* unk = object->m_unk0x54;
 
 		if (unk) {
-			if (unk->VTable0x00(0)) {
+			if (unk->IsMobile(0)) {
 				physical = 1;
 			}
 

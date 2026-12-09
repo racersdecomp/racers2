@@ -51,7 +51,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		cObject* object = g_physicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
 			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
-			if (body && body->VTable0x00(0)) {
+			if (body && body->IsMobile(0)) {
 				if (body->m_unk0xa1) {
 					sObjectFlags* flags = &body->m_owner->m_flags;
 					if ((flags->FUN_inline_Bits() & 2) != 2) {
@@ -118,7 +118,7 @@ void cObjectList::StoreOldPQ()
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		if ((*list)->m_unk0x54) {
-			(*list)->m_unk0x54->FUN_0042f190();
+			(*list)->m_unk0x54->StoreOldPQ();
 		}
 	}
 }
@@ -177,7 +177,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			sContact* c = contacts;
 			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
-			if (!a->VTable0x00(1)) {
+			if (!a->IsMobile(1)) {
 				c->SwapObjects(0, a, b);
 				b = a;
 				a = (cMobilePhysics*) c->m_shapeA;
@@ -208,7 +208,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			// velocity of the contact point on a, minus that on b
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
 			c->m_unk0x30 += a->GetVel();
-			if (b->VTable0x00(0)) {
+			if (b->IsMobile(0)) {
 				Vector vb;
 				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
 				vb += b->GetVel();
@@ -247,8 +247,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					sUnk0x4fc050Body bodyC;
 					changed = 1;
 					FUN_inline_BodyRecord(&bodyA, &a->m_unk0xa8, &a->m_unk0xb4, a->m_unk0x124, &a->m_unk0xd8, a->m_unk0x54);
-					if (b->VTable0x00(0)) {
-						if (b->VTable0x00(1)) {
+					if (b->IsMobile(0)) {
+						if (b->IsMobile(1)) {
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
 							FUN_inline_BodyRecord(&bodyB, &b->m_unk0xa8, &b->m_unk0xb4, b->m_unk0x124, &b->m_unk0xd8, b->m_unk0x54);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);

@@ -1324,7 +1324,7 @@ void cCarAIObject::PinkMe()
 	if (!FUN_inline_IsCar(car)) {
 		m_car->SetPos(&position);
 		m_car->SetRot(&rotation);
-		m_car->FUN_inline_MobileBody()->VTable0x4c();
+		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 		driver = AT(char*, AT(char*, m_car, 0x39c), 0x5c);
 	}
 	else {

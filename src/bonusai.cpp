@@ -385,7 +385,7 @@ void cBonusAIObject::PinkMe()
 	if ((char) (car->m_flags.FUN_inline_Bits() >> 13) != 3) {
 		m_car->SetPos(&pos);
 		m_car->SetRot(&rot);
-		m_car->FUN_inline_MobileBody()->VTable0x4c();
+		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	}
 	else {
 		car->m_unk0x1bc->SetPosition(&pos, 0);

@@ -91,7 +91,7 @@ int cLegoWheel::VTable0x20()
 	sSurface* surface = (sSurface*) ((char*) params + 0xe4); // the racer's record (aisupervisor.h sAISurface + 0xf4 / 0xf6)
 
 	if (car->m_unk0x1b0 > 0.0f) {
-		((cMobilePhysics*) ((char*) this + 0x58))->VTable0x4c();
+		((cMobilePhysics*) ((char*) this + 0x58))->ZeroKineticEnergy();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;

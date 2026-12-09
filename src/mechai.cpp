@@ -699,7 +699,7 @@ void cMechAIObject::PinkMe()
 
 	m_car->SetPos(&pos);
 	m_car->SetRot(&rot);
-	m_car->FUN_inline_MobileBody()->VTable0x4c();
+	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	m_state = 1;
 	m_unk0x26c = 0;
 	m_input.SetBit0(0);

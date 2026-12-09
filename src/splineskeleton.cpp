@@ -157,7 +157,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	offset.FUN_004a4e00(matrix);
 	point += offset;
 
-	if (m_target->VTable0x00(0)) {
+	if (m_target->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		Vector delta = point;
 		delta -= *m_target->GetPos();
