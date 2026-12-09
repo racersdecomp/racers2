@@ -201,54 +201,13 @@ static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 	gpRenderer->VTable0x94(0, p_mode, p_value);
 }
 
-static inline void FUN_DrawDebugBars()
-{
-	int i;
-	int j;
-	sOverlayProps quad;
-	cTextureBlends state;
-	cTextureRect texture;
-
-	state.FUN_inline_Reset(1);
-	state.FUN_inline_AddLayer(0, -1, 0, 0);
-	texture.m_page = -1;
-	sVec2 hi(1.0f, 1.0f);
-	sVec2 lo(0.0f, 0.0f);
-	texture.m_uv[0] = lo;
-	texture.m_uv[1] = hi;
-	quad.m_texture = texture;
-	quad.m_transparency = 0;
-	quad.m_color = 0xffffffff;
-
-	gpRenderer->VTable0x98(0);
-	for (i = 0; i < 32; i++) {
-		quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
-		quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
-		FUN_inline_SetSamplers(2, i);
-		gpRenderer->VTable0xf4(&quad, state);
-	}
-
-	FUN_inline_SetSamplers(0, i);
-
-	quad.m_rect[0] = sVec2(0.0f, 0.0f);
-	quad.m_rect[1] = sVec2(1.0f, 1.0f);
-	gpRenderer->VTable0x124(0xb);
-	for (j = 0x90; j < 400; j += 8) {
-		quad.m_color = gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
-		gpRenderer->VTable0xf4(&quad, state);
-		gpRenderer->VTable0x124(0xc);
-	}
-
-	gpRenderer->VTable0x124(0xd);
-	gpRenderer->VTable0x98(1);
-}
-
 // Draws all objects ("Begin Rendering", "Rendering Time"). The scene is drawn once per camera
 // (category 3 objects): the three render group caches are cleared, the sky box (category 2 objects)
 // is placed at the camera, the first drawable object is drawn alone (when the display asks for it),
 // then all of them, and the caches are flushed in three passes before the camera's overlay layers
 // are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
-// drawn over the view (FUN_DrawDebugBars, inlined here as in the original).
+// drawn over the view. The bars are written in this body, as the PS2 build shows (no helper): their IL is
+// part of this function's size, and that inliner budget is what lets the quad's cTextureRect ctor expand (shp13).
 // FUNCTION: LEGORACERS2 0x4aa8e0
 void cObjectList::RenderAllObjects(float p_dt)
 {
@@ -382,7 +341,38 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			if (cApplication::GetApp()->DrawOverdrawMap()) {
-				FUN_DrawDebugBars();
+				int i;
+				int j;
+				sOverlayProps quad;
+				cTextureBlends state;
+
+				state.FUN_inline_Reset(1);
+				state.FUN_inline_AddLayer(0, -1, 0, 0);
+				quad.m_texture = cTextureRect(-1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				quad.m_transparency = 0;
+				quad.m_color = 0xffffffff;
+
+				gpRenderer->VTable0x98(0);
+				for (i = 0; i < 32; i++) {
+					quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
+					quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
+					FUN_inline_SetSamplers(2, i);
+					gpRenderer->VTable0xf4(&quad, state);
+				}
+
+				FUN_inline_SetSamplers(0, i);
+
+				quad.m_rect[0] = sVec2(0.0f, 0.0f);
+				quad.m_rect[1] = sVec2(1.0f, 1.0f);
+				gpRenderer->VTable0x124(0xb);
+				for (j = 0; j < 32; j++) {
+					quad.m_color = gpRenderer->FUN_004be460((j + 18) * 8 % 360, 0x3ff, 0x3ff);
+					gpRenderer->VTable0xf4(&quad, state);
+					gpRenderer->VTable0x124(0xc);
+				}
+
+				gpRenderer->VTable0x124(0xd);
+				gpRenderer->VTable0x98(1);
 			}
 		}
 
