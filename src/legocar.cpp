@@ -1558,19 +1558,19 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
 	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
+	// match-only INLINE-PAD x10: stand in for missing real inlines (car2: exactly 10 sites are needed anywhere between the
+	// speed GetLength and vel.GetLength, so speed's nested Dot is refused and vel's inlined; 9 fails; GetVel() / Vector()
+	// locals would be 1 / 2 of them. The two discarded results above (PS2 too) suggest a compiled-out consumer here.)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
-		// match-only INLINE-PAD x8: stand in for missing real inlines (car1: the 8 FUN_inline_At<> reads this function had
-		// were fake sites; with the fields typed the window 1559..1587 needs 11 real sites; none known yet).
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
 		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
 		float len = vel.GetLength();
