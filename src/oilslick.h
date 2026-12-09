@@ -44,7 +44,7 @@ struct sOilQuad : public sOilQuadHead {
 };
 
 // What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.
-// 0x4c4200 is a method of the terrain object (terrain.h cUnk0x4c4200).
+// 0x4c4200 is cTerrain2::GetSupportPoint (the race terrain, gpRaceData->m_unk0x48).
 
 class cOilOwnerPart {
 public:

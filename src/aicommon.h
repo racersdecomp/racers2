@@ -9,7 +9,7 @@
 
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
 class cLegoRacer;
-class cAIManager;
+class cAISupervisor;
 
 struct sAIGame {
 	int m_unk0x00;  // 0x00
@@ -38,7 +38,7 @@ struct sAIMode {
 	int m_unk0x58;            // 0x58
 	char m_unk0x5c[8];
 	class cCheckPointSupervisor* m_unk0x64; // 0x64
-	cAIManager* m_unk0x68;                  // 0x68
+	cAISupervisor* m_unk0x68;               // 0x68
 };
 
 struct cRaceManager;

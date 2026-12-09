@@ -11,8 +11,8 @@
 #include "tornado.h"
 
 #include "inputstate.h"
-#include "pickup.h"
 #include "cutscene.h"
+#include "pickup.h"
 
 
 
@@ -366,7 +366,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_lastQuad = m_quad;
 			((cAISupervisor*) m_supervisor)->FindNextPoint((cAISection**) &m_section, &m_quad,
 													 (float*) m_car->GetPos(), (float*) &facing,
-													 m_unk0x2b0, F(int, 0x2ac), F(int, 0x328));
+													 m_unk0x2b0, F(int, 0x2ac), F(cGeneralMobile*, 0x328));
 		}
 	}
 	if (F(int, 0x1f8) == 25) {

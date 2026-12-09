@@ -217,7 +217,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	g_unk0x554480->GetHUDForRacer(m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
 
@@ -266,7 +266,7 @@ void cBonusGameManager::Restart()
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	g_unk0x554480->GetHUDForRacer(m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
@@ -599,7 +599,7 @@ void cBonusGameManager::InitMapHUDItems()
 
 	Vector extent;
 	cTerrain2* bounds;
-	bounds = (cTerrain2*) gpRaceData->m_unk0x48;
+	bounds = gpRaceData->m_unk0x48;
 	m_unk0x13c = bounds->GetPmin(&extent)->m_x;
 	m_unk0x140 = bounds->GetPmin(&extent)->m_z;
 	m_unk0x144 = 1.0f / (bounds->GetPmax(&extent)->m_x - m_unk0x13c);

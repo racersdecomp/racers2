@@ -78,7 +78,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
-				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
+				g_unk0x554480->GetHUDForRacer(gpRaceData->m_players[i]);
 			}
 		}
 
@@ -260,13 +260,13 @@ void cBattleManager::UpdateBattleInfo()
 }
 
 // FUNCTION: LEGORACERS2 0x4067e0
-cHudCar* cBattleManager::GetOpponent(cObject* p_car)
+cLegoRacer* cBattleManager::GetOpponent(cLegoRacer* p_car)
 {
-	cHudCar* other = 0;
+	cLegoRacer* other = 0;
 
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		if ((cObject*) gpRaceData->m_players[i] != p_car) {
-			other = (cHudCar*) gpRaceData->m_players[i];
+		if (gpRaceData->m_players[i] != p_car) {
+			other = gpRaceData->m_players[i];
 		}
 	}
 

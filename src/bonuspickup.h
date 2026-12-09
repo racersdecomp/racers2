@@ -28,9 +28,6 @@ public:
 
 // The object behind 0x5544a4 is cWeaponsManager (pickupmanager.h).
 
-// Bounds source behind the structure at 0x53e3c0 (+0x48): the terrain (cTerrain2, terrain2.h)
-// (GetPmin / GetPmax fill and return the bounds corners).
-typedef cTerrain2 cUnk0x4c4140;
 
 
 

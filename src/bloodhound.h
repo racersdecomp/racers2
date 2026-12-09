@@ -50,33 +50,9 @@ struct sBhQuad : public sBhQuadHead {
 };
 
 // Views of objects owned by other units, as far as the weapon uses them (forwarding to the real
-// classes: cLegoRacer (aisupervisor.h), cAIManager / cCarAIPaths (g47 stubs), sShadowInfo (model.h)).
+// classes: cLegoRacer (aisupervisor.h), cCarAIPaths (g47 stubs), sShadowInfo (model.h)).
 // The weapon's owner and its targets are cLegoRacer (aisupervisor.h; IsStealthy 0x44b0a0).
 
-// A node of a car AI track (0x24 bytes at 0xa8 + index * 0x24): a position and a direction.
-struct sBhTrackNode {
-	Vector m_pos; // 0x00
-	Vector m_dir; // 0x0c
-	char m_unk0x18[0x24 - 0x18];
-};
-struct sBhTrack {
-	char m_unk0x00[0xa8];
-	sBhTrackNode m_nodes[1]; // 0xa8
-};
-struct sBhAIEntity {
-	char m_unk0x00[0x68];
-	sBhTrack* m_unk0x68; // 0x68
-	int m_unk0x6c;       // 0x6c
-};
-// The AI manager at g_unk0x554474 + 0x68.
-class cBhAIManager {
-public:
-	sBhAIEntity* GetAIObject(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->GetAIObject(p_key); }
-	void FindNextPoint(sBhTrack** p_track, int* p_index, Vector* p_pos, Vector* p_dir, int p_a, int p_b, cObject* p_c)
-	{
-		((cAISupervisor*) this)->FindNextPoint((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, (int) p_c);
-	}
-};
 // g_unk0x55449c->m_unk0x64 (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
@@ -150,7 +126,7 @@ public:
 	int m_unk0x1f4;                  // 0x1f4 redraw flag
 	sBhQuad m_unk0x1f8[8];           // 0x1f8
 	int m_unk0x4b8[3];               // 0x4b8 textures
-	sBhTrack* m_unk0x4c4;            // 0x4c4
+	cAISection* m_unk0x4c4;          // 0x4c4
 	int m_unk0x4c8;                  // 0x4c8
 	cLegoRacer* m_unk0x4cc;          // 0x4cc target racer
 	Vector m_unk0x4d0;                // 0x4d0 aim point

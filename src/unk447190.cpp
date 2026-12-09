@@ -70,7 +70,7 @@ void cLegoNormalRacer::InitialiseObject()
 		pos.m_z = 7.0f;
 		cObject* car = FUN_00443360(this, name, &pos);
 		m_unk0x1f8 = (cUnk0x1f8Obj*) car;
-		m_unk0x1e8 = car;
+		m_unk0x1e8 = (cGeneralMobile*) car;
 	}
 	m_unk0x1f4->InitialiseObject();
 	sObjectFlags& flags1 = m_unk0x1f4->m_flags;
@@ -81,7 +81,7 @@ void cLegoNormalRacer::InitialiseObject()
 	sObjectFlags& flags3 = m_unk0x1f8->m_flags;
 	flags3.FUN_inline_SetMask(0xffe07fff, 0x6000);
 	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
-	m_unk0x1e8 = m_unk0x1f8;
+	m_unk0x1e8 = (cGeneralMobile*) m_unk0x1f8;
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
@@ -156,7 +156,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	}
 	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
-			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
 				Vector* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
@@ -164,7 +164,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					driver->PinkMe();
 				}
 			}
-			cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
+			cTerrain2* terrain = gpRaceData->m_unk0x48;
 			if (terrain) {
 				int xMin;
 				int zMin;
@@ -422,7 +422,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		switch (p_a) {
 		case 1: {
 			cUnk0x1f8Obj* car = m_unk0x1f8;
-			if (m_unk0x1e8 == car) {
+			if (m_unk0x1e8 == (cGeneralMobile*) car) {
 				switch (p_c[0]) {
 				default: {
 					Vector vel = FUN_inline_At<Vector>(car, 0x118);
@@ -451,7 +451,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			if (m_unk0x1f0) {
 				m_unk0x1f0->VTable0x40(80.0f, 1.0f, 1.0f);
 			}
-			if (m_unk0x1e8 == m_unk0x1f8) {
+			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
 				p_b = p_b * 0.029297162f;
 				Vector vel = FUN_inline_At<Vector>(car, 0x118);
@@ -467,7 +467,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			}
 			break;
 		case 9:
-			if (m_unk0x1e8 == m_unk0x1f8) {
+			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
 				Vector vel = FUN_inline_At<Vector>(car, 0x118);
 				p_b = p_b * 0.029297162f;
@@ -483,7 +483,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			}
 			break;
 		case 5:
-			if (m_unk0x1e8 == m_unk0x1f8) {
+			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
 				Vector vel = FUN_inline_At<Vector>(car, 0x118);
 				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
@@ -499,7 +499,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			}
 			break;
 		default:
-			if (m_unk0x1e8 == m_unk0x1f8) {
+			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
 				m_unk0x1f8->FUN_inline_Car()->DamageCar(1.0f);
 			}
 			break;

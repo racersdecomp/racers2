@@ -1263,13 +1263,12 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
 			up = FUN_inline_At<Vector>(params, 0x104);
 		}
-		else if (FUN_inline_At<void*>(gpRaceData, 0x48) != 0) {
+		else if (gpRaceData->m_unk0x48 != 0) {
 			Vector pos = *body->GetPos();
 			Vector hit;
 			char scratch[12];
-			// called on the real class: the inline forwarder cUnk0x4c4200::GetSupportPoint loads the object
-			// before the arguments (scratch rotation, G4)
-			if (((cTerrain2*) FUN_inline_At<void*>(gpRaceData, 0x48))->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
+			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
+			if (gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}

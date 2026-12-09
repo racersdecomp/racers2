@@ -636,25 +636,25 @@ void cAISupervisor::RegisterAISection(cAISection* p_section)
 }
 
 // FUNCTION: LEGORACERS2 0x4b60d0
-cObject* cAISupervisor::RegisterObject(int p_car, String24 p_className, int p_extra)
+cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_className, int p_extra)
 {
 	sObjectDescHeader desc(0, String24("NoName"), String24(g_unk0x553888));
 	desc.m_name = p_className;
 	cObject* object = g_objectFactoryList.ObjectFactory((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
 	m_agents[m_agentCount] = (cAIObject*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
-	m_agents[m_agentCount]->m_car = (cGeneralMobile*) p_car;
+	m_agents[m_agentCount]->m_car = p_car;
 	m_agents[m_agentCount]->m_unk0x64 = p_extra;
 	m_agentCount++;
 	return (cObject*) m_agents[m_agentCount - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b61b0
-void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
+void cAISupervisor::ChangeRegisteredObject(cGeneralMobile* p_car, cGeneralMobile* p_newCar)
 {
 	cAIObject* agent = GetAIObject(p_car);
 	if (agent) {
-		agent->m_car = (cGeneralMobile*) p_newCar;
+		agent->m_car = p_newCar;
 		sAINear* entry = agent->m_near;
 		for (; entry != &agent->m_near[32]; entry++) {
 			entry->m_dist = 0.0f;
@@ -667,14 +667,14 @@ void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
 }
 
 // FUNCTION: LEGORACERS2 0x4b61f0
-cAIObject* cAISupervisor::GetAIObject(int p_car)
+cAIObject* cAISupervisor::GetAIObject(cGeneralMobile* p_car)
 {
 	cAIObject* result = 0;
 	int i = 0;
 	cAIObject** agent = m_agents;
 	for (; i < 0x20; i++, agent++) {
 		cAIObject* candidate = *agent;
-		if (candidate && (int) candidate->m_car == p_car) {
+		if (candidate && candidate->m_car == p_car) {
 			result = m_agents[i];
 			break;
 		}
@@ -686,7 +686,7 @@ cAIObject* cAISupervisor::GetAIObject(int p_car)
 // X62: each difference is an in-place `-=` on a named copy read by the member LengthSqZyx(); that keeps the
 // original's store of the last piece (fst [e.z]) - a by-value Diff helper or a free LenSq forwards it away.
 // FUNCTION: LEGORACERS2 0x4b6230
-void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
+void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7)
 {
 	int quad = *p_quad;
 	cAISection* section = *p_section;
@@ -751,7 +751,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4b6450
-void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent)
+void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent)
 {
 	int agentSection = 0;
 	int* list;
@@ -1283,3 +1283,10 @@ int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
 
 // GLOBAL: LEGORACERS2 0x535458
 const float g_unk0x535458 = 10000.0f;
+
+// Empty in the PC build. The linker kept one copy of this `ret 8` body for every identical function; that copy sits
+// in the weapon pickup unit (also cGeneralMobileReplayChecker::DoMobileReplayCheck and two ProcessMessage slots).
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
+{
+}

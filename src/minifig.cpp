@@ -16,8 +16,8 @@
 #include "carbuilderscreen.h"
 #include "objflags.h"
 #include "unk554470.h"
-#include "surfacemanager.h"
 #include "cutscene.h"
+#include "surfacemanager.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -1347,7 +1347,7 @@ int cLegoSkeleton::VTable0x20()
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && m_unk0x39c->m_state == 2) {
-			car->m_unk0xf4 = 0;
+			car->m_unk0xe4.m_type = 0;
 			car->m_unk0xe4.m_unk0x04 = 1.0f;
 			car->m_unk0xe4.m_unk0x00 = 1.0f;
 			car = m_unk0x39c->m_unk0x5c;
