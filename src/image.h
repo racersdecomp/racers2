@@ -47,9 +47,9 @@ struct sTgaRgba;
 struct cBitmap {
 	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
 	// constructor, called only in cFont::Load and cDisplay::VTable0xd8 / 0xdc; every other cTGABitmap local
-	// (texture.cpp, terrain2.cpp) expands it. Open (rpt5 TGA-CTOR-SHARE): our build expands it there too; read as
-	// the nested share inside cTGABitmap() running out (I2), the original has more inline candidate sites after
-	// the local than our reconstructions of those three functions (inlprobe 0x4db650: remaining ~1546, share ~196).
+	// (texture.cpp, terrain2.cpp) expands it. The nested share inside cTGABitmap() running out (I2; this body is
+	// 101..111 IL, inl3): 0x4db650 calls it again with its real height-sampler sites; 0x4da5e0 / cFont::Load still
+	// need ~20 / ~28 more candidate sites after the local (TGA-CTOR-SHARE).
 	// FUNCTION: LEGORACERS2 0x4c3d70
 	cBitmap()
 	{
@@ -85,8 +85,9 @@ struct cBitmap {
 		return size;
 	}
 
-	// Pixels of mip level p_level.
-	unsigned char* FUN_inline_Level(int p_level)
+	// Pixels of mip level p_level (PS2 GetMipMapData(int, int); the PS2 body also takes the bytes per pixel, 0 =
+	// from m_bpp).
+	unsigned char* GetMipMapData(int p_level)
 	{
 		if (m_levels == 1) {
 			return m_data;
@@ -97,6 +98,23 @@ struct cBitmap {
 		}
 		return m_data + offset;
 	}
+
+	// Field accessors (names not attested; inline, used by the font loader and the mip builder: inl3/fnt1 - their call
+	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::VTable0xd8, TGA-CTOR-SHARE).
+	unsigned char* GetPalette() const { return m_palette; }
+	unsigned char* GetData() const { return m_data; }
+	int GetWidth() const { return m_width; }
+	int GetHeight() const { return m_height; }
+	unsigned char GetBitsPerPixel() const { return m_bpp; }
+	unsigned char GetLevels() const { return m_levels; }
+	int GetKind() const { return m_kind; }
+	void SetPalette(unsigned char* p) { m_palette = p; }
+	void SetData(unsigned char* p) { m_data = p; }
+	void SetWidth(short p) { m_width = p; }
+	void SetHeight(short p) { m_height = p; }
+	void SetBitsPerPixel(unsigned char p) { m_bpp = p; }
+	void SetLevels(unsigned char p) { m_levels = p; }
+	void SetKind(int p) { m_kind = p; }
 
 	unsigned char* m_palette; // 0x00 256 RGBA entries (b, g, r, a) for m_kind 2
 	unsigned char* m_data;    // 0x04 pixels
@@ -121,6 +139,19 @@ struct cTGABitmap : public cBitmap {
 
 	void FUN_004f59c0(); // free the pixels and the palette
 
+	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Tests m_levels > 1
+	// where cBitmap::GetMipMapData tests == 1 (0x4da5e0: `cmp [m_levels],1; jbe`, fnt1).
+	unsigned char* GetBitmapData(int p_level)
+	{
+		if (m_levels > 1) {
+			int offset = 0;
+			for (int i = 0; i < p_level; i++) {
+				offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_bpp >> 3);
+			}
+			return m_data + offset;
+		}
+		return m_data;
+	}
 	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
 	int LoadHeader(const char* p_name);                                // save
 	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
