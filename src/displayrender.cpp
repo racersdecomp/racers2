@@ -1421,7 +1421,7 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		sprite = &clipped;
 	}
 	int blend = sprite->m_transparency;
-	if (blend == 7 && ((unsigned char*) &sprite->m_color)[3] == 0xff) {
+	if (blend == 7 && sprite->m_color.m_alpha == 0xff) {
 		blend = 0;
 	}
 	VTable0xc8(blend);

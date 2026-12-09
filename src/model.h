@@ -14,6 +14,7 @@
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
 #include "textureblend.h"
+#include "bgra.h" // cBGRA (SetBGRA, FUN_004be460)
 
 class cModel;
 struct cRenderGroup;
@@ -96,6 +97,16 @@ struct sMaterialColourValue {
 	float m_b;
 	float m_a;
 };
+
+// sMaterialColourValue from a cBGRA (0..255 per channel). Inlined; the cBGRA temporary it is called with lives
+// until the end of the call, so every int-to-float temporary of the body interferes with it (0x490e50, 0x4914b0).
+inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
+{
+	p_dst.m_r = p_c.m_red * (1.0f / 255.0f);
+	p_dst.m_g = p_c.m_green * (1.0f / 255.0f);
+	p_dst.m_b = p_c.m_blue * (1.0f / 255.0f);
+	p_dst.m_a = p_c.m_alpha * (1.0f / 255.0f);
+}
 
 // Material description handed to the renderer's LoadMaterial (create a material): a
 // D3DMATERIAL8 (0x44 bytes) followed by the opacity, the blend flag, a name and a callback. The
@@ -212,7 +223,6 @@ enum eMapType {
 	tMapTypeReflect = 9
 };
 
-class cBGRA; // bgra.h
 
 // Types of the renderer interface (declared in display.h, d3dbuffer.h, texture.h, terrain2.h).
 struct sColour3;

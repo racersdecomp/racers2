@@ -245,7 +245,7 @@ void cWorldRain::Initialise()
 	}
 
 	// The lightning flash covers the whole screen.
-	desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xc0, 0xc0, 0);
+	desc.m_color = cBGRA(0xc0, 0xc0, 0xff, 0);
 	desc.m_texture.m_page = -1;
 	desc.m_viewport = 3;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
