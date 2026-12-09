@@ -1288,7 +1288,7 @@ const float g_unk0x535458 = 10000.0f;
 
 // Empty in the PC build. The linker kept one copy of this `ret 8` body for every identical function; that copy sits
 // in the weapon pickup unit (also cGeneralMobileReplayChecker::DoMobileReplayCheck and two ProcessMessage slots).
-// FUNCTION: LEGORACERS2 0x489970
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
 void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
 {
 }
