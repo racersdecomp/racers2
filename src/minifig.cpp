@@ -300,19 +300,19 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	cRenderObject* model = m_unk0x68->m_unk0x48;
 	model->m_unk0xa8 = (short) m_unk0x188;
 	model->FUN_0043ff70();
-	m_unk0x68->m_unk0x48->SetForcedTexture(&m_unk0x180);
+	m_unk0x68->m_unk0x48->SetForcedTexture(m_unk0x180);
 	m_unk0x68->m_unk0x48->m_flags |= 0x20;
 	cRenderObject* instance = m_unk0x64->m_unk0x48;
 	int id = (short) m_unk0x188;
 	instance->m_unk0xa8 = id;
-	if (id == -1 && instance->m_unk0xac.m_unk0x00 == -1) {
+	if (id == -1 && instance->m_unk0xac.m_effect == -1) {
 		instance->m_flags &= ~0x10;
 	}
 	else {
 		instance->m_flags |= 0x10;
 	}
 
-	m_unk0x64->m_unk0x48->SetForcedTexture(&m_unk0x180);
+	m_unk0x64->m_unk0x48->SetForcedTexture(m_unk0x180);
 	m_unk0x64->m_unk0x48->m_flags |= 0x20;
 	UpdateShield();
 	if (active != 0) {
@@ -1110,7 +1110,7 @@ void cLegoMiniFig::ShutdownFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x451250
-void cLegoMiniFig::TriggerShield(const sUnk0x08* p_shield)
+void cLegoMiniFig::TriggerShield(const cTextureBlend* p_shield)
 {
 	m_unk0x180 = *p_shield;
 }
@@ -1124,7 +1124,7 @@ void cLegoMiniFig::FUN_00451270(int p_a)
 // FUNCTION: LEGORACERS2 0x451280
 void cLegoMiniFig::ResetForcedTexture()
 {
-	m_unk0x180.m_unk0x00 = -1;
+	m_unk0x180.m_effect = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x451290
@@ -1233,23 +1233,16 @@ void cLegoMiniFig::UpdateShield()
 	}
 }
 
-struct sMiniFigAnimId {
-	int m_unk0x00;
-	short m_unk0x04;
-	char m_unk0x06;
-	char m_unk0x07;
-};
-
 // FUNCTION: LEGORACERS2 0x451540
 void cLegoMiniFig::FUN_00451540(float p_duration)
 {
 	if (cEventList::m_bAnyScriptActive != 1 && m_unk0x170 <= 0.0f) {
-		sMiniFigAnimId id;
-		id.m_unk0x00 = 1;
-		id.m_unk0x04 = (short) m_unk0x178;
-		id.m_unk0x06 = 0;
-		id.m_unk0x07 = 0;
-		TriggerShield((const sUnk0x08*) &id);
+		cTextureBlend id;
+		id.m_effect = 1;
+		id.m_textureIndex = (short) m_unk0x178;
+		id.m_coordIndex = 0;
+		id.m_tilingInfo = 0;
+		TriggerShield(&id);
 		FUN_00451270(m_unk0x17c);
 		UpdateShield();
 		m_unk0x170 = p_duration;

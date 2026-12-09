@@ -188,21 +188,21 @@ void cDisplay::FUN_004bf0f0(int p_id)
 }
 
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
-// lighting comes from. p_state is a cached result {mask of lights on, direction x, y, z}: when its
+// lighting comes from. p_lights is a cached result (mask of lights on, direction): when its
 // mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
 // are requested (flag 2) and reach the object (a range of 2^31 means "always"), keeping at most 5
 // and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
-// the lights' directions, weighted by their falloff, and is stored in p_state and m_lightDir.
+// the lights' directions, weighted by their falloff, and is stored in p_lights and m_lightDir.
 // FUNCTION: LEGORACERS2 0x4bf150
-void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
+void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights)
 {
 	int i;
 	sLightSlot* slot;
 
-	if (p_state[0] != 0xffffffff) {
+	if (p_lights.m_lightMask != 0xffffffff) {
 		slot = m_lights;
 		for (i = 0; i < m_numLights; i++, slot++) {
-			if ((p_state[0] >> i) & 1) {
+			if ((p_lights.m_lightMask >> i) & 1) {
 				slot->m_flags |= 4;
 				slot->FUN_004bf680(1);
 			}
@@ -212,7 +212,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 			}
 		}
 
-		m_lightDir = *(Vector*) (p_state + 1);
+		m_lightDir = p_lights.m_globalDirection;
 		return;
 	}
 
@@ -227,7 +227,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 	sum.m_x = 0.0f;
 	sum.m_y = 0.0f;
 	sum.m_z = 0.0f;
-	p_state[0] = 0;
+	p_lights.m_lightMask = 0;
 	count = 0;
 	numOn = 0;
 	slot = m_lights;
@@ -243,7 +243,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 					sum.m_y += m_lights[i].m_light.Direction.y;
 				}
 
-				p_state[0] |= 1 << i;
+				p_lights.m_lightMask |= 1 << i;
 				slot->m_flags |= 4;
 				slot->FUN_004bf680(1);
 				numOn++;
@@ -272,7 +272,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 
 					if (count < 0x20) {
 						selected[count++] = i;
-						p_state[0] |= 1 << i;
+						p_lights.m_lightMask |= 1 << i;
 						slot->m_flags |= 4;
 						slot->FUN_004bf680(1);
 						numOn++;
@@ -300,8 +300,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 		}
 
 		sum.Normalise();
-		Vector* state = (Vector*) (p_state + 1);
-		*state = sum;
+		p_lights.m_globalDirection = sum;
 		m_lightDir = sum;
 	}
 
@@ -323,7 +322,7 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 		}
 
 		int light = selected[farthest];
-		p_state[0] &= ~(1 << light);
+		p_lights.m_lightMask &= ~(1 << light);
 		slot = &m_lights[light];
 		slot->m_flags &= 0xfffb;
 		if (slot->m_flags & 8) {

@@ -106,14 +106,14 @@ public:
 	int ForceObjectIsSleeping();                   // both ends fixed or frozen
 	void GetWorldPositionDiff(Vector* p_out);      // separation of the two points
 	void GetWorldVelocityDiff(Vector* p_out);      // relative velocity
-	void ApplyForce(int p_reverse);     // apply m_unk0x5c as an impulse
+	void ApplyForce(int p_reverse);     // apply m_force as an impulse
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
 	static const float m_MaxContactDepth;       // 0x5368d8
 	static const float m_MaxContactNormalSpeed; // 0x5368dc
 
 	cMaterialPoint m_ends[2]; // 0x04
-	Vector m_unk0x5c;    // 0x5c impulse
+	Vector m_force;      // 0x5c force applied as an impulse by ApplyForce
 };
 
 // The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; name: PS2

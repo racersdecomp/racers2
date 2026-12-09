@@ -53,7 +53,7 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
+// 0x43b860 (cTextureBlend::cTextureBlend) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
@@ -335,7 +335,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
 		m_unk0x48->m_unk0xbc = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
-		m_unk0x48->m_lights.m_unk0x00 = -1;
+		m_unk0x48->m_lights.m_lightMask = -1;
 		p_model->RenderDirectly(m_unk0x48);
 	}
 

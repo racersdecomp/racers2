@@ -596,7 +596,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
-					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
+					m_unk0x48->SetForcedTexture(params->m_unk0x1c4);
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
 						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, params->FUN_inline_GetUnk0x1b0());

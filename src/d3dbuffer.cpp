@@ -348,7 +348,7 @@ void cD3DVertexBuffer::SetDirectAccess(int p_a)
 // FUNCTION: LEGORACERS2 0x4e9db0
 void cDisplay::VTable0x48(cRenderGroup& p_group)
 {
-	if (p_group.m_layers.m_mask & 8) {
+	if (p_group.m_layers.m_effects & 8) {
 		VTable0x84(p_group);
 	}
 

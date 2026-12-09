@@ -335,14 +335,14 @@ void cOverlayManager::RenderOverlay(int p_front)
 		return;
 	}
 
-	sOverlayRenderState state;
-	state.m_unk0x07 = 1;
-	state.m_unk0x04 = 1;
-	state.m_stages[0].m_unk0x00 = 0;
-	state.m_stages[0].m_texture = 0;
-	state.m_stages[0].m_unk0x06 = 0;
-	state.m_stages[0].m_unk0x07 = 0;
-	state.m_unk0x00 = 1;
+	cTextureBlends state;
+	state.m_numCoords = 1;
+	state.m_numEffects = 1;
+	state.m_blends[0].m_effect = 0;
+	state.m_blends[0].m_textureIndex = 0;
+	state.m_blends[0].m_coordIndex = 0;
+	state.m_blends[0].m_tilingInfo = 0;
+	state.m_effects = 1;
 
 	cRenderer::Instance()->VTable0x124(9);
 	cRenderer::Instance()->VTable0x98(0);
@@ -373,10 +373,10 @@ void cOverlayManager::RenderOverlay(int p_front)
 				continue;
 			}
 
-			state.m_stages[0].m_texture = sprite->m_desc.m_texture.m_page;
+			state.m_blends[0].m_textureIndex = sprite->m_desc.m_texture.m_page;
 
 			if (sprite->m_desc.m_mode != 2) {
-				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, (sTexSet*) &state);
+				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, state);
 				continue;
 			}
 
@@ -389,7 +389,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
 					quad.m_rect[0] = pos;
 					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
-					cRenderer::Instance()->VTable0xf4(&quad, (sTexSet*) &state);
+					cRenderer::Instance()->VTable0xf4(&quad, state);
 				}
 			}
 		}
@@ -408,7 +408,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			if ((text->m_flags & 2) && text->m_text[0]) {
-				text->Render(&state);
+				text->Render(state);
 			}
 		}
 	}
@@ -755,7 +755,7 @@ void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max)
 // positions) come from g_unk0x679b74. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
 // FUNCTION: LEGORACERS2 0x4b3fd0
-void cTextString::Render(sOverlayRenderState* p_state)
+void cTextString::Render(cTextureBlends& p_blends)
 {
 	sOverlayProps quad;
 	cFont* font = m_desc.m_font;
@@ -878,8 +878,8 @@ void cTextString::Render(sOverlayRenderState* p_state)
 
 				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
 					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
-					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_page;
-					cRenderer::Instance()->VTable0xf4(&quad, (sTexSet*) p_state);
+					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
+					cRenderer::Instance()->VTable0xf4(&quad, p_blends);
 				}
 			}
 			break;

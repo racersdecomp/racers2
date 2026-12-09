@@ -108,13 +108,10 @@ struct cWheelTrack {
 	float m_age;        // 0x4c
 };
 
-// One texture stage of the mesh: the model's layer entry (model.h; inline constructor, COMDAT 0x43b860).
-typedef sUnk0x08 sSkidStage;
-
 // Assigning through an int parameter loads the whole dword before the word store.
-inline void FUN_inline_SetStageTex(sSkidStage* p_stage, int p_tex)
+inline void FUN_inline_SetStageTex(cTextureBlend* p_stage, int p_tex)
 {
-	p_stage->m_unk0x04.m_unk0x00 = (short) p_tex;
+	p_stage->m_textureIndex = (short) p_tex;
 }
 
 // Kind of trail (PS2 eTrailType): picks the textures and the ribbon shape.
