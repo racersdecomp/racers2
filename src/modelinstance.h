@@ -54,6 +54,10 @@ public:
 	void SetFading(int p_a);
 	int IsFading() { return *(int*) &m_fade != 0; }
 	int HasLayer() { return m_textureBlend.m_effect != -1; }
+	float GetFadeFront() const { return DistanceScalar * m_near; } // PS2 FadeFront, scaled (SetDistanceScalar)
+	float GetFadeBack() const { return DistanceScalar * m_far; }   // PS2 FadeBack, scaled
+	float GetFadeScalar() const { return m_fadeScalar; } // PS2 FadeScalar
+	void SetFade(float p_fade) { m_fade = p_fade; } // PS2 Fade
 
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);

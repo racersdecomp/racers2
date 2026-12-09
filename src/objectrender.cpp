@@ -71,10 +71,6 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 	return p_object->m_radius;
 }
 
-// match-only INLINE-PAD: stands in for missing real inlines (ool1: the original has >= 8 more inline call sites
-// after the corner test; they cut the nested share of IsSphereInside inside cCamera::FUN_inline_SphereVisible below
-// its ~137 IL, so both sphere tests call 0x4aa730; see notes/workers/ool1.md)
-static inline void FUN_inline_PadIsVisible() {}
 
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::IsVisible()
@@ -87,7 +83,7 @@ int cObject::IsVisible()
 	}
 
 	float d = dist - FUN_inline_Radius(this);
-	if (!(d < cRenderObject::DistanceScalar * m_pRenderObject->m_far)) {
+	if (!(d < m_pRenderObject->GetFadeBack())) {
 		return 0;
 	}
 
@@ -110,7 +106,7 @@ int cObject::IsVisible()
 			return 0;
 		}
 
-		if (!bounds->m_unk0x60) {
+		if (!bounds->IsCircular()) {
 			int outside = -1;
 			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
 				int outcode;
@@ -124,13 +120,11 @@ int cObject::IsVisible()
 		}
 	}
 
-	FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); // match-only INLINE-PAD x4
-	FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); FUN_inline_PadIsVisible(); // match-only INLINE-PAD x4
-	if (cRenderObject::DistanceScalar * m_pRenderObject->m_near >= d) {
-		m_pRenderObject->m_fade = 0;
+	if (m_pRenderObject->GetFadeFront() >= d) {
+		m_pRenderObject->SetFade(0);
 	}
 	else {
-		m_pRenderObject->m_fade = (d - m_pRenderObject->m_near) * m_pRenderObject->m_fadeScalar;
+		m_pRenderObject->SetFade((d - m_pRenderObject->m_near) * m_pRenderObject->GetFadeScalar());
 	}
 
 	return 1;
