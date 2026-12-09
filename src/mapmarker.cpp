@@ -202,7 +202,7 @@ void cHUD::UpdateMap()
 					m_manager->CalcMapPosition(&pos, &screen);
 					screen += *FUN_inline_HUDPos(m_manager, 0xe);
 					dot->SetPosition(&screen);
-					if (racer == m_unk0x68) {
+					if (racer == m_pCPObjectInfo) {
 						dot->SetColour((unsigned int*) &sDotColour(0xff, 0, 0, 0xff));
 					}
 					else {
@@ -219,7 +219,7 @@ void cHUD::UpdateMap()
 			m_manager->CalcMapPosition(&pos, &screen);
 			screen += *FUN_inline_HUDPos(m_manager, 0x3a);
 			m_sprites[0x12 + i]->SetPosition(&screen);
-			if (m_unk0x64 == gpRaceData->m_players[i]) {
+			if (m_pRacer == gpRaceData->m_players[i]) {
 				m_sprites[0x12 + i]->SetColour((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
 			}
 			else {

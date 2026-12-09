@@ -76,9 +76,9 @@ const float g_unk0x53076c = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(7), m_unk0x5c(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
-	  m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), pCPArrow(0), m_unk0x1a4(0), m_unk0x1a8(0), m_unk0x1b8(0),
-	  m_unk0x1bc(0), m_unk0x1c8(0), m_unk0x1cc(0), m_unk0x1e4(0), m_unk0x1fc(0), m_unk0x1d0(-1)
+	: cObject(9, p_desc, 0), m_hudState(7), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
+	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(0), m_arrowCPIndex(0),
+	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(-1)
 {
 	int i;
 	for (i = 0; i < 0x11; i++) {
@@ -213,8 +213,8 @@ void cHUD::InitialiseObject()
 		desc.m_rect[0].m_x += size.m_x;
 		desc.m_rect[1].m_x += size.m_x;
 	}
-	m_unk0x1f4 = 0.0f;
-	m_unk0x1f8 = 1.0f;
+	m_currentSpeed = 0.0f;
+	m_schmittTimer = 1.0f;
 
 	// Three digits (m_sprites[10 - 12]).
 	// A second size variable (not `size` reused): its later symbol id gives the original's operand order in the
@@ -362,7 +362,7 @@ void cHUD::InitialiseObject()
 	static sInitSoundEffect s_desc(sample, s_file, m_name, 0);
 
 	sound->SfxAddSound(&s_desc, this, 0);
-	m_unk0x1fc = sound->VTable0x44(this, &sample);
+	m_pSFXPowerSpin = sound->VTable0x44(this, &sample);
 }
 
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
@@ -371,9 +371,9 @@ void cHUD::InitialiseObject()
 void cHUD::ShutDownObject()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	if (m_unk0x1fc) {
-		sound->VTable0x3c(m_unk0x1fc);
-		m_unk0x1fc = 0;
+	if (m_pSFXPowerSpin) {
+		sound->VTable0x3c(m_pSFXPowerSpin);
+		m_pSFXPowerSpin = 0;
 	}
 	cOverlay** sprite = &m_sprites[0x3a];
 	int i = 0x3b;
@@ -415,32 +415,32 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 			return;
 		}
 		cGeneralMobile* racer = p_car->m_unk0x1e8;
-		m_unk0x68 = (sHudRacer*) table->FUN_inline_Find(racer);
+		m_pCPObjectInfo = (sHudRacer*) table->FUN_inline_Find(racer);
 	}
-	m_unk0x64 = p_car;
+	m_pRacer = p_car;
 	camera = p_car->m_unk0xa8;
-	m_unk0x6c = camera;
+	m_pCamera = camera;
 	SetOverlayCameraType(camera->m_viewOverlaysType);
 	arrow = pCPArrow;
 	if (arrow) {
-		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
+		FUN_inline_SetArrowCamera(arrow, 0, m_pCamera);
 	}
-	m_unk0x1f4 = 0.0f;
-	m_unk0x1f8 = 1.0f;
-	m_unk0x200 = 0.5f / tanf(m_unk0x6c->m_horizFOV * 0.5f);
-	m_unk0x204 = 0.5f / tanf(m_unk0x6c->m_vertFOV * 0.5f);
-	m_unk0x58 = 0;
-	m_unk0x5c = 0;
-	height = m_unk0x64->m_unk0x190;
-	m_unk0x1bc = height;
-	m_unk0x1a4 = 0;
-	m_unk0x1a8 = 0;
+	m_currentSpeed = 0.0f;
+	m_schmittTimer = 1.0f;
+	m_screenProjectionScaleX = 0.5f / tanf(m_pCamera->m_horizFOV * 0.5f);
+	m_screenProjectionScaleY = 0.5f / tanf(m_pCamera->m_vertFOV * 0.5f);
+	m_hudState = 0;
+	m_timer = 0;
+	height = m_pRacer->m_unk0x190;
+	m_rageValue = height;
+	m_arrowTimer = 0;
+	m_arrowMode = 0;
 	if (gpRaceData->m_unk0x08 == 5) {
 		sHudRecord* record = (sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
-		m_unk0x1c0 = record->m_unk0x14;
-		m_unk0x1c4 = -1.0f;
+		m_recordTime = record->m_unk0x14;
+		m_newRecordTimer = -1.0f;
 	}
-	m_unk0x1d0 = -1;
+	m_weaponMode = -1;
 	m_flags.FUN_inline_ClearFlag(4);
 }
 
@@ -448,7 +448,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 void cHUD::EndHUD()
 {
 	ClearHUD();
-	m_unk0x58 = 7;
+	m_hudState = 7;
 }
 
 // FUNCTION: LEGORACERS2 0x42f620
@@ -456,13 +456,13 @@ void cHUD::SetUpHUD()
 {
 	int i;
 	float scale;
-	switch (m_unk0x58) {
+	switch (m_hudState) {
 	case 4: {
 		if (m_manager->HUDMode != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
 		cFont* font = g_unk0x5544c4->m_pFonts[3];
-		int place = m_unk0x68->m_place;
+		int place = m_pCPObjectInfo->m_place;
 		int placeText = place + 0x2b;
 		int message;
 		if (place > 3 || place == gpRaceData->m_numPlayers) {
@@ -506,7 +506,7 @@ void cHUD::SetUpHUD()
 			if (gpRaceData->m_unk0x00 != 1) {
 				scale = 1.0f;
 			}
-			sHudStats* stats = FUN_inline_Stats(m_unk0x68);
+			sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
 			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
 			m_texts[5]->SetFont(font);
 			m_texts[5]->SetScale(scale);
@@ -774,7 +774,7 @@ int cHUD::UpdateObject(float p_time)
 {
 	int result = 0;
 	int i;
-	switch (m_unk0x58) {
+	switch (m_hudState) {
 	case 0: {
 		cRaceManager* race = g_unk0x554474;
 		int show = 0;
@@ -790,25 +790,25 @@ int cHUD::UpdateObject(float p_time)
 			show = 1;
 		}
 		if (show) {
-			m_unk0x5c = 0;
+			m_timer = 0;
 			if (race != 0 && race->m_unk0x60 != 0) {
-				m_unk0x58 = 6;
+				m_hudState = 6;
 			}
 			else {
-				m_unk0x58 = 1;
+				m_hudState = 1;
 			}
 			SetUpHUD();
 		}
 		break;
 	}
 	case 1:
-		m_unk0x5c = p_time + m_unk0x5c;
-		p_time = m_unk0x5c * g_unk0x56bc78;
+		m_timer = p_time + m_timer;
+		p_time = m_timer * g_unk0x56bc78;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;
-			m_unk0x5c = 0;
-			m_unk0x58 = 2;
+			m_timer = 0;
+			m_hudState = 2;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, 1);
 			}
@@ -830,25 +830,25 @@ int cHUD::UpdateObject(float p_time)
 		}
 		break;
 	case 2:
-		m_unk0x5c = p_time + m_unk0x5c;
+		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 			int state = g_unk0x554474->m_unk0x6c->m_state;
 			if (state > 2 && state < 5) {
 				UpdateCPArrow(p_time);
 			}
 			else if (state == 5) {
-				m_unk0x58 = 3;
-				m_unk0x5c = 0;
+				m_hudState = 3;
+				m_timer = 0;
 			}
 		}
 		else {
-			m_unk0x58 = 3;
-			m_unk0x5c = 0;
+			m_hudState = 3;
+			m_timer = 0;
 		}
 		result = 1;
 		break;
 	case 3:
-		m_unk0x5c = p_time + m_unk0x5c;
+		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 			int place = UpdateLap();
 			if (place <= gpRaceData->m_unk0x14) {
@@ -866,8 +866,8 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_unk0x58 = 4;
-				m_unk0x5c = 0;
+				m_hudState = 4;
+				m_timer = 0;
 				SetUpHUD();
 			}
 		}
@@ -884,7 +884,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_unk0x58 = 4;
+				m_hudState = 4;
 			}
 		}
 		else if (g_unk0x554450 == 6) {
@@ -905,12 +905,12 @@ int cHUD::UpdateObject(float p_time)
 		if (m_manager->HUDMode != 0) {
 			break;
 		}
-		if (m_unk0x68->m_lap <= gpRaceData->m_unk0x14) {
+		if (m_pCPObjectInfo->m_lap <= gpRaceData->m_unk0x14) {
 			break;
 		}
 		ClearHUD();
-		m_unk0x58 = 4;
-		m_unk0x5c = 0;
+		m_hudState = 4;
+		m_timer = 0;
 		SetUpHUD();
 		for (i = 0; i < 0x11; i++) {
 			if (m_texts[i]) {
@@ -920,7 +920,7 @@ int cHUD::UpdateObject(float p_time)
 		result = 1;
 		break;
 	case 4:
-		m_unk0x5c = p_time + m_unk0x5c;
+		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == 0) {
 			int done;
 			if (gpRaceData->m_unk0x00 == 2 && g_unk0x554450 == 4) {
@@ -944,8 +944,8 @@ int cHUD::UpdateObject(float p_time)
 				cHUDManager* mgr2 = m_manager;
 				m_texts[2]->SetPosition(mgr2->m_positions.GetHUDPosition(0x38), -1);
 				m_texts[2]->SetLayer(4);
-				m_unk0x58 = 5;
-				m_unk0x5c = 0;
+				m_hudState = 5;
+				m_timer = 0;
 			}
 		}
 		result = 1;
@@ -1004,7 +1004,7 @@ char g_unk0x56bd24[0x10];
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
-	int place = m_unk0x68->m_lap;
+	int place = m_pCPObjectInfo->m_lap;
 	char* out = g_unk0x56bd24;
 	int count = 2;
 	if (gpRaceData->m_unk0x08 == 5) {
@@ -1048,7 +1048,7 @@ int cHUD::UpdateLap()
 // FUNCTION: LEGORACERS2 0x430ad0
 void cHUD::UpdateRaceTimes()
 {
-	sHudStats* stats = FUN_inline_Stats(m_unk0x68);
+	sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
 	cTimerText time(0.0f, 0x3a);
 	m_manager->m_positions.GetHUDPosition(0x1e);
 	for (int i = 0; i < 3; i++) {
@@ -1092,14 +1092,14 @@ void cHUD::UpdateBonusTimer()
 void cHUD::UpdateRecordLapDisplay(float p_time)
 {
 	if (gpRaceData->m_unk0x08 == 5) {
-		if (m_unk0x1c4 < 0.0f) {
-			sHudRacer* racer = m_unk0x64->m_unk0x120;
+		if (m_newRecordTimer < 0.0f) {
+			sHudRacer* racer = m_pRacer->m_unk0x120;
 			unsigned int flags = racer->m_flags;
 			if ((flags & 4) && (flags & 8)) {
 				float best = FUN_inline_Stats(racer)->m_unk0x6c;
-				if (m_unk0x1c0 < 0.0f || best < m_unk0x1c0) {
-					m_unk0x1c0 = best;
-					m_unk0x1c4 = g_unk0x53075c;
+				if (m_recordTime < 0.0f || best < m_recordTime) {
+					m_recordTime = best;
+					m_newRecordTimer = g_unk0x53075c;
 					cTextString* text = m_texts[14];
 					text->SetFont(g_unk0x5544c4->m_pFonts[3]);
 					text->SetLayer(4);
@@ -1112,8 +1112,8 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 			}
 		}
 		else {
-			p_time = m_unk0x1c4 - p_time;
-			m_unk0x1c4 = p_time;
+			p_time = m_newRecordTimer - p_time;
+			m_newRecordTimer = p_time;
 			if (p_time < 0.0f) {
 				m_texts[14]->FUN_004b3b10(-1, 0, 0);
 				SetRecordText();
@@ -1166,10 +1166,10 @@ void cHUD::UpdateRacePosition()
 		int index;
 		if (gpRaceData->m_unk0x08 == 3) {
 			cBattleManager* bm = g_unk0x554478;
-			index = bm->GetFightPosition(m_unk0x64);
+			index = bm->GetFightPosition(m_pRacer);
 		}
 		else {
-			index = m_unk0x68->m_place;
+			index = m_pCPObjectInfo->m_place;
 		}
 		cTextureRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
 		m_sprites[13]->m_desc.m_texture = *rect;
@@ -1182,24 +1182,24 @@ void cHUD::UpdateRacePosition()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	Vector* velocity = &m_unk0x64->m_unk0x1e8->GetVel();
+	Vector* velocity = &m_pRacer->m_unk0x1e8->GetVel();
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
-	if (speed < m_unk0x1f4) {
-		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
+	if (speed < m_currentSpeed) {
+		m_schmittTimer = cMobilePhysics::DeltaTime + m_schmittTimer;
 	}
-	else if (speed > m_unk0x1f4) {
-		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
+	else if (speed > m_currentSpeed) {
+		m_schmittTimer = cMobilePhysics::DeltaTime + m_schmittTimer;
 	}
 	else {
-		m_unk0x1f8 = 0.0f;
+		m_schmittTimer = 0.0f;
 	}
-	if (m_unk0x1f8 > 0.15f) {
-		m_unk0x1f4 = speed;
-		m_unk0x1f8 = 0.0f;
+	if (m_schmittTimer > 0.15f) {
+		m_currentSpeed = speed;
+		m_schmittTimer = 0.0f;
 	}
 	int value;
-	if (m_unk0x64->m_unk0xdc < 4) {
-		value = FloatToInt(m_unk0x1f4);
+	if (m_pRacer->m_unk0xdc < 4) {
+		value = FloatToInt(m_currentSpeed);
 	}
 	else {
 		value = 0;
@@ -1249,12 +1249,12 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector* pos;
 	Vector camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-		camMatrix = *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetMatrix();
-		camPos = *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
+		camMatrix = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetMatrix();
+		camPos = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
 	}
 	else {
-		camMatrix = *FUN_inline_BodyOf(m_unk0x6c)->GetMatrix();
-		camPos = *FUN_inline_BodyOf(m_unk0x6c)->GetPos();
+		camMatrix = *FUN_inline_BodyOf(m_pCamera)->GetMatrix();
+		camPos = *FUN_inline_BodyOf(m_pCamera)->GetPos();
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
@@ -1268,10 +1268,10 @@ void cHUD::UpdateCPArrow(float p_time)
 	case 7:
 		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
 			delta = targetPos;
-			delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
+			delta -= *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
-			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
+			targetMatrix = *m_pRacer->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(pCPArrow, 1);
 			break;
@@ -1279,9 +1279,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case 3: {
-		cLegoRacer* target = g_unk0x554478->GetOpponent(m_unk0x64);
+		cLegoRacer* target = g_unk0x554478->GetOpponent(m_pRacer);
 		delta = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
-		delta -= *FUN_inline_BodyOf(m_unk0x64->m_unk0x1e8)->GetPos();
+		delta -= *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
@@ -1291,9 +1291,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		break;
 	}
 	default: {
-		delta = *m_unk0x68->GetCPDir();
-		dist = m_unk0x68->m_distance;
-		targetIndex = m_unk0x68->NearestCPIndex;
+		delta = *m_pCPObjectInfo->GetCPDir();
+		dist = m_pCPObjectInfo->m_distance;
+		targetIndex = m_pCPObjectInfo->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
 		targetMatrix = *FUN_inline_BodyOf(checkPoint)->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
@@ -1342,15 +1342,15 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 	}
 
-	if (m_unk0x1b8 != targetIndex) {
-		m_unk0x1b8 = targetIndex;
-		if (m_unk0x1a8 == 2 && wanted == 2) {
+	if (m_arrowCPIndex != targetIndex) {
+		m_arrowCPIndex = targetIndex;
+		if (m_arrowMode == 2 && wanted == 2) {
 			wanted = 1;
 		}
 	}
-	if (m_unk0x1a8 != wanted) {
+	if (m_arrowMode != wanted) {
 		changed = 1;
-		m_unk0x1a8 = wanted != 0 ? 1 : 3;
+		m_arrowMode = wanted != 0 ? 1 : 3;
 	}
 
 	// The new position of the arrow in arrowPos, its axes in right / up / forward.
@@ -1360,7 +1360,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector forward;
 	int bob = 1;
 	float bobSize = 0.0f;
-	int state = m_unk0x1a8;
+	int state = m_arrowMode;
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
 		FUN_inline_ChaseOffset(&arrowPos, gpRaceData->m_splitMode);
@@ -1459,17 +1459,17 @@ void cHUD::UpdateCPArrow(float p_time)
 			else {
 				flight = Vector(0.0f, 0.0f, 0.0f);
 			}
-			m_unk0x1ac = flight;
-			m_unk0x1ac *= g_unk0x530744;
-			m_unk0x1a4 = length * g_unk0x56bc70;
+			m_arrowVel = flight;
+			m_arrowVel *= g_unk0x530744;
+			m_arrowTimer = length * g_unk0x56bc70;
 		}
-		Vector step = m_unk0x1ac;
+		Vector step = m_arrowVel;
 		step *= p_time;
 		arrowPos += step;
-		m_unk0x1a4 = m_unk0x1a4 - p_time;
-		if (m_unk0x1a4 <= 0.0f) {
-			m_unk0x1a4 = 0.0f;
-			m_unk0x1a8 = m_unk0x1a8 != 1 ? 0 : 2;
+		m_arrowTimer = m_arrowTimer - p_time;
+		if (m_arrowTimer <= 0.0f) {
+			m_arrowTimer = 0.0f;
+			m_arrowMode = m_arrowMode != 1 ? 0 : 2;
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
@@ -1496,8 +1496,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		Vector offset;
 		offset.m_x = 0.0f;
 		offset.m_y = 0.0f;
-		m_unk0x1a4 = g_unk0x530748 * p_time + m_unk0x1a4;
-		offset.m_z = sinf(m_unk0x1a4) * bobSize;
+		m_arrowTimer = g_unk0x530748 * p_time + m_arrowTimer;
+		offset.m_z = sinf(m_arrowTimer) * bobSize;
 		Matrix bobMatrix;
 		bobMatrix.FUN_004a4d30(&rotation);
 		offset.FUN_004a4e00(bobMatrix);
@@ -1507,7 +1507,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	FUN_inline_BodyOf(pCPArrow)->SetPos(&arrowPos);
 	FUN_inline_BodyOf(pCPArrow)->SetRot(&rotation);
-	pCPArrow->m_onTop = m_unk0x1a8 == 0;
+	pCPArrow->m_onTop = m_arrowMode == 0;
 }
 
 // GLOBAL: LEGORACERS2 0x530754
@@ -1517,22 +1517,22 @@ const float g_unk0x530754 = 1.0f;
 void cHUD::UpdateRageGauge(float p_time)
 {
 	if (gpRaceData->m_unk0x08 != 5) {
-		float target = m_unk0x64->m_unk0x190;
-		if (target > m_unk0x1bc) {
-			float value = g_unk0x530754 * p_time + m_unk0x1bc;
-			m_unk0x1bc = value;
+		float target = m_pRacer->m_unk0x190;
+		if (target > m_rageValue) {
+			float value = g_unk0x530754 * p_time + m_rageValue;
+			m_rageValue = value;
 			if (value > target) {
-				m_unk0x1bc = target;
+				m_rageValue = target;
 			}
 		}
-		else if (target < m_unk0x1bc) {
-			float value = m_unk0x1bc - g_unk0x530754 * p_time;
-			m_unk0x1bc = value;
+		else if (target < m_rageValue) {
+			float value = m_rageValue - g_unk0x530754 * p_time;
+			m_rageValue = value;
 			if (value < target) {
-				m_unk0x1bc = target;
+				m_rageValue = target;
 			}
 		}
-		float fill = m_unk0x1bc;
+		float fill = m_rageValue;
 		cHUDManager* mgr = m_manager;
 		sVec2 pos = *mgr->m_positions.GetHUDPosition(6);
 		mgr = m_manager;
@@ -1636,7 +1636,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		return;
 	}
 	cWeaponsManager* table = g_unk0x5544a4;
-	cLegoWeapon* player = table->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
+	cLegoWeapon* player = table->DoesRacerHaveAWeapon((cObject*) m_pRacer);
 	int icon = 0;
 	int flag;
 	int kind = -1;
@@ -1665,18 +1665,18 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	float scaleA = 1.0f;
 	float scaleB = 1.0f;
 	int matched;
-	switch (m_unk0x1d0) {
+	switch (m_weaponMode) {
 	case 0:
-		if (m_unk0x1d8 > 10) {
-			m_unk0x1dc = p_time * 0.1f + m_unk0x1dc;
-			if (m_unk0x1dc > g_unk0x530764) {
-				m_unk0x1dc = g_unk0x530764;
+		if (m_numWeaponsCycled > 10) {
+			m_weaponsCycleChangeTime = p_time * 0.1f + m_weaponsCycleChangeTime;
+			if (m_weaponsCycleChangeTime > g_unk0x530764) {
+				m_weaponsCycleChangeTime = g_unk0x530764;
 			}
 		}
 		flag = 0;
 		matched = 0;
-		if (kind != 0 && m_unk0x1c8 > m_unk0x1dc) {
-			if (m_unk0x1d4 == icon) {
+		if (kind != 0 && m_weaponTimer > m_weaponsCycleChangeTime) {
+			if (m_lastWeaponID == icon) {
 				matched = 1;
 			}
 			else {
@@ -1684,102 +1684,102 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			}
 		}
 		if (!matched) {
-			if (m_unk0x1c8 > m_unk0x1dc) {
-				m_unk0x1c8 = 0.0f;
-				m_unk0x1d8 = m_unk0x1d8 + 1;
-				rectB = m_unk0x1d4 + 7;
+			if (m_weaponTimer > m_weaponsCycleChangeTime) {
+				m_weaponTimer = 0.0f;
+				m_numWeaponsCycled = m_numWeaponsCycled + 1;
+				rectB = m_lastWeaponID + 7;
 				alphaB = g_unk0x530768;
 				if (flag) {
-					m_unk0x1d4 = icon;
+					m_lastWeaponID = icon;
 				}
 				else {
 					int limit = 7;
-					if (m_unk0x1d4 != 0) {
+					if (m_lastWeaponID != 0) {
 						limit = 6;
 					}
 					unsigned int next = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 					int value = (int) ((next >> 8) * limit) >> 0x18;
 					value = value + 1;
-					if (!(value < m_unk0x1d4) && m_unk0x1d4 != 0) {
+					if (!(value < m_lastWeaponID) && m_lastWeaponID != 0) {
 						value = value + 1;
 					}
-					m_unk0x1d4 = value;
+					m_lastWeaponID = value;
 				}
-				rectA = m_unk0x1d4 + 7;
+				rectA = m_lastWeaponID + 7;
 				alphaA = 0.0f;
 				p_time = 0.0f;
-				if (m_unk0x1fc) {
-					m_unk0x1fc->VTable0x38();
-					m_unk0x1fc->VTable0x34();
+				if (m_pSFXPowerSpin) {
+					m_pSFXPowerSpin->VTable0x38();
+					m_pSFXPowerSpin->VTable0x34();
 				}
 			}
 			else {
-				float alphaFrac = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
+				float alphaFrac = g_unk0x530768 / m_weaponsCycleChangeTime * m_weaponTimer;
 				alphaA = alphaFrac;
 				alphaB = g_unk0x530768 - alphaFrac;
-				m_unk0x1c8 = p_time + m_unk0x1c8;
+				m_weaponTimer = p_time + m_weaponTimer;
 			}
 		}
 		else {
 			alphaA = 1.0f;
 			rectA = icon + 7;
-			m_unk0x1d0 = 1;
-			m_unk0x1c8 = 0.0f;
+			m_weaponMode = 1;
+			m_weaponTimer = 0.0f;
 		}
 		break;
 	case 1:
 		if (kind != 1) {
-			m_unk0x1d0 = 2;
-			m_unk0x1c8 = 0.0f;
-			m_unk0x1e4 = 0;
-			m_unk0x1cc = 0.0f;
-			m_unk0x1e0 = CalcPulseTimeForWeapon(player);
+			m_weaponMode = 2;
+			m_weaponTimer = 0.0f;
+			m_weaponTimerCount = 0;
+			m_weaponCountDownTimer = 0.0f;
+			m_countDownTime = CalcPulseTimeForWeapon(player);
 			float step = FUN_004322a0(player);
-			m_unk0x1e8 = step;
+			m_pulseTime = step;
 			if (step > 0.0f) {
-				m_unk0x1ec = 1.0f / step;
+				m_invPulseTime = 1.0f / step;
 			}
 		}
 		alphaA = 1.0f;
 		break;
 	case 2: {
 		int wrapped = 0;
-		if (m_unk0x1e8 + m_unk0x1e8 < m_unk0x1c8) {
-			m_unk0x1c8 = 0.0f;
+		if (m_pulseTime + m_pulseTime < m_weaponTimer) {
+			m_weaponTimer = 0.0f;
 			wrapped = 1;
-			m_unk0x1f0 = m_unk0x1f0 + 1;
+			m_pulseCount = m_pulseCount + 1;
 			if (kind != 2) {
-				m_unk0x1cc = 0.0f;
-				m_unk0x1e0 = g_unk0x53076c;
-				m_unk0x1e8 = g_unk0x53076c;
-				m_unk0x1ec = 1.0f / g_unk0x53076c;
+				m_weaponCountDownTimer = 0.0f;
+				m_countDownTime = g_unk0x53076c;
+				m_pulseTime = g_unk0x53076c;
+				m_invPulseTime = 1.0f / g_unk0x53076c;
 			}
 		}
-		if (m_unk0x1cc <= 0.0f) {
-			int number = m_unk0x1e4;
+		if (m_weaponCountDownTimer <= 0.0f) {
+			int number = m_weaponTimerCount;
 			if (number <= 6) {
 				rectA = 7;
 				if (number != 6) {
 					rectA = number + 0xf;
 				}
 				if (number == 0) {
-					rectB = m_unk0x1d4 + 7;
+					rectB = m_lastWeaponID + 7;
 				}
 				else {
 					rectB = number + 0xe;
 				}
-				m_unk0x1cc = m_unk0x1e0;
-				m_unk0x1e4 = number + 1;
-				m_unk0x1f0 = 0;
+				m_weaponCountDownTimer = m_countDownTime;
+				m_weaponTimerCount = number + 1;
+				m_pulseCount = 0;
 			}
 		}
-		float phase = m_unk0x1ec * m_unk0x1c8 * 0.5f;
+		float phase = m_invPulseTime * m_weaponTimer * 0.5f;
 		float wave = phase + phase;
 		if (wave > 1.0f) {
 			wave = 2.0f - wave;
 		}
 		scaleB = scaleA = (g_unk0x530774 - 1.0f) * wave + 1.0f;
-		if (m_unk0x1f0 == 0) {
+		if (m_pulseCount == 0) {
 			alphaA = g_unk0x530770 * phase;
 			alphaB = (1.0f - phase) * g_unk0x530770;
 		}
@@ -1787,36 +1787,36 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			alphaA = g_unk0x530770;
 			alphaB = 0.0f;
 		}
-		m_unk0x1cc = m_unk0x1cc - p_time;
-		m_unk0x1c8 = p_time + m_unk0x1c8;
-		if (m_unk0x1e4 > 6 && wrapped) {
-			m_unk0x1d0 = 3;
-			m_unk0x1c8 = 0.0f;
-			m_unk0x1cc = 0.0f;
+		m_weaponCountDownTimer = m_weaponCountDownTimer - p_time;
+		m_weaponTimer = p_time + m_weaponTimer;
+		if (m_weaponTimerCount > 6 && wrapped) {
+			m_weaponMode = 3;
+			m_weaponTimer = 0.0f;
+			m_weaponCountDownTimer = 0.0f;
 		}
 		break;
 	}
 	case 3:
-		if (m_unk0x1c8 > 0.2f) {
-			m_unk0x1d0 = -1;
-			m_unk0x1c8 = 0.0f;
+		if (m_weaponTimer > 0.2f) {
+			m_weaponMode = -1;
+			m_weaponTimer = 0.0f;
 			alphaA = 1.0f;
 		}
 		else {
-			float pulse = m_unk0x1c8 * 5.0f;
+			float pulse = m_weaponTimer * 5.0f;
 			alphaA = pulse * (1.0f - g_unk0x530770) + g_unk0x530770;
-			m_unk0x1c8 = p_time + m_unk0x1c8;
+			m_weaponTimer = p_time + m_weaponTimer;
 		}
 		break;
 	default:
 		alphaA = 1.0f;
 		rectA = 7;
 		if (kind != -1) {
-			m_unk0x1d0 = 0;
-			m_unk0x1c8 = 100.0f;
-			m_unk0x1d4 = 0;
-			m_unk0x1d8 = 0;
-			m_unk0x1dc = g_unk0x530760;
+			m_weaponMode = 0;
+			m_weaponTimer = 100.0f;
+			m_lastWeaponID = 0;
+			m_numWeaponsCycled = 0;
+			m_weaponsCycleChangeTime = g_unk0x530760;
 		}
 		break;
 	}
@@ -1857,7 +1857,7 @@ void cHUD::UpdateStealWeaponIcons()
 {
 	int hide = 0;
 	cWeaponsManager* table = g_unk0x5544a4;
-	cLegoWeapon* me = table->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
+	cLegoWeapon* me = table->DoesRacerHaveAWeapon((cObject*) m_pRacer);
 	if (me == 0) {
 		hide = 1;
 	}
@@ -1871,7 +1871,7 @@ void cHUD::UpdateStealWeaponIcons()
 	}
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		cLegoRacer* car = gpRaceData->m_players[i];
-		if (car != m_unk0x64) {
+		if (car != m_pRacer) {
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
 			cLegoWeapon* player;
@@ -1909,7 +1909,7 @@ void cHUD::UpdateTarget()
 {
 	int shown = 0;
 	cOverlay* sprite = m_sprites[16];
-	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
+	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) m_pRacer);
 	m_texts[15]->FUN_004b3b10(-1, 0, 0);
 	if (player) {
 		cLegoRacer* car;
@@ -1948,22 +1948,22 @@ const double g_unk0x530938 = 0.001f; // the original widens the float constant
 // FUNCTION: LEGORACERS2 0x432c30
 int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
-	m_unk0x6c->Use();
+	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
 		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).VTable0x14();
-		Vector* camPos = (*m_unk0x6c).GetPos();
+		Vector* camPos = (*m_pCamera).GetPos();
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
 		delta.m_z = delta.m_z - camPos->m_z;
 		Matrix transposed;
-		transposed.Transpose(*(*m_unk0x6c).GetMatrix());
+		transposed.Transpose(*(*m_pCamera).GetMatrix());
 		Vector local = delta;
 		local.FUN_004a4e00(transposed);
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
 			float x = (g_unk0x554470->m_unk0x17c->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
-			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
-			p_screen->m_y = 0.5f - local.m_y * m_unk0x204 * inverse;
+			p_screen->m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
+			p_screen->m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
 			float dist = delta.GetLength();
 			*p_distance = dist;
 			return 1;
@@ -2073,7 +2073,7 @@ void cHUDManager::ShutDownObject()
 void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_unk0x58 == 7) {
+		if (pHUDs[i]->m_hudState == 7) {
 			pHUDs[i]->StartHUD(p_car);
 			return;
 		}
@@ -2084,7 +2084,7 @@ void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 void cHUDManager::ClearAllHUDs()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_unk0x58 != 7) {
+		if (pHUDs[i]->m_hudState != 7) {
 			pHUDs[i]->EndHUD();
 		}
 	}
@@ -2094,7 +2094,7 @@ void cHUDManager::ClearAllHUDs()
 void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_unk0x64 == p_car) {
+		if (pHUDs[i]->m_pRacer == p_car) {
 			cGreenHudArrowThing* arrow = pHUDs[i]->pCPArrow;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, p_flag);
@@ -2108,7 +2108,7 @@ void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
 void cHUDManager::NotifyBonusHasBeenAwarded()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_unk0x58 != 7) {
+		if (pHUDs[i]->m_hudState != 7) {
 			pHUDs[i]->SetUpCarUpgrades();
 		}
 	}

@@ -190,38 +190,38 @@ public:
 	float FUN_004322a0(cLegoWeapon* p_weapon);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
-	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
-	float m_unk0x5c;            // 0x5c time in the current state
+	int m_hudState;              // 0x58 HUD type: 7 = hidden?
+	float m_timer;            // 0x5c time in the current state
 	class cHUDManager* m_manager; // 0x60
-	cLegoRacer* m_unk0x64;         // 0x64 the car this HUD follows
-	sHudRacer* m_unk0x68;       // 0x68
-	cCamera* m_unk0x6c;         // 0x6c the camera of the car
+	cLegoRacer* m_pRacer;         // 0x64 the car this HUD follows
+	sHudRacer* m_pCPObjectInfo;       // 0x68
+	cCamera* m_pCamera;         // 0x6c the camera of the car
 	cTextString* m_texts[0x11];    // 0x70
 	cOverlay* m_sprites[0x3b]; // 0xb4
 	cGreenHudArrowThing* pCPArrow;         // 0x1a0
-	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
-	int m_unk0x1a8;             // 0x1a8
-	Vector m_unk0x1ac;           // 0x1ac velocity of the arrow
-	int m_unk0x1b8;             // 0x1b8
-	float m_unk0x1bc;           // 0x1bc
-	float m_unk0x1c0;           // 0x1c0
-	float m_unk0x1c4;           // 0x1c4
-	float m_unk0x1c8;           // 0x1c8 time in the place display state
-	float m_unk0x1cc;           // 0x1cc
-	int m_unk0x1d0;             // 0x1d0 state of the place display (-1: idle)
-	int m_unk0x1d4;             // 0x1d4
-	int m_unk0x1d8;             // 0x1d8
-	float m_unk0x1dc;           // 0x1dc
-	float m_unk0x1e0;           // 0x1e0
-	int m_unk0x1e4;             // 0x1e4
-	float m_unk0x1e8;           // 0x1e8
-	float m_unk0x1ec;           // 0x1ec
-	int m_unk0x1f0;             // 0x1f0
-	float m_unk0x1f4;           // 0x1f4
-	float m_unk0x1f8;           // 0x1f8
-	cSoundVoice* m_unk0x1fc;    // 0x1fc sound playing for this HUD
-	float m_unk0x200;           // 0x200
-	float m_unk0x204;           // 0x204
+	float m_arrowTimer;           // 0x1a4 timer / bob phase of the arrow
+	int m_arrowMode;             // 0x1a8
+	Vector m_arrowVel;           // 0x1ac velocity of the arrow
+	int m_arrowCPIndex;             // 0x1b8
+	float m_rageValue;           // 0x1bc
+	float m_recordTime;           // 0x1c0
+	float m_newRecordTimer;           // 0x1c4
+	float m_weaponTimer;           // 0x1c8 time in the place display state
+	float m_weaponCountDownTimer;           // 0x1cc
+	int m_weaponMode;             // 0x1d0 state of the place display (-1: idle)
+	int m_lastWeaponID;             // 0x1d4
+	int m_numWeaponsCycled;             // 0x1d8
+	float m_weaponsCycleChangeTime;           // 0x1dc
+	float m_countDownTime;           // 0x1e0
+	int m_weaponTimerCount;             // 0x1e4
+	float m_pulseTime;           // 0x1e8
+	float m_invPulseTime;           // 0x1ec
+	int m_pulseCount;             // 0x1f0
+	float m_currentSpeed;           // 0x1f4
+	float m_schmittTimer;           // 0x1f8
+	cSoundVoice* m_pSFXPowerSpin;    // 0x1fc sound playing for this HUD
+	float m_screenProjectionScaleX;           // 0x200
+	float m_screenProjectionScaleY;           // 0x204
 };
 
 
