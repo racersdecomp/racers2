@@ -2,6 +2,7 @@
 #define PATCH_H
 
 #include "generalstatic.h"
+#include "objectfactory.h"
 
 // Unit 0x4c2e00 - 0x4c2fc0: the "cPatch" object factory. A patch is a plain cGeneralStatic; the
 // factory only differs from the cGeneralStatic one in not touching the description's flags.

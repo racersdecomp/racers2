@@ -224,6 +224,20 @@ struct Matrix {
 	float m_m[3][3]; // 0x00
 };
 
+// A diagonal 3x3 matrix (PS2 MatDiag, Matrix's sibling: ps2_types.md MatDiag size 0xc). Used by the
+// mobile physics descriptions and Matrix::TransposedDiagMatMul; the constructor is inline.
+// SIZE 0xc
+struct MatDiag {
+	MatDiag(float p_x, float p_y, float p_z)
+	{
+		m_diag[0] = p_x;
+		m_diag[1] = p_y;
+		m_diag[2] = p_z;
+	}
+
+	float m_diag[3]; // 0x00
+};
+
 void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int p_normalise);
 int Power2(int p_n);
 int Power2Shift(int p_n);

@@ -3,6 +3,7 @@
 
 #include "model.h"
 #include "objectlist.h"
+#include "objectfactory.h"
 
 // Unit 0x479050 - 0x479ba0: cShootingStars, a game object that draws streaks across the sky as a
 // mesh of quads (four vertices per star, rebuilt every update).

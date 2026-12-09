@@ -18,7 +18,7 @@ typedef cLegoBrickObject cCarBrick;
 
 // What BuildCar shows: a car (chassis) with its bricks. In the game manager it is the
 // 0x2f4-byte record of a built car (0x6c / 0x94c into the player's slot). The names are guesses.
-// SIZE 0x24 (header)
+// SIZE 0x14 (the entry loop strides by 0x14, 0x46a6b2)
 struct sCarBrickEntry {
 	Vector m_pos;  // 0x00
 	int m_brick;  // 0x0c

@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "wave.h"
 #include "clouds.h"
+#include "objectfactory.h"
 
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.

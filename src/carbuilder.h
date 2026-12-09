@@ -93,7 +93,7 @@ struct sCarBuilderDesc {
 
 // match-only (I2): a grid cell copied with an inline copy constructor (the original's cBrickManager constructor counts these two copies as
 // inline call sites: with them the brick records of m_saved are built through the vector constructor iterator).
-// SIZE 0x03
+// SIZE 0x04 (sBrickCell is 4: three bytes and a pad, copied as a dword)
 struct sCarBuilderCell : public sBrickCell {
 	sCarBuilderCell(const sBrickCell& p_cell) : sBrickCell(p_cell) {}
 };

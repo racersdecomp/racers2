@@ -3,6 +3,7 @@
 
 #include "name.h"
 #include "objectlist.h"
+#include "mobilebody.h"
 
 // Static object descriptions built the way the original builds them: every part is a by-value temporary
 // bound to a const reference and copied into the next level (V1/V2), all constructors inline. A global

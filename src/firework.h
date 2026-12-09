@@ -9,6 +9,7 @@
 #include "stubs.h"
 #include "effectsmanager.h"
 #include "gmglobals.h"
+#include "objectfactory.h"
 
 // Unit 0x4742b0 - 0x475bb0: the firework effect ("cFireWork", also the name of the object factory
 // that lets a world description spawn one). A registered effect of the particle pool (the

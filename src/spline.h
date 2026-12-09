@@ -4,6 +4,7 @@
 #include "maths.h"
 #include "name.h"
 #include "objectlist.h"
+#include "objectfactory.h"
 
 class cModel;
 
@@ -34,7 +35,7 @@ struct sSplinePoint {
 };
 
 // Object description of a cSpline: from 0x34 on, not the sObjectDesc placement.
-// SIZE 0x44 + 0x20 per point
+// SIZE 0x64 (0x44 header + 0x20 per point; 0x4d0c80 lea [desc+0x44], add 0x20 per point; one point declared)
 struct sSplineDescView {
 	char m_head[0x34];
 	int m_closed;           // 0x34
