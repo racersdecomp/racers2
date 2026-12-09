@@ -477,7 +477,7 @@ int cWeaponNemesis::VTable0x24()
 					v *= 0.2f;
 					float y = m_unk0x120;
 					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
-					other->FUN_inline_GetVel() += v;
+					other->FUN_inline_GetForce() += v;
 				}
 			}
 			entry++;

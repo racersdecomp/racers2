@@ -214,7 +214,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-	m_unk0xc0 = kart->m_unk0xc0;
+	m_unk0xc0 = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
@@ -423,7 +423,7 @@ int cWeaponBloodhound::VTable0x20()
 			float step = m_unk0x1d8;
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
 			Vector* pos = &m_unk0xc0;
-			*pos = kart->m_unk0xc0;
+			*pos = kart->GetVel();
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;

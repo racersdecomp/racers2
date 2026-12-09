@@ -2,6 +2,7 @@
 #define SPLINELINKER_H
 
 #include "generalstatic.h"
+#include "generalmobile.h"
 #include "splineskeleton.h"
 #include "objectfactory.h"
 
@@ -32,15 +33,15 @@ public:
 	int VTable0x14() { return 1; }
 	int UpdateObject(float p_time);  // VTable0x18: 0x4d6e30
 
-	void FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time); // follow the spline
+	void FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_target, float p_time); // follow the spline
 	void SetDistOffsetReal(float p_a);
-	void StartMotion(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
+	void StartMotion(cSplineObject* p_spline, cGeneralMobile* p_target, int p_flag, float p_a);
 	void StopMotion();
 
 	String24 m_name;               // 0x58
 	String24 m_targetName;         // 0x70
 	cSplineObject* m_spline;      // 0x88
-	cGeneralStatic* m_target;     // 0x8c
+	cGeneralMobile* m_target;     // 0x8c (PS2 FollowSpline(cSpline*, cGeneralMobile*, float))
 	float m_length;               // 0x90
 	float m_unk0x94;              // 0x94
 	float m_unk0x98;              // 0x98
