@@ -61,7 +61,7 @@ void cSea::InitialiseObject()
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
 	m_unk0x240.FUN_inline_SetRGBA(m_desc.m_colour);
-	m_unk0x240.m_a = 0xff;
+	m_unk0x240.m_alpha = 0xff;
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
@@ -316,15 +316,15 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 						for (column = 0; column < halfColumns; column++, height++) {
 							float depth = pos.m_y - (float) height->m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
-								m_unk0x240.m_a = 0x40;
+								m_unk0x240.m_alpha = 0x40;
 							}
 							else if (depth > m_unk0x234) {
-								m_unk0x240.m_a = 0xff;
+								m_unk0x240.m_alpha = 0xff;
 							}
 							else {
 								float scaled = depth * 95.0f;
 								alpha = FloatToInt(scaled);
-								m_unk0x240.m_a = (char) alpha + 0x40;
+								m_unk0x240.m_alpha = (char) alpha + 0x40;
 							}
 
 							AddVertex(this, pos, uv);
@@ -342,7 +342,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 			}
 		}
 		else {
-			m_unk0x240.m_a = 0xff;
+			m_unk0x240.m_alpha = 0xff;
 			for (row = grid->m_rows; row > 0; row--) {
 				pos.m_x = p_cell->m_pos.m_x;
 				uv.m_u = cellUv.m_u;
@@ -368,7 +368,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 			alpha = left;
 			int dAlpha = FloatToInt((float) (right - left) * grid->m_step.m_x);
 			for (column = columns; column > 0; column--) {
-				m_unk0x240.m_a = (unsigned char) (alpha >> 16);
+				m_unk0x240.m_alpha = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
 				pos.m_x += step.m_x;
 				alpha += dAlpha;

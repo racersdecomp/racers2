@@ -12,12 +12,6 @@
 // the vtable pointer, so no constructor is here). The vtable (0x532d28) is shaped like the
 // particle manager's client interface: slot 1 updates, slot 2 draws. The names are guesses.
 
-// Colour as four bytes (the order is that of the packed value).
-union sSmokeColor {
-	unsigned int m_value;
-	unsigned char m_bytes[4];
-};
-
 // g_unk0x55449c is the effects manager (cEffectsManager, effectsmanager.h); its m_unk0x5c (cEffectWind)
 // is the camera-like object whose 0x47b400 returns a random offset vector scaled by the argument.
 

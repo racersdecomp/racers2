@@ -4,18 +4,46 @@
 #include "model.h"
 
 // A colour in memory order blue, green, red, alpha (PS2 cBGRA, size 4). The user-declared constructor makes VC6
-// return it through a hidden pointer (cRenderer::FUN_004be460's first stack argument).
+// return it through a hidden pointer (cRenderer::FUN_004be460's first stack argument). No user copy constructor:
+// by-value cBGRA arguments are pushed as a dword (0x4780b0 -> cGeyserObject::GetParticles, PS2 by value) and
+// copies into inline setters stay in a register (dust puffs, flares, waterfall). One type for the particle colour
+// (the former particlepool.h sColorBGRA, geyser.h sGeyserColor, starfx.h sStarColor ... twins).
 class cBGRA {
 public:
 	cBGRA() {}
-	// Channels given red first, stored red, green, blue, alpha (the faded skid-mark colour, 0x44c340).
+	// Channels given red first, stored in member (memory) order blue, green, red, alpha (start lights 0x40f0e0,
+	// explosion debris 0x472900, the waterfall zero colour).
 	cBGRA(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+		: m_blue(p_b), m_green(p_g), m_red(p_r), m_alpha(p_a)
 	{
-		m_red = p_r;
-		m_green = p_g;
-		m_blue = p_b;
-		m_alpha = p_a;
 	}
+	// From a packed 0xAARRGGBB value: one dword store (the shockwave sparks' 0xffff8000, 0x48ae20; the PS2 caller
+	// also stores the packed word into the temporary).
+	cBGRA(unsigned int p_packed) { *(unsigned int*) this = p_packed; }
+	// Grey: one int in all four channels, in member order (worldsnow's lens sprite colour, the waterfall's
+	// SetColour(0): four zero bytes stored in the argument slot, 0x4cf2b0, 0x4d0480). An int literal picks this one
+	// and an unsigned literal (0xffff8000) the dword form above. Not 0x474280: that out-of-line packed-int
+	// constructor is the explosion / screen-quad colour's (rgba.h cRGBA(unsigned int)).
+	cBGRA(int p_grey) : m_blue(p_grey), m_green(p_grey), m_red(p_grey), m_alpha(p_grey) {}
+
+	// From four bytes in R, G, B, A order (description data).
+	void FUN_inline_SetRGBA(const unsigned char* p_rgba)
+	{
+		m_red = p_rgba[0];
+		m_green = p_rgba[1];
+		m_blue = p_rgba[2];
+		m_alpha = p_rgba[3];
+	}
+
+	// Scales all four channels by p_scale / 256.
+	void FUN_inline_Scale(unsigned int p_scale)
+	{
+		m_red = (m_red * p_scale) >> 8;
+		m_green = (m_green * p_scale) >> 8;
+		m_blue = (m_blue * p_scale) >> 8;
+		m_alpha = (m_alpha * p_scale) >> 8;
+	}
+
 	unsigned char m_blue;
 	unsigned char m_green;
 	unsigned char m_red;

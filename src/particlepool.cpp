@@ -117,8 +117,8 @@ cParticle* cParticleManager::GetParticle()
 	}
 	m_used = node;
 
-	node->m_unk0x1c = -1;
-	node->m_unk0x0c = -1;
+	node->m_colour = cBGRA(0xffffffff);
+	node->m_colourStore = cBGRA(0xffffffff);
 	node->m_unk0x38 = 1.0f;
 	node->m_unk0x3c = 1.0f;
 	node->m_unk0x34 = 1.0f;

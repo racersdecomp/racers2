@@ -105,12 +105,12 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		node->m_unk0x3c = 5.0f;
 		float white = 255.0f;
 		int c = FloatToInt(white);
-		unsigned char col[4];
-		col[3] = (unsigned char) c;
-		col[0] = (unsigned char) c;
-		col[1] = (unsigned char) c;
-		col[2] = (unsigned char) c;
-		m_node->m_unk0x1c = *(int*) col;
+		cBGRA col;
+		col.m_alpha = (unsigned char) c;
+		col.m_blue = (unsigned char) c;
+		col.m_green = (unsigned char) c;
+		col.m_red = (unsigned char) c;
+		m_node->m_colour = col;
 		m_node->m_unk0x10 = *(Vector*) &m_pos;
 		sVec2 b(1.0f, 0.0f);
 		sVec2 a(0.0f, 1.0f);
@@ -203,18 +203,10 @@ void cExplosionHotFragments::Render()
 	}
 }
 
-// A D3DCOLOR seen as its bytes (blue first in memory).
-struct sFxColour {
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
-
 // FUNCTION: LEGORACERS2 0x4716e0
 void cExplosionHotFragments::RenderDirectly(void* p_a)
 {
-	sFxColour colours[16];
+	cBGRA colours[16];
 	float half = m_duration * 0.25f;
 	float phase = m_phase;
 	float pulse;
@@ -242,7 +234,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	glow = fade * scale;
 	for (int i = 0; i < 16; i++) {
 		float wave = sinf(phase);
-		*(int*) &colours[i] = m_color;
+		colours[i] = cBGRA((unsigned int) m_color);
 		float level = ((((0.5f * wave) + 0.5f) * pulse) + glow) * 255.0f;
 		unsigned int scale8 = FloatToInt(level);
 		if (scale8 & 0x80000000) {
@@ -252,10 +244,10 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 			scale8 = 0xff;
 		}
 
-		colours[i].m_r = (unsigned char) (colours[i].m_r * scale8 >> 8);
-		colours[i].m_g = (unsigned char) (colours[i].m_g * scale8 >> 8);
-		colours[i].m_b = (unsigned char) (colours[i].m_b * scale8 >> 8);
-		colours[i].m_a = (unsigned char) (colours[i].m_a * scale8 >> 8);
+		colours[i].m_red = (unsigned char) (colours[i].m_red * scale8 >> 8);
+		colours[i].m_green = (unsigned char) (colours[i].m_green * scale8 >> 8);
+		colours[i].m_blue = (unsigned char) (colours[i].m_blue * scale8 >> 8);
+		colours[i].m_alpha = (unsigned char) (colours[i].m_alpha * scale8 >> 8);
 		phase = (g_pi + g_pi) * 0.0625f + phase;
 	}
 
@@ -263,8 +255,8 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	cParticle** node = m_nodes;
 	gpRenderer->VTable0x144((*node)->m_unk0x20.m_page, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
-		sFxColour colour = colours[idx & 0xf];
-		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
+		cBGRA colour = colours[idx & 0xf];
+		m_nodes[idx]->m_colour = colour;
 		gpRenderer->VTable0x148(*m_nodes[idx]);
 	}
 
@@ -609,8 +601,8 @@ int cExplosionSmokingDebris::Update()
 	for (int n = 110; n != 0; n--, np++) {
 		cParticle* node = *np;
 		if (node != 0) {
-			node->m_unk0x4c++;
-			int count = node->m_unk0x4c;
+			node->m_userInts[0]++;
+			int count = node->m_userInts[0];
 			if (count >= 0x1e) {
 				g_unk0x67a318.FreeParticle(*np);
 				*np = 0;
@@ -621,11 +613,11 @@ int cExplosionSmokingDebris::Update()
 					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.001f;
 				}
 				else {
-					node->m_unk0x54 = (*(int*) &node->m_unk0x58[0] + node->m_unk0x54) & m_unk0x1e0;
+					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_unk0x1e0;
 				}
 
 				int ramp;
-				int life = node->m_unk0x4c;
+				int life = node->m_userInts[0];
 				if (life < 3) {
 					ramp = (life * 0x5500) >> 8;
 				}
@@ -636,14 +628,13 @@ int cExplosionSmokingDebris::Update()
 					ramp = 0x100 - (((life - 0xf) * 0x1100) >> 8);
 				}
 
-				unsigned int colour = *(unsigned int*) &m_unk0x1d4;
-				unsigned int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
-				unsigned char* b = (unsigned char*) &colour;
-				b[2] = (unsigned char) (b[2] * level >> 8);
-				b[1] = (unsigned char) (b[1] * level >> 8);
-				b[0] = (unsigned char) (b[0] * level >> 8);
-				b[3] = (unsigned char) (b[3] * level >> 8);
-				node->m_unk0x1c = colour;
+				cBGRA colour = m_unk0x1d4;
+				unsigned int level = (node->m_userInts[1] * ramp) >> 8;
+				colour.m_red = (unsigned char) (colour.m_red * level >> 8);
+				colour.m_green = (unsigned char) (colour.m_green * level >> 8);
+				colour.m_blue = (unsigned char) (colour.m_blue * level >> 8);
+				colour.m_alpha = (unsigned char) (colour.m_alpha * level >> 8);
+				node->m_colour = colour;
 			}
 		}
 	}
@@ -837,17 +828,17 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	}
 
 	off += *m_host->FUN_inline_GetPos();
-	node->m_unk0x1c = *(unsigned int*) &cRGBA(0, 0, 0, 0);
+	node->m_colour = cBGRA(0, 0, 0, 0);
 	node->m_unk0x10 = off;
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
-	node->m_unk0x4c = 0;
-	*(int*) &node->m_unk0x50 = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
-	node->m_unk0x54 = 0;
-	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
+	node->m_userInts[0] = 0;
+	node->m_userInts[1] = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
+	node->m_userInts[2] = 0;
+	node->m_userInts[3] = m_unk0x1dc;
 	SetupParticleTexture(node);
 	return node;
 }
@@ -858,13 +849,13 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 	cTextureRect tex;
 	if (m_unk0x1dc != 0) {
 		tex.m_page = m_unk0x1e4;
-		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
+		int packed = p_node->m_userInts[2];
 		tex.m_uv[0].m_x = (float) ((packed >> 16) & 3) * 0.25f;
 		tex.m_uv[0].m_y = 1.0f - (float) (packed >> 18) * 0.5f;
 		tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
 		tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.5f;
 		p_node->m_unk0x20 = tex;
-		float age = (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
+		float age = (float) p_node->m_userInts[0] * c_fxSixtieth;
 		float size = 1.5f - age;
 		p_node->m_unk0x38 = size;
 		p_node->m_unk0x3c = size;
