@@ -40,25 +40,6 @@ void cMessageBox::End()
 	} while (i);
 }
 
-static inline void FUN_inline_InitDesc(sTextStringProps* p_d)
-{
-	sPoint2 c0;
-	sPoint2 c1;
-	p_d->m_font = 0;
-	p_d->m_color = 0xffffffff;
-	c0.m_x = 0.0f;
-	c0.m_y = 0.0f;
-	p_d->m_clip[0] = c0;
-	c1.m_x = 1.0f;
-	c1.m_y = 1.0f;
-	p_d->m_flags = 0;
-	p_d->m_layer = 0;
-	p_d->m_scale = 1.0f;
-	p_d->m_speed = 0;
-	p_d->m_viewport = 0;
-	p_d->m_clip[1] = c1;
-}
-
 // Index of the space nearest the middle of the string (the middle itself when there is none). An inline with
 // three returns in the original: its result lives in a stack temporary that is stored on both arms and reloaded.
 inline int FUN_inline_FindSplit(wchar_t* p_str, int p_len)
@@ -80,11 +61,10 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 {
 	cTextString** text = m_texts;
 	int i = 2;
-	sTextStringProps desc;
 	sPoint2 pos;
 	do {
 		if (*text == 0) {
-			FUN_inline_InitDesc(&desc);
+			sTextStringProps desc;
 			desc.m_font = g_unk0x5544c4->m_pFonts[1];
 			desc.m_layer = 0xb;
 			*text = g_overlayManager.GetTextString(&desc, -1);
