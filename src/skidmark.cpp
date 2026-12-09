@@ -415,10 +415,10 @@ void cEffectSkidmarks::RenderDirectly(void*)
 	if (m_type == tCorkScrewTrail) {
 		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex2);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex2);
 		gpRenderer->VTable0x4c(*m_mesh);
 		material[0x12] = 6;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex1);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex1);
 	}
 }
 

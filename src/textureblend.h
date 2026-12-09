@@ -39,4 +39,50 @@ struct cTextureBlend {
 	signed char m_tilingInfo;  // 0x07 address mode bits (stage states 0xd / 0xe)
 };
 
+// The texture layers of a render group (cRenderGroup +0x14), of the display's own primitive state
+// (cDisplay +0xc7f04) and of an overlay draw (PS2 cTextureBlends, DWARF size 0x28: Effects, NumEffects, Spare,
+// NumCoords, Blends[4]). Effects is the set of map types in use (bit n = type n) and also indexes
+// cMaterialList::m_index; the renderer's overlay slot 0xf4 and cTextString::Render take it by reference.
+// SIZE 0x28
+struct cTextureBlends {
+	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
+	// FUNCTION: LEGORACERS2 0x479490
+	cTextureBlends() : m_effects(0), m_numEffects(0), m_spare(0), m_numCoords(1) {}
+
+	void FUN_inline_Add(const cTextureBlend& p_layer)
+	{
+		if (m_numEffects < 4) {
+			m_blends[m_numEffects++] = p_layer;
+			m_effects |= 1 << p_layer.m_effect;
+		}
+	}
+
+	// Starts a new layer list (the original writes these three fields through a pointer to the layer block).
+	void FUN_inline_Reset(unsigned char p_unk)
+	{
+		m_effects = 0;
+		m_numEffects = 0;
+		m_numCoords = p_unk;
+	}
+
+	// Appends a layer (the texture is narrowed by the layer setter).
+	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+	{
+		if (m_numEffects < 4) {
+			m_blends[m_numEffects++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
+			m_effects |= 1 << p_id;
+		}
+	}
+
+	inline void FUN_004e2750(unsigned int p_id);           // remove the entry with this effect and clear its bit (renderstate.cpp)
+	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose effect is not in the mask (renderstate.cpp)
+	cTextureBlend* FUN_004dede0(int p_id);                 // entry with that effect, or 0 (displayrender.cpp)
+
+	unsigned int m_effects;    // 0x00 PS2 Effects (int)
+	short m_numEffects;        // 0x04 number of used m_blends entries
+	signed char m_spare;       // 0x06
+	signed char m_numCoords;   // 0x07
+	cTextureBlend m_blends[4]; // 0x08
+};
+
 #endif // TEXTUREBLEND_H

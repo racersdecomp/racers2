@@ -270,9 +270,9 @@ int cMaterialList::FUN_004e1dd0(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1e20
-int cMaterialList::FUN_004e1e20(sTexSet* p_tex, int p_pass)
+int cMaterialList::FUN_004e1e20(cTextureBlends* p_tex, int p_pass)
 {
-	sMaterial* material = FUN_004e24c0(p_tex->m_mask);
+	sMaterial* material = FUN_004e24c0(p_tex->m_effects);
 	if (material == 0) {
 		return 0;
 	}
@@ -359,12 +359,12 @@ void cDisplay::FUN_004e1fa0()
 	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 4, 1);
 }
 
-// The body of sTexSet::FUN_004dede0 (displayrender.cpp), which the original expands inline here.
-inline cTextureBlend* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
+// The body of cTextureBlends::FUN_004dede0 (displayrender.cpp), which the original expands inline here.
+inline cTextureBlend* FUN_inline_FindEntry(cTextureBlends* p_set, int p_id)
 {
-	for (short i = 0; i < p_set->m_count; i++) {
-		if (p_set->m_entries[i].m_effect == p_id) {
-			return &p_set->m_entries[i];
+	for (short i = 0; i < p_set->m_numEffects; i++) {
+		if (p_set->m_blends[i].m_effect == p_id) {
+			return &p_set->m_blends[i];
 		}
 	}
 	return 0;
@@ -372,7 +372,7 @@ inline cTextureBlend* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
 
 // Applies the render states of a pass and sets up its textures. Returns m_unk0x2c.
 // FUNCTION: LEGORACERS2 0x4e2160
-int sRenderPass::FUN_004e2160(sTexSet* p_tex)
+int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 {
 	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
 		sRenderState* rs = &node->m_state;
@@ -482,43 +482,43 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 // GetMaterialId(&p_group->m_layers) to FUN_004e27c0. An inline call is different IL from the direct field read: it
 // fixes the scratch register of the argument load in both builders (0x4e4fd0 97.7 -> 100) and, with its extra
 // caller IL, the inliner budget and `this`'s register priority in 0x4e2850 (95.9 -> 98.7). Probably an inline
-// member of sTexSet in the original (same IL); kept file-local so the header is untouched.
-inline int GetMaterialId(sTexSet* p_tex) { return p_tex->m_mask; }
+// member of cTextureBlends in the original (same IL); kept file-local so the header is untouched.
+inline int GetMaterialId(cTextureBlends* p_tex) { return p_tex->m_effects; }
 
 // FUNCTION: LEGORACERS2 0x4e2750
-inline void sTexSet::FUN_004e2750(unsigned int p_id)
+inline void cTextureBlends::FUN_004e2750(unsigned int p_id)
 {
-	short count = m_count;
+	short count = m_numEffects;
 	short i;
 	for (i = 0; i < count; i++) {
-		if ((unsigned int) m_entries[i].m_effect == p_id) {
+		if ((unsigned int) m_blends[i].m_effect == p_id) {
 			int n = i;
 			if (n < count - 1) {
 				do {
-					m_entries[n] = m_entries[n + 1];
+					m_blends[n] = m_blends[n + 1];
 					i++;
 					n = i;
-				} while (n < m_count - 1);
+				} while (n < m_numEffects - 1);
 			}
-			m_count--;
+			m_numEffects--;
 			break;
 		}
 	}
-	m_mask = m_mask & ~(1 << p_id);
+	m_effects = m_effects & ~(1 << p_id);
 }
 
 // Drops every texture whose kind is not in the mask, then narrows the mask. One helper used three times by
 // 0x4e24f0 (nih1): the nested inline share (I2, ibud2 rule 4) calls the removal at the first two uses and
 // expands it at the third, where the entry copy is called. The shares need the GetMaterialId reads in
 // 0x4e24f0's retry loop (candidate sites after the third use).
-inline void sTexSet::FUN_inline_KeepKinds(unsigned int p_mask)
+inline void cTextureBlends::FUN_inline_KeepKinds(unsigned int p_mask)
 {
-	for (short i = 0; i < m_count; i++) {
-		if ((p_mask & (1 << m_entries[i].m_effect)) == 0) {
-			FUN_004e2750(m_entries[i].m_effect);
+	for (short i = 0; i < m_numEffects; i++) {
+		if ((p_mask & (1 << m_blends[i].m_effect)) == 0) {
+			FUN_004e2750(m_blends[i].m_effect);
 		}
 	}
-	m_mask = m_mask & p_mask;
+	m_effects = m_effects & p_mask;
 }
 
 // Finds a material for the description; when the hardware cannot do it, textures are dropped from
@@ -526,23 +526,23 @@ inline void sTexSet::FUN_inline_KeepKinds(unsigned int p_mask)
 // FUNCTION: LEGORACERS2 0x4e24f0
 void cDisplay::VTable0x80(cRenderGroup& p_group)
 {
-	sTexSet* tex = (sTexSet*) &p_group.m_layers;
-	unsigned int origMask = p_group.m_layers.m_mask;
+	cTextureBlends* tex = &p_group.m_layers;
+	unsigned int origMask = p_group.m_layers.m_effects;
 	int i;
 
-	for (i = 0; i < p_group.m_layers.m_count; i++) {
-		VTable0x120(&((sTexSet&) p_group.m_layers).m_entries[i], 0);
+	for (i = 0; i < p_group.m_layers.m_numEffects; i++) {
+		VTable0x120(&p_group.m_layers.m_blends[i], 0);
 	}
 
-	unsigned int id0 = tex->m_mask;
+	unsigned int id0 = tex->m_effects;
 	cMaterialList* list = &m_materialList;
 	if (list->FUN_004e24c0(id0) != 0) {
 		return;
 	}
 
 	if (m_unk0x4d0 < 2) {
-		tex->FUN_inline_KeepKinds(tex->m_mask & 0xfffffdff);
-		tex->FUN_inline_KeepKinds(tex->m_mask & 0xfffffffd);
+		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffdff);
+		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffffd);
 	}
 
 	for (;;) {
@@ -562,7 +562,7 @@ void cDisplay::VTable0x80(cRenderGroup& p_group)
 			list->FUN_004e6360(origMask, GetMaterialId(tex));
 			return;
 		}
-		if (tex->m_mask == before) {
+		if (tex->m_effects == before) {
 			return;
 		}
 	}
@@ -601,7 +601,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 	sMaterial* material;
 	sRenderStateNode* node;
 
-	switch ((int) p_group->m_layers.m_mask) {
+	switch ((int) p_group->m_layers.m_effects) {
 	case 0:
 		material = FUN_004e27c0(0);
 		material->m_numPasses = 1;
@@ -620,7 +620,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 1;
 		FUN_004e5eb0(material, 0, s_0067ca78, 9);
@@ -643,7 +643,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_0067ca50[1] = {
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cd10, 10);
@@ -667,7 +667,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_0067cd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067c040, 9);
@@ -751,7 +751,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(18, 2, 7),
 				sRenderState(60, -1),
 			};
-			int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+			int id = GetMaterialId(&p_group->m_layers);
 			material = FUN_004e27c0(id);
 			material->m_numPasses = 1;
 			FUN_004e5eb0(material, 0, s_0067c120, 0x3f);
@@ -831,7 +831,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067ca68[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+			int id = GetMaterialId(&p_group->m_layers);
 			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067c610, 0x40);
@@ -912,7 +912,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067c600[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+			int id = GetMaterialId(&p_group->m_layers);
 			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067d668, 0x3f);
@@ -958,7 +958,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(145, 0),
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+			int id = GetMaterialId(&p_group->m_layers);
 			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067bd78, 0x12);
@@ -1005,7 +1005,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(145, 0),
 			sRenderState(24, 0, 0),
 		};
-		int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067da98, 0xc);
@@ -1078,7 +1078,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067db58[1] = {
 				sRenderState(24, 0, 1),
 			};
-			int id = GetMaterialId((sTexSet*) &p_group->m_layers);
+			int id = GetMaterialId(&p_group->m_layers);
 			material = FUN_004e27c0(id);
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067cf38, 0x2f);
@@ -1114,7 +1114,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 	sMaterial* material;
 	sRenderStateNode* node;
 
-	switch ((int) p_group->m_layers.m_mask) {
+	switch ((int) p_group->m_layers.m_effects) {
 	case 0x11: {
 		static sRenderState s_0067cc70[9] = {
 			sRenderState(1, 4, 0),
@@ -1133,7 +1133,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
-		material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cc70, 9);
 		FUN_004e5eb0(material, 1, s_0067da58, 4);
@@ -1159,7 +1159,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 4),
 		};
-		material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cdb0, 8);
 		FUN_004e5eb0(material, 1, s_0067cee8, 5);
@@ -1186,7 +1186,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 3),
 		};
-		material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067d5f8, 7);
 		FUN_004e5eb0(material, 1, s_0067c590, 7);
@@ -1297,7 +1297,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_0067cc58[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067d358, 9);
 		FUN_004e5eb0(material, 1, s_0067ca10, 4);
@@ -1336,7 +1336,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			static sRenderState s_0067d2e8[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+			material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067d4b0, 0xf);
 			FUN_004e5eb0(material, 1, s_0067d2e8, 1);
@@ -1374,7 +1374,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		static sRenderState s_0067dd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(GetMaterialId((sTexSet*) &p_group->m_layers));
+		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067d258, 9);
 		FUN_004e5eb0(material, 1, s_0067d2f8, 5);
@@ -1426,7 +1426,7 @@ int cMaterialList::FUN_004e5f30(sMaterial* p_material, cRenderGroup* p_group, in
 	if (!g_display.FUN_004e5f90(p_material, p_group, p_flag)) {
 		m_numMaterials = m_savedNumMaterials;
 		m_numNodes = m_savedNumNodes;
-		m_index[p_group->m_layers.m_mask] = 0xff;
+		m_index[p_group->m_layers.m_effects] = 0xff;
 		return 0;
 	}
 
@@ -1444,7 +1444,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		return 1;
 	}
 	{
-		sTexSet* tex = (sTexSet*) &p_group->m_layers;
+		cTextureBlends* tex = &p_group->m_layers;
 		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_unk0x0c;
 		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
@@ -1499,9 +1499,9 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		}
 		m_device->SetIndices(indexBuffer, 0);
 
-		for (i = 0; i < tex->m_count; i++) {
-			if (tex->m_entries[i].m_textureIndex != -1) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_textureIndex]];
+		for (i = 0; i < tex->m_numEffects; i++) {
+			if (tex->m_blends[i].m_textureIndex != -1) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]];
 				saved[i] = texture->m_d3dTextures[1];
 				if (saved[i] == 0) {
 					FUN_004d9160(texture);
@@ -1526,9 +1526,9 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 			valid = m_materialList.FUN_004e1e20(tex, pass++);
 		}
 
-		for (i = tex->m_count - 1; i >= 0; i--) {
-			if (tex->m_entries[i].m_textureIndex != -1 && saved[i] == 0) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_textureIndex]];
+		for (i = tex->m_numEffects - 1; i >= 0; i--) {
+			if (tex->m_blends[i].m_textureIndex != -1 && saved[i] == 0) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture != 0) {
 					if (texture->m_d3d.m_cube == 1) {

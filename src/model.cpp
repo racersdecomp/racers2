@@ -40,11 +40,11 @@ inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
 	return result;
 }
 
-static inline cTextureBlend* FUN_inline_FindLayer0(sModelMeshLayers* p_layers, int p_id)
+static inline cTextureBlend* FUN_inline_FindLayer0(cTextureBlends* p_layers, int p_id)
 {
-	for (short i = 0; i < p_layers->m_count; i++) {
-		if (p_layers->m_layers[i].m_effect == p_id) {
-			return &p_layers->m_layers[i];
+	for (short i = 0; i < p_layers->m_numEffects; i++) {
+		if (p_layers->m_blends[i].m_effect == p_id) {
+			return &p_layers->m_blends[i];
 		}
 	}
 
@@ -232,7 +232,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 					gpRenderer->VTable0x4c(*mesh);
 				}
 
-				sModelMeshLayers saved;
+				cTextureBlends saved;
 				int material = inst->m_unk0xa8;
 				int oldMaterial;
 				if (material != -1) {
@@ -242,9 +242,9 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 
 				if (inst->m_unk0xac.m_effect != -1) {
 					saved = *mesh->FUN_inline_GetLayers();
-					mesh->FUN_inline_GetLayers()->m_mask = 0;
-					mesh->FUN_inline_GetLayers()->m_count = 0;
-					mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
+					mesh->FUN_inline_GetLayers()->m_effects = 0;
+					mesh->FUN_inline_GetLayers()->m_numEffects = 0;
+					mesh->FUN_inline_GetLayers()->m_numCoords = 1;
 					mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
 					gpRenderer->VTable0x80(*mesh);
 				}
@@ -664,14 +664,14 @@ static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sMode
 	p_buffer->AddVertices(*(sVertexSource*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
 }
 
-static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
+static inline int FUN_inline_FreeChannel(cTextureBlends* p_layers)
 {
-	int n = p_layers->m_count;
+	int n = p_layers->m_numEffects;
 	int value = 0;
 	do {
 		int k;
 		for (k = 0; k < n; k++) {
-			if ((p_layers->m_layers[k].m_coordIndex & 0xf) == value) {
+			if ((p_layers->m_blends[k].m_coordIndex & 0xf) == value) {
 				break;
 			}
 		}
@@ -681,8 +681,8 @@ static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
 		value++;
 	} while (value < 4);
 
-	if (value >= (signed char) p_layers->m_unk0x07) {
-		p_layers->m_unk0x07 = (unsigned char) (value + 1);
+	if (value >= (signed char) p_layers->m_numCoords) {
+		p_layers->m_numCoords = (unsigned char) (value + 1);
 	}
 	return value;
 }
@@ -855,8 +855,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				mesh->m_unk0x0c = 0;
 				mesh->m_unk0x10 = 0;
 
-				for (j = 0; j < mesh->m_layers.m_count; j++) {
-					cTextureBlend* layer = &mesh->m_layers.m_layers[j];
+				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
 					int id = layer->m_effect;
 					if (gpRenderer->VTable0x74(id) == 1) {
 						usesLayers = 1;
@@ -871,25 +871,25 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				mesh->m_unk0x04 = (short) m_resources.GetMaterial(mesh->m_unk0x04);
 
-				for (j = 0; j < mesh->m_layers.m_count; j++) {
-					int id = mesh->m_layers.m_layers[j].m_effect;
+				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+					int id = mesh->m_layers.m_blends[j].m_effect;
 					if (gpRenderer->VTable0x70(id) == 0) {
-						mesh->m_layers.m_layers[j].m_coordIndex = 0xf;
+						mesh->m_layers.m_blends[j].m_coordIndex = 0xf;
 					}
 				}
 
-				short count = mesh->m_layers.m_count;
+				short count = mesh->m_layers.m_numEffects;
 				int maxValue = 0;
 				for (short k = 0; k < count; k++) {
-					int value = mesh->m_layers.m_layers[k].m_coordIndex & 0xf;
+					int value = mesh->m_layers.m_blends[k].m_coordIndex & 0xf;
 					if (value != 0xf && value > maxValue) {
 						maxValue = value;
 					}
 				}
-				mesh->m_layers.m_unk0x07 = (unsigned char) (maxValue + 1);
+				mesh->m_layers.m_numCoords = (unsigned char) (maxValue + 1);
 
-				for (j = 0; j < mesh->m_layers.m_count; j++) {
-					cTextureBlend* layer = &mesh->m_layers.m_layers[j];
+				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
 					int value = 0;
 					if (gpRenderer->VTable0x70(layer->m_effect) == 1) {
 						value = layer->m_coordIndex & 0xf;
@@ -917,11 +917,11 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
-					unsigned int mask = mesh->m_layers.m_mask;
+					unsigned int mask = mesh->m_layers.m_effects;
 					unsigned int format = gpRenderer->VTable0x110(mask);
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
-					mesh->m_unk0x0c = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
+					mesh->m_unk0x0c = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
 					FUN_inline_FillVertices(mesh->m_unk0x0c, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->Free(header.m_data);
@@ -995,7 +995,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				}
 
 				gpRenderer->VTable0x48(*mesh);
-				if (mesh->m_layers.m_mask & 8) {
+				if (mesh->m_layers.m_effects & 8) {
 					m_unk0x04 = 1;
 				}
 
@@ -1165,9 +1165,9 @@ void cModel::ReplaceTexture(int p_old, int p_new)
 		int count = m_groups[i].m_numMeshes;
 		cRenderGroup* mesh = m_groups[i].m_meshes;
 		for (int j = 0; j < count; j++) {
-			for (int k = mesh->FUN_inline_GetLayers()->m_count - 1; k >= 0; k--) {
-				if (p_old == -1 || mesh->FUN_inline_GetLayers()->m_layers[k].m_textureIndex == p_old) {
-					mesh->FUN_inline_GetLayers()->m_layers[k].m_textureIndex = p_new;
+			for (int k = mesh->FUN_inline_GetLayers()->m_numEffects - 1; k >= 0; k--) {
+				if (p_old == -1 || mesh->FUN_inline_GetLayers()->m_blends[k].m_textureIndex == p_old) {
+					mesh->FUN_inline_GetLayers()->m_blends[k].m_textureIndex = p_new;
 				}
 			}
 			mesh++;

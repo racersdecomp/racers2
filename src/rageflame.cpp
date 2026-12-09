@@ -161,7 +161,7 @@ int cEffectFlameTrails::Update()
 	}
 
 	int tex = m_textures[m_frame >> 16];
-	m_mesh->FUN_inline_GetLayers()->m_layers[0].m_textureIndex = (short) tex;
+	m_mesh->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) tex;
 	int i = 0;
 	sRageFlameTrail* trail = m_Trails;
 	if (m_count > 0) {

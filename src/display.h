@@ -13,7 +13,7 @@ struct sOverlaySpriteDesc;
 struct sSpriteQuad;
 struct cTGABitmap;
 struct cRenderGroup;
-struct sModelMeshLayers;
+struct cTextureBlends;
 class Vector;
 class cTerrain2;
 struct sMapGrid;
@@ -120,18 +120,6 @@ struct sSpriteVertex {
 	sColour m_specular;  // 0x14
 	float m_u;           // 0x18
 	float m_v;           // 0x1c
-};
-
-// The texture set at cDisplay+0xc7f04: a renderstate.h sTexSet with room for four entries (the
-// display object ends at 0xc7f2c); passed to cMaterialList::FUN_004e1e20 as a sTexSet.
-// SIZE 0x28
-struct sTexSet4 {
-	sTexSet* FUN_inline_Set() { return (sTexSet*) this; }
-
-	unsigned int m_mask;    // 0x00
-	short m_count;          // 0x04
-	short m_unk0x06;        // 0x06
-	cTextureBlend m_entries[4]; // 0x08
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
@@ -603,7 +591,7 @@ public:
 	virtual int VTable0xe8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
 	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
+	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, cTextureBlends& p_blends); // 0x0f4: 0x4df260 draw a screen quad (PS2 RenderOverlay)
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count);  // 0x100
@@ -647,7 +635,7 @@ public:
 	virtual int VTable0x194();                                          // 0x194: 0x4aec60 (texture memory in MB)
 	virtual int IsHardwareTnL();                                        // 0x198: 0x4ac120
 
-	sTexSet4* FUN_inline_TexSet() { return (sTexSet4*) &m_unk0xc7f04; }
+	cTextureBlends* FUN_inline_TexSet() { return &m_unk0xc7f04; }
 
 	void CheckNVidia();
 	int CreateVertexBuffers();
@@ -814,7 +802,7 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
 	cPrimitiveBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	sModelMeshLayers m_unk0xc7f04;                // 0xc7f04 (= sTexSet4), constructor expanded
+	cTextureBlends m_unk0xc7f04;                // 0xc7f04 (= cTextureBlends), constructor expanded
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
