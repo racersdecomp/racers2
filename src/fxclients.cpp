@@ -948,7 +948,7 @@ void cBoulderObject::Render()
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
 		view->m_unk0xbc = gpRenderer->VTable0x58(radius, distance);
-		((cUnk0x48View*) m_unk0x48)->m_unk0xd4.m_unk0x00 = -1;
+		((cUnk0x48View*) m_unk0x48)->m_unk0xd4.m_lightMask = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {

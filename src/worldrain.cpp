@@ -576,7 +576,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	}
 
 	int drawn = 0;
-	sUnk0x48Tail lights; // PS2 cActiveLights (model.h)
+	cActiveLights lights;
 	sUnk0x4c06d0* material = gpRenderer->GetMaterial(m_material);
 
 	sRainColor color;
@@ -590,8 +590,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->VTable0x2c(&identity, &zero);
 
-	lights.m_unk0x00 = 0;
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &lights);
+	lights.m_lightMask = 0;
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;

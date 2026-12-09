@@ -234,21 +234,11 @@ void cEffectFlameTrails::Render()
 
 // Fills the mesh from the trails: each trail point becomes three vertices (the point and the two
 // sides of the flame) with an alpha that fades with the point's life.
-// The renderer's light selection for a position: a mask and three more words (the constructor
-// marks the mask unset; the original builds it at the top of the function).
-struct sRageLights {
-	sRageLights() : m_mask(-1), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f) {}
-	int m_mask;
-	float m_unk0x04;
-	float m_unk0x08;
-	float m_unk0x0c;
-};
-
 // FUNCTION: LEGORACERS2 0x476220
 void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
-	sRageLights lights;
+	cActiveLights lights;
 	float uvA[2];
 	float uvB[2];
 	uvA[0] = 0.0f;
@@ -279,8 +269,8 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		origin.m_x = 0.0f;
 		origin.m_y = 0.0f;
 		origin.m_z = 0.0f;
-		lights.m_mask = 0;
-		renderer->VTable0x3c(&origin, 0, 0, (unsigned int*) &lights.m_mask);
+		lights.m_lightMask = 0;
+		renderer->VTable0x3c(&origin, 0, 0, lights);
 	}
 	renderer = gpRenderer;
 	renderer->VTable0x34();

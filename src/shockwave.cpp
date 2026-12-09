@@ -331,34 +331,19 @@ int cShockwaveRing::Update()
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
 
-// The renderer's light selection for a position (cf. worldrain sRainLights), cleared by its constructor.
-struct sShockLights {
-	// The original zeroes +0x04..+0x0c before +0x00 (store order of 0x48aa10).
-	sShockLights()
-	{
-		m_unk0x04 = 0.0f;
-		m_unk0x08 = 0.0f;
-		m_unk0x0c = 0.0f;
-		m_unk0x00 = 0.0f;
-	}
-	float m_unk0x00;
-	float m_unk0x04;
-	float m_unk0x08;
-	float m_unk0x0c;
-};
-
 // FUNCTION: LEGORACERS2 0x48aa10
 void cShockwaveRing::RenderDirectly(void* p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
-	sShockLights lights;
+	cActiveLights lights;
+	lights.m_lightMask = 0;
 	m_count = 0;
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	float level = entry->m_unk0x10;
 	gpRenderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
 	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &(sUnk0x48Tail&) lights);
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 	gpRenderer->VTable0x4c(*m_mesh);
 }
 
