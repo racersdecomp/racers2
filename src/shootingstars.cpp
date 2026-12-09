@@ -59,8 +59,8 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices));
 
 	// One layer: id 0, no texture.
-	m_mesh->m_layers.FUN_inline_Reset(1);
-	m_mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 0);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 0);
 	m_mesh->FUN_inline_SetFlag(0x20);
 	m_mesh->FUN_inline_SetFlag(0x40);
 

@@ -294,15 +294,15 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			if (inst->HasLayer()) {
-				savedLayers = mesh->m_layers;
-				mesh->m_layers.FUN_inline_Reset(1);
-				mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
+				savedLayers = *mesh->FUN_inline_GetLayers();
+				mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+				mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
 				VTable0x80((sMaterialDesc*) mesh);
 			}
 
 			VTable0x4c((sDrawCall*) mesh);
 			if (inst->HasLayer()) {
-				mesh->m_layers = savedLayers;
+				*mesh->FUN_inline_GetLayers() = savedLayers;
 			}
 
 			if (newMaterial != -1) {
@@ -704,8 +704,8 @@ void cRenderer::InitialiseProjectedShadows()
 		ShadowMaterialIndex->FUN_inline_SetIndices((cIndexBufferView*) VTable0x100(0, 0x1686));
 		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
 		ShadowMaterialIndex->FUN_inline_SetMaterial(m_unk0x4b8);
-		ShadowMaterialIndex->m_layers.FUN_inline_Reset(1);
-		ShadowMaterialIndex->m_layers.FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
+		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
 
 		VTable0x48((sVertexBufferInfo*) ShadowMaterialIndex);
 	}
@@ -745,8 +745,8 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
 	(*p_out)->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
 	(*p_out)->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(1, indexCount));
-	(*p_out)->m_layers.FUN_inline_Reset(1);
-	(*p_out)->m_layers.FUN_inline_AddLayer(0, p_texture, 0, 3);
+	(*p_out)->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	(*p_out)->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	int i;
 	cVertexBufferView* vertices = (*p_out)->FUN_inline_GetVertices();

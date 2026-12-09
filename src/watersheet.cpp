@@ -111,8 +111,8 @@ void cWaterSheet::InitialiseObject()
 	m_unk0xd0->FUN_inline_SetNumVertices(m_unk0x94[0]);
 	m_unk0xac = gpRenderer->LoadTexture(m_desc.m_unk0x34.m_name, 0, -1, 1, 1);
 	m_unk0xd0->FUN_inline_SetMaterial(m_unk0xa8);
-	m_unk0xd0->m_layers.FUN_inline_Reset(1);
-	m_unk0xd0->m_layers.FUN_inline_AddLayer(0, m_unk0xac, 0, 3);
+	m_unk0xd0->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_unk0xd0->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0xac, 0, 3);
 
 	if (m_desc.m_unk0x1cc < 0.05f) {
 		m_desc.m_unk0xb4.m_name[0] = 0;
@@ -120,8 +120,8 @@ void cWaterSheet::InitialiseObject()
 
 	if (m_desc.m_unk0xb4.m_name[0] != 0) {
 		m_unk0xb0 = gpRenderer->LoadTexture(m_desc.m_unk0xb4.m_name, 9, m_unk0xac, 1, 1);
-		m_unk0xd0->m_layers.FUN_inline_AddLayer(9, m_unk0xb0, 1, 0);
-		m_unk0xd0->m_layers.FUN_inline_AddLayer(6, -1, 0, 0);
+		m_unk0xd0->FUN_inline_GetLayers()->FUN_inline_AddLayer(9, m_unk0xb0, 1, 0);
+		m_unk0xd0->FUN_inline_GetLayers()->FUN_inline_AddLayer(6, -1, 0, 0);
 	}
 	else {
 		m_desc.m_unk0x1cc = 1.0f;

@@ -149,7 +149,7 @@ void cTerrain2::InitialiseObject()
 			m_layerIds[i] = FUN_inline_LoadTexture(path.m_name);
 		}
 
-		m_unk0x4a08->m_layers.FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);
+		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);
 
 		cUnk0x54* body;
 		if (load != 0) {
@@ -894,10 +894,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		cRenderGroup* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_unk0x10 = ib;
-		mesh->m_layers.m_mask = 0;
-		mesh->m_layers.m_count = 0;
-		mesh->m_layers.m_unk0x07 = 1;
-		mesh->m_layers.FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
+		mesh->FUN_inline_GetLayers()->m_mask = 0;
+		mesh->FUN_inline_GetLayers()->m_count = 0;
+		mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
+		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
 		cVertexBufferView* vb = mesh->m_unk0x0c;
 		vb->VTable0x04(0, 0, 1, 0);
