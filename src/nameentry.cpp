@@ -179,7 +179,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
 			m_sprites[i] = sprite;
-			sprite->m_desc.m_texture = table->TextureInfo[0xaf + i];
+			sprite->m_desc.m_texture = *table->FUN_inline_Entry(0xaf + i);
 			m_sprites[i]->SetLayer(9);
 			m_sprites[i]->SetVisibility(1);
 			if (i == 2) {

@@ -233,7 +233,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	desc.m_transparency = 7;
 
 	cOverlay** sprite = &m_sprites[0];
-	const cTextureRect* tpl = &res->TextureInfo[40];
+	const cTextureRect* tpl = res->FUN_inline_Entry(40);
 	int i = 9;
 	do {
 		desc.m_texture = *tpl;
@@ -251,7 +251,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	}
 	FUN_inline_Sprite(m_sprites, 9)->SetLayer(6);
 
-	desc.m_texture = res->TextureInfo[49];
+	desc.m_texture = *res->FUN_inline_Entry(49);
 	if (m_sprites[10] == 0) {
 		m_sprites[10] = g_overlayManager.GetOverlay(&desc);
 	}
@@ -316,7 +316,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		sVec2 iconPos = *p_pos;
 		iconPos += g_unk0x56c020;
 		*&m_sprites[9]->m_desc.m_texture =
-			g_unk0x554488->TextureInfo[icon];
+			*g_unk0x554488->FUN_inline_Entry(icon);
 		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
 		FUN_inline_Sprite(m_sprites, 9)->SetSize(&iconSize);
 	}

@@ -564,7 +564,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
-	entry = &g_unk0x554488->TextureInfo[base];
+	entry = g_unk0x554488->FUN_inline_Entry(base);
 	sVec2 shadow = *p_size;
 	sVec2 pos(0.0f, 0.0f);
 	sVec2 size(0.0f, 0.0f);

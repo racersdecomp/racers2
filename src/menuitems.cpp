@@ -93,7 +93,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		}
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&size);
-		sprite->m_desc.m_texture = table->TextureInfo[0xa8 + i];
+		sprite->m_desc.m_texture = *table->FUN_inline_Entry(0xa8 + i);
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -251,22 +251,9 @@ const float c_volumeDefaultStep = 1.0f / 31.0f;
 // GLOBAL: LEGORACERS2 0x530238
 const float c_volumeBracketY = 0.145f;
 
-// Inline accessors for 0x419cb0: the original had these inline call sites after the sprite
-// description, which leaves the description's inlined constructor too little nested budget for its
-// m_clip / m_uv arrays (vector constructor iterator calls, rules I2 / I7).
-static inline cOverlay*& VolSpriteRef(cOverlay** p_sprites, int p_index)
-{
-	return p_sprites[p_index];
-}
-
 static inline float VolWidth(cTextString* p_text)
 {
 	return p_text->m_width;
-}
-
-static inline cOverlay* VolSprite(cOverlay** p_sprites, int p_index)
-{
-	return p_sprites[p_index];
 }
 
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
@@ -308,16 +295,16 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	cOverlayTextureManager* table = g_unk0x554488;
 	int i = 0;
 	do {
-		VolSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
+		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
 		sVec2 pos = *(sVec2*) &m_x;
 		pos += g_volumeOffsets[i];
-		VolSprite(m_sprites, i)->SetPosition(&pos);
-		VolSprite(m_sprites, i)->SetSize(&g_volumeSizes[i]);
-		VolSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xa4 + i];
-		VolSprite(m_sprites, i)->SetVisibility(1);
+		m_sprites[i]->SetPosition(&pos);
+		m_sprites[i]->SetSize(&g_volumeSizes[i]);
+		m_sprites[i]->m_desc.m_texture = *table->FUN_inline_Entry(0xa4 + i);
+		m_sprites[i]->SetVisibility(1);
 		i++;
 	} while (i < 4);
-	VolSprite(m_sprites, 1)->SetLayer(10);
+	m_sprites[1]->SetLayer(10);
 	SetDotPosition();
 	sVec2 bracketPos = *(sVec2*) &m_x;
 	bracketPos.m_y += c_volumeBracketY;
@@ -488,19 +475,6 @@ const float c_sliderLabelOffset = 0.0f;
 // GLOBAL: LEGORACERS2 0x5301fc
 const float c_sliderSpeedDiv = 2.0f;
 
-// Inline accessors for 0x41a340 (as VolSprite for 0x419cb0): the original had these inline call
-// sites after the sprite description, leaving its inlined constructor too little nested budget for
-// the m_uv array (one vector constructor iterator call, rules I2 / I7).
-static inline cOverlay*& SliderSpriteRef(cOverlay** p_sprites, int p_index)
-{
-	return p_sprites[p_index];
-}
-
-static inline cOverlay* SliderSprite(cOverlay** p_sprites, int p_index)
-{
-	return p_sprites[p_index];
-}
-
 /// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
 // the label text.
 // FUNCTION: LEGORACERS2 0x41a340
@@ -525,26 +499,26 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
-		SliderSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
+		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		SliderSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xab + i];
-		SliderSprite(m_sprites, i)->SetLayer((i == 3) + 9);
-		SliderSprite(m_sprites, i)->SetVisibility(1);
+		m_sprites[i]->m_desc.m_texture = *table->FUN_inline_Entry(0xab + i);
+		m_sprites[i]->SetLayer((i == 3) + 9);
+		m_sprites[i]->SetVisibility(1);
 	}
 
-	SliderSprite(m_sprites, 1)->SetPosition(&m_pos);
+	m_sprites[1]->SetPosition(&m_pos);
 	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	SliderSprite(m_sprites, 0)->SetPosition(&pos);
+	m_sprites[0]->SetPosition(&pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	SliderSprite(m_sprites, 2)->SetPosition(&pos);
-	SliderSprite(m_sprites, 3)->SetPosition(&pos);
+	m_sprites[2]->SetPosition(&pos);
+	m_sprites[3]->SetPosition(&pos);
 	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_y);
-	SliderSprite(m_sprites, 1)->SetSize(&size);
+	m_sprites[1]->SetSize(&size);
 	size.m_x = c_sliderEndWidth;
-	SliderSprite(m_sprites, 0)->SetSize(&size);
-	SliderSprite(m_sprites, 2)->SetSize(&size);
-	SliderSprite(m_sprites, 3)->SetSize(&SliderSize);
+	m_sprites[0]->SetSize(&size);
+	m_sprites[2]->SetSize(&size);
+	m_sprites[3]->SetSize(&SliderSize);
 	SetSliderPosition();
 
 	sTextStringProps textDesc;

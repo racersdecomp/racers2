@@ -723,7 +723,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		if (state->m_unk0x08 == 2) {
 			index = state->m_kind[state->m_unk0x1a70[0]];
 		}
-		tex = table->TextureInfo[0x106 + index];
+		tex = *table->FUN_inline_Entry(0x106 + index);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
@@ -759,7 +759,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	}
 	case 0x1e: {
 		sGameState* state = gpRaceData;
-		tex = table->TextureInfo[0x106 + state->m_unk0x0c];
+		tex = *table->FUN_inline_Entry(0x106 + state->m_unk0x0c);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
 		if (p_c >= 0 && p_c <= 4) {
@@ -826,7 +826,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		m_texts[9]->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
 		sGameState* state = gpRaceData;
-		tex = table->TextureInfo[0x106 + state->m_unk0x0c];
+		tex = *table->FUN_inline_Entry(0x106 + state->m_unk0x0c);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		at = *(sVec2*) p_pos;
@@ -878,7 +878,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	}
 	case 0xd:
 	case 0xe:
-		tex = table->TextureInfo[0xaa];
+		tex = *table->FUN_inline_Entry(0xaa);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
 		break;

@@ -100,7 +100,7 @@ void cMouseControl::GetCursorPosition(sVec2* p_pos)
 void cMouseControl::SetCursorActive(int p_pressed)
 {
 	if (m_enabled) {
-		m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[p_pressed ? 0x10c : 0x10d];
+		m_sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(p_pressed ? 0x10c : 0x10d);
 	}
 }
 
