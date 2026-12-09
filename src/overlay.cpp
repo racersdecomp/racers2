@@ -338,10 +338,10 @@ void cOverlayManager::RenderOverlay(int p_front)
 	sOverlayRenderState state;
 	state.m_unk0x07 = 1;
 	state.m_unk0x04 = 1;
-	state.m_stages[0].m_unk0x00 = 0;
-	state.m_stages[0].m_texture = 0;
-	state.m_stages[0].m_unk0x06 = 0;
-	state.m_stages[0].m_unk0x07 = 0;
+	state.m_stages[0].m_effect = 0;
+	state.m_stages[0].m_textureIndex = 0;
+	state.m_stages[0].m_coordIndex = 0;
+	state.m_stages[0].m_tilingInfo = 0;
 	state.m_unk0x00 = 1;
 
 	cRenderer::Instance()->VTable0x124(9);
@@ -373,7 +373,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				continue;
 			}
 
-			state.m_stages[0].m_texture = sprite->m_desc.m_mat.m_texture;
+			state.m_stages[0].m_textureIndex = sprite->m_desc.m_mat.m_texture;
 
 			if (sprite->m_desc.m_mode != 2) {
 				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, (sTexSet*) &state);
@@ -907,7 +907,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 
 				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
 					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
-					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_unk0x00;
+					p_state->m_stages[0].m_textureIndex = (short) quad.m_texture.m_unk0x00;
 					cRenderer::Instance()->VTable0xf4((sOverlaySpriteDesc*) &quad, (sTexSet*) p_state);
 				}
 			}

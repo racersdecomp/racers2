@@ -569,11 +569,11 @@ static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned c
 static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 {
 	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
+		cTextureBlend& layer = p_layers->m_layers[p_layers->m_count++];
+		layer.m_effect = p_id;
+		layer.m_textureIndex = (short) p_texture;
+		layer.m_coordIndex = p_a;
+		layer.m_tilingInfo = p_b;
 		p_layers->m_mask |= 1 << p_id;
 	}
 }

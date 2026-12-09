@@ -306,12 +306,12 @@ void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa2a0
-void cRenderObject::SetForcedTexture(const sUnk0x08* p_state)
+void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 {
-	m_unk0xac = *p_state;
-	gpRenderer->VTable0x120((sTextureRef*) &m_unk0xac, 0);
+	m_unk0xac = p_texture;
+	gpRenderer->VTable0x120(&m_unk0xac, 0);
 
-	if (m_unk0xa8 == -1 && m_unk0xac.m_unk0x00 == -1) {
+	if (m_unk0xa8 == -1 && m_unk0xac.m_effect == -1) {
 		m_flags &= ~0x10;
 	}
 	else {

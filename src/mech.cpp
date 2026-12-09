@@ -129,14 +129,14 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		cRenderObject* model = m_unk0x1f4->m_unk0x48;
 		int id = (short) m_unk0x1cc;
 		model->m_unk0xa8 = id;
-		if (id == -1 && model->m_unk0xac.m_unk0x00 == -1) {
+		if (id == -1 && model->m_unk0xac.m_effect == -1) {
 			model->m_flags &= ~0x10;
 		}
 		else {
 			model->m_flags |= 0x10;
 		}
 
-		m_unk0x1f4->m_unk0x48->SetForcedTexture((const sUnk0x08*) &m_unk0x1c4);
+		m_unk0x1f4->m_unk0x48->SetForcedTexture(m_unk0x1c4);
 		m_unk0x1f4->m_unk0x48->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)

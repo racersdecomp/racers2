@@ -601,7 +601,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			texture = m_unk0x4bc;
 		}
 
-		ShadowMaterialIndex->FUN_inline_GetLayers()->m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
+		ShadowMaterialIndex->FUN_inline_GetLayers()->m_layers[0].m_textureIndex = (short) texture;
 		cVertexBuffer* vb = ShadowMaterialIndex->m_unk0x0c;
 		cPrimitiveBuffer* ib = ShadowMaterialIndex->m_unk0x10;
 		float uv[2];

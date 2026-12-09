@@ -2,6 +2,7 @@
 #define AISUPERVISOR_H
 
 #include "gmglobals.h"
+#include "textureblend.h"
 #include "aicommon.h"
 #include "aiinput.h"
 #include "objectlist.h"
@@ -110,8 +111,6 @@ public:
 	int m_unk0x46534;                 // 0x46534
 };
 
-struct sAIVoiceRecord;
-
 // The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
 struct sAIAnalog {
 	void CalculateEdgeValues(const sAIInput* p_state); // 0x4b92b0
@@ -204,14 +203,6 @@ struct sLegoCarForceFeedback {
 	int m_sinePlaying;      // 0x00 the sine-periodic force is on
 	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
-// The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
-struct sAIVoiceTail {
-	sAIVoiceTail() : m_unk0x00(-1), m_unk0x02(0xf), m_unk0x03(3) {}
-
-	short m_unk0x00;         // 0x00
-	unsigned char m_unk0x02; // 0x02
-	unsigned char m_unk0x03; // 0x03
-};
 // The vectors at +0x130 / +0x14c and the quaternions: assign them through an Vector& / Quaternion& cast (a user
 // operator= changes the copy, 0x43e710).
 // A vector cleared component-wise in an init list.
@@ -274,7 +265,7 @@ public:
 	int GetCinematicInterestRating();
 	void RemoveSounds();
 	void FUN_0044abd0(int p_index);
-	void SetForcedTexture(sAIVoiceRecord* p_record);
+	void SetForcedTexture(const cTextureBlend* p_texture);
 	void SetForcedMaterial(int p_value);
 	void ResetForcedTexture();
 	void ResetForcedMaterial();
@@ -340,19 +331,11 @@ public:
 	int m_unk0x1b8;                    // 0x1b8
 	int m_unk0x1bc;                    // 0x1bc
 	int m_unk0x1c0;                    // 0x1c0
-	int m_unk0x1c4;                    // 0x1c4
-	sAIVoiceTail m_unk0x1c8;           // 0x1c8 (with 0x1c4: the voice record, 0x44ace0)
+	cTextureBlend m_unk0x1c4;          // 0x1c4 forced (shield) texture, applied to the model with m_unk0x1cc
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
-};
-
-struct sAIVoiceRecord {
-	int m_unk0x00;
-	short m_unk0x04;
-	char m_unk0x06;
-	char m_unk0x07;
 };
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
