@@ -109,22 +109,6 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // SIZE 0x38
 
 
-// 4-byte colour built from int components.
-struct sHudColorC {
-	sHudColorC(int p_r, int p_g, int p_b, int p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-
-	unsigned char m_r; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_b; // 0x02
-	unsigned char m_a; // 0x03
-};
-
 // A position / size entry of the HUD layout table (the original loads the manager, then addresses the table: an
 // inline accessor - which also gives the function the original's number of inline call sites, I2).
 static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
@@ -155,7 +139,7 @@ void cHUD::InitialiseObject()
 
 	sTextStringProps textDesc;
 	textDesc.m_font = g_unk0x5544c4->m_pFonts[3];
-	textDesc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+	textDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
 		m_texts[i] = g_overlayManager.GetTextString(&textDesc, -1);
@@ -167,7 +151,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 1);
 	desc.m_texture = *table->FUN_inline_Entry(1);
 	desc.m_transparency = 7;
-	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[0] = g_overlayManager.GetOverlay(&desc);
@@ -178,7 +162,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 3);
 	desc.m_texture = *table->FUN_inline_Entry(3);
 	desc.m_transparency = 7;
-	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[1] = g_overlayManager.GetOverlay(&desc);
@@ -189,7 +173,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 5);
 	desc.m_texture = *table->FUN_inline_Entry(5);
 	desc.m_transparency = 7;
-	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
 	m_sprites[2] = g_overlayManager.GetOverlay(&desc);
@@ -203,7 +187,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] += size;
 	desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_transparency = 7;
-	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
 	for (i = 0; i < 6; i++) {
@@ -237,7 +221,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
 		desc.m_texture = *table->FUN_inline_Entry(6);
 		desc.m_transparency = 7;
-		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 0;
 		m_sprites[9] = g_overlayManager.GetOverlay(&desc);
@@ -258,7 +242,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xd);
 		desc.m_texture = *table->FUN_inline_Entry(7);
 		desc.m_transparency = 7;
-		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 1;
 		m_sprites[14] = g_overlayManager.GetOverlay(&desc);
@@ -285,7 +269,7 @@ void cHUD::InitialiseObject()
 			desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
 			desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x42);
 		}
-		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_texture = *table->FUN_inline_Entry(28);
 		desc.m_transparency = 7;
 		desc.m_angle = 0;
@@ -298,7 +282,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
 		desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_transparency = 7;
-		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
@@ -328,7 +312,7 @@ void cHUD::InitialiseObject()
 		int texture = gpRenderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
 		map.m_texture.m_page = texture;
 		map.m_transparency = 7;
-		map.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		map.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		bonus.m_pMapOverlay = m_sprites[34] = g_overlayManager.GetOverlay(&map);
 		m_sprites[34]->SetVisibility(0);
 		map.m_transparency = 0;

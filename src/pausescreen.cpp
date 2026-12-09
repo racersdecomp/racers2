@@ -152,7 +152,7 @@ void cLegoPauseController::BeginPauseMode(int p_a)
 		desc.m_texture.m_page = -1;
 		desc.m_texture.m_uv[0].Set(0.0f, 1.0f);
 		desc.m_texture.m_uv[1].Set(1.0f, 0.0f);
-		desc.m_color = *(unsigned int*) &sHudColor(0xff, 0xff, 0xff, 0x80);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x80);
 		desc.m_transparency = 5;
 		m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_sprite->SetLayer(0);

@@ -418,22 +418,6 @@ int cRaceManager::UpdateObject(float p_time)
 	return 1;
 }
 
-// The colour of a credits text style, built per assignment (bytes b, g, r, a).
-struct sCreditsColor {
-	sCreditsColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_b = p_b;
-		m_g = p_g;
-		m_r = p_r;
-		m_a = p_a;
-	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
-
 // Credits: creates the 159 texts. The original writes one statement per text (no table): the string
 // id, the style (red headings, orange sub-headings, pale blue names) and the gap to the previous
 // text (0.1 for headings, none for names). The first text sits at m_unk0x2d4.
@@ -450,7 +434,7 @@ void cCredits::InitText()
 	sTextStringProps red;
 	red.m_font = font;
 	red.m_pos = sVec2(0.5f, 0.0f);
-	red.m_color = *(unsigned int*) &sCreditsColor(0xff, 0x5a, 0x5a, 0xff);
+	red.m_color = cBGRA(0xff, 0x5a, 0x5a, 0xff);
 	red.m_flags = 9;
 	red.m_scale = 1.3f;
 	red.m_speed = 1.0f;
@@ -460,7 +444,7 @@ void cCredits::InitText()
 	sTextStringProps blue;
 	blue.m_font = font;
 	blue.m_pos = sVec2(0.5f, 0.0f);
-	blue.m_color = *(unsigned int*) &sCreditsColor(0xc3, 0xc3, 0xff, 0xff);
+	blue.m_color = cBGRA(0xc3, 0xc3, 0xff, 0xff);
 	blue.m_flags = 9;
 	blue.m_scale = 1.0f;
 	blue.m_speed = 1.0f;
@@ -470,7 +454,7 @@ void cCredits::InitText()
 	sTextStringProps orange;
 	orange.m_font = font;
 	orange.m_pos = sVec2(0.5f, 0.0f);
-	orange.m_color = *(unsigned int*) &sCreditsColor(0xff, 0xa0, 0, 0xff);
+	orange.m_color = cBGRA(0xff, 0xa0, 0, 0xff);
 	orange.m_flags = 9;
 	orange.m_scale = 1.2f;
 	orange.m_layer = 0;
