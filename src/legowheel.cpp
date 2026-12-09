@@ -142,11 +142,11 @@ inline void cLegoWheel::FUN_inline_ScaleContact(cMaterialPoint* own)
 // The suspension force plus (unless the car's 8 flag is set) the side force, applied through the constraint.
 inline void cLegoWheel::FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side)
 {
-	FUN_inline_Link()->m_unk0x5c = force;
+	m_force = force;
 	if ((car->m_unk0x1ac & 8) != 8) {
-		FUN_inline_Link()->m_unk0x5c += side;
+		m_force += side;
 	}
-	FUN_inline_Link()->ApplyForce(0);
+	ApplyForce(0);
 }
 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
@@ -180,12 +180,12 @@ int cLegoWheel::VTable0x20()
 	axis.FUN_004a4e00(*bodyMatrix);
 	Vector carPos = *((cMobilePhysics*) ((char*) car + 0x58))->GetPos();
 	unsigned int other = 0;
-	if (FUN_inline_Link()->m_ends[0].m_body == (cUnk0x54RigidView*) body) {
+	if (m_ends[0].m_body == (cUnk0x54RigidView*) body) {
 		other = 1;
 	}
-	cMaterialPoint* ground = &FUN_inline_Link()->m_ends[other];
-	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
-	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
+	cMaterialPoint* ground = &m_ends[other];
+	cMaterialPoint* own = &m_ends[1 - other];
+	m_unk0x280 = m_ends[other].m_body->m_owner;
 
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_unk0x48;
@@ -267,7 +267,7 @@ int cLegoWheel::VTable0x20()
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
-	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
+	GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
 	Vector spinAxis;
@@ -361,7 +361,7 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 	cLegoCar* car = (cLegoCar*) m_parent;
 
 	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cUnk0x54::UniqueFrameID) {
-		FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
+		SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 		if (m_unk0x2ac == 0) {
 			if (contact->m_unk0x0c.m_y < 0.25f) {
 				return;
@@ -411,8 +411,8 @@ int cLegoWheel::VTable0x24()
 		m_unk0x278 = 0;
 		car->m_unk0x1b4 |= m_unk0x238;
 	}
-	FUN_inline_Link()->m_ends[0].CacheWorldRelPos();
-	FUN_inline_Link()->m_ends[1].CacheWorldRelPos();
+	m_ends[0].CacheWorldRelPos();
+	m_ends[1].CacheWorldRelPos();
 	return 0;
 }
 

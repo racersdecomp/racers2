@@ -93,7 +93,7 @@ void cWheel::StoreSpecialContact(int p_contact)
 		}
 
 		if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
-			FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
+			SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
 			float y = m_unk0x240.m_y;
@@ -143,8 +143,8 @@ int cWheel::VTable0x24()
 				car->m_unk0x1b4 |= m_unk0x238;
 			}
 		}
-		FUN_inline_Link()->m_ends[0].CacheWorldRelPos();
-		FUN_inline_Link()->m_ends[1].CacheWorldRelPos();
+		m_ends[0].CacheWorldRelPos();
+		m_ends[1].CacheWorldRelPos();
 	}
 	return 0;
 }
@@ -175,13 +175,13 @@ int cWheel::VTable0x20()
 	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*body->VTable0x18());
 	int other = 0;
-	if (FUN_inline_Link()->m_ends[0].m_body == body) {
+	if (m_ends[0].m_body == body) {
 		other = 1;
 	}
-	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
+	m_unk0x280 = m_ends[other].m_body->m_owner;
 
 	Vector groundPoint;
-	FUN_inline_Link()->m_ends[other].GetWorldPos(&groundPoint);
+	m_ends[other].GetWorldPos(&groundPoint);
 
 	Vector p = m_unk0x268;
 	p.FUN_004a4e00(*body->VTable0x18());
@@ -198,7 +198,7 @@ int cWheel::VTable0x20()
 	}
 
 	Vector groundVel;
-	FUN_inline_Link()->m_ends[other].GetWorldVel(&groundVel);
+	m_ends[other].GetWorldVel(&groundVel);
 	Vector bodyVel;
 	FUN_inline_Body().GetOffsetFromParentVelWS(&m_unk0x268, &bodyVel);
 
@@ -229,7 +229,7 @@ int cWheel::VTable0x20()
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
-	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
+	GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
 	Vector spinAxis;
@@ -260,10 +260,10 @@ int cWheel::VTable0x20()
 		torque = -(spinAxis.Dot(sideForce) * m_unk0x21c);
 	}
 
-	Vector local = FUN_inline_Link()->m_ends[1 - other].m_local;
+	Vector local = m_ends[1 - other].m_local;
 	local.m_y = local.m_y * m_unk0x234;
-	FUN_inline_Link()->m_ends[1 - other].m_local = local;
-	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
+	m_ends[1 - other].m_local = local;
+	cMaterialPoint* own = &m_ends[1 - other];
 	own->CacheWorldRelPos();
 
 	other = m_unk0x278;		// reuses other (one variable in the original; res5, ilsolve E1)
@@ -279,9 +279,9 @@ int cWheel::VTable0x20()
 	sideForce.m_z = limit * sideForce.m_z;
 
 	if (m_unk0x274) {
-		FUN_inline_Link()->m_unk0x5c = n;
-		FUN_inline_Link()->m_unk0x5c += sideForce;
-		FUN_inline_Link()->ApplyForce(0);
+		m_force = n;
+		m_force += sideForce;
+		ApplyForce(0);
 	}
 
 	MoveTheWheel(compression, torque);
