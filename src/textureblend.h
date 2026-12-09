@@ -26,15 +26,18 @@ struct cTextureBlend {
 	}
 
 	// User-defined: the original has an out-of-line copy (0x4e2730, called once from 0x4e24f0's third
-	// KeepKinds expansion), which the implicit assignment never gets (rpt5: without a user operator= c2 emits
-	// no ??4 function). Every copy in the original moves the whole object as two dwords, which the intrinsic
-	// memcpy gives (0x4dfec0 shows the same pairs); a memberwise copy of the PS2 DWARF members gives word +
-	// byte moves (0x44ace0 0x451250 0x4aa2a0 0x4e2750 100 -> ~50, rpt5 e2). Open (rpt5 OPEQ-INLINE): with
-	// this body our build inlines 0x4e2730 at 0x4e24f0 too, so the out-of-line copy is not emitted.
+	// KeepKinds expansion), which the implicit assignment never gets (rpt5: no ??4 function is emitted). The body
+	// copies the object as two ints (every copy in the original is two dword moves; a memberwise copy gives word +
+	// byte moves). inl3: it must be MORE than 40 IL - c2 never refuses a callee of <= 40 IL, so the intrinsic
+	// memcpy body (<= 40) can never give the 0x4e24f0 call; this body is ~57 IL, same code. The exact spelling
+	// among same-code > 40 IL forms (`((int*) this)[i]` ~49, two memcpy halves ~57) is not determined.
 	// FUNCTION: LEGORACERS2 0x4e2730
 	inline cTextureBlend& operator=(const cTextureBlend& p_other)
 	{
-		memcpy(this, &p_other, sizeof(cTextureBlend));
+		int* dst = (int*) this;
+		const int* src = (const int*) &p_other;
+		dst[0] = src[0];
+		dst[1] = src[1];
 		return *this;
 	}
 
