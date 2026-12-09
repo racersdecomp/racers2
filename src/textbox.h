@@ -97,8 +97,7 @@ public:
 	int m_maxLines;                      // 0x18c0 lines shown at a time
 	int m_numLines;                      // 0x18c4
 	int m_curLine;                       // 0x18c8 next line to show
-	float m_x;                           // 0x18cc
-	float m_y;                           // 0x18d0
+	sVec2 m_pos;                         // 0x18cc (PS2 sPoint)
 	float m_timer;                       // 0x18d4
 	float m_wait;                        // 0x18d8 time until the next line
 	float m_baseSpeed;                   // 0x18dc seconds per character

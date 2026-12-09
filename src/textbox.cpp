@@ -165,7 +165,7 @@ int cTextBox::UpdateObject(float p_dt)
 		if (shown > m_maxLines - 1) {
 			shown = m_maxLines - 1;
 		}
-		pos = *(const sVec2*) &m_x;
+		pos = m_pos;
 		pos.m_x += g_unk0x56c2d8.m_x + g_unk0x56c020.m_x;
 		pos += g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
@@ -221,7 +221,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	m_player = p_player;
 	m_timer = 0;
 	m_wait = 0;
-	*(sVec2*) &m_x = *p_pos;
+	m_pos = *p_pos;
 	m_maxLines = p_maxLines;
 	m_curLine = 0;
 	m_last = -1;
@@ -282,7 +282,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		size.m_y = height;
 	}
 
-	sVec2 textPos = *(const sVec2*) &m_x;
+	sVec2 textPos = m_pos;
 	textPos.m_x = ((g_unk0x56c2d8.m_x + g_unk0x56c020.m_x) + textPos.m_x) + g_unk0x56c2d0.m_x;
 	textPos.m_y = textPos.m_y + g_unk0x56c2d0.m_y;
 
