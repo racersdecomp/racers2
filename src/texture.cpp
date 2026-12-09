@@ -137,7 +137,7 @@ int cTexture::VTable0x04()
 				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
-				gpRenderer->VTable0xec(m_id, (sTextureSource*) &image, name, face);
+				gpRenderer->VTable0xec(m_id, image, name, face);
 				image.FUN_004f59c0();
 			}
 		}
@@ -149,13 +149,13 @@ int cTexture::VTable0x04()
 				if (result != 1) {
 					return 0;
 				}
-				gpRenderer->VTable0xe0(m_id, (sTextureSource*) &image, m_unk0x8c, m_name);
+				gpRenderer->VTable0xe0(m_id, image, m_unk0x8c, m_name);
 				image.FUN_004f59c0();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
 				if (result == 1) {
-					gpRenderer->VTable0xe0(m_id, (sTextureSource*) &image, m_unk0x8c, m_name);
+					gpRenderer->VTable0xe0(m_id, image, m_unk0x8c, m_name);
 					image.FUN_004f59c0();
 				}
 				else {

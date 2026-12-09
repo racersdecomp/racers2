@@ -60,7 +60,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 
 	m_width = header.m_width;
 	m_height = header.m_height;
-	m_unk0x0c = header.m_bpp;
+	m_bpp = header.m_bpp;
 	m_flagBits = ((((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8) & 0x1ff) ^ (m_flagBits & 0xfe00);
 
 	if (cApplication::GetApp()->VTable0x14() && header.m_idLength > sizeof(id)) {
@@ -79,10 +79,10 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	int bits = (((((info->m_flag11 & 1) << 1) | (info->m_flag10 & 1)) << 1 | (info->m_flag9 & 1)) << 9);
 	m_flagBits = bits | (m_flagBits & 0xf1ff);
 	int levels = info->m_levels;
-	m_unk0x0d = levels;
+	m_levels = levels;
 
 	if (header.m_bpp == 8) {
-		m_unk0x10 = 2;
+		m_kind = 2;
 		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
 		m_flagBits = (m_flagBits & 0xfe00) ^ 0x100;
 		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
@@ -125,14 +125,14 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	}
 	else {
 		m_flagBits &= 0xfe00;
-		m_unk0x10 = 1;
+		m_kind = 1;
 		m_palette = 0;
 		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
 		m_data = data;
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
 		}
-		int bytes = m_unk0x0c >> 3;
+		int bytes = m_bpp >> 3;
 		file.FUN_004a2290(FUN_inline_Level(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
 	}
 	return 1;
@@ -194,7 +194,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 		header.m_yOrigin = 0;
 		header.m_xOrigin = 0;
 		header.m_mapFirst = 0;
-		header.m_bpp = m_unk0x0c;
+		header.m_bpp = m_bpp;
 		header.m_width = m_width;
 		header.m_height = m_height;
 		if (header.m_bpp == 8) {
@@ -211,7 +211,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 			info.m_flag9 = (flags >> 9) & 1;
 			info.m_flag10 = (flags >> 0xa) & 1;
 			info.m_flag11 = (flags >> 0xb) & 1;
-			info.m_levels = m_unk0x0d;
+			info.m_levels = m_levels;
 			file.Write(&info, 0x14);
 		}
 		if (header.m_colourMapType == 1) {
@@ -229,7 +229,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 {
 	unsigned char* data = FUN_inline_Level(0);
-	int bytes = m_unk0x0c >> 3;
+	int bytes = m_bpp >> 3;
 	int row = m_width * bytes;
 	switch (bytes) {
 	case 1:
@@ -250,7 +250,7 @@ unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4f5cc0
 sTgaRgba cTGABitmap::FUN_004f5cc0(int p_x, int p_y)
 {
-	int bytes = m_unk0x0c >> 3;
+	int bytes = m_bpp >> 3;
 	if (bytes != 1) {
 		if (bytes > 2 && bytes <= 4) {
 			return sTgaRgba(GetPixelColor(p_x, p_y));

@@ -11,6 +11,7 @@
 struct Matrix;
 struct sOverlayProps;
 struct sSpriteQuad;
+struct cBitmap;     // image.h
 struct cTGABitmap;
 struct cRenderGroup;
 struct cTextureBlends;
@@ -283,39 +284,6 @@ struct sViewportSlot {
 	D3DVIEWPORT8 m_viewport;  // 0x04
 };
 
-// Source description of a texture upload (only the bytes the texture code reads are known).
-// Same layout as image.h's cTGABitmap (m_palette, m_data, m_width, m_height, m_unk0x0c = bpp,
-// m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use cTGABitmap.
-// SIZE 0x14
-struct sTextureSource {
-	// Inline, the same defaults as image.h's cTGABitmap (0x4ac130 builds one on the stack).
-	sTextureSource()
-	{
-		m_palette = 0;
-		m_data = 0;
-		m_width = 0;
-		m_height = 0;
-		m_bpp = 0;
-		m_levels = 1;
-		m_flags.m_unk0 = 0x100;
-		m_flags.m_bit9 = 0;
-		m_flags.m_bit10 = 1;
-		m_kind = -1;
-	}
-
-	void* m_palette;            // 0x00 256 x 4 bytes (b, g, r, a) for m_kind 2
-	void* m_data;               // 0x04 pixels
-	short m_width;              // 0x08
-	short m_height;             // 0x0a
-	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
-	unsigned char m_levels;     // 0x0d mip level count
-	union {
-		sTgaImageFlags m_flags; // 0x0e
-		unsigned short m_unk0x0e; // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
-	};
-	int m_kind;                 // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes, 2 palettised
-};
-
 // Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
 // SIZE 0x20
 class cTextureEntrySub {
@@ -388,7 +356,7 @@ public:
 	virtual int VTable0x18(); // 0x4abe80
 	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
 	virtual void FUN_004da500(int p_unused);                             // 0x20
-	virtual void FUN_004da540(int p_unused);                             // 0x24
+	virtual void FUN_004da540(cBitmap& p_bitmap);                               // 0x24
 
 	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
@@ -397,7 +365,7 @@ public:
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
-	void FUN_004db920(const sTextureSource* p_source, int p_totalPhys);
+	void FUN_004db920(const cBitmap* p_source, int p_totalPhys);
 	void FUN_004dbfb0(int p_index);
 
 	short m_width;                        // 0x88
@@ -586,10 +554,10 @@ public:
 	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
 	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
 	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image);    // 0x0dc: 0x4db650 save a normal map
-	virtual int VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name); // 0x0e0: 0x4d9cb0
+	virtual int VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_name); // 0x0e0: 0x4d9cb0 PS2 UploadTexture(int, cTGABitmap&, eMapType, const char*)
 	virtual void VTable0xe4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual int VTable0xe8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
-	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
+	virtual int VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 PS2 UploadCubeTexture(int, cTGABitmap&, const char*, int) (the 3rd argument is unused)
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends); // 0x0f4: 0x4df260 draw a screen quad (PS2 RenderOverlay)
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
@@ -654,8 +622,8 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004dfec0(float* p_colour);
 	void FUN_004d8800(int p_value);
-	int FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode);
-	void FUN_004d9b70(sTextureSource* p_source);
+	int FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode);
+	void FUN_004d9b70(cBitmap* p_source);
 	int FUN_004d9030(unsigned int p_a, unsigned int p_b);
 	void FUN_004d9ae0(int* p_width, int* p_height, int p_unused);
 	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
@@ -664,11 +632,11 @@ public:
 	int FUN_004da240(int p_flags, int p_compressed, int p_exact);
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
-	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
+	void FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst);
 	int FUN_004dac90(int p_level, cTGABitmap* p_image); // box-filter mip level p_level
 	unsigned char FUN_004db5c0(const unsigned char* p_palette, struct sMipColour p_colour); // nearest palette entry
 	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
-	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
+	void FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
 	void FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);

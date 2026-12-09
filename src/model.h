@@ -218,7 +218,7 @@ class cBGRA; // bgra.h
 struct sColour3;
 struct sColour4;
 struct sViewport; // camera.h
-struct sTextureSource;
+struct cBitmap; // image.h
 class cTexture;
 struct sOverlayProps;
 struct sDisplayStats;
@@ -299,10 +299,10 @@ public:
 	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
 	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
 	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
-	virtual int VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name) = 0; // 0x0e0
+	virtual int VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_name) = 0; // 0x0e0
 	virtual void VTable0xe4(int p_index) = 0; // 0x0e4
 	virtual int VTable0xe8() = 0; // 0x0e8
-	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode) = 0; // 0x0ec
+	virtual int VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mode) = 0; // 0x0ec
 	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
 	virtual void VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8

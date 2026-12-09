@@ -39,44 +39,45 @@ struct sTgaMipInfo {
 // RGBA pixel, defined in tgargba.h (kept out of this widely included header: rule G10).
 struct sTgaRgba;
 
+// A bitmap in memory: pixels (all mip levels in one block), palette and format (PS2 cBitmap: inline constructor,
+// GetMipMapData, GetRequiredMemory, ChangeTo4BitIfPossible; no destructor). The texture upload path takes it
+// (PS2 cTexture::UploadBitmap(cBitmap&) = our cTexture slot 0x24) and makes dtor-less working copies of it
+// (0x4d92a0's rescaled copy, 0x4ac130's 4x4 white texture), which free only what they allocated.
 // SIZE 0x14
-struct cTGABitmap {
-	void ReleaseBitmap(); // PS2 name (no PC body; return type not attested)
-	cTGABitmap()
+struct cBitmap {
+	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
+	// constructor, called only in cFont::Load and cDisplay::VTable0xd8 / 0xdc; every other cTGABitmap local
+	// (texture.cpp, terrain2.cpp) expands it. Open (rpt5 TGA-CTOR-SHARE): our build expands it there too; read as
+	// the nested share inside cTGABitmap() running out (I2), the original has more inline candidate sites after
+	// the local than our reconstructions of those three functions (inlprobe 0x4db650: remaining ~1546, share ~196).
+	// FUNCTION: LEGORACERS2 0x4c3d70
+	cBitmap()
 	{
 		m_palette = 0;
 		m_data = 0;
 		m_width = 0;
 		m_height = 0;
-		m_unk0x0c = 0;
-		m_unk0x0d = 1;
+		m_bpp = 0;
+		m_levels = 1;
 		m_flags.m_unk0 = 0x100;
 		m_flags.m_bit9 = 0;
 		m_flags.m_bit10 = 1;
-		m_unk0x10 = -1;
+		m_kind = -1;
 	}
-	~cTGABitmap(); // 0x4f5a00: FUN_004f59c0 (compiled to a jmp)
-
-	void FUN_004f59c0(); // free the pixels and the palette
-
-	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
-	int LoadHeader(const char* p_name);                                // save
-	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
-	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel.
 	int FUN_inline_DataSize(int p_bytes)
 	{
 		int size = 0;
-		for (int i = 0; i < m_unk0x0d; i++) {
+		for (int i = 0; i < m_levels; i++) {
 			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
 		}
 		return size;
 	}
 	int FUN_inline_DataSize()
 	{
-		int levels = m_unk0x0d;
-		int bytes = m_unk0x0c >> 3;
+		int levels = m_levels;
+		int bytes = m_bpp >> 3;
 		int size = 0;
 		for (int i = 0; i < levels; i++) {
 			size += (m_width >> (short) i) * (m_height >> (short) i) * bytes;
@@ -87,43 +88,44 @@ struct cTGABitmap {
 	// Pixels of mip level p_level.
 	unsigned char* FUN_inline_Level(int p_level)
 	{
-		if (m_unk0x0d == 1) {
+		if (m_levels == 1) {
 			return m_data;
 		}
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
-			offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_unk0x0c >> 3);
+			offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_bpp >> 3);
 		}
 		return m_data + offset;
 	}
 
-	unsigned char* m_palette; // 0x00 256 RGBA entries
-	unsigned char* m_data;    // 0x04
+	unsigned char* m_palette; // 0x00 256 RGBA entries (b, g, r, a) for m_kind 2
+	unsigned char* m_data;    // 0x04 pixels
 	short m_width;            // 0x08
 	short m_height;           // 0x0a
-	unsigned char m_unk0x0c;  // 0x0c bits per pixel
-	unsigned char m_unk0x0d;  // 0x0d mip levels
+	unsigned char m_bpp;      // 0x0c bits per pixel: 8, 16, 24 or 32
+	unsigned char m_levels;   // 0x0d mip levels
 	union {
-		sTgaImageFlags m_flags;     // 0x0e
-		unsigned short m_flagBits; // 0x0e
+		sTgaImageFlags m_flags;    // 0x0e
+		unsigned short m_flagBits; // 0x0e bit 11 (0x800; byte 0x0f bit 3): has alpha
 	};
-	int m_unk0x10; // 0x10 1 true colour, 2 palettised
+	int m_kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
 };
 
-// The same layout with an out-of-line constructor (0x4c3d70, font.cpp) and no destructor of its own: the
-// image the font loader and the mip builder (cDisplay::VTable0xd8) work on, destroyed as an cTGABitmap.
+// A bitmap loaded from / saved to a .tga or .MIP file (PS2 cTGABitmap : cBitmap; PS2 cBitmap::cBitmap() and
+// cTGABitmap::cTGABitmap() are the same 120-byte body). Its destructor releases the pixels and the palette.
+// The renderer's upload slots 0xe0 / 0xec take it (PS2 UploadTexture / UploadCubeTexture).
 // SIZE 0x14
-struct sFontTga {
-	sFontTga(); // 0x4c3d70
+struct cTGABitmap : public cBitmap {
+	void ReleaseBitmap(); // PS2 name (no PC body; return type not attested)
+	~cTGABitmap(); // 0x4f5a00: FUN_004f59c0 (compiled to a jmp)
 
-	unsigned char* m_palette; // 0x00
-	unsigned char* m_data;    // 0x04
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_bpp;      // 0x0c
-	unsigned char m_levels;   // 0x0d
-	sTgaImageFlags m_flags;   // 0x0e
-	int m_kind;               // 0x10
+	void FUN_004f59c0(); // free the pixels and the palette
+
+	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
+	int LoadHeader(const char* p_name);                                // save
+	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
+	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
 };
+
 
 #endif // IMAGE_H
