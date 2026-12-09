@@ -7,14 +7,6 @@
 
 // FloatToInt (hand-written fistp): maths.h.
 
-// Colour dword (b, g, r, a in memory order).
-struct sStarColor {
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
-};
-
 // Unit 0x47a9c0 - 0x47ad60: a small effect that spawns star particles ("star.tga") from the
 // particle pool. It has the same five-slot interface as the skidmark effect. The name is a guess.
 // SIZE 0x7dc

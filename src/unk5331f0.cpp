@@ -95,8 +95,8 @@ void cTriggerManager::InitialiseObject()
 		m_voice->VTable0x18(0.25f, 0.25f);
 
 		m_node = g_unk0x67a318.GetParticle();
-		m_node->m_unk0x1c = -1;
-		*((unsigned char*) m_node + 0x1f) = 0xff;
+		m_node->m_colour = cBGRA(0xffffffff);
+		m_node->m_colour.m_alpha = 0xff;
 		cTextureRect tex;
 		m_node->m_unk0x40 = 0;
 		FUN_inline_FlashNodeSize(m_node, 1.0f, 1.0f);

@@ -195,12 +195,12 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_unk0x3c = 0.25f;
 				node->m_unk0x10 = offset;
 				node->m_unk0x34 = 0.5f;
-				node->m_unk0x0c = 0xffffff00;
+				node->m_colourStore = cBGRA(0xffffff00);
 				node->m_unk0x48 = 4;
 				node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-				node->m_unk0x4c = 0x800000;
+				node->m_userInts[0] = 0x800000;
 				int life = FloatToInt(cUnk0x54::Physics30FPSRatio * 50.0f);
-				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
+				node->m_userInts[1] = node->m_userInts[0] / life;
 			}
 		}
 
@@ -208,7 +208,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 		for (int i = 0; i < m_count; i++, p++) {
 			cParticle* node = *p;
 			if (node) {
-				node->m_unk0x4c -= *(int*) &node->m_unk0x50;
+				node->m_userInts[0] -= node->m_userInts[1];
 			}
 		}
 
@@ -308,13 +308,13 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			int age = (*p)->m_unk0x4c;
+			int age = (*p)->m_userInts[0];
 			if (age > 0) {
-				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
+				cBGRA color = (*p)->m_colourStore;
 				int index = (age >> 16) & 0xff;
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
-				(*p)->m_unk0x1c = *(unsigned int*) &color;
+				(*p)->m_colour = color;
 				cRenderer::Instance()->VTable0x148(**p);
 			}
 		}

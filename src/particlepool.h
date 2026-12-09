@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "overlay.h" // sVec2 (its constructor 0x409190 is a shared COMDAT)
+#include "bgra.h"    // cBGRA (cParticle Colour / ColourStore)
 
 // Unit 0x4bd250 - 0x4bd5cc: a cObject (type category 7) at 0x67a318 that owns a pool of 4000
 // 0x68-byte nodes and up to 16 registered clients that it updates (VTable0x18) and draws
@@ -10,15 +11,17 @@
 // take nodes from the pool and fill in position, velocity and colour, so these are most likely
 // particles; the names here stay neutral.
 
-struct sColorBGRA;
-
 // PS2 name cParticle (Particles.cpp; the pool is cParticleManager)
 // SIZE 0x68
 class cParticle {
 public:
 	cParticle() : m_prev(0), m_next(0) {}
 
-	void FUN_0048b0c0(sColorBGRA p_color); // sets the colour at 0x1c
+	// Inline colour setter (PS2 inlines it everywhere). VC6 does not inline an inline function whose by-value class
+	// argument comes from an implicit conversion and builds that argument in the argument slot: the three callers
+	// that pass a plain value (shockwave 0xffff8000, waterfall 0) call this out-of-line copy (shockwave.cpp's COMDAT).
+	// FUNCTION: LEGORACERS2 0x48b0c0
+	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
@@ -30,9 +33,9 @@ public:
 	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
 
 	Vector m_unk0x00;           // 0x00
-	unsigned int m_unk0x0c;    // 0x0c base colour (the effects fade it into m_unk0x1c)
+	cBGRA m_colourStore;       // 0x0c PS2 ColourStore: base colour (the effects fade it into m_colour)
 	Vector m_unk0x10;           // 0x10
-	unsigned int m_unk0x1c;    // 0x1c colour
+	cBGRA m_colour;            // 0x1c PS2 Colour
 	cTextureRect m_unk0x20; // 0x20
 	float m_unk0x34;           // 0x34
 	float m_unk0x38;           // 0x38
@@ -40,13 +43,12 @@ public:
 	int m_unk0x40;             // 0x40
 	float m_unk0x44;           // 0x44 PS2 ZBias (depth bias)
 	int m_unk0x48;             // 0x48
+	// PS2 DWARF: an anonymous union of five per-effect user slots (PS2 UserFloats / UserInts); each effect
+	// gives them its own meaning (age, life, state, size, ...).
 	union {
-		int m_unk0x4c;         // 0x4c age (dust puffs)
-		float m_unk0x4cf;      // 0x4c (flares)
+		float m_userFloats[5]; // 0x4c
+		int m_userInts[5];     // 0x4c
 	};
-	float m_unk0x50;           // 0x50
-	int m_unk0x54;             // 0x54
-	char m_unk0x58[0x08];      // 0x58
 	cParticle* m_prev;  // 0x60
 	cParticle* m_next;  // 0x64
 };
@@ -64,38 +66,6 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RenderDirectly(void* p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
 	virtual void Shutdown() = 0;        // shut down
-};
-
-// 32-bit particle colour (0xAARRGGBB). profile.h's cRGBA names the bytes r, g, b, a.
-struct sColorBGRA {
-	sColorBGRA() {}
-	sColorBGRA(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
-	// A user copy constructor: the original builds by-value colour arguments in the argument slot
-	// (push ecx; mov eax, esp; byte stores), which VC6 does only for a class with one (0x4cf2b0).
-	sColorBGRA(const sColorBGRA& p_o) { *(unsigned int*) this = *(const unsigned int*) &p_o; }
-
-	// From four bytes in R, G, B, A order (description data).
-	void FUN_inline_SetRGBA(const unsigned char* p_rgba)
-	{
-		m_r = p_rgba[0];
-		m_g = p_rgba[1];
-		m_b = p_rgba[2];
-		m_a = p_rgba[3];
-	}
-
-	// Scales all four channels by p_scale / 256.
-	void FUN_inline_Scale(unsigned int p_scale)
-	{
-		m_r = (m_r * p_scale) >> 8;
-		m_g = (m_g * p_scale) >> 8;
-		m_b = (m_b * p_scale) >> 8;
-		m_a = (m_a * p_scale) >> 8;
-	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
 };
 
 // Clamps to 0 - 255 (the sign is tested with a mask in the original).

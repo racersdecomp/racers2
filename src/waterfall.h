@@ -111,7 +111,7 @@ public:
 	int m_numSpray;                       // 0x4bc
 	int m_numDrops;                       // 0x4c0
 	int m_numSplash;                      // 0x4c4
-	sColorBGRA m_color;                   // 0x4c8
+	cBGRA m_color;                   // 0x4c8
 	Vector m_centre;                       // 0x4cc
 	int m_unk0x4d8;                       // 0x4d8 result of cApplication::VTable0x14 (development build)
 };
@@ -162,8 +162,8 @@ public:
 	cParticle** m_particles;       // 0x0f8
 	int m_numParticles;                   // 0x0fc
 	int m_texture;                        // 0x100
-	sColorBGRA m_color;                   // 0x104
-	sColorBGRA m_color2;                  // 0x108
+	cBGRA m_color;                   // 0x104
+	cBGRA m_color2;                  // 0x108
 	Vector m_velocity;                     // 0x10c
 	Vector m_velocity2;                    // 0x118
 	Vector m_centre;                       // 0x124
