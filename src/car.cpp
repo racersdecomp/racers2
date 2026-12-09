@@ -23,14 +23,14 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 
 // The description a cWheel is built from (see sWheelParams), 0x134 bytes.
 struct sCarWheelDesc {
-	sCarWheelDesc(const sMobileDescBitsInit& p_base) : m_base(p_base) {}
+	sCarWheelDesc(const sInitGeneralMobile& p_base) : m_base(p_base) {}
 	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
 	{
 		m_unk0xfc = p_a;
 		m_unk0x108 = p_b;
 	}
 
-	sMobileDescBitsInit m_base;    // 0x00
+	sInitGeneralMobile m_base;    // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -71,7 +71,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model, 0));
+		sCarWheelDesc d(sInitGeneralMobile(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model, 0, 0, 0));
 		d.m_unk0x114 = 0.375f;
 		d.m_unk0x118 = 50000.0f;
 		d.m_unk0x11c = 7000.0f;

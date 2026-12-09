@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "legobrick.h"
 #include "objflags.h"
+#include "descinit.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -54,7 +55,7 @@ int g_unk0x56d2e8;
 cDetachedBricksManager gDetachedBricksManager;
 
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
-// from. The original builds it from temporaries like effectspawner.cpp's sBoulderDesc (and car.cpp's
+// from. The original builds it from temporaries like effectspawner.cpp's boulder description (and car.cpp's
 // wheel description): the model file name, the placement + mass + scale block and the name block are
 // each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
@@ -64,25 +65,13 @@ cDetachedBricksManager gDetachedBricksManager;
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sBrickDescHead {
-	sBrickDescHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
-	{
-	}
-
-	sObjectDescHeader m_head;   // 0x00
-	sInitMobilePhysics m_body;      // 0x34
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
 
 // SIZE 0xf8
 struct sBrickDesc {
-	sBrickDesc(const sBrickDescHead& p_head, cCarBrickManager* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
+	sBrickDesc(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
 	~sBrickDesc() {}
 
-	sBrickDescHead m_head; // 0x00
+	sInitGeneralMobile m_head; // 0x00
 	cCarBrickManager* m_owner; // 0xf0
 	sBrickEntry* m_entry;  // 0xf4
 };
@@ -140,7 +129,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sInitGeneralMobile(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {

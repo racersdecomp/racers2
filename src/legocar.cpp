@@ -11,6 +11,7 @@
 #include "unk447190.h"
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
+#include "descinit.h"
 #include "contactresponse.h"
 #include "surfacemanager.h"
 
@@ -94,22 +95,10 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sLcWheelHead {
-	sLcWheelHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
-	{
-	}
-
-	sObjectDescHeader m_head;   // 0x00
-	sInitMobilePhysics m_body;        // 0x34
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
 
 // SIZE 0x134
 struct sInitWheel {
-	sInitWheel(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
+	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
 	{
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
@@ -127,7 +116,7 @@ struct sInitWheel {
 	}
 	~sInitWheel() {}
 
-	sLcWheelHead m_head;     // 0x00
+	sInitGeneralMobile m_head;     // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -196,7 +185,7 @@ struct sLcLayout {
 void cLegoCar::InitialiseObject()
 {
 	int created = 0;
-	static sInitWheel initWheel(sLcWheelHead(
+	static sInitWheel initWheel(sInitGeneralMobile(
 		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
@@ -948,7 +937,7 @@ struct sLcDefaultHeader : public sObjectDescHeader {
 
 // SIZE 0x104
 struct sLcCarDesc {
-	sLcCarDesc(const sLcWheelHead& p_head) : m_head(p_head)
+	sLcCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
 	{
 		m_unk0xf0 = 10000.0f;
 		m_unk0xf4 = 1.0f;
@@ -958,7 +947,7 @@ struct sLcCarDesc {
 	}
 	~sLcCarDesc() {}
 
-	sLcWheelHead m_head; // 0x00
+	sInitGeneralMobile m_head; // 0x00
 	float m_unk0xf0;     // 0xf0
 	float m_unk0xf4;     // 0xf4
 	float m_unk0xf8;     // 0xf8
@@ -1000,7 +989,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 {
 	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcCarDesc s_desc(sLcWheelHead(
+	static sLcCarDesc s_desc(sInitGeneralMobile(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
