@@ -73,7 +73,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
 		mask.FlipLayer(group);
 	}
 
-	m_supervisor = (cCheckPointSupervisor*) FUN_004a37f0(&p_desc->m_parentName, 1, &mask);
+	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(&p_desc->m_parentName, 1, &mask);
 	m_supervisor->RegisterCheckPoint(this);
 }
 
@@ -221,15 +221,15 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 // FUNCTION: LEGORACERS2 0x4bc050
 void cCheckPointSupervisor::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !GetApp()->VTable0x14()) {
-		sObjectDescHeader desc(0, String24("Lap Timer Manager"), String24(g_unk0x553888));
+	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !cApplication::GetApp()->VTable0x14()) {
+		sInitCObject desc(sObjectFlags(0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
 		m_lapTimer->m_flags.m_bit22 = 1;
 	}
 
 	cObject::InitialiseObject();
 
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		m_lapTimer->InitialiseObject();
 	}
 }
@@ -237,13 +237,13 @@ void cCheckPointSupervisor::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4bc110
 void cCheckPointSupervisor::ShutDownObject()
 {
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		m_lapTimer->ShutDownObject();
 	}
 
 	cObject::ShutDownObject();
 
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		delete m_lapTimer;
 	}
 }
@@ -544,7 +544,7 @@ float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_d
 // FUNCTION: LEGORACERS2 0x4bc860
 void cCheckPointSupervisor::VisualiseCPLinks()
 {
-	if (m_count && GetApp()->VTable0x14()) {
+	if (m_count && cApplication::GetApp()->VTable0x14()) {
 		{
 			sColour colour;
 			colour.m_b = 0;

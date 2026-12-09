@@ -8,6 +8,7 @@
 // SIZE 0x18
 class cFile {
 public:
+	static int UserFunc_GetFileSysMode(); // 0x49ada0 (PS2 cFile::UserFunc_GetFileSysMode)
 	cFile()
 	{
 		m_handle = 0;

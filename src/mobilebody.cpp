@@ -60,7 +60,7 @@ int cMobilePhysics::NextMobileGroup = 1; // body serial number
 unsigned int cUnk0x54::UniqueFrameID = 0x40000000; // frame counter
 
 // GLOBAL: LEGORACERS2 0x579140
-unsigned int cUnk0x54::PhysicsFPS = GetApp()->GetPhysicsFPS();
+unsigned int cUnk0x54::PhysicsFPS = cApplication::GetApp()->GetPhysicsFPS();
 // GLOBAL: LEGORACERS2 0x5790d0
 float cUnk0x54::PhysicsDeltaTime = 1.0f / (float) (int) cUnk0x54::PhysicsFPS; // frame time
 // GLOBAL: LEGORACERS2 0x579114
@@ -106,7 +106,7 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : c
 // FUNCTION: LEGORACERS2 0x4a6190
 void cMobilePhysics::ResetPhysicsValues()
 {
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		MobilePhysicsGroupValue = MobilePhysicsGroupValueMin;
 	}
 }
@@ -145,7 +145,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	if (m_unk0x78) {
 		if (m_unk0x78->m_mass > g_unk0x5353e8) {
 			int fixed = 1;
-			if (!VTable0x00(0)) {
+			if (!IsMobile(0)) {
 				fixed = 0;
 			}
 			m_unk0x0cBits.m_bit0 = fixed;
@@ -360,7 +360,7 @@ void cUnk0x54::LinkToParentPhysics(cUnk0x54* p_other, int p_flag)
 		self->m_unk0x7c = *self->GetPos();
 		self->m_unk0x88 = *self->GetRot();
 		self->m_unk0x98 = self->m_unk0x9c;
-		int id = p_other->VTable0x04();
+		int id = p_other->GetPhysicsGroup();
 		self->m_unk0xa4 = (cMobilePhysics*) p_other;
 		self->m_unk0x9c = id;
 		return;
@@ -388,8 +388,8 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		self->m_unk0xb4 = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 
-		cMobilePhysics* source = (cMobilePhysics*) self->VTable0x28();
-		if (!source->VTable0x00(0)) {
+		cMobilePhysics* source = (cMobilePhysics*) self->GetpParentPhysics();
+		if (!source->IsMobile(0)) {
 			self->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
 		}
 		else {
@@ -432,7 +432,7 @@ void cUnk0x54::GetRelativeAttachedPos(Vector* p_out)
 void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
 {
 	Vector r;
-	if (!m_unk0xa4->VTable0x00(0)) {
+	if (!m_unk0xa4->IsMobile(0)) {
 		r.m_x = 0.0f;
 		r.m_y = 0.0f;
 		r.m_z = 0.0f;

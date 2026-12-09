@@ -151,11 +151,11 @@ void cStartLights::RenderDirectly(void* p_unused)
 
 	if (*node) {
 		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->VTable0x144((*node)->m_unk0x20.m_page, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
-				gpRenderer->VTable0x148((sRenderItem*) *node);
+				gpRenderer->VTable0x148(**node);
 			}
 		}
 
@@ -233,9 +233,9 @@ void cStartLights::SetupLights()
 			(*node)->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
 			(*node)->m_unk0x10 = pos;
 			FUN_inline_SlSize(*node, 1.2f);
-			(*node)->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			(*node)->m_unk0x20 = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			(*node)->m_unk0x48 = 4;
-			*(float*) &(*node)->m_unk0x44 = -0.001f;
+			(*node)->m_unk0x44 = -0.001f;
 		}
 	}
 
@@ -269,7 +269,7 @@ struct sSlVec4 : public sVec4 {
 
 struct sSlLightDesc {
 	sSlLightDesc(
-		const sObjectDescHeader& p_head,
+		const sInitCObject& p_head,
 		const sVec4& p_ambient,
 		const sVec4& p_diffuse,
 		const sVec4& p_specular,
@@ -281,7 +281,7 @@ struct sSlLightDesc {
 	{
 	}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	sVec4 m_ambient;          // 0x34
 	sVec4 m_diffuse;          // 0x44
 	sVec4 m_specular;         // 0x54
@@ -295,7 +295,7 @@ void cStartLightsManager::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sObjectDescHeader head(0, String24("Start Light Source"), String24(g_unk0x553888));
+		sInitCObject head(sObjectFlags(0), &String24("Start Light Source"), &String24(g_unk0x553888));
 		sSlLightDesc desc(
 			head,
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -348,13 +348,13 @@ void cStartLightsManager::ShutDownObject()
 void cStartLightsManager::LoadStartSounds()
 {
 	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 name321("321");
 		String24 nameGo("Go");
 		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
-		static sSoundDesc EffectGo(nameGo, FilenameGo, m_name, 0);
+		static sInitSoundEffect Effect321(name321, Filename321, m_name, 0);
+		static sInitSoundEffect EffectGo(nameGo, FilenameGo, m_name, 0);
 		sound->SfxAddSound(&Effect321, this, 0);
 		sound->SfxAddSound(&EffectGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);
@@ -365,7 +365,7 @@ void cStartLightsManager::LoadStartSounds()
 // FUNCTION: LEGORACERS2 0x40fb70
 void cStartLightsManager::RemoveStartSounds()
 {
-	cUnk0x4af2f0* sound = FUN_004af2f0(1);
+	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
 
 	if (m_unk0xa4) {
 		sound->VTable0x3c((cSoundVoice*) m_unk0xa4);
@@ -625,7 +625,7 @@ cStartOfRace::~cStartOfRace()
 {
 }
 
-inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
+inline cStartLightsManager* FUN_inline_NewStartLights(sInitCObject p_desc)
 {
 	return new cStartLightsManager((sObjectDesc*) &p_desc);
 }
@@ -634,8 +634,8 @@ inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 void cStartOfRace::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sObjectDescHeader head(2, String24("Start Lights Manager"), String24(g_unk0x553888));
-		sObjectDescHeader desc = head;
+		sInitCObject head(sObjectFlags(2), &String24("Start Lights Manager"), &String24(g_unk0x553888));
+		sInitCObject desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}
 
@@ -792,7 +792,7 @@ int cStartOfRace::GetStartOfRaceScript()
 
 	if (FUN_004b4a60("/script")) {
 		GetForceFeedbackDevice("/script", buf, 0xf);
-		return (int) FUN_0047f990(buf);
+		return (int) cEventList::GetEventList(buf);
 	}
 
 	switch (gpRaceData->m_unk0x08) {
@@ -802,15 +802,15 @@ int cStartOfRace::GetStartOfRaceScript()
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
 			cStoryManager* save = g_unk0x554484;
 			if (save->HasBossBeenDefeated(gpRaceData->m_unk0x0c) == 0) {
-				return (int) FUN_0047f990("boss_intro");
+				return (int) cEventList::GetEventList("boss_intro");
 			}
 		}
 		else {
-			return (int) FUN_0047f990("standard_intro");
+			return (int) cEventList::GetEventList("standard_intro");
 		}
 		break;
 	case 8:
-		return (int) FUN_0047f990("demo_intro");
+		return (int) cEventList::GetEventList("demo_intro");
 	}
 
 	return 0;

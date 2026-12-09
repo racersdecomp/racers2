@@ -67,14 +67,6 @@ struct sHudStats {
 	float* m_unk0x88;     // 0x88
 };
 
-// The cMobilePhysics part of an object. NOTE: the reference conversion still gets a null test at each
-// call site (rule S23); the original has none there, so hud.cpp uses the byte-offset form
-// FUN_inline_Mobile instead. No callers now.
-inline cMobilePhysics& FUN_inline_Body(cGeneralMobile& p_object)
-{
-	return p_object;
-}
-
 // The progress record of a racer is checkpoint.h's cCheckPointObjectInfo (the table is the
 // cCheckPointSupervisor at +0x64 of the Race Manager).
 struct cCheckPointObjectInfo;
@@ -232,27 +224,12 @@ public:
 	float m_unk0x204;           // 0x204
 };
 
-// Head of the description handed to cHUD's constructor (the part cObject reads). The names are
-// plain arrays here: the original assigns them without calling String24's default constructor.
-// SIZE 0x34
-struct sHudDescHead {
-	sHudDescHead(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
-	{
-		m_flags = p_flags;
-		*(String24*) m_name = p_name;
-		*(String24*) m_parentName = p_parentName;
-	}
-
-	unsigned int m_flags;    // 0x00
-	char m_name[0x18];       // 0x04
-	char m_parentName[0x18]; // 0x1c
-};
 
 // SIZE 0x38
 struct sHudDesc {
-	sHudDesc(const sHudDescHead& p_head, cHUDManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
+	sHudDesc(const sInitCObject& p_head, cHUDManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
 
-	sHudDescHead m_head;  // 0x00
+	sInitCObject m_head;  // 0x00
 	cHUDManager* m_owner; // 0x34
 };
 

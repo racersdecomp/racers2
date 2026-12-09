@@ -6,10 +6,11 @@
 #include "memops.h"
 #include "platform.h"
 #include "renderstate.h"
+#include "image.h"
 #include "model.h"
 #include "modelinstance.h"
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
@@ -376,7 +377,7 @@ cDisplay::cDisplay()
 	m_unk0x4fc[4] = 2;
 	m_unk0x4fc[8] = 2;
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		m_unk0xc7ed4 = 1;
 		m_unk0xc7ecc = 1;
 		m_unk0xc7ed0 = 1;
@@ -558,23 +559,23 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 }
 
 // The layer header reset (mask, count, flag 7) of a mesh's layers.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_flag)
+static inline void FUN_inline_ResetLayers(cTextureBlends* p_layers, unsigned char p_flag)
 {
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = p_flag;
+	p_layers->m_effects = 0;
+	p_layers->m_numEffects = 0;
+	p_layers->m_numCoords = p_flag;
 }
 
 // Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+static inline void FUN_inline_AddLayer(cTextureBlends* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 {
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
+	if (p_layers->m_numEffects < 4) {
+		cTextureBlend& layer = p_layers->m_blends[p_layers->m_numEffects++];
+		layer.m_effect = p_id;
+		layer.m_textureIndex = (short) p_texture;
+		layer.m_coordIndex = p_a;
+		layer.m_tilingInfo = p_b;
+		p_layers->m_effects |= 1 << p_id;
 	}
 }
 
@@ -597,7 +598,7 @@ int cDisplay::Init()
 	int created;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *GetApp()->GetDisplayMode();
+	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
 	width = mode.m_width;
 	height = mode.m_height;
 	bpp = mode.m_bpp;
@@ -609,7 +610,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, GetApp()->GetName());
+	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -630,7 +631,7 @@ int cDisplay::Init()
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		windowed = 1;
 	}
 	else {
@@ -641,7 +642,7 @@ int cDisplay::Init()
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
-		GetApp()->RenderingOptions();
+		cApplication::GetApp()->RenderingOptions();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
@@ -693,7 +694,7 @@ int cDisplay::Init()
 			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
-			if (!GetApp()->VTable0x14()) {
+			if (!cApplication::GetApp()->VTable0x14()) {
 				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
@@ -719,7 +720,7 @@ int cDisplay::Init()
 		else {
 			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 		}
-		if (GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->VTable0x14()) {
 			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 
@@ -835,17 +836,17 @@ int cDisplay::Init()
 
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
-		sTextureSource source;
+		cBitmap source;
 		m_unk0x22cd8 = LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0xd4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
-		source.m_unk0x0e &= 0xfe00;
+		source.m_flagBits &= 0xfe00;
 		source.m_kind = 1;
 		source.m_width = 4;
 		source.m_height = 4;
 		source.m_bpp = 0x20;
-		source.m_data = pixels;
+		source.m_data = (unsigned char*) pixels;
 		FILL_MEMORY(pixels, -1, 0x40, fillPixels);
-		GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
+		GetTexture(m_unk0x22cd8)->FUN_004da540(source);
 
 		m_unk0xc7eec = VTable0x44(1, 12000, 0, 1);
 		m_unk0xc7eec->SetDirectAccess(1);
@@ -880,9 +881,9 @@ int cDisplay::Init()
 
 		FUN_004ec2c0(1);
 
-		FUN_inline_ResetLayers((sModelMeshLayers*) &m_unk0xc7f04, 2);
-		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 0, -1, 0, 0);
-		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
+		FUN_inline_ResetLayers(&m_unk0xc7f04, 2);
+		FUN_inline_AddLayer(&m_unk0xc7f04, 0, -1, 0, 0);
+		FUN_inline_AddLayer(&m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
 		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
@@ -1134,43 +1135,6 @@ void cDisplay::GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int
 	*p_bpp = FormatToBpp(mode.Format);
 }
 
-// The sprite description of the loading texture in SetMode: sOverlaySpriteDesc's layout, but the
-// texture handle is built by the out-of-line constructor 0x40b840 (the original calls it for this
-// local, as for the clip copy in displayrender.cpp's VTable0xf4).
-// SIZE 0x54
-struct sSetModeSpriteDesc {
-	sSetModeSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
-// The texture block copied into it (texture handle + two uv corners, 5 dwords).
-struct sSetModeTexEntry {
-	int m_texture; // 0x00
-	sVec2 m_uv[2]; // 0x04
-};
-
 // Changes the full-screen mode: finds the closest mode (retrying with any refresh rate), resets the
 // device to it and redraws the loading texture on four buffers. Only does anything when the
 // options say full screen. Returns 0 when the display asks to quit afterwards (0x7ec == 8).
@@ -1210,16 +1174,16 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_device->TestCooperativeLevel();
 			ResetStates();
 
-			sSetModeSpriteDesc desc;
-			sModelMeshLayers state;
-			sSetModeTexEntry texture;
+			sOverlayProps desc;
+			cTextureBlends state;
+			cTextureRect texture;
 			int tex = m_unk0x810;
-			texture.m_texture = tex;
+			texture.m_page = tex;
 			sVec2 uv0(0.0f, 1.0f);
 			sVec2 uv1(1.0f, 0.0f);
 			texture.m_uv[0] = uv0;
 			texture.m_uv[1] = uv1;
-			*(sSetModeTexEntry*) &desc.m_texture = texture;
+			desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
 			FUN_inline_ResetLayers(&state, 1);
@@ -1234,7 +1198,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x20(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0xf4((sOverlaySpriteDesc*) &desc, (sTexSet*) &state);
+					VTable0xf4(&desc, state);
 					VTable0x124(10);
 				}
 				VTable0x24();

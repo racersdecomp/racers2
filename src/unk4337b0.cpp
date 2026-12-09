@@ -61,7 +61,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	int i = 5;
 	float* p = &m_level[0];
 	do {
-		cRandomFloat* r = &GetRandomWrapper()->m_float1;
+		cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
 		r->m_seed = r->m_mul * r->m_seed + r->m_add;
 		union {
 			unsigned int u;
@@ -130,7 +130,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float TargetDelta = GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
+			float TargetDelta = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
 			float Dir;
 			if (m_target[i] > 0.99f) {
 				Dir = -1.0f;
@@ -139,7 +139,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				Dir = 1.0f;
 			}
 			else {
-				cRandomInt* r = &GetRandomWrapper()->m_int1;
+				cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
 				if (r->FUN_inline_Next() & 0x1000000) {
 					Dir = -1.0f;
 				}
@@ -158,7 +158,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				TargetDelta -= m_target[i];
 				m_target[i] = 0;
 			}
-			cRandomFloat* r = &GetRandomWrapper()->m_float1;
+			cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
 			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_unk0x5309d8 + 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];
@@ -177,18 +177,18 @@ void cLoadingScreensManager::InitialiseOverlays()
 {
 	cOverlayTextureManager* table = g_unk0x554488;
 	cOverlay** ppOverlay;
+	sVec2 Size(0.5f, 0.5f);
 	sVec2 Pos;
-	sSpriteDescN OverlayProps;
+	sOverlayProps OverlayProps;
 	int i;
 
 	// The four corner tiles of the background.
 	OverlayProps.m_layer = 6;
-	sVec2 Size(0.5f, 0.5f);
 	ppOverlay = m_sprites;
 	for (i = 0; i < 4; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
 		Pos.m_x = (float) (i & 1) * Size.m_x;
 		Pos.m_y = (float) ((i >> 1) & 1) * Size.m_y;
 		pOverlay->SetPosition(&Pos);
@@ -200,18 +200,18 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.m_layer = 7;
 	ppOverlay = &m_sprites[4];
 	for (i = 0; i < 3; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
 		pOverlay->SetPosition(&sVec2(0.0f, 0.0f));
 		pOverlay->SetSize(&g_unk0x56be60);
 		pOverlay->SetVisibility(1);
 	}
 
 	OverlayProps.m_layer = 8;
-	m_sprites[7] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+	m_sprites[7] = g_overlayManager.GetOverlay(&OverlayProps);
 	cOverlay* pOverlay = m_sprites[7];
-	*(sHudSprite*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
+	pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	Pos = g_unk0x56be80;
 	// A named half bar length (one more x87 value entry on the product) lets the Pos copy stores issue first.
 	float HalfBarLen = g_unk0x5309bc * 0.5f;
@@ -227,15 +227,15 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.m_layer = 7;
 	ppOverlay = &m_sprites[8];
 	for (i = 0; i < 5; i++) {
-		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 8);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 
-		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 9);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 

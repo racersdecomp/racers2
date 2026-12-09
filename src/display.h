@@ -9,11 +9,12 @@
 #include "renderstate.h"
 #include "visualise.h"
 struct Matrix;
-struct sOverlaySpriteDesc;
+struct sOverlayProps;
 struct sSpriteQuad;
+struct cBitmap;     // image.h
 struct cTGABitmap;
 struct cRenderGroup;
-struct sModelMeshLayers;
+struct cTextureBlends;
 class Vector;
 class cTerrain2;
 struct sMapGrid;
@@ -79,25 +80,6 @@ struct sColour4 {
 	unsigned char m_a;
 };
 
-// Vertex batch item handed to cDisplay::VTable0x14c / 0x148 (a sprite).
-struct sRenderItem {
-	char m_unk0x00[0x10];
-	float m_pos[3];      // 0x10 world position
-	DWORD m_colour;      // 0x1c
-	int m_unk0x20;       // 0x20
-	float m_uv[4];       // 0x24 u0, v0, u1, v1
-	float m_unk0x34;     // 0x34 maximum on-screen size (times cDisplay::m_unk0x7a4)
-	float m_unk0x38;     // 0x38 half width
-	float m_unk0x3c;     // 0x3c half height
-	int m_unk0x40;       // 0x40 rotation, index into the 256-entry sine table
-	float m_unk0x44;     // 0x44 depth bias
-	int m_unk0x48;       // 0x48
-
-	// Sizes read by value: the renderer's particle setup receives them through the FPU.
-	float FUN_inline_GetXSize() const { return m_unk0x38; }
-	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
-};
-
 // Vertex of the sprite batch at cDisplay::m_unk0xc7f00 (4 per sprite).
 // SIZE 0x20
 struct sBatchVertex {
@@ -139,26 +121,6 @@ struct sSpriteVertex {
 	sColour m_specular;  // 0x14
 	float m_u;           // 0x18
 	float m_v;           // 0x1c
-};
-
-// Texture / material reference with a type (1 or 9) and an index into cDisplay::m_textures.
-struct sTextureRef {
-	int m_type;                    // 0x00
-	short m_index;                 // 0x04
-	unsigned char m_flags;         // 0x06
-	unsigned char m_unk0x07;       // 0x07
-};
-
-// The texture set at cDisplay+0xc7f04: a renderstate.h sTexSet with room for four entries (the
-// display object ends at 0xc7f2c); passed to cMaterialList::FUN_004e1e20 as a sTexSet.
-// SIZE 0x28
-struct sTexSet4 {
-	sTexSet* FUN_inline_Set() { return (sTexSet*) this; }
-
-	unsigned int m_mask;    // 0x00
-	short m_count;          // 0x04
-	short m_unk0x06;        // 0x06
-	sTexEntry m_entries[4]; // 0x08
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
@@ -322,39 +284,6 @@ struct sViewportSlot {
 	D3DVIEWPORT8 m_viewport;  // 0x04
 };
 
-// Source description of a texture upload (only the bytes the texture code reads are known).
-// Same layout as image.h's cTGABitmap (m_palette, m_data, m_width, m_height, m_unk0x0c = bpp,
-// m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use cTGABitmap.
-// SIZE 0x14
-struct sTextureSource {
-	// Inline, the same defaults as image.h's cTGABitmap (0x4ac130 builds one on the stack).
-	sTextureSource()
-	{
-		m_palette = 0;
-		m_data = 0;
-		m_width = 0;
-		m_height = 0;
-		m_bpp = 0;
-		m_levels = 1;
-		m_flags.m_unk0 = 0x100;
-		m_flags.m_bit9 = 0;
-		m_flags.m_bit10 = 1;
-		m_kind = -1;
-	}
-
-	void* m_palette;            // 0x00 256 x 4 bytes (b, g, r, a) for m_kind 2
-	void* m_data;               // 0x04 pixels
-	short m_width;              // 0x08
-	short m_height;             // 0x0a
-	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
-	unsigned char m_levels;     // 0x0d mip level count
-	union {
-		sTgaImageFlags m_flags; // 0x0e
-		unsigned short m_unk0x0e; // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
-	};
-	int m_kind;                 // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes, 2 palettised
-};
-
 // Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
 // SIZE 0x20
 class cTextureEntrySub {
@@ -427,7 +356,7 @@ public:
 	virtual int VTable0x18(); // 0x4abe80
 	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
 	virtual void FUN_004da500(int p_unused);                             // 0x20
-	virtual void FUN_004da540(int p_unused);                             // 0x24
+	virtual void FUN_004da540(cBitmap& p_bitmap);                               // 0x24
 
 	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
@@ -436,7 +365,7 @@ public:
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
-	void FUN_004db920(const sTextureSource* p_source, int p_totalPhys);
+	void FUN_004db920(const cBitmap* p_source, int p_totalPhys);
 	void FUN_004dbfb0(int p_index);
 
 	short m_width;                        // 0x88
@@ -584,7 +513,7 @@ public:
 	virtual void VTable0x30(const Matrix*, const Vector*);                                         // 0x030: 0x4de080
 	virtual void VTable0x34();                                         // 0x034: 0x4de110
 	virtual void VTable0x38(const Matrix*, const Vector*);                                         // 0x038: 0x4de160
-	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights); // 0x03c: 0x4bf150 (lightdata.cpp) PS2 SetupLights
 	virtual void* VTable0x40();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void VTable0x48(cRenderGroup& p_group);                   // 0x048
@@ -625,12 +554,12 @@ public:
 	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
 	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
 	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image);    // 0x0dc: 0x4db650 save a normal map
-	virtual int VTable0xe0(int p_id, sTextureSource* p_source, int p_type, char* p_name); // 0x0e0: 0x4d9cb0
+	virtual int VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_name); // 0x0e0: 0x4d9cb0 PS2 UploadTexture(int, cTGABitmap&, eMapType, const char*)
 	virtual void VTable0xe4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual int VTable0xe8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
-	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 (the 3rd argument is unused)
+	virtual int VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mode); // 0x0ec: 0x4d9dc0 PS2 UploadCubeTexture(int, cTGABitmap&, const char*, int) (the 3rd argument is unused)
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
+	virtual void VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends); // 0x0f4: 0x4df260 draw a screen quad (PS2 RenderOverlay)
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count);  // 0x100
@@ -641,7 +570,7 @@ public:
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
 	virtual cTextureObject* VTable0x118(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void VTable0x11c(int p_index, int p_value);                  // 0x11c: 0x4db900
-	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
+	virtual int VTable0x120(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int p_mode);                               // 0x124: 0x4e0560 render-pass states
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
@@ -651,8 +580,8 @@ public:
 	virtual void VTable0x13c(const void*, int);                                         // 0x13c: 0x4e03d0
 	virtual void VTable0x140(sPrimitive* p_prim);                       // 0x140: 0x4e0db0
 	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
-	virtual void VTable0x148(sRenderItem*);                                         // 0x148: 0x4df7d0
-	virtual void VTable0x14c(sRenderItem*);                                         // 0x14c: 0x4df6e0
+	virtual void VTable0x148(cParticle& p_particle);                                // 0x148: 0x4df7d0 PS2 RenderParticle
+	virtual void VTable0x14c(cParticle& p_particle);                                // 0x14c: 0x4df6e0 PS2 RenderParticleSetup
 	virtual void VTable0x150(int);                                         // 0x150: 0x4dffb0
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual cVertexBuffer* GetUnk0xc7eec();                              // 0x158: 0x4ac0d0
@@ -674,7 +603,7 @@ public:
 	virtual int VTable0x194();                                          // 0x194: 0x4aec60 (texture memory in MB)
 	virtual int IsHardwareTnL();                                        // 0x198: 0x4ac120
 
-	sTexSet4* FUN_inline_TexSet() { return (sTexSet4*) &m_unk0xc7f04; }
+	cTextureBlends* FUN_inline_TexSet() { return &m_unk0xc7f04; }
 
 	void CheckNVidia();
 	int CreateVertexBuffers();
@@ -693,8 +622,8 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004dfec0(float* p_colour);
 	void FUN_004d8800(int p_value);
-	int FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode);
-	void FUN_004d9b70(sTextureSource* p_source);
+	int FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode);
+	void FUN_004d9b70(cBitmap* p_source);
 	int FUN_004d9030(unsigned int p_a, unsigned int p_b);
 	void FUN_004d9ae0(int* p_width, int* p_height, int p_unused);
 	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
@@ -703,11 +632,11 @@ public:
 	int FUN_004da240(int p_flags, int p_compressed, int p_exact);
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
-	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
+	void FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst);
 	int FUN_004dac90(int p_level, cTGABitmap* p_image); // box-filter mip level p_level
 	unsigned char FUN_004db5c0(const unsigned char* p_palette, struct sMipColour p_colour); // nearest palette entry
 	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
-	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
+	void FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
 	void FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);
@@ -715,8 +644,8 @@ public:
 	int FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
 	void FUN_004ae480(int* p_viewport);
-	void FUN_004dcf30(sTextureRef* p_ref);
-	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
+	void FUN_004dcf30(cRenderGroup& p_group); // sets up the group's material
+	void FUN_004dfb60(cTextureBlend* p_ref, int p_stage);
 	void FUN_004de990(cRenderGroup* p_call);
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
@@ -841,7 +770,7 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
 	cPrimitiveBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	sModelMeshLayers m_unk0xc7f04;                // 0xc7f04 (= sTexSet4), constructor expanded
+	cTextureBlends m_unk0xc7f04;                // 0xc7f04 (= cTextureBlends), constructor expanded
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped

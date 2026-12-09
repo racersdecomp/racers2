@@ -102,9 +102,9 @@ public:
 	// Slot order from the vtables at 0x531c3c (cUnk0x54) and 0x52f318 / 0x53529c. The inline
 	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x00(int) { return 0; }        // 0x00: 0x403900
+	virtual int IsMobile(int) { return 0; }        // 0x00: 0x403900
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
+	virtual int GetPhysicsGroup() { return 0; }           // 0x04: 0x403910
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
 	// PS2 GetSurfacePropsAtPos(sPhysicalSurfaceProps&, const Vector&, float); the base version copies the
@@ -121,7 +121,7 @@ public:
 	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
+	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x20() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -133,12 +133,12 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void Body0x3c(int, int) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void FUN_0042f190() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
+	virtual void StoreOldPQ() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x44(Vector*, Quaternion*) { return 0; } // 0x44: 0x4038f0
+	virtual int GetOldPQ(Vector*, Quaternion*) { return 0; } // 0x44: 0x4038f0
 	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
+	virtual void ZeroKineticEnergy() {}                     // 0x4c: 0x4038d0
 
 	cObject* m_owner;                   // 0x04
 	int m_unk0x08;                      // 0x08
@@ -155,7 +155,7 @@ public:
 
 	// PS2 cAtomPhysics statics (LR2.MAP, Rigid Physics.cpp; defined in mobilebody.cpp): the physics frame rate and
 	// the per-frame values derived from it (dynamically initialised), and the frame counter (.data).
-	static unsigned int PhysicsFPS;      // GetApp()->GetPhysicsFPS()
+	static unsigned int PhysicsFPS;      // cApplication::GetApp()->GetPhysicsFPS()
 	static float PhysicsDeltaTime;       // 1 / PhysicsFPS
 	static float PhysicsDeltaMS;         // 1000 / PhysicsFPS
 	static float Physics30FPSRatio;      // 30 / PhysicsFPS

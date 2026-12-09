@@ -8,7 +8,7 @@
 #include "maths.h"
 #include "overlay.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "aisupervisor.h"
 #include "carai.h"
 

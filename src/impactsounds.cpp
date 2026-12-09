@@ -24,7 +24,7 @@ void cCollisionSFXManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_count = 14;
-		cSoundInterface* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 
 		for (int i = 0; i < m_count; i++) {
 			char name[16] = "Colxx";
@@ -35,7 +35,7 @@ void cCollisionSFXManager::InitialiseObject()
 
 			sFileName file(path);
 			String24 sample(name);
-			sSoundDesc desc(sample, file, m_name);
+			sInitSoundEffect desc(sample, file, m_name);
 			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);
@@ -54,7 +54,7 @@ void cCollisionSFXManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
 
-	cSoundInterface* sound = FUN_004af2f0(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = m_count - 1; i >= 0; i--) {
 		sound->VTable0x3c(m_voices[i]);
 	}
@@ -67,7 +67,7 @@ void cCollisionSFXManager::StartCollSFX(int p_index, const Vector* p_pos, float 
 		float volume = CalculateImpactVolume(p_speed);
 		if (volume >= 0.001f) {
 			p_index--;
-			FUN_004af2f0(1);
+			cSoundInterface::GetSoundSystem(1);
 			m_voices[p_index]->VTable0x20(p_pos->m_x, p_pos->m_y, p_pos->m_z);
 			m_voices[p_index]->VTable0x18(volume, volume);
 			m_voices[p_index]->VTable0x34();

@@ -85,7 +85,7 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
-// The original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls 0x43b860 in
+// The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
 // the four-element loop). That needs about seven more inline call sites later in this function than the plain
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
@@ -103,7 +103,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (GetApp()->VTable0x14() != 0) {
+		if (cApplication::GetApp()->VTable0x14() != 0) {
 			load = 0;
 		}
 
@@ -895,9 +895,9 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		cRenderGroup* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_unk0x10 = ib;
-		mesh->FUN_inline_GetLayers()->m_mask = 0;
-		mesh->FUN_inline_GetLayers()->m_count = 0;
-		mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
+		mesh->FUN_inline_GetLayers()->m_effects = 0;
+		mesh->FUN_inline_GetLayers()->m_numEffects = 0;
+		mesh->FUN_inline_GetLayers()->m_numCoords = 1;
 		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
 		cVertexBuffer* vb = mesh->m_unk0x0c;
@@ -1584,7 +1584,7 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 	int cellHeight = (p_image->m_height - 1) / m_tilesY;
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
-	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
+	// Level(0): its `m_levels == 1` test is the original's dead `cmp cl,1` (b103).
 	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * cellHeight + row * cellWidth;
 	for (int y = 0; y < cellHeight; y++) {
 		if (cellWidth > 0) {
@@ -1643,7 +1643,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 	else {
-		if (GetApp()->VTable0x14() != 0) {
+		if (cApplication::GetApp()->VTable0x14() != 0) {
 			unsigned short* p = m_unk0x4a88;
 			int x = 0;
 			if (m_width > 0) {
@@ -1663,7 +1663,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 
-	if (GetApp()->VTable0x14() == 0) {
+	if (cApplication::GetApp()->VTable0x14() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_unk0x4a88);
 		m_unk0x4a88 = 0;

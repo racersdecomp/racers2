@@ -22,7 +22,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 
 	if (p_desc->m_parentName.m_name[0]) {
 		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &cLayerMask(group));
+		cReverbArea* area = (cReverbArea*) cObject::GetcObject(&p_desc->m_parentName, 1, &cLayerMask(group));
 		area->m_gateways[area->m_numGateways] = this;
 		area->m_numGateways++;
 	}
@@ -390,7 +390,7 @@ void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 
 		if (p_index == 0 && gpRaceData->m_unk0x00 != 1) {
 			m_currentEffect = p_area->m_effect;
-			FUN_004af2f0(1)->VTable0x28(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
+			cSoundInterface::GetSoundSystem(1)->VTable0x28(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
 		}
 	}
 }
@@ -403,7 +403,7 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 
 		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_unk0x00 != 1)) {
 			m_currentEffect = m_defaultEffect;
-			FUN_004af2f0(1)->VTable0x28(m_unk0x7c, m_unk0x80);
+			cSoundInterface::GetSoundSystem(1)->VTable0x28(m_unk0x7c, m_unk0x80);
 		}
 	}
 }
@@ -412,7 +412,7 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 void cReverbAreaManager::EnterPauseMode()
 {
 	m_currentEffect = 1;
-	FUN_004af2f0(1)->VTable0x28(0, 0);
+	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43dbc0
@@ -478,7 +478,7 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dcd0
-int GetReverbType()
+int cSoundInterface::GetReverbType()
 {
 	if (g_unk0x5544bc != 0) {
 		return g_unk0x5544bc->m_currentEffect;

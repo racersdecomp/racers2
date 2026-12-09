@@ -10,7 +10,7 @@
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
 // character, 1 when it held only blanks and 3 when the end was reached.
 // FUNCTION: LEGORACERS2 0x45dcb0
-unsigned int FUN_0045dcb0(char*& p_pos, char* p_end)
+unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 {
 	int hasWord = 0;
 	int hasBlank = 0;
@@ -94,7 +94,7 @@ static inline int FUN_inline_IsBlank(char p_c)
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
 // The unit is compiled with /Ow (cmake/lr2_flags.cmake LR2_UNIT_OPTS, flg1).
 // FUNCTION: LEGORACERS2 0x45de20
-void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
+void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {
 	int n = 0;
 	int started = 0;
@@ -127,7 +127,7 @@ void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 			continue;
 		}
 		if (c == '#' && p_comments == 1) {
-			if (FUN_0045dcb0(p_pos, p_end) == 3) {
+			if (cAsciiParser::LineChecker(p_pos, p_end) == 3) {
 				*p_out = 0;
 				return;
 			}

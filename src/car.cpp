@@ -23,14 +23,14 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 
 // The description a cWheel is built from (see sWheelParams), 0x134 bytes.
 struct sCarWheelDesc {
-	sCarWheelDesc(const sMobileDescBitsInit& p_base) : m_base(p_base) {}
+	sCarWheelDesc(const sInitGeneralMobile& p_base) : m_base(p_base) {}
 	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
 	{
 		m_unk0xfc = p_a;
 		m_unk0x108 = p_b;
 	}
 
-	sMobileDescBitsInit m_base;    // 0x00
+	sInitGeneralMobile m_base;    // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -49,9 +49,9 @@ struct sCarWheelDesc {
 cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sCarDesc* desc = (sCarDesc*) p_desc;
-	GetApp()->VTable0x14();
+	cApplication::GetApp()->VTable0x14();
 	cCar* car = new cCar(desc);
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		return car;
 	}
 
@@ -71,7 +71,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model, 0));
+		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)), place, model, 0, 0, 0));
 		d.m_unk0x114 = 0.375f;
 		d.m_unk0x118 = 50000.0f;
 		d.m_unk0x11c = 7000.0f;
@@ -150,7 +150,7 @@ int cCar::UpdateObject(float p_time)
 		float oldSteer = m_unk0x190;
 		float oldAccel = m_unk0x18c;
 		cMobilePhysics& body = *(cMobilePhysics*) ((char*) this + 0x58); // the cMobilePhysics base, without the null check
-		body.VTable0x4c();
+		body.ZeroKineticEnergy();
 		if (oldSteer != 0.0f) {
 			changed = 1;
 		}
@@ -258,8 +258,8 @@ int cCar::DetachWheels()
 	state.Clear();
 	gpControlInterface->ReadController(this, &state, 0, 0);
 	if (state.m_buttonsLo & 8) {
-		FUN_004af2f0(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
-		FUN_004af2f0(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();
+		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
+		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();
 		return 1;
 	}
 
@@ -269,7 +269,7 @@ int cCar::DetachWheels()
 // cCar's slot 19 of the body vtable (0x536680): stops the body. An override of a cMobilePhysics-only virtual:
 // VC6 passes the cMobilePhysics at +0x58 as `this` and adjusts inside (the car's +0x18c is +0x134 of it).
 // FUNCTION: LEGORACERS2 0x4c80d0
-void cCar::VTable0x4c()
+void cCar::ZeroKineticEnergy()
 {
 	Vector zero(0, 0, 0);
 	m_unk0xcc = zero;

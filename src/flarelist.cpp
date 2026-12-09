@@ -149,7 +149,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	node->m_unk0x48 = 2;
 	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_unk0x34 = 1.0f;
-	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_unk0x20 = cTextureRect(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	Vector zero(0.0f, 0.0f, 0.0f);
 	node->m_unk0x00 = zero;
@@ -162,7 +162,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		node->m_unk0x10 = p_desc->m_pos;
 	}
 
-	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	node->m_unk0x4cf = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
 	node->m_unk0x50 = 0.5f;
 	node->m_unk0x54 = i;

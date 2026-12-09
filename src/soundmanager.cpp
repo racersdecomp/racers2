@@ -31,7 +31,7 @@ cPS2SoundInterface* g_soundManager;
 int g_unk0x549f50 = 1;
 
 HWND FUN_004ee6d0();
-int GetReverbType();
+int cSoundInterface::GetReverbType();
 
 // FloatToInt (rounds with the FPU mode): maths.h.
 
@@ -50,11 +50,11 @@ void FUN_004af2e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4af2f0
-cPS2SoundInterface* FUN_004af2f0(int p_create)
+cPS2SoundInterface* cSoundInterface::GetSoundSystem(int p_create)
 {
 	if (!g_soundManager && p_create == 1) {
 		g_soundHwnd = FUN_004ee6d0();
-		g_soundManager = new cPS2SoundInterface(GetReverbType());
+		g_soundManager = new cPS2SoundInterface(cSoundInterface::GetReverbType());
 
 		if (g_unk0x549f50) {
 			g_unk0x549f50 = 0;
@@ -471,7 +471,7 @@ void cPS2SoundInterface::FUN_004af980()
 }
 
 // FUNCTION: LEGORACERS2 0x4aff40
-void cPS2SoundInterface::SfxAddSound(sSoundDesc* p_desc, cObject* p_owner, int p_unused)
+void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, int p_unused)
 {
 	cSoundVoice* voice = FUN_004b0320();
 	if (!voice) {

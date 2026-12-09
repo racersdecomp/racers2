@@ -11,7 +11,7 @@
 #include "objectlist.h"
 #include "chardb.h" // cBodypartManager, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cWorld, the base of cLegoWorld
-#include "pausemode.h" // sObjectDescHeader
+#include "pausemode.h" // sInitCObject
 #include "pausescreen.h" // cPauseModeDetector, cPauseDetector
 #include "random.h"
 #include "camera.h"
@@ -38,7 +38,7 @@
 // The address of one entry of cCredits::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
 struct sGmTextSlot {
-	inline void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
+	inline void FUN_0040e360(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag); // create a text under the previous one
 	inline float FUN_0040e430();                                                                    // bottom edge of the text
 	inline void FitToScreenWidth();                                                                     // shrink it to fit the screen
 
@@ -76,7 +76,7 @@ public:
 // values from the game data.
 // SIZE 0x5c
 struct sGmPlayerRec {
-	sGmPlayerRec(const sObjectDescHeader& p_head, const int* p_src) : m_head(p_head)
+	sGmPlayerRec(const sInitCObject& p_head, const int* p_src) : m_head(p_head)
 	{
 		m_unk0x34 = p_src[0];
 		m_unk0x3c = p_src[2];
@@ -89,7 +89,7 @@ struct sGmPlayerRec {
 		m_unk0x58 = p_src[0xd0];
 	}
 
-	sObjectDescHeader m_head;    // 0x00
+	sInitCObject m_head;    // 0x00
 	int m_unk0x34;               // 0x34
 	int m_unk0x38;               // 0x38 (not set)
 	int m_unk0x3c;               // 0x3c
@@ -123,24 +123,10 @@ class cGmPlayer;
 // VTABLE: LEGORACERS2 0x52f584
 class cGmObj0x9c : public cBodypartManager {
 public:
-	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc, p_files) {}
+	cGmObj0x9c(sInitCObject* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc, p_files) {}
 };
 
 // The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.
-
-// A plain object with a vtable of two slots (0x52f57c) that is not a cObject (0xa4 bytes). Its
-// constructor is inline in 0x407250.
-// SIZE 0xa4
-class cGmObj0xb4 {
-public:
-	// A view: the object is a specialglyphs.h cSpecialCharManager (vtable 0x52f57c, built inline in 0x407250).
-	void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init (virtual slot 0),
-	void VTable0x04() { ((cSpecialCharManager*) this)->ShutDown(); } // 0x433640 shut down (virtual slot 1),
-	void LoadTextures() { ((cSpecialCharManager*) this)->LoadTextures(); }
-	void UnloadTextures() { ((cSpecialCharManager*) this)->UnloadTextures(); }
-
-	char m_unk0x00[0xa4];
-};
 
 // The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
 
@@ -151,20 +137,12 @@ public:
 
 // The "Pause Detector" (cPauseModeDetector's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
 
-// The "KillSphereSupervisor" (600 bytes, ctor 0x4b5460).
-class cGmObj0xc0 : public cObject {
-public:
-	cGmObj0xc0(sObjectDescHeader* p_desc); // 0x4b5460
-
-	char m_unk0x58[600 - 0x58];
-};
-
 
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field.
 struct sGmHudDesc {
-	sGmHudDesc(const sObjectDescHeader& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
+	sGmHudDesc(const sInitCObject& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	int m_mode;               // 0x34
 };
 
@@ -176,13 +154,6 @@ public:
 	char m_unk0x58[0x60 - 0x58];
 	int m_unk0x60;               // 0x60
 	int m_unk0x64;               // 0x64
-};
-
-// The object that FUN_00496760 returns: slot 21 (0x54) takes a track index.
-class cGmObj0xbc : public cObject {
-public:
-	virtual int VTable0x50() { return 0; }
-	virtual void VTable0x54(int p_track) {}
 };
 
 // The object FUN_0047e360 returns: a mode and a player.
@@ -247,17 +218,8 @@ public:
 	sFrame m_frames[10];             // 0x32f4
 };
 
-void RequestExitGame();
 // Instance: stubs_g6.h (inline, cCinematicDirector::Instance).
-void FUN_0047e3b0();
 void Delete();
-
-// A car (the pointers at 0xf0).
-class cGmCar {
-public:
-	char m_unk0x00[0x170];
-	int m_unk0x170;              // 0x170
-};
 
 // An object with a player index at 0x58 (a cObject subclass).
 
@@ -301,7 +263,7 @@ struct sGmCameraBits {
 // sCameraDesc (camera.h) without constructors: the original builds it as plain stack data.
 // SIZE 0x68
 struct sGmCameraDesc {
-	char m_head[0x34];     // 0x00 an sObjectDescHeader
+	char m_head[0x34];     // 0x00 an sInitCObject
 	int m_viewport[4];     // 0x34 x, y, width, height
 	Quaternion m_rot;           // 0x44
 	Vector m_pos;           // 0x54

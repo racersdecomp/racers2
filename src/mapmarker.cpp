@@ -59,7 +59,7 @@ void cHUDManager::CalcMapParameters()
 		char name[24] = "cMapMarker";
 		n++;
 		sprintf(name, "cMapMarker%d", n);
-		cMapMarker* marker = (cMapMarker*) FUN_004a37f0(&String24(name), 0, 0);
+		cMapMarker* marker = (cMapMarker*) cObject::GetcObject(&String24(name), 0, 0);
 		if (marker && marker->m_unk0x64 == gpRaceData->m_unk0x10) {
 			markers[marker->m_index - 1] = marker;
 		}

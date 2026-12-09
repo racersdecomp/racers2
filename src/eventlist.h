@@ -16,7 +16,7 @@
 class cEventList;
 
 // Tokenizer (0x45de20, not in these units): reads the next token at *p_cursor into p_out.
-#include "textparse.h" // FUN_0045de20
+#include "textparse.h" // cAsciiParser::GetNextString
 
 // Reader state, shared by the functions of both units.
 
@@ -35,7 +35,7 @@ class cScriptActor;
 
 // One sound of the script: sCutsceneSlot (cutscene.h).
 
-// The description handed to the sound manager (slot 0x34) by KeywordSetSound is sSoundDesc (soundmanager.h).
+// The description handed to the sound manager (slot 0x34) by KeywordSetSound is sInitSoundEffect (soundmanager.h).
 
 // Event classes constructed by the parser (constructors at 0x480400 - 0x480fd0, not in these
 // units). Placeholders with the right sizes.

@@ -49,8 +49,6 @@ public:
 
 // The script object played on the foyer's characters is cutscene.h's cEventList (foyer.cpp includes it).
 
-cEventList* FUN_0047f820(const char* p_name);
-void FUN_0047f910(const char* p_name);
 // FUN_0047f990 (find a cutscene by name): startlights.h (returns void*).
 
 // The object names of the foyer (0x55e568): gameprogress.h g_progressScriptNames.

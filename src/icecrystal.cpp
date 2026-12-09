@@ -60,7 +60,7 @@ sIceShardDirs cWeaponIcespikes::m_ShardPositions[16];
 // Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
 // filled by the compiler's initialiser 0x485ae0.
 // GLOBAL: LEGORACERS2 0x5740a8
-sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
+sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(10), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)),
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
@@ -210,8 +210,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				m_unk0x9d8 = cWeaponIcespikes::m_MaxHeight;
 			}
 
-			m_unk0x9dc.m_x = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
-			m_unk0x9dc.m_z = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
+			m_unk0x9dc.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
+			m_unk0x9dc.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
 			break;
 		}
 		case 3: {
@@ -426,7 +426,7 @@ int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
 		other = p_contact->m_unk0x2c->m_unk0x04;
 	}
 
-	if (!other->m_unk0x54->VTable0x00(0)) {
+	if (!other->m_unk0x54->IsMobile(0)) {
 		return 1;
 	}
 

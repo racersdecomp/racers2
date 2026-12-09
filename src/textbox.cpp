@@ -192,36 +192,6 @@ int cTextBox::UpdateObject(float p_dt)
 	return 1;
 }
 
-// sOverlaySpriteDesc as this function builds it (constructor body order clip, scalars, rect): the m_uv pair is
-// left to the vector constructor iterator (0x401020 / 0x409190) because the nested inline share runs out there.
-// SIZE 0x54
-struct sTextBoxSpriteDesc {
-	sTextBoxSpriteDesc() : m_color(0xffffffff), m_texture(0)
-	{
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	int m_texture;          // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // One sprite of the box. match-only: 0x437dc0 needs these inline call sites - the original leaves the sprite
 // description's m_uv pair to the vector constructor iterator, i.e. its nested inline share is under 48 units, which
 // takes 23 - 33 inline candidates after the description (I2); what the original's were is not known (an array
@@ -258,17 +228,17 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	m_variant = -1;
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
-	sTextBoxSpriteDesc desc;
+	sOverlayProps desc;
 	desc.m_rect[1] = *(const sVec2*) &g_unk0x56c028;
 	desc.m_unk0x44 = 7;
 
 	cOverlay** sprite = &m_sprites[0];
-	const sHudSprite* tpl = &res->TextureInfo[40];
+	const cTextureRect* tpl = &res->TextureInfo[40];
 	int i = 9;
 	do {
-		*(sHudSprite*) &desc.m_texture = *tpl;
+		desc.m_texture = *tpl;
 		if (*sprite == 0) {
-			*sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+			*sprite = g_overlayManager.GetOverlay(&desc);
 		}
 		(*sprite)->SetLayer(5);
 		sprite++;
@@ -277,18 +247,18 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	} while (i != 0);
 
 	if (m_sprites[9] == 0) {
-		m_sprites[9] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprites[9] = g_overlayManager.GetOverlay(&desc);
 	}
 	FUN_inline_Sprite(m_sprites, 9)->SetLayer(6);
 
-	*(sHudSprite*) &desc.m_texture = res->TextureInfo[49];
+	desc.m_texture = res->TextureInfo[49];
 	if (m_sprites[10] == 0) {
-		m_sprites[10] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprites[10] = g_overlayManager.GetOverlay(&desc);
 	}
 	FUN_inline_Sprite(m_sprites, 10)->SetLayer(6);
 
 	// The texts: the speaker's name and four lines.
-	sOverlayTextDesc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_font = g_unk0x5544c4->m_pFonts[0];
 	textDesc.m_layer = 6;
 	if (m_text == 0) {
@@ -346,7 +316,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		sVec2 iconPos = *p_pos;
 		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
 		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
-		*(sHudSprite*) &m_sprites[9]->m_desc.m_mat.m_texture =
+		*&m_sprites[9]->m_desc.m_texture =
 			g_unk0x554488->TextureInfo[icon];
 		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
 		FUN_inline_Sprite(m_sprites, 9)->SetSize(&iconSize);
@@ -757,7 +727,7 @@ void cTextBox::UpdateJibber(float p_dt)
 		if (m_voiceTime < 0.05f) {
 			return;
 		}
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		int id = m_voice->VTable0x30();
 		if (sound->VTable0x48(id) != 0) {
 			return;
@@ -775,7 +745,7 @@ void cTextBox::UpdateJibber(float p_dt)
 // FUNCTION: LEGORACERS2 0x438d60
 cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	int set;
 	if (m_mode == tTextBoxJibberFlagAngry) {
 		set = 5;
@@ -790,7 +760,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 		count--;
 	}
 
-	cRandomInt* random = &GetRandomWrapper()->m_int1;
+	cRandomInt* random = &cRandom::GetRandomWrapper()->m_int1;
 	random->m_seed = random->m_add + random->m_mul * random->m_seed;
 	int pick = (int) ((random->m_seed >> 8) * count) >> 24;
 	if (*p_last >= 0 && pick >= *p_last) {
@@ -822,8 +792,8 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
-		sObjectDescHeader desc = tmp;
+		sInitCObject tmp(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
+		sInitCObject desc = tmp;
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);

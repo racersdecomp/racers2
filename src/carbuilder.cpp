@@ -110,12 +110,12 @@ public:
 };
 
 struct sSlWheelDesc {
-	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement)
+	sSlWheelDesc(const sInitCObject& p_head, const sPlacementDesc& p_placement)
 		: m_head(p_head), m_placement(p_placement)
 	{
 	}
 
-	sObjectDescHeader m_head;
+	sInitCObject m_head;
 	sPlacementDesc m_placement;
 	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
 };
@@ -143,12 +143,12 @@ void cBrickManager::InitialiseObject()
 	m_unk0x1a4 = 0;
 	int n = 0x24;
 	do {
-		m_bricks[m_numBricks] = CreateALegoBrick();
+		m_bricks[m_numBricks] = cLegoBrickUtils::CreateALegoBrick();
 		n--;
 		m_numBricks++;
 	} while (n != 0);
 
-	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
+	sSlWheelDesc desc(sInitCObject(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];

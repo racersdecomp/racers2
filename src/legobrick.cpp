@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "legobrick.h"
 #include "objflags.h"
+#include "descinit.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -27,9 +28,9 @@
 
 // Engine constants of the 0x531448 pool that belong to this unit.
 // GLOBAL: LEGORACERS2 0x531458
-const float g_unk0x531458 = 5.0f;
+const float cDetachedBricksManager::m_SleepTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
-const float g_unk0x53145c = 7.0f;
+const float cDetachedBricksManager::m_FadeTime = 7.0f;
 // 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
 // 0x5314b8 (8000.0) is a float literal (rule X2: x * 8000.0f loads local before 8000.0f).
 // 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
@@ -51,10 +52,10 @@ int g_unk0x5423bc = 4;
 int g_unk0x56d2e8;
 
 // GLOBAL: LEGORACERS2 0x56d100
-sBrickRing gDetachedBricksManager;
+cDetachedBricksManager gDetachedBricksManager;
 
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
-// from. The original builds it from temporaries like effectspawner.cpp's sBoulderDesc (and car.cpp's
+// from. The original builds it from temporaries like effectspawner.cpp's boulder description (and car.cpp's
 // wheel description): the model file name, the placement + mass + scale block and the name block are
 // each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
@@ -64,37 +65,25 @@ sBrickRing gDetachedBricksManager;
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sBrickDescHead {
-	sBrickDescHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
-	{
-	}
-
-	sObjectDescHeader m_head;   // 0x00
-	sInitMobilePhysics m_body;      // 0x34
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
 
 // SIZE 0xf8
 struct sBrickDesc {
-	sBrickDesc(const sBrickDescHead& p_head, cCarBrickManager* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
+	sBrickDesc(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
 	~sBrickDesc() {}
 
-	sBrickDescHead m_head; // 0x00
+	sInitGeneralMobile m_head; // 0x00
 	cCarBrickManager* m_owner; // 0xf0
 	sBrickEntry* m_entry;  // 0xf4
 };
 
 // FUNCTION: LEGORACERS2 0x43eab0
-sBrickRing::sBrickRing()
+cDetachedBricksManager::cDetachedBricksManager()
 {
 	FUN_0043eac0();
 }
 
 // FUNCTION: LEGORACERS2 0x43eac0
-void sBrickRing::FUN_0043eac0()
+void cDetachedBricksManager::FUN_0043eac0()
 {
 	m_head = 0;
 	for (int i = 0; i < 16; i++) {
@@ -103,7 +92,7 @@ void sBrickRing::FUN_0043eac0()
 }
 
 // FUNCTION: LEGORACERS2 0x43eae0
-void sBrickRing::FUN_0043eae0(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::FUN_0043eae0(cLegoCarBrick* p_brick)
 {
 	cLegoCarBrick* old = m_items[m_head];
 	if (old) {
@@ -114,7 +103,7 @@ void sBrickRing::FUN_0043eae0(cLegoCarBrick* p_brick)
 }
 
 // FUNCTION: LEGORACERS2 0x43eb10
-void sBrickRing::FUN_0043eb10(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
 {
 	// The original does not advance the slot (it only ever looks at the oldest entry).
 	int i = 0;
@@ -140,7 +129,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("LegoBrick"), &String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
@@ -429,10 +418,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
 	Vector v;
-	float rx = GetRandomWrapper()->FUN_inline_RandFloat();
+	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
-	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
-	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_y = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_unk0x1a0 = m_unk0x58->GetVel();
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
@@ -555,15 +544,15 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		// loose: it fades in and out of the world
 		m_unk0x1b4 = p_time + m_unk0x1b4;
 		int fading = (state >> 4) & 1;
-		if (m_unk0x1b4 < g_unk0x531458 && !fading) {
+		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && !fading) {
 			goto check;
 		}
-		if (m_unk0x1b4 < g_unk0x531458 && fading) {
-			m_unk0x1b4 = g_unk0x531458;
+		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && fading) {
+			m_unk0x1b4 = cDetachedBricksManager::m_SleepTime;
 		}
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		{
-			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
+			p_time = (m_unk0x1b4 - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
@@ -571,7 +560,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
-		if (m_unk0x1b4 >= g_unk0x53145c) {
+		if (m_unk0x1b4 >= cDetachedBricksManager::m_FadeTime) {
 			done = 1;
 		}
 		if (done) {
@@ -607,7 +596,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
-					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
+					m_unk0x48->SetForcedTexture(params->m_unk0x1c4);
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
 						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, params->FUN_inline_GetUnk0x1b0());
@@ -792,7 +781,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
-		cRandom* random = GetRandomWrapper();
+		cRandom* random = cRandom::GetRandomWrapper();
 		cRandomFloat* rnd = &random->m_float1;
 		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
@@ -816,8 +805,8 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		Vector at = *p_pos;
-		at.m_x += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
-		at.m_z += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0.0f);
 	}

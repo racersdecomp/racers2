@@ -141,7 +141,7 @@ public:
 			g_unk0x5544bc->m_currentEffect = gDefaultReverb;
 		}
 
-		FUN_004af2f0(1)->VTable0x28(0, 0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
 	}
 };
 
@@ -183,6 +183,5 @@ public:
 };
 
 // Current reverb effect (the manager's, else the default); called by the sound manager.
-int GetReverbType();
 
 #endif // REVERB_H

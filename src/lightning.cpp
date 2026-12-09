@@ -60,12 +60,12 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 {
 	m_desc = p_desc;
 
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = c_pi + c_pi;
 	m_unk0x7b8 = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
 	m_unk0x7bc = c_pi * 0.016666668f;
 
-	random = GetRandomWrapper();
+	random = cRandom::GetRandomWrapper();
 	cRandomFloat& generator = random->m_float1;
 	generator.m_seed = generator.m_seed * generator.m_mul + generator.m_add;
 	unsigned int bits = (generator.m_seed & generator.m_mask) | *(unsigned int*) &generator.m_scale;
@@ -170,9 +170,9 @@ void cLightningThread::UpdateBezier(int p_init)
 		float extent = m_desc->m_unk0x5c;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
-			ControlPoints.m_points[point].m_x = GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
+			ControlPoints.m_points[point].m_x = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 			ControlPoints.m_points[point].m_y = 0.0f;
-			ControlPoints.m_points[point].m_z = GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
+			ControlPoints.m_points[point].m_z = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 		}
 
 		m_unk0x608 ^= 1;
@@ -236,17 +236,17 @@ int cLightningThread::Update()
 		do {
 			pos += step;
 			{
-				cRandom* r = GetRandomWrapper();
+				cRandom* r = cRandom::GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
 			}
 			{
-				cRandom* r = GetRandomWrapper();
+				cRandom* r = cRandom::GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
 			}
 			{
-				cRandom* r = GetRandomWrapper();
+				cRandom* r = cRandom::GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
 			}
@@ -417,10 +417,10 @@ void cLightning::InitialiseObject()
 		if (m_unk0x20b8[i]) {
 			Vector* pos = &m_unk0x20b8[i]->m_unk0x10;
 			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
-			m_unk0x20b8[i]->m_unk0x20 = sUnk0x67a318Tex(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_unk0x20b8[i]->m_unk0x20 = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
 			m_unk0x20b8[i]->m_unk0x48 = 4;
-			*(float*) &m_unk0x20b8[i]->m_unk0x44 = -0.01f;
+			m_unk0x20b8[i]->m_unk0x44 = -0.01f;
 		}
 	}
 
@@ -434,7 +434,7 @@ void cLightning::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::UpdateObject(float p_time)
 {
-	float scale = (GetRandomWrapper()->m_float1.FUN_inline_Next01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	float scale = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
 	int i;
 	for (i = 0; i < m_desc.m_numBolts; i++) {
 		m_unk0x058[i].Update();
@@ -446,7 +446,7 @@ int cLightning::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_desc.m_unk0x68 != 1.0f && GetRandomWrapper()->m_float1.FUN_inline_Next01() < m_desc.m_unk0x68) {
+	if (m_desc.m_unk0x68 != 1.0f && cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() < m_desc.m_unk0x68) {
 		m_unk0x20b4 ^= 1;
 	}
 

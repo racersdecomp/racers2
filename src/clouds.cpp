@@ -40,7 +40,7 @@ cClouds::~cClouds()
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::InitialiseObject()
 {
-	cRandom* rnd = GetRandomWrapper();
+	cRandom* rnd = cRandom::GetRandomWrapper();
 	float twoPi = g_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
 	float w = m_desc.m_unk0x58;
@@ -59,14 +59,14 @@ void cClouds::InitialiseObject()
 	m_clouds = new sCloud[m_total];
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
-		cRandom* layerRnd = GetRandomWrapper();
+		cRandom* layerRnd = cRandom::GetRandomWrapper();
 		float spread = g_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
 		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = GetRandomWrapper()->GetNonCriticalRandFloat() * (((m_desc.m_unk0x40[layer] * 0.25f))) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
+			float dist = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * (((m_desc.m_unk0x40[layer] * 0.25f))) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			float halfWidth = RAND_RANGE(minW, w);
 			cloud->m_halfWidth = halfWidth;

@@ -68,9 +68,9 @@ struct sLightningMaterial {
 
 // Description of a lightning object, 0x70 bytes; the object keeps a copy at +0x2038.
 struct sLightningDesc {
-	sLightningDesc() : m_head(0, String24("NoName"), String24(g_unk0x553888)) {}
+	sLightningDesc() : m_head(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	Vector m_start;            // 0x34
 	Vector m_end;              // 0x40
 	int m_numBolts;           // 0x4c 1 - 4

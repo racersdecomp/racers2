@@ -25,9 +25,9 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
-	float x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
+	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
-	sVec2 pos(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
+	sVec2 pos(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(&pos);
 
 	{
@@ -38,7 +38,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_b->SetPosition(&pos);
 	m_b->SetSize(&sVec2(x, x * p_aspect));
 
-	m_life = FloatToInt(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
+	m_life = FloatToInt(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -75,54 +75,7 @@ struct sThunderDescs {
 		  m_c(p_names.m_c, p_files.m_c, "NON C OBJECT")
 	{
 	}
-	sSoundDesc m_a, m_b, m_c;
-};
-
-// The texture part of the sprite description (0x2c - 0x40) as the rain builds it: one temporary
-// copied as a block.
-// SIZE 0x14
-struct sRainSpriteTex {
-	sRainSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_texture; // 0x00
-	sVec2 m_uv0;   // 0x04
-	sVec2 m_uv1;   // 0x0c
-};
-
-// Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip rectangle
-// is a plain array, the texture handle is built by the out-of-line constructor
-// 0x40b840, the other pairs are single vectors.
-// SIZE 0x54
-struct sRainSpriteDesc {
-	sRainSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
+	sInitSoundEffect m_a, m_b, m_c;
 };
 
 // Material description passed to the renderer's FUN_004be050 (layout of sMaterialParams, the
@@ -144,7 +97,7 @@ void cWorldRain::Initialise()
 {
 	int i;
 	cPrimitiveBuffer* ib;
-	sRainSpriteDesc desc;
+	sOverlayProps desc;
 
 	m_gustTimer = -300;
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
@@ -274,31 +227,31 @@ void cWorldRain::Initialise()
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
-	*(sRainSpriteTex*) &desc.m_texture = sRainSpriteTex(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_unk0x40 = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
-		desc.m_texture.m_unk0x00 = m_texDrop2;
+		desc.m_texture.m_page = m_texDrop2;
 		desc.m_unk0x44 = 2;
-		m_splash[i].m_a = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_a = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_a->SetVisibility(0);
 
-		desc.m_texture.m_unk0x00 = m_texDrop1;
+		desc.m_texture.m_page = m_texDrop1;
 		desc.m_unk0x44 = 6;
-		m_splash[i].m_b = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_b = g_overlayManager.GetOverlay(&desc);
 		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
 	}
 
 	// The lightning flash covers the whole screen.
 	desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xc0, 0xc0, 0);
-	desc.m_texture.m_unk0x00 = -1;
+	desc.m_texture.m_page = -1;
 	desc.m_viewport = 3;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
-	m_flash = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+	m_flash = g_overlayManager.GetOverlay(&desc);
 	m_flash->SetVisibility(0);
 
 	// Thunder sounds: names, files and descriptions built once (cr8: the previous names were picked
@@ -307,8 +260,8 @@ void cWorldRain::Initialise()
 	static sThunderFiles s_files;
 	static sThunderDescs s_descs(s_names, s_files);
 
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sSoundDesc* descs = &s_descs.m_a;
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
+	sInitSoundEffect* descs = &s_descs.m_a;
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
@@ -354,9 +307,9 @@ int cWorldRain::Update()
 	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		float r = GetRandomWrapper()->FUN_inline_RandNext();
+		float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 		if (r - 1.0f > 0.995f) {
-			m_gust = Vector(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -408,14 +361,14 @@ int cWorldRain::Update()
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
-				float r = GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
+				float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
-				 GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
+				 cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
 	}
@@ -424,7 +377,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FloatToInt((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
+				s->m_target = FloatToInt((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
 				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -467,14 +420,14 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
+		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FloatToInt(GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
+		m_flashing = FloatToInt(cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
-			float r = GetRandomWrapper()->FUN_inline_RandNext();
+			float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}
@@ -576,7 +529,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	}
 
 	int drawn = 0;
-	sUnk0x48Tail lights; // PS2 cActiveLights (model.h)
+	cActiveLights lights;
 	sUnk0x4c06d0* material = gpRenderer->GetMaterial(m_material);
 
 	sRainColor color;
@@ -590,8 +543,8 @@ void cWorldRain::RenderDirectly(void* p_a)
 	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->VTable0x2c(&identity, &zero);
 
-	lights.m_unk0x00 = 0;
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &lights);
+	lights.m_lightMask = 0;
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
@@ -712,7 +665,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 void cWorldRain::Shutdown()
 {
 	int i;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x40((cObject*) (void*) this);
 
 	m_flash->Free();
@@ -764,8 +717,8 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		Vector offset((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
-			(GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
+		Vector offset((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
+			(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
 		*drop += offset;
 	}

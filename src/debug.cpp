@@ -45,7 +45,7 @@ void Fatal(const char* p_format, ...)
 // FUNCTION: LEGORACERS2 0x4ab310
 void FUN_004ab310(const char* p_message, int p_fatal)
 {
-	if (UserFunc_GetFileSysMode() != 3) {
+	if (cFile::UserFunc_GetFileSysMode() != 3) {
 		InitialiseErrorFile();
 		cFile file(g_unk0x549cb4, 3, NULL);
 		file.Write(p_message, strlen(p_message));
@@ -76,5 +76,5 @@ void MyPrintf(const char* p_format, ...)
 	}
 
 	FUN_004ab310(buffer, 0);
-	GetApp()->VTable0x88(buffer);
+	cApplication::GetApp()->VTable0x88(buffer);
 }

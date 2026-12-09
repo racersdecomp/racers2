@@ -18,7 +18,7 @@ public:
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cGeneralStatic(9, p_desc); }
 };
 
-extern sObjectDescHeader g_unk0x67a418;
+extern sInitCObject g_unk0x67a418;
 struct sInitAtomPhysics; // stubs.h
 typedef sInitAtomPhysics sPlacementDesc;
 extern sPlacementDesc g_unk0x67a450;

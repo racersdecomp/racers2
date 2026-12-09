@@ -166,7 +166,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 
 	if (buffer) {
 		if (!s_sound) {
-			s_sound = FUN_004af2f0(1);
+			s_sound = cSoundInterface::GetSoundSystem(1);
 		}
 
 		if (p_sound->m_unk0x40 == 1) {

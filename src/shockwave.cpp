@@ -65,19 +65,19 @@ void cWeaponShockwave::InitialiseObject()
 		m_ring.Initialise();
 		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
 		static String24 SFXName2("SWFire");
 		static String24 SFXName3("SWRumble");
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
-		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
-		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
-		sm->SfxAddSound((sSoundDesc*) &SFXCharge, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXFire, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXRumble, this, 0);
+		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, m_name);
+		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, m_name);
+		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXCharge, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXRumble, this, 0);
 		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
 		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);
@@ -107,7 +107,7 @@ void cWeaponShockwave::InitialiseObject()
 void cWeaponShockwave::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x6b8);
 	sm->VTable0x3c(m_unk0x6b4);
 	sm->VTable0x3c(m_unk0x6b0);
@@ -331,34 +331,19 @@ int cShockwaveRing::Update()
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
 
-// The renderer's light selection for a position (cf. worldrain sRainLights), cleared by its constructor.
-struct sShockLights {
-	// The original zeroes +0x04..+0x0c before +0x00 (store order of 0x48aa10).
-	sShockLights()
-	{
-		m_unk0x04 = 0.0f;
-		m_unk0x08 = 0.0f;
-		m_unk0x0c = 0.0f;
-		m_unk0x00 = 0.0f;
-	}
-	float m_unk0x00;
-	float m_unk0x04;
-	float m_unk0x08;
-	float m_unk0x0c;
-};
-
 // FUNCTION: LEGORACERS2 0x48aa10
 void cShockwaveRing::RenderDirectly(void* p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
-	sShockLights lights;
+	cActiveLights lights;
+	lights.m_lightMask = 0;
 	m_count = 0;
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	float level = entry->m_unk0x10;
 	gpRenderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
 	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &(sUnk0x48Tail&) lights);
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 	gpRenderer->VTable0x4c(*m_mesh);
 }
 
@@ -466,7 +451,7 @@ static inline void ShockScale(Vector& p_v, const float& p_s)
 // FUNCTION: LEGORACERS2 0x48ae20
 void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 {
-	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	cTextureRect tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	Shutdown();
 	m_count = 0;
 	Vector v(0.0f, 0.0f, 0.0f);
@@ -591,7 +576,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
-			gpRenderer->VTable0x148((sRenderItem*) *node);
+			gpRenderer->VTable0x148(**node);
 		}
 
 		gpRenderer->VTable0x124(6);

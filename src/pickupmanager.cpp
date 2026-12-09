@@ -271,9 +271,9 @@ void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_race
 // The descriptions the pickups are created from (their definitions are in the weapons' units).
 // All have the layout of sGeneralMobileDesc up to 0xf0 (descinit.h).
 extern sWeaponDescInit g_unk0x572fc0;
-extern sMobileDescInit g_unk0x573fb0;
+extern sInitGeneralMobile g_unk0x573fb0;
 extern sWeaponDescInit g_unk0x573580;
-extern sMobileDescInit g_unk0x576490;
+extern sInitGeneralMobile g_unk0x576490;
 extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
@@ -368,7 +368,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	float weights[7];
 	cLegoWeapon* found;
 	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;

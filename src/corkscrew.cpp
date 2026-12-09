@@ -38,19 +38,19 @@ const float g_unk0x533728 = -2.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x573eb8 = sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
+	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0, 0, 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
@@ -82,7 +82,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		cSoundInterface* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 launch("Launch");
 		String24 flyLoop("FlyLoop");
 		String24 explode("Explode");
@@ -92,10 +92,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
 		static sFileName s_hitFile("Game Data\\sounds\\weapons\\bhhit.vag");
 		static sFileName s_drillFile("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
-		static sSoundDesc s_launchDesc(launch, s_launchFile, m_name);
-		static sSoundDesc s_flyDesc(flyLoop, s_flyFile, m_name);
-		static sSoundDesc s_hitDesc(explode, s_hitFile, m_name);
-		static sSoundDesc s_drillDesc(drill, s_drillFile, m_name);
+		static sInitSoundEffect s_launchDesc(launch, s_launchFile, m_name);
+		static sInitSoundEffect s_flyDesc(flyLoop, s_flyFile, m_name);
+		static sInitSoundEffect s_hitDesc(explode, s_hitFile, m_name);
+		static sInitSoundEffect s_drillDesc(drill, s_drillFile, m_name);
 
 		sound->SfxAddSound(&s_launchDesc, this, 0);
 		sound->SfxAddSound(&s_flyDesc, this, 0);
@@ -229,7 +229,7 @@ void cWeaponCorkScrew::ShutDownObject()
 		delete m_unk0x1f4;
 	}
 
-	cSoundInterface* sound = FUN_004af2f0(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_unk0x5ac[3]);
 	sound->VTable0x3c(m_unk0x5ac[2]);
 	sound->VTable0x3c(m_unk0x5ac[1]);
@@ -702,7 +702,7 @@ int cWeaponCorkScrew::VTable0x20()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
-		cRandom* random = GetRandomWrapper();
+		cRandom* random = cRandom::GetRandomWrapper();
 		if (random->m_unk0x48 == 0) {
 			jitter = 0.0f;
 		} else {
@@ -745,7 +745,7 @@ int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
 
 	other->ProcessMessage(&g_hitByCorkScrew, this);
 
-	if (other->m_unk0x54->VTable0x00(0)) {
+	if (other->m_unk0x54->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed
 		int flags = *(int*) &other->m_unk0x54->m_unk0x0c;
 		char notFlags = ~flags;

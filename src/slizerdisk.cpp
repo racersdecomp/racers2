@@ -56,7 +56,7 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
@@ -518,22 +518,10 @@ int cWeaponSlizer::VTable0x34(sContact* p_contact)
 	return m_unk0x184 != 4;
 }
 
-// A particle's texture handle and coordinates (the local in 0x48c910).
-struct sSlizerTex {
-	sSlizerTex(int p_handle, const sVec2& p_a, const sVec2& p_b)
-	{
-		m_handle = p_handle;
-		*(sVec2*) &m_uv[0] = p_a;
-		*(sVec2*) &m_uv[2] = p_b;
-	}
-	int m_handle;
-	float m_uv[4];
-};
-
 // FUNCTION: LEGORACERS2 0x48c910
 void cWeaponSlizer::InitTrailParticles()
 {
-	sSlizerTex tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = g_unk0x67a318.GetParticle();
@@ -541,7 +529,7 @@ void cWeaponSlizer::InitTrailParticles()
 			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
 			node->m_unk0x48 = 2;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
-			*(sSlizerTex*) &node->m_unk0x20 = tex;
+			node->m_unk0x20 = tex;
 			*(int*) ((char*) node + 0x58) = 0;
 			*(float*) ((char*) node + 0x50) = 1.0f;
 		}
@@ -661,32 +649,29 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	}
 }
 
-// The weapon sound descriptions are built from (name, file, owner): the original constructs the owner name first,
-// then the file, then the name (right-to-left argument order), and copies them in member order.
-struct sSlizerSoundDesc : public sInitSoundEffect {
-	sSlizerSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_owner) : sInitSoundEffect(p_owner, p_name, p_file) {}
-};
+// The weapon sound descriptions: the original constructs the arguments right to left (owner name, file, name)
+// and copies them in member order.
 
 // GLOBAL: LEGORACERS2 0x576228
-sSlizerSoundDesc g_unk0x576228 = sSlizerSoundDesc("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
+sInitSoundEffect g_unk0x576228 = sInitSoundEffect("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576370
-sSlizerSoundDesc g_unk0x576370 = sSlizerSoundDesc("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
+sInitSoundEffect g_unk0x576370 = sInitSoundEffect("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
+sInitSoundEffect g_unk0x5760f8 = sInitSoundEffect("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576580
-sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
+sInitSoundEffect g_unk0x576580 = sInitSoundEffect("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cWeaponSlizer::LoadSounds()
 {
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576228, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576370, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x5760f8, this, 0);
-	sm->SfxAddSound((sSoundDesc*) &g_unk0x576580, this, 0);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576228, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576580, this, 0);
 	m_unk0x2cac = sm->VTable0x44(this, &String24("SL_FLY"));
 	m_unk0x2cb0 = sm->VTable0x44(this, &String24("SL_BOUNCE"));
 	m_unk0x2ca8 = sm->VTable0x44(this, &String24("SL_FIRE"));
@@ -696,16 +681,16 @@ void cWeaponSlizer::LoadSounds()
 // FUNCTION: LEGORACERS2 0x48d3e0
 void cWeaponSlizer::FreeSounds()
 {
-	FUN_004af2f0(1)->VTable0x40(this);
+	cSoundInterface::GetSoundSystem(1)->VTable0x40(this);
 }
 
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
+	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
 cWeaponSensor::cWeaponSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &DefaultSensorInit)
@@ -748,7 +733,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
 		cObject* other = p_contact->m_shapeB->m_owner;
-		if (!other->m_unk0x54->VTable0x00(0)) {
+		if (!other->m_unk0x54->IsMobile(0)) {
 			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;

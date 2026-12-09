@@ -36,7 +36,7 @@ const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
 sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("BIG STOMPY MECH RACER"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("BIG STOMPY MECH RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
@@ -129,14 +129,14 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		cRenderObject* model = m_unk0x1f4->m_unk0x48;
 		int id = (short) m_unk0x1cc;
 		model->m_unk0xa8 = id;
-		if (id == -1 && model->m_unk0xac.m_unk0x00 == -1) {
+		if (id == -1 && model->m_unk0xac.m_effect == -1) {
 			model->m_flags &= ~0x10;
 		}
 		else {
 			model->m_flags |= 0x10;
 		}
 
-		m_unk0x1f4->m_unk0x48->SetForcedTexture((const sUnk0x08*) &m_unk0x1c4);
+		m_unk0x1f4->m_unk0x48->SetForcedTexture(m_unk0x1c4);
 		m_unk0x1f4->m_unk0x48->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
@@ -344,14 +344,14 @@ void cLegoMechRacer::SetupFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
 	steps->m_on = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x1f4->m_name;
-	static sSoundDesc BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	static sSoundDesc BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sInitSoundEffect BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sInitSoundEffect BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sInitSoundEffect BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sInitSoundEffect BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sInitSoundEffect BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sInitSoundEffect BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
 	sound->SfxAddSound(&BlueSound1, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound2, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound3, m_unk0x1f4, 0);
@@ -396,7 +396,7 @@ void cLegoMechRacer::SetupFootsteps()
 // FUNCTION: LEGORACERS2 0x447120
 void cLegoMechRacer::ShutdownFootsteps()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	cMechBody* body = m_unk0x1f4;
 	sSkelFootsteps* steps = &body->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[5]);

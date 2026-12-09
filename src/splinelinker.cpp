@@ -44,7 +44,7 @@ void cSplineLinker::InitialiseObject()
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{
 		if (FUN_inline_IsNamed(&m_name)) {
-			m_spline = (cSplineObject*) FUN_004a37f0(&m_name, 1, 0);
+			m_spline = (cSplineObject*) cObject::GetcObject(&m_name, 1, 0);
 		} else {
 			m_unk0x9c |= 0x80;
 		}
@@ -52,7 +52,7 @@ void cSplineLinker::InitialiseObject()
 
 	{
 		if (FUN_inline_IsNamed(&m_targetName)) {
-			cObject* target = FUN_004a37f0(&m_targetName, 1, 0);
+			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
 			m_target = (cGeneralMobile*) target;
 			FUN_inline_SyncBody(target->m_unk0x54);
 			cSplineObject* spline = m_spline;
@@ -181,7 +181,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 	}
 
 	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
-	if (body->VTable0x00(0)) {
+	if (body->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
 		Vector& spin = p_target->m_unk0xcc;

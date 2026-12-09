@@ -198,13 +198,13 @@ int cFoyerManager::UpdateObject(float p_time)
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
-				m_unk0x150 = (cEventList*) FUN_0047f990("foyer_intro");
+				m_unk0x150 = (cEventList*) cEventList::GetEventList("foyer_intro");
 			}
 			else if (scene == 0xd) {
-				m_unk0x150 = (cEventList*) FUN_0047f990("world_completed");
+				m_unk0x150 = (cEventList*) cEventList::GetEventList("world_completed");
 			}
 			else {
-				m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[scene].m_name);
+				m_unk0x150 = (cEventList*) cEventList::GetEventList(g_progressScriptNames[scene].m_name);
 			}
 			if (m_unk0x150) {
 				m_unk0x150->Activate(m_unk0x64, 1);
@@ -220,7 +220,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			m_state = 1;
 		}
 
-		FUN_004af2f0(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 		g_unk0x5543f8.PlayMusic(2, 1);
 		gpInputSystem->VTable0x00(1);
 		SetBossGate();
@@ -492,7 +492,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 {
 	if (p_index >= 0 && p_index <= 6) {
-		cPositionalObj* object = (cPositionalObj*) FUN_004a37f0(&g_progressScriptNames[p_index], 1, 0);
+		cPositionalObj* object = (cPositionalObj*) cObject::GetcObject(&g_progressScriptNames[p_index], 1, 0);
 		if (object) {
 			m_pos = object->m_pos;
 			m_hasPos = 1;
@@ -531,7 +531,7 @@ void cFoyerManager::LoadJumpPointScripts(int p_set)
 
 			for (int j = 0; j < jumpCount; j++) {
 				GetJumpPointScriptFileName(&name, p_set, i, j);
-				m_jumps[i][j] = FUN_0047f820(name.m_name);
+				m_jumps[i][j] = cEventList::Create(name.m_name);
 			}
 		}
 	}
@@ -547,7 +547,7 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
 					GetJumpPointScriptFileName(&name, p_set, i, j);
-					FUN_0047f910(name.m_name);
+					cEventList::Destroy(name.m_name);
 					m_jumps[i][j] = 0;
 				}
 			}
@@ -577,7 +577,7 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_set, int 
 void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 {
 	if (p_trigger != -1) {
-		m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[p_trigger].m_name);
+		m_unk0x150 = (cEventList*) cEventList::GetEventList(g_progressScriptNames[p_trigger].m_name);
 		if (m_unk0x150) {
 			m_unk0x154 = p_trigger;
 			m_state = 2;
@@ -608,8 +608,8 @@ void cFoyerManager::SetBossGate()
 {
 	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
 		cStoryManager* save = g_unk0x554484;
-		cObject* barrier = FUN_004a37f0(&String24("boss_barrier"), 0, 0);
-		cObject* barrier2 = FUN_004a37f0(&String24("boss_barrier2"), 0, 0);
+		cObject* barrier = cObject::GetcObject(&String24("boss_barrier"), 0, 0);
+		cObject* barrier2 = cObject::GetcObject(&String24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
 				barrier->m_flags.FUN_inline_SetFlagNotify(8);
@@ -642,8 +642,8 @@ void cFoyerManager::SetChallengePositions(int p_state)
 {
 	const int* entry = AllStates[p_state];
 	for (int i = 0; i < 4; i++) {
-		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&String24(g_unk0x541c58[i]), 1, 0);
-		cObject* challenge = FUN_004a37f0(&String24(g_unk0x541c48[i]), 1, 0);
+		cFoyerNode* character = (cFoyerNode*) cObject::GetcObject(&String24(g_unk0x541c58[i]), 1, 0);
+		cObject* challenge = cObject::GetcObject(&String24(g_unk0x541c48[i]), 1, 0);
 		int slot = entry[i * 2];
 		if (slot != 0) {
 			// The name table g_unk0x530c7c starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
@@ -651,7 +651,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
 			String24 name(g_unk0x530c7c[slot + i * 2 - 1]);
-			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&name, 1, 0);
+			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(&name, 1, 0);
 			character->m_inner.VTable0x20(&spot->m_pos);
 			character->m_inner.VTable0x24(&spot->m_rot);
 		} else {
@@ -667,9 +667,9 @@ void cFoyerManager::SetChallengePositions(int p_state)
 	if (p_state == 1) {
 		cStoryManager* story = g_unk0x554484;
 		if (story->m_raceBits.HasWorldBeenVisited(0)) {
-			cEventList* scene = (cEventList*) FUN_0047f990("intro");
+			cEventList* scene = (cEventList*) cEventList::GetEventList("intro");
 			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
-			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&String24("intro2_sparkypos"), 1, 0);
+			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(&String24("intro2_sparkypos"), 1, 0);
 			node->m_inner.VTable0x20(&spot->m_pos);
 			node->m_inner.VTable0x24(&spot->m_rot);
 		}

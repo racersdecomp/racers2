@@ -5,31 +5,6 @@
 #include "model.h"
 #include "maths.h"
 
-// Texture coordinate pair built from two float parameters.
-// The coordinate pair and texture record with inline (empty) constructors, laid out like
-// particlepool.h's sVec2 / sUnk0x67a318Tex (whose sVec2 has the out-of-line 0x409190 constructor).
-struct sUnk0x67a318Pair {
-	sUnk0x67a318Pair() {}
-
-	float m_unk0x00; // 0x00
-	float m_unk0x04; // 0x04
-};
-
-struct sStarTex {
-	sStarTex() : m_unk0x00(0) {}
-
-	int m_unk0x00;                 // 0x00
-	sUnk0x67a318Pair m_unk0x04[2]; // 0x04
-};
-
-inline sUnk0x67a318Pair FUN_inline_Pair(float p_u, float p_v)
-{
-	sUnk0x67a318Pair p;
-	p.m_unk0x00 = p_u;
-	p.m_unk0x04 = p_v;
-	return p;
-}
-
 // FloatToInt (hand-written fistp): maths.h.
 
 // Colour dword (b, g, r, a in memory order).

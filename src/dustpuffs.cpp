@@ -139,7 +139,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(node->m_unk0x20.m_page, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -147,7 +147,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (i = m_head; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->VTable0x148((sRenderItem*) node);
+			cRenderer::Instance()->VTable0x148(*node);
 		}
 	}
 
@@ -186,7 +186,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int*
 			node->m_unk0x10 = *p_pos;
 			node->m_unk0x4c = 0;
 			node->m_unk0x48 = 2;
-			node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+			node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 		}
 	}
 }

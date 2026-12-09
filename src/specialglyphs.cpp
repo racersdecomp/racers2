@@ -13,15 +13,15 @@ void cSpecialCharManager::AddSpecialCharIcon(sSpecialGlyph* p_glyph)
 }
 
 // FUNCTION: LEGORACERS2 0x4c4ed0
-void cSpecialCharManager::SetNewSpecialCharIconTexture(int p_glyph, const sGlyphTexture* p_texture)
+void cSpecialCharManager::SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture)
 {
-	m_glyphs[p_glyph]->m_texture = *p_texture;
+	m_glyphs[p_glyph]->m_texture = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4ef0
 int cSpecialCharManager::GetSpecialCharIconTextureIndex(int p_glyph)
 {
-	return m_glyphs[p_glyph]->m_texture.m_texture;
+	return m_glyphs[p_glyph]->m_texture.m_page;
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f00
@@ -68,7 +68,7 @@ int cSpecialCharManager::IsCharASpecialCharIcon(const wchar_t* p_text, int* p_le
 }
 
 // FUNCTION: LEGORACERS2 0x4c4fc0
-void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
+void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps* p_quad, float* p_width)
 {
 	sSpecialGlyph* glyph = m_glyphs[p_glyph];
 	float scale = p_text->GetScale();
@@ -79,7 +79,7 @@ void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_
 	p_quad->m_rect[0].m_y += (fontHeight - height) * scale * 0.5f;
 	p_quad->m_rect[1].m_x = p_quad->m_rect[0].m_x + *p_width;
 	p_quad->m_rect[1].m_y = p_quad->m_rect[0].m_y + height;
-	*(sGlyphTexture*) &p_quad->m_mat.m_texture = glyph->m_texture;
+	p_quad->m_texture = glyph->m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4c5030

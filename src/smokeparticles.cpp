@@ -16,25 +16,6 @@ struct sSmokeNodeState {
 	int m_phase;      // 0x54 1: waiting, 2: fading
 };
 
-// sUnk0x67a318Tex without constructors (the original builds it from plain temporaries).
-struct sSmokeUv {
-	float m_u;
-	float m_v;
-};
-
-struct sSmokeTex {
-	int m_texture;
-	sSmokeUv m_uv[2];
-};
-
-inline sSmokeUv FUN_inline_Uv(float p_u, float p_v)
-{
-	sSmokeUv uv;
-	uv.m_u = p_u;
-	uv.m_v = p_v;
-	return uv;
-}
-
 // FUNCTION: LEGORACERS2 0x470110
 void cEffectCarSmoke::Initialise()
 {
@@ -139,10 +120,10 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle* first = *slot;
-	gpRenderer->VTable0x144(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144(first->m_unk0x20.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 
 	for (int i = 0; i < m_count; i++, slot++) {
-		gpRenderer->VTable0x148((sRenderItem*) *slot);
+		gpRenderer->VTable0x148(**slot);
 	}
 
 	gpRenderer->VTable0x124(6);
@@ -164,7 +145,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	m_particles[m_count] = node;
 	m_count++;
 
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float size = random->m_float1.rand() * 0.5f;
 	node->m_unk0x1c = p_color;
 	node->m_unk0x0c = p_color;
@@ -175,13 +156,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	node->m_unk0x3c = size;
 	node->m_unk0x34 = 1.0f / 3.0f;
 
-	sSmokeTex tex;
-	sSmokeUv uv0 = FUN_inline_Uv(0.0f, 1.0f);
-	tex.m_texture = m_texture;
-	sSmokeUv uv1 = FUN_inline_Uv(1.0f, 0.0f);
-	tex.m_uv[0] = uv0;
-	tex.m_uv[1] = uv1;
-	*(sSmokeTex*) &node->m_unk0x20 = tex;
+	node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	cEffectsManager* effects = g_unk0x55449c;
 	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
@@ -191,7 +166,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
-		float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
+		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
 		state->m_time = r * 4.0f + 2.0f;
@@ -200,7 +175,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
-	float r = GetRandomWrapper()->m_float1.FUN_inline_Next01();
+	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
 	state->m_phase = 2;
 	float t = r * half;
 	state->m_time = t + half;

@@ -79,13 +79,13 @@ void cCinematicCamera::InitialiseObject()
 		char buffer[64];
 
 		sprintf(buffer, "cine_spline%i", index);
-		cObject* spline = FUN_004a37f0(&String24(buffer), 0, 0);
+		cObject* spline = cObject::GetcObject(&String24(buffer), 0, 0);
 		if (spline) {
 			SetSpline(spline);
 		}
 
 		sprintf(buffer, "cine_track%i", index);
-		cObject* track = FUN_004a37f0(&String24(buffer), 0, 0);
+		cObject* track = cObject::GetcObject(&String24(buffer), 0, 0);
 		if (track) {
 			SetTrackSpline((cUnk0x45b5d0Obj*) track);
 		}

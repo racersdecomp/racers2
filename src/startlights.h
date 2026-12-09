@@ -129,7 +129,7 @@ public:
 	float m_unk0xb4;                // 0xb4
 };
 
-// sObjectDescHeader: objectlist.h.
+// sInitCObject: objectlist.h.
 
 // The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
 
@@ -138,7 +138,6 @@ public:
 int FUN_004b4a60(const char* p_switch);
 int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
 class cEventList;
-cEventList* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
 
@@ -147,8 +146,8 @@ cEventList* FUN_0047f990(const char* p_name); // (cutscene.h)
 // and the constructor takes a pointer to one). Being a separate object copied from the head
 // temporary is what gives 0x40ba40 its second 0x34-byte stack slot. (Moved here from
 // racemanager.cpp by hdrsys2: its own class's header.)
-struct sStartLightsManagerDesc : public sObjectDescHeader {
-	sStartLightsManagerDesc(const sObjectDescHeader& p_head) : sObjectDescHeader(p_head) {}
+struct sStartLightsManagerDesc : public sInitCObject {
+	sStartLightsManagerDesc(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLightsManager.

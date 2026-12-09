@@ -10,20 +10,6 @@
 // take nodes from the pool and fill in position, velocity and colour, so these are most likely
 // particles; the names here stay neutral.
 
-// Callers fill it with a texture handle and the coordinates (0, 1), (1, 0).
-// SIZE 0x14
-struct sUnk0x67a318Tex {
-	sUnk0x67a318Tex() : m_unk0x00(0) {}
-	sUnk0x67a318Tex(int p_tex, const sVec2& p_a, const sVec2& p_b) : m_unk0x00(p_tex)
-	{
-		m_unk0x04[0] = p_a;
-		m_unk0x04[1] = p_b;
-	}
-
-	int m_unk0x00;                 // 0x00
-	sVec2 m_unk0x04[2];            // 0x04 texture coordinates
-};
-
 struct sColorBGRA;
 
 // PS2 name cParticle (Particles.cpp; the pool is cParticleManager)
@@ -47,12 +33,12 @@ public:
 	unsigned int m_unk0x0c;    // 0x0c base colour (the effects fade it into m_unk0x1c)
 	Vector m_unk0x10;           // 0x10
 	unsigned int m_unk0x1c;    // 0x1c colour
-	sUnk0x67a318Tex m_unk0x20; // 0x20
+	cTextureRect m_unk0x20; // 0x20
 	float m_unk0x34;           // 0x34
 	float m_unk0x38;           // 0x38
 	float m_unk0x3c;           // 0x3c
 	int m_unk0x40;             // 0x40
-	int m_unk0x44;             // 0x44
+	float m_unk0x44;           // 0x44 PS2 ZBias (depth bias)
 	int m_unk0x48;             // 0x48
 	union {
 		int m_unk0x4c;         // 0x4c age (dust puffs)

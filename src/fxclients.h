@@ -15,15 +15,6 @@
 // (slot 4 is 0x4718c0 = cExplosionHotFragments::Shutdown, a tail jump to slot 5, shared by folding), and the real shut down. Their
 // constructors and factory registrations are in the next unit (0x473150 onwards).
 
-// A particle's texture block (the five dwords at node + 0x20): texture handle and two corners.
-struct sFxTex {
-	int m_tex;
-	float m_u0;
-	float m_v0;
-	float m_u1;
-	float m_v1;
-};
-
 #include "bgra.h"
 
 // A vector with a constructor (Vector is an aggregate).

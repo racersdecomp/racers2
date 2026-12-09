@@ -27,7 +27,7 @@ cRandomInt::cRandomInt()
 }
 
 // FUNCTION: LEGORACERS2 0x4b99b0
-cRandom* GetRandomWrapper()
+cRandom* cRandom::GetRandomWrapper()
 {
 	if (!g_unk0x679e94) {
 		// The name sets the .bss order (D9): the original has the guard $S4 before the object;

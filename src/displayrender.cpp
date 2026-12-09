@@ -5,7 +5,8 @@
 #include "memmanager.h"
 #include "model.h"
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "particlepool.h" // cParticle (RenderParticle / RenderParticleSetup)
+#include "profile.h"
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 
@@ -361,9 +362,9 @@ void cDisplay::VTable0xc8(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4dcf30
-void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
+void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 {
-	sUnk0x4c06d0* material = GetMaterial(p_ref->m_index);
+	sUnk0x4c06d0* material = GetMaterial(p_group.m_unk0x04);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -416,7 +417,7 @@ void cDisplay::FUN_004dd0b0(int p_index)
 int cDisplay::VTable0x0c()
 {
 	if (m_unk0xc7ed0 != 0) {
-		cApplication* app = GetApp();
+		cApplication* app = cApplication::GetApp();
 		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
 			HRESULT result = m_device->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {
@@ -588,10 +589,10 @@ void cDisplay::VTable0x4c(cRenderGroup& p_group)
 	sRenderEffects flags = p_group.GetEffects();
 	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
-	FUN_004dcf30((sTextureRef*) &p_group);
+	FUN_004dcf30(p_group);
 	FUN_inline_SetGeometry(source, indices);
 	if (!p_group.GetEffects().m_noPolygons) {
-		unsigned int mask = p_group.m_layers.m_mask;
+		unsigned int mask = p_group.m_layers.m_effects;
 		if (mask & 8) {
 			FUN_004de990(&p_group);
 		}
@@ -600,7 +601,7 @@ void cDisplay::VTable0x4c(cRenderGroup& p_group)
 			sRenderPass* pass = material->m_passes;
 			int count = material->m_numPasses;
 			do {
-				if (pass->FUN_004e2160((sTexSet*) &p_group.m_layers) == 1) {
+				if (pass->FUN_004e2160(&p_group.m_layers) == 1) {
 					FUN_inline_DrawGroup(&p_group, indices);
 				}
 				pass++;
@@ -612,7 +613,7 @@ void cDisplay::VTable0x4c(cRenderGroup& p_group)
 		sUnk0x4c06d0* material = GetMaterial(p_group.m_unk0x04);
 		VTable0xc0(FUN_inline_EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
-		FUN_004dcf30((sTextureRef*) &p_group);
+		FUN_004dcf30(p_group);
 		FUN_004e1e60(-1);
 		FUN_inline_DrawGroup(&p_group, indices);
 		VTable0xc4();
@@ -1029,15 +1030,15 @@ void cDisplay::VTable0x84(cRenderGroup& p_group)
 	}
 	p_group.m_unk0x0c->GetVertexSize();
 	int set;
-	sTexEntry* stage = 0;
-	for (short i = 0; i < p_group.m_layers.m_count; i++) {
-		if (p_group.m_layers.m_layers[i].m_unk0x00 == 0) {
-			stage = &((sTexSet&) p_group.m_layers).m_entries[i];
+	cTextureBlend* stage = 0;
+	for (short i = 0; i < p_group.m_layers.m_numEffects; i++) {
+		if (p_group.m_layers.m_blends[i].m_effect == 0) {
+			stage = &p_group.m_layers.m_blends[i];
 			break;
 		}
 	}
 	if (stage != 0) {
-		set = stage->m_flags6 & 0xf;
+		set = stage->m_coordIndex & 0xf;
 	}
 	else {
 		set = 0xf;
@@ -1189,26 +1190,26 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
 		// projected on the two per-vertex vectors in m_unk0x08.
 		float* vectors = (float*) p_call->m_unk0x08;
-		sTexSet* tex = (sTexSet*) &p_call->m_layers;
-		sTexEntry* stage = tex->FUN_004dede0(0);
+		cTextureBlends* tex = &p_call->m_layers;
+		cTextureBlend* stage = tex->FUN_004dede0(0);
 		int baseSet;
 		if (stage != 0) {
-			baseSet = stage->m_flags6 & 0xf;
+			baseSet = stage->m_coordIndex & 0xf;
 		}
 		else {
 			baseSet = 0xf;
 		}
 		int set;
 		stage = 0;
-		for (short i = 0; i < tex->m_count; i++) {
-			if (tex->m_entries[i].m_id == 3) {
-				stage = &tex->m_entries[i];
+		for (short i = 0; i < tex->m_numEffects; i++) {
+			if (tex->m_blends[i].m_effect == 3) {
+				stage = &tex->m_blends[i];
 				break;
 			}
 		}
 		Matrix world;
 		if (stage != 0) {
-			set = stage->m_flags6 & 0xf;
+			set = stage->m_coordIndex & 0xf;
 			world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
 			world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
 			world.FUN_inline_SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
@@ -1223,10 +1224,10 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			return;
 		}
 		cVertexBuffer* source = p_call->m_unk0x0c;
-		stage = ((sTexSet&) p_call->m_layers).FUN_004dede0(3);
+		stage = p_call->m_layers.FUN_004dede0(3);
 		int index;
 		if (stage != 0) {
-			index = stage->m_index;
+			index = stage->m_textureIndex;
 		}
 		else {
 			index = -1;
@@ -1263,11 +1264,11 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4dede0
-sTexEntry* sTexSet::FUN_004dede0(int p_id)
+cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
 {
-	for (short i = 0; i < m_count; i++) {
-		if (m_entries[i].m_id == p_id) {
-			return &m_entries[i];
+	for (short i = 0; i < m_numEffects; i++) {
+		if (m_blends[i].m_effect == p_id) {
+			return &m_blends[i];
 		}
 	}
 	return 0;
@@ -1404,59 +1405,29 @@ void cDisplay::VTable0xd0()
 	m_unk0xc6288 = 0;
 }
 
-// The clip copy in VTable0xf4: sOverlaySpriteDesc's layout, but the texture handle is built
-// by the out-of-line constructor 0x40b840 (the original calls it for this local).
-// SIZE 0x54
-struct sClipSpriteDesc {
-	sClipSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x4df260
-void cDisplay::VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
+void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
 	sSpriteVertex vertices[4];
-	sClipSpriteDesc clipped;
-	sOverlaySpriteDesc* sprite = p_sprite;
+	sOverlayProps clipped;
+	sOverlayProps* sprite = p_sprite;
 	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
 		|| sprite->m_rect[1].m_x > sprite->m_clip[1].m_x || sprite->m_rect[1].m_y > sprite->m_clip[1].m_y) {
-		*(sOverlaySpriteDesc*) &clipped = *p_sprite;
+		*&clipped = *p_sprite;
 		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
 		}
-		sprite = (sOverlaySpriteDesc*) &clipped;
+		sprite = &clipped;
 	}
 	int blend = sprite->m_unk0x44;
-	if (blend == 7 && ((unsigned char*) &sprite->m_mat.m_color)[3] == 0xff) {
+	if (blend == 7 && ((unsigned char*) &sprite->m_color)[3] == 0xff) {
 		blend = 0;
 	}
 	VTable0xc8(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
-	m_materialList.FUN_004e1e20(p_tex, 0);
+	m_materialList.FUN_004e1e20(&p_blends, 0);
 	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
 	if (*(int*) &sprite->m_unk0x40 != 0) {
 		float angle = -sprite->m_unk0x40;
@@ -1504,15 +1475,15 @@ void cDisplay::VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 		vertices[2].m_y = bottom;
 		vertices[3].m_y = bottom;
 	}
-	vertices[0].m_u = sprite->m_uv[0].m_x;
-	vertices[0].m_v = sprite->m_uv[0].m_y;
-	vertices[1].m_u = sprite->m_uv[1].m_x;
-	vertices[1].m_v = sprite->m_uv[0].m_y;
-	vertices[2].m_u = sprite->m_uv[0].m_x;
-	vertices[2].m_v = sprite->m_uv[1].m_y;
-	vertices[3].m_u = sprite->m_uv[1].m_x;
-	vertices[3].m_v = sprite->m_uv[1].m_y;
-	DWORD colour = sprite->m_mat.m_color;
+	vertices[0].m_u = sprite->m_texture.m_uv[0].m_x;
+	vertices[0].m_v = sprite->m_texture.m_uv[0].m_y;
+	vertices[1].m_u = sprite->m_texture.m_uv[1].m_x;
+	vertices[1].m_v = sprite->m_texture.m_uv[0].m_y;
+	vertices[2].m_u = sprite->m_texture.m_uv[0].m_x;
+	vertices[2].m_v = sprite->m_texture.m_uv[1].m_y;
+	vertices[3].m_u = sprite->m_texture.m_uv[1].m_x;
+	vertices[3].m_v = sprite->m_texture.m_uv[1].m_y;
+	DWORD colour = sprite->m_color;
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		vertices[i].m_z = 1.0f;
@@ -1537,10 +1508,10 @@ void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 }
 
 // FUNCTION: LEGORACERS2 0x4df6e0
-void cDisplay::VTable0x14c(sRenderItem* p_item)
+void cDisplay::VTable0x14c(cParticle& p_particle)
 {
-	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, p_item->FUN_inline_GetXSize(), p_item->FUN_inline_GetMaxSize());
-	VTable0x148(p_item);
+	VTable0x144(p_particle.m_unk0x20.m_page, p_particle.m_unk0x48, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
+	VTable0x148(p_particle);
 }
 
 // FUNCTION: LEGORACERS2 0x4df720
@@ -1578,14 +1549,14 @@ static inline int FloatBits(float p_f)
 // (m_transforms.m_matrices[7]) and appends it to the sprite vertex batch; rotation by a 256-step sine table
 // angle. The two transforms are hand-written x87 code in the original.
 // FUNCTION: LEGORACERS2 0x4df7d0
-void cDisplay::VTable0x148(sRenderItem* p_item)
+void cDisplay::VTable0x148(cParticle& p_particle)
 {
 	float minSize = 0.002f;
-	float* pos = p_item->m_pos;
+	Vector* pos = &p_particle.m_unk0x10;
 	Vector screen;
 	__asm {
 		mov edx, pos
-		mov ecx, p_item
+		mov ecx, p_particle
 		fld dword ptr [edx]
 		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x08]
 		fld dword ptr [edx + 4]
@@ -1650,14 +1621,14 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	screen.m_y = sy * rw;
 	screen.m_z *= rw;
 	float scale = rw * m_transforms.m_unk0x248;
-	float sw = p_item->m_unk0x38;
+	float sw = p_particle.m_unk0x38;
 	float halfW = sw * scale;
-	float sh = p_item->m_unk0x3c;
+	float sh = p_particle.m_unk0x3c;
 	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float size = p_item->m_unk0x34;
+	float size = p_particle.m_unk0x34;
 	float maxW = size * m_unk0x78c[6];
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
@@ -1686,7 +1657,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
-	int angle = p_item->m_unk0x40;
+	int angle = p_particle.m_unk0x40;
 	if (angle == 0) {
 		v[0].m_x = left;
 		v[0].m_y = top;
@@ -1718,11 +1689,11 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[3].m_y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
-	DWORD colour = p_item->m_colour;
-	v[0].m_u = v[2].m_u = p_item->m_uv[0];
-	v[0].m_v = v[1].m_v = p_item->m_uv[1];
-	v[1].m_u = v[3].m_u = p_item->m_uv[2];
-	v[2].m_v = v[3].m_v = p_item->m_uv[3];
+	DWORD colour = p_particle.m_unk0x1c;
+	v[0].m_u = v[2].m_u = p_particle.m_unk0x20.m_uv[0].m_x;
+	v[0].m_v = v[1].m_v = p_particle.m_unk0x20.m_uv[0].m_y;
+	v[1].m_u = v[3].m_u = p_particle.m_unk0x20.m_uv[1].m_x;
+	v[2].m_v = v[3].m_v = p_particle.m_unk0x20.m_uv[1].m_y;
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
@@ -1741,16 +1712,16 @@ int cDisplay::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4dfb60
-void cDisplay::FUN_004dfb60(sTextureRef* p_ref, int p_stage)
+void cDisplay::FUN_004dfb60(cTextureBlend* p_ref, int p_stage)
 {
 	float local[16];
 	sMatrixSlot* slot = 0;
 	if (m_unk0xc70a0 == 1) {
-		slot = &m_unk0xc70a4[p_ref->m_type];
+		slot = &m_unk0xc70a4[p_ref->m_effect];
 		slot->m_valid = 1;
 	}
-	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
-		if (m_textures[p_ref->m_index].m_d3d.m_cube == 1) {
+	if (p_ref->m_effect == 1 || p_ref->m_effect == 9) {
+		if (m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
 			if (slot != 0) {
 				COPY_MEMORY2(local, m_transforms.m_matrices, 0x40, copy1)
 				FUN_004ddeb0(local, slot->m_m);
@@ -1774,18 +1745,18 @@ void cDisplay::FUN_004dfb60(sTextureRef* p_ref, int p_stage)
 }
 
 // FUNCTION: LEGORACERS2 0x4dfd10
-int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
+int cDisplay::VTable0x120(cTextureBlend* p_ref, int p_flag)
 {
 	int bits = 0;
-	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
-		if (p_ref->m_type == 9 && m_textures[p_ref->m_index].m_d3d.m_cube == 1) {
+	if (p_ref->m_effect == 1 || p_ref->m_effect == 9) {
+		if (p_ref->m_effect == 9 && m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
 			bits = (p_flag == 1) ? 0x10 : 0x30;
 		}
 		else {
 			bits = 0x30;
 		}
 	}
-	p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
+	p_ref->m_coordIndex = (p_ref->m_coordIndex & 0xf) | bits;
 	return bits;
 }
 
@@ -2161,14 +2132,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
-		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
-		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
-		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
+		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
+		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
+		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), 0) == 1) {
+		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case 2:
@@ -2191,14 +2162,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
-		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
-		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
-		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
+		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
+		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
+		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), 0) == 1) {
+		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case 4: {
@@ -2246,14 +2217,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
-		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
-		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
-		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
+		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
+		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
+		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), 0) == 1) {
+		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	}
@@ -2302,11 +2273,11 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
-		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
-		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
-		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
+		FUN_inline_TexSet()->m_blends[0].m_textureIndex = prim2->m_texture0;
+		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
+		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_unk0x10;
 		pass = 0;
-		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1) {
+		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1) {
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, drawVerts, sizeof(sScreenVertex2));
 		}
 		break;

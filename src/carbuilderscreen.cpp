@@ -314,24 +314,14 @@ extern const int CarDisplayInfo[]; // pairs of floats (copied as raw dwords)
 // match-only (I10): inline twins of the description constructors of carbuilderwheel.h / carbuilder.h. The original
 // expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'
 // returned `this`), while the out-of-line copies are called elsewhere.
-struct sCBScreenDHead {
-	sCBScreenDHead(unsigned int p_flags, const String24& p_parentName, const String24& p_name)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
 
 struct sCBScreenDDesc {
-	sCBScreenDDesc(const sCBScreenDHead& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+	sCBScreenDDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
 		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
-	sCBScreenDHead m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	unsigned int m_worlds; // 0x34
 	Vector m_origin;        // 0x38
 	sBrickCell m_dims;     // 0x44
@@ -351,7 +341,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	LoadWheelModels();
 
 	sCBScreenDDesc desc(
-		sCBScreenDHead(2, String24(g_unk0x553888), String24("NoName")),
+		sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
@@ -522,18 +512,18 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	SetUpLights();
 	SetUpMiniFig();
 
-	sScrollTextDesc desc;
+	sTextStringProps desc;
 	float size;
-	desc.m_unk0x04 = -1;
+	desc.m_color = -1;
 	i = 0;
-	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
-	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
-	desc.m_unk0x20 = 0;
-	desc.m_unk0x24 = 0;
-	desc.m_unk0x2c = 0.0f;
-	desc.m_unk0x30 = 0;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_flags = 0;
+	desc.m_layer = 0;
+	desc.m_speed = 0.0f;
+	desc.m_viewport = 0;
 	desc.m_font = m_font;
-	desc.m_unk0x28 = g_unk0x532914;
+	desc.m_scale = g_unk0x532914;
 
 	cTextString** text = m_texts;
 	for (; i < 4; i++, text++) {
@@ -541,7 +531,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		if (i > 1) {
 			id = 0x395;
 		}
-		*text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+		*text = g_overlayManager.GetTextString(&desc, -1);
 		(*text)->FUN_004b3b10(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
@@ -560,17 +550,17 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	if (size < lower) {
 		size = lower;
 	}
-	m_texts[0]->SetPosition((const sVec2*) &sMenuPair(size, g_unk0x532900), -1);
-	m_texts[1]->SetPosition((const sVec2*) &sMenuPair(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
-	m_texts[2]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532908, g_unk0x532904), -1);
-	m_texts[3]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
+	m_texts[0]->SetPosition(&sVec2(size, g_unk0x532900), -1);
+	m_texts[1]->SetPosition(&sVec2(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
+	m_texts[2]->SetPosition(&sVec2(g_unk0x532908, g_unk0x532904), -1);
+	m_texts[3]->SetPosition(&sVec2(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
-	desc.m_unk0x28 = 1.0f;
-	m_counters[0] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	desc.m_scale = 1.0f;
+	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[0]->SetPosition((const sVec2*) &g_unk0x5715e0, -1);
 	m_counters[0]->SetLayer(6);
 	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
-	m_counters[1] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[1]->SetPosition((const sVec2*) &g_unk0x571608, -1);
 	m_counters[1]->SetLayer(6);
 	m_counters[1]->SetScale(g_unk0x532918);
@@ -1687,7 +1677,7 @@ int cCarBuilderManager::GetChassisIndexFromChassisName(const char* p_name)
 	int i = 0;
 	const char** entry = g_unk0x546b94;
 	do {
-		if (!FUN_004059a0(*entry, p_name)) {
+		if (!cLegoUniqueBlocks::FindStringInString(*entry, p_name)) {
 			entry++;
 			i++;
 		}

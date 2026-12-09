@@ -53,7 +53,7 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
+// 0x43b860 (cTextureBlend::cTextureBlend) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
@@ -178,10 +178,10 @@ int cGoldenBrick::UpdateObject(float p_time)
 			cParticle* node = *slot;
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
-				cRandom* random = GetRandomWrapper();
+				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
+				float theta = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
 				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN: likely FSIN(x)
 
 				Vector offset;
@@ -197,7 +197,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_unk0x34 = 0.5f;
 				node->m_unk0x0c = 0xffffff00;
 				node->m_unk0x48 = 4;
-				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
 				int life = FloatToInt(cUnk0x54::Physics30FPSRatio * 50.0f);
 				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
@@ -301,7 +301,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			gpRenderer->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144((*p)->m_unk0x20.m_page, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -315,7 +315,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
-				cRenderer::Instance()->VTable0x148((sRenderItem*) *p);
+				cRenderer::Instance()->VTable0x148(**p);
 			}
 		}
 	}
@@ -335,7 +335,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
 		m_unk0x48->m_unk0xbc = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
-		m_unk0x48->m_lights.m_unk0x00 = -1;
+		m_unk0x48->m_lights.m_lightMask = -1;
 		p_model->RenderDirectly(m_unk0x48);
 	}
 

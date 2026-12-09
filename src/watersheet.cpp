@@ -176,14 +176,14 @@ void cWaterSheet::Drop()
 		bits = 0;
 	}
 	else {
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		bits = rnd->m_int1.FUN_inline_Next();
 	}
 
 	int x;
 	int y;
 	if ((bits & 1) != 0) {
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		int cols = m_desc.m_unk0x150;
 		float range = (float) cols - 3.1f;
 		x = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
@@ -191,7 +191,7 @@ void cWaterSheet::Drop()
 	}
 	else {
 		x = 2;
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		int rows = m_desc.m_unk0x154;
 		float range = (float) rows - 3.1f;
 		y = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
@@ -414,9 +414,9 @@ int cWaterSheet::GetZOrder()
 // FUNCTION: LEGORACERS2 0x4f81d0
 void cWaterSheet::RenderDirectly(void* p_a)
 {
-	int result[4] = {-1, 0, 0, 0};
+	cActiveLights lights;
 	gpRenderer->VTable0x2c(&m_desc.m_rot, &m_desc.m_pos);
-	gpRenderer->VTable0x3c(&m_desc.m_pos, m_unk0x68, 0, (unsigned int*) &*(sUnk0x48Tail*) result);
+	gpRenderer->VTable0x3c(&m_desc.m_pos, m_unk0x68, 0, lights);
 	gpRenderer->SetUnk0xc7a2c(1.0f - m_desc.m_unk0x1cc);
 	gpRenderer->VTable0x4c(*m_unk0xd0);
 }

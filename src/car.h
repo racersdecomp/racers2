@@ -33,7 +33,7 @@ class cCar : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int Body0x08() { return 0; }
-	virtual void VTable0x4c(); // cMobilePhysics slot 0x4c: zero the body (0x4c80d0)
+	virtual void ZeroKineticEnergy(); // cMobilePhysics slot 0x4c: zero the body (0x4c80d0)
 	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
 
 	void InitialiseObject();

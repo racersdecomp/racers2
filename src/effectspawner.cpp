@@ -5,11 +5,12 @@
 #include "effectsmanager.h"
 
 #include "maths.h"
+#include "descinit.h"
 
 #include "engineconsts.h"
 #include "collisiongrid.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "terrain.h"
 
 #include <stdio.h>
@@ -24,41 +25,10 @@
 
 
 
-// SIZE 0x34
-struct sFxDescHead {
-	sFxDescHead(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;   // 0x00
-	String24 m_name;         // 0x04 (overwritten with "Explosion Boulder %d")
-	String24 m_parentName;   // 0x1c
-};
 
 // SIZE 0x38
 
-struct sFxMobileFlags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_rest : 30;
-};
 
-// SIZE 0xf0
-struct sBoulderDesc {
-	sBoulderDesc(const sFxDescHead& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model)
-	{
-		m_mobileFlags.m_bit0 = 0;
-		m_mobileFlags.m_bit1 = 0;
-		m_mobileFlags.m_rest = 0;
-	}
-
-	sFxDescHead m_head;            // 0x00
-	sInitMobilePhysics m_body;            // 0x34
-	sFileName m_model;             // 0x6c
-	sFxMobileFlags m_mobileFlags;  // 0xec
-};
 
 // Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
 // effect.
@@ -179,10 +149,10 @@ void cExplosionManager::Initialise()
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
-		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(2), &String24("Explosion Object"), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-			"game data\\common\\effects\\explosions\\models\\rock.md2");
+			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);
 
 		m_unk0x08 = 0;
 		// MaxElements is the sum of the pool sizes, one statement per pool (PS2: seven stores to +0x4; fx41).
@@ -227,7 +197,7 @@ void cExplosionManager::Initialise()
 		static String24 SoundName("Lava Fire");
 		static sFileName SoundFileName("Game Data\\sounds\\common\\lavashot.vag");
 
-		cPS2SoundInterface* sm = FUN_004af2f0(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
@@ -237,8 +207,8 @@ void cExplosionManager::Initialise()
 			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 
-			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
-			sm->SfxAddSound((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
+			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
+			sm->SfxAddSound((sInitSoundEffect*) &sound, FUN_inline_Host(item), 0);
 			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
 			FUN_inline_SetVoice(item->m_sound, 0x180);
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
@@ -326,7 +296,7 @@ void cExplosionManager::FUN_00473c60()
 void cExplosionManager::Shutdown()
 {
 	int i;
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	for (i = 0x1f; i >= 0; i--) {
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
@@ -442,7 +412,7 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 		p_model = m_unk0xc8;
 	}
 
-	if (GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		if (m_unk0xcc == 0) {
 			cTerrain2* terrain = gpRaceData->m_unk0x48;
 			m_unk0xcc = 1;
@@ -482,7 +452,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, Vector* p_pos, flo
 // FUNCTION: LEGORACERS2 0x474170
 void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model)
 {
-	if (GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;
 		if (model == 0) {
 			model = m_unk0xc8;

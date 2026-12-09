@@ -12,6 +12,8 @@
 // reciprocal floats 0x56ec90 / 0x56ec94.
 
 class cLegoCar;
+class cBGRA;
+class cLegoRacer;
 
 // The skid-mark / dust trail state of one wheel (0x18 bytes, at +0x2b0): two handles into the effects
 // manager's trail lists (-1 = none) and the tuning values.
@@ -19,10 +21,10 @@ class cLegoCar;
 struct cLegoTyreMarks {
 	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
 	float CalculateIntensity(float p_speed);                        // speed -> 0..1 fade
-	void AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed); // skid mark
+	void AddSkidding(const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour, float p_speed); // skid mark (PS2 signature)
 	void StopSkidding();                                       // end the skid mark
 	void StopIceCracks();                                       // end the dust trail
-	void AddIceCracks(Vector* p_pos, Vector* p_dir);             // dust trail
+	void AddIceCracks(const Vector& p_pos, const Vector& p_dir); // dust trail (PS2 signature)
 
 	int m_unk0x00;     // 0x00 skid mark handle
 	int m_unk0x04;     // 0x04 dust trail handle
@@ -55,6 +57,13 @@ public:
 	virtual void StoreSpecialContact(int p_contact);           // VTable0x38: cMobilePhysics slot 0x38: 0x44bf50
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
+
+	// Parts of the update (0x44b3d0), inline members defined in legowheel.cpp. No PS2 names (MW inlined them);
+	// they reproduce the original's inline budget (whl1: the colour ctor of the surface record is cut there).
+	inline void FUN_inline_ScaleContact(cMaterialPoint* own);
+	inline void FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
+	inline void FUN_inline_TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front);
+	inline void FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front);
 
 	Vector& FUN_inline_Vec0xd4() { return *(Vector*) ((char*) this + 0xd4); }
 

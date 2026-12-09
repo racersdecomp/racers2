@@ -16,7 +16,7 @@ char g_unk0x542298[] = "cBergAIObject";
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sBodyDescInit BergInitSkel = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("BIG BERG RACER"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("BIG BERG RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0), 1000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
@@ -229,10 +229,10 @@ void cLegoBergRacer::SetupFootsteps()
 	cBergBody* body = m_body;
 	sBergVoice* voice = body->FUN_inline_Voice();
 	voice->m_unk0x00 = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
-	static sSoundDesc BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
+	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
 	sound->SfxAddSound(&BergSound1, m_body, 0);
 	voice->m_voice = sound->VTable0x44(m_body, &String24("Thud"));
 	voice->m_unk0x04 = 1;
@@ -252,7 +252,7 @@ void cLegoBergRacer::SetupFootsteps()
 // FUNCTION: LEGORACERS2 0x43e980
 void cLegoBergRacer::ShutdownFootsteps()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_body->FUN_inline_Voice()->m_voice);
 }
 

@@ -34,7 +34,7 @@ struct sGeyserParticle {
 	sGeyserColor m_baseColor;  // 0x0c colour of the geyser
 	Vector m_pos;               // 0x10
 	sGeyserColor m_color;      // 0x1c current colour; the low byte is random at spawn, then fades
-	sUnk0x67a318Tex m_tex;     // 0x20
+	cTextureRect m_tex;     // 0x20
 	float m_unk0x34;           // 0x34
 	float m_width;             // 0x38
 	float m_height;            // 0x3c
@@ -74,7 +74,7 @@ public:
 	float m_timer;                  // 0x030 time in the full state
 	float WaitingTime;                 // 0x034 time in the idle state
 	cParticle* pParticles[0x80]; // 0x038
-	sUnk0x67a318Tex m_tex[4];       // 0x238
+	cTextureRect m_tex[4];       // 0x238
 	int m_texture[4];               // 0x288
 };
 

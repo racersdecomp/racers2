@@ -11,6 +11,7 @@
 #include "unk447190.h"
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
+#include "descinit.h"
 #include "contactresponse.h"
 #include "surfacemanager.h"
 
@@ -94,22 +95,10 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sLcWheelHead {
-	sLcWheelHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
-	{
-	}
-
-	sObjectDescHeader m_head;   // 0x00
-	sInitMobilePhysics m_body;        // 0x34
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
 
 // SIZE 0x134
 struct sInitWheel {
-	sInitWheel(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
+	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
 	{
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
@@ -127,7 +116,7 @@ struct sInitWheel {
 	}
 	~sInitWheel() {}
 
-	sLcWheelHead m_head;     // 0x00
+	sInitGeneralMobile m_head;     // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -141,29 +130,18 @@ struct sInitWheel {
 	unsigned int m_unk0x130; // 0x130 wheel bit (0x10, 0x20, 0x40, 0x80)
 };
 
-// The head of a description with the flag word as sObjectFlags (waterfall.h's sEffectDescHead).
-struct sLcDescHead {
-	sLcDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
 struct sLcBricksDesc {
-	sLcBricksDesc(const sObjectDescHeader& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)), m_layout(p_layout),
+	sLcBricksDesc(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	sLcDescHead m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	int m_layout;           // 0x34
 	cLegoCar* m_car;        // 0x38
 };
@@ -196,8 +174,8 @@ struct sLcLayout {
 void cLegoCar::InitialiseObject()
 {
 	int created = 0;
-	static sInitWheel initWheel(sLcWheelHead(
-		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	static sInitWheel initWheel(sInitGeneralMobile(
+		sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
@@ -281,11 +259,11 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), m_unk0x294, this);
+		sLcBricksDesc bricksDesc(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
-		cPS2SoundInterface* snd = FUN_004af2f0(1);
+		cPS2SoundInterface* snd = cSoundInterface::GetSoundSystem(1);
 		String24 nameRev("Rev");
 		String24 nameIdle("Idle");
 		String24 nameSkid("Skid");
@@ -334,15 +312,15 @@ void cLegoCar::InitialiseObject()
 		static sLcFileName s_fileNewBrick("Game Data\\sounds\\front end\\newbrick.vag");
 		static sLcFileName s_fileLostBrick("Game Data\\sounds\\front end\\newbrick.vag");
 		static sLcFileName s_fileDelete("Game Data\\sounds\\front end\\delete.vag");
-		sSoundDesc descRev(nameRev, s_fileRev, m_name);
-		sSoundDesc descIdle(nameIdle, s_fileIdle, m_name);
-		sSoundDesc descSkid(nameSkid, s_fileGravel, m_name);
-		sSoundDesc descWhoosh(nameWhoosh, s_fileRageLoop, m_name);
-		sSoundDesc descBoom(nameBoom, s_fileRageBoom, m_name);
-		sSoundDesc descPitHum(namePitHum, s_filePitsHum, m_name);
-		sSoundDesc descPitAdd(namePitAdd, s_fileNewBrick, m_name);
-		sSoundDesc descLost(nameLost, s_fileLostBrick, m_name);
-		sSoundDesc descBroken(nameBroken, s_fileDelete, m_name);
+		sInitSoundEffect descRev(nameRev, s_fileRev, m_name);
+		sInitSoundEffect descIdle(nameIdle, s_fileIdle, m_name);
+		sInitSoundEffect descSkid(nameSkid, s_fileGravel, m_name);
+		sInitSoundEffect descWhoosh(nameWhoosh, s_fileRageLoop, m_name);
+		sInitSoundEffect descBoom(nameBoom, s_fileRageBoom, m_name);
+		sInitSoundEffect descPitHum(namePitHum, s_filePitsHum, m_name);
+		sInitSoundEffect descPitAdd(namePitAdd, s_fileNewBrick, m_name);
+		sInitSoundEffect descLost(nameLost, s_fileLostBrick, m_name);
+		sInitSoundEffect descBroken(nameBroken, s_fileDelete, m_name);
 		snd->SfxAddSound(&descRev, this, 0);
 		snd->SfxAddSound(&descIdle, this, 0);
 		snd->SfxAddSound(&descSkid, this, 0);
@@ -528,7 +506,7 @@ void cLegoCar::InitialiseObject()
 		count = 1;
 	}
 	m_unk0x2a4 = 0.0f;
-	m_unk0x1d4 = &params->m_unk0xe4.m_unk0x00;
+	m_unk0x1d4 = &params->m_unk0xe4;
 	m_unk0x2c0 = 12.0f / (float) count;
 	m_unk0x2a8 = 0.0f;
 	m_unk0x2ac = 0.0f;
@@ -563,7 +541,7 @@ void cLegoCar::ShutDownObject()
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
 	cGeneralMobile::ShutDownObject();
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_voices[8]);
 	sound->VTable0x3c(m_voices[7]);
 	sound->VTable0x3c(m_voices[6]);
@@ -642,7 +620,7 @@ int cLegoCar::UpdateObject(float p_time)
 			cRenderObject* model = m_unk0x48;
 			model->m_unk0xa8 = (short) m_unk0x1bc->m_unk0x1cc;
 			model->FUN_0043ff70();
-			m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+			m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 			m_unk0x48->m_flags |= 0x20;
 			params = m_unk0x1bc;
 			if (params->m_unk0x1ac > 0.0f) {
@@ -668,13 +646,13 @@ int cLegoCar::UpdateObject(float p_time)
 				cRenderObject* model = w->m_unk0x48;
 				int index = (short) m_unk0x1bc->m_unk0x1cc;
 				model->m_unk0xa8 = index;
-				if (index == -1 && model->m_unk0xac.m_unk0x00 == -1) {
+				if (index == -1 && model->m_unk0xac.m_effect == -1) {
 					model->m_flags &= 0xffffffef;
 				}
 				else {
 					model->m_flags |= 0x10;
 				}
-				w->m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+				w->m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 				w->m_unk0x48->m_flags |= 0x20;
 				params = m_unk0x1bc;
 				if (params->m_unk0x1ac > 0.0f) {
@@ -710,7 +688,7 @@ int cLegoCar::UpdateObject(float p_time)
 		if (m_unk0x1f4 != 0.0f) {
 			changed = 1;
 		}
-		FUN_inline_BodyOf(this)->VTable0x4c();
+		FUN_inline_BodyOf(this)->ZeroKineticEnergy();
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
@@ -774,7 +752,7 @@ int cLegoCar::UpdateObject(float p_time)
 	if (speed < 28.0f) {
 		f2 = speed * 0.035714287f;
 	}
-	m_unk0x18c = (2.0f - f2 * m_unk0x1d4[1]) * m_unk0x18c * 0.5f;
+	m_unk0x18c = (2.0f - f2 * m_unk0x1d4->m_unk0x04) * m_unk0x18c * 0.5f;
 	if ((m_unk0x1ac & 4) == 4) {
 		m_unk0x194 = m_unk0x1a8;
 	}
@@ -942,13 +920,13 @@ struct sLcCarBody : public sInitMobilePhysics {
 };
 
 // The default header of a description: no flags, "NoName", the default parent name.
-struct sLcDefaultHeader : public sObjectDescHeader {
-	sLcDefaultHeader() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
+struct sLcDefaultHeader : public sInitCObject {
+	sLcDefaultHeader() : sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
 };
 
 // SIZE 0x104
 struct sLcCarDesc {
-	sLcCarDesc(const sLcWheelHead& p_head) : m_head(p_head)
+	sLcCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
 	{
 		m_unk0xf0 = 10000.0f;
 		m_unk0xf4 = 1.0f;
@@ -958,7 +936,7 @@ struct sLcCarDesc {
 	}
 	~sLcCarDesc() {}
 
-	sLcWheelHead m_head; // 0x00
+	sInitGeneralMobile m_head; // 0x00
 	float m_unk0xf0;     // 0xf0
 	float m_unk0xf4;     // 0xf4
 	float m_unk0xf8;     // 0xf8
@@ -996,11 +974,11 @@ struct sLcCarFullDesc {
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
-cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos)
+cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcCarDesc s_desc(sLcWheelHead(
+	static sLcCarDesc s_desc(sInitGeneralMobile(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
@@ -1497,12 +1475,12 @@ void cLegoCar::PinkEffectRepair()
 // The four cMobilePhysics-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
 // +0x58 as `this`; VC6 adjusts inside (no thunks), so the car's members are read at -0x58 of it.
 // FUNCTION: LEGORACERS2 0x4449a0
-void cLegoCar::VTable0x4c()
+void cLegoCar::ZeroKineticEnergy()
 {
-	cCar::VTable0x4c();
+	cCar::ZeroKineticEnergy();
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		FUN_inline_BodyOf(*wheel)->VTable0x4c();
+		FUN_inline_BodyOf(*wheel)->ZeroKineticEnergy();
 	}
 	m_unk0x1f4 = 0;
 }
@@ -1511,7 +1489,7 @@ void cLegoCar::VTable0x4c()
 void cLegoCar::DamageChassis(float p_value)
 {
 	m_unk0x1b0 = p_value;
-	VTable0x4c();
+	ZeroKineticEnergy();
 }
 
 // GLOBAL: LEGORACERS2 0x5315a0
@@ -1549,7 +1527,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	p_impact->m_unk0x20.m_y = scale * p_impact->m_unk0x20.m_y;
 	p_impact->m_unk0x20.m_z = scale * p_impact->m_unk0x20.m_z;
 	float ratio = 1.0f;
-	if (other->VTable0x00(0) != 0) {
+	if (other->IsMobile(0) != 0) {
 		float mine = m_unk0x120;
 		float theirs = other->m_unk0x120;
 		if (mine + theirs > 0.1f) {
@@ -1557,7 +1535,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->VTable0x00(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
+	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
@@ -1578,7 +1556,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			normal.Normalise();
 			vel /= len;
 			float value = CarDot(vel, normal) * speed * -1.0f;
-			if (other->VTable0x00(0) == 0) {
+			if (other->IsMobile(0) == 0) {
 				if (value < cLegoCar::m_MinCollisionVelThreshold) {
 					return;
 				}
@@ -1633,7 +1611,7 @@ int cLegoCar::VTable0x34(sContact* p_contact)
 float cLegoCar::GetSurfaceGrip()
 {
 	float cutoff = m_unk0x1bc->m_unk0x110;
-	float grip = (1.0f - cutoff) * *m_unk0x1d4 + m_unk0x21c * 0.5f;
+	float grip = (1.0f - cutoff) * m_unk0x1d4->m_unk0x00 + m_unk0x21c * 0.5f;
 	if (grip > 1.2f) {
 		grip = 1.2f;
 	}
@@ -1954,7 +1932,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				if (boost > 1.0f) {
 					boost = 1.0f;
 				}
-				if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
+				if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					boost = boost * -1.0f;
 				}
 				params->m_unk0x1ec.m_device->VTable0x34(boost);
@@ -2004,7 +1982,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	}
 	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
 	m_unk0x2c8 = impact + m_unk0x2c8;
-	if (other->VTable0x00(0) != 0) {
+	if (other->IsMobile(0) != 0) {
 		float otherMass = other->m_unk0x120;
 		float myMass = m_unk0x120;
 		impact = (otherMass / (myMass + otherMass)) * impact;

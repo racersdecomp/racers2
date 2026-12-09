@@ -6,7 +6,7 @@
 #include "flare.h"
 #include "maths.h"
 #include "random.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 
 #include <math.h>
 
@@ -40,7 +40,7 @@ cFireWork::cFireWork()
 // FUNCTION: LEGORACERS2 0x474350
 void cFireWork::Initialise()
 {
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	String24 launchName("Launch");
 	String24 squealName("Squeal");
 	String24 explode1Name("Explode1");
@@ -51,17 +51,17 @@ void cFireWork::Initialise()
 	static sFileName SFXFile3("Game Data\\sounds\\Firework\\bang04.vag");
 	static sFileName SFXFile4("Game Data\\sounds\\Firework\\bang03.vag");
 	static sFileName SFXFile5("Game Data\\sounds\\Firework\\bang02.vag");
-	static sInitSoundEffect SFXLaunch(String24("NON C OBJECT"), launchName, SFXFile1);
-	static sInitSoundEffect SFXSqueal(String24("NON C OBJECT"), squealName, SFXFile2);
-	static sInitSoundEffect SFXExplode1(String24("NON C OBJECT"), explode1Name, SFXFile3);
-	static sInitSoundEffect SFXExplode2(String24("NON C OBJECT"), explode2Name, SFXFile4);
-	static sInitSoundEffect SFXCrackle(String24("NON C OBJECT"), crackleName, SFXFile5);
+	static sInitSoundEffect SFXLaunch(launchName, SFXFile1, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXSqueal(squealName, SFXFile2, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXExplode1(explode1Name, SFXFile3, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXExplode2(explode2Name, SFXFile4, String24("NON C OBJECT"));
+	static sInitSoundEffect SFXCrackle(crackleName, SFXFile5, String24("NON C OBJECT"));
 
-	sm->SfxAddSound((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXExplode1, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXExplode2, (cObject*) this, 0);
-	sm->SfxAddSound((sSoundDesc*) &SFXCrackle, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXLaunch, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXSqueal, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode1, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode2, (cObject*) this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &SFXCrackle, (cObject*) this, 0);
 
 	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
 	m_voices[0]->VTable0x18(1.0f, 1.0f);
@@ -94,8 +94,8 @@ void cFireWork::Initialise()
 	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
 
 	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
-	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	*(sUnk0x67a318Tex*) &m_tex = tex;
+	cTextureRect tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex = tex;
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
@@ -112,7 +112,7 @@ void cFireWork::Initialise()
 void cFireWork::Shutdown()
 {
 	sFireWorkNode** slot = m_particles;
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_voices[4]);
 	sm->VTable0x3c(m_voices[3]);
 	sm->VTable0x3c(m_voices[2]);
@@ -133,7 +133,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 {
 	sFireWorkNode* node = m_particles[m_next];
 	m_next++;
-	cRandomInt* rnd = &GetRandomWrapper()->m_int1;
+	cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_int1;
 	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 	unsigned int green = rnd->m_seed & 0x7f;
 	if (m_next >= 0x100) {
@@ -180,9 +180,9 @@ int cFireWork::Update()
 	// The pointer locals around the random draws give each draw the original's imul operand order
 	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
 	cRandomFloat* stream;
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float velX = random->m_float1.FUN_inline_Range(-0.15f, 0.15f);
-	float velZ = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	float velZ = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
 	vel.m_x = velX;
 	vel.m_y = 0.0f;
 	vel.m_z = velZ;
@@ -197,7 +197,7 @@ int cFireWork::Update()
 
 		{
 		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
-		cRandomInt* colourStream = &GetRandomWrapper()->m_int1;
+		cRandomInt* colourStream = &cRandom::GetRandomWrapper()->m_int1;
 		switch (colourStream->FUN_inline_Next() & 3) {
 		case 0:
 			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
@@ -272,11 +272,11 @@ int cFireWork::Update()
 				sColour colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
-				cRandom* skip = GetRandomWrapper();
+				cRandom* skip = cRandom::GetRandomWrapper();
 				skip->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						stream = &GetRandomWrapper()->m_float1;
+						stream = &cRandom::GetRandomWrapper()->m_float1;
 						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
@@ -320,7 +320,7 @@ int cFireWork::Update()
 		w = *rp;
 		*rp += m_rocketVel;
 		Vector v = *rp;
-		float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
+		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
@@ -331,9 +331,9 @@ int cFireWork::Update()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				stream = &GetRandomWrapper()->m_float1;
+				stream = &cRandom::GetRandomWrapper()->m_float1;
 				float jitterX = stream->GetScaledRand(0.3f);
-				float jitterZ = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
+				float jitterZ = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
 				v.m_x += jitterX - 0.15f;
 				v.m_z += jitterZ - 0.15f;
@@ -450,7 +450,7 @@ int cFireWork::Update()
 			if (count == 0) {
 				p->m_delay -= cMobilePhysics::DeltaTime;
 				if (p->m_delay < 0.0f) {
-					if (m_crackle != 0 && p->m_flag == 1 && (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
+					if (m_crackle != 0 && p->m_flag == 1 && (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
 						green = 0xfa;
 						blue = 0xfa;
 						red = 0xfa;
@@ -517,10 +517,10 @@ void cFireWork::RenderDirectly(void* p_a)
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
-			cRenderer::Instance()->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(first->m_tex.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
-					cRenderer::Instance()->VTable0x148((sRenderItem*) (cParticle*) *slot);
+					cRenderer::Instance()->VTable0x148(*(cParticle*) *slot);
 				}
 			}
 			break;
@@ -551,7 +551,7 @@ void cFireWork::GetParticles(Vector* p_pos)
 				node->m_unk0x5c = 0;
 				node->m_unk0x48 = 4;
 				node->m_unk0x34 = 1.0f;
-				node->m_tex = *(sUnk0x67a318Tex*) &m_tex;
+				node->m_tex = m_tex;
 			}
 
 			slot++;

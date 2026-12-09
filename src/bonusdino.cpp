@@ -11,7 +11,7 @@
 // FUNCTION: LEGORACERS2 0x495480
 cAdventurersBonusGame::cAdventurersBonusGame()
 {
-	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_dino.md2";
+	m_pickupModel = "game data\\common\\models\\pickups\\bonus_dino.md2";
 }
 
 // The deleting destructor 0x4954c0 is compiler-generated.
@@ -29,17 +29,17 @@ void cAdventurersBonusGame::Begin(int p_flag)
 	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
-		m_unk0x68 = 270.0f;
-		m_unk0x58 = 8;
+		m_startTime = 270.0f;
+		m_targetScore = 8;
 	}
 	else {
-		m_unk0x68 = 330.0f;
-		m_unk0x58 = 6;
+		m_startTime = 330.0f;
+		m_targetScore = 6;
 	}
 
-	m_unk0x70 = 5;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x94 = 1;
+	m_maxCarriedItems = 5;
+	m_gameTimer = m_startTime;
+	m_bShowTarget = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x495540
@@ -47,18 +47,18 @@ void cAdventurersBonusGame::Restart()
 {
 	cBonusGameManager::Restart();
 
-	if (m_unk0x7c) {
-		m_unk0x68 = 270.0f;
-		m_unk0x58 = 8;
+	if (m_difficulty) {
+		m_startTime = 270.0f;
+		m_targetScore = 8;
 	}
 	else {
-		m_unk0x68 = 330.0f;
-		m_unk0x58 = 6;
+		m_startTime = 330.0f;
+		m_targetScore = 6;
 	}
 
-	m_unk0x70 = 5;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x94 = 1;
+	m_maxCarriedItems = 5;
+	m_gameTimer = m_startTime;
+	m_bShowTarget = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x495590
@@ -66,6 +66,6 @@ void cAdventurersBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_unk0x84 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
-	m_unk0x80 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);
 }

@@ -129,7 +129,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	m_mesh = 0;
 	m_vbA = 0;
 	m_vbB = 0;
-	if (GetApp()->VTable0x14() == 0) {
+	if (cApplication::GetApp()->VTable0x14() == 0) {
 		cOcclusionDeterminer::pOcclusionDeter = this;
 	}
 	m_unk0xcc = 10.0f;
@@ -899,7 +899,7 @@ inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int
 // FUNCTION: LEGORACERS2 0x4d4a50
 void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 {
-	cApplication* app = GetApp();
+	cApplication* app = cApplication::GetApp();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
 	float start = (float) (int) gpTimer()->VTable0x08();
 
@@ -927,12 +927,12 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 			float minutes = ((float) (int) timer->VTable0x08() - start) * 1.6666667e-05f;
 			if (minutes > 5.0f && progress > 0.0f) {
 				minutes = (1.0f / progress) * minutes;
-				cApplication* printer = GetApp();
+				cApplication* printer = cApplication::GetApp();
 				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
 					progress * 100.0f, minutes - minutes * progress);
 			}
 			else {
-				cApplication* printer = GetApp();
+				cApplication* printer = cApplication::GetApp();
 				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0f);
 			}
 		}

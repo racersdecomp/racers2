@@ -13,7 +13,7 @@ class cPauseMode;
 
 class cPauseModeController;
 
-// sObjectDescHeader (the 0x34-byte head of sObjectDesc): objectlist.h.
+// sInitCObject (the 0x34-byte head of sObjectDesc): objectlist.h.
 
 // Pause handling: the only instance is gPauseMode, named "Global Pause Mode". Its vtable
 // (0x5360d0) has no overrides of cObject's. Pause / unpause requests (PauseGame /
@@ -24,7 +24,7 @@ class cPauseModeController;
 class cPauseMode : public cObject {
 public:
 	int IsPauseTimeBlockOn(); // PS2 name (no PC body; return type not attested)
-	cPauseMode(const sObjectDescHeader& p_desc);
+	cPauseMode(const sInitCObject& p_desc);
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener
 	void UnregisterPMController(cPauseModeController* p_listener); // clear the listener (argument unused)

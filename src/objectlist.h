@@ -27,20 +27,7 @@ struct sObjectDesc {
 	char m_unk0x5c[4];          // 0x5c
 };
 
-// Head of an object description: the flags and names at the start of sObjectDesc, the part
-// cObject's constructor reads, 0x34 bytes. Some objects (the pause object, the lap timers) are
-// built from one of these on the stack plus their own fields rather than from a full
-// sObjectDesc. The name is a guess.
-struct sObjectDescHeader {
-	sObjectDescHeader(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;  // 0x00
-	String24 m_name;        // 0x04
-	String24 m_parentName;  // 0x1c
-};
+// The head of an object description (flags and names, 0x34 bytes) is PS2 sInitCObject (objflags.h).
 
 // PS2 cOcclusionLink (Terrain Oclusion.cpp, cObject::OcclusionData): where an object sits in the occlusion map,
 // filled by cOcclusionDeterminer::GetOcclusionLink. Its inline constructor (cObject's init list) is what gives the
@@ -59,6 +46,7 @@ struct cOcclusionLink {
 // VTABLE: LEGORACERS2 0x535240
 class cObject {
 public:
+	static cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
@@ -171,7 +159,6 @@ public:
 	int m_unk0x04; // 0x04
 };
 
-cObject* FUN_004a37f0(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 // Frame timer (static instance at 0x6ff520). The name is a guess.
 class cGameLoopTimeController {

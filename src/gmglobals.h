@@ -37,7 +37,7 @@ class cWeaponsManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanage
 class cMenuManager;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
 class cNetworkControl;    // 0xb8 "Network App Layer" (ctor 0x4935b0; gamenet.h, PS2 pNetControl)
 class cBonusGameManager;        // 0xbc the current bonus game
-class cGmObj0xb4;        // 0xb4 (gamemgr.h placeholder)
+class cSpecialCharManager; // 0xb4 (specialglyphs.h)
 class cDemoManager;      // 0xc8 the attract mode (attractmode.h)
 class cReverbAreaManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
 class cLegoFontManager;  // 0xcc PS2 pFontManager (ctor 0x42ce60; fontset.h)
@@ -78,7 +78,7 @@ class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h
 #define g_unk0x5544bc LR2_GM_MEMBER(cReverbAreaManager*, 0xc4)
 #define g_unk0x5544c4 LR2_GM_MEMBER(cLegoFontManager*, 0xcc)
 #define g_unk0x5544e8 ((int*) ((char*) &g_unk0x5543f8 + 0xf0))
-#define g_unk0x5544ac LR2_GM_MEMBER(cGmObj0xb4*, 0xb4)
+#define g_unk0x5544ac LR2_GM_MEMBER(cSpecialCharManager*, 0xb4)
 #define g_unk0x5544c0 LR2_GM_MEMBER(cDemoManager*, 0xc8)
 #define g_unk0x5544cc LR2_GM_MEMBER(cLoadingScreensManager*, 0xd4)
 #define g_unk0x554498 LR2_GM_MEMBER(cLegoUniqueBlocks*, 0xa0)

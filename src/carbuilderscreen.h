@@ -146,6 +146,5 @@ public:
 	cModel** m_wheelModels;             // 0x27e0
 };
 
-int FUN_004059a0(const char* p_a, const char* p_b);
 
 #endif // CARBUILDERSCREEN_H

@@ -7,10 +7,10 @@ extern char g_unk0x553888[];
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, String24("Global Pause Mode"), String24(g_unk0x553888)));
+cPauseMode gPauseMode = cPauseMode(sInitCObject(sObjectFlags(10), &String24("Global Pause Mode"), &String24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
-cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
+cPauseMode::cPauseMode(const sInitCObject& p_desc)
 	: cObject(9, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
 	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
 {
@@ -52,7 +52,7 @@ void cPauseMode::ProcessPause()
 	}
 
 	gpControlInterface->FUN_004b8f40(1);
-	FUN_004af2f0(1)->VTable0x2c(1);
+	cSoundInterface::GetSoundSystem(1)->VTable0x2c(1);
 	gpInputSystem->VTable0x00(0);
 	m_paused = 1;
 }
@@ -69,7 +69,7 @@ void cPauseMode::ProcessUnpause()
 	gpControlInterface->FUN_004b8f40(0);
 
 	if (m_unpauseArg) {
-		FUN_004af2f0(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 		gpInputSystem->VTable0x00(1);
 	}
 
@@ -98,7 +98,7 @@ void cPauseMode::UpdatePauseMode()
 			m_listener->VTable0x10(dt);
 		}
 
-		FUN_004af2f0(1)->VTable0x1c(FUN_inline_GetFrameTimer()->m_ticks);
+		cSoundInterface::GetSoundSystem(1)->VTable0x1c(FUN_inline_GetFrameTimer()->m_ticks);
 	}
 }
 

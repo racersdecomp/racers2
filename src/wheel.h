@@ -63,7 +63,7 @@ public:
 	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
 	virtual int VTable0x34(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
 	virtual void StoreSpecialContact(int p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
-	virtual void VTable0x4c();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
+	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
 	virtual int VTable0x50();                    // 0x4cc930 size getter
 
 	cMobilePhysics& FUN_inline_Body() { return *(cMobilePhysics*) ((char*) this + 0x58); } // no null check, as in the original
@@ -71,8 +71,6 @@ public:
 	void GetWheelDirection(Quaternion* p_out, int p_relative);
 	void MoveTheWheel(float p_compression, float p_torque);
 
-	// The constraint part at 0x18c (the second base, 0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
-	cPassiveForceObject* FUN_inline_Link() { return (cPassiveForceObject*) ((char*) this + 0x18c); } // no null check, as in the original
 
 	cObject* m_unk0x1f4;        // 0x1f4 the object the wheel is attached to
 	float m_unk0x1f8;           // 0x1f8

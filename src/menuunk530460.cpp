@@ -71,7 +71,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	m_pos.m_x = p_pos->m_x;
 	m_pos.m_y = p_pos->m_y;
 
-	sMenuTextDesc textDesc;
+	sTextStringProps textDesc;
 	textDesc.m_color = 0xffffffff;
 	textDesc.m_flags = 0;
 	textDesc.m_speed = 0;
@@ -84,14 +84,14 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	cTextString** slot = m_texts;
 	int i = 12;
 	do {
-		*slot = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
+		*slot = g_overlayManager.GetTextString(&textDesc, -1);
 		slot++;
 		i--;
 	} while (i);
 
-	sSpriteDescV spriteDesc;
+	sOverlayProps spriteDesc;
 	spriteDesc.m_mode = 1;
-	m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &spriteDesc);
+	m_sprite = g_overlayManager.GetOverlay(&spriteDesc);
 	m_sprite->SetVisibility(0);
 	m_sprite->SetLayer(8);
 
@@ -144,7 +144,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		m_sprite->SetPosition(&centre);
 
 		for (int j = 8; j < 10; j++) {
-			centre = *(sVec2*) &m_texts[j]->m_desc.m_x;
+			centre = m_texts[j]->m_desc.m_pos;
 			centre.m_x = x;
 			m_texts[j]->SetPosition(&centre, -1);
 		}
@@ -229,8 +229,8 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 
 		if (n) {
 			cTextString* line = m_texts[1];
-			sVec2 cur = *(sVec2*) &line->m_desc.m_x;
-			sVec2 pos = *(sVec2*) &m_texts[0]->m_desc.m_x;
+			sVec2 cur = line->m_desc.m_pos;
+			sVec2 pos = m_texts[0]->m_desc.m_pos;
 			float width = m_texts[0]->m_width;
 			pos.m_x = width + pos.m_x;
 			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && FUN_inline_AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
@@ -259,7 +259,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		n = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
 		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
-			*(sHudSprite*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->TextureInfo[262 + n];
+			m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[262 + n];
 			m_sprite->SetVisibility(1);
 			int base;
 			switch (n) {
@@ -363,7 +363,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 	}
 
 	float width = g_unk0x5544a8->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
-	tmin = *(sPoint2*) &text->m_desc.m_x;
+	tmin = *(sPoint2*) &text->m_desc.m_pos;
 	tmin.m_x -= width * 0.5f;
 	tmax = tmin;
 	tmax.m_x += width;

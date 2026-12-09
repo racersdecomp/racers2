@@ -56,17 +56,17 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName(g_unk0x553888), 0);
+	sDescFileName(g_unk0x553888), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
 	Vector tmp;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sFileName name(g_unk0x5544b4->m_unk0xdc);
+		sFileName name(g_unk0x5544b4->m_pickupModel);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
@@ -164,7 +164,7 @@ void cBonusPickup::StateInAir(float p_time)
 }
 
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
-// COMDAT the link folds with cMobilePhysics::VTable0x28 (the original's cMobilePhysics slot 0x28 is 0x496120).
+// COMDAT the link folds with cMobilePhysics::GetpParentPhysics (the original's cMobilePhysics slot 0x28 is 0x496120).
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
 inline cUnk0x496120* cGameManager::FUN_00496120()
 {
@@ -193,7 +193,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 		other = p_contact->m_shapeB->m_owner;
 	}
 
-	if (other->m_unk0x54->VTable0x00(0)) {
+	if (other->m_unk0x54->IsMobile(0)) {
 		other->ProcessMessage(&g_hitABonusPickup, this);
 		return 1;
 	}

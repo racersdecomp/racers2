@@ -129,13 +129,13 @@ public:
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	static cObject* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
 	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
 	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
 	static const float m_cMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)
@@ -154,7 +154,7 @@ public:
 	virtual void CollisionEffectCallBack(int p_a);            // slot 4: 0x445990, contact response
 	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
 	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
-	virtual void VTable0x4c();                   // slot 19: 0x4449a0
+	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
 	void DamageChassis(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
@@ -188,7 +188,7 @@ public:
 	cLegoRacer* m_unk0x1bc; // 0x1bc parameter block from the description
 	cLegoWheel* m_wheels[4];  // 0x1c0
 	int* m_unk0x1d0;          // 0x1d0
-	float* m_unk0x1d4;        // 0x1d4
+	sSurface* m_unk0x1d4;     // 0x1d4 the racer's surface record (&m_unk0x1bc->m_unk0xe4, set by InitialiseObject)
 	int m_unk0x1d8;           // 0x1d8 wheels touching the ground (0x443cd0)
 	int m_unk0x1dc;           // 0x1dc upright state: -1 unset, 0 recovering, 1 upright (0x443cd0)
 	int m_unk0x1e0;           // 0x1e0 frames in the current upright state

@@ -51,10 +51,10 @@ cRegisterSpline g_splineFactory = cRegisterSpline("cSpline");
 cObjectFactory* g_unk0x54ab28 = &g_splineFactory;
 
 // GLOBAL: LEGORACERS2 0x67b798
-short g_unk0x67b798; // material of the path model
+short cSpline::MaterialIndex; // material of the path model
 
 // GLOBAL: LEGORACERS2 0x67b7c4
-short g_unk0x67b7c4; // arrow texture
+short cSpline::BitMapNum; // arrow texture
 
 // The initialisers 0x4d0be0 / 0x4d0c10 / 0x4d0c70 follow the factory function.
 // GLOBAL: LEGORACERS2 0x67b710
@@ -85,7 +85,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	}
 
 	CalculateSplineLength();
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (m_count < 2) {
 			Fatal("Not enough control points");
 		}
@@ -121,11 +121,11 @@ void cSpline::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (GetApp()->VTable0x14() && m_unk0x48) {
+	if (cApplication::GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		gpRenderer->UnloadMaterial(g_unk0x67b798);
-		gpRenderer->UnloadTexture(g_unk0x67b7c4, 1);
+		gpRenderer->UnloadMaterial(MaterialIndex);
+		gpRenderer->UnloadTexture(BitMapNum, 1);
 	}
 
 	operator delete(m_basis);
@@ -835,15 +835,15 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		return;
 	}
 
-	FUN_004d18c0(&g_unk0x67b798, &g_unk0x67b7c4);
+	FUN_004d18c0(&MaterialIndex, &BitMapNum);
 	p_model->m_magic = 0x314c444d;
 	FUN_inline_SetNumGroups(p_model, 1);
 	FUN_inline_GetGroups(p_model)->m_numMeshes = 2;
 	FUN_inline_GetGroups(p_model)->m_meshes = new cRenderGroup[2];
 
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetMaterial(g_unk0x67b798);
+	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetMaterial(MaterialIndex);
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_unk0x67b7c4, 0, 3);
+	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, BitMapNum, 0, 3);
 
 	int segments = m_closed != 0 ? m_count : m_count - 1;
 
@@ -921,7 +921,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
 	mesh = &FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[1];
-	mesh->FUN_inline_SetMaterial(g_unk0x67b798);
+	mesh->FUN_inline_SetMaterial(MaterialIndex);
 	mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);

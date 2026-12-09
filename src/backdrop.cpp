@@ -74,7 +74,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sHudSprite*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->TextureInfo[base + i];
+					m_sprites[i + 4]->m_desc.m_texture = table->TextureInfo[base + i];
 					m_sprites[i + 4]->SetAlpha(alpha);
 					m_sprites[i + 4]->SetVisibility(1);
 				}
@@ -98,7 +98,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sHudSprite*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->TextureInfo[base + i];
+					m_sprites[i + 0]->m_desc.m_texture = table->TextureInfo[base + i];
 					m_sprites[i + 0]->SetAlpha(alpha);
 					m_sprites[i + 0]->SetVisibility(1);
 				}
@@ -118,13 +118,13 @@ void cSecondaryBackGroundManager::Begin()
 	if (m_TexturesLoaded == 0) {
 		m_TexturesLoaded = 1;
 		g_unk0x554488->LoadSecondaryBackGroundTextures();
-		sSpriteDescPod desc;
+		sOverlayProps desc;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
 		desc.m_unk0x44 = 7;
 		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
-			m_sprites[i] = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+			m_sprites[i] = g_overlayManager.GetOverlay(&desc);
 			m_sprites[i]->SetVisibility(0);
 			sPoint2 pos;
 			pos.m_x = 0.5f;

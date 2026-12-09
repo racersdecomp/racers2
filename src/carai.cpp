@@ -242,10 +242,10 @@ void cCarAIObject::ResetObject()
 void cCarAIObject::StartSequenceInitiated()
 {
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float roll = random->FUN_inline_RandFloat();
 	if (roll < m_unk0x24c) {
-		cRandom* random2 = GetRandomWrapper();
+		cRandom* random2 = cRandom::GetRandomWrapper();
 		float jitter;
 		if (random2->m_unk0x48 == 0) {
 			jitter = -1.0f;
@@ -901,7 +901,7 @@ void cCarAIObject::ExaminePerception()
 			if (type == PerceptPriority[j]) {
 				switch (type) {
 				case 4: {
-					cRandom* r = GetRandomWrapper();
+					cRandom* r = cRandom::GetRandomWrapper();
 					if (r->FUN_inline_RandFloat() >= m_unk0x250) {
 						break;
 					}
@@ -959,7 +959,7 @@ void cCarAIObject::ExaminePerception()
 	if (m_target != saved) {
 		F(int, 0x328) = 0;
 		if (FUN_inline_IsCar(m_near[selected].m_body->m_owner)) {
-			cRandom* r = GetRandomWrapper();
+			cRandom* r = cRandom::GetRandomWrapper();
 			if (r->FUN_inline_RandFloat() < m_unk0x250) {
 				F(int, 0x328) = (int) m_target->m_owner;
 			}
@@ -1072,7 +1072,7 @@ int cCarAIObject::DoCarInteraction()
 		Vector position = *m_car->GetPos();
 		other -= position;
 		float dist = other.Normalise();
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		if (rnd->FUN_inline_RandFloat() >= m_unk0x240) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
 				result = DoObstacleAvoid();
@@ -1085,7 +1085,7 @@ int cCarAIObject::DoCarInteraction()
 					m_unk0x314 = -k_unk0x532070;
 				}
 				else {
-					cRandom* r2 = GetRandomWrapper();
+					cRandom* r2 = cRandom::GetRandomWrapper();
 					if (r2->m_unk0x48 != 0 && r2->FUN_inline_RandFloat() > 0.5f) {
 						*(int*) &m_unk0x314 = *(int*) &k_unk0x532070;
 					}
@@ -1325,7 +1325,7 @@ void cCarAIObject::PinkMe()
 	if (!FUN_inline_IsCar(car)) {
 		m_car->SetPos(&position);
 		m_car->SetRot(&rotation);
-		m_car->FUN_inline_MobileBody()->VTable0x4c();
+		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 		driver = AT(char*, AT(char*, m_car, 0x39c), 0x5c);
 	}
 	else {
@@ -1405,7 +1405,7 @@ void cCarAIObject::DoRageUsage()
 	cLegoWeapon* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_input.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
-		float roll = GetRandomWrapper()->FUN_inline_RandFloat();
+		float roll = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 		if (roll < 0.2f) {
 			m_input.SetBit3(0);
 		}
@@ -1537,10 +1537,10 @@ void cCarAIObject::UseThunderball(int p_flag)
 	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
 		m_input.SetBit3(1);
 		if (p_flag != 0) {
-			cRandom* rand = GetRandomWrapper();
+			cRandom* rand = cRandom::GetRandomWrapper();
 			if (rand->m_unk0x48 != 0 && rand->FUN_inline_RandFloat() >= 0.3f) {
 				// the inline's 0.0f return is not folded: orig `fld 0.0; fadd 1.0` on that path
-				m_unk0x2e4 = GetRandomWrapper()->FUN_inline_RandFloat() + 1.0f;
+				m_unk0x2e4 = cRandom::GetRandomWrapper()->FUN_inline_RandFloat() + 1.0f;
 				return;
 			}
 		}
@@ -1600,7 +1600,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 			return;
 		}
 		float f = 1.0f - m_unk0x24c;
-		cRandom* r = GetRandomWrapper();
+		cRandom* r = cRandom::GetRandomWrapper();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
 			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;

@@ -202,14 +202,14 @@ int cShootingStars::UpdateObject(float p_time)
 	}
 	vb->VTable0x1c(0);
 
-	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
+	if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		float base = ((1.0f / (float) (int) cUnk0x54::PhysicsFPS) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
-		freeStar->m_speed = GetRandomWrapper()->FUN_inline_Range(base * 0.75f, base);
-		cRandom* rnd = GetRandomWrapper();
+		freeStar->m_speed = cRandom::GetRandomWrapper()->FUN_inline_Range(base * 0.75f, base);
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		float twoPi = g_pi + g_pi;
 		float angle = rnd->m_float1.rand() * twoPi;
-		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
+		float dist = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
 		freeStar->m_pos.m_x = sinf(angle) * dist;
 		freeStar->m_pos.m_z = cosf(angle) * dist;

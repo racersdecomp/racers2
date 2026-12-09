@@ -212,21 +212,12 @@ static inline int FUN_inline_GridSize(sMapGrid* p_grid)
 void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 {
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
-	// The light state passed to VTable0x3c: a mask, then a direction (floats: the original stores 0.0f
-	// immediates, not the cached integer zero).
-	struct {
-		unsigned int m_mask;
-		float m_dir[3];
-	} light;
+	cActiveLights light;
 	float diffuse[4];
 	int layerIds[16];
 	char* batch[32];
 	int i;
 
-	light.m_mask = -1;
-	light.m_dir[0] = 0.0f;
-	light.m_dir[1] = 0.0f;
-	light.m_dir[2] = 0.0f;
 	diffuse[3] = 1.0f;
 	diffuse[0] = (float) p_terrain->m_material.m_diffuse.m_r * 0.003921569f;
 	diffuse[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
@@ -255,7 +246,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 
 	cCamera* camera = gpCurrentCamera;
 	Vector* eye = camera->GetPos();
-	VTable0x3c(eye, 1000.0f, 0, &light.m_mask);
+	VTable0x3c(eye, 1000.0f, 0, light);
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
@@ -517,7 +508,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 									FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 								}
 
-								if (GetApp()->VTable0x30() != 0) {
+								if (cApplication::GetApp()->VTable0x30() != 0) {
 									SetRenderState((D3DRENDERSTATETYPE) 8, 2);
 									// Yellow as one dword (the original pushes it from a register; a byte-wise
 									// sColour4 local costs a frame slot it does not have).

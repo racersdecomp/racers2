@@ -12,7 +12,7 @@
 // minimal copy below only has what these units need. The integrator should replace it with
 // g21's cMenuItem (same layout, same virtual slots) and delete src/menuitem_base_stub.cpp.
 
-// cMenuItem, sPoint2, sMenuTextDesc, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
+// cMenuItem, sPoint2, sTextStringProps, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
 // The table at settings +4 (0x53e3bc) is sGameSettings::m_controls.m_names (gamemanager.h).
 
 // Two arrow texts and a number text per side (six overlay texts).

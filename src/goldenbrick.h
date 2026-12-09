@@ -26,7 +26,7 @@
 //                  2 = fading out (m_fade 1 -> 0), 3 = fading in (m_fade 0 -> 1).
 //                  A brick that is already in the save game never gets a model (see InitialiseObject).
 //
-// External callers (other units, 18 of them through the sUnk0x08 constructor 0x43b860 plus the save game
+// External callers (other units, 18 of them through the cTextureBlend constructor 0x43b860 plus the save game
 // code through cStoryManager::m_tracked (gameprogress.h)) only need FUN_0043c140 / GoldenBrickCollected
 // and the vtables; everything else is internal.
 //

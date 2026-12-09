@@ -38,9 +38,15 @@ struct sObjectDescInit {
 	sFileName m_model;           // 0x5c
 };
 
-cLegoBrickObject* CreateALegoBrick();
 void FUN_004042a0(cObject* p_object);
 
 extern char g_unk0x553888[];
+
+// PS2 cLegoBrickUtils: a class of static helpers on PS2.
+class cLegoBrickUtils {
+public:
+	static cLegoBrickObject* CreateALegoBrick(); // 0x403fd0 (PS2 cLegoBrickUtils::CreateALegoBrick)
+};
+
 
 #endif // CARBUILDERWHEEL_H

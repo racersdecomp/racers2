@@ -235,7 +235,7 @@ public:
 		static int CamInited = 0;
 		sCameraDesc* desc = (sCameraDesc*) p_desc;
 
-		if (!GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->VTable0x14()) {
 			if (CamInited) {
 				return 0;
 			}

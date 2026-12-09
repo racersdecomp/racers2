@@ -15,7 +15,7 @@
 const float g_attractDelay = 45.0f;
 
 // GLOBAL: LEGORACERS2 0x554280
-sModeObjectDesc g_attractDesc = sModeObjectDesc(10, String24("NoName"), String24(g_unk0x553888));
+sInitCObject g_attractDesc = sInitCObject(sObjectFlags(10), &String24("NoName"), &String24(g_unk0x553888));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390
@@ -72,12 +72,12 @@ int cDemoManager::StateActive(float p_dt)
 
 	int active = g_unk0x554474->m_state == 3;
 	if (m_text == 0 && active) {
-		sHudTextDesc desc;
+		sTextStringProps desc;
 		desc.m_layer = 9;
-		desc.m_pos = sHudVec2(0.5f, 0.8f);
+		desc.m_pos = sVec2(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
 		desc.m_font = g_unk0x5544c4->m_pFonts[1];
-		m_text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+		m_text = g_overlayManager.GetTextString(&desc, -1);
 		m_text->FUN_004b3b10(0x2b, 9, 0);
 		m_text->SetVisibility(1);
 		return 1;

@@ -59,7 +59,7 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const St
 // from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
 sBodyDescInit g_unk0x56f020 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
@@ -67,14 +67,14 @@ sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
-sMobileDescBitsInit g_unk0x56f530 = sMobileDescBitsInit(sObjectDescHeader(2, String24("MiniFigHead"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x56f530 = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("MiniFigHead"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);
+	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
@@ -83,7 +83,7 @@ sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 
 // GLOBAL: LEGORACERS2 0x56f218
 sBodyDescInit g_unk0x56f218 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
@@ -300,19 +300,19 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	cRenderObject* model = m_unk0x68->m_unk0x48;
 	model->m_unk0xa8 = (short) m_unk0x188;
 	model->FUN_0043ff70();
-	m_unk0x68->m_unk0x48->SetForcedTexture(&m_unk0x180);
+	m_unk0x68->m_unk0x48->SetForcedTexture(m_unk0x180);
 	m_unk0x68->m_unk0x48->m_flags |= 0x20;
 	cRenderObject* instance = m_unk0x64->m_unk0x48;
 	int id = (short) m_unk0x188;
 	instance->m_unk0xa8 = id;
-	if (id == -1 && instance->m_unk0xac.m_unk0x00 == -1) {
+	if (id == -1 && instance->m_unk0xac.m_effect == -1) {
 		instance->m_flags &= ~0x10;
 	}
 	else {
 		instance->m_flags |= 0x10;
 	}
 
-	m_unk0x64->m_unk0x48->SetForcedTexture(&m_unk0x180);
+	m_unk0x64->m_unk0x48->SetForcedTexture(m_unk0x180);
 	m_unk0x64->m_unk0x48->m_flags |= 0x20;
 	UpdateShield();
 	if (active != 0) {
@@ -682,9 +682,9 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x154 = 1.0f;
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
-	cRandomFloat* ga = &GetRandomWrapper()->m_float1;
+	cRandomFloat* ga = &cRandom::GetRandomWrapper()->m_float1;
 	float lookY = ga->FUN_inline_NextL();
-	float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+	float lookX = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
 
 	Vector target;
 	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
@@ -728,10 +728,10 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		PickExpression(m_unk0x14c);
 		float delay;
 		if (m_unk0x14c == 1) {
-			delay = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
+			delay = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
 		}
 		else {
-			delay = GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
+			delay = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 			delay = delay + delay + 1.0f;
 		}
 
@@ -741,14 +741,14 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x164 = p_time + m_unk0x164;
 	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
-		float lookY = GetRandomWrapper()->m_float1.FUN_inline_NextL();
-		float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookY = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookX = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
 		Vector target;
 		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
 		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 		target.m_z = 1.0f;
 		m_unk0x64->FUN_inline_SetHeadTarget(target);
-		m_unk0x168 = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
+		m_unk0x168 = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
 	}
 
 	PositionFigHead();
@@ -1010,7 +1010,7 @@ void cLegoMiniFig::ModeInitStanding()
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
-	if (!body->VTable0x00(0)) {
+	if (!body->IsMobile(0)) {
 		ok = 0;
 	}
 
@@ -1074,10 +1074,10 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
 	steps->m_on = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x64->m_name;
-	static sSoundDesc Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
-	static sSoundDesc Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
+	static sInitSoundEffect Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
+	static sInitSoundEffect Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->SfxAddSound(&Step1, m_unk0x64, 0);
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
@@ -1103,14 +1103,14 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 // FUNCTION: LEGORACERS2 0x451210
 void cLegoMiniFig::ShutdownFootsteps()
 {
-	cUnk0x4af2f0* sound = FUN_004af2f0(1);
+	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[1]);
 	sound->VTable0x3c(steps->m_voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x451250
-void cLegoMiniFig::TriggerShield(const sUnk0x08* p_shield)
+void cLegoMiniFig::TriggerShield(const cTextureBlend* p_shield)
 {
 	m_unk0x180 = *p_shield;
 }
@@ -1124,7 +1124,7 @@ void cLegoMiniFig::FUN_00451270(int p_a)
 // FUNCTION: LEGORACERS2 0x451280
 void cLegoMiniFig::ResetForcedTexture()
 {
-	m_unk0x180.m_unk0x00 = -1;
+	m_unk0x180.m_effect = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x451290
@@ -1233,23 +1233,16 @@ void cLegoMiniFig::UpdateShield()
 	}
 }
 
-struct sMiniFigAnimId {
-	int m_unk0x00;
-	short m_unk0x04;
-	char m_unk0x06;
-	char m_unk0x07;
-};
-
 // FUNCTION: LEGORACERS2 0x451540
 void cLegoMiniFig::FUN_00451540(float p_duration)
 {
 	if (cEventList::m_bAnyScriptActive != 1 && m_unk0x170 <= 0.0f) {
-		sMiniFigAnimId id;
-		id.m_unk0x00 = 1;
-		id.m_unk0x04 = (short) m_unk0x178;
-		id.m_unk0x06 = 0;
-		id.m_unk0x07 = 0;
-		TriggerShield((const sUnk0x08*) &id);
+		cTextureBlend id;
+		id.m_effect = 1;
+		id.m_textureIndex = (short) m_unk0x178;
+		id.m_coordIndex = 0;
+		id.m_tilingInfo = 0;
+		TriggerShield(&id);
 		FUN_00451270(m_unk0x17c);
 		UpdateShield();
 		m_unk0x170 = p_duration;
@@ -1291,7 +1284,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 		Vector* normal = &contact->m_unk0x30;
 		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
-			if (other->VTable0x00(0)
+			if (other->IsMobile(0)
 				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
 					< -10.0f) {
 				m_unk0x39c->FUN_00451540(5.0f);

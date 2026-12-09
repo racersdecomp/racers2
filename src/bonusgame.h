@@ -38,7 +38,7 @@ class cLegoNormalRacer;
 
 
 // g_unk0x554470: cSecondaryManager (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
-// g_unk0x5544a0: cSecondaryEffectsManager (its m_unk0x58 is the cEffectScreenFades). FUN_0047f990 returns the
+// g_unk0x5544a0: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). FUN_0047f990 returns the
 // cEventList (cBonusSound, bonussupport.h).
 
 
@@ -68,6 +68,7 @@ struct sBonusHudSetup {
 // VTABLE: LEGORACERS2 0x534574
 class cBonusGameManager : public cObject {
 public:
+	static cBonusGameManager* Build(int p_type); // 0x496760 (PS2 cBonusGameManager::Build)
 	void Render() {}
 	cBonusGameManager();          // 0x496700
 	virtual ~cBonusGameManager(); // 0x496750 (body), 0x496730 (deleting)
@@ -109,57 +110,53 @@ public:
 	void FUN_00498100();
 	void GetMapDotPosition(sVec2* p_out, Vector* p_pos);
 
-	int m_unk0x58;                  // 0x58: pickups needed
-	int m_unk0x5c;                  // 0x5c: won
-	int m_unk0x60;                  // 0x60
-	float m_unk0x64;                // 0x64: time left
-	float m_unk0x68;                // 0x68: time limit
-	float m_unk0x6c;                // 0x6c
-	int m_unk0x70;                  // 0x70
-	int m_unk0x74;                  // 0x74: collected
-	int m_unk0x78;                  // 0x78: remaining
-	int m_unk0x7c;                  // 0x7c
-	int m_unk0x80;                  // 0x80: texture
-	int m_unk0x84;                  // 0x84: texture
-	Vector m_unk0x88;                // 0x88: target position
-	int m_unk0x94;                  // 0x94
-	union {
-		cBonusPickup* m_unk0x98[16]; // 0x98
-		cBonusPerson* m_people[16];  // 0x98 (cSandyBonusGame: the people to collect)
-	};
-	int m_unk0xd8;                  // 0xd8: number of pickups
-	const char* m_unk0xdc;          // 0xdc: pickup model file name
-	cLegoNormalRacer* m_unk0xe0;    // 0xe0 PS2 m_pRacer
-	cSoundVoice* m_unk0xe4;         // 0xe4
-	cSoundVoice* m_unk0xe8;         // 0xe8
-	cSoundVoice* m_unk0xec;         // 0xec
-	int m_unk0xf0;                  // 0xf0
-	cBonusSound* m_unk0xf4;         // 0xf4
-	int m_unk0xf8;                  // 0xf8: state
-	float m_unk0xfc;                // 0xfc
-	cTextString* m_unk0x100;       // 0x100
-	cOverlay** m_unk0x104;    // 0x104
-	cOverlay* m_unk0x108;     // 0x108
-	cOverlay** m_unk0x10c;    // 0x10c
-	cOverlay* m_unk0x110;     // 0x110
-	cOverlay* m_unk0x114;     // 0x114
-	cOverlay* m_unk0x118;     // 0x118
-	cTextString* m_unk0x11c;       // 0x11c
-	float m_unk0x120;               // 0x120
-	int m_unk0x124;                 // 0x124
-	int m_unk0x128;                 // 0x128
-	float m_unk0x12c;               // 0x12c
-	float m_unk0x130;               // 0x130
-	float m_unk0x134;               // 0x134
-	float m_unk0x138;               // 0x138
-	float m_unk0x13c;               // 0x13c
-	float m_unk0x140;               // 0x140
-	float m_unk0x144;               // 0x144
-	float m_unk0x148;               // 0x148
-	int m_unk0x14c;                 // 0x14c
-	int m_unk0x150;                 // 0x150
-	int m_unk0x154;                 // 0x154
-	int m_unk0x158;                 // 0x158
+	// Members: PS2 DWARF names (ps2_types.md cBonusGameManager, size 0x15c; lint2).
+	int m_targetScore;            // 0x58 pickups needed
+	int m_bSuccess;               // 0x5c won
+	int m_bBonusAwarded;          // 0x60
+	float m_gameTimer;            // 0x64 time left
+	float m_startTime;            // 0x68 time limit
+	float m_dropTimer;            // 0x6c
+	int m_maxCarriedItems;        // 0x70
+	int m_score;                  // 0x74 collected
+	int m_numCarriedItems;        // 0x78 remaining
+	int m_difficulty;             // 0x7c
+	int m_pickupIconOff;          // 0x80 texture
+	int m_pickupIconOn;           // 0x84 texture
+	Vector m_vTargetPos;          // 0x88 target position
+	int m_bShowTarget;            // 0x94
+	cGeneralMobile* m_pickups[16]; // 0x98 PS2 m_Pickups (cBonusPickup / cSandyBonusGame's cBonusPerson)
+	int m_numPickups;             // 0xd8
+	const char* m_pickupModel;    // 0xdc pickup model file name
+	cLegoNormalRacer* m_pRacer;   // 0xe0
+	cSoundVoice* m_pScoreSound;   // 0xe4 PS2 cSoundEffect*
+	cSoundVoice* m_pGuardSound;   // 0xe8 PS2 cSoundEffect*
+	cSoundVoice* m_pTimerSound;   // 0xec PS2 cSoundEffect*
+	int m_timeGate;               // 0xf0
+	cBonusSound* m_pScript;       // 0xf4 PS2 cEventList* (cBonusSound = cEventList)
+	int m_state;                  // 0xf8
+	float m_timer;                // 0xfc
+	cTextString* m_pEndString;    // 0x100
+	cOverlay** m_ppCarriedOverlays; // 0x104
+	cOverlay* m_pMapOverlay;      // 0x108
+	cOverlay** m_ppPickupOverlays; // 0x10c
+	cOverlay* m_pPlayerOverlay;   // 0x110
+	cOverlay* m_pTargetOverlay;   // 0x114
+	cOverlay* m_pScoreOverlay;    // 0x118
+	cTextString* m_pScoreString;  // 0x11c
+	float m_scoreStringScale;     // 0x120
+	int m_mapTexture;             // 0x124
+	int m_bTexturesAreLoaded;     // 0x128
+	sVec2 m_mapOrigin;            // 0x12c PS2 sPoint
+	sVec2 m_mapSize;              // 0x134 PS2 sPoint
+	float m_terrainMinx;          // 0x13c
+	float m_terrainMinz;          // 0x140
+	float m_invTerrainSizex;      // 0x144
+	float m_invTerrainSizez;      // 0x148
+	int m_playerTexture;          // 0x14c
+	int m_pickupTexture;          // 0x150
+	int m_targetTexture;          // 0x154
+	int m_debounced;              // 0x158
 };
 
 // Slot 0x68 (0x4984f0, in the unit of cMarsBonusGame) is shared by several bonus games. The original
@@ -169,7 +166,6 @@ public:
 	virtual void ProcessPickup(cBonusPickup* p_pickup);
 };
 
-cBonusGameManager* FUN_00496760(int p_type);
 int FUN_00498270(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return g_unk0x5544c4; }

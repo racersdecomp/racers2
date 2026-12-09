@@ -13,7 +13,7 @@ const float cPassiveForceObject::m_MaxContactDepth = 0.03f;
 const float cPassiveForceObject::m_MaxContactNormalSpeed = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x4cd7c0
-cPassiveForceObject::cPassiveForceObject() : m_unk0x5c(0, 0, 0)
+cPassiveForceObject::cPassiveForceObject() : m_force(0, 0, 0)
 {
 	m_ends[0].Initialise(0);
 	m_ends[1].Initialise(0);
@@ -65,7 +65,7 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 			cUnk0x54RigidView* body = m_ends[i].m_body;
 			if (!body->FUN_inline_IsFrozen()) {
 				applied = 1;
-				Vector impulse = m_unk0x5c;
+				Vector impulse = m_force;
 				if (i == 1) {
 					impulse *= -1.0f;
 				}

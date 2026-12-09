@@ -42,20 +42,10 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m
 // The description the rig builds for its camera object: the header and the two names of a
 // cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
 // constructor reads and the original leaves unset (0x74 bytes).
-struct sRigCameraHead {
-	sRigCameraHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
 
-	unsigned int m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
-
-struct sRigCameraDesc : public sRigCameraHead {
+struct sRigCameraDesc : public sInitCObject {
 	sRigCameraDesc()
-		: sRigCameraHead(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
+		: sInitCObject(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
 	{
 	}
@@ -231,21 +221,21 @@ void cScriptActor::Update(float p_dt)
 			if (state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 6;
 
 					m_unk0x08->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
-						cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+						cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 						m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 					}
 				}
 			} else if (state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+				cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
@@ -257,10 +247,10 @@ void cScriptActor::Update(float p_dt)
 				m_unk0x08->PickExpression(v);
 
 				if (m_toggle) {
-					rf = &GetRandomWrapper()->m_float1;
+					rf = &cRandom::GetRandomWrapper()->m_float1;
 					m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -319,7 +309,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
+		m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
 		m_unk0x08->PickExpression(0);
 		return;
 	}
