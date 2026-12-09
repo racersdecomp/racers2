@@ -119,14 +119,14 @@ cParticle* cParticleManager::GetParticle()
 
 	node->m_colour = cBGRA(0xffffffff);
 	node->m_colourStore = cBGRA(0xffffffff);
-	node->m_unk0x38 = 1.0f;
-	node->m_unk0x3c = 1.0f;
-	node->m_unk0x34 = 1.0f;
+	node->m_xSize = 1.0f;
+	node->m_ySize = 1.0f;
+	node->m_maxSize = 1.0f;
 	Vector zero(0.0f, 0.0f, 0.0f);
-	node->m_unk0x48 = 0;
-	node->m_unk0x44 = 0;
-	node->m_unk0x40 = 0;
-	node->m_unk0x00 = zero;
+	node->m_transparency = 0;
+	node->m_zBias = 0;
+	node->m_angle = 0;
+	node->m_velocity = zero;
 	return node;
 }
 

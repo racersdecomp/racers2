@@ -191,13 +191,13 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 				offset += *GetPos();
 
-				node->m_unk0x38 = 0.25f;
-				node->m_unk0x3c = 0.25f;
-				node->m_unk0x10 = offset;
-				node->m_unk0x34 = 0.5f;
+				node->m_xSize = 0.25f;
+				node->m_ySize = 0.25f;
+				node->m_position = offset;
+				node->m_maxSize = 0.5f;
 				node->m_colourStore = cBGRA(0xffffff00);
-				node->m_unk0x48 = 4;
-				node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				node->m_transparency = 4;
+				node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_userInts[0] = 0x800000;
 				int life = FloatToInt(cAtomPhysics::Physics30FPSRatio * 50.0f);
 				node->m_userInts[1] = node->m_userInts[0] / life;
@@ -301,7 +301,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			gpRenderer->VTable0x144((*p)->m_unk0x20.m_page, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}

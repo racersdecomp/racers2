@@ -120,11 +120,11 @@ int cStartLights::Update()
 void cStartLights::Render()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
+		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->m_position);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes;
-			Vector* pos = &m_nodes[0]->m_unk0x10;
+			Vector* pos = &m_nodes[0]->m_position;
 			Vector* normal = frustum->m_normals;
 			Vector* end = frustum->m_normalsEnd;
 
@@ -151,7 +151,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 
 	if (*node) {
 		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144((*node)->m_unk0x20.m_page, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->VTable0x144((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
@@ -179,8 +179,8 @@ void cStartLights::Shutdown()
 // Both sizes of a light node (one node pointer for the two stores).
 static inline void FUN_inline_SlSize(cParticle* p_node, float p_size)
 {
-	p_node->m_unk0x38 = p_size;
-	p_node->m_unk0x3c = p_size;
+	p_node->m_xSize = p_size;
+	p_node->m_ySize = p_size;
 }
 
 // FUNCTION: LEGORACERS2 0x40f0e0
@@ -226,11 +226,11 @@ void cStartLights::SetupLights()
 
 		if (*node) {
 			(*node)->m_colour = cBGRA(0, 0, 0, 0);
-			(*node)->m_unk0x10 = pos;
+			(*node)->m_position = pos;
 			FUN_inline_SlSize(*node, 1.2f);
-			(*node)->m_unk0x20 = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-			(*node)->m_unk0x48 = 4;
-			(*node)->m_unk0x44 = -0.001f;
+			(*node)->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			(*node)->m_transparency = 4;
+			(*node)->m_zBias = -0.001f;
 		}
 	}
 

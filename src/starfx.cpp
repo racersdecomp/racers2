@@ -57,10 +57,10 @@ int cEffectSparkles::Update()
 				colour.m_blue = (unsigned char) ((colour.m_blue * alpha) >> 8);
 				colour.m_alpha = (unsigned char) ((colour.m_alpha * alpha) >> 8);
 				node->m_colour = colour;
-				Vector& pos = node->m_unk0x10;
-				pos.m_x = pos.m_x + node->m_unk0x00.m_x;
-				pos.m_y = node->m_unk0x00.m_y + pos.m_y;
-				pos.m_z = node->m_unk0x00.m_z + pos.m_z;
+				Vector& pos = node->m_position;
+				pos.m_x = pos.m_x + node->m_velocity.m_x;
+				pos.m_y = node->m_velocity.m_y + pos.m_y;
+				pos.m_z = node->m_velocity.m_z + pos.m_z;
 				slot++;
 			}
 			i++;
@@ -83,7 +83,7 @@ void cEffectSparkles::RenderDirectly(void*)
 	cParticle** slot = m_nodes;
 	gpRenderer->VTable0x124(5);
 	cParticle* node = *slot;
-	gpRenderer->VTable0x144(node->m_unk0x20.m_page, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
 		gpRenderer->VTable0x148(**slot);
 	}
@@ -99,19 +99,19 @@ void cEffectSparkles::StartSparkle(const Vector* p_pos)
 			m_nodes[m_count] = node;
 			m_count++;
 			node->m_colour = cBGRA(0xfffae01e);
-			node->m_unk0x48 = 2;
-			node->m_unk0x10 = *p_pos;
-			node->m_unk0x34 = 0.1f;
-			node->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
-			node->m_unk0x38 = 0.2f;
-			node->m_unk0x3c = 0.2f;
+			node->m_transparency = 2;
+			node->m_position = *p_pos;
+			node->m_maxSize = 0.1f;
+			node->m_velocity = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
+			node->m_xSize = 0.2f;
+			node->m_ySize = 0.2f;
 			sVec2 uv0(0.0f, 1.0f);
 			sVec2 uv1(1.0f, 0.0f);
 			cTextureRect tex;
 			tex.m_page = m_tex;
 			tex.m_uv[0] = uv0;
 			tex.m_uv[1] = uv1;
-			node->m_unk0x20 = tex;
+			node->m_texture = tex;
 			node->m_userFloats[0] = 0.0f;
 		}
 	}

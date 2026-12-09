@@ -67,11 +67,11 @@ void cEffectFlares::Render()
 				}
 
 				Vector screen;
-				cRenderer::Instance()->VTable0x60(&node->m_unk0x10, (float*) &screen);
+				cRenderer::Instance()->VTable0x60(&node->m_position, (float*) &screen);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
-				node->m_unk0x40 = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
+				node->m_angle = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cRenderer* view = cRenderer::Instance();
-				int depth = view->FUN_004bdf00(&node->m_unk0x10);
+				int depth = view->FUN_004bdf00(&node->m_position);
 				cRenderer* view2 = cRenderer::Instance();
 				view2->m_caches[0]->VTable0x00(2, 0, node, depth);
 				i++;
@@ -139,20 +139,20 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 
 	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc->m_color);
 	entry->m_color = p_desc->m_color.m_value;
-	node->m_unk0x48 = 2;
+	node->m_transparency = 2;
 	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
-	node->m_unk0x34 = 1.0f;
-	node->m_unk0x20 = cTextureRect(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_maxSize = 1.0f;
+	node->m_texture = cTextureRect(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	Vector zero(0.0f, 0.0f, 0.0f);
-	node->m_unk0x00 = zero;
+	node->m_velocity = zero;
 
 	if (p_desc->m_attach) {
 		entry->m_offset = p_desc->m_pos;
 		PositionFlareAtParent(entry);
 	}
 	else {
-		node->m_unk0x10 = p_desc->m_pos;
+		node->m_position = p_desc->m_pos;
 	}
 
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
@@ -191,5 +191,5 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 	cParticle* node = p_entry->m_node;
 	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_unk0x48;
 	pos += placement->m_pos;
-	node->m_unk0x10 = pos;
+	node->m_position = pos;
 }

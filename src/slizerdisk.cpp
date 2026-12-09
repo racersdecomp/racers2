@@ -400,7 +400,7 @@ void cWeaponSlizer::Render()
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
 		if (node && node->m_userInts[3]) {
-			int key = gpRenderer->FUN_004bdf00(&node->m_unk0x10);
+			int key = gpRenderer->FUN_004bdf00(&node->m_position);
 			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
 	}
@@ -527,9 +527,9 @@ void cWeaponSlizer::InitTrailParticles()
 		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
 			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
-			node->m_unk0x48 = 2;
+			node->m_transparency = 2;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
-			node->m_unk0x20 = tex;
+			node->m_texture = tex;
 			node->m_userInts[3] = 0;
 			node->m_userFloats[1] = 1.0f;
 		}
@@ -575,9 +575,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->m_userInts[3] = 1;
 		pos.m_y -= 0.5f;
 		pos += fwd;
-		node->m_unk0x10 = pos;
+		node->m_position = pos;
 		fwd.m_y += 0.81525f;
-		node->m_unk0x00 = fwd;
+		node->m_velocity = fwd;
 		node->m_userFloats[0] = g_unk0x533bb4;
 		node->m_userFloats[1] = 1.0f;
 	}
@@ -611,15 +611,15 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->m_colour = colour;
 			float size = g_unk0x533bb8 * p_time + node->m_userFloats[0];
 			node->m_userFloats[0] = size;
-			node->m_unk0x38 = size;
-			*(int*) &node->m_unk0x3c = *(int*) &size;
+			node->m_xSize = size;
+			*(int*) &node->m_ySize = *(int*) &size;
 			float step = p_time * 4.0f;
-			Vector move = node->m_unk0x00;
+			Vector move = node->m_velocity;
 			move *= step;
-			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
-			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
-			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
-			node->m_unk0x40 = FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+			node->m_position.m_x = move.m_x + node->m_position.m_x;
+			node->m_position.m_y = move.m_y + node->m_position.m_y;
+			node->m_position.m_z = move.m_z + node->m_position.m_z;
+			node->m_angle = FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
 		}
 	}
 	sSlizerTrail* t = m_unk0x2a4;

@@ -186,7 +186,7 @@ void cScriptTrigger::Render()
 			Vector pos = *object->m_unk0x54->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = cTriggerManager::Instance()->m_node;
-			node->m_unk0x10 = pos;
+			node->m_position = pos;
 			cRenderer* renderer = gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);
 			renderer = gpRenderer;

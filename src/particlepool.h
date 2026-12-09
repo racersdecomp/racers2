@@ -25,24 +25,24 @@ public:
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
-		m_unk0x38 = p_w;
-		m_unk0x3c = p_h;
+		m_xSize = p_w;
+		m_ySize = p_h;
 	}
 	// Sizes read by value: the renderer's particle setup receives them through the FPU.
-	float FUN_inline_GetXSize() const { return m_unk0x38; }
-	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
+	float FUN_inline_GetXSize() const { return m_xSize; }
+	float FUN_inline_GetMaxSize() const { return m_maxSize; }
 
-	Vector m_unk0x00;           // 0x00
+	Vector m_velocity;           // 0x00
 	cBGRA m_colourStore;       // 0x0c PS2 ColourStore: base colour (the effects fade it into m_colour)
-	Vector m_unk0x10;           // 0x10
+	Vector m_position;           // 0x10
 	cBGRA m_colour;            // 0x1c PS2 Colour
-	cTextureRect m_unk0x20; // 0x20
-	float m_unk0x34;           // 0x34
-	float m_unk0x38;           // 0x38
-	float m_unk0x3c;           // 0x3c
-	int m_unk0x40;             // 0x40
-	float m_unk0x44;           // 0x44 PS2 ZBias (depth bias)
-	int m_unk0x48;             // 0x48
+	cTextureRect m_texture; // 0x20
+	float m_maxSize;           // 0x34
+	float m_xSize;           // 0x38
+	float m_ySize;           // 0x3c
+	int m_angle;             // 0x40
+	float m_zBias;           // 0x44 PS2 ZBias (depth bias)
+	int m_transparency;             // 0x48
 	// PS2 DWARF: an anonymous union of five per-effect user slots (PS2 UserFloats / UserInts); each effect
 	// gives them its own meaning (age, life, state, size, ...).
 	union {

@@ -479,8 +479,8 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_unk0x20 = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-				node->m_unk0x10 = pos;
+				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_position = pos;
 				node->FUN_0048b0c0(0);
 				node->m_userInts[0] = 0;
 				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
@@ -519,8 +519,8 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_unk0x20 = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-				node->m_unk0x10 = pos;
+				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_position = pos;
 				FUN_inline_SetWaterFallNodeColor(node, m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
 				cRandomFloat* gen = &rnd->m_float1;
@@ -568,9 +568,9 @@ void cWaterFall::UpdateWaterSplashes()
 
 			node->m_colour = color;
 			float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
-			node->m_unk0x38 = size;
-			node->m_unk0x3c = size;
-			node->m_unk0x10.m_y = node->m_userFloats[2] + node->m_unk0x10.m_y;
+			node->m_xSize = size;
+			node->m_ySize = size;
+			node->m_position.m_y = node->m_userFloats[2] + node->m_position.m_y;
 		}
 	}
 
@@ -582,8 +582,8 @@ void cWaterFall::UpdateWaterSplashes()
 			*(int*) &color = node->m_userInts[0];
 			int index = (*(int*) &color >> 16) & 0xff;
 			float size = (SineLookup(index) + node->m_userFloats[2]) * m_desc.m_scale;
-			node->m_unk0x38 = size;
-			node->m_unk0x3c = size;
+			node->m_xSize = size;
+			node->m_ySize = size;
 		}
 	}
 }
@@ -626,13 +626,13 @@ void cWaterFall::CreateWaterDrops()
 					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
-					node->m_unk0x20 = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-					node->m_unk0x10 = pos;
-					node->m_unk0x00 = vel;
+					node->m_texture = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+					node->m_position = pos;
+					node->m_velocity = vel;
 					FUN_inline_SetWaterFallNodeColor(node, m_color);
-					node->m_unk0x34 = 0.005f;
-					node->m_unk0x38 = 0.1f;
-					node->m_unk0x3c = 0.1f;
+					node->m_maxSize = 0.005f;
+					node->m_xSize = 0.1f;
+					node->m_ySize = 0.1f;
 					node->m_userFloats[3] = pos.m_y;
 				}
 			}
@@ -653,15 +653,15 @@ void cWaterFall::UpdateWaterDrops()
 		do {
 			cParticle* node = *slot;
 			if (node) {
-				if (node->m_unk0x10.m_y < node->m_userFloats[3]) {
+				if (node->m_position.m_y < node->m_userFloats[3]) {
 					g_unk0x67a318.FreeParticle(node);
 					*slot = 0;
 				}
 				else {
-					node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
-					node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-					node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
-					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.02f;
+					node->m_position.m_x = node->m_position.m_x + node->m_velocity.m_x;
+					node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
+					node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
+					node->m_velocity.m_y = node->m_velocity.m_y - 0.02f;
 				}
 			}
 
@@ -900,11 +900,11 @@ int cSteamPoint::UpdateObject(float p_time)
 					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
 					float distance = random2->m_float1.rand() * radius;
-					node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+					node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = sinf(angle) * distance + pos.m_x;
 					pos.m_z = cosf(angle) * distance + pos.m_z;
-					node->m_unk0x10 = pos;
-					node->m_unk0x00 = m_velocity;
+					node->m_position = pos;
+					node->m_velocity = m_velocity;
 					node->FUN_0048b0c0(0);
 					float rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
@@ -940,17 +940,17 @@ int cSteamPoint::UpdateObject(float p_time)
 
 				if (!(*(unsigned int*) &size & 0x80000000) && index < m_unk0x140) {
 					if (moving == 1) {
-						node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
-						node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-						node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
+						node->m_position.m_x = node->m_position.m_x + node->m_velocity.m_x;
+						node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
+						node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
 					}
 
 					node->m_colour = color;
-					node->m_unk0x38 = size;
-					node->m_unk0x3c = size;
+					node->m_xSize = size;
+					node->m_ySize = size;
 					int spin = FloatToInt((m_desc.m_unk0x70 * node->m_userFloats[0]) * (256.0f / (g_pi + g_pi)));
-					node->m_unk0x40 = spin & 0xff;
-					node->m_unk0x10.m_y = node->m_userFloats[2] + node->m_unk0x10.m_y;
+					node->m_angle = spin & 0xff;
+					node->m_position.m_y = node->m_userFloats[2] + node->m_position.m_y;
 				}
 				else {
 					g_unk0x67a318.FreeParticle(node);

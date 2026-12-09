@@ -152,15 +152,15 @@ int cGeyserObject::Update()
 				}
 				p->m_colour = c;
 
-				Vector oldPos = p->m_unk0x10;
-				Vector& pos = p->m_unk0x10 += p->m_unk0x00;
+				Vector oldPos = p->m_position;
+				Vector& pos = p->m_position += p->m_velocity;
 				Vector delta = pos;
 				delta -= oldPos;
-				p->m_unk0x10 = pos;
+				p->m_position = pos;
 				float lenSq = delta.GetLengthSquared();
 				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x32 (ptc2: was x36; the PS2 wind update as Vector -= / += replaces 4)
-				p->m_unk0x38 = (4.0f - p->m_userFloats[0]) * 0.2857143f;
-				p->m_unk0x3c = sqrtf(lenSq) * 3.0f;
+				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
+				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
 				cEffectWind* wind = g_unk0x55449c->m_unk0x5c;
@@ -168,25 +168,25 @@ int cGeyserObject::Update()
 				oldWind *= 30.0f;
 				Vector newWind = wind->m_pos;
 				newWind *= 30.0f;
-				p->m_unk0x00 -= oldWind;
-				p->m_unk0x00 += newWind;
+				p->m_velocity -= oldWind;
+				p->m_velocity += newWind;
 
-				if (p->m_unk0x00.m_y > 0.5f) {
+				if (p->m_velocity.m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_unk0x10, cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
-				if (p->m_unk0x00.m_y < (m_state != 3 ? p->m_userFloats[4] : 1.0f) * 0.8f) {
+				if (p->m_velocity.m_y < (m_state != 3 ? p->m_userFloats[4] : 1.0f) * 0.8f) {
 					if (p->m_userFloats[1] <= 1.0f) {
 						p->m_userFloats[1] = p->m_userFloats[1] + 0.05f;
 					}
 					float side = p->m_userFloats[2];
-					p->m_unk0x00.m_x = side * p->m_userFloats[1];
-					p->m_unk0x00.m_z = p->m_userFloats[3] * p->m_userFloats[1];
+					p->m_velocity.m_x = side * p->m_userFloats[1];
+					p->m_velocity.m_z = p->m_userFloats[3] * p->m_userFloats[1];
 				}
-				p->m_unk0x00.m_y = p->m_unk0x00.m_y - 0.0165f;
+				p->m_velocity.m_y = p->m_velocity.m_y - 0.0165f;
 			}
 			else {
 				p->m_userFloats[1] = 0.0f;
@@ -195,7 +195,7 @@ int cGeyserObject::Update()
 		else if (!spawned && m_state != 0) {
 			Vector pos = m_pos;
 			pos.m_y = pos.m_y - p->m_userFloats[3];
-			p->m_unk0x10 = pos;
+			p->m_position = pos;
 
 			cBGRA c = p->m_colourStore;
 			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
@@ -206,8 +206,8 @@ int cGeyserObject::Update()
 				g_unk0x55449c->m_unk0x78->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
-			p->m_unk0x00 = up;
-			p->m_unk0x20 = m_tex[g_geyserTick & 3];
+			p->m_velocity = up;
+			p->m_texture = m_tex[g_geyserTick & 3];
 			p->m_userFloats[0] = 0.0f;
 			p->m_userFloats[1] = 0.1f;
 			p->m_userFloats[2] = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
@@ -244,8 +244,8 @@ void cGeyserObject::GetParticles(const Vector* p_pos, cBGRA p_color, float p_str
 		node->m_userFloats[2] = 0.0f;
 		node->m_userFloats[3] = 0.0f;
 		node->m_userFloats[4] = 0.0f;
-		node->m_unk0x48 = 2;
-		node->m_unk0x34 = 5.0f;
+		node->m_transparency = 2;
+		node->m_maxSize = 5.0f;
 		// The colour passes through a value of its own (as a by-value setter would give): it is then not a
 		// one-use temporary and takes no step of the scratch rotation.
 		cBGRA color = m_color;

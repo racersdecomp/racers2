@@ -415,12 +415,12 @@ void cLightning::InitialiseObject()
 	for (; i < 2; i++) {
 		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
 		if (m_unk0x20b8[i]) {
-			Vector* pos = &m_unk0x20b8[i]->m_unk0x10;
+			Vector* pos = &m_unk0x20b8[i]->m_position;
 			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
-			m_unk0x20b8[i]->m_unk0x20 = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_unk0x20b8[i]->m_texture = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
-			m_unk0x20b8[i]->m_unk0x48 = 4;
-			m_unk0x20b8[i]->m_unk0x44 = -0.01f;
+			m_unk0x20b8[i]->m_transparency = 4;
+			m_unk0x20b8[i]->m_zBias = -0.01f;
 		}
 	}
 

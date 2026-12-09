@@ -41,14 +41,14 @@ int cEffectCarSmoke::Update()
 	for (int i = 0; i < m_count; i++) {
 		cParticle* node = *slot;
 
-		Vector d = node->m_unk0x00;
-		float grownA = node->m_unk0x38 + 0.005f;
-		float grownB = node->m_unk0x3c + 0.005f;
-		node->m_unk0x38 = grownA;
-		node->m_unk0x3c = grownB;
+		Vector d = node->m_velocity;
+		float grownA = node->m_xSize + 0.005f;
+		float grownB = node->m_ySize + 0.005f;
+		node->m_xSize = grownA;
+		node->m_ySize = grownB;
 		d -= oldPos;
 		d += newPos;
-		node->m_unk0x00 = d;
+		node->m_velocity = d;
 
 		if (node->m_userInts[2] == 1) {
 			node->m_userFloats[0] = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
@@ -88,9 +88,9 @@ int cEffectCarSmoke::Update()
 		}
 
 		slot++;
-		node->m_unk0x10.m_x = node->m_unk0x00.m_x + node->m_unk0x10.m_x;
-		node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-		node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
+		node->m_position.m_x = node->m_velocity.m_x + node->m_position.m_x;
+		node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
+		node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
 	}
 
 	return 1;
@@ -111,7 +111,7 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle* first = *slot;
-	gpRenderer->VTable0x144(first->m_unk0x20.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 
 	for (int i = 0; i < m_count; i++, slot++) {
 		gpRenderer->VTable0x148(**slot);
@@ -140,20 +140,20 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	float size = random->m_float1.rand() * 0.5f;
 	node->m_colour = cBGRA(p_color);
 	node->m_colourStore = cBGRA(p_color);
-	node->m_unk0x10 = *p_pos;
-	node->m_unk0x48 = 2;
+	node->m_position = *p_pos;
+	node->m_transparency = 2;
 	size = size + 0.5f;
-	node->m_unk0x38 = size;
-	node->m_unk0x3c = size;
-	node->m_unk0x34 = 1.0f / 3.0f;
+	node->m_xSize = size;
+	node->m_ySize = size;
+	node->m_maxSize = 1.0f / 3.0f;
 
-	node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	cEffectsManager* effects = g_unk0x55449c;
 	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	node->m_unk0x00 = v;
+	node->m_velocity = v;
 
 	if (p_life == 0.0f) {
 		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();

@@ -1510,7 +1510,7 @@ void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 // FUNCTION: LEGORACERS2 0x4df6e0
 void cDisplay::VTable0x14c(cParticle& p_particle)
 {
-	VTable0x144(p_particle.m_unk0x20.m_page, p_particle.m_unk0x48, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
+	VTable0x144(p_particle.m_texture.m_page, p_particle.m_transparency, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
 	VTable0x148(p_particle);
 }
 
@@ -1552,7 +1552,7 @@ static inline int FloatBits(float p_f)
 void cDisplay::VTable0x148(cParticle& p_particle)
 {
 	float minSize = 0.002f;
-	Vector* pos = &p_particle.m_unk0x10;
+	Vector* pos = &p_particle.m_position;
 	Vector screen;
 	__asm {
 		mov edx, pos
@@ -1621,14 +1621,14 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	screen.m_y = sy * rw;
 	screen.m_z *= rw;
 	float scale = rw * m_transforms.m_unk0x248;
-	float sw = p_particle.m_unk0x38;
+	float sw = p_particle.m_xSize;
 	float halfW = sw * scale;
-	float sh = p_particle.m_unk0x3c;
+	float sh = p_particle.m_ySize;
 	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float size = p_particle.m_unk0x34;
+	float size = p_particle.m_maxSize;
 	float maxW = size * m_unk0x78c[6];
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
@@ -1657,7 +1657,7 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
-	int angle = p_particle.m_unk0x40;
+	int angle = p_particle.m_angle;
 	if (angle == 0) {
 		v[0].m_x = left;
 		v[0].m_y = top;
@@ -1690,10 +1690,10 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	}
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
-	v[0].m_u = v[2].m_u = p_particle.m_unk0x20.m_uv[0].m_x;
-	v[0].m_v = v[1].m_v = p_particle.m_unk0x20.m_uv[0].m_y;
-	v[1].m_u = v[3].m_u = p_particle.m_unk0x20.m_uv[1].m_x;
-	v[2].m_v = v[3].m_v = p_particle.m_unk0x20.m_uv[1].m_y;
+	v[0].m_u = v[2].m_u = p_particle.m_texture.m_uv[0].m_x;
+	v[0].m_v = v[1].m_v = p_particle.m_texture.m_uv[0].m_y;
+	v[1].m_u = v[3].m_u = p_particle.m_texture.m_uv[1].m_x;
+	v[2].m_v = v[3].m_v = p_particle.m_texture.m_uv[1].m_y;
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;

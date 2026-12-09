@@ -472,8 +472,8 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		*(Vector*) node->m_userFloats = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
-		node->m_unk0x48 = 4;
-		node->m_unk0x20 = tex;
+		node->m_transparency = 4;
+		node->m_texture = tex;
 
 		Vector unit;
 		unit = v;
@@ -482,7 +482,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v -= unit;
 		float k = 1.0f / (p_b / p_a);
 		ShockScale(v, k);
-		node->m_unk0x00 = v;
+		node->m_velocity = v;
 		m_nodes[m_count] = node;
 		m_count++;
 	}
@@ -527,10 +527,10 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		for (int i = 0; i < m_count; i++) {
 			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) node->m_userFloats;
-			*rel -= node->m_unk0x00;
-			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
-			node->m_unk0x10.m_y = rel->m_y;
-			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
+			*rel -= node->m_velocity;
+			node->m_position.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
+			node->m_position.m_y = rel->m_y;
+			node->m_position.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
 			nodes[i]->m_colour = colors[i & 3];
 		}
 
@@ -564,9 +564,9 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->VTable0x144(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
-			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
+			FUN_inline_SparkMove(&(*node)->m_position, delta);
 			gpRenderer->VTable0x148(**node);
 		}
 

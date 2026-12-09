@@ -149,10 +149,10 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 		node->m_colour = colour;
 		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
 		node->m_userInts[3] = 0;
-		node->m_unk0x10 = p_pos;
+		node->m_position = p_pos;
 		node->m_userInts[1] = 1;
 		node->m_userFloats[2] = 0.15f;
-		node->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		node->m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 }
 
@@ -278,8 +278,8 @@ int cFireWork::Update()
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
 						(*slot)->m_colour = colour;
-						(*slot)->m_unk0x10 = m_rocketPos;
-						(*slot)->m_unk0x00 = dir;
+						(*slot)->m_position = m_rocketPos;
+						(*slot)->m_velocity = dir;
 						slot++;
 						slot[-1]->m_userFloats[0] = (r - 1.0f) * 2.0f;
 						slot[-1]->m_userInts[1] = 1;
@@ -357,8 +357,8 @@ int cFireWork::Update()
 		int red = p->m_colour.m_red;
 		int green = p->m_colour.m_green;
 		int blue = p->m_colour.m_blue;
-		Vector v = p->m_unk0x10;
-		w = p->m_unk0x00;
+		Vector v = p->m_position;
+		w = p->m_velocity;
 		v += w;
 		int count;
 		switch (p->m_userInts[1]) {
@@ -453,7 +453,7 @@ int cFireWork::Update()
 							m_voices[4]->VTable0x34();
 						}
 
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_unk0x10, cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
 						p->m_userInts[1] = 0;
@@ -481,9 +481,9 @@ int cFireWork::Update()
 			w.m_y -= 0.005f;
 		}
 
-		p->m_unk0x10 = v;
+		p->m_position = v;
 		p->FUN_inline_SetSize(p->m_userFloats[2], p->m_userFloats[2]);
-		p->m_unk0x00 = w;
+		p->m_velocity = w;
 		p->m_colour.m_red = (unsigned char) red;
 		p->m_colour.m_green = (unsigned char) green;
 		p->m_colour.m_blue = (unsigned char) blue;
@@ -510,7 +510,7 @@ void cFireWork::RenderDirectly(void* p_a)
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_userInts[1] != 0) {
 			cParticle* first = *slot;
-			cRenderer::Instance()->VTable0x144(first->m_unk0x20.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_userInts[1] != 0) {
 					cRenderer::Instance()->VTable0x148(**slot);
@@ -542,9 +542,9 @@ void cFireWork::GetParticles(Vector* p_pos)
 				node->m_userFloats[2] = 0.0f;
 				node->m_userInts[3] = 0;
 				node->m_userInts[4] = 0;
-				node->m_unk0x48 = 4;
-				node->m_unk0x34 = 1.0f;
-				node->m_unk0x20 = m_tex;
+				node->m_transparency = 4;
+				node->m_maxSize = 1.0f;
+				node->m_texture = m_tex;
 			}
 
 			slot++;

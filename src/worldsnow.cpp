@@ -223,33 +223,33 @@ int cWorldSnow::Update()
 		cParticle** flake = m_flakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
 			cParticle* node = *flake;
-			if (node->m_unk0x10.m_x > hi.m_x) {
-				node->m_unk0x10.m_x = node->m_unk0x10.m_x - 50.0f;
+			if (node->m_position.m_x > hi.m_x) {
+				node->m_position.m_x = node->m_position.m_x - 50.0f;
 			}
-			else if (node->m_unk0x10.m_x < lo.m_x) {
-				node->m_unk0x10.m_x = node->m_unk0x10.m_x + 50.0f;
-			}
-			node = *flake;
-			if (node->m_unk0x10.m_y > hi.m_y) {
-				node->m_unk0x10.m_y = node->m_unk0x10.m_y - 50.0f;
-			}
-			else if (node->m_unk0x10.m_y < lo.m_y) {
-				node->m_unk0x10.m_y = node->m_unk0x10.m_y + 50.0f;
+			else if (node->m_position.m_x < lo.m_x) {
+				node->m_position.m_x = node->m_position.m_x + 50.0f;
 			}
 			node = *flake;
-			if (node->m_unk0x10.m_z > hi.m_z) {
-				node->m_unk0x10.m_z = node->m_unk0x10.m_z - 50.0f;
+			if (node->m_position.m_y > hi.m_y) {
+				node->m_position.m_y = node->m_position.m_y - 50.0f;
 			}
-			else if (node->m_unk0x10.m_z < lo.m_z) {
-				node->m_unk0x10.m_z = node->m_unk0x10.m_z + 50.0f;
+			else if (node->m_position.m_y < lo.m_y) {
+				node->m_position.m_y = node->m_position.m_y + 50.0f;
+			}
+			node = *flake;
+			if (node->m_position.m_z > hi.m_z) {
+				node->m_position.m_z = node->m_position.m_z - 50.0f;
+			}
+			else if (node->m_position.m_z < lo.m_z) {
+				node->m_position.m_z = node->m_position.m_z + 50.0f;
 			}
 
 			// Replace the old wind in the flake's velocity with the new one, then move it.
 			node = *flake;
-			node->m_unk0x00 -= oldVel;
-			node->m_unk0x00 += m_vel;
+			node->m_velocity -= oldVel;
+			node->m_velocity += m_vel;
 			node = *flake;
-			node->m_unk0x10 += node->m_unk0x00;
+			node->m_position += node->m_velocity;
 			(*flake)->m_colour = color;
 		}
 	}
@@ -375,7 +375,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 				}
 				cParticle** end = flake + (m_numFlakes >> 1);
 				cParticle* first = *m_flakes;
-				cRenderer::Instance()->VTable0x144(tex, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+				cRenderer::Instance()->VTable0x144(tex, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
 					cRenderer::Instance()->VTable0x148(**flake);
 				}
@@ -449,21 +449,21 @@ void cWorldSnow::SetupParticles()
 		if ((m_numFlakes & ~1) > 0) {
 			do {
 				cParticle* node = *flake;
-				FUN_0046e650(&node->m_unk0x00);
+				FUN_0046e650(&node->m_velocity);
 				(*flake)->m_colour = color;
-				(*flake)->m_unk0x48 = 2;
+				(*flake)->m_transparency = 2;
 				float z = FUN_0046d9e0();
 				float y = FUN_0046d9e0();
 				float x = FUN_0046d9e0();
 				node = *flake;
-				node->m_unk0x10 = m_pos;
+				node->m_position = m_pos;
 				flake++;
 				node = flake[-1];
-				node->m_unk0x38 = 0.5f;
-				node->m_unk0x3c = 0.5f;
-				flake[-1]->m_unk0x34 = 0.04f;
-				flake[-1]->m_unk0x10 += Vector(x, y, z);
-				flake[-1]->m_unk0x20 = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				node->m_xSize = 0.5f;
+				node->m_ySize = 0.5f;
+				flake[-1]->m_maxSize = 0.04f;
+				flake[-1]->m_position += Vector(x, y, z);
+				flake[-1]->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}

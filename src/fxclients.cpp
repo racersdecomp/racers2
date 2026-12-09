@@ -66,7 +66,7 @@ int cExplosionFireball::Update()
 	tex.m_uv[0].m_y = 1.0f - (float) (m_phase >> 18) * 0.25f;
 	tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
 	tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.25f;
-	node->m_unk0x20 = tex;
+	node->m_texture = tex;
 	return 1;
 }
 
@@ -99,10 +99,10 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 	m_tex = p_tex;
 	m_node = g_unk0x67a318.GetParticle();
 	if (m_node != 0) {
-		m_node->m_unk0x34 = 2.0f;
+		m_node->m_maxSize = 2.0f;
 		cParticle* node = m_node;
-		node->m_unk0x38 = 5.0f;
-		node->m_unk0x3c = 5.0f;
+		node->m_xSize = 5.0f;
+		node->m_ySize = 5.0f;
 		float white = 255.0f;
 		int c = FloatToInt(white);
 		cBGRA col;
@@ -111,18 +111,18 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		col.m_green = (unsigned char) c;
 		col.m_red = (unsigned char) c;
 		m_node->m_colour = col;
-		m_node->m_unk0x10 = *(Vector*) &m_pos;
+		m_node->m_position = *(Vector*) &m_pos;
 		sVec2 b(1.0f, 0.0f);
 		sVec2 a(0.0f, 1.0f);
 		cTextureRect tex;
 		tex.m_page = -1;
 		tex.m_uv[0] = a;
 		tex.m_uv[1] = b;
-		m_node->m_unk0x20 = tex;
-		m_node->m_unk0x48 = 4;
+		m_node->m_texture = tex;
+		m_node->m_transparency = 4;
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
-		m_node->m_unk0x00 = *(Vector*) &zero;
-		m_node->m_unk0x44 = -0.005f;
+		m_node->m_velocity = *(Vector*) &zero;
+		m_node->m_zBias = -0.005f;
 		Update();
 	}
 }
@@ -168,9 +168,9 @@ int cExplosionHotFragments::Update()
 
 	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
-		(*node)->m_unk0x10 += (*node)->m_unk0x00;
-		(*node)->m_unk0x00 *= 0.99f;
-		(*node)->m_unk0x00 -= Vector(0.0f, 0.0005f, 0.0f);
+		(*node)->m_position += (*node)->m_velocity;
+		(*node)->m_velocity *= 0.99f;
+		(*node)->m_velocity -= Vector(0.0f, 0.0005f, 0.0f);
 	}
 
 	m_phase = m_phaseStep + m_phase;
@@ -184,8 +184,8 @@ void cExplosionHotFragments::Render()
 		const Vector& pos = m_pos;
 		Vector delta = pos;
 		cParticle* node = m_nodes[0];
-		delta -= node->m_unk0x10;
-		float size = __max(node->m_unk0x38, node->m_unk0x3c);
+		delta -= node->m_position;
+		float size = __max(node->m_xSize, node->m_ySize);
 		float radius = -(delta.GetLength() + size);
 		cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
@@ -253,7 +253,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle** node = m_nodes;
-	gpRenderer->VTable0x144((*node)->m_unk0x20.m_page, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
 		cBGRA colour = colours[idx & 0xf];
 		m_nodes[idx]->m_colour = colour;
@@ -307,10 +307,10 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		Vector vel;
 		cRandom::GetRandomWrapper()->FUN_inline_RandVec(vel, speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
-		m_nodes[i]->m_unk0x34 = 0.05f;
-		m_nodes[i]->m_unk0x10 = m_pos;
-		m_nodes[i]->m_unk0x20 = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-		m_nodes[i]->m_unk0x48 = 4;
+		m_nodes[i]->m_maxSize = 0.05f;
+		m_nodes[i]->m_position = m_pos;
+		m_nodes[i]->m_texture = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+		m_nodes[i]->m_transparency = 4;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float s2 = sinf(t2);
@@ -319,7 +319,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		dir.m_y = -(cosf(t2) * p_a);
 		dir.m_z = cosf(t1) * s2 * p_a;
 		dir += vel;
-		m_nodes[i]->m_unk0x00 = dir;
+		m_nodes[i]->m_velocity = dir;
 	}
 
 	m_count = i;
@@ -609,8 +609,8 @@ int cExplosionSmokingDebris::Update()
 			}
 			else {
 				if (m_unk0x1dc == 0) {
-					node->m_unk0x10 += node->m_unk0x00;
-					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.001f;
+					node->m_position += node->m_velocity;
+					node->m_velocity.m_y = node->m_velocity.m_y - 0.001f;
 				}
 				else {
 					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_unk0x1e0;
@@ -658,7 +658,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 	while (i < 110) {
 		if (*node != 0) {
 			cParticle* first = *node;
-			gpRenderer->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144(m_unk0x1e4, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			break;
 		}
 
@@ -817,24 +817,24 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	if (m_unk0x1dc != 0) {
 		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
 								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, cRandom::GetRandomWrapper(), 0.8f, 0.4f);
-		node->m_unk0x38 = 1.0f;
-		node->m_unk0x3c = 1.0f;
+		node->m_xSize = 1.0f;
+		node->m_ySize = 1.0f;
 	}
 	else {
 		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
 								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, cRandom::GetRandomWrapper(), 0.6f, 0.3f);
-		node->m_unk0x38 = 0.25f;
-		node->m_unk0x3c = 0.25f;
+		node->m_xSize = 0.25f;
+		node->m_ySize = 0.25f;
 	}
 
 	off += *m_host->FUN_inline_GetPos();
 	node->m_colour = cBGRA(0, 0, 0, 0);
-	node->m_unk0x10 = off;
-	node->m_unk0x34 = 0.5f;
-	node->m_unk0x48 = 4;
+	node->m_position = off;
+	node->m_maxSize = 0.5f;
+	node->m_transparency = 4;
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
-	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
+	node->m_velocity = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;
 	node->m_userInts[1] = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
 	node->m_userInts[2] = 0;
@@ -854,18 +854,18 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 		tex.m_uv[0].m_y = 1.0f - (float) (packed >> 18) * 0.5f;
 		tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
 		tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.5f;
-		p_node->m_unk0x20 = tex;
+		p_node->m_texture = tex;
 		float age = (float) p_node->m_userInts[0] * c_fxSixtieth;
 		float size = 1.5f - age;
-		p_node->m_unk0x38 = size;
-		p_node->m_unk0x3c = size;
+		p_node->m_xSize = size;
+		p_node->m_ySize = size;
 	} else {
 		sVec2 uv0 = sVec2(0.0f, 1.0f);
 		sVec2 uv1 = sVec2(1.0f, 0.0f);
 		tex.m_page = m_unk0x1e4;
 		tex.m_uv[0] = uv0;
 		tex.m_uv[1] = uv1;
-		p_node->m_unk0x20 = tex;
+		p_node->m_texture = tex;
 	}
 }
 
