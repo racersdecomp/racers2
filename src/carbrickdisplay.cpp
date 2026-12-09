@@ -16,17 +16,6 @@ extern sFileName g_wheelModels[]; // legocar.cpp
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
 
-struct sCbdWheelDesc {
-	sCbdWheelDesc(const sInitCObject& p_head, const sPlacementDesc& p_placement)
-		: m_head(p_head), m_placement(p_placement)
-	{
-	}
-
-	sInitCObject m_head;
-	sPlacementDesc m_placement;
-	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
-};
-
 // FUNCTION: LEGORACERS2 0x46a2e0
 void cCarDisplay::Initialise()
 {
@@ -35,7 +24,7 @@ void cCarDisplay::Initialise()
 		m_bricks[i] = (cObject*) cLegoBrickUtils::CreateALegoBrick();
 	}
 
-	sCbdWheelDesc desc(sInitCObject(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888)),
+	sInitGeneralStatic desc(sInitCObject(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];

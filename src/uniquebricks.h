@@ -69,6 +69,43 @@ struct sUniqueBricksInit {
 	float m_unk0x27a00;
 };
 
+// The cLegoUniqueBlocks description (name after the PS2 sInit<Class> convention; no PS2 symbol survives): the
+// object head, then the sUniqueBricksInit block as plain data - the original runs no sFileName constructor for
+// it. Built by cGameFlow (0x4297d0: head only, fields stored after) and cGameManager (0x408bf0: everything).
+// SIZE 0x1d4
+struct sInitLegoUniqueBlocks {
+	sInitLegoUniqueBlocks(const sInitCObject& p_head) : m_head(p_head) {}
+	sInitLegoUniqueBlocks(const sInitCObject& p_head, sBrickCreationWrapper** p_players, int p_count, float p_second,
+		float p_scale, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
+		: m_head(p_head)
+	{
+		*(sFileName*) m_name0x60 = p_0;
+		*(sFileName*) m_name0xe0 = p_1;
+		*(sFileName*) m_name0x160 = p_2;
+		m_unk0x1e0 = p_players;
+		m_unk0x1e4 = p_count;
+		m_unk0x1e8 = 0;
+		m_unk0x1ec = 0;
+		m_unk0x1f0 = 0;
+		m_useCollision = 0;
+		m_unk0x279fc = p_second;
+		m_unk0x27a00 = p_scale;
+	}
+
+	sInitCObject m_head;      // 0x00
+	char m_name0x60[0x80];    // 0x34
+	char m_name0xe0[0x80];    // 0xb4
+	char m_name0x160[0x80];   // 0x134
+	sBrickCreationWrapper** m_unk0x1e0; // 0x1b4
+	int m_unk0x1e4;           // 0x1b8
+	sBrickCreationWrapper** m_unk0x1e8; // 0x1bc
+	int m_unk0x1ec;           // 0x1c0
+	int m_unk0x1f0;           // 0x1c4
+	int m_useCollision;       // 0x1c8
+	float m_unk0x279fc;       // 0x1cc
+	float m_unk0x27a00;       // 0x1d0
+};
+
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
 // "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
 // The name is a guess.

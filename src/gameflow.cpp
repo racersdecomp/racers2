@@ -1684,25 +1684,6 @@ struct sGfAmbientLightDesc {
 	cRGBA m_colour;      // 0x34
 };
 
-// The brick list's description: the header copied from a temporary, then sUniqueBricksInit (as
-// plain data: the original calls no sFileName constructor for it).
-struct sGfBricksDesc {
-	sGfBricksDesc(const sInitCObject& p_head) : m_head(p_head) {}
-
-	sInitCObject m_head; // 0x00
-	char m_name0x60[0x80];    // 0x34
-	char m_name0xe0[0x80];    // 0xb4
-	char m_name0x160[0x80];   // 0x134
-	sBrickCreationWrapper** m_unk0x1e0; // 0x1b4
-	int m_unk0x1e4;           // 0x1b8
-	sBrickCreationWrapper** m_unk0x1e8; // 0x1bc
-	int m_unk0x1ec;           // 0x1c0
-	int m_unk0x1f0;           // 0x1c4
-	int m_useCollision;       // 0x1c8
-	float m_unk0x279fc;       // 0x1cc
-	float m_unk0x27a00;       // 0x1d0
-};
-
 // FUNCTION: LEGORACERS2 0x4297d0
 void cSecondaryManager::StartFrontEnd(int p_world)
 {
@@ -1816,7 +1797,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sGfBricksDesc bricks(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)));
+	sInitLegoUniqueBlocks bricks(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;
@@ -1828,7 +1809,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	bricks.m_useCollision = 1;
 	bricks.m_unk0x279fc = 0.34f;
 	bricks.m_unk0x27a00 = 0.7f;
-	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
+	m_unk0x74 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0x74->InitialiseObject();
 
 	m_unk0x6c->Initialise(g_unk0x5544c4->m_pFonts[1], p_world);

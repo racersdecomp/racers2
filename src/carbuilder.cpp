@@ -109,17 +109,6 @@ public:
 	virtual void VTable0x34(); // plays the sound
 };
 
-struct sSlWheelDesc {
-	sSlWheelDesc(const sInitCObject& p_head, const sPlacementDesc& p_placement)
-		: m_head(p_head), m_placement(p_placement)
-	{
-	}
-
-	sInitCObject m_head;
-	sPlacementDesc m_placement;
-	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
-};
-
 // A rotation from a vector part and w.
 
 // Creates the bricks and pegs of the builder.
@@ -148,7 +137,7 @@ void cBrickManager::InitialiseObject()
 		m_numBricks++;
 	} while (n != 0);
 
-	sSlWheelDesc desc(sInitCObject(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888)),
+	sInitGeneralStatic desc(sInitCObject(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];

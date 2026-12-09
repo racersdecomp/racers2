@@ -813,40 +813,6 @@ void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_
 // cObject vtable, so its InitialiseObject never loaded the list (the standalone race crashed building the
 // car's bricks from it).
 
-// The brick list's description: the header copied in from a temporary, then sUniqueBricksInit as plain
-// data (the original calls no sFileName constructor for the copies; 0x4297d0 builds the same block).
-struct sGmBricksDesc {
-	sGmBricksDesc(const sInitCObject& p_head, sBrickCreationWrapper** p_players, int p_count, float p_second, float p_scale,
-		const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
-		: m_head(p_head)
-	{
-		*(sFileName*) m_name0x60 = p_0;
-		*(sFileName*) m_name0xe0 = p_1;
-		*(sFileName*) m_name0x160 = p_2;
-		m_unk0x1e0 = p_players;
-		m_unk0x1e4 = p_count;
-		m_unk0x1e8 = 0;
-		m_unk0x1ec = 0;
-		m_unk0x1f0 = 0;
-		m_useCollision = 0;
-		m_unk0x279fc = p_second;
-		m_unk0x27a00 = p_scale;
-	}
-
-	sInitCObject m_head; // 0x00
-	char m_name0x60[0x80];    // 0x34
-	char m_name0xe0[0x80];    // 0xb4
-	char m_name0x160[0x80];   // 0x134
-	sBrickCreationWrapper** m_unk0x1e0; // 0x1b4
-	int m_unk0x1e4;           // 0x1b8
-	sBrickCreationWrapper** m_unk0x1e8; // 0x1bc
-	int m_unk0x1ec;           // 0x1c0
-	int m_unk0x1f0;           // 0x1c4
-	int m_useCollision;       // 0x1c8
-	float m_unk0x279fc;       // 0x1cc
-	float m_unk0x27a00;       // 0x1d0
-};
-
 // FUNCTION: LEGORACERS2 0x408bf0
 void cGameManager::CreateInGameManagers(float p_start, float p_end)
 {
@@ -876,7 +842,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	sInitCObject noNameDesc(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
 	float bricksOffset = span * 0.7f;
-	sGmBricksDesc bricks(noNameDesc, players, g_gmData->m_unk0x18, second, bricksOffset + p_start,
+	sInitLegoUniqueBlocks bricks(noNameDesc, players, g_gmData->m_unk0x18, second, bricksOffset + p_start,
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->InitialiseObject();
