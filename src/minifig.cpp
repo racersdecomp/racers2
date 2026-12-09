@@ -1354,9 +1354,7 @@ int cLegoSkeleton::VTable0x20()
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && m_unk0x39c->m_state == 2) {
-			car->m_unk0xf4 = 0;
-			car->m_unk0xe4.m_unk0x04 = 1.0f;
-			car->m_unk0xe4.m_unk0x00 = 1.0f;
+			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
 				Vector* velocity = &((sCarPhysics*) car->m_unk0x1e8)->m_unk0x118;
