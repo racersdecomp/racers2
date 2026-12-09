@@ -228,8 +228,8 @@ int cLegoWheel::VTable0x20()
 	}
 
 	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
-	v.FUN_inline_Cross(body->m_w, p);
-	Vector vel = body->GetVel();
+	v.FUN_inline_Cross(body->FUN_inline_MobileBody()->m_w, p);
+	Vector vel = body->FUN_inline_MobileBody()->GetVel();
 	v += vel;
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
@@ -239,9 +239,7 @@ int cLegoWheel::VTable0x20()
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
-		force.m_x = axis.m_x * f;
-		force.m_y = axis.m_y * f;
-		force.m_z = axis.m_z * f;
+		force.FUN_inline_Set(axis.m_x * f, axis.m_y * f, axis.m_z * f);
 	}
 	Vector* normal = &m_unk0x240;
 	if (force.Dot(*normal) <= 0.0f) {
@@ -272,12 +270,11 @@ int cLegoWheel::VTable0x20()
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
-	// rel += m_unk0x288 with the z sum used in place (fst; fmul): the original keeps the unrounded
-	// z in st0 for the first dot-product term, so the z add is an embedded assignment (rule FP-A1, res1; fp2 FP-P1).
+	// rel += m_unk0x288, then the slip dot. The embedded z add (FP-A1) was a device: this plain
+	// operator statement scores the same and needs two fewer inline sites (svw1).
 	const Vector& s = m_unk0x288;
-	rel.m_x += s.m_x;
-	rel.m_y += s.m_y;
-	float slip = -((((rel.m_z += s.m_z) * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	rel += s;
+	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
 	rel.AddScaled(*normal, slip);
 
 	m_unk0x284 = rel.GetLength();
@@ -285,7 +282,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x25 (whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; ibud6 / car3 history in notes/workers/whl1.md)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21 (whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
