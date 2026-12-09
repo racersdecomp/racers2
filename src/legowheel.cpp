@@ -124,7 +124,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
-				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
+				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(&groundPoint, &dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
 		}
 	}
@@ -526,7 +526,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 	unsigned int g = (base.m_g * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
 	unsigned int a = (base.m_a * alpha) >> 8;
-	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks;
 	if (m_unk0x00 == -1) {
 		m_unk0x00 = trails->FUN_0047a780(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
@@ -538,7 +538,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 void cLegoTyreMarks::StopSkidding()
 {
 	if (m_unk0x00 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c)->CloseSkidmark(&m_unk0x00);
+		((cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks)->CloseSkidmark(&m_unk0x00);
 	}
 }
 
@@ -546,7 +546,7 @@ void cLegoTyreMarks::StopSkidding()
 void cLegoTyreMarks::StopIceCracks()
 {
 	if (m_unk0x04 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_unk0x74)->CloseSkidmark(&m_unk0x04);
+		((cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks)->CloseSkidmark(&m_unk0x04);
 	}
 }
 
@@ -581,7 +581,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 
 	float flicker = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
-	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x74;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks;
 	if (m_unk0x04 == -1) {
 		m_unk0x04 = trails->FUN_0047a780(life, p_pos, p_dir, colour);
 		return;

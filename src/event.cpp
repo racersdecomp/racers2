@@ -322,7 +322,7 @@ cCameraShakeEvent::cCameraShakeEvent(sEventDesc* p_desc) : cEvent(10, p_desc)
 // FUNCTION: LEGORACERS2 0x480cd0
 void cCameraShakeEvent::Execute()
 {
-	g_unk0x55449c->m_unk0x68->StartGlobalShake(1.0f, 10.0f, 0);
+	g_unk0x55449c->m_pCameraShaker->StartGlobalShake(1.0f, 10.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480cf0
@@ -417,7 +417,7 @@ cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cE
 // FUNCTION: LEGORACERS2 0x480f70
 void cSmokeEvent::Execute()
 {
-	g_unk0x55449c->m_unk0x58->MakeSmokeCloud(&m_unk0x10->m_pos);
+	g_unk0x55449c->m_pFXCarSmoke->MakeSmokeCloud(&m_unk0x10->m_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x480f90

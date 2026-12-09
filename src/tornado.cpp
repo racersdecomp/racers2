@@ -377,7 +377,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		cRandom* rnd = cRandom::GetRandomWrapper(); // b330: the call object re-read through a named local
 		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
 		pos.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_z;
-		g_unk0x55449c->m_unk0x58->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
+		g_unk0x55449c->m_pFXCarSmoke->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
 	}

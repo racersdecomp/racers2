@@ -242,7 +242,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 
 			float dust = step->m_dust;
 			if (dust != 0.0f) {
-				g_unk0x55449c->m_unk0x68->MakeAShake(3, &pos, 0.2f, 45.0f, dust, 0);
+				g_unk0x55449c->m_pCameraShaker->MakeAShake(3, &pos, 0.2f, 45.0f, dust, 0);
 			}
 		}
 

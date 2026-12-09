@@ -61,7 +61,7 @@ public:
 			flare.m_color.m_bytes.m_b = params->m_b;
 			flare.m_color.m_bytes.m_a = params->m_a;
 			flare.m_texture = params->m_unk0x48;
-			cEffectFlares* list = g_unk0x55449c->m_unk0x84;
+			cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
 			m_handle = list->StartFlare(&flare);
 		}
 
@@ -75,7 +75,7 @@ public:
 		if (m_handle != -1) {
 			cUnk0x55449c* owner = g_unk0x55449c;
 			if (owner) {
-				cEffectFlares* list = owner->m_unk0x84;
+				cEffectFlares* list = owner->m_pFXFlares;
 				if (list) {
 					list->StopFlare(m_handle);
 				}
@@ -126,7 +126,7 @@ public:
 				flare.m_pos = desc->m_placement.m_pos;
 				flare.m_pos.m_x += cosf(angle) * params->m_radius;
 				flare.m_pos.m_z += sinf(angle) * params->m_radius;
-				cEffectFlares* list = g_unk0x55449c->m_unk0x84;
+				cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
 				m_handles[i] = list->StartFlare(&flare);
 			}
 		}
@@ -138,9 +138,9 @@ public:
 	{
 		cObject::ShutDownObject();
 
-		if (m_handles[0] != -1 && g_unk0x55449c && g_unk0x55449c->m_unk0x84) {
+		if (m_handles[0] != -1 && g_unk0x55449c && g_unk0x55449c->m_pFXFlares) {
 			for (int i = 0; i < m_count; i++) {
-				g_unk0x55449c->m_unk0x84->StopFlare(m_handles[i]);
+				g_unk0x55449c->m_pFXFlares->StopFlare(m_handles[i]);
 				m_handles[i] = -1;
 			}
 		}

@@ -666,7 +666,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
-		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
+		g_unk0x55449c->m_pFXSparkles->StartSparkle(&pos);
 	}
 end:
 	return 1;
@@ -808,7 +808,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
-		g_unk0x55449c->m_unk0x78->MakeDustParticle(at, *(const cBGRA*) p_colour.m_bytes, p_strength, 0.0f);
+		g_unk0x55449c->m_pDustPuffs->MakeDustParticle(at, *(const cBGRA*) p_colour.m_bytes, p_strength, 0.0f);
 	}
 }
 

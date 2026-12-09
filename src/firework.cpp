@@ -247,7 +247,7 @@ int cFireWork::Update()
 			m_voices[2]->VTable0x34();
 			m_voices[3]->VTable0x34();
 			m_stage = 2;
-			g_unk0x55449c->m_unk0x64->InitiateHotFragments(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
+			g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = 1;
 			break;
 		case 2:
@@ -315,7 +315,7 @@ int cFireWork::Update()
 		Vector v = *rp;
 		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
-		g_unk0x55449c->m_unk0x78->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
+		g_unk0x55449c->m_pDustPuffs->MakeDustParticle(v, cBGRA(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
 		w -= *rp;
 		float length = w.GetLength();
@@ -453,7 +453,7 @@ int cFireWork::Update()
 							m_voices[4]->VTable0x34();
 						}
 
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
 						p->m_userInts[1] = 0;

@@ -903,7 +903,7 @@ void cGameManager::ResetInGameManagers()
 		m_unk0xa4->InitialiseObject();
 	}
 
-	m_unk0xa4->m_unk0x88->Reset();
+	m_unk0xa4->m_pFlameTrails->Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4091e0
@@ -1081,7 +1081,7 @@ void cGameManager::LoadFoyer()
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->Update(0);
-	cFireWorkManager* effects = m_unk0xa4->m_unk0x80;
+	cFireWorkManager* effects = m_unk0xa4->m_pFireWorks;
 	effects->SwitchFireWorks((int) m_unk0x8c->ShouldFireworksBeOn());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->Update(0);
@@ -1242,7 +1242,7 @@ void cGameManager::LoadTrack()
 		mode->m_unk0x58 = 0;
 	}
 
-	cFireWorkManager* effects = m_unk0xa4->m_unk0x80;
+	cFireWorkManager* effects = m_unk0xa4->m_pFireWorks;
 	effects->SwitchFireWorks((int) m_unk0x8c->ShouldFireworksBeOn());
 	if (m_unk0xb8->m_mode != 3) {
 		m_unk0xb8->LoadingComplete();

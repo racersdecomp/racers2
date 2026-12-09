@@ -31,69 +31,69 @@ void cEffectsManager::InitialiseObject()
 			g_unk0x67a318.InitialiseObject();
 		}
 
-		m_unk0x5c = new cEffectWind;
-		m_unk0x58 = new cUnk0x532d28;
-		m_unk0x58->Initialise();
-		m_unk0x60 = new cUnk0x532d14;
-		m_unk0x60->Initialise();
-		m_unk0x68 = new cEffectCameraShaker;
-		m_unk0x68->FUN_00479030a();
-		m_unk0x6c = new cUnk0x47a2d0(tTyreSkidmarks, 0x200, 0x20);
-		m_unk0x6c->Initialise();
-		m_unk0x70 = new cUnk0x532d00;
-		m_unk0x70->Initialise();
-		m_unk0x74 = new cUnk0x532cec;
-		m_unk0x74->Initialise();
-		m_unk0x78 = new cEffectDustPuffs;
-		m_unk0x78->Initialise();
-		m_unk0x7c = new cEffectGeyser;
-		m_unk0x7c->FUN_00478030();
-		m_unk0x80 = new cFireWorkManager;
-		m_unk0x80->FUN_00475ab0();
-		m_unk0x84 = new cEffectFlares;
-		m_unk0x84->Initialise();
-		m_unk0x88 = new cUnk0x475c90;
-		m_unk0x88->Initialise();
-		m_unk0x64 = new cExplosionManager;
+		m_pFXWind = new cEffectWind;
+		m_pFXCarSmoke = new cUnk0x532d28;
+		m_pFXCarSmoke->Initialise();
+		m_pFXSparkles = new cUnk0x532d14;
+		m_pFXSparkles->Initialise();
+		m_pCameraShaker = new cEffectCameraShaker;
+		m_pCameraShaker->FUN_00479030a();
+		m_pSkidmarks = new cUnk0x47a2d0(tTyreSkidmarks, 0x200, 0x20);
+		m_pSkidmarks->Initialise();
+		m_pCorkFurrow = new cUnk0x532d00;
+		m_pCorkFurrow->Initialise();
+		m_pIceCracks = new cUnk0x532cec;
+		m_pIceCracks->Initialise();
+		m_pDustPuffs = new cEffectDustPuffs;
+		m_pDustPuffs->Initialise();
+		m_pGeysers = new cEffectGeyser;
+		m_pGeysers->FUN_00478030();
+		m_pFireWorks = new cFireWorkManager;
+		m_pFireWorks->FUN_00475ab0();
+		m_pFXFlares = new cEffectFlares;
+		m_pFXFlares->Initialise();
+		m_pFlameTrails = new cUnk0x475c90;
+		m_pFlameTrails->Initialise();
+		m_pExplosionManager = new cExplosionManager;
 	}
 
 	cObject::InitialiseObject();
 
-	m_unk0x64->Initialise();
-	m_unk0x6c->Reset();
-	m_unk0x74->Reset();
-	m_unk0x70->Reset();
-	m_unk0x78->FreeAllParticles();
+	m_pExplosionManager->Initialise();
+	m_pSkidmarks->Reset();
+	m_pIceCracks->Reset();
+	m_pCorkFurrow->Reset();
+	m_pDustPuffs->FreeAllParticles();
 }
 
 // FUNCTION: LEGORACERS2 0x470f50
 void cEffectsManager::ShutDownObject()
 {
-	m_unk0x64->Shutdown();
-	delete m_unk0x64;
-	m_unk0x88->Shutdown();
-	delete m_unk0x88;
-	m_unk0x84->Shutdown();
-	delete m_unk0x84;
-	m_unk0x80->FUN_00475ad0();
-	delete m_unk0x80;
-	m_unk0x7c->FUN_00478050();
-	delete m_unk0x7c;
-	m_unk0x78->Shutdown();
-	delete m_unk0x78;
-	m_unk0x74->Shutdown();
-	delete m_unk0x74;
-	m_unk0x70->Shutdown();
-	delete m_unk0x70;
-	m_unk0x6c->Shutdown();
-	delete m_unk0x6c;
-	m_unk0x68->FUN_00479030b();
-	delete m_unk0x68;
-	m_unk0x60->Shutdown();
-	delete m_unk0x60;
-	m_unk0x58->Shutdown();
-	delete m_unk0x58;
-	delete m_unk0x5c;
+	m_pExplosionManager->Shutdown();
+	delete m_pExplosionManager;
+	m_pFlameTrails->Shutdown();
+	delete m_pFlameTrails;
+	m_pFXFlares->Shutdown();
+	delete m_pFXFlares;
+	m_pFireWorks->FUN_00475ad0();
+	delete m_pFireWorks;
+	m_pGeysers->FUN_00478050();
+	delete m_pGeysers;
+	m_pDustPuffs->Shutdown();
+	delete m_pDustPuffs;
+	m_pIceCracks->Shutdown();
+	delete m_pIceCracks;
+	m_pCorkFurrow->Shutdown();
+	delete m_pCorkFurrow;
+	m_pSkidmarks->Shutdown();
+	delete m_pSkidmarks;
+	m_pCameraShaker->FUN_00479030b();
+	delete m_pCameraShaker;
+	m_pFXSparkles->Shutdown();
+	delete m_pFXSparkles;
+	m_pFXCarSmoke->Shutdown();
+	delete m_pFXCarSmoke;
+	delete m_pFXWind;
 
 	cObject::ShutDownObject();
 }
@@ -101,32 +101,32 @@ void cEffectsManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x471080
 int cEffectsManager::UpdateObject(float p_time)
 {
-	m_unk0x5c->Update();
-	m_unk0x58->Update();
-	m_unk0x60->Update();
-	m_unk0x64->Update();
-	m_unk0x68->Update(p_time);
-	m_unk0x6c->Update();
-	m_unk0x70->Update();
-	m_unk0x74->Update();
-	m_unk0x84->Update();
-	m_unk0x7c->FUN_00478070();
-	m_unk0x80->FUN_00475af0();
-	m_unk0x88->Update();
+	m_pFXWind->Update();
+	m_pFXCarSmoke->Update();
+	m_pFXSparkles->Update();
+	m_pExplosionManager->Update();
+	m_pCameraShaker->Update(p_time);
+	m_pSkidmarks->Update();
+	m_pCorkFurrow->Update();
+	m_pIceCracks->Update();
+	m_pFXFlares->Update();
+	m_pGeysers->FUN_00478070();
+	m_pFireWorks->FUN_00475af0();
+	m_pFlameTrails->Update();
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x471100
 void cEffectsManager::Render()
 {
-	m_unk0x58->Render();
-	m_unk0x60->Render();
-	m_unk0x64->FUN_00473c60();
-	m_unk0x6c->Render();
-	m_unk0x70->Render();
-	m_unk0x74->Render();
-	m_unk0x84->Render();
-	m_unk0x7c->FUN_00478090();
-	m_unk0x80->FUN_00475b20();
-	m_unk0x88->Render();
+	m_pFXCarSmoke->Render();
+	m_pFXSparkles->Render();
+	m_pExplosionManager->FUN_00473c60();
+	m_pSkidmarks->Render();
+	m_pCorkFurrow->Render();
+	m_pIceCracks->Render();
+	m_pFXFlares->Render();
+	m_pGeysers->FUN_00478090();
+	m_pFireWorks->FUN_00475b20();
+	m_pFlameTrails->Render();
 }

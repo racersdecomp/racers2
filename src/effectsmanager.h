@@ -176,19 +176,19 @@ public:
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
 
-	cUnk0x532d28* m_unk0x58;  // 0x58
-	cEffectWind* m_unk0x5c;  // 0x5c
-	cUnk0x532d14* m_unk0x60;  // 0x60
-	cExplosionManager* m_unk0x64;  // 0x64
-	cEffectCameraShaker* m_unk0x68;     // 0x68
-	cUnk0x47a2d0* m_unk0x6c;  // 0x6c
-	cUnk0x47a2d0* m_unk0x70;  // 0x70 (a cUnk0x532d00)
-	cUnk0x47a2d0* m_unk0x74;  // 0x74 (a cUnk0x532cec)
-	cEffectDustPuffs* m_unk0x78;    // 0x78
-	cEffectGeyser* m_unk0x7c;  // 0x7c
-	cFireWorkManager* m_unk0x80;  // 0x80
-	cEffectFlares* m_unk0x84;  // 0x84 flares
-	cUnk0x475c90* m_unk0x88;  // 0x88
+	cUnk0x532d28* m_pFXCarSmoke;  // 0x58
+	cEffectWind* m_pFXWind;  // 0x5c
+	cUnk0x532d14* m_pFXSparkles;  // 0x60
+	cExplosionManager* m_pExplosionManager;  // 0x64
+	cEffectCameraShaker* m_pCameraShaker;     // 0x68
+	cUnk0x47a2d0* m_pSkidmarks;  // 0x6c
+	cUnk0x47a2d0* m_pCorkFurrow;  // 0x70 (a cUnk0x532d00)
+	cUnk0x47a2d0* m_pIceCracks;  // 0x74 (a cUnk0x532cec)
+	cEffectDustPuffs* m_pDustPuffs;    // 0x78
+	cEffectGeyser* m_pGeysers;  // 0x7c
+	cFireWorkManager* m_pFireWorks;  // 0x80
+	cEffectFlares* m_pFXFlares;  // 0x84 flares
+	cUnk0x475c90* m_pFlameTrails;  // 0x88
 };
 
 #endif // EFFECTSMANAGER_H

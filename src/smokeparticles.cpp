@@ -33,7 +33,7 @@ void cEffectCarSmoke::Shutdown()
 // FUNCTION: LEGORACERS2 0x470190
 int cEffectCarSmoke::Update()
 {
-	cEffectWind* camera = g_unk0x55449c->m_unk0x5c;
+	cEffectWind* camera = g_unk0x55449c->m_pFXWind;
 	Vector oldPos = camera->m_OldWindVel;
 	Vector newPos = camera->m_pos;
 
@@ -150,7 +150,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	cEffectsManager* effects = g_unk0x55449c;
-	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
+	Vector* offset = effects->m_pFXWind->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
 	node->m_velocity = v;

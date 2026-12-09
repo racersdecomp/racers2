@@ -163,7 +163,7 @@ int cGeyserObject::Update()
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
-				cEffectWind* wind = g_unk0x55449c->m_unk0x5c;
+				cEffectWind* wind = g_unk0x55449c->m_pFXWind;
 				Vector oldWind = wind->m_OldWindVel;
 				oldWind *= 30.0f;
 				Vector newWind = wind->m_pos;
@@ -174,7 +174,7 @@ int cGeyserObject::Update()
 				if (p->m_velocity.m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
@@ -203,7 +203,7 @@ int cGeyserObject::Update()
 
 			if ((i & 0xf) == 0) {
 				float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				g_unk0x55449c->m_unk0x78->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
+				g_unk0x55449c->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			p->m_velocity = up;

@@ -219,7 +219,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_matrix.FUN_004a4d30(&m_rot);
 	SetPos(m_unk0x190->GetPosition());
 	{
-		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
+		cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
 		sFlareDesc flare;
 		flare.m_attach = this;
 		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
@@ -241,7 +241,7 @@ void cWeaponBloodhound::DeactivateWeapon()
 	m_flags.FUN_inline_SetFlag(2);
 	m_unk0x4e8->VTable0x38();
 	if (m_unk0x1e8 != -1) {
-		g_unk0x55449c->m_unk0x84->StopFlare(m_unk0x1e8);
+		g_unk0x55449c->m_pFXFlares->StopFlare(m_unk0x1e8);
 		m_unk0x1e8 = -1;
 	}
 	m_unk0x4cc = 0;
@@ -328,7 +328,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		}
 		break;
 	case 5:
-		((cBhEffects*) g_unk0x55449c->m_unk0x64)->Initiate(&m_pos, 1.5f, 3);
+		((cBhEffects*) g_unk0x55449c->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
 		m_unk0x4ec->VTable0x34();
 		DeactivateWeapon();
 	}
@@ -456,7 +456,7 @@ void cWeaponBloodhound::Render()
 		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
 		cb[3] = (unsigned char) (cb[3] * alpha >> 8);
 		if (m_unk0x1e8 != -1) {
-			g_unk0x55449c->m_unk0x84->SetBrightness(m_unk0x1e8, m_unk0x1f0);
+			g_unk0x55449c->m_pFXFlares->SetBrightness(m_unk0x1e8, m_unk0x1f0);
 		}
 
 		if (m_unk0x1ec > 0.0f) {

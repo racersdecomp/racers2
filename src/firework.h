@@ -76,7 +76,7 @@ public:
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	{
 		char* desc = (char*) p_desc;
-		g_unk0x55449c->m_unk0x80->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
+		g_unk0x55449c->m_pFireWorks->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
 		return (cObject*) 1;
 	}
 };
