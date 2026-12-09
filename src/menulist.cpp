@@ -299,8 +299,8 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 	else {
 		color.m_all = 0xffffffff;
 	}
-	label->SetColour(&color.m_all);
-	value->SetColour(&color.m_all);
+	label->SetColour(*(const cBGRA*) &color.m_all);
+	value->SetColour(*(const cBGRA*) &color.m_all);
 	if (pulse) {
 		label->m_desc.m_flags |= 0x40;
 		value->m_desc.m_flags |= 0x40;

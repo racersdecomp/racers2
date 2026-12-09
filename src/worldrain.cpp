@@ -414,8 +414,8 @@ int cWorldRain::Update()
 		color.m_blue = alpha;
 		color.m_green = alpha;
 		color.m_red = alpha;
-		s->m_a->SetColour((unsigned int*) &color);
-		s->m_b->SetColour((unsigned int*) &color);
+		s->m_a->SetColour(color);
+		s->m_b->SetColour(color);
 	}
 
 	// Thunder.

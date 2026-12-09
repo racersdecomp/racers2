@@ -190,7 +190,7 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 					m_shadow[i] = g_overlayManager.GetOverlay(&desc);
 					m_shadow[i]->SetVisibility(0);
 					m_shadow[i]->SetLayer(5);
-					m_shadow[i]->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
+					m_shadow[i]->SetColour(cBGRA(0, 0, 0, 0x80));
 				}
 			}
 		}
@@ -205,7 +205,7 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 					m_pTabShadowOverlays[i]->SetVisibility(0);
 					m_pTabShadowOverlays[i]->SetLayer(5);
-					m_pTabShadowOverlays[i]->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
+					m_pTabShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
 				}
 			}
 		}

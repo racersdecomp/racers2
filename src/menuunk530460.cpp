@@ -152,10 +152,10 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	}
 	case 1:
 		m_texts[0]->SetPosition(p_pos, -1);
-		m_texts[0]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[0]->SetColour(*(const cBGRA*) &NiceRedColour);
 		m_texts[0]->SetScale(k_unk0x530440);
 		m_texts[1]->SetPosition(p_pos, -1);
-		m_texts[1]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[1]->SetColour(*(const cBGRA*) &NiceRedColour);
 		m_texts[1]->SetScale(k_unk0x530440);
 		break;
 	case 2: {

@@ -317,7 +317,7 @@ slots:
 		}
 
 		int life = s->m_life; // the grey of the fade (the original loads the int once)
-		s->m_sprite->SetColour((unsigned int*) &cBGRA(life, life, life, life));
+		s->m_sprite->SetColour(cBGRA(life, life, life, life));
 	}
 
 	return 1;

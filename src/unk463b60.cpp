@@ -173,12 +173,12 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x2774->SetLayer(6);
 	m_unk0x2778 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2778->SetLayer(5);
-	m_unk0x2778->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
+	m_unk0x2778->SetColour(cBGRA(0, 0, 0, 0x80));
 	m_unk0x277c = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x277c->SetLayer(6);
 	m_unk0x2780 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2780->SetLayer(5);
-	m_unk0x2780->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
+	m_unk0x2780->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_unk0x2784 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);

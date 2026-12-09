@@ -60,14 +60,14 @@ void cSunFlare::InitialiseObject()
 
 	cObjectList* list = cObjectList::GetpObjList();
 
-	static sSunFlareInitColor colors[21] = {
-		sSunFlareInitColor(0xffffff80), sSunFlareInitColor(0xffd08040), sSunFlareInitColor(0xffa08040),
-		sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0xffc08040),
-		sSunFlareInitColor(0xff808020), sSunFlareInitColor(0xff808020), sSunFlareInitColor(0xffc08040),
-		sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xffa08040),
-		sSunFlareInitColor(0xffd08040), sSunFlareInitColor(0xff808040), sSunFlareInitColor(0, 0, 0, 0),
-		sSunFlareInitColor(0xff808040), sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0xff808040),
-		sSunFlareInitColor(0xff808020), sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xff808040),
+	static cBGRA colors[21] = {
+		cBGRA(0xffffff80), cBGRA(0xffd08040), cBGRA(0xffa08040),
+		cBGRA(0, 0, 0, 0), cBGRA(0xffffffb0), cBGRA(0xffc08040),
+		cBGRA(0xff808020), cBGRA(0xff808020), cBGRA(0xffc08040),
+		cBGRA(0xffffffb0), cBGRA(0, 0, 0, 0), cBGRA(0xffa08040),
+		cBGRA(0xffd08040), cBGRA(0xff808040), cBGRA(0, 0, 0, 0),
+		cBGRA(0xff808040), cBGRA(0xffffffb0), cBGRA(0xff808040),
+		cBGRA(0xff808020), cBGRA(0, 0, 0, 0), cBGRA(0xff808040),
 	};
 
 	cObject::InitialiseObject();
@@ -245,7 +245,7 @@ void cSunFlare::Render()
 						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
 						m_sprite[i]->SetPosition(&pos[i]);
 						m_sprite[i]->SetSize(&size);
-						m_sprite[i]->SetColour((const unsigned int*) &c);
+						m_sprite[i]->SetColour(*(const cBGRA*) &c);
 						m_sprite[i]->SetVisibility(1);
 						scale = scale2;
 					}
@@ -254,7 +254,7 @@ void cSunFlare::Render()
 						unsigned int a = FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
 						c.FUN_inline_SetScaled(*(sSunFlareColor*) &m_color[0], a);
-						m_sprite[21]->SetColour((const unsigned int*) &c);
+						m_sprite[21]->SetColour(*(const cBGRA*) &c);
 						m_sprite[21]->SetVisibility(1);
 					}
 				}

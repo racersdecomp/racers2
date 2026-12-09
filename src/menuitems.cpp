@@ -985,24 +985,24 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 		m_texts[2]->FUN_004b3b10(p_text2, 0, 0);
 	}
 
-	unsigned int color;
+	cBGRA color;
 	if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
-		color = *(unsigned int*) &NiceRedColour;
+		color = *(const cBGRA*) &NiceRedColour;
 	}
 	else {
-		color = *(unsigned int*) &NiceBlueColour;
+		color = *(const cBGRA*) &NiceBlueColour;
 	}
 	if (p_selected != 0) {
-		m_texts[0]->SetColour(&color);
-		unsigned int white = 0xffffffff;
-		m_texts[2]->SetColour(&white);
+		m_texts[0]->SetColour(color);
+		cBGRA white(0xffffffffu);
+		m_texts[2]->SetColour(white);
 		m_texts[0]->m_desc.m_flags = 0x40;
 		m_texts[2]->m_desc.m_flags = 0;
 	}
 	else {
-		unsigned int white = 0xffffffff;
-		m_texts[0]->SetColour(&white);
-		m_texts[2]->SetColour(&color);
+		cBGRA white(0xffffffffu);
+		m_texts[0]->SetColour(white);
+		m_texts[2]->SetColour(color);
 		m_texts[2]->m_desc.m_flags = 0x40;
 		m_texts[0]->m_desc.m_flags = 0;
 	}
@@ -1104,17 +1104,17 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 	}
 	if (m_selected != old) {
 		int index = m_selected ? 0 : 2;
-		unsigned int color;
+		cBGRA color;
 		if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
-			color = *(unsigned int*) &NiceRedColour;
+			color = *(const cBGRA*) &NiceRedColour;
 		}
 		else {
-			color = *(unsigned int*) &NiceBlueColour;
+			color = *(const cBGRA*) &NiceBlueColour;
 		}
-		m_texts[index]->SetColour(&color);
+		m_texts[index]->SetColour(color);
 		old = -1;
 		cTextString** other = &m_texts[2 - index];
-		(*other)->SetColour((unsigned int*) &old);
+		(*other)->SetColour(*(const cBGRA*) &old);
 		m_texts[index]->m_desc.m_flags = 0x40;
 		(*other)->m_desc.m_flags = 0;
 		*p_changed = 3;

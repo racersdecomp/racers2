@@ -144,9 +144,9 @@ void cOverlay::SetTexturePage(int p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3040
-void cOverlay::SetColour(const unsigned int* p_color)
+void cOverlay::SetColour(const cBGRA& p_color)
 {
-	m_desc.m_color = *p_color;
+	m_desc.m_color = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
@@ -660,9 +660,9 @@ void cTextString::MovePosition(const sVec2* p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0
-void cTextString::SetColour(const unsigned int* p_color)
+void cTextString::SetColour(const cBGRA& p_color)
 {
-	m_desc.m_color = *p_color;
+	m_desc.m_color = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e00

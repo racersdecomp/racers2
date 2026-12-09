@@ -726,16 +726,16 @@ void cBonusGameManager::LoadTextures()
 	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
 	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
-	m_pPlayerOverlay->SetColour((unsigned int*) &g_unk0x578254);
+	m_pPlayerOverlay->SetColour(*(const cBGRA*) &g_unk0x578254);
 	m_pPlayerOverlay->SetSize(&g_unk0x5784a8);
 	m_pPlayerOverlay->SetTexturePage(m_playerTexture);
-	m_pTargetOverlay->SetColour((unsigned int*) &g_unk0x57849c);
+	m_pTargetOverlay->SetColour(*(const cBGRA*) &g_unk0x57849c);
 	m_pTargetOverlay->SetSize(&g_unk0x5784a8);
 	m_pTargetOverlay->SetTexturePage(m_targetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
-		sprite->SetColour((unsigned int*) &g_unk0x578498);
+		sprite->SetColour(*(const cBGRA*) &g_unk0x578498);
 		sprite->SetSize(&g_unk0x5784a8);
 		sprite->SetTexturePage(m_pickupTexture);
 		sprite->SetVisibility(0);

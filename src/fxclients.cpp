@@ -1016,7 +1016,7 @@ void cExplosionScreenFlash::Shutdown()
 // FUNCTION: LEGORACERS2 0x4730e0
 void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range)
 {
-	m_sprite->SetColour((unsigned int*) &p_color);
+	m_sprite->SetColour(p_color);
 	m_alpha = p_alpha;
 	m_fade = p_fade;
 	m_range = p_range;

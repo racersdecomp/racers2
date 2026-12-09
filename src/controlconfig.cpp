@@ -1090,22 +1090,22 @@ void cControllerConfig::SetUpOptions()
 void cControllerConfig::HighlightOption(int p_index, int p_on)
 {
 	cTextString* text = m_texts[p_index];
-	unsigned int colour;
+	cBGRA colour;
 	if (p_on != 0) {
 		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
-			colour = *(unsigned int*) &NiceRedColour;
+			colour = *(const cBGRA*) &NiceRedColour;
 		}
 		else {
-			colour = *(unsigned int*) &NiceBlueColour;
+			colour = *(const cBGRA*) &NiceBlueColour;
 		}
 
-		text->SetColour(&colour);
+		text->SetColour(colour);
 		text->m_desc.m_flags |= 0x40;
 		return;
 	}
 
-	colour = 0xffffffff;
-	text->SetColour(&colour);
+	*(unsigned int*) &colour = 0xffffffff;
+	text->SetColour(colour);
 	text->m_desc.m_flags &= 0xffffffbf;
 }
 

@@ -95,7 +95,7 @@ struct cOverlay {
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
 	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
-	void SetColour(const unsigned int* p_color);
+	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetAngle(float p_unk);
 	void SetLayer(int p_layer);
@@ -215,7 +215,7 @@ public:
 	void FUN_004b3d00(const char* p_text, int p_space);
 	void SetPosition(const sVec2* p_pos, int p_align);          // align -1: keep
 	void MovePosition(const sVec2* p_delta);
-	void SetColour(const unsigned int* p_color);
+	void SetColour(const cBGRA& p_color);
 	void FUN_004b3e00(unsigned char p_alpha);
 	void SetLayer(int p_layer);
 	void SetFont(cFont* p_font);

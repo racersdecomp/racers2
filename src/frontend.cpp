@@ -2095,10 +2095,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	FindNumMenuOptions();
 	for (i = 0; i < 5; i++) {
 		if (m_greyedOutOptions[i] != 0) {
-			m_texts[i]->SetColour(&GreyedOutColour.m_value);
+			m_texts[i]->SetColour(*(const cBGRA*) &GreyedOutColour);
 		} else {
-			unsigned int white = 0xffffffff;
-			m_texts[i]->SetColour(&white);
+			cBGRA white(0xffffffffu);
+			m_texts[i]->SetColour(white);
 		}
 	}
 	int sel;
@@ -2125,7 +2125,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	m_texts[6]->SetScale(titleScale);
 	m_texts[6]->SetPosition(&pos, 1);
 	if (style >= 0) {
-		m_texts[6]->SetColour(&g_unk0x561748.m_v[style]);
+		m_texts[6]->SetColour(*(const cBGRA*) &g_unk0x561748.m_v[style]);
 	}
 	pos.m_y = pos.m_y + titleGap;
 	for (i = 0; i < 5; i++) {
@@ -2758,16 +2758,16 @@ int cMenuManager::SelectMenuItem()
 				HighlightItem(2, 0);
 				HighlightItem(1, 1);
 				m_greyedOutOptions[0] = 1;
-				m_texts[0]->SetColour(&GreyedOutColour.m_value);
+				m_texts[0]->SetColour(*(const cBGRA*) &GreyedOutColour);
 				m_greyedOutOptions[2] = 1;
-				m_texts[2]->SetColour(&GreyedOutColour.m_value);
+				m_texts[2]->SetColour(*(const cBGRA*) &GreyedOutColour);
 				m_greyedOutOptions[3] = 1;
-				m_texts[3]->SetColour(&GreyedOutColour.m_value);
+				m_texts[3]->SetColour(*(const cBGRA*) &GreyedOutColour);
 			} else {
 				m_greyedOutOptions[1] = 0;
-				m_texts[1]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
+				m_texts[1]->SetColour(cBGRA(0xffffffffu));
 				m_greyedOutOptions[4] = 0;
-				m_texts[4]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
+				m_texts[4]->SetColour(cBGRA(0xffffffffu));
 			}
 			break;
 		case 3:
@@ -2821,16 +2821,16 @@ int cMenuManager::SelectMenuItem()
 				HighlightItem(4, 0);
 				HighlightItem(0, 1);
 				m_greyedOutOptions[4] = 1;
-				m_texts[4]->SetColour(&GreyedOutColour.m_value);
+				m_texts[4]->SetColour(*(const cBGRA*) &GreyedOutColour);
 				m_greyedOutOptions[1] = 1;
-				m_texts[1]->SetColour(&GreyedOutColour.m_value);
+				m_texts[1]->SetColour(*(const cBGRA*) &GreyedOutColour);
 			} else {
 				m_greyedOutOptions[0] = 0;
-				m_texts[0]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
+				m_texts[0]->SetColour(cBGRA(0xffffffffu));
 				m_greyedOutOptions[2] = 0;
-				m_texts[2]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
+				m_texts[2]->SetColour(cBGRA(0xffffffffu));
 				m_greyedOutOptions[3] = 0;
-				m_texts[3]->SetColour((unsigned int*) &sFeColourArg(0xffffffff));
+				m_texts[3]->SetColour(cBGRA(0xffffffffu));
 			}
 			break;
 		case 5:
@@ -3650,7 +3650,7 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 		}
 		if (!keep || sel != i) {
 			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
-			m_texts[i]->SetColour(&color);
+			m_texts[i]->SetColour(*(const cBGRA*) &color);
 		}
 	}
 	if (found == -1) {
@@ -3945,14 +3945,14 @@ void cMenuManager::HighlightItem(int p_index, int p_selected)
 		} else {
 			p_index = NiceBlueColour.m_value;
 		}
-		text->SetColour((unsigned int*) &p_index);
+		text->SetColour(*(const cBGRA*) &p_index);
 		if (m_numTexts > 1 && (m_menuFlags & 1) == 0) {
 			text->m_desc.m_flags |= 0x40;
 			return;
 		}
 	} else {
 		p_index = -1;
-		text->SetColour((unsigned int*) &p_index);
+		text->SetColour(*(const cBGRA*) &p_index);
 	}
 	text->m_desc.m_flags &= ~0x40;
 }

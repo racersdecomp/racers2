@@ -300,7 +300,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
 	m_text->SetPosition(&textPos, -1);
-	m_text->SetColour((unsigned int*) &NiceRedColour);
+	m_text->SetColour(*(const cBGRA*) &NiceRedColour);
 
 	// The speaker's icon.
 	int icon;

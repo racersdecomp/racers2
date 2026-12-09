@@ -12,19 +12,8 @@
 
 // A 4-byte colour as the init function builds it: the static flare colour table (dword constants, the
 // unused entries zeroed byte by byte) and the zero colour of the sprite descriptions.
-struct sSunFlareInitColor {
-	sSunFlareInitColor(unsigned int p_c) { *(unsigned int*) this = p_c; }
-	sSunFlareInitColor(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a)
-		: m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a)
-	{
-	}
-	~sSunFlareInitColor() {}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
+// (sSunFlareInitColor was a cBGRA twin with a dtor; the original's table has no init or atexit function,
+// so it is plain cBGRA.)
 
 // SIZE 0x1dc
 // VTABLE: LEGORACERS2 0x532b60

@@ -406,14 +406,14 @@ void cScrollingMenu::EndBuild()
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
 	m_unk0x2304 = background->m_desc.m_texture.m_page;
 
-	cRGBA color(0xff, 0xff, 0xff, 0xff);
+	cBGRA color(0xff, 0xff, 0xff, 0xff);
 	sVec2 pos;
 	float y = cScrollingMenu::TEXT_Y_POSITION;
 	pos.m_y = y;
 	pos.m_x = 0.0f;
 
-	m_labels[0]->m_text->SetColour((unsigned int*) &color);
-	m_labels[1]->m_text->SetColour((unsigned int*) &color);
+	m_labels[0]->m_text->SetColour(color);
+	m_labels[1]->m_text->SetColour(color);
 	m_labels[0]->m_text->SetPosition(&pos, -1);
 	m_labels[1]->m_text->SetPosition(&pos, -1);
 	m_labels[0]->m_text->SetLayer(6);
@@ -1554,11 +1554,11 @@ void cScrollingMenu::DoFadeText()
 void cScrollingMenu::DoTextCrossFade(float p_alpha)
 {
 	if (m_labels[m_flip == 0]->m_text->m_flags & 2) {
-		cRGBA color(0xff, 0xff, 0xff, 0);
-		color.m_a = (unsigned char) (int) (p_alpha * 255.0f);
-		m_labels[m_flip == 0]->m_text->SetColour((unsigned int*) &color);
-		color.m_a = 0xff - color.m_a;
-		m_labels[m_flip]->m_text->SetColour((unsigned int*) &color);
+		cBGRA color(0xff, 0xff, 0xff, 0);
+		color.m_alpha = (unsigned char) (int) (p_alpha * 255.0f);
+		m_labels[m_flip == 0]->m_text->SetColour(color);
+		color.m_alpha = 0xff - color.m_alpha;
+		m_labels[m_flip]->m_text->SetColour(color);
 	}
 }
 

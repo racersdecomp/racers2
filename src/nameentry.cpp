@@ -335,10 +335,10 @@ void cNameEntry::HighlightActiveChars(int p_on)
 			sprite->SetAlpha((p_on != 0) ? 0xff : 0x7f);
 			return;
 		}
-		sprite->SetColour(&colour);
+		sprite->SetColour(*(const cBGRA*) &colour);
 		return;
 	}
-	m_keys[m_row][m_col]->SetColour(&colour);
+	m_keys[m_row][m_col]->SetColour(*(const cBGRA*) &colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
@@ -355,7 +355,7 @@ void cNameEntry::HighlightUnderString(int p_on)
 	}
 
 	if (m_len < 8) {
-		m_cursorText[m_len]->SetColour(&colour);
+		m_cursorText[m_len]->SetColour(*(const cBGRA*) &colour);
 	}
 }
 

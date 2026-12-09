@@ -187,7 +187,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 				m_pFadeShadowOverlays[i]->SetLayer(3);
 				m_pFadeShadowOverlays[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
-				m_pFadeShadowOverlays[i]->SetColour((unsigned int*) &shadow);
+				m_pFadeShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
 			else {
 				m_icons[i] = g_overlayManager.GetOverlay(&desc);
@@ -197,7 +197,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 				m_pShadowOverlays[i]->SetLayer(3);
 				m_pShadowOverlays[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
-				m_pShadowOverlays[i]->SetColour((unsigned int*) &shadow);
+				m_pShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
 			created++;
 		}
@@ -222,7 +222,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetPosition(&pos);
 			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
-			m_pShadowOverlays[6]->SetColour((unsigned int*) &shadow);
+			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
 			FUN_inline_SetTemplate(m_pShadowOverlays[6], entries->FUN_inline_Entry(249));
 		}
 	}

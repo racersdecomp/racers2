@@ -521,7 +521,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
 		if (odd) {
-			(*text)->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
+			(*text)->SetColour(cBGRA(0, 0, 0, 0x80));
 		}
 	}
 
