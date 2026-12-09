@@ -148,9 +148,9 @@ int sCameraFrustum::IsSphereClipped(const Vector* p_pos, float p_radius)
 }
 
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
-inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, sUnk0x48Tail& p_result)
+inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
 {
-	gpRenderer->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, (unsigned int*) &p_result);
+	gpRenderer->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
 }
 
 // Sets the hidden bit of a mesh's flags word through its own pointer, so the store stays ordered against the
@@ -185,7 +185,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_unk0x04, inst->m_unk0xd4);
 	}
 	else {
-		gpRenderer->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, (unsigned int*) &inst->m_unk0xd4);
+		gpRenderer->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, inst->m_unk0xd4);
 	}
 
 	cRenderGroup* mesh;

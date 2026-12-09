@@ -194,15 +194,15 @@ void cRenderObject::Render()
 		float distance = m_dist;
 		m_unk0xbc = gpRenderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
 		cModel* model = m_unk0x08;
-		m_lights.m_unk0x00 = -1;
+		m_lights.m_lightMask = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
 			int modelValue = model->m_unk0x04;
-			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, (unsigned int*) &m_lights);
+			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, (unsigned int*) &m_lights);
+			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, m_lights);
 		}
 
 		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {

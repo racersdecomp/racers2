@@ -335,7 +335,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
 		m_unk0x48->m_unk0xbc = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
-		m_unk0x48->m_lights.m_unk0x00 = -1;
+		m_unk0x48->m_lights.m_lightMask = -1;
 		p_model->RenderDirectly(m_unk0x48);
 	}
 

@@ -19,7 +19,7 @@ struct cRenderGroup;
 struct sRenderGroupEntry;
 struct sSimpleList;
 struct sUnk0x08;
-struct sUnk0x48Tail;
+struct cActiveLights;
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
 inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
@@ -260,7 +260,7 @@ public:
 	virtual void VTable0x30(const Matrix*, const Vector*) = 0; // 0x030
 	virtual void VTable0x34() = 0; // 0x034
 	virtual void VTable0x38(const Matrix*, const Vector*) = 0; // 0x038
-	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights) = 0; // 0x03c PS2 SetupLights
 	virtual void* VTable0x40() = 0; // 0x040
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044 PS2 CreateVertexBuffer
 	virtual void VTable0x48(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
@@ -814,17 +814,17 @@ struct sUnk0x48Flags {
 	unsigned int m_unk4 : 1;    // 0x10
 };
 
-// The active-light set of a placed model (PS2 cActiveLights, 16 bytes). Its constructor is inline; the
-// out-of-line copy 0x43b880 is called where the nested inline share runs out (0x43b550).
+// The lights chosen for a placed object by the renderer's SetupLights (slot 0x3c): a mask of the lights
+// that are on (-1 = not chosen yet) and the direction the lighting comes from. PS2 cActiveLights (DWARF:
+// LightMask, GlobalDirection). Its constructor is inline; the out-of-line copy 0x43b880 is called where
+// the nested inline share runs out (0x43b550).
 // SIZE 0x10
-struct sUnk0x48Tail {
+struct cActiveLights {
 	// FUNCTION: LEGORACERS2 0x43b880
-	sUnk0x48Tail() : m_unk0x00(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+	cActiveLights() : m_lightMask(-1), m_globalDirection(0.0f, 0.0f, 0.0f) {}
 
-	int m_unk0x00; // 0xd4
-	int m_unk0x04; // 0xd8
-	int m_unk0x08; // 0xdc
-	int m_unk0x0c; // 0xe0
+	unsigned int m_lightMask;  // 0x00
+	Vector m_globalDirection; // 0x04
 };
 
 class cUnk0x48View {
@@ -853,7 +853,7 @@ public:
 	int m_unk0xc0;             // 0xc0 opacity (float), 0 = opaque
 	char m_unk0xc4[0x0c];      // 0xc4
 	int m_unk0xd0;             // 0xd0
-	sUnk0x48Tail m_unk0xd4;    // 0xd4 active lights
+	cActiveLights m_unk0xd4;   // 0xd4 active lights
 };
 
 // SIZE 0x48

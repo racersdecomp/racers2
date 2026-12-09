@@ -94,7 +94,7 @@ public:
 	float m_near;           // 0xc8
 	float m_far;            // 0xcc
 	sModelBounds* m_bounds; // 0xd0
-	sUnk0x48Tail m_lights; // 0xd4 active lights
+	cActiveLights m_lights; // 0xd4 PS2 ActiveLights
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.

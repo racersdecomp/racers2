@@ -565,7 +565,7 @@ public:
 	virtual void VTable0x30(const Matrix*, const Vector*);                                         // 0x030: 0x4de080
 	virtual void VTable0x34();                                         // 0x034: 0x4de110
 	virtual void VTable0x38(const Matrix*, const Vector*);                                         // 0x038: 0x4de160
-	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights); // 0x03c: 0x4bf150 (lightdata.cpp) PS2 SetupLights
 	virtual void* VTable0x40();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void VTable0x48(cRenderGroup& p_group);                   // 0x048
