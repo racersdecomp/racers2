@@ -473,7 +473,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
 		*(Vector*) node->m_userFloats = v;
-		node->FUN_0048b0c0(cBGRA(0xffff8000));
+		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
 		node->m_unk0x20 = tex;
@@ -489,12 +489,6 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		m_nodes[m_count] = node;
 		m_count++;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x48b0c0
-void cParticle::FUN_0048b0c0(cBGRA p_color)
-{
-	m_colour = p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x48b0d0

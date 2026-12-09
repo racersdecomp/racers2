@@ -481,7 +481,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos += m_points[segment].m_pos;
 				node->m_unk0x20 = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
-				node->FUN_0048b0c0(cBGRA(0, 0, 0, 0));
+				node->FUN_0048b0c0(0);
 				node->m_userInts[0] = 0;
 				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
 				cRandom* rnd = cRandom::GetRandomWrapper();
@@ -905,7 +905,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					pos.m_z = cosf(angle) * distance + pos.m_z;
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = m_velocity;
-					node->FUN_0048b0c0(cBGRA(0, 0, 0, 0));
+					node->FUN_0048b0c0(0);
 					float rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
 					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
 					node->m_userFloats[1] = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;

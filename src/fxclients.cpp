@@ -234,7 +234,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	glow = fade * scale;
 	for (int i = 0; i < 16; i++) {
 		float wave = sinf(phase);
-		colours[i] = cBGRA(m_color);
+		colours[i] = cBGRA((unsigned int) m_color);
 		float level = ((((0.5f * wave) + 0.5f) * pulse) + glow) * 255.0f;
 		unsigned int scale8 = FloatToInt(level);
 		if (scale8 & 0x80000000) {

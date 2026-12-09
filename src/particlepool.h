@@ -17,7 +17,11 @@ class cParticle {
 public:
 	cParticle() : m_prev(0), m_next(0) {}
 
-	void FUN_0048b0c0(cBGRA p_color); // sets the colour at 0x1c
+	// Inline colour setter (PS2 inlines it everywhere). VC6 does not inline an inline function whose by-value class
+	// argument comes from an implicit conversion and builds that argument in the argument slot: the three callers
+	// that pass a plain value (shockwave 0xffff8000, waterfall 0) call this out-of-line copy (shockwave.cpp's COMDAT).
+	// FUNCTION: LEGORACERS2 0x48b0c0
+	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
