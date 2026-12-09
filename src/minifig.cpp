@@ -526,7 +526,7 @@ void cLegoMiniFig::ModeInitDriving()
 	m_unk0xf4 = 1;
 	m_unk0xf0 = 1;
 	m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x44fac0
@@ -689,7 +689,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 	target.m_z = 1.0f;
 	m_unk0x64->FUN_inline_SetHeadTarget(target);
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450070
@@ -795,7 +795,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	PositionFigHead();
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // GLOBAL: LEGORACERS2 0x531c8c
@@ -848,7 +848,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->SetExternalForce(&up);
 	m_unk0x64->m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	FUN_004b9850((int) m_unk0x64->m_unk0x08);
+	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450720
@@ -990,7 +990,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 void cLegoMiniFig::ModeInitNoAnimation()
 {
 	m_state = 5;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450c30
@@ -1005,7 +1005,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(1.0f);
-	FUN_004b9850((int) m_unk0x64->m_unk0x08);
+	FUN_004b9850(m_unk0x64->GetCollisionObject());
 	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
 	if (!body->VTable0x00(0)) {

@@ -51,7 +51,7 @@ void cLegoWeapon::SleepWeaponCollision()
 void cLegoWeapon::WakeWeaponCollision()
 {
 	if (m_unk0x08) {
-		FUN_004b9850(m_unk0x08);
+		FUN_004b9850(GetCollisionObject());
 	}
 }
 

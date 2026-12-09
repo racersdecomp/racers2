@@ -317,7 +317,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 == 0 || (camera->m_flags.FUN_inline_Bits() & 1)) {
+			if (camera->m_unk0x1c0 == 0 || camera->m_flags.m_bit0) {
 				continue;
 			}
 
@@ -420,7 +420,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags.FUN_inline_Bits() & 1)) {
+			if (camera->m_unk0x1c0 != 0 && !camera->m_flags.m_bit0) {
 				camera->Use();
 				if (camera->m_unk0x1c8 != -1) {
 					g_overlayManager.RenderOverlay(1);
