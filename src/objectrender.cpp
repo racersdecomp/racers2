@@ -108,7 +108,9 @@ int cObject::IsVisible()
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
-				outside &= gpCurrentCamera->m_unk0x270.FUN_inline_Outcode(corner);
+				int outcode;
+				gpCurrentCamera->m_unk0x270.IsPointInside(corner, outcode);
+				outside &= outcode;
 			}
 
 			if (outside) {
