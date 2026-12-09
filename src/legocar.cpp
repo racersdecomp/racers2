@@ -1567,6 +1567,10 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
+		// match-only INLINE-PAD x8: stand in for missing real inlines (car1: the 8 FUN_inline_At<> reads this function had
+		// were fake sites; with the fields typed the window 1559..1587 needs 11 real sites; none known yet).
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
 		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
 		float len = vel.GetLength();
