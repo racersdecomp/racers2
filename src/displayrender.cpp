@@ -1413,8 +1413,7 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	sSpriteVertex vertices[4];
 	sOverlayProps clipped;
 	sOverlayProps* sprite = p_sprite;
-	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
-		|| sprite->m_rect[1].m_x > sprite->m_clip[1].m_x || sprite->m_rect[1].m_y > sprite->m_clip[1].m_y) {
+	if (sprite->IsClipped()) {
 		*&clipped = *p_sprite;
 		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
@@ -1431,19 +1430,16 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
 	if (*(int*) &sprite->m_angle != 0) {
 		float angle = -sprite->m_angle;
-		float sinA = (float) sin(angle);
-		float cosA = (float) cos(angle);
+		float sinA = sinf(angle);
+		float cosA = cosf(angle);
 		sVec2 half = sprite->m_rect[1];
 		sVec2 centre = sprite->m_rect[0];
 		half -= sprite->m_rect[0];
 		half *= 0.5f;
 		centre.m_x = centre.m_x + half.m_x; centre.m_y += half.m_y;
-		centre.m_x *= m_unk0x78c[4];
-		centre.m_y *= m_unk0x78c[5];
-		centre.m_x += m_unk0x78c[0];
-		centre.m_y += m_unk0x78c[1];
-		half.m_x *= m_unk0x78c[4];
-		half.m_y *= m_unk0x78c[5];
+		centre *= m_view.m_size;
+		centre += m_view.m_pos;
+		half *= m_view.m_size;
 		float widthCos = half.m_x * cosA;
 		float negWidthCos = -widthCos;
 		float heightSin = half.m_y * sinA;
@@ -1462,16 +1458,16 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		vertices[3].m_y = (widthSin + heightCos) + centre.m_y;
 	}
 	else {
-		float left = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0];
+		float left = sprite->m_rect[0].m_x * m_view.m_size.m_x + m_view.m_pos.m_x;
 		vertices[0].m_x = left;
-		float top = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1];
+		float top = sprite->m_rect[0].m_y * m_view.m_size.m_y + m_view.m_pos.m_y;
 		vertices[0].m_y = top;
-		float right = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0];
+		float right = sprite->m_rect[1].m_x * m_view.m_size.m_x + m_view.m_pos.m_x;
 		vertices[1].m_x = right;
 		vertices[1].m_y = top;
 		vertices[3].m_x = right;
 		vertices[2].m_x = left;
-		float bottom = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1];
+		float bottom = sprite->m_rect[1].m_y * m_view.m_size.m_y + m_view.m_pos.m_y;
 		vertices[2].m_y = bottom;
 		vertices[3].m_y = bottom;
 	}
@@ -1483,12 +1479,12 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	vertices[2].m_v = sprite->m_texture.m_uv[1].m_y;
 	vertices[3].m_u = sprite->m_texture.m_uv[1].m_x;
 	vertices[3].m_v = sprite->m_texture.m_uv[1].m_y;
-	DWORD colour = sprite->m_color;
+	cBGRA diffuse(sprite->m_color);
 	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		vertices[i].m_z = 1.0f;
 		vertices[i].m_rhw = 1.0f;
-		*(DWORD*) &vertices[i].m_diffuse = colour;
+		vertices[i].m_diffuse = diffuse;
 		vertices[i].m_specular = specular;
 	}
 	FUN_004e0d40(0, sizeof(sSpriteVertex), 0x1c4);
@@ -1625,7 +1621,7 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 		return;
 	}
 	float size = p_particle.m_maxSize;
-	float maxW = size * m_unk0x78c[6];
+	float maxW = size * m_view.m_halfSize.m_x;
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
@@ -1634,22 +1630,22 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	}
 	float right = halfW + screen.m_x;
 	t = right;
-	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[0])) {
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_x)) {
 		return;
 	}
 	float bottom = halfH + screen.m_y;
 	t = bottom;
-	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[1])) {
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_y)) {
 		return;
 	}
 	float left = screen.m_x - halfW;
 	t = left;
-	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[2])) {
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_x)) {
 		return;
 	}
 	float top = screen.m_y - halfH;
 	t = top;
-	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[3])) {
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_y)) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
@@ -1852,10 +1848,10 @@ void cDisplay::VTable0x154()
 		verts[i].m_u = 0.0f;
 		verts[i].m_v = 0.0f;
 	}
-	verts[0].m_x = verts[2].m_x = m_unk0x78c[0];
-	verts[1].m_x = verts[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
-	verts[0].m_y = verts[1].m_y = m_unk0x78c[1];
-	verts[2].m_y = verts[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
+	verts[0].m_x = verts[2].m_x = m_view.m_pos.m_x;
+	verts[1].m_x = verts[3].m_x = m_view.m_size.m_x + m_view.m_pos.m_x;
+	verts[0].m_y = verts[1].m_y = m_view.m_pos.m_y;
+	verts[2].m_y = verts[3].m_y = m_view.m_size.m_y + m_view.m_pos.m_y;
 	VTable0x98(0);
 	if (m_unk0xc7ec8 == 0) {
 		SetRenderState(D3DRS_STENCILREF, 1);

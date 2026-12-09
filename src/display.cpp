@@ -1432,28 +1432,24 @@ void cDisplay::VTable0xb8(int p_index)
 // FUNCTION: LEGORACERS2 0x4ae480
 void cDisplay::FUN_004ae480(int* p_viewport)
 {
-	m_unk0x78c[0] = (float) p_viewport[0];
-	m_unk0x78c[1] = (float) p_viewport[1];
-	m_unk0x78c[4] = (float) p_viewport[2];
-	m_unk0x78c[5] = (float) p_viewport[3];
-	struct sPair {
-		int a, b;
-	};
-	*(sPair*) &m_unk0x78c[6] = *(sPair*) &m_unk0x78c[4];
-	m_unk0x78c[6] *= 0.5f;
-	m_unk0x78c[7] *= 0.5f;
-	m_unk0x78c[2] = m_unk0x78c[4] + m_unk0x78c[0];
-	m_unk0x78c[3] = m_unk0x78c[5] + m_unk0x78c[1];
+	m_view.m_pos.m_x = (float) p_viewport[0];
+	m_view.m_pos.m_y = (float) p_viewport[1];
+	m_view.m_size.m_x = (float) p_viewport[2];
+	m_view.m_size.m_y = (float) p_viewport[3];
+	m_view.m_halfSize = m_view.m_size;
+	m_view.m_halfSize *= 0.5f;
+	m_view.m_max.m_x = m_view.m_size.m_x + m_view.m_pos.m_x;
+	m_view.m_max.m_y = m_view.m_size.m_y + m_view.m_pos.m_y;
 
 	FILL_MEMORY(m_transforms.m_matrices[4].m_m, 0, 0x40, fillMatrix);
-	m_transforms.m_matrices[4].m_m[5] = -m_unk0x78c[7];
+	m_transforms.m_matrices[4].m_m[5] = -m_view.m_halfSize.m_y;
 	*(int*) &m_transforms.m_matrices[4].m_m[10] = 0x3f800000;
 	*(int*) &m_transforms.m_matrices[4].m_m[15] = 0x3f800000;
-	*(int*) &m_transforms.m_matrices[4].m_m[0] = *(int*) &m_unk0x78c[6];
-	float vx = m_unk0x78c[0];
-	m_transforms.m_matrices[4].m_m[12] = vx + m_unk0x78c[6];
-	float vy = m_unk0x78c[1];
-	m_transforms.m_matrices[4].m_m[13] = vy + m_unk0x78c[7];
+	*(int*) &m_transforms.m_matrices[4].m_m[0] = *(int*) &m_view.m_halfSize.m_x;
+	float vx = m_view.m_pos.m_x;
+	m_transforms.m_matrices[4].m_m[12] = vx + m_view.m_halfSize.m_x;
+	float vy = m_view.m_pos.m_y;
+	m_transforms.m_matrices[4].m_m[13] = vy + m_view.m_halfSize.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x4ae5a0

@@ -9,6 +9,7 @@
 #include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
 #include "visualise.h"
+#include "vec2.h" // the cached viewport rectangle
 struct Matrix;
 struct sOverlayProps;
 struct sSpriteQuad;
@@ -466,6 +467,15 @@ struct sDisplayLightDir : public Vector {
 	}
 };
 
+// The current viewport rectangle in screen pixels, cached by cDisplay::FUN_004ae480.
+// SIZE 0x20
+struct sViewRect {
+	sVec2 m_pos;      // 0x00 x, y
+	sVec2 m_max;      // 0x08 x + width, y + height
+	sVec2 m_size;     // 0x10 width, height
+	sVec2 m_halfSize; // 0x18 half width, half height
+};
+
 // The four named (.AVI) textures at cDisplay+0xc7a30 (VTable0x118). The base is cTextureObject (vtable
 // 0x53570c, constructor 0x4be2f0 expanded); slot 0 stays pure in the original (_purecall in 0x5356f0).
 // VTABLE: LEGORACERS2 0x5356f0
@@ -683,7 +693,7 @@ public:
 	// 0x0004 - 0x04fc: cRenderer (model.h)
 	int m_unk0x4fc[16];                           // 0x04fc
 	sDisplayTransforms m_transforms;              // 0x053c
-	float m_unk0x78c[8];                          // 0x078c viewport: x, y, x + width, y + height, width, height, half width, half height
+	sViewRect m_view;                             // 0x078c the current viewport rectangle (FUN_004ae480)
 	IDirect3D8* m_d3d;                            // 0x07ac
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen

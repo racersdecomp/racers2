@@ -13,45 +13,7 @@
 
 class cLocalisationStringsManager;
 
-// 2D vector. The default constructor is out of line (0x409190, not in this unit): arrays of
-// sVec2 are built with the compiler's vector constructor iterator (0x401020).
-// SIZE 0x08
-struct sVec2 {
-	// The shared empty constructor: emitted (and folded with every other empty constructor) where
-	// the vector constructor iterator needs its address; inlined, i.e. no code, everywhere else.
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sVec2() {}
-	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
-	// Both components in place (no temporary): texture corners (0x40b6f0, the 0x47e3e0 node texture) and the
-	// whole-texture uv pairs; the original stores the constants straight into the member.
-	void Set(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-
-	sVec2& operator+=(const sVec2& p_other)
-	{
-		m_x += p_other.m_x;
-		m_y += p_other.m_y;
-		return *this;
-	}
-	sVec2& operator-=(const sVec2& p_other)
-	{
-		m_x -= p_other.m_x;
-		m_y -= p_other.m_y;
-		return *this;
-	}
-	sVec2& operator*=(float p_s)
-	{
-		m_x *= p_s;
-		m_y *= p_s;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
+#include "vec2.h" // sVec2
 
 // A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
 // here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
@@ -89,6 +51,13 @@ struct sOverlayProps {
 		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	// Not fully inside the clip window: the renderer clips a copy first.
+	int IsClipped() const
+	{
+		return m_rect[0].m_x < m_clip[0].m_x || m_rect[0].m_y < m_clip[0].m_y || m_rect[1].m_x > m_clip[1].m_x
+			|| m_rect[1].m_y > m_clip[1].m_y;
 	}
 
 	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
