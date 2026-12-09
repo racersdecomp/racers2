@@ -30,6 +30,8 @@ LINT rules (each item gets a payoff score; the ranked list mixes rules):
   SIZECMT   our `// SIZE` comment disagrees with the PDB size
   BASE      base classes differ from the paired PS2 DWARF class's bases (through the pairing)
   DUPREC    two record types with the same layout (size + every scalar leaf's offset / kind / width), different names
+PS2 offsets are moved +4 for the class that INTRODUCES the vfptr (vshift): MSVC puts it at 0, Metrowerks after that
+class's own members (PS2 cObject 0x58 = members to 0x54 + vptr). Derived members line up again (lint3).
 """
 import argparse, collections, glob, json, os, re, subprocess, sys
 
@@ -475,13 +477,14 @@ class Map:
                 if not dw or not c['pdb']:
                     continue
                 pairs = []
-                db = {off: b for b, off in dw['bases']}
+                sh = self.vshift(n, dw)
+                db = {off + sh: b for b, off in dw['bases']}
                 for b, off in c['pdb']['bases']:
                     if off in db and b:
                         pairs.append((b, db[off], 'base of %s' % n, False))
                 dm = {}
                 for off, nm, ty in dw['members']:
-                    dm.setdefault(off, (nm, ty))
+                    dm.setdefault(off + sh, (nm, ty))
                 for nm, tn, off, kind, tgt, mult in c['pdb']['members']:
                     if not tgt or off not in dm:
                         continue
@@ -509,6 +512,20 @@ class Map:
                         new += 1
             if not new:
                 break
+
+    def vshift(self, n, dw):
+        """PC offset = PS2 DWARF offset + shift. MSVC puts the vfptr of the class that INTRODUCES virtuals at offset 0;
+        Metrowerks (PS2) puts it after that class's own members (cObject: PS2 size 0x58, members end 0x54, vptr 0x54).
+        So the introducing class's own bases / members sit 4 bytes later on PC; derived classes' members line up again."""
+        c = self.classes.get(n)
+        if not c or not c['pdb'] or not c['pdb']['vfptr'] or not dw:
+            return 0
+        if any(off == 0 for _, off in c['pdb']['bases']):
+            return 0        # vfptr shared with a base at 0 (fieldlist lists it anyway): no shift
+        offs = [o for o, _, _ in dw['members']] + [o for _, o in dw['bases']]
+        if offs and min(offs) == 0 and max(offs) <= dw['size'] - 8:
+            return 4
+        return 0
 
     def eff_ps2(self, n):
         c = self.classes.get(n)
@@ -696,8 +713,9 @@ class Map:
                     n, ', '.join(ours), ', '.join(ours_ps2), c['ps2'], ', '.join(theirs)))
             # UNKNAME: direct members of ours named m_unk at an offset where PS2 has a named member
             byoff = {}
+            sh = self.vshift(n, dw)
             for off, nm, ty in dw['members']:
-                byoff.setdefault(off, (nm, ty))
+                byoff.setdefault(off + sh, (nm, ty))
             hits = []
             for nm, tn, off, kind, tgt, mult in c['pdb']['members']:
                 if UNKMEM.match(nm or '') and off in byoff:
@@ -818,7 +836,8 @@ class Map:
         import typeaudit
         starts = {o for o, _, _, _ in typeaudit.prim_leaves(self.T, self.T.byname[n])}
         starts |= {off for _, _, off, _, _, _ in c['pdb']['members']}
-        offs = {o for o, _, _ in dw['members']}
+        sh = self.vshift(n, dw)
+        offs = {o + sh for o, _, _ in dw['members']}
         return len(offs & starts) / float(len(offs)) if offs else 0.0
 
 
