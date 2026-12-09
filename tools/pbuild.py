@@ -123,6 +123,16 @@ def atomic_write(path, data):
     replace(tmp, path)
 
 
+def valid_coff(path):
+    """True if path is a non-empty i386 COFF object (machine field 0x14c). A reaped cl leaves 0-byte outputs."""
+    try:
+        with open(path, 'rb') as f:
+            h = f.read(20)
+    except OSError:
+        return False
+    return len(h) == 20 and h[0] == 0x4c and h[1] == 0x01
+
+
 class Cache:
     def __init__(self, root, enabled):
         self.root = root
@@ -208,6 +218,14 @@ class Cache:
         src = self.obj_path(k2)
         if not os.path.exists(src):
             return None
+        if not valid_coff(src):   # poisoned entry (empty / non-COFF): drop it so the caller recompiles
+            print('objcache: dropped invalid cached object %s (%d bytes)' % (os.path.basename(src), os.path.getsize(src)), file=sys.stderr)
+            for q in (src, src[:-4] + '.t'):
+                try:
+                    unlink_obj(q)
+                except OSError:
+                    pass
+            return None
         os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
         tmp = dst + '.pbtmp%d' % threading.get_ident()
         linked = False
@@ -243,6 +261,9 @@ class Cache:
     def store(self, k2, obj, secs):
         dst = self.obj_path(k2)
         if os.path.exists(dst):   # same key = same bytes (a concurrent build stored it); cache files are never rewritten
+            return
+        if not valid_coff(obj):   # never cache an empty / non-COFF object (reaped cl)
+            print('objcache: refused to store invalid object %s' % obj, file=sys.stderr)
             return
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         tmp = '%s.tmp%d.%d' % (dst, os.getpid(), threading.get_ident())

@@ -152,6 +152,22 @@ def tag_of(branch):
     return re.sub(r'^(refs/heads/)?(w/)?', '', branch)
 
 
+def git_retry(cmd, cwd, out, seconds, paths, tries=6):
+    """git add / commit in the shared notes repo: other workers commit there too, so .git/index.lock is often held for a
+    moment (the 2026-12-09 06:47 lint2 harvest lost its commit that way). Retry with a pause; if a concurrent commit
+    already swept the paths in (clean afterwards) count that as done. True = done."""
+    for i in range(tries):
+        if timed(cmd, cwd, out, seconds) == 0:
+            return True
+        if i < tries - 1:
+            time.sleep(2 + 2 * i)
+        st = subprocess.run(['git', 'status', '--porcelain', '--'] + paths, cwd=cwd, capture_output=True, text=True)
+        if st.returncode == 0 and not st.stdout.strip() and cmd[1] == 'commit':
+            out.write('# paths already committed by a concurrent commit\n')
+            return True
+    return False
+
+
 def timed(cmd, cwd, out, seconds):
     """run with output to a file (a pipe held by a grandchild would defeat the timeout); returns the exit code"""
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='never')
@@ -185,8 +201,12 @@ def harvest_facts(e):
         extra = ''
         if paths:
             with open(log, 'a') as out:
-                if (timed(['git', 'add', '--'] + paths, notes, out, 30)
-                        or timed(['git', 'commit', '-q', '-m', 'classfacts: %s q%s' % (tag, qid), '--'] + paths, notes, out, 30)):
+                if not git_retry(['git', 'add', '--'] + paths, notes, out, 30, paths):
+                    ok = False
+                else:
+                    ok = git_retry(['git', 'commit', '-q', '-m', 'classfacts: %s q%s' % (tag, qid), '--'] + paths,
+                                   notes, out, 30, paths)
+                if not ok:
                     extra = ' (commit FAILED; files left in the notes tree)'
                 else:
                     try:
