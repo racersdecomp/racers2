@@ -2,7 +2,7 @@
 #define SCROLLINGMENU_H
 
 #include "overlay.h"
-#include "profile.h" // sUnk0x4b33b0Desc, sUnk0x4b3470Desc, sColor
+#include "profile.h" // sUnk0x4b33b0Desc, sUnk0x4b3470Desc, cRGBA
 #include "model.h"
 #include "stubs.h"
 #include "display.h" // gpDisplayChars

@@ -192,16 +192,6 @@ inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
 	}
 }
 
-// cMobilePhysics slot 0x0c as the contact code calls it: (hidden result pointer, p_a, p_b), i.e.
-// VTable0x0c's sSurface return written to p_out.
-class cMobileBodySurfaceView {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c(int p_out, int p_a, int p_b);
-};
-
 // The body of a mobile object: its second base, 0x58 into the object (cGeneralMobile, cCamera). Takes a void*
 // because several callers only know the object through a placeholder type.
 inline cMobilePhysics* FUN_inline_BodyOf(void* p_object)

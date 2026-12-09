@@ -1472,22 +1472,22 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
 // A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
 // layers of the cells it covers.
 // FUNCTION: LEGORACERS2 0x4cb6d0
-void cTerrain2::GetSurfacePropsAtPos(sSurface* p_out, int p_pos, int p_radius)
+void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
 {
-	Vector local = *(Vector*) p_pos;
+	Vector local = p_pos;
 	Vector* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
 	local.m_y = local.m_y - origin->m_y;
 	local.m_z = local.m_z - origin->m_z;
 	local.TransposedMatMul(*cObject::m_unk0x54->GetMatrix());
 	int xMin, zMin, xMax, zMax;
-	if (GetTerrainCoverage(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
+	if (GetTerrainCoverage(&local, p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
 		GetSurfacePropsCoverage(xMin, zMin, xMax, zMax, p_out);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4cb780
-void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out)
+void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface& p_out)
 {
 	float nx = 0.0f;
 	float ny = 0.0f;
@@ -1533,9 +1533,9 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 				nx = weight * surface->m_unk0x00 + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_unk0x08 + nz;
-				red = (float) surface->m_unk0x0c * weight + red;
-				green = (float) surface->m_unk0x0d * weight + green;
-				blue = (float) surface->m_unk0x0e * weight + blue;
+				red = (float) surface->m_colour.m_r * weight + red;
+				green = (float) surface->m_colour.m_g * weight + green;
+				blue = (float) surface->m_colour.m_b * weight + blue;
 				if (surface->m_unk0x12 & 1) {
 					flagSet0 = weight + flagSet0;
 				}
@@ -1552,37 +1552,27 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 				if (weight > best) {
 					best = weight;
-					bestId = surface->m_unk0x10;
+					bestId = surface->m_type;
 				}
 			}
 		}
 	}
 
 	if (total < 0.0001f) {
-		sSurface fallback;
-		fallback.m_unk0x00 = 1.0f;
-		fallback.m_unk0x04 = 0.0f;
-		fallback.m_unk0x08 = 0.0f;
-		fallback.m_unk0x0c = 0;
-		fallback.m_unk0x0d = 0;
-		fallback.m_unk0x0e = 0;
-		fallback.m_unk0x0f = 0;
-		fallback.m_unk0x10 = 0;
-		fallback.m_unk0x12 = 2;
-		*p_out = fallback;
+		p_out = sSurface();
 		return;
 	}
 
 	float inv = 1.0f / total;
-	p_out->m_unk0x00 = inv * nx;
-	p_out->m_unk0x04 = inv * ny;
-	p_out->m_unk0x08 = inv * nz;
-	p_out->m_unk0x0c = (unsigned char) FloatToInt(inv * red);
-	p_out->m_unk0x0d = (unsigned char) FloatToInt(inv * green);
-	p_out->m_unk0x0e = (unsigned char) FloatToInt(inv * blue);
-	p_out->m_unk0x10 = (short) bestId;
-	p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
-	p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
+	p_out.m_unk0x00 = inv * nx;
+	p_out.m_unk0x04 = inv * ny;
+	p_out.m_unk0x08 = inv * nz;
+	p_out.m_colour.m_r = (unsigned char) FloatToInt(inv * red);
+	p_out.m_colour.m_g = (unsigned char) FloatToInt(inv * green);
+	p_out.m_colour.m_b = (unsigned char) FloatToInt(inv * blue);
+	p_out.m_type = (short) bestId;
+	p_out.m_flags.m_bit0 = (flagSet0 > flagClear0);
+	p_out.m_flags.m_bit1 = (flagSet1 > flagClear1);
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0

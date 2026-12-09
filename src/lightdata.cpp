@@ -66,13 +66,13 @@ void cLightData::FUN_004bed30(int p_enable)
 extern const float g_unk0x53590c = 1.0f / 255.0f;
 
 // FUNCTION: LEGORACERS2 0x4bedb0
-void cSceneAmbient::FUN_004bedb0()
+void cAmbientLight::SetLightInfo()
 {
 	float colour[4];
-	colour[0] = m_ambient[0] * g_unk0x53590c;
-	colour[1] = m_ambient[1] * g_unk0x53590c;
-	colour[2] = m_ambient[2] * g_unk0x53590c;
-	colour[3] = m_ambient[3] * g_unk0x53590c;
+	colour[0] = m_desc.m_colour.m_r * g_unk0x53590c;
+	colour[1] = m_desc.m_colour.m_g * g_unk0x53590c;
+	colour[2] = m_desc.m_colour.m_b * g_unk0x53590c;
+	colour[3] = m_desc.m_colour.m_a * g_unk0x53590c;
 	GetDisplay()->FUN_004dfec0(colour);
 }
 
@@ -116,7 +116,7 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLightData* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x4bef60
-void cDirectionalLight::FUN_004bef60()
+void cDirectionalLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
 	Vector zero;

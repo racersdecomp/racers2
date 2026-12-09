@@ -80,7 +80,7 @@ public:
 	virtual void Shutdown() = 0;        // shut down
 };
 
-// 32-bit particle colour (0xAARRGGBB). profile.h's sColor names the bytes r, g, b, a.
+// 32-bit particle colour (0xAARRGGBB). profile.h's cRGBA names the bytes r, g, b, a.
 struct sColorBGRA {
 	sColorBGRA() {}
 	sColorBGRA(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}

@@ -17,7 +17,7 @@
 
 class cStartOfRace;
 class cCheckPointSupervisor;
-class cAIManager;
+class cAISupervisor;
 class cEventList;
 struct sObjectDescHeader;
 
@@ -26,30 +26,6 @@ struct sObjectDescHeader;
 struct sUnk0x554474Sub0x70 {
 	char m_unk0x00[0x6c];
 	int m_unk0x6c; // 0x6c
-};
-
-// The lap record of a car (the pointer at +0x40 of the state record that aisupervisor.h calls
-// sAIState). Only the used members are named.
-struct sRaceLapRecord {
-	char m_unk0x00[0x5c];
-	float m_unk0x5c;   // 0x5c
-	float m_unk0x60;   // 0x60
-	char m_unk0x64[0x6c - 0x64];
-	float m_unk0x6c;   // 0x6c best race time
-	char m_unk0x70[0x78 - 0x70];
-	int m_unk0x78;     // 0x78 number of lap times
-	float* m_unk0x7c;  // 0x7c the lap times
-};
-
-// The race state of a car (cLegoRacer::m_unk0x120, sAIState in aisupervisor.h) as this unit reads it.
-struct sRaceCarState {
-	char m_unk0x00[0x2c];
-	int m_lap;                    // 0x2c
-	int m_laps;                   // 0x30
-	float m_unk0x34;              // 0x34 progress through the lap
-	unsigned int m_flags;         // 0x38
-	char m_unk0x3c[4];
-	sRaceLapRecord* m_unk0x40;    // 0x40
 };
 
 // SIZE 0x7c
@@ -85,7 +61,7 @@ struct cRaceManager : public cObject {
 	float m_time;                            // 0x5c
 	int m_unk0x60;                           // 0x60 non-zero: replay / second pass (no human control)
 	cCheckPointSupervisor* m_unk0x64;        // 0x64 the "CP Supervisor"
-	cAIManager* m_unk0x68;                   // 0x68 the "AI Supervisor"
+	cAISupervisor* m_unk0x68;                // 0x68 the "AI Supervisor"
 	cStartOfRace* m_unk0x6c;          // 0x6c "Start of Race Manager"
 	sUnk0x554474Sub0x70* m_unk0x70;          // 0x70
 	cEventList* m_unk0x74;                    // 0x74

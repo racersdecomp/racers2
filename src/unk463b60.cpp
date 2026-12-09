@@ -21,30 +21,20 @@ static float g_unk0x570d80 = k_unk0x532730 - 0.05f;
 static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, NoName);
 
 // GLOBAL: LEGORACERS2 0x570cf8
-static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+static cRGBA g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
 
-// The two lights of the builder scene. The original builds each colour and the direction as a by-value
-// temporary (stack stores, then copies) and hands them to an inline constructor, so the table gets the
-// dynamic initialiser 0x463ca0 (compiler-generated, paired by tools/initpairs.py; same shape as the car
-// builder's lights 0x4677c0 in carbuilderscreen.cpp).
-
-struct sCharLight : public sUnk0x570d88 {
-	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
-	{
-		*(sVec4*) &m_diffuse = p_a;
-		*(sVec4*) &m_specular = p_b;
-		*(sVec4*) &m_ambient = p_c;
-		*(Vector*) &m_direction = p_dir;
-	}
-};
+// The two lights of the builder scene (light.h sLightInit). The original builds each colour and the
+// direction as a by-value temporary (stack stores, then copies) and hands them to the inline constructor,
+// so the table gets the dynamic initialiser 0x463ca0 (compiler-generated, paired by tools/initpairs.py;
+// same shape as the car builder's lights 0x4677c0 in carbuilderscreen.cpp).
 
 // The name (D10 bucket 0x32d, after NoName 0x2ec) puts this array last in the unit's .bss as in the
 // original (it ends at 0x570e08 = carbuilderscreen's chassis table; 0x464aa0 loop end).
 // GLOBAL: LEGORACERS2 0x570d88
-static sCharLight s_characterLights[2] = {
-	sCharLight(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+static sLightInit s_characterLights[2] = {
+	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
-	sCharLight(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
@@ -184,19 +174,19 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x2774->SetLayer(6);
 	m_unk0x2778 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2778->SetLayer(5);
-	m_unk0x2778->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
+	m_unk0x2778->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
 	m_unk0x277c = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x277c->SetLayer(6);
 	m_unk0x2780 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2780->SetLayer(5);
-	m_unk0x2780->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
+	m_unk0x2780->SetColour((unsigned int*) &cRGBA(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_unk0x2784 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->SetLayer(6);
 	m_unk0x2784->SetScale(0.6857143f);
 	sOverlaySpriteDesc spriteDesc;
-	*(sColor*) &spriteDesc.m_mat.m_color = sColor(0xff, 0xff, 0xff, 0xff);
+	*(cRGBA*) &spriteDesc.m_mat.m_color = cRGBA(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
 	// oa1: the original stores m_mode and m_unk0x44 after the other constructor zeros: they are set again here
 	// (c2 drops the constructor's dead stores).
@@ -528,23 +518,23 @@ void cCharacterBuilderManager::ReturnMiniFig()
 void cCharacterBuilderManager::SetUpLights()
 {
 	if (m_unk0x2730 == -1) {
-		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight((cObject**) &m_unk0x272c);
+		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight(m_unk0x272c);
 	}
-	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
-	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
-	sUnk0x570d88* def = s_characterLights;
+	m_unk0x272c->m_desc.m_colour = g_unk0x570cf8;
+	m_unk0x272c->SetLightInfo();
+	sLightInit* def = s_characterLights;
 	int i = 0;
 	for (; (int) &def->m_direction < (int) &s_characterLights[2].m_direction; def++, i++) {
 		if (m_unk0x273c[i] == -1) {
-			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight((cObject**) &m_unk0x2734[i]);
+			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(m_unk0x2734[i]);
 			def->m_direction.Normalise();
-			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
-			light->m_params.m_diffuse = def->m_diffuse;
-			light->m_params.m_specular = def->m_specular;
-			light->m_params.m_ambient = def->m_ambient;
-			light->m_params.m_direction = def->m_direction;
-			((cUnk0x4bed30*) &light->m_params)->FUN_004bed30(1);
-			light->FUN_004bef60();
+			cDirectionalLight* light = m_unk0x2734[i];
+			light->m_ambient = def->m_ambient;
+			light->m_diffuse = def->m_diffuse;
+			light->m_specular = def->m_specular;
+			light->m_direction = def->m_direction;
+			light->FUN_004bed30(1);
+			light->SetLightInfo();
 		}
 	}
 }
@@ -554,13 +544,13 @@ void cCharacterBuilderManager::ReturnLights()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_unk0x273c[i] != -1) {
-			FUN_inline_Unk554470()->ReturnDirectionalLight((cObject**) &m_unk0x2734[i], m_unk0x273c[i]);
+			FUN_inline_Unk554470()->ReturnDirectionalLight(m_unk0x2734[i], m_unk0x273c[i]);
 			m_unk0x273c[i] = -1;
 			m_unk0x2734[i] = 0;
 		}
 	}
 	if (m_unk0x2730 != -1) {
-		FUN_inline_Unk554470()->ReturnAmbientLight((cObject**) &m_unk0x272c, m_unk0x2730);
+		FUN_inline_Unk554470()->ReturnAmbientLight(m_unk0x272c, m_unk0x2730);
 		m_unk0x2730 = -1;
 		m_unk0x272c = 0;
 	}

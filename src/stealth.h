@@ -5,8 +5,6 @@
 #include "eventnames.h"
 #include "bonuspickup.h"
 
-// The victim of a steal (returned by the global object at 0x5544a4): a pickup.
-typedef cLegoWeapon cStealthVictim;
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.
 
@@ -42,7 +40,7 @@ public:
 	int m_unk0x198;               // 0x198
 	float m_unk0x19c;             // 0x19c
 	float m_unk0x1a0;             // 0x1a0
-	cStealthVictim* m_unk0x1a4;   // 0x1a4
+	cLegoWeapon* m_unk0x1a4;      // 0x1a4 the weapon being stolen
 	cSoundVoice* m_unk0x1a8;      // 0x1a8 "Stealth Loop"
 	cSoundVoice* m_unk0x1ac;      // 0x1ac "Stealth Steal"
 };

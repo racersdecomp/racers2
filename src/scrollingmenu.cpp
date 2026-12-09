@@ -200,7 +200,7 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 	sIconSpriteDesc desc;
 
 	for (i = 0; i < p_count; i++, p_descs++) {
-		sColor color(p_descs->m_r, p_descs->m_g, p_descs->m_b, p_descs->m_a);
+		cRGBA color(p_descs->m_r, p_descs->m_g, p_descs->m_b, p_descs->m_a);
 		sVec2 uv0(p_descs->m_unk0x24, p_descs->m_unk0x28);
 		sVec2 uv1(p_descs->m_unk0x2c, p_descs->m_unk0x30);
 		desc.m_color = *(unsigned int*) &color;
@@ -438,7 +438,7 @@ void cScrollingMenu::EndBuild()
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
 	m_unk0x2304 = background->m_desc.m_mat.m_texture;
 
-	sColor color(0xff, 0xff, 0xff, 0xff);
+	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	sMenuPairRaw pos;
 	float y = cScrollingMenu::TEXT_Y_POSITION;
 	pos.m_y = y;
@@ -1203,7 +1203,7 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_unk0x10[1] = sMenuPair(1.0f, 1.0f);
 	desc.m_unk0x00 = sMenuPair(0.0f, 0.0f);
 	desc.m_unk0x08 = sMenuPair(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * c_unk0x5326b8);
-	sColor color(0xff, 0xff, 0xff, 0xff);
+	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	desc.m_unk0x28 = *(unsigned int*) &color;
 	desc.m_unk0x2c.m_unk0x00 = -1;
 	desc.m_unk0x40 = 0;
@@ -1615,7 +1615,7 @@ void cScrollingMenu::DoFadeText()
 void cScrollingMenu::DoTextCrossFade(float p_alpha)
 {
 	if (m_labels[m_flip == 0]->m_text->m_flags & 2) {
-		sColor color(0xff, 0xff, 0xff, 0);
+		cRGBA color(0xff, 0xff, 0xff, 0);
 		color.m_a = (unsigned char) (int) (p_alpha * 255.0f);
 		m_labels[m_flip == 0]->m_text->SetColour((unsigned int*) &color);
 		color.m_a = 0xff - color.m_a;

@@ -12,6 +12,7 @@
 #include "cinematicmanager.h"
 #include "factoryrefs.h"
 #include "aitrack.h"
+#include "surfacemanager.h"
 
 inline int cAIWorld::TestPosition(Vector* p_pos)
 {
@@ -21,25 +22,12 @@ inline int cAIWorld::TestPosition(Vector* p_pos)
 class cGeneralMobile;
 class cCheckPointSupervisor;
 class cCamera;
+struct cCheckPointObjectInfo;
 
 // Unit 0x4483b0 - 0x44b0d0: the abstract base of the AI driver objects (derived classes include
 // the cBonusAIObject of 0x447190, vtables 0x5313c4 / 0x53175c / 0x53180c; its own vtable is
 // 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cRacerGhostCar. All names
 // are guesses.
-
-// The manager at +0x88 of the AI object.
-class cAIManager {
-public:
-	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
-	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
-	cAIObject* GetAIObject(void* p_key) { return FUN_inline_Sup()->GetAIObject((int) p_key); }
-	cObject* RegisterObject(void* p_key, String24 p_name, int p_flag)
-	{
-		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
-	}
-	void ChangeRegisteredObject(void* p_a, void* p_b) { FUN_inline_Sup()->ChangeRegisteredObject((int) p_a, (int) p_b); }
-	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
-};
 
 // The object at 0x5544b4 (virtual 0x68 takes the data of a message, 0x6c nothing).
 class cAIOverlay {
@@ -176,7 +164,6 @@ struct sAIObjectDesc {
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 cLegoRacer* FUN_004487b0(int p_player);
-int __fastcall IsStealthy(cLegoRacer* p_object);
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
@@ -201,23 +188,6 @@ struct sAIAnalogRec : public sAIAnalog {
 		m_unk0x04 = 0;
 		m_unk0x00 = 0;
 	}
-};
-// The head of the surface record at +0xe4 (cWalkerSkeleton 0x452b30 writes 5 dwords: this, then the
-// type short at 0xf4 and the short at 0xf6, which are cLegoRacer members: 0x4484b0 = 100 only that way).
-// SIZE 0x10
-struct sAISurface {
-	sAISurface()
-		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0)
-	{
-	}
-
-	float m_unk0x00;         // 0x00
-	float m_unk0x04;         // 0x04 (cLegoMiniFig writes 1.0)
-	int m_unk0x08;           // 0x08
-	unsigned char m_unk0x0c; // 0x0c
-	unsigned char m_unk0x0d; // 0x0d
-	unsigned char m_unk0x0e; // 0x0e
-	unsigned char m_unk0x0f; // 0x0f
 };
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
@@ -251,6 +221,7 @@ public:
 	static float m_CDOrigVolBeforeMute; // PS2 cLegoRacer::m_CDOrigVolBeforeMute (0x56ec48)
 	static cLegoRacer* m_CDMuteLastRacer; // PS2 cLegoRacer::m_CDMuteLastRacer (0x56ec4c)
 	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
+	int IsStealthy(); // 0x44b0a0
 	virtual void InitialiseObject();                   // 0x448980 (not done)
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
@@ -280,6 +251,7 @@ public:
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
+	cGeneralMobile* GetCurrentMobile() { return m_unk0x1e8; }
 	void StartSequenceInitiated();
 	void UpdateRage(float p_time);
 	void CheckRage(float p_time);
@@ -316,7 +288,7 @@ public:
 	float m_unk0x7c;                   // 0x7c
 	int m_unk0x80;                     // 0x80
 	int m_unk0x84;                     // 0x84
-	cAIManager* m_unk0x88;             // 0x88
+	cAISupervisor* m_unk0x88;          // 0x88 (PS2 cAISupervisor)
 	cObject* m_unk0x8c;                // 0x8c
 	String24 m_unk0x90;                 // 0x90
 	cCamera* m_unk0xa8;                // 0xa8 the racer's camera (bonus games: SetCameraActive)
@@ -328,15 +300,13 @@ public:
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cWalkerSkeleton 0x452b30
-	short m_unk0xf4;                   // 0xf4 surface type
-	short m_unk0xf6;                   // 0xf6
+	sSurface m_unk0xe4;                // 0xe4 the surface under the racer (PS2 sPhysicalSurfaceProps), written by cWalkerSkeleton 0x452b30
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c
-	struct sAIState* m_unk0x120;       // 0x120
+	cCheckPointObjectInfo* m_unk0x120; // 0x120 race progress (cCheckPointSupervisor::RegisterObject)
 	int m_unk0x124;                    // 0x124
 	float m_unk0x128;                  // 0x128
 	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
@@ -362,7 +332,7 @@ public:
 	sAIVoiceTail m_unk0x1c8;           // 0x1c8 (with 0x1c4: the voice record, 0x44ace0)
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
-	cObject* m_unk0x1e8;               // 0x1e8
+	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	int m_unk0x1ec;                    // 0x1ec
 	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
@@ -372,15 +342,6 @@ struct sAIVoiceRecord {
 	short m_unk0x04;
 	char m_unk0x06;
 	char m_unk0x07;
-};
-
-struct sAIState {
-	char m_unk0x00[0x2c];
-	int m_unk0x2c; // 0x2c lap
-	int m_unk0x30; // 0x30 laps
-	char m_unk0x34[4];
-	unsigned int m_unk0x38; // 0x38 flags
-	int m_unk0x3c; // 0x3c
 };
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are

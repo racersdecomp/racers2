@@ -13,6 +13,7 @@
 
 #include "random.h"
 #include "sharedchars.h"
+#include "checkpoint.h"
 
 // Unit 0x47bf90 - 0x47ca60. 0x47bf90 / 0x47bfa0 is the 2 pi initialiser pair; 0x47bfb0 / 0x47bfc0,
 // 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic
@@ -381,7 +382,7 @@ void cScriptActor::SetupPodiumActor()
 	for (int i = 0; i < count; i++) {
 		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_players[i];
 
-		if (player->m_unk0x120->m_unk0x3c == want) {
+		if (player->m_unk0x120->m_place == want) {
 			m_owner = player->m_unk0x1f4->m_unk0x64;
 			player->SetModeStanding();
 			return;

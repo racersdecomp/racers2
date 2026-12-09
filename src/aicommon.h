@@ -7,61 +7,9 @@
 
 // Declarations shared by the AI units (0x4483b0 aisupervisor.cpp and 0x455ae0 carai.cpp).
 
-// An object the AI talks to (the driver's controller?): it has a state at +0x180 (7 and 4 are the
-// values the AI code tests for). Virtual 0x3c takes a message name and its data. Names are guesses.
-class cAIEntity {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(const String24* p_name, void* p_data);
-
-	char m_unk0x04[0x180 - 4];
-	int m_unk0x180; // 0x180
-	int m_unk0x184; // 0x184
-	char m_unk0x188[8];
-	float m_unk0x190; // 0x190
-};
-
-// The object the global at 0x5544a4 points at (message hub, the events of the game). Slot 0x3c
-// sends a message to every listener; 0x490130 finds the entity registered for a key.
-class cAIEvents {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(const String24* p_name, void* p_data);
-
-	cAIEntity* DoesRacerHaveAWeapon(void* p_key); // 0x490130 (bonuspickup.h cUnk0x5544a4): find the entity (by key) in the table at +0x19c
-};
-
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
 class cLegoRacer;
-class cAIManager;
+class cAISupervisor;
 
 struct sAIGame {
 	int m_unk0x00;  // 0x00
@@ -90,7 +38,7 @@ struct sAIMode {
 	int m_unk0x58;            // 0x58
 	char m_unk0x5c[8];
 	class cCheckPointSupervisor* m_unk0x64; // 0x64
-	cAIManager* m_unk0x68;                  // 0x68
+	cAISupervisor* m_unk0x68;               // 0x68
 };
 
 struct cRaceManager;
@@ -123,14 +71,11 @@ public:
 
 
 class cWeaponsManager;
-inline cAIEvents* FUN_inline_AIEvents() { return (cAIEvents*) g_unk0x5544a4; }
+// The weapons manager (Game Manager +0xac): the AI asks it which weapon a racer holds and sends it messages.
+inline cWeaponsManager* FUN_inline_AIEvents() { return g_unk0x5544a4; }
 #include "bonuspickup.h"
 #include "pickupmanager.h"
 
-inline cAIEntity* cAIEvents::DoesRacerHaveAWeapon(void* p_key)
-{
-	return (cAIEntity*) ((cWeaponsManager*) this)->DoesRacerHaveAWeapon((cObject*) p_key);
-}
 
 // The event names (0x576f50 ...) are eventnames.h's.
 

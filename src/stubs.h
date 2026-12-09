@@ -135,9 +135,9 @@ public:
 	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
-	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const Vector* point, 1.0f);
-	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
-	virtual void GetSurfacePropsAtPos(sSurface* p_out, int, int); // VTable0x0c: 0x0c: 0x4a6460 (mobilebody.cpp), copy of the surface m_unk0x58
+	// PS2 GetSurfacePropsAtPos(sPhysicalSurfaceProps&, const Vector&, float); the base version copies the
+	// surface m_unk0x58 and ignores the position and radius.
+	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void CollisionEffectCallBack(int) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940

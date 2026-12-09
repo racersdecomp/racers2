@@ -232,7 +232,7 @@ void cWeaponStealth::ProcessMessage(const String24* p_event, void* p_data)
 		} while (i < 0x18);
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
-				cStealthVictim* victim = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
+				cLegoWeapon* victim = g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
 				if (victim && victim->StealWeapon()) {
 					m_unk0x1a4 = victim;
 					m_unk0x188 = 2;

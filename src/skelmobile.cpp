@@ -13,36 +13,7 @@
 #include "aisupervisor.h"
 #include "collisiongrid.h"
 #include "hullmodel.h"
-
-// What GetSurfaceProps returns (copied into the owner at 0xe4 as five dwords).
-struct sSkelRecord {
-	int m_unk0x00[4];
-	short m_type; // 0x10
-	short m_unk0x12;
-};
-
-class cSkelUnk54 {
-public:
-	sSkelRecord* GetSurfaceProps() { return (sSkelRecord*) ((cUnk0x54*) this)->GetSurfaceProps(); }
-};
-
-// The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
-class cSkelPlayerBody {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c(void* p_a, Vector* p_b, float p_c);
-};
-
-// The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
-class cSkelPlayer : public cObject {
-public:
-	// 0x4c4200 (cTerrain2::GetSupportPoint, terrain2.h)
-	void GetSupportPoint(Vector* p_a, Vector* p_b, Vector* p_c) { ((cTerrain2*) this)->GetSupportPoint(p_a, p_b, p_c); }
-
-	cSkelPlayerBody m_body; // 0x58
-};
+#include "surfacemanager.h"
 
 extern char g_unk0x553888[];
 
@@ -240,13 +211,13 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	m_unk0x2a8 |= 1;
 	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
-		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
+		sSurface* record = &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
 		if (other == gpRaceData->m_unk0x48) {
 			Vector pos = *GetPos();
 			Vector out;
 			char scratch[12];
-			((cSkelPlayer*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (Vector*) scratch, &out);
+			gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
@@ -256,16 +227,16 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 				m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
 			}
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
-			((cSkelPlayer*) gpRaceData->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
+			gpRaceData->m_unk0x48->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
 		}
 		else if (other->m_unk0x54) {
-			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->GetSurfaceProps();
+			sSurface* rec = other->m_unk0x54->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
 				m_unk0x2c4 = p_contact->m_unk0x0c;
 				m_unk0x2ac = p_contact->m_unk0x0c;
 				m_unk0x2a8 |= 2;
 				if (m_unk0x2a4) {
-					*(sSkelRecord*) record = *rec;
+					*record = *rec;
 				}
 			}
 		}

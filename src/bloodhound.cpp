@@ -271,9 +271,9 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
-		sBhAIEntity* entity = ((cBhAIManager*) g_unk0x554474->m_unk0x68)->GetAIObject((cObject*) FUN_inline_Mobile(m_unk0x190));
-		m_unk0x4c4 = entity->m_unk0x68;
-		m_unk0x4c8 = entity->m_unk0x6c;
+		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
+		m_unk0x4c4 = entity->m_section;
+		m_unk0x4c8 = entity->m_quad;
 		m_unk0x188 = 2;
 	}
 	case 2:
@@ -358,9 +358,9 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	}
 	int index;
 	if (m_unk0x4cc != 0) {
-		index = m_unk0x4cc->m_unk0x120->m_unk0x3c;
+		index = m_unk0x4cc->m_unk0x120->m_place;
 	} else {
-		index = m_unk0x190->m_unk0x120->m_unk0x3c;
+		index = m_unk0x190->m_unk0x120->m_place;
 	}
 	sGameState* state = gpRaceData;
 	int remaining = state->m_count;
@@ -375,9 +375,9 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		steps--;
 		for (int i = 0; i < state->m_count; i++) {
 			cLegoRacer* racer = state->m_players[i];
-			if (racer->m_unk0x120->m_unk0x3c == index) {
+			if (racer->m_unk0x120->m_place == index) {
 				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
-					if (IsStealthy(racer) == 0) {
+					if (racer->IsStealthy() == 0) {
 						m_unk0x4cc = racer;
 						return;
 					}
@@ -528,22 +528,22 @@ static inline void BhAddTwice(Vector& p_v, const Vector& p_d)
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
-	cBhAIManager* ai = (cBhAIManager*) g_unk0x554474->m_unk0x68;
-	cObject* target = 0;
+	cAISupervisor* ai = g_unk0x554474->m_unk0x68;
+	cGeneralMobile* target = 0;
 	if (m_unk0x4cc != 0) {
 		if (m_unk0x4cc->m_unk0xd8 & 0x80) {
 			m_unk0x4cc = 0;
 		}
 		else {
-			target = m_unk0x4cc->m_unk0x1e8;
+			target = (cGeneralMobile*) m_unk0x4cc->m_unk0x1e8;
 		}
 	}
 
 	Vector dir;
 	dir.FUN_inline_Set(m_matrix.FUN_inline_Get(2), m_matrix.FUN_inline_Get(5), m_matrix.FUN_inline_Get(8));
 	Vector pos = *GetPos();
-	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
-	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
+	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, (float*) &pos, (float*) &dir, 1, 0, target);
+	sAIQuadRec* node = &m_unk0x4c4->m_quads[m_unk0x4c8];
 	Vector aim = node->m_pos;
 	dir = node->m_dir;
 	Vector cross;
@@ -663,7 +663,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4834c0
-int cWeaponBloodhound::VTable0x64(int* p_out)
+int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 {
 	if (m_unk0x190->m_unk0xdc != 1) {
 		return 0;
@@ -674,7 +674,7 @@ int cWeaponBloodhound::VTable0x64(int* p_out)
 	if (m_unk0x4cc == 0) {
 		return 0;
 	}
-	*p_out = (int) m_unk0x4cc;
+	p_target = m_unk0x4cc;
 	return 1;
 }
 

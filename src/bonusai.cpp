@@ -343,7 +343,7 @@ static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
 void cBonusAIObject::ChaseStuff()
 {
 	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
-		m_target = (cUnk0x54*) gpRaceData->m_players[0]->m_unk0x1e8->m_unk0x54;
+		m_target = (cUnk0x54*) gpRaceData->m_players[0]->m_unk0x1e8->cObject::m_unk0x54;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;
 		if (FUN_inline_DistSq(m_car->GetPos(), target) <= m_radiusSq) {
