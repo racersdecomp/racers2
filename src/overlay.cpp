@@ -763,38 +763,35 @@ void cTextString::Render(cTextureBlends& p_blends)
 	float spaceWidth = font->m_spaceWidth * font->m_xScale;
 	float digitWidth = (font->m_pixelsBetweenCharacters + font->m_maxNumberWidth) * font->m_xScale;
 	int next = -1;
-	sVec2 pen;
-	pen.m_x = m_desc.m_pos.m_x;
-	pen.m_y = m_desc.m_pos.m_y;
+	sVec2 pen = m_desc.m_pos;
 	const wchar_t* text = m_text;
 	int index = 0;
 	int marker = 0;
-	float scale2 = 1.0f;
-	float scale = 1.0f;
+	sVec2 scale(1.0f, 1.0f);
 	unsigned int color = m_desc.m_color;
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	float width;
 
 	int scaled = (m_desc.m_flags >> 3) & 1;
 	if (scaled) {
-		scale2 = scale = m_desc.m_scale;
+		scale.m_x = scale.m_y = m_desc.m_scale;
 	}
 
 	if (m_desc.m_viewport != 0) {
 		if (g_unk0x679b6c != 0) {
-			scale = scale + scale;
+			scale.m_y = scale.m_y + scale.m_y;
 			scaled = 1;
 		}
 		else {
-			scale2 = scale2 + scale2;
+			scale.m_x = scale.m_x + scale.m_x;
 			scaled = 1;
 		}
 	}
 
 	if (scaled) {
-		lineHeight = scale * lineHeight;
-		spaceWidth = scale2 * spaceWidth;
-		digitWidth = scale2 * digitWidth;
+		lineHeight = scale.m_y * lineHeight;
+		spaceWidth = scale.m_x * spaceWidth;
+		digitWidth = scale.m_x * digitWidth;
 	}
 
 	if (m_numMarkers) {
@@ -828,7 +825,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 			if (m_desc.m_flags & 0x20) {
 				float wave = sinf(m_time * m_desc.m_speed + (float) (index << 2)) * 0.01f;
 				if (scaled) {
-					wave = wave * scale;
+					wave = wave * scale.m_y;
 				}
 				quad.m_rect[0].m_y = wave + pen.m_y;
 			}
@@ -859,10 +856,9 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 			if (drawn == 1) {
 				if (scaled) {
-					width = width * scale2;
+					width = width * scale.m_x;
 					quad.m_rect[1] -= quad.m_rect[0];
-					quad.m_rect[1].m_x *= scale2;
-					quad.m_rect[1].m_y *= scale;
+					quad.m_rect[1] *= scale;
 					quad.m_rect[1] += quad.m_rect[0];
 				}
 

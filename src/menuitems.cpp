@@ -512,9 +512,9 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_value = p_value;
 	m_step = p_step;
 	m_width = p_width;
-	*(sPoint2*) &m_pos.m_x = *(const sPoint2*) p_pos;
-	m_pos.m_x = p_width * 0.5f + m_pos.m_x;
-	m_pos.m_y = SliderSize.m_y * 0.5f + m_pos.m_y;
+	m_pos = *p_pos;
+	m_pos.m_x += p_width * 0.5f;
+	m_pos.m_y += SliderSize.m_y * 0.5f;
 	m_shown = p_value;
 	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 	m_dragging = 0;
