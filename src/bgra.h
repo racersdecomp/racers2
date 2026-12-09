@@ -20,8 +20,10 @@ public:
 	// From a packed 0xAARRGGBB value: one dword store (the shockwave sparks' 0xffff8000, 0x48ae20; the PS2 caller
 	// also stores the packed word into the temporary).
 	cBGRA(unsigned int p_packed) { *(unsigned int*) this = p_packed; }
-	// Grey: one value in all four channels, stored in member order (the waterfall's zero colour 0x4cf2b0, 0x4d0480).
-	// Takes int so that a plain int literal picks it and an unsigned packed literal picks the one above.
+	// Grey: one int in all four channels, in member order (worldsnow's lens sprite colour, the waterfall's
+	// SetColour(0): four zero bytes stored in the argument slot, 0x4cf2b0, 0x4d0480). An int literal picks this one
+	// and an unsigned literal (0xffff8000) the dword form above. Not 0x474280: that out-of-line packed-int
+	// constructor is the explosion / screen-quad colour's (rgba.h cRGBA(unsigned int)).
 	cBGRA(int p_grey) : m_blue(p_grey), m_green(p_grey), m_red(p_grey), m_alpha(p_grey) {}
 
 	// From four bytes in R, G, B, A order (description data).

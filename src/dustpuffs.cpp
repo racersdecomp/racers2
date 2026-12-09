@@ -166,16 +166,16 @@ static inline void FUN_inline_SetDustBaseColor(cParticle* p_node, cBGRA p_color)
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
-void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused)
+void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_color, float p_size, float p_unused)
 {
 	if (cRenderer::Instance()->m_unk0x4d0 > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
-			FUN_inline_SetDustColor(node, *(const cBGRA*) p_color);
-			FUN_inline_SetDustBaseColor(node, *(const cBGRA*) p_color);
+			FUN_inline_SetDustColor(node, p_color);
+			FUN_inline_SetDustBaseColor(node, p_color);
 			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_unk0x34 = 0.25f;
-			node->m_unk0x10 = *p_pos;
+			node->m_unk0x10 = p_pos;
 			node->m_userInts[0] = 0;
 			node->m_unk0x48 = 2;
 			node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
