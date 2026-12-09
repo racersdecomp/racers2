@@ -883,7 +883,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 }
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
-// and index buffers of p_call, and returns in p_out the point of the terrain below the box's centre.
+// and index buffers of p_group, and returns in p_out the point of the terrain below the box's centre.
 // Small helpers of VTable0xfc. The original has them as inline calls too: its cut inside
 // FUN_inline_TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
 // points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
@@ -922,7 +922,7 @@ static inline void FUN_inline_SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x4eb9d0
-void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode)
+void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode)
 {
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
@@ -938,13 +938,13 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 	max.m_z = -2147483648.0f;
 
 	Vector scale = *(Vector*) &p_terrain->m_scaleX;
-	cRenderSource* source = p_call->m_source;
-	char* indexObject = (char*) p_call->m_indices;
-	int capacity = source->VTable0x30();
-	int stride = source->VTable0x2c();
+	cVertexBuffer* source = p_group.m_unk0x0c;
+	char* indexObject = (char*) p_group.m_unk0x10;
+	int capacity = source->GetNumVertices();
+	int stride = source->GetVertexSize();
 
-	p_call->m_unk0x00 = 0;
-	p_call->m_unk0x02 = 0;
+	p_group.m_unk0x00 = 0;
+	p_group.m_unk0x02 = 0;
 
 	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
 	unsigned short* indices = out;
@@ -1088,12 +1088,12 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 				int needed = ((cz1 - cz0) + 1) * ((cx1 - cx0) + 1) + vertexCount;
 
 				if (needed <= capacity) {
-					float* vertex = source->VTable0x54(vertexCount);
+					Vector* vertex = source->GetVector(vertexCount);
 					int step = 1 << level;
 					int xFirst = cx0 << level;
 					int xLast = cx1 << level;
 
-					source->VTable0x4c(vertexCount);
+					source->SetVertex(vertexCount);
 
 					int z;
 
@@ -1207,8 +1207,8 @@ void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_poi
 			}
 		}
 
-		p_call->m_unk0x00 = (unsigned short) ((out - indices) / 3);
-		p_call->m_unk0x02 = (unsigned short) vertexCount;
+		p_group.m_unk0x00 = (unsigned short) ((out - indices) / 3);
+		p_group.m_unk0x02 = (unsigned short) vertexCount;
 
 		int cx = FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
 		int cz = FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);

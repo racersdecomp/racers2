@@ -87,7 +87,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
 		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
-		m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
+		m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
 		m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, m_NumIndices));
 
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -119,7 +119,7 @@ void cWeaponThunderBall::InitialiseObject()
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
-		cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+		cRenderer::Instance()->VTable0x48(*m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 fireName("Fire");
@@ -523,5 +523,5 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 		pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
 	cRenderer::Instance()->VTable0x30(&rot, &pos);
-	cRenderer::Instance()->VTable0x4c((sDrawCall*) m_mesh);
+	cRenderer::Instance()->VTable0x4c(*m_mesh);
 }

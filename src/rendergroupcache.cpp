@@ -238,7 +238,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		if ((inst->m_flags & 0x10) == 0) {
 			// The original tests the fade's bits (cmp dword, 0), not a float compare.
 			if (*(int*) &inst->m_fade == 0) {
-				VTable0x4c((sDrawCall*) mesh);
+				VTable0x4c(*mesh);
 				return;
 			}
 
@@ -253,7 +253,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			material->m_unk0x44 = opacity;
-			VTable0x4c((sDrawCall*) mesh);
+			VTable0x4c(*mesh);
 			material->m_unk0x48 = oldBlend;
 			material->m_unk0x44 = oldOpacity;
 			return;
@@ -284,7 +284,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			if ((inst->m_flags & 0x20) == 0x20) {
-				VTable0x4c((sDrawCall*) mesh);
+				VTable0x4c(*mesh);
 			}
 
 			int newMaterial = inst->m_unk0xa8;
@@ -297,10 +297,10 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 				savedLayers = *mesh->FUN_inline_GetLayers();
 				mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 				mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
-				VTable0x80((sMaterialDesc*) mesh);
+				VTable0x80(*mesh);
 			}
 
-			VTable0x4c((sDrawCall*) mesh);
+			VTable0x4c(*mesh);
 			if (inst->HasLayer()) {
 				*mesh->FUN_inline_GetLayers() = savedLayers;
 			}
@@ -700,14 +700,14 @@ void cRenderer::InitialiseProjectedShadows()
 		m_unk0x4bc = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		ShadowMaterialIndex = new cRenderGroup;
-		ShadowMaterialIndex->FUN_inline_SetVertices((cVertexBufferView*) VTable0x44(0xd, 0x400, 1, 1));
+		ShadowMaterialIndex->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
 		ShadowMaterialIndex->FUN_inline_SetIndices((cIndexBufferView*) VTable0x100(0, 0x1686));
 		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
 		ShadowMaterialIndex->FUN_inline_SetMaterial(m_unk0x4b8);
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
 
-		VTable0x48((sVertexBufferInfo*) ShadowMaterialIndex);
+		VTable0x48(*ShadowMaterialIndex);
 	}
 	m_unk0x4c0++;
 }
@@ -743,19 +743,19 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	(*p_out)->FUN_inline_SetMaterial(p_material);
 	(*p_out)->FUN_inline_SetNumPrims(indexCount - 3);
 	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
-	(*p_out)->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
+	(*p_out)->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
 	(*p_out)->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(1, indexCount));
 	(*p_out)->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	(*p_out)->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	int i;
-	cVertexBufferView* vertices = (*p_out)->FUN_inline_GetVertices();
-	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
+	cVertexBuffer* vertices = (*p_out)->FUN_inline_GetVertices();
+	if (vertices->Open(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
 		float azimuthStep = (g_pi + g_pi) / fsegments;
 		float frings = (float) rings;
 		float ringStep = g_pi / frings;
-		vertices->VTable0x4c(0);
+		vertices->SetVertex(0);
 		for (int ring = 0; ring <= rings; ring++) {
 			float angle = (float) ring * ringStep;
 			float ringRadius = sinf(angle) * p_radius;
@@ -766,13 +766,13 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 				normal.m_x = sinf(j * azimuthStep) * ringRadius;
 				normal.m_y = -(cosf(angle) * p_radius);
 				normal.m_z = -(cosf(j * azimuthStep) * ringRadius);
-				vertices->VTable0x78(&normal);
+				vertices->SetVector(normal);
 				normal.Normalise();
-				vertices->VTable0x80(&normal);
+				vertices->SetNormal(normal);
 				uv[0] = (j / fsegments) * p_vscale;
 				uv[1] = (float) ring / frings;
-				vertices->VTable0x90(0, uv);
-				vertices->VTable0x50();
+				vertices->SetTextureCoord(0, uv);
+				vertices->SetNextVertex();
 			}
 		}
 
@@ -805,12 +805,12 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 
 			indices->FUN_inline_AddIndices(tempIndices, indexCount);
 			cMemorySystem::GetMemorySys()->Free(tempIndices);
-			vertices->VTable0x08(1);
+			vertices->Close(1);
 			indices->VTable0x08(1, 1);
 		}
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) *p_out);
+	gpRenderer->VTable0x48(**p_out);
 }
 
 // The original unit ends with this cRenderer member (0x4bec30, before lightdata at 0x4becd0; PS2 cRenderer::SetOptions).

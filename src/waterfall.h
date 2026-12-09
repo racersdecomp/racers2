@@ -40,7 +40,7 @@ struct sWaterFallPoint {
 	float m_dist;  // 0x18
 };
 
-// Vertex buffer of a model mesh, as cWaterFall reads it (cVertexBufferView in model.h types some
+// Vertex buffer of a model mesh, as cWaterFall reads it (cVertexBuffer in model.h types some
 // of these slots differently).
 class cWaterFallVertices {
 public:

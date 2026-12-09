@@ -103,8 +103,8 @@ void cWaterSheet::InitialiseObject()
 	m_unk0xd0 = new cRenderGroup;
 	m_unk0xb0 = -1;
 	m_unk0xac = -1;
-	m_unk0xcc = (cVertexBufferView*) gpRenderer->VTable0x44(0xf, m_unk0x94[0], 1, 1);
-	m_unk0xcc->VTable0x1c(1);
+	m_unk0xcc = gpRenderer->VTable0x44(0xf, m_unk0x94[0], 1, 1);
+	m_unk0xcc->SetDirectAccess(1);
 	m_unk0xd0->FUN_inline_SetVertices(m_unk0xcc);
 	m_unk0xd0->FUN_inline_SetIndices(m_unk0xbc[0]);
 	m_unk0xd0->FUN_inline_SetNumPrims(m_unk0x84[0] - 2);
@@ -127,7 +127,7 @@ void cWaterSheet::InitialiseObject()
 		m_desc.m_unk0x1cc = 1.0f;
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_unk0xd0);
+	gpRenderer->VTable0x48(*m_unk0xd0);
 	for (i = 0; i < 0x100; i++) {
 		m_unk0x2a8[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
 	}
@@ -300,12 +300,12 @@ void cWaterSheet::UpdateVertexBuffer()
 	float zStep = dy * m_unk0x5c;
 	float uStep = dx * m_desc.m_unk0x160;
 	float vStep = dy * m_desc.m_unk0x164;
-	if (m_unk0xcc->VTable0x04(0, rows * perRow, 1, 0) == 1) {
-		int stride = m_unk0xcc->VTable0x2c();
-		char* vertex = (char*) m_unk0xcc->VTable0x54(0);
-		int normalOff = m_unk0xcc->VTable0x40();
-		int colourOff = m_unk0xcc->VTable0x44();
-		int uvOff = m_unk0xcc->VTable0x48(); int vOff = uvOff + 4;
+	if (m_unk0xcc->Open(0, rows * perRow, 1, 0) == 1) {
+		int stride = m_unk0xcc->GetVertexSize();
+		char* vertex = (char*) m_unk0xcc->GetVector(0);
+		int normalOff = m_unk0xcc->GetNormalOffset();
+		int colourOff = m_unk0xcc->GetColourOffset();
+		int uvOff = m_unk0xcc->GetTextureCoordsOffset(); int vOff = uvOff + 4;
 		sWaterSheetColour colour;
 		colour.m_r = FloatToInt(
 			(m_desc.m_material.m_ambient.m_r > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_r) * 255.0f
@@ -359,7 +359,7 @@ void cWaterSheet::UpdateVertexBuffer()
 			}
 		} while (cur != 0);
 
-		m_unk0xcc->VTable0x08(1);
+		m_unk0xcc->Close(1);
 	}
 }
 
@@ -418,7 +418,7 @@ void cWaterSheet::RenderDirectly(void* p_a)
 	gpRenderer->VTable0x2c(&m_desc.m_rot, &m_desc.m_pos);
 	gpRenderer->VTable0x3c(&m_desc.m_pos, m_unk0x68, 0, (unsigned int*) &*(sUnk0x48Tail*) result);
 	gpRenderer->SetUnk0xc7a2c(1.0f - m_desc.m_unk0x1cc);
-	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xd0);
+	gpRenderer->VTable0x4c(*m_unk0xd0);
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0
