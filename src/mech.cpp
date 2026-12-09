@@ -344,7 +344,7 @@ void cLegoMechRacer::SetupFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
 	steps->m_on = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x1f4->m_name;
 	static sInitSoundEffect BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sInitSoundEffect BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
@@ -396,7 +396,7 @@ void cLegoMechRacer::SetupFootsteps()
 // FUNCTION: LEGORACERS2 0x447120
 void cLegoMechRacer::ShutdownFootsteps()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	cMechBody* body = m_unk0x1f4;
 	sSkelFootsteps* steps = &body->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[5]);

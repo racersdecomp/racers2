@@ -364,11 +364,11 @@ int cDial::Update(int* p_changed, sEdgeControlData* p_input)
 	if (m_value != old) {
 		SetDotPosition();
 		if (m_flags & 1) {
-			cMenuSound* sound = (cMenuSound*) FUN_004af2f0(1);
+			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
 			sound->VTable0x68(m_value, m_value);
 		}
 		if (m_flags & 2) {
-			cMenuSound* sound = (cMenuSound*) FUN_004af2f0(1);
+			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
 			sound->VTable0x20(m_value, m_value);
 		}
 		*p_changed = 3;

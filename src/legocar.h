@@ -134,13 +134,13 @@ public:
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	static cObject* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
 	void InitialiseObject(); // slot 4: 0x4409a0

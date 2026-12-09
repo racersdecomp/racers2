@@ -244,7 +244,6 @@ cGmMoviePlayer* FUN_0049a390();
 
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
-void RequestExitGame();
 int FUN_0042af30();
 
 
@@ -326,7 +325,7 @@ inline void FUN_inline_Empty(void* p_this)
 // The next value of the second random number generator (inlined by the callers).
 inline unsigned int FUN_inline_NextRandom()
 {
-	cRandomInt* r = &GetRandomWrapper()->m_int1;
+	cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
 	r->m_seed = r->m_mul * r->m_seed + r->m_add;
 	return r->m_seed;
 }
@@ -337,6 +336,7 @@ inline unsigned int FUN_inline_NextRandom()
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
 public:
+	static void RequestExitGame(); // 0x42a860 (PS2 cSecondaryManager::RequestExitGame)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);

@@ -1687,7 +1687,7 @@ int cCarBuilderManager::GetChassisIndexFromChassisName(const char* p_name)
 	int i = 0;
 	const char** entry = g_unk0x546b94;
 	do {
-		if (!FUN_004059a0(*entry, p_name)) {
+		if (!cLegoUniqueBlocks::FindStringInString(*entry, p_name)) {
 			entry++;
 			i++;
 		}

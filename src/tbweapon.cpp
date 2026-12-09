@@ -121,7 +121,7 @@ void cWeaponThunderBall::InitialiseObject()
 		}
 		cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 		String24 fireName("Fire");
 		String24 dropName("Drop");
 		String24 chargeName("Charge");
@@ -160,7 +160,7 @@ void cWeaponThunderBall::InitialiseObject()
 void cWeaponThunderBall::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_fire);
 	sm->VTable0x3c(m_drop);
 	sm->VTable0x3c(m_charge);
@@ -490,7 +490,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				phase &= 0xf;
 				col++;
 			} while (col <= m_XComplexity);
-			cRandomInt* rnd = &GetRandomWrapper()->m_int1;
+			cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_int1;
 			rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
 			phase += rnd->m_seed & 7;
 			i++;

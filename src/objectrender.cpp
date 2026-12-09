@@ -370,7 +370,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					drawn++;
 				}
 
-				if (GetApp()->DrawOverdrawMap()) {
+				if (cApplication::GetApp()->DrawOverdrawMap()) {
 					gpRenderer->VTable0x88(1);
 					gpRenderer->VTable0x90(7);
 					gpRenderer->VTable0x94(2, 6, 0);
@@ -395,7 +395,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				FUN_inline_FlushCache(0);
 			}
 			else {
-				if (GetApp()->DrawOverdrawMap()) {
+				if (cApplication::GetApp()->DrawOverdrawMap()) {
 					gpRenderer->VTable0x88(1);
 					gpRenderer->VTable0x90(7);
 					gpRenderer->VTable0x94(2, 6, 0);
@@ -408,7 +408,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				g_overlayManager.RenderOverlay(0);
 			}
 
-			if (GetApp()->DrawOverdrawMap()) {
+			if (cApplication::GetApp()->DrawOverdrawMap()) {
 				FUN_DrawDebugBars();
 			}
 		}

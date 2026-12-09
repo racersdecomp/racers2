@@ -176,14 +176,14 @@ void cWaterSheet::Drop()
 		bits = 0;
 	}
 	else {
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		bits = rnd->m_int1.FUN_inline_Next();
 	}
 
 	int x;
 	int y;
 	if ((bits & 1) != 0) {
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		int cols = m_desc.m_unk0x150;
 		float range = (float) cols - 3.1f;
 		x = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
@@ -191,7 +191,7 @@ void cWaterSheet::Drop()
 	}
 	else {
 		x = 2;
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		int rows = m_desc.m_unk0x154;
 		float range = (float) rows - 3.1f;
 		y = FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);

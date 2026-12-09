@@ -376,7 +376,7 @@ cDisplay::cDisplay()
 	m_unk0x4fc[4] = 2;
 	m_unk0x4fc[8] = 2;
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		m_unk0xc7ed4 = 1;
 		m_unk0xc7ecc = 1;
 		m_unk0xc7ed0 = 1;
@@ -597,7 +597,7 @@ int cDisplay::Init()
 	int created;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *GetApp()->GetDisplayMode();
+	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
 	width = mode.m_width;
 	height = mode.m_height;
 	bpp = mode.m_bpp;
@@ -609,7 +609,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, GetApp()->GetName());
+	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -630,7 +630,7 @@ int cDisplay::Init()
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		windowed = 1;
 	}
 	else {
@@ -641,7 +641,7 @@ int cDisplay::Init()
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
-		GetApp()->RenderingOptions();
+		cApplication::GetApp()->RenderingOptions();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
@@ -693,7 +693,7 @@ int cDisplay::Init()
 			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
-			if (!GetApp()->VTable0x14()) {
+			if (!cApplication::GetApp()->VTable0x14()) {
 				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
@@ -719,7 +719,7 @@ int cDisplay::Init()
 		else {
 			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 		}
-		if (GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->VTable0x14()) {
 			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 

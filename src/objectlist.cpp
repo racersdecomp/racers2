@@ -81,7 +81,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
 cObject::~cObject()
 {
 	if (cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
-		cUnk0x4af2f0* sound = FUN_004af2f0(0);
+		cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
 			sound->VTable0x40(this);
 		}
@@ -124,7 +124,7 @@ void cObject::InitialiseObject()
 	m_parent = 0;
 
 	if (m_parentName.m_name[0]) {
-		cObject* parent = FUN_004a37f0(&m_parentName, 1, 0);
+		cObject* parent = cObject::GetcObject(&m_parentName, 1, 0);
 		LinkToParent(parent, 0);
 	}
 
@@ -206,7 +206,7 @@ unsigned int sObjectDesc::GetEditorSleepAll()
 // FUNCTION: LEGORACERS2 0x4a3150
 void sObjectDesc::FlipEditorSleepAll()
 {
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		m_flags &= ~0x10;
 	}
 }
@@ -220,7 +220,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 		}
 	}
 	else if (!p_capacity) {
-		p_capacity = GetApp()->GetMaxcObjects();
+		p_capacity = cApplication::GetApp()->GetMaxcObjects();
 	}
 
 	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");
@@ -263,7 +263,7 @@ void cObjectList::AddObjectToList(cObject* p_object)
 	}
 
 	if (g_objectCount >= g_objectListCapacity) {
-		if (GetApp()->VTable0x68()) {
+		if (cApplication::GetApp()->VTable0x68()) {
 			ReallocList(g_objectListCapacity + 0x100);
 		}
 	}
@@ -379,7 +379,7 @@ void cObjectList::InitialiseAllObjects()
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if (object->m_flags.FUN_inline_Bits() & 1) {
-			GetApp()->VTable0x10(&object->m_name);
+			cApplication::GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -421,7 +421,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if ((object->m_flags.FUN_inline_Bits() & 1) && object->VTable0x14()) {
-			GetApp()->VTable0x10(&object->m_name);
+			cApplication::GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -484,7 +484,7 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 }
 
 // FUNCTION: LEGORACERS2 0x4a37f0
-cObject* FUN_004a37f0(const String24* p_name, int p_unused, cLayerMask* p_mask)
+cObject* cObject::GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
 	return cObjectList::GetpObjList()->GetcObject(p_name, p_unused, p_mask);
 }
@@ -517,7 +517,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 
 	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
 		*p_dt = 0.0f;
 		return g_unk0x578c10;
@@ -582,14 +582,14 @@ void AppMainLoop()
 	float time;
 	int total = TimeBar_Start(String24("Total Time"));
 
-	if (GetApp()->VTable0x1c()) {
+	if (cApplication::GetApp()->VTable0x1c()) {
 		return;
 	}
 
 	cObjectList* list = cObjectList::GetpObjList();
 	time = cUnk0x54::PhysicsDeltaTime;
 
-	if (g_unk0x5499c0 || GetApp()->VTable0x14()) {
+	if (g_unk0x5499c0 || cApplication::GetApp()->VTable0x14()) {
 		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
@@ -613,7 +613,7 @@ void AppMainLoop()
 		handle = TimeBar_Start(String24("Update All Time"));
 		list->UpdateAllObjects(time);
 
-		if (GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->VTable0x14()) {
 			list->InitialiseAllObjects();
 		}
 
@@ -622,7 +622,7 @@ void AppMainLoop()
 	}
 
 	int handle = TimeBar_Start(String24("Update Sound Time"));
-	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
+	cSoundInterface::GetSoundSystem(1)->VTable0x1c(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();
 
@@ -631,7 +631,7 @@ void AppMainLoop()
 	}
 
 	list->RenderAllObjects(dt);
-	GetApp()->VTable0x28();
+	cApplication::GetApp()->VTable0x28();
 	g_unk0x5499c0 = 0;
 	TimeBar_Stop(total);
 }

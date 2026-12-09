@@ -58,10 +58,10 @@ int cBoulderSpitter::UpdateObject(float p_time)
 
 	m_timer = cUnk0x54::PhysicsDeltaMS + m_timer;
 	if (m_interval <= m_timer) {
-		if (GetRandomWrapper()->m_unk0x48 != 0) {
+		if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 			m_timer = m_timer - m_interval;
 
-			cRandom* r = GetRandomWrapper();
+			cRandom* r = cRandom::GetRandomWrapper();
 			unsigned int v;
 			if (r->m_unk0x48 == 0) {
 				v = 0;
@@ -74,7 +74,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 				m_interval = 500.0f;
 			}
 			else {
-				r = GetRandomWrapper();
+				r = cRandom::GetRandomWrapper();
 				float f = params->m_rate;
 				if (r->m_unk0x48 == 0) {
 					f = 0.0f;

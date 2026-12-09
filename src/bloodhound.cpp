@@ -108,7 +108,7 @@ void cWeaponBloodhound::InitialiseObject()
 			texture[39] = (char) ('1' + i);
 			m_unk0x4b8[i] = gpRenderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 		String24 launchName("Launch");
 		String24 flyName("FlyLoop");
 		String24 explodeName("Explode");
@@ -181,7 +181,7 @@ void cWeaponBloodhound::ShutDownObject()
 {
 	m_unk0x48->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x4ec);
 	sm->VTable0x3c(m_unk0x4e8);
 	sm->VTable0x3c(m_unk0x4e4);
@@ -338,7 +338,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		m_unk0x4ec->VTable0x34();
 		DeactivateWeapon();
 	}
-	cRandom* rnd = GetRandomWrapper();
+	cRandom* rnd = cRandom::GetRandomWrapper();
 	float rand = rnd->m_float1.FUN_inline_Next();
 	m_unk0x1f4 = 1;
 	m_unk0x1f0 = (((rand - 1.0f) * 0.3f) + 0.7f) * m_unk0x1ec;
@@ -499,7 +499,7 @@ void cWeaponBloodhound::Render()
 				*(Vector*) &quad->m_v[2].m_x = base;
 				*(Vector*) &prev->m_v[1].m_x = top;
 				if (m_unk0x1f4 != 0) {
-					cRandom* rnd = GetRandomWrapper();
+					cRandom* rnd = cRandom::GetRandomWrapper();
 					float rand = rnd->m_float1.FUN_inline_Next();
 					float scaledR = (rand - 1.0f) * 3.0f;
 					int pick = FloatToInt(scaledR);

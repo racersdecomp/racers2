@@ -177,7 +177,7 @@ int cRaceManager::UpdateObject(float p_time)
 			}
 		}
 
-		FUN_004af2f0(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 		g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
@@ -969,7 +969,7 @@ void cRaceManager::EndRace(int p_flag)
 		list->m_count = 0;
 	}
 
-	GetRandomWrapper()->m_unk0x48 = 0;
+	cRandom::GetRandomWrapper()->m_unk0x48 = 0;
 	g_unk0x554480->ClearAllHUDs();
 	m_unk0x64->ResetCheckPointSystem();
 	m_unk0x6c->FUN_004107b0();
@@ -998,7 +998,7 @@ void cRaceManager::RestartRace(int p_a)
 {
 	m_unk0x60 = p_a;
 	EndRace(0);
-	FUN_004af2f0(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
 	m_state = g_unk0x554484->DoINeedToPlayTheCredits() != 0 ? 12 : 0;
 }
 
@@ -1062,11 +1062,11 @@ cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {
 			if (m_unk0x78 != 0) {
-				return FUN_0047f990(p_won ? "boss_win" : "boss_lose");
+				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
 		}
 		else if (p_won != 0) {
-			return FUN_0047f990("standard_win");
+			return cEventList::GetEventList("standard_win");
 		}
 	}
 

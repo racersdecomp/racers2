@@ -508,7 +508,7 @@ void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBrick* p_brick)
 
 // Substring test: is p_needle in p_haystack?
 // FUNCTION: LEGORACERS2 0x4059a0
-int FUN_004059a0(const char* p_needle, const char* p_haystack)
+int cLegoUniqueBlocks::FindStringInString(const char* p_needle, const char* p_haystack)
 {
 	int needleLength = (int) strlen(p_needle);
 	int start = 0;
@@ -537,7 +537,7 @@ int cLegoUniqueBlocks::UniquePinTypeTextureExists(cRenderGroup* p_mesh)
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
 	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
 	char* name = gpRenderer->GetTexture(id)->m_name;
-	if ((FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) || FUN_004059a0("HOLE", name) || FUN_004059a0("UND", name)) {
+	if ((cLegoUniqueBlocks::FindStringInString("PIN", name) && !cLegoUniqueBlocks::FindStringInString("PINK", name)) || cLegoUniqueBlocks::FindStringInString("HOLE", name) || cLegoUniqueBlocks::FindStringInString("UND", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}
 	return 0;
@@ -679,7 +679,7 @@ int cLegoUniqueBlocks::UniqueSeatPosTextureExists(cRenderGroup* p_mesh)
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
 	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
 	char* name = gpRenderer->GetTexture(id)->m_name;
-	if (FUN_004059a0("SEAT_POS", name)) {
+	if (cLegoUniqueBlocks::FindStringInString("SEAT_POS", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}
 	return 0;

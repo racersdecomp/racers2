@@ -365,7 +365,7 @@ const wchar_t* cControllerConfig::FUN_00415570(sCtlConfig* p_config, int p_index
 	} else {
 		pairs = p_config->m_pairs1;
 	}
-	return GetUnicodeStringFromMapping(p_config->m_mode, pairs + p_index);
+	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_mode, pairs + p_index);
 }
 
 // The text of entry p_index of a key-name table: the entry's own text, or its localised string;
@@ -410,7 +410,7 @@ inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding)
+const wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding)
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
@@ -657,7 +657,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			replacement.m_kind = kind;
 			replacement.m_value = pressed;
 			sCtlPair old = base[slot];
-			const wchar_t* name = GetUnicodeStringFromMapping(type, &replacement);
+			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, &replacement);
 			if (name == 0 || *name == 0) {
 				return 0;
 			}
@@ -682,7 +682,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 					if (SamePair(other[other_slot], replacement)) {
 						other[other_slot] = old;
-						const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
+						const wchar_t* oldName = cControllerConfig::GetUnicodeStringFromMapping(type, &old);
 						if (oldName != 0) {
 							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
 						}
@@ -693,7 +693,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 
 			base[slot] = replacement;
-			const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
+			const wchar_t* newName = cControllerConfig::GetUnicodeStringFromMapping(type, &replacement);
 			if (newName != 0) {
 				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
 			}
@@ -987,7 +987,7 @@ void cControllerConfig::SetUpOptions()
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->SetPosition((sVec2*) &pos, -1);
-			const wchar_t* name = GetUnicodeStringFromMapping(tKeyboard, &m_config.m_pairs0[row]);
+			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, &m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->FUN_004b3980(name, 9, 0);
@@ -1046,7 +1046,7 @@ void cControllerConfig::SetUpOptions()
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->SetPosition((sVec2*) &pos, -1);
-		const wchar_t* name = GetUnicodeStringFromMapping(type, pair);
+		const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, pair);
 		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
 			bind->FUN_004b3980(name, 0xd, 0);

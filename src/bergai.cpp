@@ -229,7 +229,7 @@ void cLegoBergRacer::SetupFootsteps()
 	cBergBody* body = m_body;
 	sBergVoice* voice = body->FUN_inline_Voice();
 	voice->m_unk0x00 = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
@@ -252,7 +252,7 @@ void cLegoBergRacer::SetupFootsteps()
 // FUNCTION: LEGORACERS2 0x43e980
 void cLegoBergRacer::ShutdownFootsteps()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_body->FUN_inline_Voice()->m_voice);
 }
 

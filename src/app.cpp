@@ -48,7 +48,7 @@ cLegoRacer2Application::cLegoRacer2Application()
 // cApplication::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x49a760
-cApplication* GetApp()
+cApplication* cApplication::GetApp()
 {
 	static cLegoRacer2Application GameApp;
 	return &GameApp;
@@ -214,7 +214,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 }
 
 // FUNCTION: LEGORACERS2 0x49ada0
-int UserFunc_GetFileSysMode()
+int cFile::UserFunc_GetFileSysMode()
 {
 	return 3;
 }
@@ -258,7 +258,7 @@ static char s_tag[MAX_PATH];
 void cLegoWorld::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		int size = GetApp()->GetMaxcObjects() * sizeof(cObject*);
+		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}

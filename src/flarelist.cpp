@@ -162,7 +162,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		node->m_unk0x10 = p_desc->m_pos;
 	}
 
-	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	node->m_unk0x4cf = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
 	node->m_unk0x50 = 0.5f;
 	node->m_unk0x54 = i;

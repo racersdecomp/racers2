@@ -298,7 +298,7 @@ void cLegoCar::InitialiseObject()
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
-		cPS2SoundInterface* snd = FUN_004af2f0(1);
+		cPS2SoundInterface* snd = cSoundInterface::GetSoundSystem(1);
 		String24 nameRev("Rev");
 		String24 nameIdle("Idle");
 		String24 nameSkid("Skid");
@@ -576,7 +576,7 @@ void cLegoCar::ShutDownObject()
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
 	cGeneralMobile::ShutDownObject();
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_voices[8]);
 	sound->VTable0x3c(m_voices[7]);
 	sound->VTable0x3c(m_voices[6]);
@@ -1027,9 +1027,9 @@ struct sLcCarFullDesc {
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
-cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos)
+cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
@@ -1984,7 +1984,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				if (boost > 1.0f) {
 					boost = 1.0f;
 				}
-				if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
+				if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					boost = boost * -1.0f;
 				}
 				FUN_inline_At<cInputDevice*>(params, 0x1f0)->VTable0x34(boost);

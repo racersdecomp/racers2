@@ -208,7 +208,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 			m_unk0x1f8 = m_unk0x204;
 			m_unk0x200 = 2;
 			sprintf(name, "pickup%i", m_unk0x204);
-			m_unk0x1ac = (cBonusSound*) FUN_0047f990(name);
+			m_unk0x1ac = (cBonusSound*) cEventList::GetEventList(name);
 			m_unk0x1a4 = 0;
 			m_unk0x1b4 = 0;
 			m_unk0x78 = 1;
@@ -237,7 +237,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 		m_unk0xe0->SetIgnoreControllerInputs(1);
 		m_unk0xe0->StopPlayerMoving(1);
 		sprintf(name, "dropoff%i", m_unk0x1f8);
-		m_unk0x1b0 = (cBonusSound*) FUN_0047f990(name);
+		m_unk0x1b0 = (cBonusSound*) cEventList::GetEventList(name);
 		m_unk0x1a4 = 0;
 		m_unk0x1b4 = 0;
 	}
@@ -330,12 +330,12 @@ void cSandyBonusGame::LoadPickups()
 		cObject* obj;
 
 		sprintf(name, "pickup%i", m_unk0xd8);
-		obj = FUN_004a37f0(&(const String24&) String24(name), 0, 0);
+		obj = cObject::GetcObject(&(const String24&) String24(name), 0, 0);
 
 		if (obj) {
 			m_people[m_unk0xd8] = (cBonusPerson*) obj;
 			sprintf(name, "target%i", m_unk0xd8);
-			obj = FUN_004a37f0(&(const String24&) String24(name), 0, 0);
+			obj = cObject::GetcObject(&(const String24&) String24(name), 0, 0);
 			m_unk0x15c[m_unk0xd8] = (cBonusPerson*) obj;
 			m_unk0x1b8[m_unk0xd8] = 0;
 			m_unk0xd8++;
@@ -550,7 +550,7 @@ void cSandyBonusGame::Render()
 
 		pos.m_y = k_unk0x53477c + pos.m_y;
 
-		sBonusListener* listener = (sBonusListener*) FUN_0047e360()->m_node;
+		sBonusListener* listener = (sBonusListener*) cTriggerManager::Instance()->m_node;
 
 		listener->m_unk0x10 = pos;
 		int h = gpRenderer->FUN_004bdf00(&pos);

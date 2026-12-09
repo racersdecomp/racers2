@@ -560,7 +560,7 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 	colour.m_red = 0x32;
 	colour.m_alpha = 0xff;
 
-	cRandom* rand = GetRandomWrapper();
+	cRandom* rand = cRandom::GetRandomWrapper();
 	float scaled = rand->m_float1.FUN_inline_Next01() * 255.0f;
 	unsigned int alpha = FloatToInt(scaled);
 	if (alpha & 0x80000000) {
@@ -579,7 +579,7 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 	colour.m_blue += delta.m_blue;
 	colour.m_alpha += delta.m_alpha;
 
-	float flicker = GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
+	float flicker = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x74;
 	if (m_unk0x04 == -1) {

@@ -31,9 +31,9 @@ static inline void FUN_inline_PadDot() {}
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
-	float x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
+	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
-	sVec2 pos(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
+	sVec2 pos(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(&pos);
 
 	{
@@ -44,7 +44,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_b->SetPosition(&pos);
 	m_b->SetSize(&sVec2(x, x * p_aspect));
 
-	m_life = FloatToInt(((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
+	m_life = FloatToInt(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -281,7 +281,7 @@ void cWorldRain::Initialise()
 	static sThunderFiles s_files;
 	static sThunderDescs s_descs(s_names, s_files);
 
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sInitSoundEffect* descs = &s_descs.m_a;
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
@@ -328,9 +328,9 @@ int cWorldRain::Update()
 	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		float r = GetRandomWrapper()->FUN_inline_RandNext();
+		float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 		if (r - 1.0f > 0.995f) {
-			m_gust = Vector(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -382,14 +382,14 @@ int cWorldRain::Update()
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
-				float r = GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
+				float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
-				 GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
+				 cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
 	}
@@ -398,7 +398,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FloatToInt((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
+				s->m_target = FloatToInt((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
 				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -441,14 +441,14 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
+		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FloatToInt(GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
+		m_flashing = FloatToInt(cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
-			float r = GetRandomWrapper()->FUN_inline_RandNext();
+			float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}
@@ -686,7 +686,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 void cWorldRain::Shutdown()
 {
 	int i;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x40((cObject*) (void*) this);
 
 	m_flash->Free();
@@ -738,8 +738,8 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		Vector offset((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
-			(GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
+		Vector offset((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
+			(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
 		*drop += offset;
 	}

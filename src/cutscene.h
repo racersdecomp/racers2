@@ -128,6 +128,9 @@ extern int g_unk0x572f94;
 // VTABLE: LEGORACERS2 0x5332e8
 class cEventList : public cObject {
 public:
+	static cEventList* GetEventList(const char* p_name); // 0x47f990 (PS2 cEventList::GetEventList)
+	static void Destroy(const char* p_name); // 0x47f910 (PS2 cEventList::Destroy)
+	static cEventList* Create(const char* p_name); // 0x47f820 (PS2 cEventList::Create)
 	cEventList(sFileName* p_name); // 0x47efa0
 	~cEventList();                 // 0x47f0a0
 
@@ -233,9 +236,6 @@ public:
 extern cEventList* g_cutTable[]; // 0x572e1c
 extern int g_unk0x572f80;          // count
 
-cEventList* FUN_0047f820(const char* p_name);
-void FUN_0047f910(const char* p_name);
 void OnFootHack(cLegoRacer* p_target);
-cEventList* FUN_0047f990(const char* p_name);
 
 #endif // CUTSCENE_H

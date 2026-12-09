@@ -93,7 +93,7 @@ extern cRegisterAISection g_aiSectionFactory;
 extern cRegisterAISupervisor g_aiSupervisorFactory;
 
 // The development-build sphere / box volumes register with this by name.
-#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) FUN_004a37f0(&String24("KillSphereSupervisor"), 0, 0))
+#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) cObject::GetcObject(&String24("KillSphereSupervisor"), 0, 0))
 
 // ---------------------------------------------------------------------------
 // cKillSphere
@@ -103,7 +103,7 @@ extern cRegisterAISupervisor g_aiSupervisorFactory;
 void cKillSphere::InitialiseObject()
 {
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
-		if (!GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->VTable0x14()) {
 			m_flags.FUN_inline_SetFlag(4);
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
@@ -124,7 +124,7 @@ void cKillSphere::InitialiseObject()
 void cKillSphere::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveSphere(this);
@@ -135,7 +135,7 @@ void cKillSphere::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b50f0
 int cKillSphere::UpdateObject(float p_time)
 {
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
@@ -155,7 +155,7 @@ int cKillSphere::UpdateObject(float p_time)
 void cKillBox::InitialiseObject()
 {
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
-		if (GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->VTable0x14()) {
 			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
@@ -177,7 +177,7 @@ void cKillBox::InitialiseObject()
 			}
 		}
 
-		if (!GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->VTable0x14()) {
 			m_flags.FUN_inline_SetFlag(4);
 
 			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
@@ -194,14 +194,14 @@ void cKillBox::InitialiseObject()
 void cKillBox::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveBox(this);
 		}
 	}
 
-	if (GetApp()->VTable0x14() && m_verts) {
+	if (cApplication::GetApp()->VTable0x14() && m_verts) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_verts);
 	}
@@ -210,7 +210,7 @@ void cKillBox::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b5330
 int cKillBox::UpdateObject(float p_time)
 {
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
@@ -389,7 +389,7 @@ void cAISection::InitialiseObject()
 		m_quads[i] = desc->m_quads[i];
 	}
 
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		unsigned char group = (unsigned char) (desc->m_flags >> 5);
 		cLayerMask mask;
 		unsigned int fill = 0;
@@ -405,7 +405,7 @@ void cAISection::InitialiseObject()
 			mask.FlipLayer(group);
 		}
 
-		m_supervisor = (cAISupervisor*) FUN_004a37f0(&desc->m_parentName, 1, &mask);
+		m_supervisor = (cAISupervisor*) cObject::GetcObject(&desc->m_parentName, 1, &mask);
 		m_supervisor->RegisterAISection(this);
 	}
 }
@@ -434,7 +434,7 @@ cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 // FUNCTION: LEGORACERS2 0x4b5880
 void cAIQuad::InitialiseObject()
 {
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
 			(Vector&) m_corners[i] = desc->m_corners[i];
@@ -464,7 +464,7 @@ void cAIQuad::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::ShutDownObject()
 {
-	if (GetApp()->VTable0x14() && m_unk0x48) {
+	if (cApplication::GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(g_aiQuadMaterial);

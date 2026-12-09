@@ -127,7 +127,7 @@ void cRenderObject::Initialise()
 			model->SetShadowable(1, 0, 1);
 		}
 
-		if (!model->m_unk0x24 || GetApp()->VTable0x14()) {
+		if (!model->m_unk0x24 || cApplication::GetApp()->VTable0x14()) {
 			m_unk0xc4 = 0;
 			m_near = 8192.0f;
 			m_far = 8192.0f;

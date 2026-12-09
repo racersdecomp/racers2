@@ -267,7 +267,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 // FUNCTION: LEGORACERS2 0x4a7900
 int sModelCacheEntry::IsModelSame(const char* p_name)
 {
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		return stricmp(p_name, m_name) == 0;
 	}
 
@@ -554,7 +554,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 
 	if (regenerate) {
 		MyPrintf("Regenerate Collision for Model %s.", p_name);
-		GetApp()->VTable0x8c((int) p_name, (int) model);
+		cApplication::GetApp()->VTable0x8c((int) p_name, (int) model);
 	}
 
 	if (!p_unique) {

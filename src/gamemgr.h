@@ -218,9 +218,7 @@ public:
 	sFrame m_frames[10];             // 0x32f4
 };
 
-void RequestExitGame();
 // Instance: stubs_g6.h (inline, cCinematicDirector::Instance).
-void FUN_0047e3b0();
 void Delete();
 
 // An object with a player index at 0x58 (a cObject subclass).

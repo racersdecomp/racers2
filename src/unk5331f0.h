@@ -6,9 +6,7 @@
 
 #include "mousecursor.h" // sPoint2
 
-#define FUN_004af2f0 FUN_004af2f0_soundmanager
 #include "soundmanager.h"
-#undef FUN_004af2f0
 
 // Unit 0x47e130 - 0x47e7d0: a singleton object (pointer at 0x572d08, accessor 0x47e360) that
 // shows three overlay sprites with a sliding colour wave and plays the looped sound "FFSND";
@@ -85,6 +83,8 @@ struct sColorBytes {
 // VTABLE: LEGORACERS2 0x5331f0
 class cTriggerManager : public cObject {
 public:
+	static void Delete(); // 0x47e3b0 (PS2 cTriggerManager::Delete)
+	static cTriggerManager* Instance(); // 0x47e360 (PS2 cTriggerManager::Instance)
 	cTriggerManager();
 	virtual ~cTriggerManager();
 
@@ -106,7 +106,5 @@ public:
 	int m_texture;                  // 0x80
 };
 
-cTriggerManager* FUN_0047e360();
-void FUN_0047e3b0();
 
 #endif // UNK5331F0_H

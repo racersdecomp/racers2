@@ -377,7 +377,7 @@ void cHUD::InitialiseObject()
 		g_unk0x5544b4->SetUpHUD((sBonusHudSetup*) &bonus);
 	}
 
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
@@ -398,7 +398,7 @@ void cHUD::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x42f3f0
 void cHUD::ShutDownObject()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	if (m_unk0x1fc) {
 		sound->VTable0x3c(m_unk0x1fc);
 		m_unk0x1fc = 0;
@@ -1725,7 +1725,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 					if (m_unk0x1d4 != 0) {
 						limit = 6;
 					}
-					unsigned int next = GetRandomWrapper()->m_int1.FUN_inline_Next();
+					unsigned int next = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 					int value = (int) ((next >> 8) * limit) >> 0x18;
 					value = value + 1;
 					if (!(value < m_unk0x1d4) && m_unk0x1d4 != 0) {

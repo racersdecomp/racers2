@@ -102,7 +102,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (GetApp()->VTable0x14() != 0) {
+		if (cApplication::GetApp()->VTable0x14() != 0) {
 			load = 0;
 		}
 
@@ -1642,7 +1642,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 	else {
-		if (GetApp()->VTable0x14() != 0) {
+		if (cApplication::GetApp()->VTable0x14() != 0) {
 			unsigned short* p = m_unk0x4a88;
 			int x = 0;
 			if (m_width > 0) {
@@ -1662,7 +1662,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 
-	if (GetApp()->VTable0x14() == 0) {
+	if (cApplication::GetApp()->VTable0x14() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_unk0x4a88);
 		m_unk0x4a88 = 0;

@@ -84,7 +84,7 @@ int cWorldSnowManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::FUN_0046d7f0()
 {
-	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.1f) * 1.2f;
 }
 
@@ -99,7 +99,7 @@ cWorldSnow::cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), 
 // FUNCTION: LEGORACERS2 0x46d880
 void sSnowSlot::FUN_0046d880(float p_aspect)
 {
-	float rnd = GetRandomWrapper()->m_float1.FUN_inline_Next();
+	float rnd = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
@@ -108,8 +108,8 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 
 	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
-	m_life = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
-	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+	m_life = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
+	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -119,7 +119,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 // FUNCTION: LEGORACERS2 0x46d9e0
 float cWorldSnow::FUN_0046d9e0()
 {
-	float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.5f) * 50.0f;
 }
 
@@ -241,12 +241,12 @@ int cWorldSnow::Update()
 	lo.m_z -= 25.0f;
 
 	if (m_gustTimer == -300) {
-		if (GetRandomWrapper()->FUN_inline_Rand() > 0.995f) {
+		if (cRandom::GetRandomWrapper()->FUN_inline_Rand() > 0.995f) {
 			if (m_mode == 1) {
-				m_gust = Vector(((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.15f, ((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
+				m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.15f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
 			else {
-				m_gust = Vector(((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.1f, ((GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
+				m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f, -0.1f, ((cRandom::GetRandomWrapper()->FUN_inline_Rand()) - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
 			m_gustTimer = 200;
@@ -309,14 +309,14 @@ int cWorldSnow::Update()
 
 		if (speed > 0.005f) {
 			if ((dy * fwd.m_y + dz * fwd.m_z) + dx * fwd.m_x > 0.0f) {
-				float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+				float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f) {
-			if (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f > 0.95f) {
+			if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f > 0.95f) {
 				spawn = 1;
 			}
 		}
@@ -329,7 +329,7 @@ slots:
 			int age = s->m_age;
 			s->m_age = age + 1;
 			if (age >= 0x1e) {
-				float v = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.8f;
+				float v = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.8f;
 				s->m_target = FloatToInt(v) + 2;
 				m_slots[i].m_age = 0;
 			}
@@ -457,9 +457,9 @@ void cWorldSnow::FUN_0046e650(Vector* p_out)
 		*p_out = Vector(0.0f, -0.1f, 0.0f);
 		return;
 	}
-	float z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
-	float y = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.05f - 0.1f;
-	float x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
+	float z = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
+	float y = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.05f - 0.1f;
+	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 0.1f;
 	*p_out = Vector(x, y, z);
 }
 

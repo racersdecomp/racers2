@@ -203,7 +203,7 @@ cFileCat::cFileCat()
 	: m_dataSize(0), m_uniqueNames(0), m_numUniqueNames(0), m_entries(0), m_numEntries(0), m_lastIndex(0),
 	  m_dataPos(-1), m_flags(0)
 {
-	m_mode = UserFunc_GetFileSysMode();
+	m_mode = cFile::UserFunc_GetFileSysMode();
 	m_dataName = "GameData.Dat";
 	m_listName = "FileList.Inf";
 	m_compressName = gCompressInfName;

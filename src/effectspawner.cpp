@@ -227,7 +227,7 @@ void cExplosionManager::Initialise()
 		static String24 SoundName("Lava Fire");
 		static sFileName SoundFileName("Game Data\\sounds\\common\\lavashot.vag");
 
-		cPS2SoundInterface* sm = FUN_004af2f0(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
@@ -326,7 +326,7 @@ void cExplosionManager::FUN_00473c60()
 void cExplosionManager::Shutdown()
 {
 	int i;
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	for (i = 0x1f; i >= 0; i--) {
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
@@ -442,7 +442,7 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 		p_model = m_unk0xc8;
 	}
 
-	if (GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		if (m_unk0xcc == 0) {
 			cTerrain2* terrain = gpRaceData->m_unk0x48;
 			m_unk0xcc = 1;
@@ -482,7 +482,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, Vector* p_pos, flo
 // FUNCTION: LEGORACERS2 0x474170
 void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model)
 {
-	if (GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;
 		if (model == 0) {
 			model = m_unk0xc8;

@@ -679,7 +679,7 @@ sInitSoundEffect g_unk0x576580 = sInitSoundEffect("SL_EXPLODE", "game data\\soun
 // FUNCTION: LEGORACERS2 0x48d310
 void cWeaponSlizer::LoadSounds()
 {
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576228, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);
@@ -693,7 +693,7 @@ void cWeaponSlizer::LoadSounds()
 // FUNCTION: LEGORACERS2 0x48d3e0
 void cWeaponSlizer::FreeSounds()
 {
-	FUN_004af2f0(1)->VTable0x40(this);
+	cSoundInterface::GetSoundSystem(1)->VTable0x40(this);
 }
 
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored

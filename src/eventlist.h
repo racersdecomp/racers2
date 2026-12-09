@@ -16,7 +16,7 @@
 class cEventList;
 
 // Tokenizer (0x45de20, not in these units): reads the next token at *p_cursor into p_out.
-#include "textparse.h" // FUN_0045de20
+#include "textparse.h" // cAsciiParser::GetNextString
 
 // Reader state, shared by the functions of both units.
 extern char g_unk0x572f28[0x40]; // current token 

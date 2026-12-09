@@ -82,7 +82,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			}
 		}
 
-		FUN_004af2f0(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 		g_unk0x5543f8.SetCamerasActive();
 		m_state = 1;
 		m_time = 0.0f;
@@ -318,7 +318,7 @@ void cBattleManager::RestartBattle()
 {
 	EndBattle(0);
 	m_state = 0;
-	FUN_004af2f0(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
 }
 
 // FUNCTION: LEGORACERS2 0x406960

@@ -46,7 +46,7 @@ void cSplineLinker::InitialiseObject()
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{
 		if (FUN_inline_IsNamed(&m_name)) {
-			m_spline = (cSplineObject*) FUN_004a37f0(&m_name, 1, 0);
+			m_spline = (cSplineObject*) cObject::GetcObject(&m_name, 1, 0);
 		} else {
 			m_unk0x9c |= 0x80;
 		}
@@ -54,7 +54,7 @@ void cSplineLinker::InitialiseObject()
 
 	{
 		if (FUN_inline_IsNamed(&m_targetName)) {
-			cObject* target = FUN_004a37f0(&m_targetName, 1, 0);
+			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
 			m_target = (cGeneralStatic*) target;
 			FUN_inline_SyncBody(target->m_unk0x54);
 			cSplineObject* spline = m_spline;

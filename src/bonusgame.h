@@ -68,6 +68,7 @@ struct sBonusHudSetup {
 // VTABLE: LEGORACERS2 0x534574
 class cBonusGameManager : public cObject {
 public:
+	static cBonusGameManager* Build(int p_type); // 0x496760 (PS2 cBonusGameManager::Build)
 	void Render() {}
 	cBonusGameManager();          // 0x496700
 	virtual ~cBonusGameManager(); // 0x496750 (body), 0x496730 (deleting)
@@ -169,7 +170,6 @@ public:
 	virtual void ProcessPickup(cBonusPickup* p_pickup);
 };
 
-cBonusGameManager* FUN_00496760(int p_type);
 int FUN_00498270(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return g_unk0x5544c4; }

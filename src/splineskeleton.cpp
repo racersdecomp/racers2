@@ -31,14 +31,14 @@ void cSplineSkeleton::InitialiseObject()
 	}
 
 	if (!same) {
-		m_spline = (cSplineObject*) FUN_004a37f0(&m_name, 1, 0);
+		m_spline = (cSplineObject*) cObject::GetcObject(&m_name, 1, 0);
 		{
 			String24 empty(g_unk0x553888);
 			same = m_targetName.FUN_inline_Equals(&empty);
 		}
 
 		if (!same) {
-			cObject* target = FUN_004a37f0(&m_targetName, 1, 0);
+			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
 			m_target = target;
 			cUnk0x54* body = target->m_unk0x54;
 			FUN_inline_SyncBody(body);

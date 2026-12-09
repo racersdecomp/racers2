@@ -727,7 +727,7 @@ void cTextBox::UpdateJibber(float p_dt)
 		if (m_voiceTime < 0.05f) {
 			return;
 		}
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		int id = m_voice->VTable0x30();
 		if (sound->VTable0x48(id) != 0) {
 			return;
@@ -745,7 +745,7 @@ void cTextBox::UpdateJibber(float p_dt)
 // FUNCTION: LEGORACERS2 0x438d60
 cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	int set;
 	if (m_mode == tTextBoxJibberFlagAngry) {
 		set = 5;
@@ -760,7 +760,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 		count--;
 	}
 
-	cRandomInt* random = &GetRandomWrapper()->m_int1;
+	cRandomInt* random = &cRandom::GetRandomWrapper()->m_int1;
 	random->m_seed = random->m_add + random->m_mul * random->m_seed;
 	int pick = (int) ((random->m_seed >> 8) * count) >> 24;
 	if (*p_last >= 0 && pick >= *p_last) {

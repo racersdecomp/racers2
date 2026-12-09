@@ -61,7 +61,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	int i = 5;
 	float* p = &m_level[0];
 	do {
-		cRandomFloat* r = &GetRandomWrapper()->m_float1;
+		cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
 		r->m_seed = r->m_mul * r->m_seed + r->m_add;
 		union {
 			unsigned int u;
@@ -130,7 +130,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float TargetDelta = GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
+			float TargetDelta = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
 			float Dir;
 			if (m_target[i] > 0.99f) {
 				Dir = -1.0f;
@@ -139,7 +139,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				Dir = 1.0f;
 			}
 			else {
-				cRandomInt* r = &GetRandomWrapper()->m_int1;
+				cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
 				if (r->FUN_inline_Next() & 0x1000000) {
 					Dir = -1.0f;
 				}
@@ -158,7 +158,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				TargetDelta -= m_target[i];
 				m_target[i] = 0;
 			}
-			cRandomFloat* r = &GetRandomWrapper()->m_float1;
+			cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
 			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_unk0x5309d8 + 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];

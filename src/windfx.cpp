@@ -29,9 +29,9 @@ void cEffectWind::Update()
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * cUnk0x54::PhysicsDeltaTime;
 		Vector gust;
-		float gx = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
-		float gy = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);
-		float gz = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
+		float gx = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
+		float gy = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);
+		float gz = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
 		gust = Vector(gx, gy, gz);
 		m_gust = gust;
 		m_timer = FUN_inline_NonCriticalScaled(m_interval) + 0.3f;
@@ -48,11 +48,11 @@ Vector* cEffectWind::GetGust(float p_scale)
 {
 	float scale = p_scale * 0.003f;
 	Vector v;
-	float rx = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float rx = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_x = (rx + rx) - scale;
-	float ry = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float ry = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_y = (ry + ry) - scale;
-	float rz = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	float rz = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_z = (rz + rz) - scale;
 	m_offset = v;
 	return &m_offset;

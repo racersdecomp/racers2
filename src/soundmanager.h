@@ -205,10 +205,14 @@ struct sSoundListener {
 	cObject* m_object; // 0x24
 };
 
+class cPS2SoundInterface;
+
 // PS2 cSoundInterface (slots 1-3: Suspend / IsSuspended / Restore, PS2 names). Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
 // VTABLE: LEGORACERS2 0x535a9c
 class cSoundInterface {
 public:
+	static cPS2SoundInterface* GetSoundSystem(int p_create); // 0x4af2f0 (PS2 cSoundInterface::GetSoundSystem)
+	static int GetReverbType(); // 0x43dcd0 (PS2 cSoundInterface::GetReverbType)
 	virtual ~cSoundInterface() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Suspend() {}
@@ -389,7 +393,6 @@ public:
 	char m_unk0x24c24[0x2a624 - 0x24c24]; // 0x24c24 stream data
 };
 
-cPS2SoundInterface* FUN_004af2f0(int p_create);
 
 extern cSoundDevice* g_soundDriver; // 0x653124
 extern HWND g_soundHwnd;           // 0x653128

@@ -221,8 +221,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				m_unk0x9d8 = g_unk0x53374c;
 			}
 
-			m_unk0x9dc.m_x = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
-			m_unk0x9dc.m_z = GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
+			m_unk0x9dc.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
+			m_unk0x9dc.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
 			break;
 		}
 		case 3: {

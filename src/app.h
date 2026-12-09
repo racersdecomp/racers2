@@ -25,12 +25,12 @@ struct sDisplayMode {
 
 class cApplication;
 
-cApplication* GetApp();
 
 // VTABLE: LEGORACERS2 0x534a2c
 // SIZE 0x14
 class cApplication {
 public:
+	static cApplication* GetApp(); // 0x49a760 (PS2 cApplication::GetApp)
 	cApplication()
 	{
 		m_mode.m_width = 640;
@@ -158,7 +158,7 @@ inline int cApplication::GetvizMaxVertices()
 // FUNCTION: LEGORACERS2 0x49a670
 inline float cApplication::GetSecondsPerFrame()
 {
-	return 1.0f / GetApp()->GetPhysicsFPS();
+	return 1.0f / cApplication::GetApp()->GetPhysicsFPS();
 }
 
 // FUNCTION: LEGORACERS2 0x49a690
@@ -217,7 +217,6 @@ inline void cApplication::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 	m_mode = *p_mode;
 }
 
-int UserFunc_GetFileSysMode();
 void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name);
 
 // Not in this unit (placeholders in stubs.cpp).

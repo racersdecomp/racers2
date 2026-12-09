@@ -82,7 +82,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		cSoundInterface* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 launch("Launch");
 		String24 flyLoop("FlyLoop");
 		String24 explode("Explode");
@@ -229,7 +229,7 @@ void cWeaponCorkScrew::ShutDownObject()
 		delete m_unk0x1f4;
 	}
 
-	cSoundInterface* sound = FUN_004af2f0(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_unk0x5ac[3]);
 	sound->VTable0x3c(m_unk0x5ac[2]);
 	sound->VTable0x3c(m_unk0x5ac[1]);
@@ -702,7 +702,7 @@ int cWeaponCorkScrew::VTable0x20()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
-		cRandom* random = GetRandomWrapper();
+		cRandom* random = cRandom::GetRandomWrapper();
 		if (random->m_unk0x48 == 0) {
 			jitter = 0.0f;
 		} else {

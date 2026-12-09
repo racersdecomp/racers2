@@ -51,7 +51,7 @@ void cLegoStomperMech::InitialiseObject()
 	int created = 0;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 
 		char buf[256];
 		strcpy(buf, m_name.m_name);

@@ -178,10 +178,10 @@ int cGoldenBrick::UpdateObject(float p_time)
 			cParticle* node = *slot;
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
-				cRandom* random = GetRandomWrapper();
+				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
+				float theta = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
 				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN: likely FSIN(x)
 
 				Vector offset;

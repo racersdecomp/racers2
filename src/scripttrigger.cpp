@@ -44,12 +44,12 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 void cScriptTrigger::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		m_cutscene1 = FUN_0047f820((const char*) &m_name1);
+		m_cutscene1 = cEventList::Create((const char*) &m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
 		}
 
-		m_cutscene2 = FUN_0047f820((const char*) &m_name2);
+		m_cutscene2 = cEventList::Create((const char*) &m_name2);
 	}
 
 	cObject::InitialiseObject();
@@ -74,15 +74,15 @@ void cScriptTrigger::InitialiseObject()
 void cScriptTrigger::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	FUN_0047f910((const char*) &m_name2);
-	FUN_0047f910((const char*) &m_name1);
+	cEventList::Destroy((const char*) &m_name2);
+	cEventList::Destroy((const char*) &m_name1);
 }
 
 // FUNCTION: LEGORACERS2 0x47eab0
 int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
-	cTriggerManager* marker = FUN_0047e360();
+	cTriggerManager* marker = cTriggerManager::Instance();
 	if (marker->m_unk0x58 != 0 && g_unk0x572f94 == 0 && FUN_inline_Unk554470()->m_unk0x58 == 9) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
 		int inside = 1;
@@ -152,7 +152,7 @@ void cScriptTrigger::Activate()
 {
 	cStoryManager* checker = g_unk0x554484;
 	int arg = m_cutscene1->m_unk0xad8;
-	void* player = FUN_0047e360()->m_unk0x5c;
+	void* player = cTriggerManager::Instance()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript(arg) != 0) {
 			m_cutscene1->Activate((cLegoRacer*) player, 1);
@@ -178,13 +178,13 @@ void cScriptTrigger::Activate()
 void cScriptTrigger::Render()
 {
 	if (m_unk0x17c != 0) {
-		cTriggerManager* marker = FUN_0047e360();
+		cTriggerManager* marker = cTriggerManager::Instance();
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
 			Vector pos = *object->m_unk0x54->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
-			cParticle* node = FUN_0047e360()->m_node;
+			cParticle* node = cTriggerManager::Instance()->m_node;
 			node->m_unk0x10 = pos;
 			cRenderer* renderer = gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);

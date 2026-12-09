@@ -59,21 +59,21 @@ void cWaterFall::InitialiseObject()
 	}
 
 	if (m_desc.m_source.m_name[0] != '\0') {
-		m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
+		m_target = cObject::GetcObject(&m_desc.m_source, 1, 0);
 	}
 	else {
 		m_target = 0;
 	}
 
 	if (m_desc.m_second.m_name[0] != '\0') {
-		m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+		m_target2 = cObject::GetcObject(&m_desc.m_second, 1, 0);
 	}
 	else {
 		m_target2 = 0;
 	}
 
 	FindWaterfallEdges(m_desc.m_mode);
-	m_unk0x4d8 = GetApp()->VTable0x14();
+	m_unk0x4d8 = cApplication::GetApp()->VTable0x14();
 }
 
 // FUNCTION: LEGORACERS2 0x4ce5f0
@@ -126,7 +126,7 @@ int cWaterFall::UpdateObject(float p_time)
 	cObject* oldTarget = m_target;
 	if (!oldTarget || m_unk0x4d8 != 0) {
 		if (m_desc.m_source.m_name[0] != '\0') {
-			m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
+			m_target = cObject::GetcObject(&m_desc.m_source, 1, 0);
 		}
 		else {
 			m_target = 0;
@@ -135,7 +135,7 @@ int cWaterFall::UpdateObject(float p_time)
 
 	if (!m_target2 || m_unk0x4d8 != 0) {
 		if (m_desc.m_second.m_name[0] != '\0') {
-			m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+			m_target2 = cObject::GetcObject(&m_desc.m_second, 1, 0);
 		}
 		else {
 			m_target2 = 0;
@@ -491,12 +491,12 @@ void cWaterFall::CreateWaterSplashes()
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
 				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
-				cRandom* rnd = GetRandomWrapper();
+				cRandom* rnd = cRandom::GetRandomWrapper();
 				float random = rnd->m_float1.rand();
 				*(int*) &node->m_unk0x50 = FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
 				float rise;
 				if (i & 1) {
-					rnd = GetRandomWrapper();
+					rnd = cRandom::GetRandomWrapper();
 					random = rnd->m_float1.rand();
 					rise = ((random * 2.0f) + 1.0f) * 0.04f; // match-only DOUBLE-PAREN: likely DOUBLE(x)
 				}
@@ -529,15 +529,15 @@ void cWaterFall::CreateWaterSplashes()
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
 				FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
-				cRandom* rnd = GetRandomWrapper();
+				cRandom* rnd = cRandom::GetRandomWrapper();
 				cRandomFloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FloatToInt(value);
 				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.0025f;
-				rnd = GetRandomWrapper();
+				rnd = cRandom::GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 				*(int*) &node->m_unk0x50 = FloatToInt(spin);
-				rnd = GetRandomWrapper();
+				rnd = cRandom::GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
 				float size = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
 				*(float*) &node->m_unk0x54 = size;
@@ -610,24 +610,24 @@ void cWaterFall::CreateWaterDrops()
 				cParticle* node = g_unk0x67a318.GetParticle();
 				*slot = node;
 				if (node) {
-					cRandom* rnd = GetRandomWrapper();
+					cRandom* rnd = cRandom::GetRandomWrapper();
 					float f = rnd->m_float1.rand() * segments;
 					int segment = FloatToInt(f);
-					rnd = GetRandomWrapper();
+					rnd = cRandom::GetRandomWrapper();
 					float r = rnd->m_float1.rand();
 					Vector pos = m_points[segment + 1].m_pos;
 					pos -= m_points[segment].m_pos;
 					pos *= r;
 					pos += m_points[segment].m_pos;
 					Vector vel;
-					rnd = GetRandomWrapper();
+					rnd = cRandom::GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					float jx = r * 0.05f;
 					vel.m_x = (jx - 0.025f) + m_points[segment].m_dir.m_x * 0.15f;
-					rnd = GetRandomWrapper();
+					rnd = cRandom::GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
-					rnd = GetRandomWrapper();
+					rnd = cRandom::GetRandomWrapper();
 					cRandomFloat* rf = &rnd->m_float1;
 					r = rf->FUN_inline_Next01();
 					float jz = r * 0.05f;
@@ -836,7 +836,7 @@ void cSteamPoint::InitialiseObject()
 
 	String24 empty(g_unk0x553888);
 	if (!m_desc.m_target.FUN_inline_Equals(&empty)) {
-		cObject* object = FUN_004a37f0(&m_desc.m_target, 1, 0);
+		cObject* object = cObject::GetcObject(&m_desc.m_target, 1, 0);
 		m_attached = object->m_unk0x54;
 	}
 
@@ -901,10 +901,10 @@ int cSteamPoint::UpdateObject(float p_time)
 				*current = node;
 				if (node) {
 					Vector pos = m_desc.m_pos;
-					cRandom* random = GetRandomWrapper();
+					cRandom* random = cRandom::GetRandomWrapper();
 					float twoPi = g_pi + g_pi;
 					float angle = random->m_float1.rand() * twoPi;
-					cRandom* random2 = GetRandomWrapper();
+					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
 					float distance = random2->m_float1.rand() * radius;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
@@ -914,10 +914,10 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 					float rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
-					cRandomFloat* rng2 = &GetRandomWrapper()->m_float1;
+					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
 					*(float*) &node->m_unk0x50 = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					node->m_unk0x4c = 0;
-					cRandom* random3 = GetRandomWrapper();
+					cRandom* random3 = cRandom::GetRandomWrapper();
 					float half = m_rate * 0.5f;
 					float r2 = random3->m_float1.FUN_inline_Next() - 1.0f;
 					*(float*) &node->m_unk0x54 = m_rate * 0.75f + r2 * half;

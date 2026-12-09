@@ -9,7 +9,7 @@
 // FUNCTION: LEGORACERS2 0x4f11a0
 cObject* FUN_004f11a0(String24 p_name)
 {
-	return FUN_004a37f0(&p_name, 1, 0);
+	return cObject::GetcObject(&p_name, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f11c0
@@ -66,5 +66,5 @@ void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 // FUNCTION: LEGORACERS2 0x4f12e0
 float FUN_004f12e0()
 {
-	return 1.0f / GetApp()->GetPhysicsFPS();
+	return 1.0f / cApplication::GetApp()->GetPhysicsFPS();
 }

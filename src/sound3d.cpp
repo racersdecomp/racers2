@@ -305,7 +305,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 	}
 
 	if (!s_updateManager) {
-		s_updateManager = FUN_004af2f0(1);
+		s_updateManager = cSoundInterface::GetSoundSystem(1);
 	}
 
 	if (!p_sound->m_unk0xc4) {
@@ -443,7 +443,7 @@ static cPS2SoundInterface* s_soundManager;
 void cSound3D::VTable0x1c()
 {
 	if (!s_soundManager) {
-		s_soundManager = FUN_004af2f0(1);
+		s_soundManager = cSoundInterface::GetSoundSystem(1);
 	}
 
 	if (s_soundManager->FUN_004b0f90()) {

@@ -359,12 +359,12 @@ int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		g_unk0x570c28 = phase + s_step;
 		if (g_unk0x570c28 > g_pi + g_pi) {
 			g_unk0x570c28 = g_unk0x570c28 - (g_pi + g_pi);
-			cRandom* rnd = GetRandomWrapper();
+			cRandom* rnd = cRandom::GetRandomWrapper();
 			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
 				g_unk0x54363c = 0.4f;
 			}
 			else {
-				rnd = GetRandomWrapper();
+				rnd = cRandom::GetRandomWrapper();
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}

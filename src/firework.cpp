@@ -40,7 +40,7 @@ cFireWork::cFireWork()
 // FUNCTION: LEGORACERS2 0x474350
 void cFireWork::Initialise()
 {
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	String24 launchName("Launch");
 	String24 squealName("Squeal");
 	String24 explode1Name("Explode1");
@@ -112,7 +112,7 @@ void cFireWork::Initialise()
 void cFireWork::Shutdown()
 {
 	sFireWorkNode** slot = m_particles;
-	cPS2SoundInterface* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_voices[4]);
 	sm->VTable0x3c(m_voices[3]);
 	sm->VTable0x3c(m_voices[2]);
@@ -133,7 +133,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 {
 	sFireWorkNode* node = m_particles[m_next];
 	m_next++;
-	cRandomInt* rnd = &GetRandomWrapper()->m_int1;
+	cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_int1;
 	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 	unsigned int green = rnd->m_seed & 0x7f;
 	if (m_next >= 0x100) {
@@ -180,9 +180,9 @@ int cFireWork::Update()
 	// The pointer locals around the random draws give each draw the original's imul operand order
 	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
 	cRandomFloat* stream;
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float velX = random->m_float1.FUN_inline_Range(-0.15f, 0.15f);
-	float velZ = GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
+	float velZ = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);
 	vel.m_x = velX;
 	vel.m_y = 0.0f;
 	vel.m_z = velZ;
@@ -197,7 +197,7 @@ int cFireWork::Update()
 
 		{
 		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
-		cRandomInt* colourStream = &GetRandomWrapper()->m_int1;
+		cRandomInt* colourStream = &cRandom::GetRandomWrapper()->m_int1;
 		switch (colourStream->FUN_inline_Next() & 3) {
 		case 0:
 			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
@@ -272,11 +272,11 @@ int cFireWork::Update()
 				sColour colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
-				cRandom* skip = GetRandomWrapper();
+				cRandom* skip = cRandom::GetRandomWrapper();
 				skip->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						stream = &GetRandomWrapper()->m_float1;
+						stream = &cRandom::GetRandomWrapper()->m_float1;
 						float r = stream->FUN_inline_Next();
 						float angle2 = j * step2;
 						Vector dir;
@@ -320,7 +320,7 @@ int cFireWork::Update()
 		w = *rp;
 		*rp += m_rocketVel;
 		Vector v = *rp;
-		float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
+		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
@@ -331,9 +331,9 @@ int cFireWork::Update()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				stream = &GetRandomWrapper()->m_float1;
+				stream = &cRandom::GetRandomWrapper()->m_float1;
 				float jitterX = stream->GetScaledRand(0.3f);
-				float jitterZ = GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
+				float jitterZ = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.3f);
 				SetNextTrailParticle(v);
 				v.m_x += jitterX - 0.15f;
 				v.m_z += jitterZ - 0.15f;
@@ -450,7 +450,7 @@ int cFireWork::Update()
 			if (count == 0) {
 				p->m_delay -= cMobilePhysics::DeltaTime;
 				if (p->m_delay < 0.0f) {
-					if (m_crackle != 0 && p->m_flag == 1 && (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
+					if (m_crackle != 0 && p->m_flag == 1 && (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
 						green = 0xfa;
 						blue = 0xfa;
 						red = 0xfa;

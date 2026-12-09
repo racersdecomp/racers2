@@ -35,7 +35,7 @@ cTriggerManager::~cTriggerManager()
 }
 
 // FUNCTION: LEGORACERS2 0x47e360
-cTriggerManager* FUN_0047e360()
+cTriggerManager* cTriggerManager::Instance()
 {
 	if (g_unk0x572d08 == 0) {
 		g_unk0x572d08 = new cTriggerManager();
@@ -46,7 +46,7 @@ cTriggerManager* FUN_0047e360()
 }
 
 // FUNCTION: LEGORACERS2 0x47e3b0
-void FUN_0047e3b0()
+void cTriggerManager::Delete()
 {
 	if (g_unk0x572d08 != 0) {
 		g_unk0x572d08->ShutDownObject();
@@ -87,7 +87,7 @@ void cTriggerManager::InitialiseObject()
 			m_sprites[i] = s;
 		}
 
-		cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
+		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
 		sound->SfxAddSound((sInitSoundEffect*) &g_unk0x572bf0, this, 0);
@@ -123,7 +123,7 @@ void cTriggerManager::ShutDownObject()
 		sprite++;
 	}
 
-	cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
+	cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x40(this);
 	gpRenderer->UnloadTexture(m_texture, 1);
 	g_unk0x67a318.FreeParticle(m_node);

@@ -8,7 +8,7 @@
 
 // Creates the car builder's wheel object. The name is a guess.
 // FUNCTION: LEGORACERS2 0x403fd0
-cLegoBrickObject* CreateALegoBrick()
+cLegoBrickObject* cLegoBrickUtils::CreateALegoBrick()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
 		sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
