@@ -48,7 +48,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		}
 		break;
 	case 6:
-		if (g_unk0x5544b4->m_unk0xf8 == 2) {
+		if (g_unk0x5544b4->m_state == 2) {
 			pause = 1;
 		}
 		break;

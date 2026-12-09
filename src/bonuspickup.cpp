@@ -66,7 +66,7 @@ void cBonusPickup::InitialiseObject()
 {
 	Vector tmp;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sFileName name(g_unk0x5544b4->m_unk0xdc);
+		sFileName name(g_unk0x5544b4->m_pickupModel);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);

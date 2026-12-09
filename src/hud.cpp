@@ -1094,7 +1094,7 @@ void cHUD::UpdateRaceTimes()
 void cHUD::UpdateBonusTimer()
 {
 	cTimerText time(0.0f, 0x3a);
-	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
+	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_gameTimer));
 	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
 	cHUDManager* mgr = m_manager;
 	m_texts[5]->SetScale(FUN_inline_Float(mgr->m_positions.GetHUDPosition(0x3e)->m_x));
