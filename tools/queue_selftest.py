@@ -396,6 +396,47 @@ def main():
         check(e['status'] == 'LANDED' and led_t.count('\n') == 3 and 'inline budget' in led_t,
               'old runner code: land.py finds the file through the queue entry (%s)' % e['reason'][:50])
 
+        print('shp2: drop files found without --expect-drops, carried entries, carried --after:')
+        # g10r3: listed 100 -> 100* and data-label rows, submitted WITHOUT the flag -> must land
+        s_a1 = branch(repo, 'w/xa1', {'src/xa1.cpp': '// xa1\n', 'tools/expected_drops/xa1.tsv':
+                                      '0x404000\t100\tG10 tie\tPS2 statics\n0x405000\t100\tdata label (D8)\tno code change\n',
+                                      'FAILCHECK': '0x404000 D::f: 100% -> effective match only (100%*, no longer exact)\n'
+                                                   '0x405000 E::g: 100% -> 98.84%\n'})
+        r = queue(newmq, 'submit', 'w/xa1')
+        check('2 drop row(s) in tools/expected_drops/xa1.tsv' in r.stdout, 'submit names the auto-found file (%s)' % r.stdout.strip()[:80])
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/xa1']
+        check(e['status'] == 'LANDED' and 'expected drops 2' in e['reason'], 'no flag: listed 100* + data-label drops LAND (%s)' % e['reason'][:70])
+        # carried: xb1 fails (unlisted drop); xb2 carries xb1, lists both files, --after xb1 does not hold it
+        s_b1 = branch(repo, 'w/xb1', {'src/xb1.cpp': '// xb1\n', 'FAILCHECK': '0x406000 F::f: 100% -> 90.00%\n'})
+        queue(newmq, 'submit', 'w/xb1')
+        queue(newmq, 'run', '--once', '--no-ship')
+        check(entries()['w/xb1']['status'] == 'FAILED', 'xb1 FAILED (setup)')
+        s_b2 = branch(repo, 'w/xb2', {'tools/expected_drops/xb2.tsv': '0x406000\t100\tG10 tie\tcarried xb1 row\n'}, base='w/xb1')
+        r = queue(newmq, 'submit', 'w/xb2', '--after', 'w/xb1')
+        check('carries w/xb1' in r.stdout and 'FAILED' in r.stdout, 'submit warns: carries a FAILED entry (%s)' % r.stdout.strip()[:80])
+        check('is carried by this branch' in r.stdout, 'submit notes the carried --after')
+        st = queue(newmq, 'status').stdout
+        check('held --after' not in st, 'status: the carried --after does not hold the entry')
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/xb2']
+        check(e['status'] == 'LANDED', 'carrying entry lands past its FAILED dependency (%s)' % e['reason'][:70])
+        branch(repo, 'w/xb3', {'src/xb3.cpp': '// xb3\n'}, base='w/xb2')
+        r = queue(newmq, 'submit', 'w/xb3')
+        check('carries w/xb1' not in r.stdout, 'no warning for a FAILED entry already landed through another branch')
+        queue(newmq, 'cancel', 'w/xb3')
+        # PENDING carried entry: warning, and --cancel-carried cancels it
+        s_c1 = branch(repo, 'w/xc1', {'src/xc1.cpp': '// xc1\n'})
+        queue(newmq, 'submit', 'w/xc1')
+        s_c2 = branch(repo, 'w/xc2', {'src/xc2.cpp': '// xc2\n'}, base='w/xc1')
+        r = queue(newmq, 'submit', 'w/xc2')
+        check('is PENDING and its commit is in this branch' in r.stdout and entries()['w/xc1']['status'] == 'PENDING',
+              'submit warns about a PENDING carried entry, leaves it')
+        s_c3 = branch(repo, 'w/xc2', {'src/xc2b.cpp': '// xc2b\n'}, base='w/xc2')
+        r = queue(newmq, 'submit', 'w/xc2', '--cancel-carried')
+        check(entries()['w/xc1']['status'] == 'CANCELLED' and 'carried by w/xc2' in entries()['w/xc1']['reason'],
+              '--cancel-carried cancels the carried PENDING entry (%s)' % r.stdout.strip()[:80])
+
         print('class facts (cls1): harvest on land, never blocks, submit warning:')
         for x in entries().values():   # entries left PENDING by the cases above would run first
             if x['status'] == 'PENDING':
