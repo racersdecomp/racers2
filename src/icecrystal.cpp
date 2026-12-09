@@ -426,7 +426,7 @@ int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
 		other = p_contact->m_unk0x2c->m_unk0x04;
 	}
 
-	if (!other->m_unk0x54->VTable0x00(0)) {
+	if (!other->m_unk0x54->IsMobile(0)) {
 		return 1;
 	}
 

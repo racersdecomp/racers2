@@ -1605,13 +1605,13 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 
 	int meshes = p_model->m_groups->m_numMeshes;
 	for (int i = 0; i < meshes; i++) {
-		cVertexBufferView* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
-		int count = vb->VTable0x30();
-		vb->VTable0x04(0, count, 0, 0);
+		cVertexBuffer* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
+		int count = vb->GetNumVertices();
+		vb->Open(0, count, 0, 0);
 		int vert;
 		for (vert = 0; vert < count; vert++) {
-			vb->VTable0x4c(vert);
-			float* pos = (float*) vb->VTable0x58();
+			vb->SetVertex(vert);
+			float* pos = (float*) vb->GetVector();
 			if (pos[0] > max[0]) {
 				max[0] = pos[0];
 			}
@@ -1631,7 +1631,7 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 				min[2] = pos[2];
 			}
 		}
-		vb->VTable0x08(0);
+		vb->Close(0);
 	}
 
 	float height = max[1] - min[1];

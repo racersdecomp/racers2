@@ -10,60 +10,6 @@
 // segment, scrolled and rippled every frame. All names other than "cWaterCourse" (string at
 // 0x54ba7c) are guesses from the behaviour.
 
-class cWaterVertexBuffer;
-class cWaterIndexBuffer;
-
-// Vertex buffer as cWaterCourse uses it: a renderer object reached only through its vtable. The
-// vertex buffer in model.h (cVertexBufferView) declares fewer slots and a void slot 0x48, so this
-// class stands alone.
-class cWaterVertexBuffer {
-public:
-	virtual void VTable0x00() = 0; // release
-	virtual int VTable0x04(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void VTable0x08(int p_flag) = 0; // unlock
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual int VTable0x2c() = 0; // vertex size
-	virtual int VTable0x30() = 0; // vertex count
-	virtual void VTable0x34() = 0;
-	virtual char* VTable0x38(int p_unk) = 0; // start of the vertex data
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual int VTable0x48() = 0; // byte offset used for the second set of floats
-	virtual void VTable0x4c(int p_index) = 0; // seek
-	virtual void VTable0x50() = 0; // next vertex
-	virtual Vector* VTable0x54(int p_index) = 0; // vertex p_index
-	virtual Vector* VTable0x58() = 0; // current vertex position
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74(int p_index, const Vector* p_pos) = 0; // set the position of vertex p_index
-	virtual void VTable0x78(const Vector* p_pos) = 0; // set the position of the current vertex
-	virtual void VTable0x7c(int p_index, const Vector* p_normal) = 0;
-	virtual void VTable0x80(const Vector* p_normal) = 0; // current vertex
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c(int p_index, int p_set, const float* p_uv) = 0;
-	virtual void VTable0x90(int p_set, const float* p_uv) = 0; // current vertex
-};
-
-// Index buffer; the fields are those of cIndexBufferView (model.h).
-class cWaterIndexBuffer : public cIndexBufferView {
-public:
-	void SetRectangleStripIndices(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
-};
-
-
 // One point of the curve, 0x14 bytes.
 // SIZE 0x14
 struct sWaterPoint {
@@ -105,7 +51,7 @@ struct cWaterCourseGrid {
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void CentreGeometry(const Vector* p_offset);                         // centre the grid on its bounds
 
-	cWaterVertexBuffer* m_vertices; // 0x00
+	cVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
 	signed char m_cell;             // 0x08 visibility map cell, -1 = not looked up yet
 	unsigned char m_shift;          // 0x09

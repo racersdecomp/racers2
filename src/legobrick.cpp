@@ -27,9 +27,9 @@
 
 // Engine constants of the 0x531448 pool that belong to this unit.
 // GLOBAL: LEGORACERS2 0x531458
-const float g_unk0x531458 = 5.0f;
+const float cDetachedBricksManager::m_SleepTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
-const float g_unk0x53145c = 7.0f;
+const float cDetachedBricksManager::m_FadeTime = 7.0f;
 // 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
 // 0x5314b8 (8000.0) is a float literal (rule X2: x * 8000.0f loads local before 8000.0f).
 // 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
@@ -51,7 +51,7 @@ int g_unk0x5423bc = 4;
 int g_unk0x56d2e8;
 
 // GLOBAL: LEGORACERS2 0x56d100
-sBrickRing gDetachedBricksManager;
+cDetachedBricksManager gDetachedBricksManager;
 
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
 // from. The original builds it from temporaries like effectspawner.cpp's sBoulderDesc (and car.cpp's
@@ -88,13 +88,13 @@ struct sBrickDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x43eab0
-sBrickRing::sBrickRing()
+cDetachedBricksManager::cDetachedBricksManager()
 {
 	FUN_0043eac0();
 }
 
 // FUNCTION: LEGORACERS2 0x43eac0
-void sBrickRing::FUN_0043eac0()
+void cDetachedBricksManager::FUN_0043eac0()
 {
 	m_head = 0;
 	for (int i = 0; i < 16; i++) {
@@ -103,7 +103,7 @@ void sBrickRing::FUN_0043eac0()
 }
 
 // FUNCTION: LEGORACERS2 0x43eae0
-void sBrickRing::FUN_0043eae0(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::FUN_0043eae0(cLegoCarBrick* p_brick)
 {
 	cLegoCarBrick* old = m_items[m_head];
 	if (old) {
@@ -114,7 +114,7 @@ void sBrickRing::FUN_0043eae0(cLegoCarBrick* p_brick)
 }
 
 // FUNCTION: LEGORACERS2 0x43eb10
-void sBrickRing::FUN_0043eb10(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
 {
 	// The original does not advance the slot (it only ever looks at the oldest entry).
 	int i = 0;
@@ -555,15 +555,15 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		// loose: it fades in and out of the world
 		m_unk0x1b4 = p_time + m_unk0x1b4;
 		int fading = (state >> 4) & 1;
-		if (m_unk0x1b4 < g_unk0x531458 && !fading) {
+		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && !fading) {
 			goto check;
 		}
-		if (m_unk0x1b4 < g_unk0x531458 && fading) {
-			m_unk0x1b4 = g_unk0x531458;
+		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && fading) {
+			m_unk0x1b4 = cDetachedBricksManager::m_SleepTime;
 		}
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
 		{
-			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
+			p_time = (m_unk0x1b4 - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
@@ -571,7 +571,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
-		if (m_unk0x1b4 >= g_unk0x53145c) {
+		if (m_unk0x1b4 >= cDetachedBricksManager::m_FadeTime) {
 			done = 1;
 		}
 		if (done) {

@@ -8,7 +8,6 @@
 // The renderer gpRenderer as the sun flare, shooting stars and geyser units use it: the slots
 // they call are typed, the rest are placeholders. (model.h's cRenderer and the other
 // per-unit views declare different subsets.)
-typedef cIndexBufferView cV4IndexBuffer;
 
 // A vertex buffer as the shooting stars and the geyser fill it.
 class cV4VertexBuffer {

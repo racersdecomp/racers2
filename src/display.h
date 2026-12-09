@@ -296,94 +296,12 @@ struct sDisplayTransforms {
 	int m_productsValid;     // 0x24c matrix products need recomputing when 0
 };
 
-// Four values read from a cRenderSource.
+// Four values read from a cD3DVertexBuffer.
 struct sSurfaceInfo {
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
 	int m_unk0x08; // 0x08
 	int m_unk0x0c; // 0x0c
-};
-
-// Vertex source of a draw call (class not identified; only the members the renderer reads).
-class cRenderSource {
-public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_first, int p_count, int, int); // lock, 1 = ok
-	virtual void VTable0x08(int);                               // unlock
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c(int);
-	virtual void VTable0x20();
-	virtual int VTable0x24(); // IDirect3DVertexBuffer8*
-	virtual void VTable0x28();
-	virtual int VTable0x2c();
-	virtual int VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c(int p_first);
-	virtual void VTable0x50();
-	virtual float* VTable0x54(int p_first);
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual float* VTable0x60();                    // normal of the current vertex
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual float* VTable0x6c(int p_index, int); // texture coordinate sets of a vertex (2 floats each)
-	virtual float* VTable0x70(int p_set);           // texture coordinates of the current vertex
-	virtual void VTable0x74();
-	virtual void VTable0x78();
-	virtual void VTable0x7c();
-	virtual void VTable0x80();
-	virtual void VTable0x84();
-	virtual void VTable0x88(const DWORD* p_colour); // set the diffuse colour of the current vertex
-	virtual void VTable0x8c();
-	virtual void VTable0x90(int p_set, const float* p_uv);
-
-	void FUN_004dd8d0(sSurfaceInfo* p_out);
-
-	char m_unk0x04[0x30 - 0x04]; // 0x04
-	int* m_unk0x30;              // 0x30
-	char m_unk0x34[0x48 - 0x34]; // 0x34
-	int m_unk0x48;               // 0x48
-};
-
-// Index source of a draw call (class not identified).
-class cRenderIndices {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void* VTable0x18(); // no arguments: the caller pushes SetIndices' base first
-
-	char m_unk0x04[0x0c - 0x04]; // 0x04
-	int m_unk0x0c;               // 0x0c index into g_unk0x536bac (0: triangle list)
-	unsigned short* m_unk0x10;   // 0x10 index data
-};
-
-// sRenderEffects (PS2 per-draw render-state overrides) is declared in model.h next to cRenderGroup.
-
-// SIZE 0x5c
-struct sDrawCall {
-	unsigned short m_unk0x00;    // 0x00 primitive count
-	unsigned short m_unk0x02;    // 0x02 vertex count
-	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
-	// The overrides by value (VTable0x4c re-reads them as a whole word at each test).
-	sRenderEffects GetEffects() const { return m_effects; }
-
-	sRenderEffects m_effects;    // 0x06 render-state overrides of VTable0x4c (PS2 cRenderGroup::Effects)
-	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
-	cRenderSource* m_source;     // 0x0c
-	cRenderIndices* m_indices;   // 0x10
-	sTexSet m_tex;               // 0x14 texture set (material id + stages)
 };
 
 // Four floats copied as one block.
@@ -537,7 +455,7 @@ public:
 	};
 };
 
-// cDisplay+0x28768: 5000 cVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 sD3DIndexBuffer
+// cDisplay+0x28768: 5000 cD3DVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 cD3DPrimitiveBuffer
 // (constructor 0x4abe30). d3dbuffer.h.
 
 class Vector;
@@ -669,9 +587,9 @@ public:
 	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
 	virtual void* VTable0x40();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
-	virtual void VTable0x48(sVertexBufferInfo* p_info);               // 0x048
-	virtual void VTable0x4c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
-	virtual void VTable0x50(sDrawCall* p_call);                       // 0x050: 0x4dd900
+	virtual void VTable0x48(cRenderGroup& p_group);                   // 0x048
+	virtual void VTable0x4c(cRenderGroup& p_group);                   // 0x04c: 0x4dd460 draw an indexed mesh
+	virtual void VTable0x50(cRenderGroup& p_group);                   // 0x050: 0x4dd900
 	virtual int VTable0x54(const float* p_in, float* p_out);          // 0x054: 0x4dd9f0
 	virtual float VTable0x58(float p_a, float p_b);                   // 0x058: 0x4ddb30
 	virtual void VTable0x5c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
@@ -683,8 +601,8 @@ public:
 	virtual int VTable0x74(int p_value);                              // 0x074: 0x4e1f80
 	virtual int VTable0x78(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void VTable0x80(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
-	virtual void VTable0x84(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
+	virtual void VTable0x80(cRenderGroup& p_group);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
+	virtual void VTable0x84(cRenderGroup& p_group);                   // 0x084: 0x4de460 build bump map vectors
 	virtual void VTable0x88(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x8c(int);                                         // 0x08c: 0x4dee90
 	virtual void VTable0x90(unsigned int);                                         // 0x090: 0x4deed0
@@ -714,8 +632,8 @@ public:
 	virtual void VTable0xf0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0xf4(sOverlayProps* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
-	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
-	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count);  // 0x100
+	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
+	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count);  // 0x100
 	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
 	virtual void VTable0x10c(int, int);                                         // 0x10c: 0x4dc790
@@ -737,7 +655,7 @@ public:
 	virtual void VTable0x14c(sRenderItem*);                                         // 0x14c: 0x4df6e0
 	virtual void VTable0x150(int);                                         // 0x150: 0x4dffb0
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
-	virtual int GetUnk0xc7eec();                                        // 0x158: 0x4ac0d0
+	virtual cVertexBuffer* GetUnk0xc7eec();                              // 0x158: 0x4ac0d0
 	virtual int VTable0x15c(cFile*, cModel*, int, int, int, int);              // 0x15c: 0x4ac0e0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x160(cModel*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
@@ -799,13 +717,13 @@ public:
 	void FUN_004ae480(int* p_viewport);
 	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
-	void FUN_004de990(sDrawCall* p_call);
+	void FUN_004de990(cRenderGroup* p_call);
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
-	void FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices); // displayrender.cpp, both draw virtuals
-	HRESULT FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
+	void FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
+	HRESULT FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
@@ -813,7 +731,7 @@ public:
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
 	void FUN_inline_SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
-	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
+	int FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
 	int FUN_004e6380();
 	int FUN_004dff90();
 	void FUN_00479030(); // empty on PC (FOLDED; sRenderPass 0x4e2160 calls it)
@@ -827,7 +745,7 @@ public:
 	void FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
 
 	// Vertex / index buffer management (0x4e9400 - 0x4ea420, d3dbuffer.cpp).
-	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cVertexBuffer* p_vertexBuffer);
+	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer);
 	sD3DVertexBuffer* FUN_004e9640(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	unsigned int FUN_004e9fd0(unsigned int p_flags, int p_texCount); // FVF for the flags
 	int FUN_004ea000(unsigned int p_fvf);                             // vertex size of an FVF
@@ -880,9 +798,9 @@ public:
 	int m_unk0x245e4;                             // 0x245e4
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148
-	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
+	cD3DVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
-	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
+	cD3DPrimitiveBuffer m_indexBuffers[5000];         // 0x8b3e8
 	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
 	unsigned int m_unk0xc6268;                    // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
@@ -916,12 +834,12 @@ public:
 	int m_numVertices;                            // 0xc7edc
 	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
-	sD3DIndexBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
-	int m_unk0xc7eec;                             // 0xc7eec cVertexBuffer* (shadow volume vertices, a cRenderSource)
-	sD3DIndexBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
+	cPrimitiveBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
+	cVertexBuffer* m_unk0xc7eec;                  // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
+	cPrimitiveBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	sD3DIndexBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
+	cPrimitiveBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
 	sModelMeshLayers m_unk0xc7f04;                // 0xc7f04 (= sTexSet4), constructor expanded
 };

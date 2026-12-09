@@ -37,33 +37,6 @@ public:
 	virtual Matrix* S18() = 0;
 };
 
-// The vertex buffer view: slot 0x54 gives the position of a vertex.
-class cOcclusionVertexView {
-public:
-	virtual void S00() = 0;
-	virtual void S04() = 0;
-	virtual void S08() = 0;
-	virtual void S0c() = 0;
-	virtual void S10() = 0;
-	virtual void S14() = 0;
-	virtual void S18() = 0;
-	virtual void S1c() = 0;
-	virtual void S20() = 0;
-	virtual void S24() = 0;
-	virtual void S28() = 0;
-	virtual void S2c() = 0;
-	virtual void S30() = 0;
-	virtual void S34() = 0;
-	virtual void S38() = 0;
-	virtual void S3c() = 0;
-	virtual void S40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void S48() = 0;
-	virtual void S4c() = 0;
-	virtual void S50() = 0;
-	virtual float* S54(int p_index) = 0;
-};
-
 typedef void (__cdecl* tAppPrint)(cApplication* p_app, const char* p_format, ...);
 #define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
@@ -338,8 +311,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0x60);
+		m_mesh->m_unk0x0c = gpRenderer->VTable0x44(1, 0x10, 0, 1);
+		m_mesh->m_unk0x10 = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -524,21 +497,21 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			m_hidden = 1;
 		}
 		else {
-			cOcclusionVertexView* vertices = (cOcclusionVertexView*) m_mesh->m_unk0x0c;
-			cIndexBufferView* indices = m_mesh->m_unk0x10;
-			((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
-			indices->VTable0x04(0, 0, 1);
+			cVertexBuffer* vertices = m_mesh->m_unk0x0c;
+			cPrimitiveBuffer* indices = m_mesh->m_unk0x10;
+			(vertices)->Open(0, 0, 1, 0);
+			indices->Open(0, 0, 1);
 			float ray[3];
-			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, (sDrawCall*) m_mesh, 1);
+			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
-				unsigned short* index = (unsigned short*) indices->m_unk0x10;
+				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
 					Vector toEye = pos;
-					toEye -= *(Vector*) vertices->S54(index[0]);
-					Vector edge0 = *(Vector*) vertices->S54(index[1]);
-					edge0 -= *(Vector*) vertices->S54(index[0]);
-					Vector edge1 = *(Vector*) vertices->S54(index[2]);
-					edge1 -= *(Vector*) vertices->S54(index[0]);
+					toEye -= *(Vector*) vertices->GetVector(index[0]);
+					Vector edge0 = *(Vector*) vertices->GetVector(index[1]);
+					edge0 -= *(Vector*) vertices->GetVector(index[0]);
+					Vector edge1 = *(Vector*) vertices->GetVector(index[2]);
+					edge1 -= *(Vector*) vertices->GetVector(index[0]);
 					Vector n;
 					n.FUN_inline_Cross(edge0, edge1);
 					if (toEye.Dot(n) <= 0.0f) {
@@ -550,8 +523,8 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			else {
 				m_hidden = 1;
 			}
-			indices->VTable0x08(0, 1);
-			((cVertexBufferView*) vertices)->VTable0x08(0);
+			indices->Close(0, 1);
+			(vertices)->Close(0);
 		}
 
 		if (m_hidden == 0) {

@@ -1010,7 +1010,7 @@ void cLegoMiniFig::ModeInitStanding()
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
-	if (!body->VTable0x00(0)) {
+	if (!body->IsMobile(0)) {
 		ok = 0;
 	}
 
@@ -1291,7 +1291,7 @@ void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 		Vector* normal = &contact->m_unk0x30;
 		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
-			if (other->VTable0x00(0)
+			if (other->IsMobile(0)
 				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
 					< -10.0f) {
 				m_unk0x39c->FUN_00451540(5.0f);

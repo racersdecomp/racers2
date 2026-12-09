@@ -710,7 +710,7 @@ int cLegoCar::UpdateObject(float p_time)
 		if (m_unk0x1f4 != 0.0f) {
 			changed = 1;
 		}
-		FUN_inline_BodyOf(this)->VTable0x4c();
+		FUN_inline_BodyOf(this)->ZeroKineticEnergy();
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
@@ -1497,12 +1497,12 @@ void cLegoCar::PinkEffectRepair()
 // The four cMobilePhysics-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
 // +0x58 as `this`; VC6 adjusts inside (no thunks), so the car's members are read at -0x58 of it.
 // FUNCTION: LEGORACERS2 0x4449a0
-void cLegoCar::VTable0x4c()
+void cLegoCar::ZeroKineticEnergy()
 {
-	cCar::VTable0x4c();
+	cCar::ZeroKineticEnergy();
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		FUN_inline_BodyOf(*wheel)->VTable0x4c();
+		FUN_inline_BodyOf(*wheel)->ZeroKineticEnergy();
 	}
 	m_unk0x1f4 = 0;
 }
@@ -1511,7 +1511,7 @@ void cLegoCar::VTable0x4c()
 void cLegoCar::DamageChassis(float p_value)
 {
 	m_unk0x1b0 = p_value;
-	VTable0x4c();
+	ZeroKineticEnergy();
 }
 
 // GLOBAL: LEGORACERS2 0x5315a0
@@ -1549,7 +1549,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	p_impact->m_unk0x20.m_y = scale * p_impact->m_unk0x20.m_y;
 	p_impact->m_unk0x20.m_z = scale * p_impact->m_unk0x20.m_z;
 	float ratio = 1.0f;
-	if (other->VTable0x00(0) != 0) {
+	if (other->IsMobile(0) != 0) {
 		float mine = m_unk0x120;
 		float theirs = other->m_unk0x120;
 		if (mine + theirs > 0.1f) {
@@ -1557,7 +1557,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->VTable0x00(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
+	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
@@ -1578,7 +1578,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			normal.Normalise();
 			vel /= len;
 			float value = CarDot(vel, normal) * speed * -1.0f;
-			if (other->VTable0x00(0) == 0) {
+			if (other->IsMobile(0) == 0) {
 				if (value < cLegoCar::m_MinCollisionVelThreshold) {
 					return;
 				}
@@ -2004,7 +2004,7 @@ void cLegoCar::CollisionEffectCallBack(int p_a)
 	}
 	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
 	m_unk0x2c8 = impact + m_unk0x2c8;
-	if (other->VTable0x00(0) != 0) {
+	if (other->IsMobile(0) != 0) {
 		float otherMass = other->m_unk0x120;
 		float myMass = m_unk0x120;
 		impact = (otherMass / (myMass + otherMass)) * impact;

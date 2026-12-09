@@ -435,7 +435,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	person->m_unk0x2e8 = 1;
 	on = 1;
 
-	if (!body->VTable0x00(0)) {
+	if (!body->IsMobile(0)) {
 		on = 0;
 	}
 

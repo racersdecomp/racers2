@@ -733,7 +733,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
 		cObject* other = p_contact->m_shapeB->m_owner;
-		if (!other->m_unk0x54->VTable0x00(0)) {
+		if (!other->m_unk0x54->IsMobile(0)) {
 			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;

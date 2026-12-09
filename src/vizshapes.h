@@ -28,22 +28,6 @@ struct sVizVertex {
 
 int VizCubeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount);
 
-// Vertex buffer the batches write to: cVertexBuffer (d3dbuffer.h, vtable 0x535488).
-typedef cVertexBuffer cVizVertexBuffer;
-
-// Triangle index buffer the batches write to (interface only).
-class cVizIndexBuffer {
-public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_a, int p_count, int p_c);
-	virtual void VTable0x08(int p_a, int p_b);
-
-	void StackTriangles(short* p_indices, int p_count, int p_base, int p_stride, int p_flip); // 0x502a90
-
-	int m_unk0x04;       // 0x04
-	char m_unk0x08[0x0c]; // 0x08
-	short* m_cursor;     // 0x14
-};
 
 struct Matrix;
 
@@ -70,7 +54,7 @@ public:
 
 	void* m_data;   // 0x00
 	int m_stride;   // 0x04
-	void* m_buffer; // 0x08 cVizVertexBuffer or cVizIndexBuffer
+	void* m_buffer; // 0x08 cVertexBuffer or cPrimitiveBuffer
 	int m_count;    // 0x0c
 };
 
@@ -79,7 +63,7 @@ public:
 	void Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int Overflow(int p_count);
 
-	cVizVertexBuffer* FUN_inline_Buffer() { return (cVizVertexBuffer*) m_buffer; }
+	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_buffer; }
 };
 
 class vzTrianglePack : public cVizBatch {
@@ -87,7 +71,7 @@ public:
 	void Build(int p_a, int p_count, int p_flip);
 	int Overflow(int p_count);
 
-	cVizIndexBuffer* FUN_inline_Buffer() { return (cVizIndexBuffer*) m_buffer; }
+	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_buffer; }
 };
 
 #endif // VIZSHAPES_H

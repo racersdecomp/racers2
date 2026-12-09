@@ -529,7 +529,7 @@ static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 // Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
-	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a60
@@ -556,7 +556,7 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
+	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
@@ -582,17 +582,17 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetNormal(source, 3, up);
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
-	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
+	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	m_model->FUN_inline_SetRadius(g_unk0x535458);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
-	mesh2->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
+	mesh2->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
-		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
+		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
-		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->VTable0x08(1, 1);
+		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->Close(1, 1);
 	}
 
 	FUN_inline_FreeSource(source);
@@ -1151,7 +1151,7 @@ void cAIObject::PerceiveEnvironment()
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&
-			(cUnk0x54*) body->VTable0x28() != carBody) {
+			(cUnk0x54*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			float distSq = offset.GetLengthSquared();

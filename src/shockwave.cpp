@@ -296,12 +296,12 @@ void cShockwaveRing::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
-	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, 0x180));
+	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, 0x180));
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
-	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {
+	if (m_mesh->FUN_inline_GetIndices()->Open(0, 0, 1) == 1) {
 		int base = 0;
-		short* out = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
+		unsigned short* out = m_mesh->FUN_inline_GetIndices()->m_vertexIndices;
 		for (int quad = 0x20; quad != 0; quad--) {
 			for (int n = 2; n != 0; n--) {
 				*out++ = base;
@@ -316,10 +316,10 @@ void cShockwaveRing::Initialise()
 			base++;
 		}
 
-		m_mesh->FUN_inline_GetIndices()->VTable0x08(1, 1);
+		m_mesh->FUN_inline_GetIndices()->Close(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -359,7 +359,7 @@ void cShockwaveRing::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
 	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &(sUnk0x48Tail&) lights);
-	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
+	gpRenderer->VTable0x4c(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48ab40

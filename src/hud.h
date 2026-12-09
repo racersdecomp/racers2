@@ -67,14 +67,6 @@ struct sHudStats {
 	float* m_unk0x88;     // 0x88
 };
 
-// The cMobilePhysics part of an object. NOTE: the reference conversion still gets a null test at each
-// call site (rule S23); the original has none there, so hud.cpp uses the byte-offset form
-// FUN_inline_Mobile instead. No callers now.
-inline cMobilePhysics& FUN_inline_Body(cGeneralMobile& p_object)
-{
-	return p_object;
-}
-
 // The progress record of a racer is checkpoint.h's cCheckPointObjectInfo (the table is the
 // cCheckPointSupervisor at +0x64 of the Race Manager).
 struct cCheckPointObjectInfo;
