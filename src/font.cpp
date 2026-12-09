@@ -27,32 +27,6 @@
 // the same layout with an inline constructor and no destructor.
 // sFontTga (the image with the out-of-line constructor 0x4c3d70): image.h.
 
-// SIZE 0x14
-struct sFontSurface {
-	sFontSurface()
-	{
-		m_palette = 0;
-		m_data = 0;
-		m_width = 0;
-		m_height = 0;
-		m_bpp = 0;
-		m_levels = 1;
-		m_flags.m_unk0 = 0x100;
-		m_flags.m_bit9 = 0;
-		m_flags.m_bit10 = 1;
-		m_kind = -1;
-	}
-
-	unsigned char* m_palette; // 0x00
-	unsigned char* m_data;    // 0x04
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_bpp;      // 0x0c
-	unsigned char m_levels;   // 0x0d
-	sTgaImageFlags m_flags;   // 0x0e
-	int m_kind;               // 0x10
-};
-
 // GLOBAL: LEGORACERS2 0x54a69c
 const unsigned char g_unk0x54a69c[0x31] = {
 	0x28, 0x29, 0x3f, 0x2e, 0x2c, 0x27, 0x3a, 0x21, 0x2d, 0xa1, 0xbf, 0xe1, 0xe0, 0xe4, 0xe9, 0xe8, 0xeb,
@@ -106,7 +80,7 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 // First pixel row of the image, scanning p_rows lines p_step pixels apart (width down from the top row, -width
 // up from the bottom row) across p_width columns. With FindFirstColumn: the inline expansion evaluates its
 // arguments before the call's pushes, as the original's four scans do (c2tr1, rule INLINE-ARG-PREEVAL).
-static inline int FindFirstRow(const sFontSurface& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
+static inline int FindFirstRow(const cBitmap& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
 {
 	return FindFirstPixelInCharacter(p_surf.m_bpp, p_data, p_step, p_rows, 1, p_width);
 }
@@ -134,7 +108,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int i;
 	int n;
 	unsigned char charmap[0x100];
-	sFontSurface surf;
+	cBitmap surf;
 	sFontImage image;
 
 	for (i = 0; i < 0x40; i++) {
@@ -277,7 +251,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 				((cTGABitmap*) &image)->~cTGABitmap();
 				return 0;
 			}
-			gpRenderer->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
+			gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
@@ -315,7 +289,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			((cTGABitmap*) &image)->~cTGABitmap();
 			return 0;
 		}
-		gpRenderer->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
+		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->Free(bitmap);

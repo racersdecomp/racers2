@@ -6,6 +6,7 @@
 #include "memops.h"
 #include "platform.h"
 #include "renderstate.h"
+#include "image.h"
 #include "model.h"
 #include "modelinstance.h"
 #include "overlay.h"
@@ -835,17 +836,17 @@ int cDisplay::Init()
 
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
-		sTextureSource source;
+		cBitmap source;
 		m_unk0x22cd8 = LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0xd4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
-		source.m_unk0x0e &= 0xfe00;
+		source.m_flagBits &= 0xfe00;
 		source.m_kind = 1;
 		source.m_width = 4;
 		source.m_height = 4;
 		source.m_bpp = 0x20;
-		source.m_data = pixels;
+		source.m_data = (unsigned char*) pixels;
 		FILL_MEMORY(pixels, -1, 0x40, fillPixels);
-		GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
+		GetTexture(m_unk0x22cd8)->FUN_004da540(source);
 
 		m_unk0xc7eec = VTable0x44(1, 12000, 0, 1);
 		m_unk0xc7eec->SetDirectAccess(1);

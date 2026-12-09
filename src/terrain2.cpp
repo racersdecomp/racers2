@@ -1584,7 +1584,7 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 	int cellHeight = (p_image->m_height - 1) / m_tilesY;
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
-	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
+	// Level(0): its `m_levels == 1` test is the original's dead `cmp cl,1` (b103).
 	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * cellHeight + row * cellWidth;
 	for (int y = 0; y < cellHeight; y++) {
 		if (cellWidth > 0) {
