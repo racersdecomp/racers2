@@ -207,6 +207,10 @@ void cMenuManager::ModeInitialise(int p_flag)
 	g_unk0x554470->m_pMenuBoxManager->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
 	sOverlayProps desc;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_mode = 1;
 	desc.m_layer = 8;
