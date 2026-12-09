@@ -127,6 +127,9 @@ extern const float g_unk0x52f2f0;
 // VTABLE: LEGORACERS2 0x5332e8
 class cEventList : public cObject {
 public:
+	static cEventList* GetEventList(const char* p_name); // 0x47f990 (PS2 cEventList::GetEventList)
+	static void Destroy(const char* p_name); // 0x47f910 (PS2 cEventList::Destroy)
+	static cEventList* Create(const char* p_name); // 0x47f820 (PS2 cEventList::Create)
 	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
 	static cEventList* m_pListsLoaded[64]; // PS2 cEventList::m_pListsLoaded (0x572e1c)
 	static int m_numLoaded; // PS2 cEventList::m_numLoaded (0x572f80)
@@ -238,9 +241,6 @@ public:
 };
 
 
-cEventList* FUN_0047f820(const char* p_name);
-void FUN_0047f910(const char* p_name);
 void OnFootHack(cLegoRacer* p_target);
-cEventList* FUN_0047f990(const char* p_name);
 
 #endif // CUTSCENE_H

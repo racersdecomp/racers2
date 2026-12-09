@@ -9,7 +9,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
@@ -376,7 +376,7 @@ cDisplay::cDisplay()
 	m_unk0x4fc[4] = 2;
 	m_unk0x4fc[8] = 2;
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		m_unk0xc7ed4 = 1;
 		m_unk0xc7ecc = 1;
 		m_unk0xc7ed0 = 1;
@@ -597,7 +597,7 @@ int cDisplay::Init()
 	int created;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *GetApp()->GetDisplayMode();
+	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
 	width = mode.m_width;
 	height = mode.m_height;
 	bpp = mode.m_bpp;
@@ -609,7 +609,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, GetApp()->GetName());
+	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -630,7 +630,7 @@ int cDisplay::Init()
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		windowed = 1;
 	}
 	else {
@@ -641,7 +641,7 @@ int cDisplay::Init()
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
-		GetApp()->RenderingOptions();
+		cApplication::GetApp()->RenderingOptions();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
@@ -693,7 +693,7 @@ int cDisplay::Init()
 			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
-			if (!GetApp()->VTable0x14()) {
+			if (!cApplication::GetApp()->VTable0x14()) {
 				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
@@ -719,7 +719,7 @@ int cDisplay::Init()
 		else {
 			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 		}
-		if (GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->VTable0x14()) {
 			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 
@@ -1134,37 +1134,6 @@ void cDisplay::GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int
 	*p_bpp = FormatToBpp(mode.Format);
 }
 
-// The sprite description of the loading texture in SetMode: sOverlaySpriteDesc's layout, but the
-// texture handle is built by the out-of-line constructor 0x40b840 (the original calls it for this
-// local, as for the clip copy in displayrender.cpp's VTable0xf4).
-// SIZE 0x54
-struct sSetModeSpriteDesc {
-	sSetModeSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // The texture block copied into it (texture handle + two uv corners, 5 dwords).
 struct sSetModeTexEntry {
 	int m_texture; // 0x00
@@ -1210,7 +1179,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_device->TestCooperativeLevel();
 			ResetStates();
 
-			sSetModeSpriteDesc desc;
+			sOverlayProps desc;
 			sModelMeshLayers state;
 			sSetModeTexEntry texture;
 			int tex = m_unk0x810;
@@ -1234,7 +1203,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x20(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0xf4((sOverlaySpriteDesc*) &desc, (sTexSet*) &state);
+					VTable0xf4(&desc, (sTexSet*) &state);
 					VTable0x124(10);
 				}
 				VTable0x24();

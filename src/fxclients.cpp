@@ -327,7 +327,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		}
 
 		Vector vel;
-		GetRandomWrapper()->FUN_inline_RandVec(vel, speed);
+		cRandom::GetRandomWrapper()->FUN_inline_RandVec(vel, speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_unk0x34 = 0.05f;
 		m_nodes[i]->m_unk0x10 = m_pos;
@@ -509,7 +509,7 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = p_g;
 	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
-		cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+		cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
@@ -838,14 +838,14 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	Vector off;
 	cRandom* rnd;
 	if (m_unk0x1dc != 0) {
-		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
-								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
+		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
+								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, cRandom::GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_unk0x38 = 1.0f;
 		node->m_unk0x3c = 1.0f;
 	}
 	else {
-		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
-								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
+		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
+								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, cRandom::GetRandomWrapper(), 0.6f, 0.3f);
 		node->m_unk0x38 = 0.25f;
 		node->m_unk0x3c = 0.25f;
 	}
@@ -855,11 +855,11 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_unk0x10 = off;
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
-	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->m_unk0x00 = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	*(int*) &node->m_unk0x50 = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);
@@ -979,41 +979,10 @@ struct sFxSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// Sprite description as this unit builds it (layout of sOverlaySpriteDesc; the same shapes as
-// in worldrain.cpp): the texture handle is built by the out-of-line constructor 0x40b840.
-// SIZE 0x54
-struct sFxSpriteDesc {
-	sFxSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x472e30
 void cExplosionScreenFlash::Initialise()
 {
-	sFxSpriteDesc desc;
+	sOverlayProps desc;
 	desc.m_color = 0xffff8000;
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
@@ -1021,7 +990,7 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
-	m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+	m_sprite = g_overlayManager.GetOverlay(&desc);
 	m_sprite->SetVisibility(0);
 }
 

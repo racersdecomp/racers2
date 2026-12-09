@@ -81,7 +81,7 @@ const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
 inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sHudSprite* p_template)
 {
-	*(sHudSprite*) &p_sprite->m_desc.m_mat.m_texture = *p_template;
+	*(sHudSprite*) &p_sprite->m_desc.m_texture = *p_template;
 }
 
 inline sHudSprite* FUN_inline_Template(int p_index)
@@ -172,7 +172,7 @@ void cCircularThing::End()
 void cCircularThing::GrabOverlays(int p_fade)
 {
 	cOverlayTextureManager* entries = g_unk0x554488;
-	sSpriteDescV desc;
+	sOverlayProps desc;
 	desc.m_unk0x44 = 7;
 	desc.m_mode = 1;
 
@@ -180,20 +180,20 @@ void cCircularThing::GrabOverlays(int p_fade)
 	for (int i = 0; i < 6; i++) {
 		if (m_IconAngles[i] >= 0.0f) {
 			if (p_fade) {
-				m_pFadeOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_pFadeOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pFadeOverlays[i]->SetLayer(4);
 				m_pFadeOverlays[i]->SetSize(&g_unk0x55e648);
-				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pFadeShadowOverlays[i]->SetLayer(3);
 				m_pFadeShadowOverlays[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
 				m_pFadeShadowOverlays[i]->SetColour((unsigned int*) &shadow);
 			}
 			else {
-				m_icons[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_icons[i] = g_overlayManager.GetOverlay(&desc);
 				m_icons[i]->SetLayer(4);
 				m_icons[i]->SetSize(&g_unk0x55e648);
-				m_pShadowOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pShadowOverlays[i]->SetLayer(3);
 				m_pShadowOverlays[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
@@ -206,14 +206,14 @@ void cCircularThing::GrabOverlays(int p_fade)
 	if (p_fade == 0 && created > 0) {
 		desc.m_unk0x44 = 1;
 		if (m_icons[6] == 0) {
-			m_icons[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+			m_icons[6] = g_overlayManager.GetOverlay(&desc);
 			m_icons[6]->SetLayer(2);
 			m_icons[6]->SetPosition(&CircularThingPos);
 			m_icons[6]->SetSize(&CircularThingSize);
 			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
-			m_pShadowOverlays[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(&desc);
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = CircularThingSize;
@@ -499,14 +499,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_mat.m_texture);
+				FUN_inline_SetTemplate(m_pFadeOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_pFadeShadowOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_mat.m_texture);
+				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_texture);
 			}
 		}
 	}

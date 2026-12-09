@@ -429,10 +429,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
 	Vector v;
-	float rx = GetRandomWrapper()->FUN_inline_RandFloat();
+	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
-	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
-	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_y = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
+	v.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	brick->m_unk0x1a0 = m_unk0x58->GetVel();
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
@@ -792,7 +792,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
-		cRandom* random = GetRandomWrapper();
+		cRandom* random = cRandom::GetRandomWrapper();
 		cRandomFloat* rnd = &random->m_float1;
 		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
@@ -816,8 +816,8 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		Vector at = *p_pos;
-		at.m_x += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
-		at.m_z += (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
+		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0.0f);
 	}

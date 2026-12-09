@@ -348,13 +348,13 @@ void cStartLightsManager::ShutDownObject()
 void cStartLightsManager::LoadStartSounds()
 {
 	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 name321("321");
 		String24 nameGo("Go");
 		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
-		static sSoundDesc EffectGo(nameGo, FilenameGo, m_name, 0);
+		static sInitSoundEffect Effect321(name321, Filename321, m_name, 0);
+		static sInitSoundEffect EffectGo(nameGo, FilenameGo, m_name, 0);
 		sound->SfxAddSound(&Effect321, this, 0);
 		sound->SfxAddSound(&EffectGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);
@@ -365,7 +365,7 @@ void cStartLightsManager::LoadStartSounds()
 // FUNCTION: LEGORACERS2 0x40fb70
 void cStartLightsManager::RemoveStartSounds()
 {
-	cUnk0x4af2f0* sound = FUN_004af2f0(1);
+	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
 
 	if (m_unk0xa4) {
 		sound->VTable0x3c((cSoundVoice*) m_unk0xa4);
@@ -792,7 +792,7 @@ int cStartOfRace::GetStartOfRaceScript()
 
 	if (FUN_004b4a60("/script")) {
 		GetForceFeedbackDevice("/script", buf, 0xf);
-		return (int) FUN_0047f990(buf);
+		return (int) cEventList::GetEventList(buf);
 	}
 
 	switch (gpRaceData->m_unk0x08) {
@@ -802,15 +802,15 @@ int cStartOfRace::GetStartOfRaceScript()
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
 			cStoryManager* save = g_unk0x554484;
 			if (save->HasBossBeenDefeated(gpRaceData->m_unk0x0c) == 0) {
-				return (int) FUN_0047f990("boss_intro");
+				return (int) cEventList::GetEventList("boss_intro");
 			}
 		}
 		else {
-			return (int) FUN_0047f990("standard_intro");
+			return (int) cEventList::GetEventList("standard_intro");
 		}
 		break;
 	case 8:
-		return (int) FUN_0047f990("demo_intro");
+		return (int) cEventList::GetEventList("demo_intro");
 	}
 
 	return 0;

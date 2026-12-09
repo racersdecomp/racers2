@@ -136,39 +136,6 @@ void cLegoPauseController::VTable0x10(float p_dt)
 	}
 }
 
-// The sprite description as 0x40b6f0 builds it (layout of sOverlaySpriteDesc / sHudSpriteDesc): the
-// constructor sets only the clip rectangle and the trailing ints; the texture coordinates are plain floats.
-// SIZE 0x54
-struct sPauseSpriteDesc {
-	sPauseSpriteDesc() : m_color(0xffffffff)
-	{
-		m_clip0 = sHudVec2(0.0f, 0.0f);
-		m_clip1 = sHudVec2(1.0f, 1.0f);
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-	}
-
-	sHudVec2 m_pos;        // 0x00
-	sHudVec2 m_size;       // 0x08
-	sHudVec2 m_clip0;      // 0x10
-	sHudVec2 m_clip1;      // 0x18
-	float m_tile[2];       // 0x20
-	unsigned int m_color;  // 0x28
-	cHudTexture m_texture; // 0x2c
-	float m_u0;            // 0x30
-	float m_v0;            // 0x34
-	float m_u1;            // 0x38
-	float m_v1;            // 0x3c
-	float m_unk0x40;       // 0x40 rotation (sOverlaySpriteDesc)
-	int m_unk0x44;         // 0x44
-	int m_mode;            // 0x48
-	int m_viewport;        // 0x4c
-	int m_layer;           // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x40b6f0
 void cLegoPauseController::BeginPauseMode(int p_a)
 {
@@ -179,28 +146,24 @@ void cLegoPauseController::BeginPauseMode(int p_a)
 	m_unk0x08 = 0;
 	g_unk0x554470->StartMenu(g_unk0x554450 == 3 ? tMenuFoyerPause : tMenuRacePause); // 3: the foyer (tGSFoyer)
 	if (m_sprite == 0) {
-		sPauseSpriteDesc desc;
-		desc.m_pos = sHudVec2(0.0f, 0.0f);
-		desc.m_size = sHudVec2(1.0f, 1.0f);
-		desc.m_texture.m_unk0x00 = -1;
-		desc.m_u0 = 0.0f;
-		desc.m_v0 = 1.0f;
-		desc.m_u1 = 1.0f;
-		desc.m_v1 = 0.0f;
+		sOverlayProps desc;
+		desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = sVec2(1.0f, 1.0f);
+		desc.m_texture.m_page = -1;
+		desc.m_texture.m_uv[0].m_x = 0.0f;
+		desc.m_texture.m_uv[0].m_y = 1.0f;
+		desc.m_texture.m_uv[1].m_x = 1.0f;
+		desc.m_texture.m_uv[1].m_y = 0.0f;
 		desc.m_color = *(unsigned int*) &sHudColor(0xff, 0xff, 0xff, 0x80);
 		desc.m_unk0x44 = 5;
-		m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_sprite->SetLayer(0);
 	}
 	g_unk0x5544bc->EnterPauseMode();
 	gpControlInterface->m_unk0x68 = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x40b840
-cUnk0x40b840::cUnk0x40b840()
-{
-	m_unk0x00 = 0;
-}
+// cTextureRect's constructor (overlay.h) has its out-of-line COMDAT copy here, 0x40b840.
 
 // FUNCTION: LEGORACERS2 0x40b850
 void cLegoPauseController::EndPauseMode()

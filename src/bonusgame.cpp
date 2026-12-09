@@ -104,7 +104,7 @@ cBonusGameManager::~cBonusGameManager()
 // Creates the bonus game of a type: 0 cSandyBonusGame, 1 cArcticBonusGame, 2 cAdventurersBonusGame, 3 0x498420,
 // anything else 0x4982c0. The name is a guess.
 // FUNCTION: LEGORACERS2 0x496760
-cBonusGameManager* FUN_00496760(int p_type)
+cBonusGameManager* cBonusGameManager::Build(int p_type)
 {
 	cBonusGameManager* game;
 
@@ -136,20 +136,20 @@ cBonusGameManager* FUN_00496760(int p_type)
 void cBonusGameManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sOverlayTextDesc textDesc;
+		sTextStringProps textDesc;
 		m_unk0x100 = g_overlayManager.GetTextString(&textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_unk0x100->SetPosition(&pos, -1);
 		m_unk0x100->SetFont(g_unk0x5544c4->m_pFonts[1]);
 
-		static sSoundDesc s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
-		static sSoundDesc s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
-		static sSoundDesc s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
+		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
+		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
+		static sInitSoundEffect s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
 		s_scoreDesc.m_unk0xd8 = 0;
 		s_guardDesc.m_unk0xd8 = 0;
 		s_timerDesc.m_unk0xd8 = 0;
 
-		cSoundInterface* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		sound->SfxAddSound(&s_scoreDesc, this, 0);
 		sound->SfxAddSound(&s_guardDesc, this, 0);
 		sound->SfxAddSound(&s_timerDesc, this, 0);
@@ -166,7 +166,7 @@ void cBonusGameManager::InitialiseObject()
 void cBonusGameManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_unk0xec);
 	sound->VTable0x3c(m_unk0xe8);
 	sound->VTable0x3c(m_unk0xe4);
@@ -208,7 +208,7 @@ inline void FUN_inline_BonusHud(int p_a, float p_b)
 void cBonusGameManager::Begin(int p_flag)
 {
 	FUN_inline_BonusHud(2, c_unk0x534558);
-	FUN_004af2f0(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 	m_unk0xfc = 0;
 	m_unk0x6c = 0;
 	m_unk0x74 = 0;
@@ -226,7 +226,7 @@ void cBonusGameManager::Begin(int p_flag)
 		if (p_flag == 0) {
 			name = "bonus_intro_1";
 		}
-		m_unk0xf4 = FUN_0047f990(name);
+		m_unk0xf4 = cEventList::GetEventList(name);
 	}
 	else {
 		m_unk0xf4 = 0;
@@ -235,7 +235,7 @@ void cBonusGameManager::Begin(int p_flag)
 	if (FUN_004b4a60("/script")) {
 		char script[0x20];
 		GetForceFeedbackDevice("/script", script, 0x1f);
-		m_unk0xf4 = FUN_0047f990(script);
+		m_unk0xf4 = cEventList::GetEventList(script);
 	}
 
 	if (m_unk0xf4 != 0) {
@@ -258,7 +258,7 @@ void cBonusGameManager::Restart()
 	g_unk0x5543f8.StopMusic();
 	g_unk0x554480->ClearAllHUDs();
 	FUN_inline_BonusHud(2, c_unk0x534558);
-	FUN_004af2f0(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
 	m_unk0xfc = 0;
 	m_unk0x6c = 0;
 	m_unk0x74 = 0;
@@ -278,7 +278,7 @@ void cBonusGameManager::Restart()
 	m_unk0xf8 = 1;
 	m_unk0x158 = 0;
 	m_unk0xe0->FreezePlayer(1);
-	FUN_004af2f0(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4971d0
@@ -448,10 +448,10 @@ void cBonusGameManager::DropAllPickups()
 				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
+				float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 				float rx = r - 1.0f;
 				velocity.m_x = (rx - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_z = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * c_unk0x534570 * 2.0f;
 				pickup->cMobilePhysics::m_unk0xa8 = velocity;
 				pickup->GetVel() = velocity;
 				m_unk0x78--;
@@ -515,11 +515,11 @@ int cBonusGameManager::StateEndPause(float p_time)
 		if (m_unk0x5c != 0) {
 			m_unk0x60 = g_unk0x554484->NotifyBonusGameWon();
 			if (m_unk0x60 != 0) {
-				m_unk0xf4 = FUN_0047f990("bonus_win");
+				m_unk0xf4 = cEventList::GetEventList("bonus_win");
 			}
 		}
 		else {
-			m_unk0xf4 = FUN_0047f990("bonus_lose");
+			m_unk0xf4 = cEventList::GetEventList("bonus_lose");
 		}
 	}
 
@@ -771,7 +771,7 @@ void cBonusGameManager::LoadPickups()
 	while (1) {
 		char name[16];
 		sprintf(name, "pickup%i", m_unk0xd8);
-		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&String24(name), 0, 0);
+		cBonusPickup* pickup = (cBonusPickup*) cObject::GetcObject(&String24(name), 0, 0);
 		if (pickup == 0) {
 			break;
 		}
@@ -780,7 +780,7 @@ void cBonusGameManager::LoadPickups()
 		m_unk0xd8++;
 	}
 
-	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&String24("target"), 1, 0);
+	cBonusPickup* target = (cBonusPickup*) cObject::GetcObject(&String24("target"), 1, 0);
 	m_unk0x88 = *target->GetPos();
 }
 

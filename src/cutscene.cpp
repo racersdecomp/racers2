@@ -201,7 +201,7 @@ void cEventList::ShutDownObject()
 		delete m_events[i];
 	}
 
-	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) FUN_004af2f0(1);
+	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) cSoundInterface::GetSoundSystem(1);
 	for (i = m_soundCount - 1; i >= 0; i--) {
 		sound->VTable0x3c(m_sounds[i].m_sound);
 	}
@@ -389,7 +389,7 @@ static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x47f820
-cEventList* FUN_0047f820(const char* p_name)
+cEventList* cEventList::Create(const char* p_name)
 {
 	if (*p_name == '\0') {
 		return 0;
@@ -412,7 +412,7 @@ cEventList* FUN_0047f820(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47f910
-void FUN_0047f910(const char* p_name)
+void cEventList::Destroy(const char* p_name)
 {
 	if (*p_name != '\0') {
 		cEventList* scene = cEventList::m_pListsLoaded[cEventList::m_numLoaded - 1];
@@ -427,7 +427,7 @@ void FUN_0047f910(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47f990
-cEventList* FUN_0047f990(const char* p_name)
+cEventList* cEventList::GetEventList(const char* p_name)
 {
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
 		if (strcmp((const char*) cEventList::m_pListsLoaded[i]->m_unk0xac0.m_name, p_name) == 0) {
@@ -481,7 +481,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 			Start();
 		}
 
-		FUN_0047e360()->m_flags.FUN_inline_SetFlagNotify(8);
+		cTriggerManager::Instance()->m_flags.FUN_inline_SetFlagNotify(8);
 		g_unk0x5544a8->FinishMenu(1);
 		g_unk0x554490->FUN_00460070();
 		cEventList::m_bAnyScriptActive = 1;
@@ -533,9 +533,9 @@ void cEventList::DeActivate()
 	}
 
 	g_unk0x554480->SetHUDArrowEnabled(m_unk0x60, 1);
-	FUN_0047e360()->SetFFEffectEnabled(0);
+	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_state = 0;
-	FUN_0047e360()->m_flags.FUN_inline_ClearFlagNotify(8);
+	cTriggerManager::Instance()->m_flags.FUN_inline_ClearFlagNotify(8);
 	cEventList::m_bAnyScriptActive = 0;
 	m_flags.FUN_inline_SetFlag(4);
 }
@@ -616,14 +616,14 @@ void cEventList::ProcessFastForward(float* p_time)
 		if (u > g_unk0x5332dc) {
 			m_unk0xa10 = 2;
 			m_unk0xa18 = 0;
-			FUN_0047e360()->SetFFEffectEnabled(1);
+			cTriggerManager::Instance()->SetFFEffectEnabled(1);
 		}
 
 		break;
 	case 2:
 		if (bit == 0) {
 			m_unk0xa10 = 0;
-			FUN_0047e360()->SetFFEffectEnabled(0);
+			cTriggerManager::Instance()->SetFFEffectEnabled(0);
 			SetSpeed(1.0f);
 			return;
 		}
@@ -658,7 +658,7 @@ void cEventList::SetSpeed(float p_speed)
 		m_sounds[i].m_sound->VTable0x1c(p_speed);
 	}
 
-	FUN_0047e360()->SetFFSoundPitch(p_speed);
+	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);
 	g_unk0x554490->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
@@ -676,7 +676,7 @@ void cEventList::EnterYesNoState()
 	FUN_inline_Unk554470()->StartYesNoSubMenu((int) pos, 0, -1, -1, -1, -1);
 	m_state = 3;
 	m_unk0xa2c.FUN_inline_Clear();
-	FUN_0047e360()->SetFFEffectEnabled(0);
+	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
 	SetSpeed(1.0f);
 	g_unk0x554490->SetTimerSpeed(0.0f);
@@ -687,7 +687,7 @@ void cEventList::EnterSparkyMenuState()
 {
 	FUN_inline_Unk554470()->StartMenu(tMenuSparkyFoyer);
 	m_state = 4;
-	FUN_0047e360()->SetFFEffectEnabled(0);
+	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
 	SetSpeed(1.0f);
 	g_unk0x554490->SetTimerSpeed(0.0f);

@@ -231,21 +231,21 @@ void cScriptActor::Update(float p_dt)
 			if (state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 6;
 
 					m_unk0x08->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
-						cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+						cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 						m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 					}
 				}
 			} else if (state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+				cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
@@ -257,10 +257,10 @@ void cScriptActor::Update(float p_dt)
 				m_unk0x08->PickExpression(v);
 
 				if (m_toggle) {
-					rf = &GetRandomWrapper()->m_float1;
+					rf = &cRandom::GetRandomWrapper()->m_float1;
 					m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -319,7 +319,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		m_nextTime = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
+		m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
 		m_unk0x08->PickExpression(0);
 		return;
 	}

@@ -82,7 +82,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		cSoundInterface* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 launch("Launch");
 		String24 flyLoop("FlyLoop");
 		String24 explode("Explode");
@@ -92,10 +92,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
 		static sFileName s_hitFile("Game Data\\sounds\\weapons\\bhhit.vag");
 		static sFileName s_drillFile("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
-		static sSoundDesc s_launchDesc(launch, s_launchFile, m_name);
-		static sSoundDesc s_flyDesc(flyLoop, s_flyFile, m_name);
-		static sSoundDesc s_hitDesc(explode, s_hitFile, m_name);
-		static sSoundDesc s_drillDesc(drill, s_drillFile, m_name);
+		static sInitSoundEffect s_launchDesc(launch, s_launchFile, m_name);
+		static sInitSoundEffect s_flyDesc(flyLoop, s_flyFile, m_name);
+		static sInitSoundEffect s_hitDesc(explode, s_hitFile, m_name);
+		static sInitSoundEffect s_drillDesc(drill, s_drillFile, m_name);
 
 		sound->SfxAddSound(&s_launchDesc, this, 0);
 		sound->SfxAddSound(&s_flyDesc, this, 0);
@@ -229,7 +229,7 @@ void cWeaponCorkScrew::ShutDownObject()
 		delete m_unk0x1f4;
 	}
 
-	cSoundInterface* sound = FUN_004af2f0(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_unk0x5ac[3]);
 	sound->VTable0x3c(m_unk0x5ac[2]);
 	sound->VTable0x3c(m_unk0x5ac[1]);
@@ -702,7 +702,7 @@ int cWeaponCorkScrew::VTable0x20()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
-		cRandom* random = GetRandomWrapper();
+		cRandom* random = cRandom::GetRandomWrapper();
 		if (random->m_unk0x48 == 0) {
 			jitter = 0.0f;
 		} else {

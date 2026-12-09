@@ -40,7 +40,7 @@ void cMessageBox::End()
 	} while (i);
 }
 
-static inline void FUN_inline_InitDesc(sMenuTextDesc* p_d)
+static inline void FUN_inline_InitDesc(sTextStringProps* p_d)
 {
 	sPoint2 c0;
 	sPoint2 c1;
@@ -80,14 +80,14 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 {
 	cTextString** text = m_texts;
 	int i = 2;
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	sPoint2 pos;
 	do {
 		if (*text == 0) {
 			FUN_inline_InitDesc(&desc);
 			desc.m_font = g_unk0x5544c4->m_pFonts[1];
 			desc.m_layer = 0xb;
-			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			*text = g_overlayManager.GetTextString(&desc, -1);
 		}
 		(*text)->FUN_004b3b10(-1, 0, 0);
 		text++;

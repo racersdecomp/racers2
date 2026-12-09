@@ -15,7 +15,7 @@
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::InitialiseGameData()
 {
-	m_gameData.m_unk0x130.m_unk0x00 = GetApp()->GetVersionNumber();
+	m_gameData.m_unk0x130.m_unk0x00 = cApplication::GetApp()->GetVersionNumber();
 	m_gameData.m_unk0x80e4 = 0xf00cf00c;
 
 	sPlayerName name;
@@ -35,7 +35,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_unk0x1d8 = 0;
 	m_gameData.m_unk0x1dc = 0;
 	m_gameData.m_unk0x1e0 = 2;
-	if (GetApp()->VTable0x7c()) {
+	if (cApplication::GetApp()->VTable0x7c()) {
 		m_gameData.m_unk0x1e0 = 3;
 	}
 
@@ -96,7 +96,7 @@ void cGameManager::InitialiseGameData()
 	PlayMusic(0, -1);
 	m_unk0x78->SetSoundSettings();
 	m_unk0x78->SetSoundQuality();
-	FUN_004af2f0(1)->VTable0x28(0, 0);
+	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40abc0

@@ -4,7 +4,7 @@
 #include "objectlist.h"
 #include "name.h"
 #include "model.h"
-#include "textparse.h" // FUN_0045dcb0 / FUN_0045de20 (list parser), FUN_0045df40 (prepend), FUN_0045dfd0 (append)
+#include "textparse.h" // cAsciiParser::LineChecker / cAsciiParser::GetNextString (list parser), FUN_0045df40 (prepend), FUN_0045dfd0 (append)
 
 // Unit 0x44cc60 - 0x44e320: the character part database (g_unk0x554494). Eight text lists
 // ("head model names", "torso texture names", ...) name the files of the minifig parts; the loader

@@ -68,10 +68,10 @@ void cWeaponPickup::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
 		m_child->m_flags.m_bit22 = 1;
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
-		sSoundDesc desc(s_name, s_file, m_name);
+		sInitSoundEffect desc(s_name, s_file, m_name);
 		sound->SfxAddSound(&desc, this, zero);
 		m_sound = sound->VTable0x44(this, &s_name);
 		m_sound->VTable0x18(1.0f, 1.0f);
@@ -110,7 +110,7 @@ void cWeaponPickup::ShutDownObject()
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	m_child->ShutDownObject();
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	FUN_004af2f0(1)->VTable0x3c(m_sound);
+	cSoundInterface::GetSoundSystem(1)->VTable0x3c(m_sound);
 	if (m_child) {
 		delete m_child;
 	}

@@ -68,7 +68,7 @@ cMemorySystem::cMemorySystem()
 	m_useCrt = 0;
 	gpCurr = NULL;
 
-	unsigned int size = GetApp()->memGetHeapSize();
+	unsigned int size = cApplication::GetApp()->memGetHeapSize();
 
 	m_heap = NULL;
 	sMemBlock* mem;
@@ -121,7 +121,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 1);
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}
@@ -147,7 +147,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 0);
 
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}

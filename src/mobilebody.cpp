@@ -59,7 +59,7 @@ int cMobilePhysics::NextMobileGroup = 1; // body serial number
 unsigned int cUnk0x54::UniqueFrameID = 0x40000000; // frame counter
 
 // GLOBAL: LEGORACERS2 0x579140
-unsigned int cUnk0x54::PhysicsFPS = GetApp()->GetPhysicsFPS();
+unsigned int cUnk0x54::PhysicsFPS = cApplication::GetApp()->GetPhysicsFPS();
 // GLOBAL: LEGORACERS2 0x5790d0
 float cUnk0x54::PhysicsDeltaTime = 1.0f / (float) (int) cUnk0x54::PhysicsFPS; // frame time
 // GLOBAL: LEGORACERS2 0x579114
@@ -105,7 +105,7 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : c
 // FUNCTION: LEGORACERS2 0x4a6190
 void cMobilePhysics::ResetPhysicsValues()
 {
-	if (!GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->VTable0x14()) {
 		MobilePhysicsGroupValue = MobilePhysicsGroupValueMin;
 	}
 }

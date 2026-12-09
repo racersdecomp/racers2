@@ -65,19 +65,19 @@ void cWeaponShockwave::InitialiseObject()
 		m_ring.Initialise();
 		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
 		static String24 SFXName2("SWFire");
 		static String24 SFXName3("SWRumble");
 		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName SFXFile2("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName SFXFile3("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
-		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
-		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
-		sm->SfxAddSound((sSoundDesc*) &SFXCharge, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXFire, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &SFXRumble, this, 0);
+		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, m_name);
+		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, m_name);
+		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXCharge, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXRumble, this, 0);
 		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
 		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
 		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);
@@ -107,7 +107,7 @@ void cWeaponShockwave::InitialiseObject()
 void cWeaponShockwave::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x6b8);
 	sm->VTable0x3c(m_unk0x6b4);
 	sm->VTable0x3c(m_unk0x6b0);

@@ -35,45 +35,6 @@
 // save / settings, 6 and 7 car builder / race set-up screens, 8 restart, 9 idle. Neither the
 // class name nor the screens' real names are known; "cGameFlow" is a guess.
 
-// The sound description as this unit's inline constructor builds it: the same layout as sSoundDesc
-// (soundmanager.h), but field 0xd8 starts as 0.
-struct sGfSoundDesc {
-	sGfSoundDesc(const String24& p_ownerName, const String24& p_name, const sFileName& p_file)
-		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
-		  m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
-		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
-	{
-		m_unk0xfc[0] = 0;
-		m_unk0xfc[1] = 0;
-		m_unk0xfc[2] = 0;
-		m_unk0xfc[3] = 0;
-		m_unk0xfc[4] = 0;
-		m_unk0xfc[5] = 0;
-		m_unk0x114 = 0;
-		m_unk0xb0 = String24("Empty");
-	}
-
-	String24 m_ownerName;     // 0x00
-	String24 m_name;          // 0x18
-	sFileName m_file;        // 0x30
-	String24 m_unk0xb0;       // 0xb0
-	float m_volume;          // 0xc8
-	float m_pan;             // 0xcc
-	float m_pitch;           // 0xd0
-	int m_unk0xd4;           // 0xd4
-	int m_unk0xd8;           // 0xd8
-	int m_unk0xdc;           // 0xdc
-	unsigned int m_priority; // 0xe0
-	float m_unk0xe4;         // 0xe4
-	float m_unk0xe8;         // 0xe8
-	int m_unk0xec;           // 0xec
-	int m_unk0xf0;           // 0xf0
-	int m_unk0xf4;           // 0xf4
-	int m_unk0xf8;           // 0xf8
-	float m_unk0xfc[6];      // 0xfc
-	int m_unk0x114;          // 0x114
-};
-
 // Placeholder declarations for the classes the flow object points at. Only the members the
 // decompiled functions use are listed; the bodies are in gameflow_stubs.cpp.
 
@@ -283,7 +244,6 @@ cGmMoviePlayer* FUN_0049a390();
 
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
-void RequestExitGame();
 int FUN_0042af30();
 
 
@@ -365,7 +325,7 @@ inline void FUN_inline_Empty(void* p_this)
 // The next value of the second random number generator (inlined by the callers).
 inline unsigned int FUN_inline_NextRandom()
 {
-	cRandomInt* r = &GetRandomWrapper()->m_int1;
+	cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
 	r->m_seed = r->m_mul * r->m_seed + r->m_add;
 	return r->m_seed;
 }
@@ -376,6 +336,7 @@ inline unsigned int FUN_inline_NextRandom()
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
 public:
+	static void RequestExitGame(); // 0x42a860 (PS2 cSecondaryManager::RequestExitGame)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cSecondaryManager(sObjectDesc* p_desc);

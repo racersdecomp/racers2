@@ -522,18 +522,18 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	SetUpLights();
 	SetUpMiniFig();
 
-	sScrollTextDesc desc;
+	sTextStringProps desc;
 	float size;
-	desc.m_unk0x04 = -1;
+	desc.m_color = -1;
 	i = 0;
-	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
-	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
-	desc.m_unk0x20 = 0;
-	desc.m_unk0x24 = 0;
-	desc.m_unk0x2c = 0.0f;
-	desc.m_unk0x30 = 0;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_flags = 0;
+	desc.m_layer = 0;
+	desc.m_speed = 0.0f;
+	desc.m_viewport = 0;
 	desc.m_font = m_font;
-	desc.m_unk0x28 = g_unk0x532914;
+	desc.m_scale = g_unk0x532914;
 
 	cTextString** text = m_texts;
 	for (; i < 4; i++, text++) {
@@ -541,7 +541,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		if (i > 1) {
 			id = 0x395;
 		}
-		*text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+		*text = g_overlayManager.GetTextString(&desc, -1);
 		(*text)->FUN_004b3b10(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
@@ -565,12 +565,12 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_texts[2]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532908, g_unk0x532904), -1);
 	m_texts[3]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
-	desc.m_unk0x28 = 1.0f;
-	m_counters[0] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	desc.m_scale = 1.0f;
+	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[0]->SetPosition((const sVec2*) &g_unk0x5715e0, -1);
 	m_counters[0]->SetLayer(6);
 	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
-	m_counters[1] = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
+	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[1]->SetPosition((const sVec2*) &g_unk0x571608, -1);
 	m_counters[1]->SetLayer(6);
 	m_counters[1]->SetScale(g_unk0x532918);
@@ -1687,7 +1687,7 @@ int cCarBuilderManager::GetChassisIndexFromChassisName(const char* p_name)
 	int i = 0;
 	const char** entry = g_unk0x546b94;
 	do {
-		if (!FUN_004059a0(*entry, p_name)) {
+		if (!cLegoUniqueBlocks::FindStringInString(*entry, p_name)) {
 			entry++;
 			i++;
 		}

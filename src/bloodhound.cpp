@@ -102,19 +102,19 @@ void cWeaponBloodhound::InitialiseObject()
 			texture[39] = (char) ('1' + i);
 			m_unk0x4b8[i] = gpRenderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
-		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 		String24 launchName("Launch");
 		String24 flyName("FlyLoop");
 		String24 explodeName("Explode");
 		static sFileName launchFile("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName flyFile("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName explodeFile("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sInitSoundEffect launchDesc(m_name, launchName, launchFile);
-		static sInitSoundEffect flyDesc(m_name, flyName, flyFile);
-		static sInitSoundEffect explodeDesc(m_name, explodeName, explodeFile);
-		sm->SfxAddSound((sSoundDesc*) &launchDesc, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &flyDesc, this, 0);
-		sm->SfxAddSound((sSoundDesc*) &explodeDesc, this, 0);
+		static sInitSoundEffect launchDesc(launchName, launchFile, m_name);
+		static sInitSoundEffect flyDesc(flyName, flyFile, m_name);
+		static sInitSoundEffect explodeDesc(explodeName, explodeFile, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &launchDesc, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &flyDesc, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &explodeDesc, this, 0);
 		m_unk0x4e4 = sm->VTable0x44(this, &launchName);
 		m_unk0x4e4->VTable0x18(1.0f, 1.0f);
 		m_unk0x4e4->VTable0x1c(1.0f);
@@ -175,7 +175,7 @@ void cWeaponBloodhound::ShutDownObject()
 {
 	m_unk0x48->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x4ec);
 	sm->VTable0x3c(m_unk0x4e8);
 	sm->VTable0x3c(m_unk0x4e4);
@@ -332,7 +332,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		m_unk0x4ec->VTable0x34();
 		DeactivateWeapon();
 	}
-	cRandom* rnd = GetRandomWrapper();
+	cRandom* rnd = cRandom::GetRandomWrapper();
 	float rand = rnd->m_float1.FUN_inline_Next();
 	m_unk0x1f4 = 1;
 	m_unk0x1f0 = (((rand - 1.0f) * 0.3f) + 0.7f) * m_unk0x1ec;
@@ -493,7 +493,7 @@ void cWeaponBloodhound::Render()
 				*(Vector*) &quad->m_v[2].m_x = base;
 				*(Vector*) &prev->m_v[1].m_x = top;
 				if (m_unk0x1f4 != 0) {
-					cRandom* rnd = GetRandomWrapper();
+					cRandom* rnd = cRandom::GetRandomWrapper();
 					float rand = rnd->m_float1.FUN_inline_Next();
 					float scaledR = (rand - 1.0f) * 3.0f;
 					int pick = FloatToInt(scaledR);

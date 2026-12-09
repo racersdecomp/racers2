@@ -285,7 +285,7 @@ void cLegoCar::InitialiseObject()
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
-		cPS2SoundInterface* snd = FUN_004af2f0(1);
+		cPS2SoundInterface* snd = cSoundInterface::GetSoundSystem(1);
 		String24 nameRev("Rev");
 		String24 nameIdle("Idle");
 		String24 nameSkid("Skid");
@@ -334,15 +334,15 @@ void cLegoCar::InitialiseObject()
 		static sLcFileName s_fileNewBrick("Game Data\\sounds\\front end\\newbrick.vag");
 		static sLcFileName s_fileLostBrick("Game Data\\sounds\\front end\\newbrick.vag");
 		static sLcFileName s_fileDelete("Game Data\\sounds\\front end\\delete.vag");
-		sSoundDesc descRev(nameRev, s_fileRev, m_name);
-		sSoundDesc descIdle(nameIdle, s_fileIdle, m_name);
-		sSoundDesc descSkid(nameSkid, s_fileGravel, m_name);
-		sSoundDesc descWhoosh(nameWhoosh, s_fileRageLoop, m_name);
-		sSoundDesc descBoom(nameBoom, s_fileRageBoom, m_name);
-		sSoundDesc descPitHum(namePitHum, s_filePitsHum, m_name);
-		sSoundDesc descPitAdd(namePitAdd, s_fileNewBrick, m_name);
-		sSoundDesc descLost(nameLost, s_fileLostBrick, m_name);
-		sSoundDesc descBroken(nameBroken, s_fileDelete, m_name);
+		sInitSoundEffect descRev(nameRev, s_fileRev, m_name);
+		sInitSoundEffect descIdle(nameIdle, s_fileIdle, m_name);
+		sInitSoundEffect descSkid(nameSkid, s_fileGravel, m_name);
+		sInitSoundEffect descWhoosh(nameWhoosh, s_fileRageLoop, m_name);
+		sInitSoundEffect descBoom(nameBoom, s_fileRageBoom, m_name);
+		sInitSoundEffect descPitHum(namePitHum, s_filePitsHum, m_name);
+		sInitSoundEffect descPitAdd(namePitAdd, s_fileNewBrick, m_name);
+		sInitSoundEffect descLost(nameLost, s_fileLostBrick, m_name);
+		sInitSoundEffect descBroken(nameBroken, s_fileDelete, m_name);
 		snd->SfxAddSound(&descRev, this, 0);
 		snd->SfxAddSound(&descIdle, this, 0);
 		snd->SfxAddSound(&descSkid, this, 0);
@@ -563,7 +563,7 @@ void cLegoCar::ShutDownObject()
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
 	cGeneralMobile::ShutDownObject();
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x3c(m_voices[8]);
 	sound->VTable0x3c(m_voices[7]);
 	sound->VTable0x3c(m_voices[6]);
@@ -996,9 +996,9 @@ struct sLcCarFullDesc {
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
-cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos)
+cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
@@ -1954,7 +1954,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				if (boost > 1.0f) {
 					boost = 1.0f;
 				}
-				if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
+				if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					boost = boost * -1.0f;
 				}
 				params->m_unk0x1ec.m_device->VTable0x34(boost);

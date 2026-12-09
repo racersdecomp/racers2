@@ -188,7 +188,7 @@ void cBonusVortex::InitialiseObject()
 	m_angleC = 0.0f;
 
 	for (i = 4; i >= 0; i--) {
-		cRandom* rnd = GetRandomWrapper();
+		cRandom* rnd = cRandom::GetRandomWrapper();
 		m_whisp[i] = rnd->m_float1.GetScaledRand(g_pi + g_pi);
 	}
 

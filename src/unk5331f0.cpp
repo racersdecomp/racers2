@@ -35,7 +35,7 @@ cTriggerManager::~cTriggerManager()
 }
 
 // FUNCTION: LEGORACERS2 0x47e360
-cTriggerManager* FUN_0047e360()
+cTriggerManager* cTriggerManager::Instance()
 {
 	if (cTriggerManager::m_pInstance == 0) {
 		cTriggerManager::m_pInstance = new cTriggerManager();
@@ -46,7 +46,7 @@ cTriggerManager* FUN_0047e360()
 }
 
 // FUNCTION: LEGORACERS2 0x47e3b0
-void FUN_0047e3b0()
+void cTriggerManager::Delete()
 {
 	if (cTriggerManager::m_pInstance != 0) {
 		cTriggerManager::m_pInstance->ShutDownObject();
@@ -65,71 +65,32 @@ inline void FUN_inline_FlashNodeSize(cParticle* p_node, float p_w, float p_h)
 	p_node->m_unk0x3c = p_h;
 }
 
-// match-only: one more inline level around the clip pair gives the original's vector constructor
-// iterator call (see sRainClip in worldrain.cpp).
-// SIZE 0x10
-struct sFlashClip {
-	sVec2 m_v[2];
-};
-
-// Sprite description as this unit builds it (layout of sOverlaySpriteDesc; the shapes of
-// worldrain.cpp's): the clip rectangle is a struct of its own (vector constructor iterator), the
-// texture handle is built by the out-of-line constructor 0x40b840.
-// SIZE 0x54
-struct sFlashSpriteDesc {
-	sFlashSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
-		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00 top left, bottom right (PS2 Positions)
-	sFlashClip m_clip;      // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv0;            // 0x30
-	sVec2 m_uv1;            // 0x38
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x47e3e0
 void cTriggerManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		int i;
-		sFlashSpriteDesc desc;
+		sOverlayProps desc;
 		desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xff, 0xff, 0x20);
 		desc.m_mode = 0;
 		desc.m_unk0x44 = 1;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(1.0f, 0.1f);
-		desc.m_uv0 = sVec2(0.0f, 1.0f);
-		desc.m_uv1 = sVec2(1.0f, 0.0f);
-		desc.m_texture.m_unk0x00 = -1;
+		desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
+		desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
+		desc.m_texture.m_page = -1;
 
 		for (i = 0; i < 3; i++) {
-			cOverlay* s = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+			cOverlay* s = g_overlayManager.GetOverlay(&desc);
 			s->SetVisibility(0);
 			s->SetLayer(0);
 			m_sprites[i] = s;
 		}
 
-		cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
+		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
-		sound->SfxAddSound((sSoundDesc*) &g_unk0x572bf0, this, 0);
+		sound->SfxAddSound((sInitSoundEffect*) &g_unk0x572bf0, this, 0);
 		m_voice = sound->VTable0x44(this, &String24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
@@ -162,7 +123,7 @@ void cTriggerManager::ShutDownObject()
 		sprite++;
 	}
 
-	cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
+	cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x40(this);
 	gpRenderer->UnloadTexture(m_texture, 1);
 	g_unk0x67a318.FreeParticle(m_node);

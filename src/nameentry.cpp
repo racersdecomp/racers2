@@ -45,8 +45,8 @@ const sVec2 g_unk0x5619f8(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
 // Menu text description with the menu code's default order (color, flags, scale, speed, viewport,
 // clip rectangle) in an inline constructor: field stores inside an inline do not take user symbol
 // ids, which keeps the later `pos` additions' operand order (0x424430; the field-by-field form
-// flips them, sOverlayTextDesc's order loses the zero register for the clip temporary).
-struct sNameTextDesc : sMenuTextDesc {
+// flips them, sTextStringProps's order loses the zero register for the clip temporary).
+struct sNameTextDesc : sTextStringProps {
 	sNameTextDesc()
 	{
 		m_color = 0xffffffff;
@@ -96,12 +96,12 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 	int i;
 	int j;			// also the letters-per-row count below: the original shares one variable (res5, ilsolve E1)
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
-		m_cursorText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_nameText[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_cursorText[i] = g_overlayManager.GetTextString(&desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (j = 0; j < 10; j++) {
-			m_keys[i][j] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			m_keys[i][j] = g_overlayManager.GetTextString(&desc, -1);
 		}
 	}
 
@@ -173,13 +173,13 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		}
 
 		cOverlayTextureManager* table = g_unk0x554488;
-		sOverlaySpriteDesc spriteDesc;
+		sOverlayProps spriteDesc;
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_unk0x44 = 7;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
 			m_sprites[i] = sprite;
-			*(sHudSprite*) &sprite->m_desc.m_mat.m_texture = table->TextureInfo[0xaf + i];
+			*(sHudSprite*) &sprite->m_desc.m_texture = table->TextureInfo[0xaf + i];
 			m_sprites[i]->SetLayer(9);
 			m_sprites[i]->SetVisibility(1);
 			if (i == 2) {
@@ -639,7 +639,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		sCtlPair pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
-		const wchar_t* text = GetUnicodeStringFromMapping(tKeyboard, &pair);
+		const wchar_t* text = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, &pair);
 		if (text == 0) {
 			return;
 		}

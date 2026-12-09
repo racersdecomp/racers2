@@ -368,7 +368,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	float weights[7];
 	cLegoWeapon* found;
 	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;

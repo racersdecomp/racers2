@@ -5,7 +5,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "overlay.h"
-#include "profile.h" // cUnk0x40b840
+#include "profile.h"
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 
@@ -416,7 +416,7 @@ void cDisplay::FUN_004dd0b0(int p_index)
 int cDisplay::VTable0x0c()
 {
 	if (m_unk0xc7ed0 != 0) {
-		cApplication* app = GetApp();
+		cApplication* app = cApplication::GetApp();
 		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
 			HRESULT result = m_device->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {
@@ -1404,54 +1404,24 @@ void cDisplay::VTable0xd0()
 	m_unk0xc6288 = 0;
 }
 
-// The clip copy in VTable0xf4: sOverlaySpriteDesc's layout, but the texture handle is built
-// by the out-of-line constructor 0x40b840 (the original calls it for this local).
-// SIZE 0x54
-struct sClipSpriteDesc {
-	sClipSpriteDesc() : m_color(0xffffffff)
-	{
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sVec2 m_rect[2];        // 0x00
-	sVec2 m_clip[2];        // 0x10
-	float m_tileW;          // 0x20
-	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28
-	cUnk0x40b840 m_texture; // 0x2c
-	sVec2 m_uv[2];          // 0x30
-	float m_unk0x40;        // 0x40
-	int m_unk0x44;          // 0x44
-	int m_mode;             // 0x48
-	int m_viewport;         // 0x4c
-	int m_layer;            // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x4df260
-void cDisplay::VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
+void cDisplay::VTable0xf4(sOverlayProps* p_sprite, sTexSet* p_tex)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
 	sSpriteVertex vertices[4];
-	sClipSpriteDesc clipped;
-	sOverlaySpriteDesc* sprite = p_sprite;
+	sOverlayProps clipped;
+	sOverlayProps* sprite = p_sprite;
 	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
 		|| sprite->m_rect[1].m_x > sprite->m_clip[1].m_x || sprite->m_rect[1].m_y > sprite->m_clip[1].m_y) {
-		*(sOverlaySpriteDesc*) &clipped = *p_sprite;
+		*&clipped = *p_sprite;
 		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
 		}
-		sprite = (sOverlaySpriteDesc*) &clipped;
+		sprite = &clipped;
 	}
 	int blend = sprite->m_unk0x44;
-	if (blend == 7 && ((unsigned char*) &sprite->m_mat.m_color)[3] == 0xff) {
+	if (blend == 7 && ((unsigned char*) &sprite->m_color)[3] == 0xff) {
 		blend = 0;
 	}
 	VTable0xc8(blend);
@@ -1504,15 +1474,15 @@ void cDisplay::VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 		vertices[2].m_y = bottom;
 		vertices[3].m_y = bottom;
 	}
-	vertices[0].m_u = sprite->m_uv[0].m_x;
-	vertices[0].m_v = sprite->m_uv[0].m_y;
-	vertices[1].m_u = sprite->m_uv[1].m_x;
-	vertices[1].m_v = sprite->m_uv[0].m_y;
-	vertices[2].m_u = sprite->m_uv[0].m_x;
-	vertices[2].m_v = sprite->m_uv[1].m_y;
-	vertices[3].m_u = sprite->m_uv[1].m_x;
-	vertices[3].m_v = sprite->m_uv[1].m_y;
-	DWORD colour = sprite->m_mat.m_color;
+	vertices[0].m_u = sprite->m_texture.m_uv[0].m_x;
+	vertices[0].m_v = sprite->m_texture.m_uv[0].m_y;
+	vertices[1].m_u = sprite->m_texture.m_uv[1].m_x;
+	vertices[1].m_v = sprite->m_texture.m_uv[0].m_y;
+	vertices[2].m_u = sprite->m_texture.m_uv[0].m_x;
+	vertices[2].m_v = sprite->m_texture.m_uv[1].m_y;
+	vertices[3].m_u = sprite->m_texture.m_uv[1].m_x;
+	vertices[3].m_v = sprite->m_texture.m_uv[1].m_y;
+	DWORD colour = sprite->m_color;
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		vertices[i].m_z = 1.0f;

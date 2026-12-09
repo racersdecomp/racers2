@@ -682,9 +682,9 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x154 = 1.0f;
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
-	cRandomFloat* ga = &GetRandomWrapper()->m_float1;
+	cRandomFloat* ga = &cRandom::GetRandomWrapper()->m_float1;
 	float lookY = ga->FUN_inline_NextL();
-	float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+	float lookX = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
 
 	Vector target;
 	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
@@ -728,10 +728,10 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		PickExpression(m_unk0x14c);
 		float delay;
 		if (m_unk0x14c == 1) {
-			delay = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
+			delay = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 0.5f + 0.25f;
 		}
 		else {
-			delay = GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
+			delay = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 			delay = delay + delay + 1.0f;
 		}
 
@@ -741,14 +741,14 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x164 = p_time + m_unk0x164;
 	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
-		float lookY = GetRandomWrapper()->m_float1.FUN_inline_NextL();
-		float lookX = GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookY = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
+		float lookX = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
 		Vector target;
 		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
 		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 		target.m_z = 1.0f;
 		m_unk0x64->FUN_inline_SetHeadTarget(target);
-		m_unk0x168 = (GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
+		m_unk0x168 = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f) * 1.5f + 0.5f;
 	}
 
 	PositionFigHead();
@@ -1074,10 +1074,10 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
 	steps->m_on = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x64->m_name;
-	static sSoundDesc Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
-	static sSoundDesc Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
+	static sInitSoundEffect Step1("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
+	static sInitSoundEffect Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->SfxAddSound(&Step1, m_unk0x64, 0);
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
@@ -1103,7 +1103,7 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 // FUNCTION: LEGORACERS2 0x451210
 void cLegoMiniFig::ShutdownFootsteps()
 {
-	cUnk0x4af2f0* sound = FUN_004af2f0(1);
+	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[1]);
 	sound->VTable0x3c(steps->m_voices[0]);

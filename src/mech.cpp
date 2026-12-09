@@ -344,14 +344,14 @@ void cLegoMechRacer::SetupFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
 	steps->m_on = 1;
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x1f4->m_name;
-	static sSoundDesc BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	static sSoundDesc BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sInitSoundEffect BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sInitSoundEffect BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sInitSoundEffect BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sInitSoundEffect BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sInitSoundEffect BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sInitSoundEffect BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
 	sound->SfxAddSound(&BlueSound1, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound2, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound3, m_unk0x1f4, 0);
@@ -396,7 +396,7 @@ void cLegoMechRacer::SetupFootsteps()
 // FUNCTION: LEGORACERS2 0x447120
 void cLegoMechRacer::ShutdownFootsteps()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	cMechBody* body = m_unk0x1f4;
 	sSkelFootsteps* steps = &body->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[5]);

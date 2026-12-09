@@ -485,11 +485,11 @@ void cNetworkControl::ServerStartingRace()
 	sNetMessage16 msg;
 	cControllerSync* net = gpNetworkManager;
 	net->VTable0x68(ids, &count);
-	int n = FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
+	int n = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
 	int i;
 	for (int k = 0; k < n; k++) {
 		for (int j = 0; j < count - 1; j++) {
-			float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+			float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 			if (r > 0.5f) {
 				int a = ids[j];
 				int b = ids[j + 1];
@@ -662,7 +662,7 @@ void cNetworkControl::LoadingComplete()
 	sNetMessage29 msg;
 	msg.m_type = 0xc;
 	msg.m_value = 0;
-	cRandom* random = GetRandomWrapper();
+	cRandom* random = cRandom::GetRandomWrapper();
 	int seed = m_unk0x2b08;
 	random->m_unk0x40 = seed;
 	random->m_unk0x44 = seed;

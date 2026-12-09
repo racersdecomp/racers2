@@ -56,7 +56,7 @@ public:
 	void SetNewSpecialCharString(int p_index, sSpecialString* p_string);          // replace a string
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
 	int IsCharASpecialCharIcon(const wchar_t* p_text, int* p_length);            // any glyph at p_text
-	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
+	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps* p_quad, float* p_width);
 	float FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font); // width of the glyph at p_text
 	float FUN_004c5090(int p_glyph, cFont* p_font);                    // glyph width
 	int GetSpecialCharIconIndex(const wchar_t* p_text, int* p_length);            // glyph index or -1

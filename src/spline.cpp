@@ -128,7 +128,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	}
 
 	CalculateSplineLength();
-	if (GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->VTable0x14()) {
 		if (m_count < 2) {
 			Fatal("Not enough control points");
 		}
@@ -164,7 +164,7 @@ void cSpline::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (GetApp()->VTable0x14() && m_unk0x48) {
+	if (cApplication::GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(g_unk0x67b798);

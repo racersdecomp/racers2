@@ -32,7 +32,7 @@ void cCarDisplay::Initialise()
 {
 	m_bricks = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(0x90, "lego brick array in Car Display in car builder");
 	for (int i = 0; i < 36; i++) {
-		m_bricks[i] = (cObject*) CreateALegoBrick();
+		m_bricks[i] = (cObject*) cLegoBrickUtils::CreateALegoBrick();
 	}
 
 	sCbdWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),

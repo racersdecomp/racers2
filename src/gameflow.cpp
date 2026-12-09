@@ -238,7 +238,7 @@ void cSecondaryManager::InitialiseObject()
 	FUN_0042ab00();
 	FindAndStoreAvailableScreenReses();
 
-	if (GetApp()->VTable0x7c()) {
+	if (cApplication::GetApp()->VTable0x7c()) {
 		if (pNVRResource == 0) {
 			pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
@@ -422,16 +422,16 @@ void cSecondaryManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4276e0
 void cSecondaryManager::LoadSounds(int p_loadAll)
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 0; i < 10; i++) {
 		if (p_loadAll == 0 && i >= 5 && i <= 9) {
 			m_unk0x154[i] = 0;
 		}
 		else {
 			sFileName file(g_unk0x53ed54[i]);
-			sGfSoundDesc desc(m_name, g_secSounds[i], file);
+			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
 			desc.m_unk0x114 = 1;
-			sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
+			sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
 			m_unk0x154[i] = sound->VTable0x44(this, &g_secSounds[i]);
 		}
 	}
@@ -440,7 +440,7 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 // FUNCTION: LEGORACERS2 0x4278d0
 void cSecondaryManager::RemoveSounds()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 9; i >= 0; i--) {
 		if (m_unk0x154[i]) {
 			sound->VTable0x3c(m_unk0x154[i]);
@@ -452,11 +452,11 @@ void cSecondaryManager::RemoveSounds()
 // FUNCTION: LEGORACERS2 0x427910
 void cSecondaryManager::SetSoundSettings()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
 	sound->VTable0x20(volume, volume);
 
-	sound = FUN_004af2f0(1);
+	sound = cSoundInterface::GetSoundSystem(1);
 	float cdVolume = ((sGfSettings*) gpGameData)->m_unk0x98;
 	sound->VTable0x68(cdVolume, cdVolume);
 }
@@ -469,7 +469,7 @@ void cSecondaryManager::SetSoundQuality()
 		mode = 3;
 	}
 
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x14(mode);
 }
 
@@ -521,7 +521,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				eMenuType message = tMenuMainMenu;
 				if (m_unk0x60 == 0) {
 					int unused;
-					if (GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
+					if (cApplication::GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
@@ -608,7 +608,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		break;
 	}
 	case 8: {
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		if (sound->IsSuspended() == 0) {
 			sound->Suspend();
 		}
@@ -717,7 +717,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		g_unk0x554484->NotifySecondariesHaveFinished();
 		break;
 	case 5:
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 		break;
 	case 6:
 		FUN_004293d0();
@@ -909,8 +909,8 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			cFile file(path.m_name, 1, 0);
 			m_unk0x238 = file.Write(&g_unk0x561b60, 0x9df0);
 			file.Size();
-			cGfAppView* app = (cGfAppView*) GetApp();
-			cGfAppView* app2 = (cGfAppView*) GetApp();
+			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
+			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
 			app2->VTable0x84(app->VTable0x80(1));
 			m_unk0x5c = 10;
 			message = m_unk0x238 ? 0x118 : 0x119;
@@ -1599,7 +1599,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
 	// it in memory from the start, address taken below); `old` is the copy the retry uses, copied
 	// member by member from `mode` (a struct copy `old = mode` re-reads the GetDisplayMode result).
-	sDisplayMode mode = *GetApp()->GetDisplayMode();
+	sDisplayMode mode = *cApplication::GetApp()->GetDisplayMode();
 	sDisplayMode old;
 	old.m_width = mode.m_width;
 	old.m_height = mode.m_height;
@@ -1609,12 +1609,12 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
 	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
 	if (ok == 0 && gpRenderer->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 	} else {
 		ResetCameraViewport();
 		if (ok) {
 			mode = *p_mode;
-			GetApp()->SetDisplayMode(&mode, 0);
+			cApplication::GetApp()->SetDisplayMode(&mode, 0);
 		}
 	}
 
@@ -1716,14 +1716,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	progress->Begin(1);
 	if (gpRenderer->VTable0x08(2) == 0) {
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 	}
 
 	progress->Update(1);
 	gpRenderer->VTable0x08(1);
 	m_unk0x110->SetCameraActive();
-	FUN_004af2f0(1)->VTable0x70((String24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
-	FUN_004af2f0(1)->VTable0x28(0.0f, 0.0f);
+	cSoundInterface::GetSoundSystem(1)->VTable0x70((String24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
+	cSoundInterface::GetSoundSystem(1)->VTable0x28(0.0f, 0.0f);
 	if (g_unk0x5544bc) {
 		g_unk0x5544bc->Reset();
 	}
@@ -1846,18 +1846,18 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		LoadLanguageStrings();
 	}
 
-	FUN_004af2f0(1)->VTable0x38();
+	cSoundInterface::GetSoundSystem(1)->VTable0x38();
 	progress->FUN_00502a10(1.0f);
 	progress->Update(0);
 	g_unk0x5544cc->End();
 	if (gpRenderer->VTable0x08(2) == 0) {
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 	}
 
 	ResetCameraViewport();
 	((sGfSettings*) gpGameData)->m_unk0x21c = gpRenderer->GetUnk0x7ec();
 	m_unk0x7c->Begin();
-	FUN_004af2f0(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
 	GfSave()->PlayMusic(0, 1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
@@ -1947,11 +1947,11 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 		((cGfG554494*) g_unk0x554494)->FUN_0044e290();
 		g_unk0x554488->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
-		FUN_004af2f0(1)->VTable0x74(m_unk0x110);
+		cSoundInterface::GetSoundSystem(1)->VTable0x74(m_unk0x110);
 		m_unk0x110->m_unk0x1c0 = 0;
 		g_unk0x5544c0->Sleep();
-		FUN_004af2f0(1)->VTable0x1c(-1);
-		FUN_004af2f0(1)->VTable0x50(0);
+		cSoundInterface::GetSoundSystem(1)->VTable0x1c(-1);
+		cSoundInterface::GetSoundSystem(1)->VTable0x50(0);
 	}
 }
 
@@ -1962,7 +1962,7 @@ void cSecondaryManager::LoadLanguageStrings()
 		sFileName path;
 		m_unk0x4d0 = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
 		unsigned int mask = 8;
-		if (GetApp()->VTable0x7c() == 0) {
+		if (cApplication::GetApp()->VTable0x7c() == 0) {
 			mask = 0xfffffff7;
 		}
 
@@ -2020,7 +2020,7 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 	m_unk0x110->SetCameraActive();
 	display = gpRenderer;
 	if (display->VTable0x08(2) == 0) {
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 	}
 }
 
@@ -2083,7 +2083,7 @@ sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 }
 
 // FUNCTION: LEGORACERS2 0x42a860
-void RequestExitGame()
+void cSecondaryManager::RequestExitGame()
 {
 	g_unk0x67a4a0.m_destroyRequested = 1;
 }
@@ -2254,7 +2254,7 @@ void cSecondaryManager::FUN_0042ab00()
 // FUNCTION: LEGORACERS2 0x42ac90
 int cSecondaryManager::DoCDCheck(int p_a)
 {
-	if (UserFunc_GetFileSysMode() != 3) {
+	if (cFile::UserFunc_GetFileSysMode() != 3) {
 		return 1;
 	}
 
@@ -2283,7 +2283,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		}
 		else {
 			if (m_unk0x4c4[0] == 0) {
-				sOverlayTextDesc desc;
+				sTextStringProps desc;
 				desc.m_font = g_unk0x5544c4->m_pFonts[1];
 				desc.m_layer = 0xf;
 				m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);
@@ -2325,7 +2325,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 int FUN_0042af30()
 {
 	if (GetDriveTypeA(0) == DRIVE_CDROM) {
-		RequestExitGame();
+		cSecondaryManager::RequestExitGame();
 		return 1;
 	}
 

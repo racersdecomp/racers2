@@ -85,6 +85,7 @@ public:
 // SIZE 0x4c
 class cRandom {
 public:
+	static cRandom* GetRandomWrapper(); // 0x4b99b0 (PS2 cRandomWrapper::GetRandomWrapper; our cRandom is PS2 cRandomWrapper)
 	cRandom() {}
 	~cRandom() {}
 
@@ -163,12 +164,11 @@ public:
 	int m_unk0x48;         // 0x48
 };
 
-cRandom* GetRandomWrapper();
 
 // The shared wrapper (PS2 gRandom(): a header inline, multidef, its out-of-line copy kept from Rain.cpp).
 inline cRandom* gRandom()
 {
-	return GetRandomWrapper();
+	return cRandom::GetRandomWrapper();
 }
 
 // Free draws on the critical stream with the wrapper as a defaulted LAST argument: VC6 evaluates an inlined

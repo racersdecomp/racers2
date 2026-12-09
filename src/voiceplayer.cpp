@@ -436,7 +436,7 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 {
 	g_unk0x554488->LoadCharacterFaceTextures(p_speaker);
 	unsigned int mask = GetJibberMask(p_speaker);
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24 sample;
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
@@ -450,8 +450,8 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 				} else {
 					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_unk0x5436e0[bit].m_stem, i);
 				}
-				sVoiceSoundDesc desc(m_name, sample, file);
-				sound->SfxAddSound((sSoundDesc*) &desc, this, 0);
+				sInitSoundEffect desc(sample, file, m_name, 0);
+				sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
 				i++;
 			} while (i - 1 < count);
 		}
@@ -462,7 +462,7 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 void cNPCTextManager::DestroyNPCs(int p_speaker)
 {
 	unsigned int mask = GetJibberMask(p_speaker);
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {

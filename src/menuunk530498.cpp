@@ -37,7 +37,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 	FUN_00419740();
 	int i = 0;
 	m_id = p_id;
-	sMenuTextDesc desc;
+	sTextStringProps desc;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
@@ -50,7 +50,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 	switch (gpRaceData->m_unk0x08) {
 	case 2: {
 		sVec2 pos = *p_pos;
-		m_texts[0] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_texts[0] = g_overlayManager.GetTextString(&desc, -1);
 		m_texts[0]->SetScale(k_unk0x530494);
 		int id;
 		if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
@@ -65,13 +65,13 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 		do {
 			pos.m_y = k_unk0x530488 + pos.m_y;
 			pos.m_x = p_pos->m_x - k_unk0x53048c;
-			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			*text = g_overlayManager.GetTextString(&desc, -1);
 			(*text)->SetScale(k_unk0x530494);
 			(*text)->FUN_004b3980(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
 			(*text)->SetPosition(&pos, -1);
 			pos.m_x = k_unk0x530490 + p_pos->m_x;
 			text++;
-			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			*text = g_overlayManager.GetTextString(&desc, -1);
 			(*text)->SetScale(k_unk0x530494);
 			int n;
 			if (i == 0) {

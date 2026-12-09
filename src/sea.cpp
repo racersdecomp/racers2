@@ -435,7 +435,7 @@ void cSea::CreateRequiredGrids()
 	m_unk0x1cc = 0;
 	m_unk0x1c8 = 0;
 	if (m_desc.m_terrainName.m_name[0]) {
-		m_unk0x248 = (cTerrain2*) FUN_004a37f0(&m_desc.m_terrainName, 1, 0);
+		m_unk0x248 = (cTerrain2*) cObject::GetcObject(&m_desc.m_terrainName, 1, 0);
 		if (m_unk0x248) {
 			int tilesX = m_unk0x248->m_tilesX >> 1;
 			int tilesY = m_unk0x248->m_tilesY >> 1;

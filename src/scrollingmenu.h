@@ -2,7 +2,7 @@
 #define SCROLLINGMENU_H
 
 #include "overlay.h"
-#include "profile.h" // sUnk0x4b33b0Desc, sUnk0x4b3470Desc, cRGBA
+#include "profile.h" // sOverlayProps, sTextStringProps, cRGBA
 #include "model.h"
 #include "stubs.h"
 #include "display.h" // gpDisplayChars
@@ -18,7 +18,7 @@
 // All names are guesses.
 
 // Sprite description as this unit builds it: the same fields and constructor as profile.h's
-// sUnk0x4b33b0Desc, but the clip rectangle is not an array of sVec2 (no vector constructor is
+// sOverlayProps, but the clip rectangle is not an array of sVec2 (no vector constructor is
 // called in the original). SIZE 0x54
 // A pair of floats with an empty inline default constructor (unlike sVec2, whose constructor is
 // out of line): assigning a temporary copies it through the stack.
@@ -33,37 +33,6 @@ struct sMenuPair : public sMenuPairRaw {
 		m_x = p_x;
 		m_y = p_y;
 	}
-};
-
-struct sScrollSpriteDesc {
-	sScrollSpriteDesc() : m_unk0x28(0xffffffff) {}
-
-	sMenuPairRaw m_unk0x00;     // 0x00
-	sMenuPairRaw m_unk0x08;     // 0x08
-	sMenuPairRaw m_unk0x10[2];  // 0x10
-	sMenuPairRaw m_unk0x20;     // 0x20
-	unsigned int m_unk0x28;  // 0x28 colour
-	cUnk0x40b840 m_unk0x2c;  // 0x2c
-	sMenuPairRaw m_unk0x30[2];  // 0x30
-	float m_unk0x40;         // 0x40 rotation (sOverlaySpriteDesc)
-	int m_unk0x44;           // 0x44
-	int m_unk0x48;           // 0x48
-	int m_unk0x4c;           // 0x4c
-	int m_unk0x50;           // 0x50
-};
-
-// Text description as this unit builds it (see sScrollSpriteDesc). SIZE 0x34
-struct sScrollTextDesc {
-	cFont* m_font;        // 0x00
-	int m_unk0x04;        // 0x04 colour
-	sMenuPairRaw m_pos;      // 0x08
-	sMenuPairRaw m_clip0;    // 0x10
-	sMenuPairRaw m_clip1;    // 0x18
-	int m_unk0x20;        // 0x20 flags
-	int m_unk0x24;        // 0x24
-	float m_unk0x28;      // 0x28 scale
-	float m_unk0x2c;      // 0x2c
-	int m_unk0x30;        // 0x30
 };
 
 // Description of an item for cScrollingMenu::AddItem. SIZE 0x44
@@ -102,7 +71,7 @@ struct sIconDesc {
 	float m_unk0x28;    // 0x28
 	float m_unk0x2c;    // 0x2c
 	float m_unk0x30;    // 0x30
-	float m_unk0x34;    // 0x34 sprite rotation angle (sOverlaySpriteDesc::m_unk0x40)
+	float m_unk0x34;    // 0x34 sprite rotation angle (sOverlayProps::m_unk0x40)
 	int m_unk0x38;      // 0x38
 	int m_unk0x3c;      // 0x3c
 	int m_unk0x40;      // 0x40

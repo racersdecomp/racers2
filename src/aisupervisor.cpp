@@ -98,7 +98,7 @@ int cLegoRacer::GetObjectSize()
 }
 
 // FUNCTION: LEGORACERS2 0x4487b0
-cLegoRacer* FUN_004487b0(int p_player)
+cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 {
 	char* slot = (char*) FUN_inline_AIGame() + p_player * 0x344 + 0x4c;
 	char name[24];
@@ -217,15 +217,15 @@ void cLegoRacer::InitialiseObject()
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
 		}
 		else if (g_unk0x554450 == 5) {
-			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Battle"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Battle"), 1, 0);
 		}
 		else if (g_unk0x554450 == 6) {
-			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Bonus"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Bonus"), 1, 0);
 		}
 		else if (g_unk0x554450 == 3) {
-			m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Explore"), 0, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Explore"), 0, 0);
 			if (m_unk0x88 == 0) {
-				m_unk0x88 = (cAISupervisor*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
+				m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
 		g_unk0x5543f8.AssignController(this);
@@ -318,7 +318,7 @@ void cLegoRacer::InitialiseObject()
 		if (FUN_004b4a60("/startpos") != 0) {
 			GetForceFeedbackDevice("/startpos", name, 0x17);
 		}
-		cObject* start = FUN_004a37f0(&String24(name), 1, 0);
+		cObject* start = cObject::GetcObject(&String24(name), 1, 0);
 		Vector position = *(Vector*) ((char*) start + 0x58);
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
@@ -500,7 +500,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		cLegoRacer::m_CDMutedForFanfare = cLegoRacer::m_CDMutedForFanfare - p_time;
 		if (cLegoRacer::m_CDMutedForFanfare <= 0.0f) {
 			cLegoRacer::m_CDMutedForFanfare = 0.0f;
-			cPS2SoundInterface* sound = FUN_004af2f0(1);
+			cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 			sound->VTable0x68(cLegoRacer::m_CDOrigVolBeforeMute, cLegoRacer::m_CDOrigVolBeforeMute);
 			cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
 			cLegoRacer::m_CDMuteLastRacer = 0;
@@ -1122,7 +1122,7 @@ void cLegoRacer::LoadSounds()
 		"Game Data\\sounds\\fanfare\\ff_gold.vag",
 		"Game Data\\sounds\\fanfare\\ff_carbo.vag",
 	};
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 0; i < 6; i++) {
 		bool silent = m_unk0x6c != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0);
 		if (silent) {
@@ -1130,7 +1130,7 @@ void cLegoRacer::LoadSounds()
 		}
 		else {
 			sFileName file(s_files[i]);
-			sSoundDesc desc(s_names[i], file, m_name);
+			sInitSoundEffect desc(s_names[i], file, m_name);
 			sound->SfxAddSound(&desc, this, 0);
 			cSoundVoice* voice = sound->VTable0x44(this, &s_names[i]);
 			m_unk0x1d0[i] = voice;
@@ -1148,7 +1148,7 @@ void cLegoRacer::LoadSounds()
 // FUNCTION: LEGORACERS2 0x44ab90
 void cLegoRacer::RemoveSounds()
 {
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	cSoundVoice** voice = &m_unk0x1d0[5];
 	int i = 6;
 	do {
@@ -1190,7 +1190,7 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 	}
 	if (cLegoRacer::m_CDMutedForFanfare == 0.0f) {
 		cLegoRacer::m_CDMutedForFanfare = level;
-		cPS2SoundInterface* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		float left;
 		sound->VTable0x6c(&left, &left);
 		float volume = 0.11f;

@@ -183,7 +183,7 @@ public:
 
 	// PS2 cAtomPhysics statics (LR2.MAP, Rigid Physics.cpp; defined in mobilebody.cpp): the physics frame rate and
 	// the per-frame values derived from it (dynamically initialised), and the frame counter (.data).
-	static unsigned int PhysicsFPS;      // GetApp()->GetPhysicsFPS()
+	static unsigned int PhysicsFPS;      // cApplication::GetApp()->GetPhysicsFPS()
 	static float PhysicsDeltaTime;       // 1 / PhysicsFPS
 	static float PhysicsDeltaMS;         // 1000 / PhysicsFPS
 	static float Physics30FPSRatio;      // 30 / PhysicsFPS

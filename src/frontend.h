@@ -35,53 +35,6 @@ typedef cNameEntry sPageFlag;
 // The front-end's two-float point is the shared sVec2 (inline empty ctor, implicit copy).
 typedef sVec2 sFrontEndPoint;
 
-// Text description as the front-end builds it (layout of sOverlayTextDesc).
-// SIZE 0x34
-struct sFrontEndTextDesc {
-	struct cFont* m_font;    // 0x00
-	unsigned int m_color;    // 0x04
-	float m_x;               // 0x08
-	float m_y;               // 0x0c
-	sFrontEndPoint m_clip[2]; // 0x10
-	unsigned int m_flags;    // 0x20
-	int m_layer;             // 0x24
-	float m_scale;           // 0x28
-	float m_speed;           // 0x2c
-	int m_viewport;          // 0x30
-};
-
-// Sprite description as the front-end builds it (layout of sOverlaySpriteDesc, with the
-// texture handle constructed by 0x40b840).
-// SIZE 0x54
-struct sFrontEndSpriteDesc {
-	sFrontEndSpriteDesc() : m_color(0xffffffff)
-	{
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-		m_pos = sVec2(0.0f, 0.0f);
-		m_size = sVec2(0.0f, 0.0f);
-		m_unk0x40 = 0;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-	}
-
-	sVec2 m_pos;              // 0x00
-	sVec2 m_size;             // 0x08
-	sFrontEndPoint m_clip[2]; // 0x10
-	float m_tileW;            // 0x20
-	float m_tileH;            // 0x24
-	unsigned int m_color;     // 0x28
-	cUnk0x40b840 m_texture;   // 0x2c
-	sFrontEndPoint m_uv[2];   // 0x30
-	float m_unk0x40;          // 0x40 rotation (sOverlaySpriteDesc)
-	int m_unk0x44;            // 0x44
-	int m_mode;               // 0x48
-	int m_viewport;           // 0x4c
-	int m_layer;              // 0x50
-};
-
 // Texture handle and its texture rectangle (the records of the table in the global 0x554488).
 // SIZE 0x14
 struct sFrontEndTexEntry {

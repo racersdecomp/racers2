@@ -285,7 +285,7 @@ struct sMaterialDesc;
 struct sViewport; // camera.h
 struct sTextureSource;
 class cTexture;
-struct sOverlaySpriteDesc;
+struct sOverlayProps;
 struct sTexSet;
 struct sTextureRef;
 struct sDisplayStats;
@@ -374,7 +374,7 @@ public:
 	virtual int VTable0xe8() = 0; // 0x0e8
 	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode) = 0; // 0x0ec
 	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
+	virtual void VTable0xf4(sOverlayProps* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode) = 0; // 0x0fc
 	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count) = 0; // 0x100

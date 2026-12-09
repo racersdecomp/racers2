@@ -143,7 +143,7 @@ void cBrickManager::InitialiseObject()
 	m_unk0x1a4 = 0;
 	int n = 0x24;
 	do {
-		m_bricks[m_numBricks] = CreateALegoBrick();
+		m_bricks[m_numBricks] = cLegoBrickUtils::CreateALegoBrick();
 		n--;
 		m_numBricks++;
 	} while (n != 0);

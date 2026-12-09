@@ -127,6 +127,7 @@ typedef cStringSelect cHudChoiceList; // = menuitems.h cStringSelect (w/g21)
 // VTABLE: LEGORACERS2 0x52fae4
 class cControllerConfig : public cHudWidget {
 public:
+	static const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding); // 0x4155b0 (PS2 cControllerConfig::GetUnicodeStringFromMapping)
 	cControllerConfig();                                                     // 0x415760
 
 	virtual void FindMenuItemBounds();                                          // 0x416130 slot 0
@@ -164,7 +165,6 @@ public:
 	int m_waiting;                // 0x188
 };
 
-const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding);
 
 extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];

@@ -218,7 +218,7 @@ static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 // Debug display of the application (cApplication::VTable0x34): a column of 32 bars down the left edge
 // (VTable0x94 selects the sampler states per bar) and a ring of colour bars over the view.
 // REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
-// The texture part of an overlay quad (texture handle and uv rectangle), copied over sOverlaySpriteDesc::m_mat.
+// The texture part of an overlay quad (texture handle and uv rectangle), copied over sOverlayProps::m_mat.
 struct sQuadTexture {
 	int m_texture;  // 0x00
 	sVec2 m_uv[2];  // 0x04
@@ -228,7 +228,7 @@ static inline void FUN_DrawDebugBars()
 {
 	int i;
 	int j;
-	sOverlaySpriteDesc quad;
+	sOverlayProps quad;
 	sModelMeshLayers state;
 	sQuadTexture texture;
 
@@ -239,9 +239,9 @@ static inline void FUN_DrawDebugBars()
 	sVec2 lo(0.0f, 0.0f);
 	texture.m_uv[0] = lo;
 	texture.m_uv[1] = hi;
-	*(sQuadTexture*) &quad.m_mat.m_texture = texture;
+	*(sQuadTexture*) &quad.m_texture = texture;
 	quad.m_unk0x44 = 0;
-	quad.m_mat.m_color = 0xffffffff;
+	quad.m_color = 0xffffffff;
 
 	gpRenderer->VTable0x98(0);
 	for (i = 0; i < 32; i++) {
@@ -257,7 +257,7 @@ static inline void FUN_DrawDebugBars()
 	quad.m_rect[1] = sVec2(1.0f, 1.0f);
 	gpRenderer->VTable0x124(0xb);
 	for (j = 0x90; j < 400; j += 8) {
-		quad.m_mat.m_color = *(unsigned int*) &gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
+		quad.m_color = *(unsigned int*) &gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
 		gpRenderer->VTable0xf4(&quad, (sTexSet*) &state);
 		gpRenderer->VTable0x124(0xc);
 	}
@@ -366,7 +366,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					drawn++;
 				}
 
-				if (GetApp()->DrawOverdrawMap()) {
+				if (cApplication::GetApp()->DrawOverdrawMap()) {
 					gpRenderer->VTable0x88(1);
 					gpRenderer->VTable0x90(7);
 					gpRenderer->VTable0x94(2, 6, 0);
@@ -391,7 +391,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				FUN_inline_FlushCache(0);
 			}
 			else {
-				if (GetApp()->DrawOverdrawMap()) {
+				if (cApplication::GetApp()->DrawOverdrawMap()) {
 					gpRenderer->VTable0x88(1);
 					gpRenderer->VTable0x90(7);
 					gpRenderer->VTable0x94(2, 6, 0);
@@ -404,7 +404,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				g_overlayManager.RenderOverlay(0);
 			}
 
-			if (GetApp()->DrawOverdrawMap()) {
+			if (cApplication::GetApp()->DrawOverdrawMap()) {
 				FUN_DrawDebugBars();
 			}
 		}

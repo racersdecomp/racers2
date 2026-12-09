@@ -3,7 +3,7 @@
 
 #include "skeleton.h"
 #include "soundmanager.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 
 // Unit 0x4919c0 - 0x493450: cLegoStomperMech, a skeleton-animated Mars bonus-level mech (the name
 // picks the model kind: BLUE / BEAST / HOPPER / TREX / STEG) that plays footstep sounds and kicks up

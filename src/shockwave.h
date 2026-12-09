@@ -2,7 +2,7 @@
 #define SHOCKWAVE_H
 
 #include "weapon.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "particlepool.h"
 #include "effectsmanager.h"
 #include "model.h"

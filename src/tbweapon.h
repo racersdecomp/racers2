@@ -2,7 +2,7 @@
 #define TBWEAPON_H
 
 #include "weapon.h"
-#include "sounddesc.h"
+#include "soundmanager.h" // sInitSoundEffect
 #include "model.h"
 #include "effectsmanager.h"
 #include "camera.h"

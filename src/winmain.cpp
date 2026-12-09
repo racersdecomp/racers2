@@ -36,7 +36,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	MSG msg;
 
 	if (!CreateMutexA(NULL, FALSE, "Saracen II") || GetLastError() == ERROR_ALREADY_EXISTS) {
-		HWND hwnd = FindWindowA("Saracen II", GetApp()->GetName());
+		HWND hwnd = FindWindowA("Saracen II", cApplication::GetApp()->GetName());
 		if (hwnd) {
 			if (IsIconic(hwnd)) {
 				ShowWindow(hwnd, SW_RESTORE);
@@ -53,7 +53,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
-	GetApp()->VTable0x44();
+	cApplication::GetApp()->VTable0x44();
 
 	if (!FUN_004b4690(hInstance, FUN_004c32c0, lpCmdLine)) {
 		return 0;
@@ -67,15 +67,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
-	GetApp()->VTable0x48();
-	FUN_004af2f0(1);
+	cApplication::GetApp()->VTable0x48();
+	cSoundInterface::GetSoundSystem(1);
 
 	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
 		if (FUN_004b4a60("/highqualitysound")) {
-			FUN_004af2f0(1)->VTable0x14(2);
+			cSoundInterface::GetSoundSystem(1)->VTable0x14(2);
 		}
 		else if (FUN_004b4a60("/lowqualitysound")) {
-			FUN_004af2f0(1)->VTable0x14(0);
+			cSoundInterface::GetSoundSystem(1)->VTable0x14(0);
 		}
 	}
 
@@ -85,7 +85,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	while (msg.message != WM_QUIT) {
 		BOOL got;
-		if (GetApp()->VTable0x24()) {
+		if (cApplication::GetApp()->VTable0x24()) {
 			got = PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE);
 		}
 		else {
@@ -93,13 +93,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		}
 
 		if (got) {
-			if (GetApp()->VTable0x20(&msg)) {
+			if (cApplication::GetApp()->VTable0x20(&msg)) {
 				TranslateMessage(&msg);
 				DispatchMessageA(&msg);
 			}
 		}
 
-		if (!got || GetApp()->VTable0x18()) {
+		if (!got || cApplication::GetApp()->VTable0x18()) {
 			if (g_unk0x67a4a0.m_active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
 					FUN_004bb210();
@@ -128,7 +128,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
 // FUNCTION: LEGORACERS2 0x4c32c0
 LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
-	if (!GetApp()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
+	if (!cApplication::GetApp()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
 		return 0;
 	}
 
@@ -175,7 +175,7 @@ void FUN_004c33f0(WPARAM p_wParam, LPARAM p_lParam)
 
 	switch (p_wParam) {
 	case MCI_NOTIFY_SUCCESSFUL:
-		FUN_004af2f0(1)->VTable0x5c(-1);
+		cSoundInterface::GetSoundSystem(1)->VTable0x5c(-1);
 		break;
 	case MCI_NOTIFY_SUPERSEDED:
 		status = 2;

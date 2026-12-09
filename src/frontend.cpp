@@ -170,7 +170,7 @@ void cMenuManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
 
-	sFrontEndTextDesc desc;
+	sTextStringProps desc;
 	sFrontEndPoint corner;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
@@ -186,7 +186,7 @@ void cMenuManager::InitialiseObject()
 	desc.m_font = 0;
 	desc.m_layer = 9;
 	for (int i = 0; i < 14; i++) {
-		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
 	}
 }
 
@@ -219,11 +219,11 @@ void cMenuManager::ModeInitialise(int p_flag)
 	CreateMenuItems(p_flag);
 	g_unk0x554470->m_unk0x84->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
-	sFrontEndSpriteDesc desc;
+	sOverlayProps desc;
 	*(sFrontEndTexInit*) &desc.m_texture = sFrontEndTexInit(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_mode = 1;
 	desc.m_layer = 8;
-	m_sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+	m_sprite = g_overlayManager.GetOverlay(&desc);
 	m_sprite->SetVisibility(0);
 }
 
@@ -907,7 +907,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition((sVec2*) &at);
 			m_sprite->SetSize((sVec2*) &ext);
-			*(sHudSprite*) &m_sprite->m_desc.m_mat.m_texture = tex;
+			*(sHudSprite*) &m_sprite->m_desc.m_texture = tex;
 			m_sprite->SetVisibility(1);
 		} else {
 			if (ext.m_x > p_size[0]) {
@@ -1175,7 +1175,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[0]->FUN_004b3b10(0x7b, 0, 0);
 		m_texts[1]->FUN_004b3b10(0x7c, 0, 0);
 		m_texts[2]->FUN_004b3b10(0x7a, 0, 0);
-		if (GetApp()->VTable0x7c() == 0) {
+		if (cApplication::GetApp()->VTable0x7c() == 0) {
 			m_texts[3]->FUN_004b3b10(0x23d, 0, 0);
 		}
 		m_texts[4]->FUN_004b3b10(10, 0, 0);
@@ -1313,8 +1313,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(back, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
-			const int* table = (GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
-			int n = (GetApp()->VTable0x7c() != 0) ? 1 : 8;
+			const int* table = (cApplication::GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
+			int n = (cApplication::GetApp()->VTable0x7c() != 0) ? 1 : 8;
 			int sel;
 			int modeIndex;
 			int ids[9];
@@ -2817,7 +2817,7 @@ int cMenuManager::SelectMenuItem()
 					} else {
 						n = (roll[0] != 0) + 4;
 					}
-					cRandomInt* rng = &GetRandomWrapper()->m_int1;
+					cRandomInt* rng = &cRandom::GetRandomWrapper()->m_int1;
 					rng->m_seed = rng->m_seed * rng->m_mul + rng->m_add;
 					roll[i] = ((int) ((((int) rng->m_seed >> 8) & 0xffffff) * n)) >> 24;
 				}
@@ -3386,7 +3386,7 @@ void cMenuManager::SaveMenuData()
 {
 	switch (Level(m_depth).m_screen) {
 	case 11: {
-		const int* table = GetApp()->VTable0x7c() != 0 ? LanguageTableNTSC : LanguageTablePAL;
+		const int* table = cApplication::GetApp()->VTable0x7c() != 0 ? LanguageTableNTSC : LanguageTablePAL;
 		int value = table[GetStringValue(0) * 2];
 		if (value != gpGameData->m_language) {
 			gpGameData->m_language = value;
