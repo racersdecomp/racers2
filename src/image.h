@@ -103,8 +103,8 @@ struct cBitmap {
 	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::VTable0xd8, TGA-CTOR-SHARE).
 	unsigned char* GetPalette() const { return m_palette; }
 	unsigned char* GetData() const { return m_data; }
-	short GetWidth() const { return m_width; }
-	short GetHeight() const { return m_height; }
+	int GetWidth() const { return m_width; }
+	int GetHeight() const { return m_height; }
 	unsigned char GetBitsPerPixel() const { return m_bpp; }
 	unsigned char GetLevels() const { return m_levels; }
 	int GetKind() const { return m_kind; }

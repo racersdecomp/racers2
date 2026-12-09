@@ -75,6 +75,19 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 	return -1;
 }
 
+// The four image scans of cFont::Load: first used pixel row of the whole strip (p_step = width from the top row,
+// -width from the bottom row) and first used pixel column of a glyph cell (p_dir 1 from its left edge, -1 from its
+// right edge). Names not attested (PS2 shows only the FindFirstPixelInCharacter calls, which MW would also show for
+// an inlined helper); measured (fnt2): with the int field getters the inline layer is worth +4 points (74.44 -> 78.48).
+static inline int FindFirstRow(const cBitmap& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
+{
+	return FindFirstPixelInCharacter(p_surf.GetBitsPerPixel(), p_data, p_step, p_rows, 1, p_width);
+}
+static inline int FindFirstColumn(const cBitmap& p_surf, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
+{
+	return FindFirstPixelInCharacter(p_surf.GetBitsPerPixel(), p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
+}
+
 // FUNCTION: LEGORACERS2 0x4c3540
 int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
@@ -200,8 +213,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.SetLevels(1);
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src, image.GetWidth(), image.GetHeight() - 1, 1, image.GetWidth());
-	int bottom = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, 1, image.GetWidth());
+	int top = FindFirstRow(surf, src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
+	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -210,11 +223,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.GetMipMapData(0) + n * p_cellWidth * bytes;
-		int first = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src, 1, p_cellWidth - 1, image.GetWidth(), image.GetHeight() - 1);
+		int first = FindFirstColumn(surf, src, 1, p_cellWidth, image.GetWidth(), image.GetHeight());
 		if (first == -1) {
 			break;
 		}
-		int last = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.GetWidth(), image.GetHeight() - 1);
+		int last = FindFirstColumn(surf, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.GetWidth(), image.GetHeight());
 		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
