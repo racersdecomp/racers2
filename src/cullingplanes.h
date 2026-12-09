@@ -46,8 +46,9 @@ struct cCullingPlanes {
 		return 1;
 	}
 
-	// Bit of the first plane p_pos is behind, 0 if it is inside.
-	int FUN_inline_Outcode(const Vector* p_pos)
+	// PS2 cCullingPlanes::IsPointInside (Object Rendering.cpp): 1 when p_pos is inside every plane (p_outcode = 0),
+	// else 0 with p_outcode = the bit of the first plane it is behind.
+	int IsPointInside(const Vector* p_pos, int& p_outcode)
 	{
 		for (int i = 0; i < m_count; i++) {
 			const Vector* normal = &m_normals[i];
@@ -55,11 +56,13 @@ struct cCullingPlanes {
 			float d = (p_pos->m_z - point->m_z) * normal->m_z +
 					  ((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y);
 			if (*(unsigned int*) &d & 0x80000000) {
-				return 1 << i;
+				p_outcode = 1 << i;
+				return 0;
 			}
 		}
 
-		return 0;
+		p_outcode = 0;
+		return 1;
 	}
 
 
