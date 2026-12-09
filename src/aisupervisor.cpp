@@ -908,12 +908,12 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
 			FUN_0044abd0(4);
-			g_unk0x554484->GoldenBrickCollected((cSaveTracked*) p_data);
+			g_unk0x554484->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		if (m_unk0x68 == 1) {
-			g_unk0x554484->BonusVortexActivated((cSaveTracked*) p_data);
+			g_unk0x554484->BonusVortexActivated((cBonusVortex*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {

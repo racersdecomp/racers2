@@ -118,19 +118,10 @@ struct sSaveDataT {
 };
 typedef sSaveDataT<sSaveRecord> sSaveData;
 
-// Objects (foyer hot spots) tracked in the three slots at 0x3c68 of the save game; their class is
-// not decompiled.
-class cSaveTracked {
-public:
-	void GoldenBrickCollected();
-
-	char m_unk0x00[0x10];
-	char m_name[0x5c]; // 0x10 name; its last character is a digit 1-3
-	int m_unk0x6c;     // 0x6c
-	char m_unk0x70[0x44];
-	int m_unk0xb4;     // 0xb4
-	int m_unk0xb8;     // 0xb8
-};
+// The golden bricks of a world (cGoldenBrick, goldenbrick.h) register in the three slots at 0x3c68 of the
+// save game; the bonus vortex (cBonusVortex, bonusvortex.h) asks for its colour scheme and reports activation.
+class cGoldenBrick;
+class cBonusVortex;
 
 // The other objects this unit uses are Game Manager members (gmglobals.h): 0x554470 cHudResources,
 // 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
@@ -156,11 +147,11 @@ public:
 	sSaveVec4* GetCharacter(int p_i, int* p_value);
 	void FUN_004110e0();
 	void SetStoryRaceDifficulty();
-	int RegisterGoldenBrick(cSaveTracked* p_obj);
-	void UnregisterGoldenBrick(cSaveTracked* p_obj);
-	void GoldenBrickCollected(cSaveTracked* p_obj);
-	int FUN_004112b0(cSaveTracked* p_obj);
-	void BonusVortexActivated(cSaveTracked* p_obj);
+	int RegisterGoldenBrick(cGoldenBrick* p_obj);
+	void UnregisterGoldenBrick(cGoldenBrick* p_obj);
+	void GoldenBrickCollected(cGoldenBrick* p_obj);
+	int FUN_004112b0(cBonusVortex* p_obj);
+	void BonusVortexActivated(const cBonusVortex* p_obj);
 	int NotifyBonusGameWon();
 	void AwardCarBonus(int p_i);
 	void SetNewUnlockedTracks();
@@ -183,7 +174,7 @@ public:
 	int ActivateCheat(int p_i);
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
-	cSaveTracked* m_tracked[3];       // 0x3c68
+	cGoldenBrick* m_tracked[3];       // 0x3c68
 };
 
 // 0x53eb08: the five movies of the career.

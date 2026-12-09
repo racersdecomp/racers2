@@ -12,7 +12,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "goldenbrick.h"
-inline void cSaveTracked::GoldenBrickCollected() { ((cGoldenBrick*) this)->GoldenBrickCollected(); }
+#include "bonusvortex.h"
 
 // 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
@@ -352,12 +352,12 @@ void cStoryManager::SetStoryRaceDifficulty()
 }
 
 // FUNCTION: LEGORACERS2 0x4111b0
-int cStoryManager::RegisterGoldenBrick(cSaveTracked* p_obj)
+int cStoryManager::RegisterGoldenBrick(cGoldenBrick* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
-	const char* end = p_obj->m_name;
+	const char* end = p_obj->m_name.m_name;
 	if (*end) {
 		do {
 			end++;
@@ -379,7 +379,7 @@ int cStoryManager::RegisterGoldenBrick(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411230
-void cStoryManager::UnregisterGoldenBrick(cSaveTracked* p_obj)
+void cStoryManager::UnregisterGoldenBrick(cGoldenBrick* p_obj)
 {
 	for (int i = 0; i < 3; i++) {
 		if (m_tracked[i] == p_obj) {
@@ -390,7 +390,7 @@ void cStoryManager::UnregisterGoldenBrick(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411260
-void cStoryManager::GoldenBrickCollected(cSaveTracked* p_obj)
+void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -405,7 +405,7 @@ void cStoryManager::GoldenBrickCollected(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4112b0
-int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
+int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return -2;
@@ -456,7 +456,7 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4113e0
-void cStoryManager::BonusVortexActivated(cSaveTracked* p_obj)
+void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 {
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_unk0x0c, flag)) {
@@ -945,7 +945,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	if (bSetB) {
 		m_unlocks.AwardAll();
 		for (i = 0; i < 3; i++) {
-			if (m_tracked[i] && m_tracked[i]->m_unk0xb4) {
+			if (m_tracked[i] && m_tracked[i]->m_state) {
 				m_tracked[i]->GoldenBrickCollected();
 			}
 		}

@@ -26,7 +26,7 @@
 //                  A brick that is already in the save game never gets a model (see InitialiseObject).
 //
 // External callers (other units, 18 of them through the sUnk0x08 constructor 0x43b860 plus the save game
-// code through cSaveTracked::GoldenBrickCollected in gameprogress.h) only need FUN_0043c140 / GoldenBrickCollected
+// code through cStoryManager::m_tracked (gameprogress.h)) only need FUN_0043c140 / GoldenBrickCollected
 // and the vtables; everything else is internal.
 //
 // SIZE 0x128
@@ -65,7 +65,7 @@ public:
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
 	void FUN_0043c140(int p_collected);
-	// 0x43c190: FUN_0043c140(0). Called through cSaveTracked::GoldenBrickCollected (gameprogress.h).
+	// 0x43c190: FUN_0043c140(0). Called by cStoryManager (gameprogress.cpp) on its m_tracked bricks.
 	void GoldenBrickCollected();
 	// 0x43c1a0: p_out = quaternion for a rotation of p_angle (radians) around p_axis (not normalised).
 	// A member in the original (ecx is passed but unused).
@@ -104,7 +104,7 @@ public:
 
 extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
 
-// The save game (g_unk0x554484) is gameprogress.h cStoryManager; it sees the brick as a cSaveTracked.
+// The save game (g_unk0x554484) is gameprogress.h cStoryManager; it keeps the bricks in m_tracked.
 class cUnk0x554484;
 
 extern float g_unk0x579128; // 0x579128 (frame rate related; the dust sprite lifetime is 50 * this frames)
