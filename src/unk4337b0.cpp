@@ -177,13 +177,13 @@ void cLoadingScreensManager::InitialiseOverlays()
 {
 	cOverlayTextureManager* table = g_unk0x554488;
 	cOverlay** ppOverlay;
+	sVec2 Size(0.5f, 0.5f);
 	sVec2 Pos;
 	sOverlayProps OverlayProps;
 	int i;
 
 	// The four corner tiles of the background.
 	OverlayProps.m_layer = 6;
-	sVec2 Size(0.5f, 0.5f);
 	ppOverlay = m_sprites;
 	for (i = 0; i < 4; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
