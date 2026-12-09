@@ -1694,7 +1694,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		return;
 	}
 	cWeaponsManager* table = g_unk0x5544a4;
-	cLegoWeapon* player = table->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* player = table->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
 	int icon = 0;
 	int flag;
 	int kind = -1;
@@ -1915,7 +1915,7 @@ void cHUD::UpdateStealWeaponIcons()
 {
 	int hide = 0;
 	cWeaponsManager* table = g_unk0x5544a4;
-	cLegoWeapon* me = table->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* me = table->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
 	if (me == 0) {
 		hide = 1;
 	}
@@ -1935,7 +1935,7 @@ void cHUD::UpdateStealWeaponIcons()
 			cLegoWeapon* player;
 			sHudScreenPos pos;
 			float distance;
-			if (!hide && (player = table->DoesRacerHaveAWeapon(car)) != 0 && player->m_unk0x184 == 3) {
+			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->m_unk0x1e8;
 				if (CalcScreenPosOfObject(body, (sVec2*) &pos, &distance) != 0) {
 					float clamped = distance;
@@ -1967,7 +1967,7 @@ void cHUD::UpdateTarget()
 {
 	int shown = 0;
 	cOverlay* sprite = m_sprites[16];
-	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon(m_unk0x64);
+	cLegoWeapon* player = g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) m_unk0x64);
 	m_texts[15]->FUN_004b3b10(-1, 0, 0);
 	if (player) {
 		cLegoRacer* car;

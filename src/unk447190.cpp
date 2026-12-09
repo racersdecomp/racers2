@@ -156,7 +156,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	}
 	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
-			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject((cGeneralMobile*) m_unk0x1e8);
+			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
 				Vector* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();

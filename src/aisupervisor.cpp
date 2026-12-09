@@ -241,7 +241,7 @@ void cLegoRacer::InitialiseObject()
 			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
-			m_unk0x8c = m_unk0x88->RegisterObject((cGeneralMobile*) m_unk0x1e8, m_unk0x90, 1);
+			m_unk0x8c = m_unk0x88->RegisterObject(GetCurrentMobile(), m_unk0x90, 1);
 		}
 		LoadSounds();
 		InitialiseShield();
@@ -418,7 +418,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
 		sAIInputRec state;
-		cAIObject* agent = m_unk0x88->GetAIObject((cGeneralMobile*) m_unk0x1e8);
+		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
 		*(int*) &state = *(int*) &agent->m_input;
 		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xc4) = *(int*) &state;
@@ -593,7 +593,7 @@ int cLegoRacer::UpdateObject(float p_time)
 void cLegoRacer::SetRacerControl(int p_mode)
 {
 	if (m_unk0x68 != 2 && p_mode == 2) {
-		cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject((cGeneralMobile*) m_unk0x1e8);
+		cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 		driver->SwitchingToAIControl();
 	}
 	m_unk0x68 = p_mode;
@@ -627,7 +627,7 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 // FUNCTION: LEGORACERS2 0x449730
 void cLegoRacer::StartSequenceInitiated()
 {
-	cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject((cGeneralMobile*) m_unk0x1e8);
+	cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 	driver->StartSequenceInitiated();
 }
 

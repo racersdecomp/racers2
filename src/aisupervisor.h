@@ -267,6 +267,7 @@ public:
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
+	cGeneralMobile* GetCurrentMobile() { return m_unk0x1e8; }
 	void StartSequenceInitiated();
 	void UpdateRage(float p_time);
 	void CheckRage(float p_time);
