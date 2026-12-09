@@ -461,7 +461,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 	m_unk0x418 = 0.005f;
 
 	for (int i = 0; i < 0xfa; i++) {
-		sShockNode* node = (sShockNode*) g_unk0x67a318.GetParticle();
+		cParticle* node = g_unk0x67a318.GetParticle();
 		if (!node) {
 			return;
 		}
@@ -473,7 +473,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_y = -cosf(b) * speed;
 		v.m_z = cosf(a) * sinf(b) * speed;
 		*(Vector*) &node->m_unk0x4c = v;
-		node->FUN_0048b0c0(0xffff8000);
+		node->FUN_0048b0c0(sColorBGRA(0xffff8000));
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
 		node->m_unk0x20 = tex;
@@ -532,9 +532,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		Vector axisZ;
 		axisZ.FUN_inline_Set(rot.m_m[0][2], rot.m_m[1][2], rot.m_m[2][2]);
 
-		sShockNode** nodes = m_nodes;
+		cParticle** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {
-			sShockNode* node = nodes[i];
+			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) &node->m_unk0x4c;
 			*rel -= node->m_unk0x00;
 			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
@@ -569,7 +569,7 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 void cShockwaveParticles::RenderDirectly(void* p_a)
 {
 	Vector delta = m_unk0x400;
-	sShockNode** node = m_nodes;
+	cParticle** node = m_nodes;
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		gpRenderer->VTable0x124(5);

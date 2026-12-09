@@ -1612,6 +1612,18 @@ unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour 
 	return (unsigned char) best;
 }
 
+// Height of a palettised pixel for the normal map: its brightness, 0..1.
+static inline float FUN_inline_PaletteHeight(const unsigned char* p_palette, unsigned int p_index)
+{
+	return (float) (p_palette[p_index * 4 + 2] + p_palette[p_index * 4 + 1] + p_palette[p_index * 4]) * 0.0013071897f;
+}
+
+// Height of a 32-bit pixel for the normal map: its alpha, 0..1.
+static inline float FUN_inline_AlphaHeight(const unsigned char* p_pixel)
+{
+	return (float) p_pixel[3] * 0.003921569f;
+}
+
 // FUNCTION: LEGORACERS2 0x4db650
 int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 {
@@ -1640,17 +1652,17 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 			if (p_image->m_bpp == 8) {
 				const unsigned char* pixels = p_image->FUN_inline_Level(0);
 				unsigned int c = pixels[y * width + x];
-				h = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
+				h = FUN_inline_PaletteHeight(palette, c);
 				c = pixels[y * width + x + 1];
-				right = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
+				right = FUN_inline_PaletteHeight(palette, c);
 				c = (p_image->m_data + ((y + 1) % height) * width)[x];
-				down = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
+				down = FUN_inline_PaletteHeight(palette, c);
 			}
 			else if (p_image->m_bpp == 32) {
 				const unsigned char* pixels = p_image->FUN_inline_Level(0);
-				h = (float) pixels[(y * width + x) * 4 + 3] * 0.003921569f;
-				right = (float) pixels[((x + 1) % width + y * width) * 4 + 3] * 0.003921569f;
-				down = (float) p_image->m_data[(((y + 1) % height) * width + x) * 4 + 3] * 0.003921569f;
+				h = FUN_inline_AlphaHeight(&pixels[(y * width + x) * 4]);
+				right = FUN_inline_AlphaHeight(&pixels[((x + 1) % width + y * width) * 4]);
+				down = FUN_inline_AlphaHeight(&p_image->m_data[(((y + 1) % height) * width + x) * 4]);
 			}
 
 			// The height gradient and the normal are small aggregates in the original: their frame
@@ -1660,9 +1672,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 			d[1] = (h - down) * 10.0f;
 			float n = 1.0f / (float) sqrt((d[1] * d[1] + d[0] * d[0]) + 1.0f);
 			Vector normal;
-			normal.m_x = -(n * d[0]);
-			normal.m_y = n * d[1];
-			normal.m_z = n;
+			normal.FUN_inline_Set(-(n * d[0]), n * d[1], n);
 			out[2] = FloatToInt(normal.m_x * 127.0f + 128.0f);
 			out[1] = FloatToInt(normal.m_y * 127.0f + 128.0f);
 			out[0] = FloatToInt(normal.m_z * 127.0f + 128.0f);
