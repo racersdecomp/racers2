@@ -14,9 +14,9 @@
 
 // Seconds spent in states 1 and 3.
 // GLOBAL: LEGORACERS2 0x5339e0
-const float g_weaponPickupTime1 = 2.0f;
+const float cWeaponPickup::m_SpawnTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x5339e4
-const float g_weaponPickupTime3 = 10.0f;
+const float cWeaponPickup::m_WaitTime = 10.0f;
 
 // Show/hide flag handling used on the pickup and on its child object.
 inline void FUN_inline_SetShown(sObjectFlags* p_flags)
@@ -168,7 +168,7 @@ void cWeaponPickup::SetStatus(int p_state)
 	case 3:
 		FUN_inline_SetShown(&m_flags);
 		FUN_inline_SetShown(&m_child->m_flags);
-		m_timer = g_weaponPickupTime3;
+		m_timer = cWeaponPickup::m_WaitTime;
 		m_state = 3;
 		FUN_004b9830((cCollisionObject*) handle);
 		return;
@@ -182,7 +182,7 @@ void cWeaponPickup::SetStatus(int p_state)
 		return;
 	case 1:
 		m_state = 1;
-		m_timer = g_weaponPickupTime1;
+		m_timer = cWeaponPickup::m_SpawnTime;
 		return;
 	}
 }

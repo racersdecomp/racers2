@@ -11,16 +11,16 @@
 // 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x533910
-static const float k_unk0x533910 = 20.0f;
+const float cWeaponOilslick::m_MaxOilTime = 20.0f;
 
 // GLOBAL: LEGORACERS2 0x533914
-static const float k_unk0x533914 = 10.0f;
+const float cWeaponOilslick::m_FadeDownTime = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x533918
-float k_unk0x533918 = 3.5f; // external linkage: stores through pointers may alias it, so `s` is read once
+float cWeaponOilslick::m_SplatSize = 3.5f; // external linkage: stores through pointers may alias it, so `s` is read once
 
 // GLOBAL: LEGORACERS2 0x5758d8
-static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
+float cWeaponOilslick::m_SplatSizeSQ = cWeaponOilslick::m_SplatSize * cWeaponOilslick::m_SplatSize;
 
 
 // Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
@@ -118,12 +118,12 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 		case 2:
 			p_dt = p_dt + m_timer;
 			m_timer = p_dt;
-			if (p_dt > k_unk0x533910 - k_unk0x533914) {
+			if (p_dt > cWeaponOilslick::m_MaxOilTime - cWeaponOilslick::m_FadeDownTime) {
 				sOilColour col;
-				p_dt = (1.0f - (1.0f / k_unk0x533910) * (p_dt - k_unk0x533914)) * 255.0f;
+				p_dt = (1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime)) * 255.0f;
 				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(p_dt);
 				FUN_inline_SetQuadColour(&m_quad, col);
-				if (m_timer >= k_unk0x533910) {
+				if (m_timer >= cWeaponOilslick::m_MaxOilTime) {
 					DeactivateWeapon();
 				}
 			}
@@ -142,7 +142,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 					Vector p = *((cGeneralMobile*) kart->m_unk0x1e8)->GetPos();
 					p -= m_unk0x208;
 					float distSq = p.GetLengthSquared();
-					if (distSq <= g_unk0x5758d8 && kart->m_unk0x110 < 1.0f) {
+					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_unk0x110 < 1.0f) {
 						kart->m_unk0x110 = 1.0f;
 					}
 				}
@@ -201,8 +201,8 @@ int cWeaponOilslick::DropASplat()
 
 	u.FUN_inline_Cross(w, n);
 	w.FUN_inline_Cross(n, u);
-	w *= k_unk0x533918;
-	u *= k_unk0x533918;
+	w *= cWeaponOilslick::m_SplatSize;
+	u *= cWeaponOilslick::m_SplatSize;
 	m_quad.m_v[3].m_pos = w;
 	w *= -1.0f;
 	m_quad.m_v[0].m_pos = w;

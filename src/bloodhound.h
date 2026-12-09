@@ -102,6 +102,16 @@ public:
 	static float m_FastAngleRemainder; // PS2 cWeaponBloodhound::m_FastAngleRemainder (0x5737c4)
 	static const Vector m_FlareOffset; // PS2 cWeaponBloodhound::m_FlareOffset (0x5736f8)
 	static sBhStaticColour m_EngineColour; // PS2 cWeaponBloodhound::m_EngineColour (0x5737b4)
+	static const float m_LaunchStartVel; // PS2 cWeaponBloodhound::m_LaunchStartVel (0x533570)
+	static const float m_MaxEngineFlare; // PS2 cWeaponBloodhound::m_MaxEngineFlare (0x533574)
+	static const float m_MaxFlyTime; // PS2 cWeaponBloodhound::m_MaxFlyTime (0x533578)
+	static const float m_MaxSpeed; // PS2 cWeaponBloodhound::m_MaxSpeed (0x53357c)
+	static const float m_MinSpeed; // PS2 cWeaponBloodhound::m_MinSpeed (0x533580)
+	static const float m_AccelVal; // PS2 cWeaponBloodhound::m_AccelVal (0x533584)
+	static const float m_StrikeRangeSQ; // PS2 cWeaponBloodhound::m_StrikeRangeSQ (0x533588)
+	static const float m_MinFlyTime; // PS2 cWeaponBloodhound::m_MinFlyTime (0x53358c)
+	static float m_LaunchVelStep; // PS2 cWeaponBloodhound::m_LaunchVelStep (0x573228)
+	static float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);

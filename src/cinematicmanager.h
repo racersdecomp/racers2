@@ -86,6 +86,9 @@ struct sCineEntry {
 struct cCinematicOperator {
 	static sCineEntry m_ClearShot; // PS2 cCinematicOperator::m_ClearShot (0x56fa28)
 	static cCinematicGameInterfaceLR2* m_pGame; // PS2 cCinematicOperator::m_pGame (0x56fb34)
+	static const float MIN_ZOOM_FACTOR; // PS2 cCinematicOperator::MIN_ZOOM_FACTOR (0x5324d0)
+	static const float MAX_ZOOM_FACTOR; // PS2 cCinematicOperator::MAX_ZOOM_FACTOR (0x5324d4)
+	static const float ZOOM_FACTOR_RANGE; // PS2 cCinematicOperator::ZOOM_FACTOR_RANGE (0x5324d8)
 	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
 	void InitShotObjectObject(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0

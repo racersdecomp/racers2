@@ -88,6 +88,16 @@ class cWeaponIcespikes : public cWeapon {
 public:
 	static int m_PositionsSet; // PS2 cWeaponIcespikes::m_PositionsSet (0x5740a0)
 	static sIceShardDirs m_ShardPositions[16]; // PS2 cWeaponIcespikes::m_ShardPositions (0x5741c0)
+	static const float m_RiseTime; // PS2 cWeaponIcespikes::m_RiseTime (0x53373c)
+	static const float m_HoldTime; // PS2 cWeaponIcespikes::m_HoldTime (0x533740)
+	static const float m_MeltTime; // PS2 cWeaponIcespikes::m_MeltTime (0x533744)
+	static const float m_ShatterTime; // PS2 cWeaponIcespikes::m_ShatterTime (0x533748)
+	static const float m_MaxHeight; // PS2 cWeaponIcespikes::m_MaxHeight (0x53374c)
+	static const float m_FudgeVertical; // PS2 cWeaponIcespikes::m_FudgeVertical (0x533750)
+	static const float m_ShardSizeRandom; // PS2 cWeaponIcespikes::m_ShardSizeRandom (0x533754)
+	static const float m_ShardVelMax; // PS2 cWeaponIcespikes::m_ShardVelMax (0x533758)
+	static const float m_ShardMaxRot; // PS2 cWeaponIcespikes::m_ShardMaxRot (0x53375c)
+	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
 	int VTable0x24() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }

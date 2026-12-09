@@ -28,33 +28,33 @@ static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
 // GLOBAL: LEGORACERS2 0x53356c
 const float cWeaponBloodhound::m_LaunchTime = 1.2f; // PS2 name
 // GLOBAL: LEGORACERS2 0x533570
-const float g_unk0x533570 = 4.5f;
+const float cWeaponBloodhound::m_LaunchStartVel = 4.5f;
 // GLOBAL: LEGORACERS2 0x533574
-const float g_unk0x533574 = 1.0f;
+const float cWeaponBloodhound::m_MaxEngineFlare = 1.0f;
 // GLOBAL: LEGORACERS2 0x533578
-const float g_unk0x533578 = 45.0f;
+const float cWeaponBloodhound::m_MaxFlyTime = 45.0f;
 // GLOBAL: LEGORACERS2 0x53357c
-const float g_unk0x53357c = 90.0f;
+const float cWeaponBloodhound::m_MaxSpeed = 90.0f;
 // GLOBAL: LEGORACERS2 0x533580
-const float g_unk0x533580 = 10.0f;
+const float cWeaponBloodhound::m_MinSpeed = 10.0f;
 // GLOBAL: LEGORACERS2 0x533584
-const float g_unk0x533584 = 15.0f;
+const float cWeaponBloodhound::m_AccelVal = 15.0f;
 // GLOBAL: LEGORACERS2 0x533588
-const float g_unk0x533588 = 2500.0f;
+const float cWeaponBloodhound::m_StrikeRangeSQ = 2500.0f;
 // GLOBAL: LEGORACERS2 0x53358c
-const float g_unk0x53358c = 2.0f;
+const float cWeaponBloodhound::m_MinFlyTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533648
 const float g_unk0x533648 = 0.28f;
 
 // GLOBAL: LEGORACERS2 0x573228
-float g_unk0x573228 = -(g_unk0x533570 / cWeaponBloodhound::m_LaunchTime);
+float cWeaponBloodhound::m_LaunchVelStep = -(cWeaponBloodhound::m_LaunchStartVel / cWeaponBloodhound::m_LaunchTime);
 
 // GLOBAL: LEGORACERS2 0x573790
-float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
+float cWeaponBloodhound::m_FlareStartTime = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
-const Vector cWeaponBloodhound::m_FlareOffset= Vector(0.0f, 0.3f, -2.2f);
+const Vector cWeaponBloodhound::m_FlareOffset = Vector(0.0f, 0.3f, -2.2f);
 
 // The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
@@ -270,17 +270,17 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetPos(&pos);
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
-		m_unk0x1d8 = g_unk0x533570;
+		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
 		sBhAIEntity* entity = ((cBhAIManager*) g_unk0x554474->m_unk0x68)->GetAIObject((cObject*) FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_unk0x68;
 		m_unk0x4c8 = entity->m_unk0x6c;
 		m_unk0x188 = 2;
 	}
 	case 2:
-		if (m_unk0x1d4 > g_unk0x573790) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_FlareStartTime) {
 			m_unk0x1ec = p_time + m_unk0x1ec;
-			if (m_unk0x1ec > g_unk0x533574) {
-				m_unk0x1ec = g_unk0x533574;
+			if (m_unk0x1ec > cWeaponBloodhound::m_MaxEngineFlare) {
+				m_unk0x1ec = cWeaponBloodhound::m_MaxEngineFlare;
 			}
 		}
 		{
@@ -290,7 +290,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		if (!(m_unk0x1d8 > 0.0f)) {
 			m_unk0x1d8 = 0;
 		} else {
-			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
+			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
 		SetRot(FUN_inline_Mobile(m_unk0x190)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
@@ -309,11 +309,11 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		break;
 	case 3: {
 		int closeEnough = TrackTarget();
-		if (m_unk0x1d4 > g_unk0x53358c && closeEnough) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
 			m_unk0x188 = 4;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
-		if (m_unk0x1d4 > g_unk0x533578) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
 			m_unk0x188 = 5;
 		}
 		break;
@@ -323,7 +323,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_unk0x188 = 5;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
-		if (m_unk0x1d4 > g_unk0x533578) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
 			m_unk0x188 = 5;
 		}
 		break;
@@ -559,7 +559,7 @@ int cWeaponBloodhound::TrackTarget()
 		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
 		float distSq = d.GetLengthSquared();
-		if (distSq < g_unk0x533588) {
+		if (distSq < cWeaponBloodhound::m_StrikeRangeSQ) {
 			return 1;
 		}
 	}
@@ -631,16 +631,16 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		lowLimit = 0.99f;
 		highLimit = 0.99f;
 	}
-	float step = g_unk0x533584 * cMobilePhysics::DeltaTime;
+	float step = cWeaponBloodhound::m_AccelVal * cMobilePhysics::DeltaTime;
 	if (dot < lowLimit) {
 		m_unk0x4dc = m_unk0x4dc - (step + step);
-		if (m_unk0x4dc < g_unk0x533580) {
-			m_unk0x4dc = g_unk0x533580;
+		if (m_unk0x4dc < cWeaponBloodhound::m_MinSpeed) {
+			m_unk0x4dc = cWeaponBloodhound::m_MinSpeed;
 		}
 	} else if (dot > highLimit) {
 		m_unk0x4dc = step + m_unk0x4dc;
-		if (m_unk0x4dc > g_unk0x53357c) {
-			m_unk0x4dc = g_unk0x53357c;
+		if (m_unk0x4dc > cWeaponBloodhound::m_MaxSpeed) {
+			m_unk0x4dc = cWeaponBloodhound::m_MaxSpeed;
 		}
 	}
 	dir *= m_unk0x4dc;

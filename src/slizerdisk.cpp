@@ -20,9 +20,9 @@ const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.
 // GLOBAL: LEGORACERS2 0x548c7c
 const char* g_unk0x548c7c = "game data\\common\\effects\\common\\textures\\disc trail\\trail01.tga";
 // GLOBAL: LEGORACERS2 0x548c80
-int cWeaponSlizer::m_ParticleTextureIndex= -1;
+int cWeaponSlizer::m_ParticleTextureIndex = -1;
 // GLOBAL: LEGORACERS2 0x548c84
-int cWeaponSlizer::m_PolygonTextureIndex= -1;
+int cWeaponSlizer::m_PolygonTextureIndex = -1;
 
 // GLOBAL: LEGORACERS2 0x533bb0
 const float g_unk0x533bb0 = 0.6f;

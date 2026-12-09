@@ -23,13 +23,13 @@
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
 
 // GLOBAL: LEGORACERS2 0x531b30
-const float g_unk0x531b30 = 1.25f;
+const float cLegoMiniFig::m_FigRunSpeedDefault = 1.25f;
 
 // GLOBAL: LEGORACERS2 0x531b34
-const float g_unk0x531b34 = 3.0f;
+const float cLegoMiniFig::m_FigRunSpeedHigh = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x531b38
-const float g_unk0x531b38 = 4.0f;
+const float cLegoMiniFig::m_FigRunSpeedHighest = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x531b3c
 const float g_unk0x531b3c = 1.75f;
@@ -864,7 +864,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			m_unk0x11c = 2;
 			m_unk0x124 = 0.0f;
 			m_unk0x120 = 0.0f;
-			m_unk0x12c = g_unk0x531b30;
+			m_unk0x12c = cLegoMiniFig::m_FigRunSpeedDefault;
 		}
 		break;
 	case 3: {
@@ -931,12 +931,12 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		if (speed != 0.0f) {
 			m_unk0x12c = (p_time + p_time) + m_unk0x12c;
 			if (speed == 0.25f) {
-				if (m_unk0x12c > g_unk0x531b34) {
-					m_unk0x12c = g_unk0x531b34;
+				if (m_unk0x12c > cLegoMiniFig::m_FigRunSpeedHigh) {
+					m_unk0x12c = cLegoMiniFig::m_FigRunSpeedHigh;
 				}
 			}
-			else if (m_unk0x12c > g_unk0x531b38) {
-				m_unk0x12c = g_unk0x531b38;
+			else if (m_unk0x12c > cLegoMiniFig::m_FigRunSpeedHighest) {
+				m_unk0x12c = cLegoMiniFig::m_FigRunSpeedHighest;
 			}
 
 			Matrix matrix;
@@ -951,15 +951,15 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		}
 		else {
 			m_unk0x12c = m_unk0x12c - p_time * 5.0f;
-			if (m_unk0x12c < g_unk0x531b30) {
-				m_unk0x12c = g_unk0x531b30;
+			if (m_unk0x12c < cLegoMiniFig::m_FigRunSpeedDefault) {
+				m_unk0x12c = cLegoMiniFig::m_FigRunSpeedDefault;
 			}
 		}
 
 		anim->SetManualSpeed(1, m_unk0x12c);
 		anim->SetManualSpeed(2, m_unk0x12c);
 		anim->SetManualSpeed(3, m_unk0x12c);
-		m_unk0x64->MoveWalkerSkeleton(((g_unk0x531b3c + g_unk0x531b30) / (g_unk0x531b3c + m_unk0x12c)) * 5.0f, 1);
+		m_unk0x64->MoveWalkerSkeleton(((g_unk0x531b3c + cLegoMiniFig::m_FigRunSpeedDefault) / (g_unk0x531b3c + m_unk0x12c)) * 5.0f, 1);
 		if (m_unk0x124 > 0.05f) {
 			m_unk0x64->ProcessFootsteps(1);
 		}
@@ -972,9 +972,9 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			anim->InitAnimIDIntoSlot(m_unk0x118, 1);
 			anim->InitAnimIDIntoSlot(m_unk0x110, 2);
 			anim->InitAnimIDIntoSlot(m_unk0x114, 3);
-			anim->SetManualParameters(1, g_unk0x531b30, 0.0f, 0);
-			anim->SetManualParameters(2, g_unk0x531b30, 0.0f, 0);
-			anim->SetManualParameters(3, g_unk0x531b30, 0.0f, 0);
+			anim->SetManualParameters(1, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
+			anim->SetManualParameters(2, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
+			anim->SetManualParameters(3, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
 			anim->SetManualBlend(1.0f);
 			m_unk0x11c = 3;
 			m_unk0x120 = 0.0f;

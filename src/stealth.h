@@ -16,6 +16,10 @@ typedef cLegoWeapon cStealthVictim;
 // VTABLE: LEGORACERS2 0x533da0 cMobilePhysics
 class cWeaponStealth : public cWeapon {
 public:
+	static const float m_FadeDownTime; // PS2 cWeaponStealth::m_FadeDownTime (0x533d58)
+	static const float m_StealthTime; // PS2 cWeaponStealth::m_StealthTime (0x533d5c)
+	static float m_FadeDownTimeInv; // PS2 cWeaponStealth::m_FadeDownTimeInv (0x576920)
+	static float m_FadeUpTimeInv; // PS2 cWeaponStealth::m_FadeUpTimeInv (0x5766d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponStealth(sGeneralMobileDesc* p_desc);

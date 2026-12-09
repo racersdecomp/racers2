@@ -21,6 +21,7 @@
 // VTABLE: LEGORACERS2 0x530bb0 cUnk0x54
 class cBonusVortex : public cGeneralStatic {
 public:
+	static float m_WhorlCircleAngle; // PS2 cBonusVortex::m_WhorlCircleAngle (0x56c340)
 	cBonusVortex(sObjectDesc* p_desc); // 0x4395b0, out of line (called from the factory)
 
 	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads

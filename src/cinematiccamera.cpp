@@ -13,10 +13,10 @@
 // (0x45b850..0x45b880: constructor wrapper, atexit registration and destructor wrapper).
 
 // GLOBAL: LEGORACERS2 0x5322e8
-const float cCinematicCamera::MAX_DISTANCE_TO_CAMERA= 12000.0f;
+const float cCinematicCamera::MAX_DISTANCE_TO_CAMERA = 12000.0f;
 
 // GLOBAL: LEGORACERS2 0x5322ec
-const float g_unk0x5322ec = 40.0f;
+const float cCinematicCamera::MIN_DISTANCE_TO_CAMERA = 40.0f;
 
 // VTABLE: LEGORACERS2 0x5322f0
 class cRegisterCinematicCamera : public cObjectFactory {
@@ -107,7 +107,7 @@ int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
 	Vector delta = *p_pos;
 	delta -= m_unk0x58;
 	float lengthSq = delta.GetLengthSquared();
-	if (lengthSq <= cCinematicCamera::MAX_DISTANCE_TO_CAMERA && lengthSq >= g_unk0x5322ec) {
+	if (lengthSq <= cCinematicCamera::MAX_DISTANCE_TO_CAMERA && lengthSq >= cCinematicCamera::MIN_DISTANCE_TO_CAMERA) {
 		delta.m_y = 0;
 		delta.Normalise();
 		if (delta.Dot(m_unk0x64) >= 0) {

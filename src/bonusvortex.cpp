@@ -54,7 +54,7 @@ sVortexColour g_vortexState0TintB(0xff, 0x00, 0xff, 0x80);
 sVortexColour g_unk0x56c344(0x00, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x56c340
-float g_unk0x56c340 = (g_pi + g_pi) * 0.0625f;
+float cBonusVortex::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
 
 // GLOBAL: LEGORACERS2 0x56c318
 cRegisterBonusVortex g_bonusVortexFactory = cRegisterBonusVortex("cBonusVortex");
@@ -350,8 +350,8 @@ void cBonusVortex::Render()
 				p->m_y = cosf(aC) * radius * 0.1f + c->m_y;
 				p->m_z = sinf(aB) * radius + c->m_z;
 				p++;
-				aB = g_unk0x56c340 + aB;
-				aC = aC + g_unk0x56c340;
+				aB = cBonusVortex::m_WhorlCircleAngle + aB;
+				aC = aC + cBonusVortex::m_WhorlCircleAngle;
 			}
 
 			if (i != 5) {

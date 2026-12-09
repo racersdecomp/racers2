@@ -17,11 +17,11 @@
 extern void* gpNULLCamera; // stubs_game.cpp
 
 // GLOBAL: LEGORACERS2 0x5324d0
-const float c_cineD = 6.0f;
+const float cCinematicOperator::MIN_ZOOM_FACTOR = 6.0f;
 // GLOBAL: LEGORACERS2 0x5324d4
-const float c_cineE = 20.0f;
+const float cCinematicOperator::MAX_ZOOM_FACTOR = 20.0f;
 // GLOBAL: LEGORACERS2 0x5324d8
-const float c_cineF = 14.0f;
+const float cCinematicOperator::ZOOM_FACTOR_RANGE = 14.0f;
 // GLOBAL: LEGORACERS2 0x5324dc
 const float c_cineG = 0.5f;
 // GLOBAL: LEGORACERS2 0x532554
@@ -241,7 +241,7 @@ float cCinematicOperator::ZoomInHold(float p_dist)
 		frac = m_unk0x88 * m_unk0x78;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
+	return FUN_inline_ToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cc50
@@ -255,7 +255,7 @@ float cCinematicOperator::ZoomIn(float p_dist)
 		frac = m_unk0x7c * m_unk0x78;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
+	return FUN_inline_ToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cca0
@@ -272,7 +272,7 @@ float cCinematicOperator::HoldZoomOut(float p_dist)
 		frac = 0.0f;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
+	return FUN_inline_ToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd10
@@ -286,13 +286,13 @@ float cCinematicOperator::ZoomOut(float p_dist)
 		frac = 0.0f;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
+	return FUN_inline_ToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd60
 float cCinematicOperator::FixedSizeZoom(float p_dist)
 {
-	return FUN_inline_ToDegrees(atanf(m_unk0x14 / p_dist)) * c_cineD;
+	return FUN_inline_ToDegrees(atanf(m_unk0x14 / p_dist)) * cCinematicOperator::MIN_ZOOM_FACTOR;
 }
 
 // FUNCTION: LEGORACERS2 0x45cd90
