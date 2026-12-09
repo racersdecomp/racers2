@@ -1124,7 +1124,7 @@ void cGameManager::LoadFoyer()
 	m_unk0xd4->Update(0);
 	GmPlayerInt(0, 0x5c) = 0;
 	g_gmData->m_unk0x28[0] = (cGmPlayer*) FUN_004487b0(0);
-	m_unk0x84->m_unk0x64 = (cFoyerTarget*) g_gmData->m_unk0x28[0];
+	m_unk0x84->m_unk0x64 = (cLegoRacer*) g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.95f);
 	m_unk0xd4->Update(0);
 	CachePlayerExpressions(1);

@@ -52,17 +52,7 @@ public:
 	unsigned char m_unk0x214;  // 0x214
 };
 
-class cOilOwner : public cObject {
-public:
-	virtual int VTable0x50();
-	virtual Vector* VTable0x54(); // position
-
-	char m_unk0x58[0x64 - 0x58]; // 0x58
-	int m_unk0x64;               // 0x64
-	char m_unk0x68[0x1f8 - 0x68]; // 0x68
-	cOilOwnerPart* m_unk0x1f8;   // 0x1f8
-};
-
+// (the owner is the racer: aisupervisor.h cLegoRacer / unk447190.h cLegoNormalRacer, whose 0x1f8 is this part)/n
 // The oil slick weapon: a quad lying on the ground that spins out karts driving over it. Name
 // from the texture "oilslick.tga". A cLegoWeapon subclass (states 4 = active). Vtable 0x53396c.
 // SIZE 0x220

@@ -144,7 +144,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		SetPos(m_unk0x190->VTable0x54());
+		SetPos(m_unk0x190->GetPosition());
 		int one = 1;
 		switch (m_unk0x188) {
 		case 2:
@@ -164,7 +164,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 			if (m_unk0x194 > g_unk0x533d5c) {
 				m_unk0x188 = 2;
 				m_unk0x194 = 0;
-				m_unk0x19c = m_unk0x190->FUN_inline_Unk0x70();
+				m_unk0x19c = m_unk0x190->FUN_inline_GetUnk0x70();
 				m_unk0x1a0 = 0;
 				m_unk0x190->m_unk0x80 = one;
 				break;
@@ -180,8 +180,8 @@ int cWeaponStealth::UpdateObject(float p_time)
 						m_unk0x19c = g_unk0x533d60[n].m_value;
 						m_unk0x1a0 = g_unk0x533d60[n + 1].m_value;
 						if (n == 6) {
-							cWeaponOwner* owner = m_unk0x190;
-							int t = owner->m_unk0xa8;
+							cLegoRacer* owner = m_unk0x190;
+							int t = (int) owner->m_unk0xa8;
 							owner->m_unk0x80 = 0;
 							owner->m_unk0x84 = t;
 						}
@@ -237,7 +237,7 @@ void cWeaponStealth::ProcessMessage(const String24* p_event, void* p_data)
 					m_unk0x1a4 = victim;
 					m_unk0x188 = 2;
 					m_unk0x194 = 0;
-					m_unk0x19c = m_unk0x190->FUN_inline_Unk0x70();
+					m_unk0x19c = m_unk0x190->FUN_inline_GetUnk0x70();
 					m_unk0x1a0 = 0;
 					m_unk0x190->m_unk0x80 = 1;
 					m_unk0x1a8->VTable0x38();

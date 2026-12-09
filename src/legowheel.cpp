@@ -85,7 +85,7 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 int cLegoWheel::VTable0x20()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
-	sLegoCarParams* params = car->m_unk0x1bc;
+	cLegoRacer* params = car->m_unk0x1bc;
 	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
 
 	if (car->m_unk0x1b0 > 0.0f) {
@@ -418,32 +418,32 @@ void cLegoWheel::ProcessMessage(const String24* p_name, void* p_data)
 	int p_value = (int) p_data;
 	String24* name = (String24*) p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitAPickup, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
-		car->m_unk0x1bc->VTable0x3c(&LRMSG_HitRacer, p_value);
+		car->m_unk0x1bc->ProcessMessage(&LRMSG_HitRacer, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitAGoldenBrick, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitAGoldenBrick, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitABonusVortex, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitABonusVortex, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitABonusPickup, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitABonusPickup, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitBySlizer, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitBySlizer, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
-		car->m_unk0x1bc->VTable0x3c(&LRMSG_HitByBloodhound, p_value);
+		car->m_unk0x1bc->ProcessMessage(&LRMSG_HitByBloodhound, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitAnIceSpike, p_value);
+		car->m_unk0x1bc->ProcessMessage(&g_hitAnIceSpike, (void*) p_value);
 	}
 }
 

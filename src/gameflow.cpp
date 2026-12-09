@@ -36,12 +36,6 @@
 #include "profile.h"
 #include "descinit.h"
 #include "carbuilder.h"
-inline void cGfScreen70::FUN_00463f20() { ((cCharacterBuilderManager*) this)->~cCharacterBuilderManager(); }
-inline void cGfScreen70::End() { ((cCharacterBuilderManager*) this)->End(); }
-inline void cGfScreen70::Destroy() { ((cCharacterBuilderManager*) this)->Destroy(); }
-inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*) this)->Initialise((int) p_font); }
-inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
-inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
 inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
@@ -278,7 +272,7 @@ void cSecondaryManager::InitialiseObject()
 		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed54[i + 10]), m_unk0x180[i]);
 	}
 
-	m_unk0x70 = (cGfScreen70*) new cCharacterBuilderManager;
+	m_unk0x70 = new cCharacterBuilderManager;
 	m_unk0x6c = new cGfScreen6c;
 
 	m_unk0x80 = new cGfMenuA;
@@ -385,11 +379,7 @@ void cSecondaryManager::ShutDownObject()
 		delete screen6c; // ~cCarBuilderManager (0x467b80)
 	}
 
-	cGfScreen70* screen70 = m_unk0x70;
-	if (screen70) {
-		screen70->FUN_00463f20();
-		delete screen70;
-	}
+	delete m_unk0x70;
 
 	for (i = 0x2d; i >= 0; i--) {
 		if (m_unk0x180[i]) {
@@ -561,7 +551,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		UpdateLoadSave(p_time);
 		break;
 	case 6: {
-		int answer = ((cCharacterBuilderManager*) m_unk0x70)->Update(p_time, (cSecondaryControls*) m_unk0x78);
+		int answer = m_unk0x70->Update(p_time, (cSecondaryControls*) m_unk0x78);
 		if (answer) {
 			m_unk0x70->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {

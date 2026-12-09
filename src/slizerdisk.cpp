@@ -215,19 +215,19 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
-	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
 	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
 	m_unk0xc0 = m_unk0xa8;
 	m_unk0x1c0 = m_unk0xa8;
-	m_pos = *m_unk0x190->VTable0x54();
+	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
-	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
+	ownerMat.FUN_004a4d30(m_unk0x190->GetOrientation());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->VTable0x58());
+	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
@@ -285,7 +285,7 @@ sSlizerAngles g_unk0x57669c;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
 {
-	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
+	if (((unsigned char*) m_unk0x190->GetControlData(1))[1] & 0x40) {
 		return -g_pi;
 	}
 	return 0.0f;
@@ -295,7 +295,7 @@ float cWeaponSlizer::GetLaunchRotation()
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::DeactivateWeapon()
 {
-	Vector* ownerPos = m_unk0x190->VTable0x54();
+	Vector* ownerPos = m_unk0x190->GetPosition();
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
 		// match-only INLINE-PAD x3 (ibud6: sva24's sObjectFlags member sites replaced 9 of the 12)
@@ -341,7 +341,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 	switch (m_unk0x184) {
 	case 5:
 		m_unk0x194f = p_time + m_unk0x194f;
-		if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
+		if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8) || m_unk0x194f > g_unk0x533be0) {
 			Launch();
 		}
 		return 1;

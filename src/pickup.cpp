@@ -77,7 +77,7 @@ void cLegoWeapon::ActivateWeapon(int p_a)
 {
 	m_state = 2;
 	m_timer = g_unk0x533498;
-	m_unk0x190 = (cWeaponOwner*) p_a;
+	m_unk0x190 = (cLegoRacer*) p_a;
 	g_unk0x5544a4->WeaponIsActive((cPickupItem*) this, (cObject*) p_a);
 	m_flags.FUN_inline_ClearFlag(4);
 }
@@ -115,7 +115,7 @@ void cLegoWeapon::StealWeaponFinish(int p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;
-		m_unk0x190 = (cWeaponOwner*) p_a;
+		m_unk0x190 = (cLegoRacer*) p_a;
 		g_unk0x5544a4->GiveRacerStolenWeapon((cPickupItem*) this, (cObject*) p_a);
 	}
 }
