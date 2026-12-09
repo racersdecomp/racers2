@@ -24,24 +24,6 @@ app.cpp	7c2713eec7	0x49b780	100.000	cLegoRacer2Application::SaveConfigFile	base
 app.cpp	7c2713eec7	0x486a70	100.000	cWeaponIcespikes::VTable0x20(void)	base
 app.cpp	7c2713eec7	0x479030	100.000	cGameManager::FUN_00479030	base
 app.cpp	7c2713eec7	0x479030	100.000	cGameManager::FUN_00479030	base
-bergai.cpp	fa880184a7	0x43e0c0	100.000	cBergBody::cBergBody	base
-bergai.cpp	fa880184a7	0x43e0e0	100.000	cLegoBergRacer::cLegoBergRacer	base
-bergai.cpp	fa880184a7	0x43e100	100.000	cLegoBergRacer::InitialiseObject	base
-bergai.cpp	fa880184a7	0x43e330	100.000	cLegoBergRacer::ShutDownObject	base
-bergai.cpp	fa880184a7	0x43e370	100.000	cLegoBergRacer::UpdateObject	base
-bergai.cpp	fa880184a7	0x43e450	100.000	cBergBody::SpecialCameraControl	base
-bergai.cpp	fa880184a7	0x43e480	100.000	cLegoBergRacer::ChangeBergMode	base
-bergai.cpp	fa880184a7	0x43e4a0	100.000	cLegoBergRacer::SetDefaultMode	base
-bergai.cpp	fa880184a7	0x43e500	100.000	cLegoBergRacer::InitModeStanding	base
-bergai.cpp	fa880184a7	0x43e510	100.000	cLegoBergRacer::ModeStanding	base
-bergai.cpp	fa880184a7	0x43e5b0	100.000	cLegoBergRacer::FUN_0043e5b0	base
-bergai.cpp	fa880184a7	0x43e5c0	100.000	cLegoBergRacer::ModeRunning	base
-bergai.cpp	fa880184a7	0x43e710	100.000	cLegoBergRacer::SetOrientation	base
-bergai.cpp	fa880184a7	0x43e770	100.000	cLegoBergRacer::SetupFootsteps	base
-bergai.cpp	fa880184a7	0x43e980	100.000	cLegoBergRacer::ShutdownFootsteps	base
-bergai.cpp	fa880184a7	0x43e9b0	100.000	cLegoBergRacer::GetLastGroundContact	base
-bergai.cpp	fa880184a7	0x43e9c0	100.000	cLegoBergRacer::GetSurfaceNormal	base
-bergai.cpp	fa880184a7	0x446640	100.000	cLegoBergRacer::SetPosition	base
 bloodhound.cpp	fa4fb81d01	0x481910	100.000	cWeaponBloodhound::cWeaponBloodhound	base
 bloodhound.cpp	fa4fb81d01	0x4819f0	100.000	cWeaponBloodhound::InitialiseObject	base
 bloodhound.cpp	fa4fb81d01	0x482100	100.000	cWeaponBloodhound::ShutDownObject	base
@@ -58,39 +40,6 @@ bloodhound.cpp	fa4fb81d01	0x483030	100.000	cWeaponBloodhound::AttackTarget	base
 bloodhound.cpp	fa4fb81d01	0x483110	100.000	cWeaponBloodhound::FlyTowardsPoint	base
 bloodhound.cpp	fa4fb81d01	0x483460	100.000	cBloodhoundBody::FUN_00483460	base
 bloodhound.cpp	fa4fb81d01	0x4834c0	100.000	cWeaponBloodhound::VTable0x64	base
-bonusgame.cpp	e0404dcab9	0x496700	100.000	cBonusGameManager::cBonusGameManager	base
-bonusgame.cpp	e0404dcab9	0x496750	100.000	cBonusGameManager::~cBonusGameManager	base
-bonusgame.cpp	e0404dcab9	0x496760	100.000	FUN_00496760	base
-bonusgame.cpp	e0404dcab9	0x496860	100.000	cBonusGameManager::InitialiseObject	base
-bonusgame.cpp	e0404dcab9	0x496e10	100.000	cBonusGameManager::ShutDownObject	base
-bonusgame.cpp	e0404dcab9	0x496e70	100.000	cBonusGameManager::UpdateObject	base
-bonusgame.cpp	e0404dcab9	0x496f00	100.000	cBonusGameManager::Begin	base
-bonusgame.cpp	e0404dcab9	0x497090	100.000	cBonusGameManager::Restart	base
-bonusgame.cpp	e0404dcab9	0x4971d0	100.000	cBonusGameManager::QuitBonus	base
-bonusgame.cpp	e0404dcab9	0x497280	100.000	cBonusGameManager::CheckForNewRecordTime	base
-bonusgame.cpp	e0404dcab9	0x4972a0	100.000	cBonusGameManager::StateIntro	base
-bonusgame.cpp	e0404dcab9	0x497300	100.000	cBonusGameManager::StatePressWhenReady	base
-bonusgame.cpp	e0404dcab9	0x4973c0	100.000	cBonusGameManager::StateActive	base
-bonusgame.cpp	e0404dcab9	0x4974f0	100.000	cBonusGameManager::DropPickup	base
-bonusgame.cpp	e0404dcab9	0x4975b0	100.000	cBonusGameManager::DropAllPickups	base
-bonusgame.cpp	e0404dcab9	0x497780	100.000	cBonusGameManager::UpdateScoreHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497820	100.000	cBonusGameManager::PrepareEndState	base
-bonusgame.cpp	e0404dcab9	0x4978b0	100.000	cBonusGameManager::StateEndPause	base
-bonusgame.cpp	e0404dcab9	0x4979d0	100.000	cBonusGameManager::StateOutro	base
-bonusgame.cpp	e0404dcab9	0x497a50	100.000	cBonusGameManager::StatePostAwardMenu	base
-bonusgame.cpp	e0404dcab9	0x497a90	100.000	cBonusGameManager::SetUpHUD	base
-bonusgame.cpp	e0404dcab9	0x497b10	100.000	cBonusGameManager::InitMapHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497be0	100.000	cBonusGameManager::InitScoreHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497c80	100.000	cBonusGameManager::InitCarriedHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497d20	100.000	cBonusGameManager::FUN_00497d20	base
-bonusgame.cpp	e0404dcab9	0x497d80	100.000	cBonusGameManager::UpdateMapHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497ee0	100.000	cBonusGameManager::UpdateCarriedHUDItems	base
-bonusgame.cpp	e0404dcab9	0x497f50	100.000	cBonusGameManager::LoadTextures	base
-bonusgame.cpp	e0404dcab9	0x498070	100.000	cBonusGameManager::FreeTextures	base
-bonusgame.cpp	e0404dcab9	0x498100	100.000	cBonusGameManager::FUN_00498100	base
-bonusgame.cpp	e0404dcab9	0x498120	100.000	cBonusGameManager::LoadPickups	base
-bonusgame.cpp	e0404dcab9	0x4981d0	100.000	cBonusGameManager::GetMapDotPosition	base
-bonusgame.cpp	e0404dcab9	0x498270	100.000	FUN_00498270	base
 bonusvortex.cpp	0edfca9520	0x4395b0	100.000	cBonusVortex::cBonusVortex	base
 bonusvortex.cpp	0edfca9520	0x439670	100.000	cBonusVortex::VTable0x50	base
 bonusvortex.cpp	0edfca9520	0x439680	96.699	cBonusVortex::InitialiseObject	base
@@ -668,34 +617,6 @@ cutscene.cpp	ef5b4a3570	0x480210	100.000	cEventList::PushEvents	g10r2-next OL
 cutscene.cpp	ef5b4a3570	0x480270	100.000	cEventList::StretchEvents	g10r2-next OL
 cutscene.cpp	ef5b4a3570	0x480300	100.000	cEventList::FindEventWithTime	g10r2-next OL
 cutscene.cpp	ef5b4a3570	0x480340	100.000	OnFootHack	g10r2-next OL
-firework.cpp	e33f32dd28	0x474330	100.000	cFireWork::cFireWork	g10r2-next OL
-firework.cpp	e33f32dd28	0x474350	100.000	cFireWork::Initialise	g10r2-next OL
-firework.cpp	e33f32dd28	0x474d20	100.000	cFireWork::Shutdown	g10r2-next OL
-firework.cpp	e33f32dd28	0x474db0	100.000	cFireWork::SetNextTrailParticle	g10r2-next OL
-firework.cpp	e33f32dd28	0x474e70	97.484	cFireWork::Update	g10r2-next OL
-firework.cpp	e33f32dd28	0x4758d0	100.000	cFireWork::Render	g10r2-next OL
-firework.cpp	e33f32dd28	0x475900	100.000	cFireWork::RenderDirectly	g10r2-next OL
-firework.cpp	e33f32dd28	0x4759a0	100.000	cFireWork::GetParticles	g10r2-next OL
-firework.cpp	e33f32dd28	0x475a50	100.000	cFireWorkManager::cFireWorkManager	g10r2-next OL
-firework.cpp	e33f32dd28	0x475a90	100.000	cFireWorkManager::~cFireWorkManager	g10r2-next OL
-firework.cpp	e33f32dd28	0x475ab0	100.000	cFireWorkManager::FUN_00475ab0	g10r2-next OL
-firework.cpp	e33f32dd28	0x475ad0	100.000	cFireWorkManager::FUN_00475ad0	g10r2-next OL
-firework.cpp	e33f32dd28	0x475af0	100.000	cFireWorkManager::FUN_00475af0	g10r2-next OL
-firework.cpp	e33f32dd28	0x475b20	100.000	cFireWorkManager::FUN_00475b20	g10r2-next OL
-firework.cpp	e33f32dd28	0x475b40	100.000	cFireWorkManager::MakeFireWork	g10r2-next OL
-firework.cpp	e33f32dd28	0x475b80	100.000	cFireWorkManager::SwitchFireWorks	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fc770	100.000	cLightningThread::Initialise	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fcba0	98.446	cLightningThread::UpdateBezier	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fce60	99.027	cLightningThread::Update	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fd400	100.000	cLightningThread::FUN_004fd400	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fd580	100.000	cLightningThread::Render	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fd600	100.000	cLightningThread::Shutdown	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fd630	100.000	cLightning::cLightning	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fd730	95.897	cLightning::InitialiseObject	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fda30	100.000	cLightning::UpdateObject	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fdb20	100.000	cLightning::Render	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fdbd0	100.000	cLightning::RenderDirectly	g10r2-next OL
-lightning.cpp	ce5ce59a63	0x4fdc10	100.000	cLightning::ShutDownObject	g10r2-next OL
 materialfx.cpp	2e3d4330ef	0x45e090	100.000	CrystalMaterialAnimator	g10r2-next OL
 materialfx.cpp	2e3d4330ef	0x45e2b0	100.000	FUN_0045e2b0	g10r2-next OL
 materialfx.cpp	2e3d4330ef	0x45e2d0	100.000	CrystalMaterialAnimator2	g10r2-next OL
@@ -732,51 +653,6 @@ mech.cpp	f7a32598b6	0x4466b0	100.000	cLegoMechRacer::HitRacerWithWeapon	g10r2-ne
 mech.cpp	f7a32598b6	0x4466c0	100.000	cMechBody::ProcessMessage	g10r2-next OL
 mech.cpp	f7a32598b6	0x447120	100.000	cLegoMechRacer::ShutdownFootsteps	g10r2-next OL
 mech.cpp	f7a32598b6	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r2-next OL
-minifig.cpp	a960f30418	0x44e420	100.000	sMiniFigDesc::sMiniFigDesc	g10r2-next OL
-minifig.cpp	a960f30418	0x44ec20	100.000	cLegoSkeleton::cLegoSkeleton	g10r2-next OL
-minifig.cpp	a960f30418	0x44ec50	100.000	cLegoMiniFig::InitialiseObject	g10r2-next OL
-minifig.cpp	a960f30418	0x44f0d0	100.000	cLegoMiniFig::ShutDownObject	g10r2-next OL
-minifig.cpp	a960f30418	0x44f250	100.000	cLegoMiniFig::UpdateObject	g10r2-next OL
-minifig.cpp	a960f30418	0x44f450	100.000	cLegoMiniFig::cLegoMiniFig	g10r2-next OL
-minifig.cpp	a960f30418	0x44f560	100.000	cLegoMiniFig::~cLegoMiniFig	g10r2-next OL
-minifig.cpp	a960f30418	0x44f570	100.000	cLegoMiniFig::PickHead	g10r2-next OL
-minifig.cpp	a960f30418	0x44f5d0	100.000	cLegoMiniFig::PickTorso	g10r2-next OL
-minifig.cpp	a960f30418	0x44f610	100.000	cLegoMiniFig::PickLegs	g10r2-next OL
-minifig.cpp	a960f30418	0x44f650	100.000	cLegoMiniFig::PickExpression	g10r2-next OL
-minifig.cpp	a960f30418	0x44f690	100.000	cLegoMiniFig::PickFace	g10r2-next OL
-minifig.cpp	a960f30418	0x44f6e0	100.000	cLegoMiniFig::ChangeMiniFigMode	g10r2-next OL
-minifig.cpp	a960f30418	0x44f7c0	100.000	cLegoMiniFig::ForceMinifigPosition	g10r2-next OL
-minifig.cpp	a960f30418	0x44f820	100.000	cLegoMiniFig::DoSeatPositionThing	g10r2-next OL
-minifig.cpp	a960f30418	0x44f920	100.000	cLegoMiniFig::PositionFigHead	g10r2-next OL
-minifig.cpp	a960f30418	0x44f960	100.000	cLegoMiniFig::ModeInitDriving	g10r2-next OL
-minifig.cpp	a960f30418	0x44fac0	100.000	cLegoMiniFig::ModeDriving	g10r2-next OL
-minifig.cpp	a960f30418	0x44fe60	100.000	cLegoMiniFig::TellMiniFigAboutCarHit	g10r2-next OL
-minifig.cpp	a960f30418	0x44fec0	98.165	cLegoMiniFig::ModeInitBuilder	g10r2-next OL
-minifig.cpp	a960f30418	0x450070	100.000	cLegoMiniFig::ModeBuilder	g10r2-next OL
-minifig.cpp	a960f30418	0x450300	100.000	cLegoMiniFig::SetNextBuilderAnim	g10r2-next OL
-minifig.cpp	a960f30418	0x4503e0	100.000	cLegoMiniFig::ModeInitCarBuilder	g10r2-next OL
-minifig.cpp	a960f30418	0x4504a0	100.000	cLegoMiniFig::ModeCarBuilder	g10r2-next OL
-minifig.cpp	a960f30418	0x450500	100.000	cLegoMiniFig::ModeInitOnFoot	g10r2-next OL
-minifig.cpp	a960f30418	0x450720	100.000	cLegoMiniFig::ModeOnFoot	g10r2-next OL
-minifig.cpp	a960f30418	0x450c10	100.000	cLegoMiniFig::ModeInitNoAnimation	g10r2-next OL
-minifig.cpp	a960f30418	0x450c30	100.000	cLegoMiniFig::ModeInitStanding	g10r2-next OL
-minifig.cpp	a960f30418	0x450d10	100.000	cLegoMiniFig::ModeStanding	g10r2-next OL
-minifig.cpp	a960f30418	0x450d60	100.000	cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting	g10r2-next OL
-minifig.cpp	a960f30418	0x450e40	100.000	cLegoMiniFig::SpecialCameraControl	g10r2-next OL
-minifig.cpp	a960f30418	0x451210	100.000	cLegoMiniFig::ShutdownFootsteps	g10r2-next OL
-minifig.cpp	a960f30418	0x451250	100.000	cLegoMiniFig::TriggerShield	g10r2-next OL
-minifig.cpp	a960f30418	0x451270	100.000	cLegoMiniFig::FUN_00451270	g10r2-next OL
-minifig.cpp	a960f30418	0x451280	100.000	cLegoMiniFig::ResetForcedTexture	g10r2-next OL
-minifig.cpp	a960f30418	0x451290	100.000	cLegoMiniFig::ResetForcedMaterial	g10r2-next OL
-minifig.cpp	a960f30418	0x4512a0	100.000	cLegoMiniFig::InitialiseShield	g10r2-next OL
-minifig.cpp	a960f30418	0x4513f0	100.000	cLegoMiniFig::ShutdownShield	g10r2-next OL
-minifig.cpp	a960f30418	0x451440	100.000	cLegoMiniFig::UpdateShield	g10r2-next OL
-minifig.cpp	a960f30418	0x451540	100.000	cLegoMiniFig::FUN_00451540	g10r2-next OL
-minifig.cpp	a960f30418	0x451640	100.000	cLegoSkeleton::CollisionEffectCallBack	g10r2-next OL
-minifig.cpp	a960f30418	0x451800	100.000	cLegoSkeleton::FUN_00451800	g10r2-next OL
-minifig.cpp	a960f30418	0x4518d0	100.000	cLegoSkeleton::VTable0x20(void)	g10r2-next OL
-minifig.cpp	a960f30418	0x451960	100.000	cLegoSkeleton::ProcessMessage	g10r2-next OL
-minifig.cpp	a960f30418	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r2-next OL
 objectlist.cpp	3710a18b4e	0x4a2dd0	100.000	cObjectList::GetpObjList	g10r2-next OL
 objectlist.cpp	3710a18b4e	0x4a2e20	100.000	cObject::cObject	g10r2-next OL
 objectlist.cpp	3710a18b4e	0x4a2ed0	100.000	cObject::~cObject	g10r2-next OL
@@ -832,11 +708,6 @@ renderstate.cpp	086abb2304	0x4e5f30	100.000	cMaterialList::FUN_004e5f30	g10r2-ne
 renderstate.cpp	086abb2304	0x4e5f90	100.000	cDisplay::FUN_004e5f90	g10r2-next OL
 renderstate.cpp	086abb2304	0x4e6360	100.000	cMaterialList::FUN_004e6360	g10r2-next OL
 renderstate.cpp	086abb2304	0x4e6380	100.000	cDisplay::FUN_004e6380	g10r2-next OL
-sunflare.cpp	5a034f9f90	0x46ebc0	100.000	cSunFlare::cSunFlare	g10r2-next OL
-sunflare.cpp	5a034f9f90	0x46ec10	100.000	cSunFlare::InitialiseObject	g10r2-next OL
-sunflare.cpp	5a034f9f90	0x46f0a0	100.000	cSunFlare::UpdateObject	g10r2-next OL
-sunflare.cpp	5a034f9f90	0x46f130	100.000	cSunFlare::Render	g10r2-next OL
-sunflare.cpp	5a034f9f90	0x46f670	100.000	cSunFlare::ShutDownObject	g10r2-next OL
 tornado.cpp	97a50b3d34	0x486b90	100.000	cWeaponNemesis::cWeaponNemesis	g10r2-next OL
 tornado.cpp	97a50b3d34	0x486c60	98.884	cWeaponNemesis::InitialiseObject	g10r2-next OL
 tornado.cpp	97a50b3d34	0x487690	100.000	cWeaponNemesis::ShutDownObject	g10r2-next OL
@@ -974,23 +845,6 @@ bonusgame.cpp	3e3c5c2d65	0x498100	100.000	cBonusGameManager::FUN_00498100	g10r2-
 bonusgame.cpp	3e3c5c2d65	0x498120	100.000	cBonusGameManager::LoadPickups	g10r2-next mech
 bonusgame.cpp	3e3c5c2d65	0x4981d0	100.000	cBonusGameManager::GetMapDotPosition	g10r2-next mech
 bonusgame.cpp	3e3c5c2d65	0x498270	100.000	FUN_00498270	g10r2-next mech
-corkscrew.cpp	3801b83874	0x483a50	100.000	cWeaponCorkScrew::cWeaponCorkScrew	g10r2-next mech
-corkscrew.cpp	3801b83874	0x483b00	100.000	cWeaponCorkScrew::~cWeaponCorkScrew	g10r2-next mech
-corkscrew.cpp	3801b83874	0x483b20	100.000	cWeaponCorkScrew::InitialiseObject	g10r2-next mech
-corkscrew.cpp	3801b83874	0x4845b0	100.000	cWeaponCorkScrew::ShutDownObject	g10r2-next mech
-corkscrew.cpp	3801b83874	0x4846c0	100.000	cWeaponCorkScrew::ActivateWeapon	g10r2-next mech
-corkscrew.cpp	3801b83874	0x484750	100.000	cWeaponCorkScrew::UseWeapon	g10r2-next mech
-corkscrew.cpp	3801b83874	0x484960	100.000	cWeaponCorkScrew::DeactivateWeapon	g10r2-next mech
-corkscrew.cpp	3801b83874	0x484a60	98.052	cWeaponCorkScrew::UpdateObject	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485110	100.000	cWeaponCorkScrew::Render	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485160	100.000	cWeaponCorkScrew::AddFurrow	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485240	100.000	cWeaponCorkScrew::StopFurrow	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485270	100.000	cWeaponCorkScrew::FUN_00485270	g10r2-next mech
-corkscrew.cpp	3801b83874	0x4852e0	100.000	cWeaponCorkScrew::UpdateEngineEffect	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485520	100.000	cWeaponCorkScrew::VTable0x24(void)	g10r2-next mech
-corkscrew.cpp	3801b83874	0x4857b0	100.000	cWeaponCorkScrew::VTable0x20(void)	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485980	100.000	cWeaponCorkScrew::Body0x3c	g10r2-next mech
-corkscrew.cpp	3801b83874	0x485990	100.000	cWeaponCorkScrew::VTable0x34	g10r2-next mech
 cutscene.cpp	705052aeb9	0x47efa0	100.000	cEventList::cEventList	g10r2-next mech
 cutscene.cpp	705052aeb9	0x47f0a0	100.000	cEventList::~cEventList	g10r2-next mech
 cutscene.cpp	705052aeb9	0x47f0b0	100.000	cEventList::InitialiseObject	g10r2-next mech
@@ -1023,19 +877,6 @@ cutscene.cpp	705052aeb9	0x480210	100.000	cEventList::PushEvents	g10r2-next mech
 cutscene.cpp	705052aeb9	0x480270	100.000	cEventList::StretchEvents	g10r2-next mech
 cutscene.cpp	705052aeb9	0x480300	100.000	cEventList::FindEventWithTime	g10r2-next mech
 cutscene.cpp	705052aeb9	0x480340	100.000	OnFootHack	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470710	100.000	cEffectDustPuffs::cEffectDustPuffs	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470740	100.000	cEffectDustPuffs::Initialise	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x4707b0	100.000	cEffectDustPuffs::IsInitialised	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x4707c0	100.000	cEffectDustPuffs::FreeAllParticles	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470810	100.000	cEffectDustPuffs::Shutdown	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470850	100.000	cEffectDustPuffs::Update	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x4708c0	100.000	cEffectDustPuffs::UpdateParticle	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x4709e0	100.000	cEffectDustPuffs::Render	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470a00	100.000	cEffectDustPuffs::RenderDirectly	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470ad0	100.000	cEffectDustPuffs::MakeDustParticle	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470ba0	100.000	cEffectDustPuffs::ParticleIsValid	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470bb0	100.000	cEffectDustPuffs::FreeParticle	g10r2-next mech
-dustpuffs.cpp	5d32d1a946	0x470c00	100.000	cEffectDustPuffs::GetFreeParticle	g10r2-next mech
 firework.cpp	c8ddb3b39d	0x474330	100.000	cFireWork::cFireWork	g10r2-next mech
 firework.cpp	c8ddb3b39d	0x474350	100.000	cFireWork::Initialise	g10r2-next mech
 firework.cpp	c8ddb3b39d	0x474d20	100.000	cFireWork::Shutdown	g10r2-next mech
@@ -1301,33 +1142,6 @@ objectlist.cpp	c2c7e12df1	0x4a3a20	100.000	cLayerMask::IsLayerOn	g10r2-next mech
 objectlist.cpp	c2c7e12df1	0x4a3a60	100.000	cLayerMask::FlipLayer	g10r2-next mech
 objectlist.cpp	c2c7e12df1	0x4a3aa0	100.000	AppMainLoop	g10r2-next mech
 objectlist.cpp	c2c7e12df1	0x4a3ca0	100.000	AppShutDown	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d2cb0	95.176	cOcclusionDeterminer::cOcclusionDeterminer	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d34d0	100.000	cOcclusionDeterminer::~cOcclusionDeterminer	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d3590	100.000	cOcclusionDeterminer::SetupGridInformation	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d3a60	100.000	cOcclusionDeterminer::SetViewpoint	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d3e10	100.000	cOcclusionDeterminer::GetGridCluster	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d3e60	100.000	ExitGridCheck	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d3f00	100.000	cOcclusionDeterminer::SetupVisibleGridList	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d40a0	100.000	cOcclusionDeterminer::GetOcclusionLink	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d42e0	69.789	cOcclusionDeterminer::GetTerrainGridVisibility	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d4520	100.000	cOcclusionDeterminer::CompareGridToFrustum	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d46a0	100.000	cOcclusionDeterminer::FUN_004d46a0	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d48e0	100.000	cOcclusionDeterminer::FUN_004d48e0	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d4a50	100.000	cOcclusionDeterminer::FUN_004d4a50	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d4ec0	100.000	InvisibleGridCheck	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d4f40	100.000	cOcclusionDeterminer::FUN_004d4f40	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5310	100.000	cOcclusionDeterminer::CreateStaticInformation2	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d54f0	100.000	cOcclusionDeterminer::GetPolygons	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5720	93.280	cOcclusionDeterminer::FUN_004d5720	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5be0	96.153	sVec3Cross::FUN_004d5be0	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5c30	100.000	cOcclusionDeterminer::GetWorldGridCoordinates	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5cd0	100.000	cOcclusionGridInfo::SetupCorners	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5da0	100.000	cOcclusionGridInfo::SetupCornersWithIncrement	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5e50	100.000	cOcclusionDeterminer::SaveInformation	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d5f30	100.000	cOcclusionDeterminer::LoadInformation	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d6050	100.000	FUN_004d6050	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d60e0	100.000	ProcessTerrainCell	g10r2-next mech
-occlusion.cpp	accc89b069	0x4d6160	100.000	cTerrain2::RayOccluded	g10r2-next mech
 renderstate.cpp	4eb529dbdc	0x4e1950	100.000	FUN_004e1950	g10r2-next mech
 renderstate.cpp	4eb529dbdc	0x4e1960	100.000	cMaterialList::FUN_004e1960	g10r2-next mech
 renderstate.cpp	4eb529dbdc	0x4e1c30	100.000	cMaterialList::FUN_004e1c30	g10r2-next mech
@@ -1394,8 +1208,6 @@ tornado.cpp	da2c70bb61	0x487860	100.000	cWeaponNemesis::DeactivateWeapon	g10r2-n
 tornado.cpp	da2c70bb61	0x4878b0	97.076	cWeaponNemesis::UpdateObject	g10r2-next mech
 tornado.cpp	da2c70bb61	0x487e20	100.000	cWeaponNemesis::VTable0x24(void)	g10r2-next mech
 tornado.cpp	da2c70bb61	0x4882e0	93.873	cWeaponNemesis::Render	g10r2-next mech
-unk5370a4.cpp	69c9ee9333	0x4f5d60	100.000	GetPlatformSpecificAccelerator	g10r2-next mech
-unk5370a4.cpp	69c9ee9333	0x4f5dd0	100.000	cPS2PlatformSpecificAccelerator::SkeletalPreRender	g10r2-next mech
 vizshapes.cpp	d7dcfdf67e	0x501e70	100.000	VizCubeGeneric	g10r2-next mech
 vizshapes.cpp	d7dcfdf67e	0x502000	100.000	VizConeGeneric	g10r2-next mech
 vizshapes.cpp	d7dcfdf67e	0x502180	100.000	VizSphereGeneric	g10r2-next mech
@@ -1597,34 +1409,6 @@ cutscene.cpp	8ac7d27351	0x480210	100.000	cEventList::PushEvents	g10r3 model-only
 cutscene.cpp	8ac7d27351	0x480270	100.000	cEventList::StretchEvents	g10r3 model-only
 cutscene.cpp	8ac7d27351	0x480300	100.000	cEventList::FindEventWithTime	g10r3 model-only
 cutscene.cpp	8ac7d27351	0x480340	100.000	OnFootHack	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x403910	100.000	cObject::VTable0x40	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x403930	100.000	cObject::VTable0x4c	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x403910	100.000	cObject::VTable0x40	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x403930	100.000	cObject::VTable0x4c	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4731f0	100.000	cExplosionManager::cExplosionManager	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473210	100.000	cExplosionManager::ReinitialiseElements	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473250	100.000	cExplosionManager::Initialise	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473bf0	100.000	cExplosionManager::Update	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473c60	100.000	cExplosionManager::FUN_00473c60	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473c80	100.000	cExplosionManager::Shutdown	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473ec0	100.000	sFxPool::FUN_00473ec0	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473f00	100.000	cExplosionManager::FUN_00473f00	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473f80	100.000	cExplosionManager::InitiateFireball	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x473fb0	100.000	cExplosionManager::InitiateHotFragments	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x474010	100.000	cExplosionManager::InitiateBlastRing	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x474070	100.000	cExplosionManager::InitiateSmokingDebris	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x474120	100.000	cExplosionManager::InitiateScreenFlash	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x474170	100.000	cExplosionManager::InitiateVolanicBoulder	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x4741d0	100.000	cExplosionManager::Initiate	g10r3 model-only
-effectspawner.cpp	c565b9ce32	0x474280	100.000	cRGBA::cRGBA	g10r3 model-only
 firework.cpp	47c5250458	0x474330	100.000	cFireWork::cFireWork	g10r3 model-only
 firework.cpp	47c5250458	0x474350	100.000	cFireWork::Initialise	g10r3 model-only
 firework.cpp	47c5250458	0x474d20	100.000	cFireWork::Shutdown	g10r3 model-only
@@ -1853,72 +1637,6 @@ materialfx.cpp	917fda907a	0x45ee30	100.000	cGameManager::RemoveFromTankTrackAnim
 materialfx.cpp	917fda907a	0x45ee90	98.697	PortalMaterialAnimator	g10r3 model-only
 materialfx.cpp	917fda907a	0x45f610	100.000	cGameManager::RegisterMaterialAnimators	g10r3 model-only
 materialfx.cpp	917fda907a	0x45f6c0	100.000	cGameManager::UnregisterMaterialAnimators	g10r3 model-only
-mech.cpp	52cf69ceac	0x445ec0	100.000	cMechBody::cMechBody	g10r3 model-only
-mech.cpp	52cf69ceac	0x445ef0	100.000	cLegoMechRacer::cLegoMechRacer	g10r3 model-only
-mech.cpp	52cf69ceac	0x445f30	100.000	cLegoMechRacer::GetObjectSize	g10r3 model-only
-mech.cpp	52cf69ceac	0x445f40	100.000	cLegoMechRacer::InitialiseObject	g10r3 model-only
-mech.cpp	52cf69ceac	0x446180	100.000	cLegoMechRacer::ShutDownObject	g10r3 model-only
-mech.cpp	52cf69ceac	0x4461e0	100.000	cLegoMechRacer::UpdateObject	g10r3 model-only
-mech.cpp	52cf69ceac	0x446350	100.000	cMechBody::SpecialCameraControl	g10r3 model-only
-mech.cpp	52cf69ceac	0x446380	100.000	cLegoMechRacer::ChangeMechMode	g10r3 model-only
-mech.cpp	52cf69ceac	0x4463b0	100.000	cLegoMechRacer::SetDefaultMode	g10r3 model-only
-mech.cpp	52cf69ceac	0x446410	100.000	cLegoMechRacer::InitModeStanding	g10r3 model-only
-mech.cpp	52cf69ceac	0x446420	100.000	cLegoMechRacer::ModeStanding	g10r3 model-only
-mech.cpp	52cf69ceac	0x4464c0	100.000	cLegoMechRacer::FUN_004464c0	g10r3 model-only
-mech.cpp	52cf69ceac	0x4464d0	100.000	cLegoMechRacer::ModeRunning	g10r3 model-only
-mech.cpp	52cf69ceac	0x446620	100.000	cLegoMechRacer::InitModeJumping	g10r3 model-only
-mech.cpp	52cf69ceac	0x446630	100.000	cLegoMechRacer::VTable0x7c	g10r3 model-only
-mech.cpp	52cf69ceac	0x446640	100.000	cLegoBergRacer::SetPosition	g10r3 model-only
-mech.cpp	52cf69ceac	0x43e710	100.000	cLegoBergRacer::SetOrientation	g10r3 model-only
-mech.cpp	52cf69ceac	0x4466b0	100.000	cLegoMechRacer::HitRacerWithWeapon	g10r3 model-only
-mech.cpp	52cf69ceac	0x4466c0	100.000	cMechBody::ProcessMessage	g10r3 model-only
-mech.cpp	52cf69ceac	0x447120	100.000	cLegoMechRacer::ShutdownFootsteps	g10r3 model-only
-mech.cpp	52cf69ceac	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r3 model-only
-minifig.cpp	f12cf03135	0x44e420	100.000	sMiniFigDesc::sMiniFigDesc	g10r3 model-only
-minifig.cpp	f12cf03135	0x44ec20	100.000	cLegoSkeleton::cLegoSkeleton	g10r3 model-only
-minifig.cpp	f12cf03135	0x44ec50	100.000	cLegoMiniFig::InitialiseObject	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f0d0	100.000	cLegoMiniFig::ShutDownObject	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f250	100.000	cLegoMiniFig::UpdateObject	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f450	100.000	cLegoMiniFig::cLegoMiniFig	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f560	100.000	cLegoMiniFig::~cLegoMiniFig	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f570	100.000	cLegoMiniFig::PickHead	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f5d0	100.000	cLegoMiniFig::PickTorso	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f610	100.000	cLegoMiniFig::PickLegs	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f650	100.000	cLegoMiniFig::PickExpression	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f690	100.000	cLegoMiniFig::PickFace	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f6e0	100.000	cLegoMiniFig::ChangeMiniFigMode	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f7c0	100.000	cLegoMiniFig::ForceMinifigPosition	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f820	100.000	cLegoMiniFig::DoSeatPositionThing	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f920	100.000	cLegoMiniFig::PositionFigHead	g10r3 model-only
-minifig.cpp	f12cf03135	0x44f960	100.000	cLegoMiniFig::ModeInitDriving	g10r3 model-only
-minifig.cpp	f12cf03135	0x44fac0	100.000	cLegoMiniFig::ModeDriving	g10r3 model-only
-minifig.cpp	f12cf03135	0x44fe60	100.000	cLegoMiniFig::TellMiniFigAboutCarHit	g10r3 model-only
-minifig.cpp	f12cf03135	0x44fec0	98.165	cLegoMiniFig::ModeInitBuilder	g10r3 model-only
-minifig.cpp	f12cf03135	0x450070	100.000	cLegoMiniFig::ModeBuilder	g10r3 model-only
-minifig.cpp	f12cf03135	0x450300	100.000	cLegoMiniFig::SetNextBuilderAnim	g10r3 model-only
-minifig.cpp	f12cf03135	0x4503e0	100.000	cLegoMiniFig::ModeInitCarBuilder	g10r3 model-only
-minifig.cpp	f12cf03135	0x4504a0	100.000	cLegoMiniFig::ModeCarBuilder	g10r3 model-only
-minifig.cpp	f12cf03135	0x450500	100.000	cLegoMiniFig::ModeInitOnFoot	g10r3 model-only
-minifig.cpp	f12cf03135	0x450720	100.000	cLegoMiniFig::ModeOnFoot	g10r3 model-only
-minifig.cpp	f12cf03135	0x450c10	100.000	cLegoMiniFig::ModeInitNoAnimation	g10r3 model-only
-minifig.cpp	f12cf03135	0x450c30	100.000	cLegoMiniFig::ModeInitStanding	g10r3 model-only
-minifig.cpp	f12cf03135	0x450d10	100.000	cLegoMiniFig::ModeStanding	g10r3 model-only
-minifig.cpp	f12cf03135	0x450d60	100.000	cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting	g10r3 model-only
-minifig.cpp	f12cf03135	0x450e40	100.000	cLegoMiniFig::SpecialCameraControl	g10r3 model-only
-minifig.cpp	f12cf03135	0x451210	100.000	cLegoMiniFig::ShutdownFootsteps	g10r3 model-only
-minifig.cpp	f12cf03135	0x451250	100.000	cLegoMiniFig::TriggerShield	g10r3 model-only
-minifig.cpp	f12cf03135	0x451270	100.000	cLegoMiniFig::FUN_00451270	g10r3 model-only
-minifig.cpp	f12cf03135	0x451280	100.000	cLegoMiniFig::ResetForcedTexture	g10r3 model-only
-minifig.cpp	f12cf03135	0x451290	100.000	cLegoMiniFig::ResetForcedMaterial	g10r3 model-only
-minifig.cpp	f12cf03135	0x4512a0	100.000	cLegoMiniFig::InitialiseShield	g10r3 model-only
-minifig.cpp	f12cf03135	0x4513f0	100.000	cLegoMiniFig::ShutdownShield	g10r3 model-only
-minifig.cpp	f12cf03135	0x451440	100.000	cLegoMiniFig::UpdateShield	g10r3 model-only
-minifig.cpp	f12cf03135	0x451540	100.000	cLegoMiniFig::FUN_00451540	g10r3 model-only
-minifig.cpp	f12cf03135	0x451640	100.000	cLegoSkeleton::CollisionEffectCallBack	g10r3 model-only
-minifig.cpp	f12cf03135	0x451800	100.000	cLegoSkeleton::FUN_00451800	g10r3 model-only
-minifig.cpp	f12cf03135	0x4518d0	100.000	cLegoSkeleton::VTable0x20(void)	g10r3 model-only
-minifig.cpp	f12cf03135	0x451960	100.000	cLegoSkeleton::ProcessMessage	g10r3 model-only
-minifig.cpp	f12cf03135	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r3 model-only
 mobilebody.cpp	bf5acd93aa	0x4a6020	100.000	cMobilePhysics::ChangeGravity	g10r3 model-only
 mobilebody.cpp	bf5acd93aa	0x4a6070	100.000	cMobilePhysics::cMobilePhysics	g10r3 model-only
 mobilebody.cpp	bf5acd93aa	0x4a6190	100.000	cMobilePhysics::ResetPhysicsValues	g10r3 model-only
@@ -1947,35 +1665,6 @@ mobilebody.cpp	bf5acd93aa	0x4a7190	100.000	cWorldProperties::cWorldProperties	g1
 mobilebody.cpp	bf5acd93aa	0x4a7200	100.000	cRegisterWorldProperties::MakeGameObj	g10r3 model-only
 movieplayer.cpp	cadab5db4a	0x49a390	100.000	FUN_0049a390	g10r3 model-only
 movieplayer.cpp	cadab5db4a	0x49a3e0	100.000	cGmMoviePlayer::VTable0x00	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a2dd0	100.000	cObjectList::GetpObjList	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a2e20	100.000	cObject::cObject	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a2ed0	100.000	cObject::~cObject	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a2f10	100.000	cObject::InitialiseObject	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a2fe0	100.000	cObject::ShutDownObject	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3010	100.000	cObject::StoreSubFrameState	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3040	100.000	cObject::LinkToParent	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3090	100.000	cObject::UnlinkFromParent	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a30e0	100.000	cObject::LinkToOcclusion	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3120	100.000	cObject::SetFading	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3140	100.000	sObjectDesc::GetEditorSleepAll	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3150	100.000	sObjectDesc::FlipEditorSleepAll	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3170	100.000	cObjectList::ReallocList	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3290	100.000	cObjectList::AddObjectToList	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3350	100.000	cObjectList::RemoveObjectFromList	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a33d0	100.000	cObjectList::EnsureHeirarchyOrder	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a34a0	100.000	cObjectList::ValidatePhysicalAndCollidables	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3580	100.000	cObjectList::InitialiseAllObjects	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a35f0	100.000	cObjectList::ReInitialiseAllObjects	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a36c0	100.000	cObjectList::UpdateAllObjects	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3710	100.000	cObjectList::ShutDownAllObjects	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3780	100.000	cObjectList::GetcObject	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a37f0	100.000	FUN_004a37f0	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3810	100.000	cGameLoopTimeController::ResetTimer	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3840	100.000	cGameLoopTimeController::UpdateNewFrame	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3a20	100.000	cLayerMask::IsLayerOn	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3a60	100.000	cLayerMask::FlipLayer	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3aa0	100.000	AppMainLoop	g10r3 model-only
-objectlist.cpp	66b1aa2795	0x4a3ca0	100.000	AppShutDown	g10r3 model-only
 occlusion.cpp	02e4d3962a	0x4d2cb0	95.176	cOcclusionDeterminer::cOcclusionDeterminer	g10r3 model-only
 occlusion.cpp	02e4d3962a	0x4d34d0	100.000	cOcclusionDeterminer::~cOcclusionDeterminer	g10r3 model-only
 occlusion.cpp	02e4d3962a	0x4d3590	100.000	cOcclusionDeterminer::SetupGridInformation	g10r3 model-only
@@ -2129,17 +1818,6 @@ vizshapes.cpp	01ffdbd8fe	0x502bf0	100.000	vzPhysics::InverseTransform	g10r3 mode
 vizshapes.cpp	01ffdbd8fe	0x502c40	100.000	vzPhysics::FUN_00502c40	g10r3 model-only
 vizshapes.cpp	01ffdbd8fe	0x502c90	100.000	vzVertexPack::Overflow	g10r3 model-only
 vizshapes.cpp	01ffdbd8fe	0x502cc0	100.000	vzTrianglePack::Overflow	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489220	100.000	cWeaponPickup::cWeaponPickup	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489280	100.000	cWeaponPickup::~cWeaponPickup	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x4892a0	100.000	cWeaponPickup::InitialiseObject	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x4895b0	100.000	cWeaponPickup::ShutDownObject	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489600	100.000	cWeaponPickup::UpdateObject	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x4896e0	100.000	cWeaponPickup::SetStatus	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489850	100.000	cWeaponPickup::PlayPickupSound	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489860	100.000	cWeaponPickup::VTable0x34	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x4898a0	100.000	cWeaponPickup::UpdateFloatingBrick	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489970	100.000	cAIManager::FUN_00489970	g10r3 model-only
-weaponpickup.cpp	f0701e6811	0x489980	100.000	cWeaponPickup::Render	g10r3 model-only
 aisupervisor.cpp	a43f052659	0x4484b0	100.000	cLegoRacer::cLegoRacer	g10r3 joint (landed)
 aisupervisor.cpp	a43f052659	0x448750	100.000	sUnk0x448750::SetAxis	g10r3 joint (landed)
 aisupervisor.cpp	a43f052659	0x4487a0	100.000	cLegoRacer::GetObjectSize	g10r3 joint (landed)
@@ -2278,36 +1956,6 @@ bonusvortex.cpp	0ecb7d8bec	0x439a20	100.000	cBonusVortex::UpdateObject	g10r3 joi
 bonusvortex.cpp	0ecb7d8bec	0x439b10	100.000	cBonusVortex::VTable0x34	g10r3 joint (landed)
 bonusvortex.cpp	0ecb7d8bec	0x439b50	100.000	cObject::SwitchVisOnOff	g10r3 joint (landed)
 bonusvortex.cpp	0ecb7d8bec	0x439bd0	98.093	cBonusVortex::Render	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7b80	100.000	cController::cController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7c20	100.000	cController::~cController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7c50	100.000	cControlInterface::Initialise	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7c70	100.000	cControlInterface::Restart	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7d40	100.000	cControlInterface::FUN_004b7d40	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7d80	100.000	cController::AssignObject	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7da0	100.000	cController::AddNewMapping	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7dd0	100.000	cController::GetRealDevice	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7e30	100.000	cController::GetMapping	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7e40	100.000	cController::GetData	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7eb0	100.000	cController::GetLastUsedData	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7f20	100.000	cController::AddNewData	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b7f60	100.000	cControlInterface::GetController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8010	100.000	cControlInterface::ReassignController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8040	100.000	cControlInterface::AssignControls	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8220	100.000	cControlInterface::AddNewMapping	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8250	100.000	cControlInterface::ReadController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8460	100.000	cControlInterface::GetTime	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8520	100.000	cControlInterface::GetCompletelyRealTimePhysicsFrame	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8570	100.000	cControlInterface::GetRealTimeInputFrame	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b85a0	100.000	cControlInterface::PollInputDevices	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b86f0	100.000	cControlInterface::PollInputDevice	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b8f40	100.000	cControlInterface::FUN_004b8f40	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b9030	100.000	cControlInterface::StartRetry	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b9040	100.000	cControlInterface::GetRetryTime	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b90b0	100.000	cControlInterface::SaveController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b9190	100.000	cControlInterface::LoadController	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b9280	100.000	cControlInterface::ReplayAllowed	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b92b0	100.000	sEdgeControlData::CalculateEdgeValues	g10r3 joint (landed)
-controller.cpp	1599f57460	0x4b9370	100.000	sEdgeControlData::MergeControlData	g10r3 joint (landed)
 corkscrew.cpp	741a0b4085	0x483a50	100.000	cWeaponCorkScrew::cWeaponCorkScrew	g10r3 joint (landed)
 corkscrew.cpp	741a0b4085	0x483b00	100.000	cWeaponCorkScrew::~cWeaponCorkScrew	g10r3 joint (landed)
 corkscrew.cpp	741a0b4085	0x483b20	100.000	cWeaponCorkScrew::InitialiseObject	g10r3 joint (landed)
@@ -2357,19 +2005,6 @@ cutscene.cpp	db8b3b5919	0x480210	100.000	cEventList::PushEvents	g10r3 joint (lan
 cutscene.cpp	db8b3b5919	0x480270	100.000	cEventList::StretchEvents	g10r3 joint (landed)
 cutscene.cpp	db8b3b5919	0x480300	100.000	cEventList::FindEventWithTime	g10r3 joint (landed)
 cutscene.cpp	db8b3b5919	0x480340	100.000	OnFootHack	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470710	100.000	cEffectDustPuffs::cEffectDustPuffs	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470740	100.000	cEffectDustPuffs::Initialise	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x4707b0	100.000	cEffectDustPuffs::IsInitialised	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x4707c0	100.000	cEffectDustPuffs::FreeAllParticles	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470810	100.000	cEffectDustPuffs::Shutdown	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470850	100.000	cEffectDustPuffs::Update	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x4708c0	100.000	cEffectDustPuffs::UpdateParticle	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x4709e0	100.000	cEffectDustPuffs::Render	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470a00	100.000	cEffectDustPuffs::RenderDirectly	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470ad0	100.000	cEffectDustPuffs::MakeDustParticle	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470ba0	100.000	cEffectDustPuffs::ParticleIsValid	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470bb0	100.000	cEffectDustPuffs::FreeParticle	g10r3 joint (landed)
-dustpuffs.cpp	aa106eeeb7	0x470c00	100.000	cEffectDustPuffs::GetFreeParticle	g10r3 joint (landed)
 effectspawner.cpp	2fa7f5fb19	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 joint (landed)
 effectspawner.cpp	2fa7f5fb19	0x403910	100.000	cObject::VTable0x40	g10r3 joint (landed)
 effectspawner.cpp	2fa7f5fb19	0x4038d0	100.000	cObject::PreRenderFunc	g10r3 joint (landed)
@@ -2398,94 +2033,6 @@ effectspawner.cpp	2fa7f5fb19	0x474120	100.000	cExplosionManager::InitiateScreenF
 effectspawner.cpp	2fa7f5fb19	0x474170	100.000	cExplosionManager::InitiateVolanicBoulder	g10r3 joint (landed)
 effectspawner.cpp	2fa7f5fb19	0x4741d0	100.000	cExplosionManager::Initiate	g10r3 joint (landed)
 effectspawner.cpp	2fa7f5fb19	0x474280	100.000	cRGBA::cRGBA	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a21b0	100.000	cFile::cFile	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a21f0	100.000	cFile::OpenFile	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2290	100.000	cFile::FUN_004a2290	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a22b0	100.000	cFile::Size	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a22c0	100.000	cFile::FUN_004a22c0	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a22d0	100.000	cFile::~cFile	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a22e0	100.000	cFile::FUN_004a22e0	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2300	100.000	cFile::FileExists	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2320	100.000	sFileName::sFileName(char const *)	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2360	100.000	sFileName::sFileName(void)	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2380	100.000	sFileName::MakeNameTemporary	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a23c0	100.000	sFileName::GetFileExtension	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a23e0	100.000	sFileName::SetName	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2420	100.000	sFileName::GetSmallerName	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2460	100.000	sFileName::FUN_004a2460	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2480	100.000	sFileName::GetFileName	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2500	100.000	cFileCat::GetFileCat	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2560	100.000	cFileCat::cFileCat	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a25c0	100.000	cFileCat::Initialise	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2810	100.000	cFileCat::RegisterFileForReading	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2a30	100.000	cFileCat::OpenReleaseFile	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2ba0	100.000	cFileCat::ReadData	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2c20	100.000	cFileCat::FUN_004a2c20	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2c40	100.000	cFileCat::FUN_004a2c40	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2c60	100.000	cFileCat::FileExists	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2d20	80.519	cFileCat::SeekCurrent	g10r3 joint (landed)
-filecat.cpp	a8fcc34df7	0x4a2d80	100.000	cFileCat::FUN_004a2d80	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x474330	100.000	cFireWork::cFireWork	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x474350	100.000	cFireWork::Initialise	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x474d20	100.000	cFireWork::Shutdown	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x474db0	100.000	cFireWork::SetNextTrailParticle	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x474e70	97.484	cFireWork::Update	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x4758d0	100.000	cFireWork::Render	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475900	100.000	cFireWork::RenderDirectly	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x4759a0	100.000	cFireWork::GetParticles	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475a50	100.000	cFireWorkManager::cFireWorkManager	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475a90	100.000	cFireWorkManager::~cFireWorkManager	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475ab0	100.000	cFireWorkManager::FUN_00475ab0	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475ad0	100.000	cFireWorkManager::FUN_00475ad0	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475af0	100.000	cFireWorkManager::FUN_00475af0	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475b20	100.000	cFireWorkManager::FUN_00475b20	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475b40	100.000	cFireWorkManager::MakeFireWork	g10r3 joint (landed)
-firework.cpp	332d9ec69c	0x475b80	100.000	cFireWorkManager::SwitchFireWorks	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x406fa0	100.000	cGameManager::cGameManager	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4071f0	100.000	sControllerConfig::sControllerConfig	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x407240	100.000	cGameManager::~cGameManager	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x407250	100.000	cGameManager::InitialiseObject	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x407f00	100.000	cPauseModeDetector::cPauseModeDetector	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x407f30	100.000	cBodypartManager::VTable0x50	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x407f40	100.000	cGameManager::ShutDownObject	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4082a0	100.000	cGameManager::UpdateObject	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4086a0	100.000	cCredits::Stop	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4086e0	100.000	cGameManager::ReinitialiseObjectsAndManagers	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x408710	100.000	cGameManager::LoadWorld	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x408850	100.000	cGameManager::DestroyWorld	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x408910	100.000	cGameManager::GetWorldName	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x408a10	100.000	cGameManager::CreateCamera	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x408bf0	100.000	cGameManager::CreateInGameManagers	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409180	100.000	cLegoUniqueBlocks::VTable0x50	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x460680	100.000	sSaveCell::sSaveCell	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4091a0	100.000	cGameManager::ResetInGameManagers	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4091e0	100.000	cGameManager::DestroyInGameManagers	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4092d0	100.000	cGameManager::FUN_004092d0	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409440	100.000	cGameManager::ResetCameraViewports	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409550	100.000	cGameManager::DestroyCameras	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4095b0	100.000	cGameManager::SetCamerasActive	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x4095e0	100.000	cGameManager::LoadFoyer	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409880	100.000	cGameManager::DestroyFoyer	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409950	100.000	cGameManager::LoadTrack	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409e50	100.000	cGameManager::DestroyTrack	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409fc0	100.000	cGameManager::AssignController	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x409fe0	100.000	cGameManager::UnassignController	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a000	100.000	cGameManager::SetDefaultControllerMappings	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a150	100.000	cGameManager::SetHumanInputRecorded	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a170	100.000	cGameManager::LoadEverPresentThings	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a1d0	100.000	cGameManager::DestroyEverPresentThings	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a230	100.000	cGameManager::FixUpFonts	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a250	100.000	cGameManager::CachePlayerExpressions	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a290	100.000	cGameManager::PlayMusic	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a3b0	100.000	cGameManager::StopMusic	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a3d0	100.000	cGameManager::SetDefaultPlayerNames	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a440	100.000	cGameManager::PlayBootVideos	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a540	100.000	cGameManager::FUN_0040a540	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a600	100.000	cGameManager::GetLR2DirectoryPath	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a6d0	100.000	cGameManager::FUN_0040a6d0	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a760	100.000	cGameManager::FUN_0040a760	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x40a7d0	100.000	cGameManager::FUN_0040a7d0	g10r3 joint (landed)
-gamemgr.cpp	88e4ec64de	0x479030	100.000	cGameManager::FUN_00479030	g10r3 joint (landed)
 icecrystal.cpp	a4b8339b17	0x485c90	100.000	cWeaponIcespikes::cWeaponIcespikes	g10r3 joint (landed)
 icecrystal.cpp	a4b8339b17	0x485d00	100.000	sIceShardHead::sIceShardHead	g10r3 joint (landed)
 icecrystal.cpp	a4b8339b17	0x485d40	100.000	cWeaponIcespikes::InitialiseObject	g10r3 joint (landed)
@@ -2499,64 +2046,6 @@ icecrystal.cpp	a4b8339b17	0x486700	99.156	cWeaponIcespikes::ShatterSpike	g10r3 j
 icecrystal.cpp	a4b8339b17	0x486a20	100.000	cIceCrystalBody::PreventCollisionImpulse	g10r3 joint (landed)
 icecrystal.cpp	a4b8339b17	0x486a70	100.000	cWeaponIcespikes::VTable0x20(void)	g10r3 joint (landed)
 icecrystal.cpp	a4b8339b17	0x488b00	100.000	cWeaponIcespikes::ActivateWeapon	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ec670	100.000	cForceEffect::cForceEffect(void)	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ec680	100.000	cForceEffect::cForceEffect(struct IDirectInputDevice8A *, un	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ec820	100.000	FUN_004ec820	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4eca50	100.000	FUN_004eca50	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ecbe0	100.000	FUN_004ecbe0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ecd70	100.000	FUN_004ecd70	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed030	100.000	FUN_004ed030	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed250	100.000	FUN_004ed250	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed520	100.000	cForceEffect::FUN_004ed520	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed580	100.000	cForceEffect::FUN_004ed580	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed5e0	100.000	cForceEffect::FUN_004ed5e0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed640	100.000	cForceEffect::FUN_004ed640	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed6a0	100.000	cForceEffect::FUN_004ed6a0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed700	100.000	cForceEffect::FUN_004ed700	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed760	100.000	cForceEffect::FUN_004ed760	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed7c0	100.000	cForceEffect::FUN_004ed7c0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed810	100.000	cForceEffect::FUN_004ed810	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed850	100.000	cJoystick::VTable0x20	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed8c0	100.000	cJoystick::cJoystick	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed940	100.000	cJoystick::VTable0x24	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed950	100.000	cJoystick::FUN_004ed950	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ed9a0	100.000	cJoystick::FUN_004ed9a0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edb50	100.000	FUN_004edb50	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edbd0	100.000	FUN_004edbd0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edbf0	100.000	cJoystickAxis::cJoystickAxis	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edc10	100.000	cJoystickAxis::FUN_004edc10	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edc50	100.000	cJoystickAxis::FUN_004edc50	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edcf0	100.000	cJoystickAxis::FUN_004edcf0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edd20	100.000	cJoystick::FUN_004edd20	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edd50	100.000	cJoystick::VTable0x00	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edec0	100.000	cJoystick::VTable0x44	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edee0	100.000	cJoystick::VTable0x18	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edf10	100.000	cJoystick::VTable0x14	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edf20	100.000	cJoystick::FUN_004edf20	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4edfc0	100.000	cJoystickAxis::FUN_004edfc0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee020	100.000	cJoystick::VTable0x04	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee050	100.000	cJoystick::VTable0x08	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee080	100.000	cJoystick::VTable0x0c	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee0c0	100.000	cJoystick::FUN_004ee0c0	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee110	100.000	cJoystick::FUN_004ee110	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee160	100.000	cJoystick::FUN_004ee160	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee190	100.000	cJoystick::FUN_004ee190	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee3d0	100.000	cJoystick::VTable0x28	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee430	100.000	cJoystick::VTable0x2c	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee450	100.000	cJoystick::VTable0x30	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee470	100.000	cJoystick::VTable0x38	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee4a0	100.000	cJoystick::VTable0x34	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee4c0	100.000	cJoystick::VTable0x3c	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee4f0	100.000	cJoystick::VTable0x40	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee520	100.000	cJoystick::VTable0x48	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee540	100.000	cJoystick::VTable0x60	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee560	100.000	cJoystick::VTable0x4c	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee580	100.000	cJoystick::VTable0x50	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee5a0	100.000	cJoystick::VTable0x54	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee5c0	100.000	cJoystick::VTable0x58	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee5e0	100.000	cJoystick::VTable0x5c	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee600	100.000	cJoystick::FUN_004ee600	g10r3 joint (landed)
-joystick.cpp	93b32cb5bc	0x4ee660	100.000	cJoystick::FUN_004ee660	g10r3 joint (landed)
 legobrick.cpp	c330d914d0	0x43eab0	100.000	sBrickRing::sBrickRing	g10r3 joint (landed)
 legobrick.cpp	c330d914d0	0x43eac0	100.000	sBrickRing::FUN_0043eac0	g10r3 joint (landed)
 legobrick.cpp	c330d914d0	0x43eae0	100.000	sBrickRing::FUN_0043eae0	g10r3 joint (landed)
@@ -2638,33 +2127,6 @@ legocar.cpp	afea94156e	0x445640	100.000	cLegoCar::SetFeedback	g10r3 joint (lande
 legocar.cpp	afea94156e	0x445990	100.000	cLegoCar::CollisionEffectCallBack	g10r3 joint (landed)
 legocar.cpp	afea94156e	0x445a80	100.000	cLegoCar::ManageTextureAnimation	g10r3 joint (landed)
 legocar.cpp	afea94156e	0x479030	100.000	cGameManager::FUN_00479030	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fc770	100.000	cLightningThread::Initialise	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fcba0	100.000	cLightningThread::UpdateBezier	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fce60	99.027	cLightningThread::Update	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fd400	100.000	cLightningThread::FUN_004fd400	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fd580	100.000	cLightningThread::Render	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fd600	100.000	cLightningThread::Shutdown	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fd630	100.000	cLightning::cLightning	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fd730	95.897	cLightning::InitialiseObject	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fda30	100.000	cLightning::UpdateObject	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fdb20	100.000	cLightning::Render	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fdbd0	100.000	cLightning::RenderDirectly	g10r3 joint (landed)
-lightning.cpp	99fd046f31	0x4fdc10	100.000	cLightning::ShutDownObject	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e090	100.000	CrystalMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e2b0	100.000	FUN_0045e2b0	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e2d0	100.000	CrystalMaterialAnimator2	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e520	100.000	ShieldMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e7a0	100.000	MechShieldMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e930	100.000	cGameManager::AddToShieldAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e960	100.000	cGameManager::RemoveFromShieldAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e9b0	100.000	cGameManager::SetShieldAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45e9e0	100.000	ShaftsMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45ec40	100.000	TankTrackMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45edf0	100.000	cGameManager::AddToTankTrackAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45ee30	100.000	cGameManager::RemoveFromTankTrackAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45ee90	98.697	PortalMaterialAnimator	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45f610	100.000	cGameManager::RegisterMaterialAnimators	g10r3 joint (landed)
-materialfx.cpp	406dd8787c	0x45f6c0	100.000	cGameManager::UnregisterMaterialAnimators	g10r3 joint (landed)
 mech.cpp	6a78a36227	0x445ec0	100.000	cMechBody::cMechBody	g10r3 joint (landed)
 mech.cpp	6a78a36227	0x445ef0	100.000	cLegoMechRacer::cLegoMechRacer	g10r3 joint (landed)
 mech.cpp	6a78a36227	0x445f30	100.000	cLegoMechRacer::GetObjectSize	g10r3 joint (landed)
@@ -2774,50 +2236,6 @@ mobilebody.cpp	e3a47e4b63	0x4a70c0	100.000	cMobilePhysics::SetAttachedPos	g10r3 
 mobilebody.cpp	e3a47e4b63	0x4a7130	100.000	cMobilePhysics::SetAttachedQ	g10r3 joint (landed)
 mobilebody.cpp	e3a47e4b63	0x4a7190	100.000	cWorldProperties::cWorldProperties	g10r3 joint (landed)
 mobilebody.cpp	e3a47e4b63	0x4a7200	100.000	cRegisterWorldProperties::MakeGameObj	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9870	100.000	cRenderObject::~cRenderObject	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9880	100.000	cRenderObject::Initialise	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9b40	100.000	cRenderObject::ShutDown	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9bd0	100.000	cRenderObject::Render	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9cb0	100.000	cRenderObject::RenderShadow	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9d20	100.000	cRenderObject::GetCentreOffset	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9d90	100.000	cRenderObject::SetPosition	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4a9ff0	100.000	cRenderObject::SetOrientation	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4aa260	100.000	cRenderObject::SetShadowable	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4aa2a0	100.000	cRenderObject::SetForcedTexture	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4aa300	100.000	cRenderObject::FUN_004aa300	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4aa360	100.000	cRenderObject::SetFading	g10r3 joint (landed)
-modelinstance.cpp	78fc1f63db	0x4aa3c0	100.000	cRenderObject::FUN_004aa3c0	g10r3 joint (landed)
-movieplayer.cpp	bcff322c3c	0x49a390	100.000	FUN_0049a390	g10r3 joint (landed)
-movieplayer.cpp	bcff322c3c	0x49a3e0	100.000	cGmMoviePlayer::VTable0x00	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a2dd0	100.000	cObjectList::GetpObjList	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a2e20	100.000	cObject::cObject	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a2ed0	100.000	cObject::~cObject	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a2f10	100.000	cObject::InitialiseObject	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a2fe0	100.000	cObject::ShutDownObject	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3010	100.000	cObject::StoreSubFrameState	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3040	100.000	cObject::LinkToParent	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3090	100.000	cObject::UnlinkFromParent	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a30e0	100.000	cObject::LinkToOcclusion	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3120	100.000	cObject::SetFading	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3140	100.000	sObjectDesc::GetEditorSleepAll	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3150	100.000	sObjectDesc::FlipEditorSleepAll	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3170	100.000	cObjectList::ReallocList	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3290	100.000	cObjectList::AddObjectToList	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3350	100.000	cObjectList::RemoveObjectFromList	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a33d0	100.000	cObjectList::EnsureHeirarchyOrder	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a34a0	100.000	cObjectList::ValidatePhysicalAndCollidables	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3580	100.000	cObjectList::InitialiseAllObjects	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a35f0	100.000	cObjectList::ReInitialiseAllObjects	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a36c0	100.000	cObjectList::UpdateAllObjects	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3710	100.000	cObjectList::ShutDownAllObjects	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3780	100.000	cObjectList::GetcObject	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a37f0	100.000	FUN_004a37f0	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3810	100.000	cGameLoopTimeController::ResetTimer	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3840	100.000	cGameLoopTimeController::UpdateNewFrame	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3a20	100.000	cLayerMask::IsLayerOn	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3a60	100.000	cLayerMask::FlipLayer	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3aa0	100.000	AppMainLoop	g10r3 joint (landed)
-objectlist.cpp	69ca1533e2	0x4a3ca0	100.000	AppShutDown	g10r3 joint (landed)
 occlusion.cpp	c1ef364e7a	0x4d2cb0	95.176	cOcclusionDeterminer::cOcclusionDeterminer	g10r3 joint (landed)
 occlusion.cpp	c1ef364e7a	0x4d34d0	100.000	cOcclusionDeterminer::~cOcclusionDeterminer	g10r3 joint (landed)
 occlusion.cpp	c1ef364e7a	0x4d3590	100.000	cOcclusionDeterminer::SetupGridInformation	g10r3 joint (landed)
@@ -2845,35 +2263,6 @@ occlusion.cpp	c1ef364e7a	0x4d5f30	100.000	cOcclusionDeterminer::LoadInformation	
 occlusion.cpp	c1ef364e7a	0x4d6050	100.000	FUN_004d6050	g10r3 joint (landed)
 occlusion.cpp	c1ef364e7a	0x4d60e0	100.000	ProcessTerrainCell	g10r3 joint (landed)
 occlusion.cpp	c1ef364e7a	0x4d6160	100.000	cTerrain2::RayOccluded	g10r3 joint (landed)
-random.cpp	97442b764e	0x4b9940	100.000	cRandomFloat::cRandomFloat	g10r3 joint (landed)
-random.cpp	97442b764e	0x4b9980	100.000	cRandomInt::cRandomInt	g10r3 joint (landed)
-random.cpp	97442b764e	0x4b99b0	100.000	GetRandomWrapper	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1950	100.000	FUN_004e1950	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1960	100.000	cMaterialList::FUN_004e1960	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1c30	100.000	cMaterialList::FUN_004e1c30	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1c80	100.000	cMaterialList::FUN_004e1c80	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1dd0	100.000	cMaterialList::FUN_004e1dd0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1e20	100.000	cMaterialList::FUN_004e1e20	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1e60	100.000	cDisplay::FUN_004e1e60	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1f20	100.000	cDisplay::VTable0x6c	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1f50	100.000	cDisplay::VTable0x70	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1f80	100.000	cDisplay::VTable0x74	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e1fa0	100.000	cDisplay::FUN_004e1fa0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e2160	95.358	sRenderPass::FUN_004e2160	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e2490	100.000	sRenderPass::FUN_004e2490	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e24c0	100.000	cMaterialList::FUN_004e24c0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e2730	100.000	sTexEntry::FUN_004e2730	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e2750	100.000	sTexSet::FUN_004e2750	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e24f0	94.511	cDisplay::VTable0x80	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e27c0	100.000	cMaterialList::FUN_004e27c0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e4fd0	100.000	cMaterialList::FUN_004e4fd0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e5e70	100.000	sRenderPass::FUN_004e5e70	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e5ea0	100.000	sRenderPass::FUN_004e5ea0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e5eb0	100.000	cMaterialList::FUN_004e5eb0	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e5f30	100.000	cMaterialList::FUN_004e5f30	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e5f90	100.000	cDisplay::FUN_004e5f90	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e6360	100.000	cMaterialList::FUN_004e6360	g10r3 joint (landed)
-renderstate.cpp	70edb2637a	0x4e6380	100.000	cDisplay::FUN_004e6380	g10r3 joint (landed)
 sharedchars.cpp	8c5df3b256	0x47b590	100.000	cActorFactory::Instance	g10r3 joint (landed)
 sharedchars.cpp	8c5df3b256	0x47b5e0	100.000	cActorFactory::cActorFactory	g10r3 joint (landed)
 sharedchars.cpp	8c5df3b256	0x47b610	100.000	cActorFactory::NewActor	g10r3 joint (landed)
@@ -2906,33 +2295,6 @@ shockwave.cpp	f57ea827c8	0x48b2e0	100.000	cShockwaveParticles::Render	g10r3 join
 shockwave.cpp	f57ea827c8	0x48b330	100.000	cShockwaveParticles::RenderDirectly	g10r3 joint (landed)
 shockwave.cpp	f57ea827c8	0x48b440	100.000	cShockwaveParticles::Shutdown	g10r3 joint (landed)
 shockwave.cpp	f57ea827c8	0x48e020	100.000	cWeaponShockwave::ActivateWeapon	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40ed60	100.000	cStartLights::Initialise	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40edb0	100.000	cStartLights::Update	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40ef50	100.000	cStartLights::Render	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f010	100.000	cStartLights::RenderDirectly	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f0a0	100.000	cStartLights::Shutdown	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f0e0	100.000	cStartLights::SetupLights	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f320	100.000	cStartLightsManager::cStartLightsManager	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f3c0	100.000	cStartLightsManager::~cStartLightsManager	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f3d0	100.000	cStartLightsManager::InitialiseObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f740	100.000	cPointLight::InitialiseObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f790	100.000	cStartLightsManager::ShutDownObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40f7e0	100.000	cStartLightsManager::LoadStartSounds	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40fb70	100.000	cStartLightsManager::RemoveStartSounds	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40fbc0	100.000	cStartLightsManager::Begin	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x40fdd0	100.000	cStartLightsManager::UpdateObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410040	100.000	cStartLightsManager::FUN_00410040	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410090	100.000	cStartLightsManager::FUN_00410090	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410280	100.000	cStartLightsManager::CalcCurrPossStartLinePower	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410330	100.000	cStartLightsManager::Render	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410340	100.000	cStartOfRace::cStartOfRace	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x4103b0	100.000	cStartOfRace::~cStartOfRace	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x4103c0	100.000	cStartOfRace::InitialiseObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410470	100.000	cStartOfRace::ShutDownObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x4104a0	100.000	cStartOfRace::UpdateObject	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x4107b0	100.000	cStartOfRace::FUN_004107b0	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x4107c0	100.000	cStartOfRace::RestartTimersAndObjects	g10r3 joint (landed)
-startlights.cpp	aac821a299	0x410810	100.000	cStartOfRace::GetStartOfRaceScript	g10r3 joint (landed)
 stealth.cpp	5cc877ee8f	0x48db50	100.000	cWeaponStealth::cWeaponStealth	g10r3 joint (landed)
 stealth.cpp	5cc877ee8f	0x48db90	100.000	cWeaponStealth::GetVersionNumber	g10r3 joint (landed)
 stealth.cpp	5cc877ee8f	0x48dbd0	100.000	cWeaponStealth::~cWeaponStealth	g10r3 joint (landed)
@@ -2944,20 +2306,6 @@ stealth.cpp	5cc877ee8f	0x48e090	100.000	cWeaponStealth::DeactivateWeapon	g10r3 j
 stealth.cpp	5cc877ee8f	0x48e120	100.000	cWeaponStealth::UpdateObject	g10r3 joint (landed)
 stealth.cpp	5cc877ee8f	0x48e360	100.000	cWeaponStealth::CalcFadeValue	g10r3 joint (landed)
 stealth.cpp	5cc877ee8f	0x48e3a0	100.000	cWeaponStealth::ProcessMessage	g10r3 joint (landed)
-sunflare.cpp	ed179963c3	0x46ebc0	100.000	cSunFlare::cSunFlare	g10r3 joint (landed)
-sunflare.cpp	ed179963c3	0x46ec10	100.000	cSunFlare::InitialiseObject	g10r3 joint (landed)
-sunflare.cpp	ed179963c3	0x46f0a0	100.000	cSunFlare::UpdateObject	g10r3 joint (landed)
-sunflare.cpp	ed179963c3	0x46f130	100.000	cSunFlare::Render	g10r3 joint (landed)
-sunflare.cpp	ed179963c3	0x46f670	100.000	cSunFlare::ShutDownObject	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2960	100.000	gpTimer	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b29b0	100.000	cMDTimer::cMDTimer	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2b60	100.000	cMDTimer::VTable0x1c	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2b70	100.000	cMDTimer::VTable0x14	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2b90	100.000	cMDTimer::VTable0x00	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2bc0	100.000	cMDTimer::VTable0x04	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2c00	100.000	cMDTimer::FUN_004b2c00	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2c40	100.000	cMDTimer::VTable0x0c	g10r3 joint (landed)
-timer.cpp	15fc9356a2	0x4b2cc0	100.000	cMDTimer::VTable0x10	g10r3 joint (landed)
 tornado.cpp	262f090883	0x486b90	100.000	cWeaponNemesis::cWeaponNemesis	g10r3 joint (landed)
 tornado.cpp	262f090883	0x486c60	99.203	cWeaponNemesis::InitialiseObject	g10r3 joint (landed)
 tornado.cpp	262f090883	0x487690	100.000	cWeaponNemesis::ShutDownObject	g10r3 joint (landed)
@@ -2966,32 +2314,6 @@ tornado.cpp	262f090883	0x487860	100.000	cWeaponNemesis::DeactivateWeapon	g10r3 j
 tornado.cpp	262f090883	0x4878b0	97.076	cWeaponNemesis::UpdateObject	g10r3 joint (landed)
 tornado.cpp	262f090883	0x487e20	100.000	cWeaponNemesis::VTable0x24(void)	g10r3 joint (landed)
 tornado.cpp	262f090883	0x4882e0	94.608	cWeaponNemesis::Render	g10r3 joint (landed)
-unk4e6390.cpp	907cadf487	0x4e63b0	100.000	cWorld::InitialiseObject	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1cd0	100.000	cUnk0x53648c::cUnk0x53648c	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1d10	100.000	cUnk0x53648c::VTable0x10	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r3 joint (landed)
-unk53648c.cpp	43b1453756	0x4c1d30	100.000	FUN_004c1d30	g10r3 joint (landed)
-unk5370a4.cpp	f92d3b98c8	0x4f5d60	100.000	GetPlatformSpecificAccelerator	g10r3 joint (landed)
-unk5370a4.cpp	f92d3b98c8	0x4f5dd0	100.000	cPS2PlatformSpecificAccelerator::SkeletalPreRender	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x501e70	100.000	VizCubeGeneric	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502000	100.000	VizConeGeneric	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502180	100.000	VizSphereGeneric	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502340	100.000	VizArrowGeneric	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502550	100.000	VizCylinderGeneric	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x5028d0	100.000	cVizBatch::FUN_005028d0	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x5028f0	100.000	vzVertexPack::Build	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x5029f0	100.000	cVizBatch::cVizBatch	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502a10	100.000	cVizBatch::FUN_00502a10	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502a20	100.000	vzTrianglePack::Build	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502a90	100.000	cVizIndexBuffer::StackTriangles	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502b30	100.000	vzPhysics::vzPhysics	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502b80	100.000	vzPhysics::FUN_00502b80	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502bf0	100.000	vzPhysics::InverseTransform	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502c40	100.000	vzPhysics::FUN_00502c40	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502c90	100.000	vzVertexPack::Overflow	g10r3 joint (landed)
-vizshapes.cpp	9f097fbf73	0x502cc0	100.000	vzTrianglePack::Overflow	g10r3 joint (landed)
 weaponpickup.cpp	ebd1cddb41	0x489220	100.000	cWeaponPickup::cWeaponPickup	g10r3 joint (landed)
 weaponpickup.cpp	ebd1cddb41	0x489280	100.000	cWeaponPickup::~cWeaponPickup	g10r3 joint (landed)
 weaponpickup.cpp	ebd1cddb41	0x4892a0	100.000	cWeaponPickup::InitialiseObject	g10r3 joint (landed)
@@ -3003,3 +2325,1364 @@ weaponpickup.cpp	ebd1cddb41	0x489860	100.000	cWeaponPickup::VTable0x34	g10r3 joi
 weaponpickup.cpp	ebd1cddb41	0x4898a0	100.000	cWeaponPickup::UpdateFloatingBrick	g10r3 joint (landed)
 weaponpickup.cpp	ebd1cddb41	0x489970	100.000	cAIManager::FUN_00489970	g10r3 joint (landed)
 weaponpickup.cpp	ebd1cddb41	0x489980	100.000	cWeaponPickup::Render	g10r3 joint (landed)
+bonusvortex.cpp	4bfe4b5247	0x4395b0	100.000	cBonusVortex::cBonusVortex	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439670	100.000	cBonusVortex::VTable0x50	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439680	96.699	cBonusVortex::InitialiseObject	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x4399d0	100.000	cBonusVortex::ShutDownObject	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439a20	100.000	cBonusVortex::UpdateObject	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439b10	100.000	cBonusVortex::VTable0x34	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439b50	100.000	cObject::SwitchVisOnOff	g10r5base
+bonusvortex.cpp	4bfe4b5247	0x439bd0	95.640	cBonusVortex::Render	g10r5base
+controller.cpp	1599f57460	0x4b7b80	100.000	cController::cController	g10r5base
+controller.cpp	1599f57460	0x4b7c20	100.000	cController::~cController	g10r5base
+controller.cpp	1599f57460	0x4b7c50	100.000	cControlInterface::Initialise	g10r5base
+controller.cpp	1599f57460	0x4b7c70	100.000	cControlInterface::Restart	g10r5base
+controller.cpp	1599f57460	0x4b7d40	100.000	cControlInterface::FUN_004b7d40	g10r5base
+controller.cpp	1599f57460	0x4b7d80	100.000	cController::AssignObject	g10r5base
+controller.cpp	1599f57460	0x4b7da0	100.000	cController::AddNewMapping	g10r5base
+controller.cpp	1599f57460	0x4b7dd0	100.000	cController::GetRealDevice	g10r5base
+controller.cpp	1599f57460	0x4b7e30	100.000	cController::GetMapping	g10r5base
+controller.cpp	1599f57460	0x4b7e40	100.000	cController::GetData	g10r5base
+controller.cpp	1599f57460	0x4b7eb0	100.000	cController::GetLastUsedData	g10r5base
+controller.cpp	1599f57460	0x4b7f20	100.000	cController::AddNewData	g10r5base
+controller.cpp	1599f57460	0x4b7f60	100.000	cControlInterface::GetController	g10r5base
+controller.cpp	1599f57460	0x4b8010	100.000	cControlInterface::ReassignController	g10r5base
+controller.cpp	1599f57460	0x4b8040	100.000	cControlInterface::AssignControls	g10r5base
+controller.cpp	1599f57460	0x4b8220	100.000	cControlInterface::AddNewMapping	g10r5base
+controller.cpp	1599f57460	0x4b8250	100.000	cControlInterface::ReadController	g10r5base
+controller.cpp	1599f57460	0x4b8460	100.000	cControlInterface::GetTime	g10r5base
+controller.cpp	1599f57460	0x4b8520	100.000	cControlInterface::GetCompletelyRealTimePhysicsFrame	g10r5base
+controller.cpp	1599f57460	0x4b8570	100.000	cControlInterface::GetRealTimeInputFrame	g10r5base
+controller.cpp	1599f57460	0x4b85a0	100.000	cControlInterface::PollInputDevices	g10r5base
+controller.cpp	1599f57460	0x4b86f0	100.000	cControlInterface::PollInputDevice	g10r5base
+controller.cpp	1599f57460	0x4b8f40	100.000	cControlInterface::FUN_004b8f40	g10r5base
+controller.cpp	1599f57460	0x4b9030	100.000	cControlInterface::StartRetry	g10r5base
+controller.cpp	1599f57460	0x4b9040	100.000	cControlInterface::GetRetryTime	g10r5base
+controller.cpp	1599f57460	0x4b90b0	100.000	cControlInterface::SaveController	g10r5base
+controller.cpp	1599f57460	0x4b9190	100.000	cControlInterface::LoadController	g10r5base
+controller.cpp	1599f57460	0x4b9280	100.000	cControlInterface::ReplayAllowed	g10r5base
+controller.cpp	1599f57460	0x4b92b0	100.000	sEdgeControlData::CalculateEdgeValues	g10r5base
+controller.cpp	1599f57460	0x4b9370	100.000	sEdgeControlData::MergeControlData	g10r5base
+controller.cpp	1599f57460	0x479030	100.000	cGameManager::FUN_00479030	g10r5base
+corkscrew.cpp	db3ece842f	0x483a50	100.000	cWeaponCorkScrew::cWeaponCorkScrew	g10r5base
+corkscrew.cpp	db3ece842f	0x483b00	100.000	cWeaponCorkScrew::~cWeaponCorkScrew	g10r5base
+corkscrew.cpp	db3ece842f	0x483b20	100.000	cWeaponCorkScrew::InitialiseObject	g10r5base
+corkscrew.cpp	db3ece842f	0x4845b0	100.000	cWeaponCorkScrew::ShutDownObject	g10r5base
+corkscrew.cpp	db3ece842f	0x4846c0	100.000	cWeaponCorkScrew::ActivateWeapon	g10r5base
+corkscrew.cpp	db3ece842f	0x484750	100.000	cWeaponCorkScrew::UseWeapon	g10r5base
+corkscrew.cpp	db3ece842f	0x484960	100.000	cWeaponCorkScrew::DeactivateWeapon	g10r5base
+corkscrew.cpp	db3ece842f	0x484a60	98.052	cWeaponCorkScrew::UpdateObject	g10r5base
+corkscrew.cpp	db3ece842f	0x485110	100.000	cWeaponCorkScrew::Render	g10r5base
+corkscrew.cpp	db3ece842f	0x485160	100.000	cWeaponCorkScrew::AddFurrow	g10r5base
+corkscrew.cpp	db3ece842f	0x485240	100.000	cWeaponCorkScrew::StopFurrow	g10r5base
+corkscrew.cpp	db3ece842f	0x485270	100.000	cWeaponCorkScrew::FUN_00485270	g10r5base
+corkscrew.cpp	db3ece842f	0x4852e0	100.000	cWeaponCorkScrew::UpdateEngineEffect	g10r5base
+corkscrew.cpp	db3ece842f	0x485520	100.000	cWeaponCorkScrew::VTable0x24(void)	g10r5base
+corkscrew.cpp	db3ece842f	0x4857b0	100.000	cWeaponCorkScrew::VTable0x20(void)	g10r5base
+corkscrew.cpp	db3ece842f	0x485980	100.000	cWeaponCorkScrew::Body0x3c	g10r5base
+corkscrew.cpp	db3ece842f	0x485990	100.000	cWeaponCorkScrew::VTable0x34	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470710	100.000	cEffectDustPuffs::cEffectDustPuffs	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470740	100.000	cEffectDustPuffs::Initialise	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x4707b0	100.000	cEffectDustPuffs::IsInitialised	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x4707c0	100.000	cEffectDustPuffs::FreeAllParticles	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470810	100.000	cEffectDustPuffs::Shutdown	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470850	100.000	cEffectDustPuffs::Update	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x4708c0	100.000	cEffectDustPuffs::UpdateParticle	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x4709e0	100.000	cEffectDustPuffs::Render	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470a00	100.000	cEffectDustPuffs::RenderDirectly	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470ad0	100.000	cEffectDustPuffs::MakeDustParticle	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470ba0	100.000	cEffectDustPuffs::ParticleIsValid	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470bb0	100.000	cEffectDustPuffs::FreeParticle	g10r5base
+dustpuffs.cpp	aa106eeeb7	0x470c00	100.000	cEffectDustPuffs::GetFreeParticle	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x403910	100.000	cObject::VTable0x40	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x403930	100.000	cObject::VTable0x4c	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x403910	100.000	cObject::VTable0x40	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x403930	100.000	cObject::VTable0x4c	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x4038d0	100.000	cObject::PreRenderFunc	g10r5base
+effectspawner.cpp	c565b9ce32	0x4731f0	100.000	cExplosionManager::cExplosionManager	g10r5base
+effectspawner.cpp	c565b9ce32	0x473210	100.000	cExplosionManager::ReinitialiseElements	g10r5base
+effectspawner.cpp	c565b9ce32	0x473250	100.000	cExplosionManager::Initialise	g10r5base
+effectspawner.cpp	c565b9ce32	0x473bf0	100.000	cExplosionManager::Update	g10r5base
+effectspawner.cpp	c565b9ce32	0x473c60	100.000	cExplosionManager::FUN_00473c60	g10r5base
+effectspawner.cpp	c565b9ce32	0x473c80	100.000	cExplosionManager::Shutdown	g10r5base
+effectspawner.cpp	c565b9ce32	0x473ec0	100.000	sFxPool::FUN_00473ec0	g10r5base
+effectspawner.cpp	c565b9ce32	0x473f00	100.000	cExplosionManager::FUN_00473f00	g10r5base
+effectspawner.cpp	c565b9ce32	0x473f80	100.000	cExplosionManager::InitiateFireball	g10r5base
+effectspawner.cpp	c565b9ce32	0x473fb0	100.000	cExplosionManager::InitiateHotFragments	g10r5base
+effectspawner.cpp	c565b9ce32	0x474010	100.000	cExplosionManager::InitiateBlastRing	g10r5base
+effectspawner.cpp	c565b9ce32	0x474070	100.000	cExplosionManager::InitiateSmokingDebris	g10r5base
+effectspawner.cpp	c565b9ce32	0x474120	100.000	cExplosionManager::InitiateScreenFlash	g10r5base
+effectspawner.cpp	c565b9ce32	0x474170	100.000	cExplosionManager::InitiateVolanicBoulder	g10r5base
+effectspawner.cpp	c565b9ce32	0x4741d0	100.000	cExplosionManager::Initiate	g10r5base
+effectspawner.cpp	c565b9ce32	0x474280	100.000	cRGBA::cRGBA	g10r5base
+firework.cpp	332d9ec69c	0x474330	100.000	cFireWork::cFireWork	g10r5base
+firework.cpp	332d9ec69c	0x474350	100.000	cFireWork::Initialise	g10r5base
+firework.cpp	332d9ec69c	0x474d20	100.000	cFireWork::Shutdown	g10r5base
+firework.cpp	332d9ec69c	0x474db0	100.000	cFireWork::SetNextTrailParticle	g10r5base
+firework.cpp	332d9ec69c	0x474e70	97.484	cFireWork::Update	g10r5base
+firework.cpp	332d9ec69c	0x4758d0	100.000	cFireWork::Render	g10r5base
+firework.cpp	332d9ec69c	0x475900	100.000	cFireWork::RenderDirectly	g10r5base
+firework.cpp	332d9ec69c	0x4759a0	100.000	cFireWork::GetParticles	g10r5base
+firework.cpp	332d9ec69c	0x475a50	100.000	cFireWorkManager::cFireWorkManager	g10r5base
+firework.cpp	332d9ec69c	0x475a90	100.000	cFireWorkManager::~cFireWorkManager	g10r5base
+firework.cpp	332d9ec69c	0x475ab0	100.000	cFireWorkManager::FUN_00475ab0	g10r5base
+firework.cpp	332d9ec69c	0x475ad0	100.000	cFireWorkManager::FUN_00475ad0	g10r5base
+firework.cpp	332d9ec69c	0x475af0	100.000	cFireWorkManager::FUN_00475af0	g10r5base
+firework.cpp	332d9ec69c	0x475b20	100.000	cFireWorkManager::FUN_00475b20	g10r5base
+firework.cpp	332d9ec69c	0x475b40	100.000	cFireWorkManager::MakeFireWork	g10r5base
+firework.cpp	332d9ec69c	0x475b80	100.000	cFireWorkManager::SwitchFireWorks	g10r5base
+icecrystal.cpp	ae34a1800b	0x485c90	100.000	cWeaponIcespikes::cWeaponIcespikes	g10r5base
+icecrystal.cpp	ae34a1800b	0x485d00	100.000	sIceShardHead::sIceShardHead	g10r5base
+icecrystal.cpp	ae34a1800b	0x485d40	100.000	cWeaponIcespikes::InitialiseObject	g10r5base
+icecrystal.cpp	ae34a1800b	0x485f90	100.000	cWeaponIcespikes::ShutDownObject	g10r5base
+icecrystal.cpp	ae34a1800b	0x485fb0	100.000	cWeaponIcespikes::UseWeapon	g10r5base
+icecrystal.cpp	ae34a1800b	0x486030	100.000	cWeaponIcespikes::DeactivateWeapon	g10r5base
+icecrystal.cpp	ae34a1800b	0x486080	99.308	cWeaponIcespikes::UpdateObject	g10r5base
+icecrystal.cpp	ae34a1800b	0x4864c0	100.000	cWeaponIcespikes::Render	g10r5base
+icecrystal.cpp	ae34a1800b	0x486510	100.000	cWeaponIcespikes::DropASpike	g10r5base
+icecrystal.cpp	ae34a1800b	0x486700	99.156	cWeaponIcespikes::ShatterSpike	g10r5base
+icecrystal.cpp	ae34a1800b	0x486a20	100.000	cIceCrystalBody::PreventCollisionImpulse	g10r5base
+icecrystal.cpp	ae34a1800b	0x486a70	100.000	cWeaponIcespikes::VTable0x20(void)	g10r5base
+icecrystal.cpp	ae34a1800b	0x488b00	100.000	cWeaponIcespikes::ActivateWeapon	g10r5base
+joystick.cpp	93b32cb5bc	0x479030	100.000	cGameManager::FUN_00479030	g10r5base
+joystick.cpp	93b32cb5bc	0x4ec670	100.000	cForceEffect::cForceEffect(void)	g10r5base
+joystick.cpp	93b32cb5bc	0x4ec680	100.000	cForceEffect::cForceEffect(struct IDirectInputDevice8A *, un	g10r5base
+joystick.cpp	93b32cb5bc	0x4ec820	100.000	FUN_004ec820	g10r5base
+joystick.cpp	93b32cb5bc	0x4eca50	100.000	FUN_004eca50	g10r5base
+joystick.cpp	93b32cb5bc	0x4ecbe0	100.000	FUN_004ecbe0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ecd70	100.000	FUN_004ecd70	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed030	100.000	FUN_004ed030	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed250	100.000	FUN_004ed250	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed520	100.000	cForceEffect::FUN_004ed520	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed580	100.000	cForceEffect::FUN_004ed580	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed5e0	100.000	cForceEffect::FUN_004ed5e0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed640	100.000	cForceEffect::FUN_004ed640	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed6a0	100.000	cForceEffect::FUN_004ed6a0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed700	100.000	cForceEffect::FUN_004ed700	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed760	100.000	cForceEffect::FUN_004ed760	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed7c0	100.000	cForceEffect::FUN_004ed7c0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed810	100.000	cForceEffect::FUN_004ed810	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed850	100.000	cJoystick::VTable0x20	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed8c0	100.000	cJoystick::cJoystick	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed940	100.000	cJoystick::VTable0x24	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed950	100.000	cJoystick::FUN_004ed950	g10r5base
+joystick.cpp	93b32cb5bc	0x4ed9a0	100.000	cJoystick::FUN_004ed9a0	g10r5base
+joystick.cpp	93b32cb5bc	0x4edb50	100.000	FUN_004edb50	g10r5base
+joystick.cpp	93b32cb5bc	0x4edbd0	100.000	FUN_004edbd0	g10r5base
+joystick.cpp	93b32cb5bc	0x4edbf0	100.000	cJoystickAxis::cJoystickAxis	g10r5base
+joystick.cpp	93b32cb5bc	0x4edc10	100.000	cJoystickAxis::FUN_004edc10	g10r5base
+joystick.cpp	93b32cb5bc	0x4edc50	100.000	cJoystickAxis::FUN_004edc50	g10r5base
+joystick.cpp	93b32cb5bc	0x4edcf0	100.000	cJoystickAxis::FUN_004edcf0	g10r5base
+joystick.cpp	93b32cb5bc	0x4edd20	100.000	cJoystick::FUN_004edd20	g10r5base
+joystick.cpp	93b32cb5bc	0x4edd50	100.000	cJoystick::VTable0x00	g10r5base
+joystick.cpp	93b32cb5bc	0x4edec0	100.000	cJoystick::VTable0x44	g10r5base
+joystick.cpp	93b32cb5bc	0x4edee0	100.000	cJoystick::VTable0x18	g10r5base
+joystick.cpp	93b32cb5bc	0x4edf10	100.000	cJoystick::VTable0x14	g10r5base
+joystick.cpp	93b32cb5bc	0x4edf20	100.000	cJoystick::FUN_004edf20	g10r5base
+joystick.cpp	93b32cb5bc	0x4edfc0	100.000	cJoystickAxis::FUN_004edfc0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee020	100.000	cJoystick::VTable0x04	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee050	100.000	cJoystick::VTable0x08	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee080	100.000	cJoystick::VTable0x0c	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee0c0	100.000	cJoystick::FUN_004ee0c0	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee110	100.000	cJoystick::FUN_004ee110	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee160	100.000	cJoystick::FUN_004ee160	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee190	100.000	cJoystick::FUN_004ee190	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee3d0	100.000	cJoystick::VTable0x28	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee430	100.000	cJoystick::VTable0x2c	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee450	100.000	cJoystick::VTable0x30	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee470	100.000	cJoystick::VTable0x38	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee4a0	100.000	cJoystick::VTable0x34	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee4c0	100.000	cJoystick::VTable0x3c	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee4f0	100.000	cJoystick::VTable0x40	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee520	100.000	cJoystick::VTable0x48	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee540	100.000	cJoystick::VTable0x60	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee560	100.000	cJoystick::VTable0x4c	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee580	100.000	cJoystick::VTable0x50	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee5a0	100.000	cJoystick::VTable0x54	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee5c0	100.000	cJoystick::VTable0x58	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee5e0	100.000	cJoystick::VTable0x5c	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee600	100.000	cJoystick::FUN_004ee600	g10r5base
+joystick.cpp	93b32cb5bc	0x4ee660	100.000	cJoystick::FUN_004ee660	g10r5base
+legocar.cpp	3958c6dafa	0x4408a0	100.000	cLegoCar::cLegoCar	g10r5base
+legocar.cpp	3958c6dafa	0x440950	100.000	cLegoCar::VTable0x50	g10r5base
+legocar.cpp	3958c6dafa	0x440980	100.000	cUnk0x5308d0::~cUnk0x5308d0	g10r5base
+legocar.cpp	3958c6dafa	0x4409a0	100.000	cLegoCar::InitialiseObject	g10r5base
+legocar.cpp	3958c6dafa	0x4425a0	100.000	cLegoCar::ShutDownObject	g10r5base
+legocar.cpp	3958c6dafa	0x442730	99.505	cLegoCar::UpdateObject	g10r5base
+legocar.cpp	3958c6dafa	0x442f20	100.000	cLegoCar::VTable0x24(void)	g10r5base
+legocar.cpp	3958c6dafa	0x4431a0	100.000	cLegoCar::VTable0x20(void)	g10r5base
+legocar.cpp	3958c6dafa	0x443360	100.000	FUN_00443360	g10r5base
+legocar.cpp	3958c6dafa	0x4436e0	100.000	cLegoCar::StoreSubFrameState	g10r5base
+legocar.cpp	3958c6dafa	0x443790	100.000	cLegoCar::SpeedBoost	g10r5base
+legocar.cpp	3958c6dafa	0x443830	100.000	cLegoCar::GetBackWheelPos	g10r5base
+legocar.cpp	3958c6dafa	0x4438b0	100.000	cLegoCar::GetBackWheelOffset	g10r5base
+legocar.cpp	3958c6dafa	0x443930	100.000	cLegoCar::CalcWheeliePosOffset	g10r5base
+legocar.cpp	3958c6dafa	0x4439f0	100.000	cLegoCar::ProcessMessage	g10r5base
+legocar.cpp	3958c6dafa	0x443c00	100.000	cLegoCar::SpecialCameraControl	g10r5base
+legocar.cpp	3958c6dafa	0x443cd0	94.503	cLegoCar::SendThatCarToTheFudgeFactory	g10r5base
+legocar.cpp	3958c6dafa	0x444280	100.000	cLegoCar::SndCalcBestWheelSpeed	g10r5base
+legocar.cpp	3958c6dafa	0x444310	100.000	cLegoCar::SndCalcBestWheelSlip	g10r5base
+legocar.cpp	3958c6dafa	0x444370	100.000	cLegoCar::DisableCar	g10r5base
+legocar.cpp	3958c6dafa	0x444440	100.000	cLegoCar::EnableCar	g10r5base
+legocar.cpp	3958c6dafa	0x444530	100.000	cLegoCar::FUN_00444530	g10r5base
+legocar.cpp	3958c6dafa	0x444580	100.000	cLegoCar::RepairChassis	g10r5base
+legocar.cpp	3958c6dafa	0x4445a0	100.000	cLegoCar::RepairTheCarTotally	g10r5base
+legocar.cpp	3958c6dafa	0x4445e0	100.000	cLegoCar::NotifyPitFix	g10r5base
+legocar.cpp	3958c6dafa	0x444650	100.000	cLegoCar::FixCar	g10r5base
+legocar.cpp	3958c6dafa	0x4447d0	100.000	cLegoCar::PutWheelsBackOn	g10r5base
+legocar.cpp	3958c6dafa	0x4447e0	100.000	cLegoCar::PlayDetatchBrickSound	g10r5base
+legocar.cpp	3958c6dafa	0x4447f0	100.000	cLegoCar::DamageCar	g10r5base
+legocar.cpp	3958c6dafa	0x444960	100.000	cLegoCar::PinkEffectRepair	g10r5base
+legocar.cpp	3958c6dafa	0x4449a0	100.000	cLegoCar::VTable0x4c	g10r5base
+legocar.cpp	3958c6dafa	0x4449e0	100.000	cLegoCar::DamageChassis	g10r5base
+legocar.cpp	3958c6dafa	0x444a00	100.000	cLegoCar::Body0x3c	g10r5base
+legocar.cpp	3958c6dafa	0x444d30	100.000	cLegoCar::VTable0x34	g10r5base
+legocar.cpp	3958c6dafa	0x444d70	100.000	cLegoCar::GetSurfaceGrip	g10r5base
+legocar.cpp	3958c6dafa	0x444db0	100.000	cLegoCar::ProcessSounds	g10r5base
+legocar.cpp	3958c6dafa	0x445160	100.000	cLegoCar::StopSounds	g10r5base
+legocar.cpp	3958c6dafa	0x4451b0	100.000	cCarShellManager::cCarShellManager	g10r5base
+legocar.cpp	3958c6dafa	0x4451d0	100.000	cCarShellManager::~cCarShellManager	g10r5base
+legocar.cpp	3958c6dafa	0x4451e0	100.000	cCarShellManager::FatalIfInitialised	g10r5base
+legocar.cpp	3958c6dafa	0x445210	100.000	cCarShellManager::ShutDownObject	g10r5base
+legocar.cpp	3958c6dafa	0x445240	100.000	cCarShellManager::FUN_00445240	g10r5base
+legocar.cpp	3958c6dafa	0x4452e0	100.000	cCarShellManager::FatalIfShutdown	g10r5base
+legocar.cpp	3958c6dafa	0x4452f0	100.000	cCarShellManager::FUN_004452f0	g10r5base
+legocar.cpp	3958c6dafa	0x4453f0	100.000	cCarShellManager::DeleteBricks	g10r5base
+legocar.cpp	3958c6dafa	0x445450	100.000	cCarShellManager::DetachBrick	g10r5base
+legocar.cpp	3958c6dafa	0x4454b0	100.000	cCarShellManager::AttachBrick	g10r5base
+legocar.cpp	3958c6dafa	0x445560	100.000	cCarShellManager::SetShellSize	g10r5base
+legocar.cpp	3958c6dafa	0x445640	100.000	cLegoCar::SetFeedback	g10r5base
+legocar.cpp	3958c6dafa	0x445990	100.000	cLegoCar::CollisionEffectCallBack	g10r5base
+legocar.cpp	3958c6dafa	0x445a80	100.000	cLegoCar::ManageTextureAnimation	g10r5base
+legocar.cpp	3958c6dafa	0x479030	100.000	cGameManager::FUN_00479030	g10r5base
+lightning.cpp	99fd046f31	0x4fc770	100.000	cLightningThread::Initialise	g10r5base
+lightning.cpp	99fd046f31	0x4fcba0	100.000	cLightningThread::UpdateBezier	g10r5base
+lightning.cpp	99fd046f31	0x4fce60	99.027	cLightningThread::Update	g10r5base
+lightning.cpp	99fd046f31	0x4fd400	100.000	cLightningThread::FUN_004fd400	g10r5base
+lightning.cpp	99fd046f31	0x4fd580	100.000	cLightningThread::Render	g10r5base
+lightning.cpp	99fd046f31	0x4fd600	100.000	cLightningThread::Shutdown	g10r5base
+lightning.cpp	99fd046f31	0x4fd630	100.000	cLightning::cLightning	g10r5base
+lightning.cpp	99fd046f31	0x4fd730	95.897	cLightning::InitialiseObject	g10r5base
+lightning.cpp	99fd046f31	0x4fda30	100.000	cLightning::UpdateObject	g10r5base
+lightning.cpp	99fd046f31	0x4fdb20	100.000	cLightning::Render	g10r5base
+lightning.cpp	99fd046f31	0x4fdbd0	100.000	cLightning::RenderDirectly	g10r5base
+lightning.cpp	99fd046f31	0x4fdc10	100.000	cLightning::ShutDownObject	g10r5base
+materialfx.cpp	406dd8787c	0x45e090	100.000	CrystalMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e2b0	100.000	FUN_0045e2b0	g10r5base
+materialfx.cpp	406dd8787c	0x45e2d0	100.000	CrystalMaterialAnimator2	g10r5base
+materialfx.cpp	406dd8787c	0x45e520	100.000	ShieldMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e7a0	100.000	MechShieldMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e930	100.000	cGameManager::AddToShieldAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e960	100.000	cGameManager::RemoveFromShieldAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e9b0	100.000	cGameManager::SetShieldAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45e9e0	100.000	ShaftsMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45ec40	100.000	TankTrackMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45edf0	100.000	cGameManager::AddToTankTrackAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45ee30	100.000	cGameManager::RemoveFromTankTrackAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45ee90	98.697	PortalMaterialAnimator	g10r5base
+materialfx.cpp	406dd8787c	0x45f610	100.000	cGameManager::RegisterMaterialAnimators	g10r5base
+materialfx.cpp	406dd8787c	0x45f6c0	100.000	cGameManager::UnregisterMaterialAnimators	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a3ed0	100.000	cMemorySystem::GetMemorySys	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a3f30	100.000	cMemorySystem::EnterFunction	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a3f60	100.000	cMemorySystem::ExitFunction	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a3f80	100.000	cMemorySystem::cMemorySystem	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4040	100.000	cMemorySystem::SetEngineShutDown	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4050	100.000	cMemorySystem::GetMemory	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a40d0	100.000	cMemorySystem::GetMemoryHigh	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4150	100.000	cMemorySystem::Free	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4190	100.000	operator new	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a41b0	100.000	operator delete	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a41d0	100.000	cMemorySystem::InternalMalloc	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4350	100.000	cMemorySystem::InternalFree	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4480	100.000	cMemorySystem::InternalFixgpCurr	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a44c0	100.000	cMemorySystem::FindNextFit	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a44f0	100.000	cMemorySystem::FindFromEnd	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4510	100.000	cMemorySystem::InitBlock	g10r5base
+memmanager.cpp	fecf3c1f26	0x4a4530	100.000	cMemorySystem::FreeSpaceRemaining	g10r5base
+minifig.cpp	f12cf03135	0x44e420	100.000	sMiniFigDesc::sMiniFigDesc	g10r5base
+minifig.cpp	f12cf03135	0x44ec20	100.000	cLegoSkeleton::cLegoSkeleton	g10r5base
+minifig.cpp	f12cf03135	0x44ec50	100.000	cLegoMiniFig::InitialiseObject	g10r5base
+minifig.cpp	f12cf03135	0x44f0d0	100.000	cLegoMiniFig::ShutDownObject	g10r5base
+minifig.cpp	f12cf03135	0x44f250	100.000	cLegoMiniFig::UpdateObject	g10r5base
+minifig.cpp	f12cf03135	0x44f450	100.000	cLegoMiniFig::cLegoMiniFig	g10r5base
+minifig.cpp	f12cf03135	0x44f560	100.000	cLegoMiniFig::~cLegoMiniFig	g10r5base
+minifig.cpp	f12cf03135	0x44f570	100.000	cLegoMiniFig::PickHead	g10r5base
+minifig.cpp	f12cf03135	0x44f5d0	100.000	cLegoMiniFig::PickTorso	g10r5base
+minifig.cpp	f12cf03135	0x44f610	100.000	cLegoMiniFig::PickLegs	g10r5base
+minifig.cpp	f12cf03135	0x44f650	100.000	cLegoMiniFig::PickExpression	g10r5base
+minifig.cpp	f12cf03135	0x44f690	100.000	cLegoMiniFig::PickFace	g10r5base
+minifig.cpp	f12cf03135	0x44f6e0	100.000	cLegoMiniFig::ChangeMiniFigMode	g10r5base
+minifig.cpp	f12cf03135	0x44f7c0	100.000	cLegoMiniFig::ForceMinifigPosition	g10r5base
+minifig.cpp	f12cf03135	0x44f820	100.000	cLegoMiniFig::DoSeatPositionThing	g10r5base
+minifig.cpp	f12cf03135	0x44f920	100.000	cLegoMiniFig::PositionFigHead	g10r5base
+minifig.cpp	f12cf03135	0x44f960	100.000	cLegoMiniFig::ModeInitDriving	g10r5base
+minifig.cpp	f12cf03135	0x44fac0	100.000	cLegoMiniFig::ModeDriving	g10r5base
+minifig.cpp	f12cf03135	0x44fe60	100.000	cLegoMiniFig::TellMiniFigAboutCarHit	g10r5base
+minifig.cpp	f12cf03135	0x44fec0	98.165	cLegoMiniFig::ModeInitBuilder	g10r5base
+minifig.cpp	f12cf03135	0x450070	100.000	cLegoMiniFig::ModeBuilder	g10r5base
+minifig.cpp	f12cf03135	0x450300	100.000	cLegoMiniFig::SetNextBuilderAnim	g10r5base
+minifig.cpp	f12cf03135	0x4503e0	100.000	cLegoMiniFig::ModeInitCarBuilder	g10r5base
+minifig.cpp	f12cf03135	0x4504a0	100.000	cLegoMiniFig::ModeCarBuilder	g10r5base
+minifig.cpp	f12cf03135	0x450500	100.000	cLegoMiniFig::ModeInitOnFoot	g10r5base
+minifig.cpp	f12cf03135	0x450720	100.000	cLegoMiniFig::ModeOnFoot	g10r5base
+minifig.cpp	f12cf03135	0x450c10	100.000	cLegoMiniFig::ModeInitNoAnimation	g10r5base
+minifig.cpp	f12cf03135	0x450c30	100.000	cLegoMiniFig::ModeInitStanding	g10r5base
+minifig.cpp	f12cf03135	0x450d10	100.000	cLegoMiniFig::ModeStanding	g10r5base
+minifig.cpp	f12cf03135	0x450d60	100.000	cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting	g10r5base
+minifig.cpp	f12cf03135	0x450e40	100.000	cLegoMiniFig::SpecialCameraControl	g10r5base
+minifig.cpp	f12cf03135	0x451210	100.000	cLegoMiniFig::ShutdownFootsteps	g10r5base
+minifig.cpp	f12cf03135	0x451250	100.000	cLegoMiniFig::TriggerShield	g10r5base
+minifig.cpp	f12cf03135	0x451270	100.000	cLegoMiniFig::FUN_00451270	g10r5base
+minifig.cpp	f12cf03135	0x451280	100.000	cLegoMiniFig::ResetForcedTexture	g10r5base
+minifig.cpp	f12cf03135	0x451290	100.000	cLegoMiniFig::ResetForcedMaterial	g10r5base
+minifig.cpp	f12cf03135	0x4512a0	100.000	cLegoMiniFig::InitialiseShield	g10r5base
+minifig.cpp	f12cf03135	0x4513f0	100.000	cLegoMiniFig::ShutdownShield	g10r5base
+minifig.cpp	f12cf03135	0x451440	100.000	cLegoMiniFig::UpdateShield	g10r5base
+minifig.cpp	f12cf03135	0x451540	100.000	cLegoMiniFig::FUN_00451540	g10r5base
+minifig.cpp	f12cf03135	0x451640	100.000	cLegoSkeleton::CollisionEffectCallBack	g10r5base
+minifig.cpp	f12cf03135	0x451800	100.000	cLegoSkeleton::FUN_00451800	g10r5base
+minifig.cpp	f12cf03135	0x4518d0	100.000	cLegoSkeleton::VTable0x20(void)	g10r5base
+minifig.cpp	f12cf03135	0x451960	100.000	cLegoSkeleton::ProcessMessage	g10r5base
+minifig.cpp	f12cf03135	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6020	100.000	cMobilePhysics::ChangeGravity	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6070	100.000	cMobilePhysics::cMobilePhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6190	100.000	cMobilePhysics::ResetPhysicsValues	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a61b0	100.000	cMobilePhysics::BumpMobilePhysicsValue	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a61d0	100.000	cMobilePhysics::InitMobilePhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a63b0	100.000	cUnk0x54::SetPos	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a63f0	100.000	cUnk0x54::SetRot	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6440	100.000	cUnk0x54::GetSurfaceProps	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6460	100.000	cUnk0x54::GetSurfacePropsAtPos	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6480	100.000	cMobilePhysics::StoreCurrentInvI	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a64c0	100.000	cMobilePhysics::UpdateVelAndw	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6620	100.000	cMobilePhysics::StandardPreparePhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6710	100.000	cMobilePhysics::FUN_004a6710	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a67b0	100.000	cMobilePhysics::StandardUpdatePhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6a60	100.000	cUnk0x54::TryToSleep	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6bb0	100.000	cUnk0x54::LinkToParentPhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6c30	100.000	cUnk0x54::UnlinkFromParentPhysics	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6e00	100.000	cMobilePhysics::GetAttachedPos	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6ec0	100.000	cUnk0x54::GetRelativeAttachedPos	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6f00	100.000	cMobilePhysics::GetOffsetFromParentVelWS	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a6ff0	100.000	cMobilePhysics::GetAttachedMat	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a7040	100.000	cMobilePhysics::GetAttachedQ	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a70c0	100.000	cMobilePhysics::SetAttachedPos	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a7130	100.000	cMobilePhysics::SetAttachedQ	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a7190	100.000	cWorldProperties::cWorldProperties	g10r5base
+mobilebody.cpp	ce63cf2624	0x4a7200	100.000	cRegisterWorldProperties::MakeGameObj	g10r5base
+objectlist.cpp	69ca1533e2	0x4a2dd0	100.000	cObjectList::GetpObjList	g10r5base
+objectlist.cpp	69ca1533e2	0x4a2e20	100.000	cObject::cObject	g10r5base
+objectlist.cpp	69ca1533e2	0x4a2ed0	100.000	cObject::~cObject	g10r5base
+objectlist.cpp	69ca1533e2	0x4a2f10	100.000	cObject::InitialiseObject	g10r5base
+objectlist.cpp	69ca1533e2	0x4a2fe0	100.000	cObject::ShutDownObject	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3010	100.000	cObject::StoreSubFrameState	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3040	100.000	cObject::LinkToParent	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3090	100.000	cObject::UnlinkFromParent	g10r5base
+objectlist.cpp	69ca1533e2	0x4a30e0	100.000	cObject::LinkToOcclusion	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3120	100.000	cObject::SetFading	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3140	100.000	sObjectDesc::GetEditorSleepAll	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3150	100.000	sObjectDesc::FlipEditorSleepAll	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3170	100.000	cObjectList::ReallocList	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3290	100.000	cObjectList::AddObjectToList	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3350	100.000	cObjectList::RemoveObjectFromList	g10r5base
+objectlist.cpp	69ca1533e2	0x4a33d0	100.000	cObjectList::EnsureHeirarchyOrder	g10r5base
+objectlist.cpp	69ca1533e2	0x4a34a0	100.000	cObjectList::ValidatePhysicalAndCollidables	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3580	100.000	cObjectList::InitialiseAllObjects	g10r5base
+objectlist.cpp	69ca1533e2	0x4a35f0	100.000	cObjectList::ReInitialiseAllObjects	g10r5base
+objectlist.cpp	69ca1533e2	0x4a36c0	100.000	cObjectList::UpdateAllObjects	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3710	100.000	cObjectList::ShutDownAllObjects	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3780	100.000	cObjectList::GetcObject	g10r5base
+objectlist.cpp	69ca1533e2	0x4a37f0	100.000	FUN_004a37f0	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3810	100.000	cGameLoopTimeController::ResetTimer	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3840	100.000	cGameLoopTimeController::UpdateNewFrame	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3a20	100.000	cLayerMask::IsLayerOn	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3a60	100.000	cLayerMask::FlipLayer	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3aa0	100.000	AppMainLoop	g10r5base
+objectlist.cpp	69ca1533e2	0x4a3ca0	100.000	AppShutDown	g10r5base
+occlusion.cpp	accc89b069	0x4d2cb0	95.176	cOcclusionDeterminer::cOcclusionDeterminer	g10r5base
+occlusion.cpp	accc89b069	0x4d34d0	100.000	cOcclusionDeterminer::~cOcclusionDeterminer	g10r5base
+occlusion.cpp	accc89b069	0x4d3590	100.000	cOcclusionDeterminer::SetupGridInformation	g10r5base
+occlusion.cpp	accc89b069	0x4d3a60	100.000	cOcclusionDeterminer::SetViewpoint	g10r5base
+occlusion.cpp	accc89b069	0x4d3e10	100.000	cOcclusionDeterminer::GetGridCluster	g10r5base
+occlusion.cpp	accc89b069	0x4d3e60	100.000	ExitGridCheck	g10r5base
+occlusion.cpp	accc89b069	0x4d3f00	100.000	cOcclusionDeterminer::SetupVisibleGridList	g10r5base
+occlusion.cpp	accc89b069	0x4d40a0	100.000	cOcclusionDeterminer::GetOcclusionLink	g10r5base
+occlusion.cpp	accc89b069	0x4d42e0	69.789	cOcclusionDeterminer::GetTerrainGridVisibility	g10r5base
+occlusion.cpp	accc89b069	0x4d4520	100.000	cOcclusionDeterminer::CompareGridToFrustum	g10r5base
+occlusion.cpp	accc89b069	0x4d46a0	100.000	cOcclusionDeterminer::FUN_004d46a0	g10r5base
+occlusion.cpp	accc89b069	0x4d48e0	100.000	cOcclusionDeterminer::FUN_004d48e0	g10r5base
+occlusion.cpp	accc89b069	0x4d4a50	100.000	cOcclusionDeterminer::FUN_004d4a50	g10r5base
+occlusion.cpp	accc89b069	0x4d4ec0	100.000	InvisibleGridCheck	g10r5base
+occlusion.cpp	accc89b069	0x4d4f40	100.000	cOcclusionDeterminer::FUN_004d4f40	g10r5base
+occlusion.cpp	accc89b069	0x4d5310	100.000	cOcclusionDeterminer::CreateStaticInformation2	g10r5base
+occlusion.cpp	accc89b069	0x4d54f0	100.000	cOcclusionDeterminer::GetPolygons	g10r5base
+occlusion.cpp	accc89b069	0x4d5720	93.280	cOcclusionDeterminer::FUN_004d5720	g10r5base
+occlusion.cpp	accc89b069	0x4d5be0	96.153	sVec3Cross::FUN_004d5be0	g10r5base
+occlusion.cpp	accc89b069	0x4d5c30	100.000	cOcclusionDeterminer::GetWorldGridCoordinates	g10r5base
+occlusion.cpp	accc89b069	0x4d5cd0	100.000	cOcclusionGridInfo::SetupCorners	g10r5base
+occlusion.cpp	accc89b069	0x4d5da0	100.000	cOcclusionGridInfo::SetupCornersWithIncrement	g10r5base
+occlusion.cpp	accc89b069	0x4d5e50	100.000	cOcclusionDeterminer::SaveInformation	g10r5base
+occlusion.cpp	accc89b069	0x4d5f30	100.000	cOcclusionDeterminer::LoadInformation	g10r5base
+occlusion.cpp	accc89b069	0x4d6050	100.000	FUN_004d6050	g10r5base
+occlusion.cpp	accc89b069	0x4d60e0	100.000	ProcessTerrainCell	g10r5base
+occlusion.cpp	accc89b069	0x4d6160	100.000	cTerrain2::RayOccluded	g10r5base
+random.cpp	97442b764e	0x4b9940	100.000	cRandomFloat::cRandomFloat	g10r5base
+random.cpp	97442b764e	0x4b9980	100.000	cRandomInt::cRandomInt	g10r5base
+random.cpp	97442b764e	0x4b99b0	100.000	GetRandomWrapper	g10r5base
+renderstate.cpp	70edb2637a	0x4e1950	100.000	FUN_004e1950	g10r5base
+renderstate.cpp	70edb2637a	0x4e1960	100.000	cMaterialList::FUN_004e1960	g10r5base
+renderstate.cpp	70edb2637a	0x4e1c30	100.000	cMaterialList::FUN_004e1c30	g10r5base
+renderstate.cpp	70edb2637a	0x4e1c80	100.000	cMaterialList::FUN_004e1c80	g10r5base
+renderstate.cpp	70edb2637a	0x4e1dd0	100.000	cMaterialList::FUN_004e1dd0	g10r5base
+renderstate.cpp	70edb2637a	0x4e1e20	100.000	cMaterialList::FUN_004e1e20	g10r5base
+renderstate.cpp	70edb2637a	0x4e1e60	100.000	cDisplay::FUN_004e1e60	g10r5base
+renderstate.cpp	70edb2637a	0x4e1f20	100.000	cDisplay::VTable0x6c	g10r5base
+renderstate.cpp	70edb2637a	0x4e1f50	100.000	cDisplay::VTable0x70	g10r5base
+renderstate.cpp	70edb2637a	0x4e1f80	100.000	cDisplay::VTable0x74	g10r5base
+renderstate.cpp	70edb2637a	0x4e1fa0	100.000	cDisplay::FUN_004e1fa0	g10r5base
+renderstate.cpp	70edb2637a	0x4e2160	95.358	sRenderPass::FUN_004e2160	g10r5base
+renderstate.cpp	70edb2637a	0x4e2490	100.000	sRenderPass::FUN_004e2490	g10r5base
+renderstate.cpp	70edb2637a	0x4e24c0	100.000	cMaterialList::FUN_004e24c0	g10r5base
+renderstate.cpp	70edb2637a	0x4e2730	100.000	sTexEntry::FUN_004e2730	g10r5base
+renderstate.cpp	70edb2637a	0x4e2750	100.000	sTexSet::FUN_004e2750	g10r5base
+renderstate.cpp	70edb2637a	0x4e24f0	94.511	cDisplay::VTable0x80	g10r5base
+renderstate.cpp	70edb2637a	0x4e27c0	100.000	cMaterialList::FUN_004e27c0	g10r5base
+renderstate.cpp	70edb2637a	0x4e4fd0	100.000	cMaterialList::FUN_004e4fd0	g10r5base
+renderstate.cpp	70edb2637a	0x4e5e70	100.000	sRenderPass::FUN_004e5e70	g10r5base
+renderstate.cpp	70edb2637a	0x4e5ea0	100.000	sRenderPass::FUN_004e5ea0	g10r5base
+renderstate.cpp	70edb2637a	0x4e5eb0	100.000	cMaterialList::FUN_004e5eb0	g10r5base
+renderstate.cpp	70edb2637a	0x4e5f30	100.000	cMaterialList::FUN_004e5f30	g10r5base
+renderstate.cpp	70edb2637a	0x4e5f90	100.000	cDisplay::FUN_004e5f90	g10r5base
+renderstate.cpp	70edb2637a	0x4e6360	100.000	cMaterialList::FUN_004e6360	g10r5base
+renderstate.cpp	70edb2637a	0x4e6380	100.000	cDisplay::FUN_004e6380	g10r5base
+startlights.cpp	aac821a299	0x40ed60	100.000	cStartLights::Initialise	g10r5base
+startlights.cpp	aac821a299	0x40edb0	100.000	cStartLights::Update	g10r5base
+startlights.cpp	aac821a299	0x40ef50	100.000	cStartLights::Render	g10r5base
+startlights.cpp	aac821a299	0x40f010	100.000	cStartLights::RenderDirectly	g10r5base
+startlights.cpp	aac821a299	0x40f0a0	100.000	cStartLights::Shutdown	g10r5base
+startlights.cpp	aac821a299	0x40f0e0	100.000	cStartLights::SetupLights	g10r5base
+startlights.cpp	aac821a299	0x40f320	100.000	cStartLightsManager::cStartLightsManager	g10r5base
+startlights.cpp	aac821a299	0x40f3c0	100.000	cStartLightsManager::~cStartLightsManager	g10r5base
+startlights.cpp	aac821a299	0x40f3d0	100.000	cStartLightsManager::InitialiseObject	g10r5base
+startlights.cpp	aac821a299	0x40f740	100.000	cPointLight::InitialiseObject	g10r5base
+startlights.cpp	aac821a299	0x40f790	100.000	cStartLightsManager::ShutDownObject	g10r5base
+startlights.cpp	aac821a299	0x40f7e0	100.000	cStartLightsManager::LoadStartSounds	g10r5base
+startlights.cpp	aac821a299	0x40fb70	100.000	cStartLightsManager::RemoveStartSounds	g10r5base
+startlights.cpp	aac821a299	0x40fbc0	100.000	cStartLightsManager::Begin	g10r5base
+startlights.cpp	aac821a299	0x40fdd0	100.000	cStartLightsManager::UpdateObject	g10r5base
+startlights.cpp	aac821a299	0x410040	100.000	cStartLightsManager::FUN_00410040	g10r5base
+startlights.cpp	aac821a299	0x410090	100.000	cStartLightsManager::FUN_00410090	g10r5base
+startlights.cpp	aac821a299	0x410280	100.000	cStartLightsManager::CalcCurrPossStartLinePower	g10r5base
+startlights.cpp	aac821a299	0x410330	100.000	cStartLightsManager::Render	g10r5base
+startlights.cpp	aac821a299	0x410340	100.000	cStartOfRace::cStartOfRace	g10r5base
+startlights.cpp	aac821a299	0x4103b0	100.000	cStartOfRace::~cStartOfRace	g10r5base
+startlights.cpp	aac821a299	0x4103c0	100.000	cStartOfRace::InitialiseObject	g10r5base
+startlights.cpp	aac821a299	0x410470	100.000	cStartOfRace::ShutDownObject	g10r5base
+startlights.cpp	aac821a299	0x4104a0	100.000	cStartOfRace::UpdateObject	g10r5base
+startlights.cpp	aac821a299	0x4107b0	100.000	cStartOfRace::FUN_004107b0	g10r5base
+startlights.cpp	aac821a299	0x4107c0	100.000	cStartOfRace::RestartTimersAndObjects	g10r5base
+startlights.cpp	aac821a299	0x410810	100.000	cStartOfRace::GetStartOfRaceScript	g10r5base
+sunflare.cpp	ed179963c3	0x46ebc0	100.000	cSunFlare::cSunFlare	g10r5base
+sunflare.cpp	ed179963c3	0x46ec10	100.000	cSunFlare::InitialiseObject	g10r5base
+sunflare.cpp	ed179963c3	0x46f0a0	100.000	cSunFlare::UpdateObject	g10r5base
+sunflare.cpp	ed179963c3	0x46f130	100.000	cSunFlare::Render	g10r5base
+sunflare.cpp	ed179963c3	0x46f670	100.000	cSunFlare::ShutDownObject	g10r5base
+tornado.cpp	0aa6c3edab	0x486b90	100.000	cWeaponNemesis::cWeaponNemesis	g10r5base
+tornado.cpp	0aa6c3edab	0x486c60	98.724	cWeaponNemesis::InitialiseObject	g10r5base
+tornado.cpp	0aa6c3edab	0x487690	100.000	cWeaponNemesis::ShutDownObject	g10r5base
+tornado.cpp	0aa6c3edab	0x487730	100.000	cWeaponNemesis::UseWeapon	g10r5base
+tornado.cpp	0aa6c3edab	0x487860	100.000	cWeaponNemesis::DeactivateWeapon	g10r5base
+tornado.cpp	0aa6c3edab	0x4878b0	97.076	cWeaponNemesis::UpdateObject	g10r5base
+tornado.cpp	0aa6c3edab	0x487e20	100.000	cWeaponNemesis::VTable0x24(void)	g10r5base
+tornado.cpp	0aa6c3edab	0x4882e0	94.118	cWeaponNemesis::Render	g10r5base
+unk5370a4.cpp	f92d3b98c8	0x4f5d60	100.000	GetPlatformSpecificAccelerator	g10r5base
+unk5370a4.cpp	f92d3b98c8	0x4f5dd0	100.000	cPS2PlatformSpecificAccelerator::SkeletalPreRender	g10r5base
+vizshapes.cpp	9f097fbf73	0x501e70	100.000	VizCubeGeneric	g10r5base
+vizshapes.cpp	9f097fbf73	0x502000	100.000	VizConeGeneric	g10r5base
+vizshapes.cpp	9f097fbf73	0x502180	100.000	VizSphereGeneric	g10r5base
+vizshapes.cpp	9f097fbf73	0x502340	100.000	VizArrowGeneric	g10r5base
+vizshapes.cpp	9f097fbf73	0x502550	100.000	VizCylinderGeneric	g10r5base
+vizshapes.cpp	9f097fbf73	0x5028d0	100.000	cVizBatch::FUN_005028d0	g10r5base
+vizshapes.cpp	9f097fbf73	0x5028f0	100.000	vzVertexPack::Build	g10r5base
+vizshapes.cpp	9f097fbf73	0x5029f0	100.000	cVizBatch::cVizBatch	g10r5base
+vizshapes.cpp	9f097fbf73	0x502a10	100.000	cVizBatch::FUN_00502a10	g10r5base
+vizshapes.cpp	9f097fbf73	0x502a20	100.000	vzTrianglePack::Build	g10r5base
+vizshapes.cpp	9f097fbf73	0x502a90	100.000	cVizIndexBuffer::StackTriangles	g10r5base
+vizshapes.cpp	9f097fbf73	0x502b30	100.000	vzPhysics::vzPhysics	g10r5base
+vizshapes.cpp	9f097fbf73	0x502b80	100.000	vzPhysics::FUN_00502b80	g10r5base
+vizshapes.cpp	9f097fbf73	0x502bf0	100.000	vzPhysics::InverseTransform	g10r5base
+vizshapes.cpp	9f097fbf73	0x502c40	100.000	vzPhysics::FUN_00502c40	g10r5base
+vizshapes.cpp	9f097fbf73	0x502c90	100.000	vzVertexPack::Overflow	g10r5base
+vizshapes.cpp	9f097fbf73	0x502cc0	100.000	vzTrianglePack::Overflow	g10r5base
+aisupervisor.cpp	ac49162e10	0x4484b0	100.000	cLegoRacer::cLegoRacer	g10r5v2
+aisupervisor.cpp	ac49162e10	0x448750	100.000	sUnk0x448750::SetAxis	g10r5v2
+aisupervisor.cpp	ac49162e10	0x4487a0	100.000	cLegoRacer::GetObjectSize	g10r5v2
+aisupervisor.cpp	ac49162e10	0x4487b0	100.000	FUN_004487b0	g10r5v2
+aisupervisor.cpp	ac49162e10	0x448980	100.000	cLegoRacer::InitialiseObject	g10r5v2
+aisupervisor.cpp	ac49162e10	0x448f40	100.000	cLegoRacer::ShutDownObject	g10r5v2
+aisupervisor.cpp	ac49162e10	0x448fc0	99.790	cLegoRacer::UpdateObject	g10r5v2
+aisupervisor.cpp	ac49162e10	0x449640	100.000	cLegoRacer::SetRacerControl	g10r5v2
+aisupervisor.cpp	ac49162e10	0x4496a0	100.000	cLegoRacer::FreezePlayer	g10r5v2
+aisupervisor.cpp	ac49162e10	0x4496d0	100.000	cLegoRacer::ChangeCurrentMobile	g10r5v2
+aisupervisor.cpp	ac49162e10	0x449730	100.000	cLegoRacer::StartSequenceInitiated	g10r5v2
+aisupervisor.cpp	ac49162e10	0x449750	97.749	cLegoRacer::ProcessNormalRacerCamera	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a160	100.000	cLegoRacer::UpdateRage	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a1b0	100.000	cLegoRacer::CheckRage	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a280	100.000	cLegoRacer::ProcessMessage	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a4c0	100.000	cLegoRacer::BeginCutScene	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a4e0	100.000	cLegoRacer::EndCutScene	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a4f0	100.000	cLegoRacer::GetControlData	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a520	100.000	cLegoRacer::GetEdgeControlData	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a550	100.000	cLegoRacer::SetIgnoreControllerInputs	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a590	100.000	cRacerGhostCar::cRacerGhostCar	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a5c0	100.000	cRacerGhostCar::ResetGhostCar	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a5f0	100.000	cRacerGhostCar::OverlayGhostDataForFrame	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a710	100.000	cRacerGhostCar::GenerateGhostDataForFrame	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a780	100.000	cRacerGhostCar::GhostLapChecker	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a870	100.000	cLegoRacer::GetCinematicInterestRating	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44a920	100.000	cLegoRacer::LoadSounds	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ab90	100.000	cLegoRacer::RemoveSounds	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44abd0	100.000	cLegoRacer::FUN_0044abd0	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ace0	100.000	cLegoRacer::SetForcedTexture	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ad00	100.000	cLegoRacer::SetForcedMaterial	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ad10	100.000	cLegoRacer::ResetForcedTexture	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ad30	100.000	cLegoRacer::ResetForcedMaterial	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ad40	100.000	cLegoRacer::InitialiseShield	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44ae80	100.000	cLegoRacer::ShutdownShield	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44aec0	100.000	cLegoRacer::UpdateShield	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44afb0	100.000	cLegoRacer::TriggerShield	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44b060	100.000	cLegoRacer::CanHaveShield	g10r5v2
+aisupervisor.cpp	ac49162e10	0x44b0a0	100.000	cLegoRacer::IsStealthy	g10r5v2
+app.cpp	9d47fea985	0x49a610	100.000	cLegoRacer2Application::cLegoRacer2Application	g10r5v2
+app.cpp	9d47fea985	0x49a760	100.000	GetApp	g10r5v2
+app.cpp	9d47fea985	0x49a7b0	100.000	cLegoRacer2Application::memGetMaxMallocs	g10r5v2
+app.cpp	9d47fea985	0x49a7c0	100.000	cLegoRacer2Application::GetMaxcObjects	g10r5v2
+app.cpp	9d47fea985	0x49a7d0	100.000	cLegoRacer2Application::GetName	g10r5v2
+app.cpp	9d47fea985	0x49a7e0	100.000	cLegoRacer2Application::memGetHeapSize	g10r5v2
+app.cpp	9d47fea985	0x49a7f0	100.000	cLegoRacer2Application::VTable0x3c	g10r5v2
+app.cpp	9d47fea985	0x49a800	100.000	cLegoRacer2Application::RenderingOptions	g10r5v2
+app.cpp	9d47fea985	0x49a820	100.000	FUN_0049a820	g10r5v2
+app.cpp	9d47fea985	0x49ada0	100.000	UserFunc_GetFileSysMode	g10r5v2
+app.cpp	9d47fea985	0x49adb0	100.000	cLegoRacer2Application::GetVersionNumber	g10r5v2
+app.cpp	9d47fea985	0x49adc0	100.000	TimeBar_UserFunc_SetParams	g10r5v2
+app.cpp	9d47fea985	0x49ae10	100.000	cLegoWorld::cLegoWorld	g10r5v2
+app.cpp	9d47fea985	0x49b120	100.000	cLegoWorld::ShutDownObject	g10r5v2
+app.cpp	9d47fea985	0x49b190	100.000	cLegoWorld::LoadLayerMask	g10r5v2
+app.cpp	9d47fea985	0x49b2e0	100.000	cLegoWorld::RemoveLayerMask	g10r5v2
+app.cpp	9d47fea985	0x49b340	100.000	cLegoWorld::InitialiseGameObjects	g10r5v2
+app.cpp	9d47fea985	0x49b4d0	100.000	cLegoWorld::ShutdownGameObjects	g10r5v2
+app.cpp	9d47fea985	0x49b5a0	100.000	cLegoRacer2Application::SetDisplayMode	g10r5v2
+app.cpp	9d47fea985	0x49b5d0	100.000	cLegoRacer2Application::LoadConfigFile	g10r5v2
+app.cpp	9d47fea985	0x49b780	100.000	cLegoRacer2Application::SaveConfigFile	g10r5v2
+app.cpp	9d47fea985	0x486a70	100.000	cWeaponIcespikes::VTable0x20(void)	g10r5v2
+app.cpp	9d47fea985	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+app.cpp	9d47fea985	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+bergai.cpp	fa880184a7	0x43e0c0	100.000	cBergBody::cBergBody	g10r5v2
+bergai.cpp	fa880184a7	0x43e0e0	100.000	cLegoBergRacer::cLegoBergRacer	g10r5v2
+bergai.cpp	fa880184a7	0x43e100	100.000	cLegoBergRacer::InitialiseObject	g10r5v2
+bergai.cpp	fa880184a7	0x43e330	100.000	cLegoBergRacer::ShutDownObject	g10r5v2
+bergai.cpp	fa880184a7	0x43e370	100.000	cLegoBergRacer::UpdateObject	g10r5v2
+bergai.cpp	fa880184a7	0x43e450	100.000	cBergBody::SpecialCameraControl	g10r5v2
+bergai.cpp	fa880184a7	0x43e480	100.000	cLegoBergRacer::ChangeBergMode	g10r5v2
+bergai.cpp	fa880184a7	0x43e4a0	100.000	cLegoBergRacer::SetDefaultMode	g10r5v2
+bergai.cpp	fa880184a7	0x43e500	100.000	cLegoBergRacer::InitModeStanding	g10r5v2
+bergai.cpp	fa880184a7	0x43e510	100.000	cLegoBergRacer::ModeStanding	g10r5v2
+bergai.cpp	fa880184a7	0x43e5b0	100.000	cLegoBergRacer::FUN_0043e5b0	g10r5v2
+bergai.cpp	fa880184a7	0x43e5c0	100.000	cLegoBergRacer::ModeRunning	g10r5v2
+bergai.cpp	fa880184a7	0x43e710	100.000	cLegoBergRacer::SetOrientation	g10r5v2
+bergai.cpp	fa880184a7	0x43e770	100.000	cLegoBergRacer::SetupFootsteps	g10r5v2
+bergai.cpp	fa880184a7	0x43e980	100.000	cLegoBergRacer::ShutdownFootsteps	g10r5v2
+bergai.cpp	fa880184a7	0x43e9b0	100.000	cLegoBergRacer::GetLastGroundContact	g10r5v2
+bergai.cpp	fa880184a7	0x43e9c0	100.000	cLegoBergRacer::GetSurfaceNormal	g10r5v2
+bergai.cpp	fa880184a7	0x446640	100.000	cLegoBergRacer::SetPosition	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x481910	100.000	cWeaponBloodhound::cWeaponBloodhound	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4819f0	100.000	cWeaponBloodhound::InitialiseObject	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482100	100.000	cWeaponBloodhound::ShutDownObject	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482180	100.000	cWeaponBloodhound::ActivateWeapon	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4821d0	100.000	cWeaponBloodhound::UseWeapon	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482380	100.000	cWeaponBloodhound::DeactivateWeapon	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482400	100.000	cWeaponBloodhound::UpdateObject	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4827c0	100.000	cWeaponBloodhound::CheckForTargettingChange	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4828f0	100.000	cWeaponBloodhound::VTable0x24(void)	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4829a0	100.000	cWeaponBloodhound::VTable0x20(void)	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482b00	100.000	cWeaponBloodhound::Render	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x482de0	96.859	cWeaponBloodhound::TrackTarget	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x483030	100.000	cWeaponBloodhound::AttackTarget	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x483110	100.000	cWeaponBloodhound::FlyTowardsPoint	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x483460	100.000	cBloodhoundBody::FUN_00483460	g10r5v2
+bloodhound.cpp	8c6b879d6b	0x4834c0	100.000	cWeaponBloodhound::GetWeaponTarget	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496700	100.000	cBonusGameManager::cBonusGameManager	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496750	100.000	cBonusGameManager::~cBonusGameManager	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496760	100.000	FUN_00496760	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496860	100.000	cBonusGameManager::InitialiseObject	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496e10	100.000	cBonusGameManager::ShutDownObject	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496e70	100.000	cBonusGameManager::UpdateObject	g10r5v2
+bonusgame.cpp	e0404dcab9	0x496f00	100.000	cBonusGameManager::Begin	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497090	100.000	cBonusGameManager::Restart	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4971d0	100.000	cBonusGameManager::QuitBonus	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497280	100.000	cBonusGameManager::CheckForNewRecordTime	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4972a0	100.000	cBonusGameManager::StateIntro	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497300	100.000	cBonusGameManager::StatePressWhenReady	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4973c0	100.000	cBonusGameManager::StateActive	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4974f0	100.000	cBonusGameManager::DropPickup	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4975b0	100.000	cBonusGameManager::DropAllPickups	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497780	100.000	cBonusGameManager::UpdateScoreHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497820	100.000	cBonusGameManager::PrepareEndState	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4978b0	100.000	cBonusGameManager::StateEndPause	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4979d0	100.000	cBonusGameManager::StateOutro	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497a50	100.000	cBonusGameManager::StatePostAwardMenu	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497a90	100.000	cBonusGameManager::SetUpHUD	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497b10	100.000	cBonusGameManager::InitMapHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497be0	100.000	cBonusGameManager::InitScoreHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497c80	100.000	cBonusGameManager::InitCarriedHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497d20	100.000	cBonusGameManager::FUN_00497d20	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497d80	100.000	cBonusGameManager::UpdateMapHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497ee0	100.000	cBonusGameManager::UpdateCarriedHUDItems	g10r5v2
+bonusgame.cpp	e0404dcab9	0x497f50	100.000	cBonusGameManager::LoadTextures	g10r5v2
+bonusgame.cpp	e0404dcab9	0x498070	100.000	cBonusGameManager::FreeTextures	g10r5v2
+bonusgame.cpp	e0404dcab9	0x498100	100.000	cBonusGameManager::FUN_00498100	g10r5v2
+bonusgame.cpp	e0404dcab9	0x498120	100.000	cBonusGameManager::LoadPickups	g10r5v2
+bonusgame.cpp	e0404dcab9	0x4981d0	100.000	cBonusGameManager::GetMapDotPosition	g10r5v2
+bonusgame.cpp	e0404dcab9	0x498270	100.000	FUN_00498270	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x4395b0	100.000	cBonusVortex::cBonusVortex	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439670	100.000	cBonusVortex::VTable0x50	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439680	96.699	cBonusVortex::InitialiseObject	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x4399d0	100.000	cBonusVortex::ShutDownObject	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439a20	100.000	cBonusVortex::UpdateObject	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439b10	100.000	cBonusVortex::VTable0x34	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439b50	100.000	cObject::SwitchVisOnOff	g10r5v2
+bonusvortex.cpp	897afc5ff2	0x439bd0	97.820	cBonusVortex::Render	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7b80	100.000	cController::cController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7c20	100.000	cController::~cController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7c50	100.000	cControlInterface::Initialise	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7c70	100.000	cControlInterface::Restart	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7d40	100.000	cControlInterface::FUN_004b7d40	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7d80	100.000	cController::AssignObject	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7da0	100.000	cController::AddNewMapping	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7dd0	100.000	cController::GetRealDevice	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7e30	100.000	cController::GetMapping	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7e40	100.000	cController::GetData	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7eb0	100.000	cController::GetLastUsedData	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7f20	100.000	cController::AddNewData	g10r5v2
+controller.cpp	30a3a8dc38	0x4b7f60	100.000	cControlInterface::GetController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8010	100.000	cControlInterface::ReassignController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8040	100.000	cControlInterface::AssignControls	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8220	100.000	cControlInterface::AddNewMapping	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8250	100.000	cControlInterface::ReadController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8460	100.000	cControlInterface::GetTime	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8520	100.000	cControlInterface::GetCompletelyRealTimePhysicsFrame	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8570	100.000	cControlInterface::GetRealTimeInputFrame	g10r5v2
+controller.cpp	30a3a8dc38	0x4b85a0	100.000	cControlInterface::PollInputDevices	g10r5v2
+controller.cpp	30a3a8dc38	0x4b86f0	100.000	cControlInterface::PollInputDevice	g10r5v2
+controller.cpp	30a3a8dc38	0x4b8f40	100.000	cControlInterface::FUN_004b8f40	g10r5v2
+controller.cpp	30a3a8dc38	0x4b9030	100.000	cControlInterface::StartRetry	g10r5v2
+controller.cpp	30a3a8dc38	0x4b9040	100.000	cControlInterface::GetRetryTime	g10r5v2
+controller.cpp	30a3a8dc38	0x4b90b0	100.000	cControlInterface::SaveController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b9190	100.000	cControlInterface::LoadController	g10r5v2
+controller.cpp	30a3a8dc38	0x4b9280	100.000	cControlInterface::ReplayAllowed	g10r5v2
+controller.cpp	30a3a8dc38	0x4b92b0	100.000	sEdgeControlData::CalculateEdgeValues	g10r5v2
+controller.cpp	30a3a8dc38	0x4b9370	100.000	sEdgeControlData::MergeControlData	g10r5v2
+controller.cpp	30a3a8dc38	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+corkscrew.cpp	3801b83874	0x483a50	100.000	cWeaponCorkScrew::cWeaponCorkScrew	g10r5v2
+corkscrew.cpp	3801b83874	0x483b00	100.000	cWeaponCorkScrew::~cWeaponCorkScrew	g10r5v2
+corkscrew.cpp	3801b83874	0x483b20	100.000	cWeaponCorkScrew::InitialiseObject	g10r5v2
+corkscrew.cpp	3801b83874	0x4845b0	100.000	cWeaponCorkScrew::ShutDownObject	g10r5v2
+corkscrew.cpp	3801b83874	0x4846c0	100.000	cWeaponCorkScrew::ActivateWeapon	g10r5v2
+corkscrew.cpp	3801b83874	0x484750	100.000	cWeaponCorkScrew::UseWeapon	g10r5v2
+corkscrew.cpp	3801b83874	0x484960	100.000	cWeaponCorkScrew::DeactivateWeapon	g10r5v2
+corkscrew.cpp	3801b83874	0x484a60	98.052	cWeaponCorkScrew::UpdateObject	g10r5v2
+corkscrew.cpp	3801b83874	0x485110	100.000	cWeaponCorkScrew::Render	g10r5v2
+corkscrew.cpp	3801b83874	0x485160	100.000	cWeaponCorkScrew::AddFurrow	g10r5v2
+corkscrew.cpp	3801b83874	0x485240	100.000	cWeaponCorkScrew::StopFurrow	g10r5v2
+corkscrew.cpp	3801b83874	0x485270	100.000	cWeaponCorkScrew::FUN_00485270	g10r5v2
+corkscrew.cpp	3801b83874	0x4852e0	100.000	cWeaponCorkScrew::UpdateEngineEffect	g10r5v2
+corkscrew.cpp	3801b83874	0x485520	100.000	cWeaponCorkScrew::VTable0x24(void)	g10r5v2
+corkscrew.cpp	3801b83874	0x4857b0	100.000	cWeaponCorkScrew::VTable0x20(void)	g10r5v2
+corkscrew.cpp	3801b83874	0x485980	100.000	cWeaponCorkScrew::Body0x3c	g10r5v2
+corkscrew.cpp	3801b83874	0x485990	100.000	cWeaponCorkScrew::VTable0x34	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47efa0	100.000	cEventList::cEventList	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f0a0	100.000	cEventList::~cEventList	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f0b0	100.000	cEventList::InitialiseObject	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f330	100.000	cEventList::ShutDownObject	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f420	100.000	cEventList::UpdateObject	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f4b0	100.000	cEventList::ProcessStateActive	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f630	100.000	cEventList::ProcessStateYesNo	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f6a0	100.000	cEventList::ProcessStateSparkyMenu	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f6e0	100.000	cEventList::FlushPositionEvents	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f730	100.000	cEventList::ExecutePendingEvents	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f820	100.000	FUN_0047f820	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f910	97.917	FUN_0047f910	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47f990	100.000	FUN_0047f990	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fa00	100.000	cEventList::Activate	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fb70	100.000	cEventList::DeActivate	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fd10	100.000	cEventList::Start	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fda0	100.000	cEventList::End	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fe00	100.000	cEventList::UpdateActors	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fe40	100.000	cEventList::StartSound	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47fe60	97.499	cEventList::ProcessFastForward	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x47ff90	100.000	cEventList::SetSpeed	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480060	100.000	cEventList::EnterYesNoState	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x4800f0	100.000	cEventList::EnterSparkyMenuState	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480140	100.000	cEventList::StartSplineLinker	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x4801a0	100.000	cEventList::GetActorSkeleton	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x4801c0	100.000	cEventList::IsRunning	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x4801e0	100.000	cEventList::FUN_004801e0	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480200	100.000	cEventList::HasValidTriggerObject	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480210	100.000	cEventList::PushEvents	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480270	100.000	cEventList::StretchEvents	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480300	100.000	cEventList::FindEventWithTime	g10r5v2
+cutscene.cpp	7ba17e9cb2	0x480340	100.000	OnFootHack	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470710	100.000	cEffectDustPuffs::cEffectDustPuffs	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470740	100.000	cEffectDustPuffs::Initialise	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x4707b0	100.000	cEffectDustPuffs::IsInitialised	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x4707c0	100.000	cEffectDustPuffs::FreeAllParticles	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470810	100.000	cEffectDustPuffs::Shutdown	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470850	100.000	cEffectDustPuffs::Update	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x4708c0	100.000	cEffectDustPuffs::UpdateParticle	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x4709e0	100.000	cEffectDustPuffs::Render	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470a00	100.000	cEffectDustPuffs::RenderDirectly	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470ad0	100.000	cEffectDustPuffs::MakeDustParticle	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470ba0	100.000	cEffectDustPuffs::ParticleIsValid	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470bb0	100.000	cEffectDustPuffs::FreeParticle	g10r5v2
+dustpuffs.cpp	5d32d1a946	0x470c00	100.000	cEffectDustPuffs::GetFreeParticle	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x403910	100.000	cObject::VTable0x40	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x403930	100.000	cObject::VTable0x4c	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x403910	100.000	cObject::VTable0x40	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x403930	100.000	cObject::VTable0x4c	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x4038d0	100.000	cObject::PreRenderFunc	g10r5v2
+effectspawner.cpp	d291f304eb	0x4731f0	100.000	cExplosionManager::cExplosionManager	g10r5v2
+effectspawner.cpp	d291f304eb	0x473210	100.000	cExplosionManager::ReinitialiseElements	g10r5v2
+effectspawner.cpp	d291f304eb	0x473250	100.000	cExplosionManager::Initialise	g10r5v2
+effectspawner.cpp	d291f304eb	0x473bf0	100.000	cExplosionManager::Update	g10r5v2
+effectspawner.cpp	d291f304eb	0x473c60	100.000	cExplosionManager::FUN_00473c60	g10r5v2
+effectspawner.cpp	d291f304eb	0x473c80	100.000	cExplosionManager::Shutdown	g10r5v2
+effectspawner.cpp	d291f304eb	0x473ec0	100.000	sFxPool::FUN_00473ec0	g10r5v2
+effectspawner.cpp	d291f304eb	0x473f00	100.000	cExplosionManager::FUN_00473f00	g10r5v2
+effectspawner.cpp	d291f304eb	0x473f80	100.000	cExplosionManager::InitiateFireball	g10r5v2
+effectspawner.cpp	d291f304eb	0x473fb0	100.000	cExplosionManager::InitiateHotFragments	g10r5v2
+effectspawner.cpp	d291f304eb	0x474010	100.000	cExplosionManager::InitiateBlastRing	g10r5v2
+effectspawner.cpp	d291f304eb	0x474070	100.000	cExplosionManager::InitiateSmokingDebris	g10r5v2
+effectspawner.cpp	d291f304eb	0x474120	100.000	cExplosionManager::InitiateScreenFlash	g10r5v2
+effectspawner.cpp	d291f304eb	0x474170	100.000	cExplosionManager::InitiateVolanicBoulder	g10r5v2
+effectspawner.cpp	d291f304eb	0x4741d0	100.000	cExplosionManager::Initiate	g10r5v2
+effectspawner.cpp	d291f304eb	0x474280	100.000	cRGBA::cRGBA	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a21b0	100.000	cFile::cFile	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a21f0	100.000	cFile::OpenFile	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2290	100.000	cFile::FUN_004a2290	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a22b0	100.000	cFile::Size	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a22c0	100.000	cFile::FUN_004a22c0	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a22d0	100.000	cFile::~cFile	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a22e0	100.000	cFile::FUN_004a22e0	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2300	100.000	cFile::FileExists	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2320	100.000	sFileName::sFileName(char const *)	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2360	100.000	sFileName::sFileName(void)	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2380	100.000	sFileName::MakeNameTemporary	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a23c0	100.000	sFileName::GetFileExtension	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a23e0	100.000	sFileName::SetName	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2420	100.000	sFileName::GetSmallerName	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2460	100.000	sFileName::FUN_004a2460	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2480	100.000	sFileName::GetFileName	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2500	100.000	cFileCat::GetFileCat	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2560	100.000	cFileCat::cFileCat	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a25c0	100.000	cFileCat::Initialise	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2810	100.000	cFileCat::RegisterFileForReading	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2a30	100.000	cFileCat::OpenReleaseFile	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2ba0	100.000	cFileCat::ReadData	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2c20	100.000	cFileCat::FUN_004a2c20	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2c40	100.000	cFileCat::FUN_004a2c40	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2c60	100.000	cFileCat::FileExists	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2d20	80.519	cFileCat::SeekCurrent	g10r5v2
+filecat.cpp	a8fcc34df7	0x4a2d80	100.000	cFileCat::FUN_004a2d80	g10r5v2
+firework.cpp	e33f32dd28	0x474330	100.000	cFireWork::cFireWork	g10r5v2
+firework.cpp	e33f32dd28	0x474350	100.000	cFireWork::Initialise	g10r5v2
+firework.cpp	e33f32dd28	0x474d20	100.000	cFireWork::Shutdown	g10r5v2
+firework.cpp	e33f32dd28	0x474db0	100.000	cFireWork::SetNextTrailParticle	g10r5v2
+firework.cpp	e33f32dd28	0x474e70	97.484	cFireWork::Update	g10r5v2
+firework.cpp	e33f32dd28	0x4758d0	100.000	cFireWork::Render	g10r5v2
+firework.cpp	e33f32dd28	0x475900	100.000	cFireWork::RenderDirectly	g10r5v2
+firework.cpp	e33f32dd28	0x4759a0	100.000	cFireWork::GetParticles	g10r5v2
+firework.cpp	e33f32dd28	0x475a50	100.000	cFireWorkManager::cFireWorkManager	g10r5v2
+firework.cpp	e33f32dd28	0x475a90	100.000	cFireWorkManager::~cFireWorkManager	g10r5v2
+firework.cpp	e33f32dd28	0x475ab0	100.000	cFireWorkManager::FUN_00475ab0	g10r5v2
+firework.cpp	e33f32dd28	0x475ad0	100.000	cFireWorkManager::FUN_00475ad0	g10r5v2
+firework.cpp	e33f32dd28	0x475af0	100.000	cFireWorkManager::FUN_00475af0	g10r5v2
+firework.cpp	e33f32dd28	0x475b20	100.000	cFireWorkManager::FUN_00475b20	g10r5v2
+firework.cpp	e33f32dd28	0x475b40	100.000	cFireWorkManager::MakeFireWork	g10r5v2
+firework.cpp	e33f32dd28	0x475b80	100.000	cFireWorkManager::SwitchFireWorks	g10r5v2
+gamemgr.cpp	88e4ec64de	0x406fa0	100.000	cGameManager::cGameManager	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4071f0	100.000	sControllerConfig::sControllerConfig	g10r5v2
+gamemgr.cpp	88e4ec64de	0x407240	100.000	cGameManager::~cGameManager	g10r5v2
+gamemgr.cpp	88e4ec64de	0x407250	100.000	cGameManager::InitialiseObject	g10r5v2
+gamemgr.cpp	88e4ec64de	0x407f00	100.000	cPauseModeDetector::cPauseModeDetector	g10r5v2
+gamemgr.cpp	88e4ec64de	0x407f30	100.000	cBodypartManager::VTable0x50	g10r5v2
+gamemgr.cpp	88e4ec64de	0x407f40	100.000	cGameManager::ShutDownObject	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4082a0	100.000	cGameManager::UpdateObject	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4086a0	100.000	cCredits::Stop	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4086e0	100.000	cGameManager::ReinitialiseObjectsAndManagers	g10r5v2
+gamemgr.cpp	88e4ec64de	0x408710	100.000	cGameManager::LoadWorld	g10r5v2
+gamemgr.cpp	88e4ec64de	0x408850	100.000	cGameManager::DestroyWorld	g10r5v2
+gamemgr.cpp	88e4ec64de	0x408910	100.000	cGameManager::GetWorldName	g10r5v2
+gamemgr.cpp	88e4ec64de	0x408a10	100.000	cGameManager::CreateCamera	g10r5v2
+gamemgr.cpp	88e4ec64de	0x408bf0	100.000	cGameManager::CreateInGameManagers	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409180	100.000	cLegoUniqueBlocks::VTable0x50	g10r5v2
+gamemgr.cpp	88e4ec64de	0x460680	100.000	sSaveCell::sSaveCell	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4091a0	100.000	cGameManager::ResetInGameManagers	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4091e0	100.000	cGameManager::DestroyInGameManagers	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4092d0	100.000	cGameManager::FUN_004092d0	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409440	100.000	cGameManager::ResetCameraViewports	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409550	100.000	cGameManager::DestroyCameras	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4095b0	100.000	cGameManager::SetCamerasActive	g10r5v2
+gamemgr.cpp	88e4ec64de	0x4095e0	100.000	cGameManager::LoadFoyer	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409880	100.000	cGameManager::DestroyFoyer	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409950	100.000	cGameManager::LoadTrack	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409e50	100.000	cGameManager::DestroyTrack	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409fc0	100.000	cGameManager::AssignController	g10r5v2
+gamemgr.cpp	88e4ec64de	0x409fe0	100.000	cGameManager::UnassignController	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a000	100.000	cGameManager::SetDefaultControllerMappings	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a150	100.000	cGameManager::SetHumanInputRecorded	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a170	100.000	cGameManager::LoadEverPresentThings	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a1d0	100.000	cGameManager::DestroyEverPresentThings	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a230	100.000	cGameManager::FixUpFonts	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a250	100.000	cGameManager::CachePlayerExpressions	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a290	100.000	cGameManager::PlayMusic	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a3b0	100.000	cGameManager::StopMusic	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a3d0	100.000	cGameManager::SetDefaultPlayerNames	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a440	100.000	cGameManager::PlayBootVideos	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a540	100.000	cGameManager::FUN_0040a540	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a600	100.000	cGameManager::GetLR2DirectoryPath	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a6d0	100.000	cGameManager::FUN_0040a6d0	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a760	100.000	cGameManager::FUN_0040a760	g10r5v2
+gamemgr.cpp	88e4ec64de	0x40a7d0	100.000	cGameManager::FUN_0040a7d0	g10r5v2
+gamemgr.cpp	88e4ec64de	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+icecrystal.cpp	03a66696ea	0x485c90	100.000	cWeaponIcespikes::cWeaponIcespikes	g10r5v2
+icecrystal.cpp	03a66696ea	0x485d00	100.000	sIceShardHead::sIceShardHead	g10r5v2
+icecrystal.cpp	03a66696ea	0x485d40	100.000	cWeaponIcespikes::InitialiseObject	g10r5v2
+icecrystal.cpp	03a66696ea	0x485f90	100.000	cWeaponIcespikes::ShutDownObject	g10r5v2
+icecrystal.cpp	03a66696ea	0x485fb0	100.000	cWeaponIcespikes::UseWeapon	g10r5v2
+icecrystal.cpp	03a66696ea	0x486030	100.000	cWeaponIcespikes::DeactivateWeapon	g10r5v2
+icecrystal.cpp	03a66696ea	0x486080	99.308	cWeaponIcespikes::UpdateObject	g10r5v2
+icecrystal.cpp	03a66696ea	0x4864c0	100.000	cWeaponIcespikes::Render	g10r5v2
+icecrystal.cpp	03a66696ea	0x486510	100.000	cWeaponIcespikes::DropASpike	g10r5v2
+icecrystal.cpp	03a66696ea	0x486700	99.156	cWeaponIcespikes::ShatterSpike	g10r5v2
+icecrystal.cpp	03a66696ea	0x486a20	100.000	cIceCrystalBody::PreventCollisionImpulse	g10r5v2
+icecrystal.cpp	03a66696ea	0x486a70	100.000	cWeaponIcespikes::VTable0x20(void)	g10r5v2
+icecrystal.cpp	03a66696ea	0x488b00	100.000	cWeaponIcespikes::ActivateWeapon	g10r5v2
+joystick.cpp	790966f43f	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+joystick.cpp	790966f43f	0x4ec670	100.000	cForceEffect::cForceEffect(void)	g10r5v2
+joystick.cpp	790966f43f	0x4ec680	100.000	cForceEffect::cForceEffect(struct IDirectInputDevice8A *, un	g10r5v2
+joystick.cpp	790966f43f	0x4ec820	100.000	FUN_004ec820	g10r5v2
+joystick.cpp	790966f43f	0x4eca50	100.000	FUN_004eca50	g10r5v2
+joystick.cpp	790966f43f	0x4ecbe0	100.000	FUN_004ecbe0	g10r5v2
+joystick.cpp	790966f43f	0x4ecd70	100.000	FUN_004ecd70	g10r5v2
+joystick.cpp	790966f43f	0x4ed030	100.000	FUN_004ed030	g10r5v2
+joystick.cpp	790966f43f	0x4ed250	100.000	FUN_004ed250	g10r5v2
+joystick.cpp	790966f43f	0x4ed520	100.000	cForceEffect::FUN_004ed520	g10r5v2
+joystick.cpp	790966f43f	0x4ed580	100.000	cForceEffect::FUN_004ed580	g10r5v2
+joystick.cpp	790966f43f	0x4ed5e0	100.000	cForceEffect::FUN_004ed5e0	g10r5v2
+joystick.cpp	790966f43f	0x4ed640	100.000	cForceEffect::FUN_004ed640	g10r5v2
+joystick.cpp	790966f43f	0x4ed6a0	100.000	cForceEffect::FUN_004ed6a0	g10r5v2
+joystick.cpp	790966f43f	0x4ed700	100.000	cForceEffect::FUN_004ed700	g10r5v2
+joystick.cpp	790966f43f	0x4ed760	100.000	cForceEffect::FUN_004ed760	g10r5v2
+joystick.cpp	790966f43f	0x4ed7c0	100.000	cForceEffect::FUN_004ed7c0	g10r5v2
+joystick.cpp	790966f43f	0x4ed810	100.000	cForceEffect::FUN_004ed810	g10r5v2
+joystick.cpp	790966f43f	0x4ed850	100.000	cJoystick::VTable0x20	g10r5v2
+joystick.cpp	790966f43f	0x4ed8c0	100.000	cJoystick::cJoystick	g10r5v2
+joystick.cpp	790966f43f	0x4ed940	100.000	cJoystick::VTable0x24	g10r5v2
+joystick.cpp	790966f43f	0x4ed950	100.000	cJoystick::FUN_004ed950	g10r5v2
+joystick.cpp	790966f43f	0x4ed9a0	100.000	cJoystick::FUN_004ed9a0	g10r5v2
+joystick.cpp	790966f43f	0x4edb50	100.000	FUN_004edb50	g10r5v2
+joystick.cpp	790966f43f	0x4edbd0	100.000	FUN_004edbd0	g10r5v2
+joystick.cpp	790966f43f	0x4edbf0	100.000	cJoystickAxis::cJoystickAxis	g10r5v2
+joystick.cpp	790966f43f	0x4edc10	100.000	cJoystickAxis::FUN_004edc10	g10r5v2
+joystick.cpp	790966f43f	0x4edc50	100.000	cJoystickAxis::FUN_004edc50	g10r5v2
+joystick.cpp	790966f43f	0x4edcf0	100.000	cJoystickAxis::FUN_004edcf0	g10r5v2
+joystick.cpp	790966f43f	0x4edd20	100.000	cJoystick::FUN_004edd20	g10r5v2
+joystick.cpp	790966f43f	0x4edd50	100.000	cJoystick::VTable0x00	g10r5v2
+joystick.cpp	790966f43f	0x4edec0	100.000	cJoystick::VTable0x44	g10r5v2
+joystick.cpp	790966f43f	0x4edee0	100.000	cJoystick::VTable0x18	g10r5v2
+joystick.cpp	790966f43f	0x4edf10	100.000	cJoystick::VTable0x14	g10r5v2
+joystick.cpp	790966f43f	0x4edf20	100.000	cJoystick::FUN_004edf20	g10r5v2
+joystick.cpp	790966f43f	0x4edfc0	100.000	cJoystickAxis::FUN_004edfc0	g10r5v2
+joystick.cpp	790966f43f	0x4ee020	100.000	cJoystick::VTable0x04	g10r5v2
+joystick.cpp	790966f43f	0x4ee050	100.000	cJoystick::VTable0x08	g10r5v2
+joystick.cpp	790966f43f	0x4ee080	100.000	cJoystick::VTable0x0c	g10r5v2
+joystick.cpp	790966f43f	0x4ee0c0	100.000	cJoystick::FUN_004ee0c0	g10r5v2
+joystick.cpp	790966f43f	0x4ee110	100.000	cJoystick::FUN_004ee110	g10r5v2
+joystick.cpp	790966f43f	0x4ee160	100.000	cJoystick::FUN_004ee160	g10r5v2
+joystick.cpp	790966f43f	0x4ee190	100.000	cJoystick::FUN_004ee190	g10r5v2
+joystick.cpp	790966f43f	0x4ee3d0	100.000	cJoystick::VTable0x28	g10r5v2
+joystick.cpp	790966f43f	0x4ee430	100.000	cJoystick::VTable0x2c	g10r5v2
+joystick.cpp	790966f43f	0x4ee450	100.000	cJoystick::VTable0x30	g10r5v2
+joystick.cpp	790966f43f	0x4ee470	100.000	cJoystick::VTable0x38	g10r5v2
+joystick.cpp	790966f43f	0x4ee4a0	100.000	cJoystick::VTable0x34	g10r5v2
+joystick.cpp	790966f43f	0x4ee4c0	100.000	cJoystick::VTable0x3c	g10r5v2
+joystick.cpp	790966f43f	0x4ee4f0	100.000	cJoystick::VTable0x40	g10r5v2
+joystick.cpp	790966f43f	0x4ee520	100.000	cJoystick::VTable0x48	g10r5v2
+joystick.cpp	790966f43f	0x4ee540	100.000	cJoystick::VTable0x60	g10r5v2
+joystick.cpp	790966f43f	0x4ee560	100.000	cJoystick::VTable0x4c	g10r5v2
+joystick.cpp	790966f43f	0x4ee580	100.000	cJoystick::VTable0x50	g10r5v2
+joystick.cpp	790966f43f	0x4ee5a0	100.000	cJoystick::VTable0x54	g10r5v2
+joystick.cpp	790966f43f	0x4ee5c0	100.000	cJoystick::VTable0x58	g10r5v2
+joystick.cpp	790966f43f	0x4ee5e0	100.000	cJoystick::VTable0x5c	g10r5v2
+joystick.cpp	790966f43f	0x4ee600	100.000	cJoystick::FUN_004ee600	g10r5v2
+joystick.cpp	790966f43f	0x4ee660	100.000	cJoystick::FUN_004ee660	g10r5v2
+legobrick.cpp	3494068659	0x43eab0	100.000	sBrickRing::sBrickRing	g10r5v2
+legobrick.cpp	3494068659	0x43eac0	100.000	sBrickRing::FUN_0043eac0	g10r5v2
+legobrick.cpp	3494068659	0x43eae0	100.000	sBrickRing::FUN_0043eae0	g10r5v2
+legobrick.cpp	3494068659	0x43eb10	100.000	sBrickRing::FUN_0043eb10	g10r5v2
+legobrick.cpp	3494068659	0x43eb40	100.000	cCarBrickManager::cCarBrickManager	g10r5v2
+legobrick.cpp	3494068659	0x43eb90	99.768	cCarBrickManager::InitialiseObject	g10r5v2
+legobrick.cpp	3494068659	0x43f1c0	100.000	sVec3Ext::FUN_0043f1c0	g10r5v2
+legobrick.cpp	3494068659	0x43f200	100.000	sVec3Ext::FUN_0043f200	g10r5v2
+legobrick.cpp	3494068659	0x43f250	100.000	cCarBrickManager::ShutDownObject	g10r5v2
+legobrick.cpp	3494068659	0x43f430	100.000	cCarBrickManager::UpdateObject	g10r5v2
+legobrick.cpp	3494068659	0x43f4a0	100.000	cCarBrickManager::FUN_0043f4a0	g10r5v2
+legobrick.cpp	3494068659	0x43f4e0	100.000	cCarBrickManager::DetatchNextBrick	g10r5v2
+legobrick.cpp	3494068659	0x43f520	100.000	cCarBrickManager::AttatchNextBrick	g10r5v2
+legobrick.cpp	3494068659	0x43f560	100.000	cCarBrickManager::DetatchBrickFromCar	g10r5v2
+legobrick.cpp	3494068659	0x43f710	100.000	cCarBrickManager::AttatchBrickToCar	g10r5v2
+legobrick.cpp	3494068659	0x43f870	100.000	cLegoCarBrick::cLegoCarBrick	g10r5v2
+legobrick.cpp	3494068659	0x43f920	100.000	cLegoCarBrick::InitialiseObject	g10r5v2
+legobrick.cpp	3494068659	0x43f970	100.000	cLegoCarBrick::ShutDownObject	g10r5v2
+legobrick.cpp	3494068659	0x43f9b0	100.000	cLegoCarBrick::UpdateObject	g10r5v2
+legobrick.cpp	3494068659	0x43ff70	100.000	cRenderObject::FUN_0043ff70	g10r5v2
+legobrick.cpp	3494068659	0x43ffc0	100.000	cLegoCarBrick::VTable0x24(void)	g10r5v2
+legobrick.cpp	3494068659	0x43ffe0	100.000	cLegoCarBrick::FUN_0043ffe0	g10r5v2
+legobrick.cpp	3494068659	0x440060	100.000	cLegoCarBrick::GetInitPosition	g10r5v2
+legobrick.cpp	3494068659	0x440070	100.000	cLegoCarBrick::FUN_00440070	g10r5v2
+legobrick.cpp	3494068659	0x4401e0	100.000	cLegoCarBrick::VTable0x20(void)	g10r5v2
+legobrick.cpp	3494068659	0x4402b0	100.000	cLegoCarBrick::CollisionEffectCallBack	g10r5v2
+legobrick.cpp	3494068659	0x4403d0	100.000	sMiniFigColour::sMiniFigColour	g10r5v2
+legobrick.cpp	3494068659	0x4403f0	100.000	cUnk0x5430f8::FUN_004403f0	g10r5v2
+legobrick.cpp	3494068659	0x4405d0	100.000	cLegoCarBrick::ManageTextureAnimation	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4408a0	100.000	cLegoCar::cLegoCar	g10r5v2
+legocar.cpp	ad2dcdcff0	0x440950	100.000	cLegoCar::VTable0x50	g10r5v2
+legocar.cpp	ad2dcdcff0	0x440980	100.000	cUnk0x5308d0::~cUnk0x5308d0	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4409a0	100.000	cLegoCar::InitialiseObject	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4425a0	100.000	cLegoCar::ShutDownObject	g10r5v2
+legocar.cpp	ad2dcdcff0	0x442730	99.505	cLegoCar::UpdateObject	g10r5v2
+legocar.cpp	ad2dcdcff0	0x442f20	100.000	cLegoCar::VTable0x24(void)	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4431a0	100.000	cLegoCar::VTable0x20(void)	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443360	100.000	FUN_00443360	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4436e0	100.000	cLegoCar::StoreSubFrameState	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443790	100.000	cLegoCar::SpeedBoost	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443830	100.000	cLegoCar::GetBackWheelPos	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4438b0	100.000	cLegoCar::GetBackWheelOffset	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443930	100.000	cLegoCar::CalcWheeliePosOffset	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4439f0	100.000	cLegoCar::ProcessMessage	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443c00	100.000	cLegoCar::SpecialCameraControl	g10r5v2
+legocar.cpp	ad2dcdcff0	0x443cd0	94.503	cLegoCar::SendThatCarToTheFudgeFactory	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444280	100.000	cLegoCar::SndCalcBestWheelSpeed	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444310	100.000	cLegoCar::SndCalcBestWheelSlip	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444370	100.000	cLegoCar::DisableCar	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444440	100.000	cLegoCar::EnableCar	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444530	100.000	cLegoCar::FUN_00444530	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444580	100.000	cLegoCar::RepairChassis	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4445a0	100.000	cLegoCar::RepairTheCarTotally	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4445e0	100.000	cLegoCar::NotifyPitFix	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444650	100.000	cLegoCar::FixCar	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4447d0	100.000	cLegoCar::PutWheelsBackOn	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4447e0	100.000	cLegoCar::PlayDetatchBrickSound	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4447f0	100.000	cLegoCar::DamageCar	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444960	100.000	cLegoCar::PinkEffectRepair	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4449a0	100.000	cLegoCar::VTable0x4c	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4449e0	100.000	cLegoCar::DamageChassis	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444a00	100.000	cLegoCar::Body0x3c	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444d30	100.000	cLegoCar::VTable0x34	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444d70	100.000	cLegoCar::GetSurfaceGrip	g10r5v2
+legocar.cpp	ad2dcdcff0	0x444db0	100.000	cLegoCar::ProcessSounds	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445160	100.000	cLegoCar::StopSounds	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4451b0	100.000	cCarShellManager::cCarShellManager	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4451d0	100.000	cCarShellManager::~cCarShellManager	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4451e0	100.000	cCarShellManager::FatalIfInitialised	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445210	100.000	cCarShellManager::ShutDownObject	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445240	100.000	cCarShellManager::FUN_00445240	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4452e0	100.000	cCarShellManager::FatalIfShutdown	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4452f0	100.000	cCarShellManager::FUN_004452f0	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4453f0	100.000	cCarShellManager::DeleteBricks	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445450	100.000	cCarShellManager::DetachBrick	g10r5v2
+legocar.cpp	ad2dcdcff0	0x4454b0	100.000	cCarShellManager::AttachBrick	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445560	100.000	cCarShellManager::SetShellSize	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445640	100.000	cLegoCar::SetFeedback	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445990	100.000	cLegoCar::CollisionEffectCallBack	g10r5v2
+legocar.cpp	ad2dcdcff0	0x445a80	100.000	cLegoCar::ManageTextureAnimation	g10r5v2
+legocar.cpp	ad2dcdcff0	0x479030	100.000	cGameManager::FUN_00479030	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fc770	100.000	cLightningThread::Initialise	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fcba0	98.446	cLightningThread::UpdateBezier	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fce60	99.027	cLightningThread::Update	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fd400	100.000	cLightningThread::FUN_004fd400	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fd580	100.000	cLightningThread::Render	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fd600	100.000	cLightningThread::Shutdown	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fd630	100.000	cLightning::cLightning	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fd730	95.897	cLightning::InitialiseObject	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fda30	100.000	cLightning::UpdateObject	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fdb20	100.000	cLightning::Render	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fdbd0	100.000	cLightning::RenderDirectly	g10r5v2
+lightning.cpp	ce5ce59a63	0x4fdc10	100.000	cLightning::ShutDownObject	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e090	100.000	CrystalMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e2b0	100.000	FUN_0045e2b0	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e2d0	100.000	CrystalMaterialAnimator2	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e520	100.000	ShieldMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e7a0	100.000	MechShieldMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e930	100.000	cGameManager::AddToShieldAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e960	100.000	cGameManager::RemoveFromShieldAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e9b0	100.000	cGameManager::SetShieldAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45e9e0	100.000	ShaftsMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45ec40	100.000	TankTrackMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45edf0	100.000	cGameManager::AddToTankTrackAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45ee30	100.000	cGameManager::RemoveFromTankTrackAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45ee90	98.697	PortalMaterialAnimator	g10r5v2
+materialfx.cpp	7a629d1b16	0x45f610	100.000	cGameManager::RegisterMaterialAnimators	g10r5v2
+materialfx.cpp	7a629d1b16	0x45f6c0	100.000	cGameManager::UnregisterMaterialAnimators	g10r5v2
+mech.cpp	52cf69ceac	0x445ec0	100.000	cMechBody::cMechBody	g10r5v2
+mech.cpp	52cf69ceac	0x445ef0	100.000	cLegoMechRacer::cLegoMechRacer	g10r5v2
+mech.cpp	52cf69ceac	0x445f30	100.000	cLegoMechRacer::GetObjectSize	g10r5v2
+mech.cpp	52cf69ceac	0x445f40	100.000	cLegoMechRacer::InitialiseObject	g10r5v2
+mech.cpp	52cf69ceac	0x446180	100.000	cLegoMechRacer::ShutDownObject	g10r5v2
+mech.cpp	52cf69ceac	0x4461e0	100.000	cLegoMechRacer::UpdateObject	g10r5v2
+mech.cpp	52cf69ceac	0x446350	100.000	cMechBody::SpecialCameraControl	g10r5v2
+mech.cpp	52cf69ceac	0x446380	100.000	cLegoMechRacer::ChangeMechMode	g10r5v2
+mech.cpp	52cf69ceac	0x4463b0	100.000	cLegoMechRacer::SetDefaultMode	g10r5v2
+mech.cpp	52cf69ceac	0x446410	100.000	cLegoMechRacer::InitModeStanding	g10r5v2
+mech.cpp	52cf69ceac	0x446420	100.000	cLegoMechRacer::ModeStanding	g10r5v2
+mech.cpp	52cf69ceac	0x4464c0	100.000	cLegoMechRacer::FUN_004464c0	g10r5v2
+mech.cpp	52cf69ceac	0x4464d0	100.000	cLegoMechRacer::ModeRunning	g10r5v2
+mech.cpp	52cf69ceac	0x446620	100.000	cLegoMechRacer::InitModeJumping	g10r5v2
+mech.cpp	52cf69ceac	0x446630	100.000	cLegoMechRacer::VTable0x7c	g10r5v2
+mech.cpp	52cf69ceac	0x446640	100.000	cLegoBergRacer::SetPosition	g10r5v2
+mech.cpp	52cf69ceac	0x43e710	100.000	cLegoBergRacer::SetOrientation	g10r5v2
+mech.cpp	52cf69ceac	0x4466b0	100.000	cLegoMechRacer::HitRacerWithWeapon	g10r5v2
+mech.cpp	52cf69ceac	0x4466c0	100.000	cMechBody::ProcessMessage	g10r5v2
+mech.cpp	52cf69ceac	0x447120	100.000	cLegoMechRacer::ShutdownFootsteps	g10r5v2
+mech.cpp	52cf69ceac	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a3ed0	100.000	cMemorySystem::GetMemorySys	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a3f30	100.000	cMemorySystem::EnterFunction	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a3f60	100.000	cMemorySystem::ExitFunction	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a3f80	100.000	cMemorySystem::cMemorySystem	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4040	100.000	cMemorySystem::SetEngineShutDown	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4050	100.000	cMemorySystem::GetMemory	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a40d0	100.000	cMemorySystem::GetMemoryHigh	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4150	100.000	cMemorySystem::Free	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4190	100.000	operator new	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a41b0	100.000	operator delete	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a41d0	100.000	cMemorySystem::InternalMalloc	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4350	100.000	cMemorySystem::InternalFree	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4480	100.000	cMemorySystem::InternalFixgpCurr	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a44c0	100.000	cMemorySystem::FindNextFit	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a44f0	100.000	cMemorySystem::FindFromEnd	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4510	100.000	cMemorySystem::InitBlock	g10r5v2
+memmanager.cpp	6bb5b4c053	0x4a4530	100.000	cMemorySystem::FreeSpaceRemaining	g10r5v2
+minifig.cpp	a960f30418	0x44e420	100.000	sMiniFigDesc::sMiniFigDesc	g10r5v2
+minifig.cpp	a960f30418	0x44ec20	100.000	cLegoSkeleton::cLegoSkeleton	g10r5v2
+minifig.cpp	a960f30418	0x44ec50	100.000	cLegoMiniFig::InitialiseObject	g10r5v2
+minifig.cpp	a960f30418	0x44f0d0	100.000	cLegoMiniFig::ShutDownObject	g10r5v2
+minifig.cpp	a960f30418	0x44f250	100.000	cLegoMiniFig::UpdateObject	g10r5v2
+minifig.cpp	a960f30418	0x44f450	100.000	cLegoMiniFig::cLegoMiniFig	g10r5v2
+minifig.cpp	a960f30418	0x44f560	100.000	cLegoMiniFig::~cLegoMiniFig	g10r5v2
+minifig.cpp	a960f30418	0x44f570	100.000	cLegoMiniFig::PickHead	g10r5v2
+minifig.cpp	a960f30418	0x44f5d0	100.000	cLegoMiniFig::PickTorso	g10r5v2
+minifig.cpp	a960f30418	0x44f610	100.000	cLegoMiniFig::PickLegs	g10r5v2
+minifig.cpp	a960f30418	0x44f650	100.000	cLegoMiniFig::PickExpression	g10r5v2
+minifig.cpp	a960f30418	0x44f690	100.000	cLegoMiniFig::PickFace	g10r5v2
+minifig.cpp	a960f30418	0x44f6e0	100.000	cLegoMiniFig::ChangeMiniFigMode	g10r5v2
+minifig.cpp	a960f30418	0x44f7c0	100.000	cLegoMiniFig::ForceMinifigPosition	g10r5v2
+minifig.cpp	a960f30418	0x44f820	100.000	cLegoMiniFig::DoSeatPositionThing	g10r5v2
+minifig.cpp	a960f30418	0x44f920	100.000	cLegoMiniFig::PositionFigHead	g10r5v2
+minifig.cpp	a960f30418	0x44f960	100.000	cLegoMiniFig::ModeInitDriving	g10r5v2
+minifig.cpp	a960f30418	0x44fac0	100.000	cLegoMiniFig::ModeDriving	g10r5v2
+minifig.cpp	a960f30418	0x44fe60	100.000	cLegoMiniFig::TellMiniFigAboutCarHit	g10r5v2
+minifig.cpp	a960f30418	0x44fec0	98.165	cLegoMiniFig::ModeInitBuilder	g10r5v2
+minifig.cpp	a960f30418	0x450070	100.000	cLegoMiniFig::ModeBuilder	g10r5v2
+minifig.cpp	a960f30418	0x450300	100.000	cLegoMiniFig::SetNextBuilderAnim	g10r5v2
+minifig.cpp	a960f30418	0x4503e0	100.000	cLegoMiniFig::ModeInitCarBuilder	g10r5v2
+minifig.cpp	a960f30418	0x4504a0	100.000	cLegoMiniFig::ModeCarBuilder	g10r5v2
+minifig.cpp	a960f30418	0x450500	100.000	cLegoMiniFig::ModeInitOnFoot	g10r5v2
+minifig.cpp	a960f30418	0x450720	100.000	cLegoMiniFig::ModeOnFoot	g10r5v2
+minifig.cpp	a960f30418	0x450c10	100.000	cLegoMiniFig::ModeInitNoAnimation	g10r5v2
+minifig.cpp	a960f30418	0x450c30	100.000	cLegoMiniFig::ModeInitStanding	g10r5v2
+minifig.cpp	a960f30418	0x450d10	100.000	cLegoMiniFig::ModeStanding	g10r5v2
+minifig.cpp	a960f30418	0x450d60	100.000	cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting	g10r5v2
+minifig.cpp	a960f30418	0x450e40	100.000	cLegoMiniFig::SpecialCameraControl	g10r5v2
+minifig.cpp	a960f30418	0x451210	100.000	cLegoMiniFig::ShutdownFootsteps	g10r5v2
+minifig.cpp	a960f30418	0x451250	100.000	cLegoMiniFig::TriggerShield	g10r5v2
+minifig.cpp	a960f30418	0x451270	100.000	cLegoMiniFig::FUN_00451270	g10r5v2
+minifig.cpp	a960f30418	0x451280	100.000	cLegoMiniFig::ResetForcedTexture	g10r5v2
+minifig.cpp	a960f30418	0x451290	100.000	cLegoMiniFig::ResetForcedMaterial	g10r5v2
+minifig.cpp	a960f30418	0x4512a0	100.000	cLegoMiniFig::InitialiseShield	g10r5v2
+minifig.cpp	a960f30418	0x4513f0	100.000	cLegoMiniFig::ShutdownShield	g10r5v2
+minifig.cpp	a960f30418	0x451440	100.000	cLegoMiniFig::UpdateShield	g10r5v2
+minifig.cpp	a960f30418	0x451540	100.000	cLegoMiniFig::FUN_00451540	g10r5v2
+minifig.cpp	a960f30418	0x451640	100.000	cLegoSkeleton::CollisionEffectCallBack	g10r5v2
+minifig.cpp	a960f30418	0x451800	100.000	cLegoSkeleton::FUN_00451800	g10r5v2
+minifig.cpp	a960f30418	0x4518d0	100.000	cLegoSkeleton::VTable0x20(void)	g10r5v2
+minifig.cpp	a960f30418	0x451960	100.000	cLegoSkeleton::ProcessMessage	g10r5v2
+minifig.cpp	a960f30418	0x4ef550	100.000	cLegoMechRacer::ModeJumping	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6020	100.000	cMobilePhysics::ChangeGravity	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6070	100.000	cMobilePhysics::cMobilePhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6190	100.000	cMobilePhysics::ResetPhysicsValues	g10r5v2
+mobilebody.cpp	561efe9443	0x4a61b0	100.000	cMobilePhysics::BumpMobilePhysicsValue	g10r5v2
+mobilebody.cpp	561efe9443	0x4a61d0	100.000	cMobilePhysics::InitMobilePhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a63b0	100.000	cUnk0x54::SetPos	g10r5v2
+mobilebody.cpp	561efe9443	0x4a63f0	100.000	cUnk0x54::SetRot	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6440	100.000	cUnk0x54::GetSurfaceProps	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6460	100.000	cUnk0x54::GetSurfacePropsAtPos	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6480	100.000	cMobilePhysics::StoreCurrentInvI	g10r5v2
+mobilebody.cpp	561efe9443	0x4a64c0	100.000	cMobilePhysics::UpdateVelAndw	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6620	100.000	cMobilePhysics::StandardPreparePhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6710	100.000	cMobilePhysics::FUN_004a6710	g10r5v2
+mobilebody.cpp	561efe9443	0x4a67b0	100.000	cMobilePhysics::StandardUpdatePhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6a60	100.000	cUnk0x54::TryToSleep	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6bb0	100.000	cUnk0x54::LinkToParentPhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6c30	100.000	cUnk0x54::UnlinkFromParentPhysics	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6e00	100.000	cMobilePhysics::GetAttachedPos	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6ec0	100.000	cUnk0x54::GetRelativeAttachedPos	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6f00	100.000	cMobilePhysics::GetOffsetFromParentVelWS	g10r5v2
+mobilebody.cpp	561efe9443	0x4a6ff0	100.000	cMobilePhysics::GetAttachedMat	g10r5v2
+mobilebody.cpp	561efe9443	0x4a7040	100.000	cMobilePhysics::GetAttachedQ	g10r5v2
+mobilebody.cpp	561efe9443	0x4a70c0	100.000	cMobilePhysics::SetAttachedPos	g10r5v2
+mobilebody.cpp	561efe9443	0x4a7130	100.000	cMobilePhysics::SetAttachedQ	g10r5v2
+mobilebody.cpp	561efe9443	0x4a7190	100.000	cWorldProperties::cWorldProperties	g10r5v2
+mobilebody.cpp	561efe9443	0x4a7200	100.000	cRegisterWorldProperties::MakeGameObj	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9870	100.000	cRenderObject::~cRenderObject	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9880	100.000	cRenderObject::Initialise	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9b40	100.000	cRenderObject::ShutDown	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9bd0	100.000	cRenderObject::Render	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9cb0	100.000	cRenderObject::RenderShadow	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9d20	100.000	cRenderObject::GetCentreOffset	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9d90	100.000	cRenderObject::SetPosition	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4a9ff0	100.000	cRenderObject::SetOrientation	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4aa260	100.000	cRenderObject::SetShadowable	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4aa2a0	100.000	cRenderObject::SetForcedTexture	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4aa300	100.000	cRenderObject::FUN_004aa300	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4aa360	100.000	cRenderObject::SetFading	g10r5v2
+modelinstance.cpp	78fc1f63db	0x4aa3c0	100.000	cRenderObject::FUN_004aa3c0	g10r5v2
+movieplayer.cpp	bcff322c3c	0x49a390	100.000	FUN_0049a390	g10r5v2
+movieplayer.cpp	bcff322c3c	0x49a3e0	100.000	cGmMoviePlayer::VTable0x00	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a2dd0	100.000	cObjectList::GetpObjList	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a2e20	100.000	cObject::cObject	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a2ed0	100.000	cObject::~cObject	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a2f10	100.000	cObject::InitialiseObject	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a2fe0	100.000	cObject::ShutDownObject	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3010	100.000	cObject::StoreSubFrameState	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3040	100.000	cObject::LinkToParent	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3090	100.000	cObject::UnlinkFromParent	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a30e0	100.000	cObject::LinkToOcclusion	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3120	100.000	cObject::SetFading	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3140	100.000	sObjectDesc::GetEditorSleepAll	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3150	100.000	sObjectDesc::FlipEditorSleepAll	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3170	100.000	cObjectList::ReallocList	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3290	100.000	cObjectList::AddObjectToList	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3350	100.000	cObjectList::RemoveObjectFromList	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a33d0	100.000	cObjectList::EnsureHeirarchyOrder	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a34a0	100.000	cObjectList::ValidatePhysicalAndCollidables	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3580	100.000	cObjectList::InitialiseAllObjects	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a35f0	100.000	cObjectList::ReInitialiseAllObjects	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a36c0	100.000	cObjectList::UpdateAllObjects	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3710	100.000	cObjectList::ShutDownAllObjects	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3780	100.000	cObjectList::GetcObject	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a37f0	100.000	FUN_004a37f0	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3810	100.000	cGameLoopTimeController::ResetTimer	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3840	100.000	cGameLoopTimeController::UpdateNewFrame	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3a20	100.000	cLayerMask::IsLayerOn	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3a60	100.000	cLayerMask::FlipLayer	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3aa0	100.000	AppMainLoop	g10r5v2
+objectlist.cpp	66b1aa2795	0x4a3ca0	100.000	AppShutDown	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d2cb0	95.176	cOcclusionDeterminer::cOcclusionDeterminer	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d34d0	100.000	cOcclusionDeterminer::~cOcclusionDeterminer	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d3590	100.000	cOcclusionDeterminer::SetupGridInformation	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d3a60	100.000	cOcclusionDeterminer::SetViewpoint	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d3e10	100.000	cOcclusionDeterminer::GetGridCluster	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d3e60	100.000	ExitGridCheck	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d3f00	100.000	cOcclusionDeterminer::SetupVisibleGridList	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d40a0	100.000	cOcclusionDeterminer::GetOcclusionLink	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d42e0	69.789	cOcclusionDeterminer::GetTerrainGridVisibility	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d4520	100.000	cOcclusionDeterminer::CompareGridToFrustum	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d46a0	100.000	cOcclusionDeterminer::FUN_004d46a0	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d48e0	100.000	cOcclusionDeterminer::FUN_004d48e0	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d4a50	100.000	cOcclusionDeterminer::FUN_004d4a50	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d4ec0	100.000	InvisibleGridCheck	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d4f40	100.000	cOcclusionDeterminer::FUN_004d4f40	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5310	100.000	cOcclusionDeterminer::CreateStaticInformation2	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d54f0	100.000	cOcclusionDeterminer::GetPolygons	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5720	93.280	cOcclusionDeterminer::FUN_004d5720	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5be0	96.153	sVec3Cross::FUN_004d5be0	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5c30	100.000	cOcclusionDeterminer::GetWorldGridCoordinates	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5cd0	100.000	cOcclusionGridInfo::SetupCorners	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5da0	100.000	cOcclusionGridInfo::SetupCornersWithIncrement	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5e50	100.000	cOcclusionDeterminer::SaveInformation	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d5f30	100.000	cOcclusionDeterminer::LoadInformation	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d6050	100.000	FUN_004d6050	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d60e0	100.000	ProcessTerrainCell	g10r5v2
+occlusion.cpp	1e528bc6de	0x4d6160	100.000	cTerrain2::RayOccluded	g10r5v2
+random.cpp	056451f5da	0x4b9940	100.000	cRandomFloat::cRandomFloat	g10r5v2
+random.cpp	056451f5da	0x4b9980	100.000	cRandomInt::cRandomInt	g10r5v2
+random.cpp	056451f5da	0x4b99b0	100.000	GetRandomWrapper	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1950	100.000	FUN_004e1950	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1960	100.000	cMaterialList::FUN_004e1960	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1c30	100.000	cMaterialList::FUN_004e1c30	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1c80	100.000	cMaterialList::FUN_004e1c80	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1dd0	100.000	cMaterialList::FUN_004e1dd0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1e20	100.000	cMaterialList::FUN_004e1e20	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1e60	100.000	cDisplay::FUN_004e1e60	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1f20	100.000	cDisplay::VTable0x6c	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1f50	100.000	cDisplay::VTable0x70	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1f80	100.000	cDisplay::VTable0x74	g10r5v2
+renderstate.cpp	7c288ac770	0x4e1fa0	100.000	cDisplay::FUN_004e1fa0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e2160	95.358	sRenderPass::FUN_004e2160	g10r5v2
+renderstate.cpp	7c288ac770	0x4e2490	100.000	sRenderPass::FUN_004e2490	g10r5v2
+renderstate.cpp	7c288ac770	0x4e24c0	100.000	cMaterialList::FUN_004e24c0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e2730	100.000	sTexEntry::FUN_004e2730	g10r5v2
+renderstate.cpp	7c288ac770	0x4e2750	100.000	sTexSet::FUN_004e2750	g10r5v2
+renderstate.cpp	7c288ac770	0x4e24f0	94.511	cDisplay::VTable0x80	g10r5v2
+renderstate.cpp	7c288ac770	0x4e27c0	100.000	cMaterialList::FUN_004e27c0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e4fd0	100.000	cMaterialList::FUN_004e4fd0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e5e70	100.000	sRenderPass::FUN_004e5e70	g10r5v2
+renderstate.cpp	7c288ac770	0x4e5ea0	100.000	sRenderPass::FUN_004e5ea0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e5eb0	100.000	cMaterialList::FUN_004e5eb0	g10r5v2
+renderstate.cpp	7c288ac770	0x4e5f30	100.000	cMaterialList::FUN_004e5f30	g10r5v2
+renderstate.cpp	7c288ac770	0x4e5f90	100.000	cDisplay::FUN_004e5f90	g10r5v2
+renderstate.cpp	7c288ac770	0x4e6360	100.000	cMaterialList::FUN_004e6360	g10r5v2
+renderstate.cpp	7c288ac770	0x4e6380	100.000	cDisplay::FUN_004e6380	g10r5v2
+sharedchars.cpp	5453556f14	0x47b590	100.000	cActorFactory::Instance	g10r5v2
+sharedchars.cpp	5453556f14	0x47b5e0	100.000	cActorFactory::cActorFactory	g10r5v2
+sharedchars.cpp	5453556f14	0x47b610	100.000	cActorFactory::NewActor	g10r5v2
+sharedchars.cpp	5453556f14	0x47b670	100.000	cActorFactory::DeleteActor	g10r5v2
+sharedchars.cpp	5453556f14	0x47b7d0	100.000	cActorFactory::NewSparky	g10r5v2
+sharedchars.cpp	5453556f14	0x47b8f0	100.000	cActorFactory::NewBossMech	g10r5v2
+sharedchars.cpp	5453556f14	0x47b990	100.000	cActorFactory::NewAlienQueen	g10r5v2
+sharedchars.cpp	5453556f14	0x47bae0	100.000	cActorFactory::NewRocketRacer	g10r5v2
+sharedchars.cpp	5453556f14	0x47bdf0	100.000	cActorFactory::NewBerg	g10r5v2
+sharedchars.cpp	5453556f14	0x47be70	100.000	cActorFactory::NewSanister	g10r5v2
+shockwave.cpp	bc4de0c366	0x489ae0	100.000	cWeaponShockwave::cWeaponShockwave	g10r5v2
+shockwave.cpp	bc4de0c366	0x489b60	100.000	cWeaponShockwave::InitialiseObject	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a1e0	100.000	cWeaponShockwave::ShutDownObject	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a260	100.000	cWeaponShockwave::UseWeapon	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a2b0	100.000	cWeaponShockwave::DeactivateWeapon	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a2f0	99.564	cWeaponShockwave::UpdateObject	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a650	100.000	cWeaponShockwave::Render	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a730	100.000	cWeaponShockwave::ShockThemCars	g10r5v2
+shockwave.cpp	bc4de0c366	0x48a7a0	100.000	cShockwaveRing::Initialise	g10r5v2
+shockwave.cpp	bc4de0c366	0x48aa00	100.000	cShockwaveRing::Update	g10r5v2
+shockwave.cpp	bc4de0c366	0x48aa10	100.000	cShockwaveRing::RenderDirectly	g10r5v2
+shockwave.cpp	bc4de0c366	0x48ab40	100.000	cShockwaveRing::Shutdown	g10r5v2
+shockwave.cpp	bc4de0c366	0x48ab80	100.000	cShockwaveRing::FillRingVertexBuffer	g10r5v2
+shockwave.cpp	bc4de0c366	0x48ad00	100.000	cShockwaveRing::Render	g10r5v2
+shockwave.cpp	bc4de0c366	0x48ada0	100.000	cWeaponShockwave::CalculateRingColour	g10r5v2
+shockwave.cpp	bc4de0c366	0x48ae20	99.435	cShockwaveParticles::FUN_0048ae20	g10r5v2
+shockwave.cpp	bc4de0c366	0x48b0c0	100.000	cParticle::FUN_0048b0c0	g10r5v2
+shockwave.cpp	bc4de0c366	0x48b0d0	100.000	cShockwaveParticles::Update	g10r5v2
+shockwave.cpp	bc4de0c366	0x48b2e0	100.000	cShockwaveParticles::Render	g10r5v2
+shockwave.cpp	bc4de0c366	0x48b330	100.000	cShockwaveParticles::RenderDirectly	g10r5v2
+shockwave.cpp	bc4de0c366	0x48b440	100.000	cShockwaveParticles::Shutdown	g10r5v2
+shockwave.cpp	bc4de0c366	0x48e020	100.000	cWeaponShockwave::ActivateWeapon	g10r5v2
+startlights.cpp	d5022f757c	0x40ed60	100.000	cStartLights::Initialise	g10r5v2
+startlights.cpp	d5022f757c	0x40edb0	100.000	cStartLights::Update	g10r5v2
+startlights.cpp	d5022f757c	0x40ef50	100.000	cStartLights::Render	g10r5v2
+startlights.cpp	d5022f757c	0x40f010	100.000	cStartLights::RenderDirectly	g10r5v2
+startlights.cpp	d5022f757c	0x40f0a0	100.000	cStartLights::Shutdown	g10r5v2
+startlights.cpp	d5022f757c	0x40f0e0	100.000	cStartLights::SetupLights	g10r5v2
+startlights.cpp	d5022f757c	0x40f320	100.000	cStartLightsManager::cStartLightsManager	g10r5v2
+startlights.cpp	d5022f757c	0x40f3c0	100.000	cStartLightsManager::~cStartLightsManager	g10r5v2
+startlights.cpp	d5022f757c	0x40f3d0	100.000	cStartLightsManager::InitialiseObject	g10r5v2
+startlights.cpp	d5022f757c	0x40f740	100.000	cPointLight::InitialiseObject	g10r5v2
+startlights.cpp	d5022f757c	0x40f790	100.000	cStartLightsManager::ShutDownObject	g10r5v2
+startlights.cpp	d5022f757c	0x40f7e0	100.000	cStartLightsManager::LoadStartSounds	g10r5v2
+startlights.cpp	d5022f757c	0x40fb70	100.000	cStartLightsManager::RemoveStartSounds	g10r5v2
+startlights.cpp	d5022f757c	0x40fbc0	100.000	cStartLightsManager::Begin	g10r5v2
+startlights.cpp	d5022f757c	0x40fdd0	100.000	cStartLightsManager::UpdateObject	g10r5v2
+startlights.cpp	d5022f757c	0x410040	100.000	cStartLightsManager::FUN_00410040	g10r5v2
+startlights.cpp	d5022f757c	0x410090	100.000	cStartLightsManager::FUN_00410090	g10r5v2
+startlights.cpp	d5022f757c	0x410280	100.000	cStartLightsManager::CalcCurrPossStartLinePower	g10r5v2
+startlights.cpp	d5022f757c	0x410330	100.000	cStartLightsManager::Render	g10r5v2
+startlights.cpp	d5022f757c	0x410340	100.000	cStartOfRace::cStartOfRace	g10r5v2
+startlights.cpp	d5022f757c	0x4103b0	100.000	cStartOfRace::~cStartOfRace	g10r5v2
+startlights.cpp	d5022f757c	0x4103c0	100.000	cStartOfRace::InitialiseObject	g10r5v2
+startlights.cpp	d5022f757c	0x410470	100.000	cStartOfRace::ShutDownObject	g10r5v2
+startlights.cpp	d5022f757c	0x4104a0	100.000	cStartOfRace::UpdateObject	g10r5v2
+startlights.cpp	d5022f757c	0x4107b0	100.000	cStartOfRace::FUN_004107b0	g10r5v2
+startlights.cpp	d5022f757c	0x4107c0	100.000	cStartOfRace::RestartTimersAndObjects	g10r5v2
+startlights.cpp	d5022f757c	0x410810	100.000	cStartOfRace::GetStartOfRaceScript	g10r5v2
+stealth.cpp	26e7546a31	0x48db50	100.000	cWeaponStealth::cWeaponStealth	g10r5v2
+stealth.cpp	26e7546a31	0x48db90	100.000	cWeaponStealth::GetVersionNumber	g10r5v2
+stealth.cpp	26e7546a31	0x48dbd0	100.000	cWeaponStealth::~cWeaponStealth	g10r5v2
+stealth.cpp	26e7546a31	0x48dbf0	100.000	cWeaponStealth::InitialiseObject	g10r5v2
+stealth.cpp	26e7546a31	0x48dfe0	100.000	cWeaponStealth::ShutDownObject	g10r5v2
+stealth.cpp	26e7546a31	0x48e020	100.000	cWeaponShockwave::ActivateWeapon	g10r5v2
+stealth.cpp	26e7546a31	0x48e030	100.000	cWeaponStealth::UseWeapon	g10r5v2
+stealth.cpp	26e7546a31	0x48e090	100.000	cWeaponStealth::DeactivateWeapon	g10r5v2
+stealth.cpp	26e7546a31	0x48e120	100.000	cWeaponStealth::UpdateObject	g10r5v2
+stealth.cpp	26e7546a31	0x48e360	100.000	cWeaponStealth::CalcFadeValue	g10r5v2
+stealth.cpp	26e7546a31	0x48e3a0	100.000	cWeaponStealth::ProcessMessage	g10r5v2
+sunflare.cpp	5a034f9f90	0x46ebc0	100.000	cSunFlare::cSunFlare	g10r5v2
+sunflare.cpp	5a034f9f90	0x46ec10	100.000	cSunFlare::InitialiseObject	g10r5v2
+sunflare.cpp	5a034f9f90	0x46f0a0	100.000	cSunFlare::UpdateObject	g10r5v2
+sunflare.cpp	5a034f9f90	0x46f130	100.000	cSunFlare::Render	g10r5v2
+sunflare.cpp	5a034f9f90	0x46f670	100.000	cSunFlare::ShutDownObject	g10r5v2
+timer.cpp	15fc9356a2	0x4b2960	100.000	gpTimer	g10r5v2
+timer.cpp	15fc9356a2	0x4b29b0	100.000	cMDTimer::cMDTimer	g10r5v2
+timer.cpp	15fc9356a2	0x4b2b60	100.000	cMDTimer::VTable0x1c	g10r5v2
+timer.cpp	15fc9356a2	0x4b2b70	100.000	cMDTimer::VTable0x14	g10r5v2
+timer.cpp	15fc9356a2	0x4b2b90	100.000	cMDTimer::VTable0x00	g10r5v2
+timer.cpp	15fc9356a2	0x4b2bc0	100.000	cMDTimer::VTable0x04	g10r5v2
+timer.cpp	15fc9356a2	0x4b2c00	100.000	cMDTimer::FUN_004b2c00	g10r5v2
+timer.cpp	15fc9356a2	0x4b2c40	100.000	cMDTimer::VTable0x0c	g10r5v2
+timer.cpp	15fc9356a2	0x4b2cc0	100.000	cMDTimer::VTable0x10	g10r5v2
+tornado.cpp	a7cc1e5171	0x486b90	100.000	cWeaponNemesis::cWeaponNemesis	g10r5v2
+tornado.cpp	a7cc1e5171	0x486c60	98.884	cWeaponNemesis::InitialiseObject	g10r5v2
+tornado.cpp	a7cc1e5171	0x487690	100.000	cWeaponNemesis::ShutDownObject	g10r5v2
+tornado.cpp	a7cc1e5171	0x487730	100.000	cWeaponNemesis::UseWeapon	g10r5v2
+tornado.cpp	a7cc1e5171	0x487860	100.000	cWeaponNemesis::DeactivateWeapon	g10r5v2
+tornado.cpp	a7cc1e5171	0x4878b0	97.076	cWeaponNemesis::UpdateObject	g10r5v2
+tornado.cpp	a7cc1e5171	0x487e20	100.000	cWeaponNemesis::VTable0x24(void)	g10r5v2
+tornado.cpp	a7cc1e5171	0x4882e0	93.873	cWeaponNemesis::Render	g10r5v2
+unk4e6390.cpp	907cadf487	0x4e63b0	100.000	cWorld::InitialiseObject	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1cd0	100.000	cUnk0x53648c::cUnk0x53648c	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1d10	100.000	cUnk0x53648c::VTable0x10	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1d20	100.000	cUnk0x53648c::VTable0x24	g10r5v2
+unk53648c.cpp	43b1453756	0x4c1d30	100.000	FUN_004c1d30	g10r5v2
+unk5370a4.cpp	69c9ee9333	0x4f5d60	100.000	GetPlatformSpecificAccelerator	g10r5v2
+unk5370a4.cpp	69c9ee9333	0x4f5dd0	100.000	cPS2PlatformSpecificAccelerator::SkeletalPreRender	g10r5v2
+vizshapes.cpp	cc239f1a05	0x501e70	100.000	VizCubeGeneric	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502000	100.000	VizConeGeneric	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502180	100.000	VizSphereGeneric	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502340	100.000	VizArrowGeneric	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502550	100.000	VizCylinderGeneric	g10r5v2
+vizshapes.cpp	cc239f1a05	0x5028d0	100.000	cVizBatch::FUN_005028d0	g10r5v2
+vizshapes.cpp	cc239f1a05	0x5028f0	100.000	vzVertexPack::Build	g10r5v2
+vizshapes.cpp	cc239f1a05	0x5029f0	100.000	cVizBatch::cVizBatch	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502a10	100.000	cVizBatch::FUN_00502a10	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502a20	100.000	vzTrianglePack::Build	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502a90	100.000	cVizIndexBuffer::StackTriangles	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502b30	100.000	vzPhysics::vzPhysics	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502b80	100.000	vzPhysics::FUN_00502b80	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502bf0	100.000	vzPhysics::InverseTransform	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502c40	100.000	vzPhysics::FUN_00502c40	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502c90	100.000	vzVertexPack::Overflow	g10r5v2
+vizshapes.cpp	cc239f1a05	0x502cc0	100.000	vzTrianglePack::Overflow	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489220	100.000	cWeaponPickup::cWeaponPickup	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489280	100.000	cWeaponPickup::~cWeaponPickup	g10r5v2
+weaponpickup.cpp	f0701e6811	0x4892a0	100.000	cWeaponPickup::InitialiseObject	g10r5v2
+weaponpickup.cpp	f0701e6811	0x4895b0	100.000	cWeaponPickup::ShutDownObject	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489600	100.000	cWeaponPickup::UpdateObject	g10r5v2
+weaponpickup.cpp	f0701e6811	0x4896e0	100.000	cWeaponPickup::SetStatus	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489850	100.000	cWeaponPickup::PlayPickupSound	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489860	100.000	cWeaponPickup::VTable0x34	g10r5v2
+weaponpickup.cpp	f0701e6811	0x4898a0	100.000	cWeaponPickup::UpdateFloatingBrick	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489970	100.000	cAIManager::FUN_00489970	g10r5v2
+weaponpickup.cpp	f0701e6811	0x489980	100.000	cWeaponPickup::Render	g10r5v2

@@ -68,7 +68,7 @@ typedef void (__cdecl* tAppPrint)(cApplication* p_app, const char* p_format, ...
 #define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
 // GLOBAL: LEGORACERS2 0x67bafc
-cOcclusionDeterminer* g_unk0x67bafc;
+cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter;
 
 // State shared between the member functions and the grid callbacks.
 // GLOBAL: LEGORACERS2 0x67b854
@@ -157,7 +157,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	m_vbA = 0;
 	m_vbB = 0;
 	if (GetApp()->VTable0x14() == 0) {
-		g_unk0x67bafc = this;
+		cOcclusionDeterminer::pOcclusionDeter = this;
 	}
 	m_unk0xcc = 10.0f;
 	m_terrain = p_terrain;
@@ -362,7 +362,7 @@ cOcclusionDeterminer::~cOcclusionDeterminer()
 	if (m_invisible) {
 		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_invisible); }
 	}
-	g_unk0x67bafc = 0;
+	cOcclusionDeterminer::pOcclusionDeter = 0;
 }
 
 inline void FUN_inline_Min3(Vector& p_a, const Vector& p_b)

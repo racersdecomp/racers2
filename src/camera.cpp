@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <string.h>
+#include "occlusion.h"
 
 // 0x4b9a20 / 0x4b9a30: DOUBLE_PI initialiser from maths.h (compiler-generated).
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).
@@ -132,8 +133,8 @@ void cCamera::Use()
 	cRenderer::Instance()->VTable0x28(fov, m_unk0x1d0, m_unk0x1d4, m_near, m_far, m_unk0x314);
 
 	if (m_unk0x1cc) {
-		if (g_unk0x67bafc) {
-			g_unk0x67bafc->SetViewpoint(this);
+		if (cOcclusionDeterminer::pOcclusionDeter) {
+			cOcclusionDeterminer::pOcclusionDeter->SetViewpoint(this);
 		}
 
 		if (m_unk0x314 == 1) {

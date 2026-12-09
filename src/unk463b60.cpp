@@ -146,12 +146,11 @@ sIconDesc g_unk0x543f50[25] = {
 // GLOBAL: LEGORACERS2 0x5445f4
 int g_unk0x5445f4 = 25;
 
-extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.cpp
 // The height of one quarter-screen-wide square tile (aspect * 0.25), a named quantity of the original: every one of
 // its 10 uses in this file is written through it. Evidence (psv2): the old explicit form kept otherwise redundant
 // parens at 4 sites (`k - (c * 0.25f)`, `(c * 0.25f) * 0.5f`), and the macro at all 10 sites puts the whole unit at
 // 100% exact (0x463f40 99.46 -> 100; its sprite rect argument is the one site where the macro's layer is visible).
-#define CB_TILE_HEIGHT (c_unk0x5326b8 * 0.25f)
+#define CB_TILE_HEIGHT (cScrollingMenu::ASPECT_RATIO * 0.25f)
 
 static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 {
