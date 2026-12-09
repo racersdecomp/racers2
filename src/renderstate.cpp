@@ -960,7 +960,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(15, 0),
 				sRenderState(141, 1),
 				sRenderState(145, 1),
-				sRenderState(4u, 60),
+				sRenderState(c_renderStateAlpha, 60),
 			};
 			static sRenderState s_0067c560[3] = {
 				sRenderState(141, 0),
@@ -1000,14 +1000,14 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(15, 0),
 			sRenderState(141, 1),
 			sRenderState(145, 1),
-			sRenderState(5u, 60),
+			sRenderState(c_renderStateAlphaScaled, 60),
 		};
 		static sRenderState s_0067c0d0[5] = {
 			sRenderState(1, 2, 0),
 			sRenderState(27, 1),
 			sRenderState(19, 5),
 			sRenderState(20, 6),
-			sRenderState(6u, 60),
+			sRenderState(c_renderStateAlphaInvScaled, 60),
 		};
 		static sRenderState s_0067d228[3] = {
 			sRenderState(141, 0),

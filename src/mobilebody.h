@@ -26,6 +26,19 @@ class cMobilePhysics : public cUnk0x54 {
 public:
 	cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc); // 0x4a6070
 
+	// Tuning constants and the group counter (PS2 cMobilePhysics statics, Rigid Physics.cpp; mobilebody.cpp).
+	static const float MaxPhysicsSpeed;
+	static const float DefaultAccelDueToGravity;
+	static const float m_SleepingMinVelSq;
+	static const float m_DampingMinwSq;
+	static const float m_SleepingMinwSq;
+	static const int MobilePhysicsGroupValueMin;
+	static const int MobilePhysicsGroupValueMax;
+	static int MobilePhysicsGroupValue;
+	static float MaxPhysicsAngSpeed;
+	static float MaxPhysicsAngSpeedSq;
+	static float MaxPhysicsSpeedSq;
+
 	// 0x14 - 0x24: inline, defined after the class (0x42f2b0 - 0x42f350)
 	virtual Vector* GetPos();
 	virtual Matrix* GetMatrix();

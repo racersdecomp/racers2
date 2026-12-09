@@ -257,15 +257,70 @@ struct sWideSlots {
 	sWideSlot m_unk0x4b0[25]; // 0x4b0
 };
 
+// The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
+// cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it (other units read it through their own views).
+// SIZE 0x1af0
+struct sRaceData {
+	int m_gameType;                // 0x0000
+	int m_adventureMode;           // 0x0004
+	int m_raceType;                // 0x0008
+	int m_worldID;                 // 0x000c
+	int m_trackID;                 // 0x0010
+	int m_numberOfLaps;            // 0x0014
+	int m_numberOfRacers;          // 0x0018
+	int m_viewportSetup;           // 0x001c
+	float m_currentDifficulty;     // 0x0020
+	int m_catchUp;                 // 0x0024
+	int m_racers[8];               // 0x0028 cLegoRacer*
+	int m_baseTerrain;             // 0x0048 cLegoTerrain*
+	sGmView m_racerData[8];        // 0x004c sInitRacerData
+	int m_numLeagueRaces;          // 0x1a6c
+	int m_currLeagueRace;          // 0x1a70
+	int m_numLeagueWins;           // 0x1a74
+	int m_leagueWorldIDs[10];      // 0x1a78
+	int m_leagueTrackIDs[10];      // 0x1aa0
+	int m_leagueNumLaps[10];       // 0x1ac8
+};
+
+// The saved game / settings block (PS2 sGameData, 0x7fbc bytes; cGameManager + 0x130, the pointer at 0x53e3bc;
+// other units read it through their own views). Member names keep their cGameManager offsets.
+// SIZE 0x7fbc
+struct sGameData {
+	sControlSetup m_unk0x130;               // 0x130
+	int m_unk0x15c[25];                     // 0x15c
+	int m_unk0x1c0;                         // 0x1c0
+	int m_unk0x1c4;                         // 0x1c4
+	float m_unk0x1c8;                       // 0x1c8
+	float m_unk0x1cc;                       // 0x1cc
+	int m_unk0x1d0;                         // 0x1d0
+	int m_unk0x1d4;                         // 0x1d4
+	int m_unk0x1d8;                         // 0x1d8
+	int m_unk0x1dc;                         // 0x1dc
+	int m_unk0x1e0;                         // 0x1e0
+	sControllerConfig m_unk0x1e4[2];        // 0x1e4
+	int m_unk0x33c;                         // 0x33c
+	int m_unk0x340;                         // 0x340
+	int m_unk0x344;                         // 0x344
+	int m_unk0x348;                         // 0x348
+	int m_unk0x34c;                         // 0x34c
+	cTrackLockData m_unk0x350;                  // 0x350
+	cCarLockData m_unk0x370;                 // 0x370
+	sWideSlots m_unk0x374;                  // 0x374
+	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
+	sGmInt4 m_unk0x809c[2];                 // 0x809c
+	int m_unk0x80bc[2];                     // 0x80bc
+	int m_unk0x80c4[2];                     // 0x80c4
+	int m_unk0x80cc;                        // 0x80cc
+	enum { c_flagCount0x80d0 = 5 };
+	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
+	unsigned int m_unk0x80e4;               // 0x80e4
+	char m_unk0x80e8[0x4];
+};
+
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
 // own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
 // as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
 // Unit 0x406dd0 - 0x40a870 (gamemgr.cpp) and 0x40a870 - 0x40b3e0 (gamemanager.cpp).
-// A PC-only cGameManager member of unknown type (0x9b60 tail, see there). match-only placeholder: any
-// type with an empty inline constructor gives the constructor its inline call site; a 0x14-byte one is
-// borrowed because a new struct definition shifts the symbol numbering of every unit that includes this
-// header (G10: 0x4297d0 / 0x4360d0 moved).
-typedef sBrickCreationInfo sGmPcExtra;
 
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
@@ -368,63 +423,8 @@ public:
 	cCamera* m_unk0xe4[3];       // 0xe4
 	cGmCar* m_unk0xf0[8];        // 0xf0
 	sGmPlayerRec* m_unk0x110[8]; // 0x110
-	sControlSetup m_unk0x130;               // 0x130
-	int m_unk0x15c[25];                     // 0x15c
-	int m_unk0x1c0;                         // 0x1c0
-	int m_unk0x1c4;                         // 0x1c4
-	float m_unk0x1c8;                       // 0x1c8
-	float m_unk0x1cc;                       // 0x1cc
-	int m_unk0x1d0;                         // 0x1d0
-	int m_unk0x1d4;                         // 0x1d4
-	int m_unk0x1d8;                         // 0x1d8
-	int m_unk0x1dc;                         // 0x1dc
-	int m_unk0x1e0;                         // 0x1e0
-	sControllerConfig m_unk0x1e4[2];        // 0x1e4
-	int m_unk0x33c;                         // 0x33c
-	int m_unk0x340;                         // 0x340
-	int m_unk0x344;                         // 0x344
-	int m_unk0x348;                         // 0x348
-	int m_unk0x34c;                         // 0x34c
-	cTrackLockData m_unk0x350;                  // 0x350
-	cCarLockData m_unk0x370;                 // 0x370
-	sWideSlots m_unk0x374;                  // 0x374
-	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
-	sGmInt4 m_unk0x809c[2];                 // 0x809c
-	int m_unk0x80bc[2];                     // 0x80bc
-	int m_unk0x80c4[2];                     // 0x80c4
-	int m_unk0x80cc;                        // 0x80cc
-	enum { c_flagCount0x80d0 = 5 };
-	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
-	unsigned int m_unk0x80e4;               // 0x80e4
-	char m_unk0x80e8[0x4];
-	int m_unk0x80ec;                        // 0x80ec
-	char m_unk0x80f0[0x4];
-	int m_unk0x80f4;                        // 0x80f4
-	int m_unk0x80f8;                        // 0x80f8
-	int m_unk0x80fc;                        // 0x80fc
-	int m_unk0x8100;                        // 0x8100
-	int m_unk0x8104;                        // 0x8104
-	int m_unk0x8108;                        // 0x8108
-	float m_unk0x810c;                      // 0x810c
-	int m_unk0x8110;                        // 0x8110
-	int m_unk0x8114[8];                     // 0x8114
-	int m_unk0x8134;                        // 0x8134
-	sGmView m_unk0x8138[8];                 // 0x8138
-	int m_unk0x9b58;                        // 0x9b58
-	int m_unk0x9b5c;                        // 0x9b5c
-	// 0x9b60 - 0x9bdc: PC-only (the PS2 cGameManager is 0x9bc8 and ends with the race data), never read or
-	// written by any PC code. match-only (layout hypothesis, arc2): five members whose types have empty
-	// inline constructors. Their constructor calls are the five later inline sites of 0x406fa0 (vc6_inlining
-	// p10: a member/local whose type has `T() {}` is a site) that lower the nested share of the earlier
-	// member constructors: best-time tables 2 and 3 go through the vector constructor iterator, the first
-	// stays an inline loop (4 members: 48.7%, 6: 93.2%, 5: 100%). Real types and sizes unknown.
-	// Five separate members, not an array (an array is one vector-constructor-iterator site: 40.2%).
-	sGmPcExtra m_unk0x9b60;                 // 0x9b60
-	sGmPcExtra m_unk0x9b74;                 // 0x9b74
-	sGmPcExtra m_unk0x9b88;                 // 0x9b88
-	sGmPcExtra m_unk0x9b9c;                 // 0x9b9c
-	sGmPcExtra m_unk0x9bb0;                 // 0x9bb0
-	char m_unk0x9bc4[0x9bdc - 0x9bc4];
+	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
+	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
 	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
 };
 

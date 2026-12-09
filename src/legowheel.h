@@ -98,8 +98,6 @@ public:
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 
-	// (No accessor for m_unk0x260 here: this header's declaration count is tie-sensitive for mech.cpp 0x446790 and
-	// gameflow.cpp 0x428650, G10; m_rest above took the place of the old FUN_inline_Slip.)
 	Vector& FUN_inline_Vec0xd4() { return *(Vector*) ((char*) this + 0xd4); }
 
 	Vector m_unk0x294;      // 0x294

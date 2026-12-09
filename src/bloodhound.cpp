@@ -8,7 +8,7 @@
 #include "racestart.h"
 #include "terrain.h"
 #include "startlights.h"
-#include "weapondesc.h"
+#include "descinit.h"
 #include "objflags.h"
 
 #include <math.h>

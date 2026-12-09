@@ -23,17 +23,6 @@ char g_unk0x56be90[0x100];
 // GLOBAL: LEGORACERS2 0x56bfb0
 char g_unk0x56bfb0[0x20];
 
-// Texture coordinates of sprite p_idx. Written through the array and an index (inlined with a constant index), all
-// sprite stores share one alias class, so the scheduler keeps them in source order and lets the pushes of the next
-// load interleave as in the original (rule Q10; 0x437430 90.6 -> 100). File-local: a header member would move G10 ties.
-inline void FUN_inline_SpriteUv(sHudSprite* p_s, int p_idx, float p_u0, float p_v0, float p_u1, float p_v1)
-{
-	p_s[p_idx].m_uv[0].m_x = p_u0;
-	p_s[p_idx].m_uv[0].m_y = p_v0;
-	p_s[p_idx].m_uv[1].m_x = p_u1;
-	p_s[p_idx].m_uv[1].m_y = p_v1;
-}
-
 // Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
 // alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
 inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
@@ -65,63 +54,63 @@ void cOverlayTextureManager::LoadHUDTextures(void* p_owner)
 		m_flags |= 1;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\HUD Graphics 1.tga", 0, -1, 1, 1);
 		TextureInfo[0].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 0, 0.0019140625f, 0.9980859f, 0.27152345f, 0.7128516f);
+		SetTextureUVs(0, 0.0019140625f, 0.9980859f, 0.27152345f, 0.7128516f);
 		TextureInfo[1].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 1, 0.27535155f, 0.9980859f, 0.5449609f, 0.7128516f);
+		SetTextureUVs(1, 0.27535155f, 0.9980859f, 0.5449609f, 0.7128516f);
 		TextureInfo[2].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 2, 0.0019140625f, 0.69730467f, 0.27933595f, 0.4198828f);
+		SetTextureUVs(2, 0.0019140625f, 0.69730467f, 0.27933595f, 0.4198828f);
 		TextureInfo[3].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 3, 0.28316405f, 0.7012109f, 0.5605859f, 0.42378905f);
+		SetTextureUVs(3, 0.28316405f, 0.7012109f, 0.5605859f, 0.42378905f);
 		TextureInfo[4].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 4, 0.0019140625f, 0.4160547f, 0.2910547f, 0.12300781f);
+		SetTextureUVs(4, 0.0019140625f, 0.4160547f, 0.2910547f, 0.12300781f);
 		TextureInfo[5].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 5, 0.29878905f, 0.4160547f, 0.58792967f, 0.12691407f);
+		SetTextureUVs(5, 0.29878905f, 0.4160547f, 0.58792967f, 0.12691407f);
 		TextureInfo[29].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 29, 0.10738281f, 0.07230469f, 0.14652343f, 0.03316406f);
+		SetTextureUVs(29, 0.10738281f, 0.07230469f, 0.14652343f, 0.03316406f);
 		TextureInfo[21].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 21, 0.59175783f, 0.9980859f, 0.7793359f, 0.7987891f);
+		SetTextureUVs(21, 0.59175783f, 0.9980859f, 0.7793359f, 0.7987891f);
 		TextureInfo[22].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 22, 0.7987891f, 0.99417967f, 0.98636717f, 0.79488283f);
+		SetTextureUVs(22, 0.7987891f, 0.99417967f, 0.98636717f, 0.79488283f);
 		TextureInfo[23].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 23, 0.5800391f, 0.79105467f, 0.76761717f, 0.59175783f);
+		SetTextureUVs(23, 0.5800391f, 0.79105467f, 0.76761717f, 0.59175783f);
 		TextureInfo[24].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 24, 0.7909766f, 0.7871484f, 0.97855467f, 0.5878516f);
+		SetTextureUVs(24, 0.7909766f, 0.7871484f, 0.97855467f, 0.5878516f);
 		TextureInfo[25].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 25, 0.57613283f, 0.5762109f, 0.7637109f, 0.37691405f);
+		SetTextureUVs(25, 0.57613283f, 0.5762109f, 0.7637109f, 0.37691405f);
 		TextureInfo[26].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 26, 0.80269533f, 0.5840234f, 0.9902734f, 0.38472655f);
+		SetTextureUVs(26, 0.80269533f, 0.5840234f, 0.9902734f, 0.38472655f);
 		TextureInfo[27].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 27, 0.65425783f, 0.32621095f, 0.9668359f, 0.04097656f);
+		SetTextureUVs(27, 0.65425783f, 0.32621095f, 0.9668359f, 0.04097656f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		TextureInfo[31].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 31, 0.017539062f, 0.8985937f, 0.23246093f, 0.13265625f);
+		SetTextureUVs(31, 0.017539062f, 0.8985937f, 0.23246093f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		TextureInfo[32].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 32, 0.25972655f, 0.8985937f, 0.47464845f, 0.13265625f);
+		SetTextureUVs(32, 0.25972655f, 0.8985937f, 0.47464845f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		TextureInfo[33].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 33, 0.48628905f, 0.8985937f, 0.7012109f, 0.13265625f);
+		SetTextureUVs(33, 0.48628905f, 0.8985937f, 0.7012109f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		TextureInfo[34].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 34, 0.7206641f, 0.8985937f, 0.9355859f, 0.13265625f);
+		SetTextureUVs(34, 0.7206641f, 0.8985937f, 0.9355859f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		TextureInfo[35].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 35, 0.03316406f, 0.8985937f, 0.25589845f, 0.16390625f);
+		SetTextureUVs(35, 0.03316406f, 0.8985937f, 0.25589845f, 0.16390625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		TextureInfo[36].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 36, 0.27535155f, 0.8985937f, 0.49027345f, 0.13265625f);
+		SetTextureUVs(36, 0.27535155f, 0.8985937f, 0.49027345f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		TextureInfo[37].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 37, 0.50582033f, 0.8985937f, 0.72074217f, 0.13265625f);
+		SetTextureUVs(37, 0.50582033f, 0.8985937f, 0.72074217f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		TextureInfo[38].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 38, 0.7441016f, 0.8985937f, 0.9590234f, 0.13265625f);
+		SetTextureUVs(38, 0.7441016f, 0.8985937f, 0.9590234f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
 		TextureInfo[39].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 39, 0.042890623f, 0.8985937f, 0.47273436f, 0.13265625f);
+		SetTextureUVs(39, 0.042890623f, 0.8985937f, 0.47273436f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
 		TextureInfo[30].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
+		SetTextureUVs(30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
 		TextureInfo[6].m_tex = tex;
 		FUN_inline_SpriteFull(&TextureInfo[6]);
@@ -237,19 +226,19 @@ void cOverlayTextureManager::LoadTextBoxTextures()
 		m_flags |= 2;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box.tga", 0, -1, 1, 1);
 		TextureInfo[40].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 40, 0.08578125f, 0.9142187f, 0.41421875f, 0.5857813f);
+		SetTextureUVs(40, 0.08578125f, 0.9142187f, 0.41421875f, 0.5857813f);
 		TextureInfo[41].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 41, 0.5701563f, 0.9142187f, 0.8985937f, 0.5857813f);
+		SetTextureUVs(41, 0.5701563f, 0.9142187f, 0.8985937f, 0.5857813f);
 		TextureInfo[42].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 42, 0.5701563f, 0.42984375f, 0.8985937f, 0.10140625f);
+		SetTextureUVs(42, 0.5701563f, 0.42984375f, 0.8985937f, 0.10140625f);
 		TextureInfo[43].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 43, 0.08578125f, 0.42984375f, 0.41421875f, 0.10140625f);
+		SetTextureUVs(43, 0.08578125f, 0.42984375f, 0.41421875f, 0.10140625f);
 		TextureInfo[44].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 44, 0.47640625f, 0.9142187f, 0.5079687f, 0.5857813f);
+		SetTextureUVs(44, 0.47640625f, 0.9142187f, 0.5079687f, 0.5857813f);
 		TextureInfo[45].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 45, 0.5701563f, 0.5235937f, 0.8985937f, 0.49203125f);
+		SetTextureUVs(45, 0.5701563f, 0.5235937f, 0.8985937f, 0.49203125f);
 		TextureInfo[46].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 46, 0.47640625f, 0.42984375f, 0.5079687f, 0.10140625f);
+		SetTextureUVs(46, 0.47640625f, 0.42984375f, 0.5079687f, 0.10140625f);
 		TextureInfo[47].m_tex = tex;
 		FUN_00434d90(5,0x1e,0x1b,0x21,0x2f, (1.0f / 64.0f), (1.0f / 64.0f));
 		TextureInfo[48].m_tex = tex;
@@ -308,7 +297,7 @@ unsigned int cOverlayTextureManager::LoadPlayerFace(int p_set)
 	}
 }
 
-// The sprite uvs go through FUN_inline_SpriteUv (one alias class: stores stay in source order, rule Q10).
+// The sprite uvs go through SetTextureUVs (one alias class: stores stay in source order, rule Q10).
 
 // FUNCTION: LEGORACERS2 0x434ed0
 void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
@@ -324,117 +313,117 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
 			TextureInfo[50].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 50, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(50, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[51].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 51, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(51, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[52].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 52, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(52, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[53].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 53, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(53, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 2) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
 			TextureInfo[54].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 54, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(54, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[55].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 55, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(55, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[56].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 56, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(56, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[57].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 57, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(57, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 4) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
 			TextureInfo[58].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 58, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(58, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[59].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 59, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(59, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[60].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 60, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(60, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[61].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 61, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(61, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 8) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
 			TextureInfo[62].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 62, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(62, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[63].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 63, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(63, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[64].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 64, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(64, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[65].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 65, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(65, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x10) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
 			TextureInfo[66].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 66, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(66, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[67].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 67, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(67, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[68].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 68, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(68, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[69].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 69, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(69, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x20) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
 			TextureInfo[70].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 70, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(70, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[71].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 71, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(71, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[72].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 72, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(72, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[73].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 73, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(73, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x40) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
 			TextureInfo[74].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 74, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(74, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[75].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 75, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(75, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[76].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 76, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(76, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[77].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 77, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(77, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x80) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
 			TextureInfo[78].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 78, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(78, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[79].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 79, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(79, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[80].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 80, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(80, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[81].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 81, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(81, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x100) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
 			TextureInfo[82].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 82, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(82, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[83].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 83, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(83, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[84].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 84, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
+			SetTextureUVs(84, 0.0019140625f, 0.49808595f, 0.4941797f, 0.0058203125f);
 			TextureInfo[85].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 85, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
+			SetTextureUVs(85, 0.5019141f, 0.49808595f, 0.99417967f, 0.0058203125f);
 		}
 		if ((mask & 0x200) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
 			TextureInfo[86].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 86, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
+			SetTextureUVs(86, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[87].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 87, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
+			SetTextureUVs(87, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[88].m_tex = tex;
 			FUN_00434d90(0,0x80,0x7f,0xff,0x58, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[89].m_tex = tex;
@@ -650,47 +639,47 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 		m_flags |= 0x10;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial.tga", 0, -1, 1, 1);
 		TextureInfo[164].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 164, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(164, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial pointer.tga", 0, -1, 1, 1);
 		TextureInfo[165].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 165, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(165, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial low.tga", 0, -1, 1, 1);
 		TextureInfo[166].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 166, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(166, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial high.tga", 0, -1, 1, 1);
 		TextureInfo[167].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 167, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(167, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow left.tga", 0, -1, 1, 1);
 		TextureInfo[168].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 168, 0.25765625f, 0.7892187f, 0.6954687f, 0.22640625f);
+		SetTextureUVs(168, 0.25765625f, 0.7892187f, 0.6954687f, 0.22640625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow right.tga", 0, -1, 1, 1);
 		TextureInfo[169].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 169, 0.27328125f, 0.7892187f, 0.7110937f, 0.22640625f);
+		SetTextureUVs(169, 0.27328125f, 0.7892187f, 0.7110937f, 0.22640625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\sound icon.tga", 0, -1, 1, 1);
 		TextureInfo[170].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 170, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(170, 0.0f, 1.0f, 1.0f, 0.0f);
 		if (p_a == 0) {
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			TextureInfo[171].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 171, 0.00765625f, 0.9923437f, 0.28921875f, 0.02328125f);
+			SetTextureUVs(171, 0.00765625f, 0.9923437f, 0.28921875f, 0.02328125f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			TextureInfo[172].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 172, 0.47640625f, 0.9923437f, 0.5079687f, 0.02328125f);
+			SetTextureUVs(172, 0.47640625f, 0.9923437f, 0.5079687f, 0.02328125f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			TextureInfo[173].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 173, 0.6951563f, 0.9923437f, 0.9767187f, 0.02328125f);
+			SetTextureUVs(173, 0.6951563f, 0.9923437f, 0.9767187f, 0.02328125f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Inactive.tga", 0, -1, 1, 1);
 			TextureInfo[174].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 174, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(174, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\space bar.tga", 0, -1, 1, 1);
 			TextureInfo[175].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 175, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(175, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\backspace.tga", 0, -1, 1, 1);
 			TextureInfo[176].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 176, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(176, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder bits\\tick.tga", 0, -1, 1, 1);
 			TextureInfo[177].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 177, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(177, 0.0f, 1.0f, 1.0f, 0.0f);
 			const char* lang;
 			switch (gpGameData->m_language) {
 			case 0:
@@ -721,7 +710,7 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 			sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Misc\\Loading languages\\Loading word %s.tga", lang);
 			tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
 			TextureInfo[178].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 178, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(178, 0.0f, 1.0f, 1.0f, 0.0f);
 		}
 	}
 }
@@ -766,23 +755,23 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		float u21 = 0.5039844f;
 		float v20 = 0.5117969f;
 		float v21 = 0.49601564f;
-		FUN_inline_SpriteUv(TextureInfo, 179, u00, v00, u01, v01);
+		SetTextureUVs(179, u00, v00, u01, v01);
 		TextureInfo[180].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 180, u10, v00, u11, v01);
+		SetTextureUVs(180, u10, v00, u11, v01);
 		TextureInfo[181].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 181, u10, v10, u11, v11);
+		SetTextureUVs(181, u10, v10, u11, v11);
 		TextureInfo[182].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 182, u00, v10, u01, v11);
+		SetTextureUVs(182, u00, v10, u01, v11);
 		TextureInfo[183].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 183, u20, v00, u21, v01);
+		SetTextureUVs(183, u20, v00, u21, v01);
 		TextureInfo[184].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 184, u10, v20, u11, v21);
+		SetTextureUVs(184, u10, v20, u11, v21);
 		TextureInfo[185].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 185, u20, v10, u21, v11);
+		SetTextureUVs(185, u20, v10, u21, v11);
 		TextureInfo[186].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 186, u00, v20, u01, v21);
+		SetTextureUVs(186, u00, v20, u01, v21);
 		TextureInfo[187].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 187, u20, v20, u21, v21);
+		SetTextureUVs(187, u20, v20, u21, v21);
 		if (p_mode == 1) {
 			cRenderer* rend = cRenderer::Instance();
 			tex = rend->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
@@ -792,87 +781,87 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 			TextureInfo[188].m_uv[1].m_x = 0.48835936f;
 			TextureInfo[188].m_uv[1].m_y = 0.5116406f;
 			TextureInfo[189].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 189, 0.5038281f, 0.9961719f, 0.9883594f, 0.5116406f);
+			SetTextureUVs(189, 0.5038281f, 0.9961719f, 0.9883594f, 0.5116406f);
 			TextureInfo[190].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 190, 0.5038281f, 0.49617186f, 0.9883594f, 0.011640625f);
+			SetTextureUVs(190, 0.5038281f, 0.49617186f, 0.9883594f, 0.011640625f);
 			TextureInfo[191].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 191, 0.003828125f, 0.49617186f, 0.48835936f, 0.011640625f);
+			SetTextureUVs(191, 0.003828125f, 0.49617186f, 0.48835936f, 0.011640625f);
 			TextureInfo[192].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 192, 0.48820314f, 0.9961719f, 0.5039844f, 0.5116406f);
+			SetTextureUVs(192, 0.48820314f, 0.9961719f, 0.5039844f, 0.5116406f);
 			TextureInfo[193].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 193, 0.5038281f, 0.5117969f, 0.9883594f, 0.49601564f);
+			SetTextureUVs(193, 0.5038281f, 0.5117969f, 0.9883594f, 0.49601564f);
 			TextureInfo[194].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 194, 0.48820314f, 0.49617186f, 0.5039844f, 0.011640625f);
+			SetTextureUVs(194, 0.48820314f, 0.49617186f, 0.5039844f, 0.011640625f);
 			TextureInfo[195].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 195, 0.003828125f, 0.5117969f, 0.48835936f, 0.49601564f);
+			SetTextureUVs(195, 0.003828125f, 0.5117969f, 0.48835936f, 0.49601564f);
 			TextureInfo[196].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 196, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
+			SetTextureUVs(196, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0, -1, 1, 1);
 			TextureInfo[206].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 206, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(206, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0, -1, 1, 1);
 			TextureInfo[207].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 207, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(207, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0, -1, 1, 1);
 			TextureInfo[208].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 208, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(208, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0, -1, 1, 1);
 			TextureInfo[209].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 209, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(209, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0, -1, 1, 1);
 			TextureInfo[210].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 210, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(210, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0, -1, 1, 1);
 			TextureInfo[211].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 211, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(211, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0, -1, 1, 1);
 			TextureInfo[212].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 212, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(212, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0, -1, 1, 1);
 			TextureInfo[213].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 213, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(213, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0, -1, 1, 1);
 			TextureInfo[214].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 214, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(214, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top left.tga", 0, -1, 1, 1);
 			TextureInfo[215].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 215, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(215, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top right.tga", 0, -1, 1, 1);
 			TextureInfo[216].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 216, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(216, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom right.tga", 0, -1, 1, 1);
 			TextureInfo[217].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 217, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(217, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom left.tga", 0, -1, 1, 1);
 			TextureInfo[218].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 218, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(218, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top.tga", 0, -1, 1, 1);
 			TextureInfo[219].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 219, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(219, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Right.tga", 0, -1, 1, 1);
 			TextureInfo[220].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 220, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(220, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom.tga", 0, -1, 1, 1);
 			TextureInfo[221].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 221, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(221, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Left.tga", 0, -1, 1, 1);
 			TextureInfo[222].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 222, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(222, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Middle.tga", 0, -1, 1, 1);
 			TextureInfo[223].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 223, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(223, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top left.tga", 0, -1, 1, 1);
 			TextureInfo[224].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 224, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(224, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top right.tga", 0, -1, 1, 1);
 			TextureInfo[225].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 225, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(225, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom right.tga", 0, -1, 1, 1);
 			TextureInfo[226].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 226, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(226, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", 0, -1, 1, 1);
 			TextureInfo[227].m_tex = tex;
-			FUN_inline_SpriteUv(TextureInfo, 227, 0.0f, 1.0f, 1.0f, 0.0f);
+			SetTextureUVs(227, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
 			TextureInfo[228].m_tex = tex;
 			GetWorldCharacterFaceMask(0xe4);
@@ -1021,55 +1010,55 @@ void cOverlayTextureManager::LoadSecondaryCircularThingTextures()
 		m_flags |= 0x80;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\circular thing.tga", 0, -1, 1, 1);
 		TextureInfo[249].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 249, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(249, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\one player icon.tga", 0, -1, 1, 1);
 		TextureInfo[250].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 250, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(250, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\two player icon.tga", 0, -1, 1, 1);
 		TextureInfo[251].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 251, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(251, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\builder icon.tga", 0, -1, 1, 1);
 		TextureInfo[252].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 252, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(252, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\options logo.tga", 0, -1, 1, 1);
 		TextureInfo[253].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 253, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(253, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\load and save icon.tga", 0, -1, 1, 1);
 		TextureInfo[254].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 254, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(254, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Adventure.tga", 0, -1, 1, 1);
 		TextureInfo[255].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 255, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(255, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Arcade.tga", 0, -1, 1, 1);
 		TextureInfo[256].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 256, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(256, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Best Times.tga", 0, -1, 1, 1);
 		TextureInfo[257].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 257, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(257, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Time Attack.tga", 0, -1, 1, 1);
 		TextureInfo[258].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 258, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(258, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Bonus Games.tga", 0, -1, 1, 1);
 		TextureInfo[259].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 259, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(259, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Battle.tga", 0, -1, 1, 1);
 		TextureInfo[260].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 260, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(260, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon League.tga", 0, -1, 1, 1);
 		TextureInfo[261].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 261, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(261, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Sandy Bay.tga", 0, -1, 1, 1);
 		TextureInfo[262].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 262, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(262, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Arctic.tga", 0, -1, 1, 1);
 		TextureInfo[263].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 263, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(263, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Adventurers.tga", 0, -1, 1, 1);
 		TextureInfo[264].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 264, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(264, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon LOM.tga", 0, -1, 1, 1);
 		TextureInfo[265].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 265, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(265, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", 0, -1, 1, 1);
 		TextureInfo[266].m_tex = tex;
 		GetWorldCharacterFaceMask(0x10a);
@@ -1100,9 +1089,9 @@ void cOverlayTextureManager::LoadMouseCursorTextures()
 		m_flags |= 0x100;
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Cursors.tga", 0, -1, 1, 1);
 		TextureInfo[268].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 268, 0.07414062f, 0.9923437f, 0.45710936f, 0.02328125f);
+		SetTextureUVs(268, 0.07414062f, 0.9923437f, 0.45710936f, 0.02328125f);
 		TextureInfo[269].m_tex = tex;
-		FUN_inline_SpriteUv(TextureInfo, 269, 0.5663281f, 0.9923437f, 0.9492969f, 0.02328125f);
+		SetTextureUVs(269, 0.5663281f, 0.9923437f, 0.9492969f, 0.02328125f);
 	}
 }
 
@@ -1154,11 +1143,11 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);
 		TextureInfo[274].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 274, 0.00765625f, 0.9923437f, 0.46109375f, 0.02328125f);
+		SetTextureUVs(274, 0.00765625f, 0.9923437f, 0.46109375f, 0.02328125f);
 		TextureInfo[275].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 275, 0.49203125f, 0.9923437f, 0.49234375f, 0.02328125f);
+		SetTextureUVs(275, 0.49203125f, 0.9923437f, 0.49234375f, 0.02328125f);
 		TextureInfo[276].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 276, 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
+		SetTextureUVs(276, 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
 
 		const char* lang;
 		switch (gpGameData->m_language) {
@@ -1188,13 +1177,13 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 		}
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading languages\\Loading word %s.tga", lang);
 		TextureInfo[277].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 277, 0.0f, 1.0f, 1.0f, 0.0f);
+		SetTextureUVs(277, 0.0f, 1.0f, 1.0f, 0.0f);
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\equaliser %s.tga", world);
 		TextureInfo[278].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 278, 0.00765625f, 0.8985937f, 0.9767187f, 0.7264063f);
+		SetTextureUVs(278, 0.00765625f, 0.8985937f, 0.9767187f, 0.7264063f);
 		TextureInfo[279].m_tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-		FUN_inline_SpriteUv(TextureInfo, 279, 0.00765625f, 0.7110937f, 0.9767187f, 0.6951563f);
+		SetTextureUVs(279, 0.00765625f, 0.7110937f, 0.9767187f, 0.6951563f);
 	}
 }
 

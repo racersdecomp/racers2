@@ -102,9 +102,6 @@ cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
 // GLOBAL: LEGORACERS2 0x55dfe0
 sFileName g_unk0x55dfe0 = sFileName("Game Data\\Text\\Lego Strings");
 
-// The five later inline sites this constructor needs are the PC-only tail members of cGameManager
-// (sGmPcExtra, gamemanager.h), constructed after the race data.
-
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_unk0x58(0), m_unk0x5c(0), m_unk0x60(-1), m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0),
@@ -891,7 +888,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_unk0xd4->FUN_00502a10(second);
 	m_unk0xd4->Update(0);
 
-	// original: the address of this STACK array is stored in the object (m_unk0x1e0); nothing in the
+	// original: the address of this STACK array is stored in the object (m_gameData.m_unk0x1e0); nothing in the
 	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
 	sBrickCreationWrapper* players[8];
 	for (int i = 0; i < 8; i++) {
@@ -1558,9 +1555,9 @@ void cGameManager::SetDefaultPlayerNames()
 	sPlayerName name;
 
 	m_unk0x74->GetString(0x391, &text);
-	m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 0);
+	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 0);
 	m_unk0x74->GetString(0x392, &text);
-	m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 1);
+	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440

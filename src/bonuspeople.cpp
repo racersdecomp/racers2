@@ -7,7 +7,6 @@
 #include "maths.h"
 #include "unk679e34.h"
 #include "model.h"
-#include "bodybits.h"
 
 #include <float.h>
 #include <math.h>
@@ -502,7 +501,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	cMobilePhysics* body = person->FUN_inline_MobileBody();
 
 	person->m_unk0x2e8 = 1;
-	FUN_inline_SetBit0(body, 0);
+	body->SetPathedMobile(0);
 
 	Matrix* m = ((cBonusPerson*) m_unk0xe0->m_unk0x1f8)->GetMatrix();
 	Vector t;

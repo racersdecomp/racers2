@@ -184,6 +184,10 @@ public:
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
 	int GetCollisionObject() { return m_unk0x08; }
+	// Sets bit 0 (PS2 cAtomPhysics::PathedMobile). The `!= 0` normalisation keeps a load / and / store through a
+	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
+	// Inline everywhere on PS2 (no symbol), so the name is ours.
+	void SetPathedMobile(int p_on) { m_unk0x0cBits.m_bit0 = p_on != 0; }
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)
 	void LinkToParentPhysics(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();

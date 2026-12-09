@@ -21,7 +21,7 @@ extern const float g_unk0x533728;
 #include "rendergroupcache.h"
 #include "maths.h"
 #include "camera.h"
-#include "weapondesc.h"
+#include "descinit.h"
 #include <math.h>
 #include <string.h>
 #include "bgra.h"

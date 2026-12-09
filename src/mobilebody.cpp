@@ -31,28 +31,27 @@ public:
 // (0x4a5e80 - 0x4a6000, 0x4a6040 / 0x4a6050); not annotated.
 
 // This unit's own constants (.rdata, right after its copy of pi at 0x535370).
-// Names and order: the PS2 build's dead-data list for Rigid Physics.cpp, where they are cMobilePhysics statics
-// (moving them into the class shifts the symbol numbering of every unit that includes mobilebody.h: G10).
+// Names and order: the PS2 build's dead-data list for Rigid Physics.cpp (cMobilePhysics statics).
 // The two group-value ints are never read (uses folded); the derived values are dynamically initialised.
 // GLOBAL: LEGORACERS2 0x53537c
-const float MaxPhysicsSpeed = 331.0f;
+const float cMobilePhysics::MaxPhysicsSpeed = 331.0f;
 // GLOBAL: LEGORACERS2 0x535380
-const float DefaultAccelDueToGravity = -9.81f;
+const float cMobilePhysics::DefaultAccelDueToGravity = -9.81f;
 // GLOBAL: LEGORACERS2 0x535384
-const float m_SleepingMinVelSq = 0.2f;
+const float cMobilePhysics::m_SleepingMinVelSq = 0.2f;
 // GLOBAL: LEGORACERS2 0x535388
-const float m_DampingMinwSq = 50.0f;
+const float cMobilePhysics::m_DampingMinwSq = 50.0f;
 // GLOBAL: LEGORACERS2 0x53538c
-const float m_SleepingMinwSq = 5.0f;
+const float cMobilePhysics::m_SleepingMinwSq = 5.0f;
 // GLOBAL: LEGORACERS2 0x535390
-extern const int MobilePhysicsGroupValueMin = 100;
+const int cMobilePhysics::MobilePhysicsGroupValueMin = 100;
 // GLOBAL: LEGORACERS2 0x535394
-extern const int MobilePhysicsGroupValueMax = 499;
+const int cMobilePhysics::MobilePhysicsGroupValueMax = 499;
 // GLOBAL: LEGORACERS2 0x5353e8
 const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
 
 // GLOBAL: LEGORACERS2 0x549bb0
-int g_unk0x549bb0 = MobilePhysicsGroupValueMin; // body group counter
+int cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin; // body group counter
 // GLOBAL: LEGORACERS2 0x549bb4
 int g_unk0x549bb4 = 1; // body serial number
 // PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0, gtu1)
@@ -68,21 +67,21 @@ float g_unk0x579114 = 1000.0f / (float) (int) g_unk0x579140;
 // GLOBAL: LEGORACERS2 0x579128
 float g_unk0x579128 = 30.0f / (float) (int) g_unk0x579140;
 // GLOBAL: LEGORACERS2 0x5790d8
-float MaxPhysicsAngSpeed = g_pi * 20.0f;
+float cMobilePhysics::MaxPhysicsAngSpeed = g_pi * 20.0f;
 // GLOBAL: LEGORACERS2 0x579124
-float MaxPhysicsAngSpeedSq = MaxPhysicsAngSpeed * MaxPhysicsAngSpeed;
+float cMobilePhysics::MaxPhysicsAngSpeedSq = cMobilePhysics::MaxPhysicsAngSpeed * cMobilePhysics::MaxPhysicsAngSpeed;
 // GLOBAL: LEGORACERS2 0x5790dc
-float MaxPhysicsSpeedSq = MaxPhysicsSpeed * MaxPhysicsSpeed;
+float cMobilePhysics::MaxPhysicsSpeedSq = cMobilePhysics::MaxPhysicsSpeed * cMobilePhysics::MaxPhysicsSpeed;
 // GLOBAL: LEGORACERS2 0x5790cc
-float g_unk0x5790cc = DefaultAccelDueToGravity; // gravity
+float g_unk0x5790cc = cMobilePhysics::DefaultAccelDueToGravity; // gravity
 // GLOBAL: LEGORACERS2 0x579118
-float g_unk0x579118 = g_unk0x5790cc / MaxPhysicsSpeed; // gravity / 331
+float g_unk0x579118 = g_unk0x5790cc / cMobilePhysics::MaxPhysicsSpeed; // gravity / 331
 
 // FUNCTION: LEGORACERS2 0x4a6020
 void FUN_004a6020(float p_gravity)
 {
 	g_unk0x5790cc = p_gravity;
-	g_unk0x579118 = p_gravity / MaxPhysicsSpeed;
+	g_unk0x579118 = p_gravity / cMobilePhysics::MaxPhysicsSpeed;
 }
 
 // GLOBAL: LEGORACERS2 0x5790d4
@@ -107,16 +106,16 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : c
 void ResetPhysicsValues()
 {
 	if (!GetApp()->VTable0x14()) {
-		g_unk0x549bb0 = MobilePhysicsGroupValueMin;
+		cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a61b0
 void FUN_004a61b0()
 {
-	g_unk0x549bb0 = g_unk0x549bb0 + 1;
-	if (g_unk0x549bb0 > 499) {
-		g_unk0x549bb0 = MobilePhysicsGroupValueMin;
+	cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValue + 1;
+	if (cMobilePhysics::MobilePhysicsGroupValue > cMobilePhysics::MobilePhysicsGroupValueMax) {
+		cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin;
 	}
 }
 
@@ -138,8 +137,8 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	UpdateVelAndw();
 	m_unk0x7c = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x88 = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	m_unk0x9c = g_unk0x549bb0;
-	m_unk0x98 = g_unk0x549bb0;
+	m_unk0x9c = MobilePhysicsGroupValue;
+	m_unk0x98 = MobilePhysicsGroupValue;
 	m_unk0xa4 = 0;
 	FUN_004a61b0();
 	if (m_unk0x78) {
@@ -335,13 +334,13 @@ void cUnk0x54::TryToSleep()
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (self->Body0x08()) {
-		if (self->m_unk0xc0.GetLengthSquared() <= m_SleepingMinVelSq) {
+		if (self->m_unk0xc0.GetLengthSquared() <= cMobilePhysics::m_SleepingMinVelSq) {
 			float spin = self->m_unk0xcc.GetLengthSquared();
-			if (spin < m_SleepingMinwSq) {
+			if (spin < cMobilePhysics::m_SleepingMinwSq) {
 				self->m_unk0x0c |= 2;
 				return;
 			}
-			if (spin < m_DampingMinwSq) {
+			if (spin < cMobilePhysics::m_DampingMinwSq) {
 				self->m_unk0xb4 *= 0.7f;
 				self->m_unk0xcc *= 0.5f;
 				Vector zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);

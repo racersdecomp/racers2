@@ -126,21 +126,25 @@ public:
 
 	// Defined in terrain2.cpp. The identity position / rotation temporaries are written in this constructor's
 	// base initialiser, not at the `new` site: c2 lets the dead inner vector temporary and the position share
-	// one slot only then (frame rule FR-8, notes/workers/frx1.md). Which of the remaining arguments are
-	// parameters is not known: owner + name + flag keeps the symbol count other units see (G10) closest
-	// to the old five-parameter inline form (one parameter: 0x450e70 leaves 100).
-	cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag);
+	// one slot only then (frame rule FR-8, notes/workers/frx1.md). The render flag is fixed (0) for a terrain.
+	cRenderTerrain(cObject* p_owner, const char* p_name);
 
 	cObject* m_unk0xe4; // 0xe4
 };
 
-// The terrain's description (sTerrainDesc) is declared in terrain2.cpp, its only user (moving it there also keeps
-// the header's symbol count, G10, after sTerrainMaterial was added).
-
-// The terrain's material: its constructor clears the blend flag (the original stores it among the member
-// initialisers of cTerrain2's constructor, between 0x4a58 and 0x4a80, before the vtable pointers).
-struct sTerrainMaterial : public sMaterialParams {
-	sTerrainMaterial() { m_blend = 0; }
+// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
+// at least). Read through a cast of the sObjectDesc.
+struct sTerrainDesc {
+	char m_head[0x5c];            // 0x00 sObjectDesc head
+	sFileName m_dir;              // 0x5c
+	char m_unk0xdc[4];            // 0xdc
+	float m_scale[3];             // 0xe0
+	int m_tilesX;                 // 0xec
+	int m_tilesY;                 // 0xf0
+	int m_unk0xf4[4];             // 0xf4
+	sMaterialParams m_material;   // 0x104
+	unsigned int m_flags;         // 0x120
+	int m_unk0x124[16];           // 0x124
 };
 
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
@@ -241,7 +245,7 @@ public:
 	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_unk0x4a58;                  // 0x4a58 renderer handle
-	sTerrainMaterial m_material;      // 0x4a5c
+	sMaterialParams m_material;      // 0x4a5c
 	sTerrainPoint* m_points;          // 0x4a78
 	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell

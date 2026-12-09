@@ -12,7 +12,7 @@ extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
-#include "weapondesc.h"
+#include "descinit.h"
 #include "objflags.h"
 
 

@@ -4,7 +4,7 @@
 
 #include "engineconsts.h"
 #include "maths.h"
-#include "weapondesc.h"
+#include "descinit.h"
 
 #include <math.h>
 

@@ -9,6 +9,17 @@
 // (27 ALPHABLENDENABLE, 15 ALPHATESTENABLE, 19 SRCBLEND, 20 DESTBLEND) for type 0 and
 // D3DTEXTURESTAGESTATETYPE (1 COLOROP, 2 COLORARG1, 4 ALPHAOP, 18 MIPFILTER, 24
 // TEXTURETRANSFORMFLAGS ...) for type 1.
+// The m_type values 2 - 6 of a computed render state (sRenderPass::FUN_004e2160): 2 and 3 read cDisplay::FUN_004dff90 /
+// FUN_004dffa0, 4 = the alpha of cDisplay::m_unk0x24538 as the top byte, 5 = that alpha scaled by cDisplay::m_unk0xc7a2c,
+// 6 = scaled by 1 - m_unk0xc7a2c. Names are ours.
+enum eRenderStateSource {
+	c_renderStateSource2 = 2,
+	c_renderStateSource3 = 3,
+	c_renderStateAlpha = 4,
+	c_renderStateAlphaScaled = 5,
+	c_renderStateAlphaInvScaled = 6
+};
+
 // SIZE 0x10
 struct sRenderState {
 	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
@@ -30,13 +41,10 @@ struct sRenderState {
 		m_stage = p_stage;
 	}
 
-	// A render state whose value is computed when the pass is applied (sRenderPass::FUN_004e2160): p_source 4 = the
-	// alpha of cDisplay::m_unk0x24538 as the top byte, 5 = that alpha scaled by cDisplay::m_unk0xc7a2c, 6 = scaled by
-	// 1 - m_unk0xc7a2c (2 and 3 read cDisplay::FUN_004dff90 / FUN_004dffa0). m_value is not stored. Small enough to
-	// stay inline after the builders' inliner budget ran out. The first parameter is `unsigned` only to tell it from
-	// the render-state constructor (the original's type is unknown; an enum here flips a file-context tie in
-	// minifig.cpp 0x450e70, G10). // match-only signature
-	sRenderState(unsigned int p_source, int p_state)
+	// A render state whose value is computed when the pass is applied (sRenderPass::FUN_004e2160; see
+	// eRenderStateSource). m_value is not stored. Small enough to stay inline after the builders' inliner budget
+	// ran out.
+	sRenderState(eRenderStateSource p_source, int p_state)
 	{
 		m_type = p_source;
 		m_state = p_state;
