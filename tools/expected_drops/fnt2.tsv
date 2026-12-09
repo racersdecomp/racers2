@@ -1,0 +1,4 @@
+# fnt2: int width/height getters + Load scan helpers; carries w/fnt1 (+ w/inl3). No drops of its own (r1 vs integration+fnt1: 2 changes, both up)
+# address	old	mechanism	evidence of correctness
+0x4e2850	100	counting/tie: inherited from w/fnt1 / w/inl3 textureblend.h operator= (unit untouched)	inl3 equiv EQUIVALENT
+0x428650	99.24	counting/tie: inherited from w/fnt1 header count (image.h/textureblend.h/particlepool.h); unit untouched	tie-flip candidate
