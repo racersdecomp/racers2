@@ -7,6 +7,7 @@
 #include "gameview.h"
 #include "hudwidget.h"
 #include "maths.h"
+#include "bgra.h"
 #include "memmanager.h"
 #include "reverb.h"
 #include "soundmanager.h"
@@ -408,7 +409,7 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x12 (fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x11 (pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 
@@ -461,14 +462,14 @@ int cWorldRain::Update()
 			}
 		}
 
-		unsigned int color;
+		cBGRA color;
 		unsigned char alpha = (unsigned char) s->m_life;
-		((unsigned char*) &color)[3] = alpha;
-		((unsigned char*) &color)[0] = alpha;
-		((unsigned char*) &color)[1] = alpha;
-		((unsigned char*) &color)[2] = alpha;
-		s->m_a->SetColour(&color);
-		s->m_b->SetColour(&color);
+		color.m_alpha = alpha;
+		color.m_blue = alpha;
+		color.m_green = alpha;
+		color.m_red = alpha;
+		s->m_a->SetColour((unsigned int*) &color);
+		s->m_b->SetColour((unsigned int*) &color);
 	}
 
 	// Thunder.
