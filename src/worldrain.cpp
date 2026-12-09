@@ -574,6 +574,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	*pos = side;
 	d -= side;
 	if (d.GetLength() > 5.0f) {
+		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (rmg1: without it ours inlines Vector::Dot where the original calls it; temporary scaffolding until the real site is found)
 		SetupRainDrops();
 	}
 
