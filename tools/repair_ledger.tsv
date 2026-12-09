@@ -315,3 +315,4 @@
 0x4409a0	cLegoCar::InitialiseObject	100	99.87%	w/grd1@247b8b01 2026-12-08	data label: legocar.cpp .bss reorder (same edit); cLegoCar::InitialiseObject static at 0x56e098 named by a neighbour (code identical)	same
 0x467de0	cCarBuilderManager::LoadWheelModels	100	96.97%	w/grd1@247b8b01 2026-12-08	data label: end-of-array compare named by the legocar static guard after the reorder (code identical)	same
 0x4e0db0	cDisplay::VTable0x140	100	99.75%	w/grd1@247b8b01 2026-12-08	data label: displayrender.cpp .bss reorder; end-of-array compares name the neighbours (D29/D30 class; code identical)	same
+0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/pad2@1a6fa396 2026-12-08	G10 symbol count: random.h -1 declaration (count-only FUN_inline_ScaledOffset removed, device crack; fpu4 measured the same drop 100 -> 99.85)	device removal; repair via gtp1 predictor with a real declaration, never a count-only one [pad2]
