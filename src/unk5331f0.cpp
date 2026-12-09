@@ -71,7 +71,7 @@ void cTriggerManager::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		int i;
 		sOverlayProps desc;
-		desc.m_color = *(unsigned int*) &cRGBA(0xff, 0xff, 0xff, 0x20);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x20);
 		desc.m_mode = 0;
 		desc.m_transparency = 1;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);

@@ -152,7 +152,7 @@ void cOverlay::SetColour(const unsigned int* p_color)
 // FUNCTION: LEGORACERS2 0x4b3050
 void cOverlay::SetAlpha(unsigned char p_alpha)
 {
-	((unsigned char*) &m_desc.m_color)[3] = p_alpha;
+	m_desc.m_color.m_alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
@@ -668,7 +668,7 @@ void cTextString::SetColour(const unsigned int* p_color)
 // FUNCTION: LEGORACERS2 0x4b3e00
 void cTextString::FUN_004b3e00(unsigned char p_alpha)
 {
-	((unsigned char*) &m_desc.m_color)[3] = p_alpha;
+	m_desc.m_color.m_alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e10
@@ -771,7 +771,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	int marker = 0;
 	float xScale = 1.0f;
 	float yScale = 1.0f;
-	unsigned int color = m_desc.m_color;
+	cBGRA color = m_desc.m_color;
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	float width;
 
@@ -805,7 +805,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
 		float v = sinf(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
-		((unsigned char*) &color)[3] = (unsigned char) FloatToInt(v);
+		color.m_alpha = (unsigned char) FloatToInt(v);
 	}
 
 	quad.m_transparency = 7;

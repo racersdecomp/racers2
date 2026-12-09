@@ -185,7 +185,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x2784->SetLayer(6);
 	m_unk0x2784->SetScale(0.6857143f);
 	sOverlayProps spriteDesc;
-	*(cRGBA*) &spriteDesc.m_color = cRGBA(0xff, 0xff, 0xff, 0xff);
+	spriteDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
 	// oa1: the original stores m_mode and m_unk0x44 after the other constructor zeros: they are set again here
 	// (c2 drops the constructor's dead stores).

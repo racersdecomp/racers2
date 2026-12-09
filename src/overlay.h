@@ -14,6 +14,7 @@
 class cLocalisationStringsManager;
 
 #include "vec2.h" // sVec2
+#include "bgra.h" // cBGRA (sOverlayProps Colour)
 
 // A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
 // here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
@@ -41,7 +42,7 @@ struct cTextureRect {
 // (1, 1). On PC it is inline.
 // SIZE 0x54
 struct sOverlayProps {
-	sOverlayProps() : m_color(0xffffffff)
+	sOverlayProps() : m_color(0xffffffffu)
 	{
 		m_angle = 0;
 		m_transparency = 0;
@@ -71,7 +72,7 @@ struct sOverlayProps {
 	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
 	sVec2 m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
 	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
-	unsigned int m_color;   // 0x28 PS2 Colour (cBGRA): ARGB, alpha at 0x2b
+	cBGRA m_color;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
 	cTextureRect m_texture; // 0x2c PS2 Texture
 	float m_angle;        // 0x40 PS2 Angle
 	int m_transparency;          // 0x44 PS2 Transparency
@@ -107,7 +108,7 @@ struct cOverlay {
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
 struct sTextStringProps {
-	sTextStringProps() : m_font(0), m_color(0xffffffff)
+	sTextStringProps() : m_font(0), m_color(0xffffffffu)
 	{
 		m_flags = 0;
 		m_layer = 0;
@@ -119,7 +120,7 @@ struct sTextStringProps {
 	}
 
 	struct cFont* m_font;  // 0x00
-	unsigned int m_color;  // 0x04 ARGB, alpha at 0x07
+	cBGRA m_color;         // 0x04 PS2 Colour
 	sVec2 m_pos;           // 0x08 PS2 Position
 	sVec2 m_clip[2];       // 0x10 PS2 ClipWindow
 	unsigned int m_flags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,

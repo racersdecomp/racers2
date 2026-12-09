@@ -178,7 +178,7 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 	if (p_main || p_extra) {
 		sOverlayProps desc;
 		desc.m_transparency = 7;
-		*(cRGBA*) &desc.m_color = cRGBA(0xff, 0xff, 0xff, 0xc8);
+		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0xc8);
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_pOverlays[i]) {

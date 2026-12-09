@@ -168,10 +168,10 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 	sOverlayProps desc;
 
 	for (i = 0; i < p_count; i++, p_descs++) {
-		cRGBA color(p_descs->m_r, p_descs->m_g, p_descs->m_b, p_descs->m_a);
+		cBGRA color(p_descs->m_b, p_descs->m_g, p_descs->m_r, p_descs->m_a);
 		sVec2 uv0(p_descs->m_unk0x24, p_descs->m_unk0x28);
 		sVec2 uv1(p_descs->m_unk0x2c, p_descs->m_unk0x30);
-		desc.m_color = *(unsigned int*) &color;
+		desc.m_color = color;
 		desc.m_texture.m_uv[0] = uv0;
 		desc.m_texture.m_uv[1] = uv1;
 		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
@@ -1171,8 +1171,7 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * cScrollingMenu::ASPECT_RATIO);
-	cRGBA color(0xff, 0xff, 0xff, 0xff);
-	desc.m_color = *(unsigned int*) &color;
+	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
 	desc.m_texture.m_page = -1;
 	desc.m_angle = 0;
 	desc.m_viewport = 0;
@@ -1736,7 +1735,7 @@ void cScrollingTextString::Initialise()
 	sTextStringProps desc;
 
 	desc.m_font = 0;
-	desc.m_color = -1;
+	desc.m_color = 0xffffffff;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_flags = 0;
 	desc.m_layer = 0;
