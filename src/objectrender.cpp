@@ -229,7 +229,7 @@ static inline void FUN_DrawDebugBars()
 	int i;
 	int j;
 	sOverlaySpriteDesc quad;
-	sModelMeshLayers state;
+	cTextureBlends state;
 	sQuadTexture texture;
 
 	state.FUN_inline_Reset(1);
@@ -248,7 +248,7 @@ static inline void FUN_DrawDebugBars()
 		quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
 		quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
 		FUN_inline_SetSamplers(2, i);
-		gpRenderer->VTable0xf4(&quad, (sTexSet*) &state);
+		gpRenderer->VTable0xf4(&quad, state);
 	}
 
 	FUN_inline_SetSamplers(0, i);
@@ -258,7 +258,7 @@ static inline void FUN_DrawDebugBars()
 	gpRenderer->VTable0x124(0xb);
 	for (j = 0x90; j < 400; j += 8) {
 		quad.m_mat.m_color = *(unsigned int*) &gpRenderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
-		gpRenderer->VTable0xf4(&quad, (sTexSet*) &state);
+		gpRenderer->VTable0xf4(&quad, state);
 		gpRenderer->VTable0x124(0xc);
 	}
 

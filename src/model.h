@@ -13,13 +13,13 @@
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
+#include "textureblend.h"
 
 class cModel;
 struct cRenderGroup;
 struct sRenderGroupEntry;
 struct sSimpleList;
-struct sUnk0x08;
-struct sUnk0x48Tail;
+struct cActiveLights;
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
 inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
@@ -221,8 +221,6 @@ struct sViewport; // camera.h
 struct sTextureSource;
 class cTexture;
 struct sOverlaySpriteDesc;
-struct sTexSet;
-struct sTextureRef;
 struct sDisplayStats;
 struct sPrimitive;
 class cParticle;
@@ -260,7 +258,7 @@ public:
 	virtual void VTable0x30(const Matrix*, const Vector*) = 0; // 0x030
 	virtual void VTable0x34() = 0; // 0x034
 	virtual void VTable0x38(const Matrix*, const Vector*) = 0; // 0x038
-	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
+	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights) = 0; // 0x03c PS2 SetupLights
 	virtual void* VTable0x40() = 0; // 0x040
 	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044 PS2 CreateVertexBuffer
 	virtual void VTable0x48(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
@@ -306,7 +304,7 @@ public:
 	virtual int VTable0xe8() = 0; // 0x0e8
 	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode) = 0; // 0x0ec
 	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
+	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
 	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
@@ -317,7 +315,7 @@ public:
 	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
 	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // 0x118
 	virtual void VTable0x11c(int p_index, int p_value) = 0; // 0x11c
-	virtual int VTable0x120(sTextureRef*, int) = 0; // 0x120
+	virtual int VTable0x120(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
 	virtual void VTable0x124(int p_mode) = 0; // 0x124
 	virtual float GetUnk0xc7a2c() = 0; // 0x128
 	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
@@ -423,88 +421,6 @@ inline float FUN_inline_Abs(float p_value)
 
 // sCameraFrustum and the camera at gpCurrentCamera: camera.h.
 
-// Texture part of sUnk0x08 (copied as one dword). The name is a guess.
-// SIZE 0x04
-struct sUnk0x04 {
-	short m_unk0x00;         // 0x00 texture
-	unsigned char m_unk0x02; // 0x02
-	unsigned char m_unk0x03; // 0x03
-};
-
-// 8 bytes; render state of a mesh layer. The name is a guess. Copies are member-wise (int, then
-// the 4-byte sUnk0x04), so it has a user-defined operator=.
-// SIZE 0x08
-struct sUnk0x08 {
-	// FUNCTION: LEGORACERS2 0x43b860
-	sUnk0x08() : m_unk0x00(-1)
-	{
-		m_unk0x04.m_unk0x00 = -1;
-		m_unk0x04.m_unk0x02 = 0xf;
-		m_unk0x04.m_unk0x03 = 3;
-	}
-
-	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
-	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::MakeModel calls it), expanded
-	// elsewhere.
-	// FUNCTION: LEGORACERS2 0x4b5fd0
-	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
-	{
-		m_unk0x00 = p_id;
-		m_unk0x04.m_unk0x00 = p_texture;
-		m_unk0x04.m_unk0x02 = p_a;
-		m_unk0x04.m_unk0x03 = p_b;
-	}
-
-	sUnk0x08& operator=(const sUnk0x08& p_other)
-	{
-		m_unk0x00 = p_other.m_unk0x00;
-		m_unk0x04 = p_other.m_unk0x04;
-		return *this;
-	}
-
-	int m_unk0x00;      // 0x00 layer id (bit index in sModelMeshLayers::m_mask)
-	sUnk0x04 m_unk0x04; // 0x04
-};
-
-// The layer part of a mesh (0x14 - 0x3c of cRenderGroup). The name is a guess.
-// SIZE 0x28
-struct sModelMeshLayers {
-	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
-	// FUNCTION: LEGORACERS2 0x479490
-	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
-
-	void FUN_inline_Add(const sUnk0x08& p_layer)
-	{
-		if (m_count < 4) {
-			m_layers[m_count++] = p_layer;
-			m_mask |= 1 << p_layer.m_unk0x00;
-		}
-	}
-
-	// Starts a new layer list (the original writes these three fields through a pointer to the layer block).
-	void FUN_inline_Reset(unsigned char p_unk)
-	{
-		m_mask = 0;
-		m_count = 0;
-		m_unk0x07 = p_unk;
-	}
-
-	// Appends a layer (the texture is narrowed by the layer setter).
-	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-	{
-		if (m_count < 4) {
-			m_layers[m_count++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
-			m_mask |= 1 << p_id;
-		}
-	}
-
-	unsigned int m_mask;     // 0x00
-	short m_count;           // 0x04 number of used m_layers entries
-	unsigned char m_unk0x06; // 0x06
-	unsigned char m_unk0x07; // 0x07
-	sUnk0x08 m_layers[4];    // 0x08
-};
-
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: the original orders this store against the mesh constructor's other stores, which is what a
 // member object's constructor gives (vc6_scheduling.md 7.5).
@@ -542,11 +458,11 @@ struct cRenderGroup {
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	sUnk0x08* FUN_inline_FindLayer(int p_id)
+	cTextureBlend* FUN_inline_FindLayer(int p_id)
 	{
-		for (short i = 0; i < m_layers.m_count; i++) {
-			if (m_layers.m_layers[i].m_unk0x00 == p_id) {
-				return &m_layers.m_layers[i];
+		for (short i = 0; i < m_layers.m_numEffects; i++) {
+			if (m_layers.m_blends[i].m_effect == p_id) {
+				return &m_layers.m_blends[i];
 			}
 		}
 
@@ -564,7 +480,7 @@ struct cRenderGroup {
 	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
 	int FUN_inline_GetMaterial() { return m_unk0x04; }
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
-	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
+	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
 	sRenderEffects GetEffects() const { return *(const sRenderEffects*) &m_flags; }
@@ -602,7 +518,7 @@ struct cRenderGroup {
 	void* m_unk0x08;               // 0x08
 	cVertexBuffer* m_unk0x0c;  // 0x0c
 	cPrimitiveBuffer* m_unk0x10;   // 0x10
-	sModelMeshLayers m_layers;     // 0x14
+	cTextureBlends m_layers;     // 0x14
 };
 
 // SIZE 0x14
@@ -814,17 +730,17 @@ struct sUnk0x48Flags {
 	unsigned int m_unk4 : 1;    // 0x10
 };
 
-// The active-light set of a placed model (PS2 cActiveLights, 16 bytes). Its constructor is inline; the
-// out-of-line copy 0x43b880 is called where the nested inline share runs out (0x43b550).
+// The lights chosen for a placed object by the renderer's SetupLights (slot 0x3c): a mask of the lights
+// that are on (-1 = not chosen yet) and the direction the lighting comes from. PS2 cActiveLights (DWARF:
+// LightMask, GlobalDirection). Its constructor is inline; the out-of-line copy 0x43b880 is called where
+// the nested inline share runs out (0x43b550).
 // SIZE 0x10
-struct sUnk0x48Tail {
+struct cActiveLights {
 	// FUNCTION: LEGORACERS2 0x43b880
-	sUnk0x48Tail() : m_unk0x00(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+	cActiveLights() : m_lightMask(-1), m_globalDirection(0.0f, 0.0f, 0.0f) {}
 
-	int m_unk0x00; // 0xd4
-	int m_unk0x04; // 0xd8
-	int m_unk0x08; // 0xdc
-	int m_unk0x0c; // 0xe0
+	unsigned int m_lightMask;  // 0x00
+	Vector m_globalDirection; // 0x04
 };
 
 class cUnk0x48View {
@@ -846,14 +762,14 @@ public:
 	Quaternion m_rot;               // 0x8c
 	Vector m_pos;               // 0x9c
 	int m_unk0xa8;             // 0xa8 material override, -1 = none
-	sUnk0x08 m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
+	cTextureBlend m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
 	sUnk0x48Flags m_unk0xb4;   // 0xb4
 	float m_unk0xb8;           // 0xb8
 	float m_unk0xbc;           // 0xbc distance to the camera?
 	int m_unk0xc0;             // 0xc0 opacity (float), 0 = opaque
 	char m_unk0xc4[0x0c];      // 0xc4
 	int m_unk0xd0;             // 0xd0
-	sUnk0x48Tail m_unk0xd4;    // 0xd4 active lights
+	cActiveLights m_unk0xd4;   // 0xd4 active lights
 };
 
 // SIZE 0x48

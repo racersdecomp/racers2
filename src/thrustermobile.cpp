@@ -116,10 +116,10 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 	int offset = 0;
 	for (i = 0; i < count; i++, offset += 0x3c) {
 		cRenderGroup* mesh = (cRenderGroup*) ((char*) model->m_groups->m_meshes + offset);
-		sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
+		cTextureBlend* layer = mesh->FUN_inline_FindLayer(0);
 		int id;
 		if (layer) {
-			id = layer->m_unk0x04.m_unk0x00;
+			id = layer->m_textureIndex;
 		} else {
 			id = -1;
 		}

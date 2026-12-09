@@ -642,7 +642,7 @@ int cLegoCar::UpdateObject(float p_time)
 			cRenderObject* model = m_unk0x48;
 			model->m_unk0xa8 = (short) m_unk0x1bc->m_unk0x1cc;
 			model->FUN_0043ff70();
-			m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+			m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 			m_unk0x48->m_flags |= 0x20;
 			params = m_unk0x1bc;
 			if (params->m_unk0x1ac > 0.0f) {
@@ -668,13 +668,13 @@ int cLegoCar::UpdateObject(float p_time)
 				cRenderObject* model = w->m_unk0x48;
 				int index = (short) m_unk0x1bc->m_unk0x1cc;
 				model->m_unk0xa8 = index;
-				if (index == -1 && model->m_unk0xac.m_unk0x00 == -1) {
+				if (index == -1 && model->m_unk0xac.m_effect == -1) {
 					model->m_flags &= 0xffffffef;
 				}
 				else {
 					model->m_flags |= 0x10;
 				}
-				w->m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+				w->m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 				w->m_unk0x48->m_flags |= 0x20;
 				params = m_unk0x1bc;
 				if (params->m_unk0x1ac > 0.0f) {

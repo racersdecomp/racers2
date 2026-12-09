@@ -403,7 +403,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 	Matrix matrix;
 	Quaternion* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
-	Vector light = *(Vector*) &p_inst->m_lights.m_unk0x04;
+	Vector light = p_inst->m_lights.m_globalDirection;
 	if (gpRenderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
@@ -601,7 +601,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			texture = m_unk0x4bc;
 		}
 
-		ShadowMaterialIndex->FUN_inline_GetLayers()->m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
+		ShadowMaterialIndex->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
 		cVertexBuffer* vb = ShadowMaterialIndex->m_unk0x0c;
 		cPrimitiveBuffer* ib = ShadowMaterialIndex->m_unk0x10;
 		float uv[2];

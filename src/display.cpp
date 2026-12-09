@@ -558,23 +558,23 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 }
 
 // The layer header reset (mask, count, flag 7) of a mesh's layers.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_flag)
+static inline void FUN_inline_ResetLayers(cTextureBlends* p_layers, unsigned char p_flag)
 {
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = p_flag;
+	p_layers->m_effects = 0;
+	p_layers->m_numEffects = 0;
+	p_layers->m_numCoords = p_flag;
 }
 
 // Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+static inline void FUN_inline_AddLayer(cTextureBlends* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 {
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
+	if (p_layers->m_numEffects < 4) {
+		cTextureBlend& layer = p_layers->m_blends[p_layers->m_numEffects++];
+		layer.m_effect = p_id;
+		layer.m_textureIndex = (short) p_texture;
+		layer.m_coordIndex = p_a;
+		layer.m_tilingInfo = p_b;
+		p_layers->m_effects |= 1 << p_id;
 	}
 }
 
@@ -880,9 +880,9 @@ int cDisplay::Init()
 
 		FUN_004ec2c0(1);
 
-		FUN_inline_ResetLayers((sModelMeshLayers*) &m_unk0xc7f04, 2);
-		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 0, -1, 0, 0);
-		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
+		FUN_inline_ResetLayers(&m_unk0xc7f04, 2);
+		FUN_inline_AddLayer(&m_unk0xc7f04, 0, -1, 0, 0);
+		FUN_inline_AddLayer(&m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
 		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
@@ -1211,7 +1211,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			ResetStates();
 
 			sSetModeSpriteDesc desc;
-			sModelMeshLayers state;
+			cTextureBlends state;
 			sSetModeTexEntry texture;
 			int tex = m_unk0x810;
 			texture.m_texture = tex;
@@ -1234,7 +1234,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x20(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0xf4((sOverlaySpriteDesc*) &desc, (sTexSet*) &state);
+					VTable0xf4((sOverlaySpriteDesc*) &desc, state);
 					VTable0x124(10);
 				}
 				VTable0x24();
