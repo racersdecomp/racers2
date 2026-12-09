@@ -92,11 +92,14 @@ public:
 	int m_unk0x1bc;               // 0x1bc
 };
 
-// The ring of the last 16 bricks that came loose (a global at 0x56d100).
+// The ring of the last 16 bricks that came loose (PS2 gDetachedBricksManager at 0x56d100).
 // SIZE 0x44
-class sBrickRing {
+class cDetachedBricksManager {
 public:
-	sBrickRing();                    // 0x43eab0
+	static const float m_SleepTime; // PS2 cDetachedBricksManager::m_SleepTime (0x531458): a loose brick rests this long
+	static const float m_FadeTime;  // PS2 cDetachedBricksManager::m_FadeTime (0x53145c): and is gone at this age
+
+	cDetachedBricksManager();                    // 0x43eab0
 	void FUN_0043eac0();             // clear
 	void FUN_0043eae0(cLegoCarBrick* p_brick); // add (marks the one it replaces)
 	void FUN_0043eb10(cLegoCarBrick* p_brick); // remove

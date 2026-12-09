@@ -57,22 +57,22 @@ public:
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_unk0xa4` shared with
 	// cGameManager::FUN_00496120 (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
-	virtual int VTable0x28() { return (int) m_unk0xa4; } // 0x28: 0x496120, the parent body
+	virtual int GetpParentPhysics() { return (int) m_unk0xa4; } // 0x28: 0x496120, the parent body
 	// FUNCTION: LEGORACERS2 0x42f190
-	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state
+	virtual void StoreOldPQ()                      // 0x40: 0x42f190, store the current state
 	{
 		m_unk0x5c = *GetPos();
 		m_unk0x68 = *GetRot();
 	}
 	// FUNCTION: LEGORACERS2 0x42f1d0
-	virtual int VTable0x44(Vector* p_pos, Quaternion* p_rot)
+	virtual int GetOldPQ(Vector* p_pos, Quaternion* p_rot)
 	{
 		*p_pos = m_unk0x5c;
 		*p_rot = m_unk0x68;
 		return 1;
 	}
 	// FUNCTION: LEGORACERS2 0x42f210
-	virtual int VTable0x00(int p_a)
+	virtual int IsMobile(int p_a)
 	{
 		if (!p_a) {
 			return 1;
@@ -80,12 +80,12 @@ public:
 		return ~m_unk0x0c & 1;
 	}
 	// FUNCTION: LEGORACERS2 0x42f230
-	virtual int VTable0x04()
+	virtual int GetPhysicsGroup()
 	{
 		return m_unk0x9c;
 	}
 	// FUNCTION: LEGORACERS2 0x42f240
-	virtual void VTable0x4c()
+	virtual void ZeroKineticEnergy()
 	{
 		Vector zero;
 		zero.m_x = 0.0f;

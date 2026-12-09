@@ -745,7 +745,7 @@ int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
 
 	other->ProcessMessage(&g_hitByCorkScrew, this);
 
-	if (other->m_unk0x54->VTable0x00(0)) {
+	if (other->m_unk0x54->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed
 		int flags = *(int*) &other->m_unk0x54->m_unk0x0c;
 		char notFlags = ~flags;
