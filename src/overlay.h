@@ -46,18 +46,6 @@ struct sVec2 {
 	float m_y; // 0x04
 };
 
-// Render state passed to the renderer's quad drawing call (renderer vtable +0xf4).
-// SIZE 0x28
-struct sOverlayRenderState {
-	sOverlayRenderState() : m_unk0x06(0) {}
-
-	int m_unk0x00;                     // 0x00
-	short m_unk0x04;                   // 0x04
-	unsigned char m_unk0x06;           // 0x06
-	unsigned char m_unk0x07;           // 0x07
-	cTextureBlend m_stages[4];         // 0x08
-};
-
 // Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the
 // strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0). The PS2 build's sOverlayProps
 // has the same offsets: a 4-byte colour class (cBGRA) at 0x28, set to white with the members, and the
@@ -219,7 +207,7 @@ public:
 
 	virtual float CalcStringWidth();                                 // 0x4b44e0: width
 	virtual void Update(float p_dt);                        // 0x4b43d0: update
-	virtual void Render(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
+	virtual void Render(cTextureBlends& p_blends);     // 0x4b3fd0: draw (PS2 Render(cTextureBlends&))
 
 	void ReInitialise(int p_id, const sOverlayTextDesc* p_desc); // init
 	void Free();                                         // free

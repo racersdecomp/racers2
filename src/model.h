@@ -221,7 +221,6 @@ struct sViewport; // camera.h
 struct sTextureSource;
 class cTexture;
 struct sOverlaySpriteDesc;
-struct sTexSet;
 struct sDisplayStats;
 struct sPrimitive;
 class cParticle;
@@ -305,7 +304,7 @@ public:
 	virtual int VTable0xe8() = 0; // 0x0e8
 	virtual int VTable0xec(int p_id, sTextureSource* p_source, char* p_name, int p_mode) = 0; // 0x0ec
 	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
-	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
+	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
 	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
@@ -422,45 +421,6 @@ inline float FUN_inline_Abs(float p_value)
 
 // sCameraFrustum and the camera at gpCurrentCamera: camera.h.
 
-// The layer part of a mesh (0x14 - 0x3c of cRenderGroup). The name is a guess.
-// SIZE 0x28
-struct sModelMeshLayers {
-	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
-	// FUNCTION: LEGORACERS2 0x479490
-	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
-
-	void FUN_inline_Add(const cTextureBlend& p_layer)
-	{
-		if (m_count < 4) {
-			m_layers[m_count++] = p_layer;
-			m_mask |= 1 << p_layer.m_effect;
-		}
-	}
-
-	// Starts a new layer list (the original writes these three fields through a pointer to the layer block).
-	void FUN_inline_Reset(unsigned char p_unk)
-	{
-		m_mask = 0;
-		m_count = 0;
-		m_unk0x07 = p_unk;
-	}
-
-	// Appends a layer (the texture is narrowed by the layer setter).
-	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-	{
-		if (m_count < 4) {
-			m_layers[m_count++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
-			m_mask |= 1 << p_id;
-		}
-	}
-
-	unsigned int m_mask;     // 0x00
-	short m_count;           // 0x04 number of used m_layers entries
-	unsigned char m_unk0x06; // 0x06
-	unsigned char m_unk0x07; // 0x07
-	cTextureBlend m_layers[4];    // 0x08
-};
-
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: the original orders this store against the mesh constructor's other stores, which is what a
 // member object's constructor gives (vc6_scheduling.md 7.5).
@@ -500,9 +460,9 @@ struct cRenderGroup {
 
 	cTextureBlend* FUN_inline_FindLayer(int p_id)
 	{
-		for (short i = 0; i < m_layers.m_count; i++) {
-			if (m_layers.m_layers[i].m_effect == p_id) {
-				return &m_layers.m_layers[i];
+		for (short i = 0; i < m_layers.m_numEffects; i++) {
+			if (m_layers.m_blends[i].m_effect == p_id) {
+				return &m_layers.m_blends[i];
 			}
 		}
 
@@ -520,7 +480,7 @@ struct cRenderGroup {
 	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
 	int FUN_inline_GetMaterial() { return m_unk0x04; }
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
-	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
+	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
 	sRenderEffects GetEffects() const { return *(const sRenderEffects*) &m_flags; }
@@ -558,7 +518,7 @@ struct cRenderGroup {
 	void* m_unk0x08;               // 0x08
 	cVertexBuffer* m_unk0x0c;  // 0x0c
 	cPrimitiveBuffer* m_unk0x10;   // 0x10
-	sModelMeshLayers m_layers;     // 0x14
+	cTextureBlends m_layers;     // 0x14
 };
 
 // SIZE 0x14

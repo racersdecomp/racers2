@@ -895,9 +895,9 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		cRenderGroup* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_unk0x10 = ib;
-		mesh->FUN_inline_GetLayers()->m_mask = 0;
-		mesh->FUN_inline_GetLayers()->m_count = 0;
-		mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
+		mesh->FUN_inline_GetLayers()->m_effects = 0;
+		mesh->FUN_inline_GetLayers()->m_numEffects = 0;
+		mesh->FUN_inline_GetLayers()->m_numCoords = 1;
 		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
 		cVertexBuffer* vb = mesh->m_unk0x0c;
