@@ -823,7 +823,7 @@ int cLegoCar::UpdateObject(float p_time)
 	FXSmoke();
 	SetFeedback(speed);
 	params = m_unk0x1bc;
-	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xf4 != 100) {
+	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xe4.m_unk0x10 != 100) {
 		((cUnk0x44cb90*) ((char*) params + 0xf8))->FUN_0044cb90();
 		m_unk0x1bc->m_unk0xd8 &= 0xfffffffb;
 	}
@@ -834,7 +834,6 @@ int cLegoCar::UpdateObject(float p_time)
 int cLegoCar::VTable0x24()
 {
 	cLegoRacer* params = m_unk0x1bc;
-	params->m_unk0xf4 = 0;
 	params->m_unk0xe4.FUN_inline_ResetGrip();
 	params = m_unk0x1bc;
 	Vector* velocity = &m_unk0xa8;

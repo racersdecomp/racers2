@@ -126,7 +126,7 @@ struct sAIReplayTarget {
 };
 
 // One recorded frame: a position and a packed rotation.
-// SIZE 0x10
+// SIZE 0x14
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
@@ -245,12 +245,13 @@ struct sAIAnalogRec : public sAIAnalog {
 		m_unk0x00 = 0;
 	}
 };
-// The head of the surface record at +0xe4 (cWalkerSkeleton 0x452b30 writes 5 dwords: this, then the
-// type short at 0xf4 and the short at 0xf6, which are cLegoRacer members: 0x4484b0 = 100 only that way).
-// SIZE 0x10
+// The surface record at +0xe4 (0x14 bytes, = sSurface in surfacemanager.h / PS2 sPhysicalSurfaceProps; cWalkerSkeleton
+// 0x452b30 copies all 5 dwords; car2: the type short 0x10 belongs here: PreparePhysics resets it through this).
+// SIZE 0x14
 struct sAISurface {
 	sAISurface()
-		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0)
+		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0), m_unk0x10(0),
+		  m_unk0x12(2)
 	{
 	}
 
@@ -258,6 +259,7 @@ struct sAISurface {
 	// the two stores go through the materialised `add eax, 0xe4`).
 	void FUN_inline_ResetGrip()
 	{
+		m_unk0x10 = 0;
 		m_unk0x04 = 1.0f;
 		m_unk0x00 = 1.0f;
 	}
@@ -269,6 +271,8 @@ struct sAISurface {
 	unsigned char m_unk0x0d; // 0x0d
 	unsigned char m_unk0x0e; // 0x0e
 	unsigned char m_unk0x0f; // 0x0f
+	short m_unk0x10;         // 0x10 surface type (racer 0xf4)
+	short m_unk0x12;         // 0x12 (racer 0xf6)
 };
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
@@ -388,8 +392,6 @@ public:
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
 	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cWalkerSkeleton 0x452b30
-	short m_unk0xf4;                   // 0xf4 surface type
-	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
