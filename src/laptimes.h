@@ -20,9 +20,9 @@ struct cTimerText {
 // Description of a lap timer: the usual header and the sizes of its two lists.
 // SIZE 0x3c
 struct sLapTimerDesc {
-	sLapTimerDesc(const sObjectDescHeader& p_header) : m_header(p_header) {}
+	sLapTimerDesc(const sInitCObject& p_header) : m_header(p_header) {}
 
-	sObjectDescHeader m_header; // 0x00
+	sInitCObject m_header; // 0x00
 	int m_maxLaps;              // 0x34
 	int m_maxBest;              // 0x38
 };

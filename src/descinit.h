@@ -56,19 +56,19 @@ struct sDescMobileFlags {
 // sBrickDescHead, legocar sLcWheelHead; lint2). generalmobile.h's sGeneralMobileDesc is the reader's view.
 // SIZE 0xf0
 struct sInitGeneralMobile {
-	sInitGeneralMobile(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
+	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
 		const sDescMobileFlags& p_mobileFlags = 0)
 		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_mobileFlags)
 	{
 	}
 	// The flag bits set in place (the descriptions built straight into a global or a local: 0x44e6b0, 0x489090).
-	sInitGeneralMobile(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
+	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
 		unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
 		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_bit0, p_bit1, p_rest)
 	{
 	}
 
-	sObjectDescHeader m_head;       // 0x00
+	sInitCObject m_head;       // 0x00
 	sInitMobilePhysics m_body;      // 0x34
 	sFileName m_model;              // 0x6c
 	sDescMobileFlags m_mobileFlags; // 0xec
@@ -101,14 +101,14 @@ struct sWeaponDescInit : public sInitGeneralMobile {
 // copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.
 // SIZE 0x60
 struct sSpinnerDescInit {
-	sSpinnerDescInit(const sObjectDescHeader& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
+	sSpinnerDescInit(const sInitCObject& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
 		float p_range, float p_moveSpeed, float p_start)
 		: m_head(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
 		  m_moveSpeed(p_moveSpeed), m_start(p_start)
 	{
 	}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	Vector m_axis;             // 0x34
 	float m_speed;            // 0x40
 	Vector m_direction;        // 0x44

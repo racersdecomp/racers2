@@ -56,7 +56,7 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
@@ -687,7 +687,7 @@ void cWeaponSlizer::FreeSounds()
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0, 0, 0);

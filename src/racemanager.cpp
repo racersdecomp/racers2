@@ -76,7 +76,7 @@ inline float FUN_inline_RaceTime(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40b9c0
-cRaceManager::cRaceManager(sObjectDescHeader* p_desc)
+cRaceManager::cRaceManager(sInitCObject* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
 }
@@ -93,7 +93,7 @@ cRaceManager::~cRaceManager()
 void cRaceManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
+	sStartLightsManagerDesc desc(sInitCObject(sObjectFlags(2), &String24("Start of Race Manager"), &String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->InitialiseObject();
 	sObjectFlags& flags = m_unk0x6c->m_flags;

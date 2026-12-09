@@ -37,7 +37,7 @@ static inline int FUN_inline_PlayerKind(cLegoRacer* p_player)
 }
 
 // FUNCTION: LEGORACERS2 0x406040
-cBattleManager::cBattleManager(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0), m_state(8)
+cBattleManager::cBattleManager(sInitCObject* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0), m_state(8)
 {
 }
 

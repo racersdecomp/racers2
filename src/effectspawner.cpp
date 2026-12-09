@@ -149,7 +149,7 @@ void cExplosionManager::Initialise()
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
-		static sInitGeneralMobile ExplosionObjectGM(sObjectDescHeader(2, String24("Explosion Object"), String24(g_unk0x553888)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(2), &String24("Explosion Object"), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);

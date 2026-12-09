@@ -155,10 +155,10 @@ void cHUD::InitialiseObject()
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
 		sInitGeneralMobile desc(
-			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
+			sInitCObject(sObjectFlags(0xe), &String24(name), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_head.m_flags = 0x200e;
+		desc.m_head.m_flags = sObjectFlags(0x200e);
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
 		sObjectFlags& flags = pCPArrow->m_flags;

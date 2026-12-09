@@ -24,7 +24,7 @@
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-sObjectDescHeader g_unk0x572de0 = sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888));
+sInitCObject g_unk0x572de0 = sInitCObject(sObjectFlags(10), &String24("NoName"), &String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -90,14 +90,14 @@ cEventList::~cEventList()
 // the placement are by-value parameters (each temporary is copied into the parameter, then into the static).
 // SIZE 0x84
 struct sCutsceneOverlayDesc {
-	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, String24 p_unk0x34, String24 p_unk0x4c)
+	sCutsceneOverlayDesc(const sInitCObject& p_head, String24 p_unk0x34, String24 p_unk0x4c)
 		: m_head(p_head), m_unk0x34(p_unk0x34), m_unk0x4c(p_unk0x4c), m_unk0x64(0.0f), m_unk0x68(1), m_actors(0.0f),
 		  m_actorCount(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
 	{
 	}
 	~sCutsceneOverlayDesc() {}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	String24 m_unk0x34;        // 0x34
 	String24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
 	float m_unk0x64;          // 0x64
@@ -124,7 +124,7 @@ void cEventList::InitialiseObject()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
+		static sCutsceneOverlayDesc s_desc(sInitCObject(sObjectFlags(10), &String24("NoName"), &String24(g_unk0x553888)),
 										   String24(g_unk0x553888), String24(g_unk0x553888));
 
 		int i;

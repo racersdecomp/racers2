@@ -792,8 +792,8 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
-		sObjectDescHeader desc = tmp;
+		sInitCObject tmp(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
+		sInitCObject desc = tmp;
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);

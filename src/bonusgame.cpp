@@ -70,7 +70,7 @@ struct sBonusColour {
 
 // The constructor arguments are a macro because reccmp takes the last identifier followed by a
 // parenthesis in a GLOBAL declaration as the variable's name.
-#define BONUS_DESC_ARGS 2, String24("NoName"), String24(g_unk0x553888)
+#define BONUS_DESC_ARGS sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)
 
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
@@ -85,7 +85,7 @@ sBonusColour g_unk0x578498;
 sBonusColour g_unk0x57849c;
 // Description of every bonus game object (only the head is read by cObject's constructor).
 // GLOBAL: LEGORACERS2 0x578218
-sObjectDescHeader g_unk0x578218(BONUS_DESC_ARGS);
+sInitCObject g_unk0x578218(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGameManager::cBonusGameManager()

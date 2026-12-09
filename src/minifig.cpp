@@ -59,7 +59,7 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const St
 // from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
 sBodyDescInit g_unk0x56f020 = sBodyDescInit(
-	sInitGeneralMobile(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
@@ -67,14 +67,14 @@ sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
-sInitGeneralMobile g_unk0x56f530 = sInitGeneralMobile(sObjectDescHeader(2, String24("MiniFigHead"), String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x56f530 = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("MiniFigHead"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
-	sInitGeneralMobile(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
@@ -83,7 +83,7 @@ sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 
 // GLOBAL: LEGORACERS2 0x56f218
 sBodyDescInit g_unk0x56f218 = sBodyDescInit(
-	sInitGeneralMobile(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),

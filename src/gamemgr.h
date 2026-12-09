@@ -11,7 +11,7 @@
 #include "objectlist.h"
 #include "chardb.h" // cBodypartManager, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cWorld, the base of cLegoWorld
-#include "pausemode.h" // sObjectDescHeader
+#include "pausemode.h" // sInitCObject
 #include "pausescreen.h" // cPauseModeDetector, cPauseDetector
 #include "random.h"
 #include "camera.h"
@@ -76,7 +76,7 @@ public:
 // values from the game data.
 // SIZE 0x5c
 struct sGmPlayerRec {
-	sGmPlayerRec(const sObjectDescHeader& p_head, const int* p_src) : m_head(p_head)
+	sGmPlayerRec(const sInitCObject& p_head, const int* p_src) : m_head(p_head)
 	{
 		m_unk0x34 = p_src[0];
 		m_unk0x3c = p_src[2];
@@ -89,7 +89,7 @@ struct sGmPlayerRec {
 		m_unk0x58 = p_src[0xd0];
 	}
 
-	sObjectDescHeader m_head;    // 0x00
+	sInitCObject m_head;    // 0x00
 	int m_unk0x34;               // 0x34
 	int m_unk0x38;               // 0x38 (not set)
 	int m_unk0x3c;               // 0x3c
@@ -123,7 +123,7 @@ class cGmPlayer;
 // VTABLE: LEGORACERS2 0x52f584
 class cGmObj0x9c : public cBodypartManager {
 public:
-	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc, p_files) {}
+	cGmObj0x9c(sInitCObject* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc, p_files) {}
 };
 
 // The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.
@@ -140,9 +140,9 @@ public:
 
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field.
 struct sGmHudDesc {
-	sGmHudDesc(const sObjectDescHeader& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
+	sGmHudDesc(const sInitCObject& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	int m_mode;               // 0x34
 };
 
@@ -263,7 +263,7 @@ struct sGmCameraBits {
 // sCameraDesc (camera.h) without constructors: the original builds it as plain stack data.
 // SIZE 0x68
 struct sGmCameraDesc {
-	char m_head[0x34];     // 0x00 an sObjectDescHeader
+	char m_head[0x34];     // 0x00 an sInitCObject
 	int m_viewport[4];     // 0x34 x, y, width, height
 	Quaternion m_rot;           // 0x44
 	Vector m_pos;           // 0x54
