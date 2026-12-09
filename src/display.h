@@ -304,24 +304,6 @@ struct sSurfaceInfo {
 	int m_unk0x0c; // 0x0c
 };
 
-// Index source of a draw call (class not identified).
-class cRenderIndices {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void* VTable0x18(); // no arguments: the caller pushes SetIndices' base first
-
-	char m_unk0x04[0x0c - 0x04]; // 0x04
-	int m_unk0x0c;               // 0x0c index into g_unk0x536bac (0: triangle list)
-	unsigned short* m_unk0x10;   // 0x10 index data
-};
-
-
-
 // Four floats copied as one block.
 struct sFloat4 {
 	float m_v[4];
@@ -473,7 +455,7 @@ public:
 	};
 };
 
-// cDisplay+0x28768: 5000 cD3DVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 sD3DIndexBuffer
+// cDisplay+0x28768: 5000 cD3DVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 cD3DPrimitiveBuffer
 // (constructor 0x4abe30). d3dbuffer.h.
 
 class Vector;
@@ -651,7 +633,7 @@ public:
 	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void VTable0xf8(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
-	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count);  // 0x100
+	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count);  // 0x100
 	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
 	virtual void VTable0x10c(int, int);                                         // 0x10c: 0x4dc790
@@ -740,8 +722,8 @@ public:
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
-	void FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cRenderIndices* p_indices); // displayrender.cpp, both draw virtuals
-	HRESULT FUN_inline_DrawGroup(cRenderGroup* p_call, cRenderIndices* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
+	void FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
+	HRESULT FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
@@ -818,7 +800,7 @@ public:
 	cMaterialList m_materialList;                 // 0x25148
 	cD3DVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
-	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
+	cD3DPrimitiveBuffer m_indexBuffers[5000];         // 0x8b3e8
 	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
 	unsigned int m_unk0xc6268;                    // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
@@ -852,12 +834,12 @@ public:
 	int m_numVertices;                            // 0xc7edc
 	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
-	sD3DIndexBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
+	cPrimitiveBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
 	cVertexBuffer* m_unk0xc7eec;                  // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
-	sD3DIndexBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
+	cPrimitiveBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	sD3DIndexBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
+	cPrimitiveBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
 	sModelMeshLayers m_unk0xc7f04;                // 0xc7f04 (= sTexSet4), constructor expanded
 };

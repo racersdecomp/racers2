@@ -56,7 +56,7 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
 	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xd, count * 4, 1, 1));
-	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices));
+	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices));
 
 	// One layer: id 0, no texture.
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -64,11 +64,11 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetFlag(0x20);
 	m_mesh->FUN_inline_SetFlag(0x40);
 
-	cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
-	if (ib->VTable0x04(0, numIndices, 1) == 1) {
-		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
+	cPrimitiveBuffer* ib = m_mesh->FUN_inline_GetIndices();
+	if (ib->Open(0, numIndices, 1) == 1) {
+		unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
 		int base = 0;
-		short* p = indices;
+		unsigned short* p = indices;
 		for (i = 0; i < m_params.m_count; i++) {
 			*p++ = base;
 			*p++ = base + 1;
@@ -80,7 +80,7 @@ void cShootingStars::InitialiseObject()
 		}
 		ib->FUN_inline_AddIndices(indices, numIndices);
 		cMemorySystem::GetMemorySys()->Free(indices);
-		ib->VTable0x08(1, 1);
+		ib->Close(1, 1);
 	}
 
 	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);

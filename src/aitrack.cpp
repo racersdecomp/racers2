@@ -529,7 +529,7 @@ static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 // Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
-	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a60
@@ -587,12 +587,12 @@ void cAIQuad::MakeModel()
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
-	mesh2->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
+	mesh2->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
-		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
+		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
-		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->VTable0x08(1, 1);
+		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->Close(1, 1);
 	}
 
 	FUN_inline_FreeSource(source);

@@ -143,7 +143,7 @@ struct sRainMaterialParams {
 void cWorldRain::Initialise()
 {
 	int i;
-	cIndexBufferView* ib;
+	cPrimitiveBuffer* ib;
 	sRainSpriteDesc desc;
 
 	m_gustTimer = -300;
@@ -217,16 +217,16 @@ void cWorldRain::Initialise()
 	}
 
 	if (m_lineMode == 1) {
-		m_lines->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(3, m_numDrops * 2));
+		m_lines->FUN_inline_SetIndices(gpRenderer->VTable0x100(tLineListPrimitive, m_numDrops * 2));
 		ib = m_lines->FUN_inline_GetIndices();
-		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = ib->m_unk0x10;
+		if (ib->Open(0, 0, 1) == 1) {
+			unsigned short* index = ib->m_vertexIndices;
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;
 				*index++ = base + 1;
 			}
-			ib->VTable0x08(1, 1);
+			ib->Close(1, 1);
 		}
 	}
 
@@ -238,15 +238,15 @@ void cWorldRain::Initialise()
 		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
 		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
 		m_quads->FUN_inline_SetVertices(vb);
-		m_quads->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12));
+		m_quads->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
 		m_quads->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 		m_quads->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 		ib = m_quads->FUN_inline_GetIndices();
-		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = ib->m_unk0x10;
+		if (ib->Open(0, 0, 1) == 1) {
+			unsigned short* index = ib->m_vertexIndices;
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;
@@ -262,7 +262,7 @@ void cWorldRain::Initialise()
 				*index++ = base + 1;
 				*index++ = base + 5;
 			}
-			ib->VTable0x08(1, 1);
+			ib->Close(1, 1);
 		}
 		gpRenderer->VTable0x48(*m_quads);
 	}

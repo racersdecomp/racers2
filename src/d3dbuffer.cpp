@@ -368,16 +368,16 @@ void cD3DVertexBuffer::SetModifiable(int p_a)
 }
 
 // Points an index buffer's data at caller memory.
-static inline void FUN_inline_SetIndexData(cIndexBufferBase* p_buffer, int p_primType, int p_count, void* p_data)
+static inline void FUN_inline_SetIndexData(cPrimitiveBuffer* p_buffer, ePrimitiveType p_type, int p_count, unsigned short* p_data)
 {
-	p_buffer->m_primType = p_primType;
-	p_buffer->m_count = p_count;
-	p_buffer->m_unk0x14 = p_data;
-	p_buffer->m_data = p_data;
+	p_buffer->m_primitiveType = p_type;
+	p_buffer->m_maxIndices = p_count;
+	p_buffer->m_currentIndices = p_data;
+	p_buffer->m_vertexIndices = p_data;
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
-sD3DIndexBuffer* cDisplay::VTable0x100(int p_primType, int p_count)
+cPrimitiveBuffer* cDisplay::VTable0x100(ePrimitiveType p_type, int p_count)
 {
 	int bytes = p_count * 2;
 	void* allocation;
@@ -409,13 +409,13 @@ sD3DIndexBuffer* cDisplay::VTable0x100(int p_primType, int p_count)
 
 	alloc->FUN_004ea3b0(bytes, &allocation);
 
-	sD3DIndexBuffer* slot;
+	cD3DPrimitiveBuffer* slot;
 	i = 0;
 	slot = m_indexBuffers;
 	for (; i < 0x1388; i++, slot++) {
 		if ((~*(unsigned int*) &slot->m_flags & 1) == 1) {
-			sD3DIndexBuffer* buffer = (sD3DIndexBuffer*) slot;
-			FUN_inline_SetIndexData(slot, p_primType, p_count, allocation);
+			cD3DPrimitiveBuffer* buffer = slot;
+			FUN_inline_SetIndexData(slot, p_type, p_count, (unsigned short*) allocation);
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
 			buffer->m_flags.m_bit1 = 0;
@@ -434,19 +434,19 @@ sD3DIndexBuffer* cDisplay::VTable0x100(int p_primType, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9ef0
-int sD3DIndexBuffer::FUN_004e9ef0()
+int cD3DPrimitiveBuffer::FUN_004e9ef0()
 {
 	if (m_buffer) {
 		return 1;
 	}
 
 	IDirect3DDevice8* device = g_display.m_device;
-	device->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
+	device->CreateIndexBuffer(m_maxIndices * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4e9f20
-void sD3DIndexBuffer::FUN_004e9f20()
+void cD3DPrimitiveBuffer::FUN_004e9f20()
 {
 	if (m_buffer) {
 		m_buffer->Release();
@@ -461,22 +461,22 @@ static inline int FUN_inline_LockIndices(IDirect3DIndexBuffer8* p_buffer, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4e9f40
-void sD3DIndexBuffer::FUN_004e9f40()
+void cD3DPrimitiveBuffer::FUN_004e9f40()
 {
 	unsigned char* data;
 
-	if (!FUN_inline_LockIndices(m_buffer, m_count, &data)) {
-		const void* src = m_data;
-		MemCopy(data, src, m_count * 2);
+	if (!FUN_inline_LockIndices(m_buffer, m_maxIndices, &data)) {
+		const void* src = m_vertexIndices;
+		MemCopy(data, src, m_maxIndices * 2);
 		m_buffer->Unlock();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9fa0
-void sD3DIndexBuffer::FUN_004e9fa0(int p_a)
+void cD3DPrimitiveBuffer::SetDirectAccess(int p_direct)
 {
-	m_flags.m_bit1 = p_a & 1;
-	m_flags.m_bit2 = p_a & 1;
+	m_flags.m_bit1 = p_direct & 1;
+	m_flags.m_bit2 = p_direct & 1;
 
 	if (!g_display.m_unk0xc7ed0) {
 		m_flags.m_bit2 = 0;

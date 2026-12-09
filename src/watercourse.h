@@ -10,15 +10,6 @@
 // segment, scrolled and rippled every frame. All names other than "cWaterCourse" (string at
 // 0x54ba7c) are guesses from the behaviour.
 
-class cWaterIndexBuffer;
-
-// Index buffer; the fields are those of cIndexBufferView (model.h).
-class cWaterIndexBuffer : public cIndexBufferView {
-public:
-	void SetRectangleStripIndices(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
-};
-
-
 // One point of the curve, 0x14 bytes.
 // SIZE 0x14
 struct sWaterPoint {

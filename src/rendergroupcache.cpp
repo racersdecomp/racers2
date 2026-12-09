@@ -397,16 +397,16 @@ int cRenderer::FUN_004bdf30(float p_dist)
 // Triangle strip over a p_width x p_height grid of vertices, two rows per pass, with a repeated
 // index at each turn.
 // FUNCTION: LEGORACERS2 0x4bdf80
-void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
+void cPrimitiveBuffer::SetRectangleStripIndices(int p_width, int p_height)
 {
 	int width = p_width;
 	int rows = p_height - 1;
-	short* out = m_unk0x10;
+	unsigned short* out = m_vertexIndices;
 	unsigned short upper = 0;
 	unsigned short lower = width;
 	int total = (width * 2 + 1) * rows;
-	if (((char*) m_unk0x14 - (char*) out) >> 1 < total) {
-		m_unk0x14 = out + total;
+	if (m_currentIndices - out < total) {
+		m_currentIndices = out + total;
 	}
 
 	int i;
@@ -433,10 +433,10 @@ void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 }
 
 // FUNCTION: LEGORACERS2 0x4be020
-void cIndexBufferView::AddIndicesFromFile(cFile* p_file, int p_count)
+void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 {
-	p_file->FUN_004a2290(m_unk0x14, p_count * 2, 1);
-	m_unk0x14 += p_count;
+	p_file.FUN_004a2290(m_currentIndices, p_count * 2, 1);
+	m_currentIndices += p_count;
 }
 
 // Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
@@ -701,7 +701,7 @@ void cRenderer::InitialiseProjectedShadows()
 
 		ShadowMaterialIndex = new cRenderGroup;
 		ShadowMaterialIndex->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
-		ShadowMaterialIndex->FUN_inline_SetIndices((cIndexBufferView*) VTable0x100(0, 0x1686));
+		ShadowMaterialIndex->FUN_inline_SetIndices(VTable0x100(tTriangleListPrimitive, 0x1686));
 		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
 		ShadowMaterialIndex->FUN_inline_SetMaterial(m_unk0x4b8);
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -744,7 +744,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	(*p_out)->FUN_inline_SetNumPrims(indexCount - 3);
 	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
 	(*p_out)->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
-	(*p_out)->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(1, indexCount));
+	(*p_out)->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount));
 	(*p_out)->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	(*p_out)->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
@@ -776,10 +776,10 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			}
 		}
 
-		cIndexBufferView* indices = (*p_out)->FUN_inline_GetIndices();
-		if (indices->VTable0x04(0, indexCount, 1) == 1) {
-			short* tempIndices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
-			short* out = tempIndices;
+		cPrimitiveBuffer* indices = (*p_out)->FUN_inline_GetIndices();
+		if (indices->Open(0, indexCount, 1) == 1) {
+			unsigned short* tempIndices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
+			unsigned short* out = tempIndices;
 			unsigned short upper = 0;
 			unsigned short lower = segments + 1;
 			for (int pass = 0; pass < rings >> 1; pass++) {
@@ -806,7 +806,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			indices->FUN_inline_AddIndices(tempIndices, indexCount);
 			cMemorySystem::GetMemorySys()->Free(tempIndices);
 			vertices->Close(1);
-			indices->VTable0x08(1, 1);
+			indices->Close(1, 1);
 		}
 	}
 

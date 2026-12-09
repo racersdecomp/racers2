@@ -111,7 +111,7 @@ void cSea::InitialiseObject()
 	renderer = gpRenderer;
 	m_unk0x1bc->FUN_inline_SetVertices(renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
 	renderer = gpRenderer;
-	m_unk0x1bc->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220));
+	m_unk0x1bc->FUN_inline_SetIndices(renderer->VTable0x100(tTriangleStripPrimitive, m_unk0x220));
 	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
 	if (m_unk0x1e0 != -1) {

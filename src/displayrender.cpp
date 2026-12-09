@@ -543,7 +543,7 @@ inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 
 // Binds a draw call's vertex stream (cached buffer and shader) and its index buffer; shared by
 // both draw virtuals (0x4dd460, 0x4dd900).
-inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cRenderIndices* p_indices)
+inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
 {
 	sSurfaceInfo info;
 	p_source->FUN_004dd8d0(&info);
@@ -556,14 +556,14 @@ inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cRender
 		}
 	}
 	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), info.m_unk0x04);
+	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->GetHardwareBuffer(), info.m_unk0x04);
 }
 
 // Draws a draw call's indexed primitives with the bound stream and indices (VTable0x4c's two
 // identical draws; 0x4dd900 writes its own and keeps the result).
-inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cRenderIndices* p_indices)
+inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
 {
-	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_primitiveType], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 }
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
@@ -584,7 +584,7 @@ static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
 void cDisplay::VTable0x4c(cRenderGroup& p_group)
 {
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_unk0x0c;
-	cRenderIndices* indices = (cRenderIndices*) p_group.m_unk0x10;
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
 	sRenderEffects flags = p_group.GetEffects();
 	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
@@ -657,9 +657,9 @@ static inline unsigned short FUN_inline_VertCount(const cRenderGroup* p_call)
 void cDisplay::VTable0x50(cRenderGroup& p_group)
 {
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_unk0x0c;
-	cRenderIndices* indices = (cRenderIndices*) p_group.m_unk0x10;
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
 	FUN_inline_SetGeometry(source, indices);
-	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c];
+	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
 	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(&p_group), 0, FUN_inline_PrimCount(&p_group));
 }
 
@@ -1042,14 +1042,14 @@ void cDisplay::VTable0x84(cRenderGroup& p_group)
 	else {
 		set = 0xf;
 	}
-	cRenderIndices* indices = (cRenderIndices*) p_group.m_unk0x10;
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
 	cVertexBuffer* source = p_group.m_unk0x0c;
-	if (indices->m_unk0x0c != 0 || p_group.m_unk0x08 != 0) {
+	if (indices->m_primitiveType != tTriangleListPrimitive || p_group.m_unk0x08 != 0) {
 		return;
 	}
 	p_group.m_unk0x08 = cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(&p_group) * 0x18, "Bump map vectors");
 	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(&p_group) * 0x18, "FaceDirections");
-	unsigned short* index = indices->m_unk0x10;
+	unsigned short* index = indices->m_vertexIndices;
 	Vector t;
 	Vector b;
 	Vector* tangent = (Vector*) faces;
@@ -1103,7 +1103,7 @@ void cDisplay::VTable0x84(cRenderGroup& p_group)
 	for (n = 0; n < p_group.m_unk0x02; n++) {
 		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		unsigned short* faceIndex = indices->m_unk0x10;
+		unsigned short* faceIndex = indices->m_vertexIndices;
 		for (unsigned int f = 0; f < p_group.m_unk0x00; f++) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
@@ -2004,7 +2004,7 @@ void cDisplay::VTable0x124(int p_mode)
 		int buffer = (int) source->GetHardwareBuffer();
 		FUN_004e0d40(buffer, stride, fvf);
 		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->GetHardwareBuffer(), 0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
@@ -2040,7 +2040,7 @@ void cDisplay::VTable0x124(int p_mode)
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		m_transforms.FUN_inline_UpdateProducts();
 		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}

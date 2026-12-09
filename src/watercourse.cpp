@@ -135,7 +135,7 @@ void cWaterCourse::InitialiseObject()
 	int segCount = m_desc.m_numPoints - 1;
 	int numIndices = segCount * 3;
 	cVertexBuffer* pathVertices = gpRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
-	cWaterIndexBuffer* pathIndices = (cWaterIndexBuffer*) gpRenderer->VTable0x100(0, numIndices);
+	cPrimitiveBuffer* pathIndices = gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices);
 	m_pathMesh->FUN_inline_SetVertices(pathVertices);
 	m_pathMesh->FUN_inline_SetIndices(pathIndices);
 	m_pathMesh->FUN_inline_SetNumPrims(segCount);
@@ -159,9 +159,9 @@ void cWaterCourse::InitialiseObject()
 		pathVertices->Close(1);
 	}
 
-	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
-		short* cursor = temp;
+	if (pathIndices->Open(0, 0, 1) == 1) {
+		unsigned short* temp = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
+		unsigned short* cursor = temp;
 		for (int i = 0; i < segCount; i++) {
 			*cursor++ = (short) i;
 			*cursor++ = (short) (i + 1);
@@ -170,7 +170,7 @@ void cWaterCourse::InitialiseObject()
 
 		pathIndices->FUN_inline_AddIndices(temp, numIndices);
 		cMemorySystem::GetMemorySys()->Free(temp);
-		pathIndices->VTable0x08(1, 1);
+		pathIndices->Close(1, 1);
 	}
 
 	m_pathMesh->FUN_inline_SetFlag(4);
@@ -185,10 +185,10 @@ void cWaterCourse::InitialiseObject()
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
 	int primCount = indexCount - 2;
-	cWaterIndexBuffer* gridIndices = (cWaterIndexBuffer*) gpRenderer->VTable0x100(1, indexCount);
-	if (gridIndices->VTable0x04(0, 0, 1) == 1) {
+	cPrimitiveBuffer* gridIndices = gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount);
+	if (gridIndices->Open(0, 0, 1) == 1) {
 		gridIndices->SetRectangleStripIndices(m_grid, m_grid);
-		gridIndices->VTable0x08(1, 1);
+		gridIndices->Close(1, 1);
 	}
 
 	m_gridMesh->FUN_inline_SetIndices(gridIndices);

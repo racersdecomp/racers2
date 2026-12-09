@@ -245,7 +245,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
 	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->GetHardwareBuffer(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -295,7 +295,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int lodBias = 0;
 	char* tile = (char*) p_terrain->m_tiles;
-	int indexLimit = m_unk0xc7ee8->m_count;
+	int indexLimit = m_unk0xc7ee8->m_maxIndices;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
@@ -403,7 +403,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 						char** batchEnd = batch + count;
 						char** it;
 
-						if (m_unk0xc7ee8->VTable0x04(0, indexLimit, 1) == 1) {
+						if (m_unk0xc7ee8->Open(0, indexLimit, 1) == 1) {
 							FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
 							char* data;
 							char* write;
@@ -423,7 +423,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 								m_unk0xc7ee0->Unlock();
 							}
 
-							m_unk0xc7ee8->VTable0x08(1, 1);
+							m_unk0xc7ee8->Close(1, 1);
 							int primitives = indexPos - 3;
 
 							if (0 < primitives) {
@@ -691,7 +691,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 	int lastRow = height - 1;
 	unsigned short base = (unsigned short) *p_vertexBase;
 	unsigned short next = width + base;
-	unsigned short* indices = (unsigned short*) ((char*) m_unk0xc7ee8->m_data + *p_indexPos * 2);
+	unsigned short* indices = m_unk0xc7ee8->m_vertexIndices + *p_indexPos;
 	sTerrainPoint* point = p_mip->m_data;
 	int step = 1 << p_level;
 	int rows = height << p_level;
@@ -1301,11 +1301,11 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		material.Convert(params);
 		m_unk0xc7ed8 = LoadMaterial(&material, 0);
 		m_numVertices = 0x2420;
-		m_unk0xc7ee8 = VTable0x100(1, 0x4a60);
-		m_unk0xc7ee8->FUN_004e9fa0(1);
+		m_unk0xc7ee8 = VTable0x100(tTriangleStripPrimitive, 0x4a60);
+		m_unk0xc7ee8->SetDirectAccess(1);
 	}
 	else {
-		m_unk0xc7ee8->FUN_004e9fa0(0);
-		m_unk0xc7ee8->VTable0x00();
+		m_unk0xc7ee8->SetDirectAccess(0);
+		m_unk0xc7ee8->Delete();
 	}
 }

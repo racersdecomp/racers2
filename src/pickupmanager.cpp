@@ -485,10 +485,10 @@ void cWeaponsManager::DeActivateAllWeapons()
 }
 
 // Appends p_count 16-bit indices at the index buffer's write cursor.
-static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const void* p_src, int p_count)
+static inline void FUN_inline_PickupWriteIndices(cPrimitiveBuffer* p_ib, const void* p_src, int p_count)
 {
-	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_count * 2);
-	p_ib->m_unk0x14 += p_count;
+	FUN_inline_Memcpy(p_ib->m_currentIndices, p_src, p_count * 2);
+	p_ib->m_currentIndices += p_count;
 }
 
 // match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
@@ -544,7 +544,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
 	m_unk0x54->FUN_inline_SetNumVertices(n);
 	m_unk0x54->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
-	m_unk0x54->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(1, n));
+	m_unk0x54->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleStripPrimitive, n));
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
@@ -578,11 +578,11 @@ void cWeaponPickupBandRenderer::Initialise()
 		vertices->Close(1);
 	}
 
-	cIndexBufferView* indices = m_unk0x54->FUN_inline_GetIndices();
-	if (indices->VTable0x04(0, 0, 1) == 1) {
+	cPrimitiveBuffer* indices = m_unk0x54->FUN_inline_GetIndices();
+	if (indices->Open(0, 0, 1) == 1) {
 		
-		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(n * 2, "Temp indices");
-		short* p = temp;
+		unsigned short* temp = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(n * 2, "Temp indices");
+		unsigned short* p = temp;
 		for (int j = 0; j < n; j++) {
 			*p = (short) j;
 			p++;
@@ -590,7 +590,7 @@ void cWeaponPickupBandRenderer::Initialise()
 
 		FUN_inline_PickupWriteIndices(indices, temp, n);
 		cMemorySystem::GetMemorySys()->Free(temp);
-		indices->VTable0x08(1, 1);
+		indices->Close(1, 1);
 	}
 
 	cRenderer::Instance()->VTable0x48(*m_unk0x54);

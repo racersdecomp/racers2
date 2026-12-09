@@ -312,7 +312,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 
 		m_mesh = new cRenderGroup;
 		m_mesh->m_unk0x0c = gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0x60);
+		m_mesh->m_unk0x10 = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -498,13 +498,13 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		}
 		else {
 			cVertexBuffer* vertices = m_mesh->m_unk0x0c;
-			cIndexBufferView* indices = m_mesh->m_unk0x10;
+			cPrimitiveBuffer* indices = m_mesh->m_unk0x10;
 			(vertices)->Open(0, 0, 1, 0);
-			indices->VTable0x04(0, 0, 1);
+			indices->Open(0, 0, 1);
 			float ray[3];
 			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
-				unsigned short* index = (unsigned short*) indices->m_unk0x10;
+				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
 					Vector toEye = pos;
 					toEye -= *(Vector*) vertices->GetVector(index[0]);
@@ -523,7 +523,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			else {
 				m_hidden = 1;
 			}
-			indices->VTable0x08(0, 1);
+			indices->Close(0, 1);
 			(vertices)->Close(0);
 		}
 

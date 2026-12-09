@@ -88,7 +88,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
 		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
 		m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
-		m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, m_NumIndices));
+		m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, m_NumIndices));
 
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -97,10 +97,10 @@ void cWeaponThunderBall::InitialiseObject()
 
 		GenerateVertices(cObject::m_unk0x50, 0);
 
-		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
-		if (ib->VTable0x04(0, m_NumIndices, 1) == 1) {
+		cPrimitiveBuffer* ib = m_mesh->FUN_inline_GetIndices();
+		if (ib->Open(0, m_NumIndices, 1) == 1) {
 			int n = 0;
-			short* idx = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
+			unsigned short* idx = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
 			int base = 0;
 			do {
 				int col = 0;
@@ -117,7 +117,7 @@ void cWeaponThunderBall::InitialiseObject()
 			} while (base < 0x110);
 			ib->FUN_inline_AddIndices(idx, 0x600);
 			cMemorySystem::GetMemorySys()->Free(idx);
-			ib->VTable0x08(1, 1);
+			ib->Close(1, 1);
 		}
 		cRenderer::Instance()->VTable0x48(*m_mesh);
 

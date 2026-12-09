@@ -362,7 +362,7 @@ void cTerrain2::ShutDownObject()
 		} while (i != 0);
 
 		gpRenderer->UnloadMaterial(m_unk0x4a10);
-		m_meshes[0].m_mesh.m_unk0x10->VTable0x00();
+		m_meshes[0].m_mesh.m_unk0x10->Delete();
 		m_meshes[0].m_mesh.m_unk0x10 = 0;
 		int& cnt = m_unk0x4ae8;
 		i = cnt - 1;
@@ -810,11 +810,11 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int rows = ((m_height / 16) / 8) + 1;
 	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
-	cIndexBufferView* ib = (cIndexBufferView*) gpRenderer->VTable0x100(1, indexCount);
-	short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
+	cPrimitiveBuffer* ib = gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount);
+	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int written = 0;
-	short* p = indices;
+	unsigned short* p = indices;
 	int lo = 0;
 	int hi = cols;
 	for (a = rows >> 1; a > 0; a--) {
@@ -853,12 +853,12 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		Fatal("Wrong amount of indices allocated");
 	}
 
-	ib->VTable0x04(0, 0, 1);
+	ib->Open(0, 0, 1);
 	int bytes = indexCount * 2;
-	short* dest = ib->m_unk0x14;
+	unsigned short* dest = ib->m_currentIndices;
 	COPY_VARS(dest, indices, bytes, copyIndices);
-	ib->m_unk0x14 += indexCount;
-	ib->VTable0x08(1, 1);
+	ib->m_currentIndices += indexCount;
+	ib->Close(1, 1);
 	cMemorySystem::GetMemorySys()->Free(indices);
 
 	sMaterialParams params;

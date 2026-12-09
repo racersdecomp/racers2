@@ -425,7 +425,7 @@ cRenderGroup::~cRenderGroup()
 	}
 
 	if (m_unk0x10) {
-		m_unk0x10->VTable0x00();
+		m_unk0x10->Delete();
 	}
 
 	if (m_unk0x0c) {
@@ -601,7 +601,7 @@ struct sModelVertexHeader {
 // Info read before the indices of a mesh (MDL1 and later).
 struct sModelIndexInfo {
 	int m_unk0x00;
-	int m_type;  // 0: triangle list, 1 / 2: strips, 3: lines, 4: line strip, 5: points
+	ePrimitiveType m_type;  // PS2 ePrimitiveType
 	int m_count; // number of indices
 };
 
@@ -928,7 +928,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				}
 
 				// The indices
-				int type;
+				ePrimitiveType type;
 				int numIndices;
 				if (m_magic >= 0x314c444d) {
 					sModelIndexInfo info;
@@ -981,16 +981,16 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				if (streamed == 1) {
 					int handle = gpRenderer->VTable0x164(m_unk0x1c, group, meshIndex);
 					file->FUN_004a22e0(numIndices * 2);
-					cIndexBufferView* indexBuffer = (cIndexBufferView*) gpRenderer->VTable0x100(6, 0);
+					cPrimitiveBuffer* indexBuffer = gpRenderer->VTable0x100(tPlatformSpecificPrimitive, 0);
 					mesh->m_unk0x10 = indexBuffer;
-					indexBuffer->m_unk0x10 = (short*) handle;
+					indexBuffer->m_vertexIndices = (unsigned short*) handle;
 				}
 				else {
-					cIndexBufferView* indexBuffer = (cIndexBufferView*) gpRenderer->VTable0x100(type, numIndices);
+					cPrimitiveBuffer* indexBuffer = gpRenderer->VTable0x100(type, numIndices);
 					mesh->m_unk0x10 = indexBuffer;
-					if (indexBuffer->VTable0x04(0, numIndices, 1) == 1) {
-						indexBuffer->AddIndicesFromFile(file, numIndices);
-						indexBuffer->VTable0x08(1, 1);
+					if (indexBuffer->Open(0, numIndices, 1) == 1) {
+						indexBuffer->AddIndicesFromFile(*file, numIndices);
+						indexBuffer->Close(1, 1);
 					}
 				}
 
@@ -1131,12 +1131,12 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	}
 
 	if (m_unk0x10) {
-		int count = p_other.m_unk0x10->m_unk0x04;
-		int fmt = p_other.m_unk0x10->m_unk0x0c; // named before the call (ilsolve name, b367)
-		m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(fmt, count);
-		if (m_unk0x10->VTable0x04(0, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10, 1) == 1) {
-			m_unk0x10->FUN_inline_AddIndices(p_other.m_unk0x10->m_unk0x10, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10);
-			m_unk0x10->VTable0x08(1, 1);
+		int count = p_other.m_unk0x10->m_maxIndices;
+		ePrimitiveType fmt = p_other.m_unk0x10->m_primitiveType; // named before the call (ilsolve name, b367)
+		m_unk0x10 = gpRenderer->VTable0x100(fmt, count);
+		if (m_unk0x10->Open(0, p_other.m_unk0x10->m_currentIndices - p_other.m_unk0x10->m_vertexIndices, 1) == 1) {
+			m_unk0x10->FUN_inline_AddIndices(p_other.m_unk0x10->m_vertexIndices, p_other.m_unk0x10->m_currentIndices - p_other.m_unk0x10->m_vertexIndices);
+			m_unk0x10->Close(1, 1);
 		}
 	}
 

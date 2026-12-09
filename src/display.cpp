@@ -77,12 +77,12 @@ extern const float g_unk0x53590c;
 // with atexit); they and the teardown are compiler-generated and not annotated.
 
 // FUNCTION: LEGORACERS2 0x4ab560
-void cIndexBufferBase::VTable0x00()
+void cPrimitiveBuffer::Delete()
 {
-	if (m_type == 1 && m_data) {
+	if (m_managedIndices == 1 && m_vertexIndices) {
 		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->Free(m_data);
-		m_data = 0;
+		manager->Free(m_vertexIndices);
+		m_vertexIndices = 0;
 	}
 }
 
@@ -267,7 +267,7 @@ void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const float* p_sr
 }
 
 // 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
-// sD3DIndexBuffer::VTable0x18).
+// cD3DPrimitiveBuffer::GetHardwareBuffer).
 // FUNCTION: LEGORACERS2 0x4ab850
 int cD3DVertexBuffer::GetVertexSize()
 {
@@ -275,7 +275,7 @@ int cD3DVertexBuffer::GetVertexSize()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab860
-void sD3DIndexBuffer::VTable0x00()
+void cD3DPrimitiveBuffer::Delete()
 {
 	if (m_alloc) {
 		m_alloc->FUN_004ea3e0();
@@ -288,55 +288,55 @@ void sD3DIndexBuffer::VTable0x00()
 // Locks the range [p_start, p_start + p_count) of the Direct3D buffer for writing (a count of 0
 // means up to the end), and redirects m_data to the locked memory.
 // FUNCTION: LEGORACERS2 0x4ab890
-int sD3DIndexBuffer::VTable0x04(int p_start, int p_count, int p_unused)
+int cD3DPrimitiveBuffer::Open(int p_first, int p_count, int p_mode)
 {
 	int count = p_count;
 
 	if (count == 0) {
-		count = m_count - p_start;
+		count = m_maxIndices - p_first;
 	}
-	m_lockStart = p_start;
+	m_lockStart = p_first;
 	m_lockCount = count;
 
 	// p_count receives the pointer to the locked memory
 	if ((m_flagsRaw & 4) == 4) {
-		m_saved = m_data;
-		if (m_buffer->Lock(p_start, count * 2, (BYTE**) &p_count, 0)) {
+		m_saved = m_vertexIndices;
+		if (m_buffer->Lock(p_first, count * 2, (BYTE**) &p_count, 0)) {
 			return 0;
 		}
-		m_data = (char*) p_count - m_lockStart * 2;
+		m_vertexIndices = (unsigned short*) p_count - m_lockStart;
 	}
 
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab900
-void sD3DIndexBuffer::VTable0x08(int p_mode, int p_unused)
+void cD3DPrimitiveBuffer::Close(int p_written, int p_unused)
 {
-	if (p_mode == 1) {
-		if ((((int) m_unk0x14 - (int) m_data) >> 1) < (m_lockCount + m_lockStart)) {
-			m_unk0x14 = (char*) m_data + (m_lockCount + m_lockStart) * 2;
+	if (p_written == 1) {
+		if (m_currentIndices - m_vertexIndices < m_lockCount + m_lockStart) {
+			m_currentIndices = m_vertexIndices + (m_lockCount + m_lockStart);
 		}
 	}
 
 	if ((m_flagsRaw & 4) == 4) {
 		m_buffer->Unlock();
-		m_data = m_saved;
+		m_vertexIndices = m_saved;
 		return;
 	}
 
-	if (p_mode == 1 && m_buffer) {
-		if (!m_buffer->Lock(m_lockStart, m_lockCount * 2, (BYTE**) &p_mode, 0)) {
-			MemCopy((void*) p_mode, (char*) m_data + m_lockStart * 2, m_lockCount * 2);
+	if (p_written == 1 && m_buffer) {
+		if (!m_buffer->Lock(m_lockStart, m_lockCount * 2, (BYTE**) &p_written, 0)) {
+			MemCopy((void*) p_written, m_vertexIndices + m_lockStart, m_lockCount * 2);
 			m_buffer->Unlock();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ab9c0
-void sD3DIndexBuffer::VTable0x0c(unsigned int p_flag)
+void cD3DPrimitiveBuffer::SetModifiable(int p_modifiable)
 {
-	m_flags.m_bit4 = p_flag & 1;
+	m_flags.m_bit4 = p_modifiable & 1;
 }
 
 // The display's constructor. The abstract base (its three render group caches) and the members are built by
@@ -401,7 +401,7 @@ cD3DVertexBuffer::cD3DVertexBuffer()
 }
 
 // FUNCTION: LEGORACERS2 0x4abe30
-sD3DIndexBuffer::sD3DIndexBuffer()
+cD3DPrimitiveBuffer::cD3DPrimitiveBuffer()
 {
 	m_buffer = 0;
 	m_alloc = 0;
@@ -850,9 +850,9 @@ int cDisplay::Init()
 		m_unk0xc7eec = VTable0x44(1, 12000, 0, 1);
 		m_unk0xc7eec->SetDirectAccess(1);
 
-		m_unk0xc7ef0 = VTable0x100(0, 18000);
-		if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
-			short* index = (short*) m_unk0xc7ef0->m_data;
+		m_unk0xc7ef0 = VTable0x100(tTriangleListPrimitive, 18000);
+		if (m_unk0xc7ef0->Open(0, 18000, 1) == 1) {
+			unsigned short* index = m_unk0xc7ef0->m_vertexIndices;
 			for (i = 0; i < 3000; i++) {
 				*index++ = (short) ((i << 2) + 0);
 				*index++ = (short) ((i << 2) + 1);
@@ -861,12 +861,12 @@ int cDisplay::Init()
 				*index++ = (short) ((i << 2) + 3);
 				*index++ = (short) ((i << 2) + 2);
 			}
-			m_unk0xc7ef0->VTable0x08(1, 1);
+			m_unk0xc7ef0->Close(1, 1);
 		}
 
-		m_unk0xc7efc = VTable0x100(0, 0xc00);
-		if (m_unk0xc7efc->VTable0x04(0, 0xc00, 1) == 1) {
-			short* index = (short*) m_unk0xc7efc->m_data;
+		m_unk0xc7efc = VTable0x100(tTriangleListPrimitive, 0xc00);
+		if (m_unk0xc7efc->Open(0, 0xc00, 1) == 1) {
+			unsigned short* index = m_unk0xc7efc->m_vertexIndices;
 			for (i = 0; i < 0x200; i++) {
 				*index++ = (short) ((i << 2) + 0);
 				*index++ = (short) ((i << 2) + 1);
@@ -875,7 +875,7 @@ int cDisplay::Init()
 				*index++ = (short) ((i << 2) + 3);
 				*index++ = (short) ((i << 2) + 2);
 			}
-			m_unk0xc7efc->VTable0x08(1, 1);
+			m_unk0xc7efc->Close(1, 1);
 		}
 
 		FUN_004ec2c0(1);
@@ -984,7 +984,7 @@ void cDisplay::Shutdown()
 
 	for (i = 0; i < 5000; i++) {
 		if (m_indexBuffers[i].m_flags.m_bit0) {
-			m_indexBuffers[i].VTable0x00();
+			m_indexBuffers[i].Delete();
 		}
 	}
 
@@ -1823,7 +1823,7 @@ sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
 // The destructors of the display's member arrays. They are only run by the compiler's teardown of
 // g_display (0x4ab470: index buffers, vertex buffers, vertex buffer objects, then m_unk0x245e8, the
 // reverse of the declaration order), which expands them inline over each array.
-inline sD3DIndexBuffer::~sD3DIndexBuffer()
+inline cD3DPrimitiveBuffer::~cD3DPrimitiveBuffer()
 {
 	if (m_alloc) {
 		m_alloc->FUN_004ea3e0();
@@ -1833,12 +1833,12 @@ inline sD3DIndexBuffer::~sD3DIndexBuffer()
 	m_flags.m_bit0 = 0;
 }
 
-inline cIndexBufferBase::~cIndexBufferBase()
+inline cPrimitiveBuffer::~cPrimitiveBuffer()
 {
-	if (m_type == 1 && m_data) {
+	if (m_managedIndices == 1 && m_vertexIndices) {
 		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->Free(m_data);
-		m_data = 0;
+		manager->Free(m_vertexIndices);
+		m_vertexIndices = 0;
 	}
 }
 

@@ -89,10 +89,10 @@ void cWaterSheet::InitialiseObject()
 	for (i = 0; i < 4; i++) {
 		m_unk0x84[i] = (((m_desc.m_unk0x150 >> i) * 2 + 1) * ((m_desc.m_unk0x154 - 1) >> i));
 		m_unk0x94[i] = ((((m_desc.m_unk0x154 - 1) >> i) + 1) * (m_desc.m_unk0x150 >> i));
-		m_unk0xbc[i] = (cWaterIndexBuffer*) gpRenderer->VTable0x100(1, m_unk0x84[i]);
-		if (m_unk0xbc[i] && m_unk0xbc[i]->VTable0x04(0, 0, 1) == 1) {
-			((cWaterIndexBuffer*) m_unk0xbc[i])->SetRectangleStripIndices(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
-			m_unk0xbc[i]->VTable0x08(1, 1);
+		m_unk0xbc[i] = gpRenderer->VTable0x100(tTriangleStripPrimitive, m_unk0x84[i]);
+		if (m_unk0xbc[i] && m_unk0xbc[i]->Open(0, 0, 1) == 1) {
+			m_unk0xbc[i]->SetRectangleStripIndices(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
+			m_unk0xbc[i]->Close(1, 1);
 		}
 	}
 
@@ -153,10 +153,10 @@ void cWaterSheet::ShutDownObject()
 		}
 
 		m_unk0xb8 = 0;
-		cIndexBufferView** p = &m_unk0xbc[3];
+		cPrimitiveBuffer** p = &m_unk0xbc[3];
 		for (int i = 4; i != 0; i--, p--) {
 			if (*p) {
-				(*p)->VTable0x00();
+				(*p)->Delete();
 				*p = 0;
 			}
 		}
@@ -391,7 +391,7 @@ void cWaterSheet::Render()
 			m_unk0xd0->m_unk0x00 = count;
 			int first = m_unk0x94[m_unk0xa4];
 			m_unk0xd0->m_unk0x02 = first;
-			m_unk0xd0->m_unk0x10 = (cIndexBufferView*) m_unk0xbc[m_unk0xa4];
+			m_unk0xd0->m_unk0x10 = m_unk0xbc[m_unk0xa4];
 		}
 
 		if (m_desc.m_material.m_unk0x48 == 0) {

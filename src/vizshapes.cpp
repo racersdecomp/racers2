@@ -435,31 +435,31 @@ void cVizBatch::FUN_00502a10(void* p_buffer)
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
-	if (p_count + m_count <= FUN_inline_Buffer()->m_unk0x04 / 3) {
-		if (FUN_inline_Buffer()->VTable0x04(0, (p_count + m_count) * 3, 1) == 1) {
-			FUN_inline_Buffer()->StackTriangles((short*) m_data, m_count, p_a, m_stride, p_flip);
-			FUN_inline_Buffer()->VTable0x08(1, 1);
+	if (p_count + m_count <= FUN_inline_Buffer()->m_maxIndices / 3) {
+		if (FUN_inline_Buffer()->Open(0, (p_count + m_count) * 3, 1) == 1) {
+			FUN_inline_Buffer()->StackTriangles((unsigned short*) m_data, m_count, p_a, m_stride, p_flip);
+			FUN_inline_Buffer()->Close(1, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x502a90
-void cVizIndexBuffer::StackTriangles(short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
+void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
 {
 	if (p_count > 0) {
-		short* indices = p_indices + 1;
+		unsigned short* indices = p_indices + 1;
 		for (int i = p_count; i > 0; i--) {
 			if (p_flip == 0) {
-				*m_cursor++ = indices[-1] + p_base;
-				*m_cursor++ = indices[0] + p_base;
-				*m_cursor++ = indices[1] + p_base;
+				*m_currentIndices++ = indices[-1] + p_base;
+				*m_currentIndices++ = indices[0] + p_base;
+				*m_currentIndices++ = indices[1] + p_base;
 			}
 			else {
-				*m_cursor++ = indices[-1] + p_base;
-				*m_cursor++ = indices[1] + p_base;
-				*m_cursor++ = indices[0] + p_base;
+				*m_currentIndices++ = indices[-1] + p_base;
+				*m_currentIndices++ = indices[1] + p_base;
+				*m_currentIndices++ = indices[0] + p_base;
 			}
-			indices = (short*) ((char*) indices + p_stride);
+			indices = (unsigned short*) ((char*) indices + p_stride);
 		}
 	}
 }
@@ -517,5 +517,5 @@ int vzVertexPack::Overflow(int p_count)
 // FUNCTION: LEGORACERS2 0x502cc0
 int vzTrianglePack::Overflow(int p_count)
 {
-	return m_count + p_count > FUN_inline_Buffer()->m_unk0x04 / 3;
+	return m_count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
 }

@@ -12,6 +12,7 @@
 #include "camera.h"
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 #include "vertexbuffer.h"
+#include "primitivebuffer.h"
 
 class cModel;
 struct cRenderGroup;
@@ -40,31 +41,11 @@ inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
 	}
 }
 
-// Index buffer as used by cRenderGroup (slot 0 releases it when a mesh is destroyed). The vertex
-// buffer is cVertexBuffer (vertexbuffer.h).
-class cIndexBufferView {
-public:
-	virtual void VTable0x00() = 0;
-	virtual int VTable0x04(int p_start, int p_count, int p_flags) = 0; // lock
-	virtual void VTable0x08(int p_a, int p_b) = 0;                    // unlock
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10(int p_flag) = 0;
-
-	void AddIndicesFromFile(cFile* p_file, int p_count); // read p_count indices from the file
-	// Appends p_count indices at the write cursor (inline; the copying sibling of AddIndicesFromFile).
-	void FUN_inline_AddIndices(const short* p_src, int p_count)
-	{
-		FUN_inline_Memcpy(m_unk0x14, p_src, p_count * 2);
-		m_unk0x14 += p_count;
-	}
-
-	int m_unk0x04;          // 0x04
-	int m_unk0x08;          // 0x08
-	int m_unk0x0c;          // 0x0c
-	short* m_unk0x10;       // 0x10 first index
-	short* m_unk0x14;       // 0x14 end of the indices / write position
-};
-
+inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src, int p_count)
+{
+	FUN_inline_Memcpy(m_currentIndices, p_src, p_count * 2);
+	m_currentIndices += p_count;
+}
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct sUnk0x4c06d0;
@@ -246,7 +227,6 @@ struct sDisplayStats;
 struct sPrimitive;
 struct sRenderItem;
 class cTerrain2;
-class sD3DIndexBuffer;
 class cTextureObject;
 
 // The renderer (PS2 cRenderer, Renderer.cpp; gpRenderer). The PC implementation cDisplay (display.h)
@@ -329,7 +309,7 @@ public:
 	virtual void VTable0xf4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex) = 0; // 0x0f4
 	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
 	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
-	virtual sD3DIndexBuffer* VTable0x100(int p_primType, int p_count) = 0; // 0x100
+	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
 	virtual void VTable0x104(int) = 0; // 0x104
 	virtual void VTable0x108(sColour3 p_colour) = 0; // 0x108
 	virtual void VTable0x10c(int, int) = 0; // 0x10c
@@ -550,17 +530,6 @@ struct sRenderEffects {
 	unsigned short m_spare : 6;
 };
 
-// Primitive type of an index buffer (PS2 DWARF ePrimitiveType).
-enum ePrimitiveType {
-	tTriangleListPrimitive = 0,
-	tTriangleStripPrimitive = 1,
-	tTriangleFanPrimitive = 2,
-	tLineListPrimitive = 3,
-	tLineStripPrimitive = 4,
-	tPointListPrimitive = 5,
-	tPlatformSpecificPrimitive = 6
-};
-
 // SIZE 0x3c
 struct cRenderGroup {
 #ifdef LR2_MODEL_UNIT
@@ -587,9 +556,9 @@ struct cRenderGroup {
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
 	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_unk0x0c = p_vertices; }
-	void FUN_inline_SetIndices(cIndexBufferView* p_indices) { m_unk0x10 = p_indices; }
+	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { m_unk0x10 = p_indices; }
 	cVertexBuffer* FUN_inline_GetVertices() { return m_unk0x0c; }
-	cIndexBufferView* FUN_inline_GetIndices() { return m_unk0x10; }
+	cPrimitiveBuffer* FUN_inline_GetIndices() { return m_unk0x10; }
 	void FUN_inline_SetNumPrims(int p_count) { m_unk0x00 = (short) p_count; }
 	void FUN_inline_SetNumVertices(int p_count) { m_unk0x02 = (short) p_count; }
 	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
@@ -632,7 +601,7 @@ struct cRenderGroup {
 	sModelMeshFlags m_flags;       // 0x06
 	void* m_unk0x08;               // 0x08
 	cVertexBuffer* m_unk0x0c;  // 0x0c
-	cIndexBufferView* m_unk0x10;   // 0x10
+	cPrimitiveBuffer* m_unk0x10;   // 0x10
 	sModelMeshLayers m_layers;     // 0x14
 };
 

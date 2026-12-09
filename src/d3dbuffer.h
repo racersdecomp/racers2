@@ -3,6 +3,7 @@
 
 #include <d3d8.h>
 #include "vertexbuffer.h"
+#include "primitivebuffer.h"
 
 struct sSurfaceInfo; // display.h
 
@@ -68,53 +69,29 @@ struct sD3DIndexBufferFlags {
 	unsigned int m_bit4 : 1;
 };
 
-// The data half of an index buffer, 0x18 bytes: the base class of sD3DIndexBuffer, vtable 0x53551c
-// (slot 0 frees owned data, the other six slots are pure virtual). Evidence: sD3DIndexBuffer's inlined
-// destructor in cDisplay::FUN_004ab470 stores 0x535538, runs its own release, then stores 0x53551c and
-// runs this class's release (0x4ab560's body); the constructor 0x4abe30 clears m_type (+0x08) first.
-// The slots carry sD3DIndexBuffer's names and signatures so that its functions override them.
-// VTABLE: LEGORACERS2 0x53551c
-class cIndexBufferBase {
-public:
-	cIndexBufferBase() : m_type(0) {}
-	~cIndexBufferBase(); // inline in display.cpp
-
-	virtual void VTable0x00();                                          // 0x4ab560: free owned data
-	virtual int VTable0x04(int p_start, int p_count, int p_unused) = 0; // lock
-	virtual void VTable0x08(int p_mode, int p_unused) = 0;              // unlock
-	virtual void VTable0x0c(unsigned int p_flag) = 0;
-	virtual void FUN_004e9fa0(int p_a) = 0;
-	virtual void VTable0x14() = 0;
-	virtual void* VTable0x18() = 0;
-
-	int m_count;      // 0x04
-	int m_type;       // 0x08 1: m_data is heap memory owned by the object
-	int m_primType;   // 0x0c primitive type (the first argument of cRenderer::VTable0x100)
-	void* m_data;     // 0x10
-	void* m_unk0x14;  // 0x14 end of the data written so far
-};
-
-// One Direct3D index buffer, 0x30 bytes. Only some members are known.
+// One Direct3D index buffer, 0x30 bytes: the PC platform index buffer (name ours, UNVERIFIED; PS2 analogue
+// cPS2PrimitiveBuffer). Evidence for the base: its inlined destructor in cDisplay::FUN_004ab470 stores 0x535538,
+// runs its own release, then stores 0x53551c and runs cPrimitiveBuffer's release (0x4ab560's body).
 // VTABLE: LEGORACERS2 0x535538
-class sD3DIndexBuffer : public cIndexBufferBase {
+class cD3DPrimitiveBuffer : public cPrimitiveBuffer {
 public:
-	sD3DIndexBuffer(); // 0x4abe30, called from the display's constructor
-	~sD3DIndexBuffer(); // inline in display.cpp
+	cD3DPrimitiveBuffer(); // 0x4abe30, called from the display's constructor
+	~cD3DPrimitiveBuffer(); // inline in display.cpp
 
-	virtual void VTable0x00();                          // 0x4ab860: release the D3D buffer and the allocation
-	virtual int VTable0x04(int p_start, int p_count, int p_unused); // 0x4ab890: lock
-	virtual void VTable0x08(int p_mode, int p_unused);  // 0x4ab900: unlock (mode 1: written)
-	virtual void VTable0x0c(unsigned int p_flag);       // 0x4ab9c0: sets bit 4
-	virtual void FUN_004e9fa0(int p_a);
-	virtual void VTable0x14() = 0; // pure in the original (_purecall in the vtable)
-	virtual void* VTable0x18() { return m_buffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
+	virtual void Delete();                                   // 0x4ab860: release the D3D buffer and the allocation
+	virtual int Open(int p_first, int p_count, int p_mode);  // 0x4ab890: lock
+	virtual void Close(int p_written, int p_unused);         // 0x4ab900: unlock (1: written)
+	virtual void SetModifiable(int p_modifiable);            // 0x4ab9c0: sets bit 4
+	virtual void SetDirectAccess(int p_direct);              // 0x4e9fa0
+	virtual void Optimise() = 0; // pure in the original (_purecall in the vtable)
+	virtual void* GetHardwareBuffer() { return m_buffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();
 	void FUN_004e9f40();
 
 	IDirect3DIndexBuffer8* m_buffer;   // 0x18
-	void* m_saved;                     // 0x1c m_data while the buffer is locked
+	unsigned short* m_saved;           // 0x1c m_vertexIndices while the buffer is locked
 	sD3DAlloc* m_alloc;                // 0x20
 	int m_lockStart;                   // 0x24
 	int m_lockCount;                   // 0x28

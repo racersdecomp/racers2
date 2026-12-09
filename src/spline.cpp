@@ -814,7 +814,7 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
-	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
 }
 
 // The group array of a model / the mesh array of a group (the original reloads both at every mesh 0 use).
@@ -874,7 +874,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
 	int numIndices = mesh->GetNumIndices(tTriangleListPrimitive);
-	mesh->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
+	mesh->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
@@ -882,7 +882,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		}
 
 		k = 0;
-		short idx[12];
+		unsigned short idx[12];
 		for (k = 0; k < total; k++) {
 			idx[0] = k * 8 + 2;
 			idx[1] = k * 8 + 8;
@@ -916,7 +916,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
-		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x10->VTable0x08(1, 1);
+		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x10->Close(1, 1);
 	}
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
@@ -953,17 +953,17 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		(mesh->FUN_inline_GetVertices())->Close(1);
 	}
 
-	cIndexBufferView* lines = (cIndexBufferView*) gpRenderer->VTable0x100(3, mesh->GetNumIndices(tLineListPrimitive));
+	cPrimitiveBuffer* lines = gpRenderer->VTable0x100(tLineListPrimitive, mesh->GetNumIndices(tLineListPrimitive));
 	mesh->m_unk0x10 = lines;
-	if (lines->VTable0x04(0, 0, 1) == 1) {
+	if (lines->Open(0, 0, 1) == 1) {
 		for (k = 0; k < m_count; k++) {
-			short pair[2];
+			unsigned short pair[2];
 			pair[0] = k * 2;
 			pair[1] = k * 2 + 1;
 			mesh->FUN_inline_GetIndices()->FUN_inline_AddIndices(pair, sizeof(pair) / 2);
 		}
 
-		mesh->m_unk0x10->VTable0x08(1, 1);
+		mesh->m_unk0x10->Close(1, 1);
 	}
 
 	p_model->FUN_inline_SetRadius(g_unk0x535458);
