@@ -24,11 +24,8 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "stubs.h"
 #include "unk447190.h"
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "gameprogress.h"
 #include "gamemanager.h"
-inline void cAIRegistry::AssignController(cObject* p_object) { ((cGameManager*) this)->AssignController((cGmPlayerObj*) p_object); }
-inline void cAIRegistry::UnassignController(cObject* p_object) { ((cGameManager*) this)->UnassignController((cGmPlayerObj*) p_object); }
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
@@ -61,11 +58,6 @@ float g_unk0x56ec48;
 
 // GLOBAL: LEGORACERS2 0x56ec4c
 cLegoRacer* g_unk0x56ec4c;
-
-
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
@@ -235,7 +227,7 @@ void cLegoRacer::InitialiseObject()
 				m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
-		((cAIRegistry*) &g_unk0x5543f8)->AssignController(this);
+		g_unk0x5543f8.AssignController(this);
 		cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 		if (record) {
 			cInputDevice* device = record->GetRealDevice();
@@ -389,7 +381,7 @@ void cLegoRacer::ShutDownObject()
 			device->VTable0x18(0);
 		}
 	}
-	((cAIRegistry*) &g_unk0x5543f8)->UnassignController(this);
+	g_unk0x5543f8.UnassignController(this);
 	if (m_unk0x8c) {
 		delete m_unk0x8c;
 	}
@@ -678,7 +670,6 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			Vector target = position;
 			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
@@ -781,9 +772,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	float tmp_fy = forward.m_y;
 	want.m_y = tmp_fy * back;
 	want.m_z = back * forward.m_z;
-	want.m_x = up.m_x * raise + want.m_x;
-	want.m_y = up.m_y * raise + want.m_y;
-	want.m_z = up.m_z * raise + want.m_z;
+	want.AddScaled(up, raise);
 	want += pos;
 	Vector offset = want;
 	if (snap != 0) {
@@ -793,7 +782,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		offset -= current;
 		Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 		float blend = 0.04f;
-		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
+		float along = forward.Dot(*vel);
 		if (along < 0.0f) {
 			blend = along * -0.01f;
 			if (blend > 0.4f) {
@@ -821,9 +810,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		// offset below is taken from the overwritten values
 		want = pos;
 		pos = want;
-		want.m_x = lift.m_x * 3.0f + want.m_x;
-		want.m_y = lift.m_y * 3.0f + want.m_y;
-		want.m_z = lift.m_z * 3.0f + want.m_z;
+		want.AddScaled(lift, 3.0f);
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;

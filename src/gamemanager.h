@@ -244,7 +244,7 @@ class cScreenPrint;
 class cCamera;
 // cHudResources (0x78): gmglobals.h typedef of cSecondaryManager.
 class cUnk0x496120;
-class cGmPlayerObj;
+class cLegoRacer;
 struct sViewport;
 
 // The best times at 0x374 (PS2 cBestTimes: BestLapTimes, BestRaceTimes, BestBonusTimes, sBestTime[25]
@@ -349,9 +349,9 @@ public:
 	void ReinitialiseObjectsAndManagers();
 	void DestroyCameras();
 	void SetCamerasActive();
-	void AssignController(cGmPlayerObj* p_obj);
-	void UnassignController(cGmPlayerObj* p_obj);
-	void SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value);
+	void AssignController(cLegoRacer* p_racer);   // PS2 AssignController(cLegoRacer*)
+	void UnassignController(cLegoRacer* p_racer); // PS2 UnassignController(cLegoRacer*)
+	void SetHumanInputRecorded(cLegoRacer* p_racer, int p_value);
 	void LoadEverPresentThings(int p_a);
 	void DestroyEverPresentThings(int p_a);
 	void FixUpFonts();

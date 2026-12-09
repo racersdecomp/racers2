@@ -257,34 +257,7 @@ public:
 	char m_unk0x00[0x5c];
 	int m_unk0x5c; // 0x5c: 3 = race / foyer game mode
 };
-class cGfG5544b4 {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
-	virtual void VTable0x4c() = 0;
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c(int p_a) = 0;
-	void CheckForNewRecordTime();
-};
+
 // g_unk0x554474: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554474 is a view.
 // g_unk0x554478: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554478 is a view.
 inline cFoyerManager* GfFoyer()
@@ -292,7 +265,8 @@ inline cFoyerManager* GfFoyer()
 	return g_unk0x55447c;
 }
 // g_unk0x5544b0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544b0 is a view.
-// g_unk0x5544b4: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544b4 is a view.
+// g_unk0x5544b4: the cBonusGameManager (gmglobals.h); slot 0x58 Restart, 0x5c QuitBonus.
+
 void IQuiteEnjoyedThatSoLetsDoItAgain();
 void LetsGoNextRaceDriverTypePeople();
 void ThatsItManGameOverManGameOver();
@@ -489,7 +463,7 @@ public:
 	int m_unk0x68;                    // 0x68
 	cGfScreen6c* m_unk0x6c;          // 0x6c
 	class cCharacterBuilderManager* m_unk0x70; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
-	cObject* m_unk0x74;               // 0x74
+	cLegoUniqueBlocks* m_unk0x74;     // 0x74 the brick table (cGfUniqueBricks)
 	union {
 		cGfInput* m_unk0x78;          // 0x78
 		cSecondaryControls* m_input;

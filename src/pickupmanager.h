@@ -16,28 +16,8 @@
 
 class cWeaponsManager;
 
-// Weapon pickup / racer side of 0x4896e0 / 0x489850 (not decompiled).
-class cPickupWeaponUser {
-public:
-	void PlayPickupSound();
-	void SetStatus(int p_a);
-};
-
-// One pickup object owned by the manager (class not decompiled).
-class cPickupItem : public cObject {
-public:
-	virtual int VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58(cObject* p_racer);
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-
-	void SelectWeapon();
-
-	char m_unk0x58[0x180 - 0x58]; // 0x58
-	int m_type;                   // 0x180 1 - 7
-	int m_state;                  // 0x184 4 = used up
-};
+// The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state 4 = used up).
+class cLegoWeapon;
 
 // The racer as far as the pickup weights are concerned.
 struct sPickupRacer {
@@ -119,7 +99,7 @@ public:
 
 // An item and the racer it was given to (0x490170).
 struct sPickupPair {
-	cPickupItem* m_item;  // 0x00
+	cLegoWeapon* m_item;  // 0x00
 	cObject* m_owner;     // 0x04
 };
 
@@ -142,11 +122,11 @@ public:
 	void RegisterPickup(int p_a);
 	int GiveRacerAWeapon(cObject* p_racer);
 	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
-	cPickupItem* DoesRacerHaveAWeapon(cObject* p_racer);
-	void WeaponIsActive(cPickupItem* p_item, cObject* p_racer);
-	void WeaponIsInactive(cPickupItem* p_item, int p_unused);
-	void WeaponIsStolen(cPickupItem* p_item, int p_unused);
-	void GiveRacerStolenWeapon(cPickupItem* p_item, cObject* p_racer);
+	cLegoWeapon* DoesRacerHaveAWeapon(cObject* p_racer);
+	void WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer);
+	void WeaponIsInactive(cLegoWeapon* p_item, int p_unused);
+	void WeaponIsStolen(cLegoWeapon* p_item, int p_unused);
+	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer);
 	void CreateAllWeaponsForThisGame();
 	void FUN_00490570();
 	int WeaponBlackBoxAllocator(cObject* p_racer);
@@ -157,7 +137,7 @@ public:
 	void RenderBonusPickup(cObject* p_object);
 
 	int m_count;                   // 0x58
-	cPickupItem* m_items[80];      // 0x5c
+	cLegoWeapon* m_items[80];      // 0x5c
 	int m_pairCount;               // 0x19c
 	sPickupPair m_pairs[16];       // 0x1a0
 	cWeaponPickupBandRenderer m_fxA;              // 0x220

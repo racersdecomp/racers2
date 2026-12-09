@@ -1933,3 +1933,8 @@ void cScrollingTextString::FUN_00463af0(float p_dt)
 	delta[1] = 0.0f;
 	MovePosition((const sVec2*) delta);
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cStaticOverlayManager::~cStaticOverlayManager()
+{
+}

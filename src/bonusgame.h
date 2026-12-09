@@ -33,16 +33,12 @@ class cLegoNormalRacer;
 
 extern float g_unk0x5790cc;
 
-// Config table of the game manager (g_unk0x554480 + 0x64): one entry per id, each a few floats.
-class cBonusConfig {
-public:
-	inline int* GetHUDPosition(int p_id); // = cHUDPositions (hud.h; inline in bonusgame.cpp)
-};
 
 
-// g_unk0x554480 is the HUD manager cHUDManager (hud.h; its m_positions at 0x64 is cBonusConfig here).
+// g_unk0x554480 is the HUD manager cHUDManager (hud.h; m_positions at 0x64 is its cHUDPositions).
 
-// g_unk0x554470: cUnk0x554470 (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
+
+// g_unk0x554470: cSecondaryManager (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
 // g_unk0x5544a0: cSecondaryEffectsManager (its m_unk0x58 is the cEffectScreenFades). FUN_0047f990 returns the
 // cEventList (cBonusSound, bonussupport.h).
 

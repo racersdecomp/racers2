@@ -34,8 +34,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual float GetVersionNumber(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)
 	virtual void ActivateWeapon(int p_a);
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void UseWeapon() {}
+	virtual void UseWeapon(); // empty (pickup.cpp; the vtable slot holds the shared ret 0x479030)
 	virtual void DeactivateWeapon();
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x64(int* p_out) { return 0; } // 0x403900 (the bloodhound overrides it: writes its target through p_out)

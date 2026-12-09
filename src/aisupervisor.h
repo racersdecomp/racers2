@@ -118,17 +118,6 @@ extern float g_unk0x56ec44;
 extern float g_unk0x56ec48;
 extern class cLegoRacer* g_unk0x56ec4c;
 
-// The object that is told when an AI object goes away (the global at 0x5543f8 viewed with this
-// method).
-class cAIRegistry {
-public:
-	void AssignController(cObject* p_object); // 0x409fc0: add to the list
-	void UnassignController(cObject* p_object); // 0x409fe0: remove from the list
-	void SetShieldAnimator(cRenderObject* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
-	{
-		((cGameManager*) this)->SetShieldAnimator(p_model, *(float*) &p_fade);
-	}
-};
 
 // The object whose +0x70 the replay sets.
 struct sAIReplayTarget {
@@ -443,7 +432,7 @@ class cAnimMaster; // animmaster.h
 // VTABLE: LEGORACERS2 0x53175c
 class cLegoMechRacer : public cLegoRacer {
 public:
-	void ModeJumping(float p_time); // PS2 name (no PC body; return type not attested)
+	void ModeJumping(float p_time); // empty on PC (mech.cpp; folded into the shared ret 4 at 0x4ef550)
 	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
 	virtual void InitialiseObject();                   // 0x445f40
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x4461e0

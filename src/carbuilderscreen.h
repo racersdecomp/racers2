@@ -71,25 +71,7 @@ struct sCarBuilderItemDesc {
 
 
 
-// The object at cCarBuilderObject::m_unk0x1a0. Provisional.
-class cCarBuilderPart {
-public:
-	int FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag);
-};
-
-// The object at cCarBuilderManager::m_object (a cObject; the class is not known). Provisional.
-class cCarBuilderObject : public cObject {
-public:
-	void ClearBrickManager();
-	void DeselectCurrentBrick();
-
-	int GetCurrentChassisSeatPos(Vector* p_out, int p_flag);
-
-	char m_unk0x58[0x10];          // 0x58
-	int m_unk0x68;                 // 0x68
-	char m_unk0x6c[0x1a0 - 0x6c];  // 0x6c
-	cCarBuilderPart* m_unk0x1a0;   // 0x1a0
-};
+class cBrickManager; // carbuilder.h (the car builder's brick grid object)
 
 // SIZE 0x27e4
 class cCarBuilderManager {
@@ -139,7 +121,7 @@ public:
 	int m_unk0x14;                      // 0x14
 	float m_unk0x18;                    // 0x18 timer
 	cFont* m_font;                      // 0x1c
-	cCarBuilderObject* m_object;        // 0x20
+	cBrickManager* m_object;            // 0x20 PS2 pBrickManager
 	cCarDisplay* m_unk0x24;             // 0x24
 	int m_countA;                       // 0x28
 	int m_countB;                       // 0x2c

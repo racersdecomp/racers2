@@ -270,11 +270,6 @@ public:
 };
 
 // An object with a player index at 0x58 (a cObject subclass).
-class cGmPlayerObj {
-public:
-	char m_unk0x00[0x58];
-	int m_unk0x58;               // 0x58
-};
 
 // A player object (a cObject subclass; the pointer at 0x11c is an allocation of its own).
 class cGmPlayer : public cObject {

@@ -108,7 +108,7 @@ void cWeaponPickup::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4895b0
 void cWeaponPickup::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) m_unk0x08);
+	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	m_child->ShutDownObject();
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_004af2f0(1)->VTable0x3c(m_sound);

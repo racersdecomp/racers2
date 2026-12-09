@@ -149,13 +149,7 @@ struct sNetMessage16 {
 };
 
 // The sound / event object at +0x8c of the global at 0x554470.
-class cNetSound {
-public:
-	void End();
-	void FUN_00423a30(int p_id, sVec2* p_pos, float p_volume);
-};
-
-// The global at 0x554470 is cUnk0x554470 (unk554470.h; m_unk0x8c is the cNetSound).
+// The global at 0x554470 is cSecondaryManager (unk554470.h; m_unk0x8c is its cMessageBox).
 
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).

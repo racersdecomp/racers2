@@ -37,11 +37,7 @@ extern cPauseMode gPauseMode;
 #include "gamenet.h"
 #include "controlconfig.h"
 
-inline void sPageMode::Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b)
-{
-	((cControllerConfig*) this)->Begin(p_a, (sHudVec2*) p_pos, p_player, (sCtlConfig*) p_p1, (sCtlConfig*) p_p2, p_b);
-}
-inline void sPageMode::FUN_00416a80(int p_value) { ((cControllerConfig*) this)->FUN_00416a80((sCtlConfig*) p_value); }
+
 
 // sFeCtorPoint (a pair of floats with a constructor): frontend.h.
 
@@ -127,7 +123,7 @@ FE_SIZE_CHECK(chkList, cStringSelect, 0xac);
 FE_SIZE_CHECK(chkChoiceNumber, cMiniFigSelect, 0x12c);
 FE_SIZE_CHECK(chkBlob, cCarSelect, 0x1c8);
 FE_SIZE_CHECK(chkFlag, sPageFlag, 0x1fc);
-FE_SIZE_CHECK(chkMode, sPageMode, 0x18c);
+FE_SIZE_CHECK(chkMode, cControllerConfig, 0x18c);
 FE_SIZE_CHECK(chkUnk88, cLobbyDetailsDisplay, 0x88);
 FE_SIZE_CHECK(chkUnkC4, cLeagueTracks, 0xc4);
 FE_SIZE_CHECK(chkSettings, sGameSettings, 0x7fbc);
@@ -351,7 +347,7 @@ void cMenuManager::CreateSecondaryOnlyMenuItems()
 	pMenuItems[12] = page;
 	page->Initialise(font);
 
-	page = (sPageMode*) new cControllerConfig;
+	page = new cControllerConfig;
 	pMenuItems[13] = page;
 	page->Initialise(font);
 
@@ -1399,12 +1395,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_unk0x1e8 = 0;
 		m_unk0x1b0 = sVec2(0.5f, 0.37f);
 		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
-		sPageMode* mode = (sPageMode*) FUN_00420c80(0xd);
+		cControllerConfig* mode = (cControllerConfig*) FUN_00420c80(0xd);
 		if (mode != 0) {
 			sVec2 at = m_unk0x1b0;
 			unsigned int player = ~(unsigned int) m_unk0x218 & 1;
 			at.m_y = at.m_y - 0.11f;
-			mode->Begin(0, &at, player, (char*) gpGameData + player * 0xac + 0xb4, (char*) gpGameData + 0x160 - player * 0xac, 1);
+			mode->Begin(0, (sHudVec2*) &at, player, (sCtlConfig*) ((char*) gpGameData + player * 0xac + 0xb4), (sCtlConfig*) ((char*) gpGameData + 0x160 - player * 0xac), 1);
 		}
 		break;
 	}
@@ -4140,9 +4136,10 @@ int cMenuManager::GetControllerConfigMapping(int p_id, int p_value)
 	for (int i = 13; i < 14; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			sPageMode* mode = (sPageMode*) item;
-			if (mode->m_mode == 0xe) {
-				mode->FUN_00416a80(p_value);
+			cControllerConfig* mode = (cControllerConfig*) item;
+			if (mode->m_selected == 0xe) {
+				mode->FUN_00416a80((sCtlConfig*) p_value);
+
 				return 1;
 			}
 			return 0;

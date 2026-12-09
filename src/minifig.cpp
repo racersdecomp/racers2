@@ -15,7 +15,7 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
 #include "objflags.h"
-inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
+#include "unk554470.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -340,7 +340,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		return 1;
 	case 5:
 	default:
-		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time);
+		ModeNoAnimation(p_time);
 		return 1;
 	}
 }
@@ -805,7 +805,7 @@ const float g_unk0x531c8c = -0.4f;
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
-	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&driverPos);
+	FUN_inline_Unk554470()->m_unk0x6c->GetDriverPos(&driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
@@ -1390,4 +1390,10 @@ void cLegoSkeleton::ProcessMessage(const String24* p_name, void* p_value_arg)
 	else if (p_name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitABonusVortex, p_value);
 	}
+}
+
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMiniFig::ModeNoAnimation(float)
+{
 }

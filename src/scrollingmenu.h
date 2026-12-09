@@ -112,7 +112,7 @@ struct sIconDesc {
 class cStaticOverlayManager {
 public:
 	cStaticOverlayManager();                                       // 0x460680 (out of line)
-	~cStaticOverlayManager() { ((cGameManager*) this)->FUN_00479030(); } // the shared empty function
+	~cStaticOverlayManager();                                      // empty (0x479030 FOLDED)
 	void Build(const sIconDesc* p_descs, int p_count); // build the sprites
 	void Show();                              // show all
 	void Hide();                              // hide all

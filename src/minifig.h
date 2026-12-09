@@ -216,20 +216,10 @@ public:
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
 };
 
-// Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
-class cUnk0x46a100 {
-public:
-	void GetDriverPos(Vector* p_out);
-};
+// The objects at 0x554470 (unk554470.h cSecondaryManager; its m_unk0x6c is the cCarBuilderManager), 0x5544b4
+// (bonusgame.h cBonusGameManager), 0x554474 (startlights.h cRaceManager) and 0x53e3c0 (terrain.h sGameState)
+// seen from the character code.
 
-// The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGameManager), 0x554474
-// (startlights.h cRaceManager) and 0x53e3c0 (terrain.h sGameState) seen from the character code.
-class cMiniFigWorld {
-public:
-	char m_unk0x00[0x6c];     // 0x00
-	cUnk0x46a100* m_unk0x6c;  // 0x6c
-};
-inline cMiniFigWorld* FUN_inline_MiniFigWorld() { return (cMiniFigWorld*) g_unk0x554470; }
 
 extern int g_unk0x572f94;
 

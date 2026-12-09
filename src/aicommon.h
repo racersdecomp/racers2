@@ -78,7 +78,7 @@ struct sAIGame {
 };
 
 // These objects are declared by their own units with their own types (terrain.h sGameState, startlights.h
-// cRaceManager, gamenet.h cNetScreenA, unk554470.h cUnk0x554470, chatbox.h sUnk0x5544b0, bonuspickup.h
+// cRaceManager, gamenet.h cNetScreenA, unk554470.h cSecondaryManager, chatbox.h sUnk0x5544b0, bonuspickup.h
 // cUnk0x5544a4): the AI code views them through these casts.
 struct sGameState;
 extern sGameState* gpRaceData;

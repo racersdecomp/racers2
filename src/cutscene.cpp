@@ -14,8 +14,7 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
-inline int cUnk0x554470::IsYesNoSubMenuActive() { return ((cSecondaryManager*) this)->IsYesNoSubMenuActive(); }
-inline int cUnk0x554470::GetLastYesNoSubMenuResult() { return ((cSecondaryManager*) this)->GetLastYesNoSubMenuResult(); }
+
 
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
@@ -281,7 +280,7 @@ int cEventList::ProcessStateActive(float p_time)
 int cEventList::ProcessStateYesNo(float p_time)
 {
 	UpdateActors(p_time);
-	cUnk0x554470* state = FUN_inline_Unk554470();
+	cSecondaryManager* state = FUN_inline_Unk554470();
 	if (state->IsYesNoSubMenuActive() == 0) {
 		if (state->GetLastYesNoSubMenuResult() != 0) {
 			m_state = 2;
@@ -298,7 +297,7 @@ int cEventList::ProcessStateYesNo(float p_time)
 	return 1;
 }
 
-static inline int FUN_inline_GetState(cUnk0x554470* p_state)
+static inline int FUN_inline_GetState(cSecondaryManager* p_state)
 {
 	return p_state->m_unk0x58;
 }
@@ -307,7 +306,7 @@ static inline int FUN_inline_GetState(cUnk0x554470* p_state)
 int cEventList::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
-	cUnk0x554470* manager = FUN_inline_Unk554470();
+	cSecondaryManager* manager = FUN_inline_Unk554470();
 	if (manager->m_unk0x58 != 2 && manager->m_unk0x58 != 3 && manager->m_unk0x58 != 4) {
 		m_state = 2;
 	}
@@ -673,7 +672,7 @@ void cEventList::EnterYesNoState()
 	float pos[2];
 	pos[0] = 0.5f;
 	pos[1] = 0.65f;
-	FUN_inline_Unk554470()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
+	FUN_inline_Unk554470()->StartYesNoSubMenu((int) pos, 0, -1, -1, -1, -1);
 	m_state = 3;
 	m_unk0xa2c.FUN_inline_Clear();
 	FUN_0047e360()->SetFFEffectEnabled(0);
