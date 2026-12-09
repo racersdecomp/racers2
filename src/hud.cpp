@@ -1242,10 +1242,10 @@ void cHUD::UpdateSpeedo()
 	Vector* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
 	if (speed < m_unk0x1f4) {
-		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
+		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
 	}
 	else if (speed > m_unk0x1f4) {
-		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
+		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
 	}
 	else {
 		m_unk0x1f8 = 0.0f;

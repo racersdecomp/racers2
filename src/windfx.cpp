@@ -6,7 +6,6 @@
 // re-rolled every m_interval seconds. The smoke and geyser particles move with it. Unit
 // 0x47b210 - 0x47b4f0; no static initialisers.
 
-extern float g_unk0x5790d0; // frame time
 
 // FUNCTION: LEGORACERS2 0x47b230
 cEffectWind::cEffectWind()
@@ -26,9 +25,9 @@ cEffectWind::cEffectWind()
 void cEffectWind::Update()
 {
 	m_OldWindVel = m_pos;
-	m_timer = m_timer - g_unk0x5790d0;
+	m_timer = m_timer - cUnk0x54::PhysicsDeltaTime;
 	if (m_timer <= 0.0f) {
-		float range = (0.01f * m_strength) * g_unk0x5790d0;
+		float range = (0.01f * m_strength) * cUnk0x54::PhysicsDeltaTime;
 		Vector gust;
 		float gx = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
 		float gy = GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);

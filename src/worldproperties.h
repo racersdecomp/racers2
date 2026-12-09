@@ -22,6 +22,5 @@ public:
 
 // Sets the gravity used by the physics code (0x4a6020, physics unit below; it stores the value
 // and value / 3.6).
-void FUN_004a6020(float p_gravity);
 
 #endif // WORLDPROPERTIES_H

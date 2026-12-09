@@ -92,13 +92,13 @@ void cWheel::StoreSpecialContact(int p_contact)
 			return;
 		}
 
-		if (m_unk0x23c != g_unk0x549bb8) {
+		if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
 			FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
 			float y = m_unk0x240.m_y;
 			if (0.25f <= y) {
-				m_unk0x23c = g_unk0x549bb8;
+				m_unk0x23c = cUnk0x54::UniqueFrameID;
 			}
 		}
 	}
@@ -121,7 +121,7 @@ int cWheel::VTable0x24()
 		return FUN_inline_Body().StandardPreparePhysics();
 	}
 
-	if (m_unk0x23c != g_unk0x549bb8) {
+	if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
 		if (!m_unk0x274) {
 			m_unk0x278++;
 			return 0;
@@ -351,9 +351,9 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 		drive = -car->GetEngineTorque(m_unk0x200, speed);
 	}
 
-	float slip = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
+	float slip = cMobilePhysics::DeltaTime * m_unk0x230 * drive + m_unk0x260;
 	m_unk0x260 = slip;
-	float next = g_unk0x5790d4 * m_unk0x230 * error + slip;
+	float next = cMobilePhysics::DeltaTime * m_unk0x230 * error + slip;
 	if (slip >= 0.001f && next < 0.001f) {
 		next = g_unk0x531ae8;
 	}
@@ -362,7 +362,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	}
 	m_unk0x260 = next;
 
-	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
+	m_unk0x25c = next * cMobilePhysics::DeltaTime + m_unk0x25c;
 	if (m_unk0x25c > g_pi + g_pi) {
 		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
 	}

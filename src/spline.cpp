@@ -885,8 +885,8 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	FUN_inline_GetGroups(p_model)->m_meshes = new cRenderGroup[2];
 
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetMaterial(g_unk0x67b798);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_layers.FUN_inline_Reset(1);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_layers.FUN_inline_AddLayer(0, g_unk0x67b7c4, 0, 3);
+	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_unk0x67b7c4, 0, 3);
 
 	int segments = m_closed != 0 ? m_count : m_count - 1;
 
@@ -965,8 +965,8 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	// Mesh 1: a line from every control point to the point plus its up vector.
 	mesh = &FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[1];
 	mesh->FUN_inline_SetMaterial(g_unk0x67b798);
-	mesh->m_layers.FUN_inline_Reset(1);
-	mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 3);
+	mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
 	cSplineVertexView* vertices = (cSplineVertexView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);

@@ -374,7 +374,7 @@ void cObjectList::InitialiseAllObjects()
 {
 	ReallocList(0);
 	EnsureHeirarchyOrder();
-	ResetPhysicsValues();
+	cMobilePhysics::ResetPhysicsValues();
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -397,7 +397,7 @@ void cObjectList::ReInitialiseAllObjects()
 	ReallocList(0);
 	EnsureHeirarchyOrder();
 	pCollisionSystem->ClearAll();
-	ResetPhysicsValues();
+	cMobilePhysics::ResetPhysicsValues();
 
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -529,8 +529,8 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 1;
 	}
 
-	m_sec = m_ticks / g_unk0x579140;
-	m_usec = ((m_ticks % g_unk0x579140) * 1000000) / g_unk0x579140;
+	m_sec = m_ticks / cUnk0x54::PhysicsFPS;
+	m_usec = ((m_ticks % cUnk0x54::PhysicsFPS) * 1000000) / cUnk0x54::PhysicsFPS;
 
 	if (m_sec < sec) {
 		behind = 1;
@@ -546,7 +546,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 1;
 	}
 
-	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * g_unk0x579140) * 1e-06f;
+	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cUnk0x54::PhysicsFPS) * 1e-06f;
 
 	if (*p_dt < 0.0f || *p_dt > 1.001f) {
 		if (late) {
@@ -587,7 +587,7 @@ void AppMainLoop()
 	}
 
 	cObjectList* list = cObjectList::GetpObjList();
-	time = g_unk0x5790d0;
+	time = cUnk0x54::PhysicsDeltaTime;
 
 	if (g_unk0x5499c0 || GetApp()->VTable0x14()) {
 		list->InitialiseAllObjects();

@@ -10,7 +10,6 @@
 #include "particlepool.h"
 #include "v4renderer.h"
 
-extern float g_unk0x579114; // frame time
 
 // The camera position object at gpCurrentCamera + 0x58 (slot 5 returns the position).
 class cSunFlareCameraPos {
@@ -119,7 +118,7 @@ void cSunFlare::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x46f0a0
 int cSunFlare::UpdateObject(float p_time)
 {
-	float step = (1.0f / (150.0f / g_unk0x579114)) * m_maxFade;
+	float step = (1.0f / (150.0f / cUnk0x54::PhysicsDeltaMS)) * m_maxFade;
 
 	if (m_visible == 0) {
 		if (m_fade > 0.0f) {

@@ -21,7 +21,6 @@ inline void* operator new(size_t, void* p_where)
 inline void operator delete(void*, void*) {}
 #endif
 
-extern unsigned int g_unk0x549bb8; // frame counter
 
 // Parameters of a cWheel description at 0xf0 (read as raw dwords by the constructor).
 struct sWheelParams {

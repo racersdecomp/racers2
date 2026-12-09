@@ -39,7 +39,6 @@ struct sObjectDescMember {
 
 // Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
 
-extern float g_unk0x579114;
 
 // SIZE 0xc4
 // VTABLE: LEGORACERS2 0x532bcc

@@ -351,7 +351,7 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 	cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
 	cLegoCar* car = (cLegoCar*) m_parent;
 
-	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != g_unk0x549bb8) {
+	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cUnk0x54::UniqueFrameID) {
 		FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 		if (FUN_inline_At<int>(this, 0x2ac) == 0) {
 			if (contact->m_unk0x0c.m_y < 0.25f) {
@@ -367,7 +367,7 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 		}
 		m_unk0x240 = contact->m_unk0x0c;
 		m_unk0x258 = contact->m_unk0x24;
-		m_unk0x23c = g_unk0x549bb8;
+		m_unk0x23c = cUnk0x54::UniqueFrameID;
 	}
 }
 
@@ -383,7 +383,7 @@ int cLegoWheel::VTable0x34(sContact* p_contact)
 int cLegoWheel::VTable0x24()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
-	if (m_unk0x23c != g_unk0x549bb8) {
+	if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
 		if (!m_unk0x274) {
 			m_unk0x278++;
 			return 0;
@@ -652,9 +652,9 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	}
 
 	if (m_unk0x274 == 1) {
-		m_unk0x260 = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
+		m_unk0x260 = cMobilePhysics::DeltaTime * m_unk0x230 * drive + m_unk0x260;
 	}
-	float next = g_unk0x5790d4 * m_unk0x230 * p_torque + m_unk0x260;
+	float next = cMobilePhysics::DeltaTime * m_unk0x230 * p_torque + m_unk0x260;
 	if (m_unk0x260 >= 0.001f) {
 		if (next < 0.001f) {
 			next = g_unk0x531ae8;
@@ -665,7 +665,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	}
 	m_unk0x260 = next;
 
-	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
+	m_unk0x25c = next * cMobilePhysics::DeltaTime + m_unk0x25c;
 	if (m_unk0x25c > g_pi + g_pi) {
 		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
 	}

@@ -84,7 +84,6 @@ float g_unk0x5737c0;
 float g_unk0x5737c4;
 
 // The frame time scale (engine global).
-extern float g_unk0x579118;
 
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -404,11 +403,11 @@ int cWeaponBloodhound::VTable0x24()
 		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
-	float drag = g_unk0x579118;
+	float drag = cMobilePhysics::PhysicsDampingConst;
 	m_unk0x108.m_x = drag * m_unk0xb4.m_x;
 	m_unk0x108.m_y = drag * m_unk0xb4.m_y;
 	m_unk0x108.m_z = drag * m_unk0xb4.m_z;
-	drag = g_unk0x579118;
+	drag = cMobilePhysics::PhysicsDampingConst;
 	m_unk0xfc.m_x = drag * m_unk0xa8.m_x;
 	m_unk0xfc.m_y = drag * m_unk0xa8.m_y;
 	m_unk0xfc.m_z = drag * m_unk0xa8.m_z;
@@ -638,7 +637,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		lowLimit = 0.99f;
 		highLimit = 0.99f;
 	}
-	float step = g_unk0x533584 * g_unk0x5790d4;
+	float step = g_unk0x533584 * cMobilePhysics::DeltaTime;
 	if (dot < lowLimit) {
 		m_unk0x4dc = m_unk0x4dc - (step + step);
 		if (m_unk0x4dc < g_unk0x533580) {

@@ -13,7 +13,6 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46d7d0 / 0x46d7e0, DOUBLE_PI at 0x571b98).
 
-extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
@@ -247,7 +246,7 @@ int cWorldSnow::Update()
 			fade = 1;
 		}
 		else {
-			m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
+			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
 			if (m_intensity > 1.0f) {
 				m_intensity = 1.0f;
 			}
@@ -255,7 +254,7 @@ int cWorldSnow::Update()
 	}
 
 	if (fade) {
-		m_intensity = m_intensity - g_unk0x579128 * 0.06666667f;
+		m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
 		}

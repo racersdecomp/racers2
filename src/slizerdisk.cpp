@@ -214,7 +214,7 @@ void cWeaponSlizer::Launch()
 	if (angle != 0.0f) {
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
-	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
+	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
 	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
@@ -243,7 +243,7 @@ void cWeaponSlizer::Launch()
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
-	next.AddScaled(m_unk0xc0, g_unk0x5790d4);
+	next.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
 	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
@@ -481,11 +481,11 @@ int cWeaponSlizer::VTable0x20()
 	if (m_unk0x184 == 4) {
 		Vector diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
-		m_unk0xc0.AddScaled(diff, g_unk0x5790d4 * 10.0f);
-		m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
+		m_unk0xc0.AddScaled(diff, cMobilePhysics::DeltaTime * 10.0f);
+		m_pos.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
 		m_unk0xa8 = m_unk0xc0;
 		Vector next = m_pos;
-		next.AddScaled(m_unk0xc0, g_unk0x5790d4);
+		next.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
 		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
 	}

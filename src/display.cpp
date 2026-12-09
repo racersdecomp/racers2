@@ -885,8 +885,8 @@ int cDisplay::Init()
 		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
-		FUN_inline_ResetLayers(&mesh.m_layers, 1);
-		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
+		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
+		FUN_inline_AddLayer(mesh.FUN_inline_GetLayers(), 0, 0, 0, 0);
 		VTable0x80((sMaterialDesc*) &mesh);
 
 		if (m_unk0xc7ed4 == 1) {

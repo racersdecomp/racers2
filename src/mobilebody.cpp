@@ -53,19 +53,19 @@ const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
 // GLOBAL: LEGORACERS2 0x549bb0
 int cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin; // body group counter
 // GLOBAL: LEGORACERS2 0x549bb4
-int g_unk0x549bb4 = 1; // body serial number
+int cMobilePhysics::NextMobileGroup = 1; // body serial number
 // PS2 cAtomPhysics::UniqueFrameID (Rigid Physics.cpp .data; PC: between 0x549bb4 and 0x549bc0, gtu1)
 // GLOBAL: LEGORACERS2 0x549bb8
-unsigned int g_unk0x549bb8 = 0x40000000; // frame counter
+unsigned int cUnk0x54::UniqueFrameID = 0x40000000; // frame counter
 
 // GLOBAL: LEGORACERS2 0x579140
-unsigned int g_unk0x579140 = GetApp()->GetPhysicsFPS();
+unsigned int cUnk0x54::PhysicsFPS = GetApp()->GetPhysicsFPS();
 // GLOBAL: LEGORACERS2 0x5790d0
-float g_unk0x5790d0 = 1.0f / (float) (int) g_unk0x579140; // frame time
+float cUnk0x54::PhysicsDeltaTime = 1.0f / (float) (int) cUnk0x54::PhysicsFPS; // frame time
 // GLOBAL: LEGORACERS2 0x579114
-float g_unk0x579114 = 1000.0f / (float) (int) g_unk0x579140;
+float cUnk0x54::PhysicsDeltaMS = 1000.0f / (float) (int) cUnk0x54::PhysicsFPS;
 // GLOBAL: LEGORACERS2 0x579128
-float g_unk0x579128 = 30.0f / (float) (int) g_unk0x579140;
+float cUnk0x54::Physics30FPSRatio = 30.0f / (float) (int) cUnk0x54::PhysicsFPS;
 // GLOBAL: LEGORACERS2 0x5790d8
 float cMobilePhysics::MaxPhysicsAngSpeed = g_pi * 20.0f;
 // GLOBAL: LEGORACERS2 0x579124
@@ -73,27 +73,27 @@ float cMobilePhysics::MaxPhysicsAngSpeedSq = cMobilePhysics::MaxPhysicsAngSpeed 
 // GLOBAL: LEGORACERS2 0x5790dc
 float cMobilePhysics::MaxPhysicsSpeedSq = cMobilePhysics::MaxPhysicsSpeed * cMobilePhysics::MaxPhysicsSpeed;
 // GLOBAL: LEGORACERS2 0x5790cc
-float g_unk0x5790cc = cMobilePhysics::DefaultAccelDueToGravity; // gravity
+float cMobilePhysics::AccelDueToGravity = cMobilePhysics::DefaultAccelDueToGravity; // gravity
 // GLOBAL: LEGORACERS2 0x579118
-float g_unk0x579118 = g_unk0x5790cc / cMobilePhysics::MaxPhysicsSpeed; // gravity / 331
+float cMobilePhysics::PhysicsDampingConst = cMobilePhysics::AccelDueToGravity / cMobilePhysics::MaxPhysicsSpeed; // gravity / 331
 
 // FUNCTION: LEGORACERS2 0x4a6020
-void FUN_004a6020(float p_gravity)
+void cMobilePhysics::ChangeGravity(float p_gravity)
 {
-	g_unk0x5790cc = p_gravity;
-	g_unk0x579118 = p_gravity / cMobilePhysics::MaxPhysicsSpeed;
+	AccelDueToGravity = p_gravity;
+	PhysicsDampingConst = p_gravity / MaxPhysicsSpeed;
 }
 
 // GLOBAL: LEGORACERS2 0x5790d4
-float g_unk0x5790d4 = 1.0f / (float) (int) g_unk0x579140; // frame time step
+float cMobilePhysics::DeltaTime = 1.0f / (float) (int) cUnk0x54::PhysicsFPS; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
 cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : cUnk0x54(p_owner, (sPlacementDesc*) p_desc)
 {
 	m_unk0xa0 = 0;
 	m_unk0xa1 = 0;
-	m_unk0x9c = g_unk0x549bb4;
-	g_unk0x549bb4 = g_unk0x549bb4 + 1;
+	m_unk0x9c = NextMobileGroup;
+	NextMobileGroup = NextMobileGroup + 1;
 	m_unk0x120 = p_desc->m_mass;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(Vector*) &p_desc->m_unitInvIBody;
@@ -103,19 +103,19 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : c
 }
 
 // FUNCTION: LEGORACERS2 0x4a6190
-void ResetPhysicsValues()
+void cMobilePhysics::ResetPhysicsValues()
 {
 	if (!GetApp()->VTable0x14()) {
-		cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin;
+		MobilePhysicsGroupValue = MobilePhysicsGroupValueMin;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a61b0
-void FUN_004a61b0()
+void cMobilePhysics::BumpMobilePhysicsValue()
 {
-	cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValue + 1;
-	if (cMobilePhysics::MobilePhysicsGroupValue > cMobilePhysics::MobilePhysicsGroupValueMax) {
-		cMobilePhysics::MobilePhysicsGroupValue = cMobilePhysics::MobilePhysicsGroupValueMin;
+	MobilePhysicsGroupValue = MobilePhysicsGroupValue + 1;
+	if (MobilePhysicsGroupValue > MobilePhysicsGroupValueMax) {
+		MobilePhysicsGroupValue = MobilePhysicsGroupValueMin;
 	}
 }
 
@@ -140,7 +140,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 	m_unk0x9c = MobilePhysicsGroupValue;
 	m_unk0x98 = MobilePhysicsGroupValue;
 	m_unk0xa4 = 0;
-	FUN_004a61b0();
+	BumpMobilePhysicsValue();
 	if (m_unk0x78) {
 		if (m_unk0x78->m_mass > g_unk0x5353e8) {
 			int fixed = 1;
@@ -250,9 +250,9 @@ int cMobilePhysics::StandardPreparePhysics()
 	if (m_unk0xa4) {
 		return AttachedPreparePhysics();
 	}
-	m_unk0x108.FUN_inline_SetScaled(m_unk0xb4, g_unk0x579118);
-	m_unk0xfc.FUN_inline_SetScaled(m_unk0xa8, g_unk0x579118);
-	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
+	m_unk0x108.FUN_inline_SetScaled(m_unk0xb4, PhysicsDampingConst);
+	m_unk0xfc.FUN_inline_SetScaled(m_unk0xa8, PhysicsDampingConst);
+	m_unk0xfc.m_y = AccelDueToGravity * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
 		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -298,16 +298,16 @@ int cMobilePhysics::StandardUpdatePhysics()
 	}
 
 	// Semi-implicit Euler step: position, momenta, then the rotation quaternion.
-	m_pos.AddScaled(m_unk0xc0, g_unk0x5790d4);
-	m_unk0xa8.AddScaled(m_unk0xfc, g_unk0x5790d4);
-	m_unk0xb4.AddScaled(m_unk0x108, g_unk0x5790d4);
+	m_pos.AddScaled(m_unk0xc0, DeltaTime);
+	m_unk0xa8.AddScaled(m_unk0xfc, DeltaTime);
+	m_unk0xb4.AddScaled(m_unk0x108, DeltaTime);
 
 	Quaternion spinQuat(m_unk0xcc, 0.0f);
 	spinQuat.FUN_004a5500(m_rot);
-	float half = g_unk0x5790d4 * 0.5f;
+	float half = DeltaTime * 0.5f;
 	FUN_inline_QuatScale(spinQuat, half);
 
-	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
+	float halfSq = DeltaTime * DeltaTime * 0.5f;
 	m_pos.AddScaled(m_unk0xfc, halfSq * m_unk0x124);
 
 	Vector torque = m_unk0x108;
@@ -503,7 +503,7 @@ void cMobilePhysics::SetAttachedQ(const Quaternion* p_rot)
 // FUNCTION: LEGORACERS2 0x4a7190
 cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
-	FUN_004a6020(((sWorldPropertiesDesc*) p_desc)->m_gravity);
+	cMobilePhysics::ChangeGravity(((sWorldPropertiesDesc*) p_desc)->m_gravity);
 }
 
 // Factory registered under the class name; its vtable is at 0x53543c.

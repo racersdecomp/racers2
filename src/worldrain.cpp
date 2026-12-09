@@ -16,7 +16,6 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
 
-extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 // Calls a vertex buffer slot that cVertexBuffer declares without a return value.
 inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
@@ -157,7 +156,7 @@ void cWorldRain::Initialise()
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
 	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
 	m_vel = Vector(0.0f, -0.3f, 0.0f);
-	m_thunderTimer = g_unk0x579140 * 7;
+	m_thunderTimer = cUnk0x54::PhysicsFPS * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
 	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
@@ -188,8 +187,8 @@ void cWorldRain::Initialise()
 	m_lines->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
-	m_lines->m_layers.FUN_inline_Reset(1);
-	m_lines->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
+	m_lines->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_lines->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 	cVertexBuffer* vb = (cVertexBuffer*) m_lines->FUN_inline_GetVertices();
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
@@ -248,8 +247,8 @@ void cWorldRain::Initialise()
 		m_quads->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
-		m_quads->m_layers.FUN_inline_Reset(1);
-		m_quads->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
+		m_quads->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		m_quads->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 		ib = m_quads->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0, 1) == 1) {
@@ -342,7 +341,7 @@ int cWorldRain::Update()
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
-			m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
+			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
 		}
 		if (m_intensity > 1.0f) {
 			m_intensity = 1.0f;
@@ -350,7 +349,7 @@ int cWorldRain::Update()
 	}
 	else {
 		if (m_intensity > 0.0f) {
-			m_intensity = m_intensity - g_unk0x579128 * 0.06666667f;
+			m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
 		}
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
@@ -474,7 +473,7 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
+		m_thunderTimer = FloatToInt(((GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {

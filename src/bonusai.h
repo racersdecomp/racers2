@@ -10,7 +10,7 @@
 // Unit 0x454be0 - 0x455ae0: an AI-controlled object (the factory name is "cBonusAIObject"). It
 // drives a car (m_car, a cLegoCar) along the AI track.
 
-// g_unk0x5790d4 (frame time): stubs.h; g_unk0x572f94: gameview.h.
+// cMobilePhysics::DeltaTime (frame time): stubs.h; g_unk0x572f94: gameview.h.
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x531fd4

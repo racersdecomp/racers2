@@ -490,7 +490,7 @@ void cWaterFall::CreateWaterSplashes()
 				node->m_unk0x10 = pos;
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
-				rate = (1000.0f / g_unk0x579114) * 0.001f;
+				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
 				cRandom* rnd = GetRandomWrapper();
 				float random = rnd->m_float1.rand();
 				*(int*) &node->m_unk0x50 = FloatToInt((((random * rate) * 0.5f) + rate) * 65536.0f);
@@ -533,7 +533,7 @@ void cWaterFall::CreateWaterSplashes()
 				cRandomFloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FloatToInt(value);
-				rate = (1000.0f / g_unk0x579114) * 0.0025f;
+				rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.0025f;
 				rnd = GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 				*(int*) &node->m_unk0x50 = FloatToInt(spin);
@@ -772,7 +772,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_color2.FUN_inline_Scale(alpha);
 
 	m_numParticles = FloatToInt(m_desc.m_unk0x68 * 16.0f);
-	m_rate = m_desc.m_unk0x64 / ((float) (int) g_unk0x579140 * m_desc.m_unk0x54);
+	m_rate = m_desc.m_unk0x64 / ((float) (int) cUnk0x54::PhysicsFPS * m_desc.m_unk0x54);
 
 	m_unk0x138 = FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
 	m_unk0x13c = m_unk0x138 + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
@@ -913,7 +913,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
-					float rate = (1000.0f / g_unk0x579114) * 0.001f;
+					float rate = (1000.0f / cUnk0x54::PhysicsDeltaMS) * 0.001f;
 					cRandomFloat* rng2 = &GetRandomWrapper()->m_float1;
 					*(float*) &node->m_unk0x50 = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					node->m_unk0x4c = 0;

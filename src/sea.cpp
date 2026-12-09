@@ -16,7 +16,6 @@
 // 0x4ff860 is the static initialiser of g_seaFactory. 0x4ff8e0 / 0x4ff8f0 already belong to the
 // next unit (the pi initialiser of the sound unit).
 
-extern float g_unk0x579128; // 30 / frame rate (mobilebody.cpp)
 
 // Appends one vertex at the write pointer of the batch.
 // 95.0f below is a float literal folded by the linker with overlay.cpp's pulse constant (0x535d04, rule G92).
@@ -113,10 +112,10 @@ void cSea::InitialiseObject()
 	m_unk0x1bc->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
 	renderer = gpRenderer;
 	m_unk0x1bc->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220));
-	m_unk0x1bc->m_layers.FUN_inline_Reset(1);
-	m_unk0x1bc->m_layers.FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
+	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
 	if (m_unk0x1e0 != -1) {
-		m_unk0x1bc->m_layers.FUN_inline_AddLayer(4, m_unk0x1e0, 0, 3);
+		m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_AddLayer(4, m_unk0x1e0, 0, 3);
 	}
 
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
@@ -170,7 +169,7 @@ const float g_unk0x537300 = 0.075f;
 // FUNCTION: LEGORACERS2 0x4fe3b0
 int cSea::UpdateObject(float p_time)
 {
-	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
+	float phase = cUnk0x54::Physics30FPSRatio * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
 	if (phase > g_pi + g_pi) {
 		m_unk0x22c = phase - (g_pi + g_pi);

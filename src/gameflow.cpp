@@ -1728,7 +1728,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		g_unk0x5544bc->Reset();
 	}
 
-	FUN_004a6020(0.0f);
+	cMobilePhysics::ChangeGravity(0.0f);
 	GfSave()->LoadEverPresentThings(1);
 	progress->FUN_00502a10(0.05f);
 	progress->Update(0);
