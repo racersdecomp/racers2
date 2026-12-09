@@ -67,7 +67,7 @@ void cStoryManager::SetDefaultValues()
 	m_unk0x1dec = 10;
 	m_unk0x1df0 = 8;
 	m_unlocks.Reset();
-	m_medals.LockAll();
+	m_medals.Reset();
 	m_unk0x1e00 = 0;
 	m_raceBits.FUN_0040b000();
 	m_unk0x1e24.LockAll();
@@ -411,7 +411,7 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 		return -2;
 	}
 	int obj = p_obj->m_unk0xb4;
-	sRaceBits bits = m_raceBits;
+	cTrackLockData bits = m_raceBits;
 	int bonus = -1;
 	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 0);
 	int bonus1 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 1);
@@ -1001,4 +1001,11 @@ void cStoryManager::ShutDown()
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 cStoryManager::~cStoryManager()
 {
+}
+
+// PS2 cCarUpgradeAwards::Reset; the same body as cCarLockData::LockAll, so the link shares it.
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
+void cCarUpgradeAwards::Reset()
+{
+	m_bits = 0;
 }

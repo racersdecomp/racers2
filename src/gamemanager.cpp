@@ -482,7 +482,7 @@ void cTrackLockData::FUN_0040b2c0(int p_a, int p_b)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x40b340
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
 void cCarLockData::LockAll()
 {
 	m_flags = 0;

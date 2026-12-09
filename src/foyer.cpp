@@ -249,7 +249,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			case 2:
 			case 3:
 			case 4: {
-				sRaceBits bits = g_unk0x554484->m_raceBits;
+				cTrackLockData bits = g_unk0x554484->m_raceBits;
 				if (bits.IsTrackUnlocked(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
 					GoToRace(spot + 1);
 				}

@@ -115,3 +115,10 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 		return;
 	}
 }
+
+// PS2 cEffectScreenFades::Initialise; the same body as cCarLockData::LockAll, so the link shares it.
+// FUNCTION: LEGORACERS2 0x40b340 FOLDED
+void cEffectScreenFades::Initialise()
+{
+	m_mode = 0;
+}

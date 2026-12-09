@@ -32,10 +32,8 @@ struct cGoldenBrickAwards {
 struct cCarUpgradeAwards {
 	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
 	int HasCarUpgradeForWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
-	void Reset(); // PS2 name (no PC body; return type not attested)
-	cCarUpgradeAwards() { LockAll(); }
-	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
-	void LockAll() { ((cCarLockData*) this)->LockAll(); }
+	void Reset(); // m_bits = 0 (FOLDED 0x40b340 with cCarLockData::LockAll)
+	cCarUpgradeAwards() { Reset(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
@@ -50,10 +48,6 @@ struct cCarUpgradeAwards {
 	int m_bits; // 0x00
 };
 
-// Flag dword with two special values (gamemanager.h cCarLockData); also the dword at 0x240 of the
-// settings. Per-race flags, 0x20 bytes (gamemanager.h cTrackLockData; the settings have one at 0x220).
-typedef cCarLockData sRaceFlags;
-typedef cTrackLockData sRaceBits;
 
 // Player name, wide characters (filled with '-'): gamemanager.h sPlayerName.
 typedef sPlayerName sSaveName;
@@ -116,8 +110,8 @@ struct sSaveDataT {
 	cGoldenBrickAwards m_unlocks;       // 0x1df4
 	cCarUpgradeAwards m_medals;         // 0x1dfc
 	int m_unk0x1e00;          // 0x1e00
-	sRaceBits m_raceBits;     // 0x1e04
-	sRaceFlags m_unk0x1e24;   // 0x1e24
+	cTrackLockData m_raceBits; // 0x1e04
+	cCarLockData m_unk0x1e24; // 0x1e24
 	float m_unk0x1e28;        // 0x1e28
 	int m_magic;              // 0x1e2c 0xb00bface
 	int m_unk0x1e30;          // 0x1e30

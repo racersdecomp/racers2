@@ -356,7 +356,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	case 6:
 		AdjustDynamicCatchup();
-		if (((cBattleManager*) this)->CheckHumanRacersForButtonPress(-1) != 0) { // 0x406810 ignores its this
+		if (CheckHumanRacersForButtonPress(-1) != 0) {
 			if (m_unk0x60 == 0) {
 				AdjustDynamicDifficulty();
 			}
@@ -1157,4 +1157,20 @@ void cRaceManager::LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrr
 void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr()
 {
 	m_unk0x6c->m_lights->RemoveStartSounds();
+}
+
+// PS2 cRaceManager::CheckHumanRacersForButtonPress: the same body as cBattleManager's, so the link shares it.
+// FUNCTION: LEGORACERS2 0x406810 FOLDED
+int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
+{
+	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
+			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->GetControlData(1);
+			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
+				return 1;
+			}
+		}
+	}
+
+	return g_unk0x554470->GetButtonPressed(1);
 }
