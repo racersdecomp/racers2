@@ -1329,17 +1329,17 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 					device->VTable0x2c(0.5f);
 					device->VTable0x30(0.0f);
 					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
-					cInputDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1ec.m_device;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();
-							owner->m_unk0x1ec = 0;
+							owner->m_unk0x1ec.m_sinePlaying = 0;
 							return;
 						}
 
-						if (!owner->m_unk0x1ec) {
+						if (!owner->m_unk0x1ec.m_sinePlaying) {
 							effect->VTable0x38(100.0f, 0.5f);
-							owner->m_unk0x1ec = 1;
+							owner->m_unk0x1ec.m_sinePlaying = 1;
 						}
 					}
 				}

@@ -152,7 +152,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		break;
 	}
 	}
-	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
+	if (m_unk0x1f8->FUN_inline_Car()->m_unk0x298 != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
 			cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
 			cAIWorld* world = g_unk0x5544b8;
@@ -176,11 +176,11 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		int state = m_unk0xdc;
 		if (state != 2) {
 			if (state <= 3 || state > 5) {
-				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
+				p_time = m_unk0x1f8->FUN_inline_Car()->m_unk0x230;
 				if (p_time != 0.0f) {
 					Vector dir;
 					m_unk0x1f4->TellMiniFigAboutCarHit(&dir);
-					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
+					m_unk0x1f8->FUN_inline_Car()->m_unk0x230 = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
 					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 					UpdateRage(0.2f);
@@ -192,7 +192,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				if (GetControlData(0)->m_flags & 0x10) {
 					m_unk0x198 = 1.0f;
 				}
-				if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
+				if (m_unk0x1f8->FUN_inline_Car()->m_unk0x2bc / m_unk0x1f8->FUN_inline_Car()->m_unk0x2b0 == 0.0f) {
 					SetModeOnFoot();
 				}
 				lit = 1;
@@ -200,7 +200,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		} else {
 			// back into the car once it is repaired (ratio non-zero; rt8: was == 0, so an ejected driver got
 			// straight back in on the next frame)
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
+			if (m_unk0x1f8->FUN_inline_Car()->m_unk0x2bc / m_unk0x1f8->FUN_inline_Car()->m_unk0x2b0 != 0.0f) {
 				SetModeDriving();
 			}
 			if (GetControlData(0)->m_flags & 0x10) {
@@ -423,7 +423,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 			if (m_unk0x1e8 == car) {
 				switch (p_c[0]) {
 				default: {
-					Vector vel = FUN_inline_At<Vector>(car, 0x118);
+					Vector vel = car->FUN_inline_Car()->m_unk0xc0;
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
@@ -431,7 +431,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 					return;
 				}
 				case 1: {
-					Vector vel = FUN_inline_At<Vector>(car, 0x118);
+					Vector vel = car->FUN_inline_Car()->m_unk0xc0;
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
 					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
@@ -446,13 +446,13 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 3:
 		case 4:
 		case 6:
-			if (m_unk0x1f0) {
-				m_unk0x1f0->VTable0x40(80.0f, 1.0f, 1.0f);
+			if (m_unk0x1ec.m_device) {
+				m_unk0x1ec.m_device->VTable0x40(80.0f, 1.0f, 1.0f);
 			}
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
 				p_b = p_b * 0.029297162f;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
+				Vector vel = car->FUN_inline_Car()->m_unk0xc0;
 				car->FUN_inline_Car()->DamageCar(p_b);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
@@ -467,7 +467,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 9:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
+				Vector vel = car->FUN_inline_Car()->m_unk0xc0;
 				p_b = p_b * 0.029297162f;
 				car->FUN_inline_Car()->DamageCar(p_b * 0.1f);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
@@ -483,7 +483,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 5:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
+				Vector vel = car->FUN_inline_Car()->m_unk0xc0;
 				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;

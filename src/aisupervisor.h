@@ -254,7 +254,15 @@ struct sAISurface {
 	{
 	}
 
-	float m_unk0x00;         // 0x00
+	// Reset at the start of each physics step (cLegoCar::PreparePhysics 0x442f20, after the type short at +0x10;
+	// the two stores go through the materialised `add eax, 0xe4`).
+	void FUN_inline_ResetGrip()
+	{
+		m_unk0x04 = 1.0f;
+		m_unk0x00 = 1.0f;
+	}
+
+	float m_unk0x00;         // 0x00 grip scale (cLegoCar::m_unk0x1d4 points here)
 	float m_unk0x04;         // 0x04 (cLegoMiniFig writes 1.0)
 	int m_unk0x08;           // 0x08
 	unsigned char m_unk0x0c; // 0x0c
@@ -265,6 +273,17 @@ struct sAISurface {
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); }
+};
+// The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
+// sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
+struct sLegoCarForceFeedback {
+	sLegoCarForceFeedback() : m_sinePlaying(0), m_device(0) {}
+
+	void FUN_inline_SetLoad(float p_load, float p_speed);
+	void FUN_inline_SetRevs(float p_gear, float p_speed);
+
+	int m_sinePlaying;      // 0x00 the sine-periodic force is on
+	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)
 };
 // The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
 struct sAIVoiceTail {
@@ -403,8 +422,7 @@ public:
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cObject* m_unk0x1e8;               // 0x1e8
-	int m_unk0x1ec;                    // 0x1ec
-	cInputDevice* m_unk0x1f0;          // 0x1f0 force-feedback device (the controller device when IsAForceFeedbackDevice)
+	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec
 };
 
 struct sAIVoiceRecord {
