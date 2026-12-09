@@ -496,20 +496,6 @@ static inline void FUN_inline_PickupWriteIndices(cPrimitiveBuffer* p_ib, const v
 // `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
 // renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp
 // and shockwave.cpp, I11).
-static inline void FUN_inline_PickupBegin(cVertexBuffer* p_vb)
-{
-	p_vb->SetVertex(0);
-}
-
-static inline void FUN_inline_PickupNormal(cVertexBuffer* p_vb, Vector* p_normal)
-{
-	p_vb->SetNormal(*p_normal);
-}
-
-static inline void FUN_inline_PickupNext(cVertexBuffer* p_vb)
-{
-	p_vb->SetNextVertex();
-}
 
 // FUNCTION: LEGORACERS2 0x490830
 void cWeaponPickupBandRenderer::Initialise()
@@ -554,7 +540,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		float v = 1.0f;
 		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
 		float vStep = g_unk0x533728 / (float) m_unk0x04;
-		FUN_inline_PickupBegin(vertices);
+		vertices->SetVertex(0);
 		int i = 0;
 		if (m_unk0x04 > 0) {
 			do {
@@ -562,13 +548,13 @@ void cWeaponPickupBandRenderer::Initialise()
 				Vector normal;
 				normal = Vector(-c, 0.0f, (float) sin(angle));
 				vertices->SetVector(Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
-				FUN_inline_PickupNormal(vertices, &normal);
+				vertices->SetNormal(normal);
 				vertices->SetTextureCoord(0, (float*) &sPickupUv(0.0f, v));
-				FUN_inline_PickupNext(vertices);
+				vertices->SetNextVertex();
 				vertices->SetVector(Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
-				FUN_inline_PickupNormal(vertices, &normal);
+				vertices->SetNormal(normal);
 				vertices->SetTextureCoord(0, (float*) &sPickupUv(1.0f, v));
-				FUN_inline_PickupNext(vertices);
+				vertices->SetNextVertex();
 				v = vStep + v;
 				angle = angleStep + angle;
 				i++;
