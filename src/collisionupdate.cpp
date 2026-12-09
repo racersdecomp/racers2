@@ -21,8 +21,6 @@ extern int g_physicalCount;
 extern cObject** g_physicalList;
 extern cObject** g_collidableList;
 extern cUnk0x67a090 g_unk0x67a090;
-extern unsigned int g_unk0x549bb8; // frame counter: mobilebody.cpp (PS2 cAtomPhysics::UniqueFrameID, Rigid Physics.cpp)
-extern float g_unk0x5790d4;        // frame time step
 
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
@@ -35,10 +33,10 @@ void cObjectList::MoveAllObjects(float p_time)
 	}
 
 	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 10);
-	g_unk0x549bb8++;
+	cUnk0x54::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
-	g_unk0x5790d4 = step;
+	cMobilePhysics::DeltaTime = step;
 	FUN_004e6aa0();
 	{
 		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.

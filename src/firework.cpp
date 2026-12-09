@@ -147,7 +147,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 	bytes[3] = 0xff;
 	if (node) {
 		*(unsigned int*) &node->m_blue = *(unsigned int*) bytes;
-		node->m_delay = g_unk0x5790d4;
+		node->m_delay = cMobilePhysics::DeltaTime;
 		node->m_flag = 0;
 		node->m_pos = p_pos;
 		node->m_state = 1;
@@ -191,7 +191,7 @@ int cFireWork::Update()
 	switch (state) {
 	case 1:
 		if (m_delay > 0.0f) {
-			m_delay -= g_unk0x5790d4;
+			m_delay -= cMobilePhysics::DeltaTime;
 			return 0;
 		}
 
@@ -448,7 +448,7 @@ int cFireWork::Update()
 			}
 
 			if (count == 0) {
-				p->m_delay -= g_unk0x5790d4;
+				p->m_delay -= cMobilePhysics::DeltaTime;
 				if (p->m_delay < 0.0f) {
 					if (m_crackle != 0 && p->m_flag == 1 && (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
 						green = 0xfa;

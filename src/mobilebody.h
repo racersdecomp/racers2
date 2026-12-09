@@ -38,6 +38,15 @@ public:
 	static float MaxPhysicsAngSpeed;
 	static float MaxPhysicsAngSpeedSq;
 	static float MaxPhysicsSpeedSq;
+	// The gravity (ChangeGravity sets both), the damping derived from it, the integration step and the next body's
+	// physics group (PS2 statics, LR2.MAP).
+	static float AccelDueToGravity;
+	static float PhysicsDampingConst;
+	static float DeltaTime;
+	static int NextMobileGroup;
+	static void ChangeGravity(float p_gravity);  // 0x4a6020 (cWorldProperties, bonus arctic, game flow)
+	static void ResetPhysicsValues();            // 0x4a6190
+	static void BumpMobilePhysicsValue();        // 0x4a61b0 (PS2 inline; PC out of line, called by InitMobilePhysics)
 
 	// 0x14 - 0x24: inline, defined after the class (0x42f2b0 - 0x42f350)
 	virtual Vector* GetPos();

@@ -13,7 +13,6 @@ extern const float g_unk0x52f440; // 3.0
 extern const float g_unk0x52f7a4; // -0.25
 extern const float g_unk0x52f89c; // 255.0
 extern const float g_unk0x52fb14; // -0.5
-extern float g_unk0x5790d4;       // the frame time
 // Shared pool constants used as literals (the original folds nothing, but naming them drops other
 // units: see notes/integration_notes.md 4g). Kept as names so older branches still compile.
 #define g_unk0x52f49c 0.25f

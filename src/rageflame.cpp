@@ -94,8 +94,8 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetFlag(0x20);
 	m_mesh->FUN_inline_SetFlag(0x40);
-	m_mesh->m_layers.FUN_inline_Reset(1);
-	m_mesh->m_layers.FUN_inline_AddLayer(0, m_textures[0], 0, 3);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
 	m_mesh->m_unk0x0c = (cVertexBufferView*) gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
 	m_mesh->m_unk0x10 = (cIndexBufferView*) gpRenderer->VTable0x100(0, 0xb4);
@@ -145,7 +145,7 @@ void cEffectFlameTrails::Reset()
 {
 	m_count = 0;
 	m_frame = 0;
-	int step = FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
+	int step = FloatToInt((cUnk0x54::PhysicsDeltaMS * 0.0125f) * 65536.0f);
 	TextureFrameMax = 0x80000;
 	TextureFrameDelta = step;
 	UpdateIntensities = 0;
@@ -154,14 +154,14 @@ void cEffectFlameTrails::Reset()
 // FUNCTION: LEGORACERS2 0x476090
 int cEffectFlameTrails::Update()
 {
-	float dt = g_unk0x5790d0;
+	float dt = cUnk0x54::PhysicsDeltaTime;
 	m_frame += TextureFrameDelta;
 	if (m_frame >= TextureFrameMax) {
 		m_frame -= TextureFrameMax;
 	}
 
 	int tex = m_textures[m_frame >> 16];
-	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
+	m_mesh->FUN_inline_GetLayers()->m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
 	int i = 0;
 	sRageFlameTrail* trail = m_Trails;
 	if (m_count > 0) {

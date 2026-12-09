@@ -830,7 +830,7 @@ void cCredits::InitText()
 		Fatal("Too Many Strings in credits.");
 	}
 
-	float fps = (float) (int) g_unk0x579140;
+	float fps = (float) (int) cUnk0x54::PhysicsFPS;
 	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798)); // match-only DOUBLE-PAREN: likely FADD(a, b)
 }
 

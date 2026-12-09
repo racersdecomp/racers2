@@ -22,7 +22,7 @@ int InitialiseEngine()
 		return 0;
 	}
 
-	gpControlInterface->Initialise(g_unk0x579140, GetApp()->GetVersionNum());
+	gpControlInterface->Initialise(cUnk0x54::PhysicsFPS, GetApp()->GetVersionNum());
 	return 1;
 }
 

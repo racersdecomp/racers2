@@ -107,6 +107,5 @@ extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
 // The save game (g_unk0x554484) is gameprogress.h cStoryManager; it sees the brick as a cSaveTracked.
 class cUnk0x554484;
 
-extern float g_unk0x579128; // 0x579128 (frame rate related; the dust sprite lifetime is 50 * this frames)
 
 #endif // GOLDENBRICK_H

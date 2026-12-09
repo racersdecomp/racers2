@@ -10,8 +10,8 @@
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
 // g_unk0x67bb40 (cRegisterSpinner has no destructor, so there is no atexit).
 
-// g_unk0x5790d0 (stubs.h, declared int) is the frame time as a float.
-#define FRAME_TIME (*(float*) &g_unk0x5790d0)
+// The physics frame time (PS2 cAtomPhysics::PhysicsDeltaTime).
+#define FRAME_TIME cUnk0x54::PhysicsDeltaTime
 
 // FUNCTION: LEGORACERS2 0x4d73f0
 cSpinner::cSpinner(sObjectDesc* p_desc)

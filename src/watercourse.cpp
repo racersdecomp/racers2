@@ -140,8 +140,8 @@ void cWaterCourse::InitialiseObject()
 	m_pathMesh->FUN_inline_SetNumPrims(segCount);
 	m_pathMesh->FUN_inline_SetNumVertices(m_desc.m_numPoints);
 	m_pathMesh->FUN_inline_SetMaterial(m_material);
-	m_pathMesh->m_layers.FUN_inline_Reset(1);
-	m_pathMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
+	m_pathMesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_pathMesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texture0, 0, 3);
 
 	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
 		for (i = 0; i < m_desc.m_numPoints; i++) {
@@ -194,10 +194,10 @@ void cWaterCourse::InitialiseObject()
 	m_gridMesh->FUN_inline_SetNumPrims(primCount);
 	m_gridMesh->FUN_inline_SetNumVertices(vertexCount);
 	m_gridMesh->FUN_inline_SetMaterial(m_material);
-	m_gridMesh->m_layers.FUN_inline_Reset(2);
-	m_gridMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
+	m_gridMesh->FUN_inline_GetLayers()->FUN_inline_Reset(2);
+	m_gridMesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texture0, 0, 3);
 	if (m_texture1 != -1) {
-		m_gridMesh->m_layers.FUN_inline_AddLayer(4, m_texture1, 1, 3);
+		m_gridMesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(4, m_texture1, 1, 3);
 	}
 
 	// One grid per curve segment.

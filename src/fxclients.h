@@ -9,7 +9,6 @@
 #include "generalmobile.h"
 #include "collisiongrid.h"
 
-extern float g_unk0x579114;
 
 // Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
 // neutral). Each has a six-slot vtable: init, update, queue for drawing, draw(int), shut down

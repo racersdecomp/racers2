@@ -1218,7 +1218,7 @@ void cLegoMiniFig::UpdateShield()
 
 			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_unk0x48, alpha);
 			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_unk0x48, alpha);
-			m_unk0x170 = m_unk0x170 - g_unk0x579128 * 0.033333335f;
+			m_unk0x170 = m_unk0x170 - cUnk0x54::Physics30FPSRatio * 0.033333335f;
 			if (m_unk0x170 >= 0.0f) {
 				return;
 			}

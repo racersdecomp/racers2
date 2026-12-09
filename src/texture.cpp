@@ -13,15 +13,6 @@
 // GLOBAL: LEGORACERS2 0x5363c0
 extern const char g_unk0x5363c0[] = ".MIP";
 
-// Hand-written fistp of the frame time step (the caller gets an ebp frame).
-inline int FUN_inline_StepToInt()
-{
-	int i;
-	__asm fld g_unk0x579114
-	__asm fistp i
-	return i;
-}
-
 // Sky box face suffixes: the file names (0x4bfd70) and the name endings (0x4c1540).
 // GLOBAL: LEGORACERS2 0x54a50c
 char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
@@ -287,8 +278,8 @@ int cMultiFrameTexture::Load()
 done:
 	cMemorySystem::GetMemorySys()->Free(buf);
 	if (NumFrames > 0) {
-		scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
-		scale *= g_unk0x579114;
+		scale = (float) (int) cUnk0x54::PhysicsFPS * (1.0f / 30.0f);
+		scale *= cUnk0x54::PhysicsDeltaMS;
 		gpRenderer->VTable0x11c(m_id, m_frames[0]);
 		for (i = 1; i < NumFrames; i++) {
 			Intervals[i] += Intervals[i - 1];
@@ -310,7 +301,7 @@ void cMultiFrameTexture::FUN_004c03c0()
 	unsigned int time;
 	if (0 < NumFrames) {
 		time = m_pos % m_length;
-		m_pos += FUN_inline_StepToInt();
+		m_pos += FloatToInt(cUnk0x54::PhysicsDeltaMS);
 		i = 0;
 		if (0 < NumFrames) {
 			short* end = Intervals;

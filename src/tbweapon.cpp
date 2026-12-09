@@ -90,9 +90,9 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
 		m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, m_NumIndices));
 
-		m_mesh->m_layers.FUN_inline_Reset(1);
-		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
-		m_mesh->m_layers.FUN_inline_AddLayer(9, m_tex2, 1, 0);
+		m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
+		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(9, m_tex2, 1, 0);
 		m_mesh->FUN_inline_SetFlag(0x20);
 
 		GenerateVertices(cObject::m_unk0x50, 0);
@@ -346,7 +346,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		}
 		GenerateVertices(m_radius, 1);
 		if (m_fade < 1.0f) {
-			m_fade = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
+			m_fade = 1.0f / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS) + m_fade;
 		}
 		if (m_fade > 1.0f) {
 			m_fade = 1.0f;

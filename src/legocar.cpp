@@ -864,15 +864,15 @@ int cLegoCar::VTable0x24()
 		}
 		params = m_unk0x1bc;
 		params->m_unk0xf8.m_unk0x0c = sum;
-		float drag = g_unk0x579118;
+		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
 		torque->m_z = drag * angular->m_z;
-		drag = g_unk0x579118;
+		drag = cMobilePhysics::PhysicsDampingConst;
 		force->m_x = drag * velocity->m_x;
 		force->m_y = drag * velocity->m_y;
 		force->m_z = drag * velocity->m_z;
-		float weight = g_unk0x5790cc * m_unk0x120;
+		float weight = cMobilePhysics::AccelDueToGravity * m_unk0x120;
 		float scale;
 		sum.m_x *= (scale = weight * normalShare);
 		sum.m_y *= scale;
@@ -882,11 +882,11 @@ int cLegoCar::VTable0x24()
 		return 0;
 	}
 	if (g_unk0x554450 == 6 && params->m_unk0x58 == 0) {
-		float drag = g_unk0x579118;
+		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
 		torque->m_z = drag * angular->m_z;
-		drag = g_unk0x579118;
+		drag = cMobilePhysics::PhysicsDampingConst;
 		force->m_x = drag * velocity->m_x;
 		force->m_y = drag * velocity->m_y;
 		force->m_z = drag * velocity->m_z;
@@ -1130,13 +1130,13 @@ int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 	limit = limit * m_unk0x244;
 	float scale = m_unk0x244;
 	if (limit > m_unk0x240) {
-		m_unk0x240 = g_unk0x5790d4 * 10.0f + m_unk0x240;
+		m_unk0x240 = cMobilePhysics::DeltaTime * 10.0f + m_unk0x240;
 		if (m_unk0x240 > limit) {
 			m_unk0x240 = limit;
 		}
 	}
 	else if (limit < m_unk0x240) {
-		m_unk0x240 = m_unk0x240 - g_unk0x5790d4 * 3.0f;
+		m_unk0x240 = m_unk0x240 - cMobilePhysics::DeltaTime * 3.0f;
 		if (m_unk0x240 < limit) {
 			m_unk0x240 = limit;
 		}
@@ -1351,7 +1351,7 @@ void cLegoCar::EnableCar()
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->GetOrientation());
 	body->SetPos(m_unk0x1bc->GetPosition());
-	DamageChassis(g_unk0x5790d0 * 4.0f);
+	DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x444530
@@ -1945,7 +1945,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 		load = acc * tuning[1];
 		revs = acc * tuning[0];
 	}
-	if ((g_unk0x549bb8 & 3) == 0) {
+	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
 		if (m_unk0x2c4 > 0.0f) {
 			float boost = m_unk0x2c4;
 			if (params->m_unk0x1ec.m_device != 0 && boost >= 5.0f) {
@@ -1960,10 +1960,10 @@ void cLegoCar::SetFeedback(float p_feedback)
 			}
 			if (m_unk0x2cc != 0) {
 				unsigned int last = m_unk0x290;
-				if (g_unk0x549bb8 - last > 3) {
+				if (cUnk0x54::UniqueFrameID - last > 3) {
 					float size = m_unk0x2c8;
 					g_unk0x5544c8->StartCollSFX(m_unk0x2cc, &m_pos, size);
-					last = g_unk0x549bb8;
+					last = cUnk0x54::UniqueFrameID;
 				}
 				m_unk0x290 = last;
 				m_unk0x2cc = 0;
@@ -1985,10 +1985,10 @@ void cLegoCar::SetFeedback(float p_feedback)
 			params->m_unk0x1ec.m_sinePlaying = 1;
 		}
 	}
-	if ((g_unk0x549bb8 & 3) == 0) {
+	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
 		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetLoad(load, p_feedback);
 	}
-	if ((g_unk0x549bb8 & 3) == 0) {
+	if ((cUnk0x54::UniqueFrameID & 3) == 0) {
 		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetRevs(revs, p_feedback);
 	}
 }

@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "racestart.h"
 #include "unk44ca50.h"
+#include "mobilebody.h"
 
 #include "maths.h"
 
@@ -43,7 +44,7 @@ void sUnk0x44cbe0::Update()
 	}
 
 	if (m_timer != 0) {
-		m_timer -= g_unk0x5790d4;
+		m_timer -= cMobilePhysics::DeltaTime;
 		if (m_timer < 0) {
 			m_timer = 0;
 			if (m_owner) {

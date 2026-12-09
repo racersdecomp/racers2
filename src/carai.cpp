@@ -16,7 +16,6 @@
 
 inline void cCarAICar::PinkEffectRepair() { ((cLegoCar*) this)->PinkEffectRepair(); }
 
-extern float g_unk0x5790d4; // frame time (camera.h)
 
 // Raw access to the members that have no name yet.
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
@@ -802,7 +801,7 @@ void cCarAIObject::UpdateDesiredPathOffset()
 // FUNCTION: LEGORACERS2 0x457430
 void cCarAIObject::Recovering()
 {
-	F(float, 0x2d8) = g_unk0x5790d4 * 0.3f + F(float, 0x2d8);
+	F(float, 0x2d8) = cMobilePhysics::DeltaTime * 0.3f + F(float, 0x2d8);
 	if (0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
 		sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 		float* n = (float*) node;
@@ -1336,7 +1335,7 @@ void cCarAIObject::PinkMe()
 		ai->SetOrientation(&rotation, 0);
 		car->m_body.VTable0x20(&position);
 		car->m_body.VTable0x24(&rotation);
-		car->DamageChassis(g_unk0x5790d0 * 4.0f);
+		car->DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {

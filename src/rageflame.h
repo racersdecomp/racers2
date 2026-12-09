@@ -5,7 +5,6 @@
 #include "particlepool.h"
 #include "objectlist.h"
 
-extern float g_unk0x579114; // (defined in stubs_game.cpp until its owner is merged)
 
 // Unit 0x475bb0 - 0x476f10: the rage flame effect (texture "rageflame_01.tga" .. "08"). A
 // registered effect of the particle pool (the five-slot interface: init, update, queue for

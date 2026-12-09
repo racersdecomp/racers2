@@ -161,7 +161,7 @@ struct sBonusAIPlayer {
 };
 
 // The game state at 0x53e3c0: sGameState (terrain.h); the player at 0x28 is read as an sBonusAIPlayer.
-// g_unk0x5790d4 (frame time): stubs.h; g_unk0x572f94: gameview.h.
+// cMobilePhysics::DeltaTime (frame time): stubs.h; g_unk0x572f94: gameview.h.
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x531fd4

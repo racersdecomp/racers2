@@ -252,7 +252,7 @@ int cSkeleton::VTable0x20()
 	Matrix matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
-	float scale = g_unk0x5790d4;
+	float scale = cMobilePhysics::DeltaTime;
 	vel *= scale;
 	pos.m_x += vel.m_x;
 	pos.m_y += vel.m_y;
