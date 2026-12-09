@@ -88,8 +88,8 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	renderer = gpRenderer;
 	m_unk0x7c8->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(0, indexCount));
 	m_unk0x7c8->FUN_inline_SetFlag(0x20);
-	m_unk0x7c8->m_layers.FUN_inline_Reset(1);
-	m_unk0x7c8->m_layers.FUN_inline_AddLayer(0, p_texture, 0, 3);
+	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	i = 0;
 	cIndexBufferView* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();

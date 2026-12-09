@@ -187,8 +187,8 @@ void cWorldRain::Initialise()
 	m_lines->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
-	m_lines->m_layers.FUN_inline_Reset(1);
-	m_lines->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
+	m_lines->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_lines->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 	cVertexBuffer* vb = (cVertexBuffer*) m_lines->FUN_inline_GetVertices();
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
@@ -247,8 +247,8 @@ void cWorldRain::Initialise()
 		m_quads->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
-		m_quads->m_layers.FUN_inline_Reset(1);
-		m_quads->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
+		m_quads->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		m_quads->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 		ib = m_quads->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0, 1) == 1) {

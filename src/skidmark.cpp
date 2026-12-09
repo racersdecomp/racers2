@@ -283,8 +283,8 @@ void cEffectSkidmarks::Initialise()
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
-	m_mesh->m_layers.FUN_inline_Reset(1);
-	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
 
 	short pattern[6] = {0, 1, 2, 2, 1, 3};
 	cIndexBufferView* indices = m_mesh->FUN_inline_GetIndices();
@@ -415,10 +415,10 @@ void cEffectSkidmarks::RenderDirectly(void*)
 	if (m_type == tCorkScrewTrail) {
 		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
-		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex2);
 		gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 		material[0x12] = 6;
-		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex1);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex1);
 	}
 }
 

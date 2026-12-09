@@ -553,8 +553,8 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
-	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_Reset(1);
-	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;

@@ -293,8 +293,8 @@ void cShockwaveRing::Initialise()
 	m_mesh->FUN_inline_SetNumPrims(0x80);
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetFlag(0x20);
-	m_mesh->m_layers.FUN_inline_Reset(1);
-	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex, 0, 3);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex, 0, 3);
 
 	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
 	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, 0x180));
