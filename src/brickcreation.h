@@ -21,7 +21,10 @@ struct sBrickCreationInfo {
 
 // SIZE 0x2f4
 struct sBrickCreationWrapper {
-	int m_count;                // 0x00 number of bricks
+	// PS2 sBrickCreationWrapper::sBrickCreationWrapper() (Game Control.cpp): a user-declared default ctor.
+	sBrickCreationWrapper() {}
+
+	int m_count;               // 0x00 number of bricks
 	int m_version;              // 0x04 0x13
 	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
 	Vector m_min;                // 0x0c bounding box
