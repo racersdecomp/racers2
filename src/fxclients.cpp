@@ -836,7 +836,8 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float random = rf->FUN_inline_Next();
 	node->m_velocity = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;
-	node->m_userInts[1] = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 127.0f + 128.0f);
+	float shade = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
+	node->m_userInts[1] = FloatToInt((shade - 1.0f) * 127.0f + 128.0f);
 	node->m_userInts[2] = 0;
 	node->m_userInts[3] = m_unk0x1dc;
 	SetupParticleTexture(node);

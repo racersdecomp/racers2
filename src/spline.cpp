@@ -598,7 +598,7 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
 	float d = dist;
-	if (m_length <= d) {
+	if (d > m_length) {
 		if (m_closed) {
 			d -= m_length;
 		}
