@@ -5,3 +5,4 @@
 0x477830	99.56	tie: PS2 wind update as Vector -= / += (PS2 stores the velocity twice) replaces 4 INLINE-PADs (x36 -> x32, Dot stays out of line); random-inline operand order and the position += operand order flip	PS2 dossier 0x477830 velocity stores 0x0 0x4 0x8 twice
 0x472900	100	tie: cBGRA(0, 0, 0, 0) assignment instead of a cRGBA temporary cast; a later cRandomFloat inline's operand order flips	PS2 cExplosion colours are cBGRA
 0x44c340	100	tie: cBGRA 4-arg ctor now stores in member order (needed by 0x40f0e0 / 0x472900); one byte store slot (whl1 LEAD: cBGRA::operator*=(float))	PS2 TU instantiates cBGRA::operator*=(float)
+0x450e70	100	G10 header-count tie (counting/tie): particlepool.h now includes bgra.h and loses sColorBGRA; still 100% effective, minifig.cpp untouched	PS2 cParticle Colour is cBGRA
