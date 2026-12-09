@@ -1414,7 +1414,7 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	sOverlayProps clipped;
 	sOverlayProps* sprite = p_sprite;
 	if (sprite->IsClipped()) {
-		*&clipped = *p_sprite;
+		clipped = *p_sprite;
 		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
 		}

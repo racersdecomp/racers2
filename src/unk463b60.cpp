@@ -193,8 +193,8 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	spriteDesc.m_transparency = 0;
 	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
-	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
-	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
+	m_unk0x275c = CbCreateSprite(&spriteDesc);
+	m_unk0x2760 = CbCreateSprite(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
 	m_unk0x276c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
