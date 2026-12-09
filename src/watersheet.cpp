@@ -388,10 +388,10 @@ void cWaterSheet::Render()
 			m_unk0xa4 = lod;
 			UpdateVertexBuffer();
 			int count = m_unk0x84[m_unk0xa4] - 2;
-			m_unk0xd0->m_numFaces = count;
+			m_unk0xd0->FUN_inline_SetNumPrims(count);
 			int first = m_unk0x94[m_unk0xa4];
-			m_unk0xd0->m_numVertices = first;
-			m_unk0xd0->m_pPrimitiveBuffer = m_unk0xbc[m_unk0xa4];
+			m_unk0xd0->FUN_inline_SetNumVertices(first);
+			m_unk0xd0->FUN_inline_SetIndices(m_unk0xbc[m_unk0xa4]);
 		}
 
 		if (m_desc.m_material.m_unk0x48 == 0) {

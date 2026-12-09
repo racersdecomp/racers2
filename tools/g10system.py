@@ -136,7 +136,27 @@ def fn_rows(scan, cls):
         rows.append(dict(unit=u, addr=ad, name=r['name'], s=s, pos=ps, top_only=not r.get('after'),
                          score={c: sc.get(c) for c in set(s)}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
                          hashes=r['hashes'].get(ps, {}), origin=r['origin'].get(ps), p=0, state='UNANCHORED'))
+    # gtr1: full-build observations beat fscore (renderstate 0x4e2850: fscore 98.56 for a class that builds 100)
+    obs = load_observed()
+    for row in rows:
+        for h, c in row['hashes'].items():
+            if (row['addr'], h) in obs:
+                row['score'][c] = obs[(row['addr'], h)]
     return rows
+
+
+OBSERVED = os.path.join(HERE, 'g10_observed.tsv')
+
+
+def load_observed():
+    """tools/g10_observed.tsv: addr, code hash (scan hashes column), score from a FULL build (reccmp), evidence."""
+    out = {}
+    if os.path.exists(OBSERVED):
+        for ln in open(OBSERVED):
+            t = ln.rstrip('\n').split('\t')
+            if len(t) >= 3 and not ln.startswith('#'):
+                out[(t[0], t[1])] = float(t[2])
+    return out
 
 
 def place(rows, jobs=6):

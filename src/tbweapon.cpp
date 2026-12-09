@@ -487,7 +487,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 // FUNCTION: LEGORACERS2 0x48fbf0
 void cWeaponThunderBall::Render()
 {
-	if (gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisible(&m_pos, m_radius)) {
+	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_pos, m_radius)) {
 		int n = gpRenderer->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;

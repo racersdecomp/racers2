@@ -1196,7 +1196,7 @@ void cModel::SetShadowable(int p_a, int p_b, int p_c)
 void cModel::RenderShadowVolume(cRenderObject* p_instance)
 {
 	if (m_shadow) {
-		if (gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance->m_pos, m_radius + 50.0f)) {
 			cRenderer* renderer = gpRenderer;
 			renderer->m_caches[2]->VTable0x00(1, p_instance, 0, 0);
 		}

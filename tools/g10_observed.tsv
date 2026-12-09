@@ -1,0 +1,4 @@
+# g10system: class scores observed in FULL builds (reccmp), overriding fscore in tools/g10_classes.tsv. Key = code hash
+# from the scan hashes column (stable across rescans while the body is unchanged).
+# addr	hash	score	evidence
+0x4e2850	580baa06b0	100.00	gtr1 2026-12-09: cullingplanes.h d=+23 build (fscore 98.56); also integration e6301a0 (pre-lint3, D=+15)
