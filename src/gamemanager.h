@@ -403,7 +403,7 @@ public:
 	cUnk0x55448c* m_unk0x94;       // 0x94
 	cNPCTextManager* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
-	cObject* m_unk0xa0;          // 0xa0
+	cLegoUniqueBlocks* m_unk0xa0; // 0xa0 PS2 pUniqueBlocksManager
 	cEffectsManager* m_unk0xa4;  // 0xa4
 	cSecondaryEffectsManager* m_unk0xa8; // 0xa8
 	cWeaponsManager* m_unk0xac;   // 0xac

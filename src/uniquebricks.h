@@ -117,6 +117,7 @@ public:
 	void ShutDownUniqueModelBlocks();        // next unit
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
 	int FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag); // next unit (carbuilder.cpp)
+	int FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag) { return FindSeatPosition(p_brick, p_rot, &p_out, p_flag); }
 
 	float m_unk0x58;                     // 0x58 0.4
 	float m_unk0x5c;                     // 0x5c 0.16

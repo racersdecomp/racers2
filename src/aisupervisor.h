@@ -183,16 +183,6 @@ public:
 	Vector m_unk0x0c;
 };
 
-// The object at 0x554498 (0x405cf0 is another unit).
-class cAIGlobal {
-public:
-	// 0x405cf0 is cLegoUniqueBlocks' (uniquebricks.h).
-	void FindSeatPosition(int p_a, int p_b, void* p_c, int p_d)
-	{
-		((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, (Vector*) p_c, p_d);
-	}
-};
-
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
 	void FUN_004c04e0(const char* p_name) { ((sUnk0x4c06d0*) this)->FUN_004c04e0((char*) p_name); } // 0x4c04e0 (model.h)

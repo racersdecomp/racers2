@@ -337,7 +337,7 @@ void cLegoRacer::InitialiseObject()
 		FreezePlayer(0);
 	}
 	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
-	g_unk0x554498->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
+	g_unk0x554498->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, *(Vector*) setup->m_unk0x314, 0);
 	AF(Vector, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;

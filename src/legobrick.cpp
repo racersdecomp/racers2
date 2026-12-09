@@ -147,7 +147,7 @@ void cCarBrickManager::InitialiseObject()
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
 		cLegoCarBrick** bricks = m_unk0x64;
-		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
+		cLegoUniqueBlocks* unique = g_unk0x554498;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
 			for (int n = 0; n < count; n++, bricks++) {
@@ -317,7 +317,7 @@ void cCarBrickManager::ShutDownObject()
 		}
 		m_unk0x58->m_unk0x29c = 0;
 		cLegoCarBrick** slot = &m_unk0x64[count - 1];
-		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
+		cLegoUniqueBlocks* unique = g_unk0x554498;
 		if (last >= 0) {
 			int offset = last * 0x14;
 			int remaining = last + 1;
