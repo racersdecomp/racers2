@@ -237,8 +237,8 @@ void cWeaponSlizer::Launch()
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	FUN_004b9850(FUN_inline_BodyOf(this)->m_unk0x08);
-	FUN_004b9850(m_unk0x1dc->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(FUN_inline_BodyOf(this)->GetCollisionObject());
+	FUN_004b9850(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
 	int& group = m_unk0x9c;
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;

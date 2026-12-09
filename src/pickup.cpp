@@ -51,7 +51,7 @@ void cLegoWeapon::SleepWeaponCollision()
 void cLegoWeapon::WakeWeaponCollision()
 {
 	if (m_unk0x08) {
-		FUN_004b9850(m_unk0x08);
+		FUN_004b9850(GetCollisionObject());
 	}
 }
 
@@ -78,7 +78,7 @@ void cLegoWeapon::ActivateWeapon(int p_a)
 	m_state = 2;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cLegoRacer*) p_a;
-	g_unk0x5544a4->WeaponIsActive((cPickupItem*) this, (cObject*) p_a);
+	g_unk0x5544a4->WeaponIsActive(this, (cObject*) p_a);
 	m_flags.FUN_inline_ClearFlag(4);
 }
 
@@ -92,7 +92,7 @@ void cLegoWeapon::SelectWeapon()
 void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
-	g_unk0x5544a4->WeaponIsInactive((cPickupItem*) this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsInactive(this, (int) m_unk0x190);
 	m_flags.FUN_inline_SetFlag(4);
 
 	SleepWeaponCollision();
@@ -106,7 +106,7 @@ int cLegoWeapon::StealWeapon()
 	}
 
 	m_state = 1;
-	g_unk0x5544a4->WeaponIsStolen((cPickupItem*) this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsStolen(this, (int) m_unk0x190);
 	return 1;
 }
 
@@ -116,7 +116,7 @@ void cLegoWeapon::StealWeaponFinish(int p_a)
 	if (m_state == 1) {
 		m_state = 3;
 		m_unk0x190 = (cLegoRacer*) p_a;
-		g_unk0x5544a4->GiveRacerStolenWeapon((cPickupItem*) this, (cObject*) p_a);
+		g_unk0x5544a4->GiveRacerStolenWeapon(this, (cObject*) p_a);
 	}
 }
 
@@ -127,4 +127,10 @@ void cLegoWeapon::StealWeaponFinish(int p_a)
 float cLegoWeapon::GetVersionNumber()
 {
 	return 0;
+}
+
+// Empty; vtable slot 0x5c of the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoWeapon::UseWeapon()
+{
 }

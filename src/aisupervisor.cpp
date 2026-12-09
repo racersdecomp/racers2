@@ -24,11 +24,8 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "stubs.h"
 #include "unk447190.h"
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "gameprogress.h"
 #include "gamemanager.h"
-inline void cAIRegistry::AssignController(cObject* p_object) { ((cGameManager*) this)->AssignController((cGmPlayerObj*) p_object); }
-inline void cAIRegistry::UnassignController(cObject* p_object) { ((cGameManager*) this)->UnassignController((cGmPlayerObj*) p_object); }
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
@@ -230,7 +227,7 @@ void cLegoRacer::InitialiseObject()
 				m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
-		((cAIRegistry*) &g_unk0x5543f8)->AssignController(this);
+		g_unk0x5543f8.AssignController(this);
 		cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 		if (record) {
 			cInputDevice* device = record->GetRealDevice();
@@ -384,7 +381,7 @@ void cLegoRacer::ShutDownObject()
 			device->VTable0x18(0);
 		}
 	}
-	((cAIRegistry*) &g_unk0x5543f8)->UnassignController(this);
+	g_unk0x5543f8.UnassignController(this);
 	if (m_unk0x8c) {
 		delete m_unk0x8c;
 	}

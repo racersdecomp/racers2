@@ -79,7 +79,7 @@ void cBonusPickup::InitialiseObject()
 	}
 
 	m_unk0x184->InitialiseObject();
-	FUN_004b9830((cCollisionObject*) m_unk0x184->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x184->GetCollisionObject());
 	m_unk0x188 = 0;
 	m_unk0x190 = 0;
 	m_unk0x18c = 0;

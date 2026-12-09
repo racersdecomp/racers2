@@ -30,16 +30,7 @@
 // passes to operator new; stubs in stubs_ui.cpp).
 // The on-screen keyboard (nameentry.h), 0x1fc bytes, built by 0x4243b0.
 typedef cNameEntry sPageFlag;
-// 0x18c bytes, built by 0x415760
-class sPageMode : public cMenuItem {
-public:
-	sPageMode(); // 0x415760
-	void Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b);
-	void FUN_00416a80(int p_value);
-	char m_unk0x48[0x148 - 0x48];
-	int m_mode; // 0x148
-	char m_unk0x14c[0x18c - 0x14c];
-};
+// Menu item 13 (0x18c bytes, built by 0x415760) is cControllerConfig (controlconfig.h).
 
 // The front-end's two-float point is the shared sVec2 (inline empty ctor, implicit copy).
 typedef sVec2 sFrontEndPoint;

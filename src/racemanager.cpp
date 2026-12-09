@@ -146,7 +146,7 @@ int cRaceManager::UpdateObject(float p_time)
 		else {
 			mode = 1;
 		}
-		((cPS2SoundInterface*) &g_unk0x67a090)->FUN_004ef550(mode);
+		g_unk0x67a090.SetMobileReplayCheckerMode(mode);
 		if (FUN_004b4a60("/loadcontroldata")) {
 			gpControlInterface->LoadController(0, sFileName("ControlData.dat").m_name);
 			m_unk0x60 = 1;
@@ -166,7 +166,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], m_unk0x60 == 0);
+			g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], m_unk0x60 == 0);
 			gpRaceData->FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
@@ -229,7 +229,7 @@ int cRaceManager::UpdateObject(float p_time)
 						FUN_inline_Session()->NetworkRacerFinished(*(int*) ((char*) racer + 0x5c));
 					}
 					else {
-						g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) racer, 0);
+						g_unk0x5543f8.SetHumanInputRecorded(racer, 0);
 						racer->SetRacerControl(2);
 					}
 				}
@@ -261,7 +261,7 @@ int cRaceManager::UpdateObject(float p_time)
 		cInputManager* input = gpInputSystem;
 		input->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+			g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 		}
 
 		if (FUN_004b4a60("/savecontroldata")) {

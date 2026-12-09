@@ -159,8 +159,5 @@ typedef cMobileFadeEvent cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 // The reader is cEventList itself (cutscene.h): the parser methods (units 0x47ca60 and 0x47cc30)
 // are declared there with the object's own.
 
-// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
-// this object here.
-inline void cEventList::FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
 
 #endif // EVENTLIST_H

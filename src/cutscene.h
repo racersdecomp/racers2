@@ -52,7 +52,7 @@ struct sCutsceneSlot {
 	cSoundVoice* m_sound; // 0xa4 from the sound manager's slot 0x44
 };
 
-// The state object at 0x554470: cUnk0x554470 (unk554470.h).
+// The state object at 0x554470: cSecondaryManager (unk554470.h).
 
 // Something with a position (0x58) and a rotation (0x64).
 struct sCutscenePlaced {
@@ -162,7 +162,7 @@ public:
 	// The script parser (eventkeywords.cpp: unit 0x47ca60; eventlist.cpp: unit 0x47cc30).
 	int ValueForKey(int p_table); // keyword lookup in a table (unit 0x47ca60)
 
-	void FUN_00479030(); // the empty cGameManager function (eventlist.h)
+	void FUN_00479030(); // empty on PC (eventlist.cpp; folded into the shared ret 0x479030; no PS2 call)
 
 	void __NewEvent(cEvent* p_event); // add an event
 	void Build();                       // Build

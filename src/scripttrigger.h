@@ -41,8 +41,8 @@ public:
 	cTriggerPlayerObj* m_unk0x1e8;   // 0x1e8
 };
 
-// The game state object at 0x554470 (cutscene.h; +0x58 is the game mode, 9 = racing).
-typedef cUnk0x554470 sUnk0x554470;
+// The game state object at 0x554470 is cSecondaryManager (unk554470.h; +0x58 is the game mode, 9 = racing).
+
 
 // The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 

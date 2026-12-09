@@ -82,7 +82,7 @@ void cLegoMechRacer::InitialiseObject()
 
 	sObjectFlags& flags = m_unk0x1f4->m_flags;
 	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
-	FUN_004b9850(m_unk0x1f4->cMobilePhysics::m_unk0x08);
+	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;
@@ -152,7 +152,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		ModeRunning(p_time);
 		break;
 	case c_mechModeJumping:
-		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
+		ModeJumping(p_time);
 		break;
 	}
 
@@ -405,4 +405,10 @@ void cLegoMechRacer::ShutdownFootsteps()
 	sound->VTable0x3c(steps->m_voices[2]);
 	sound->VTable0x3c(steps->m_voices[1]);
 	sound->VTable0x3c(steps->m_voices[0]);
+}
+
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::ModeJumping(float)
+{
 }

@@ -15,7 +15,7 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
 #include "objflags.h"
-inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
+#include "unk554470.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -340,7 +340,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		return 1;
 	case 5:
 	default:
-		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time);
+		ModeNoAnimation(p_time);
 		return 1;
 	}
 }
@@ -526,7 +526,7 @@ void cLegoMiniFig::ModeInitDriving()
 	m_unk0xf4 = 1;
 	m_unk0xf0 = 1;
 	m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x44fac0
@@ -689,7 +689,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 	target.m_z = 1.0f;
 	m_unk0x64->FUN_inline_SetHeadTarget(target);
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450070
@@ -795,7 +795,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	PositionFigHead();
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // GLOBAL: LEGORACERS2 0x531c8c
@@ -805,7 +805,7 @@ const float g_unk0x531c8c = -0.4f;
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
-	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&driverPos);
+	FUN_inline_Unk554470()->m_unk0x6c->GetDriverPos(&driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
@@ -848,7 +848,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->SetExternalForce(&up);
 	m_unk0x64->m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	FUN_004b9850((int) m_unk0x64->m_unk0x08);
+	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450720
@@ -990,7 +990,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 void cLegoMiniFig::ModeInitNoAnimation()
 {
 	m_state = 5;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450c30
@@ -1005,7 +1005,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(1.0f);
-	FUN_004b9850((int) m_unk0x64->m_unk0x08);
+	FUN_004b9850(m_unk0x64->GetCollisionObject());
 	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
 	if (!body->VTable0x00(0)) {
@@ -1390,4 +1390,10 @@ void cLegoSkeleton::ProcessMessage(const String24* p_name, void* p_value_arg)
 	else if (p_name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitABonusVortex, p_value);
 	}
+}
+
+// Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMiniFig::ModeNoAnimation(float)
+{
 }

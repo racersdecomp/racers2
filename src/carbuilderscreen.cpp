@@ -20,10 +20,7 @@
 #include "carbuilder.h"
 #include "uniquebricks.h"
 #include "carbrickdisplay.h"
-inline int cCarBuilderObject::GetCurrentChassisSeatPos(Vector* p_out, int p_flag) { return ((cBrickManager*) this)->GetCurrentChassisSeatPos(p_out, p_flag); }
-inline void cCarBuilderObject::DeselectCurrentBrick() { ((cBrickManager*) this)->DeselectCurrentBrick(); }
-inline void cCarBuilderObject::ClearBrickManager() { ((cBrickManager*) this)->ClearBrickManager(); }
-inline int cCarBuilderPart::FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, p_out, p_flag); }
+
 #include "minifig.h"
 
 
@@ -388,10 +385,10 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
-	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
+	m_object = new cBrickManager((sObjectDesc*) &desc);
 	m_object->InitialiseObject();
 
-	m_unk0x24 = new cCarDisplay(m_object->m_unk0x1a0);
+	m_unk0x24 = new cCarDisplay(m_object->m_uniqueBricks);
 	m_unk0x24->Initialise();
 	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
 	BuildScrollingMenu();
@@ -673,7 +670,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		}
 		sMenuSelection sel;
 		m_menuB.GetCurrentSelection(&sel);
-		if (sel.m_row == 3 && m_object->m_unk0x68 == 0) {
+		if (sel.m_row == 3 && m_object->m_numActive == 0) {
 			bBack = 1;
 		}
 		int select = input.m_pressed & 1;
@@ -748,7 +745,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				else {
 					sound = 2;
 					m_menuB.MoveUp();
-					if ((m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+					if ((m_unk0x10 & 4) && m_object->m_numActive == 0x14) {
 						((cBrickManager*) m_object)->CycleThruActiveBricks(-1);
 						((cBrickManager*) m_object)->RemoveCurrentBrick();
 						m_state = 2;
@@ -805,10 +802,10 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_menuB.HideText();
 			}
 			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
-			if (m_object->m_unk0x68 == 1) {
+			if (m_object->m_numActive == 1) {
 				m_unk0x10 |= 0x400;
 			}
-			else if (m_object->m_unk0x68 == 2) {
+			else if (m_object->m_numActive == 2) {
 				m_unk0x10 |= 0x800;
 			}
 			else {
@@ -827,7 +824,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				break;
 		case 2:
 			m_unk0x10 |= 4;
-			if (m_object->m_unk0x68 == 0) {
+			if (m_object->m_numActive == 0) {
 				m_unk0x10 |= 0x40;
 			}
 			else {
@@ -864,7 +861,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					}
 					m_menuB.MoveUp();
 					g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
-					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_numActive == 0x14) {
 						((cBrickManager*) m_object)->CycleThruActiveBricks(-1);
 						((cBrickManager*) m_object)->RemoveCurrentBrick();
 						m_state = 2;
@@ -872,11 +869,11 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					}
 				}
 			}
-			else if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
+			else if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_numActive > 0 && sel.m_row != 3 && sel.m_row != 9) {
 				sound = 9;
 				((cBrickManager*) m_object)->CycleThruActiveBricks(((input.m_pressed & 8) ? 1 : -1));
 				((cBrickManager*) m_object)->RemoveCurrentBrick();
-				if (m_object->m_unk0x68 == 1) {
+				if (m_object->m_numActive == 1) {
 					m_menuB.MoveDown(3);
 				}
 				else {
@@ -896,7 +893,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 			}
 			else {
-				if (m_object->m_unk0x68 != 0) {
+				if (m_object->m_numActive != 0) {
 					((cBrickManager*) m_object)->DeactivateCurrentBrick();
 				}
 				((cBrickManager*) m_object)->ActivateANewBrick(sel2.m_id, 0);
@@ -912,7 +909,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			int brick = ((cBrickManager*) m_object)->GetCurrentBrickUniqueID();
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
 				sound = 7;
-				if (m_object->m_unk0x68 >= 0x14) {
+				if (m_object->m_numActive >= 0x14) {
 					GoBackToScrollingMenu();
 				}
 				else {
@@ -1092,7 +1089,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 		}
 	}
 
-	cLegoUniqueBlocks* bricks = (cLegoUniqueBlocks*) m_object->m_unk0x1a0;
+	cLegoUniqueBlocks* bricks = m_object->m_uniqueBricks;
 	int count = bricks->m_count;
 	sFileName name;
 	for (category = 0; category <= 5; category++) {
@@ -1294,7 +1291,7 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 	int info[7];
 	m_menuB.GetCurrentSelection((sMenuSelection*) info);
 	DisableMenuItems();
-	int level = m_object->m_unk0x68;
+	int level = m_object->m_numActive;
 	if ((info[0] == 3 && level > 0) || (info[0] >= 2 && info[0] <= 8 && level == 0)) {
 		m_menuB.MoveUp();
 	}
@@ -1313,7 +1310,7 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 // FUNCTION: LEGORACERS2 0x4696e0
 void cCarBuilderManager::DisableMenuItems()
 {
-	int level = m_object->m_unk0x68;
+	int level = m_object->m_numActive;
 	int atFirstLevel = 0;
 	int advancedEnabled = 0;
 	int atEarlyLevel = 0;
@@ -1594,7 +1591,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 void cCarBuilderManager::SetBricksLeftText()
 {
 	char buffer[12];
-	sprintf(buffer, "x%d", 0x14 - m_object->m_unk0x68);
+	sprintf(buffer, "x%d", 0x14 - m_object->m_numActive);
 	m_counters[1]->FUN_004b3b70(buffer, 8, 0);
 }
 
@@ -1669,7 +1666,7 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 			int brick = rec->m_a;
 			int rotation = rec->m_b;
-			ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
+			ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
 		}
 		else {
 			ok = m_object->GetCurrentChassisSeatPos(p_out, 1);
@@ -1686,7 +1683,7 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 				sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 				int brick = rec->m_a;
 				int rotation = rec->m_b;
-				ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
+				ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
 				p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
 				p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
 				p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;

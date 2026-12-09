@@ -73,13 +73,7 @@ struct sBrickInput {
 };
 
 // Chassis lookup, a member object of the game state (0x554470 + 0x6c); the name is a guess.
-class cCarBuilderChassis {
-public:
-	int GetChassisIndexFromChassisName(sFileName* p_name); // 0x46a200: chassis id of a model file
-};
-
-// Hot state of the game that the builder reads (the object at 0x554470): cUnk0x554470 (unk554470.h).
-typedef cUnk0x554470 sCarBuilderGame;
+// Hot state of the game that the builder reads (the object at 0x554470): cSecondaryManager (unk554470.h).
 
 // The description of a car builder (built by cCarBuilderManager::Initialise): the common head,
 // then the world mask, the origin and two cell sizes.
