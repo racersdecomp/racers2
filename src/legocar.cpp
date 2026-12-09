@@ -713,7 +713,7 @@ int cLegoCar::UpdateObject(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = GetVel().GetLength();
+	float speed = m_unk0xc0.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
@@ -903,7 +903,7 @@ int cLegoCar::VTable0x20()
 	unsigned int& flags = m_unk0x1ac;
 	float throttle = m_unk0x18c;
 	flags &= ~8;
-	Vector* vel = &GetVel();
+	Vector* vel = &m_unk0xc0;
 	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
 		m_unk0xa8 = FUN_inline_Vec3(0, 0, 0);
@@ -1180,7 +1180,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	Quaternion rot = *body->GetRot();
 	int backwards = 0;
 	Vector from = fwd;
-	Vector vel = GetVel();
+	Vector vel = m_unk0xc0;
 	float fwdX = fwd.m_x; // b329: own copy of fwd.m_x for the dot (IL target deep11)
 	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwdX < 0.0f) {
 		backwards = 1;

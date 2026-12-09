@@ -745,7 +745,7 @@ int cLegoCarBrick::VTable0x20()
 		}
 		if (m_unk0x1ac & 2) {
 			Vector& src = m_unk0x1a0;
-			Vector& dst = GetVel();
+			Vector& dst = m_unk0xc0;
 			Vector v = src;
 			dst = v;
 			v *= m_unk0x120;

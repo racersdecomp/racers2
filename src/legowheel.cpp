@@ -622,7 +622,7 @@ void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
 				vel = car->GetVel();
 			}
 			else {
-				vel = GetVel();
+				vel = m_unk0xc0;
 			}
 			g_unk0x5430f8->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
 		}

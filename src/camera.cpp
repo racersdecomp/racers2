@@ -289,7 +289,7 @@ void cCamera::FUN_004ba9f0()
 	Vector delta = cMobilePhysics::m_pos;
 	delta -= m_unk0x5c;
 	delta *= 1.0f / cMobilePhysics::DeltaTime;
-	GetVel() = delta;
+	m_unk0xc0 = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90

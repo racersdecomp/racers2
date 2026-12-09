@@ -214,12 +214,12 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-	GetVel() = kart->GetVel();
+	m_unk0xc0 = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
-	float speed = sqrtf(GetVel().GetLengthSquared());
+	float speed = sqrtf(m_unk0xc0.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -307,7 +307,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
-			GetVel() = zero;
+			m_unk0xc0 = zero;
 			m_unk0x1d8 = 0;
 			m_unk0x1d4 = 0;
 			m_unk0x188 = 3;
@@ -422,7 +422,7 @@ int cWeaponBloodhound::VTable0x20()
 		case 2:
 			float step = m_unk0x1d8;
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-			Vector* pos = &GetVel();
+			Vector* pos = &m_unk0xc0;
 			*pos = kart->GetVel();
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
@@ -650,7 +650,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		}
 	}
 	dir *= m_unk0x4dc;
-	GetVel() = dir;
+	m_unk0xc0 = dir;
 }
 
 // FUNCTION: LEGORACERS2 0x483460

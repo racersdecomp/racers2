@@ -402,7 +402,7 @@ void cWheel::VTable0x4c()
 	zero.m_y = 0;
 	zero.m_z = 0;
 	m_unk0xcc = zero;
-	GetVel() = zero;
+	m_unk0xc0 = zero;
 	m_unk0xb4 = zero;
 	m_unk0xa8 = zero;
 	m_unk0x260 = 0;
