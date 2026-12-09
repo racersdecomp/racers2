@@ -71,8 +71,6 @@ public:
 	void GetWheelDirection(Quaternion* p_out, int p_relative);
 	void MoveTheWheel(float p_compression, float p_torque);
 
-	// The constraint part at 0x18c (the second base, 0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
-	cPassiveForceObject* FUN_inline_Link() { return (cPassiveForceObject*) ((char*) this + 0x18c); } // no null check, as in the original
 
 	cObject* m_unk0x1f4;        // 0x1f4 the object the wheel is attached to
 	float m_unk0x1f8;           // 0x1f8

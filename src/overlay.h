@@ -3,6 +3,7 @@
 
 #include "camera.h" // gpCurrentCamera (viewport)
 #include "objectlist.h"
+#include "textureblend.h"
 
 #include <stddef.h>
 
@@ -50,29 +51,6 @@ struct sVec2 {
 
 	float m_x; // 0x00
 	float m_y; // 0x04
-};
-
-// One texture stage of sOverlayRenderState.
-// SIZE 0x08
-struct sOverlayRenderStage {
-	sOverlayRenderStage() : m_unk0x00(-1), m_texture(-1), m_unk0x06(0xf), m_unk0x07(3) {}
-
-	int m_unk0x00;           // 0x00
-	short m_texture;         // 0x04
-	unsigned char m_unk0x06; // 0x06
-	unsigned char m_unk0x07; // 0x07
-};
-
-// Render state passed to the renderer's quad drawing call (renderer vtable +0xf4).
-// SIZE 0x28
-struct sOverlayRenderState {
-	sOverlayRenderState() : m_unk0x06(0) {}
-
-	int m_unk0x00;                     // 0x00
-	short m_unk0x04;                   // 0x04
-	unsigned char m_unk0x06;           // 0x06
-	unsigned char m_unk0x07;           // 0x07
-	sOverlayRenderStage m_stages[4];   // 0x08
 };
 
 // A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
@@ -240,7 +218,7 @@ public:
 
 	virtual float CalcStringWidth();                                 // 0x4b44e0: width
 	virtual void Update(float p_dt);                        // 0x4b43d0: update
-	virtual void Render(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
+	virtual void Render(cTextureBlends& p_blends);     // 0x4b3fd0: draw (PS2 Render(cTextureBlends&))
 
 	void ReInitialise(int p_id, const sTextStringProps* p_desc); // init
 	void Free();                                         // free

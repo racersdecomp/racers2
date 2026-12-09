@@ -259,6 +259,12 @@ inline float FUN_inline_AbsBits(float p_x)
 // Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
 // have an ebp frame). PS2: FloatToInt(float), a multidef header inline (emitted in Snow.cpp, 11 callers
 // in 8 files); the one shared copy for every unit (hst1 retired 11 file-local twins).
+// PS2 SquareRoot(float): a free header inline (instantiated in Lego Wheel.cpp, Lego Racer.cpp ...).
+inline float SquareRoot(float p_f)
+{
+	return sqrtf(p_f);
+}
+
 inline int FloatToInt(float p_f)
 {
 	int i;

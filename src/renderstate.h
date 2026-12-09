@@ -1,6 +1,8 @@
 #ifndef RENDERSTATE_H
 #define RENDERSTATE_H
 
+#include "textureblend.h"
+
 // Render-state lists built for each material by the large material builders 0x4e2850 / 0x4e4fd0.
 // These are the tail of the compilation unit that starts at 0x4e1930 (see renderstate.cpp).
 // All struct and class names here are guesses.
@@ -68,7 +70,7 @@ struct sRenderStateNode {
 	sRenderStateNode* m_next; // 0x10
 };
 
-struct sTexSet;
+struct cTextureBlends;
 
 // SIZE 0x30
 struct sRenderPass {
@@ -85,7 +87,7 @@ struct sRenderPass {
 	void FUN_004e5e70(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
 	void FUN_004e5ea0(sRenderStateNode* p_node); // push front
 	void FUN_004e2490();                         // sets the value of every MIPFILTER (0x12) texture stage state to 1
-	int FUN_004e2160(sTexSet* p_tex);     // applies the pass to the display
+	int FUN_004e2160(cTextureBlends* p_tex);     // applies the pass to the display
 
 	int m_unk0x00[8];          // 0x00 -1 when unused; index = texture stage, value = texture slot id of the material
 	sRenderStateNode* m_head;  // 0x20
@@ -100,30 +102,6 @@ struct sMaterial {
 
 	sRenderPass m_passes[4]; // 0x00
 	int m_numPasses;         // 0xc0
-};
-
-// One texture of a material description (the sTextureRef at its start is what cDisplay::FUN_004dfb60 reads).
-// SIZE 0x08
-struct sTexEntry {
-	inline sTexEntry& FUN_004e2730(const sTexEntry& p_other); // copy (renderstate.cpp)
-
-	int m_id;                    // 0x00 texture kind (bit number in the mask)
-	short m_index;               // 0x04 texture index or -1
-	signed char m_flags6;        // 0x06 low nibble and high nibble go to the texcoord index (stage state 0xb)
-	unsigned char m_flags7;      // 0x07 address mode bits (stage states 0xd / 0xe)
-};
-
-// The texture blends of a cRenderGroup (+0x14; PS2 cTextureBlends, the same record as model.h sModelMeshLayers:
-// the display casts cRenderGroup::m_layers to it until the two are folded - standin_classes.md sTexSet row).
-struct sTexSet {
-	inline void FUN_004e2750(unsigned int p_id);      // remove the entry with this id and clear its mask bit
-	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose kind is not in the mask
-	sTexEntry* FUN_004dede0(int p_id);    // entry of that kind, or 0 (displayrender.cpp)
-
-	unsigned int m_mask;         // 0x00 material id: set of texture kinds (bit n = kind n); also indexes cMaterialList::m_index
-	short m_count;               // 0x04 number of entries
-	short m_unk0x06;             // 0x06
-	sTexEntry m_entries[8];      // 0x08
 };
 
 // Entry of the tier table at 0x3490.
@@ -156,7 +134,7 @@ public:
 	unsigned int FUN_004e1c30(unsigned int p_mask); // drops the best supported tier from the mask
 	int FUN_004e1c80(int p_type);  // is the texture operation supported by the current adapter
 	int FUN_004e1dd0(int p_slot);
-	int FUN_004e1e20(sTexSet* p_tex, int p_pass);
+	int FUN_004e1e20(cTextureBlends* p_tex, int p_pass);
 	sMaterial* FUN_004e24c0(int p_id);
 	sMaterial* FUN_004e27c0(int p_id);
 	int FUN_004e2850(cRenderGroup* p_group, int p_nvidia);
@@ -175,7 +153,7 @@ public:
 	sMaterialTier m_tiers[10];       // 0x3490
 	sMaterialSlot m_slots[9];        // 0x34e0
 	char m_unk0x35dc[0x35f8 - 0x35dc]; // 0x35dc
-	sModelMeshLayers m_unk0x35f8;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's)
+	cTextureBlends m_unk0x35f8;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's)
 };
 
 #endif // RENDERSTATE_H

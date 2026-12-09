@@ -194,15 +194,15 @@ void cRenderObject::Render()
 		float distance = m_dist;
 		m_unk0xbc = gpRenderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
 		cModel* model = m_unk0x08;
-		m_lights.m_unk0x00 = -1;
+		m_lights.m_lightMask = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
 			int modelValue = model->m_unk0x04;
-			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, (unsigned int*) &m_lights);
+			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, (unsigned int*) &m_lights);
+			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, m_lights);
 		}
 
 		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
@@ -306,12 +306,12 @@ void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa2a0
-void cRenderObject::SetForcedTexture(const sUnk0x08* p_state)
+void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 {
-	m_unk0xac = *p_state;
-	gpRenderer->VTable0x120((sTextureRef*) &m_unk0xac, 0);
+	m_unk0xac = p_texture;
+	gpRenderer->VTable0x120(&m_unk0xac, 0);
 
-	if (m_unk0xa8 == -1 && m_unk0xac.m_unk0x00 == -1) {
+	if (m_unk0xa8 == -1 && m_unk0xac.m_effect == -1) {
 		m_flags &= ~0x10;
 	}
 	else {

@@ -232,7 +232,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			m_unk0x4cc = inst;
 			VTable0x2c((Quaternion*) &inst->m_rot, &inst->m_pos);
 			float radius = inst->m_unk0x08->m_radius;
-			VTable0x3c(&inst->m_pos, radius, inst->m_unk0x08->m_unk0x04, (unsigned int*) &inst->m_lights);
+			VTable0x3c(&inst->m_pos, radius, inst->m_unk0x08->m_unk0x04, inst->m_lights);
 		}
 
 		if ((inst->m_flags & 0x10) == 0) {
@@ -262,7 +262,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		// savedLayers lives in its own block up to the material restore (xr28: the copies then schedule as in
 		// the original, 97.42 -> 99.74; same scope lever as 0x45ce20, vc6_scheduling 7.4).
 		{
-			sModelMeshLayers savedLayers;
+			cTextureBlends savedLayers;
 			if (inst->IsFading()) {
 				material = GetMaterial(mesh->FUN_inline_GetMaterial());
 				oldBlend = material->m_unk0x48;

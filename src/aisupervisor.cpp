@@ -70,7 +70,7 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_unk0x13c(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(Vector(0.0f, 0.0f, 0.0f), 1.0f),
-	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1)
+	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0)
 {
 	m_unk0x13c.Normalise();
 	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
@@ -1209,10 +1209,9 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44ace0
-void cLegoRacer::SetForcedTexture(sAIVoiceRecord* p_record)
+void cLegoRacer::SetForcedTexture(const cTextureBlend* p_texture)
 {
-	m_unk0x1c4 = p_record->m_unk0x00;
-	*(int*) &m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
+	m_unk0x1c4 = *p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
@@ -1224,8 +1223,8 @@ void cLegoRacer::SetForcedMaterial(int p_value)
 // FUNCTION: LEGORACERS2 0x44ad10
 void cLegoRacer::ResetForcedTexture()
 {
-	m_unk0x1c4 = -1;
-	*(short*) &m_unk0x1c8 = -1;
+	m_unk0x1c4.m_effect = -1;
+	m_unk0x1c4.m_textureIndex = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad30
@@ -1306,11 +1305,11 @@ void cLegoRacer::TriggerShield(float p_unused)
 			}
 		}
 		if (m_unk0x1a8 <= 0.0f) {
-			sAIVoiceRecord record;
-			record.m_unk0x04 = (short) m_unk0x1b4;
-			record.m_unk0x00 = 1;
-			record.m_unk0x06 = 0;
-			record.m_unk0x07 = 0;
+			cTextureBlend record;
+			record.m_textureIndex = (short) m_unk0x1b4;
+			record.m_effect = 1;
+			record.m_coordIndex = 0;
+			record.m_tilingInfo = 0;
 			SetForcedTexture(&record);
 			SetForcedMaterial(m_unk0x1b8);
 			UpdateShield();

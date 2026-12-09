@@ -1,0 +1,8 @@
+# rpt5 device crack: cTextureBlend::operator= copies through memcpy (int* tail cast removed); the smaller body is inlined at 0x4e24f0 so the out-of-line copy 0x4e2730 is not emitted (OPEQ-INLINE, open)
+# address	old	mechanism	evidence of correctness
+0x4e2730	100	call-shape: operator= now inlined at its only call site (0x4e24f0); function not emitted	same dword copy at every inlined site
+0x4e24f0	94.51	call-shape: inlines the copy instead of calling 0x4e2730	equiv EQUIVALENT
+0x4bda20	100(eff)	register: allocation reshuffle after the memcpy copy inlines	equiv EQUIVALENT
+0x4a7510	89.88	register/inline: same	equiv SKIPPED (harness timeout both sides)
+0x4e2850	97.16	counting/tie	equiv EQUIVALENT
+0x4360d0	91.25	counting/tie: G10 (unit untouched)	equiv EQUIVALENT
