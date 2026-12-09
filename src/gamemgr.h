@@ -128,20 +128,6 @@ public:
 
 // The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.
 
-// A plain object with a vtable of two slots (0x52f57c) that is not a cObject (0xa4 bytes). Its
-// constructor is inline in 0x407250.
-// SIZE 0xa4
-class cGmObj0xb4 {
-public:
-	// A view: the object is a specialglyphs.h cSpecialCharManager (vtable 0x52f57c, built inline in 0x407250).
-	void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init (virtual slot 0),
-	void VTable0x04() { ((cSpecialCharManager*) this)->ShutDown(); } // 0x433640 shut down (virtual slot 1),
-	void LoadTextures() { ((cSpecialCharManager*) this)->LoadTextures(); }
-	void UnloadTextures() { ((cSpecialCharManager*) this)->UnloadTextures(); }
-
-	char m_unk0x00[0xa4];
-};
-
 // The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
 
 // The font manager (0x20 bytes, ctor 0x42ce60) at m_unk0xcc is fontset.h cLegoFontManager.
@@ -150,14 +136,6 @@ public:
 
 
 // The "Pause Detector" (cPauseModeDetector's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
-
-// The "KillSphereSupervisor" (600 bytes, ctor 0x4b5460).
-class cGmObj0xc0 : public cObject {
-public:
-	cGmObj0xc0(sObjectDescHeader* p_desc); // 0x4b5460
-
-	char m_unk0x58[600 - 0x58];
-};
 
 
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field.
@@ -176,13 +154,6 @@ public:
 	char m_unk0x58[0x60 - 0x58];
 	int m_unk0x60;               // 0x60
 	int m_unk0x64;               // 0x64
-};
-
-// The object that FUN_00496760 returns: slot 21 (0x54) takes a track index.
-class cGmObj0xbc : public cObject {
-public:
-	virtual int VTable0x50() { return 0; }
-	virtual void VTable0x54(int p_track) {}
 };
 
 // The object FUN_0047e360 returns: a mode and a player.
@@ -251,13 +222,6 @@ void RequestExitGame();
 // Instance: stubs_g6.h (inline, cCinematicDirector::Instance).
 void FUN_0047e3b0();
 void Delete();
-
-// A car (the pointers at 0xf0).
-class cGmCar {
-public:
-	char m_unk0x00[0x170];
-	int m_unk0x170;              // 0x170
-};
 
 // An object with a player index at 0x58 (a cObject subclass).
 

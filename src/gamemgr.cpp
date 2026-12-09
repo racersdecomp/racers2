@@ -197,7 +197,7 @@ void cGameManager::InitialiseObject()
 		InitCollisionSystem();
 		for (int i = 0; i < 8; i++) {
 			gpControlInterface->AssignControls(this, i, 1, 0);
-			m_unk0xf0[i] = (cGmCar*) gpControlInterface->GetController(this, i, 0, 1);
+			m_unk0xf0[i] = gpControlInterface->GetController(this, i, 0, 1);
 		}
 
 		InitialiseGameData();
@@ -282,8 +282,8 @@ void cGameManager::InitialiseObject()
 		m_unk0xb0->m_flags.m_bit22 = 1;
 		m_unk0xb0->InitialiseObject();
 
-		m_unk0xb4 = (cGmObj0xb4*) new cSpecialCharManager;
-		m_unk0xb4->VTable0x00();
+		m_unk0xb4 = new cSpecialCharManager;
+		m_unk0xb4->Initialise();
 
 		sGmHeadDesc networkDesc(sObjectDescHeader(2, String24("Network App Layer"), String24(g_unk0x553888)));
 		m_unk0xb8 = new cNetworkControl((sObjectDesc*) &networkDesc);
@@ -379,7 +379,7 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0xb4) {
-		m_unk0xb4->VTable0x04();
+		m_unk0xb4->ShutDown();
 		delete m_unk0xb4;
 		m_unk0xb4 = 0;
 	}
@@ -645,7 +645,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_unk0x5c == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
-			m_unk0xbc->VTable0x54(g_gmData->m_unk0x10 - 1);
+			m_unk0xbc->Begin(g_gmData->m_unk0x10 - 1);
 			m_unk0x5c = 1;
 		}
 
@@ -900,7 +900,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	m_unk0xd4->FUN_00502a10(span * 0.8f + p_start);
 	m_unk0xd4->Update(0);
-	m_unk0xbc = (cGmObj0xbc*) FUN_00496760(g_gmData->m_unk0x0c);
+	m_unk0xbc = FUN_00496760(g_gmData->m_unk0x0c);
 	m_unk0xd4->FUN_00502a10(span * 0.9f + p_start);
 	m_unk0xd4->Update(0);
 
@@ -1436,7 +1436,7 @@ void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDe
 void cGameManager::SetHumanInputRecorded(cLegoRacer* p_racer, int p_value)
 {
 	if (p_racer->m_unk0x58 < 8) {
-		m_unk0xf0[p_racer->m_unk0x58]->m_unk0x170 = p_value;
+		m_unk0xf0[p_racer->m_unk0x58]->m_record = p_value;
 	}
 }
 
