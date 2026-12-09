@@ -50,10 +50,10 @@ const float cScrollingMenu::SCALE_AREA_X = 0.03f;
 const float cScrollingMenu::ICON_SPACING = 0.07f;
 
 // GLOBAL: LEGORACERS2 0x5326b4
-const float c_unk0x5326b4 = 0.025f;
+const float cScrollingMenu::ICON_SPACING_Y = 0.025f;
 
 // GLOBAL: LEGORACERS2 0x5326b8
-extern const float c_unk0x5326b8 = 1.3333334f;
+const float cScrollingMenu::ASPECT_RATIO = 1.3333334f;
 
 // GLOBAL: LEGORACERS2 0x5326bc
 const float cScrollingMenu::ICON_Y_POSITION = 0.19f;
@@ -1202,7 +1202,7 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_unk0x10[0] = sMenuPair(0.0f, 0.0f);
 	desc.m_unk0x10[1] = sMenuPair(1.0f, 1.0f);
 	desc.m_unk0x00 = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x08 = sMenuPair(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * c_unk0x5326b8);
+	desc.m_unk0x08 = sMenuPair(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * cScrollingMenu::ASPECT_RATIO);
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	desc.m_unk0x28 = *(unsigned int*) &color;
 	desc.m_unk0x2c.m_unk0x00 = -1;
@@ -1320,7 +1320,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sprite->SetPosition((const sVec2*) &spos);
 				sprite->SetTexturePage(p_item->m_unk0x28);
 				sMenuPairRaw ssize;
-				ssize.m_y = FMUL(c_unk0x5326b8, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
+				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
 				ssize.m_x = size;
 				sprite->SetSize((const sVec2*) &ssize);
 				sprite->SetVisibility(1);
@@ -1565,14 +1565,14 @@ void cScrollingMenu::DoMoveUp()
 
 	if (frac > 0.65f) {
 		local = (frac - 0.65f) * c_unk0x5326dc;
-		value = (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8 * local;
-		other = (1.0f - local) * (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8;
+		value = (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO * local;
+		other = (1.0f - local) * (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO;
 	}
 	else {
 		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		value = -(wave * 0.03f);
-		other = (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8 + local;
+		other = (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO + local;
 	}
 
 	SetTierIconPositions(m_row, m_current, 0.0f, -value);
@@ -1590,14 +1590,14 @@ void cScrollingMenu::DoMoveDown()
 
 	if (frac > 0.65f) {
 		local = (frac - 0.65f) * c_unk0x5326dc;
-		first = (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8 * local;
-		second = (1.0f - local) * (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8;
+		first = (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO * local;
+		second = (1.0f - local) * (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO;
 	}
 	else {
 		float wave = sinf((frac * g_pi) * c_unk0x5326d8);
 		local = wave * 0.03f;
 		first = -(wave * 0.03f);
-		second = (cScrollingMenu::ICON_SIZE + c_unk0x5326b4) * c_unk0x5326b8 + local;
+		second = (cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING_Y) * cScrollingMenu::ASPECT_RATIO + local;
 	}
 
 	SetTierIconPositions(m_row, m_current, 0.0f, first);

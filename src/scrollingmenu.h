@@ -236,6 +236,8 @@ public:
 	static const float ICON_SIZE; // PS2 cScrollingMenu::ICON_SIZE (0x5326a4)
 	static const float SCALE_AREA_X; // PS2 cScrollingMenu::SCALE_AREA_X (0x5326ac)
 	static const float ICON_SPACING; // PS2 cScrollingMenu::ICON_SPACING (0x5326b0)
+	static const float ICON_SPACING_Y; // PS2 cScrollingMenu::ICON_SPACING_Y (0x5326b4)
+	static const float ASPECT_RATIO; // PS2 cScrollingMenu::ASPECT_RATIO (0x5326b8)
 	static float INV_GROW_SIZE; // PS2 cScrollingMenu::INV_GROW_SIZE (0x570cc0)
 	static float INV_SCALE_AREA_X; // PS2 cScrollingMenu::INV_SCALE_AREA_X (0x570c7c)
 	cScrollingMenu(int p_capacity);                 // 0x4609e0

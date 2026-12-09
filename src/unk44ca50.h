@@ -25,7 +25,7 @@ struct sUnk0x44cb90 {
 	Vector m_unk0x0c;  // 0x0c
 };
 
-// The object a sUnk0x44cbe0 points at: a vehicle. Only the touched fields are declared.
+// The object a cMagnaTrack points at: a vehicle. Only the touched fields are declared.
 struct sUnk0x44cbe0Owner {
 	char m_unk0x00[0xd8];
 	unsigned int m_flags;   // 0xd8
@@ -34,7 +34,11 @@ struct sUnk0x44cbe0Owner {
 };
 
 // Countdown with a fade value; sets and clears bit 2 of the owner's flags while it runs.
-struct sUnk0x44cbe0 {
+// PS2 cMagnaTrack (MagnaTrack.cpp: Update and the two statics; its constructor is 0x44cb80).
+struct cMagnaTrack {
+	static const float m_MaxTimer; // PS2 cMagnaTrack::m_MaxTimer (0x531b04; dead-stripped on PS2)
+	static float m_MaxTimerInv;    // PS2 cMagnaTrack::m_MaxTimerInv (0x56ecc8; dead-stripped on PS2)
+
 	void Update(); // update
 
 	float m_timer;              // 0x00

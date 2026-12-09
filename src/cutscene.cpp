@@ -46,27 +46,28 @@ extern const float g_unk0x533338 = -1.0f / 30.0f;
 // GLOBAL: LEGORACERS2 0x572e1c
 cEventList* cEventList::m_pListsLoaded[64];
 
-// GLOBAL: LEGORACERS2 0x572f80
-int cEventList::m_numLoaded;
-
 // PS2 cEventList statics of Scripted Event List.cpp (moved from eventlist.cpp, gtu1).
 // GLOBAL: LEGORACERS2 0x572f28
 char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
 
+// The explicitly zero-initialised statics: they follow the hashed .bss walk in declaration order (rule D10).
+// GLOBAL: LEGORACERS2 0x572f80
+int cEventList::m_numLoaded = 0;
+
 // GLOBAL: LEGORACERS2 0x572f84
-char* cEventList::m_pBuffer;
+char* cEventList::m_pBuffer = 0;
 
 // GLOBAL: LEGORACERS2 0x572f88
-char* cEventList::m_pCurrent;
+char* cEventList::m_pCurrent = 0;
 
 // GLOBAL: LEGORACERS2 0x572f8c
-char* cEventList::m_pEnd;
+char* cEventList::m_pEnd = 0;
 
 // GLOBAL: LEGORACERS2 0x572f90
-float cEventList::m_TimeStamp;
+float cEventList::m_TimeStamp = 0.0f;
 
 // GLOBAL: LEGORACERS2 0x572f94
-int cEventList::m_bAnyScriptActive;
+int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName* p_name)
