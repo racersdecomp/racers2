@@ -524,7 +524,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     rts = None
     rt_note = ''
     delta = ''
-    order_note, order_detail, equiv_note = '', [], ''
+    order_note, order_detail, equiv_note, g10_note = '', [], '', ''
     if not nobuild:
         # perfB: when the fold-sync build succeeded and icffold changed nothing, build/ already IS this tree: skip the
         # second (no-op) cmp.sh; precheck still runs every check on that build (LR2_LAND_REBUILD=1: old behaviour)
@@ -579,6 +579,15 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if tf:
             print('tie-flip candidates (notes/tieflips.tsv; tools/tieflip.py 0xADDR):')
             print(chr(10).join('  ' + x for x in tf[:30]))
+        # gtr1: the G10 / S watch list (tools/g10watch.txt), the functions that flip with header counts: always shown
+        try:
+            import g10watch
+            g10_note, g10_lines = g10watch.report(wt, orig, SHARED)
+        except Exception as ex:  # noqa: BLE001 - advisory only, never blocks a land
+            g10_note, g10_lines = 'G10 watch error: %s' % str(ex)[:60], []
+        if g10_lines:
+            print('%s (tools/g10watch.txt; base %s):' % (g10_note, orig[:7]))
+            print(chr(10).join(g10_lines), flush=True)
     else:
         before = {}
     rt_word, rt_lines = rtsmoke_finish(rts)
@@ -640,7 +649,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     if not nobuild:
         with PH('fixledger'):
             record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
-    extra = '; '.join(x for x in (order_note, equiv_note, rt_note) if x)
+    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, g10_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
         print(chr(10).join('  ' + x for x in order_detail))
