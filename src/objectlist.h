@@ -156,6 +156,17 @@ public:
 	int GetNumWorldCameras();               // objectrender.cpp
 	cObject* GetWorldCamera(int p_index); // objectrender.cpp
 
+	// The object lists (PS2 cObjectList statics, LR2.MAP Object Control.cpp; .data / .bss order on PC the same).
+	static int StaticBuff;                    // the list is still the static StaticObjList buffer
+	static cObject** MainpObjectList;         // every object
+	static unsigned int MaxObjects;           // capacity of MainpObjectList
+	static int NumOfWorldObjects;
+	static int NumCollidableObjects;
+	static int NumPhysicalObjects;
+	static cObject** MainpPhysicalList;
+	static cObject** MainpCollidableList;
+	static int PhysicalAndCollidablesValid;   // the two sub-lists match the main list
+
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
 };

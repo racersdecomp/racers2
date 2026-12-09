@@ -454,6 +454,12 @@ public:
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
 
+	// Run animation scale (PS2 cLegoMechRacer statics, the Lego Mech Racer.cpp dead-data list; mech.cpp)
+	static const float m_MinRunScale;
+	static const float m_MaxRunScale;
+	static const float m_RunScaleAddition;
+	static const float m_IdleToRunFade;
+
 	void ChangeMechMode(int p_mode);
 	void InitModeStanding();
 	void ModeStanding(float p_time);

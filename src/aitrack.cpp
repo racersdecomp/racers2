@@ -16,8 +16,6 @@
 // maths.h 2 pi initialiser (not annotated); it is also this unit's DOUBLE_PI at 0x679c04.
 
 // The racers / other mobile objects live in these lists (objectlist.cpp).
-extern int g_collidableCount;
-extern cObject** g_collidableList;
 
 // Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
 extern Quaternion g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
@@ -1148,8 +1146,8 @@ void cAIObject::PerceiveEnvironment()
 	m_nearCount = 0;
 	cObjectList::GetpObjList();
 	entry = m_near;
-	cObject** list = g_collidableList;
-	for (int n = g_collidableCount; n > 0; n--, list++) {
+	cObject** list = cObjectList::MainpCollidableList;
+	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&

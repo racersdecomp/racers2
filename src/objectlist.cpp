@@ -9,16 +9,16 @@
 #include "occlusion.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
-cObject* g_unk0x578b68[0x20];
+cObject* StaticObjList[0x20];
 
 // GLOBAL: LEGORACERS2 0x5499ac
-int g_objectListIsStatic = 1;
+int cObjectList::StaticBuff = 1;
 
 // GLOBAL: LEGORACERS2 0x5499b0
-cObject** g_objectList = g_unk0x578b68;
+cObject** cObjectList::MainpObjectList = StaticObjList;
 
 // GLOBAL: LEGORACERS2 0x5499b4
-unsigned int g_objectListCapacity = 0x20;
+unsigned int cObjectList::MaxObjects = 0x20;
 
 // GLOBAL: LEGORACERS2 0x5499b8
 int cObject::ObjectsNeedOccluding = 1;
@@ -30,22 +30,22 @@ int g_unk0x5499bc = 1;
 int g_unk0x5499c0 = 1;
 
 // GLOBAL: LEGORACERS2 0x578bf8
-int g_objectCount = 0;
+int cObjectList::NumOfWorldObjects = 0;
 
 // GLOBAL: LEGORACERS2 0x578bfc
-int g_collidableCount = 0;
+int cObjectList::NumCollidableObjects = 0;
 
 // GLOBAL: LEGORACERS2 0x578c00
-int g_physicalCount = 0;
+int cObjectList::NumPhysicalObjects = 0;
 
 // GLOBAL: LEGORACERS2 0x578c04
-cObject** g_physicalList = 0;
+cObject** cObjectList::MainpPhysicalList = 0;
 
 // GLOBAL: LEGORACERS2 0x578c08
-cObject** g_collidableList = 0;
+cObject** cObjectList::MainpCollidableList = 0;
 
 // GLOBAL: LEGORACERS2 0x578c0c
-int g_objectListsValid = 0;
+int cObjectList::PhysicalAndCollidablesValid = 0;
 
 // GLOBAL: LEGORACERS2 0x578c10
 int g_unk0x578c10 = 0;
@@ -214,7 +214,7 @@ void sObjectDesc::FlipEditorSleepAll()
 // FUNCTION: LEGORACERS2 0x4a3170
 void cObjectList::ReallocList(unsigned int p_capacity)
 {
-	if (!g_objectListIsStatic) {
+	if (!StaticBuff) {
 		if (!p_capacity) {
 			return;
 		}
@@ -225,100 +225,100 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 
 	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");
 
-	cObject** old = g_objectList;
-	for (int i = 0; i < g_objectCount; i++) {
+	cObject** old = MainpObjectList;
+	for (int i = 0; i < NumOfWorldObjects; i++) {
 		list[i] = old[i];
 	}
 
-	if (!g_objectListIsStatic) {
+	if (!StaticBuff) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(g_objectList);
+		mm->Free(MainpObjectList);
 	}
 
-	g_objectListIsStatic = 0;
-	g_objectList = list;
-	g_objectListCapacity = p_capacity;
+	StaticBuff = 0;
+	MainpObjectList = list;
+	MaxObjects = p_capacity;
 
-	if (g_physicalList) {
+	if (MainpPhysicalList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(g_physicalList);
+		mm->Free(MainpPhysicalList);
 	}
 
-	if (g_collidableList) {
+	if (MainpCollidableList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(g_collidableList);
+		mm->Free(MainpCollidableList);
 	}
 
-	g_physicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
-	g_collidableList =
+	MainpPhysicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
+	MainpCollidableList =
 		(cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main collidable List");
-	g_objectListsValid = 0;
+	PhysicalAndCollidablesValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3290
 void cObjectList::AddObjectToList(cObject* p_object)
 {
-	if (g_objectListIsStatic && cMemorySystem::GetMemorySys()->g_unk0x578c9c == 1) {
+	if (StaticBuff && cMemorySystem::GetMemorySys()->g_unk0x578c9c == 1) {
 		ReallocList(0);
 	}
 
-	if (g_objectCount >= g_objectListCapacity) {
+	if (NumOfWorldObjects >= MaxObjects) {
 		if (GetApp()->VTable0x68()) {
-			ReallocList(g_objectListCapacity + 0x100);
+			ReallocList(MaxObjects + 0x100);
 		}
 	}
 
 	int i;
-	for (i = 0; i < g_objectCount; i++) {
-		if (g_objectList[i]->m_type.m_id > p_object->m_type.m_id) {
+	for (i = 0; i < NumOfWorldObjects; i++) {
+		if (MainpObjectList[i]->m_type.m_id > p_object->m_type.m_id) {
 			break;
 		}
 	}
 
-	for (int j = g_objectCount; j > i; j--) {
-		g_objectList[j] = g_objectList[j - 1];
+	for (int j = NumOfWorldObjects; j > i; j--) {
+		MainpObjectList[j] = MainpObjectList[j - 1];
 	}
 
-	g_objectList[i] = p_object;
-	g_objectCount++;
-	g_objectListsValid = 0;
+	MainpObjectList[i] = p_object;
+	NumOfWorldObjects++;
+	PhysicalAndCollidablesValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3350
 void cObjectList::RemoveObjectFromList(cObject* p_object)
 {
 	unsigned int i;
-	for (i = 0; i < g_objectCount; i++) {
-		if (g_objectList[i] == p_object) {
+	for (i = 0; i < NumOfWorldObjects; i++) {
+		if (MainpObjectList[i] == p_object) {
 			break;
 		}
 	}
 
-	for (unsigned int j = i + 1; j < g_objectCount; j++) {
-		g_objectList[j - 1] = g_objectList[j];
+	for (unsigned int j = i + 1; j < NumOfWorldObjects; j++) {
+		MainpObjectList[j - 1] = MainpObjectList[j];
 	}
 
-	g_objectCount--;
-	g_objectListsValid = 0;
+	NumOfWorldObjects--;
+	PhysicalAndCollidablesValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a33d0
 void cObjectList::EnsureHeirarchyOrder()
 {
-	for (int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (int i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 		cObject* parent = object->m_parent;
 
 		if (parent && parent->m_type.m_id <= object->m_type.m_id) {
 			int j;
 			for (j = 0; j < i; j++) {
-				if (g_objectList[j] == parent) {
+				if (MainpObjectList[j] == parent) {
 					goto next;
 				}
 			}
 
-			for (j = i + 1; j < g_objectCount; j++) {
-				if (g_objectList[j] == parent) {
+			for (j = i + 1; j < NumOfWorldObjects; j++) {
+				if (MainpObjectList[j] == parent) {
 					goto found;
 				}
 			}
@@ -326,25 +326,25 @@ void cObjectList::EnsureHeirarchyOrder()
 			Fatal("failed to find the parent object in the list!");
 
 		found:
-			g_objectList[i] = parent;
-			g_objectList[j] = object;
+			MainpObjectList[i] = parent;
+			MainpObjectList[j] = object;
 			i--;
 		}
 
 	next:;
 	}
 
-	g_objectListsValid = 0;
+	PhysicalAndCollidablesValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a34a0
 void cObjectList::ValidatePhysicalAndCollidables()
 {
-	g_physicalCount = 0;
-	g_collidableCount = 0;
+	NumPhysicalObjects = 0;
+	NumCollidableObjects = 0;
 
-	for (int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (int i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 		int physical = 0;
 		cUnk0x54* unk = object->m_unk0x54;
 
@@ -354,19 +354,19 @@ void cObjectList::ValidatePhysicalAndCollidables()
 			}
 
 			if (unk->m_unk0x08 && physical) {
-				g_collidableList[g_collidableCount] = object;
-				g_collidableCount++;
+				MainpCollidableList[NumCollidableObjects] = object;
+				NumCollidableObjects++;
 			}
 		}
 
 		int category = (int) object->m_type.m_id >> 8;
 		if (physical || category == 3 || category == 4 || category == 5 || category == 6 || category == 14) {
-			g_physicalList[g_physicalCount] = object;
-			g_physicalCount++;
+			MainpPhysicalList[NumPhysicalObjects] = object;
+			NumPhysicalObjects++;
 		}
 	}
 
-	g_objectListsValid = 1;
+	PhysicalAndCollidablesValid = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3580
@@ -376,8 +376,8 @@ void cObjectList::InitialiseAllObjects()
 	EnsureHeirarchyOrder();
 	cMobilePhysics::ResetPhysicsValues();
 
-	for (unsigned int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 		if (object->m_flags.FUN_inline_Bits() & 1) {
 			GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
@@ -399,8 +399,8 @@ void cObjectList::ReInitialiseAllObjects()
 	pCollisionSystem->ClearAll();
 	cMobilePhysics::ResetPhysicsValues();
 
-	for (i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 		if (object->VTable0x14()) {
 			sObjectFlags& flags = object->m_flags;
 			int ok = 1;
@@ -418,8 +418,8 @@ void cObjectList::ReInitialiseAllObjects()
 		}
 	}
 
-	for (i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 		if ((object->m_flags.FUN_inline_Bits() & 1) && object->VTable0x14()) {
 			GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
@@ -430,8 +430,8 @@ void cObjectList::ReInitialiseAllObjects()
 // FUNCTION: LEGORACERS2 0x4a36c0
 void cObjectList::UpdateAllObjects(float p_time)
 {
-	cObject** list = g_objectList;
-	unsigned int count = g_objectCount;
+	cObject** list = MainpObjectList;
+	unsigned int count = NumOfWorldObjects;
 
 	for (unsigned int i = 0; i < count; i++) {
 		if (!(((list[i]->m_flags.FUN_inline_Bits() >> 2) & 4) | (list[i]->m_flags.FUN_inline_Bits() & 4))) {
@@ -445,18 +445,18 @@ void cObjectList::UpdateAllObjects(float p_time)
 // FUNCTION: LEGORACERS2 0x4a3710
 void cObjectList::ShutDownAllObjects()
 {
-	for (unsigned int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
-		unsigned int count = g_objectCount;
+	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
+		unsigned int count = NumOfWorldObjects;
 
 		if (!(object->m_flags.FUN_inline_Bits() & 0x400000)) {
 			object->ShutDownObject();
 		}
 
-		if (count != g_objectCount) {
-			int diff = count - g_objectCount;
+		if (count != NumOfWorldObjects) {
+			int diff = count - NumOfWorldObjects;
 			for (int j = 0; j <= diff; j++) {
-				if (i - j < g_objectCount && g_objectList[i - j] == object) {
+				if (i - j < NumOfWorldObjects && MainpObjectList[i - j] == object) {
 					i -= j;
 					break;
 				}
@@ -469,8 +469,8 @@ void cObjectList::ShutDownAllObjects()
 cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
 	cObject* result = 0;
-	for (unsigned int i = 0; i < g_objectCount; i++) {
-		cObject* object = g_objectList[i];
+	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
+		cObject* object = MainpObjectList[i];
 
 		if (object->m_name.FUN_inline_Equals(p_name)) {
 			if (!p_mask || p_mask->IsLayerOn(object->m_flags.m_bits5)) {
@@ -602,7 +602,7 @@ void AppMainLoop()
 		int handle = TimeBar_Start(String24("Move All Time"));
 		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
-		if (g_objectListsValid != 1) {
+		if (cObjectList::PhysicalAndCollidablesValid != 1) {
 			list->ValidatePhysicalAndCollidables();
 		}
 
@@ -626,7 +626,7 @@ void AppMainLoop()
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();
 
-	if (g_objectListsValid != 1) {
+	if (cObjectList::PhysicalAndCollidablesValid != 1) {
 		list->ValidatePhysicalAndCollidables();
 	}
 
