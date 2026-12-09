@@ -121,7 +121,9 @@ public:
 	// The body itself. Called on an object that derives from cMobilePhysics, it adjusts `this` without the null
 	// check a pointer conversion gets.
 	cMobilePhysics* FUN_inline_MobileBody() { return this; }
-	Vector& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
+	Vector& FUN_inline_GetForce() { return m_unk0xfc; } // the force accumulator (no PS2 name; was mislabelled GetVel)
+	// cMobilePhysics::GetVel (PS2 inline, out-of-line copy kept only in Minifigs.cpp: `return this + 0xc0`) [car3: 0x444a00]
+	Vector& GetVel() { return m_unk0xc0; }
 	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : GetAttachedPos(); }
 	Quaternion* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
 

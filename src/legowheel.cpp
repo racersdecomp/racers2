@@ -165,7 +165,7 @@ int cLegoWheel::VTable0x20()
 
 	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
 	v.FUN_inline_Cross(body->m_unk0xcc, p);
-	Vector vel = body->m_unk0xc0;
+	Vector vel = body->GetVel();
 	v += vel;
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
@@ -225,7 +225,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.m_z = 0.0f;
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x14 (ibud6: 1 of these 15 made surplus by real sites landed since)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x18 (ibud6: 14; car3: +4 for car1's 5 removed FUN_inline_At sites, the 5th is the real GetVel() in the speed test: 17 pads 94.15, 18 = 95.65)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
@@ -277,7 +277,7 @@ int cLegoWheel::VTable0x20()
 			moving = 1;
 		}
 		if (car->m_unk0x218 != 0.0f
-			&& sqrtf(((Vector*) ((char*) params->m_unk0x1e8 + 0x118))->GetLengthSquared())
+			&& sqrtf(((cGeneralMobile*) params->m_unk0x1e8)->GetVel().GetLengthSquared())
 					* g_mpsToMph
 				> 50.0f) {
 			fast = 1;

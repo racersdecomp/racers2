@@ -1562,14 +1562,15 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	}
 	p_contact->m_a->GetPos();
 	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
-	// match-only INLINE-PAD x10: stand in for missing real inlines (car2: exactly 10 sites are needed anywhere between the
-	// speed GetLength and vel.GetLength, so speed's nested Dot is refused and vel's inlined; 9 fails; GetVel() / Vector()
-	// locals would be 1 / 2 of them. The two discarded results above (PS2 too) suggest a compiled-out consumer here.)
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
+	// match-only INLINE-PAD x9: stand in for missing real inlines (car2: exactly 10 sites are needed anywhere between the
+	// speed GetLength and vel.GetLength, so speed's nested Dot is refused and vel's inlined; GetVel() below is one real
+	// site (car3). The PS2 CollisionCallBack has no debug / trace code here (frame: one local Vector), only the two
+	// discarded calls above, so no DEAD-DEBUG-PAD story; car3 NEG in notes/workers/car3.md.)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
-		Vector vel = m_unk0xc0;
+		Vector vel = GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
 		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
 		float len = vel.GetLength();

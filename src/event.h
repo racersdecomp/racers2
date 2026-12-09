@@ -217,7 +217,7 @@ public:
 	cMobilePositionEvent(sEventDesc* p_desc);
 	void Execute();
 
-	cEventMobile* m_unk0x10; // 0x10
+	cGeneralMobile* m_unk0x10; // 0x10 the mobile moved (PS2 Execute: SetPosition / SetOrientation through its cMobilePhysics)
 	cEventObject* m_unk0x14; // 0x14
 };
 

@@ -228,11 +228,11 @@ int cSkeleton::VTable0x20()
 	if (!(m_unk0x18c & 0x400)) {
 		if (m_unk0x18c & 0x40000) {
 			m_unk0x18c &= ~0x40000;
-			FUN_inline_GetVel() = FUN_inline_Vec3(0, 0, 0);
+			FUN_inline_GetForce() = FUN_inline_Vec3(0, 0, 0);
 		}
 
 		if (m_unk0x18c & 0x20000) {
-			FUN_inline_GetVel() = FUN_inline_Sum(FUN_inline_GetVel(), m_unk0x288);
+			FUN_inline_GetForce() = FUN_inline_Sum(FUN_inline_GetForce(), m_unk0x288);
 			m_unk0x18c &= ~0x20000;
 		}
 

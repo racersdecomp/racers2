@@ -16,21 +16,6 @@
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 #endif
 
-// The body sub-object at +0x58 of a mobile object (see cMobilePhysics in generalmobile.h).
-class cUnk0x58Body {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();      // position
-	virtual Matrix* VTable0x18();  // rotation matrix
-	virtual Quaternion* VTable0x1c();      // rotation
-	virtual void VTable0x20(Vector* p_a);
-	virtual void VTable0x24(Quaternion* p_a);
-};
-
 // Object whose +0x180 holds a pointer to the car.
 struct sUnk0xa8 {
 	char m_unk0x00[0x180];
