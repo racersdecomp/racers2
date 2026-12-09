@@ -47,9 +47,9 @@ struct sTgaRgba;
 struct cBitmap {
 	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
 	// constructor, called only in cFont::Load and cDisplay::VTable0xd8 / 0xdc; every other cTGABitmap local
-	// (texture.cpp, terrain2.cpp) expands it. Open (rpt5 TGA-CTOR-SHARE): our build expands it there too; read as
-	// the nested share inside cTGABitmap() running out (I2), the original has more inline candidate sites after
-	// the local than our reconstructions of those three functions (inlprobe 0x4db650: remaining ~1546, share ~196).
+	// (texture.cpp, terrain2.cpp) expands it. The nested share inside cTGABitmap() running out (I2; this body is
+	// 101..111 IL, inl3): 0x4db650 calls it again with its real height-sampler sites; 0x4da5e0 / cFont::Load still
+	// need ~20 / ~28 more candidate sites after the local (TGA-CTOR-SHARE).
 	// FUNCTION: LEGORACERS2 0x4c3d70
 	cBitmap()
 	{
