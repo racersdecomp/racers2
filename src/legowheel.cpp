@@ -85,11 +85,7 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 inline void cLegoWheel::FUN_inline_TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front)
 {
 	if (car->m_unk0x1d4->m_flags.m_bit1) {
-		cBGRA colour;
-		colour.m_blue = 0xc8;
-		colour.m_green = 0xc8;
-		colour.m_red = 0xc8;
-		colour.m_alpha = 0x20;
+		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
 		m_unk0x2b0.AddSkidding(groundPoint, *normal, colour, m_unk0x284);
 	}
 	else {
