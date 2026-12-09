@@ -146,7 +146,7 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c18 = (g_pi + g_pi) / (int) (cUnk0x54::PhysicsFPS * 8) + g_unk0x570c18;
+		g_unk0x570c18 = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + g_unk0x570c18;
 		float wave = sinf(g_unk0x570c18);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -191,7 +191,7 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c1c = (g_pi + g_pi) / (int) (cUnk0x54::PhysicsFPS << 4) + g_unk0x570c1c;
+		g_unk0x570c1c = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + g_unk0x570c1c;
 		float wave = sinf(g_unk0x570c1c);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -241,7 +241,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
 	static sFxVec3 s_angles;
-	static int s_hueStep = 0x1680000 / (int) (cUnk0x54::PhysicsFPS * 5);
+	static int s_hueStep = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
@@ -345,7 +345,7 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 // FUNCTION: LEGORACERS2 0x45e9e0
 int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
-	static float s_step = (g_pi * 0.5f) / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS);
+	static float s_step = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	static sMatFxColour s_colour;
 
 	if (p_mode == 0) {
@@ -561,9 +561,9 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = g_pi + g_pi;
-		g_unk0x570c34 = ((((twoPi / (float) (int) (cUnk0x54::PhysicsFPS * 8))) + g_unk0x570c34)); // match-only DOUBLE-PAREN: likely FLOAT(x)
-		g_unk0x570c38 = twoPi / (float) (int) (cUnk0x54::PhysicsFPS * 10) + g_unk0x570c38;
-		g_unk0x570c3c = twoPi / (float) (int) (cUnk0x54::PhysicsFPS * 14) + g_unk0x570c3c;
+		g_unk0x570c34 = ((((twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8))) + g_unk0x570c34)); // match-only DOUBLE-PAREN: likely FLOAT(x)
+		g_unk0x570c38 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_unk0x570c38;
+		g_unk0x570c3c = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 14) + g_unk0x570c3c;
 		g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
 		g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
 		g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);

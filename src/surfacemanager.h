@@ -5,7 +5,7 @@
 #include "rgba.h"
 
 // One surface description, 0x14 bytes (PS2 sPhysicalSurfaceProps): the surface manager's table entries and what
-// cUnk0x54::GetSurfacePropsAtPos (slot 3) fills in. Every contact handler (0x4402b0, 0x445990, 0x44b3d0, 0x451640)
+// cAtomPhysics::GetSurfacePropsAtPos (slot 3) fills in. Every contact handler (0x4402b0, 0x445990, 0x44b3d0, 0x451640)
 // and the terrain's fallback (0x4cb780) start from the same defaults: the inline default constructor. The
 // wheel's copy calls the colour constructor out of line (0x44bda0, flushed after 0x44b3d0).
 struct sSurface {

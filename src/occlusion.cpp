@@ -25,7 +25,7 @@
 #define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
 
-// The cUnk0x54 part of the terrain: slots 5 and 6 give its position and rotation matrix.
+// The cAtomPhysics part of the terrain: slots 5 and 6 give its position and rotation matrix.
 class cOcclusionPart {
 public:
 	virtual void S00() = 0;
@@ -95,7 +95,7 @@ public:
 	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
 	{
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_data = (unsigned char*) mm->GetMemory(m_count * m_stride, "cSourceVertexBuffer");
+		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
 		m_owned = 1;
 	}
 };
@@ -137,7 +137,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	m_hidden = 0;
 	m_unk0xc8 = 5.0f;
 
-	// The terrain's position and rotation (slots 5 and 6 of its cUnk0x54 part).
+	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
 	Vector* pos = TERRAIN_PART(p_terrain)->S14();
 	m_origin = *pos;
 	m_rot = *TERRAIN_PART(p_terrain)->S18();
@@ -1149,12 +1149,12 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 // Position of vertex p_index / of the vertex at the cursor, and the cursor's step.
 inline Vector* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_positionOffset);
 }
 
 inline Vector* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
 {
-	return (Vector*) (p_vb->m_cursor + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_cursor + p_vb->m_positionOffset);
 }
 
 inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
@@ -1205,7 +1205,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 // Position of vertex p_index of a source vertex buffer.
 inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_positionOffset);
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720

@@ -56,7 +56,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 {
 	sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
 
-	m_timer = cUnk0x54::PhysicsDeltaMS + m_timer;
+	m_timer = cAtomPhysics::PhysicsDeltaMS + m_timer;
 	if (m_interval <= m_timer) {
 		if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 			m_timer = m_timer - m_interval;

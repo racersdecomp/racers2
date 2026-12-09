@@ -29,7 +29,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	}
 
 	g_unk0x67a090.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 10);
-	cUnk0x54::UniqueFrameID++;
+	cAtomPhysics::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
 	cMobilePhysics::DeltaTime = step;
@@ -48,22 +48,22 @@ void cObjectList::MoveAllObjects(float p_time)
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
 			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
 			if (body && body->IsMobile(0)) {
-				if (body->m_unk0xa1) {
+				if (body->m_delayedSleep) {
 					sObjectFlags* flags = &body->m_owner->m_flags;
 					if ((flags->FUN_inline_Bits() & 2) != 2) {
 						flags->FUN_inline_Or(2);
 					}
-					body->m_unk0xa1 = 0;
+					body->m_delayedSleep = 0;
 				}
 				if (FUN_inline_ObjectFrozen(&object->m_flags)) {
 					continue;
 				}
-				if (body->m_unk0xa0) {
+				if (body->m_delayedWakeup) {
 					sObjectFlags* flags = &body->m_owner->m_flags;
 					if (flags->FUN_inline_Bits() & 2) {
 						flags->FUN_inline_SetMask(~2, 0);
 					}
-					body->m_unk0xa0 = 0;
+					body->m_delayedWakeup = 0;
 				}
 			}
 			object->VTable0x24();
@@ -202,11 +202,11 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
-			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
+			c->m_unk0x30.FUN_inline_Cross(a->m_w, c->m_unk0x00);
 			c->m_unk0x30 += a->GetVel();
 			if (b->IsMobile(0)) {
 				Vector vb;
-				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
+				vb.FUN_inline_Cross(b->m_w, c->m_unk0x3c);
 				vb += b->GetVel();
 				c->m_unk0x30 -= vb;
 			}
@@ -242,23 +242,23 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					sUnk0x4fc050Body bodyB;
 					sUnk0x4fc050Body bodyC;
 					changed = 1;
-					FUN_inline_BodyRecord(&bodyA, &a->m_unk0xa8, &a->m_unk0xb4, a->m_unk0x124, &a->m_unk0xd8, a->m_unk0x54);
+					FUN_inline_BodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
 					if (b->IsMobile(0)) {
 						if (b->IsMobile(1)) {
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
-							FUN_inline_BodyRecord(&bodyB, &b->m_unk0xa8, &b->m_unk0xb4, b->m_unk0x124, &b->m_unk0xd8, b->m_unk0x54);
+							FUN_inline_BodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
 							a->Body0x3c((int) c, (int) &bodyA);
 							b->Body0x3c((int) c, (int) &bodyB);
-							b->m_unk0xa8 += bodyB.m_unk0x14;
-							b->m_unk0xb4.m_x = bodyB.m_unk0x20.m_x + b->m_unk0xb4.m_x;
-							b->m_unk0xb4.m_y = bodyB.m_unk0x20.m_y + b->m_unk0xb4.m_y;
-							b->m_unk0xb4.m_z = bodyB.m_unk0x20.m_z + b->m_unk0xb4.m_z;
+							b->m_p += bodyB.m_unk0x14;
+							b->m_l.m_x = bodyB.m_unk0x20.m_x + b->m_l.m_x;
+							b->m_l.m_y = bodyB.m_unk0x20.m_y + b->m_l.m_y;
+							b->m_l.m_z = bodyB.m_unk0x20.m_z + b->m_l.m_z;
 							b->UpdateVelAndw();
 						}
 						else {
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-							FUN_inline_BodyRecord(&bodyC, &b->m_unk0xa8, &b->m_unk0xb4, b->m_unk0x124, &b->m_unk0xd8, b->m_unk0x54);
+							FUN_inline_BodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
 							a->Body0x3c((int) c, (int) &bodyA);
 							b->Body0x3c((int) c, (int) &bodyC);
@@ -266,17 +266,17 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-						bodyA.m_unk0x10 *= b->m_unk0x54;
+						bodyA.m_unk0x10 *= b->m_coR;
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
 						a->Body0x3c((int) c, (int) &bodyA);
 					}
 
-					a->m_unk0xa8.m_x = bodyA.m_unk0x14.m_x + a->m_unk0xa8.m_x;
-					a->m_unk0xa8.m_y = bodyA.m_unk0x14.m_y + a->m_unk0xa8.m_y;
-					a->m_unk0xa8.m_z = bodyA.m_unk0x14.m_z + a->m_unk0xa8.m_z;
-					a->m_unk0xb4.m_x = bodyA.m_unk0x20.m_x + a->m_unk0xb4.m_x;
-					a->m_unk0xb4.m_y = bodyA.m_unk0x20.m_y + a->m_unk0xb4.m_y;
-					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
+					a->m_p.m_x = bodyA.m_unk0x14.m_x + a->m_p.m_x;
+					a->m_p.m_y = bodyA.m_unk0x14.m_y + a->m_p.m_y;
+					a->m_p.m_z = bodyA.m_unk0x14.m_z + a->m_p.m_z;
+					a->m_l.m_x = bodyA.m_unk0x20.m_x + a->m_l.m_x;
+					a->m_l.m_y = bodyA.m_unk0x20.m_y + a->m_l.m_y;
+					a->m_l.m_z = bodyA.m_unk0x20.m_z + a->m_l.m_z;
 					a->UpdateVelAndw();
 
 					a->m_owner->m_flags.FUN_inline_ClearFlag(2);

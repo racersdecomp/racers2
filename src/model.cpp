@@ -661,7 +661,7 @@ inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float 
 // ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
 static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
 {
-	p_buffer->AddVertices(*(sVertexSource*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
+	p_buffer->AddVertices(*(cSourceVertexBuffer*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
 }
 
 static inline int FUN_inline_FreeChannel(cTextureBlends* p_layers)

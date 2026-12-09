@@ -278,8 +278,8 @@ int cMultiFrameTexture::Load()
 done:
 	cMemorySystem::GetMemorySys()->Free(buf);
 	if (NumFrames > 0) {
-		scale = (float) (int) cUnk0x54::PhysicsFPS * (1.0f / 30.0f);
-		scale *= cUnk0x54::PhysicsDeltaMS;
+		scale = (float) (int) cAtomPhysics::PhysicsFPS * (1.0f / 30.0f);
+		scale *= cAtomPhysics::PhysicsDeltaMS;
 		gpRenderer->VTable0x11c(m_id, m_frames[0]);
 		for (i = 1; i < NumFrames; i++) {
 			Intervals[i] += Intervals[i - 1];
@@ -301,7 +301,7 @@ void cMultiFrameTexture::FUN_004c03c0()
 	unsigned int time;
 	if (0 < NumFrames) {
 		time = m_pos % m_length;
-		m_pos += FloatToInt(cUnk0x54::PhysicsDeltaMS);
+		m_pos += FloatToInt(cAtomPhysics::PhysicsDeltaMS);
 		i = 0;
 		if (0 < NumFrames) {
 			short* end = Intervals;

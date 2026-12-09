@@ -58,7 +58,7 @@ cObjectList* cObjectList::GetpObjList()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2e20
-cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
+cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_unk0x48(0), 
 	  m_unk0x50(2147483648.0f), m_unk0x54(p_unk0x54)
 {
@@ -112,7 +112,7 @@ void cObject::InitialiseObject()
 	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_pModel) != 0) {
 		if (first) {
 			int handle = FUN_004b9810((int) inner->m_pCollData, m_unk0x54);
-			m_unk0x54->m_unk0x08 = handle;
+			m_unk0x54->m_pCollObject = handle;
 		}
 
 		if (inner->m_pCollData) {
@@ -136,7 +136,7 @@ void cObject::InitialiseObject()
 void cObject::ShutDownObject()
 {
 	if (m_unk0x48 && m_unk0x54 && m_unk0x48->m_pModel) {
-		int handle = m_unk0x54->m_unk0x08;
+		int handle = m_unk0x54->m_pCollObject;
 		if (handle) {
 			FUN_004b9870(&handle);
 		}
@@ -346,14 +346,14 @@ void cObjectList::ValidatePhysicalAndCollidables()
 	for (int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		int physical = 0;
-		cUnk0x54* unk = object->m_unk0x54;
+		cAtomPhysics* unk = object->m_unk0x54;
 
 		if (unk) {
 			if (unk->IsMobile(0)) {
 				physical = 1;
 			}
 
-			if (unk->m_unk0x08 && physical) {
+			if (unk->m_pCollObject && physical) {
 				MainpCollidableList[NumCollidableObjects] = object;
 				NumCollidableObjects++;
 			}
@@ -529,8 +529,8 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 1;
 	}
 
-	m_sec = m_ticks / cUnk0x54::PhysicsFPS;
-	m_usec = ((m_ticks % cUnk0x54::PhysicsFPS) * 1000000) / cUnk0x54::PhysicsFPS;
+	m_sec = m_ticks / cAtomPhysics::PhysicsFPS;
+	m_usec = ((m_ticks % cAtomPhysics::PhysicsFPS) * 1000000) / cAtomPhysics::PhysicsFPS;
 
 	if (m_sec < sec) {
 		behind = 1;
@@ -546,7 +546,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 1;
 	}
 
-	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cUnk0x54::PhysicsFPS) * 1e-06f;
+	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cAtomPhysics::PhysicsFPS) * 1e-06f;
 
 	if (*p_dt < 0.0f || *p_dt > 1.001f) {
 		if (late) {
@@ -587,7 +587,7 @@ void AppMainLoop()
 	}
 
 	cObjectList* list = cObjectList::GetpObjList();
-	time = cUnk0x54::PhysicsDeltaTime;
+	time = cAtomPhysics::PhysicsDeltaTime;
 
 	if (g_unk0x5499c0 || cApplication::GetApp()->VTable0x14()) {
 		list->InitialiseAllObjects();

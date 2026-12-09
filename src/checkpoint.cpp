@@ -17,7 +17,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include <stdio.h>
 
 // Static initialisers: 0x4bb9d0/0x4bb9e0 (2 pi, from maths.h); 0x4bcc10/0x4bcc20 and
-// 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cUnk0x54 adjustor
+// 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cAtomPhysics adjustor
 // thunk for the deleting destructor (sub ecx, 0x58; jmp 0x4391c0).
 
 // Defined further down, where the original has its initialiser 0x4bcc20: its name string follows the

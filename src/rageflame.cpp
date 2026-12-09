@@ -145,7 +145,7 @@ void cEffectFlameTrails::Reset()
 {
 	m_count = 0;
 	m_frame = 0;
-	int step = FloatToInt((cUnk0x54::PhysicsDeltaMS * 0.0125f) * 65536.0f);
+	int step = FloatToInt((cAtomPhysics::PhysicsDeltaMS * 0.0125f) * 65536.0f);
 	TextureFrameMax = 0x80000;
 	TextureFrameDelta = step;
 	UpdateIntensities = 0;
@@ -154,7 +154,7 @@ void cEffectFlameTrails::Reset()
 // FUNCTION: LEGORACERS2 0x476090
 int cEffectFlameTrails::Update()
 {
-	float dt = cUnk0x54::PhysicsDeltaTime;
+	float dt = cAtomPhysics::PhysicsDeltaTime;
 	m_frame += TextureFrameDelta;
 	if (m_frame >= TextureFrameMax) {
 		m_frame -= TextureFrameMax;
@@ -345,7 +345,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 
 // Adds a point to the trail of an owner (or starts one): the owner passes its pointer as an id.
 // FUNCTION: LEGORACERS2 0x4766c0
-void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_owner, int p_flag)
+void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag)
 {
 	int i = 0;
 	UpdateIntensities = 1;
@@ -383,7 +383,7 @@ inline void FUN_inline_FlameHalve(float& p_f)
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
-void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
+void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev)
 {
 	if (m_count == 0x20) {
 		return;
@@ -506,7 +506,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 			next->m_pos = delta;
 			next->m_dist = cEffectFlameTrails::m_MaxSectionLength;
 			UpdateFlamePoint(p_dir, p_trail);
-			DropTrail(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);
+			DropTrail(p_pos, p_dir, (cAtomPhysics*) p_trail->m_id, p_flag);
 			return;
 		}
 

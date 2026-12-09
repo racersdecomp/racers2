@@ -488,12 +488,12 @@ void cMechAIObject::FUN_0045a740()
 			} while (swapped);
 		}
 
-		cUnk0x54* oldTarget = m_target;
+		cAtomPhysics* oldTarget = m_target;
 		for (int k = 0; k < 2; k++) {
 			int found = 0;
 			int i = 0;
 			while (i < m_nearCount) {
-				cUnk0x54* body = m_near[i].m_body;
+				cAtomPhysics* body = m_near[i].m_body;
 				char cls = (char) (body->m_owner->m_flags.FUN_inline_Bits() >> 13);
 				m_target = body;
 				if (cls == g_unk0x532254[k]) {
@@ -743,7 +743,7 @@ void cMechAIObject::FUN_0045b060(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	Vector pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
+	Vector pos = *((cAtomPhysics*) ((char*) cp + 0x58))->GetPos();
 	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {

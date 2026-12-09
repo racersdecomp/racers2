@@ -392,7 +392,7 @@ void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_explosionHotFragments);
 	if (burst != 0) {
-		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cUnk0x54::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, *(int*) &p_colour, p_d);
+		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, *(int*) &p_colour, p_d);
 	}
 }
 
@@ -401,7 +401,7 @@ void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, f
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_explosionBlastRings);
 	if (trail != 0) {
-		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cUnk0x54::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
 	}
 }
 
@@ -446,7 +446,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, Vector* p_pos, flo
 	if (sprite == 0) {
 		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->Initiate(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) cUnk0x54::PhysicsFPS * p_speed), p_pos, p_range);
+	sprite->Initiate(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170

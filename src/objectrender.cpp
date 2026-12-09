@@ -21,7 +21,7 @@
 
 // Defined in objectlist.cpp.
 
-// Physical part of an object (cUnk0x54 in stubs.h), with the slot types used here.
+// Physical part of an object (cAtomPhysics in stubs.h), with the slot types used here.
 class cUnk0x54View {
 public:
 	virtual void VTable0x00() = 0;

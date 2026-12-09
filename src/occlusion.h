@@ -50,29 +50,7 @@ struct sOcclusionGrid {
 
 // The camera frustum in terrain space (five planes used): cullingplanes.h cCullingPlanes.
 
-// Source vertex buffer (system memory copy of vertices): a view of d3dbuffer.h sVertexSource, whose
-// layout function 0x4b5f10 (aitrack.cpp) is the "constructor". Only the fields this unit reads are named.
-// SIZE 0x28
-class cSourceVertexBuffer {
-public:
-	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_unk, int p_align)
-	{
-		((sVertexSource*) this)->Setup(p_flags, p_count, p_unk, p_align);
-	}
-
-	int m_posOffset;            // 0x00 offset of the position in a vertex
-	int m_unk0x04;              // 0x04
-	int m_unk0x08;              // 0x08
-	int m_unk0x0c;              // 0x0c
-	int m_stride;               // 0x10
-	int m_unk0x14;              // 0x14
-	unsigned short m_flags;     // 0x18
-	unsigned short m_count;     // 0x1a vertices
-	unsigned short m_owned;     // 0x1c data was allocated
-	unsigned short m_unk0x1e;   // 0x1e
-	unsigned char* m_data;      // 0x20
-	unsigned char* m_cursor;    // 0x24
-};
+// Source vertex buffer: d3dbuffer.h cSourceVertexBuffer.
 
 // SIZE 0x1b4
 class cOcclusionDeterminer {

@@ -28,7 +28,7 @@ sInitMobilePhysics g_unk0x679eb8 = sInitMobilePhysics(sPlacementDesc(Vector(0.0f
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &g_unk0x679eb8),
+	: cObject(3, (sObjectDesc*) p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &g_unk0x679eb8),
 	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
 	  m_hasListenerAttached(0)
 {
@@ -288,9 +288,9 @@ void cCamera::FUN_004ba9f0()
 	}
 
 	Vector delta = cMobilePhysics::m_pos;
-	delta -= m_unk0x5c;
+	delta -= m_oldPosition;
 	delta *= 1.0f / cMobilePhysics::DeltaTime;
-	m_unk0xc0 = delta;
+	m_vel = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90

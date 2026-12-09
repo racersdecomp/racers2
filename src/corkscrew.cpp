@@ -240,7 +240,7 @@ void cWeaponCorkScrew::ShutDownObject()
 void cWeaponCorkScrew::ActivateWeapon(int p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
-	cMobilePhysics::m_unk0x9c = m_unk0x190->m_unk0x60;
+	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
@@ -287,8 +287,8 @@ void cWeaponCorkScrew::UseWeapon()
 
 	// The kart's velocity, scaled, becomes ours.
 	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetVel();
-	*kartVel *= m_unk0x120;
-	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
+	*kartVel *= m_mass;
+	FUN_inline_MobileBody()->m_p = *kartVel;
 
 	FUN_004b9850(GetCollisionObject());
 	FUN_004b9850(m_unk0x208->GetCollisionObject());
@@ -413,10 +413,10 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		CS_F32(0x100) = p_time * m_unk0x1c4.m_x + CS_F32(0x100);
 		CS_F32(0x104) = p_time * m_unk0x1c4.m_y + CS_F32(0x104);
 		CS_F32(0x108) = p_time * m_unk0x1c4.m_z + CS_F32(0x108);
-		Vector* vel = &m_unk0xc0;
+		Vector* vel = &m_vel;
 		FUN_inline_CorkScale(vel, &CS_V3(0x100), CS_F32(0x17c));
 		m_unk0x1a0 = 3;
-		m_unk0x20c = m_unk0xc0;
+		m_unk0x20c = m_vel;
 		m_unk0x1a4 = 0;
 
 		Vector probe = m_pos;
@@ -691,7 +691,7 @@ int cWeaponCorkScrew::VTable0x24()
 
 		StopFurrow();
 		m_unk0x1a4 = 1;
-		m_unk0x20c = m_unk0xc0;
+		m_unk0x20c = m_vel;
 	}
 
 	return 0;
@@ -710,19 +710,19 @@ int cWeaponCorkScrew::VTable0x20()
 		}
 
 		Vector diff = m_unk0x20c;
-		diff -= m_unk0xc0;
+		diff -= m_vel;
 		float step = cMobilePhysics::DeltaTime;
-		m_unk0xc0.AddScaled(diff, step * 10.0f);
-		m_pos.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
-		CS_V3(0x100) = m_unk0xc0;
+		m_vel.AddScaled(diff, step * 10.0f);
+		m_pos.AddScaled(m_vel, cMobilePhysics::DeltaTime);
+		CS_V3(0x100) = m_vel;
 
 		Vector smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = m_pos;
-		ahead.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
-		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_unk0xc0);
+		ahead.AddScaled(m_vel, cMobilePhysics::DeltaTime);
+		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_vel);
 		return 1;
 	}
 

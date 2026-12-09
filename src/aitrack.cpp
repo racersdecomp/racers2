@@ -493,23 +493,23 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 }
 
 // Vertex writers of the source buffer.
-static inline void FUN_inline_SetPos(sVertexSource& p_vb, int p_i, const Vector& p_v)
+static inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
 	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
 }
 
-static inline void FUN_inline_SetNormal(sVertexSource& p_vb, int p_i, const Vector& p_v)
+static inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
 	*(Vector*) (p_vb.m_normalOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_v;
 }
 
-static inline void FUN_inline_SetUV(sVertexSource& p_vb, int p_i, const sVec2& p_uv)
+static inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const sVec2& p_uv)
 {
 	*(sVec2*) (p_vb.m_texCoordOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_uv;
 }
 
 // Lays out and allocates a source buffer / frees it.
-static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
+static inline void FUN_inline_InitSource(cSourceVertexBuffer& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	p_vb.Setup(p_flags, p_count, p_texCount, p_align);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -517,7 +517,7 @@ static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_fla
 	p_vb.m_owned = 1;
 }
 
-static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
+static inline void FUN_inline_FreeSource(cSourceVertexBuffer& p_vb)
 {
 	if (p_vb.m_owned && p_vb.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -558,7 +558,7 @@ void cAIQuad::MakeModel()
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
 	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
-	sVertexSource source;
+	cSourceVertexBuffer source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
 
 	Vector up;
@@ -1133,7 +1133,7 @@ cRegisterKillSphereSupervisor g_killSphereSupervisorFactory = cRegisterKillSpher
 void cAIObject::PerceiveEnvironment()
 {
 	Vector carPos = *m_car->GetPos();
-	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
+	cAtomPhysics* carBody = m_car->cObject::m_unk0x54;
 
 	sAINear* end = &m_near[32];
 	sAINear* entry = m_near;
@@ -1149,9 +1149,9 @@ void cAIObject::PerceiveEnvironment()
 	cObject** list = cObjectList::MainpCollidableList;
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
-		cUnk0x54* body = object->m_unk0x54;
+		cAtomPhysics* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&
-			(cUnk0x54*) body->GetpParentPhysics() != carBody) {
+			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			float distSq = offset.GetLengthSquared();
@@ -1183,7 +1183,7 @@ void cAIObject::PerceiveEnvironment()
 	if (count > 0) {
 		sAINear* nearCar = m_near;
 		do {
-			cUnk0x54* body = nearCar->m_body;
+			cAtomPhysics* body = nearCar->m_body;
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			if (offset.m_x == 0.0f && offset.m_z == 0.0f) {

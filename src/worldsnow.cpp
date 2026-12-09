@@ -201,7 +201,7 @@ int cWorldSnow::Update()
 			fade = 1;
 		}
 		else {
-			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
+			m_intensity = cAtomPhysics::Physics30FPSRatio * 0.008333334f + m_intensity;
 			if (m_intensity > 1.0f) {
 				m_intensity = 1.0f;
 			}
@@ -209,7 +209,7 @@ int cWorldSnow::Update()
 	}
 
 	if (fade) {
-		m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
+		m_intensity = m_intensity - cAtomPhysics::Physics30FPSRatio * 0.06666667f;
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
 		}

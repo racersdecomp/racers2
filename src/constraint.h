@@ -5,7 +5,7 @@
 
 #include "maths.h"
 
-// A rigid body (the physical part of a mobile object, a cUnk0x54 subclass) as the constraint code
+// A rigid body (the physical part of a mobile object, a cAtomPhysics subclass) as the constraint code
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
 class cUnk0x54RigidView {
 public:

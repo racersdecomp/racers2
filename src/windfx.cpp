@@ -25,9 +25,9 @@ cEffectWind::cEffectWind()
 void cEffectWind::Update()
 {
 	m_OldWindVel = m_pos;
-	m_timer = m_timer - cUnk0x54::PhysicsDeltaTime;
+	m_timer = m_timer - cAtomPhysics::PhysicsDeltaTime;
 	if (m_timer <= 0.0f) {
-		float range = (0.01f * m_strength) * cUnk0x54::PhysicsDeltaTime;
+		float range = (0.01f * m_strength) * cAtomPhysics::PhysicsDeltaTime;
 		Vector gust;
 		float gx = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
 		float gy = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);

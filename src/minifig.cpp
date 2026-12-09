@@ -21,7 +21,7 @@
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
-// statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
+// statics, not reproduced), 0x4515c0 (the default cAtomPhysics at 0x56f638).
 
 // GLOBAL: LEGORACERS2 0x531b30
 const float cLegoMiniFig::m_FigRunSpeedDefault = 1.25f;
@@ -209,7 +209,7 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	if (m_unk0x5c) {
-		m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60;
+		m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60;
 	}
 
 	m_unk0x60 = 0;
@@ -421,14 +421,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 		m_unk0x64->SetSkeletonDisplayOff(1);
 		m_unk0x68->m_flags.FUN_inline_SetFlagNotify(8);
 
-		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
+		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
 		m_unk0x68->m_flags.FUN_inline_ClearFlagNotify(8);
 
-		cUnk0x54* body = m_unk0x64->FUN_inline_Body();
+		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 
@@ -527,7 +527,7 @@ void cLegoMiniFig::ModeInitDriving()
 	anim->SetManualParameters(3, 1.0f, 0.0f, 0);
 	m_unk0xf4 = 1;
 	m_unk0xf0 = 1;
-	m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60;
+	m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60;
 	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
@@ -849,7 +849,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_z = 0.0f;
 	m_unk0x64->SetExternalForce(&up);
 	m_unk0x64->GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->m_p = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
 
@@ -979,7 +979,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			anim->SetManualBlend(1.0f);
 			m_unk0x11c = 3;
 			m_unk0x120 = 0.0f;
-			m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60 + 1;
+			m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60 + 1;
 		}
 		break;
 	}
@@ -1008,7 +1008,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(1.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
-	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
+	cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
 	if (!body->IsMobile(0)) {
 		ok = 0;
@@ -1220,7 +1220,7 @@ void cLegoMiniFig::UpdateShield()
 
 			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_unk0x48, alpha);
 			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_unk0x48, alpha);
-			m_unk0x170 = m_unk0x170 - cUnk0x54::Physics30FPSRatio * 0.033333335f;
+			m_unk0x170 = m_unk0x170 - cAtomPhysics::Physics30FPSRatio * 0.033333335f;
 			if (m_unk0x170 >= 0.0f) {
 				return;
 			}
@@ -1251,13 +1251,13 @@ void cLegoMiniFig::FUN_00451540(float p_duration)
 }
 
 // SYNTHETIC: LEGORACERS2 0x451600
-// cUnk0x54::`scalar deleting destructor'
+// cAtomPhysics::`scalar deleting destructor'
 
-// The default cUnk0x54. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
+// The default cAtomPhysics. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
 // through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
 // four are not matched.
 // GLOBAL: LEGORACERS2 0x56f638
-cUnk0x54 g_unk0x56f638;
+cAtomPhysics g_unk0x56f638;
 
 // GLOBAL: LEGORACERS2 0x5430f8
 cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;

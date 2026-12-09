@@ -8,12 +8,12 @@
 #include <math.h>
 
 // 0x403870 / 0x403880: the maths.h 2 pi initialiser of this unit.
-// 0x4038d0 - 0x403930 are trivial inline virtuals of cObject and cUnk0x54 (ret, ret 8,
+// 0x4038d0 - 0x403930 are trivial inline virtuals of cObject and cAtomPhysics (ret, ret 8,
 // return 0 / ret 8, return 0 / ret 4, return 0, return 1, ret 4) that this unit emitted first; the
 // original linker folded every identical copy, from every class, into them. Several source
 // functions map to each address, and reccmp reports a collision when more than one is annotated
 // FOLDED, so they are left unannotated (the slots are commented in stubs.h / objectlist.h).
-// 0x403940 - 0x403960 (cUnk0x54) and 0x403970 (VTable0x50) have one source function each and
+// 0x403940 - 0x403960 (cAtomPhysics) and 0x403970 (VTable0x50) have one source function each and
 // are annotated in the headers.
 
 // Duration of one animation phase.

@@ -416,7 +416,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	FUN_004b9850(brick->GetCollisionObject());
 	void* p = m_unk0x58->m_unk0x1bc;
 	int t = *(int*) ((char*) p + 0x60);
-	brick->m_unk0x9c = t + 2;
+	brick->m_physicsGroup = t + 2;
 	Vector v;
 	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_x = rx - 0.5f;
@@ -438,7 +438,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.FUN_0043eb10(brick);
 	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
+	brick->m_physicsGroup = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
 	brick->m_flags.FUN_inline_ClearFlag(2);
 	brick->m_flags.FUN_inline_ClearFlagNotify(8);
@@ -729,17 +729,17 @@ int cLegoCarBrick::VTable0x20()
 	}
 	if (m_unk0x1ac != 0) {
 		if (m_unk0x1ac & 1) {
-			Vector& dst = m_unk0xfc;
+			Vector& dst = m_f;
 			Vector& src = m_unk0x194;
 			dst = src;
 		}
 		if (m_unk0x1ac & 2) {
 			Vector& src = m_unk0x1a0;
-			Vector& dst = m_unk0xc0;
+			Vector& dst = m_vel;
 			Vector v = src;
 			dst = v;
-			v *= m_unk0x120;
-			m_unk0xa8 = v;
+			v *= m_mass;
+			m_p = v;
 		}
 		m_unk0x1ac = 0;
 	}

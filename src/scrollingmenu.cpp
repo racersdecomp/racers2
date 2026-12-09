@@ -1275,7 +1275,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1288,7 +1288,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + p_item->m_offset[0];
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
-				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
+				cAtomPhysics* body = (cAtomPhysics*) ((char*) obj + 0x58);
 				body->SetPos(&pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
@@ -1355,7 +1355,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
-							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
+							cAtomPhysics* wbody = (cAtomPhysics*) ((char*) obj + 0x58);
 							wbody->SetPos(&wv);
 							if (i & 1) wbody->SetRot(&quat);
 							else wbody->SetRot(&flip);
@@ -1378,7 +1378,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
 				Vector center;
 				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, &center);
 				Vector w = v;

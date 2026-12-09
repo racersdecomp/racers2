@@ -84,12 +84,12 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 {
 	m_age = 0;
 	m_pos = *p_pos;
-	int life = FloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) cUnk0x54::PhysicsFPS);
+	int life = FloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) cAtomPhysics::PhysicsFPS);
 	m_phase = 0;
 	m_life = life;
 	int step;
 	if (p_speed > 0.0f) {
-		step = FloatToInt((cUnk0x54::PhysicsDeltaMS / p_speed) * 65536.0f);
+		step = FloatToInt((cAtomPhysics::PhysicsDeltaMS / p_speed) * 65536.0f);
 	} else {
 		step = 0;
 	}
@@ -295,7 +295,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = (g_pi * 4.0f) * cUnk0x54::PhysicsDeltaTime;
+	m_phaseStep = (g_pi * 4.0f) * cAtomPhysics::PhysicsDeltaTime;
 	int detail = gpRenderer->m_detailLevel;
 	if (detail < 8) {
 		p_d = FloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
@@ -486,7 +486,7 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 	m_unk0xa94 = p_b * 0.1f;
 	int step;
 	if (p_e > 0.0f) {
-		step = FloatToInt((cUnk0x54::PhysicsDeltaMS / p_e) * 65536.0f);
+		step = FloatToInt((cAtomPhysics::PhysicsDeltaMS / p_e) * 65536.0f);
 	} else {
 		step = 0;
 	}
@@ -575,7 +575,7 @@ int cExplosionSmokingDebris::Update()
 			}
 		}
 		else {
-			m_unk0x1d0 = cUnk0x54::PhysicsDeltaMS + m_unk0x1d0;
+			m_unk0x1d0 = cAtomPhysics::PhysicsDeltaMS + m_unk0x1d0;
 			if (m_unk0x1c8 < m_unk0x1d0) {
 				do {
 					GetNewParticle();
@@ -716,10 +716,10 @@ void cExplosionSmokingDebris::Shutdown()
 // Sets the body's angular momentum from an angular velocity given in world space.
 inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 {
-	p_body->m_unk0xb4 = p_spin;
+	p_body->m_l = p_spin;
 	Matrix inverse;
-	inverse.Invert(p_body->m_unk0xd8);
-	p_body->m_unk0xb4.FUN_004a4e00(inverse);
+	inverse.Invert(p_body->m_invI);
+	p_body->m_l.FUN_004a4e00(inverse);
 	p_body->UpdateVelAndw();
 }
 
@@ -749,7 +749,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	m_unk0x1d8 = 0;
 	int rate;
 	if (p_b > 0.0f) {
-		p_b = (cUnk0x54::PhysicsDeltaMS / p_b) * 65536.0f;
+		p_b = (cAtomPhysics::PhysicsDeltaMS / p_b) * 65536.0f;
 		rate = FloatToInt(p_b);
 	}
 	else {
@@ -765,13 +765,13 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	if (rate != 0) {
 		m_unk0x1cc = 50.0f;
 		*(unsigned int*) &m_unk0x1d4 = 0xffffffff;
-		m_unk0x1c4 = (float) (int) cUnk0x54::PhysicsFPS * 20.0f;
+		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 20.0f;
 		m_sound->VTable0x34();
 	}
 	else {
 		m_unk0x1cc = 10.0f;
 		*(unsigned int*) &m_unk0x1d4 = 0xffff8000;
-		m_unk0x1c4 = (float) (int) cUnk0x54::PhysicsFPS * 10.0f;
+		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 10.0f;
 	}
 
 	float a = FUN_inline_ScaledRandFloatCall(g_pi + g_pi);
@@ -882,7 +882,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
-	int id = host->m_unk0x08;
+	int id = host->m_pCollObject;
 	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
 		host->m_flags.FUN_inline_ClearFlagNotify(8);

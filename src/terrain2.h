@@ -148,7 +148,7 @@ struct sTerrainDesc {
 	int m_unk0x124[16];           // 0x124
 };
 
-// Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
+// Engine terrain object: a cObject part and a cAtomPhysics part at +0x58, 0x4af0 bytes. Only what the
 // functions here use is declared. The name comes from the factory string "cTerrain2".
 // VTABLE: LEGORACERS2 0x536734
 class cRegisterTerrain2 : public cObjectFactory {
@@ -159,8 +159,8 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536794 cObject
-// VTABLE: LEGORACERS2 0x536744 cUnk0x54
-class cTerrain2 : public cObject, public cUnk0x54 {
+// VTABLE: LEGORACERS2 0x536744 cAtomPhysics
+class cTerrain2 : public cObject, public cAtomPhysics {
 public:
 	cTerrain2(sObjectDesc* p_desc);                            // 0x4c81e0
 	virtual ~cTerrain2();                                      // 0x4c9210 (body)
@@ -197,7 +197,7 @@ public:
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
 	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
+	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);
 	void eInitEditorData();

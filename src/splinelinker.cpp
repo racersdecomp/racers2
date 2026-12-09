@@ -118,7 +118,7 @@ int cSplineLinker::UpdateObject(float p_time)
 
 
 // The velocity that takes the body to p_pos in p_time.
-inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
+inline void FUN_inline_LinkAim(cAtomPhysics* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
 {
 	Vector delta = p_pos;
 	delta -= *p_body->GetPos();
@@ -129,8 +129,8 @@ inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vecto
 // Linear momentum from the velocity; the angular momentum is given.
 inline void FUN_inline_LinkMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 {
-	p_target->m_unk0xb4.FUN_inline_SetScaled(p_target->GetVel(), p_target->m_unk0x120);
-	p_target->m_unk0xa8 = p_angular;
+	p_target->m_l.FUN_inline_SetScaled(p_target->GetVel(), p_target->m_mass);
+	p_target->m_p = p_angular;
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e60
@@ -180,11 +180,11 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		pos += m_unk0xb4;
 	}
 
-	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
+	cAtomPhysics* body = (cAtomPhysics*) ((char*) p_target + 0x58);
 	if (body->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
-		Vector& spin = p_target->m_unk0xcc;
+		Vector& spin = p_target->m_w;
 		spin = Vector(0.0f, 0.0f, 0.0f);
 		FUN_inline_LinkMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
 	}
@@ -215,7 +215,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_targe
 	m_unk0x94 = p_speed;
 	m_spline = p_spline;
 	m_target = p_target;
-	FUN_inline_SyncBody((cUnk0x54*) ((char*) p_target + 0x58));
+	FUN_inline_SyncBody((cAtomPhysics*) ((char*) p_target + 0x58));
 	float len = m_spline->m_length;
 	m_length = len;
 	m_unk0x98 = 0;
@@ -226,7 +226,7 @@ void cSplineLinker::StopMotion()
 {
 	cGeneralMobile* target = m_target;
 	if (target) {
-		cUnk0x54* body = (cUnk0x54*) ((char*) target + 0x58);
+		cAtomPhysics* body = (cAtomPhysics*) ((char*) target + 0x58);
 		body->SetPathedMobile(0);
 	}
 

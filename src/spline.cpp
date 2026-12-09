@@ -701,12 +701,12 @@ struct sSplineUV {
 
 inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_posOffset) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
 }
 
 inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_normalOffset) = p_v;
 }
 
 static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_z)
@@ -718,7 +718,7 @@ static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_
 
 inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_uv)
 {
-	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x0c) = *(const sSplineUV*) &p_uv;
+	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_texCoordOffset) = *(const sSplineUV*) &p_uv;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
@@ -737,7 +737,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
 	cMemorySystem* mm0 = cMemorySystem::GetMemorySys();
-	source.m_data = (unsigned char*) mm0->GetMemory(source.m_count * source.m_stride, "cSourceVertexBuffer");
+	source.m_data = (char*) mm0->GetMemory(source.m_numVertices * source.m_stride, "cSourceVertexBuffer");
 	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
@@ -794,7 +794,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 7, t);
 
-	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(*(sVertexSource*) &source, *p_cursor); // occlusion.h cSourceVertexBuffer: a view of sVertexSource
+	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, *p_cursor);
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();

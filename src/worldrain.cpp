@@ -103,7 +103,7 @@ void cWorldRain::Initialise()
 	m_pos = Vector(0.0f, 0.0f, 0.0f);
 	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
 	m_vel = Vector(0.0f, -0.3f, 0.0f);
-	m_thunderTimer = cUnk0x54::PhysicsFPS * 7;
+	m_thunderTimer = cAtomPhysics::PhysicsFPS * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
 	m_aspect = ((float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height) * 1.3f;
@@ -288,7 +288,7 @@ int cWorldRain::Update()
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
-			m_intensity = cUnk0x54::Physics30FPSRatio * 0.008333334f + m_intensity;
+			m_intensity = cAtomPhysics::Physics30FPSRatio * 0.008333334f + m_intensity;
 		}
 		if (m_intensity > 1.0f) {
 			m_intensity = 1.0f;
@@ -296,7 +296,7 @@ int cWorldRain::Update()
 	}
 	else {
 		if (m_intensity > 0.0f) {
-			m_intensity = m_intensity - cUnk0x54::Physics30FPSRatio * 0.06666667f;
+			m_intensity = m_intensity - cAtomPhysics::Physics30FPSRatio * 0.06666667f;
 		}
 		if (m_intensity < 0.0f) {
 			m_intensity = 0.0f;
@@ -420,7 +420,7 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cUnk0x54::PhysicsFPS) * 30.0f);
+		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {

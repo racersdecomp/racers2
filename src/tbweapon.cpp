@@ -346,7 +346,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		}
 		GenerateVertices(m_radius, 1);
 		if (m_fade < 1.0f) {
-			m_fade = 1.0f / ((float) (int) cUnk0x54::PhysicsFPS + (float) (int) cUnk0x54::PhysicsFPS) + m_fade;
+			m_fade = 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS) + m_fade;
 		}
 		if (m_fade > 1.0f) {
 			m_fade = 1.0f;

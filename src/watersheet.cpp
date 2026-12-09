@@ -132,7 +132,7 @@ void cWaterSheet::InitialiseObject()
 		m_unk0x2a8[i] = (unsigned char) FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
 	}
 
-	for (i = 0; i < (int) cUnk0x54::PhysicsFPS; i++) {
+	for (i = 0; i < (int) cAtomPhysics::PhysicsFPS; i++) {
 		m_unk0xb4 = 1;
 		UpdateObject(0.0f);
 	}

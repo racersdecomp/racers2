@@ -10,7 +10,7 @@
 // 0x4037b0 - 0x403850 are in the previous unit. The name is a guess.
 // SIZE 0x104
 // VTABLE: LEGORACERS2 0x52f368 cObject
-// VTABLE: LEGORACERS2 0x52f318 cUnk0x54
+// VTABLE: LEGORACERS2 0x52f318 cAtomPhysics
 class cLegoBrickObject : public cGeneralStatic {
 public:
 	cLegoBrickObject(sObjectDesc* p_desc);
@@ -36,10 +36,10 @@ public:
 	void SetNewWireframeEffectPos(const Vector* p_target, const Vector* p_from, int p_unk);
 	void EndFadingWireframeEffect();
 
-	// The position (cUnk0x54 slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
+	// The position (cAtomPhysics slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
 	Vector* FUN_inline_Pos()
 	{
-		cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
+		cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
 		return base->GetPos();
 	}
 

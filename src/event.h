@@ -74,7 +74,7 @@ public:
 	void Shutdown();
 	void Stretch(float p_scale);
 
-	cUnk0x54* MakePhysics(cObject* p_object);
+	cAtomPhysics* MakePhysics(cObject* p_object);
 	cEventBuffer* MakePath(int p_a);
 
 	sShotState m_shot; // 0x10

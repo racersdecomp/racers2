@@ -11,7 +11,7 @@
 // g_unk0x67bb40 (cRegisterSpinner has no destructor, so there is no atexit).
 
 // The physics frame time (PS2 cAtomPhysics::PhysicsDeltaTime).
-#define FRAME_TIME cUnk0x54::PhysicsDeltaTime
+#define FRAME_TIME cAtomPhysics::PhysicsDeltaTime
 
 // FUNCTION: LEGORACERS2 0x4d73f0
 cSpinner::cSpinner(sObjectDesc* p_desc)

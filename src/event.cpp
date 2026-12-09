@@ -138,11 +138,11 @@ void cCinematicEvent::Initialise()
 
 
 // FUNCTION: LEGORACERS2 0x4806f0
-cUnk0x54* cCinematicEvent::MakePhysics(cObject* p_object)
+cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 {
 	if (p_object != 0) {
 		sPlacementDesc desc(((cEventObject*) p_object)->m_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
-		return new cUnk0x54(p_object, &desc);
+		return new cAtomPhysics(p_object, &desc);
 	}
 	return 0;
 }

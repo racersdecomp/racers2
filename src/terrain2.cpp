@@ -36,14 +36,14 @@ struct sTerrainInt4 {
 
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sObjectDesc* p_desc)
-	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
+	: cObject(9, p_desc, this), cAtomPhysics(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
 	  m_unk0x4a08(0), m_unk0x4a0c(-1), m_unk0x4a10(-1), m_unk0x4a14(-1), m_unk0x4a58(-1), m_unk0x4a80(0), m_unk0x4a84(0),
 	  m_unk0x4a88(0), m_unk0x4a8c(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_unk0x4ad8(0)
 {
 	sTerrainDesc* desc = (sTerrainDesc*) p_desc;
 
-	cUnk0x54::SetPos(&p_desc->m_placement.m_pos);
-	cUnk0x54::SetRot(&p_desc->m_placement.m_rot);
+	cAtomPhysics::SetPos(&p_desc->m_placement.m_pos);
+	cAtomPhysics::SetRot(&p_desc->m_placement.m_rot);
 
 	// scale and its reciprocal are vectors in the original (a struct copy, then a vector temporary)
 	*(Vector*) &m_scaleX = *(Vector*) desc->m_scale;
@@ -152,12 +152,12 @@ void cTerrain2::InitialiseObject()
 
 		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);
 
-		cUnk0x54* body;
+		cAtomPhysics* body;
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_unk0x54;
 			m_unk0x4a80 = shell;
-			body->m_unk0x08 = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -271,7 +271,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_unk0x54;
 			m_unk0x4a80 = shell;
-			body->m_unk0x08 = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -342,7 +342,7 @@ void cTerrain2::ShutDownObject()
 			Fatal("Terrain should have a collision shell.");
 		}
 
-		FUN_004b9870(&cObject::m_unk0x54->m_unk0x08);
+		FUN_004b9870(&cObject::m_unk0x54->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
 		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;
@@ -1057,24 +1057,24 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	*p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
+		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
+		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
 			(float) (originX - 1 + *p_width) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY,
 			(float) originZ * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
+		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
 			(float) originX * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector(
+		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
 			(float) (*p_width - 1 + originX) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
@@ -1085,7 +1085,7 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	for (int z = 0; z < *p_height; z++) {
 		for (int x = 0; x < *p_width; x++, points += 4) {
 			unsigned short height = *points;
-			*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = Vector((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
+			*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
 			p_out->m_cursor += p_out->m_stride;
 		}
 	}
@@ -1469,7 +1469,7 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
 }
 
-// A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
+// A cAtomPhysics virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
 // layers of the cells it covers.
 // FUNCTION: LEGORACERS2 0x4cb6d0
 void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)

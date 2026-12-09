@@ -110,9 +110,18 @@ struct sVertexBufferObjectFlags {
 	unsigned int m_locked : 2;
 };
 
-// Description of vertex data in memory (PS2 cSourceVertexBuffer; the PC string "cSourceVertexBuffer"
-// tags its allocations), read by cD3DVertexBuffer::AddVertices / Copy.
-struct sVertexSource {
+// Vertex data in memory, PS2 cSourceVertexBuffer (Setup in Splines.cpp; the PC string "cSourceVertexBuffer" tags
+// its allocations), read by cD3DVertexBuffer::AddVertices / Copy. Built on the stack by the spline / AI-track
+// cross sections and new'd (two of them) by the occlusion determiner.
+class cSourceVertexBuffer {
+public:
+	cSourceVertexBuffer() {}
+	// The cross-section builders construct it with the layout (0x4d1fc0 matches only through this constructor).
+	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align)
+	{
+		Setup(p_flags, p_count, p_texCount, p_align);
+	}
+
 	// FUNCTION: LEGORACERS2 0x4b5f10
 	void Setup(unsigned int p_flags, short p_count, int p_texCount, int p_align) // lay out the vertex (aitrack.cpp)
 	{
@@ -172,11 +181,11 @@ struct sVertexSource {
 	char* m_cursor;             // 0x24
 };
 
-// The vertex data of a vertex buffer object: sVertexSource as cD3DVertexBuffer's base at +0x08. Evidence:
+// The vertex data of a vertex buffer object: cSourceVertexBuffer as cD3DVertexBuffer's base at +0x08. Evidence:
 // the inlined cD3DVertexBuffer destructor in 0x4ab470 converts `this ? this + 8 : 0` and then frees m_data
 // when owned (this base's destructor, written there by hand: see display.cpp); the constructor 0x4abde0
 // stores the layout of format 0xb (position, normal, one texture set, stride 0x20) before the vtable.
-struct sVertexBufferData : public sVertexSource {
+struct sVertexBufferData : public cSourceVertexBuffer {
 	sVertexBufferData()
 	{
 		m_owned = 0;
@@ -205,9 +214,9 @@ public:
 	virtual void Delete();                                                 // 0x00 0x4e9540
 	virtual int Open(int p_first, int p_count, int p_mode, int p_discard); // 0x04 0x4e9770
 	virtual void Close(int p_written);                                     // 0x08 0x4e9810
-	virtual void AddVertices(sVertexSource& p_source, int p_first);        // 0x10 0x4e9960
+	virtual void AddVertices(cSourceVertexBuffer& p_source, int p_first);        // 0x10 0x4e9960
 	virtual void AddVertices(cVertexBuffer& p_other, int p_first);         // 0x0c 0x4e9b20
-	virtual void Copy(sVertexSource& p_source);                            // 0x14 0x4e9d00
+	virtual void Copy(cSourceVertexBuffer& p_source);                            // 0x14 0x4e9d00
 	virtual void SetModifiable(int p_modifiable);                          // 0x18 0x4e9df0
 	virtual void SetDirectAccess(int p_direct);                            // 0x1c 0x4e9d80
 	virtual void Optimise() = 0;                                           // 0x20 pure

@@ -31,7 +31,7 @@ struct cRaceManager;
 struct sAINear {
 	float m_dist;       // 0x00 distance to the car
 	float m_dot;        // 0x04 cosine of the angle to the car's forward vector
-	cUnk0x54* m_body;   // 0x08 the other object's body
+	cAtomPhysics* m_body;   // 0x08 the other object's body
 };
 
 // The 4-byte control state of a car (built by 0x427470; m_flags bit 0: accelerate, bit 1: brake /
@@ -172,7 +172,7 @@ public:
 	cAISection* m_lastSection;   // 0x270 section of the previous update
 	int m_lastQuad;              // 0x274
 	Vector m_dir;                // 0x278 the direction to steer to (avoidance manoeuvre / track)
-	cUnk0x54* m_target;          // 0x284 body of the object being avoided
+	cAtomPhysics* m_target;          // 0x284 body of the object being avoided
 	Vector m_unk0x288;           // 0x288
 	Vector m_unk0x294;           // 0x294
 	int m_unk0x2a0;              // 0x2a0

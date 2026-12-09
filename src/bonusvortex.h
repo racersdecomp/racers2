@@ -26,7 +26,7 @@ struct sVortexColour {
 // "tornado\whisp01.tga") that a golden-brick style object shows in the world: five rings of 16
 // quads (the funnel) and five cones of 6 quads (the whisps), animated by a few phase angles. It
 // is a cGeneralStatic with a collision part at +0x58 whose only job is to tell the other body
-// "HIT A GOLDEN BRICK" while m_active is 1 (VTable0x34 of the cUnk0x54 vtable).
+// "HIT A GOLDEN BRICK" while m_active is 1 (VTable0x34 of the cAtomPhysics vtable).
 //
 // m_unk0xb4 is the save game record number (description +0xdc); FUN_004112b0 of the save game
 // maps it to m_unk0xb8: 0 / 1 pick one of two colour schemes, -1 the third, -2 = not available
@@ -34,7 +34,7 @@ struct sVortexColour {
 //
 // SIZE 0x3170
 // VTABLE: LEGORACERS2 0x530c00 cObject
-// VTABLE: LEGORACERS2 0x530bb0 cUnk0x54
+// VTABLE: LEGORACERS2 0x530bb0 cAtomPhysics
 class cBonusVortex : public cGeneralStatic {
 public:
 	static float m_WhorlCircleAngle; // PS2 cBonusVortex::m_WhorlCircleAngle (0x56c340)
@@ -52,7 +52,7 @@ public:
 	void Render();            // slot 12: 0x439bd0 compute the geometry and draw it
 	virtual int VTable0x50(); // slot 20: 0x439670
 
-	// cUnk0x54 slot 13 (0x439b10): collision response. While active it notifies the other body.
+	// cAtomPhysics slot 13 (0x439b10): collision response. While active it notifies the other body.
 	int VTable0x34(sContact* p_contact);
 
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)

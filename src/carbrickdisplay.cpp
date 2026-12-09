@@ -98,7 +98,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 		pos.m_x += off.m_x;
 		pos.m_y += off.m_y;
 		pos.m_z += off.m_z;
-		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
+		cAtomPhysics* base = (cAtomPhysics*) ((char*) brick + 0x58);
 		base->SetPos(&pos);
 		base->SetRot(p_rot);
 		brick->Activate();
@@ -173,7 +173,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 			pos.m_y += off.m_y;
 			pos.m_z += off.m_z;
 			cObject* peg = m_objs[info->m_type][j];
-			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
+			cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
 			pegBase->SetPos(&pos);
 			if (j & 1) {
 				pegBase->SetRot(p_rot);

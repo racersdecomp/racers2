@@ -56,7 +56,7 @@ void cWheel::InitialiseObject()
 void cWheel::VTable0x08()
 {
 	m_unk0x1f4 = m_parent;
-	m_unk0x268 = *(Vector*) &m_unk0x7c;
+	m_unk0x268 = *(Vector*) &m_offsetPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4cca40
@@ -92,13 +92,13 @@ void cWheel::StoreSpecialContact(int p_contact)
 			return;
 		}
 
-		if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
+		if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
 			SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
 			float y = m_unk0x240.m_y;
 			if (0.25f <= y) {
-				m_unk0x23c = cUnk0x54::UniqueFrameID;
+				m_unk0x23c = cAtomPhysics::UniqueFrameID;
 			}
 		}
 	}
@@ -121,7 +121,7 @@ int cWheel::VTable0x24()
 		return FUN_inline_Body().StandardPreparePhysics();
 	}
 
-	if (m_unk0x23c != cUnk0x54::UniqueFrameID) {
+	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
 		if (!m_unk0x274) {
 			m_unk0x278++;
 			return 0;
@@ -380,7 +380,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	Vector v = m_unk0x204;
 	v *= offset;
 	v += m_unk0x268;
-	m_unk0x7c = v;
+	m_offsetPos = v;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set(sinf(angle * 0.5f), 0.0f, 0.0f);
@@ -391,7 +391,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	Quaternion q;
 	GetWheelDirection(&q, 1);
 	q.FUN_004a5500(spinQuat);
-	m_unk0x88 = q;
+	m_offsetOri = q;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd6a0
@@ -401,10 +401,10 @@ void cWheel::ZeroKineticEnergy()
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
-	m_unk0xcc = zero;
-	m_unk0xc0 = zero;
-	m_unk0xb4 = zero;
-	m_unk0xa8 = zero;
+	m_w = zero;
+	m_vel = zero;
+	m_l = zero;
+	m_p = zero;
 	m_unk0x260 = 0;
 }
 

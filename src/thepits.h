@@ -7,7 +7,7 @@
 
 // Pit stop scenery ("cThePits"), 0xb4 bytes: a cGeneralStatic with no extra data.
 // VTABLE: LEGORACERS2 0x531cf0 cObject
-// VTABLE: LEGORACERS2 0x531ca0 cUnk0x54
+// VTABLE: LEGORACERS2 0x531ca0 cAtomPhysics
 class cThePits : public cGeneralStatic {
 public:
 	cThePits(sObjectDesc* p_desc);

@@ -13,7 +13,7 @@ inline unsigned int FUN_inline_ObjectFrozen(const sObjectFlags* p_flags)
 	return ((p_flags->FUN_inline_Bits() >> 3) & 2) | (p_flags->FUN_inline_Bits() & 2);
 }
 
-// How this unit uses cObject::m_unk0x54 (cUnk0x54 in stubs.h declares these slots as void and
+// How this unit uses cObject::m_unk0x54 (cAtomPhysics in stubs.h declares these slots as void and
 // m_unk0x08 as int).
 class cUnk0x54CollisionView {
 public:
