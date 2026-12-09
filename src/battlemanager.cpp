@@ -273,7 +273,7 @@ cHudCar* cBattleManager::GetOpponent(cObject* p_car)
 	return other;
 }
 
-// FUNCTION: LEGORACERS2 0x406810
+// FUNCTION: LEGORACERS2 0x406810 FOLDED
 int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {

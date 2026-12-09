@@ -5,6 +5,7 @@
 
 #include "cheatinput.h"
 #include "pausescreen.h"
+#include "gamenet.h"
 #include "battlemanager.h"
 
 #include "inputstate.h"
@@ -122,8 +123,8 @@ static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 void cLegoPauseController::VTable0x10(float p_dt)
 {
 	UpdatePauseMode(p_dt);
-	if (((cUnk0x5544b0View*) g_unk0x5544b0)->m_unk0x5c != 3) {
-		((cUnk0x5544b0View*) g_unk0x5544b0)->UpdateObject(p_dt);
+	if (g_unk0x5544b0->m_mode != 3) {
+		g_unk0x5544b0->UpdateObject(p_dt);
 		return;
 	}
 

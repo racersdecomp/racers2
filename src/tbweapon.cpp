@@ -218,7 +218,7 @@ void cWeaponThunderBall::UseWeapon()
 	m_state = 2;
 	m_phase = 2;
 	m_charge->VTable0x34();
-	Vector* pos = ((cCarAICar*) m_unk0x190->m_unk0x1e8)->m_body.VTable0x14();
+	Vector* pos = ((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetPos();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
 	m_fade = 0.0f;
@@ -303,9 +303,9 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		Vector vel;
 		if (m_phase != 1) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
-			cCarAICar* car = (cCarAICar*) m_unk0x190->m_unk0x1e8;
-			vel = car->m_unk0x118;
-			m_pos = *car->m_body.VTable0x14();
+			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+			vel = car->m_unk0xc0;
+			m_pos = *car->GetPos();
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			body->SetPos(&m_pos);
 			body->m_unk0xa8 = vel;
@@ -378,7 +378,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_players[i];
 		if (other && other != (cLegoRacer*) m_unk0x190) {
 			Vector d = m_pos;
-			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
+			d -= *((cGeneralMobile*) other->m_unk0x1e8)->GetPos();
 			float len = sqrtf(d.GetLengthSquared());
 			if (!(len > m_radius) && m_hit[i] == 0) {
 				float amount = (float) p_value;

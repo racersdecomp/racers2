@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "textbox.h"
+#include "fontset.h"
 #include "controlconfig.h"
 #include "gameview.h"
 #include "aisupervisor.h"
@@ -134,7 +135,7 @@ int cTextBox::UpdateObject(float p_dt)
 	if (!(m_timer < m_wait)) {
 		int next = (m_last + 1) % m_maxLines;
 		m_timer = m_timer - m_wait;
-		cFont* font = *(cFont**) g_unk0x5544c4;
+		cFont* font = g_unk0x5544c4->m_pFonts[0];
 		float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 
 		// Scroll the lines that are already shown.
@@ -241,7 +242,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = *p_size;
-	cTextBoxResources* res = (cTextBoxResources*) g_unk0x554488;
+	cOverlayTextureManager* res = g_unk0x554488;
 
 	m_speaker = p_speaker;
 	m_active = 1;
@@ -262,10 +263,10 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	desc.m_unk0x44 = 7;
 
 	cOverlay** sprite = &m_sprites[0];
-	const sTextBoxSpriteTemplate* tpl = &res->m_templates[40];
+	const sHudSprite* tpl = &res->TextureInfo[40];
 	int i = 9;
 	do {
-		*(sTextBoxSpriteTemplate*) &desc.m_texture = *tpl;
+		*(sHudSprite*) &desc.m_texture = *tpl;
 		if (*sprite == 0) {
 			*sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 		}
@@ -280,7 +281,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	}
 	FUN_inline_Sprite(m_sprites, 9)->SetLayer(6);
 
-	*(sTextBoxSpriteTemplate*) &desc.m_texture = res->m_templates[49];
+	*(sHudSprite*) &desc.m_texture = res->TextureInfo[49];
 	if (m_sprites[10] == 0) {
 		m_sprites[10] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 	}
@@ -288,7 +289,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 
 	// The texts: the speaker's name and four lines.
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = *(cFont**) g_unk0x5544c4;
+	textDesc.m_font = g_unk0x5544c4->m_pFonts[0];
 	textDesc.m_layer = 6;
 	if (m_text == 0) {
 		m_text = g_overlayManager.GetTextString(&textDesc, -1);
@@ -334,7 +335,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = ((cOverlayTextureManager*) res)->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
+		icon = res->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
@@ -345,8 +346,8 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		sVec2 iconPos = *p_pos;
 		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
 		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
-		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_mat.m_texture =
-			((cTextBoxResources*) g_unk0x554488)->m_templates[icon];
+		*(sHudSprite*) &m_sprites[9]->m_desc.m_mat.m_texture =
+			g_unk0x554488->TextureInfo[icon];
 		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
 		FUN_inline_Sprite(m_sprites, 9)->SetSize(&iconSize);
 	}
@@ -437,7 +438,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 	}
 
 	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - g_unk0x56c020.m_x) - g_unk0x56c2d8.m_x;
-	cFont* font = *(cFont**) g_unk0x5544c4;
+	cFont* font = g_unk0x5544c4->m_pFonts[0];
 	float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 

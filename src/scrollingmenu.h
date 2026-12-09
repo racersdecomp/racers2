@@ -129,6 +129,7 @@ class cScrollingTextString {
 public:
 	static const float TEXT_SCROLL_SPEED; // PS2 cScrollingTextString::TEXT_SCROLL_SPEED (0x5326d4)
 	cScrollingTextString();                     // 0x463870 (out of line)
+	~cScrollingTextString();                    // empty, out of line (FOLDED 0x479030)
 	void Initialise();             // create the text
 	void FUN_00463af0(float p_dt);   // scroll
 	void ShutDown();             // free the text

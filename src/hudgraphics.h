@@ -28,6 +28,7 @@ struct sHudSprite {
 class cOverlayTextureManager {
 public:
 	cOverlayTextureManager();                       // 0x434240
+	~cOverlayTextureManager();                      // empty (FOLDED 0x479030)
 	void LoadHUDTextures(void* p_owner);              // load the HUD graphics (numbers, weapon icons, map)
 	void RemoveHUDTextures(void* p_owner);              // release them
 	void LoadTextBoxTextures();                // load the text box pieces
@@ -65,6 +66,8 @@ public:
 		TextureInfo[p_idx].m_uv[1].m_x = p_u1;
 		TextureInfo[p_idx].m_uv[1].m_y = p_v1;
 	}
+
+	sHudSprite* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }
 
 	unsigned int m_flags; // 0x00
 	sHudSprite TextureInfo[280];  // 0x04

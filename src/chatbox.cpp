@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "racestart.h"
 #include "chatbox.h"
+#include "gamenet.h"
 
 #include "maths.h"
 
@@ -15,6 +16,11 @@ cKeyQueue::cKeyQueue()
 	m_tail = 0;
 	m_busy = 0;
 	FUN_00495010();
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cKeyQueue::~cKeyQueue()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x494f40
@@ -143,9 +149,9 @@ void cChatHandler::AddMyLine()
 	if (m_lines[0].m_text[0] != 0) {
 		msg.m_flag = 1;
 
-		sUnk0x5544b0* state = g_unk0x5544b0;
+		cNetworkControl* state = g_unk0x5544b0;
 		int found = state->FUN_inline_FindPlayer(m_playerId);
-		unsigned short* name = state->FUN_inline_GetPlayerName(found);
+		wchar_t* name = state->FUN_inline_GetPlayerName(found)->m_name;
 		int i;
 
 		Shutdown();

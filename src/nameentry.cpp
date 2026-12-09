@@ -172,14 +172,14 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
 
-		sUnk0x554488* table = g_unk0x554488;
+		cOverlayTextureManager* table = g_unk0x554488;
 		sOverlaySpriteDesc spriteDesc;
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_unk0x44 = 7;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
 			m_sprites[i] = sprite;
-			*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xaf + i];
+			*(sHudSprite*) &sprite->m_desc.m_mat.m_texture = table->TextureInfo[0xaf + i];
 			m_sprites[i]->SetLayer(9);
 			m_sprites[i]->SetVisibility(1);
 			if (i == 2) {

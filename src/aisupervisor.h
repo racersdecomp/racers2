@@ -32,43 +32,13 @@ class cAIManager {
 public:
 	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
 	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
-	cAIEntity* GetAIObject(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->GetAIObject((int) p_key); }
+	cAIObject* GetAIObject(void* p_key) { return FUN_inline_Sup()->GetAIObject((int) p_key); }
 	cObject* RegisterObject(void* p_key, String24 p_name, int p_flag)
 	{
 		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
 	}
 	void ChangeRegisteredObject(void* p_a, void* p_b) { FUN_inline_Sup()->ChangeRegisteredObject((int) p_a, (int) p_b); }
 	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
-};
-
-// The 0x1e8 object (a driver): virtual 0x58, 0x5c and 0x60 take no arguments.
-class cAIDriver {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
 };
 
 // The object at 0x5544b4 (virtual 0x68 takes the data of a message, 0x6c nothing).
@@ -178,16 +148,6 @@ public:
 	float m_unk0x04;
 	cLegoRacer* m_unk0x08; // the owner
 	Vector m_unk0x0c;
-};
-
-// The object at 0x554498 (0x405cf0 is another unit).
-class cAIGlobal {
-public:
-	// 0x405cf0 is cLegoUniqueBlocks' (uniquebricks.h).
-	void FindSeatPosition(int p_a, int p_b, void* p_c, int p_d)
-	{
-		((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, (Vector*) p_c, p_d);
-	}
 };
 
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).

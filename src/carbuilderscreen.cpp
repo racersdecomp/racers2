@@ -738,7 +738,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
 						int count = *(int*) (rec + 0x6c);
 						int* seat = (int*) (rec + count * 0x14 + 0x7c);
-						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(seat[3], seat[4], (Vector*) (rec + 0x360), 0);
+						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(seat[3], seat[4], *(Vector*) (rec + 0x360), 0);
 						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &ChassisTable[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
@@ -1666,7 +1666,7 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 			int brick = rec->m_a;
 			int rotation = rec->m_b;
-			ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
+			ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, *p_out, 1);
 		}
 		else {
 			ok = m_object->GetCurrentChassisSeatPos(p_out, 1);
@@ -1683,7 +1683,7 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 				sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 				int brick = rec->m_a;
 				int rotation = rec->m_b;
-				ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
+				ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, *p_out, 1);
 				p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
 				p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
 				p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;

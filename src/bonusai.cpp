@@ -10,21 +10,13 @@
 // LIBRARY: LEGORACERS2 0x51a0d0
 // __CIacos
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "carai.h"
 #include "aitrack.h"
-// 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
-inline void cBonusAIObject::InitialiseObject() { ((cCarAIObject*) this)->cCarAIObject::InitialiseObject(); }
-inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::HasAIReachedTarget(); }
 #include "aicontroller.h"
+#include "legocar.h"
 #include "cutscene.h"
 
-// 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
-// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
-inline void cBonusAIObject::VTable0x68() { ((cAIObject*) this)->cAIObject::EndCutScene(); }
-inline void cBonusAIObject::PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
-inline int cBonusAIObject::FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
-// m_unk0x60 is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
+// m_supervisor is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
 // order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
 
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
@@ -57,51 +49,59 @@ cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 int cBonusAIObject::RefCount = 0;
 
 // FUNCTION: LEGORACERS2 0x454ce0
-cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
 	m_unk0x2a8 = ++RefCount;
+}
+
+// PS2 cBonusAIObject::InitialiseObject: the same body as cCarAIObject's, folded into it by the linker.
+// FUNCTION: LEGORACERS2 0x455d60 FOLDED
+void cBonusAIObject::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	ResetObject();
 }
 
 // FUNCTION: LEGORACERS2 0x454d80
 void cBonusAIObject::ResetObject()
 {
-	m_unk0x70 = 1600.0f;
-	if (m_unk0x60->m_unk0x58 > 0) {
-		m_unk0x68 = m_unk0x60->m_unk0x5c;
-		m_unk0x6c = 0;
+	m_radiusSq = 1600.0f;
+	if (m_supervisor->m_count > 0) {
+		m_section = m_supervisor->m_sections[0];
+		m_quad = 0;
 	}
 	float delay = k_unk0x531fbc * 0.5f;
 	float randomised = delay;
 	randomised *= gpRaceData->m_unk0x20;
 	delay = m_unk0x254 = randomised + delay;
-	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
-	m_unk0x1f8 = m_unk0x2a8;
+	m_tick = m_unk0x2a8;
 	m_unk0x258 = 1.0f;
 	m_unk0x264 = 0;
 	m_unk0x268 = 0;
 	m_unk0x2ac = 0;
 	m_unk0x2b0 = 0;
 	m_unk0x25c = 0;
-	m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
-	m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
-	m_unk0x5c.SetBit0(0);
-	m_unk0x5c.SetBit1(0);
-	m_unk0x5c.SetBit2(0);
-	m_unk0x5c.m_unk0x02 = 0;
-	m_unk0x5c.m_unk0x03 = 0;
+	m_savedPos = *m_car->GetPos();
+	m_savedRot = *m_car->GetRot();
+	m_input.SetBit0(0);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
+	m_input.m_unk0x02 = 0;
+	m_input.m_unk0x03 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x454eb0
 int cBonusAIObject::UpdateObject(float p_time)
 {
-	if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
-		if (++m_unk0x1f8 == 4) {
+	if (m_supervisor->m_count > 0 && m_section != 0) {
+		if (++m_tick == 4) {
 			PerceiveEnvironment();
 		}
 
-		if (m_unk0x1f8 & 1) {
-			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
+		if (m_tick & 1) {
+			Matrix* matrix = m_car->GetMatrix();
 			Vector dir;
 			float fx = matrix->m_m[0][2];
 			dir.m_x = fx;
@@ -109,11 +109,11 @@ int cBonusAIObject::UpdateObject(float p_time)
 			dir.m_y = fy;
 			float fz = matrix->m_m[2][2];
 			dir.m_z = fz;
-			((cAISupervisor*) m_unk0x60)->FindNextPoint((cAISection**) &m_unk0x68, &m_unk0x6c,
-													   (float*) m_unk0x58->m_body.VTable0x14(), (float*) &dir, 1, 0, 0);
+			m_supervisor->FindNextPoint(&m_section, &m_quad,
+													   (float*) m_car->GetPos(), (float*) &dir, 1, 0, 0);
 		}
 		else {
-			Vector velocity = m_unk0x58->m_unk0x118;
+			Vector velocity = m_car->m_unk0xc0;
 			if (velocity.m_x * velocity.m_x + velocity.m_y * velocity.m_y + velocity.m_z * velocity.m_z <
 				0.001f) {
 				m_unk0x264 = 0;
@@ -126,8 +126,8 @@ int cBonusAIObject::UpdateObject(float p_time)
 			}
 		}
 
-		if (m_unk0x1f8 == 5) {
-			m_unk0x1f8 = 0;
+		if (m_tick == 5) {
+			m_tick = 0;
 		}
 
 		switch (m_unk0x260) {
@@ -142,8 +142,8 @@ int cBonusAIObject::UpdateObject(float p_time)
 		if (m_unk0x260 == 0) {
 			m_unk0x258 -= p_time;
 			if (m_unk0x258 < 0.0f) {
-				((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &m_unk0x68, &m_unk0x6c,
-														   (float*) m_unk0x58->m_body.VTable0x14());
+				m_supervisor->FindWhereIAm(&m_section, &m_quad,
+														   (float*) m_car->GetPos());
 				m_unk0x260 = 1;
 			}
 		}
@@ -167,19 +167,19 @@ int cBonusAIObject::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x455070
 void cBonusAIObject::DecideWhereToGo(float p_time)
 {
-	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
+	sAIQuadRec* node = &m_section->m_quads[m_quad];
 	Vector target;
 	Matrix* m;
 	Vector heading;
 	if (m_unk0x260 == 1) {
-		m = m_unk0x58->m_body.VTable0x18();
-		((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), 1, (float*) &target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
+		m = m_car->GetMatrix();
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), 1, (float*) &target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
 	}
 	else {
-		target = m_unk0x278;
+		target = m_dir;
 	}
 
-	m = m_unk0x58->m_body.VTable0x18();
+	m = m_car->GetMatrix();
 	heading.m_x = m->FUN_inline_Get(2);
 	heading.m_y = m->FUN_inline_Get(5);
 	heading.m_z = m->FUN_inline_Get(8);
@@ -203,7 +203,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	steer = (float) acos(steer);
 	steer = steer / ((g_pi * 0.0055555557f) * 90.0f);
 
-	m = m_unk0x58->m_body.VTable0x18();
+	m = m_car->GetMatrix();
 	heading.m_x = m->FUN_inline_Get(0);
 	heading.m_y = m->FUN_inline_Get(3);
 	heading.m_z = m->FUN_inline_Get(6);
@@ -218,35 +218,35 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 
 	if (m_unk0x260 == 1) {
 		heading = node->m_pos;
-		heading -= *m_unk0x58->m_body.VTable0x14();
+		heading -= *m_car->GetPos();
 		heading.m_y = 0.0f;
 		Vector side;
 		cAIObject::FUN_inline_Perp(side, node->m_dir);
 		side.Normalise();
 		float lateral = cAIObject::FUN_inline_Dot(side, heading);
 		if (lateral >= 0.0f) {
-			float t = lateral / node->m_unk0x18;
+			float t = lateral / node->m_width0;
 			steer = (t - k_unk0x531fb8 * t) + steer;
 		}
 		else {
 			lateral = -lateral; // negated before the divide (fchs precedes fdiv in the original)
-			float t = lateral / node->m_unk0x1c;
+			float t = lateral / node->m_width1;
 			steer = steer - (t - k_unk0x531fb8 * t);
 		}
-		m_unk0x5c.SetBit1(0);
-		m_unk0x5c.SetBit0(1);
-		m_unk0x5c.SetBit2(0);
+		m_input.SetBit1(0);
+		m_input.SetBit0(1);
+		m_input.SetBit2(0);
 		m_unk0x258 = 0;
 		if (m_unk0x264 > m_unk0x254) {
-			m_unk0x5c.SetBit1(1);
+			m_input.SetBit1(1);
 		}
 	}
 
-	if (m_unk0x58->m_unk0x1d8 == 0) {
+	if (((cLegoCar*) m_car)->m_unk0x1d8 == 0) {
 		m_unk0x268 = p_time + m_unk0x268;
 		if (m_unk0x268 > k_unk0x531fc0) {
 			steer = 0.0f;
-			m_unk0x5c.SetBit1(1);
+			m_input.SetBit1(1);
 		}
 	}
 	else {
@@ -260,20 +260,20 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	else if (out > 1.0f) {
 		out = 1.0f;
 	}
-	m_unk0x5c.m_unk0x02 = (unsigned char) (int) (out * 127.0f);
+	m_input.m_unk0x02 = (unsigned char) (int) (out * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4554e0
 void cBonusAIObject::Recovering()
 {
-	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
-	m_unk0x278 = node->m_pos;
-	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.GetLengthSquared() < 0.001f) {
-		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	sAIQuadRec* node = &m_section->m_quads[m_quad];
+	m_dir = node->m_pos;
+	m_dir -= *m_car->GetPos();
+	if (m_dir.GetLengthSquared() < 0.001f) {
+		m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float len = m_unk0x278.Normalise();
-	float limit = __min(node->m_unk0x18, node->m_unk0x1c);
+	float len = m_dir.Normalise();
+	float limit = __min(node->m_width0, node->m_width1);
 	if (len < limit) {
 		m_unk0x260 = 1;
 	}
@@ -281,15 +281,15 @@ void cBonusAIObject::Recovering()
 	if (m_unk0x2ac > 5.0f) {
 		PinkMe();
 	}
-	m_unk0x5c.SetBit0(1);
-	m_unk0x5c.SetBit1(0);
-	m_unk0x5c.SetBit2(0);
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 }
 
 // FUNCTION: LEGORACERS2 0x455610
 void cBonusAIObject::Following(float p_time)
 {
-	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
+	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
 	float fx = matrix->m_m[0][2];
 	fwd.m_x = fx;
@@ -297,12 +297,12 @@ void cBonusAIObject::Following(float p_time)
 	fwd.m_y = fy;
 	float fz = matrix->m_m[2][2];
 	fwd.m_z = fz;
-	m_unk0x278 = *m_unk0x284->VTable0x14();
-	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-	if (m_unk0x278.GetLengthSquared() < 0.001f) {
-		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	m_dir = *m_target->GetPos();
+	m_dir -= *m_car->GetPos();
+	if (m_dir.GetLengthSquared() < 0.001f) {
+		m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	float len = m_unk0x278.Normalise();
+	float len = m_dir.Normalise();
 	if (m_unk0x25c < len) {
 		m_unk0x258 -= p_time;
 	}
@@ -313,18 +313,18 @@ void cBonusAIObject::Following(float p_time)
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		quadrant = FindQuadrant(&fwd, &m_unk0x278, &up);
+		quadrant = FindQuadrant(&fwd, &m_dir, &up);
 	}
 	if (m_unk0x258 < 0.0f || quadrant) {
 		m_unk0x2ac = 0;
 		m_unk0x2b0 = 10.0f;
 		m_unk0x260 = 7;
 	}
-	m_unk0x5c.SetBit0(1);
-	m_unk0x5c.SetBit1(0);
-	m_unk0x5c.SetBit2(0);
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 	if (len < 4.0f) {
-		m_unk0x5c.SetBit0(0);
+		m_input.SetBit0(0);
 	}
 }
 
@@ -343,11 +343,11 @@ static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
 void cBonusAIObject::ChaseStuff()
 {
 	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
-		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;
-		Vector* target = m_unk0x284->VTable0x14();
+		m_target = (cUnk0x54*) gpRaceData->m_players[0]->m_unk0x1e8->m_unk0x54;
+		Vector* target = m_target->GetPos();
 		Vector toTarget;
-		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
-			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
+		if (FUN_inline_DistSq(m_car->GetPos(), target) <= m_radiusSq) {
+			Matrix* matrix = m_car->GetMatrix();
 			Vector fwd;
 			float fx = matrix->m_m[0][2];
 			fwd.m_x = fx;
@@ -355,8 +355,8 @@ void cBonusAIObject::ChaseStuff()
 			fwd.m_y = fy;
 			float fz = matrix->m_m[2][2];
 			fwd.m_z = fz;
-			toTarget = *m_unk0x284->VTable0x14();
-			toTarget -= *m_unk0x58->m_body.VTable0x14();
+			toTarget = *m_target->GetPos();
+			toTarget -= *m_car->GetPos();
 			if (FindQuadrant(&fwd, &toTarget, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
@@ -375,32 +375,32 @@ void cBonusAIObject::PinkMe()
 	Quaternion rot;
 	*(Vector*) &rot = pos;
 	rot.m_w = 1.0f;
-	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
-	m_unk0x1fc = node->m_pos;
-	m_unk0x1fc.m_y += 2.0f;
+	sAIQuadRec* node = &m_section->m_quads[m_quad];
+	m_savedPos = node->m_pos;
+	m_savedPos.m_y += 2.0f;
 	Vector dir = node->m_dir;
-	m_unk0x208.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
-	pos = m_unk0x1fc;
-	rot = m_unk0x208;
-	cBonusAICar* car = m_unk0x58;
+	m_savedRot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
+	pos = m_savedPos;
+	rot = m_savedRot;
+	cLegoCar* car = (cLegoCar*) m_car;
 	if ((char) (car->m_flags.FUN_inline_Bits() >> 13) != 3) {
-		m_unk0x58->m_body.VTable0x20(&pos);
-		m_unk0x58->m_body.VTable0x24(&rot);
-		m_unk0x58->m_body.VTable0x4c();
+		m_car->SetPos(&pos);
+		m_car->SetRot(&rot);
+		m_car->FUN_inline_MobileBody()->VTable0x4c();
 	}
 	else {
-		car->m_unk0x1bc->VTable0x5c(&pos, 0);
-		car->m_unk0x1bc->VTable0x60((Vector*) &rot, 0);
-		car->m_body.VTable0x20(&pos);
-		car->m_body.VTable0x24(&rot);
+		car->m_unk0x1bc->SetPosition(&pos, 0);
+		car->m_unk0x1bc->SetOrientation(&rot, 0);
+		car->SetPos(&pos);
+		car->SetRot(&rot);
 		car->DamageChassis(cUnk0x54::PhysicsDeltaTime * 4.0f);
 	}
 
 	m_unk0x260 = 1;
 	m_unk0x26c = 0;
-	m_unk0x5c.SetBit0(0);
-	m_unk0x5c.SetBit1(0);
-	m_unk0x5c.SetBit2(0);
+	m_input.SetBit0(0);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 }
 
 // SYNTHETIC: LEGORACERS2 0x454d40

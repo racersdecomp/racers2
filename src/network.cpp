@@ -262,6 +262,12 @@ void cNetwork::FUN_004f3620(int p_a, int p_b)
 	FUN_004f3670(packet, 0xc, 0xb, p_b, m_handles.FUN_004f4890());
 }
 
+// 0x4047a0 is the shared "return 0" body (ICF; annotated once in third_party/strmbase/library_folds.txt).
+int cNetwork::FUN_004047a0(int p_id)
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4f3670
 int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out)
 {
@@ -290,7 +296,7 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 	}
 
 	if (p_flags & 4) {
-		if (((ciCollisionSystem*) this)->FUN_004047a0((sUnk0x4f4eb0*) dpnid) == 1) {
+		if (FUN_004047a0(dpnid) == 1) {
 			return 4;
 		}
 	}

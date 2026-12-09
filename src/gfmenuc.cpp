@@ -79,12 +79,12 @@ float g_unk0x55e650 = g_pi * 1.5f;
 const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
-inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sSpriteTexEntry* p_template)
+inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sHudSprite* p_template)
 {
-	*(sSpriteTexEntry*) &p_sprite->m_desc.m_mat.m_texture = *p_template;
+	*(sHudSprite*) &p_sprite->m_desc.m_mat.m_texture = *p_template;
 }
 
-inline sSpriteTexEntry* FUN_inline_Template(int p_index)
+inline sHudSprite* FUN_inline_Template(int p_index)
 {
 	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
@@ -142,7 +142,7 @@ void cCircularThing::ShutDown()
 {
 	ReturnOverlays(1, 1, 1);
 	if (m_TexturesLoaded) {
-		g_unk0x554488->FUN_inline_Gfx()->RemoveSecondaryCircularThingTextures();
+		g_unk0x554488->RemoveSecondaryCircularThingTextures();
 		m_TexturesLoaded = 0;
 	}
 }
@@ -152,7 +152,7 @@ void cCircularThing::Begin()
 {
 	if (!m_TexturesLoaded) {
 		m_TexturesLoaded = 1;
-		g_unk0x554488->FUN_inline_Gfx()->LoadSecondaryCircularThingTextures();
+		g_unk0x554488->LoadSecondaryCircularThingTextures();
 	}
 }
 
@@ -162,7 +162,7 @@ void cCircularThing::End()
 	ReturnOverlays(1, 1, 1);
 	if (m_TexturesLoaded) {
 		m_TexturesLoaded = 0;
-		g_unk0x554488->FUN_inline_Gfx()->RemoveSecondaryCircularThingTextures();
+		g_unk0x554488->RemoveSecondaryCircularThingTextures();
 	}
 }
 
@@ -171,7 +171,7 @@ void cCircularThing::End()
 // FUNCTION: LEGORACERS2 0x4123e0
 void cCircularThing::GrabOverlays(int p_fade)
 {
-	sUnk0x554488* entries = g_unk0x554488;
+	cOverlayTextureManager* entries = g_unk0x554488;
 	sSpriteDescV desc;
 	desc.m_unk0x44 = 7;
 	desc.m_mode = 1;
@@ -499,14 +499,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeOverlays[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
+				FUN_inline_SetTemplate(m_pFadeOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_mat.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_pFadeShadowOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
+				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_mat.m_texture);
 			}
 		}
 	}
@@ -590,7 +590,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 
 	ReturnOverlays(0, 1, 0);
 	GrabOverlays(0);
-	sUnk0x554488* entries = g_unk0x554488;
+	cOverlayTextureManager* entries = g_unk0x554488;
 	for (i = 0; i < 6; i++) {
 		if (m_IconAngles[i] != -1.0f) {
 			if (m_icons[i]) {

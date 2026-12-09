@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "racestart.h"
 #include "hud.h"
+#include "fontset.h"
 
 #include "battlemanager.h"
 
@@ -10,6 +11,7 @@
 #include "foyerhotspot.h"
 #include "bonusgame.h"
 #include "chatbox.h"
+#include "gamenet.h"
 #include "cheatinput.h"
 #include "hudwidget.h"
 #include "gamemanager.h"
@@ -26,8 +28,6 @@
 #include <math.h>
 #include <stdio.h>
 
-// The texture rectangles of the sprite table g_unk0x554488 (mousecursor.h).
-typedef sSpriteTexEntry sHudTexRect;
 
 // The lap timer of a racer as the HUD reads it (sHudStats is a view of cLapTimer, laptimes.h).
 inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
@@ -211,18 +211,18 @@ void cHUD::InitialiseObject()
 	}
 
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = g_unk0x5544c4->m_unk0x0c;
+	textDesc.m_font = g_unk0x5544c4->m_pFonts[3];
 	textDesc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
 		m_texts[i] = g_overlayManager.GetTextString(&textDesc, -1);
 	}
 
-	sUnk0x554488* table = g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 	sHudSpriteDescC desc;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 1);
-	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(1);
+	*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(1);
 	desc.m_unk0x44 = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
@@ -233,7 +233,7 @@ void cHUD::InitialiseObject()
 
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 2);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 3);
-	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(3);
+	*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(3);
 	desc.m_unk0x44 = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
@@ -244,7 +244,7 @@ void cHUD::InitialiseObject()
 
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 4);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 5);
-	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(5);
+	*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(5);
 	desc.m_unk0x44 = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
@@ -258,7 +258,7 @@ void cHUD::InitialiseObject()
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
 	desc.m_rect[1] += size;
-	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(21);
+	*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_unk0x44 = 7;
 	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
@@ -280,7 +280,7 @@ void cHUD::InitialiseObject()
 	size3.m_x *= (1.0f / 3.0f);
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x12);
 	desc.m_rect[1] += size3;
-	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(30);
+	*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
 		m_sprites[10 + i] = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_sprites[10 + i]->SetVisibility(0);
@@ -292,7 +292,7 @@ void cHUD::InitialiseObject()
 	if (gpRaceData->m_unk0x04) {
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 8);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(6);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(6);
 		desc.m_unk0x44 = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
@@ -306,14 +306,14 @@ void cHUD::InitialiseObject()
 		int position = gpRaceData->m_unk0x08 != 3 ? 0x14 : 0x3b;
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, position);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x15);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(31);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(31);
 		m_sprites[13] = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_sprites[13]->SetVisibility(0);
 		m_sprites[13]->SetLayer(1);
 
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xc);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xd);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(7);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(7);
 		desc.m_unk0x44 = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
@@ -327,7 +327,7 @@ void cHUD::InitialiseObject()
 
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x11);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(27);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_unk0x44 = 7;
 		desc.m_mode = 1;
 		m_sprites[16] = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
@@ -343,7 +343,7 @@ void cHUD::InitialiseObject()
 			desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x42);
 		}
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(28);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(28);
 		desc.m_unk0x44 = 7;
 		desc.m_unk0x40 = 0;
 		desc.m_mode = 1;
@@ -353,7 +353,7 @@ void cHUD::InitialiseObject()
 
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
-		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(29);
+		*(sHudSprite*) &desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_unk0x44 = 7;
 		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
@@ -518,7 +518,7 @@ void cHUD::SetUpHUD()
 		if (m_manager->HUDMode != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
-		cFont* font = g_unk0x5544c4->m_unk0x0c;
+		cFont* font = g_unk0x5544c4->m_pFonts[3];
 		int place = m_unk0x68->m_place;
 		int placeText = place + 0x2b;
 		int message;
@@ -598,7 +598,7 @@ void cHUD::SetUpHUD()
 		break;
 	}
 	case 1: {
-			cFont* font = g_unk0x5544c4->m_unk0x0c;
+			cFont* font = g_unk0x5544c4->m_pFonts[3];
 			m_texts[0]->SetFont(font);
 			m_texts[0]->SetLayer(4);
 			m_texts[0]->FUN_004b3b10(0x20, 0, 0);
@@ -684,10 +684,10 @@ void cHUD::SetUpHUD()
 					return;
 				}
 				m_sprites[14]->SetVisibility(1);
-				*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudSprite*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[14]->SetAlpha(0xff);
 				m_sprites[15]->SetVisibility(1);
-				*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudSprite*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[15]->SetAlpha(0);
 				return;
 			}
@@ -701,10 +701,10 @@ void cHUD::SetUpHUD()
 					m_sprites[18 + i]->SetAlpha(0);
 				}
 				m_sprites[14]->SetVisibility(1);
-				*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudSprite*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[14]->SetAlpha(0xff);
 				m_sprites[15]->SetVisibility(1);
-				*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudSprite*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[15]->SetAlpha(0);
 				m_texts[11]->SetFont(font);
 				m_texts[11]->SetLayer(4);
@@ -735,7 +735,7 @@ void cHUD::SetUpCarUpgrades()
 {
 	if (gpRaceData->m_unk0x04) {
 		cCarUpgradeAwards count = g_unk0x554484->m_medals;
-		cFont* font = g_unk0x5544c4->m_unk0x0c;
+		cFont* font = g_unk0x5544c4->m_pFonts[3];
 		m_texts[1]->SetFont(font);
 		m_texts[2]->SetFont(font);
 		m_texts[3]->SetFont(font);
@@ -803,7 +803,7 @@ void cHUD::SetUpCarUpgrades()
 			if (count.HasCarUpgrade(key) == 0) {
 				rect++;
 			}
-			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
+			*(sHudSprite*) &m_sprites[sprite]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
 			m_sprites[sprite]->SetVisibility(1);
 		}
 	}
@@ -994,7 +994,7 @@ int cHUD::UpdateObject(float p_time)
 				done = g_unk0x554478->m_state == 6;
 			}
 			if (done) {
-				m_texts[2]->SetFont(g_unk0x5544c4->m_unk0x0c);
+				m_texts[2]->SetFont(g_unk0x5544c4->m_pFonts[3]);
 				m_texts[2]->FUN_004b3b10(0x2b, 1, 0);
 				cHUDManager* mgr = m_manager;
 				m_texts[2]->SetScale(mgr->m_positions.GetHUDPosition(0x39)->m_x);
@@ -1026,7 +1026,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	sVec2 namePos = *FUN_inline_HudPos(m_manager, 0x35);
 	sVec2 timePos = *FUN_inline_HudPos(m_manager, 0x37);
 	cCheckPointSupervisor* table = g_unk0x554474->m_unk0x64;
-	cFont* font = g_unk0x5544c4->m_unk0x0c;
+	cFont* font = g_unk0x5544c4->m_pFonts[3];
 	// The matching racer and player persist across places (the original leaves them stale when nobody
 	// finished in a given place, and never initialises them - as here).
 	sHudRacer* finisher;
@@ -1038,7 +1038,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->m_place == i + 1) {
 				finisher = racer;
-				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(car->m_unk0x5c));
+				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(car->m_unk0x5c))->m_name;
 			}
 		}
 		m_texts[3 + i]->SetFont(font);
@@ -1158,7 +1158,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 					m_unk0x1c0 = best;
 					m_unk0x1c4 = g_unk0x53075c;
 					cTextString* text = m_texts[14];
-					text->SetFont(g_unk0x5544c4->m_unk0x0c);
+					text->SetFont(g_unk0x5544c4->m_pFonts[3]);
 					text->SetLayer(4);
 					cHUDManager* m1 = m_manager;
 					text->SetScale(m1->m_positions.GetHUDPosition(0x26)->m_x);
@@ -1184,7 +1184,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 void cHUD::SetRecordText()
 {
 	if (gpRaceData->m_unk0x08 == 5) {
-		cFont* font = g_unk0x5544c4->m_unk0x0c;
+		cFont* font = g_unk0x5544c4->m_pFonts[3];
 		m_texts[12]->SetFont(font);
 		m_texts[13]->SetFont(font);
 		m_texts[12]->SetLayer(4);
@@ -1228,8 +1228,8 @@ void cHUD::UpdateRacePosition()
 		else {
 			index = m_unk0x68->m_place;
 		}
-		sHudTexRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
-		*(sHudTexRect*) &m_sprites[13]->m_desc.m_mat.m_texture = *rect;
+		sHudSprite* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
+		*(sHudSprite*) &m_sprites[13]->m_desc.m_mat.m_texture = *rect;
 		m_sprites[13]->SetVisibility(1);
 		int id = GetSTNDTHTextID(index);
 		m_texts[11]->FUN_004b3b10(id, 8, 0);
@@ -1261,10 +1261,10 @@ void cHUD::UpdateSpeedo()
 	else {
 		value = 0;
 	}
-	sUnk0x554488* table = g_unk0x554488;
+	cOverlayTextureManager* table = g_unk0x554488;
 	for (int digit = 2; digit >= 0; digit--) {
 		cOverlay** sprite = &m_sprites[10 + digit];
-		*(sHudTexRect*) &(*sprite)->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(30 + value % 10);
+		*(sHudSprite*) &(*sprite)->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(30 + value % 10);
 		(*sprite)->SetVisibility(1);
 		if (digit <= 0) {
 			break;
@@ -1599,21 +1599,21 @@ void cHUD::UpdateRageGauge(float p_time)
 		for (int i = 0; i < 5; i++) {
 			if (fill >= 0.2f) {
 				m_sprites[3 + i]->SetSize(&size);
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
+				*(sHudSprite*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
 			}
 			else if (fill <= 0.0f) {
 				m_sprites[3 + i]->SetSize(&size);
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
+				*(sHudSprite*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
 			}
 			else {
 				float frac = fill * 5.0f;
 				sVec2 part = size;
 				part.m_x = frac * size.m_x;
 				m_sprites[3 + i]->SetSize(&part);
-				sHudTexRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
+				sHudSprite rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
 				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac;
 				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
+				*(sHudSprite*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
 				sVec2 rest = pos;
 				float partWidth = frac * size.m_x;
 				rest.m_x = partWidth + pos.m_x;
@@ -1623,7 +1623,7 @@ void cHUD::UpdateRageGauge(float p_time)
 				m_sprites[8]->SetSize(&restSize);
 				rect = *g_unk0x554488->FUN_inline_Entry(21);
 				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac + rect.m_uv[0].m_x;
-				*(sHudTexRect*) &m_sprites[8]->m_desc.m_mat.m_texture = rect;
+				*(sHudSprite*) &m_sprites[8]->m_desc.m_mat.m_texture = rect;
 				m_sprites[8]->SetVisibility(1);
 			}
 			m_sprites[3 + i]->SetVisibility(1);
@@ -1879,12 +1879,12 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	}
 
 	if (rectA != -1) {
-		sSpriteTexEntry* entry = g_unk0x554488->FUN_inline_Entry(rectA);
-		*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *entry;
+		sHudSprite* entry = g_unk0x554488->FUN_inline_Entry(rectA);
+		*(sHudSprite*) &m_sprites[14]->m_desc.m_mat.m_texture = *entry;
 	}
 	if (rectB != -1) {
-		sSpriteTexEntry* entry = g_unk0x554488->FUN_inline_Entry(rectB);
-		*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *entry;
+		sHudSprite* entry = g_unk0x554488->FUN_inline_Entry(rectB);
+		*(sHudSprite*) &m_sprites[15]->m_desc.m_mat.m_texture = *entry;
 	}
 	m_sprites[14]->SetAlpha((int) (alphaA * 255.0f));
 	m_sprites[15]->SetAlpha((int) (alphaB * 255.0f));
@@ -1951,7 +1951,7 @@ void cHUD::UpdateStealWeaponIcons()
 					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
 					sprite->SetSize(&size);
-					*(sHudTexRect*) &sprite->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
+					*(sHudSprite*) &sprite->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
 					sprite->SetAlpha(0x7f);
 					show = 1;
 				}
@@ -1984,7 +1984,7 @@ void cHUD::UpdateTarget()
 				sprintf(buffer, ": %d", place);
 				int id = GetSTNDTHTextID(place);
 				cTextString* text = m_texts[15];
-				text->SetFont(g_unk0x5544c4->m_unk0x0c);
+				text->SetFont(g_unk0x5544c4->m_pFonts[3]);
 				text->SetLayer(4);
 				cHUDManager* mgr = m_manager;
 				text->SetScale(mgr->m_positions.GetHUDPosition(0x30)->m_x);

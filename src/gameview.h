@@ -126,13 +126,7 @@ struct sHudSpriteDesc {
 // Game objects
 // ---------------------------------------------------------------------------
 
-// The font holder at 0x5544c4.
-struct sHudFontHolder {
-	sHudFont* m_unk0x00; // 0x00 (the screen printer's font)
-	sHudFont* m_font; // 0x04
-	sHudFont* m_unk0x08; // 0x08
-	sHudFont* m_unk0x0c; // 0x0c (hud.cpp)
-};
+// The font holder at 0x5544c4 is cLegoFontManager (fontset.h).
 
 // sInt4 and sGamePlayerSlot (the player slots of the game data): terrain.h.
 // The game data at 0x53e3c0 (players at 0x28, the eight sGamePlayerSlot at 0x4c): terrain.h sGameState.
@@ -166,12 +160,7 @@ struct sUnk0x5544a0View {
 
 // The object at 0x5544b4 is cBonusGameManager (bonusgame.h).
 
-// The chat box at 0x5544b0 (sUnk0x5544b0, chatbox.h) is a cObject; this view names its 0x5c.
-class cUnk0x5544b0View : public cObject {
-public:
-	int m_unk0x58; // 0x58
-	int m_unk0x5c; // 0x5c
-};
+// The object at 0x5544b0 is cNetworkControl (gamenet.h).
 
 // The object at 0x5544bc is cReverbAreaManager (reverb.h).
 

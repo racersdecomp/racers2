@@ -73,7 +73,7 @@ int cControlInterface::Restart(int p_keep)
 			m_records[i]->m_record = 1;
 		}
 
-		((cSecondaryEffectsManager*) m_records[i])->cSecondaryEffectsManager::Render();
+		m_records[i]->FUN_00479030();
 		m_records[i]->m_valid = 1;
 	}
 
@@ -984,4 +984,10 @@ void sEdgeControlData::MergeControlData(const sEdgeControlData* p_other)
 	m_pressed |= p_other->m_pressed;
 	AxesBits |= p_other->AxesBits;
 	EdgeAxesBits |= p_other->EdgeAxesBits;
+}
+
+// Empty on PC (cControlInterface::Restart calls it on every record; no PS2 call there: compiled out).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cController::FUN_00479030()
+{
 }

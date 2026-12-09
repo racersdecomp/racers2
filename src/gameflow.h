@@ -252,11 +252,6 @@ struct cRaceManager;
 typedef cRaceManager cGfG554474; // the Race Manager (racemanager.h)
 // The battle manager (0x554478) is battlemanager.h cBattleManager.
 // The foyer controller (0x55447c) is foyer.h cFoyerManager.
-class cGfG5544b0 {
-public:
-	char m_unk0x00[0x5c];
-	int m_unk0x5c; // 0x5c: 3 = race / foyer game mode
-};
 
 // g_unk0x554474: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554474 is a view.
 // g_unk0x554478: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554478 is a view.
@@ -264,7 +259,7 @@ inline cFoyerManager* GfFoyer()
 {
 	return g_unk0x55447c;
 }
-// g_unk0x5544b0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544b0 is a view.
+// g_unk0x5544b0: the Game Manager's cNetworkControl (gamenet.h; m_mode 3 = no network game).
 // g_unk0x5544b4: the cBonusGameManager (gmglobals.h); slot 0x58 Restart, 0x5c QuitBonus.
 
 void IQuiteEnjoyedThatSoLetsDoItAgain();

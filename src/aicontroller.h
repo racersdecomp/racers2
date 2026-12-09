@@ -15,14 +15,11 @@
 // It is the AI driver of one car: every few frames it looks at the AI track (cAISupervisor, parent
 // of the cAISection / cAIQuad description), picks the other cars / objects close to its car, decides
 // whether to steer around or away from the most important one, and writes steering and button state
-// into its 4-byte input (m_input), which the car reads. It and cMechAIObject (0x4597b0) derive
-// from cAIObject below; cBonusAIObject (0x454be0) and cCarAIObject (0x455ae0) are related (28
-// vtable slots, slots 26 / 27 = 0x4534b0 / 0x455d10 in the Bonus vtable, the same layout up to
-// 0x2a8) but not yet expressed (see carai.h / bonusai.h). Slot 27 (0x455d10) was folded by the linker into a
-// copy in another unit.
+// into its 4-byte input (m_input), which the car reads. It, cMechAIObject (mechai.h), cCarAIObject (carai.h) and
+// cBonusAIObject (bonusai.h) derive from cLegoAIObject below (PS2 vtables).
 //
 // cAISupervisor::RegisterObject creates one of these by class name and then fills in m_supervisor,
-// m_car and m_unk0x64. aitrack.h's sAIAgent is cAIObject; PerceiveEnvironment, ApproxCollisionPredict and
+// m_car and m_unk0x64. The supervisor keeps its agents as cAIObject; PerceiveEnvironment, ApproxCollisionPredict and
 // FindQuadrant are members of it that were compiled into the AI supervisor unit (aitrack.cpp).
 
 class cAISupervisor;
@@ -60,43 +57,27 @@ struct sAIEventData {
 	int m_b;
 };
 
-// The racing AI driver base: cAIController (vtable 0x531f30, 0x2e8 bytes) and cMechAIObject (mechai.h, vtable
-// 0x53226c, 0x2e0 bytes) are siblings derived from it. Evidence: both constructors (0x453480, 0x459910) are the same
-// bytes - cObject, the input at 0x5c, then ONE vtable store (this inline constructor's own store is dead and dropped),
-// and 0x459910 does not call 0x453480; cMechAIObject is smaller than cAIController (0x2e0 < 0x2e8), so it cannot
-// derive from it; both vtables share slot 4 (0x459950), slot 26 (0x4534b0) and slot 27 (0x455d10), and both call
-// the members 0x45a4e0 (in the mech unit), 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (compiled into the AI supervisor unit,
-// aitrack.cpp). The supervisor keeps its agents as this class (aitrack.h sAIAgent). No vtable of this class
-// exists in the original (it is never constructed on its own). cCarAIObject / cBonusAIObject (carai.h /
-// bonusai.h) share this layout and slots 26 / 27 too but are still declared on cObject (see their headers).
-// SIZE 0x2e0
+// The AI driver classes (PS2 vtables, Car AI.cpp / Mech AI.cpp / Berg AI.cpp / Bonusgame AI.cpp):
+//   cObject -> cAIObject -> cLegoAIObject -> cBergAIObject (cAIController here), cMechAIObject, cCarAIObject,
+//   cBonusAIObject.
+// cMechAIObject and cAIController are SIBLINGS on cLegoAIObject: on PS2 each has its own InitialiseObject /
+// ResetObject / StartSequenceInitiated / PinkMe; the PC linker folded their identical InitialiseObject (0x459950) and
+// FUN_0045a4e0 copies. Neither cAIObject nor cLegoAIObject is constructed on its own (their vtables do not exist on
+// PC); the supervisor keeps its agents as cAIObject (aitrack.cpp). PerceiveEnvironment, ApproxCollisionPredict and
+// FindQuadrant are cAIObject members compiled into the AI supervisor unit (PS2 AI System.cpp, our aitrack.cpp).
+// Member split cAIObject / cLegoAIObject: the AI System members (car, input, supervisor, section, the near list)
+// are cAIObject's; cLegoAIObject's EndCutScene (0x4534b0) writes 0x260 / 0x26c and its HasAIReachedTarget
+// (0x455d10) reads 0x2a4; cBonusAIObject (0x2b4) owns 0x2a8 - 0x2b0, so cLegoAIObject ends at 0x2a8.
 class cAIObject : public cObject {
 public:
 	cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
-	virtual void InitialiseObject();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)
 	virtual int UpdateObject(float p_time) = 0; // VTable0x18: slot 6: the per-frame update
-	// New slots of the driver classes.
-	virtual void VTable0x50() = 0;         // reset the controller state
-	virtual int VTable0x54() = 0;          // size
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x58() {}           // 0x4038d0
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;         // put the car back on the track (respawn)
-	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x64(int, int) {}   // 0x4038e0
-	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
-	virtual void EndCutScene()
-	{
-		m_unk0x260 = 1;
-		m_unk0x26c = 0;
-	}
-	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // 0x455d10 (folded)
-
-	void FUN_0045a4e0();                   // state 7 handling (defined in the cMechAIObject unit, mechai.cpp)
+	// New slots (PS2 cAIObject vtable).
+	virtual void ResetObject() = 0;        // slot 20 (VTable0x50)
+	virtual int GetObjectSize() = 0;       // slot 21 (VTable0x54)
 
 	// Compiled into the AI supervisor unit (aitrack.cpp).
 	void PerceiveEnvironment();                                 // collect the objects near the car
@@ -144,12 +125,36 @@ public:
 	float m_radiusSq;            // 0x70 squared search radius of PerceiveEnvironment (1400.0)
 	sAINear m_near[32];          // 0x74 sorted by m_dot, largest first
 	int m_nearCount;             // 0x1f4
-	int m_tick;                  // 0x1f8 frame counter 0 - 24; the work is spread over it
-	Vector m_savedPos;            // 0x1fc car position saved every 2 s
-	Quaternion m_savedRot;            // 0x208 car orientation saved every 2 s
+};
+
+// SIZE 0x2a8
+class cLegoAIObject : public cAIObject {
+public:
+	cLegoAIObject(sObjectDesc* p_desc) : cAIObject(p_desc) {}
+
+	// New slots (PS2 cLegoAIObject vtable).
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	virtual void SwitchingToAIControl() {}                   // slot 22 (VTable0x58)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	virtual void StartSequenceInitiated() {}                 // slot 23 (VTable0x5c)
+	virtual void PinkMe() = 0;                               // slot 24 (VTable0x60): put the car back on the track
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
+	virtual void BeginCutScene(Vector* p_a, Vector* p_b) {}  // slot 25 (VTable0x64)
+	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
+	virtual void EndCutScene()
+	{
+		m_unk0x260 = 1;
+		m_unk0x26c = 0;
+	}
+	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
+	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // 0x455d10 (folded with cCarAIObject's)
+
+	int m_tick;                  // 0x1f8 frame counter; the work is spread over it
+	Vector m_savedPos;           // 0x1fc car position saved every 2 s
+	Quaternion m_savedRot;       // 0x208 car orientation saved every 2 s
 	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
-	Vector m_savedPos2;           // 0x21c
-	Quaternion m_savedRot2;           // 0x228
+	Vector m_savedPos2;          // 0x21c
+	Quaternion m_savedRot2;      // 0x228
 	float m_unk0x238;            // 0x238
 	float m_unk0x23c;            // 0x23c countdown to the next save (2.0)
 	float m_unk0x240;            // 0x240 AI skill (copied from the game state)
@@ -158,18 +163,44 @@ public:
 	float m_unk0x24c;            // 0x24c AI skill again
 	float m_unk0x250;            // 0x250 1.0
 	float m_unk0x254;            // 0x254 speed limit
-	int m_unk0x258;              // 0x258
-	int m_unk0x25c;              // 0x25c
+	float m_unk0x258;            // 0x258 (bonus: steering timer)
+	float m_unk0x25c;            // 0x25c
 	int m_unk0x260;              // 0x260
-	int m_unk0x264;              // 0x264
-	int m_unk0x268;              // 0x268
+	float m_unk0x264;            // 0x264 (bonus: speed)
+	float m_unk0x268;            // 0x268 (bonus: stuck timer)
 	int m_unk0x26c;              // 0x26c 1 while a respawn / reposition is under way
 	cAISection* m_lastSection;   // 0x270 section of the previous update
 	int m_lastQuad;              // 0x274
-	Vector m_dir;                 // 0x278 the direction to steer to (avoidance manoeuvre / track)
+	Vector m_dir;                // 0x278 the direction to steer to (avoidance manoeuvre / track)
 	cUnk0x54* m_target;          // 0x284 body of the object being avoided
-	int m_unk0x288[7];           // 0x288 .. 0x2a3 unknown
-	int m_unk0x2a4;              // 0x2a4
+	Vector m_unk0x288;           // 0x288
+	Vector m_unk0x294;           // 0x294
+	int m_unk0x2a0;              // 0x2a0
+	int m_unk0x2a4;              // 0x2a4 nonzero: the AI reached its target
+};
+
+// SIZE 0x2e8
+// VTABLE: LEGORACERS2 0x531f30
+class cAIController : public cLegoAIObject {
+public:
+	cAIController(sObjectDesc* p_desc); // 0x453480
+
+	virtual void InitialiseObject();       // slot 4: the same body as cMechAIObject's (folded into 0x459950)
+	virtual int UpdateObject(float p_time);  // VTable0x18: slot 6: the per-frame update, returns 1 (0x453640)
+	virtual void ResetObject();            // 0x453500: reset the controller state
+	virtual int GetObjectSize();           // 0x4534d0 (out of line)
+	virtual void StartSequenceInitiated(); // 0x453620
+	virtual void PinkMe();                 // 0x454790: put the car back on the track (respawn)
+
+	void FUN_0045a4e0();                   // state 7 handling: the same body as cMechAIObject's (folded)
+	void FUN_00453a60(float p_time);       // steering decision, writes m_input
+	void FUN_00454070();                   // choose the object to steer around
+	int FUN_004541f0();                    // avoid a car (class 0): 1 = a manoeuvre was started
+	int FUN_004544a0();                    // avoid a bonus object (class 5)
+	void FUN_00454990(float p_time);       // choose the driving direction along the track
+	void FUN_00454b00();                   // use a weapon
+
+	// The same members as cMechAIObject's (mechai.h; Berg AI.cpp is a copy of Mech AI.cpp).
 	float m_unk0x2a8;            // 0x2a8 manoeuvre timer
 	int m_unk0x2ac;              // 0x2ac
 	int m_state;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
@@ -178,31 +209,10 @@ public:
 	float m_unk0x2bc;            // 0x2bc
 	float m_unk0x2c0;            // 0x2c0 time spent in the same quad
 	int m_unk0x2c4;              // 0x2c4
-	Vector m_vel;                 // 0x2c8 the car's velocity, normalised
+	Vector m_vel;                // 0x2c8 the car's velocity, normalised
 	int m_forward;               // 0x2d4 nonzero: driving along the track direction
 	float m_unk0x2d8;            // 0x2d8
 	float m_unk0x2dc;            // 0x2dc
-};
-
-// SIZE 0x2e8
-// VTABLE: LEGORACERS2 0x531f30
-class cAIController : public cAIObject {
-public:
-	cAIController(sObjectDesc* p_desc); // 0x453480
-
-	virtual int UpdateObject(float p_time);  // VTable0x18: slot 6: the per-frame update, returns 1 (0x453640)
-	virtual void VTable0x50();             // 0x453500: reset the controller state
-	virtual int VTable0x54();             // 0x4534d0 (out of line, after cAIObject::VTable0x68)
-	virtual void VTable0x5c();             // 0x453620
-	virtual void VTable0x60();             // 0x454790: put the car back on the track (respawn)
-
-	void FUN_00453a60(float p_time);       // steering decision, writes m_input
-	void FUN_00454070();                   // choose the object to steer around
-	int FUN_004541f0();                    // avoid a car (class 0): 1 = a manoeuvre was started
-	int FUN_004544a0();                    // avoid a bonus object (class 5)
-	void FUN_00454990(float p_time);       // choose the driving direction along the track
-	void FUN_00454b00();                   // use a weapon
-
 	float m_unk0x2e0;            // 0x2e0
 	float m_unk0x2e4;            // 0x2e4
 };

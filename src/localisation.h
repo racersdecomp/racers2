@@ -22,6 +22,7 @@ struct sLocalisationLookup {
 class cLocalisationStringsManager {
 public:
 	cLocalisationStringsManager();
+	~cLocalisationStringsManager();      // empty (FOLDED 0x479030)
 	void Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages); // Init
 	void Destroy();                                                               // Release
 	void LoadLocalisationFile(int p_language, void* p_data, int p_recordSize);                  // Load

@@ -10,6 +10,7 @@
 #include "mobilebody.h"
 #include "terrain2.h"
 #include "terrain.h"
+#include "aicontroller.h"
 #include "aicommon.h"
 #include "eventnames.h"
 
@@ -154,12 +155,12 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	}
 	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
-			cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
+			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
 				Vector* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
 				if (world->TestPosition(pos)) {
-					driver->VTable0x60();
+					driver->PinkMe();
 				}
 			}
 			cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
@@ -169,7 +170,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				int xMax;
 				int zMax;
 				if (!terrain->GetTerrainCoverage(((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
-					driver->VTable0x60();
+					driver->PinkMe();
 				}
 			}
 		}

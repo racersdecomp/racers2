@@ -401,7 +401,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		}
 	}
 
-	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_unk0x84, p_rot, &base, 0)) {
+	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_unk0x84, p_rot, base, 0)) {
 		float height = (base.m_y - min.m_y) * invHeight;
 		float rounded = (float) FloatToInt(height + 0.49f);
 		shift.m_y = -((rounded - height) * m_unk0x5c);
