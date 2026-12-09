@@ -323,7 +323,7 @@ struct sGameData {
 // VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {
 public:
-	cGameManager(sObjectDescHeader* p_desc); // 0x406fa0
+	cGameManager(sInitCObject* p_desc); // 0x406fa0
 	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
 	virtual void InitialiseObject();             // slot 4: 0x407250
 	virtual int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x4082a0

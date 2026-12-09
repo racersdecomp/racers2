@@ -10,7 +10,7 @@
 // FUNCTION: LEGORACERS2 0x498420
 cMarsBonusGame::cMarsBonusGame()
 {
-	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_mars.md2";
+	m_pickupModel = "game data\\common\\models\\pickups\\bonus_mars.md2";
 }
 
 // The deleting destructor 0x498440 is compiler-generated.
@@ -28,16 +28,16 @@ void cMarsBonusGame::Begin(int p_flag)
 	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
-		m_unk0x68 = 240.0f;
+		m_startTime = 240.0f;
 	}
 	else {
-		m_unk0x68 = 300.0f;
+		m_startTime = 300.0f;
 	}
 
-	m_unk0x58 = 10;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x70 = 5;
-	m_unk0x94 = 1;
+	m_targetScore = 10;
+	m_gameTimer = m_startTime;
+	m_maxCarriedItems = 5;
+	m_bShowTarget = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4984c0
@@ -45,26 +45,26 @@ void cMarsBonusGame::Restart()
 {
 	cBonusGameManager::Restart();
 
-	if (m_unk0x7c) {
-		m_unk0x58 = 10;
+	if (m_difficulty) {
+		m_targetScore = 10;
 	}
 	else {
-		m_unk0x58 = 10;
+		m_targetScore = 10;
 	}
 
-	m_unk0x70 = 5;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x94 = 1;
+	m_maxCarriedItems = 5;
+	m_gameTimer = m_startTime;
+	m_bShowTarget = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4984f0
 void cBonusCollectGame::ProcessPickup(cBonusPickup* p_pickup)
 {
-	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
+	if (m_numCarriedItems < m_maxCarriedItems && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->IgnoreRacerCollision()) {
-			m_unk0x78++;
+			m_numCarriedItems++;
 			p_pickup->SetState(2, 0, 0);
-			m_unk0xe4->VTable0x34();
+			m_pScoreSound->VTable0x34();
 		}
 	}
 }
@@ -77,6 +77,6 @@ void cMarsBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_unk0x84 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
-	m_unk0x80 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
 }

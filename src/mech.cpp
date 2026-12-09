@@ -36,7 +36,7 @@ const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
 sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, String24("BIG STOMPY MECH RACER"), String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("BIG STOMPY MECH RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),

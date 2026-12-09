@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "overlay.h"
+#include "objectfactory.h"
 
 // Unit 0x46ebb0 - 0x46f720: cSunFlare, a game object that draws a lens flare (a string of 21 sprites
 // along the line from the sun's screen position through the screen centre, plus a screen glow)

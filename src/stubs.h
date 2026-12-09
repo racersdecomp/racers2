@@ -62,34 +62,6 @@ struct sInitAtomPhysics {
 };
 typedef sInitAtomPhysics sPlacementDesc;
 
-// PS2 MatDiag: a diagonal 3x3 matrix (float Diag[3]); constructor MatDiag(float, float, float) (PS2 Lego Car.cpp).
-// SIZE 0xc
-struct MatDiag {
-	MatDiag(float p_x, float p_y, float p_z)
-	{
-		m_diag[0] = p_x;
-		m_diag[1] = p_y;
-		m_diag[2] = p_z;
-	}
-
-	float m_diag[3]; // 0x00
-};
-
-// PS2 sInitMobilePhysics: the physics part of a mobile description (description + 0x34, the argument of
-// cMobilePhysics's constructor 0x4a6070); constructor sInitMobilePhysics(const sInitAtomPhysics&, float,
-// const MatDiag&) (PS2 Weapon Slizer.cpp).
-// SIZE 0x38
-struct sInitMobilePhysics {
-	sInitMobilePhysics(const sInitAtomPhysics& p_initAtomPhys, float p_mass, const MatDiag& p_unitInvIBody)
-		: m_placement(p_initAtomPhys), m_mass(p_mass), m_unitInvIBody(p_unitInvIBody)
-	{
-	}
-
-	sInitAtomPhysics m_placement; // 0x00 InitAtomPhys
-	float m_mass;                 // 0x28 Mass
-	MatDiag m_unitInvIBody;       // 0x2c UnitInvIBody (the scale)
-};
-
 struct sUnk0x54Flags {
 	unsigned int m_bit0 : 1;
 	unsigned int m_bit1 : 1;
@@ -223,24 +195,6 @@ int TimeBar_Start(const String24& p_name); // profiler: start timing
 void TimeBar_Stop(int p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
-
-// Base of the object factories ("cGeneralStatic", "cMergedGeneralStatic", ...), 0x1c bytes.
-// Being decompiled in objectfactory.cpp (not integrated yet; the constructor is a stub). Slot 1 is pure (_purecall in the base vtable); each
-// factory class overrides it with its create function.
-// VTABLE: LEGORACERS2 0x536318
-class cObjectFactory {
-public:
-	cObjectFactory(const char* p_name); // 0x4bd200
-	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
-	virtual const char* GetName() { return m_name.m_name; }
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) = 0;        // create
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int GetVersionNum() { return 0; }                                      // 0x403910
-	// FUNCTION: LEGORACERS2 0x40eca0
-	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
-
-	String24 m_name; // 0x04
-};
 
 int InitialiseEngine();  // set up the display (not decompiled)
 void ShutDownEngine(); // shut down the display

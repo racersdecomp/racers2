@@ -14,7 +14,7 @@ sPlacementDesc g_unk0x67a450 = sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQua
 
 // Initialised by 0x4c2ee0 / 0x4c2ef0 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a418
-sObjectDescHeader g_unk0x67a418 = sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888));
+sInitCObject g_unk0x67a418 = sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
 
 // Initialised by 0x4c2f50 / 0x4c2f60 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a480

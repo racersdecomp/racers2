@@ -4,6 +4,7 @@
 #include "effectsmanager.h"
 #include "mobilebody.h"
 #include "overlay.h"
+#include "objectfactory.h"
 
 // Unit 0x46b300 - 0x46d7d0: the rain weather effect. cWorldRainManager (0x532a6c, registered as
 // "cWorldRain") is a game object that makes one cWorldRain per active camera (up to four); each cWorldRain
@@ -39,8 +40,8 @@ struct sRainSplash {
 
 // Description of a cWorldRainManager record: the common head followed by the number of drops.
 // SIZE 0x38
-struct sWorldRainDesc : public sObjectDescHeader {
-	sWorldRainDesc() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
+struct sWorldRainDesc : public sInitCObject {
+	sWorldRainDesc() : sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
 
 	int m_numDrops; // 0x34
 };

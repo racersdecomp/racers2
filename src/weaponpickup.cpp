@@ -35,10 +35,10 @@ inline void FUN_inline_SetHidden(sObjectFlags* p_flags)
 extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
-sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, String24("PowerupBrick"), String24(g_unk0x553888)),
+sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("PowerupBrick"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
+	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x489220
 cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)

@@ -2,6 +2,7 @@
 #define PATCH_H
 
 #include "generalstatic.h"
+#include "objectfactory.h"
 
 // Unit 0x4c2e00 - 0x4c2fc0: the "cPatch" object factory. A patch is a plain cGeneralStatic; the
 // factory only differs from the cGeneralStatic one in not touching the description's flags.
@@ -17,7 +18,7 @@ public:
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cGeneralStatic(9, p_desc); }
 };
 
-extern sObjectDescHeader g_unk0x67a418;
+extern sInitCObject g_unk0x67a418;
 struct sInitAtomPhysics; // stubs.h
 typedef sInitAtomPhysics sPlacementDesc;
 extern sPlacementDesc g_unk0x67a450;

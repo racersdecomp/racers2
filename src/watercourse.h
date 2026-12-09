@@ -4,6 +4,7 @@
 #include "model.h"
 #include "objectlist.h"
 #include "camera.h" // Vector
+#include "objectfactory.h"
 
 // Unit 0x500280 - 0x501b20: cWaterCourse, a ribbon of water that follows a Bezier curve. The
 // curve's control points are in the description; the ribbon is built as one grid per curve
@@ -27,7 +28,7 @@ struct sWaterPoint {
 struct sWaterCourseDesc {
 	sWaterCourseDesc(); // 0x500290
 
-	sObjectDescHeader m_head;  // 0x000 flags 0, "NoName", no parent
+	sInitCObject m_head;  // 0x000 flags 0, "NoName", no parent
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
 	Vector m_origin;           // 0x134 position of the course

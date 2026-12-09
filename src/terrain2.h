@@ -8,6 +8,7 @@
 
 #include "occlusion.h"
 #include "surfacemanager.h"
+#include "objectfactory.h"
 
 // cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 

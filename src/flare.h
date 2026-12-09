@@ -6,6 +6,7 @@
 #include "effectsmanager.h"
 #include "flarelist.h"
 #include "objectlist.h"
+#include "objectfactory.h"
 
 #include <math.h>
 #include <string.h>

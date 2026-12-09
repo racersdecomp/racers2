@@ -7,10 +7,10 @@ extern char g_unk0x553888[];
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, String24("Global Pause Mode"), String24(g_unk0x553888)));
+cPauseMode gPauseMode = cPauseMode(sInitCObject(sObjectFlags(10), &String24("Global Pause Mode"), &String24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
-cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
+cPauseMode::cPauseMode(const sInitCObject& p_desc)
 	: cObject(9, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
 	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
 {

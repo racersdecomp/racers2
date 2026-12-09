@@ -66,7 +66,7 @@ extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 
 
-// SIZE 0x27b0 (at least)
+// SIZE 0x27b4 (0x4270a0 pushes exactly this for `new cCharacterBuilderManager`)
 class cCharacterBuilderManager {
 public:
 	cCharacterBuilderManager();

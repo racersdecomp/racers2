@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "maths.h"
+#include "objectfactory.h"
 
 // Description of a cSpinner (the type-specific part follows the common header of sObjectDesc).
 struct sSpinnerDesc {

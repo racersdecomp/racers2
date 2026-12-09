@@ -264,7 +264,7 @@ struct sSlVec4 : public sVec4 {
 
 struct sSlLightDesc {
 	sSlLightDesc(
-		const sObjectDescHeader& p_head,
+		const sInitCObject& p_head,
 		const sVec4& p_ambient,
 		const sVec4& p_diffuse,
 		const sVec4& p_specular,
@@ -276,7 +276,7 @@ struct sSlLightDesc {
 	{
 	}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	sVec4 m_ambient;          // 0x34
 	sVec4 m_diffuse;          // 0x44
 	sVec4 m_specular;         // 0x54
@@ -290,7 +290,7 @@ void cStartLightsManager::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sObjectDescHeader head(0, String24("Start Light Source"), String24(g_unk0x553888));
+		sInitCObject head(sObjectFlags(0), &String24("Start Light Source"), &String24(g_unk0x553888));
 		sSlLightDesc desc(
 			head,
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -620,7 +620,7 @@ cStartOfRace::~cStartOfRace()
 {
 }
 
-inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
+inline cStartLightsManager* FUN_inline_NewStartLights(sInitCObject p_desc)
 {
 	return new cStartLightsManager((sObjectDesc*) &p_desc);
 }
@@ -629,8 +629,8 @@ inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 void cStartOfRace::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sObjectDescHeader head(2, String24("Start Lights Manager"), String24(g_unk0x553888));
-		sObjectDescHeader desc = head;
+		sInitCObject head(sObjectFlags(2), &String24("Start Lights Manager"), &String24(g_unk0x553888));
+		sInitCObject desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}
 

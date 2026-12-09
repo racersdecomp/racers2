@@ -5,6 +5,7 @@
 
 #include "posobject.h"
 #include "foyer.h"
+#include "objectfactory.h"
 
 class cFoyerHotSpot;
 

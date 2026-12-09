@@ -5,6 +5,7 @@
 
 #include "hud.h"
 #include "objectlist.h"
+#include "objectfactory.h"
 
 class cReverbArea;
 class cReverbGateway;

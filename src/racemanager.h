@@ -19,7 +19,7 @@ class cStartOfRace;
 class cCheckPointSupervisor;
 class cAISupervisor;
 class cEventList;
-struct sObjectDescHeader;
+struct sInitCObject;
 
 // The record at cRaceManager + 0x70: the local player's car (the first with kind 1).
 // SIZE 0x70
@@ -34,7 +34,7 @@ struct cRaceManager : public cObject {
 	int CheckHumanRacersForButtonPress(int p_mask); // same body as cBattleManager's (FOLDED 0x406810)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cRaceManager(sObjectDescHeader* p_desc); // 0x40b9c0
+	cRaceManager(sInitCObject* p_desc); // 0x40b9c0
 	~cRaceManager();                         // 0x40ba30 (deleting destructor 0x40ba10)
 
 	void InitialiseObject();           // 0x40ba40: create the start lights manager

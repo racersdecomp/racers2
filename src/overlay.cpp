@@ -19,7 +19,7 @@ extern char g_unk0x553888[];
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHeader(0xb, String24("Global Overlay Manager"), String24(g_unk0x553888))
+#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sInitCObject(sObjectFlags(0xb), &String24("Global Overlay Manager"), &String24(g_unk0x553888))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);

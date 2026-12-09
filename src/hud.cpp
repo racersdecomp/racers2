@@ -24,6 +24,7 @@
 #include "maths.h"
 #include "random.h"
 #include "objflags.h"
+#include "descinit.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -100,30 +101,13 @@ cHUD::~cHUD()
 // GLOBAL: LEGORACERS2 0x53fc4c
 const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 
-// The description of the HUD's 3D arrow, built from temporaries like legobrick.cpp's sBrickDescHead.
+// The description of the HUD's 3D arrow, built from temporaries (descinit.h sInitGeneralMobile).
 // The placement temporary is an sPlacementDesc (PS2 sInitAtomPhysics): its int SurfaceIndex is why the last
 // field is stored from the cached zero register, not as an immediate.
 
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sHudArrowDesc {
-	sHudArrowDesc(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model)
-	{
-		m_bit0 = 0;
-		m_bit1 = 0;
-		m_rest = 0;
-	}
-
-	sObjectDescHeader m_head; // 0x00
-	sInitMobilePhysics m_body;     // 0x34
-	sFileName m_model;        // 0x6c
-	unsigned int m_bit0 : 1;  // 0xec
-	unsigned int m_bit1 : 1;
-	unsigned int m_rest : 30;
-};
 
 // Argument of sUnk0x5544b4::SetUpHUD (the bonus game map).
 struct sHudBonusMap {
@@ -170,11 +154,11 @@ void cHUD::InitialiseObject()
 		sprintf(name, "%s CPArrow", m_name.m_name);
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
-		sHudArrowDesc desc(
-			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
+		sInitGeneralMobile desc(
+			sInitCObject(sObjectFlags(0xe), &String24(name), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-			"game data\\HUD\\3D arrow\\3d arrow.md2");
-		desc.m_head.m_flags = 0x200e;
+			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
+		desc.m_head.m_flags = sObjectFlags(0x200e);
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
 		sObjectFlags& flags = pCPArrow->m_flags;
@@ -1110,7 +1094,7 @@ void cHUD::UpdateRaceTimes()
 void cHUD::UpdateBonusTimer()
 {
 	cTimerText time(0.0f, 0x3a);
-	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
+	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_gameTimer));
 	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
 	cHUDManager* mgr = m_manager;
 	m_texts[5]->SetScale(FUN_inline_Float(mgr->m_positions.GetHUDPosition(0x3e)->m_x));
@@ -2065,7 +2049,7 @@ void cHUDManager::InitialiseObject()
 		CalcMapParameters();
 	}
 
-	sHudDescHead head(6, String24("NoName"), String24(g_unk0x553888));
+	sInitCObject head(sObjectFlags(6), &String24("NoName"), &String24(g_unk0x553888));
 	sHudDesc desc(head, this);
 	if (gpRaceData->m_unk0x00 == 1) {
 		m_count = 2;
@@ -2077,7 +2061,7 @@ void cHUDManager::InitialiseObject()
 	for (int i = 0; i < m_count; i++) {
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
-		*(String24*) desc.m_head.m_name = String24(name);
+		desc.m_head.m_name = String24(name);
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();

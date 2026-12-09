@@ -4,6 +4,7 @@
 #include "generalstatic.h"
 #include "generalmobile.h"
 #include "splineskeleton.h"
+#include "objectfactory.h"
 
 // Object description of a cSplineLinker (0x84 bytes); like cSplineSkeleton's, two names overlay
 // the placement at 0x34 and 0x4c.

@@ -11,6 +11,7 @@
 #include "unk447190.h"
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
+#include "descinit.h"
 #include "contactresponse.h"
 #include "surfacemanager.h"
 
@@ -94,22 +95,10 @@ cUnk0x5308d0::~cUnk0x5308d0()
 
 // SIZE 0x38
 
-// SIZE 0xf0
-struct sLcWheelHead {
-	sLcWheelHead(const sObjectDescHeader& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
-	{
-	}
-
-	sObjectDescHeader m_head;   // 0x00
-	sInitMobilePhysics m_body;        // 0x34
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
 
 // SIZE 0x134
 struct sInitWheel {
-	sInitWheel(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
+	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
 	{
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
@@ -127,7 +116,7 @@ struct sInitWheel {
 	}
 	~sInitWheel() {}
 
-	sLcWheelHead m_head;     // 0x00
+	sInitGeneralMobile m_head;     // 0x00
 	Vector m_unk0xf0;         // 0xf0
 	Vector m_unk0xfc;         // 0xfc
 	Vector m_unk0x108;        // 0x108
@@ -141,29 +130,18 @@ struct sInitWheel {
 	unsigned int m_unk0x130; // 0x130 wheel bit (0x10, 0x20, 0x40, 0x80)
 };
 
-// The head of a description with the flag word as sObjectFlags (waterfall.h's sEffectDescHead).
-struct sLcDescHead {
-	sLcDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
 struct sLcBricksDesc {
-	sLcBricksDesc(const sObjectDescHeader& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)), m_layout(p_layout),
+	sLcBricksDesc(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	sLcDescHead m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	int m_layout;           // 0x34
 	cLegoCar* m_car;        // 0x38
 };
@@ -196,8 +174,8 @@ struct sLcLayout {
 void cLegoCar::InitialiseObject()
 {
 	int created = 0;
-	static sInitWheel initWheel(sLcWheelHead(
-		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
+	static sInitWheel initWheel(sInitGeneralMobile(
+		sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
@@ -281,7 +259,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), m_unk0x294, this);
+		sLcBricksDesc bricksDesc(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
@@ -942,13 +920,13 @@ struct sLcCarBody : public sInitMobilePhysics {
 };
 
 // The default header of a description: no flags, "NoName", the default parent name.
-struct sLcDefaultHeader : public sObjectDescHeader {
-	sLcDefaultHeader() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
+struct sLcDefaultHeader : public sInitCObject {
+	sLcDefaultHeader() : sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
 };
 
 // SIZE 0x104
 struct sLcCarDesc {
-	sLcCarDesc(const sLcWheelHead& p_head) : m_head(p_head)
+	sLcCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
 	{
 		m_unk0xf0 = 10000.0f;
 		m_unk0xf4 = 1.0f;
@@ -958,7 +936,7 @@ struct sLcCarDesc {
 	}
 	~sLcCarDesc() {}
 
-	sLcWheelHead m_head; // 0x00
+	sInitGeneralMobile m_head; // 0x00
 	float m_unk0xf0;     // 0xf0
 	float m_unk0xf4;     // 0xf4
 	float m_unk0xf8;     // 0xf8
@@ -1000,7 +978,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 {
 	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcCarDesc s_desc(sLcWheelHead(
+	static sLcCarDesc s_desc(sInitGeneralMobile(
 		sLcDefaultHeader(), s_body,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));

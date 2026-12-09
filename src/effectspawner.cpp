@@ -5,6 +5,7 @@
 #include "effectsmanager.h"
 
 #include "maths.h"
+#include "descinit.h"
 
 #include "engineconsts.h"
 #include "collisiongrid.h"
@@ -24,41 +25,10 @@
 
 
 
-// SIZE 0x34
-struct sFxDescHead {
-	sFxDescHead(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;   // 0x00
-	String24 m_name;         // 0x04 (overwritten with "Explosion Boulder %d")
-	String24 m_parentName;   // 0x1c
-};
 
 // SIZE 0x38
 
-struct sFxMobileFlags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_rest : 30;
-};
 
-// SIZE 0xf0
-struct sBoulderDesc {
-	sBoulderDesc(const sFxDescHead& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model)
-		: m_head(p_head), m_body(p_body), m_model(p_model)
-	{
-		m_mobileFlags.m_bit0 = 0;
-		m_mobileFlags.m_bit1 = 0;
-		m_mobileFlags.m_rest = 0;
-	}
-
-	sFxDescHead m_head;            // 0x00
-	sInitMobilePhysics m_body;            // 0x34
-	sFileName m_model;             // 0x6c
-	sFxMobileFlags m_mobileFlags;  // 0xec
-};
 
 // Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
 // effect.
@@ -179,10 +149,10 @@ void cExplosionManager::Initialise()
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
-		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(2), &String24("Explosion Object"), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-			"game data\\common\\effects\\explosions\\models\\rock.md2");
+			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);
 
 		m_unk0x08 = 0;
 		// MaxElements is the sum of the pool sizes, one statement per pool (PS2: seven stores to +0x4; fx41).

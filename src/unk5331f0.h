@@ -13,22 +13,6 @@
 // cScriptTrigger::FUN_0047eab0 and cScriptTrigger::FUN_0047ed20 reach it through the accessor. The
 // class name is not known.
 
-// Head of an object description (the part cObject's constructor reads).
-// SIZE 0x34
-struct sObjectDescHeadG6 {
-	sObjectDescHeadG6(unsigned int p_flags, const char* p_name, const char* p_parentName)
-	{
-		String24 parent(p_parentName);
-		String24 name(p_name);
-		m_flags = p_flags;
-		m_name = name;
-		m_parentName = parent;
-	}
-
-	unsigned int m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
 
 // sInitSoundEffect (soundmanager.h) as this unit builds it: an inline constructor copies the owner
 // name, sample name and file name and sets the defaults.

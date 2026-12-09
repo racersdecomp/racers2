@@ -56,17 +56,17 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
+sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName(g_unk0x553888), 0);
+	sDescFileName(g_unk0x553888), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
 	Vector tmp;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sFileName name(g_unk0x5544b4->m_unk0xdc);
+		sFileName name(g_unk0x5544b4->m_pickupModel);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);

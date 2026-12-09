@@ -5,6 +5,7 @@
 #include "mobilebody.h"
 #include "overlay.h"
 #include "particlepool.h"
+#include "objectfactory.h"
 
 // Unit 0x46d7d0 - 0x46eba0: the snow weather effect (factory string "cWorldSnow", textures
 // "game data\arctic\textures\snowflakes\snowflake1.tga" / "snowflake2.tga", the pool block is
@@ -36,8 +37,8 @@ struct sSnowSlot {
 
 // Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
 // SIZE 0x3c
-struct sWorldSnowDesc : public sObjectDescHeader {
-	sWorldSnowDesc() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
+struct sWorldSnowDesc : public sInitCObject {
+	sWorldSnowDesc() : sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
 
 	int m_numFlakes; // 0x34
 	int m_mode;      // 0x38 copied to cWorldSnow::m_mode

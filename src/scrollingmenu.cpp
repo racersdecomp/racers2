@@ -1194,44 +1194,16 @@ void cScrollingMenu::InitIconOverlays()
 	}
 }
 
-// match-only (I10): inline twins of the description constructors of carbuilderwheel.h (0x404100 - 0x404260).
-// The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
-// to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
-
-
-
-struct sMenuDHead {
-	// The parent name comes before the name: the arguments are evaluated right to left, and the original
-	// constructs the "NoName" temporary first.
-	sMenuDHead(unsigned int p_flags, const String24& p_parentName, const String24& p_name)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;  // 0x00
-	String24 m_name;        // 0x04
-	String24 m_parentName;  // 0x1c
-};
-
-// SIZE 0xdc
-struct sMenuDDesc {
-	sMenuDDesc(const sMenuDHead& p_head, const sPlacementDesc& p_placement, sFileName p_model)
-		: m_head(p_head), m_placement(p_placement), m_model(p_model)
-	{
-	}
-
-	sMenuDHead m_head;       // 0x00
-	sPlacementDesc m_placement; // 0x34
-	sFileName m_model;          // 0x5c
-};
-
+// The icon objects are built from the shared description types (objflags.h sInitCObject, carbuilderwheel.h
+// sObjectDescInit; lint2). The original builds the "NoName" temporary before the parent name here (93.21: no
+// source lever found (UNVERIFIED): named locals 95.45 but the original passes the constructors' returned this).
 // FUNCTION: LEGORACERS2 0x4624c0
 void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
 		sPlacementDesc placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
-		sMenuDHead head(0xe, String24(g_unk0x553888), String24("NoName"));
-		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
+		sInitCObject head(sObjectFlags(0xe), &String24("NoName"), &String24(g_unk0x553888));
+		sObjectDescInit desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;
 		int i;

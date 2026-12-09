@@ -216,9 +216,9 @@ cSecondaryManager::~cSecondaryManager()
 // The cameras' description built in one expression (the original keeps the header, rotation and
 // position temporaries alive together: separate slots).
 struct sGfCameraDesc : public sGmCameraDesc {
-	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
+	sGfCameraDesc(const sInitCObject& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
 	{
-		*(sObjectDescHeader*) m_head = p_head;
+		*(sInitCObject*) m_head = p_head;
 		*(sViewport*) m_viewport = p_view;
 		m_rot = p_rot;
 		m_pos = p_pos;
@@ -253,7 +253,7 @@ void cSecondaryManager::InitialiseObject()
 	m_unk0x7c = new cGfObj7c;
 	FUN_inline_Empty(m_unk0x7c);
 
-	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
+	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
 		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
@@ -1657,13 +1657,13 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // header local first and that into the description) and what cLightData and
 // cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
 struct sGfLightDesc {
-	sGfLightDesc(const sObjectDescHeader& p_head, const sVec4& p_ambient, const sVec4& p_diffuse, const sVec4& p_specular,
+	sGfLightDesc(const sInitCObject& p_head, const sVec4& p_ambient, const sVec4& p_diffuse, const sVec4& p_specular,
 		const Vector& p_direction)
 		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
 	{
 	}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	sVec4 m_ambient;          // 0x34
 	sVec4 m_diffuse;          // 0x44
 	sVec4 m_specular;         // 0x54
@@ -1687,9 +1687,9 @@ struct sGfAmbientLightDesc {
 // The brick list's description: the header copied from a temporary, then sUniqueBricksInit (as
 // plain data: the original calls no sFileName constructor for it).
 struct sGfBricksDesc {
-	sGfBricksDesc(const sObjectDescHeader& p_head) : m_head(p_head) {}
+	sGfBricksDesc(const sInitCObject& p_head) : m_head(p_head) {}
 
-	sObjectDescHeader m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	char m_name0x60[0x80];    // 0x34
 	char m_name0xe0[0x80];    // 0xb4
 	char m_name0x160[0x80];   // 0x134
@@ -1743,7 +1743,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The three cameras.
-	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
+	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
 		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
@@ -1782,7 +1782,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLightData's 0x10 and 0x20 colours against the
 	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
-	sObjectDescHeader head = g_unk0x67a418;
+	sInitCObject head = g_unk0x67a418;
 	sGfLightDesc lightDesc(head, sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		sVec4(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
@@ -1816,7 +1816,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sGfBricksDesc bricks(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)));
+	sGfBricksDesc bricks(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;

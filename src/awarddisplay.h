@@ -5,6 +5,7 @@
 #include "hud.h"
 #include "model.h"
 #include "startlights.h"
+#include "objectfactory.h"
 
 // The model loader (cModel::FUN_004a7d40) and the model cache ModelTracker (0x579168): model.h.
 

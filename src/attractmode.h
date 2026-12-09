@@ -4,19 +4,6 @@
 #include "gameview.h"
 #include "objectlist.h"
 
-// Short object description: the flags and names at the start of sObjectDesc, 0x34 bytes. The
-// objects of this unit are built from a static one. (The same shape as pausemode.h's
-// sObjectDescHeader and objectlist.h's sObjectDescHeader.)
-struct sModeObjectDesc {
-	sModeObjectDesc(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;  // 0x00
-	String24 m_name;        // 0x04
-	String24 m_parentName;  // 0x1c
-};
 
 // Idle / attract mode: after 45 seconds without input on the front end it starts one of five
 // demo races (the table at 0x53e390), then shows a text prompt (string 0x2b) while it runs. The

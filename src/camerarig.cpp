@@ -42,20 +42,10 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m
 // The description the rig builds for its camera object: the header and the two names of a
 // cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
 // constructor reads and the original leaves unset (0x74 bytes).
-struct sRigCameraHead {
-	sRigCameraHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
 
-	unsigned int m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
-
-struct sRigCameraDesc : public sRigCameraHead {
+struct sRigCameraDesc : public sInitCObject {
 	sRigCameraDesc()
-		: sRigCameraHead(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
+		: sInitCObject(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
 	{
 	}

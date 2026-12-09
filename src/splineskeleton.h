@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "maths.h"
 #include "spline.h"
+#include "objectfactory.h"
 
 // Spline object referenced by name (spline.h).
 typedef cSpline cSplineObject;

@@ -21,14 +21,14 @@ static const float k_unk0x5343d8 = 0.5f;
 // GLOBAL: LEGORACERS2 0x53446c
 static const float k_unk0x53446c = 8.5f;
 
-// Indexed by m_unk0x78.
+// Indexed by m_numCarriedItems.
 // GLOBAL: LEGORACERS2 0x54927c
 static const float k_unk0x54927c[6] = {1.0f, 1.0f, 0.8f, 0.6f, 0.5f, -0.2f};
 
 // FUNCTION: LEGORACERS2 0x495680
 cArcticBonusGame::cArcticBonusGame()
 {
-	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_arctic.md2";
+	m_pickupModel = "game data\\common\\models\\pickups\\bonus_arctic.md2";
 }
 
 // The deleting destructor 0x4956a0 is compiler-generated.
@@ -46,16 +46,16 @@ void cArcticBonusGame::Begin(int p_flag)
 	cBonusGameManager::Begin(p_flag);
 
 	if (p_flag) {
-		m_unk0x68 = 300.0f;
+		m_startTime = 300.0f;
 	}
 	else {
-		m_unk0x68 = 360.0f;
+		m_startTime = 360.0f;
 	}
 
-	m_unk0x58 = 8;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x70 = 5;
-	m_unk0x94 = 1;
+	m_targetScore = 8;
+	m_gameTimer = m_startTime;
+	m_maxCarriedItems = 5;
+	m_bShowTarget = 1;
 	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
 }
 
@@ -64,17 +64,17 @@ void cArcticBonusGame::Restart()
 {
 	cBonusGameManager::Restart();
 
-	if (m_unk0x7c) {
-		m_unk0x68 = 300.0f;
+	if (m_difficulty) {
+		m_startTime = 300.0f;
 	}
 	else {
-		m_unk0x68 = 360.0f;
+		m_startTime = 360.0f;
 	}
 
-	m_unk0x58 = 8;
-	m_unk0x64 = m_unk0x68;
-	m_unk0x70 = 5;
-	m_unk0x94 = 1;
+	m_targetScore = 8;
+	m_gameTimer = m_startTime;
+	m_maxCarriedItems = 5;
+	m_bShowTarget = 1;
 	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
 }
 
@@ -83,23 +83,23 @@ void cArcticBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_unk0x84 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
-	m_unk0x80 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
 void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
 {
-	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
+	if (m_numCarriedItems < m_maxCarriedItems && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->IgnoreRacerCollision()) {
-			m_unk0x78++;
-			if (m_unk0x78 == m_unk0x70) {
+			m_numCarriedItems++;
+			if (m_numCarriedItems == m_maxCarriedItems) {
 				m_unk0x160 = 0;
 				m_unk0x164 = 0;
 			}
 
 			p_pickup->SetState(2, 0, 0);
-			m_unk0xe4->VTable0x34();
+			m_pScoreSound->VTable0x34();
 		}
 	}
 }
@@ -107,40 +107,40 @@ void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
 // FUNCTION: LEGORACERS2 0x495830
 float cArcticBonusGame::BonusGameGravity()
 {
-	return k_unk0x54927c[m_unk0x78] * m_unk0x15c;
+	return k_unk0x54927c[m_numCarriedItems] * m_unk0x15c;
 }
 
 // FUNCTION: LEGORACERS2 0x495850
 int cArcticBonusGame::StateActive(float p_time)
 {
-	m_unk0x64 -= p_time;
-	if (m_unk0x64 < 0.0f) {
-		m_unk0x64 = 0;
-		m_unk0x5c = 0;
+	m_gameTimer -= p_time;
+	if (m_gameTimer < 0.0f) {
+		m_gameTimer = 0;
+		m_bSuccess = 0;
 		PrepareEndState(0x8b);
 	}
 
-	if (m_unk0x74 == m_unk0x58) {
-		m_unk0x5c = 1;
+	if (m_score == m_targetScore) {
+		m_bSuccess = 1;
 		PrepareEndState(0x23);
 	}
 
-	if (m_unk0x78 != 0) {
-		Vector pos = m_unk0x88;
-		const Vector* target = m_unk0xe0->GetPosition();
+	if (m_numCarriedItems != 0) {
+		Vector pos = m_vTargetPos;
+		const Vector* target = m_pRacer->GetPosition();
 
 		pos -= *target;
 		float distSq = pos.GetLengthSquared();
 		if (distSq < k_unk0x5343d4) {
-			m_unk0x6c -= p_time;
-			if (m_unk0x6c < 0.0f) {
-				m_unk0x6c = k_unk0x5343d8;
+			m_dropTimer -= p_time;
+			if (m_dropTimer < 0.0f) {
+				m_dropTimer = k_unk0x5343d8;
 				DropPickup();
 			}
 		}
 	}
 
-	if (m_unk0x78 == m_unk0x70) {
+	if (m_numCarriedItems == m_maxCarriedItems) {
 		m_unk0x160 += p_time;
 
 		switch (m_unk0x164) {
