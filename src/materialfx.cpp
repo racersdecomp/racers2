@@ -496,18 +496,18 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			for (int j = 0; j < count; j++) {
 						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
-							cVertexBufferView* vb = mesh->m_unk0x0c;
+							cVertexBuffer* vb = mesh->m_unk0x0c;
 							mesh->m_flags.m_word |= 0x20;
-							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
-								vb->VTable0x4c(0);
+							if (vb->Open(0, 0, 0, 0) == 1) {
+								vb->SetVertex(0);
 								Vector min;
 								Vector max;
 								min = Vector(2147483648.0f, 2147483648.0f, 2147483648.0f);
 								max = Vector(-2147483648.0f, -2147483648.0f, -2147483648.0f);
-								int n = vb->VTable0x30();
+								int n = vb->GetNumVertices();
 								int k;
 								for (k = 0; k < n; k++) {
-										Vector* p = vb->VTable0x58();
+										Vector* p = vb->GetVector();
 										if (min.m_x > p->m_x) {
 											min.m_x = p->m_x;
 										}
@@ -517,7 +517,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 										if (min.m_z > p->m_z) {
 											min.m_z = p->m_z;
 										}
-										p = vb->VTable0x58();
+										p = vb->GetVector();
 										if (max.m_x < p->m_x) {
 											max.m_x = p->m_x;
 										}
@@ -527,23 +527,23 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 										if (max.m_z < p->m_z) {
 											max.m_z = p->m_z;
 										}
-										vb->VTable0x50();
+										vb->SetNextVertex();
 								}
 								max -= min;
 								max.m_x = 1.0f / max.m_x;
 								max.m_y = 1.0f / max.m_y;
-								vb->VTable0x4c(0);
-								n = vb->VTable0x30();
+								vb->SetVertex(0);
+								n = vb->GetNumVertices();
 								for (k = 0; k < n; k++) {
 										float t[2];
-										t[0] = (((vb->VTable0x58()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
-										t[1] = (((vb->VTable0x58()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
+										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
+										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
 										uv[0] = s_axis0.m_x * t[0] + t[1] * s_axis0.m_y + 0.5f;
 										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
-										vb->VTable0x90(0, uv);
-										vb->VTable0x50();
+										vb->SetTextureCoord(0, uv);
+										vb->SetNextVertex();
 								}
-								vb->VTable0x08(1);
+								vb->Close(1);
 							}
 						}
 				mesh++;

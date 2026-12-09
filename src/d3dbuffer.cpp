@@ -13,7 +13,7 @@
 // The thunk at 0x4e9400 and the 2 pi initialiser at 0x4e9410 are compiler-generated.
 
 // FUNCTION: LEGORACERS2 0x4e9420
-int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cVertexBuffer* p_vertexBuffer)
+int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer)
 {
 	int i;
 	unsigned int fvf = g_display.FUN_004e9fd0(p_flags, p_texCount);
@@ -39,7 +39,7 @@ cVertexBuffer* cDisplay::VTable0x44(int p_flags, int p_count, int p_texCount, in
 
 	for (int i = 0; i < 0x1388; i++) {
 		if (!m_vertexBufferObjects[i].m_entry) {
-			cVertexBuffer* vertexBuffer = (cVertexBuffer*) &m_vertexBufferObjects[i];
+			cD3DVertexBuffer* vertexBuffer = &m_vertexBufferObjects[i];
 
 			if (!FUN_004e9420(p_flags, p_count, p_texCount, p_dynamic, vertexBuffer)) {
 				vertexBuffer->FUN_004e9560(p_flags, p_count, p_texCount, p_dynamic);
@@ -54,7 +54,7 @@ cVertexBuffer* cDisplay::VTable0x44(int p_flags, int p_count, int p_texCount, in
 
 
 // FUNCTION: LEGORACERS2 0x4e9540
-void cVertexBuffer::FUN_004e9540()
+void cD3DVertexBuffer::Delete()
 {
 	if (m_entry) {
 		m_entry->FUN_004ea2f0();
@@ -63,7 +63,7 @@ void cVertexBuffer::FUN_004e9540()
 }
 
 // FUNCTION: LEGORACERS2 0x4e9560
-int cVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic)
+int cD3DVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	m_stride = 0;
 	m_numVertices = p_count;
@@ -99,11 +99,11 @@ int cVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_
 	}
 
 	m_stride = (m_stride + 3) & ~3;
-	m_unk0x04 = p_dynamic;
+	m_modifiable = p_dynamic;
 	m_entry = g_display.FUN_004e9640(p_flags, p_count, p_texCount, p_dynamic);
 	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
 	m_unk0x3c = 0;
-	FUN_004e9d80(0);
+	SetDirectAccess(0);
 	return 1;
 }
 
@@ -128,26 +128,26 @@ sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCoun
 }
 
 // FUNCTION: LEGORACERS2 0x4e96a0
-int cVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
+int cD3DVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	Setup(p_flags, p_count, p_texCount, 4);
-	m_unk0x04 = p_dynamic;
+	m_modifiable = p_dynamic;
 	m_entry = p_entry;
 	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
 	m_unk0x3c = 0;
-	FUN_004e9d80(0);
+	SetDirectAccess(0);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4e9770
-int cVertexBuffer::FUN_004e9770(int p_first, int p_count, int p_mode, int p_discard)
+int cD3DVertexBuffer::Open(int p_first, int p_count, int p_mode, int p_discard)
 {
 	if (m_flags.m_locked) {
 		return 0;
 	}
 
 	if (!p_count) {
-		p_count = VTable0x30() - p_first;
+		p_count = GetNumVertices() - p_first;
 	}
 
 	m_first = p_first;
@@ -156,7 +156,7 @@ int cVertexBuffer::FUN_004e9770(int p_first, int p_count, int p_mode, int p_disc
 
 	if ((*(unsigned int*) &m_flags & 2) == 2) {
 		m_savedData = m_data;
-		m_savedStride = VTable0x2c();
+		m_savedStride = GetVertexSize();
 		char* data = (char*) m_entry->FUN_004ea220(m_entryFirst + p_first, p_count, p_mode, p_discard);
 		m_data = data;
 		m_stride = m_entry->m_stride;
@@ -167,7 +167,7 @@ int cVertexBuffer::FUN_004e9770(int p_first, int p_count, int p_mode, int p_disc
 }
 
 // FUNCTION: LEGORACERS2 0x4e9810
-void cVertexBuffer::FUN_004e9810(int p_flag)
+void cD3DVertexBuffer::Close(int p_flag)
 {
 	unsigned int& flags = *(unsigned int*) &m_flags;
 
@@ -186,13 +186,13 @@ void cVertexBuffer::FUN_004e9810(int p_flag)
 			if (data) {
 				int stride = m_entry->m_stride;
 
-				if (VTable0x2c() == stride) {
-					MemCopy(data, VTable0x38(m_first), VTable0x2c() * m_count);
+				if (GetVertexSize() == stride) {
+					MemCopy(data, GetVertexOffset(m_first), GetVertexSize() * m_count);
 				}
 				else {
-					char* source = (char*) VTable0x38(m_first);
+					char* source = (char*) GetVertexOffset(m_first);
 					char* destination = data; // own variable: the orig keeps it in its own slot (F2)
-					int row = VTable0x2c();
+					int row = GetVertexSize();
 					int destinationStride = m_entry->m_stride;
 
 					for (int i = 0; i < m_count; i++) {
@@ -218,76 +218,76 @@ inline int FUN_inline_TexCount(sVertexSource* p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9960
-void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
+void cD3DVertexBuffer::AddVertices(sVertexSource& p_source, int p_first)
 {
-	if (FUN_004e9770(p_first, p_source->m_numVertices, 1, 0) == 1) {
-		if (p_source->m_format == VTable0x28() && FUN_inline_TexCount(p_source) == VTable0x34()) {
-			int size = p_source->m_stride * p_source->m_numVertices;
-			char* source = p_source->m_data;
-			void* destination = VTable0x38(p_first);
+	if (Open(p_first, p_source.m_numVertices, 1, 0) == 1) {
+		if (p_source.m_format == GetFlags() && FUN_inline_TexCount(&p_source) == GetNumTextureCoords()) {
+			int size = p_source.m_stride * p_source.m_numVertices;
+			char* source = p_source.m_data;
+			void* destination = GetVertexOffset(p_first);
 			MemCopy(destination, source, size);
 		}
 		else {
-			int texCount = p_source->m_texCount;
-			int flags = VTable0x28() & p_source->m_format;
+			int texCount = p_source.m_texCount;
+			int flags = GetFlags() & p_source.m_format;
 
-			if (texCount > VTable0x34()) {
-				texCount = VTable0x34();
+			if (texCount > GetNumTextureCoords()) {
+				texCount = GetNumTextureCoords();
 			}
 
-			VTable0x4c(p_first);
-			p_source->m_cursor = p_source->m_data;
+			SetVertex(p_first);
+			p_source.m_cursor = p_source.m_data;
 
-			for (int n = p_source->m_numVertices; n > 0; n--) {
+			for (int n = p_source.m_numVertices; n > 0; n--) {
 				if (flags & 1) {
-					VTable0x78(p_source->m_positionOffset + p_source->m_cursor);
+					SetVector(*(Vector*) (p_source.m_positionOffset + p_source.m_cursor));
 				}
 
 				if (flags & 2) {
-					VTable0x80(p_source->m_normalOffset + p_source->m_cursor);
+					SetNormal(*(Vector*) (p_source.m_normalOffset + p_source.m_cursor));
 				}
 
 				if (flags & 0x14) {
-					VTable0x88(p_source->m_diffuseOffset + p_source->m_cursor);
+					SetColour(*(cBGRA*) (p_source.m_diffuseOffset + p_source.m_cursor));
 				}
 
 				if (flags & 8) {
 					for (int i = 0; i < texCount; i++) {
-						VTable0x90(i, p_source->m_cursor + i * 8 + p_source->m_texCoordOffset);
+						SetTextureCoord(i, (float*) (p_source.m_cursor + i * 8 + p_source.m_texCoordOffset));
 					}
 				}
 
-				VTable0x50();
-				p_source->m_cursor += p_source->m_stride;
+				SetNextVertex();
+				p_source.m_cursor += p_source.m_stride;
 			}
 		}
 
-		FUN_004e9810(1);
+		Close(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9b20
-void cVertexBuffer::FUN_004e9b20(cVertexBuffer* p_other, int p_first)
+void cD3DVertexBuffer::AddVertices(cVertexBuffer& p_other, int p_first)
 {
-	if (FUN_004e9770(p_first, p_other->VTable0x30(), 1, 0) == 1) {
-		if (p_other->VTable0x28() == VTable0x28() && p_other->VTable0x34() == VTable0x34()) {
-			int size = p_other->VTable0x30() * p_other->VTable0x2c();
-			void* source = p_other->VTable0x38(0);
-			void* destination = VTable0x38(p_first);
+	if (Open(p_first, p_other.GetNumVertices(), 1, 0) == 1) {
+		if (p_other.GetFlags() == GetFlags() && p_other.GetNumTextureCoords() == GetNumTextureCoords()) {
+			int size = p_other.GetNumVertices() * p_other.GetVertexSize();
+			void* source = p_other.GetVertexOffset(0);
+			void* destination = GetVertexOffset(p_first);
 			MemCopy(destination, source, size);
 		}
 		else {
-			int texCount = p_other->VTable0x34();
-			int flags = p_other->VTable0x28() & VTable0x28();
+			int texCount = p_other.GetNumTextureCoords();
+			int flags = p_other.GetFlags() & GetFlags();
 
-			if (texCount > VTable0x34()) {
-				texCount = VTable0x34();
+			if (texCount > GetNumTextureCoords()) {
+				texCount = GetNumTextureCoords();
 			}
 
-			VTable0x4c(p_first);
-			p_other->VTable0x4c(0);
+			SetVertex(p_first);
+			p_other.SetVertex(0);
 
-			int count = p_other->VTable0x30();
+			int count = p_other.GetNumVertices();
 			if (count > 0) {
 				int hasPosition = flags & 1;
 				int hasNormal = flags & 2;
@@ -296,46 +296,46 @@ void cVertexBuffer::FUN_004e9b20(cVertexBuffer* p_other, int p_first)
 
 				for (int n = count; n > 0; n--) {
 					if (hasPosition) {
-						VTable0x78(p_other->VTable0x58());
+						SetVector(*p_other.GetVector());
 					}
 
 					if (hasNormal) {
-						VTable0x80(p_other->VTable0x60());
+						SetNormal(*p_other.GetNormal());
 					}
 
 					if (hasDiffuse) {
-						VTable0x88(p_other->VTable0x68());
+						SetColour(*p_other.GetColour());
 					}
 
 					if (hasTexCoords) {
 						for (int i = 0; i < texCount; i++) {
-							VTable0x90(i, p_other->VTable0x70(i));
+							SetTextureCoord(i, p_other.GetTextureCoord(i));
 						}
 					}
 
-					VTable0x50();
-					p_other->VTable0x50();
+					SetNextVertex();
+					p_other.SetNextVertex();
 				}
 			}
 
 		}
-		FUN_004e9810(1);
+		Close(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9d00
-void cVertexBuffer::FUN_004e9d00(sD3DSource* p_other)
+void cD3DVertexBuffer::Copy(sVertexSource& p_source)
 {
-	if (FUN_004e9770(0, VTable0x30(), 0, 0) == 1) {
-		char* data = p_other->m_data;
-		int size = VTable0x30() * VTable0x2c();
-		MemCopy(data, VTable0x38(0), size);
-		FUN_004e9810(0);
+	if (Open(0, GetNumVertices(), 0, 0) == 1) {
+		char* data = p_source.m_data;
+		int size = GetNumVertices() * GetVertexSize();
+		MemCopy(data, GetVertexOffset(0), size);
+		Close(0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9d80
-void cVertexBuffer::FUN_004e9d80(int p_a)
+void cD3DVertexBuffer::SetDirectAccess(int p_a)
 {
 	m_flags.m_bit0 = p_a & 1;
 	m_flags.m_bit1 = p_a & 1;
@@ -346,24 +346,24 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9db0
-void cDisplay::VTable0x48(sVertexBufferInfo* p_info)
+void cDisplay::VTable0x48(cRenderGroup& p_group)
 {
-	if (p_info->m_unk0x14 & 8) {
-		VTable0x84((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
+	if (p_group.m_layers.m_mask & 8) {
+		VTable0x84(p_group);
 	}
 
-	if (p_info->m_unk0x0c->VTable0x28() & 4) {
-		p_info->m_unk0x07 |= 2;
+	if (p_group.m_unk0x0c->GetFlags() & 4) {
+		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
 	}
 
-	VTable0x80((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
+	VTable0x80(p_group);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9df0
-void cVertexBuffer::FUN_004e9df0(int p_a)
+void cD3DVertexBuffer::SetModifiable(int p_a)
 {
-	if (m_unk0x04 != 1 || p_a) {
-		m_unk0x04 = p_a;
+	if (m_modifiable != 1 || p_a) {
+		m_modifiable = p_a;
 	}
 }
 

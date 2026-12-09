@@ -55,7 +55,7 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, count * 4, 1, 1));
+	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xd, count * 4, 1, 1));
 	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices));
 
 	// One layer: id 0, no texture.
@@ -86,7 +86,7 @@ void cShootingStars::InitialiseObject()
 	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cUnk0x54::PhysicsFPS * 0.25f);
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0
@@ -243,7 +243,7 @@ void cShootingStars::RenderDirectly(void* p_unused)
 		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
 		gpRenderer->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
-		gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
+		gpRenderer->VTable0x4c(*m_mesh);
 	}
 }
 

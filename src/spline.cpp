@@ -17,49 +17,6 @@
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
 // model name). The unit ends at 0x4d2c90 with the occlusion unit's 2 pi pair.
 
-// The vertex buffer of a model mesh, as far as this unit uses it (slots 0x04, 0x08, 0x10, 0x4c, 0x50,
-// 0x78, 0x80, 0x90).
-class cSplineVertexView {
-public:
-	virtual void V00() = 0;
-	virtual int V04(int p_a, int p_b, int p_c, int p_d) = 0;
-	virtual void V08(int p_a) = 0;
-	virtual void V0c() = 0;
-	virtual void V10(cSourceVertexBuffer* p_source, int p_offset) = 0;
-	virtual void V14() = 0;
-	virtual void V18() = 0;
-	virtual void V1c() = 0;
-	virtual void V20() = 0;
-	virtual void V24() = 0;
-	virtual void V28() = 0;
-	virtual void V2c() = 0;
-	virtual void V30() = 0;
-	virtual void V34() = 0;
-	virtual void V38() = 0;
-	virtual void V3c() = 0;
-	virtual void V40() = 0;
-	virtual void V44() = 0;
-	virtual void V48() = 0;
-	virtual void V4c(int p_index) = 0;
-	virtual void V50() = 0;
-	virtual void V54() = 0;
-	virtual void V58() = 0;
-	virtual void V5c() = 0;
-	virtual void V60() = 0;
-	virtual void V64() = 0;
-	virtual void V68() = 0;
-	virtual void V6c() = 0;
-	virtual void V70() = 0;
-	virtual void V74() = 0;
-	virtual void V78(const void* p_pos) = 0;
-	virtual void V7c() = 0;
-	virtual void V80(const void* p_normal) = 0;
-	virtual void V84() = 0;
-	virtual void V88() = 0;
-	virtual void V8c() = 0;
-	virtual void V90(int p_set, const void* p_uv) = 0;
-};
-
 // 4 equal bytes copied as one dword.
 struct sSplineColour {
 	sSplineColour(unsigned char p_v)
@@ -837,7 +794,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 7, t);
 
-	((cSplineVertexView*) m_model->m_groups->m_meshes[0].m_unk0x0c)->V10(&source, *p_cursor);
+	(m_model->m_groups->m_meshes[0].m_unk0x0c)->AddVertices(*(sVertexSource*) &source, *p_cursor); // occlusion.h cSourceVertexBuffer: a view of sVertexSource
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -899,7 +856,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
+	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
 	if (m_closed == 0) {
@@ -969,31 +926,31 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
-	cSplineVertexView* vertices = (cSplineVertexView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
-	mesh->m_unk0x0c = (cVertexBufferView*) vertices;
-	if (vertices->V04(0, 0, 1, 0) == 1) {
-		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V4c(0);
+	cVertexBuffer* vertices = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+	mesh->m_unk0x0c = vertices;
+	if (vertices->Open(0, 0, 1, 0) == 1) {
+		(mesh->FUN_inline_GetVertices())->SetVertex(0);
 		for (k = 0; k < m_count; k++) {
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&m_points[k].m_pos);
+			(mesh->FUN_inline_GetVertices())->SetVector(m_points[k].m_pos);
 			Vector normal(0.0f, 0.0f, 1.0f);
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal);
+			(mesh->FUN_inline_GetVertices())->SetNormal(normal);
 			float uv[2];
 			uv[0] = 0.0f;
 			uv[1] = 0.0f;
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V90(0, uv);
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V50();
+			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv);
+			(mesh->FUN_inline_GetVertices())->SetNextVertex();
 			Vector end(m_points[k].m_up.m_x + m_points[k].m_pos.m_x, m_points[k].m_up.m_y + m_points[k].m_pos.m_y, m_points[k].m_up.m_z + m_points[k].m_pos.m_z);
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&end);
+			(mesh->FUN_inline_GetVertices())->SetVector(end);
 			Vector normal2(0.0f, 0.0f, 1.0f);
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal2);
+			(mesh->FUN_inline_GetVertices())->SetNormal(normal2);
 			float uv2[2];
 			uv2[0] = 0.0f;
 			uv2[1] = 0.0f;
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V90(0, uv2);
-			((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V50();
+			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv2);
+			(mesh->FUN_inline_GetVertices())->SetNextVertex();
 		}
 
-		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V08(1);
+		(mesh->FUN_inline_GetVertices())->Close(1);
 	}
 
 	cIndexBufferView* lines = (cIndexBufferView*) gpRenderer->VTable0x100(3, mesh->GetNumIndices(tLineListPrimitive));

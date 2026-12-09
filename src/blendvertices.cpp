@@ -111,16 +111,16 @@ void cRenderSkin::UpdateModel()
 	sBlendVertex* vertex = m_vertices;
 
 	for (int i = m_numVertices; i > 0; i--, mesh++, vertex++) {
-		cVertexBufferView* vb = mesh->m_unk0x0c;
+		cVertexBuffer* vb = mesh->m_unk0x0c;
 		int count = vertex->m_count;
-		vb->VTable0x1c(1);
+		vb->SetDirectAccess(1);
 
-		if (vb->VTable0x04(0, count, 1, 0) == 1) {
+		if (vb->Open(0, count, 1, 0) == 1) {
 			short* lookup = vertex->m_lookup;
 			char* blend = (char*) m_blend;
-			vb->VTable0x4c(0);
-			char* dst = (char*) vb->VTable0x58();
-			int stride = vb->VTable0x2c();
+			vb->SetVertex(0);
+			char* dst = (char*) vb->GetVector();
+			int stride = vb->GetVertexSize();
 
 			for (int j = count; j > 0; j--) {
 				*(Vector*) dst = *(Vector*) (blend + *lookup * 0x30 + 0x20);
@@ -128,9 +128,9 @@ void cRenderSkin::UpdateModel()
 				lookup++;
 			}
 
-			vb->VTable0x08(1);
+			vb->Close(1);
 		}
 
-		vb->VTable0x1c(0);
+		vb->SetDirectAccess(0);
 	}
 }

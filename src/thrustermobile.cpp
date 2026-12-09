@@ -129,23 +129,23 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 		String24 base;
 		file.GetSmallerName(&base);
 		if (strcmp(p_name, base.m_name) == 0) {
-			cVertexBufferView* verts = mesh->m_unk0x0c;
-			int n = verts->VTable0x30();
-			verts->VTable0x04(0, n, 0, 0);
-			verts->VTable0x4c(0);
+			cVertexBuffer* verts = mesh->m_unk0x0c;
+			int n = verts->GetNumVertices();
+			verts->Open(0, n, 0, 0);
+			verts->SetVertex(0);
 			int left = n;
 			if (n > 0) {
 				do {
-					Vector* v = verts->VTable0x58();
+					Vector* v = verts->GetVector();
 					p_out->m_x = p_out->m_x + v->m_x;
 					p_out->m_y = v->m_y + p_out->m_y;
 					p_out->m_z = v->m_z + p_out->m_z;
-					verts->VTable0x50();
+					verts->SetNextVertex();
 					left--;
 				} while (left != 0);
 			}
 
-			verts->VTable0x08(0);
+			verts->Close(0);
 			gpRenderer->GetMaterial(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out->m_x = scale * p_out->m_x;
