@@ -29,7 +29,7 @@ sIdPair::sIdPair()
 // original linker folded the two, so the original calls that function. Called as it, on the pair.
 static inline void IdPairSetKey(sIdPair* p_pair, int p_key)
 {
-	((cScriptActor*) p_pair)->SetSkeleton((sCamOwner*) p_key);
+	((cScriptActor*) p_pair)->SetSkeleton((cSkeleton*) p_key);
 }
 
 // FUNCTION: LEGORACERS2 0x5077c0

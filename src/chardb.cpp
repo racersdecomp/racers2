@@ -416,9 +416,9 @@ void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 void cBodypartManager::CacheLegs(int p_index, int p_load)
 {
 	if (p_load != 0) {
-		m_unk0x46c[p_index].m_texture = g_renderer->LoadTexture(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_unk0x46c[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
 	} else {
-		g_renderer->UnloadTexture(m_unk0x46c[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_unk0x46c[p_index].m_texture, 1);
 	}
 }
 
@@ -427,24 +427,24 @@ void cBodypartManager::CacheTorso(int p_index, int p_kind, int p_load)
 {
 	if (p_load != 0) {
 		if (p_kind == 1) {
-			m_unk0x488[p_index].m_texture = g_renderer->LoadTexture(m_unk0x488[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_unk0x488[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x488[p_index].m_name.m_name, 0, -1, 1, 1);
 			return;
 		}
 		if (p_kind == 2) {
-			m_unk0x498[p_index].m_texture = g_renderer->LoadTexture(m_unk0x498[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_unk0x498[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x498[p_index].m_name.m_name, 0, -1, 1, 1);
 			return;
 		}
-		m_unk0x464[p_index].m_texture = g_renderer->LoadTexture(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_unk0x464[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
 		return;
 	}
 	if (p_kind == 1) {
-		g_renderer->UnloadTexture(m_unk0x488[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_unk0x488[p_index].m_texture, 1);
 	}
 	else if (p_kind == 2) {
-		g_renderer->UnloadTexture(m_unk0x498[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_unk0x498[p_index].m_texture, 1);
 	}
 	else {
-		g_renderer->UnloadTexture(m_unk0x464[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_unk0x464[p_index].m_texture, 1);
 	}
 }
 
@@ -453,9 +453,9 @@ void cBodypartManager::CacheFace(int p_group, int p_index, int p_load)
 {
 	int idx = m_unk0x474 * p_group + p_index;
 	if (p_load != 0) {
-		m_unk0x478[idx].m_texture = g_renderer->LoadTexture(m_unk0x478[idx].m_name.m_name, 0, -1, 1, 1);
+		m_unk0x478[idx].m_texture = gpRenderer->LoadTexture(m_unk0x478[idx].m_name.m_name, 0, -1, 1, 1);
 	} else {
-		g_renderer->UnloadTexture(m_unk0x478[idx].m_texture, 1);
+		gpRenderer->UnloadTexture(m_unk0x478[idx].m_texture, 1);
 	}
 }
 

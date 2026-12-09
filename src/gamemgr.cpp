@@ -559,7 +559,7 @@ int cGameManager::UpdateObject(float p_time)
 		m_unk0x5c = 0;
 		LoadWorld();
 		unsigned int option = (m_unk0x78->m_unk0x17c->m_active >> 11) & 1;
-		((cGmRenderer*) gpRenderer)->VTable0x17c(option);
+		gpRenderer->SetUnk0x80c(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
 	}
@@ -579,7 +579,7 @@ int cGameManager::UpdateObject(float p_time)
 		else {
 			m_unk0x58 = 0;
 			m_unk0x5c = 0;
-			((cGmRenderer*) gpRenderer)->VTable0x17c(0);
+			gpRenderer->SetUnk0x80c(0);
 			gpControlInterface->m_unk0x68 = 0;
 		}
 
@@ -700,16 +700,16 @@ void cGameManager::ReinitialiseObjectsAndManagers()
 // FUNCTION: LEGORACERS2 0x408710
 void cGameManager::LoadWorld()
 {
-	((cGmRenderer*) gpRenderer)->VTable0x188(gpGameData->m_unk0x218);
-	((cGmRenderer*) gpRenderer)->VTable0x08(0);
+	gpRenderer->VTable0x188(gpGameData->m_unk0x218);
+	gpRenderer->VTable0x08(0);
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	progress->Begin(0);
-	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
+	if (!gpRenderer->VTable0x08(2)) {
 		RequestExitGame();
 	}
 
 	progress->Update(1);
-	((cGmRenderer*) gpRenderer)->VTable0x08(1);
+	gpRenderer->VTable0x08(1);
 	LoadEverPresentThings(0);
 	progress->FUN_00502a10(0.05f);
 	progress->Update(0);
@@ -1124,7 +1124,7 @@ void cGameManager::LoadFoyer()
 	m_unk0xd4->Update(0);
 	GmPlayerInt(0, 0x5c) = 0;
 	g_gmData->m_unk0x28[0] = (cGmPlayer*) FUN_004487b0(0);
-	m_unk0x84->m_unk0x64 = (cFoyerTarget*) g_gmData->m_unk0x28[0];
+	m_unk0x84->m_unk0x64 = (cLegoRacer*) g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.95f);
 	m_unk0xd4->Update(0);
 	CachePlayerExpressions(1);
@@ -1144,12 +1144,12 @@ void cGameManager::LoadFoyer()
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->Update(0);
 	g_unk0x5544cc->End();
-	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
+	if (!gpRenderer->VTable0x08(2)) {
 		RequestExitGame();
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
+	gpGameData->m_unk0x218 = gpRenderer->GetUnk0x7ec();
 	FUN_004af2f0(1)->VTable0x38();
 	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 }
@@ -1316,12 +1316,12 @@ void cGameManager::LoadTrack()
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->Update(0);
 	g_unk0x5544cc->End();
-	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
+	if (!gpRenderer->VTable0x08(2)) {
 		RequestExitGame();
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
+	gpGameData->m_unk0x218 = gpRenderer->GetUnk0x7ec();
 	if (m_unk0x58 == 4) {
 		m_unk0x7c->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}

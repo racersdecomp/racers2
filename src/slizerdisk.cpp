@@ -104,10 +104,10 @@ void cWeaponSlizer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		if (g_unk0x548c80 == -1) {
-			g_unk0x548c80 = g_renderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
+			g_unk0x548c80 = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
 		if (g_unk0x548c84 == -1) {
-			g_unk0x548c84 = g_renderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
+			g_unk0x548c84 = gpRenderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
 		}
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
@@ -148,11 +148,11 @@ void cWeaponSlizer::ShutDownObject()
 	FreeSounds();
 	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
-		g_renderer->UnloadTexture(g_unk0x548c80, 1);
+		gpRenderer->UnloadTexture(g_unk0x548c80, 1);
 		g_unk0x548c80 = -1;
 	}
 	if (g_unk0x548c84 != -1) {
-		g_renderer->UnloadTexture(g_unk0x548c84, 1);
+		gpRenderer->UnloadTexture(g_unk0x548c84, 1);
 		g_unk0x548c84 = -1;
 	}
 	cWeapon::ShutDownObject();
@@ -215,19 +215,19 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
-	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
 	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
 	m_unk0xc0 = m_unk0xa8;
 	m_unk0x1c0 = m_unk0xa8;
-	m_pos = *m_unk0x190->VTable0x54();
+	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
-	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
+	ownerMat.FUN_004a4d30(m_unk0x190->GetOrientation());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->VTable0x58());
+	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
@@ -285,7 +285,7 @@ sSlizerAngles g_unk0x57669c;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
 {
-	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
+	if (((unsigned char*) m_unk0x190->GetControlData(1))[1] & 0x40) {
 		return -g_pi;
 	}
 	return 0.0f;
@@ -295,7 +295,7 @@ float cWeaponSlizer::GetLaunchRotation()
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::DeactivateWeapon()
 {
-	Vector* ownerPos = m_unk0x190->VTable0x54();
+	Vector* ownerPos = m_unk0x190->GetPosition();
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &m_pos;
@@ -340,7 +340,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 	switch (m_unk0x184) {
 	case 5:
 		m_unk0x194f = p_time + m_unk0x194f;
-		if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
+		if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8) || m_unk0x194f > g_unk0x533be0) {
 			Launch();
 		}
 		return 1;
@@ -400,8 +400,8 @@ void cWeaponSlizer::Render()
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
 		if (node && *(int*) ((char*) node + 0x58)) {
-			int key = g_renderer->FUN_004bdf00(&node->m_unk0x10);
-			g_renderer->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) node, key);
+			int key = gpRenderer->FUN_004bdf00(&node->m_unk0x10);
+			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
 	}
 	sSlizerVertex* vert = m_unk0x10a4;
@@ -440,8 +440,8 @@ void cWeaponSlizer::Render()
 				pair[2].m_unk0x0c = colour2;
 				pair[3].m_unk0x0c = colour2;
 			}
-			int key = g_renderer->FUN_004bdf00(&pair[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) vert, key);
+			int key = gpRenderer->FUN_004bdf00(&pair[0].m_unk0x00);
+			gpRenderer->m_caches[0]->VTable0x00(3, 0, vert, key);
 		}
 	}
 }

@@ -2,7 +2,7 @@
 #define LASER_H
 
 #include "objectlist.h"
-#include "rendererview.h"
+#include "model.h"
 #include "maths.h"
 #include "wave.h"
 #include "clouds.h"

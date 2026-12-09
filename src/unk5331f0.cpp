@@ -144,7 +144,7 @@ void cTriggerManager::InitialiseObject()
 		tex.m_unk0x04[0].m_y = 1.0f;
 		tex.m_unk0x04[1].m_x = 1.0f;
 		m_node->m_unk0x48 = 0;
-		tex.m_unk0x00 = g_renderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
+		tex.m_unk0x00 = gpRenderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
 		m_texture = tex.m_unk0x00;
 		m_node->m_unk0x20 = tex;
 	}
@@ -164,7 +164,7 @@ void cTriggerManager::ShutDownObject()
 
 	cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
 	sound->VTable0x40(this);
-	g_renderer->UnloadTexture(m_texture, 1);
+	gpRenderer->UnloadTexture(m_texture, 1);
 	g_unk0x67a318.FreeParticle(m_node);
 }
 

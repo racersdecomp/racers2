@@ -354,17 +354,6 @@ typedef cMessageBox cGfMenuD;
 // 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
 class cCarBuilderManager;
 typedef cCarBuilderManager cGfScreen6c;
-class cGfScreen70 { // 0x70
-public:
-	char m_size[0x27b4]; // allocation size of the real class
-	void Initialise(cFont* p_font);
-	int Update(float p_time, cGfInput* p_input);
-	void End();
-	cGfScreen70(); // 0x463ec0
-	void FUN_00463f20();
-	void Destroy();
-	void Begin(int p_a);
-};
 // The object returned by FUN_004c1d30: creates and releases a handle for the disc check.
 class cGfDisc {
 public:
@@ -383,116 +372,6 @@ typedef cMenuManager cGfMenuF;
 // The object at 0x5543f8 is the Game Manager (gamemanager.h).
 typedef cGameManager cGfSaveSystem;
 // g_unk0x5544a8: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfMenuF is a view.
-
-// The renderer gpRenderer (cDisplay in display.h, which has other signatures for some of the
-// slots used here).
-class cGfDisplayView {
-public:
-	// 0x4bec30 (set the detail level): call it as cDisplay::SetOptions (display.h).
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual int VTable0x08(int p_a) = 0; // 0x8
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
-	virtual void VTable0x4c() = 0;
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78() = 0;
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80() = 0;
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90() = 0;
-	virtual void VTable0x94() = 0;
-	virtual void VTable0x98() = 0;
-	virtual void VTable0x9c() = 0;
-	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
-	virtual void VTable0xa8() = 0;
-	virtual void VTable0xac() = 0;
-	virtual void VTable0xb0() = 0;
-	virtual void VTable0xb4() = 0;
-	virtual void VTable0xb8() = 0;
-	virtual void VTable0xbc() = 0;
-	virtual void VTable0xc0() = 0;
-	virtual void VTable0xc4() = 0;
-	virtual void VTable0xc8() = 0;
-	virtual void VTable0xcc() = 0;
-	virtual void VTable0xd0() = 0;
-	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8() = 0;
-	virtual void VTable0xdc() = 0;
-	virtual void VTable0xe0() = 0;
-	virtual void VTable0xe4() = 0;
-	virtual void VTable0xe8() = 0;
-	virtual void VTable0xec() = 0;
-	virtual void VTable0xf0() = 0;
-	virtual void VTable0xf4() = 0;
-	virtual void VTable0xf8() = 0;
-	virtual void VTable0xfc() = 0;
-	virtual void VTable0x100() = 0;
-	virtual void VTable0x104() = 0;
-	virtual void VTable0x108() = 0;
-	virtual void VTable0x10c() = 0;
-	virtual void VTable0x110() = 0;
-	virtual void VTable0x114() = 0;
-	virtual void VTable0x118() = 0;
-	virtual void VTable0x11c() = 0;
-	virtual void VTable0x120() = 0;
-	virtual void VTable0x124() = 0;
-	virtual void VTable0x128() = 0;
-	virtual void VTable0x12c() = 0;
-	virtual void VTable0x130() = 0;
-	virtual void VTable0x134() = 0;
-	virtual void VTable0x138() = 0;
-	virtual void VTable0x13c() = 0;
-	virtual void VTable0x140() = 0;
-	virtual void VTable0x144() = 0;
-	virtual void VTable0x148() = 0;
-	virtual void VTable0x14c() = 0;
-	virtual void VTable0x150() = 0;
-	virtual void VTable0x154() = 0;
-	virtual void VTable0x158() = 0;
-	virtual void VTable0x15c() = 0;
-	virtual void VTable0x160() = 0;
-	virtual void VTable0x164() = 0;
-	virtual void VTable0x168() = 0;
-	virtual int GetModeCount() = 0; // 0x16c
-	virtual void GetMode(int p_index, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
-	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
-	virtual void VTable0x178() = 0;
-	virtual void VTable0x17c() = 0;
-	virtual void VTable0x180(int p_a) = 0; // 0x180
-	virtual int VTable0x184() = 0; // 0x184
-	virtual void VTable0x188(int p_a) = 0; // 0x188
-	virtual void VTable0x18c() = 0;
-	virtual void VTable0x190() = 0;
-	virtual int VTable0x194() = 0; // 0x194
-	virtual void VTable0x198() = 0;
-};
 
 // g_unk0x5544cc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544cc is a view.
 // g_unk0x5544bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544bc is a view.
@@ -609,7 +488,7 @@ public:
 	int m_unk0x64;                    // 0x64
 	int m_unk0x68;                    // 0x68
 	cGfScreen6c* m_unk0x6c;          // 0x6c
-	cGfScreen70* m_unk0x70;          // 0x70
+	class cCharacterBuilderManager* m_unk0x70; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
 	cObject* m_unk0x74;               // 0x74
 	union {
 		cGfInput* m_unk0x78;          // 0x78

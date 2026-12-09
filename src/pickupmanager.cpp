@@ -535,17 +535,17 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 1;
-	m_unk0x08 = g_renderer->LoadMaterial(&material, 0);
-	m_unk0x58 = g_renderer->GetMaterial(m_unk0x08);
-	m_unk0x0c = g_renderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
+	m_unk0x08 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x58 = gpRenderer->GetMaterial(m_unk0x08);
+	m_unk0x0c = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new cRenderGroup;
 	int n = m_unk0x04;
 	m_unk0x54->FUN_inline_SetMaterial(m_unk0x08);
 	n <<= 1;
 	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
 	m_unk0x54->FUN_inline_SetNumVertices(n);
-	m_unk0x54->FUN_inline_SetVertices(FUN_inline_Renderer()->VTable0x44(0xb, n, 1, 0));
-	m_unk0x54->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(1, n));
+	m_unk0x54->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
+	m_unk0x54->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(1, n));
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
@@ -594,12 +594,12 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->VTable0x08(1, 1);
 	}
 
-	FUN_inline_Renderer()->VTable0x48(m_unk0x54);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_unk0x54);
 	material.m_unk0x48 = 2;
-	m_unk0x70 = FUN_inline_Renderer()->LoadMaterial(&material, 0);
-	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
-	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	FUN_inline_Renderer()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
+	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
+	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 
@@ -611,10 +611,10 @@ void cWeaponPickupBandRenderer::Shutdown()
 		m_unk0xbc = 0;
 	}
 
-	g_renderer->UnloadTexture(m_unk0x74, 1);
-	g_renderer->UnloadMaterial(m_unk0x70);
-	g_renderer->UnloadTexture(m_unk0x0c, 1);
-	g_renderer->UnloadMaterial(m_unk0x08);
+	gpRenderer->UnloadTexture(m_unk0x74, 1);
+	gpRenderer->UnloadMaterial(m_unk0x70);
+	gpRenderer->UnloadTexture(m_unk0x0c, 1);
+	gpRenderer->UnloadMaterial(m_unk0x08);
 	if (m_unk0x54) {
 		delete m_unk0x54;
 		m_unk0x54 = 0;
@@ -634,7 +634,7 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_y = m_unk0x24.m_y + euler->m_y;
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
 	m_unk0x30.RotAnglesToMatrix(*euler);
-	SetBGRA(m_unk0x5c, g_renderer->FUN_004be460(m_unk0x10 >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_unk0x5c, gpRenderer->FUN_004be460(m_unk0x10 >> 16, 0x3ff, 0x3ff));
 	sMaterialColourValue* emissive = &m_unk0x58->m_emissive;
 	emissive->m_r = m_unk0x5c.m_r;
 	emissive->m_g = m_unk0x5c.m_g;
@@ -650,7 +650,7 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_y = m_unk0x8c.m_y + euler->m_y;
 	euler->m_z = m_unk0x8c.m_z + euler->m_z;
 	m_unk0x98.RotAnglesToMatrix(*euler);
-	SetBGRA(m_unk0xc4, g_renderer->FUN_004be460(m_unk0x78 >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_unk0xc4, gpRenderer->FUN_004be460(m_unk0x78 >> 16, 0x3ff, 0x3ff));
 	m_unk0xd4 = sinf(m_unk0x80.m_y) * 0.25f + 0.75f;
 	m_unk0x6c = cosf(m_unk0x80.m_y) * 0.25f + 0.75f;
 	return 1;
@@ -658,7 +658,7 @@ int cWeaponPickupBandRenderer::Update()
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
 // FUNCTION: LEGORACERS2 0x491040
-void cWeaponPickupBandRenderer::RenderDirectly(cObject* p_object)
+void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
@@ -666,23 +666,23 @@ void cWeaponPickupBandRenderer::RenderDirectly(cObject* p_object)
 	sMaterialColourValue colour = m_unk0xc4;
 	colour *= intensity * m_unk0xd4;
 	m_unk0xc0->m_emissive = colour;
-	g_renderer->VTable0x30(&m_unk0x98, mobile.GetPos());
-	g_renderer->VTable0x4c(m_unk0xbc);
+	gpRenderer->VTable0x30(&m_unk0x98, mobile.GetPos());
+	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
 	colour = m_unk0x5c;
 	colour *= intensity * m_unk0x6c;
 	m_unk0xc0->m_emissive = colour;
-	g_renderer->VTable0x30(&m_unk0x30, mobile.GetPos());
-	g_renderer->VTable0x4c(m_unk0xbc);
+	gpRenderer->VTable0x30(&m_unk0x30, mobile.GetPos());
+	gpRenderer->VTable0x4c((sDrawCall*) m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
-	g_renderer->VTable0x4c(m_unk0x54);
+	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x54);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
 void cWeaponsManager::RenderPickupBand(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
-	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxA, light);
+	int light = gpRenderer->FUN_004bdf00(mobile.GetPos());
+	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxA, light);
 }
 
 
@@ -702,10 +702,10 @@ void cBonusPickupRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.5f;
 	material.m_unk0x48 = 2;
-	m_unk0x04 = g_renderer->LoadMaterial(&material, 0);
-	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
-	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	g_renderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
+	m_unk0x04 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
+	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
+	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
 	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		vertices->VTable0x4c(0);
@@ -720,7 +720,7 @@ void cBonusPickupRenderer::Initialise()
 		vertices->VTable0x08(1);
 	}
 
-	g_renderer->VTable0x48(m_unk0x74);
+	gpRenderer->VTable0x48((sVertexBufferInfo*) m_unk0x74);
 	Update();
 }
 
@@ -732,8 +732,8 @@ void cBonusPickupRenderer::Shutdown()
 		m_unk0x74 = 0;
 	}
 
-	g_renderer->UnloadTexture(m_unk0x08, 1);
-	g_renderer->UnloadMaterial(m_unk0x04);
+	gpRenderer->UnloadTexture(m_unk0x08, 1);
+	gpRenderer->UnloadMaterial(m_unk0x04);
 }
 
 // FUNCTION: LEGORACERS2 0x4914b0
@@ -762,15 +762,15 @@ int cBonusPickupRenderer::Update()
 	float z = m_rot.m_z;
 	flipped.m_z = z;
 	m_matrixB.RotAnglesToMatrix(flipped);
-	SetBGRA(m_colourA, g_renderer->FUN_004be460(m_angle >> 16, 0x3ff, 0x3ff));
-	SetBGRA(m_colourB, g_renderer->FUN_004be460(other >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_colourA, gpRenderer->FUN_004be460(m_angle >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_colourB, gpRenderer->FUN_004be460(other >> 16, 0x3ff, 0x3ff));
 	return 1;
 }
 
 // A material colour with the scaling operator the fade code uses.
 
 // FUNCTION: LEGORACERS2 0x491650
-void cBonusPickupRenderer::RenderDirectly(cObject* p_object)
+void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float intensity = 1.0f - fade;
@@ -778,19 +778,19 @@ void cBonusPickupRenderer::RenderDirectly(cObject* p_object)
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
-	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
-	g_renderer->VTable0x4c(m_unk0x74);
+	gpRenderer->VTable0x30(&m_matrixA, body.GetPos());
+	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
 	colour = *(sMaterialColourValue*) &m_colourB;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
-	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
-	g_renderer->VTable0x4c(m_unk0x74);
+	gpRenderer->VTable0x30(&m_matrixB, body.GetPos());
+	gpRenderer->VTable0x4c((sDrawCall*) m_unk0x74);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
 void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
-	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxB, light);
+	int light = gpRenderer->FUN_004bdf00(mobile.GetPos());
+	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxB, light);
 }

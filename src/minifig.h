@@ -79,7 +79,6 @@ struct sMiniFigFlags {
 };
 
 class cLegoMiniFig;
-class cMiniFigCar;
 
 // Description of the shield effect of a character (passed to the renderer's LoadMaterial).
 // SIZE 0x58
@@ -295,50 +294,7 @@ struct sCarPhysics {
 	Vector m_unk0x118;       // 0x118
 };
 
-// The vehicle a character stands next to or rides in. Provisional.
-class cMiniFigCar : public cObject {
-public:
-	virtual int VTable0x50() { return 0; }          // 0x50
-	virtual Vector* VTable0x54() { return 0; }       // 0x54
-	virtual Quaternion* VTable0x58() { return 0; }       // 0x58
-	virtual void VTable0x5c() {}                    // 0x5c
-	virtual void VTable0x60() {}                    // 0x60
-	virtual void VTable0x64() {}                    // 0x64
-	virtual void VTable0x68(int p_a) {}             // 0x68
-
-	// The driver is a cLegoRacer (aisupervisor.h).
-	void ProcessNormalRacerCamera(int p_a, int p_b, float p_c, float p_d)
-	{
-		((cLegoRacer*) this)->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, p_c, p_d);
-	}
-	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); }
-
-	int m_unk0x58;                 // 0x58 index into gpRaceData's table
-	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
-	int m_unk0x60;                 // 0x60
-	char m_unk0x64[0x68 - 0x64];   // 0x64
-	int m_unk0x68;                 // 0x68
-	char m_unk0x6c[0x70 - 0x6c];   // 0x6c
-	float m_unk0x70;               // 0x70
-	char m_unk0x74[0x80 - 0x74];   // 0x74
-	int m_unk0x80;                 // 0x80
-	int m_unk0x84;                 // 0x84
-	char m_unk0x88[0xdc - 0x88];   // 0x88
-	int m_unk0xdc;                 // 0xdc
-	char m_unk0xe0[0xe4 - 0xe0];   // 0xe0
-	float m_unk0xe4;               // 0xe4
-	float m_unk0xe8;               // 0xe8
-	char m_unk0xec[0xf4 - 0xec];   // 0xec
-	short m_unk0xf4;               // 0xf4
-	char m_unk0xf6[0x120 - 0xf6];  // 0xf6
-	sCarLink* m_unk0x120;          // 0x120
-	char m_unk0x124[0x194 - 0x124]; // 0x124
-	float m_unk0x194;              // 0x194
-	char m_unk0x198[0x1e8 - 0x198]; // 0x198
-	sCarPhysics* m_unk0x1e8;       // 0x1e8
-	int m_unk0x1ec;                // 0x1ec
-	cInputDevice* m_unk0x1f0;      // 0x1f0 force-feedback device (cLegoRacer)
-};
+// The vehicle a character stands next to or rides in is its racer (aisupervisor.h cLegoRacer).
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
 // list: zero vector, identity rotation).
@@ -421,7 +377,7 @@ public:
 	void ResetForcedMaterial();
 
 	int m_state;                  // 0x58
-	cMiniFigCar* m_unk0x5c;       // 0x5c
+	cLegoRacer* m_unk0x5c;        // 0x5c the racer
 	int m_unk0x60;                // 0x60
 	cLegoSkeleton* m_unk0x64;      // 0x64
 	cLegoSkeleton* m_unk0x68;      // 0x68

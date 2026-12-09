@@ -51,7 +51,7 @@ struct sUnk0x48Placement {
 // "flares\floaty_flare". The name keeps the main checkout's provisional cEffectFlares.
 // SIZE 0x1818
 // VTABLE: LEGORACERS2 0x532cd8
-class cEffectFlares : public cUnk0x67a318Client {
+class cEffectFlares : public cEffectRenderer {
 public:
 	cEffectFlares() : m_count(0) {}
 
@@ -59,7 +59,7 @@ public:
 	int Update();         // VTable0x04: update
 	void Render();        // VTable0x08: queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void RenderDirectly(int p_a) {} // 0x403930 (shared empty function)
+	void RenderDirectly(void* p_a) {} // 0x403930 (shared empty function)
 	void Shutdown();        // shut down
 
 	void LoadFlareTexture(int p_index, int p_load);  // load or release a texture

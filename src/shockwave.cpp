@@ -8,7 +8,7 @@
 #include "maths.h"
 #include "mathmacros.h"
 #include "random.h"
-#include "rendererview.h"
+#include "model.h"
 #include "terrain.h"
 #include "objflags.h"
 
@@ -63,7 +63,7 @@ void cWeaponShockwave::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_ring.Initialise();
-		m_unk0x5b0 = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
@@ -111,7 +111,7 @@ void cWeaponShockwave::ShutDownObject()
 	sm->VTable0x3c(m_unk0x6b8);
 	sm->VTable0x3c(m_unk0x6b4);
 	sm->VTable0x3c(m_unk0x6b0);
-	g_renderer->UnloadTexture(m_unk0x5b0, 1);
+	gpRenderer->UnloadTexture(m_unk0x5b0, 1);
 	m_ring.Shutdown();
 	m_sparks.Shutdown();
 }
@@ -143,7 +143,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		Vector pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
+		Vector pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
 		int i;
 
 		switch (m_unk0x188) {
@@ -179,7 +179,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
 				g_unk0x55449c->m_unk0x68->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				cUnk0x48View* model = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48);
+				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				sColour orange;
 				*(unsigned int*) &orange = 0xffff4000;
@@ -242,7 +242,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
-		Vector raw = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
+		Vector raw = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
@@ -261,8 +261,8 @@ void cWeaponShockwave::ShockThemCars()
 	int count = gpRaceData->m_count;
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			cLegoRacer* kart = (cLegoRacer*) gpRaceData->m_karts[i];
-			if ((cWeaponOwner*) kart != m_unk0x190) {
+			cLegoRacer* kart = gpRaceData->m_players[i];
+			if (kart != m_unk0x190) {
 				kart->HitRacerWithWeapon(m_unk0x180, 0.0f, 0);
 			}
 		}
@@ -286,8 +286,8 @@ void cShockwaveRing::Initialise()
 	mat.m_unk0x48 = 4;
 
 	m_count = 0;
-	m_material = g_renderer->LoadMaterial(&mat, 0);
-	m_tex = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
+	m_material = gpRenderer->LoadMaterial(&mat, 0);
+	m_tex = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	m_mesh->FUN_inline_SetNumVertices(99);
 	m_mesh->FUN_inline_SetNumPrims(0x80);
@@ -296,8 +296,8 @@ void cShockwaveRing::Initialise()
 	m_mesh->m_layers.FUN_inline_Reset(1);
 	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(9, 0x63, 1, 1));
-	m_mesh->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(0, 0x180));
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetIndices((cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, 0x180));
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
@@ -319,7 +319,7 @@ void cShockwaveRing::Initialise()
 		m_mesh->FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 
-	FUN_inline_Renderer()->VTable0x48(m_mesh);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -348,18 +348,18 @@ struct sShockLights {
 };
 
 // FUNCTION: LEGORACERS2 0x48aa10
-void cShockwaveRing::RenderDirectly(int p_a)
+void cShockwaveRing::RenderDirectly(void* p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
 	sShockLights lights;
 	m_count = 0;
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	float level = entry->m_unk0x10;
-	g_renderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
+	gpRenderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
-	g_renderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	g_renderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (sUnk0x48Tail&) lights);
-	g_renderer->VTable0x4c(m_mesh);
+	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &(sUnk0x48Tail&) lights);
+	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48ab40
@@ -371,8 +371,8 @@ void cShockwaveRing::Shutdown()
 		operator delete(mesh);
 	}
 
-	g_renderer->UnloadTexture(m_tex, 1);
-	g_renderer->UnloadMaterial(m_material);
+	gpRenderer->UnloadTexture(m_tex, 1);
+	gpRenderer->UnloadMaterial(m_material);
 }
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
@@ -432,8 +432,8 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsign
 	entry->m_unk0x0c = p_angle;
 	entry->m_unk0x00 = *p_pos;
 	entry->m_unk0x18 = p_height;
-	int depth = g_renderer->FUN_004bdf00((Vector*) p_pos);
-	((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, (int) entry, this, depth);
+	int depth = gpRenderer->FUN_004bdf00((Vector*) p_pos);
+	gpRenderer->m_caches[0]->VTable0x00(4, entry, this, depth);
 	m_count++;
 }
 
@@ -567,9 +567,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 void cShockwaveParticles::Render(const Vector* p_pos)
 {
 	m_unk0x400 = *p_pos;
-	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
-	cRendererView* view = (cRendererView*) gpRenderer;
-	view->m_drawer->VTable0x00(4, 0, this, z);
+	int z = gpRenderer->FUN_004bdf00(&m_unk0x400);
+	cRenderer* view = gpRenderer;
+	view->m_caches[0]->VTable0x00(4, 0, this, z);
 }
 
 // The node offset update of 0x48b330.
@@ -581,20 +581,20 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x48b330
-void cShockwaveParticles::RenderDirectly(int p_a)
+void cShockwaveParticles::RenderDirectly(void* p_a)
 {
 	Vector delta = m_unk0x400;
 	sShockNode** node = m_nodes;
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
-		g_renderer->VTable0x124(5);
-		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->VTable0x124(5);
+		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
-			g_renderer->VTable0x148(*node);
+			gpRenderer->VTable0x148((sRenderItem*) *node);
 		}
 
-		g_renderer->VTable0x124(6);
+		gpRenderer->VTable0x124(6);
 	}
 
 	m_unk0x40c = delta;

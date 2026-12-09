@@ -66,7 +66,7 @@ void cLegoNormalRacer::InitialiseObject()
 		pos.m_x = 0.0f;
 		pos.m_y = 0.0f;
 		pos.m_z = 7.0f;
-		cObject* car = FUN_00443360((sLegoCarParams*) this, name, &pos);
+		cObject* car = FUN_00443360(this, name, &pos);
 		m_unk0x1f8 = (cUnk0x1f8Obj*) car;
 		m_unk0x1e8 = car;
 	}

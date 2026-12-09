@@ -28,9 +28,8 @@ typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
 
 // g_unk0x554490: cUnk0x554490 (unk554490.h).
 
-// The kart / player object the bonus games drive: cBonusKart (bonussupport.h).
-typedef cBonusKart cUnk0xe0;
-inline unsigned char* cBonusKart::GetControlData(int p_a) { return (unsigned char*) ((cWeaponOwner*) this)->GetControlData(p_a); } // the kart (weapon.h)
+// The racer the bonus games drive: cLegoNormalRacer (unk447190.h; PS2 cBonusGameManager::m_pRacer).
+class cLegoNormalRacer;
 
 extern float g_unk0x5790cc;
 
@@ -40,7 +39,6 @@ public:
 	inline int* GetHUDPosition(int p_id); // = cHUDPositions (hud.h; inline in bonusgame.cpp)
 };
 
-class cCutsceneTarget; // cutscene.h
 
 // g_unk0x554480 is the HUD manager cHUDManager (hud.h; its m_positions at 0x64 is cBonusConfig here).
 
@@ -140,7 +138,7 @@ public:
 	};
 	int m_unk0xd8;                  // 0xd8: number of pickups
 	const char* m_unk0xdc;          // 0xdc: pickup model file name
-	cBonusKart* m_unk0xe0;          // 0xe0
+	cLegoNormalRacer* m_unk0xe0;    // 0xe0 PS2 m_pRacer
 	cSoundVoice* m_unk0xe4;         // 0xe4
 	cSoundVoice* m_unk0xe8;         // 0xe8
 	cSoundVoice* m_unk0xec;         // 0xec

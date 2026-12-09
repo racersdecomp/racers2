@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "oilslick.h"
+#include "unk447190.h"
 
 #include "maths.h"
 #include "objflags.h"
@@ -27,7 +28,7 @@ static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
 void cWeaponOilslick::ShutDownObject()
 {
 	cLegoWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
@@ -40,7 +41,7 @@ cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 void cWeaponOilslick::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		m_unk0x194 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
+		m_unk0x194 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
 	cLegoWeapon::InitialiseObject();
@@ -136,9 +137,9 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 		if (count > 0) {
 			int i;
 			for (i = 0; i < count; i++) {
-				cBonusKart* kart = gpRaceData->m_karts[i];
+				cLegoRacer* kart = gpRaceData->m_players[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
-					Vector p = *kart->m_unk0x1e8->GetPos();
+					Vector p = *((cGeneralMobile*) kart->m_unk0x1e8)->GetPos();
 					p -= m_unk0x208;
 					float distSq = p.GetLengthSquared();
 					if (distSq <= g_unk0x5758d8 && kart->m_unk0x110 < 1.0f) {
@@ -158,7 +159,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 void cWeaponOilslick::Render()
 {
 	if (m_state == 4 && m_unk0x188 != 1) {
-		g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_quad, 100);
+		gpRenderer->m_caches[0]->VTable0x00(3, 0, &m_quad, 100);
 	}
 }
 
@@ -167,15 +168,15 @@ int cWeaponOilslick::DropASplat()
 {
 	Vector n;
 	Vector hit;
-	Vector from = *((cOilOwner*) m_unk0x190)->VTable0x54();
+	Vector from = *m_unk0x190->GetPosition();
 	hit = from;
 	Vector u;
 	Vector w;
-	if (((cOilOwner*) m_unk0x190)->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
+	if (m_unk0x190->m_unk0x64 != 1 && m_unk0x190->m_unk0x64 != 5) {
 		return 0;
 	}
 
-	if (!(((cOilOwner*) m_unk0x190)->m_unk0x1f8->m_unk0x214 & 8)) {
+	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8)->m_unk0x214 & 8)) {
 		return 0;
 	}
 

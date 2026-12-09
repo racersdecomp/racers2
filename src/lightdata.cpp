@@ -194,7 +194,7 @@ void cDisplay::FUN_004bf0f0(int p_id)
 // and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
 // the lights' directions, weighted by their falloff, and is stored in p_state and m_lightDir.
 // FUNCTION: LEGORACERS2 0x4bf150
-void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
+void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
 {
 	int i;
 	sLightSlot* slot;

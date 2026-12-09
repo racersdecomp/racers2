@@ -8,7 +8,6 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
-inline int sCtlTimer::GetPauseButton(eDeviceType p_type) { return ((cSecondaryControls*) this)->GetPauseButton(p_type); }
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
@@ -625,7 +624,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 		}
 
 		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
-		    pressed == ((sCtlTimer*) g_unk0x554470->m_unk0x78)->GetPauseButton(type)) {
+		    pressed == g_unk0x554470->m_unk0x78->GetPauseButton(type)) {
 			if (input->m_buttons == 0 && input->m_nav == 0) {
 				return 0;
 			}

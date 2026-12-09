@@ -51,17 +51,7 @@ struct sBhQuad : public sBhQuadHead {
 
 // Views of objects owned by other units, as far as the weapon uses them (forwarding to the real
 // classes: cLegoRacer (aisupervisor.h), cAIManager / cCarAIPaths (g47 stubs), sShadowInfo (model.h)).
-struct sBhPlayerInfo {
-	int m_unk0x00;
-	unsigned int m_flags; // 0x04
-};
-// The racer object (the weapon's owner and its targets).
-class cBhRacer : public cLegoRacer {
-public:
-	sBhPlayerInfo* GetEdgeControlData(int p_a) { return (sBhPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a); }
-};
-// 0x44b0a0: the racer is stealthed
-inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return IsStealthy((cLegoRacer*) p_racer); }
+// The weapon's owner and its targets are cLegoRacer (aisupervisor.h; IsStealthy 0x44b0a0).
 
 // A node of a car AI track (0x24 bytes at 0xa8 + index * 0x24): a position and a direction.
 struct sBhTrackNode {

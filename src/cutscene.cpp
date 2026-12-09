@@ -16,13 +16,7 @@
 #include "gameflow.h"
 inline int cUnk0x554470::IsYesNoSubMenuActive() { return ((cSecondaryManager*) this)->IsYesNoSubMenuActive(); }
 inline int cUnk0x554470::GetLastYesNoSubMenuResult() { return ((cSecondaryManager*) this)->GetLastYesNoSubMenuResult(); }
-inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
-// The target is the AI object (cLegoNormalRacer, unk447190.h).
-inline void cCutsceneTarget::SetModeDriving() { ((cLegoNormalRacer*) this)->SetModeDriving(); }
-inline void cCutsceneTarget::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
-inline void cCutsceneTarget::BeginCutScene() { ((cLegoRacer*) this)->BeginCutScene(); }
-inline void cCutsceneTarget::EndCutScene() { ((cLegoRacer*) this)->EndCutScene(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
 // String24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
@@ -248,21 +242,21 @@ int cEventList::ProcessStateActive(float p_time)
 		m_time = time;
 		if (time >= 0.0f) {
 			if (m_unk0x9f0 != 0) {
-				Vector* pos = m_unk0x60->VTable0x54();
+				Vector* pos = m_unk0x60->GetPosition();
 				m_unk0x9f4 = *pos;
-				Quaternion* rot = m_unk0x60->VTable0x58();
+				Quaternion* rot = m_unk0x60->GetOrientation();
 				m_unk0xa00 = *rot;
 			}
 
-			m_unk0x60->VTable0x5c(&m_unk0x9d4->m_pos, 0);
-			m_unk0x60->VTable0x60(&m_unk0x9d4->m_rot, 0);
+			m_unk0x60->SetPosition(&m_unk0x9d4->m_pos, 0);
+			m_unk0x60->SetOrientation(&m_unk0x9d4->m_rot, 0);
 			m_unk0x60->FreezePlayer(1);
 			if (m_unk0x9ec != 0) {
 				if (m_unk0x64 != 2) {
-					m_unk0x60->SetModeStanding();
+					((cLegoNormalRacer*) m_unk0x60)->SetModeStanding();
 				}
 
-				cCutsceneNode* node = m_unk0x60->m_unk0x1e8;
+				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->m_unk0x1e8;
 				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
 				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
 				node->m_flags.FUN_inline_SetFlag(2);
@@ -445,7 +439,7 @@ cEventList* FUN_0047f990(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47fa00
-void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
+void cEventList::Activate(cLegoRacer* p_target, int p_a)
 {
 	if (m_unk0xadc != 0) {
 		g_unk0x55447c->ActivateJumpPointScript(m_unk0xadc);
@@ -461,8 +455,8 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 		m_unk0xa3c = 0;
 		m_unk0x9d0 = 0;
 		SetSpeed(1.0f);
-		cObject* model = p_target->m_unk0x1f4->m_unk0x64;
-		m_actors->SetSkeleton((sCamOwner*) model);
+		cObject* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64;
+		m_actors->SetSkeleton((cSkeleton*) model);
 		model->m_flags.FUN_inline_SetFlag(2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
@@ -479,7 +473,7 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 
 			m_time = startTime;
 			p_target->SetIgnoreControllerInputs(1);
-			p_target->VTable0x74(1);
+			p_target->StopPlayerMoving(1);
 			p_target->BeginCutScene();
 		}
 		else {
@@ -515,7 +509,7 @@ void cEventList::DeActivate()
 	SetSpeed(1.0f);
 	if (m_unk0x9e8 != 0) {
 		m_unk0x60->SetIgnoreControllerInputs(0);
-		m_unk0x60->VTable0x74(0);
+		m_unk0x60->StopPlayerMoving(0);
 		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
@@ -525,15 +519,15 @@ void cEventList::DeActivate()
 		if (m_unk0x9ec != 0) {
 			m_unk0x60->m_unk0x1e8->m_flags.FUN_inline_ClearFlag(2);
 			if (m_unk0x64 != 2) {
-				m_unk0x60->SetModeDriving();
+				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
 			}
 			else {
 				OnFootHack(m_unk0x60);
 			}
 
 			if (m_unk0x9f0 != 0) {
-				m_unk0x60->VTable0x5c(&m_unk0x9f4, 1);
-				m_unk0x60->VTable0x60(&m_unk0xa00, 1);
+				m_unk0x60->SetPosition(&m_unk0x9f4, 1);
+				m_unk0x60->SetOrientation(&m_unk0xa00, 1);
 			}
 		}
 	}
@@ -806,7 +800,7 @@ int cEventList::FindEventWithTime(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x480340
-void OnFootHack(cCutsceneTarget* p_target)
+void OnFootHack(cLegoRacer* p_target)
 {
-	p_target->m_unk0x1f4->m_unk0x64->m_unk0x1e4->InitAnimIntoSlot("RUN_LOOP", 1);
+	((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64->m_unk0x1e4->InitAnimIntoSlot("RUN_LOOP", 1);
 }

@@ -86,7 +86,7 @@ public:
 
 	int m_count;      // 0x04
 	int m_type;       // 0x08 1: m_data is heap memory owned by the object
-	void* m_unk0x0c;  // 0x0c
+	int m_primType;   // 0x0c primitive type (the first argument of cRenderer::VTable0x100)
 	void* m_data;     // 0x10
 	void* m_unk0x14;  // 0x14 end of the data written so far
 };
@@ -288,7 +288,7 @@ public:
 	};
 };
 
-// Argument of cDisplay::FUN_004e9db0; only some members are known.
+// Argument of cDisplay::VTable0x48; only some members are known.
 struct sVertexBufferInfo {
 	char m_unk0x00[7];
 	unsigned char m_unk0x07;   // 0x07

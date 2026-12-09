@@ -15,8 +15,6 @@ extern float g_unk0x5790cc;
 #include "weapondesc.h"
 #include "objflags.h"
 
-inline Vector* cWeaponOwner::GetLastGroundContact() { return (Vector*) ((cLegoBergRacer*) this)->GetLastGroundContact(); }
-inline Vector* cWeaponOwner::GetSurfaceNormal() { return (Vector*) ((cLegoBergRacer*) this)->GetSurfaceNormal(); }
 
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp
 // thunk + initialiser pairs 0x485a30 / 0x485a40, 0x485a50 / 0x485a60, 0x485a80 / 0x485a90 belong to
@@ -97,7 +95,7 @@ sIceShardHead::sIceShardHead(int p_a)
 void cWeaponIcespikes::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+		m_unk0x194 = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
 		int i255 = FloatToInt(255.0f);
@@ -165,7 +163,7 @@ void cWeaponIcespikes::InitialiseObject()
 void cWeaponIcespikes::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
@@ -330,8 +328,8 @@ void cWeaponIcespikes::Render()
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				cRenderer* renderer = g_renderer;
-				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
+				cRenderer* renderer = gpRenderer;
+				renderer->m_caches[0]->VTable0x00(3, 0, shard, 100);
 				shard++;
 			}
 		} else {
@@ -354,15 +352,15 @@ struct sIceStaticVec : public Vector {
 // FUNCTION: LEGORACERS2 0x486510
 int cWeaponIcespikes::DropASpike()
 {
-	cWeaponOwner* owner = m_unk0x190;
+	cLegoRacer* owner = m_unk0x190;
 
 	if (*(int*) ((char*) owner + 0x64) != 4) {
 		return 0;
 	}
 
-	Vector position = *owner->VTable0x54();
-	Vector spikePos = *owner->GetLastGroundContact();
-	Vector direction = *owner->GetSurfaceNormal();
+	Vector position = *owner->GetPosition();
+	Vector spikePos = *(Vector*) ((cLegoBergRacer*) owner)->GetLastGroundContact();
+	Vector direction = *(Vector*) ((cLegoBergRacer*) owner)->GetSurfaceNormal();
 	Vector delta = position;
 	delta -= spikePos;
 

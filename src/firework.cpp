@@ -93,7 +93,7 @@ void cFireWork::Initialise()
 	m_voices[4]->VTable0x08(0x80);
 	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
 
-	m_texture = g_renderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
+	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	*(sUnk0x67a318Tex*) &m_tex = tex;
 	Vector zero;
@@ -124,7 +124,7 @@ void cFireWork::Shutdown()
 		slot++;
 	}
 
-	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
+	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 }
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
@@ -503,31 +503,31 @@ int cFireWork::Update()
 void cFireWork::Render()
 {
 	if (m_particles[0]) {
-		int h = FUN_inline_EffectView()->FUN_004bdf00(&m_pos);
-		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, h);
+		int h = cRenderer::Instance()->FUN_004bdf00(&m_pos);
+		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, h);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x475900
-void cFireWork::RenderDirectly(int p_a)
+void cFireWork::RenderDirectly(void* p_a)
 {
 	sFireWorkNode** slot = m_particles;
-	FUN_inline_EffectView()->VTable0x124(5);
+	cRenderer::Instance()->VTable0x124(5);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
-			FUN_inline_EffectView()->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
-					FUN_inline_EffectView()->VTable0x148((cParticle*) *slot);
+					cRenderer::Instance()->VTable0x148((sRenderItem*) (cParticle*) *slot);
 				}
 			}
 			break;
 		}
 	}
 
-	FUN_inline_EffectView()->VTable0x124(6);
+	cRenderer::Instance()->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
