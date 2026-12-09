@@ -420,7 +420,7 @@ void cLightning::InitialiseObject()
 			m_unk0x20b8[i]->m_unk0x20 = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
 			m_unk0x20b8[i]->m_unk0x48 = 4;
-			*(float*) &m_unk0x20b8[i]->m_unk0x44 = -0.01f;
+			m_unk0x20b8[i]->m_unk0x44 = -0.01f;
 		}
 	}
 

@@ -520,7 +520,7 @@ void cFireWork::RenderDirectly(void* p_a)
 			cRenderer::Instance()->VTable0x144(first->m_tex.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
-					cRenderer::Instance()->VTable0x148((sRenderItem*) (cParticle*) *slot);
+					cRenderer::Instance()->VTable0x148(*(cParticle*) *slot);
 				}
 			}
 			break;

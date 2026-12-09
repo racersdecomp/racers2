@@ -225,7 +225,7 @@ struct sTexSet;
 struct sTextureRef;
 struct sDisplayStats;
 struct sPrimitive;
-struct sRenderItem;
+class cParticle;
 class cTerrain2;
 class cTextureObject;
 
@@ -327,8 +327,8 @@ public:
 	virtual void VTable0x13c(const void*, int) = 0; // 0x13c
 	virtual void VTable0x140(sPrimitive* p_prim) = 0; // 0x140
 	virtual void VTable0x144(int, int, float, float) = 0; // 0x144
-	virtual void VTable0x148(sRenderItem*) = 0; // 0x148
-	virtual void VTable0x14c(sRenderItem*) = 0; // 0x14c
+	virtual void VTable0x148(cParticle& p_particle) = 0; // 0x148 PS2 RenderParticle
+	virtual void VTable0x14c(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup
 	virtual void VTable0x150(int) = 0; // 0x150
 	virtual void VTable0x154() = 0; // 0x154
 	virtual cVertexBuffer* GetUnk0xc7eec() = 0; // 0x158 PS2 GetShadowBuffer

@@ -591,7 +591,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 		gpRenderer->VTable0x144(m_tex, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
-			gpRenderer->VTable0x148((sRenderItem*) *node);
+			gpRenderer->VTable0x148(**node);
 		}
 
 		gpRenderer->VTable0x124(6);

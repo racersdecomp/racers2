@@ -402,7 +402,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 				cParticle* first = *m_flakes;
 				cRenderer::Instance()->VTable0x144(tex, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
-					cRenderer::Instance()->VTable0x148((sRenderItem*) *flake);
+					cRenderer::Instance()->VTable0x148(**flake);
 				}
 			}
 			cRenderer::Instance()->VTable0x124(6);

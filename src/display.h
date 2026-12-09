@@ -79,25 +79,6 @@ struct sColour4 {
 	unsigned char m_a;
 };
 
-// Vertex batch item handed to cDisplay::VTable0x14c / 0x148 (a sprite).
-struct sRenderItem {
-	char m_unk0x00[0x10];
-	float m_pos[3];      // 0x10 world position
-	DWORD m_colour;      // 0x1c
-	int m_unk0x20;       // 0x20
-	float m_uv[4];       // 0x24 u0, v0, u1, v1
-	float m_unk0x34;     // 0x34 maximum on-screen size (times cDisplay::m_unk0x7a4)
-	float m_unk0x38;     // 0x38 half width
-	float m_unk0x3c;     // 0x3c half height
-	int m_unk0x40;       // 0x40 rotation, index into the 256-entry sine table
-	float m_unk0x44;     // 0x44 depth bias
-	int m_unk0x48;       // 0x48
-
-	// Sizes read by value: the renderer's particle setup receives them through the FPU.
-	float FUN_inline_GetXSize() const { return m_unk0x38; }
-	float FUN_inline_GetMaxSize() const { return m_unk0x34; }
-};
-
 // Vertex of the sprite batch at cDisplay::m_unk0xc7f00 (4 per sprite).
 // SIZE 0x20
 struct sBatchVertex {
@@ -651,8 +632,8 @@ public:
 	virtual void VTable0x13c(const void*, int);                                         // 0x13c: 0x4e03d0
 	virtual void VTable0x140(sPrimitive* p_prim);                       // 0x140: 0x4e0db0
 	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
-	virtual void VTable0x148(sRenderItem*);                                         // 0x148: 0x4df7d0
-	virtual void VTable0x14c(sRenderItem*);                                         // 0x14c: 0x4df6e0
+	virtual void VTable0x148(cParticle& p_particle);                                // 0x148: 0x4df7d0 PS2 RenderParticle
+	virtual void VTable0x14c(cParticle& p_particle);                                // 0x14c: 0x4df6e0 PS2 RenderParticleSetup
 	virtual void VTable0x150(int);                                         // 0x150: 0x4dffb0
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual cVertexBuffer* GetUnk0xc7eec();                              // 0x158: 0x4ac0d0

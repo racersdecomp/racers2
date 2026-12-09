@@ -122,7 +122,7 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		m_node->m_unk0x48 = 4;
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
 		m_node->m_unk0x00 = *(Vector*) &zero;
-		*(float*) &m_node->m_unk0x44 = -0.005f;
+		m_node->m_unk0x44 = -0.005f;
 		Update();
 	}
 }
@@ -261,11 +261,11 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x124(5);
 	cParticle** node = m_nodes;
-	gpRenderer->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144((*node)->m_unk0x20.m_page, (*node)->m_unk0x48, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
 		sFxColour colour = colours[idx & 0xf];
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
-		gpRenderer->VTable0x148((sRenderItem*) m_nodes[idx]);
+		gpRenderer->VTable0x148(*m_nodes[idx]);
 	}
 
 	gpRenderer->VTable0x124(6);
@@ -680,7 +680,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 			int left = 110 - i;
 			do {
 				if (*node != 0) {
-					gpRenderer->VTable0x148((sRenderItem*) *node);
+					gpRenderer->VTable0x148(**node);
 				}
 
 				node++;
@@ -692,7 +692,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 		do {
 			if (*node != 0) {
 				SetupParticleTexture(*node);
-				gpRenderer->VTable0x148((sRenderItem*) *node);
+				gpRenderer->VTable0x148(**node);
 			}
 
 			node++;

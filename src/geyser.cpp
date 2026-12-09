@@ -275,11 +275,11 @@ void cGeyserObject::RenderDirectly(void* p_a)
 			cParticle* node = pParticles[i];
 			if (node != 0 && ((sGeyserParticle*) node)->m_life > 0.0f) {
 				if (!first) {
-					cRenderer::Instance()->VTable0x14c((sRenderItem*) node);
+					cRenderer::Instance()->VTable0x14c(*node);
 					first = 1;
 				}
 				else {
-					cRenderer::Instance()->VTable0x148((sRenderItem*) node);
+					cRenderer::Instance()->VTable0x148(*node);
 				}
 			}
 		}

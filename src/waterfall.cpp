@@ -722,14 +722,14 @@ void cWaterFall::RenderDirectly(void* p_a)
 	cParticle** particle = m_drops;
 	for (i = 0; i < m_numDrops; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148((sRenderItem*) *particle);
+			gpRenderer->VTable0x148(**particle);
 		}
 	}
 
 	particle = m_spray;
 	for (i = 0; i < m_numSpray; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148((sRenderItem*) *particle);
+			gpRenderer->VTable0x148(**particle);
 		}
 	}
 
@@ -737,7 +737,7 @@ void cWaterFall::RenderDirectly(void* p_a)
 	particle = m_splash;
 	for (i = 0; i < m_numSplash; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148((sRenderItem*) *particle);
+			gpRenderer->VTable0x148(**particle);
 		}
 	}
 
@@ -997,7 +997,7 @@ void cSteamPoint::RenderDirectly(void* p_a)
 	if (0 < m_numParticles) {
 		do {
 			if (*particle) {
-				gpRenderer->VTable0x148((sRenderItem*) *particle);
+				gpRenderer->VTable0x148(**particle);
 			}
 
 			i++;

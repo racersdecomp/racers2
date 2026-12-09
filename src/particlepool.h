@@ -38,7 +38,7 @@ public:
 	float m_unk0x38;           // 0x38
 	float m_unk0x3c;           // 0x3c
 	int m_unk0x40;             // 0x40
-	int m_unk0x44;             // 0x44
+	float m_unk0x44;           // 0x44 PS2 ZBias (depth bias)
 	int m_unk0x48;             // 0x48
 	union {
 		int m_unk0x4c;         // 0x4c age (dust puffs)

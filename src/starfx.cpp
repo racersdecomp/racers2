@@ -86,7 +86,7 @@ void cEffectSparkles::RenderDirectly(void*)
 	cParticle* node = *slot;
 	gpRenderer->VTable0x144(node->m_unk0x20.m_page, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
-		gpRenderer->VTable0x148((sRenderItem*) *slot);
+		gpRenderer->VTable0x148(**slot);
 	}
 	gpRenderer->VTable0x124(6);
 }

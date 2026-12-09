@@ -528,7 +528,7 @@ void cLegoCar::InitialiseObject()
 		count = 1;
 	}
 	m_unk0x2a4 = 0.0f;
-	m_unk0x1d4 = &params->m_unk0xe4.m_unk0x00;
+	m_unk0x1d4 = &params->m_unk0xe4;
 	m_unk0x2c0 = 12.0f / (float) count;
 	m_unk0x2a8 = 0.0f;
 	m_unk0x2ac = 0.0f;
@@ -774,7 +774,7 @@ int cLegoCar::UpdateObject(float p_time)
 	if (speed < 28.0f) {
 		f2 = speed * 0.035714287f;
 	}
-	m_unk0x18c = (2.0f - f2 * m_unk0x1d4[1]) * m_unk0x18c * 0.5f;
+	m_unk0x18c = (2.0f - f2 * m_unk0x1d4->m_unk0x04) * m_unk0x18c * 0.5f;
 	if ((m_unk0x1ac & 4) == 4) {
 		m_unk0x194 = m_unk0x1a8;
 	}
@@ -1633,7 +1633,7 @@ int cLegoCar::VTable0x34(sContact* p_contact)
 float cLegoCar::GetSurfaceGrip()
 {
 	float cutoff = m_unk0x1bc->m_unk0x110;
-	float grip = (1.0f - cutoff) * *m_unk0x1d4 + m_unk0x21c * 0.5f;
+	float grip = (1.0f - cutoff) * m_unk0x1d4->m_unk0x00 + m_unk0x21c * 0.5f;
 	if (grip > 1.2f) {
 		grip = 1.2f;
 	}

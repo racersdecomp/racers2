@@ -5,6 +5,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "overlay.h"
+#include "particlepool.h" // cParticle (RenderParticle / RenderParticleSetup)
 #include "profile.h"
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
@@ -1507,10 +1508,10 @@ void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 }
 
 // FUNCTION: LEGORACERS2 0x4df6e0
-void cDisplay::VTable0x14c(sRenderItem* p_item)
+void cDisplay::VTable0x14c(cParticle& p_particle)
 {
-	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, p_item->FUN_inline_GetXSize(), p_item->FUN_inline_GetMaxSize());
-	VTable0x148(p_item);
+	VTable0x144(p_particle.m_unk0x20.m_page, p_particle.m_unk0x48, p_particle.FUN_inline_GetXSize(), p_particle.FUN_inline_GetMaxSize());
+	VTable0x148(p_particle);
 }
 
 // FUNCTION: LEGORACERS2 0x4df720
@@ -1548,14 +1549,14 @@ static inline int FloatBits(float p_f)
 // (m_transforms.m_matrices[7]) and appends it to the sprite vertex batch; rotation by a 256-step sine table
 // angle. The two transforms are hand-written x87 code in the original.
 // FUNCTION: LEGORACERS2 0x4df7d0
-void cDisplay::VTable0x148(sRenderItem* p_item)
+void cDisplay::VTable0x148(cParticle& p_particle)
 {
 	float minSize = 0.002f;
-	float* pos = p_item->m_pos;
+	Vector* pos = &p_particle.m_unk0x10;
 	Vector screen;
 	__asm {
 		mov edx, pos
-		mov ecx, p_item
+		mov ecx, p_particle
 		fld dword ptr [edx]
 		fmul dword ptr [g_display.m_transforms.m_matrices + 7 * 0x40 + 0x08]
 		fld dword ptr [edx + 4]
@@ -1620,14 +1621,14 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	screen.m_y = sy * rw;
 	screen.m_z *= rw;
 	float scale = rw * m_transforms.m_unk0x248;
-	float sw = p_item->m_unk0x38;
+	float sw = p_particle.m_unk0x38;
 	float halfW = sw * scale;
-	float sh = p_item->m_unk0x3c;
+	float sh = p_particle.m_unk0x3c;
 	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float size = p_item->m_unk0x34;
+	float size = p_particle.m_unk0x34;
 	float maxW = size * m_unk0x78c[6];
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
@@ -1656,7 +1657,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
-	int angle = p_item->m_unk0x40;
+	int angle = p_particle.m_unk0x40;
 	if (angle == 0) {
 		v[0].m_x = left;
 		v[0].m_y = top;
@@ -1688,11 +1689,11 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[3].m_y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
-	DWORD colour = p_item->m_colour;
-	v[0].m_u = v[2].m_u = p_item->m_uv[0];
-	v[0].m_v = v[1].m_v = p_item->m_uv[1];
-	v[1].m_u = v[3].m_u = p_item->m_uv[2];
-	v[2].m_v = v[3].m_v = p_item->m_uv[3];
+	DWORD colour = p_particle.m_unk0x1c;
+	v[0].m_u = v[2].m_u = p_particle.m_unk0x20.m_uv[0].m_x;
+	v[0].m_v = v[1].m_v = p_particle.m_unk0x20.m_uv[0].m_y;
+	v[1].m_u = v[3].m_u = p_particle.m_unk0x20.m_uv[1].m_x;
+	v[2].m_v = v[3].m_v = p_particle.m_unk0x20.m_uv[1].m_y;
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
