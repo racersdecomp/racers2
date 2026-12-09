@@ -1494,9 +1494,9 @@ void cGameManager::SetDefaultPlayerNames()
 	sPlayerName name;
 
 	m_unk0x74->GetString(0x391, &text);
-	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 0);
+	m_gameData.m_version.SetPlayerName(name.FUN_0040af30(text), 0);
 	m_unk0x74->GetString(0x392, &text);
-	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 1);
+	m_gameData.m_version.SetPlayerName(name.FUN_0040af30(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440

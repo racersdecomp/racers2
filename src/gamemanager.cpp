@@ -15,39 +15,39 @@
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::InitialiseGameData()
 {
-	m_gameData.m_unk0x130.m_unk0x00 = cApplication::GetApp()->GetVersionNumber();
-	m_gameData.m_unk0x80e4 = 0xf00cf00c;
+	m_gameData.m_version.m_unk0x00 = cApplication::GetApp()->GetVersionNumber();
+	m_gameData.m_magicNumber = 0xf00cf00c;
 
 	sPlayerName name;
-	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af10("1UP"), 0);
-	m_gameData.m_unk0x130.SetPlayerName(name.FUN_0040af10("2UP"), 1);
+	m_gameData.m_version.SetPlayerName(name.FUN_0040af10("1UP"), 0);
+	m_gameData.m_version.SetPlayerName(name.FUN_0040af10("2UP"), 1);
 
 	for (int i = 0; i < 25; i++) {
-		m_gameData.m_unk0x15c[i] = DefaultNumberOfLapsPerTrack[i];
+		m_gameData.m_numberOfLapsPerTrack[i] = DefaultNumberOfLapsPerTrack[i];
 	}
 
-	m_gameData.m_unk0x1c0 = 1;
-	m_gameData.m_unk0x1c4 = 1;
-	m_gameData.m_unk0x1c8 = 0.8f;
-	m_gameData.m_unk0x1cc = 0.8f;
-	m_gameData.m_unk0x1d0 = 1;
-	m_gameData.m_unk0x1d4 = 1;
-	m_gameData.m_unk0x1d8 = 0;
+	m_gameData.m_numberOfRacers = 1;
+	m_gameData.m_viewportSetup = 1;
+	m_gameData.m_musicVolume = 0.8f;
+	m_gameData.m_sFXVolume = 0.8f;
+	m_gameData.m_soundQuality = 1;
+	m_gameData.m_catchUp = 1;
+	m_gameData.m_rumbleOn = 0;
 	m_gameData.m_unk0x1dc = 0;
-	m_gameData.m_unk0x1e0 = 2;
+	m_gameData.m_language = 2;
 	if (cApplication::GetApp()->VTable0x7c()) {
-		m_gameData.m_unk0x1e0 = 3;
+		m_gameData.m_language = 3;
 	}
 
-	m_gameData.m_unk0x1d8 = 1;
+	m_gameData.m_rumbleOn = 1;
 	m_gameData.m_unk0x1dc = 1;
 	int mode;
 	if (FUN_0040a540(0, &mode)) {
-		m_gameData.m_unk0x1e0 = mode;
+		m_gameData.m_language = mode;
 	}
 
-	m_gameData.m_unk0x340 = 8;
-	m_gameData.m_unk0x344 = 3;
+	m_gameData.m_imageQuality = 8;
+	m_gameData.m_graphicsCompression = 3;
 
 	int speed = gpTimer()->VTable0x1c();
 	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
@@ -61,36 +61,36 @@ void cGameManager::InitialiseGameData()
 		speed = 0x2e;
 	}
 
-	m_gameData.m_unk0x348 = 0;
-	m_gameData.m_unk0x34c = 0;
-	m_gameData.m_unk0x33c = ((speed - 10) / 4) + 1;
+	m_gameData.m_vRAMSchemeGame = 0;
+	m_gameData.m_vRAMSchemeSecondaries = 0;
+	m_gameData.m_detailLevel = ((speed - 10) / 4) + 1;
 
 	for (int j = 0; j < 2; j++) {
-		m_gameData.m_unk0x80bc[j] = 0;
-		m_gameData.m_unk0x80c4[j] = 0;
+		m_gameData.m_lastSelectedCharacter[j] = 0;
+		m_gameData.m_lastSelectedCar[j] = 0;
 	}
 
-	m_gameData.m_unk0x80cc = 0;
+	m_gameData.m_lastSelectedWorld = 0;
 	for (int flag = 0; flag < sGameData::c_flagCount0x80d0; flag++) {
-		m_gameData.m_unk0x80d0[flag] = 1;
+		m_gameData.m_lastSelectedTrack[flag] = 1;
 	}
 
 	for (int player = 0; player < 2; player++) {
-		SetDefaultControllerMappings(&m_gameData.m_unk0x1e4[player], tKeyboard, player);
+		SetDefaultControllerMappings(&m_gameData.m_controllerMappings[player], tKeyboard, player);
 	}
 
-	m_gameData.m_unk0x350.UnlockWorld(0);
-	m_gameData.m_unk0x350.FUN_0040b2c0(1, 0);
+	m_gameData.m_trackLockData.UnlockWorld(0);
+	m_gameData.m_trackLockData.FUN_0040b2c0(1, 0);
 
 	for (int slot = 0; slot < 0x28; slot++) {
-		m_gameData.m_unk0xa7c[slot].m_count = 0;
+		m_gameData.m_garageCars[slot].m_count = 0;
 	}
 
 	for (int n = 0; n < 2; n++) {
-		m_gameData.m_unk0x809c[n].m_unk0x0c = -1;
-		m_gameData.m_unk0x809c[n].m_unk0x08 = -1;
-		m_gameData.m_unk0x809c[n].m_unk0x04 = -1;
-		m_gameData.m_unk0x809c[n].m_unk0x00 = -1;
+		m_gameData.m_storedCharacters[n].m_unk0x0c = -1;
+		m_gameData.m_storedCharacters[n].m_unk0x08 = -1;
+		m_gameData.m_storedCharacters[n].m_unk0x04 = -1;
+		m_gameData.m_storedCharacters[n].m_unk0x00 = -1;
 	}
 
 	PlayMusic(0, -1);

@@ -283,35 +283,35 @@ struct sRaceData {
 // other units read it through their own views). Member names keep their cGameManager offsets.
 // SIZE 0x7fbc
 struct sGameData {
-	sControlSetup m_unk0x130;               // 0x130
-	int m_unk0x15c[25];                     // 0x15c
-	int m_unk0x1c0;                         // 0x1c0
-	int m_unk0x1c4;                         // 0x1c4
-	float m_unk0x1c8;                       // 0x1c8
-	float m_unk0x1cc;                       // 0x1cc
-	int m_unk0x1d0;                         // 0x1d0
-	int m_unk0x1d4;                         // 0x1d4
-	int m_unk0x1d8;                         // 0x1d8
+	sControlSetup m_version;               // 0x130
+	int m_numberOfLapsPerTrack[25];                     // 0x15c
+	int m_numberOfRacers;                         // 0x1c0
+	int m_viewportSetup;                         // 0x1c4
+	float m_musicVolume;                       // 0x1c8
+	float m_sFXVolume;                       // 0x1cc
+	int m_soundQuality;                         // 0x1d0
+	int m_catchUp;                         // 0x1d4
+	int m_rumbleOn;                         // 0x1d8
 	int m_unk0x1dc;                         // 0x1dc
-	int m_unk0x1e0;                         // 0x1e0
-	sControllerConfig m_unk0x1e4[2];        // 0x1e4
-	int m_unk0x33c;                         // 0x33c
-	int m_unk0x340;                         // 0x340
-	int m_unk0x344;                         // 0x344
-	int m_unk0x348;                         // 0x348
-	int m_unk0x34c;                         // 0x34c
-	cTrackLockData m_unk0x350;                  // 0x350
-	cCarLockData m_unk0x370;                 // 0x370
-	sWideSlots m_unk0x374;                  // 0x374
-	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
-	sGmInt4 m_unk0x809c[2];                 // 0x809c
-	int m_unk0x80bc[2];                     // 0x80bc
-	int m_unk0x80c4[2];                     // 0x80c4
-	int m_unk0x80cc;                        // 0x80cc
+	int m_language;                         // 0x1e0
+	sControllerConfig m_controllerMappings[2];        // 0x1e4
+	int m_detailLevel;                         // 0x33c
+	int m_imageQuality;                         // 0x340
+	int m_graphicsCompression;                         // 0x344
+	int m_vRAMSchemeGame;                         // 0x348
+	int m_vRAMSchemeSecondaries;                         // 0x34c
+	cTrackLockData m_trackLockData;                  // 0x350
+	cCarLockData m_carLockData;                 // 0x370
+	sWideSlots m_bestTimes;                  // 0x374
+	sGmSlot m_garageCars[0x28];               // 0xa7c
+	sGmInt4 m_storedCharacters[2];                 // 0x809c
+	int m_lastSelectedCharacter[2];                     // 0x80bc
+	int m_lastSelectedCar[2];                     // 0x80c4
+	int m_lastSelectedWorld;                        // 0x80cc
 	enum { c_flagCount0x80d0 = 5 };
-	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
-	unsigned int m_unk0x80e4;               // 0x80e4
-	char m_unk0x80e8[0x4];
+	int m_lastSelectedTrack[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
+	unsigned int m_magicNumber;               // 0x80e4
+	char m_checkSum[0x4];
 };
 
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
