@@ -1,6 +1,8 @@
 #ifndef TEXTUREBLEND_H
 #define TEXTUREBLEND_H
 
+#include <string.h>
+
 // One texture layer of a render group, an overlay or a forced object texture (PS2 cTextureBlend, DWARF
 // size 8: Effect, TextureIndex, CoordIndex, TilingInfo). The effect is the map type (bit number in the
 // owner's effect mask); the coordinate index's low nibble is the texture coordinate set (0xf = none) and
@@ -23,13 +25,16 @@ struct cTextureBlend {
 		m_tilingInfo = p_tiling;
 	}
 
-	// User-defined: the original has an out-of-line copy (0x4e2730), which a trivial assignment never gets.
-	// match-only: the last four bytes are copied as one dword (the original's second load/store pair).
+	// User-defined: the original has an out-of-line copy (0x4e2730, called once from 0x4e24f0's third
+	// KeepKinds expansion), which the implicit assignment never gets (rpt5: without a user operator= c2 emits
+	// no ??4 function). Every copy in the original moves the whole object as two dwords, which the intrinsic
+	// memcpy gives (0x4dfec0 shows the same pairs); a memberwise copy of the PS2 DWARF members gives word +
+	// byte moves (0x44ace0 0x451250 0x4aa2a0 0x4e2750 100 -> ~50, rpt5 e2). Open (rpt5 OPEQ-INLINE): with
+	// this body our build inlines 0x4e2730 at 0x4e24f0 too, so the out-of-line copy is not emitted.
 	// FUNCTION: LEGORACERS2 0x4e2730
 	inline cTextureBlend& operator=(const cTextureBlend& p_other)
 	{
-		m_effect = p_other.m_effect;
-		*(int*) &m_textureIndex = *(const int*) &p_other.m_textureIndex;
+		memcpy(this, &p_other, sizeof(cTextureBlend));
 		return *this;
 	}
 

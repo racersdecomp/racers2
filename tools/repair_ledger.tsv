@@ -344,3 +344,5 @@
 0x446790	cLegoMechRacer::SetupFootsteps	100	effective match only (100%*, no longer exact)	w/rpt4c@298108c0 2026-12-09	counting/tie: G10 header-count shift; mech.cpp untouched	equiv
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/rpt4c@298108c0 2026-12-09	counting/tie: G10 header-count shift; minifig.cpp untouched	equiv
 0x49ae80	cLegoWorld::InitialiseObject	100	effective match only (100%*, no longer exact)	w/rpt4c@298108c0 2026-12-09	counting/tie: G10 header-count shift (one register load moved); app.cpp untouched	equiv
+0x4bda20	cRenderer::RenderLink	100(eff)	20.69%	w/rpt5@2fb60b87 2026-12-09	register: allocation reshuffle after the memcpy copy inlines	equiv EQUIVALENT
+0x4e2730	cTextureBlend::operator=	100	not compared (removed / stub)	w/rpt5@2fb60b87 2026-12-09	call-shape: operator= now inlined at its only call site (0x4e24f0); function not emitted	same dword copy at every inlined site
