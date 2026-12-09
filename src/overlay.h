@@ -6,6 +6,7 @@
 #include "textureblend.h"
 
 #include <stddef.h>
+#include <string.h>
 
 // 2D overlay: sprites and text drawn over the 3D view (0x4b2d10 - 0x4b4670). One global manager
 // object, named "Global Overlay Manager", owns fixed pools of 300 sprites and 200 texts, each kept
@@ -52,6 +53,15 @@ struct sOverlayProps {
 		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	// PS2 has a sOverlayProps::operator= (Overlay.cpp, 200 bytes, out of line). On PC it is an inline site: the
+	// renderer's clip copy (0x4df260) needs it for its cTextureRect ctor cut; the copy is the original's one
+	// rep movsd of 0x15 dwords (shp8; body form memcpy = hypothesis, memberwise would not give rep movsd).
+	sOverlayProps& operator=(const sOverlayProps& p_o)
+	{
+		memcpy(this, &p_o, sizeof(sOverlayProps));
+		return *this;
 	}
 
 	// Not fully inside the clip window: the renderer clips a copy first.
