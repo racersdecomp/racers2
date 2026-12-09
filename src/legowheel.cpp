@@ -88,7 +88,7 @@ int cLegoWheel::VTable0x20()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_unk0x1bc;
-	sSurface* surface = (sSurface*) ((char*) params + 0xe4); // the racer's record (aisupervisor.h sAISurface + 0xf4 / 0xf6)
+	sSurface* surface = &params->m_unk0xe4; // the racer's surface record
 
 	if (car->m_unk0x1b0 > 0.0f) {
 		((cMobilePhysics*) ((char*) this + 0x58))->VTable0x4c();
@@ -122,7 +122,7 @@ int cLegoWheel::VTable0x20()
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	if (surface) {
-		cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
+		cTerrain2* terrain = gpRaceData->m_unk0x48;
 		sSurface impulse;
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;

@@ -269,14 +269,63 @@ def dep_status(dep, es=None):
     return 'NONE', '%s not submitted yet' % branch
 
 
+def newest_entry(dep, es):
+    """the newest queue entry of a dependency (tag / branch / queue id), or None"""
+    m = re.fullmatch(r'q?(\d{6,})', dep)
+    if m:
+        hit = [e for e in es if e['id'] == m.group(1) or e['id'].endswith(m.group(1))]
+        if not hit:
+            return None
+        branch = max(hit, key=lambda e: int(e['id']))['branch']
+    else:
+        branch = branch_of(dep)
+    mine = [e for e in es if e['branch'] == branch]
+    return max(mine, key=lambda x: int(x['id'])) if mine else None
+
+
+def is_ancestor(a, b):
+    return bool(a and b) and git('merge-base', '--is-ancestor', a, b)[0] == 0
+
+
 def waiting_on(e, es):
-    """the --after dependencies of an entry that have not LANDED, as 'dep: why' strings"""
+    """the --after dependencies of an entry that have not LANDED, as 'dep: why' strings. shp2 (2026-12-09): a dependency
+    whose newest entry's commit is already in this entry's commit is CARRIED - landing this entry lands it too - so it
+    does not hold the entry (car3 / vel1 / g10r4 sat behind FAILED entries they carried)"""
     out = []
     for d in e.get('after') or []:
         state, why = dep_status(d, es)
-        if state != 'LANDED':
-            out.append('%s: %s' % (d, why))
+        if state == 'LANDED':
+            continue
+        dep = newest_entry(d, es)
+        if dep is not None and is_ancestor(dep.get('commit'), e.get('commit')):
+            continue
+        out.append('%s: %s' % (d, why))
     return out
+
+
+def carried_entries(branch, sha, es):
+    """the newest entry of every OTHER branch whose commit is in sha's history and that is FAILED or still open"""
+    newest = {}
+    for x in es:
+        if x['branch'] != branch and (x['branch'] not in newest or int(x['id']) > int(newest[x['branch']]['id'])):
+            newest[x['branch']] = x
+    integ = integrator()
+    ref, cwd = (target_ref(integ), integ) if os.path.isdir(integ) else ('integration', None)
+    return sorted((x for x in newest.values() if x['status'] in ('FAILED', 'PENDING') and x['commit'] != sha
+                   and is_ancestor(x['commit'], sha)
+                   and git('merge-base', '--is-ancestor', x['commit'], ref, cwd=cwd)[0] != 0),   # not landed via another branch
+                  key=lambda x: int(x['id']))
+
+
+def branch_drop_files(sha, integ):
+    """expected-drops files the branch adds or changes vs the integration base (its own + carried branches' lists);
+    land.py reads the same set (land.branch_drop_files)"""
+    ref = target_ref(integ) if os.path.isdir(integ) else 'integration'
+    rc, mb, _ = git('merge-base', ref, sha, cwd=integ if os.path.isdir(integ) else None)
+    if rc or not mb:
+        return []
+    out = git('diff', '--name-only', '--diff-filter=AM', mb, sha, '--', 'tools/expected_drops/')[1]
+    return sorted(f for f in out.splitlines() if f.endswith('.tsv'))
 
 
 # --------------------------------------------------------------------------------------------- submit
@@ -292,6 +341,8 @@ def cmd_submit(a):
         i = a.index('--expect-drops')
         xd = a[i + 1]
         a = a[:i] + a[i + 2:]
+    cancel_carried = '--cancel-carried' in a
+    a = [x for x in a if x != '--cancel-carried']
     after = []
     while '--after' in a:
         i = a.index('--after')
@@ -361,6 +412,36 @@ def cmd_submit(a):
         if e['branch'] == branch and e['commit'] == sha and e['status'] in ('PENDING', 'RUNNING', 'LANDED'):
             print('queue: already queued: %s @ %s (%s, id %s)' % (branch, sha[:7], e['status'], e['id'][-6:]))
             return 0
+    # shp2: expected-drops files the branch brings are read by land.py even without --expect-drops
+    auto = [f for f in branch_drop_files(sha, integ) if f != xd]
+    if auto:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import expected_drops
+        n = 0
+        for f in auto:
+            rows, errs = expected_drops.parse_text(git('show', '%s:%s' % (sha, f))[1])
+            if errs:
+                print('queue: expected-drops file %s (on the branch): %s' % (f, '; '.join(errs)))
+                return 2
+            n += len(rows)
+        print('queue: land.py will also accept the %d drop row(s) in %s (files this branch adds/changes)' % (n, ', '.join(auto)))
+    # shp2: entries this branch carries (their commit is in its history) that FAILED or are still PENDING
+    for c in carried_entries(branch, sha, es):
+        if c['status'] == 'PENDING' and cancel_carried:
+            c['status'], c['reason'] = 'CANCELLED', 'carried by %s @ %s' % (branch, sha[:7])
+            save(c)
+            print('queue: cancelled carried entry %s @ %s (q%s): it lands with this branch' % (c['branch'], c['commit'][:7], c['id'][-6:]))
+        elif c['status'] == 'PENDING':
+            print('queue: WARNING %s @ %s (q%s) is PENDING and its commit is in this branch: it would land twice / race. '
+                  'Cancel it (tools/queue.sh cancel %s) or resubmit with --cancel-carried' % (c['branch'], c['commit'][:7], c['id'][-6:], c['id'][-6:]))
+        else:
+            print('queue: WARNING this branch carries %s @ %s (q%s), which FAILED: %s. This land re-runs it - fix the cause '
+                  'here first and list its drops (its expected-drops file is read automatically)' % (
+                      c['branch'], c['commit'][:7], c['id'][-6:], (c.get('reason') or '')[:120]))
+    for d in after:
+        dep = newest_entry(d, es)
+        if dep is not None and dep_status(d, es)[0] != 'LANDED' and is_ancestor(dep.get('commit'), sha):
+            print('queue: note: --after %s is carried by this branch (%s in its history); it will not hold the entry' % (d, dep['commit'][:7]))
     for e in es:
         if e['branch'] == branch and e['status'] == 'PENDING':
             e['status'], e['reason'] = 'SUPERSEDED', 'resubmitted at %s' % sha[:7]

@@ -114,13 +114,14 @@ public:
 	}
 };
 
-// Static object at 0x67a090 (used by cObjectList's frame functions through FUN_00489970). The
+// Static object at 0x67a090: PS2 cGeneralMobileReplayChecker (cObjectList::MoveAllObjects calls DoMobileReplayCheck). The
 // destructor is the shared empty function 0x479030. Provisional.
 class cUnk0x67a090 {
 public:
 	cUnk0x67a090();
 	~cUnk0x67a090();
 	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4 at 0x4ef550); PS2 cGeneralMobileReplayChecker
+	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8 at 0x489970)
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04

@@ -70,7 +70,7 @@ void cLegoNormalRacer::InitialiseObject()
 		pos.m_z = 7.0f;
 		cObject* car = FUN_00443360(this, name, &pos);
 		m_unk0x1f8 = (cLegoCar*) car;
-		m_unk0x1e8 = car;
+		m_unk0x1e8 = (cGeneralMobile*) car;
 	}
 	m_unk0x1f4->InitialiseObject();
 	sObjectFlags& flags1 = m_unk0x1f4->m_flags;
@@ -156,7 +156,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	}
 	if (m_unk0x1f8->m_unk0x298 != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
-			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
+			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
 				Vector* pos = ((cGeneralMobile*) m_unk0x1e8)->GetPos();
@@ -164,7 +164,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					driver->PinkMe();
 				}
 			}
-			cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
+			cTerrain2* terrain = gpRaceData->m_unk0x48;
 			if (terrain) {
 				int xMin;
 				int zMin;

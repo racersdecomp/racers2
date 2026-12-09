@@ -66,7 +66,7 @@ struct sGameState {
 	float m_unk0x20;              // 0x20 (a time scale: bonusai.cpp)
 	int m_unk0x24;                // 0x24
 	class cLegoRacer* m_players[8]; // 0x28 PS2 pRacer (aisupervisor.h)
-	cObject* m_unk0x48;           // 0x48 (a cUnk0x4c4140 to the reverb manager)
+	cTerrain2* m_unk0x48;         // 0x48 the race terrain (cLegoTerrain registers itself)
 	sGamePlayerSlot m_slots[8]; // 0x4c (gameview.h, 0x344 bytes each)
 
 	// Per-player record as bonuspeople.cpp sees it: starts at m_slots[i].m_unk0x314 (0x360 + 0x344 * i).
@@ -82,16 +82,6 @@ struct sGameState {
 };
 
 typedef sGameState sUnk0x53e3c0;
-
-// The terrain object at sGameState::m_unk0x48 as the car and oil slick code use it: 0x4c4200 probes
-// the ground below a point (legocar.cpp, oilslick.cpp; not decompiled).
-class cUnk0x4c4200 {
-public:
-	int GetSupportPoint(Vector* p_pos, void* p_out, Vector* p_normal)
-	{
-		return ((cTerrain2*) this)->GetSupportPoint(p_pos, (Vector*) p_out, p_normal); // terrainquery.cpp
-	}
-};
 
 // The initialised pointer at 0x53e3c0 = &g_unk0x5543f8 + 0x80ec (inside the Game Manager,
 // gamemanager.h; defined in gamemgr.cpp).
