@@ -217,10 +217,8 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = CircularThingSize;
-			offset.m_x = CircularThingShadowOffsetMult.m_x * CircularThingSize.m_x;
-			offset.m_y *= CircularThingShadowOffsetMult.m_y;
-			pos.m_x = CircularThingPos.m_x + offset.m_x;
-			pos.m_y += offset.m_y;
+			offset *= CircularThingShadowOffsetMult;
+			pos += offset;
 			m_pShadowOverlays[6]->SetPosition(&pos);
 			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
@@ -413,8 +411,7 @@ void cCircularThing::Update(float p_time)
 						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
 					sVec2 size = g_unk0x55e648;
-					size.m_x = g_unk0x55e648.m_x * scale;
-					size.m_y = size.m_y * scale;
+					size *= scale;
 					m_icons[i]->SetSize(&size);
 					unsigned char a;
 					if (m_fading) {
@@ -425,8 +422,7 @@ void cCircularThing::Update(float p_time)
 					}
 					m_icons[i]->SetAlpha(a);
 					sVec2 off = size;
-					off.m_x *= CircularThingShadowOffsetMult.m_x;
-					off.m_y *= CircularThingShadowOffsetMult.m_y;
+					off *= CircularThingShadowOffsetMult;
 					pos += off;
 					m_pShadowOverlays[i]->SetPosition(&pos);
 					m_pShadowOverlays[i]->SetSize(&size);

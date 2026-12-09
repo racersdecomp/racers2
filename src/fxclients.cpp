@@ -939,8 +939,7 @@ void cBoulderObject::Render()
 // FUNCTION: LEGORACERS2 0x472e20
 void cBoulderObject::RenderDirectly(void* p_a)
 {
-	cUnk0x48View* inst = (cUnk0x48View*) m_pRenderObject;
-	inst->m_model->RenderDirectly((cRenderObject*) inst);
+	m_pRenderObject->m_pModel->RenderDirectly(*m_pRenderObject);
 }
 
 // FUNCTION: LEGORACERS2 0x472e30

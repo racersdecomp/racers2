@@ -3,6 +3,7 @@
 #include "app.h"
 #include "model.h"
 #include "modelinstance.h"
+#include "objectlist.h"
 
 #include "memmanager.h"
 #include "carbuilderwheel.h"
@@ -161,14 +162,13 @@ static inline void FUN_inline_SetMeshHidden(cRenderGroup* p_mesh, int p_hidden)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
-void cModel::RenderDirectly(cRenderObject* p_inst)
+void cModel::RenderDirectly(cRenderObject& p_obj) const
 {
-	cUnk0x48View* inst = (cUnk0x48View*) p_inst;
-	int visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
+	int visible = FUN_inline_IsVisible(m_radius, &p_obj.m_pos);
 
-	inst->m_unk0x04->VTable0x2c();
+	p_obj.m_owner->PreRenderFunc();
 
-	int index = inst->m_unk0xbc < cModel::MipScreenSize;
+	int index = p_obj.m_projectedRadius < cModel::MipScreenSize;
 	if (cModel::NoMipping == 1 && m_radius > 25.0f) {
 		index = 0;
 	}
@@ -177,20 +177,20 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		index = m_numGroups - 1;
 	}
 	sModelGroup* group = &m_groups[index];
-	gpRenderer->m_pLastRenderObject = p_inst;
+	gpRenderer->m_pLastRenderObject = &p_obj;
 
-	gpRenderer->VTable0x2c(&inst->m_rot, &inst->m_pos);
+	gpRenderer->VTable0x2c(&p_obj.m_rot, &p_obj.m_pos);
 
-	if (inst->m_unk0xd0) {
-		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_globalLight, inst->m_unk0xd4);
+	if (p_obj.m_bounds) {
+		FUN_inline_Bounds(&p_obj, m_bounds->m_radius, m_globalLight, p_obj.m_lights);
 	}
 	else {
-		gpRenderer->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_globalLight, inst->m_unk0xd4);
+		gpRenderer->VTable0x3c(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);
 	}
 
 	cRenderGroup* mesh;
 	cRenderGroup* end;
-	if (inst->m_unk0xc0) {
+	if (p_obj.IsFading()) {
 		if (m_pSortedDetail) {
 			group = m_pSortedDetail;
 		}
@@ -206,7 +206,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 			float opacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
 
-			float alpha = *(float*) &inst->m_unk0xc0;
+			float alpha = p_obj.m_fade;
 			if (blended == 1) {
 				alpha = 1.0f - (1.0f - opacity) * (1.0f - alpha);
 			}
@@ -224,34 +224,34 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		for (; mesh < end; mesh++) {
 			FUN_inline_SetMeshHidden(mesh, !visible);
 
-			if (!inst->m_unk0xb4.m_unk4) {
+			if (!p_obj.m_bit4) {
 				gpRenderer->VTable0x4c(*mesh);
 			}
 			else {
-				if ((*(unsigned int*) &inst->m_unk0xb4 & 0x20) == 0x20) {
+				if (p_obj.m_bit5 == 1) {
 					gpRenderer->VTable0x4c(*mesh);
 				}
 
 				cTextureBlends saved;
-				int material = inst->m_unk0xa8;
+				int material = p_obj.m_materialIndex;
 				int oldMaterial;
 				if (material != -1) {
 					oldMaterial = mesh->m_material;
 					mesh->m_material = material;
 				}
 
-				if (inst->m_unk0xac.m_effect != -1) {
+				if (p_obj.HasLayer()) {
 					saved = *mesh->FUN_inline_GetLayers();
 					mesh->FUN_inline_GetLayers()->m_effects = 0;
 					mesh->FUN_inline_GetLayers()->m_numEffects = 0;
 					mesh->FUN_inline_GetLayers()->m_numCoords = 1;
-					mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
+					mesh->FUN_inline_GetLayers()->FUN_inline_Add(p_obj.m_textureBlend);
 					gpRenderer->VTable0x80(*mesh);
 				}
 
 				gpRenderer->VTable0x4c(*mesh);
 
-				if (inst->m_unk0xac.m_effect != -1) {
+				if (p_obj.HasLayer()) {
 					*mesh->FUN_inline_GetLayers() = saved;
 				}
 

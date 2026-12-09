@@ -336,7 +336,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 		float dist = m_pRenderObject->m_dist;
 		m_pRenderObject->m_projectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_pRenderObject->m_lights.m_lightMask = -1;
-		p_model->RenderDirectly(m_pRenderObject);
+		p_model->RenderDirectly(*m_pRenderObject);
 	}
 
 	m_pRenderObject->m_pModel = 0;

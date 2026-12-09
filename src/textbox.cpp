@@ -17,17 +17,17 @@
 
 // Layout constants, screen fractions.
 // GLOBAL: LEGORACERS2 0x56c028
-const sHudVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
+const sVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
 // GLOBAL: LEGORACERS2 0x56c2d8
-const sHudVec2 g_unk0x56c2d8(0.1104f, 0.1224f);  // icon size
+const sVec2 g_unk0x56c2d8(0.1104f, 0.1224f);  // icon size
 // GLOBAL: LEGORACERS2 0x56c020
-const sHudVec2 g_unk0x56c020(0.0146f, 0.0182f);  // icon offset
+const sVec2 g_unk0x56c020(0.0146f, 0.0182f);  // icon offset
 // GLOBAL: LEGORACERS2 0x56c2d0
-const sHudVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
+const sVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
 // GLOBAL: LEGORACERS2 0x56bfd0
-const sHudVec2 g_unk0x56bfd0(0.0186f, 0.0221f);  // "more text" cursor size
+const sVec2 g_unk0x56bfd0(0.0186f, 0.0221f);  // "more text" cursor size
 // GLOBAL: LEGORACERS2 0x56bfc8
-const sHudVec2 g_unk0x56bfc8(0.0f, 0.01f);       // cursor offset
+const sVec2 g_unk0x56bfc8(0.0f, 0.01f);       // cursor offset
 
 // GLOBAL: LEGORACERS2 0x530a00
 const float g_unk0x530a00 = 0.0f;
@@ -167,7 +167,7 @@ int cTextBox::UpdateObject(float p_dt)
 		}
 		pos = *(const sVec2*) &m_x;
 		pos.m_x += g_unk0x56c2d8.m_x + g_unk0x56c020.m_x;
-		pos += *(const sVec2*) &g_unk0x56c2d0;
+		pos += g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
 		m_lineTexts[next]->SetPosition(&pos, -1);
 		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0, 0);
@@ -229,7 +229,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
-	desc.m_rect[1] = *(const sVec2*) &g_unk0x56c028;
+	desc.m_rect[1] = g_unk0x56c028;
 	desc.m_transparency = 7;
 
 	cOverlay** sprite = &m_sprites[0];
@@ -312,10 +312,9 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	if (icon == -1) {
 		FUN_inline_Sprite(m_sprites, 9)->SetVisibility(0);
 	} else {
-		sVec2 iconSize = *(const sVec2*) &g_unk0x56c2d8;
+		sVec2 iconSize = g_unk0x56c2d8;
 		sVec2 iconPos = *p_pos;
-		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
-		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
+		iconPos += g_unk0x56c020;
 		*&m_sprites[9]->m_desc.m_texture =
 			g_unk0x554488->TextureInfo[icon];
 		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
@@ -356,14 +355,13 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	pos = *p_pos;
 	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
 	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
-	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
-	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
+	pos += g_unk0x56c028;
 	FUN_inline_Sprite(m_sprites, 8)->SetPosition(&pos);
 	FUN_inline_Sprite(m_sprites, 8)->SetSize(&edge);
 
 	// The cursor in the lower right corner.
 	sVec2 cursorPos = *p_pos;
-	sVec2 cursorSize = *(const sVec2*) &g_unk0x56bfd0;
+	sVec2 cursorSize = g_unk0x56bfd0;
 	cursorPos.m_x = ((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + cursorPos.m_x) + g_unk0x56bfc8.m_x;
 	cursorPos.m_y = ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + cursorPos.m_y;
 	FUN_inline_Sprite(m_sprites, 10)->SetPosition(&cursorPos);

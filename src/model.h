@@ -784,7 +784,7 @@ public:
 	~cModel();
 
 	void Render(cRenderObject* p_inst);
-	void RenderDirectly(cRenderObject* p_inst);
+	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
 

@@ -325,7 +325,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			inst->m_projectedRadius = VTable0x58(radius, dist);
 			SetRenderPipeline(this, 0);
 
-			model->RenderDirectly(inst);
+			model->RenderDirectly(*inst);
 			m_pLastRenderObject = inst;
 			break;
 		}

@@ -128,7 +128,7 @@ void cLegoBrickObject::Render()
 
 			inst->m_fade = 0.0f;
 			inst->SetPosition(m_target);
-			model->RenderDirectly(inst);
+			model->RenderDirectly(*inst);
 
 			Vector pos = m_target;
 			pos.m_y = m_curY;
