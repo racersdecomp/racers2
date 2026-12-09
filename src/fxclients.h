@@ -84,7 +84,7 @@ public:
 	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
+	void Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
@@ -93,7 +93,7 @@ public:
 	float m_duration;                // 0xfbc
 	float m_phase;                   // 0xfc0
 	float m_phaseStep;               // 0xfc4
-	int m_color;                     // 0xfc8
+	cBGRA m_color;                   // 0xfc8
 };
 
 // A vertex of a ribbon quad.
@@ -271,7 +271,7 @@ public:
 	void Shutdown();                    // 0x4730d0
 	void Reinitialise();                    // 0x472f70
 
-	void Initiate(unsigned int p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range);
+	void Initiate(cBGRA p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range);
 
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c

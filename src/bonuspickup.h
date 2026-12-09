@@ -10,7 +10,7 @@
 #include "visualise.h"
 #include "effectsmanager.h"
 
-// sColour (4-byte colour passed by value; constructor from 0xRRGGBB at 0x474280): visualise.h.
+// The explosion colour is a cBGRA passed by value (bgra.h; 0xffff00 converts through cBGRA(int), 0x474280).
 
 // Draws something at a position (0x473fb0). The chain g_unk0x5543f8 -> 0xa4 -> 0x64 reaches it:
 // the effects manager's cExplosionManager (effectsmanager.h).

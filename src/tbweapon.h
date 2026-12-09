@@ -134,8 +134,8 @@ public:
 	int m_tex2;                   // 0x1ec sky box texture
 	float m_color0[4];            // 0x1f0
 	float m_color1[4];            // 0x200
-	sColour m_blastColor0;        // 0x210
-	sColour m_blastColor1;        // 0x214
+	cBGRA m_blastColor0;         // 0x210
+	cBGRA m_blastColor1;         // 0x214
 	Vector m_pos;                  // 0x218
 	Vector m_angle;                // 0x224
 	Vector m_angleSpeed;           // 0x230

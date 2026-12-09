@@ -21,8 +21,6 @@
 
 // One vertex of a trail quad (0x18 bytes). Arrays of them are built by the vector constructor
 // iterator with the shared empty constructor 0x409190 (here an empty out-of-line constructor).
-typedef sColour sCorkColour;
-
 struct sCorkVertex {
 	// The shared empty constructor (D1: inline, folded by the linker).
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
@@ -73,7 +71,7 @@ class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
 	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(p_pos, p_scale); }
-	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
 	{
 		FUN_inline_Real()->InitiateBlastRing(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
@@ -162,8 +160,8 @@ public:
 	int m_unk0x1f0;                 // 0x1f0
 	cGeneralMobile* m_unk0x1f4;     // 0x1f4 drill model
 	cSpinner* m_unk0x1f8;           // 0x1f8
-	sCorkColour m_unk0x1fc;         // 0x1fc colour
-	sCorkColour m_unk0x200;         // 0x200 colour
+	cBGRA m_unk0x1fc;         // 0x1fc colour
+	cBGRA m_unk0x200;         // 0x200 colour
 	int m_unk0x204;                 // 0x204 trail handle
 	cCorkscrewSensor* m_unk0x208;   // 0x208
 	Vector m_unk0x20c;               // 0x20c

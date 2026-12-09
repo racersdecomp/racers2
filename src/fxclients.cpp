@@ -234,7 +234,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	glow = fade * scale;
 	for (int i = 0; i < 16; i++) {
 		float wave = sinf(phase);
-		colours[i] = cBGRA((unsigned int) m_color);
+		colours[i] = m_color;
 		float level = ((((0.5f * wave) + 0.5f) * pulse) + glow) * 255.0f;
 		unsigned int scale8 = FloatToInt(level);
 		if (scale8 & 0x80000000) {
@@ -277,14 +277,14 @@ void cExplosionHotFragments::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
-void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
+void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
 	m_pos = *p_pos;
 	m_duration = p_b;
-	m_color = p_e;
-	((unsigned char*) &m_color)[3] = 0xff;
+	m_color = p_colour;
+	m_color.m_alpha = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
 	m_phaseStep = (g_pi * 4.0f) * cUnk0x54::PhysicsDeltaTime;
@@ -1014,9 +1014,9 @@ void cExplosionScreenFlash::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cExplosionScreenFlash::Initiate(unsigned int p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range)
+void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range)
 {
-	m_sprite->SetColour(&p_color);
+	m_sprite->SetColour((unsigned int*) &p_color);
 	m_alpha = p_alpha;
 	m_fade = p_fade;
 	m_range = p_range;

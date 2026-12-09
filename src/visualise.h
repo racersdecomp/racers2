@@ -4,8 +4,8 @@
 #include "stubs.h"
 #include "rgba.h"
 
-// The visualisation colour is the PS2 cRGBA (rgba.h). Other units still use this name for colours whose PS2 type is
-// cBGRA (the explosion Initiate* colours, dust particles): those are not converted yet (notes/workers/ps2t1.md).
+// The visualisation colour is the PS2 cRGBA (rgba.h). The explosion, D3D vertex and particle colours are cBGRA
+// (bgra.h, exc1); sColour is only the debug visualisation and the AI track material colours now.
 typedef cRGBA sColour;
 
 // Index buffer bookkeeping, only the two words at 0x10 are known.

@@ -1484,7 +1484,7 @@ void cDisplay::VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	vertices[3].m_u = sprite->m_texture.m_uv[1].m_x;
 	vertices[3].m_v = sprite->m_texture.m_uv[1].m_y;
 	DWORD colour = sprite->m_color;
-	sColour specular(0, 0, 0, 0);
+	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		vertices[i].m_z = 1.0f;
 		vertices[i].m_rhw = 1.0f;
@@ -1846,8 +1846,8 @@ void cDisplay::VTable0x154()
 	}
 	sShadeVertex verts[4];
 	float z = (1.0f - m_transforms.m_unk0x240 * 10.0f) * m_transforms.m_matrices[3].m_m[10];
-	sColour diffuse(0xff, 0xff, 0xff, 0x30);
-	sColour specular(0, 0, 0, 0);
+	cBGRA diffuse(0xff, 0xff, 0xff, 0x30);
+	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		verts[i].m_z = z;
 		verts[i].m_rhw = 10.0f;

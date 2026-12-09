@@ -181,17 +181,14 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				g_unk0x55449c->m_unk0x68->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
 				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
-				sColour orange;
-				*(unsigned int*) &orange = 0xffff4000;
-				sColour yellow;
-				*(unsigned int*) &yellow = 0xffffff00;
+				cBGRA orange(0xffff4000);
+				cBGRA yellow(0xffffff00);
 				Vector up;
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
 				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((Vector*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) &model->m_pos);
-				sColour spark;
-				*(unsigned int*) &spark = 0xffffff00;
+				cBGRA spark(0xffffff00);
 				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
 				m_unk0x6b4->VTable0x34();

@@ -189,23 +189,23 @@ int cFireWork::Update()
 		}
 
 		{
-		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
+		cBGRA c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
 		cRandomInt* colourStream = &cRandom::GetRandomWrapper()->m_int1;
 		switch (colourStream->FUN_inline_Next() & 3) {
 		case 0:
-			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
+			c = cBGRA(0xc0, 0xc0, 0xc0, 0xff);
 			m_colour = c;
 			break;
 		case 1:
-			c = sColour(0x40, 0xc0, 0xc0, 0xff);
+			c = cBGRA(0xc0, 0xc0, 0x40, 0xff);
 			m_colour = c;
 			break;
 		case 2:
-			c = sColour(0x40, 0xc0, 0x40, 0xff);
+			c = cBGRA(0x40, 0xc0, 0x40, 0xff);
 			m_colour = c;
 			break;
 		case 3:
-			c = sColour(0x40, 0x40, 0xc0, 0xff);
+			c = cBGRA(0xc0, 0x40, 0x40, 0xff);
 			m_colour = c;
 			break;
 		}
@@ -262,7 +262,7 @@ int cFireWork::Update()
 			float step2 = (g_pi + g_pi) * 0.0625f;
 			float step1 = g_pi * 0.0625f;
 			for (i = 0; i < 16; i++) {
-				sColour colour = m_colour;
+				cBGRA colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
 				cRandom* skip = cRandom::GetRandomWrapper();
@@ -277,7 +277,7 @@ int cFireWork::Update()
 						dir.m_y = -cosf(angle1);
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
-						*(sColour*) &(*slot)->m_colour = colour;
+						(*slot)->m_colour = colour;
 						(*slot)->m_unk0x10 = m_rocketPos;
 						(*slot)->m_unk0x00 = dir;
 						slot++;

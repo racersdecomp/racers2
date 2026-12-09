@@ -6,6 +6,7 @@
 #include "d3dbuffer.h"
 #include "tgaflags.h"
 #include "model.h" // cRenderer (and its render group caches)
+#include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
 #include "visualise.h"
 struct Matrix;
@@ -93,7 +94,7 @@ struct sBatchVertex {
 	float m_v;           // 0x1c
 };
 
-// Vertex of VTable0x154's full-screen shade quad (both colours constructed by 0x474280).
+// Vertex of VTable0x154's full-screen shade quad (both colours by cBGRA(int), called out of line: bgra.h).
 // SIZE 0x20
 struct sShadeVertex {
 	sShadeVertex() : m_z(0), m_diffuse(0), m_specular(0) {}
@@ -102,8 +103,8 @@ struct sShadeVertex {
 	float m_y;           // 0x04
 	float m_z;           // 0x08
 	float m_rhw;         // 0x0c
-	sColour m_diffuse;   // 0x10
-	sColour m_specular;  // 0x14
+	cBGRA m_diffuse;     // 0x10
+	cBGRA m_specular;    // 0x14
 	float m_u;           // 0x18
 	float m_v;           // 0x1c
 };
@@ -117,8 +118,8 @@ struct sSpriteVertex {
 	float m_y;           // 0x04
 	float m_z;           // 0x08
 	float m_rhw;         // 0x0c
-	sColour m_diffuse;   // 0x10
-	sColour m_specular;  // 0x14
+	cBGRA m_diffuse;     // 0x10
+	cBGRA m_specular;    // 0x14
 	float m_u;           // 0x18
 	float m_v;           // 0x1c
 };

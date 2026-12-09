@@ -388,16 +388,16 @@ void cExplosionManager::InitiateFireball(Vector* p_pos, float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d)
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_explosionHotFragments);
 	if (burst != 0) {
-		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cUnk0x54::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, *(int*) &p_colour, p_d);
+		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cUnk0x54::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_explosionBlastRings);
 	if (trail != 0) {
@@ -439,14 +439,14 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cExplosionManager::InitiateScreenFlash(sColour p_colour, Vector* p_pos, float p_speed, float p_range)
+void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, Vector* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_explosionScreenFlash;
 	cExplosionScreenFlash* sprite = (cExplosionScreenFlash*) FUN_00473f00(pool);
 	if (sprite == 0) {
 		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->Initiate(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) cUnk0x54::PhysicsFPS * p_speed), p_pos, p_range);
+	sprite->Initiate(p_colour, 1.0f, 1.0f / ((float) (int) cUnk0x54::PhysicsFPS * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170
@@ -482,17 +482,8 @@ void cExplosionManager::Initiate(Vector* p_pos, float p_scale, int p_type)
 		InitiateSmokingDebris(p_pos, p_scale, 5, 0);
 	}
 	if (type & 0x20) {
-		sColour colour;
-		*(unsigned int*) &colour = 0xffff8000;
-		InitiateScreenFlash(colour, 0, 1.0f, 1.0f);
+		InitiateScreenFlash(cBGRA(0xffff8000), 0, 1.0f, 1.0f);
 	}
 }
-
-// FUNCTION: LEGORACERS2 0x474280
-cRGBA::cRGBA(unsigned int p_rgb) // PS2: probably cBGRA(unsigned int) (explosion colours are cBGRA), CONTINUE
-{
-	m_r = (unsigned char) p_rgb;
-	m_g = (unsigned char) ((int) p_rgb >> 8);
-	m_b = (unsigned char) ((int) p_rgb >> 16);
-	m_a = (unsigned char) (p_rgb >> 24);
-}
+// (0x474280, the out-of-line copy of the inline cBGRA(int) the calls above convert 0xffff00 / 0 with, follows here:
+// bgra.h.)

@@ -244,16 +244,16 @@ void cWeaponCorkScrew::ActivateWeapon(int p_owner)
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
-	sCorkColour colour;
-	colour.m_r = 0xff;
-	colour.m_g = 0xff;
-	colour.m_b = 0x80;
-	colour.m_a = 0x80;
+	cBGRA colour;
+	colour.m_blue = 0xff;
+	colour.m_green = 0xff;
+	colour.m_red = 0x80;
+	colour.m_alpha = 0x80;
 	m_unk0x1fc = colour;
-	colour.m_r = 0xff;
-	colour.m_g = 0xff;
-	colour.m_b = 0x10;
-	colour.m_a = 0x80;
+	colour.m_blue = 0xff;
+	colour.m_green = 0xff;
+	colour.m_red = 0x10;
+	colour.m_alpha = 0x80;
 	m_unk0x200 = colour;
 	m_unk0x1a0 = 0;
 }
@@ -551,11 +551,11 @@ void cWeaponCorkScrew::StopFurrow()
 void cWeaponCorkScrew::FUN_00485270()
 {
 	int texture = m_unk0x218[0];
-	sCorkColour col;
-	col.m_r = 0xff;
-	col.m_g = 0xff;
-	col.m_b = 0xff;
-	col.m_a = 0xff;
+	cBGRA col;
+	col.m_blue = 0xff;
+	col.m_green = 0xff;
+	col.m_red = 0xff;
+	col.m_alpha = 0xff;
 	unsigned int white = *(unsigned int*) &col;
 	sCorkQuad* quad = m_unk0x22c;
 

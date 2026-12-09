@@ -20,11 +20,18 @@ public:
 	// From a packed 0xAARRGGBB value: one dword store (the shockwave sparks' 0xffff8000, 0x48ae20; the PS2 caller
 	// also stores the packed word into the temporary).
 	cBGRA(unsigned int p_packed) { *(unsigned int*) this = p_packed; }
-	// Grey: one int in all four channels, in member order (worldsnow's lens sprite colour, the waterfall's
-	// SetColour(0): four zero bytes stored in the argument slot, 0x4cf2b0, 0x4d0480). An int literal picks this one
-	// and an unsigned literal (0xffff8000) the dword form above. Not 0x474280: that out-of-line packed-int
-	// constructor is the explosion / screen-quad colour's (rgba.h cRGBA(unsigned int)).
-	cBGRA(int p_grey) : m_blue(p_grey), m_green(p_grey), m_red(p_grey), m_alpha(p_grey) {}
+	// From a packed int 0xAARRGGBB, channel by channel. An int literal picks this one (explosion 0xffff00, the
+	// waterfall's SetColour(0)) and an unsigned literal (0xffff8000) the dword form above. Inline, but rarely
+	// inlined: an implicit conversion in an argument list with other arguments already pushed calls it out of line
+	// (explosion Initiate, bonus pickup). Its one out-of-line copy follows its first caller,
+	// cExplosionManager::Initiate. The original's D3D vertex ctors (display 0x4df260 / 0x4e00d0) also call it out
+	// of line, ours inline it (their nested budgets, ~330 / ~125 IL, exceed its ~70): open (notes/workers/exc1.md).
+	// FUNCTION: LEGORACERS2 0x474280
+	cBGRA(int p_packed)
+		: m_blue(p_packed & 0xff), m_green((p_packed >> 8) & 0xff), m_red((p_packed >> 16) & 0xff),
+		  m_alpha((unsigned int) p_packed >> 24)
+	{
+	}
 
 	// From four bytes in R, G, B, A order (description data).
 	void FUN_inline_SetRGBA(const unsigned char* p_rgba)

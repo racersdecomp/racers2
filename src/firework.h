@@ -36,7 +36,7 @@ public:
 	Vector m_pos;                       // 0x04 launch position
 	Vector m_rocketPos;                 // 0x10
 	Vector m_rocketVel;                 // 0x1c
-	sColour m_colour;                  // 0x28
+	cBGRA m_colour;                    // 0x28
 	int m_stage;                       // 0x2c explosion stage (0, 1 or 2)
 	int m_crackle;                     // 0x30 the explosion crackles
 	float m_unk0x34;                   // 0x34

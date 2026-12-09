@@ -24,28 +24,13 @@ inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
 }
 
 
-// 4 copies of one byte (the colour of a flake or a lens sprite).
-// A grey colour word built in place (the original stores the alpha byte first for the flakes' colour and the
-// bytes in order for the lens sprites', and passes / reloads the object itself).
-struct sSnowFlakeColor {
-	sSnowFlakeColor(unsigned char p_v)
-	{
-		m_c[3] = p_v;
-		m_c[0] = p_v;
-		m_c[1] = p_v;
-		m_c[2] = p_v;
-	}
-	unsigned char m_c[4];
-};
-
-inline unsigned int FUN_inline_Grey(unsigned char p_value)
+// A flake colour: one intensity byte as alpha and grey (the original stores the alpha byte first, PS2 too).
+inline cBGRA FUN_inline_FlakeColour(unsigned char p_value)
 {
-	unsigned int color;
-	((unsigned char*) &color)[3] = p_value;
-	((unsigned char*) &color)[0] = p_value;
-	((unsigned char*) &color)[1] = p_value;
-	((unsigned char*) &color)[2] = p_value;
-	return color;
+	cBGRA colour;
+	colour.m_alpha = p_value;
+	colour.m_red = colour.m_green = colour.m_blue = p_value;
+	return colour;
 }
 
 // cOverlay::SetAngle stores one 4-byte value (here a rotation in radians).
@@ -204,7 +189,7 @@ int cWorldSnow::Update()
 		}
 	}
 
-	sSnowFlakeColor color((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FUN_inline_FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	hi.m_x += 25.0f;
 	hi.m_y += 25.0f;
@@ -265,7 +250,7 @@ int cWorldSnow::Update()
 			node->m_unk0x00 += m_vel;
 			node = *flake;
 			node->m_unk0x10 += node->m_unk0x00;
-			(*flake)->m_colour = *(cBGRA*) &color;
+			(*flake)->m_colour = color;
 		}
 	}
 
@@ -331,7 +316,8 @@ slots:
 			}
 		}
 
-		s->m_sprite->SetColour((unsigned int*) &cBGRA(s->m_life));
+		int life = s->m_life; // the grey of the fade (the original loads the int once)
+		s->m_sprite->SetColour((unsigned int*) &cBGRA(life, life, life, life));
 	}
 
 	return 1;
@@ -440,7 +426,7 @@ void cWorldSnow::FUN_0046e650(Vector* p_out)
 void cWorldSnow::SetupParticles()
 {
 	int pass;
-	unsigned int color = FUN_inline_Grey((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FUN_inline_FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
 		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
@@ -464,7 +450,7 @@ void cWorldSnow::SetupParticles()
 			do {
 				cParticle* node = *flake;
 				FUN_0046e650(&node->m_unk0x00);
-				(*flake)->m_colour = cBGRA(color);
+				(*flake)->m_colour = color;
 				(*flake)->m_unk0x48 = 2;
 				float z = FUN_0046d9e0();
 				float y = FUN_0046d9e0();

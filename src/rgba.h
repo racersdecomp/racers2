@@ -7,7 +7,6 @@
 class cRGBA {
 public:
 	cRGBA() {}
-	cRGBA(unsigned int p_rgb); // 0x474280: from 0xRRGGBB (not decompiled)
 	// Inlined everywhere except inside the surface record's ctor in cLegoWheel::UpdatePhysics, where the nested
 	// budget is below its size (whl1): its one out-of-line copy follows 0x44b3d0.
 	// FUNCTION: LEGORACERS2 0x44bda0

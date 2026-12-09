@@ -174,28 +174,13 @@ void cWeaponThunderBall::ShutDownObject()
 	}
 }
 
-// 4-byte colour built on the stack (R, G, B, A).
-struct sTbColor {
-	sTbColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
-
 // FUNCTION: LEGORACERS2 0x48f060
 void cWeaponThunderBall::ActivateWeapon(int p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	m_radius = 2.0f;
-	*(unsigned int*) &m_blastColor0 = *(unsigned int*) &sTbColor(0xff, 0x80, 0x80, 0x80);
-	*(unsigned int*) &m_blastColor1 = *(unsigned int*) &sTbColor(0xff, 0x10, 0x10, 0x80);
+	m_blastColor0 = cBGRA(0x80, 0x80, 0xff, 0x80);
+	m_blastColor1 = cBGRA(0x10, 0x10, 0xff, 0x80);
 	m_wavePhase = 0;
 	m_state = 0;
 }

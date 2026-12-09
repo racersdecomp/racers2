@@ -301,11 +301,11 @@ void cWeaponSlizer::DeactivateWeapon()
 		Vector* at = &m_pos;
 		FUN_inline_PadDot(); // match-only INLINE-PAD x1 (pad2: GetCollisionObject() x2 are 2 of the 3 real sites)
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
-		sColour colour;
-		colour.m_r = 0x40;
-		colour.m_g = 0x40;
-		colour.m_b = 0xff;
-		colour.m_a = 0;
+		cBGRA colour;
+		colour.m_blue = 0x40;
+		colour.m_green = 0x40;
+		colour.m_red = 0xff;
+		colour.m_alpha = 0;
 		g_unk0x55449c->m_unk0x64->InitiateHotFragments(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
 	}
