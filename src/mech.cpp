@@ -22,16 +22,16 @@ enum eMechMode {
 char g_unk0x542af0[] = "cMechAIObject";
 
 // GLOBAL: LEGORACERS2 0x5316a8
-const float cLegoMechRacer::m_MinRunScale = 0.6f;
+static const float k_unk0x5316a8 = 0.6f;
 
 // GLOBAL: LEGORACERS2 0x5316ac
-const float cLegoMechRacer::m_MaxRunScale = 1.3f;
+static const float k_unk0x5316ac = 1.3f;
 
 // GLOBAL: LEGORACERS2 0x5316b0
-const float cLegoMechRacer::m_RunScaleAddition = 0.05f;
+static const float k_unk0x5316b0 = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x5316b4
-const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
+static const float k_unk0x5316b4 = 1.2f;
 
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
@@ -92,7 +92,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f8->InitAnimIDIntoSlot(m_unk0x204, 1);
 	m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f, 0);
 	m_unk0x1f8->SetManualParameters(1, 1.0f, 0.0f, 0);
-	m_unk0x220 = m_MinRunScale;
+	m_unk0x220 = k_unk0x5316a8;
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x1f4->InitialiseWalkingValues(this, 1);
@@ -219,7 +219,7 @@ void cLegoMechRacer::ModeStanding(float p_time)
 	}
 
 	if (m_unk0x224 > 0.0f) {
-		m_unk0x224 = m_unk0x224 - m_IdleToRunFade * p_time;
+		m_unk0x224 = m_unk0x224 - k_unk0x5316b4 * p_time;
 		if (m_unk0x224 < 0.0f) {
 			m_unk0x224 = 0.0f;
 		}
@@ -239,7 +239,7 @@ void cLegoMechRacer::FUN_004464c0()
 void cLegoMechRacer::ModeRunning(float p_time)
 {
 	if (m_unk0x224 < 1.0f) {
-		m_unk0x224 = m_IdleToRunFade * p_time + m_unk0x224;
+		m_unk0x224 = k_unk0x5316b4 * p_time + m_unk0x224;
 		if (m_unk0x224 > 1.0f) {
 			m_unk0x224 = 1.0f;
 		}
@@ -249,22 +249,22 @@ void cLegoMechRacer::ModeRunning(float p_time)
 
 	unsigned int buttons = *(unsigned int*) GetControlData(0);
 	if (buttons & 0x200) {
-		m_unk0x220 = m_unk0x220 - m_RunScaleAddition * 3.0f;
+		m_unk0x220 = m_unk0x220 - k_unk0x5316b0 * 3.0f;
 	}
 	else if (buttons & 0x100) {
-		if (m_unk0x220 < m_MaxRunScale) {
-			m_unk0x220 = m_RunScaleAddition + m_unk0x220;
-			if (m_unk0x220 > m_MaxRunScale) {
-				m_unk0x220 = m_MaxRunScale;
+		if (m_unk0x220 < k_unk0x5316ac) {
+			m_unk0x220 = k_unk0x5316b0 + m_unk0x220;
+			if (m_unk0x220 > k_unk0x5316ac) {
+				m_unk0x220 = k_unk0x5316ac;
 			}
 		}
 	}
 	else {
-		m_unk0x220 = m_unk0x220 - m_RunScaleAddition * 0.2f;
+		m_unk0x220 = m_unk0x220 - k_unk0x5316b0 * 0.2f;
 	}
 
-	if (m_unk0x220 < m_MinRunScale) {
-		m_unk0x220 = m_MinRunScale;
+	if (m_unk0x220 < k_unk0x5316a8) {
+		m_unk0x220 = k_unk0x5316a8;
 		ChangeMechMode(6);
 	}
 
