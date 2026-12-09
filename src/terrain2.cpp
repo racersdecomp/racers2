@@ -89,7 +89,7 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // the four-element loop). That needs about seven more inline call sites later in this function than the plain
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
-// cTGABitmap::FUN_inline_Level(0), rep2).
+// cTGABitmap::GetMipMapData(0), rep2).
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -178,7 +178,7 @@ void cTerrain2::InitialiseObject()
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_points = (sTerrainPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
 
-			unsigned char* pixels = tga.FUN_inline_Level(0);
+			unsigned char* pixels = tga.GetMipMapData(0);
 			int x;
 			for (x = 0; x < m_width; x++) {
 				int y;
@@ -515,7 +515,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 			int count = m_unk0x134;
 			for (int layer = 0; layer < count; layer++) {
 				// Level 0 through the mip-level inline: its single-level test survives as a dead compare in the original.
-				unsigned int index = layers[layer].FUN_inline_Level(0)[m_width * y + x];
+				unsigned int index = layers[layer].GetMipMapData(0)[m_width * y + x];
 				unsigned char* palette = layers[layer].m_palette;
 				float value = ((float) (palette[index * 4 + 2] + palette[index * 4 + 1] + palette[index * 4]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
 				weights[layer] = value;
@@ -1585,7 +1585,7 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
 	// Level(0): its `m_levels == 1` test is the original's dead `cmp cl,1` (b103).
-	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * cellHeight + row * cellWidth;
+	unsigned char* dst = p_image->GetMipMapData(0) + p_image->m_width * col * cellHeight + row * cellWidth;
 	for (int y = 0; y < cellHeight; y++) {
 		if (cellWidth > 0) {
 			memset(dst, p_value, cellWidth);

@@ -75,25 +75,6 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 	return -1;
 }
 
-// First pixel row of the image, scanning p_rows lines p_step pixels apart (width down from the top row, -width
-// up from the bottom row) across p_width columns. With FindFirstColumn: the inline expansion evaluates its
-// arguments before the call's pushes, as the original's four scans do (c2tr1, rule INLINE-ARG-PREEVAL).
-static inline int FindFirstRow(const cBitmap& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
-{
-	return FindFirstPixelInCharacter(p_surf.m_bpp, p_data, p_step, p_rows, 1, p_width);
-}
-
-// First pixel column of a glyph cell, scanning p_dir = 1 from its left edge or -1 from its right edge.
-static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
-{
-	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
-}
-
-// The font image: the TGA image with a bit-depth accessor.
-struct sFontImage : public cTGABitmap {
-	unsigned char GetBitsPerPixel() const { return m_bpp; }
-};
-
 // FUNCTION: LEGORACERS2 0x4c3540
 int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
@@ -107,7 +88,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int n;
 	unsigned char charmap[0x100];
 	cBitmap surf;
-	sFontImage image;
+	cTGABitmap image;
 
 	for (i = 0; i < 0x40; i++) {
 		((int*) charmap)[i] = -1;
@@ -189,8 +170,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	image.LoadFile(p_file, 1);
 
-	float w = image.m_width;
-	float root = sqrtf(w * image.m_height);
+	float w = image.GetWidth();
+	float root = sqrtf(w * image.GetHeight());
 	TextureSize = FloatToInt(root);
 	int pow2 = Power2(TextureSize);
 	if (TextureSize < (pow2 >> 3) + (pow2 >> 1)) {
@@ -202,38 +183,38 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	TextureSize = TextureSize < (int) gpRenderer->GetMaxTextureSize() ? TextureSize : (int) gpRenderer->GetMaxTextureSize();
 
-	int bytes = (image.m_bpp & 0xff) >> 3;
+	int bytes = (image.GetBitsPerPixel() & 0xff) >> 3;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(TextureSize * TextureSize * bytes, "Temp Font Bitmap");
 	MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 
-	surf.m_palette = image.m_palette;
-	surf.m_kind = image.m_kind;
-	surf.m_bpp = image.m_bpp;
+	surf.SetPalette(image.GetPalette());
+	surf.SetKind(image.GetKind());
+	surf.SetBitsPerPixel(image.GetBitsPerPixel());
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
-	surf.m_data = bitmap;
+	surf.SetData(bitmap);
 	int ts = TextureSize;
-	surf.m_width = ts;
-	surf.m_height = ts;
-	m_numGlyphs = image.m_width / p_cellWidth;
-	surf.m_levels = 1;
+	surf.SetWidth(ts);
+	surf.SetHeight(ts);
+	m_numGlyphs = image.GetWidth() / p_cellWidth;
+	surf.SetLevels(1);
 
-	unsigned char* src = image.m_data;
-	int top = FindFirstRow(surf, src, image.m_width, image.m_height - 1, image.m_width);
-	int bottom = FindFirstRow(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, image.m_width);
-	int lastRow = image.m_height - bottom - 1;
+	unsigned char* src = image.GetMipMapData(0);
+	int top = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src, image.GetWidth(), image.GetHeight() - 1, 1, image.GetWidth());
+	int bottom = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, 1, image.GetWidth());
+	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph;
 
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
-		src = image.m_data + n * p_cellWidth * bytes;
-		int first = FindFirstColumn(surf.m_bpp, src, 1, p_cellWidth, image.m_width, image.m_height);
+		src = image.GetMipMapData(0) + n * p_cellWidth * bytes;
+		int first = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src, 1, p_cellWidth - 1, image.GetWidth(), image.GetHeight() - 1);
 		if (first == -1) {
 			break;
 		}
-		int last = FindFirstColumn(surf.m_bpp, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.m_width, image.m_height);
+		int last = FindFirstPixelInCharacter(surf.GetBitsPerPixel(), src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.GetWidth(), image.GetHeight() - 1);
 		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
@@ -244,7 +225,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			cursorX = 0;
 		}
 		if (cellH + cursorY > TextureSize) {
-			ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+			ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 			if (!ok) {
 				return 0;
 			}
@@ -259,7 +240,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
-			unsigned char* from = src + (image.m_width * (lastRow - k) + first) * bytes;
+			unsigned char* from = src + (image.GetWidth() * (lastRow - k) + first) * bytes;
 			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
@@ -280,8 +261,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 				height <<= 1;
 			} while (height < cellH + cursorY);
 		}
-		surf.m_height = (short) height;
-		ok = gpRenderer->VTable0xd4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+		surf.SetHeight((short) height);
+		ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 		if (!ok) {
 			return 0;
 		}
@@ -296,7 +277,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		glyph->m_u = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_u;
 		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) TextureSize);
 		if (glyph->m_texture == tex) {
-			float height = (float) surf.m_height;
+			float height = (float) surf.GetHeight();
 			glyph->m_v = 0.49f / height + glyph->m_v / height;
 			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
 			glyph++;

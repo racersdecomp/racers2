@@ -1310,17 +1310,17 @@ int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_im
 	FUN_004da9f0(p_name, &options);
 	image = *p_image;
 	int size;
-	if (image.m_width < image.m_height) {
-		size = image.m_width;
+	if (image.GetWidth() < image.GetHeight()) {
+		size = image.GetWidth();
 	}
 	else {
-		size = image.m_height;
+		size = image.GetHeight();
 	}
 	int levels = 0;
 	for (; size > 0; size >>= 1) {
 		levels++;
 	}
-	image.m_levels = levels;
+	image.SetLevels(levels);
 	int maxLevel = options.m_maxLevel;
 	if (strstr(p_name, "_PACKED") != 0) {
 		if (maxLevel == 100) {
@@ -1330,8 +1330,8 @@ int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_im
 	else if (maxLevel == 100) {
 		goto flags;
 	}
-	if (image.m_levels > maxLevel + 1) {
-		image.m_levels = maxLevel + 1;
+	if (image.GetLevels() > maxLevel + 1) {
+		image.SetLevels(maxLevel + 1);
 	}
 flags:
 	// Through a pointer: each bit is its own read-modify-write of the word, as in the original
@@ -1340,49 +1340,49 @@ flags:
 	flags->m_bit10 = options.m_allow;
 	flags->m_bit9 = options.m_recommend;
 	flags->m_bit11 = options.m_alpha;
-	if (p_image->m_palette == 0) {
-		image.m_palette = 0;
+	if (p_image->GetPalette() == 0) {
+		image.SetPalette(0);
 	}
 	else {
-		image.m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "MipMap Palette");
-		MemCopy(image.m_palette, p_image->m_palette, 0x400);
+		image.SetPalette((unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "MipMap Palette"));
+		MemCopy(image.GetPalette(), p_image->GetPalette(), 0x400);
 	}
 	int level;
-	int levels1 = image.m_levels;
-	int bpp = image.m_bpp >> 3;
+	int levels1 = image.GetLevels();
+	int bpp = image.GetBitsPerPixel() >> 3;
 	int bytes = 0;
 	for (level = 0; level < levels1; level++) {
-		bytes += (image.m_width >> level) * (image.m_height >> level) * bpp;
+		bytes += (image.GetWidth() >> level) * (image.GetHeight() >> level) * bpp;
 	}
-	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "MipMap Bitmap");
+	image.SetData((unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "MipMap Bitmap"));
 	bytes = 0;
-	int levels2 = image.m_levels;
-	bpp = image.m_bpp >> 3;
+	int levels2 = image.GetLevels();
+	bpp = image.GetBitsPerPixel() >> 3;
 	for (level = 0; level < levels2; level++) {
-		bytes += (image.m_width >> level) * (image.m_height >> level) * bpp;
+		bytes += (image.GetWidth() >> level) * (image.GetHeight() >> level) * bpp;
 	}
-	ZERO_MEMORY(image.m_data, bytes, mipZero);
+	ZERO_MEMORY(image.GetData(), bytes, mipZero);
 	bytes = 0;
-	int levels3 = p_image->m_levels;
-	bpp = p_image->m_bpp >> 3;
+	int levels3 = p_image->GetLevels();
+	bpp = p_image->GetBitsPerPixel() >> 3;
 	for (level = 0; level < levels3; level++) {
-		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * bpp;
+		bytes += (p_image->GetWidth() >> level) * (p_image->GetHeight() >> level) * bpp;
 	}
-	MemCopy(image.FUN_inline_Level(0), p_image->m_levels > 1 ? p_image->m_data : p_image->m_data, bytes);
-	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
+	MemCopy(image.GetMipMapData(0), p_image->GetBitmapData(0), bytes);
+	if (image.m_flags.m_bit11 == 1 && image.GetBitsPerPixel() == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
-			unsigned char a = image.m_palette[i + 2];
-			if (a <= image.m_palette[i + 1]) {
-				a = image.m_palette[i + 1];
+			unsigned char a = image.GetPalette()[i + 2];
+			if (a <= image.GetPalette()[i + 1]) {
+				a = image.GetPalette()[i + 1];
 			}
-			if (a <= image.m_palette[i]) {
-				a = image.m_palette[i];
+			if (a <= image.GetPalette()[i]) {
+				a = image.GetPalette()[i];
 			}
-			image.m_palette[i + 3] = a;
+			image.GetPalette()[i + 3] = a;
 		}
 	}
-	for (i = 1; i < image.m_levels; i++) {
+	for (i = 1; i < image.GetLevels(); i++) {
 		FUN_004dac90(i, &image);
 	}
 	image.LoadHeader(path);
@@ -1392,7 +1392,7 @@ flags:
 		}
 	}
 	strcpy(&path[i], ".NOMIP");
-	image.m_levels = 1;
+	image.SetLevels(1);
 	image.LoadHeader(path);
 	return 1;
 }
@@ -1650,7 +1650,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 			float right;
 			float down;
 			if (p_image->m_bpp == 8) {
-				const unsigned char* pixels = p_image->FUN_inline_Level(0);
+				const unsigned char* pixels = p_image->GetMipMapData(0);
 				unsigned int c = pixels[y * width + x];
 				h = FUN_inline_PaletteHeight(palette, c);
 				c = pixels[y * width + x + 1];
@@ -1659,7 +1659,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 				down = FUN_inline_PaletteHeight(palette, c);
 			}
 			else if (p_image->m_bpp == 32) {
-				const unsigned char* pixels = p_image->FUN_inline_Level(0);
+				const unsigned char* pixels = p_image->GetMipMapData(0);
 				h = FUN_inline_AlphaHeight(&pixels[(y * width + x) * 4]);
 				right = FUN_inline_AlphaHeight(&pixels[((x + 1) % width + y * width) * 4]);
 				down = FUN_inline_AlphaHeight(&p_image->m_data[(((y + 1) % height) * width + x) * 4]);
