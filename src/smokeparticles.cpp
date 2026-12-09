@@ -142,7 +142,7 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 	gpRenderer->VTable0x144(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 
 	for (int i = 0; i < m_count; i++, slot++) {
-		gpRenderer->VTable0x148((sRenderItem*) *slot);
+		gpRenderer->VTable0x148(**slot);
 	}
 
 	gpRenderer->VTable0x124(6);

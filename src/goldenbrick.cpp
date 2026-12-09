@@ -315,7 +315,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
-				cRenderer::Instance()->VTable0x148((sRenderItem*) *p);
+				cRenderer::Instance()->VTable0x148(**p);
 			}
 		}
 	}
