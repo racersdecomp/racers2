@@ -13,6 +13,7 @@
 #include "aicontroller.h"
 #include "aicommon.h"
 #include "eventnames.h"
+#include "pickup.h"
 
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
@@ -187,7 +188,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
-					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);
+					FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerFiresWeapon, this);
 					SetWeaponFiredTimer();
 				}
 				if (GetControlData(0)->m_flags & 0x10) {
@@ -509,7 +510,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 // FUNCTION: LEGORACERS2 0x448330
 void cLegoNormalRacer::SetWeaponFiredTimer()
 {
-	sUnk0x490130* weapon = (sUnk0x490130*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) this);
+	cLegoWeapon* weapon = g_unk0x5544a4->DoesRacerHaveAWeapon(this);
 	if (!weapon) {
 		m_unk0x1a0 = 0.0f;
 		return;

@@ -27,6 +27,7 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 
 #include "gameprogress.h"
 #include "gamemanager.h"
+#include "pickup.h"
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
@@ -890,7 +891,7 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 			sAIMessage message;
 			message.m_unk0x00 = this;
 			message.m_unk0x04 = (void*) p_data;
-			FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerWantsWeapon, &message);
+			FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerWantsWeapon, &message);
 		}
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
@@ -898,11 +899,11 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
 		}
-		cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
+		cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
 		if (entity == 0) {
 			return;
 		}
-		entity->VTable0x3c(&LRMSG_HitRacer, (void*) p_data);
+		entity->ProcessMessage(&LRMSG_HitRacer, (void*) p_data);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
@@ -1085,7 +1086,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 // FUNCTION: LEGORACERS2 0x44a870
 int cLegoRacer::GetCinematicInterestRating()
 {
-	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
+	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
 	if (entity != 0 && entity->m_unk0x180 == 7) {
 		return 0;
 	}
@@ -1335,9 +1336,9 @@ int cLegoRacer::CanHaveShield()
 }
 
 // FUNCTION: LEGORACERS2 0x44b0a0
-int __fastcall IsStealthy(cLegoRacer* p_object)
+int cLegoRacer::IsStealthy()
 {
-	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(p_object);
+	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
 	if (entity == 0) {
 		return 0;
 	}

@@ -179,7 +179,6 @@ struct sAIObjectDesc {
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 cLegoRacer* FUN_004487b0(int p_player);
-int __fastcall IsStealthy(cLegoRacer* p_object);
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
@@ -251,6 +250,7 @@ struct sAIQuat : public Quaternion {
 class cLegoRacer : public cObject {
 public:
 	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
+	int IsStealthy(); // 0x44b0a0
 	virtual void InitialiseObject();                   // 0x448980 (not done)
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40

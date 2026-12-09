@@ -65,11 +65,6 @@ struct sUnk0xa8 {
 
 // The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
 
-struct sUnk0x490130 {
-	char m_unk0x00[0x180];
-	int m_unk0x180; // 0x180
-};
-
 // Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
 
 // SIZE 0x208

@@ -123,6 +123,8 @@ public:
 	int GiveRacerAWeapon(cObject* p_racer);
 	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
 	cLegoWeapon* DoesRacerHaveAWeapon(cObject* p_racer);
+	// ARG-CONVERT-OVERLOAD: the racers' own callers (AI, IsStealthy) copy the racer pointer before loading the manager.
+	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer) { return DoesRacerHaveAWeapon((cObject*) p_racer); }
 	void WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer);
 	void WeaponIsInactive(cLegoWeapon* p_item, int p_unused);
 	void WeaponIsStolen(cLegoWeapon* p_item, int p_unused);
