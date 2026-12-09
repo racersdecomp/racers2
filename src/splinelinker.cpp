@@ -181,7 +181,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 	}
 
 	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
-	if (body->VTable0x00(0)) {
+	if (body->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
 		Vector& spin = p_target->m_unk0xcc;

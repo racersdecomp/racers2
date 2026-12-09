@@ -1151,7 +1151,7 @@ void cAIObject::PerceiveEnvironment()
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&
-			(cUnk0x54*) body->VTable0x28() != carBody) {
+			(cUnk0x54*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			float distSq = offset.GetLengthSquared();

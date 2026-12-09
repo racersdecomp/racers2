@@ -150,7 +150,7 @@ int cCar::UpdateObject(float p_time)
 		float oldSteer = m_unk0x190;
 		float oldAccel = m_unk0x18c;
 		cMobilePhysics& body = *(cMobilePhysics*) ((char*) this + 0x58); // the cMobilePhysics base, without the null check
-		body.VTable0x4c();
+		body.ZeroKineticEnergy();
 		if (oldSteer != 0.0f) {
 			changed = 1;
 		}
@@ -269,7 +269,7 @@ int cCar::DetachWheels()
 // cCar's slot 19 of the body vtable (0x536680): stops the body. An override of a cMobilePhysics-only virtual:
 // VC6 passes the cMobilePhysics at +0x58 as `this` and adjusts inside (the car's +0x18c is +0x134 of it).
 // FUNCTION: LEGORACERS2 0x4c80d0
-void cCar::VTable0x4c()
+void cCar::ZeroKineticEnergy()
 {
 	Vector zero(0, 0, 0);
 	m_unk0xcc = zero;

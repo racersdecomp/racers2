@@ -1,0 +1,7 @@
+# rep6: cRGBA ctor -> inline Set (0x44bda0 restored, 0x44b3d0 64.21->95.03); carries vel1 (+ car chain) merged with sic10
+# address	old	mechanism	evidence of correctness
+0x4b5a60	100	call-shape/inline: the three sColour temporaries call cRGBA::Set out of line (nested share < 48 IL at the first site vs Set 51..62); the original has about 7 fewer later candidate sites here (LEAD, notes/workers/rep6.md)	equiv EQUIVALENT; same stores and values
+0x4484b0	100	call-shape/inline: the sSurface member (sic10) ctor -> cRGBA ctor -> Set is a fourth inline level in the racer ctor and Set is called (original inlines it); also the vel1/car2 schedule tie on lea ecx,[ebp+0xf8]	same stores/values; LEAD: share at the member vs Set size
+0x4e2850	97.16	counting/tie: G10 shift from rgba.h / surfacemanager.h declarations	unit source unchanged
+0x4297d0	100	counting/tie: G10 shift (gameflow.cpp; hud.h -1, surfacemanager.h +1, rgba.h +1)	unit source unchanged
+0x49ae80	100	counting/tie: G10 shift (app.cpp) from the same header counts	unit source unchanged
