@@ -70,10 +70,6 @@ struct sWhorlCircles {
 	Vector m_p[7][14];
 };
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
@@ -102,13 +98,13 @@ void cWeaponNemesis::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
 			funnel[54] = (char) ((i + 1) % 10) + '0';
-			m_unk0x32dc[i] = g_renderer->LoadTexture(funnel, 0, -1, 1, 1);
+			m_unk0x32dc[i] = gpRenderer->LoadTexture(funnel, 0, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			whisp[54] = (char) ((i + 1) / 10) + '0';
 			whisp[55] = (char) ((i + 1) % 10) + '0';
-			m_unk0x457c[i] = g_renderer->LoadTexture(whisp, 0, -1, 1, 1);
+			m_unk0x457c[i] = gpRenderer->LoadTexture(whisp, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static String24 SFXName1("Grow");
@@ -228,10 +224,10 @@ void cWeaponNemesis::ShutDownObject()
 	sm->VTable0x3c(m_unk0x45a0);
 	sm->VTable0x3c(m_unk0x45a4);
 	for (int i = 5; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_unk0x457c[i], 1);
+		gpRenderer->UnloadTexture(m_unk0x457c[i], 1);
 	}
 	for (int j = 15; j >= 0; j--) {
-		g_renderer->UnloadTexture(m_unk0x32dc[j], 1);
+		gpRenderer->UnloadTexture(m_unk0x32dc[j], 1);
 	}
 }
 
@@ -243,7 +239,7 @@ void cWeaponNemesis::UseWeapon()
 	m_flags.FUN_inline_ClearFlag(2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
-	m_unk0x198 = *((cLegoRacer*) m_unk0x190)->GetPosition();
+	m_unk0x198 = *m_unk0x190->GetPosition();
 	m_unk0x1a4 = 0.0f;
 	m_unk0x1b4 = 0.0f;
 	m_unk0x1b8 = 0.0f;
@@ -306,7 +302,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
 			Matrix mat;
-			mat.FUN_004a4d30(((cLegoRacer*) m_unk0x190)->GetOrientation());
+			mat.FUN_004a4d30(m_unk0x190->GetOrientation());
 			off.FUN_004a4e00(mat);
 			base += off;
 			m_unk0x198 = base;
@@ -327,12 +323,12 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
 				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
-				((cLegoRacer*) m_unk0x190)->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
+				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
-			if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8)) {
+			if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8)) {
 				m_unk0x188 = 4;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->VTable0x34();
@@ -446,7 +442,6 @@ int cWeaponNemesis::VTable0x24()
 					Vector v = *other->GetPos();
 					v -= *centre;
 					float len = v.GetLength();
-					FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
 					float t = f + f;
 					f = f - 0.3f;
@@ -506,7 +501,7 @@ void cWeaponNemesis::Render()
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
 			Matrix mat;
-			mat.FUN_004a4d30(((cLegoRacer*) m_unk0x190)->GetOrientation());
+			mat.FUN_004a4d30(m_unk0x190->GetOrientation());
 			off.FUN_004a4e00(mat);
 			base.m_x = off.m_x + base.m_x;
 			base.m_y = base.m_y + off.m_y;
@@ -585,8 +580,8 @@ void cWeaponNemesis::Render()
 				q->m_v[1].m_pos = WhorlPoints.m_p[k][next];
 				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cRenderer* view = cRenderer::Instance();
+				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
 			}
 		}
 		for (k = 0; k < 7; k++) {
@@ -598,8 +593,8 @@ void cWeaponNemesis::Render()
 				q->m_v[1].m_pos = b[2];
 				q->m_v[2].m_pos = b[1];
 				q->m_v[3].m_pos = b[3];
-				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
-				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cRenderer* view = cRenderer::Instance();
+				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
 				quad++;
 				b += 2;
 			}

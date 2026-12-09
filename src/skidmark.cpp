@@ -260,26 +260,26 @@ void cEffectSkidmarks::Initialise()
 	desc.m_opacity = 1.0f;
 	desc.m_blend = 6;
 	desc.m_power = 0.0f;
-	m_tex = g_renderer->FUN_004be050((sMaterialParams*) &desc, 0);
+	m_tex = gpRenderer->FUN_004be050((sMaterialParams*) &desc, 0);
 
 	switch (m_type) {
 	case tIceCracks:
-		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
 		break;
 	case tCorkScrewTrail:
-		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
-		m_tex2 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
+		m_tex2 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
 		break;
 	case tTyreSkidmarks:
-		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
 		break;
 	}
 
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_unk0x10 = FUN_inline_Renderer()->VTable0x100(0, numIndices);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_unk0x10 = (cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
@@ -300,7 +300,7 @@ void cEffectSkidmarks::Initialise()
 	}
 
 	Reset();
-	FUN_inline_Renderer()->VTable0x48(m_mesh);
+	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
@@ -313,17 +313,17 @@ void cEffectSkidmarks::Shutdown()
 	m_mesh = 0;
 	switch (m_type) {
 	case tTyreSkidmarks:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_tex1, 1);
 		break;
 	case tCorkScrewTrail:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex2, 1);
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_tex2, 1);
+		gpRenderer->UnloadTexture(m_tex1, 1);
 		break;
 	case tIceCracks:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_tex1, 1);
 		break;
 	}
-	((cRendererView*) gpRenderer)->UnloadMaterial(m_tex);
+	gpRenderer->UnloadMaterial(m_tex);
 	delete WheelTracks;
 	WheelTracks = 0;
 }
@@ -367,7 +367,7 @@ int cEffectSkidmarks::FUN_0047a810()
 void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
-	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
+	if (gpRenderer->m_unk0x4d0 > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.SetQuad(m_mesh)) {
 				int n = FUN_0047a810();
@@ -398,25 +398,25 @@ int cEffectSkidmarks::Update()
 void cEffectSkidmarks::Render()
 {
 	if (m_mesh->m_unk0x00 > 0) { // PS2 NumFaces: unsigned short
-		cRendererDrawer* drawer = ((cRendererView*) gpRenderer)->m_drawer;
-		cRendererDrawer* drawer2 = drawer;
-		int n = drawer2->m_unk0x1c - 1;
-		int sh = drawer->m_unk0x14;
-		cUnk0x549dfc* renderer = gpRenderer;
-		((cRendererView*) renderer)->m_drawer->VTable0x00(4, 0, this, n << sh);
+		cRenderGroupCache* drawer = gpRenderer->m_caches[0];
+		cRenderGroupCache* drawer2 = drawer;
+		int n = drawer2->m_tableSize - 1;
+		int sh = drawer->m_shift;
+		cRenderer* renderer = gpRenderer;
+		renderer->m_caches[0]->VTable0x00(4, 0, this, n << sh);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
-void cEffectSkidmarks::RenderDirectly(int)
+void cEffectSkidmarks::RenderDirectly(void*)
 {
-	((cRendererView*) gpRenderer)->VTable0x34();
-	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
+	gpRenderer->VTable0x34();
+	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 	if (m_type == tCorkScrewTrail) {
-		int* material = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->FUN_inline_GetMaterial());
+		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
-		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
+		gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
 		material[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex1);
 	}

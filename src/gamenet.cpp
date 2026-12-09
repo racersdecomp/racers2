@@ -22,8 +22,6 @@ inline sNetName::sNetName()
 inline void cNetSound::End() { ((cMessageBox*) this)->End(); }
 inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cMessageBox*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
 
-inline void cNetRacer::SetRacerControl(int p_a) { ((cLegoRacer*) this)->SetRacerControl(p_a); }
-
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
 // further dynamic initialisers are 0x493480 (RS_PowerBias), 0x4934b0 (RS_PowerRate), 0x4934e0
 // (NoName, a name), 0x493500 (MF_IntoRunBlend) and 0x493530 (MF_BuilderAnimBlend).
@@ -204,7 +202,7 @@ int cNetworkControl::UpdateObject(float p_time)
 
 	if ((m_serverState >= 7 && m_serverState < 10) || (m_clientState >= 9 && m_clientState < 12)) {
 		for (int i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
-			int id = FUN_inline_NetSettings()->m_racers[i]->m_playerId;
+			int id = FUN_inline_NetSettings()->m_racers[i]->m_unk0x5c;
 			int index = FUN_inline_FindPlayer(id);
 			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;

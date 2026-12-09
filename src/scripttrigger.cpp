@@ -155,20 +155,20 @@ void cScriptTrigger::Activate()
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript(arg) != 0) {
-			m_cutscene1->Activate((cCutsceneTarget*) player, 1);
+			m_cutscene1->Activate((cLegoRacer*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;
 			return;
 		}
 
 		if (m_cutscene2 != 0) {
-			m_cutscene2->Activate((cCutsceneTarget*) player, 1);
+			m_cutscene2->Activate((cLegoRacer*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene2;
 			return;
 		}
 	} else {
-		m_cutscene1->Activate((cCutsceneTarget*) player, 1);
+		m_cutscene1->Activate((cLegoRacer*) player, 1);
 		m_state = 1;
 		m_active = m_cutscene1;
 	}
@@ -186,10 +186,10 @@ void cScriptTrigger::Render()
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;
-			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) gpRenderer;
+			cRenderer* renderer = gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);
-			renderer = (cUnk0x549dfcExt*) gpRenderer;
-			renderer->m_unk0x80->VTable0x00(2, 0, node, light);
+			renderer = gpRenderer;
+			renderer->m_caches[1]->VTable0x00(2, 0, node, light);
 		}
 	}
 }

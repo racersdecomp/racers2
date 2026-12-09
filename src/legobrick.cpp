@@ -226,7 +226,7 @@ void cCarBrickManager::InitialiseObject()
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
-					if (g_renderer->VTable0x190() == 1) {
+					if (gpRenderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
 					brick->ManageTextureAnimation(1, m_unk0x58);
@@ -296,7 +296,7 @@ void cCarBrickManager::ShutDownObject()
 			cRenderObject* inst = brick->m_unk0x48;
 			cModel* model = inst->m_unk0x08;
 			brick->ManageTextureAnimation(0, m_unk0x58);
-			if (g_renderer->VTable0x190() == 1) {
+			if (gpRenderer->VTable0x190() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
 			int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);
@@ -545,8 +545,6 @@ struct sBrickRotations2 {
 
 // Float copies of two car-parameter fields: the original copies them through the FPU, which a
 // by-value inline getter reproduces (a direct member read compiles to an integer mov).
-static inline float FUN_inline_GetUnk0x70(sLegoCarParams* p) { return p->m_unk0x70; }
-static inline float FUN_inline_GetUnk0x1b0(sLegoCarParams* p) { return p->m_unk0x1b0; }
 
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
@@ -594,7 +592,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		static sBrickRotations2 s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
-		sLegoCarParams* params = car->m_unk0x1bc;
+		cLegoRacer* params = car->m_unk0x1bc;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
@@ -603,7 +601,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_unk0x180 = FUN_inline_GetUnk0x70(params);
+				m_unk0x180 = params->FUN_inline_GetUnk0x70();
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
@@ -611,7 +609,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_GetUnk0x1b0(params));
+						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, params->FUN_inline_GetUnk0x1b0());
 					}
 				}
 			}

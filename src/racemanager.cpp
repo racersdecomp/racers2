@@ -370,7 +370,7 @@ int cRaceManager::UpdateObject(float p_time)
 			g_unk0x554480->ClearAllHUDs();
 			if (m_unk0x74 != 0) {
 				StopRacersAndWeapons();
-				m_unk0x74->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
+				m_unk0x74->Activate((cLegoRacer*) gpRaceData->m_players[0], 1);
 				m_state = 7;
 				return 1;
 			}

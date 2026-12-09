@@ -20,21 +20,6 @@
 // cUnk0x478bc0), the sprite table g_unk0x554488 (mousecursor.h sUnk0x554488) and the game state
 // gpRaceData (terrain.h sGameState) are Game Manager members (gmglobals.h).
 
-// The renderer gpRenderer, as far as this unit uses it.
-class cUnk0x549dfcBarsView {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual int VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20(int p_mode) = 0;
-	virtual void VTable0x24() = 0;
-};
-
 // The Game Manager's m_unk0xd4 (g_unk0x5544cc), a loading progress display.
 // SIZE 0x98
 class cLoadingScreensManager {

@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "corkscrew.h"
+#include "unk447190.h"
 
 #include "maths.h"
 #include "objflags.h"
@@ -132,10 +133,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x1f8->m_flags.m_bit22 = 1;
 
 		if (m_unk0x218[0] == -1) {
-			m_unk0x218[0] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
-			m_unk0x218[1] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
-			m_unk0x218[2] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
-			m_unk0x218[3] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
+			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
+			m_unk0x218[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
+			m_unk0x218[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
+			m_unk0x218[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
@@ -211,10 +212,10 @@ void cWeaponCorkScrew::ShutDownObject()
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
 	cWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x218[3], 1);
-	g_renderer->UnloadTexture(m_unk0x218[2], 1);
-	g_renderer->UnloadTexture(m_unk0x218[1], 1);
-	g_renderer->UnloadTexture(m_unk0x218[0], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[3], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[2], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[1], 1);
+	gpRenderer->UnloadTexture(m_unk0x218[0], 1);
 
 	if (m_unk0x208) {
 		delete m_unk0x208;
@@ -277,7 +278,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1d0.m_y = 2.0f;
 
 	Matrix mat;
-	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
+	mat.FUN_004a4d30(m_unk0x190->GetOrientation());
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
 	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
@@ -285,7 +286,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
 	*kartVel *= m_unk0x120;
 	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
@@ -381,7 +382,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	switch (m_unk0x1a0) {
 	case 1:
-		CS_BODY.SetRot(m_unk0x190->VTable0x58());
+		CS_BODY.SetRot(m_unk0x190->GetOrientation());
 		m_unk0x1a0 = 2;
 		if (device) {
 			device->VTable0x34(1.0f);
@@ -392,10 +393,10 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Vector* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
-		ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
+		ownerMat.FUN_004a4d30(m_unk0x190->GetOrientation());
 		pos->FUN_004a4e00(ownerMat);
 
-		Vector* ownerPos = m_unk0x190->VTable0x54();
+		Vector* ownerPos = m_unk0x190->GetPosition();
 		pos->m_x = pos->m_x + ownerPos->m_x;
 		pos->m_y = ownerPos->m_y + pos->m_y;
 		pos->m_z = ownerPos->m_z + pos->m_z;
@@ -426,8 +427,8 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 	}
 		// fall through
 	case 3: {
-		cWeaponOwner::sUnk0x44a4f0* flags = m_unk0x190->GetControlData(0);
-		unsigned int keys = flags->m_unk0x01 | ((unsigned char) flags->m_unk0x00 << 8);
+		unsigned char* flags = (unsigned char*) m_unk0x190->GetControlData(0);
+		unsigned int keys = flags[1] | (flags[0] << 8);
 
 		m_unk0x1ac.m_x = (m_unk0x1b8.m_x - m_unk0x1ac.m_x) * p_time * 10.0f + m_unk0x1ac.m_x;
 		m_unk0x1ac.m_y = (m_unk0x1b8.m_y - m_unk0x1ac.m_y) * p_time * 10.0f + m_unk0x1ac.m_y;
@@ -472,13 +473,13 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
-				m_unk0x190->VTable0x5c(&back, 0);
-				m_unk0x190->VTable0x60(&saved, 0);
+				m_unk0x190->SetPosition(&back, 0);
+				m_unk0x190->SetOrientation(&saved, 0);
 			}
 		} else {
 			m_unk0x1a8 = 1;
 			if (m_unk0x190->m_unk0xdc == 1) {
-				m_unk0x190->m_unk0x1f8->m_unk0x22c = 0.5f;
+				((sWeaponKartExtra*) ((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8)->m_unk0x22c = 0.5f;
 			}
 		}
 
@@ -514,8 +515,8 @@ void cWeaponCorkScrew::Render()
 	if (m_unk0x1a0 == 3) {
 
 		for (int i = 8; i != 0; i--) {
-			int key = g_renderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, key);
+			int key = gpRenderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
+			gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
 			quad++;
 		}
 	}

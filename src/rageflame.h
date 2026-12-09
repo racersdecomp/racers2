@@ -48,20 +48,6 @@ struct sRageFlameTrail {
 	static const float IntensityScalar2; // 0.2
 };
 
-// The mesh renderer gpRenderer->m_unk0x7c as this unit uses it.
-class cRageRenderer {
-public:
-	virtual void VTable0x00(int p_a, int p_b, void* p_object, int p_c) = 0;
-
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-	int m_unk0x14; // 0x14
-	int m_unk0x18;
-	int m_unk0x1c; // 0x1c
-};
-
 // The vertex buffer of the flame mesh (a renderer object, reached through its vtable).
 class cRageVertexBuffer {
 public:
@@ -105,86 +91,16 @@ public:
 	virtual void VTable0x94() = 0;
 };
 
-// The renderer gpRenderer as the flame uses it (see lightning.h for the same slots).
-class cRageRendererView {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c(Vector* p_a, int p_b, int p_c, int* p_d) = 0;
-	virtual void VTable0x40() = 0;
-	virtual cRageVertexBuffer* VTable0x44(int p_a, int p_size, int p_b, int p_c) = 0; // create a vertex buffer
-	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
-	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78() = 0;
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80() = 0;
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90() = 0;
-	virtual void VTable0x94() = 0;
-	virtual void VTable0x98() = 0;
-	virtual void VTable0x9c() = 0;
-	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
-	virtual void VTable0xa8() = 0;
-	virtual void VTable0xac() = 0;
-	virtual void VTable0xb0() = 0;
-	virtual void VTable0xb4() = 0;
-	virtual void VTable0xb8() = 0;
-	virtual void VTable0xbc() = 0;
-	virtual void VTable0xc0() = 0;
-	virtual void VTable0xc4() = 0;
-	virtual void VTable0xc8() = 0;
-	virtual void VTable0xcc() = 0;
-	virtual void VTable0xd0() = 0;
-	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8() = 0;
-	virtual void VTable0xdc() = 0;
-	virtual void VTable0xe0() = 0;
-	virtual void VTable0xe4() = 0;
-	virtual void VTable0xe8() = 0;
-	virtual void VTable0xec() = 0;
-	virtual void VTable0xf0() = 0;
-	virtual void VTable0xf4() = 0;
-	virtual void VTable0xf8() = 0;
-	virtual void VTable0xfc() = 0;
-	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0; // create an index buffer
-};
-
 // SIZE 0x4440
 // VTABLE: LEGORACERS2 0x532f40
-class cEffectFlameTrails : public cUnk0x67a318Client {
+class cEffectFlameTrails : public cEffectRenderer {
 public:
 	cEffectFlameTrails();
 
 	void Initialise();        // 0x475ce0 init (not decompiled)
 	int Update();         // VTable0x04: update
 	void Render();        // VTable0x08: queue for drawing
-	void RenderDirectly(int p_a); // draw
+	void RenderDirectly(void* p_a); // draw
 	void Shutdown();        // shut down
 
 	void Reset();

@@ -10,8 +10,6 @@
 #include "carbuilderwheel.h"
 
 // The player is the AI object (cLegoNormalRacer, unk447190.h).
-inline void sCamOwner::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
-inline void cCamPlayer::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
 
 #include "random.h"
 #include "sharedchars.h"
@@ -89,11 +87,11 @@ void cScriptActor::Initialise()
 	camera->m_flags.FUN_inline_SetFlag(4);
 
 	if (m_mode) {
-		m_owner = (sCamOwner*) cActorFactory::Instance()->NewActor(m_mode);
+		m_owner = (cSkeleton*) cActorFactory::Instance()->NewActor(m_mode);
 	}
 
 	if (m_unk0x24) {
-		m_unk0x08 = m_owner->m_unk0x39c;
+		m_unk0x08 = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
 		int group = m_unk0x08->m_unk0x84;
 		cBodypartManager* db = g_unk0x554494;
 		for (int i = 0; i < 8; i++) {
@@ -130,7 +128,7 @@ void cScriptActor::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
-void cScriptActor::SetSkeleton(sCamOwner* p_owner)
+void cScriptActor::SetSkeleton(cSkeleton* p_owner)
 {
 	m_owner = p_owner;
 }
@@ -153,7 +151,7 @@ void cScriptActor::StartScript()
 	m_elapsed = 0.0f;
 	m_state = 10;
 
-	cUnk0x4c55f0* display = m_owner->m_display;
+	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
 	display->m_mode = 1;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	float rate0 = display->m_tracks[0]->m_speed;
@@ -185,7 +183,7 @@ void cScriptActor::EndScript()
 {
 	StopMotion();
 
-	cUnk0x4c55f0* display = m_owner->m_display;
+	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	display->InitAnimIntoSlot(m_nameA.m_name, 1);
 	display->SetManualSpeed(0, m_rate[0]);
@@ -201,8 +199,8 @@ void cScriptActor::EndScript()
 // FUNCTION: LEGORACERS2 0x47c3d0
 void cScriptActor::Update(float p_dt)
 {
-	cUnk0x4c55f0* display = m_owner->m_display;
-	m_owner->m_flags |= 0x4000;
+	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
+	m_owner->m_unk0x18c |= 0x4000;
 
 	m_elapsed = p_dt + m_elapsed;
 
@@ -278,8 +276,8 @@ void cScriptActor::Update(float p_dt)
 		v.FUN_004a4e00(m);
 		const Vector* pos = m_target->FUN_GetPos();
 		v += *pos;
-		m_owner->m_host.FUN_SetPos(&v);
-		m_owner->m_host.FUN_SetRot(rot);
+		m_owner->SetPos(&v);
+		m_owner->SetRot(rot);
 	}
 }
 
@@ -294,7 +292,7 @@ void cScriptActor::SetNextAnim(String24* p_name, float p_speed, float p_duration
 		return;
 	}
 
-	cUnk0x4c55f0* display = m_owner->m_display;
+	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
 	display->InitAnimIntoSlot(p_name->m_name, m_slot);
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
@@ -316,7 +314,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 	m_state = p_state;
 	m_stateLength = p_length;
 	m_stateTime = 0.0f;
-	m_unk0x08 = m_owner->m_unk0x39c;
+	m_unk0x08 = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
@@ -347,13 +345,13 @@ void cScriptActor::SetPosition(const Vector* p_pos)
 {
 	m_following = 0;
 	StopMotion();
-	m_owner->m_host.FUN_SetPos(p_pos);
+	m_owner->SetPos(p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
 void cScriptActor::SetOrientation(const Quaternion* p_rot)
 {
-	m_owner->m_host.FUN_SetRot(p_rot);
+	m_owner->SetRot(p_rot);
 
 	Vector forward;
 	forward.m_x = 0.0f;
@@ -381,10 +379,10 @@ void cScriptActor::SetupPodiumActor()
 	int count = params->m_count;
 
 	for (int i = 0; i < count; i++) {
-		cCamPlayer* player = params->m_camPlayers[i];
+		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_players[i];
 
-		if (player->m_info->m_unk0x3c == want) {
-			m_owner = player->m_sub->m_owner;
+		if (player->m_unk0x120->m_unk0x3c == want) {
+			m_owner = player->m_unk0x1f4->m_unk0x64;
 			player->SetModeStanding();
 			return;
 		}

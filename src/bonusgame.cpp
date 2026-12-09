@@ -2,6 +2,7 @@
 #include "gamestatics.h"
 #include "racestart.h"
 #include "bonusgame.h"
+#include "unk447190.h"
 
 #include "bonusarctic.h"
 #include "bonusdino.h"
@@ -217,7 +218,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_unk0x7c = p_flag;
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
-	m_unk0xe0 = gpRaceData->m_karts[0];
+	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
 	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
@@ -240,7 +241,7 @@ void cBonusGameManager::Begin(int p_flag)
 	}
 
 	if (m_unk0xf4 != 0) {
-		m_unk0xf4->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+		m_unk0xf4->Activate(m_unk0xe0, 1);
 		m_unk0xf8 = 0;
 	}
 	else {
@@ -266,7 +267,7 @@ void cBonusGameManager::Restart()
 	m_unk0x78 = 0;
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
-	m_unk0xe0 = gpRaceData->m_karts[0];
+	m_unk0xe0 = (cLegoNormalRacer*) gpRaceData->m_players[0];
 	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->SetCameraActive();
 	m_unk0xe0->FreezePlayer(1);
@@ -385,7 +386,7 @@ int cBonusGameManager::StateActive(float p_time)
 
 	if (m_unk0x78 != 0) {
 		Vector target = m_unk0x88;
-		Vector* pos = m_unk0xe0->VTable0x54();
+		Vector* pos = m_unk0xe0->GetPosition();
 		target -= *pos;
 		float distSq = target.GetLengthSquared();
 		if (distSq < c_unk0x534568) {
@@ -416,7 +417,7 @@ void cBonusGameManager::DropPickup()
 
 found:
 	m_unk0xe4->VTable0x34();
-	Vector from = *m_unk0xe0->VTable0x54();
+	Vector from = *m_unk0xe0->GetPosition();
 	Vector to = m_unk0x88;
 	from.m_y = from.m_y + 2.0f;
 	to.m_y = to.m_y + 6.0f;
@@ -436,10 +437,10 @@ void cBonusGameManager::DropAllPickups()
 		do {
 			cBonusPickup* pickup = *pickups;
 			if (pickup->m_unk0x180 == 2) {
-				Vector spawn = *m_unk0xe0->VTable0x54();
+				Vector spawn = *m_unk0xe0->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
+				m.FUN_004a4d30(((cBonusPerson*) m_unk0xe0->m_unk0x1f8)->GetRot());
 				up.FUN_004a4e00(m);
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
@@ -496,7 +497,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 	m_unk0x100->SetPosition(&pos, -1);
 	m_unk0xfc = 0;
 	m_unk0xe0->SetIgnoreControllerInputs(1);
-	m_unk0xe0->VTable0x74(1);
+	m_unk0xe0->StopPlayerMoving(1);
 	gpInputSystem->VTable0x00(0);
 }
 
@@ -525,7 +526,7 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 
 	if (m_unk0xf4 != 0) {
-		m_unk0xf4->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+		m_unk0xf4->Activate(m_unk0xe0, 1);
 		m_unk0xf8 = 4;
 	}
 	else {
@@ -537,7 +538,7 @@ int cBonusGameManager::StateEndPause(float p_time)
 			m_unk0xf8 = 5;
 			FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
 			m_unk0xe0->SetIgnoreControllerInputs(1);
-			m_unk0xe0->VTable0x74(1);
+			m_unk0xe0->StopPlayerMoving(1);
 		}
 	}
 	m_unk0x100->SetVisibility(0);
@@ -549,7 +550,7 @@ int cBonusGameManager::StateOutro(float p_time)
 {
 	if (m_unk0xf4->IsRunning() == 0) {
 		m_unk0xe0->SetIgnoreControllerInputs(1);
-		m_unk0xe0->VTable0x74(1);
+		m_unk0xe0->StopPlayerMoving(1);
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
 			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
 			m_unk0xf8 = 7;
@@ -679,8 +680,8 @@ void cBonusGameManager::UpdateMapHUDItems()
 		} while (i < m_unk0xd8);
 	}
 
-	GetMapDotPosition((sVec2*) screen, m_unk0xe0->VTable0x54());
-	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
+	GetMapDotPosition((sVec2*) screen, m_unk0xe0->GetPosition());
+	m.FUN_004a4d30(m_unk0xe0->GetOrientation());
 	m_unk0x110->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
 	m_unk0x110->SetPosition((sVec2*) screen);
 	m_unk0x110->SetVisibility(1);
@@ -723,9 +724,9 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 // FUNCTION: LEGORACERS2 0x497f50
 void cBonusGameManager::LoadTextures()
 {
-	m_unk0x14c = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
-	m_unk0x150 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
-	m_unk0x154 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
+	m_unk0x14c = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
+	m_unk0x150 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
+	m_unk0x154 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
 	m_unk0x110->SetColour((unsigned int*) &g_unk0x578254);
 	m_unk0x110->SetSize(&g_unk0x5784a8);
@@ -748,12 +749,12 @@ void cBonusGameManager::LoadTextures()
 void cBonusGameManager::FreeTextures()
 {
 	if (m_unk0x128 != 0) {
-		g_renderer->UnloadTexture(m_unk0x14c, 1);
-		g_renderer->UnloadTexture(m_unk0x150, 1);
-		g_renderer->UnloadTexture(m_unk0x154, 1);
-		g_renderer->UnloadTexture(m_unk0x84, 1);
-		g_renderer->UnloadTexture(m_unk0x80, 1);
-		g_renderer->UnloadTexture(m_unk0x124, 1);
+		gpRenderer->UnloadTexture(m_unk0x14c, 1);
+		gpRenderer->UnloadTexture(m_unk0x150, 1);
+		gpRenderer->UnloadTexture(m_unk0x154, 1);
+		gpRenderer->UnloadTexture(m_unk0x84, 1);
+		gpRenderer->UnloadTexture(m_unk0x80, 1);
+		gpRenderer->UnloadTexture(m_unk0x124, 1);
 	}
 }
 

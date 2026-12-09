@@ -120,7 +120,7 @@ public:
 	{
 		String24 name(m_unk0xe4->m_name.m_name);
 		int handle = TimeBar_Start(name);
-		g_renderer->VTable0xf8(m_unk0xe4);
+		gpRenderer->VTable0xf8((cTerrain2*) m_unk0xe4);
 		TimeBar_Stop(handle);
 	}
 

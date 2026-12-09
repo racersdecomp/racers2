@@ -169,22 +169,17 @@ static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 	return g_overlayManager.GetOverlay(p_desc);
 }
 
-static inline cUnk0x549dfcB* CbTextures()
-{
-	return (cUnk0x549dfcB*) gpRenderer;
-}
-
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
-void cCharacterBuilderManager::Initialise(int p_font)
+void cCharacterBuilderManager::Initialise(cFont* p_font)
 {
 	m_unk0x08 = p_font;
 	m_unk0x0c.Build(g_unk0x543f50, g_unk0x5445f4);
 	BuildScrollingMenu();
-	m_unk0x2770 = m_unk0x08;
+	m_unk0x2770 = (int) m_unk0x08;
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = (cFont*) m_unk0x08;
+	textDesc.m_font = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
 	m_unk0x2774 = g_overlayManager.GetTextString(&textDesc, -1);
 	m_unk0x2774->SetLayer(6);
@@ -214,7 +209,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
-	m_unk0x276c = CbTextures()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	End();
 }
 
@@ -450,7 +445,7 @@ void cCharacterBuilderManager::Destroy()
 	m_unk0x410.Destroy();
 	m_unk0x275c->Free();
 	m_unk0x2760->Free();
-	((cUnk0x549dfcB*) gpRenderer)->UnloadTexture(m_unk0x276c, 1);
+	gpRenderer->UnloadTexture(m_unk0x276c, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x464840
@@ -475,7 +470,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 			item++;
 		} while (i < g_unk0x5454f8);
 	}
-	m_unk0x410.SetFont((cFont*) m_unk0x08);
+	m_unk0x410.SetFont(m_unk0x08);
 	m_unk0x410.EndBuild();
 }
 

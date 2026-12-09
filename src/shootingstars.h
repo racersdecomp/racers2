@@ -42,7 +42,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: 0x479540 update: move the stars, rebuild the vertices, spawn
 	void ShutDownObject();           // 0x4794d0 shut down
 	void Render();           // 0x479a90 queue for drawing
-	void RenderDirectly(int p_unused); // VTable0x34: 0x479ac0 draw
+	void RenderDirectly(void* p_unused); // VTable0x34: 0x479ac0 draw
 
 	sShootingStarsDesc m_params;   // 0x58
 	cRenderGroup* m_mesh;            // 0x94

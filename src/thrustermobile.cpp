@@ -124,7 +124,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			id = -1;
 		}
 
-		cTextureObject* texture = g_renderer->VTable0x114(id);
+		cTextureObject* texture = (cTextureObject*) gpRenderer->GetTexture(id);
 		sFileName file(texture->m_name);
 		String24 base;
 		file.GetSmallerName(&base);
@@ -146,7 +146,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			}
 
 			verts->VTable0x08(0);
-			g_renderer->GetMaterial(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
+			gpRenderer->GetMaterial(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out->m_x = scale * p_out->m_x;
 			p_out->m_y = scale * p_out->m_y;

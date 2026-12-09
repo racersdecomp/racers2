@@ -12,11 +12,6 @@
 #include "stubs.h"
 #include "aisupervisor.h"
 
-inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
-{
-	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
-}
-
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
 // reproduced).
@@ -71,13 +66,13 @@ int cPauseDetector::UpdateObject(float p_dt)
 
 	if (g_unk0x554470->m_state == 9 && pause) {
 		int found = 0;
-		sGamePlayer* player = 0;
+		cLegoRacer* player = 0;
 		pause = 0;
 		int i;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			sGamePlayer* candidate = gpRaceData->m_players[i];
+			cLegoRacer* candidate = gpRaceData->m_players[i];
 			if (candidate != 0 && candidate->m_unk0x6c == 1) {
-				if ((candidate->GetEdgeControlData(0)->m_flags & 0x200) != 0) {
+				if ((candidate->GetEdgeControlData(0)->m_unk0x04 & 0x200) != 0) {
 					found = 1;
 					player = candidate;
 					break;
@@ -85,7 +80,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 			}
 		}
 
-		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
+		cLegoRacer* local = (cLegoRacer*) g_unk0x554470;
 		if (g_unk0x554470->m_input->KeyboardPauseButtonPressed() != 0) {
 			player = local;
 		}
@@ -215,7 +210,7 @@ void cLegoPauseController::EndPauseMode()
 	}
 	gPauseMode.FUN_004bb8f0(0.3f);
 	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
-	FUN_inline_HudRenderer()->VTable0x17c(bit);
+	cRenderer::Instance()->SetUnk0x80c(bit);
 	gpControlInterface->m_unk0x68 = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
 }

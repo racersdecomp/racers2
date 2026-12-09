@@ -10,7 +10,7 @@
 // Unit 0x489a10 - 0x48b490: the shockwave weapon (sounds "SWCharge", "SWFire", "SWRumble"; kind 2 at
 // +0x180). Created by hand like the other weapons (the constructor 0x489ae0 has one caller, in the
 // weapon spawner), not through an object factory. It is a cWeapon subclass of 0x6bc bytes with two
-// embedded effect objects that follow the five-slot effect interface (cUnk0x67a318Client): a
+// embedded effect objects that follow the five-slot effect interface (cEffectRenderer): a
 // 250 particle "spark" emitter at 0x194 (vtable 0x533b84) and a ring of up to six expanding
 // shockwave quads at 0x5b4 (vtable 0x533b70). All names are guesses from behaviour.
 
@@ -96,7 +96,7 @@ public:
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x533b70
-class cShockwaveRing : public cUnk0x67a318Client {
+class cShockwaveRing : public cEffectRenderer {
 public:
 	cShockwaveRing() : m_mesh(0), m_count(0) {}
 
@@ -104,7 +104,7 @@ public:
 	int Update();          // VTable0x04: 0x48aa00 update
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}       // VTable0x08: queue (empty)
-	void RenderDirectly(int p_a);  // 0x48aa10 draw one ring
+	void RenderDirectly(void* p_a);  // 0x48aa10 draw one ring
 	void Shutdown();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
@@ -121,7 +121,7 @@ public:
 // The 250 sparks flying out from the weapon's owner.
 // SIZE 0x41c
 // VTABLE: LEGORACERS2 0x533b84
-class cShockwaveParticles : public cUnk0x67a318Client {
+class cShockwaveParticles : public cEffectRenderer {
 public:
 	cShockwaveParticles() : m_tex(-1), m_count(0) {}
 
@@ -131,7 +131,7 @@ public:
 	int Update() { return 1; } // VTable0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Render() {}       // VTable0x08: queue (empty)
-	void RenderDirectly(int p_a);  // 0x48b330 draw
+	void RenderDirectly(void* p_a);  // 0x48b330 draw
 	void Shutdown();         // 0x48b440 shut down
 
 	void FUN_0048ae20(float p_a, float p_b);  // create the sparks

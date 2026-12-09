@@ -9,14 +9,14 @@
 // Owned by the effects manager (cEffectsManager::m_unk0x78) and updated by the particle pool.
 // SIZE 0x810
 // VTABLE: LEGORACERS2 0x532c68
-class cEffectDustPuffs : public cUnk0x67a318Client {
+class cEffectDustPuffs : public cEffectRenderer {
 public:
 	cEffectDustPuffs();
 
 	void Initialise();        // init
 	int Update();         // VTable0x04: update
 	void Render();        // VTable0x08: queue for drawing
-	void RenderDirectly(int p_a); // draw
+	void RenderDirectly(void* p_a); // draw
 	void Shutdown();        // shut down
 
 	// End of the live range of slots (at most 512 after m_head).

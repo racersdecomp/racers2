@@ -47,7 +47,7 @@ struct sWorldRainDesc : public sObjectDescHeader {
 
 // VTABLE: LEGORACERS2 0x532a28
 // SIZE 0x40c
-class cWorldRain : public cUnk0x67a318Client {
+class cWorldRain : public cEffectRenderer {
 public:
 	cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner);
 	~cWorldRain() {}
@@ -55,7 +55,7 @@ public:
 	void Initialise();        // 0x46b4d0 init
 	int Update();         // VTable0x04: 0x46c360 update
 	void Render();        // VTable0x08: 0x46cad0 queue for drawing
-	void RenderDirectly(int p_a); // 0x46cba0 draw
+	void RenderDirectly(void* p_a); // 0x46cba0 draw
 	void Shutdown();        // 0x46d2d0 shut down
 
 	void SetupRainDrops(); // scatter the drops around the camera

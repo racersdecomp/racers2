@@ -66,7 +66,7 @@ void cSea::InitialiseObject()
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
-	if (g_renderer->m_unk0x4d0 <= 2) {
+	if (gpRenderer->m_unk0x4d0 <= 2) {
 		m_unk0x1e4[1].m_columns = 3;
 		m_unk0x1e4[1].m_rows = 3;
 		m_unk0x24c = 0;
@@ -96,22 +96,22 @@ void cSea::InitialiseObject()
 	material.m_emissive = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
-	cSeaRenderer* renderer;
-	m_unk0x1d8 = ((cRenderer*) gpRenderer)->LoadMaterial((sMaterialInfo*) &material, 1);
+	cRenderer* renderer;
+	m_unk0x1d8 = gpRenderer->LoadMaterial((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
-	m_unk0x1dc = g_renderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);
+	m_unk0x1dc = gpRenderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);
 	if (m_desc.m_texture2.m_name[0]) {
-		m_unk0x1e0 = g_renderer->LoadTexture((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
+		m_unk0x1e0 = gpRenderer->LoadTexture((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
 	}
 
 	m_unk0x1bc = new cRenderGroup;
 	m_unk0x1bc->FUN_inline_SetMaterial(m_unk0x1d8);
 	m_unk0x1bc->FUN_inline_SetNumPrims(0);
 	m_unk0x1bc->FUN_inline_SetNumVertices(0);
-	renderer = (cSeaRenderer*) gpRenderer;
+	renderer = gpRenderer;
 	m_unk0x1bc->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
-	renderer = (cSeaRenderer*) gpRenderer;
+	renderer = gpRenderer;
 	m_unk0x1bc->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220));
 	m_unk0x1bc->m_layers.FUN_inline_Reset(1);
 	m_unk0x1bc->m_layers.FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
@@ -120,8 +120,8 @@ void cSea::InitialiseObject()
 	}
 
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
-	renderer = (cSeaRenderer*) gpRenderer;
-	renderer->VTable0x48(m_unk0x1bc);
+	renderer = gpRenderer;
+	renderer->VTable0x48((sVertexBufferInfo*) m_unk0x1bc);
 	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
 	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
 	cSeaVertexBuffer* vb = m_unk0x1c0;
@@ -153,9 +153,9 @@ void cSea::ShutDownObject()
 		m_unk0x1bc = 0;
 	}
 
-	g_renderer->UnloadTexture(m_unk0x1e0, 1);
-	g_renderer->UnloadTexture(m_unk0x1dc, 1);
-	g_renderer->UnloadMaterial(m_unk0x1d8);
+	gpRenderer->UnloadTexture(m_unk0x1e0, 1);
+	gpRenderer->UnloadTexture(m_unk0x1dc, 1);
+	gpRenderer->UnloadMaterial(m_unk0x1d8);
 	if (m_unk0x1b4) {
 		delete m_unk0x1b4;
 		m_unk0x1b4 = 0;
@@ -186,14 +186,14 @@ int cSea::UpdateObject(float p_time)
 void cSea::Render()
 {
 	if (m_unk0x248) {
-		cSeaMeshRenderer* sub = (cSeaMeshRenderer*) g_renderer->m_unk0x7c;
-		cUnk0x549dfc* renderer = gpRenderer;
-		((cSeaMeshRenderer*) ((cRenderer*) renderer)->m_unk0x7c)->VTable0x00(5, 0, this, (sub->m_unk0x1c - 3) << sub->m_unk0x14);
+		cRenderGroupCache* sub = gpRenderer->m_caches[0];
+		cRenderer* renderer = gpRenderer;
+		renderer->m_caches[0]->VTable0x00(5, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fe480
-void cSea::RenderDirectly(int p_a)
+void cSea::RenderDirectly(void* p_a)
 {
 	cTerrain2* terrain = m_unk0x248;
 	sTerrainFreed* shell = terrain->m_unk0x4a84;
@@ -249,8 +249,8 @@ void cSea::FlushVertexBatch()
 		m_unk0x1bc->FUN_inline_SetNumVertices(m_unk0x214);
 		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
 		Matrix* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
-		((cSeaRenderer*) gpRenderer)->VTable0x30(matrix, m_unk0x248->GetPos());
-		((cSeaRenderer*) gpRenderer)->VTable0x4c(m_unk0x1bc);
+		gpRenderer->VTable0x30(matrix, m_unk0x248->GetPos());
+		gpRenderer->VTable0x4c((sDrawCall*) m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}
@@ -624,9 +624,10 @@ void cSea::CreateRequiredGrids()
 			float twoWidth = size.m_x + size.m_x;
 			start.m_x = start.m_x - twoWidth;
 			float twoDepth = size.m_z + size.m_z;
-			start.m_z = start.m_z - twoDepth - m_desc.m_border;
+			start.m_z -= twoDepth;
+			start.m_z -= m_desc.m_border;
 			sSeaVec2 corner0 = start;
-			corner0.m_x = start.m_x - m_desc.m_border;
+			corner0.m_x -= m_desc.m_border;
 			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "overlay.h"
+#include "model.h" // cRenderer (gpRenderer)
 extern char g_unk0x553888[];
 
 #include "localisation.h"
@@ -343,8 +344,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 	state.m_stages[0].m_unk0x07 = 0;
 	state.m_unk0x00 = 1;
 
-	FUN_inline_OverlayRenderer()->VTable0x124(9);
-	FUN_inline_OverlayRenderer()->VTable0x98(0);
+	cRenderer::Instance()->VTable0x124(9);
+	cRenderer::Instance()->VTable0x98(0);
 
 	for (int layer = first; layer <= last; layer++) {
 		sOverlaySpriteNode* spriteNode = m_spriteLayers[layer];
@@ -375,7 +376,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			state.m_stages[0].m_texture = sprite->m_desc.m_mat.m_texture;
 
 			if (sprite->m_desc.m_mode != 2) {
-				FUN_inline_OverlayRenderer()->VTable0xf4(&sprite->m_desc, &state);
+				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, (sTexSet*) &state);
 				continue;
 			}
 
@@ -388,7 +389,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tileH) {
 					quad.m_rect[0] = pos;
 					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tileW, pos.m_y + quad.m_tileH);
-					FUN_inline_OverlayRenderer()->VTable0xf4(&quad, &state);
+					cRenderer::Instance()->VTable0xf4(&quad, (sTexSet*) &state);
 				}
 			}
 		}
@@ -412,8 +413,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 		}
 	}
 
-	FUN_inline_OverlayRenderer()->VTable0x124(10);
-	FUN_inline_OverlayRenderer()->VTable0x98(1);
+	cRenderer::Instance()->VTable0x124(10);
+	cRenderer::Instance()->VTable0x98(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
@@ -907,7 +908,7 @@ void cTextString::Render(sOverlayRenderState* p_state)
 				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
 					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
 					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_unk0x00;
-					FUN_inline_OverlayRenderer()->VTable0xf4((sOverlaySpriteDesc*) &quad, p_state);
+					cRenderer::Instance()->VTable0xf4((sOverlaySpriteDesc*) &quad, (sTexSet*) p_state);
 				}
 			}
 			break;

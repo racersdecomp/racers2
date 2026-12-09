@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonuspeople.h"
+#include "unk447190.h"
 #include "scripttrigger.h"
 
 #include "maths.h"
@@ -107,8 +108,8 @@ void cSandyBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
+	m_unk0x84 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
+	m_unk0x80 = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770
@@ -185,7 +186,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 		if (0 < m_unk0xd8) {
 			for (; i < m_unk0xd8; i++) {
 				if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-					Vector pos = *m_unk0xe0->VTable0x54();
+					Vector pos = *m_unk0xe0->GetPosition();
 					Vector* personPos = m_people[i]->GetPos();
 					Vector delta;
 					delta.m_x = pos.m_x - personPos->m_x;
@@ -201,7 +202,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 			}
 		}
 
-		if (m_unk0x204 != -1 && (m_unk0xe0->GetControlData(1)[1] & 0x20)) {
+		if (m_unk0x204 != -1 && (((unsigned char*) m_unk0xe0->GetControlData(1))[1] & 0x20)) {
 			char name[16];
 
 			m_unk0x1f8 = m_unk0x204;
@@ -222,7 +223,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 	PutThePassengerInTheTaxi();
 
 	Vector target = *m_unk0x15c[m_unk0x1f8]->GetPos();
-	Vector* taxiPos = m_unk0xe0->VTable0x54();
+	Vector* taxiPos = m_unk0xe0->GetPosition();
 	Vector delta;
 	delta.m_x = target.m_x - taxiPos->m_x;
 	delta.m_y = target.m_y - taxiPos->m_y;
@@ -234,7 +235,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 		m_unk0x200 = 3;
 		m_unk0x1b8[m_unk0x1f8] = 3;
 		m_unk0xe0->SetIgnoreControllerInputs(1);
-		m_unk0xe0->VTable0x74(1);
+		m_unk0xe0->StopPlayerMoving(1);
 		sprintf(name, "dropoff%i", m_unk0x1f8);
 		m_unk0x1b0 = (cBonusSound*) FUN_0047f990(name);
 		m_unk0x1a4 = 0;
@@ -262,7 +263,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1ac) {
-				m_unk0x1ac->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+				m_unk0x1ac->Activate(m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
 				g_unk0x554490->FUN_0045ffb0(MyNPCs[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
 				MakeThePassengerSitDown();
@@ -299,7 +300,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1b0) {
-				m_unk0x1b0->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+				m_unk0x1b0->Activate(m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
 				g_unk0x554490->FUN_0045ffb0(MyNPCs[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
 				MakeThePassengerStandUpAgain();
@@ -368,8 +369,8 @@ void cSandyBonusGame::UpdateMapHUDItems()
 		}
 	}
 
-	GetMapDotPosition(pos, m_unk0xe0->VTable0x54());
-	rot.FUN_004a4d30(m_unk0xe0->VTable0x58());
+	GetMapDotPosition(pos, m_unk0xe0->GetPosition());
+	rot.FUN_004a4d30(m_unk0xe0->GetOrientation());
 	m_unk0x110->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - g_pi * 0.5f));
 	m_unk0x110->SetPosition(pos);
 	m_unk0x110->SetVisibility(1);
@@ -390,7 +391,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
-	Quaternion* rot = m_unk0xe0->m_unk0x1f8->GetRot();
+	Quaternion* rot = ((cBonusPerson*) m_unk0xe0->m_unk0x1f8)->GetRot();
 	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
 	Vector seat = slot->m_unk0x00;
 	Matrix m;
@@ -401,7 +402,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	m.FUN_004a4d30(rot);
 	seat.FUN_004a4e00(m);
 
-	Vector* pos = m_unk0xe0->m_unk0x1f8->GetPos();
+	Vector* pos = ((cBonusPerson*) m_unk0xe0->m_unk0x1f8)->GetPos();
 	seat.m_x = seat.m_x + pos->m_x;
 	seat.m_y = seat.m_y + pos->m_y;
 	seat.m_z = seat.m_z + pos->m_z;
@@ -502,7 +503,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	person->m_unk0x2e8 = 1;
 	body->SetPathedMobile(0);
 
-	Matrix* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
+	Matrix* m = ((cBonusPerson*) m_unk0xe0->m_unk0x1f8)->GetMatrix();
 	Vector t;
 	Vector v;
 
@@ -552,8 +553,8 @@ void cSandyBonusGame::Render()
 		sBonusListener* listener = (sBonusListener*) FUN_0047e360()->m_node;
 
 		listener->m_unk0x10 = pos;
-		int h = g_renderer->FUN_004bdf00(&pos);
+		int h = gpRenderer->FUN_004bdf00(&pos);
 
-		g_renderer->m_unk0x80->VTable0x00(2, 0, (cRenderGroup*) listener, h);
+		gpRenderer->m_caches[1]->VTable0x00(2, 0, listener, h);
 	}
 }

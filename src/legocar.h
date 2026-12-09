@@ -19,9 +19,9 @@
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
 // Description of a cLegoCar: sCarDesc plus a parameter block pointer and an int.
-class sLegoCarParams;
+class cLegoRacer;
 struct sLegoCarDesc : public sCarDesc {
-	sLegoCarParams* m_unk0x104; // 0x104
+	cLegoRacer* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
 };
 
@@ -33,61 +33,7 @@ public:
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
-// Parameter block of a car type, pointed to by the description (0x104): a polymorphic object
-// (vtable at 0). Only slots 0x54 and 0x58 (position and rotation of the car) are used here.
-class sLegoCarParams {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(String24* p_name, int p_value);
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual Vector* VTable0x54();
-	virtual Quaternion* VTable0x58();
-
-	// The block is the driver, a cLegoRacer (aisupervisor.h); 0x447c60 is cLegoNormalRacer's (unk447190.h, inline in legocar.cpp).
-	void ProcessNormalRacerCamera(int p_a, int p_b, float p_c, float p_d)
-	{
-		((cLegoRacer*) this)->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, p_c, p_d);
-	}
-	int CanHaveShield() { return ((cLegoRacer*) this)->CanHaveShield(); }
-	void TriggerShield(float p_a) { ((cLegoRacer*) this)->TriggerShield(p_a); }
-	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); } // controller input
-	void DoWheelie(float p_time);
-
-	char m_unk0x04[0x58 - 0x04];
-	int m_unk0x58;         // 0x58 car index
-	char m_unk0x5c[0x70 - 0x5c];
-	float m_unk0x70;       // 0x70 (cLegoRacer::m_unk0x70 read as a float)
-	char m_unk0x74[0x110 - 0x74];
-	float m_unk0x110;      // 0x110
-	char m_unk0x114[0x130 - 0x114];
-	Vector m_unk0x130;      // 0x130
-	Quaternion m_unk0x13c;      // 0x13c
-	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
-	// still reads these two through FUN_inline_At.
-	char m_unk0x14c[0x1b0 - 0x14c];
-	float m_unk0x1b0;      // 0x1b0 shield animator value
-	char m_unk0x1b4[0x1ec - 0x1b4];
-	int m_unk0x1ec;                      // 0x1ec the force-feedback sine-periodic force is on
-	cInputDevice* m_unk0x1f0;           // 0x1f0 force-feedback device
-};
+// The car's driver (description 0x104, cLegoCar::m_unk0x1bc) is aisupervisor.h cLegoRacer (PS2 CreateALegoCar(cLegoRacer*, ...)).
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
 
@@ -151,7 +97,7 @@ extern float g_unk0x5790cc;
 
 // Object at *(gpRaceData + 0x48): ground probe cUnk0x4c4200 (terrain.h).
 
-// Sub-object at sLegoCarParams + 0xf8 (unk44ca50.h).
+// Sub-object at cLegoRacer + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;
 
 extern unsigned int g_unk0x549bb8; // frame counter
@@ -193,7 +139,7 @@ public:
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos);
+cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
@@ -244,7 +190,7 @@ public:
 	void PinkEffectRepair();
 
 	char m_unk0x1b8[4];       // 0x1b8
-	sLegoCarParams* m_unk0x1bc; // 0x1bc parameter block from the description
+	cLegoRacer* m_unk0x1bc; // 0x1bc parameter block from the description
 	cLegoWheel* m_wheels[4];  // 0x1c0
 	int* m_unk0x1d0;          // 0x1d0
 	float* m_unk0x1d4;        // 0x1d4

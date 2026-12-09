@@ -212,16 +212,6 @@ struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
 };
 
-// The renderer at 0x549dfc as the shield code uses it.
-class cAIRenderer {
-public:
-	int LoadMaterial(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->LoadMaterial(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
-	int LoadTexture(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
-	{
-		return ((cRenderer*) this)->LoadTexture(p_path, p_a, p_b, p_c, p_d);
-	}
-};
-
 // The data in the description a driver is made from (the sObjectDesc head is 0x34 bytes).
 struct sAIObjectDesc {
 	char m_unk0x00[0x34];
@@ -276,7 +266,7 @@ struct sAISurface {
 	}
 
 	float m_unk0x00;         // 0x00
-	int m_unk0x04;           // 0x04
+	float m_unk0x04;         // 0x04 (cLegoMiniFig writes 1.0)
 	int m_unk0x08;           // 0x08
 	unsigned char m_unk0x0c; // 0x0c
 	unsigned char m_unk0x0d; // 0x0d
@@ -361,6 +351,9 @@ public:
 	void UpdateShield();
 	void TriggerShield(float p_unused);
 	int CanHaveShield();
+	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
+	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
+	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
 	int m_unk0x5c;                     // 0x5c (description +0x38)
@@ -368,7 +361,7 @@ public:
 	int m_unk0x64;                     // 0x64
 	int m_unk0x68;                     // 0x68 mode
 	int m_unk0x6c;                     // 0x6c
-	int m_unk0x70;                     // 0x70
+	float m_unk0x70;                   // 0x70 (stealth fade; 1.0 / 0.75 written by the ghost car 0x44a5c0)
 	float m_unk0x74;                   // 0x74
 	float m_unk0x78;                   // 0x78
 	float m_unk0x7c;                   // 0x7c
@@ -377,7 +370,7 @@ public:
 	cAIManager* m_unk0x88;             // 0x88
 	cObject* m_unk0x8c;                // 0x8c
 	String24 m_unk0x90;                 // 0x90
-	cObject* m_unk0xa8;                // 0xa8
+	cCamera* m_unk0xa8;                // 0xa8 the racer's camera (bonus games: SetCameraActive)
 	int m_unk0xac;                     // 0xac
 	sAIInputRec m_unk0xb0;             // 0xb0
 	sAIAnalogRec m_unk0xb4;            // 0xb4

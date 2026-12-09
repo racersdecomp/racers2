@@ -43,7 +43,7 @@ int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 			return 0;
 		}
 		strcpy(suffix, "_NM.TGA");
-		g_renderer->VTable0xdc(name, p_image);
+		gpRenderer->VTable0xdc(name, p_image);
 		p_image->FUN_004f59c0();
 		return LoadMIPFile(name, *p_image);
 	}
@@ -61,7 +61,7 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 		if (p_image.LoadFile(p_name, 0) == 0) {
 			return 0;
 		}
-		g_renderer->VTable0xd8(p_name, g_unk0x5363c0, &p_image);
+		gpRenderer->VTable0xd8(p_name, g_unk0x5363c0, &p_image);
 		p_image.FUN_004f59c0();
 		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
@@ -86,17 +86,17 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 			return m_unk0xb4[hash];
 		}
 		for (i = 0; i < 800; i++) {
-			if (((cTexture*) VTable0x114(i))->IsTextureTheSame(p_name, hash, p_type) != 0) {
-				return VTable0x114(i);
+			if (GetTexture(i)->IsTextureTheSame(p_name, hash, p_type) != 0) {
+				return GetTexture(i);
 			}
 		}
 	}
 	for (i = 0; i < 800; i++) {
 		// The flag test through its own local, the slot fetched again for the item (ilsolve callname, deep10:
 		// 81.16 -> 100; fetching once and reusing it is 70.07).
-		cTexture* slot = (cTexture*) VTable0x114(i);
+		cTexture* slot = GetTexture(i);
 		if ((slot->m_flags & 1) == 0) {
-			item = (cTexture*) VTable0x114(i);
+			item = GetTexture(i);
 			item->m_unk0x06 |= 3;
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
@@ -137,7 +137,7 @@ int cTexture::VTable0x04()
 			}
 			m_unk0x90 = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_unk0x90 & 0xfffd);
 		}
-		if (m_unk0x8c == 9 && g_renderer->VTable0xe8() == 1) {
+		if (m_unk0x8c == 9 && gpRenderer->VTable0xe8() == 1) {
 			char name[0x84];
 			FUN_inline_Memcpy(name, m_name, len + 1);
 			int face;
@@ -146,7 +146,7 @@ int cTexture::VTable0x04()
 				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
-				g_renderer->VTable0xec(m_id, &image, name, face);
+				gpRenderer->VTable0xec(m_id, (sTextureSource*) &image, name, face);
 				image.FUN_004f59c0();
 			}
 		}
@@ -158,13 +158,13 @@ int cTexture::VTable0x04()
 				if (result != 1) {
 					return 0;
 				}
-				g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
+				gpRenderer->VTable0xe0(m_id, (sTextureSource*) &image, m_unk0x8c, m_name);
 				image.FUN_004f59c0();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
 				if (result == 1) {
-					g_renderer->VTable0xe0(m_id, &image, m_unk0x8c, m_name);
+					gpRenderer->VTable0xe0(m_id, (sTextureSource*) &image, m_unk0x8c, m_name);
 					image.FUN_004f59c0();
 				}
 				else {
@@ -202,14 +202,14 @@ int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType
 // FUNCTION: LEGORACERS2 0x4c0050
 void cTexture::VTable0x0c()
 {
-	g_renderer->VTable0xe4(m_id);
+	gpRenderer->VTable0xe4(m_id);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0070
 int cMultiFrameTexture::Initialise(char* p_name)
 {
 	strcpy(m_name, p_name);
-	m_id = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 0);
+	m_id = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 0);
 	return 1;
 }
 
@@ -261,7 +261,7 @@ int cMultiFrameTexture::Load()
 				if (ext != 0) {
 					ext[4] = 0;
 					strcpy(name, line);
-					m_frames[NumFrames] = g_renderer->LoadTexture(path, 0, -1, 1, 1);
+					m_frames[NumFrames] = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
 					char* digit = digits;
 					for (cursor = ext + 5; cursor < lineEnd; cursor++) {
 						if (*cursor >= '0' && *cursor <= '9') {
@@ -289,7 +289,7 @@ done:
 	if (NumFrames > 0) {
 		scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
 		scale *= g_unk0x579114;
-		g_renderer->VTable0x11c(m_id, m_frames[0]);
+		gpRenderer->VTable0x11c(m_id, m_frames[0]);
 		for (i = 1; i < NumFrames; i++) {
 			Intervals[i] += Intervals[i - 1];
 		}
@@ -319,7 +319,7 @@ void cMultiFrameTexture::FUN_004c03c0()
 					i++;
 					end++;
 				} else {
-					g_renderer->VTable0x11c(m_id, m_frames[i]);
+					gpRenderer->VTable0x11c(m_id, m_frames[i]);
 					return;
 				}
 			} while (i < NumFrames);
@@ -332,12 +332,12 @@ void cMultiFrameTexture::Remove()
 {
 	int i;
 	short* frame;
-	g_renderer->UnloadTexture(m_id, 0);
+	gpRenderer->UnloadTexture(m_id, 0);
 	i = 0;
 	if (0 < NumFrames) {
 		frame = m_frames;
 		do {
-			g_renderer->UnloadTexture(*frame, 1);
+			gpRenderer->UnloadTexture(*frame, 1);
 			i++;
 			frame++;
 		} while (i < NumFrames);
@@ -347,7 +347,7 @@ void cMultiFrameTexture::Remove()
 // FUNCTION: LEGORACERS2 0x4c04a0
 void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 {
-	g_renderer->VTable0x11c(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
+	gpRenderer->VTable0x11c(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
@@ -480,35 +480,34 @@ int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0910
-void cUnk0x549dfc::FUN_004c0910()
+void cRenderer::FUN_004c0910()
 {
-	cRenderer* view = (cRenderer*) this;
 	int i = 0;
-	if (0 < view->m_unk0x9c) {
+	if (0 < m_unk0x9c) {
 		do {
-			view->m_unk0x98[i]->m_object->VTable0x08();
+			m_unk0x98[i]->m_object->VTable0x08();
 			i++;
-		} while (i < view->m_unk0x9c);
+		} while (i < m_unk0x9c);
 	}
 	i = 0;
-	if (0 < view->m_unk0xa4) {
+	if (0 < m_unk0xa4) {
 		do {
-			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			sUnk0x4c06d0* material = m_unk0xa0[i];
 			if (material->m_unk0x54 != 0) {
 				material->m_unk0x54(material, 3);
 			}
 			i++;
-		} while (i < view->m_unk0xa4);
+		} while (i < m_unk0xa4);
 	}
 	i = 0;
-	if (0 < view->m_unk0xa4) {
+	if (0 < m_unk0xa4) {
 		do {
-			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			sUnk0x4c06d0* material = m_unk0xa0[i];
 			if (material->m_unk0x54 != 0) {
 				material->m_unk0x54(material, 1);
 			}
 			i++;
-		} while (i < view->m_unk0xa4);
+		} while (i < m_unk0xa4);
 	}
 }
 
@@ -615,7 +614,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 	if (*ext == 0 || strcmp(ext, ".TGA") == 0) {
 		if (VTable0x6c(p_mapType) == 1) {
 			if (p_b != -1) {
-				cTexture* item = (cTexture*) VTable0x114(p_b);
+				cTexture* item = GetTexture(p_b);
 				item->m_unk0x8e = p_mapType;
 				return GetTextureIndex(item, p_d);
 			}
@@ -862,7 +861,7 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 	for (int face = 0; face < 6; face++) {
 		int i;
 		for (i = 0; i < p_resources->NumTextureIndices; i++) {
-			cTextureObject* texture = VTable0x114(p_resources->GetTexture(i));
+			cTextureObject* texture = GetTexture(p_resources->GetTexture(i));
 			if (texture != 0) {
 				char* end = texture->m_name;
 				int len = strlen(end);
