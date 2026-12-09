@@ -8,7 +8,7 @@
 // compiler-generated; so are the thunk at 0x4e7df0 and the factory's initialiser at 0x4e7e00.
 
 // GLOBAL: LEGORACERS2 0x6843dc
-cSurfaceManagerBase* g_surfaceManager;
+cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
 
 // FUNCTION: LEGORACERS2 0x4e7de0
 sSurface* cSurfaceManager::GetpSurface(int p_index)

@@ -120,6 +120,7 @@ struct sSpriteDescG6 {
 // VTABLE: LEGORACERS2 0x5331f0
 class cTriggerManager : public cObject {
 public:
+	static cTriggerManager* m_pInstance; // PS2 cTriggerManager::m_pInstance (0x572d08)
 	cTriggerManager();
 	virtual ~cTriggerManager();
 

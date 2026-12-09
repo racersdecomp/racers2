@@ -20,10 +20,6 @@
 // before the debug output unit at 0x4ab280.
 
 // Defined in objectlist.cpp.
-extern cObject** g_objectList;
-extern int g_objectCount;
-extern int g_physicalCount;
-extern cObject** g_physicalList;
 
 // Physical part of an object (cUnk0x54 in stubs.h), with the slot types used here.
 class cUnk0x54View {
@@ -48,7 +44,7 @@ public:
 	virtual void VTable0x44(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
 };
 
-// cOcclusionDeterminer, g_unk0x67bafc: camera.h.
+// cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
 
 // Category 3 objects (racers?) have this field.
 struct sUnk0x1cc {
@@ -86,7 +82,7 @@ int cObject::IsVisible()
 	}
 
 	float d = dist - FUN_inline_Radius(this);
-	if (!(d < cRenderObject::g_unk0x549c7c * m_unk0x48->m_far)) {
+	if (!(d < cRenderObject::DistanceScalar * m_unk0x48->m_far)) {
 		return 0;
 	}
 
@@ -94,7 +90,7 @@ int cObject::IsVisible()
 		return 0;
 	}
 
-	cOcclusionDeterminer* map = g_unk0x67bafc;
+	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 	if (map) {
 		VTable0x4c((int) map);
 		int row = m_occlusion.m_layer;
@@ -121,7 +117,7 @@ int cObject::IsVisible()
 		}
 	}
 
-	if (cRenderObject::g_unk0x549c7c * m_unk0x48->m_near >= d) {
+	if (cRenderObject::DistanceScalar * m_unk0x48->m_near >= d) {
 		m_unk0x48->m_fade = 0;
 	}
 	else {
@@ -169,8 +165,8 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 		still = 1;
 	}
 
-	cObject** list = g_physicalList;
-	unsigned int count = g_physicalCount;
+	cObject** list = MainpPhysicalList;
+	unsigned int count = NumPhysicalObjects;
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		cObject* object = *list;
@@ -288,10 +284,10 @@ void cObjectList::RenderAllObjects(float p_dt)
 	int finish;
 
 	if (cObject::ObjectsNeedOccluding != 0) {
-		cOcclusionDeterminer* map = g_unk0x67bafc;
+		cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 		if (map != 0) {
-			for (i = 0; i < g_objectCount; i++) {
-				g_objectList[i]->LinkToOcclusion((int) map);
+			for (i = 0; i < NumOfWorldObjects; i++) {
+				MainpObjectList[i]->LinkToOcclusion((int) map);
 			}
 		}
 
@@ -306,12 +302,12 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 	if (canRender == 1) {
 		first = -1;
-		for (idx = 0; idx < g_objectCount; idx++) {
-			if ((int) (g_objectList[idx]->m_type.m_id & 0xffffff00) < 0x300) {
+		for (idx = 0; idx < NumOfWorldObjects; idx++) {
+			if ((int) (MainpObjectList[idx]->m_type.m_id & 0xffffff00) < 0x300) {
 				continue;
 			}
 
-			cObject* object = g_objectList[idx];
+			cObject* object = MainpObjectList[idx];
 			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 				break;
 			}
@@ -337,23 +333,23 @@ void cObjectList::RenderAllObjects(float p_dt)
 					display->m_caches[j]->Clear();
 				}
 
-				for (j = 0; j < g_objectCount; j++) {
-					int category = (int) g_objectList[j]->m_type.m_id >> 8;
+				for (j = 0; j < NumOfWorldObjects; j++) {
+					int category = (int) MainpObjectList[j]->m_type.m_id >> 8;
 					if (category > 2) {
 						break;
 					}
 
 					if (category == 2) {
-						((cSkyBox*) g_objectList[j])->FUN_004e9390(camera->m_pos);
+						((cSkyBox*) MainpObjectList[j])->FUN_004e9390(camera->m_pos);
 					}
 				}
 
 				drawn = 0;
-				int count = g_objectCount;
+				int count = NumOfWorldObjects;
 				if (gpRenderer->VTable0xa8()) {
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
-						firstObject = g_objectList[drawn];
+						firstObject = MainpObjectList[drawn];
 						if (!(((firstObject->m_flags.FUN_inline_Bits() >> 1) & 8) | (firstObject->m_flags.FUN_inline_Bits() & 8)) && firstObject->m_unk0x48 != 0) {
 							break;
 						}
@@ -377,8 +373,8 @@ void cObjectList::RenderAllObjects(float p_dt)
 					gpRenderer->VTable0x94(1, 6, 0);
 				}
 
-				list = &g_objectList[drawn];
-				end = &g_objectList[count];
+				list = &MainpObjectList[drawn];
+				end = &MainpObjectList[count];
 				do {
 					cObject* drawable = *list;
 					if (!(((drawable->m_flags.FUN_inline_Bits() >> 1) & 8) | (drawable->m_flags.FUN_inline_Bits() & 8))) {
@@ -413,8 +409,8 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 		}
 
-		for (idx = first; idx < g_objectCount; idx++) {
-			cObject* object = g_objectList[idx];
+		for (idx = first; idx < NumOfWorldObjects; idx++) {
+			cObject* object = MainpObjectList[idx];
 			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 				break;
 			}
@@ -449,12 +445,12 @@ int cObjectList::GetNumWorldCameras()
 {
 	int n = 0;
 
-	for (unsigned int i = 0; i < g_objectCount; i++) {
-		if ((int) (g_objectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
+	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
+		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
-		cObject* object = g_objectList[i];
+		cObject* object = MainpObjectList[i];
 		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
@@ -472,12 +468,12 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 {
 	int n = 0;
 
-	for (unsigned int i = 0; i < g_objectCount; i++) {
-		if ((int) (g_objectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
+	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
+		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
-		cObject* object = g_objectList[i];
+		cObject* object = MainpObjectList[i];
 		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}

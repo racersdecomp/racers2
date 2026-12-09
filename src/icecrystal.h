@@ -69,11 +69,35 @@ struct sIceContact {
 	sIceContactSide* m_unk0x2c;
 };
 
+// Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
+// outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
+struct sIceShardDirs {
+	sIceShardDirs() {}
+
+	Vector m_centre; // 0x00 (four named members: an array of Vector would be built with the vector ctor iterator, 0x485ac0 has none)
+	Vector m_outer1; // 0x0c
+	Vector m_outer2; // 0x18
+	Vector m_inner;  // 0x24
+};
+
+
 // SIZE 0x9f8
 // VTABLE: LEGORACERS2 0x5337b4 cObject
 // VTABLE: LEGORACERS2 0x533764 cMobilePhysics
 class cWeaponIcespikes : public cWeapon {
 public:
+	static int m_PositionsSet; // PS2 cWeaponIcespikes::m_PositionsSet (0x5740a0)
+	static sIceShardDirs m_ShardPositions[16]; // PS2 cWeaponIcespikes::m_ShardPositions (0x5741c0)
+	static const float m_RiseTime; // PS2 cWeaponIcespikes::m_RiseTime (0x53373c)
+	static const float m_HoldTime; // PS2 cWeaponIcespikes::m_HoldTime (0x533740)
+	static const float m_MeltTime; // PS2 cWeaponIcespikes::m_MeltTime (0x533744)
+	static const float m_ShatterTime; // PS2 cWeaponIcespikes::m_ShatterTime (0x533748)
+	static const float m_MaxHeight; // PS2 cWeaponIcespikes::m_MaxHeight (0x53374c)
+	static const float m_FudgeVertical; // PS2 cWeaponIcespikes::m_FudgeVertical (0x533750)
+	static const float m_ShardSizeRandom; // PS2 cWeaponIcespikes::m_ShardSizeRandom (0x533754)
+	static const float m_ShardVelMax; // PS2 cWeaponIcespikes::m_ShardVelMax (0x533758)
+	static const float m_ShardMaxRot; // PS2 cWeaponIcespikes::m_ShardMaxRot (0x53375c)
+	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
 	int VTable0x24() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }

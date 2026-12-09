@@ -25,24 +25,24 @@ const float c_unk0x530ebc = 0.2f;
 // GLOBAL: LEGORACERS2 0x530ec0
 const int cGoldenBrick::m_NumShards = 6;
 // GLOBAL: LEGORACERS2 0x530ec4
-const float c_unk0x530ec4 = 40.0f;
+const float cGoldenBrick::m_ShardRotSpeed = 40.0f;
 // GLOBAL: LEGORACERS2 0x530ec8
-const float c_unk0x530ec8 = 1.3f;
+const float cGoldenBrick::m_ShardRadius = 1.3f;
 // GLOBAL: LEGORACERS2 0x530ecc
-const float c_unk0x530ecc = 1.5f;
+const float cGoldenBrick::m_ShardOffsetY = 1.5f;
 // GLOBAL: LEGORACERS2 0x530ed0
-const float c_unk0x530ed0 = 0.2f;
+const float cGoldenBrick::m_ShardBounceSize = 0.2f;
 // GLOBAL: LEGORACERS2 0x530ed4
-const float c_unk0x530ed4 = 4.0f;
+const float cGoldenBrick::m_ShardBounceDeltaAng = 4.0f;
 // GLOBAL: LEGORACERS2 0x530ed8
-const float c_unk0x530ed8 = 1.0f / 12.0f;
+const float cGoldenBrick::m_ShardTiltAngle = 1.0f / 12.0f;
 
 // Fade speed of the brick (per second).
 // GLOBAL: LEGORACERS2 0x56cbf8
 const float g_unk0x56cbf8 = 1.0f / c_unk0x530ebc;
 // Angle between the tilt of consecutive shards.
 // GLOBAL: LEGORACERS2 0x56cc00
-const float g_unk0x56cc00 = (g_pi * 2.0f) * c_unk0x530ed8;
+const float g_unk0x56cc00 = (g_pi * 2.0f) * cGoldenBrick::m_ShardTiltAngle;
 // Speed of the bobbing of the shards (radians per second).
 // GLOBAL: LEGORACERS2 0x56cbf0
 const float g_unk0x56cbf0 = g_pi * 2.0f * 2.0;
@@ -91,7 +91,7 @@ void cGoldenBrick::InitialiseObject()
 			m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			m_counter = 0;
 			CalculateRotationQuat(m_spin, Vector(0.0f, 1.0f, 0.0f), (g_pi + g_pi) * (1.0f / m_NumShards));
-			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * cUnk0x54::PhysicsDeltaTime);
+			CalculateRotationQuat(m_step, Vector(0.0f, -1.0f, 0.0f), (((cGoldenBrick::m_ShardRotSpeed * g_pi) + (cGoldenBrick::m_ShardRotSpeed * g_pi)) * (1.0f / 60.0f)) * cUnk0x54::PhysicsDeltaTime);
 			CalculateRotationQuat(m_tilt, Vector(1.0f, 0.0f, 0.0f), g_unk0x56cc00);
 		}
 		else {
@@ -255,8 +255,8 @@ void cGoldenBrick::Render()
 			m_unk0x48->Render();
 
 			Vector base = *GetPos();
-			base.m_y = c_unk0x530ecc + base.m_y;
-			Vector offset(0.0f, 0.0f, c_unk0x530ec8);
+			base.m_y = cGoldenBrick::m_ShardOffsetY + base.m_y;
+			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
 			matrix.FUN_004a4d30(&m_rot);
@@ -269,7 +269,7 @@ void cGoldenBrick::Render()
 			do {
 				Vector shardPos = base;
 				shardPos += offset;
-				shardPos.m_y = sinf(angle) * c_unk0x530ed0 + shardPos.m_y;
+				shardPos.m_y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.m_y;
 
 				Quaternion shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
@@ -282,7 +282,7 @@ void cGoldenBrick::Render()
 				matrix.FUN_004a4d30(&m_spin);
 				offset.FUN_004a4e00(matrix);
 				q.FUN_004a5500(m_spin);
-				angle = c_unk0x530ed4 + angle;
+				angle = cGoldenBrick::m_ShardBounceDeltaAng + angle;
 				i++;
 			} while (i < m_NumShards);
 

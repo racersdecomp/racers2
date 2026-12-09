@@ -100,6 +100,7 @@ public:
 // VTABLE: LEGORACERS2 0x5361d0
 class cCheckPointSupervisor : public cObject {
 public:
+	static int VisualisationOn; // PS2 cCheckPointSupervisor::VisualisationOn (0x67a068)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cCheckPointSupervisor(sObjectDesc* p_desc);

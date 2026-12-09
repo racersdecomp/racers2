@@ -72,9 +72,6 @@ struct sAIMessage {
 class cBonusGameManager;
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
-extern float g_unk0x56ec44;
-extern float g_unk0x56ec48;
-extern class cLegoRacer* g_unk0x56ec4c;
 
 
 // The object whose +0x70 the replay sets.
@@ -133,7 +130,7 @@ public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
 	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); }
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
-	void Update() { ((sUnk0x44cbe0*) this)->Update(); }
+	void Update() { ((cMagnaTrack*) this)->Update(); }
 
 	float m_unk0x00;
 	float m_unk0x04;
@@ -231,6 +228,9 @@ struct sAIQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
 public:
+	static float m_CDMutedForFanfare; // PS2 cLegoRacer::m_CDMutedForFanfare (0x56ec44)
+	static float m_CDOrigVolBeforeMute; // PS2 cLegoRacer::m_CDOrigVolBeforeMute (0x56ec48)
+	static cLegoRacer* m_CDMuteLastRacer; // PS2 cLegoRacer::m_CDMuteLastRacer (0x56ec4c)
 	int IsControllerStillConnected(); // PS2 name (no PC body; return type not attested)
 	int IsStealthy(); // 0x44b0a0
 	virtual void InitialiseObject();                   // 0x448980 (not done)
@@ -385,6 +385,12 @@ public:
 	virtual void KillPlayerMotion() {}
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
+
+	// Run animation scale (PS2 cLegoMechRacer statics, the Lego Mech Racer.cpp dead-data list; mech.cpp)
+	static const float m_MinRunScale;
+	static const float m_MaxRunScale;
+	static const float m_RunScaleAddition;
+	static const float m_IdleToRunFade;
 
 	void ChangeMechMode(int p_mode);
 	void InitModeStanding();

@@ -30,6 +30,10 @@ struct sUnk0xa8 {
 // VTABLE: LEGORACERS2 0x53180c
 class cLegoNormalRacer : public cLegoRacer {
 public:
+	static const float m_MaxWheelieAngle; // PS2 cLegoNormalRacer::m_MaxWheelieAngle (0x531800)
+	static const float m_MaxWheelieTime; // PS2 cLegoNormalRacer::m_MaxWheelieTime (0x531804)
+	static const float m_WheelieUpTime; // PS2 cLegoNormalRacer::m_WheelieUpTime (0x531808)
+	static float m_WheelieInvUpTime; // PS2 cLegoNormalRacer::m_WheelieInvUpTime (0x56eb50)
 	cLegoNormalRacer(sObjectDesc* p_desc);
 
 	virtual void InitialiseObject();

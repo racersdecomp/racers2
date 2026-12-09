@@ -136,6 +136,11 @@ cObject* FUN_00443360(cLegoRacer* p_params, const char* p_name, Vector* p_pos);
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
+	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
+	static const float m_cMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)
+	static const float m_cMaxPitHumVol; // PS2 cLegoCar::m_cMaxPitHumVol (0x53159c)
+	static const float m_MinCollisionVelThreshold; // PS2 cLegoCar::m_MinCollisionVelThreshold (0x5315a0)
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
 	void InitialiseObject(); // slot 4: 0x4409a0

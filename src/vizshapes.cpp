@@ -395,28 +395,28 @@ void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
 // FUNCTION: LEGORACERS2 0x5028f0
 void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
-	if (FUN_inline_Buffer()->FUN_004e9770(p_a, m_count, 1, 0) == 1) {
+	if (FUN_inline_Buffer()->Open(p_a, m_count, 1, 0) == 1) {
 		cBGRA colour;
 		colour.m_red = p_colour.m_r;
 		colour.m_green = p_colour.m_g;
 		colour.m_blue = p_colour.m_b;
 		colour.m_alpha = p_colour.m_a;
 		char* data = (char*) m_data;
-		FUN_inline_Buffer()->VTable0x4c(p_a);
+		FUN_inline_Buffer()->SetVertex(p_a);
 		for (int i = 0; i < m_count; i++) {
 			Vector position = *(Vector*) data;
 			if (p_transform2) {
 				p_transform2->FUN_00502c40(&position);
 			}
 			p_transform->FUN_00502c40(&position);
-			FUN_inline_Buffer()->VTable0x78(&position);
-			FUN_inline_Buffer()->VTable0x88(&colour);
+			FUN_inline_Buffer()->SetVector(position);
+			FUN_inline_Buffer()->SetColour(colour);
 			sVizUV uv = {0, 0};
-			FUN_inline_Buffer()->VTable0x90(0, &uv);
-			FUN_inline_Buffer()->VTable0x50();
+			FUN_inline_Buffer()->SetTextureCoord(0, (const float*) &uv);
+			FUN_inline_Buffer()->SetNextVertex();
 			data += m_stride;
 		}
-		FUN_inline_Buffer()->FUN_004e9810(1);
+		FUN_inline_Buffer()->Close(1);
 	}
 }
 
@@ -435,31 +435,31 @@ void cVizBatch::FUN_00502a10(void* p_buffer)
 // FUNCTION: LEGORACERS2 0x502a20
 void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
-	if (p_count + m_count <= FUN_inline_Buffer()->m_unk0x04 / 3) {
-		if (FUN_inline_Buffer()->VTable0x04(0, (p_count + m_count) * 3, 1) == 1) {
-			FUN_inline_Buffer()->StackTriangles((short*) m_data, m_count, p_a, m_stride, p_flip);
-			FUN_inline_Buffer()->VTable0x08(1, 1);
+	if (p_count + m_count <= FUN_inline_Buffer()->m_maxIndices / 3) {
+		if (FUN_inline_Buffer()->Open(0, (p_count + m_count) * 3, 1) == 1) {
+			FUN_inline_Buffer()->StackTriangles((unsigned short*) m_data, m_count, p_a, m_stride, p_flip);
+			FUN_inline_Buffer()->Close(1, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x502a90
-void cVizIndexBuffer::StackTriangles(short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
+void cPrimitiveBuffer::StackTriangles(unsigned short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
 {
 	if (p_count > 0) {
-		short* indices = p_indices + 1;
+		unsigned short* indices = p_indices + 1;
 		for (int i = p_count; i > 0; i--) {
 			if (p_flip == 0) {
-				*m_cursor++ = indices[-1] + p_base;
-				*m_cursor++ = indices[0] + p_base;
-				*m_cursor++ = indices[1] + p_base;
+				*m_currentIndices++ = indices[-1] + p_base;
+				*m_currentIndices++ = indices[0] + p_base;
+				*m_currentIndices++ = indices[1] + p_base;
 			}
 			else {
-				*m_cursor++ = indices[-1] + p_base;
-				*m_cursor++ = indices[1] + p_base;
-				*m_cursor++ = indices[0] + p_base;
+				*m_currentIndices++ = indices[-1] + p_base;
+				*m_currentIndices++ = indices[1] + p_base;
+				*m_currentIndices++ = indices[0] + p_base;
 			}
-			indices = (short*) ((char*) indices + p_stride);
+			indices = (unsigned short*) ((char*) indices + p_stride);
 		}
 	}
 }
@@ -511,11 +511,11 @@ void vzPhysics::FUN_00502c40(Vector* p_vector)
 // FUNCTION: LEGORACERS2 0x502c90
 int vzVertexPack::Overflow(int p_count)
 {
-	return m_count + p_count > FUN_inline_Buffer()->VTable0x30();
+	return m_count + p_count > FUN_inline_Buffer()->GetNumVertices();
 }
 
 // FUNCTION: LEGORACERS2 0x502cc0
 int vzTrianglePack::Overflow(int p_count)
 {
-	return m_count + p_count > FUN_inline_Buffer()->m_unk0x04 / 3;
+	return m_count + p_count > FUN_inline_Buffer()->m_maxIndices / 3;
 }

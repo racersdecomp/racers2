@@ -127,6 +127,7 @@ public:
 // A text with its width, used for the two label slots. SIZE 0x0c
 class cScrollingTextString {
 public:
+	static const float TEXT_SCROLL_SPEED; // PS2 cScrollingTextString::TEXT_SCROLL_SPEED (0x5326d4)
 	cScrollingTextString();                     // 0x463870 (out of line)
 	~cScrollingTextString();                    // empty, out of line (FOLDED 0x479030)
 	void Initialise();             // create the text
@@ -221,6 +222,24 @@ struct sMenuBox {
 // SIZE 0x230c at least
 class cScrollingMenu {
 public:
+	static const float ENLARGED_ICON_SIZE; // PS2 cScrollingMenu::ENLARGED_ICON_SIZE (0x5326a8)
+	static const float ICON_Y_POSITION; // PS2 cScrollingMenu::ICON_Y_POSITION (0x5326bc)
+	static const float LEFT_RIGHT_TIME; // PS2 cScrollingMenu::LEFT_RIGHT_TIME (0x5326c0)
+	static const float UP_DOWN_TIME; // PS2 cScrollingMenu::UP_DOWN_TIME (0x5326c4)
+	static const float FADE_TEXT_TIME; // PS2 cScrollingMenu::FADE_TEXT_TIME (0x5326c8)
+	static const float TEXT_Y_POSITION; // PS2 cScrollingMenu::TEXT_Y_POSITION (0x5326cc)
+	static const float TEXT_SCALE; // PS2 cScrollingMenu::TEXT_SCALE (0x5326d0)
+	static const char* DISABLED_ICON_NAME; // PS2 cScrollingMenu::DISABLED_ICON_NAME (0x543e48)
+	static const char* ARROW_INACTIVE_NAME; // PS2 cScrollingMenu::ARROW_INACTIVE_NAME (0x543e4c)
+	static const char* ARROW_ACTIVE_NAME; // PS2 cScrollingMenu::ARROW_ACTIVE_NAME (0x543e50)
+	static const sVec2 ARROW_SIZE; // PS2 cScrollingMenu::ARROW_SIZE (0x570c60)
+	static const float ICON_SIZE; // PS2 cScrollingMenu::ICON_SIZE (0x5326a4)
+	static const float SCALE_AREA_X; // PS2 cScrollingMenu::SCALE_AREA_X (0x5326ac)
+	static const float ICON_SPACING; // PS2 cScrollingMenu::ICON_SPACING (0x5326b0)
+	static const float ICON_SPACING_Y; // PS2 cScrollingMenu::ICON_SPACING_Y (0x5326b4)
+	static const float ASPECT_RATIO; // PS2 cScrollingMenu::ASPECT_RATIO (0x5326b8)
+	static float INV_GROW_SIZE; // PS2 cScrollingMenu::INV_GROW_SIZE (0x570cc0)
+	static float INV_SCALE_AREA_X; // PS2 cScrollingMenu::INV_SCALE_AREA_X (0x570c7c)
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate

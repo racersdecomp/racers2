@@ -533,17 +533,17 @@ inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
 // The vertex buffer's stream record (an inline accessor: 0x4dd900 expands it, 0x4dd460 calls the
 // out-of-line copy emitted right after it, from inside FUN_inline_SetGeometry).
 // FUNCTION: LEGORACERS2 0x4dd8d0
-inline void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
+inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 {
-	p_out->m_unk0x00 = m_unk0x30[0];
-	p_out->m_unk0x04 = m_unk0x48;
-	p_out->m_unk0x08 = VTable0x2c();
-	p_out->m_unk0x0c = m_unk0x30[2];
+	p_out->m_unk0x00 = (int) m_entry->m_buffer;
+	p_out->m_unk0x04 = m_entryFirst;
+	p_out->m_unk0x08 = GetVertexSize();
+	p_out->m_unk0x0c = m_entry->m_fvf;
 }
 
 // Binds a draw call's vertex stream (cached buffer and shader) and its index buffer; shared by
 // both draw virtuals (0x4dd460, 0x4dd900).
-inline void cDisplay::FUN_inline_SetGeometry(cRenderSource* p_source, cRenderIndices* p_indices)
+inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
 {
 	sSurfaceInfo info;
 	p_source->FUN_004dd8d0(&info);
@@ -556,14 +556,14 @@ inline void cDisplay::FUN_inline_SetGeometry(cRenderSource* p_source, cRenderInd
 		}
 	}
 	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), info.m_unk0x04);
+	device->SetIndices((IDirect3DIndexBuffer8*) p_indices->GetHardwareBuffer(), info.m_unk0x04);
 }
 
 // Draws a draw call's indexed primitives with the bound stream and indices (VTable0x4c's two
 // identical draws; 0x4dd900 writes its own and keeps the result).
-inline HRESULT cDisplay::FUN_inline_DrawGroup(sDrawCall* p_call, cRenderIndices* p_indices)
+inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
 {
-	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_primitiveType], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 }
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
@@ -581,40 +581,40 @@ static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
 }
 
 // FUNCTION: LEGORACERS2 0x4dd460
-void cDisplay::VTable0x4c(sDrawCall* p_call)
+void cDisplay::VTable0x4c(cRenderGroup& p_group)
 {
-	cRenderSource* source = p_call->m_source;
-	cRenderIndices* indices = p_call->m_indices;
-	sRenderEffects flags = p_call->GetEffects();
+	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_unk0x0c;
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
+	sRenderEffects flags = p_group.GetEffects();
 	m_unk0xc7a28 = *(unsigned short*) &flags;
 	FUN_inline_SetDrawFlags(flags);
-	FUN_004dcf30((sTextureRef*) p_call);
+	FUN_004dcf30((sTextureRef*) &p_group);
 	FUN_inline_SetGeometry(source, indices);
-	if (!p_call->GetEffects().m_noPolygons) {
-		unsigned int mask = p_call->m_tex.m_mask;
+	if (!p_group.GetEffects().m_noPolygons) {
+		unsigned int mask = p_group.m_layers.m_mask;
 		if (mask & 8) {
-			FUN_004de990(p_call);
+			FUN_004de990(&p_group);
 		}
 		sMaterial* material = m_materialList.FUN_004e24c0(mask);
 		if (material->m_numPasses > 0) {
 			sRenderPass* pass = material->m_passes;
 			int count = material->m_numPasses;
 			do {
-				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
-					FUN_inline_DrawGroup(p_call, indices);
+				if (pass->FUN_004e2160((sTexSet*) &p_group.m_layers) == 1) {
+					FUN_inline_DrawGroup(&p_group, indices);
 				}
 				pass++;
 			} while (--count);
 		}
 	}
-	if (p_call->GetEffects().m_wireframe) {
+	if (p_group.GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
-		sUnk0x4c06d0* material = GetMaterial(p_call->m_material);
+		sUnk0x4c06d0* material = GetMaterial(p_group.m_unk0x04);
 		VTable0xc0(FUN_inline_EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
-		FUN_004dcf30((sTextureRef*) p_call);
+		FUN_004dcf30((sTextureRef*) &p_group);
 		FUN_004e1e60(-1);
-		FUN_inline_DrawGroup(p_call, indices);
+		FUN_inline_DrawGroup(&p_group, indices);
 		VTable0xc4();
 		VTable0xd0();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);
@@ -643,24 +643,24 @@ void cDisplay::VTable0x4c(sDrawCall* p_call)
 	SetRenderState(D3DRS_CLIPPING, 1);
 }
 
-static inline unsigned short FUN_inline_PrimCount(const sDrawCall* p_call)
+static inline unsigned short FUN_inline_PrimCount(const cRenderGroup* p_call)
 {
 	return p_call->m_unk0x00;
 }
 
-static inline unsigned short FUN_inline_VertCount(const sDrawCall* p_call)
+static inline unsigned short FUN_inline_VertCount(const cRenderGroup* p_call)
 {
 	return p_call->m_unk0x02;
 }
 
 // FUNCTION: LEGORACERS2 0x4dd900
-void cDisplay::VTable0x50(sDrawCall* p_call)
+void cDisplay::VTable0x50(cRenderGroup& p_group)
 {
-	cRenderSource* source = p_call->m_source;
-	cRenderIndices* indices = p_call->m_indices;
+	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_unk0x0c;
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
 	FUN_inline_SetGeometry(source, indices);
-	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c];
-	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(p_call), 0, FUN_inline_PrimCount(p_call));
+	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(&p_group), 0, FUN_inline_PrimCount(&p_group));
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
@@ -1008,31 +1008,31 @@ void cDisplay::VTable0x28(float p_scale, float p_fovX, float p_fovY, float p_nea
 
 // Counts read through 16-bit accessors where the original widens with `and eax, 0xffff` (the
 // direct member reads use the xor form).
-inline unsigned short FUN_inline_BumpVerts(sDrawCall* p_call)
+inline unsigned short FUN_inline_BumpVerts(cRenderGroup* p_call)
 {
 	return p_call->m_unk0x02;
 }
-inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
+inline unsigned short FUN_inline_BumpFaces(cRenderGroup* p_call)
 {
 	return p_call->m_unk0x00;
 }
 
 // FUNCTION: LEGORACERS2 0x4de460
-void cDisplay::VTable0x84(sDrawCall* p_call)
+void cDisplay::VTable0x84(cRenderGroup& p_group)
 {
 	LR2_DEAD_DEBUG_ASM();
-	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
+	// Builds the per-vertex bump map tangent / binormal pairs (p_group.m_unk0x08) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.
 	if (FUN_004e6380() == 1) {
 		return;
 	}
-	p_call->m_source->VTable0x2c();
+	p_group.m_unk0x0c->GetVertexSize();
 	int set;
 	sTexEntry* stage = 0;
-	for (short i = 0; i < p_call->m_tex.m_count; i++) {
-		if (p_call->m_tex.m_entries[i].m_id == 0) {
-			stage = &p_call->m_tex.m_entries[i];
+	for (short i = 0; i < p_group.m_layers.m_count; i++) {
+		if (p_group.m_layers.m_layers[i].m_unk0x00 == 0) {
+			stage = &((sTexSet&) p_group.m_layers).m_entries[i];
 			break;
 		}
 	}
@@ -1042,35 +1042,35 @@ void cDisplay::VTable0x84(sDrawCall* p_call)
 	else {
 		set = 0xf;
 	}
-	cRenderIndices* indices = p_call->m_indices;
-	cRenderSource* source = p_call->m_source;
-	if (indices->m_unk0x0c != 0 || p_call->m_unk0x08 != 0) {
+	cPrimitiveBuffer* indices = p_group.m_unk0x10;
+	cVertexBuffer* source = p_group.m_unk0x0c;
+	if (indices->m_primitiveType != tTriangleListPrimitive || p_group.m_unk0x08 != 0) {
 		return;
 	}
-	p_call->m_unk0x08 = (float*) cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(p_call) * 0x18, "Bump map vectors");
-	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(p_call) * 0x18, "FaceDirections");
-	unsigned short* index = indices->m_unk0x10;
+	p_group.m_unk0x08 = cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(&p_group) * 0x18, "Bump map vectors");
+	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(&p_group) * 0x18, "FaceDirections");
+	unsigned short* index = indices->m_vertexIndices;
 	Vector t;
 	Vector b;
 	Vector* tangent = (Vector*) faces;
-	Vector* binormal = (Vector*) faces + p_call->m_unk0x00;
+	Vector* binormal = (Vector*) faces + p_group.m_unk0x00;
 	unsigned int n;
-	if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
-		for (n = 0; n < p_call->m_unk0x00; n++) {
-			float* p0 = source->VTable0x54(*index);
-			float* uv0 = source->VTable0x6c(*index++, 0);
-			float* p1 = source->VTable0x54(*index);
-			float* uv1 = source->VTable0x6c(*index++, 0);
-			float* p2 = source->VTable0x54(*index);
-			float* uv2 = source->VTable0x6c(*index++, 0);
-			float e1x = p0[0] - p1[0];
-			float e1y = p0[1] - p1[1];
-			float e1z = p0[2] - p1[2];
+	if (source->Open(0, FUN_inline_BumpVerts(&p_group), 0, 0) == 1) {
+		for (n = 0; n < p_group.m_unk0x00; n++) {
+			Vector* p0 = source->GetVector(*index);
+			float* uv0 = source->GetTextureCoord(*index++, 0);
+			Vector* p1 = source->GetVector(*index);
+			float* uv1 = source->GetTextureCoord(*index++, 0);
+			Vector* p2 = source->GetVector(*index);
+			float* uv2 = source->GetTextureCoord(*index++, 0);
+			float e1x = p0->m_x - p1->m_x;
+			float e1y = p0->m_y - p1->m_y;
+			float e1z = p0->m_z - p1->m_z;
 			float du1 = uv0[set * 2] - uv1[set * 2];
 			float dv1 = uv0[set * 2 + 1] - uv1[set * 2 + 1];
-			float e2x = p1[0] - p2[0];
-			float e2y = p1[1] - p2[1];
-			float e2z = p1[2] - p2[2];
+			float e2x = p1->m_x - p2->m_x;
+			float e2y = p1->m_y - p2->m_y;
+			float e2z = p1->m_z - p2->m_z;
 			float du2 = uv1[set * 2] - uv2[set * 2];
 			float dv2 = uv1[set * 2 + 1] - uv2[set * 2 + 1];
 			t.m_x = dv2 * e1x - e2x * dv1;
@@ -1095,16 +1095,16 @@ void cDisplay::VTable0x84(sDrawCall* p_call)
 			*tangent++ = t;
 			*binormal++ = b;
 		}
-		p_call->m_source->VTable0x08(0);
+		p_group.m_unk0x0c->Close(0);
 	}
 	tangent = (Vector*) faces;
-	binormal = (Vector*) faces + p_call->m_unk0x00;
-	Vector* out = (Vector*) p_call->m_unk0x08;
-	for (n = 0; n < p_call->m_unk0x02; n++) {
+	binormal = (Vector*) faces + p_group.m_unk0x00;
+	Vector* out = (Vector*) p_group.m_unk0x08;
+	for (n = 0; n < p_group.m_unk0x02; n++) {
 		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		unsigned short* faceIndex = indices->m_unk0x10;
-		for (unsigned int f = 0; f < p_call->m_unk0x00; f++) {
+		unsigned short* faceIndex = indices->m_vertexIndices;
+		for (unsigned int f = 0; f < p_group.m_unk0x00; f++) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
 					t.m_x += tangent[f].m_x;
@@ -1142,12 +1142,12 @@ struct sUVPair {
 };
 
 // FUNCTION: LEGORACERS2 0x4de990
-void cDisplay::FUN_004de990(sDrawCall* p_call)
+void cDisplay::FUN_004de990(cRenderGroup* p_call)
 {
 	if (FUN_004e6380() == 1) {
 		// Colour each vertex by its normal turned by a slowly rotating frame (normal map light).
-		cRenderSource* source = p_call->m_source;
-		int count = source->VTable0x30();
+		cVertexBuffer* source = p_call->m_unk0x0c;
+		int count = source->GetNumVertices();
 		Matrix world;
 		world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[2]);
 		world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[6]);
@@ -1166,11 +1166,11 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		rot.CreateReorientationMatrix(up, dir);
 		Matrix m;
 		m.GetMatMul(rot, world);
-		source->VTable0x1c(1);
-		if (source->VTable0x04(0, count, 0, 0) == 1) {
-			source->VTable0x4c(0);
+		source->SetDirectAccess(1);
+		if (source->Open(0, count, 0, 0) == 1) {
+			source->SetVertex(0);
 			for (; count > 0; count--) {
-				Vector n = *(Vector*) source->VTable0x60();
+				Vector n = *source->GetNormal();
 				n.FUN_004a4e00(m);
 				// The colour is built in the parameter's stack slot; its top byte keeps whatever
 				// was there (the high byte of p_call).
@@ -1178,18 +1178,18 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				colour[2] = FloatToInt(n.m_x * 127.0f + 128.0f);
 				colour[1] = FloatToInt(n.m_z * 127.0f + 128.0f);
 				colour[0] = FloatToInt(n.m_y * 127.0f + 128.0f);
-				source->VTable0x88((DWORD*) &p_call);
-				source->VTable0x50();
+				source->SetColour(*(cBGRA*) &p_call);
+				source->SetNextVertex();
 			}
-			source->VTable0x08(1);
+			source->Close(1);
 		}
-		source->VTable0x1c(0);
+		source->SetDirectAccess(0);
 	}
 	else {
 		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
 		// projected on the two per-vertex vectors in m_unk0x08.
-		float* vectors = p_call->m_unk0x08;
-		sTexSet* tex = &p_call->m_tex;
+		float* vectors = (float*) p_call->m_unk0x08;
+		sTexSet* tex = (sTexSet*) &p_call->m_layers;
 		sTexEntry* stage = tex->FUN_004dede0(0);
 		int baseSet;
 		if (stage != 0) {
@@ -1222,8 +1222,8 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
-		cRenderSource* source = p_call->m_source;
-		stage = p_call->m_tex.FUN_004dede0(3);
+		cVertexBuffer* source = p_call->m_unk0x0c;
+		stage = ((sTexSet&) p_call->m_layers).FUN_004dede0(3);
 		int index;
 		if (stage != 0) {
 			index = stage->m_index;
@@ -1241,8 +1241,8 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		dir.Normalise();
 		g_unk0x67bd64 += 0.002f;
 		dir.FUN_004a4e00(world);
-		if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
-			source->VTable0x4c(0);
+		if (source->Open(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
+			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
 				float* a = vectors;
 				vectors += 3;
@@ -1250,14 +1250,14 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				float* b = vectors;
 				vectors += 3;
 				float t = dir.Dot(*(Vector*) b);
-				sUVPair uv = *(sUVPair*) source->VTable0x70(baseSet);
+				sUVPair uv = *(sUVPair*) source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;
 				uv.m_v = t * scaleV + uv.m_v;
-				source->VTable0x90(set, &uv.m_u);
-				source->VTable0x50();
+				source->SetTextureCoord(set, &uv.m_u);
+				source->SetNextVertex();
 			}
-			source->VTable0x08(1);
+			source->Close(1);
 		}
 	}
 }
@@ -1998,13 +1998,13 @@ void cDisplay::VTable0x124(int p_mode)
 		VTable0x98(1);
 		break;
 	case 3: {
-		cRenderSource* source = (cRenderSource*) m_unk0xc7eec;
-		int fvf = source->m_unk0x30[2];
-		int stride = source->VTable0x2c();
-		int buffer = source->VTable0x24();
+		cD3DVertexBuffer* source = (cD3DVertexBuffer*) m_unk0xc7eec;
+		int fvf = source->m_entry->m_fvf;
+		int stride = source->GetVertexSize();
+		int buffer = (int) source->GetHardwareBuffer();
 		FUN_004e0d40(buffer, stride, fvf);
 		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->GetHardwareBuffer(), 0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
@@ -2040,7 +2040,7 @@ void cDisplay::VTable0x124(int p_mode)
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		m_transforms.FUN_inline_UpdateProducts();
 		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}

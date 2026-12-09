@@ -16,8 +16,6 @@
 // maths.h 2 pi initialiser (not annotated); it is also this unit's DOUBLE_PI at 0x679c04.
 
 // The racers / other mobile objects live in these lists (objectlist.cpp).
-extern int g_collidableCount;
-extern cObject** g_collidableList;
 
 // Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
 extern Quaternion g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
@@ -421,10 +419,10 @@ sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by ShutDownObject).
 // GLOBAL: LEGORACERS2 0x679bc4
-short g_aiQuadMaterial;
+short cAIQuad::MaterialIndex;
 
 // GLOBAL: LEGORACERS2 0x679c44
-short g_aiQuadTexture;
+short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
@@ -467,8 +465,8 @@ void cAIQuad::ShutDownObject()
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
 		DeleteRenderObject();
-		gpRenderer->UnloadMaterial(g_aiQuadMaterial);
-		gpRenderer->UnloadTexture(g_aiQuadTexture, 1);
+		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
+		gpRenderer->UnloadTexture(cAIQuad::BitMapNum, 1);
 	}
 
 	cObject::ShutDownObject();
@@ -531,7 +529,7 @@ static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 // Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
-	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a60
@@ -545,20 +543,20 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	g_aiQuadMaterial = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
-	g_aiQuadTexture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	cAIQuad::MaterialIndex = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
+	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
-	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, cAIQuad::BitMapNum, 0, 0);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
+	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
@@ -584,17 +582,17 @@ void cAIQuad::MakeModel()
 	FUN_inline_SetNormal(source, 3, up);
 	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
-	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
+	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	m_model->FUN_inline_SetRadius(g_unk0x535458);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
-	mesh2->FUN_inline_SetIndices((cIndexBufferView*) gpRenderer->VTable0x100(0, numIndices));
+	mesh2->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
-		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
+		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
-		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->VTable0x08(1, 1);
+		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->Close(1, 1);
 	}
 
 	FUN_inline_FreeSource(source);
@@ -1148,8 +1146,8 @@ void cAIObject::PerceiveEnvironment()
 	m_nearCount = 0;
 	cObjectList::GetpObjList();
 	entry = m_near;
-	cObject** list = g_collidableList;
-	for (int n = g_collidableCount; n > 0; n--, list++) {
+	cObject** list = cObjectList::MainpCollidableList;
+	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_unk0x48 && body != carBody &&

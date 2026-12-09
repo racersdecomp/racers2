@@ -24,11 +24,11 @@ const float g_unk0x531580 = 0.1f;
 // GLOBAL: LEGORACERS2 0x531584
 const float g_unk0x531584 = 25.0f;
 // GLOBAL: LEGORACERS2 0x531590
-const float g_unk0x531590 = 5.0f;
+const float cLegoCar::m_CloseCamDist = 5.0f;
 // GLOBAL: LEGORACERS2 0x531594
-const float g_unk0x531594 = 8.0f;
+const float cLegoCar::m_TurboCamDist = 8.0f;
 // GLOBAL: LEGORACERS2 0x531598
-const float g_unk0x531598 = 0.3f;
+const float cLegoCar::m_cMaxPitTimer = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x56d998
 sFileName g_wheelModels[14] = {
@@ -522,7 +522,7 @@ void cLegoCar::InitialiseObject()
 	m_unk0x2b4 = 12.0f;
 	m_unk0x2b0 = 15.0f;
 	m_unk0x2bc = 15.0f;
-	m_unk0x240 = g_unk0x531590;
+	m_unk0x240 = cLegoCar::m_CloseCamDist;
 	int count = m_unk0x298->m_unk0x60;
 	if (count == 0) {
 		count = 1;
@@ -590,7 +590,7 @@ void cLegoCar::ShutDownObject()
 }
 
 // GLOBAL: LEGORACERS2 0x53159c
-const float g_unk0x53159c = 0.7f;
+const float cLegoCar::m_cMaxPitHumVol = 0.7f;
 
 // The control word of a car as the update reads it.
 struct sLegoCarInput {
@@ -810,7 +810,7 @@ int cLegoCar::UpdateObject(float p_time)
 			m_unk0x2ac = 0.0f;
 			m_voices[5]->VTable0x38();
 		}
-		float v = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
+		float v = (cLegoCar::m_cMaxPitHumVol / cLegoCar::m_cMaxPitTimer) * m_unk0x2ac;
 		m_voices[5]->VTable0x18(v, v);
 	}
 	if (m_unk0x22c > 0.0f) {
@@ -1124,9 +1124,9 @@ void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
 // FUNCTION: LEGORACERS2 0x443c00
 int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 {
-	float limit = g_unk0x531590;
+	float limit = cLegoCar::m_CloseCamDist;
 	if (m_unk0x214 & 4) {
-		limit = g_unk0x531594;
+		limit = cLegoCar::m_TurboCamDist;
 	}
 	limit = limit * m_unk0x244;
 	float scale = m_unk0x244;
@@ -1389,7 +1389,7 @@ void cLegoCar::NotifyPitFix(float p_amount)
 	if (m_unk0x2ac == 0.0f) {
 		m_voices[5]->VTable0x34();
 	}
-	m_unk0x2ac = g_unk0x531598;
+	m_unk0x2ac = cLegoCar::m_cMaxPitTimer;
 	if (m_unk0x2a8 == 0.0f) {
 		m_unk0x2a8 = 0.1f;
 		m_unk0x2a4 = p_amount;
@@ -1515,7 +1515,7 @@ void cLegoCar::DamageChassis(float p_value)
 }
 
 // GLOBAL: LEGORACERS2 0x5315a0
-const float g_unk0x5315a0 = 20.0f;
+const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 
 // Cosine between two unit vectors.
 static inline float CarDot(const Vector& p_a, const Vector& p_b)
@@ -1557,7 +1557,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		}
 	}
 	float speed = p_contact->m_unk0x30.GetLength() * ratio;
-	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
+	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->VTable0x00(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
@@ -1568,7 +1568,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	// discarded calls above, so no DEAD-DEBUG-PAD story; car3 NEG in notes/workers/car3.md.)
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
-	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && m_unk0x22c == 0.0f) {
+	if ((mode == 6 || speed >= cLegoCar::m_MinCollisionVelThreshold) && mode != 3 && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
@@ -1579,7 +1579,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			vel /= len;
 			float value = CarDot(vel, normal) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
-				if (value < g_unk0x5315a0) {
+				if (value < cLegoCar::m_MinCollisionVelThreshold) {
 					return;
 				}
 				speed = value;
@@ -1604,7 +1604,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 			}
 			int type = gpRaceData->m_unk0x08;
 			if (type != 5) {
-				float f = (1.0f / g_unk0x5315a0) * speed;
+				float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
 				if (type == 6 || type == 7) {
 					f = (1.0f - m_unk0x220 * 0.9f) * f;
 				}

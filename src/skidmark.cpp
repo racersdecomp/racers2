@@ -278,8 +278,8 @@ void cEffectSkidmarks::Initialise()
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_unk0x10 = (cIndexBufferView*) cRenderer::Instance()->VTable0x100(0, numIndices);
+	m_mesh->m_unk0x0c = cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_unk0x10 = cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
@@ -287,20 +287,20 @@ void cEffectSkidmarks::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
 
 	short pattern[6] = {0, 1, 2, 2, 1, 3};
-	cIndexBufferView* indices = m_mesh->FUN_inline_GetIndices();
-	if (indices->VTable0x04(0, 0, 1) == 1) {
-		short* index = indices->m_unk0x10;
+	cPrimitiveBuffer* indices = m_mesh->FUN_inline_GetIndices();
+	if (indices->Open(0, 0, 1) == 1) {
+		unsigned short* index = indices->m_vertexIndices;
 		for (int i = 0; i < m_maxQuads; i++) {
 			int base = i * 4;
 			for (int corner = 0; corner < 6; corner++) {
 				*index++ = base + pattern[corner];
 			}
 		}
-		indices->VTable0x08(1, 1);
+		indices->Close(1, 1);
 	}
 
 	Reset();
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
@@ -411,12 +411,12 @@ void cEffectSkidmarks::Render()
 void cEffectSkidmarks::RenderDirectly(void*)
 {
 	gpRenderer->VTable0x34();
-	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
+	gpRenderer->VTable0x4c(*m_mesh);
 	if (m_type == tCorkScrewTrail) {
 		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex2);
-		gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
+		gpRenderer->VTable0x4c(*m_mesh);
 		material[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_layers[0], m_tex1);
 	}
