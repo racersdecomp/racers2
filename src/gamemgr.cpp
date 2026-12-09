@@ -155,13 +155,6 @@ cGameManager::~cGameManager()
 // File-local helpers for InitialiseObject (0x407250).
 
 
-// A description whose header is copied in from a temporary (the original builds the header at one
-// fixed stack slot and copies it into each of these).
-struct sGmHeadDesc {
-	sGmHeadDesc(const sInitCObject& p_head) : m_head(p_head) {}
-
-	sInitCObject m_head; // 0x00
-};
 
 // The Bodypart Manager's description: the header and the eight part list file names (plain data:
 // the original calls no sFileName constructor for them, it copies eight named file names in).
@@ -237,7 +230,7 @@ void cGameManager::InitialiseObject()
 		m_unk0x8c = new cStoryManager;
 		m_unk0x8c->Initialise();
 
-		sGmHeadDesc secondaryDesc(sInitCObject(sObjectFlags(2), &String24("Secondary Manager"), &String24(g_unk0x553888)));
+		sInitCObject secondaryDesc = FUN_inline_ManagerDesc(2, String24("Secondary Manager"), String24(g_unk0x553888));
 		m_unk0x78 = new cHudResources((sObjectDesc*) &secondaryDesc);
 		m_unk0x78->m_flags.m_bit22 = 1;
 		m_unk0x78->InitialiseObject();
@@ -252,32 +245,32 @@ void cGameManager::InitialiseObject()
 		m_unk0xc4->m_flags.m_bit22 = 1;
 		m_unk0xc4->InitialiseObject();
 
-		sGmHeadDesc battleDesc(sInitCObject(sObjectFlags(2), &String24("Battle Manager"), &String24(g_unk0x553888)));
-		m_unk0x80 = new cBattleManager(&battleDesc.m_head);
+		sInitCObject battleDesc = FUN_inline_ManagerDesc(2, String24("Battle Manager"), String24(g_unk0x553888));
+		m_unk0x80 = new cBattleManager(&battleDesc);
 		m_unk0x80->m_flags.m_bit22 = 1;
 		m_unk0x80->InitialiseObject();
 
-		sGmHeadDesc foyerDesc(sInitCObject(sObjectFlags(2), &String24("Foyer Manager"), &String24(g_unk0x553888)));
+		sInitCObject foyerDesc = FUN_inline_ManagerDesc(2, String24("Foyer Manager"), String24(g_unk0x553888));
 		m_unk0x84 = new cFoyerManager((sObjectDesc*) &foyerDesc);
 		m_unk0x84->m_flags.m_bit22 = 1;
 		m_unk0x84->InitialiseObject();
 
-		sGmHeadDesc textBoxDesc(sInitCObject(sObjectFlags(2), &String24("Text Box Manager"), &String24(g_unk0x553888)));
+		sInitCObject textBoxDesc = FUN_inline_ManagerDesc(2, String24("Text Box Manager"), String24(g_unk0x553888));
 		m_unk0x94 = new cUnk0x55448c((sObjectDesc*) &textBoxDesc);
 		m_unk0x94->m_flags.m_bit22 = 1;
 		m_unk0x94->InitialiseObject();
 
-		sGmHeadDesc npcDesc(sInitCObject(sObjectFlags(2), &String24("NPC Text Manager"), &String24(g_unk0x553888)));
+		sInitCObject npcDesc = FUN_inline_ManagerDesc(2, String24("NPC Text Manager"), String24(g_unk0x553888));
 		m_unk0x98 = new cNPCTextManager((sObjectDesc*) &npcDesc);
 		m_unk0x98->m_flags.m_bit22 = 1;
 		m_unk0x98->InitialiseObject();
 
-		sGmHeadDesc fxDesc(sInitCObject(sObjectFlags(2), &String24("SecondaryFX Manager"), &String24(g_unk0x553888)));
+		sInitCObject fxDesc = FUN_inline_ManagerDesc(2, String24("SecondaryFX Manager"), String24(g_unk0x553888));
 		m_unk0xa8 = new cSecondaryEffectsManager((sObjectDesc*) &fxDesc);
 		m_unk0xa8->m_flags.m_bit22 = 1;
 		m_unk0xa8->InitialiseObject();
 
-		sGmHeadDesc menuDesc(sInitCObject(sObjectFlags(10), &String24("Menu Manager"), &String24(g_unk0x553888)));
+		sInitCObject menuDesc = FUN_inline_ManagerDesc(10, String24("Menu Manager"), String24(g_unk0x553888));
 		m_unk0xb0 = new cMenuManager((sObjectDesc*) &menuDesc);
 		m_unk0xb0->m_flags.m_bit22 = 1;
 		m_unk0xb0->InitialiseObject();
@@ -285,7 +278,7 @@ void cGameManager::InitialiseObject()
 		m_unk0xb4 = new cSpecialCharManager;
 		m_unk0xb4->Initialise();
 
-		sGmHeadDesc networkDesc(sInitCObject(sObjectFlags(2), &String24("Network App Layer"), &String24(g_unk0x553888)));
+		sInitCObject networkDesc = FUN_inline_ManagerDesc(2, String24("Network App Layer"), String24(g_unk0x553888));
 		m_unk0xb8 = new cNetworkControl((sObjectDesc*) &networkDesc);
 		m_unk0xb8->m_flags.m_bit22 = 1;
 		m_unk0xb8->InitialiseObject();
@@ -305,7 +298,7 @@ void cGameManager::InitialiseObject()
 		m_unk0xd4 = new cLoadingScreensManager;
 		m_unk0xd4->Initialise();
 
-		sGmHeadDesc printerDesc(sInitCObject(sObjectFlags(2), &String24("ScreenPrinter"), &String24(g_unk0x553888)));
+		sInitCObject printerDesc = FUN_inline_ManagerDesc(2, String24("ScreenPrinter"), String24(g_unk0x553888));
 		m_unk0x9bdc = new cScreenPrint((sObjectDesc*) &printerDesc);
 		m_unk0x9bdc->m_flags.m_bit22 = 1;
 		m_unk0x9bdc->InitialiseObject();
@@ -859,14 +852,14 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 {
 	float span = p_end - p_start;
 
-	sGmHeadDesc effectsDesc(sInitCObject(sObjectFlags(2), &String24("Effects Manager"), &String24(g_unk0x553888)));
+	sInitCObject effectsDesc = FUN_inline_ManagerDesc(2, String24("Effects Manager"), String24(g_unk0x553888));
 	m_unk0xa4 = new cEffectsManager((sObjectDesc*) &effectsDesc);
 	m_unk0xa4->m_flags.m_bit22 = 1;
 	m_unk0xa4->InitialiseObject();
 	m_unk0xd4->FUN_00502a10(span * 0.1f + p_start);
 	m_unk0xd4->Update(0);
 
-	sGmHeadDesc weaponsDesc(sInitCObject(sObjectFlags(2), &String24("Weapons Manager"), &String24(g_unk0x553888)));
+	sInitCObject weaponsDesc = FUN_inline_ManagerDesc(2, String24("Weapons Manager"), String24(g_unk0x553888));
 	m_unk0xac = new cWeaponsManager((sObjectDesc*) &weaponsDesc);
 	m_unk0xac->m_flags.m_bit22 = 1;
 	m_unk0xac->InitialiseObject();
@@ -1160,13 +1153,6 @@ void cGameManager::DestroyFoyer()
 	}
 }
 
-// The Race Manager's description: the header copied in by value (the original builds the header
-// in a temporary and copies it).
-struct sGmRaceDesc {
-	sGmRaceDesc(const sInitCObject& p_head) : m_head(p_head) {}
-
-	sInitCObject m_head; // 0x00
-};
 
 // Track mode setup of the checkpoint supervisor: the lap count and the battle flag (arguments evaluated at the call).
 static inline void SetupCpSupervisor(cGmCpSupervisor* p_cp, int p_laps, int p_battle)
@@ -1186,8 +1172,8 @@ void cGameManager::LoadTrack()
 	random->m_unk0x48 = 0;
 
 	if (m_unk0x58 == 4) {
-		sGmRaceDesc raceDesc(sInitCObject(sObjectFlags(2), &String24("Race Manager"), &String24(g_unk0x553888)));
-		m_unk0x7c = new cGmObj0x7c(&raceDesc.m_head);
+		sInitCObject raceDesc = FUN_inline_ManagerDesc(2, String24("Race Manager"), String24(g_unk0x553888));
+		m_unk0x7c = new cGmObj0x7c(&raceDesc);
 		m_unk0x7c->m_flags.m_bit22 = 1;
 		m_unk0x7c->InitialiseObject();
 	}

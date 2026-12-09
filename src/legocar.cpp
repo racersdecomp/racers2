@@ -130,29 +130,18 @@ struct sInitWheel {
 	unsigned int m_unk0x130; // 0x130 wheel bit (0x10, 0x20, 0x40, 0x80)
 };
 
-// The head of a description with the flag word as sObjectFlags (waterfall.h's sEffectDescHead).
-struct sLcDescHead {
-	sLcDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-};
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
 struct sLcBricksDesc {
 	sLcBricksDesc(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)), m_layout(p_layout),
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	sLcDescHead m_head; // 0x00
+	sInitCObject m_head; // 0x00
 	int m_layout;           // 0x34
 	cLegoCar* m_car;        // 0x38
 };

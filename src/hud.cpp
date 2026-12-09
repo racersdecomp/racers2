@@ -2049,7 +2049,7 @@ void cHUDManager::InitialiseObject()
 		CalcMapParameters();
 	}
 
-	sHudDescHead head(6, String24("NoName"), String24(g_unk0x553888));
+	sInitCObject head(sObjectFlags(6), &String24("NoName"), &String24(g_unk0x553888));
 	sHudDesc desc(head, this);
 	if (gpRaceData->m_unk0x00 == 1) {
 		m_count = 2;
@@ -2061,7 +2061,7 @@ void cHUDManager::InitialiseObject()
 	for (int i = 0; i < m_count; i++) {
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
-		*(String24*) desc.m_head.m_name = String24(name);
+		desc.m_head.m_name = String24(name);
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
