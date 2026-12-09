@@ -175,7 +175,7 @@ void cWaterCourse::InitialiseObject()
 	m_pathMesh->FUN_inline_SetFlag(4);
 	m_pathMesh->FUN_inline_SetFlag(2);
 	m_pathMesh->FUN_inline_SetFlag(0x20);
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_pathMesh);
+	gpRenderer->VTable0x48(*m_pathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
 	// vertex buffer is replaced by the segment's at draw time.
@@ -246,7 +246,7 @@ void cWaterCourse::InitialiseObject()
 	}
 
 	m_gridMesh->FUN_inline_SetVertices((cVertexBufferView*) m_segments[0].m_vertices);
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_gridMesh);
+	gpRenderer->VTable0x48(*m_gridMesh);
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
@@ -455,7 +455,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			zero.m_x = 0.0f;
 			Quaternion rot(zero, 1.0f);
 			gpRenderer->VTable0x2c(&rot, &seg->m_centre);
-			gpRenderer->VTable0x4c((sDrawCall*) m_gridMesh);
+			gpRenderer->VTable0x4c(*m_gridMesh);
 		}
 	}
 
@@ -467,7 +467,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 		zero.m_x = 0.0f;
 		Quaternion rot(zero, 1.0f);
 		gpRenderer->VTable0x2c(&rot, &m_desc.m_origin);
-		gpRenderer->VTable0x4c((sDrawCall*) m_pathMesh);
+		gpRenderer->VTable0x4c(*m_pathMesh);
 	}
 }
 

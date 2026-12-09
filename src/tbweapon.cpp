@@ -119,7 +119,7 @@ void cWeaponThunderBall::InitialiseObject()
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
-		cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+		cRenderer::Instance()->VTable0x48(*m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 fireName("Fire");
@@ -527,5 +527,5 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 		pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
 	cRenderer::Instance()->VTable0x30(&rot, &pos);
-	cRenderer::Instance()->VTable0x4c((sDrawCall*) m_mesh);
+	cRenderer::Instance()->VTable0x4c(*m_mesh);
 }

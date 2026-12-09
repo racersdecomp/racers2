@@ -677,7 +677,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					ShadowMaterialIndex->m_unk0x00 = 0;
 					if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 						if (ib->VTable0x04(0, 0, 1) == 1) {
-							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, (sDrawCall*) ShadowMaterialIndex, 0);
+							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
 							int n = (unsigned short) ShadowMaterialIndex->m_unk0x02;
 							q.FUN_004a4e00(objectMatrix);
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
@@ -737,7 +737,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 						Vector* objectPos = object->m_unk0x54->GetPos();
 						Matrix* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
-						VTable0x4c((sDrawCall*) ShadowMaterialIndex);
+						VTable0x4c(*ShadowMaterialIndex);
 					}
 
 					list = m_unk0x4c4;

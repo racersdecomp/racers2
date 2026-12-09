@@ -120,7 +120,7 @@ void cEffectFlameTrails::Initialise()
 		m_mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) m_mesh);
+	gpRenderer->VTable0x48(*m_mesh);
 	Reset();
 }
 
@@ -349,7 +349,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		m_mesh->m_unk0x02 = (short) (trail->m_count * 3);
 		m_mesh->m_unk0x00 = (short) ((trail->m_count + 0x3fff) << 2);
 		renderer = gpRenderer;
-		renderer->VTable0x4c((sDrawCall*) m_mesh);
+		renderer->VTable0x4c(*m_mesh);
 	}
 }
 

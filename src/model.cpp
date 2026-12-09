@@ -213,7 +213,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 			}
 
 			material->m_unk0x44 = alpha;
-			gpRenderer->VTable0x4c((sDrawCall*) mesh);
+			gpRenderer->VTable0x4c(*mesh);
 			material->m_unk0x44 = opacity;
 			material->m_unk0x48 = blended;
 		}
@@ -226,11 +226,11 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			if (!inst->m_unk0xb4.m_unk4) {
-				gpRenderer->VTable0x4c((sDrawCall*) mesh);
+				gpRenderer->VTable0x4c(*mesh);
 			}
 			else {
 				if ((*(unsigned int*) &inst->m_unk0xb4 & 0x20) == 0x20) {
-					gpRenderer->VTable0x4c((sDrawCall*) mesh);
+					gpRenderer->VTable0x4c(*mesh);
 				}
 
 				sModelMeshLayers saved;
@@ -247,10 +247,10 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 					mesh->FUN_inline_GetLayers()->m_count = 0;
 					mesh->FUN_inline_GetLayers()->m_unk0x07 = 1;
 					mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
-					gpRenderer->VTable0x80((sMaterialDesc*) mesh);
+					gpRenderer->VTable0x80(*mesh);
 				}
 
-				gpRenderer->VTable0x4c((sDrawCall*) mesh);
+				gpRenderer->VTable0x4c(*mesh);
 
 				if (inst->m_unk0xac.m_unk0x00 != -1) {
 					*mesh->FUN_inline_GetLayers() = saved;
@@ -995,7 +995,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					}
 				}
 
-				gpRenderer->VTable0x48((sVertexBufferInfo*) mesh);
+				gpRenderer->VTable0x48(*mesh);
 				if (mesh->m_layers.m_mask & 8) {
 					m_unk0x04 = 1;
 				}
@@ -1029,7 +1029,7 @@ void cModel::FinaliseRenderGroups()
 		cRenderGroup* mesh = m_groups[i].m_meshes;
 		int count = m_groups[i].m_numMeshes;
 		for (int j = 0; j < count; j++) {
-			gpRenderer->VTable0x48((sVertexBufferInfo*) mesh);
+			gpRenderer->VTable0x48(*mesh);
 			mesh++;
 		}
 	}
@@ -1145,7 +1145,7 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 		m_unk0x08 = 0;
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) this);
+	gpRenderer->VTable0x48(*this);
 	return *this;
 }
 

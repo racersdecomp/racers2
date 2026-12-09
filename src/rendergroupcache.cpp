@@ -238,7 +238,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		if ((inst->m_flags & 0x10) == 0) {
 			// The original tests the fade's bits (cmp dword, 0), not a float compare.
 			if (*(int*) &inst->m_fade == 0) {
-				VTable0x4c((sDrawCall*) mesh);
+				VTable0x4c(*mesh);
 				return;
 			}
 
@@ -253,7 +253,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			material->m_unk0x44 = opacity;
-			VTable0x4c((sDrawCall*) mesh);
+			VTable0x4c(*mesh);
 			material->m_unk0x48 = oldBlend;
 			material->m_unk0x44 = oldOpacity;
 			return;
@@ -284,7 +284,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			if ((inst->m_flags & 0x20) == 0x20) {
-				VTable0x4c((sDrawCall*) mesh);
+				VTable0x4c(*mesh);
 			}
 
 			int newMaterial = inst->m_unk0xa8;
@@ -297,10 +297,10 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 				savedLayers = *mesh->FUN_inline_GetLayers();
 				mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 				mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
-				VTable0x80((sMaterialDesc*) mesh);
+				VTable0x80(*mesh);
 			}
 
-			VTable0x4c((sDrawCall*) mesh);
+			VTable0x4c(*mesh);
 			if (inst->HasLayer()) {
 				*mesh->FUN_inline_GetLayers() = savedLayers;
 			}
@@ -707,7 +707,7 @@ void cRenderer::InitialiseProjectedShadows()
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
 
-		VTable0x48((sVertexBufferInfo*) ShadowMaterialIndex);
+		VTable0x48(*ShadowMaterialIndex);
 	}
 	m_unk0x4c0++;
 }
@@ -810,7 +810,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 		}
 	}
 
-	gpRenderer->VTable0x48((sVertexBufferInfo*) *p_out);
+	gpRenderer->VTable0x48(**p_out);
 }
 
 // The original unit ends with this cRenderer member (0x4bec30, before lightdata at 0x4becd0; PS2 cRenderer::SetOptions).

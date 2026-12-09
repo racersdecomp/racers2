@@ -974,7 +974,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		vb->VTable0x08(1);
-		gpRenderer->VTable0x48((sVertexBufferInfo*) mesh);
+		gpRenderer->VTable0x48(*mesh);
 		slot++;
 	}
 

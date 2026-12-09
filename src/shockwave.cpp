@@ -319,7 +319,7 @@ void cShockwaveRing::Initialise()
 		m_mesh->FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48((sVertexBufferInfo*) m_mesh);
+	cRenderer::Instance()->VTable0x48(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -359,7 +359,7 @@ void cShockwaveRing::RenderDirectly(void* p_a)
 
 	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
 	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, (unsigned int*) &(sUnk0x48Tail&) lights);
-	gpRenderer->VTable0x4c((sDrawCall*) m_mesh);
+	gpRenderer->VTable0x4c(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48ab40
