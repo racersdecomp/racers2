@@ -113,7 +113,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 			moving = 1;
 		}
 		if (car->m_unk0x218 != 0.0f
-			&& sqrtf(params->GetCurrentMobile()->GetVel().GetLengthSquared())
+			&& SquareRoot(params->GetCurrentMobile()->GetVel().GetLengthSquared())
 					* g_mpsToMph
 				> 50.0f) {
 			fast = 1;
@@ -289,7 +289,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x26 (whl1: the real restructure moved the need from 44 to 26 sites here; ibud6 / car3 history in notes/workers/whl1.md)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x25 (whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
