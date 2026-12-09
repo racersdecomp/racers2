@@ -16,6 +16,15 @@ struct sSurface {
 		m_flags.m_rest = 0;
 	}
 
+	// Reset of the racer's surface record (cLegoRacer +0xe4) at the start of each physics step (cLegoCar::PreparePhysics
+	// 0x442f20; the stores go through the materialised `add eax, 0xe4`) and by the minifig (car1/car2 sAISurface).
+	void FUN_inline_ResetGrip()
+	{
+		m_type = 0;
+		m_unk0x04 = 1.0f;
+		m_unk0x00 = 1.0f;
+	}
+
 	float m_unk0x00;           // 0x00
 	float m_unk0x04;           // 0x04
 	float m_unk0x08;           // 0x08 amount (the dust / spark effects need >= 0.1)
