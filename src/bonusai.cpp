@@ -112,7 +112,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 													   (float*) m_car->GetPos(), (float*) &dir, 1, 0, 0);
 		}
 		else {
-			Vector velocity = m_car->m_unk0xc0;
+			Vector velocity = m_car->GetVel();
 			if (velocity.m_x * velocity.m_x + velocity.m_y * velocity.m_y + velocity.m_z * velocity.m_z <
 				0.001f) {
 				m_unk0x264 = 0;

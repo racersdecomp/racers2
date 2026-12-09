@@ -137,7 +137,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	v *= p_time;
 	v *= m_unk0x2f4;
 	Vector d = v;
-	d -= m_unk0xc0;
+	d -= GetVel();
 	float dot = d.Dot(m_unk0x2ac);
 	Vector e = d;
 	if (dot != 0.0f && e.GetLength() != 0.0f) {
@@ -329,8 +329,8 @@ int cWalkerSkeleton::VTable0x20()
 		AddTo(&m_unk0xfc, m_unk0x288);
 		m_unk0x18c &= ~0x20000;
 	}
-	if ((m_unk0x2a8 & 8) && m_unk0xc0.GetLengthSquared() < 0.1f) {
-		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	if ((m_unk0x2a8 & 8) && GetVel().GetLengthSquared() < 0.1f) {
+		GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		Vector& momentum = m_unk0xa8;
 		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}

@@ -68,14 +68,6 @@ struct sHudStats {
 	float* m_unk0x88;     // 0x88
 };
 
-// The car's body object (cHudCar::m_unk0x1e8): a game object (cObject with a cUnk0x54 pointer at +0x54, a
-// cMobilePhysics at +0x58 whose velocity is at +0x118). Its real class is not known; cGeneralMobile has the
-// same layout.
-class sHudBody : public cGeneralMobile {
-public:
-	Vector* FUN_inline_Velocity() { return &m_unk0xc0; }
-};
-
 // The cMobilePhysics part of an object. NOTE: the reference conversion still gets a null test at each
 // call site (rule S23); the original has none there, so hud.cpp uses the byte-offset form
 // FUN_inline_Mobile instead. No callers now.
@@ -147,7 +139,7 @@ public:
 	char m_unk0x124[0x190 - 0x124];
 	float m_unk0x190;            // 0x190
 	char m_unk0x194[0x1e8 - 0x194]; // 0x194
-	sHudBody* m_unk0x1e8;        // 0x1e8
+	cGeneralMobile* m_unk0x1e8; // 0x1e8 the car's body object (driver mobile)
 };
 
 // Bit fields of cObject::m_flags used by the HUD.

@@ -102,7 +102,7 @@ public:
 	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
 	void StartMotion(int p_a, int p_b, int p_c, float p_d)
 	{
-		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
+		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
 	}
 	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
 };

@@ -273,7 +273,7 @@ void cCar::VTable0x4c()
 {
 	Vector zero(0, 0, 0);
 	m_unk0xcc = zero;
-	m_unk0xc0 = zero;
+	GetVel() = zero;
 	m_unk0xb4 = zero;
 	m_unk0xa8 = zero;
 	m_unk0x18c = 0;

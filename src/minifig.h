@@ -277,12 +277,6 @@ struct sCarLink {
 	int m_unk0x14;        // 0x14
 };
 
-// Provisional: the car's physics state, only the velocity.
-struct sCarPhysics {
-	char m_unk0x00[0x118];  // 0x00
-	Vector m_unk0x118;       // 0x118
-};
-
 // The vehicle a character stands next to or rides in is its racer (aisupervisor.h cLegoRacer).
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser

@@ -274,7 +274,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			m_unk0x9f4 = *(int*) col;
 
 			sIceShard* shard = m_unk0x198;
-			Vector* vel = &m_unk0xc0;
+			Vector* vel = &GetVel();
 			for (int i = 16; i != 0; i--) {
 				sIceVertex* vertices = shard->FUN_inline_Vertices();
 				*vel = shard->m_unk0x70;

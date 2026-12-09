@@ -209,17 +209,17 @@ void cWeaponSlizer::Launch()
 	Matrix* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
 	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
-	m_unk0xc0 = m_unk0x1a4;
+	GetVel() = m_unk0x1a4;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
-	Vector* kartVel = &((sWeaponKartBody*) m_unk0x190->m_unk0x1e8)->m_unk0x118;
+	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetVel();
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
 	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
-	m_unk0xc0 = m_unk0xa8;
+	GetVel() = m_unk0xa8;
 	m_unk0x1c0 = m_unk0xa8;
 	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
@@ -243,8 +243,8 @@ void cWeaponSlizer::Launch()
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
-	next.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
-	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
+	next.AddScaled(GetVel(), cMobilePhysics::DeltaTime);
+	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &GetVel());
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
 	m_unk0x1bc = g_unk0x533bd4;
@@ -470,7 +470,7 @@ int cWeaponSlizer::VTable0x24()
 			m_unk0x1c0.m_z = bodyPos.m_z * push;
 			return 1;
 		}
-		m_unk0x1c0 = m_unk0xc0;
+		m_unk0x1c0 = GetVel();
 	}
 	return 1;
 }
@@ -480,13 +480,13 @@ int cWeaponSlizer::VTable0x20()
 {
 	if (m_unk0x184 == 4) {
 		Vector diff = m_unk0x1c0;
-		diff -= m_unk0xc0;
-		m_unk0xc0.AddScaled(diff, cMobilePhysics::DeltaTime * 10.0f);
-		m_pos.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
-		m_unk0xa8 = m_unk0xc0;
+		diff -= GetVel();
+		GetVel().AddScaled(diff, cMobilePhysics::DeltaTime * 10.0f);
+		m_pos.AddScaled(GetVel(), cMobilePhysics::DeltaTime);
+		m_unk0xa8 = GetVel();
 		Vector next = m_pos;
-		next.AddScaled(m_unk0xc0, cMobilePhysics::DeltaTime);
-		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
+		next.AddScaled(GetVel(), cMobilePhysics::DeltaTime);
+		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &GetVel());
 		return 1;
 	}
 	return 0;
@@ -594,9 +594,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->m_unk0x50 = 1.0f;
 	}
 	Vector side;
-	side.m_z = up.m_x * m_unk0xc0.m_y - up.m_y * m_unk0xc0.m_x;
-	side.m_x = up.m_y * m_unk0xc0.m_z - up.m_z * m_unk0xc0.m_y;
-	side.m_y = up.m_z * m_unk0xc0.m_x - up.m_x * m_unk0xc0.m_z;
+	side.m_z = up.m_x * GetVel().m_y - up.m_y * GetVel().m_x;
+	side.m_x = up.m_y * GetVel().m_z - up.m_z * GetVel().m_y;
+	side.m_y = up.m_z * GetVel().m_x - up.m_x * GetVel().m_z;
 	side.Normalise();
 	side *= 1.8f;
 	trail->m_unk0x00 = m_pos;

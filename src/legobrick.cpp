@@ -432,7 +432,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	v.m_x = rx - 0.5f;
 	v.m_y = GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_z = GetRandomWrapper()->FUN_inline_RandFloat();
-	brick->m_unk0x1a0 = m_unk0x58->m_unk0xc0;
+	brick->m_unk0x1a0 = m_unk0x58->GetVel();
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
 	brick->m_unk0x194 = v;
@@ -745,7 +745,7 @@ int cLegoCarBrick::VTable0x20()
 		}
 		if (m_unk0x1ac & 2) {
 			Vector& src = m_unk0x1a0;
-			Vector& dst = m_unk0xc0;
+			Vector& dst = GetVel();
 			Vector v = src;
 			dst = v;
 			v *= m_unk0x120;

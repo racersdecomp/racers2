@@ -1239,7 +1239,7 @@ void cHUD::UpdateRacePosition()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	Vector* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
+	Vector* velocity = &m_unk0x64->m_unk0x1e8->GetVel();
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
 	if (speed < m_unk0x1f4) {
 		m_unk0x1f8 = cMobilePhysics::DeltaTime + m_unk0x1f8;
