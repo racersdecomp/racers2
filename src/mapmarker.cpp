@@ -75,7 +75,7 @@ void cHUDManager::CalcMapParameters()
 	b.m_z = 1.0f;
 	c.m_x = 2.0f;
 	c.m_z = 2.0f;
-	cTerrain2* bounds = (cTerrain2*) gpRaceData->m_unk0x48;
+	cTerrain2* bounds = gpRaceData->m_unk0x48;
 	if (bounds) {
 		Vector d;
 		a = *bounds->GetPmin(&d);

@@ -68,7 +68,7 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
 	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
 	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
-	  m_unk0xd8(0), m_unk0xf4(0), m_unk0xf6(2), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
+	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_unk0x13c(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
 	  m_unk0x1ec(0), m_unk0x1f0(0)
@@ -273,11 +273,11 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xe4.m_unk0x00 = 1.0f;
 	m_unk0xe4.m_unk0x08 = 0;
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
-	m_unk0xe4.m_unk0x0c = zero;
-	m_unk0xe4.m_unk0x0d = zero;
-	m_unk0xe4.m_unk0x0e = zero;
-	m_unk0xe4.m_unk0x0f = zero;
-	m_unk0xf4 = 0;
+	m_unk0xe4.m_colour.m_r = zero;
+	m_unk0xe4.m_colour.m_g = zero;
+	m_unk0xe4.m_colour.m_b = zero;
+	m_unk0xe4.m_colour.m_a = zero;
+	m_unk0xe4.m_type = 0;
 	m_unk0x110 = 0;
 	AF(cAITilt, 0xf8).FUN_0044cb90();
 	AF(cLegoRacer*, 0x100) = this;

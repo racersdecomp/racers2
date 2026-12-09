@@ -12,6 +12,7 @@
 #include "cinematicmanager.h"
 #include "factoryrefs.h"
 #include "aitrack.h"
+#include "surfacemanager.h"
 
 inline int cAIWorld::TestPosition(Vector* p_pos)
 {
@@ -191,23 +192,6 @@ struct sAIAnalogRec : public sAIAnalog {
 		m_unk0x00 = 0;
 	}
 };
-// The head of the surface record at +0xe4 (cWalkerSkeleton 0x452b30 writes 5 dwords: this, then the
-// type short at 0xf4 and the short at 0xf6, which are cLegoRacer members: 0x4484b0 = 100 only that way).
-// SIZE 0x10
-struct sAISurface {
-	sAISurface()
-		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0)
-	{
-	}
-
-	float m_unk0x00;         // 0x00
-	float m_unk0x04;         // 0x04 (cLegoMiniFig writes 1.0)
-	int m_unk0x08;           // 0x08
-	unsigned char m_unk0x0c; // 0x0c
-	unsigned char m_unk0x0d; // 0x0d
-	unsigned char m_unk0x0e; // 0x0e
-	unsigned char m_unk0x0f; // 0x0f
-};
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); }
@@ -316,9 +300,7 @@ public:
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cWalkerSkeleton 0x452b30
-	short m_unk0xf4;                   // 0xf4 surface type
-	short m_unk0xf6;                   // 0xf6
+	sSurface m_unk0xe4;                // 0xe4 the surface under the racer (PS2 sPhysicalSurfaceProps), written by cWalkerSkeleton 0x452b30
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114

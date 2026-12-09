@@ -599,7 +599,7 @@ void cBonusGameManager::InitMapHUDItems()
 
 	Vector extent;
 	cTerrain2* bounds;
-	bounds = (cTerrain2*) gpRaceData->m_unk0x48;
+	bounds = gpRaceData->m_unk0x48;
 	m_unk0x13c = bounds->GetPmin(&extent)->m_x;
 	m_unk0x140 = bounds->GetPmin(&extent)->m_z;
 	m_unk0x144 = 1.0f / (bounds->GetPmax(&extent)->m_x - m_unk0x13c);
