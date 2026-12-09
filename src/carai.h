@@ -22,7 +22,7 @@ struct sCarAIEventRecord {
 class cCarAIObject : public cLegoAIObject {
 public:
 	cCarAIObject(sObjectDesc* p_desc);
-	virtual ~cCarAIObject() { s_count--; } // 0x455d20 (scalar deleting destructor)
+	virtual ~cCarAIObject() { RefCount--; } // 0x455d20 (scalar deleting destructor)
 
 	virtual void InitialiseObject();                 // 0x455d60
 	virtual int UpdateObject(float p_time);        // VTable0x18: 0x4560f0
@@ -99,7 +99,7 @@ public:
 	float m_unk0x320;                // 0x320
 	char m_unk0x324[0x32c - 0x324];  // 0x324
 
-	static int s_count; // 0x56f818
+	static int RefCount; // 0x56f818
 };
 
 #endif // CARAI_H

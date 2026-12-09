@@ -22,7 +22,7 @@ unsigned int g_unk0x578c68;
 sMemBlock* gpCurr;
 
 // GLOBAL: LEGORACERS2 0x578c9c
-int cMemorySystem::g_unk0x578c9c;
+int cMemorySystem::MemorySystemOK;
 
 // GLOBAL: LEGORACERS2 0x578ca0
 cMemorySystem* g_memManager;
@@ -99,7 +99,7 @@ cMemorySystem::cMemorySystem()
 	void* test = InternalMalloc(size - 0x810, 1);
 	if (test) {
 		InternalFree(test);
-		g_unk0x578c9c = 1;
+		MemorySystemOK = 1;
 	}
 }
 

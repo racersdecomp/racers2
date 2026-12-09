@@ -20,7 +20,7 @@
 #include "objflags.h"
 
 // GLOBAL: LEGORACERS2 0x533830
-extern const float g_unk0x533830 = 30.0f;
+const float cWeaponNemesis::m_EffectRadius = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
 const float cWeaponNemesis::m_GrowTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533838
@@ -28,16 +28,16 @@ const float cWeaponNemesis::m_ReleaseTime = 6.0f;
 // GLOBAL: LEGORACERS2 0x53383c
 const float cWeaponNemesis::m_FadeTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533840
-const float g_unk0x533840 = 1.3f;
+const float cWeaponNemesis::m_WhorlMaxSizeAttached = 1.3f;
 // GLOBAL: LEGORACERS2 0x533844
-const float g_unk0x533844 = 0.4f;
+const float cWeaponNemesis::m_WhorlMaxSize = 0.4f;
 
 
 // GLOBAL: LEGORACERS2 0x5753f8
-float g_unk0x5753f8 = 1.0f / g_unk0x533830;
+float cWeaponNemesis::m_OneOverEffectRadius = 1.0f / cWeaponNemesis::m_EffectRadius;
 
 // GLOBAL: LEGORACERS2 0x575260
-float g_unk0x575260 = (g_pi + g_pi) * 0.0625f;
+float cWeaponNemesis::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
 
 // The collision query's result buffer: the first entry is the capacity, the results replace it.
 // GLOBAL: LEGORACERS2 0x575698
@@ -246,7 +246,7 @@ void cWeaponNemesis::UseWeapon()
 	m_unk0x1bc = 0.0f;
 	m_unk0x1ac = 0.0f;
 	m_unk0x1b0 = 0;
-	m_unk0x1a8 = g_unk0x533844 / m_GrowTime;
+	m_unk0x1a8 = cWeaponNemesis::m_WhorlMaxSize / m_GrowTime;
 	float* w = &m_unk0x1c0[6];
 	int n = 7;
 	do {
@@ -335,10 +335,10 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			break;
 		case 4:
 			m_unk0x194 = p_time + m_unk0x194;
-			if (m_unk0x1a4 < g_unk0x533840) {
+			if (m_unk0x1a4 < cWeaponNemesis::m_WhorlMaxSizeAttached) {
 				m_unk0x1a4 = p_time * m_unk0x1a8 + m_unk0x1a4;
-				if (m_unk0x1a4 > g_unk0x533840) {
-					m_unk0x1a4 = g_unk0x533840;
+				if (m_unk0x1a4 > cWeaponNemesis::m_WhorlMaxSizeAttached) {
+					m_unk0x1a4 = cWeaponNemesis::m_WhorlMaxSizeAttached;
 				}
 			}
 			if (m_unk0x194 > m_ReleaseTime) {
@@ -367,7 +367,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				m_unk0x194 = 0.0f;
 			}
 		}
-		float ratio = m_unk0x1a4 / g_unk0x533840;
+		float ratio = m_unk0x1a4 / cWeaponNemesis::m_WhorlMaxSizeAttached;
 		p_time = (ratio + 1.0f) * 0.5f;
 		m_unk0x459c->VTable0x1c(ratio * 1.5f + 0.5f);
 		m_unk0x459c->VTable0x18(p_time, p_time);
@@ -390,7 +390,7 @@ int cWeaponNemesis::VTable0x24()
 	if (m_unk0x184 < 5) {
 		return StandardPreparePhysics();
 	}
-	float range = g_unk0x533830;
+	float range = cWeaponNemesis::m_EffectRadius;
 	g_unk0x575698[0] = 0x80;
 	float range2 = range * range;
 	int i;
@@ -408,7 +408,7 @@ int cWeaponNemesis::VTable0x24()
 				if (stun > 1.0f) {
 					stun = 1.0f;
 				}
-				float mag = (g_unk0x533830 - sqrtf(dist2)) * g_unk0x5753f8;
+				float mag = (cWeaponNemesis::m_EffectRadius - sqrtf(dist2)) * cWeaponNemesis::m_OneOverEffectRadius;
 				float tx = d.m_z;
 				d.m_y = 0.0f;
 				d.m_z = -d.m_x;
@@ -424,7 +424,7 @@ int cWeaponNemesis::VTable0x24()
 		}
 	}
 	Vector* centre = &m_unk0x198;
-	int count = pCollisionSystem->GetClosestMobiles(centre, g_unk0x533830, (int) g_unk0x575698);
+	int count = pCollisionSystem->GetClosestMobiles(centre, cWeaponNemesis::m_EffectRadius, (int) g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
 		int left = count;
@@ -441,7 +441,7 @@ int cWeaponNemesis::VTable0x24()
 					Vector v = *other->GetPos();
 					v -= *centre;
 					float len = v.GetLength();
-					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
+					float f = (cWeaponNemesis::m_EffectRadius - len) * cWeaponNemesis::m_OneOverEffectRadius;
 					float t = f + f;
 					f = f - 0.3f;
 					if (f < 0.0f) {
@@ -477,7 +477,7 @@ int cWeaponNemesis::VTable0x24()
 					v *= 0.2f;
 					float y = m_unk0x120;
 					v.m_y = -(y * cMobilePhysics::AccelDueToGravity);
-					other->FUN_inline_GetVel() += v;
+					other->FUN_inline_GetForce() += v;
 				}
 			}
 			entry++;
@@ -513,7 +513,7 @@ void cWeaponNemesis::Render()
 		static sWhorlCentreLevels WhorlCentreLevels;
 		static sWhorlPoints WhorlPoints;
 		static sWhorlCircles CirclePoints;
-		float ratio = m_unk0x1a4 / g_unk0x533844;
+		float ratio = m_unk0x1a4 / cWeaponNemesis::m_WhorlMaxSize;
 		if (ratio > 1.0f) {
 			ratio = 1.0f;
 		}
@@ -540,8 +540,8 @@ void cWeaponNemesis::Render()
 				w->m_x = cosf(a1) * radius + c->m_x;
 				w->m_y = cosf(a2) * radius * 0.1f + c->m_y;
 				w->m_z = sinf(a1) * radius + c->m_z;
-				a1 = g_unk0x575260 + a1;
-				a2 = a2 + g_unk0x575260;
+				a1 = cWeaponNemesis::m_WhorlCircleAngle + a1;
+				a2 = a2 + cWeaponNemesis::m_WhorlCircleAngle;
 			}
 			if (k != 7) {
 				float rad = radius * 1.1f + 0.2f;

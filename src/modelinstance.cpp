@@ -43,9 +43,9 @@ inline void FUN_inline_Scale(Vector* p_this, float p_scale)
 	p_this->m_z *= p_scale;
 }
 
-float cRenderObject::g_unk0x549c74 = 150.0f;
-float cRenderObject::g_unk0x549c78 = 200.0f;
-float cRenderObject::g_unk0x549c7c = 1.0f;
+float cRenderObject::DefaultFadeFront = 150.0f;
+float cRenderObject::DefaultFadeBack = 200.0f;
+float cRenderObject::DistanceScalar = 1.0f;
 
 // SYNTHETIC: LEGORACERS2 0x43b8a0
 // cRenderObject::`scalar deleting destructor'
@@ -323,22 +323,22 @@ void cRenderObject::SetForcedTexture(const sUnk0x08* p_state)
 void cRenderObject::FUN_004aa300(int p_level)
 {
 	if (p_level < 8) {
-		g_unk0x549c74 = p_level * 14 + 38;
+		DefaultFadeFront = p_level * 14 + 38;
 	}
 	else {
-		g_unk0x549c74 = p_level * 300 - 2250;
+		DefaultFadeFront = p_level * 300 - 2250;
 	}
 
-	g_unk0x549c78 = g_unk0x549c74 + 50.0f;
+	DefaultFadeBack = DefaultFadeFront + 50.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4aa360
 void cRenderObject::SetFading(int p_fading)
 {
 	if (p_fading == 1) {
-		m_far = g_unk0x549c78;
-		m_near = g_unk0x549c74;
-		m_unk0xc4 = 1.0f / (g_unk0x549c78 - g_unk0x549c74);
+		m_far = DefaultFadeBack;
+		m_near = DefaultFadeFront;
+		m_unk0xc4 = 1.0f / (DefaultFadeBack - DefaultFadeFront);
 	}
 	else {
 		m_unk0xc4 = 0;
@@ -352,9 +352,9 @@ void cRenderObject::FUN_004aa3c0(float p_a, float p_b)
 {
 	if (p_a < p_b) {
 		float ratio = p_b / p_a;
-		g_unk0x549c7c = ratio * ratio;
+		DistanceScalar = ratio * ratio;
 	}
 	else {
-		g_unk0x549c7c = 1.0f;
+		DistanceScalar = 1.0f;
 	}
 }

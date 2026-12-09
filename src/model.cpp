@@ -14,12 +14,11 @@
 // 0x4a7230 (jmp thunk) / 0x4a7240: compiler-generated dynamic initialiser of this unit's copy of
 // maths.h's DOUBLE_PI (0x58a16c, pi at 0x53544c). Not annotated.
 
-// Models beyond this distance from the camera are drawn with their second group.
 // GLOBAL: LEGORACERS2 0x549bd8
-float g_unk0x549bd8 = 0.2f;
+float cModel::MipScreenSize = 0.2f;
 
 // GLOBAL: LEGORACERS2 0x58a170
-int g_unk0x58a170;
+int cModel::NoMipping;
 
 inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 {
@@ -79,8 +78,8 @@ void cModel::Render(cRenderObject* p_inst)
 
 	inst->m_unk0x04->VTable0x2c();
 
-	int index = inst->m_unk0xbc < g_unk0x549bd8;
-	if (g_unk0x58a170 == 1 && m_radius > 25.0f) {
+	int index = inst->m_unk0xbc < cModel::MipScreenSize;
+	if (cModel::NoMipping == 1 && m_radius > 25.0f) {
 		index = 0;
 	}
 
@@ -169,8 +168,8 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 
 	inst->m_unk0x04->VTable0x2c();
 
-	int index = inst->m_unk0xbc < g_unk0x549bd8;
-	if (g_unk0x58a170 == 1 && m_radius > 25.0f) {
+	int index = inst->m_unk0xbc < cModel::MipScreenSize;
+	if (cModel::NoMipping == 1 && m_radius > 25.0f) {
 		index = 0;
 	}
 

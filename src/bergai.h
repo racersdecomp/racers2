@@ -81,6 +81,10 @@ public:
 // VTABLE: LEGORACERS2 0x5313c4
 class cLegoBergRacer : public cLegoRacer {
 public:
+	static const float m_MinRunScale; // PS2 cLegoBergRacer::m_MinRunScale (0x531310)
+	static const float m_MaxRunScale; // PS2 cLegoBergRacer::m_MaxRunScale (0x531314)
+	static const float m_RunScaleAddition; // PS2 cLegoBergRacer::m_RunScaleAddition (0x531318)
+	static const float m_IdleToRunFade; // PS2 cLegoBergRacer::m_IdleToRunFade (0x53131c)
 	cLegoBergRacer(sObjectDesc* p_desc);            // 0x43e0e0
 	void InitialiseObject();                           // slot 4 (0x43e100): create the body
 	int UpdateObject(float p_time);                  // VTable0x18: slot 6 (0x43e370)

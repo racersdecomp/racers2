@@ -16,6 +16,7 @@
 #include "carbuilderscreen.h"
 #include "objflags.h"
 #include "unk554470.h"
+#include "cutscene.h"
 #include "surfacemanager.h"
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -23,13 +24,13 @@
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
 
 // GLOBAL: LEGORACERS2 0x531b30
-const float g_unk0x531b30 = 1.25f;
+const float cLegoMiniFig::m_FigRunSpeedDefault = 1.25f;
 
 // GLOBAL: LEGORACERS2 0x531b34
-const float g_unk0x531b34 = 3.0f;
+const float cLegoMiniFig::m_FigRunSpeedHigh = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x531b38
-const float g_unk0x531b38 = 4.0f;
+const float cLegoMiniFig::m_FigRunSpeedHighest = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x531b3c
 const float g_unk0x531b3c = 1.75f;
@@ -281,7 +282,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	int camera = 0;
 	int active = shadowFlag;
 	if (m_unk0x5c) {
-		if (g_unk0x572f94 == 0) {
+		if (cEventList::m_bAnyScriptActive == 0) {
 			speed = m_unk0x5c->m_unk0x70;
 		}
 
@@ -847,7 +848,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
 	m_unk0x64->SetExternalForce(&up);
-	m_unk0x64->m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
@@ -864,7 +865,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			m_unk0x11c = 2;
 			m_unk0x124 = 0.0f;
 			m_unk0x120 = 0.0f;
-			m_unk0x12c = g_unk0x531b30;
+			m_unk0x12c = cLegoMiniFig::m_FigRunSpeedDefault;
 		}
 		break;
 	case 3: {
@@ -931,12 +932,12 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		if (speed != 0.0f) {
 			m_unk0x12c = (p_time + p_time) + m_unk0x12c;
 			if (speed == 0.25f) {
-				if (m_unk0x12c > g_unk0x531b34) {
-					m_unk0x12c = g_unk0x531b34;
+				if (m_unk0x12c > cLegoMiniFig::m_FigRunSpeedHigh) {
+					m_unk0x12c = cLegoMiniFig::m_FigRunSpeedHigh;
 				}
 			}
-			else if (m_unk0x12c > g_unk0x531b38) {
-				m_unk0x12c = g_unk0x531b38;
+			else if (m_unk0x12c > cLegoMiniFig::m_FigRunSpeedHighest) {
+				m_unk0x12c = cLegoMiniFig::m_FigRunSpeedHighest;
 			}
 
 			Matrix matrix;
@@ -951,15 +952,15 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		}
 		else {
 			m_unk0x12c = m_unk0x12c - p_time * 5.0f;
-			if (m_unk0x12c < g_unk0x531b30) {
-				m_unk0x12c = g_unk0x531b30;
+			if (m_unk0x12c < cLegoMiniFig::m_FigRunSpeedDefault) {
+				m_unk0x12c = cLegoMiniFig::m_FigRunSpeedDefault;
 			}
 		}
 
 		anim->SetManualSpeed(1, m_unk0x12c);
 		anim->SetManualSpeed(2, m_unk0x12c);
 		anim->SetManualSpeed(3, m_unk0x12c);
-		m_unk0x64->MoveWalkerSkeleton(((g_unk0x531b3c + g_unk0x531b30) / (g_unk0x531b3c + m_unk0x12c)) * 5.0f, 1);
+		m_unk0x64->MoveWalkerSkeleton(((g_unk0x531b3c + cLegoMiniFig::m_FigRunSpeedDefault) / (g_unk0x531b3c + m_unk0x12c)) * 5.0f, 1);
 		if (m_unk0x124 > 0.05f) {
 			m_unk0x64->ProcessFootsteps(1);
 		}
@@ -972,9 +973,9 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			anim->InitAnimIDIntoSlot(m_unk0x118, 1);
 			anim->InitAnimIDIntoSlot(m_unk0x110, 2);
 			anim->InitAnimIDIntoSlot(m_unk0x114, 3);
-			anim->SetManualParameters(1, g_unk0x531b30, 0.0f, 0);
-			anim->SetManualParameters(2, g_unk0x531b30, 0.0f, 0);
-			anim->SetManualParameters(3, g_unk0x531b30, 0.0f, 0);
+			anim->SetManualParameters(1, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
+			anim->SetManualParameters(2, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
+			anim->SetManualParameters(3, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
 			anim->SetManualBlend(1.0f);
 			m_unk0x11c = 3;
 			m_unk0x120 = 0.0f;
@@ -1202,7 +1203,7 @@ void cLegoMiniFig::ShutdownShield()
 void cLegoMiniFig::UpdateShield()
 {
 	if (m_unk0x170 > 0.0f) {
-		if (g_unk0x572f94 != 1) {
+		if (cEventList::m_bAnyScriptActive != 1) {
 			float alpha;
 			if (m_unk0x174 - 0.2f < m_unk0x170) {
 				alpha = 1.0f - (m_unk0x174 - m_unk0x170) * 5.0f;
@@ -1242,7 +1243,7 @@ struct sMiniFigAnimId {
 // FUNCTION: LEGORACERS2 0x451540
 void cLegoMiniFig::FUN_00451540(float p_duration)
 {
-	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
+	if (cEventList::m_bAnyScriptActive != 1 && m_unk0x170 <= 0.0f) {
 		sMiniFigAnimId id;
 		id.m_unk0x00 = 1;
 		id.m_unk0x04 = (short) m_unk0x178;
@@ -1272,7 +1273,7 @@ cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
 void cLegoSkeleton::CollisionEffectCallBack(int p_contact_arg)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
-	if (g_unk0x572f94 == 0) {
+	if (cEventList::m_bAnyScriptActive == 0) {
 		cMobilePhysics* mine = contact->m_unk0x28;
 		sSurface params;
 		cMobilePhysics* other = contact->m_unk0x2c;
@@ -1321,17 +1322,17 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 					device->VTable0x2c(0.5f);
 					device->VTable0x30(0.0f);
 					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
-					cInputDevice* effect = owner->m_unk0x1f0;
+					cInputDevice* effect = owner->m_unk0x1ec.m_device;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
 							effect->VTable0x54();
-							owner->m_unk0x1ec = 0;
+							owner->m_unk0x1ec.m_sinePlaying = 0;
 							return;
 						}
 
-						if (!owner->m_unk0x1ec) {
+						if (!owner->m_unk0x1ec.m_sinePlaying) {
 							effect->VTable0x38(100.0f, 0.5f);
-							owner->m_unk0x1ec = 1;
+							owner->m_unk0x1ec.m_sinePlaying = 1;
 						}
 					}
 				}
@@ -1346,12 +1347,10 @@ int cLegoSkeleton::VTable0x20()
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car && m_unk0x39c->m_state == 2) {
-			car->m_unk0xe4.m_type = 0;
-			car->m_unk0xe4.m_unk0x04 = 1.0f;
-			car->m_unk0xe4.m_unk0x00 = 1.0f;
+			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
-				Vector* velocity = &((sCarPhysics*) car->m_unk0x1e8)->m_unk0x118;
+				Vector* velocity = &((cGeneralMobile*) car->m_unk0x1e8)->GetVel();
 				float speed = (float) sqrt(velocity->GetLengthSquared());
 				FUN_00451800(speed * g_mpsToMph);
 			}

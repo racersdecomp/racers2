@@ -79,6 +79,7 @@ public:
 // SIZE 0x94 or more
 class cScriptActor {
 public:
+	static float m_Speed; // PS2 cScriptActor::m_Speed (0x572b58)
 	cScriptActor();
 	~cScriptActor() {} // (the cutscene deletes an array of them)
 	void Initialise();
@@ -123,6 +124,5 @@ public:
 	Vector m_offset;          // 0x88
 };
 
-extern float g_unk0x572b58; // written by another unit
 
 #endif // CAMERARIG_H

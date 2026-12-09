@@ -26,13 +26,13 @@ char g_unk0x542c58[] = "cCarAIObject";
 char g_unk0x542c68[] = "cBonusAIObject";
 
 // GLOBAL: LEGORACERS2 0x531808
-static const float k_unk0x531808 = 0.5f;
+const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x531804
-static const float k_unk0x531804 = 5.0f;
+const float cLegoNormalRacer::m_MaxWheelieTime = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x531800
-static const float k_unk0x531800 = 0.2f;
+const float cLegoNormalRacer::m_MaxWheelieAngle = 0.2f;
 
 // shared pool constant at 0x5317f8; the original's float argument is a load from the pool
 // GLOBAL: LEGORACERS2 0x5317f8
@@ -41,7 +41,7 @@ static const float k_unk0x5317f8 = 8.0f;
 // 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
 
 // GLOBAL: LEGORACERS2 0x56eb50
-static float g_unk0x56eb50 = 1.0f / k_unk0x531808;
+float cLegoNormalRacer::m_WheelieInvUpTime = 1.0f / cLegoNormalRacer::m_WheelieUpTime;
 
 // FUNCTION: LEGORACERS2 0x4472c0
 cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
@@ -69,7 +69,7 @@ void cLegoNormalRacer::InitialiseObject()
 		pos.m_y = 0.0f;
 		pos.m_z = 7.0f;
 		cObject* car = cLegoCar::CreateALegoCar(this, name, pos);
-		m_unk0x1f8 = (cUnk0x1f8Obj*) car;
+		m_unk0x1f8 = (cLegoCar*) car;
 		m_unk0x1e8 = (cGeneralMobile*) car;
 	}
 	m_unk0x1f4->InitialiseObject();
@@ -80,8 +80,8 @@ void cLegoNormalRacer::InitialiseObject()
 	flags2.FUN_inline_Or(0x400000);
 	sObjectFlags& flags3 = m_unk0x1f8->m_flags;
 	flags3.FUN_inline_SetMask(0xffe07fff, 0x6000);
-	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
-	m_unk0x1e8 = (cGeneralMobile*) m_unk0x1f8;
+	m_unk0x1f8->m_unk0x264 = 0.0f;
+	m_unk0x1e8 = m_unk0x1f8;
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
@@ -124,42 +124,42 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	// body's vtable load on), so only the mover reloads stay in the arms (the default arm's reload is the extra
 	// round-robin step knot.py asked for).
 	case 2: {
-		cUnk0x1f8Obj* mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
+		cLegoSkeleton* mover = m_unk0x1f4->m_unk0x64;
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x14();
+		Vector* pos = mover->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
-		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
+		mover = m_unk0x1f4->m_unk0x64;
 		Quaternion* dstRot = &m_unk0x158;
-		Quaternion* rot = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x1c();
+		Quaternion* rot = mover->GetRot();
 		*dstRot = *rot;
 		dstRot->FUN_004a5500(m_unk0x13c);
 		break;
 	}
 	default: {
-		cUnk0x1f8Obj* mover = m_unk0x1f8;
+		cLegoCar* mover = m_unk0x1f8;
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x14();
+		Vector* pos = mover->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
 		mover = m_unk0x1f8;
 		Quaternion* dstRot = &m_unk0x158;
-		Quaternion* rot = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x1c();
+		Quaternion* rot = mover->GetRot();
 		*dstRot = *rot;
 		dstRot->FUN_004a5500(m_unk0x13c);
 		break;
 	}
 	}
-	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
+	if (m_unk0x1f8->m_unk0x298 != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
 			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
-				Vector* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
+				Vector* pos = ((cGeneralMobile*) m_unk0x1e8)->GetPos();
 				if (world->TestPosition(pos)) {
 					driver->PinkMe();
 				}
@@ -170,7 +170,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				int zMin;
 				int xMax;
 				int zMax;
-				if (!terrain->GetTerrainCoverage(((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
+				if (!terrain->GetTerrainCoverage(((cGeneralMobile*) m_unk0x1e8)->GetPos(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
 					driver->PinkMe();
 				}
 			}
@@ -178,13 +178,13 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		int state = m_unk0xdc;
 		if (state != 2) {
 			if (state <= 3 || state > 5) {
-				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
+				p_time = m_unk0x1f8->m_unk0x230;
 				if (p_time != 0.0f) {
 					Vector dir;
 					m_unk0x1f4->TellMiniFigAboutCarHit(&dir);
-					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
-					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
-					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
+					m_unk0x1f8->m_unk0x230 = 0.0f;
+					m_unk0x1f8->DamageCar(p_time);
+					m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
@@ -194,7 +194,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				if (GetControlData(0)->m_flags & 0x10) {
 					m_unk0x198 = 1.0f;
 				}
-				if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
+				if (m_unk0x1f8->m_unk0x2bc / m_unk0x1f8->m_unk0x2b0 == 0.0f) {
 					SetModeOnFoot();
 				}
 				lit = 1;
@@ -202,7 +202,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		} else {
 			// back into the car once it is repaired (ratio non-zero; rt8: was == 0, so an ejected driver got
 			// straight back in on the next frame)
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
+			if (m_unk0x1f8->m_unk0x2bc / m_unk0x1f8->m_unk0x2b0 != 0.0f) {
 				SetModeDriving();
 			}
 			if (GetControlData(0)->m_flags & 0x10) {
@@ -259,7 +259,7 @@ void cLegoNormalRacer::SetModeDriving()
 	m_unk0x1f8->RepairChassis(1.0f);
 	m_unk0x1f8->EnableCar();
 	m_unk0x1f4->ChangeMiniFigMode(1);
-	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f8);
+	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, m_unk0x1f8);
 	m_unk0xdc = 1;
 	if (m_unk0xa8) {
 		((sUnk0xa8*) m_unk0xa8)->m_unk0x180 = m_unk0x1f8;
@@ -277,11 +277,11 @@ void cLegoNormalRacer::SetModeStanding()
 // FUNCTION: LEGORACERS2 0x447a40
 void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
 {
-	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_pos);
+	m_unk0x1f8->SetPos(p_pos);
 	m_unk0x1f4->ForceMinifigPosition(p_pos);
 	if (p_b) {
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
+		Vector* pos = m_unk0x1f8->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -292,17 +292,17 @@ void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
 // FUNCTION: LEGORACERS2 0x447ac0
 void cLegoNormalRacer::SetOrientation(Quaternion* p_rot, int p_b)
 {
-	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_rot);
+	m_unk0x1f8->SetRot(p_rot);
 	if (p_b) {
 		Quaternion* dst = &m_unk0x158;
-		Quaternion* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
+		Quaternion* rot = m_unk0x1f8->GetRot();
 		*dst = *rot;
 		dst->FUN_004a5500(m_unk0x13c);
 	}
 }
 
 // Sets or clears the flag bits p_mask of the car.
-static inline void SetCarFlag(cUnk0x1f8Obj* p_car, unsigned int p_mask, int p_on)
+static inline void SetCarFlag(cLegoCar* p_car, unsigned int p_mask, int p_on)
 {
 	if (p_on) {
 		p_car->m_unk0x1ac |= p_mask;
@@ -337,13 +337,13 @@ void cLegoNormalRacer::RepairRacer()
 // FUNCTION: LEGORACERS2 0x447bb0
 void cLegoNormalRacer::TurboBoost(float p_boost)
 {
-	cUnk0x1f8Obj* car = m_unk0x1f8;
+	cLegoCar* car = m_unk0x1f8;
 	car->m_unk0x1f4 = p_boost + car->m_unk0x1f4;
 	if (car->m_unk0x1f4 > 1.0f) {
 		car->m_unk0x1f4 = 1.0f;
 	}
 	m_unk0x1f8->SpeedBoost(p_boost);
-	FUN_00447c50(k_unk0x531804 * p_boost);
+	FUN_00447c50(cLegoNormalRacer::m_MaxWheelieTime * p_boost);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
@@ -373,12 +373,12 @@ void cLegoNormalRacer::DoWheelie(float p_a)
 // FUNCTION: LEGORACERS2 0x447c80
 void cLegoNormalRacer::UpdateWheelie(float p_dt)
 {
-	cUnk0x1f8Obj* car = m_unk0x1f8;
+	cLegoCar* car = m_unk0x1f8;
 	Vector offset = car->m_unk0x208;
-	offset.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
+	offset.FUN_004a4e00(*car->GetMatrix());
 	(Vector&) m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
-		float amount = g_unk0x56eb50 * p_dt;
+		float amount = cLegoNormalRacer::m_WheelieInvUpTime * p_dt;
 		if (m_unk0x1fc > 0.0f) {
 			p_dt = m_unk0x1fc - p_dt;
 			m_unk0x1fc = p_dt;
@@ -399,18 +399,10 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 			}
 		}
 		Quaternion* tilt = &m_unk0x13c;
-		*tilt = Quaternion(Vector(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
+		*tilt = Quaternion(Vector(-(cLegoNormalRacer::m_MaxWheelieAngle * m_unk0x200), 0.0f, 0.0f), 0.9f);
 		tilt->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, tilt);
 	}
-}
-
-// Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
-static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
-{
-	p_body->m_unk0xa8 = p_vel;
-	p_body->m_unk0xa8 *= p_body->m_unk0x120;
-	p_body->UpdateVelAndw();
 }
 
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
@@ -421,22 +413,22 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 	if (m_unk0x19c <= 0.0f) {
 		switch (p_a) {
 		case 1: {
-			cUnk0x1f8Obj* car = m_unk0x1f8;
-			if (m_unk0x1e8 == (cGeneralMobile*) car) {
+			cLegoCar* car = m_unk0x1f8;
+			if (m_unk0x1e8 == car) {
 				switch (p_c[0]) {
 				default: {
-					Vector vel = FUN_inline_At<Vector>(car, 0x118);
+					Vector vel = car->GetVel();
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
-					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
+					car->SetVelocity(vel);
 					return;
 				}
 				case 1: {
-					Vector vel = FUN_inline_At<Vector>(car, 0x118);
+					Vector vel = car->GetVel();
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
-					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
+					car->SetVelocity(vel);
 					m_unk0x19c = m_unk0x19c + 2.0f;
 					m_unk0xd8 |= 2;
 					return;
@@ -448,59 +440,59 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
 		case 3:
 		case 4:
 		case 6:
-			if (m_unk0x1f0) {
-				m_unk0x1f0->VTable0x40(80.0f, 1.0f, 1.0f);
+			if (m_unk0x1ec.m_device) {
+				m_unk0x1ec.m_device->VTable0x40(80.0f, 1.0f, 1.0f);
 			}
-			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
-				cUnk0x1f8Obj* car = m_unk0x1f8;
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cLegoCar* car = m_unk0x1f8;
 				p_b = p_b * 0.029297162f;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
-				car->FUN_inline_Car()->DamageCar(p_b);
-				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
+				Vector vel = car->GetVel();
+				car->DamageCar(p_b);
+				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
+				cLegoCar* body = m_unk0x1f8;
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				return;
 			}
 			break;
 		case 9:
-			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
-				cUnk0x1f8Obj* car = m_unk0x1f8;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cLegoCar* car = m_unk0x1f8;
+				Vector vel = car->GetVel();
 				p_b = p_b * 0.029297162f;
-				car->FUN_inline_Car()->DamageCar(p_b * 0.1f);
-				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
+				car->DamageCar(p_b * 0.1f);
+				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
+				cLegoCar* body = m_unk0x1f8;
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				return;
 			}
 			break;
 		case 5:
-			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
-				cUnk0x1f8Obj* car = m_unk0x1f8;
-				Vector vel = FUN_inline_At<Vector>(car, 0x118);
-				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
-				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cLegoCar* car = m_unk0x1f8;
+				Vector vel = car->GetVel();
+				car->DamageCar(k_unk0x5317f8);
+				m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
+				cLegoCar* body = m_unk0x1f8;
 				vel.m_z = vel.m_z * 0.5f;
 				vel.m_y = vel.m_y + 20.0f;
-				FUN_inline_SetVelocity(body, vel);
+				body->SetVelocity(vel);
 				m_unk0x19c = m_unk0x19c + 2.0f;
 				m_unk0xd8 |= 2;
 				return;
 			}
 			break;
 		default:
-			if (m_unk0x1e8 == (cGeneralMobile*) m_unk0x1f8) {
-				m_unk0x1f8->FUN_inline_Car()->DamageCar(1.0f);
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				m_unk0x1f8->DamageCar(1.0f);
 			}
 			break;
 		}

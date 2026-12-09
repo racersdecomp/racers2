@@ -5,6 +5,7 @@
 #include "eventlist.h"
 
 #include <string.h>
+#include "cutscene.h"
 
 // Unit 0x47ca60 - 0x47cc30. Static initialisers: 0x47ca60/0x47ca70 (2 pi, from maths.h),
 // 0x47ca80/0x47ca90 (g_noName), 0x47caa0/0x47cab0, 0x47cad0/0x47cae0, 0x47cb00/0x47cb10,
@@ -246,7 +247,7 @@ int cEventList::ValueForKey(int p_table)
 	}
 
 	while (entry->m_name) {
-		if (strcmp(g_unk0x572f28, entry->m_name) == 0) {
+		if (strcmp(cEventList::m_Keyword, entry->m_name) == 0) {
 			return entry->m_value;
 		}
 

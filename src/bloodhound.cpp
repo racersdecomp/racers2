@@ -25,46 +25,40 @@ static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
 	return (cGeneralMobile*) p_racer->m_unk0x1e8;
 }
 
-// A packed colour given by one constant.
-struct sBhStaticColour {
-	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
-	unsigned int m_c;
-};
-
 // GLOBAL: LEGORACERS2 0x53356c
 const float cWeaponBloodhound::m_LaunchTime = 1.2f; // PS2 name
 // GLOBAL: LEGORACERS2 0x533570
-const float g_unk0x533570 = 4.5f;
+const float cWeaponBloodhound::m_LaunchStartVel = 4.5f;
 // GLOBAL: LEGORACERS2 0x533574
-const float g_unk0x533574 = 1.0f;
+const float cWeaponBloodhound::m_MaxEngineFlare = 1.0f;
 // GLOBAL: LEGORACERS2 0x533578
-const float g_unk0x533578 = 45.0f;
+const float cWeaponBloodhound::m_MaxFlyTime = 45.0f;
 // GLOBAL: LEGORACERS2 0x53357c
-const float g_unk0x53357c = 90.0f;
+const float cWeaponBloodhound::m_MaxSpeed = 90.0f;
 // GLOBAL: LEGORACERS2 0x533580
-const float g_unk0x533580 = 10.0f;
+const float cWeaponBloodhound::m_MinSpeed = 10.0f;
 // GLOBAL: LEGORACERS2 0x533584
-const float g_unk0x533584 = 15.0f;
+const float cWeaponBloodhound::m_AccelVal = 15.0f;
 // GLOBAL: LEGORACERS2 0x533588
-const float g_unk0x533588 = 2500.0f;
+const float cWeaponBloodhound::m_StrikeRangeSQ = 2500.0f;
 // GLOBAL: LEGORACERS2 0x53358c
-const float g_unk0x53358c = 2.0f;
+const float cWeaponBloodhound::m_MinFlyTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533648
 const float g_unk0x533648 = 0.28f;
 
 // GLOBAL: LEGORACERS2 0x573228
-float g_unk0x573228 = -(g_unk0x533570 / cWeaponBloodhound::m_LaunchTime);
+float cWeaponBloodhound::m_LaunchVelStep = -(cWeaponBloodhound::m_LaunchStartVel / cWeaponBloodhound::m_LaunchTime);
 
 // GLOBAL: LEGORACERS2 0x573790
-float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
+float cWeaponBloodhound::m_FlareStartTime = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
-extern const Vector g_unk0x5736f8 = Vector(0.0f, 0.3f, -2.2f);
+const Vector cWeaponBloodhound::m_FlareOffset = Vector(0.0f, 0.3f, -2.2f);
 
 // The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
-sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
+sBhStaticColour cWeaponBloodhound::m_EngineColour = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
@@ -75,13 +69,13 @@ sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 
 // Cosine and sine of the two turn limits (4 and 8 degrees), set by the constructor.
 // GLOBAL: LEGORACERS2 0x5737b8
-float g_unk0x5737b8;
+float cWeaponBloodhound::m_BestAngleDot;
 // GLOBAL: LEGORACERS2 0x5737bc
-float g_unk0x5737bc;
+float cWeaponBloodhound::m_BestAngleRemainder;
 // GLOBAL: LEGORACERS2 0x5737c0
-float g_unk0x5737c0;
+float cWeaponBloodhound::m_FastAngleDot;
 // GLOBAL: LEGORACERS2 0x5737c4
-float g_unk0x5737c4;
+float cWeaponBloodhound::m_FastAngleRemainder;
 
 // The frame time scale (engine global).
 
@@ -90,10 +84,10 @@ cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_des
 {
 	m_unk0x180 = 3;
 	float radian = g_pi * 0.0055555557f;
-	g_unk0x5737b8 = cosf(radian * 4.0f);
-	g_unk0x5737bc = sqrtf(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
-	g_unk0x5737c0 = cosf(radian * 8.0f);
-	g_unk0x5737c4 = sqrtf(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
+	cWeaponBloodhound::m_BestAngleDot = cosf(radian * 4.0f);
+	cWeaponBloodhound::m_BestAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_BestAngleDot * cWeaponBloodhound::m_BestAngleDot);
+	cWeaponBloodhound::m_FastAngleDot = cosf(radian * 8.0f);
+	cWeaponBloodhound::m_FastAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_FastAngleDot * cWeaponBloodhound::m_FastAngleDot);
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
@@ -214,7 +208,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
-	m_unk0xc0 = kart->m_unk0xc0;
+	m_unk0xc0 = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
@@ -228,7 +222,7 @@ void cWeaponBloodhound::UseWeapon()
 		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
 		flare.m_attach = this;
-		flare.m_pos = g_unk0x5736f8;
+		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
 		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
@@ -276,17 +270,17 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetPos(&pos);
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
-		m_unk0x1d8 = g_unk0x533570;
+		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
 		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_section;
 		m_unk0x4c8 = entity->m_quad;
 		m_unk0x188 = 2;
 	}
 	case 2:
-		if (m_unk0x1d4 > g_unk0x573790) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_FlareStartTime) {
 			m_unk0x1ec = p_time + m_unk0x1ec;
-			if (m_unk0x1ec > g_unk0x533574) {
-				m_unk0x1ec = g_unk0x533574;
+			if (m_unk0x1ec > cWeaponBloodhound::m_MaxEngineFlare) {
+				m_unk0x1ec = cWeaponBloodhound::m_MaxEngineFlare;
 			}
 		}
 		{
@@ -296,7 +290,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		if (!(m_unk0x1d8 > 0.0f)) {
 			m_unk0x1d8 = 0;
 		} else {
-			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
+			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
 		SetRot(FUN_inline_Mobile(m_unk0x190)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
@@ -315,11 +309,11 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		break;
 	case 3: {
 		int closeEnough = TrackTarget();
-		if (m_unk0x1d4 > g_unk0x53358c && closeEnough) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
 			m_unk0x188 = 4;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
-		if (m_unk0x1d4 > g_unk0x533578) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
 			m_unk0x188 = 5;
 		}
 		break;
@@ -329,7 +323,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_unk0x188 = 5;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
-		if (m_unk0x1d4 > g_unk0x533578) {
+		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
 			m_unk0x188 = 5;
 		}
 		break;
@@ -423,7 +417,7 @@ int cWeaponBloodhound::VTable0x20()
 			float step = m_unk0x1d8;
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
 			Vector* pos = &m_unk0xc0;
-			*pos = kart->m_unk0xc0;
+			*pos = kart->GetVel();
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;
@@ -447,7 +441,7 @@ void cWeaponBloodhound::Render()
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
 		Quaternion rot = placement->m_rot;
-		unsigned int colour = g_unk0x5737b4.m_c;
+		unsigned int colour = cWeaponBloodhound::m_EngineColour.m_c;
 		unsigned int alpha = FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
@@ -474,11 +468,11 @@ void cWeaponBloodhound::Render()
 				Vector top;
 				top.m_y = table[0];
 				top.m_x = table[-2];
-				top.m_y = g_unk0x5736f8.m_y + top.m_y;
-				top.m_z = g_unk0x5736f8.m_z;
+				top.m_y = cWeaponBloodhound::m_FlareOffset.m_y + top.m_y;
+				top.m_z = cWeaponBloodhound::m_FlareOffset.m_z;
 				Vector base = top;
 				base.m_x = 0.0f;
-				base.m_y = g_unk0x5736f8.m_y;
+				base.m_y = cWeaponBloodhound::m_FlareOffset.m_y;
 				base.m_z -= m_unk0x1f0 * 3.0f;
 				{
 					Matrix rotA;
@@ -565,7 +559,7 @@ int cWeaponBloodhound::TrackTarget()
 		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
 		float distSq = d.GetLengthSquared();
-		if (distSq < g_unk0x533588) {
+		if (distSq < cWeaponBloodhound::m_StrikeRangeSQ) {
 			return 1;
 		}
 	}
@@ -607,11 +601,11 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {
-		cosLimit = g_unk0x5737c0;
-		sinLimit = g_unk0x5737c4;
+		cosLimit = cWeaponBloodhound::m_FastAngleDot;
+		sinLimit = cWeaponBloodhound::m_FastAngleRemainder;
 	} else {
-		cosLimit = g_unk0x5737b8;
-		sinLimit = g_unk0x5737bc;
+		cosLimit = cWeaponBloodhound::m_BestAngleDot;
+		sinLimit = cWeaponBloodhound::m_BestAngleRemainder;
 	}
 	if (dot < cosLimit) {
 		// Turn limit: rotate the heading towards the target by the limit angle only.
@@ -637,16 +631,16 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		lowLimit = 0.99f;
 		highLimit = 0.99f;
 	}
-	float step = g_unk0x533584 * cMobilePhysics::DeltaTime;
+	float step = cWeaponBloodhound::m_AccelVal * cMobilePhysics::DeltaTime;
 	if (dot < lowLimit) {
 		m_unk0x4dc = m_unk0x4dc - (step + step);
-		if (m_unk0x4dc < g_unk0x533580) {
-			m_unk0x4dc = g_unk0x533580;
+		if (m_unk0x4dc < cWeaponBloodhound::m_MinSpeed) {
+			m_unk0x4dc = cWeaponBloodhound::m_MinSpeed;
 		}
 	} else if (dot > highLimit) {
 		m_unk0x4dc = step + m_unk0x4dc;
-		if (m_unk0x4dc > g_unk0x53357c) {
-			m_unk0x4dc = g_unk0x53357c;
+		if (m_unk0x4dc > cWeaponBloodhound::m_MaxSpeed) {
+			m_unk0x4dc = cWeaponBloodhound::m_MaxSpeed;
 		}
 	}
 	dir *= m_unk0x4dc;

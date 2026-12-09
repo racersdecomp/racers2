@@ -168,7 +168,7 @@ int cAIController::UpdateObject(float p_time)
 		dir.m_x = matrix->FUN_inline_Get(2);
 		dir.m_y = matrix->FUN_inline_Get(5);
 		dir.m_z = matrix->FUN_inline_Get(8);
-		m_vel = m_car->m_unk0xc0;
+		m_vel = m_car->GetVel();
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;

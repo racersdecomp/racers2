@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "splineskeleton.h"
+#include "generalmobile.h"
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
@@ -164,12 +165,12 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		Vector delta = point;
 		delta -= *SKEL_BODY(m_target)->GetPos();
-		Vector& velocity = AT(Vector, m_target, 0x118);
+		Vector& velocity = ((cGeneralMobile*) m_target)->GetVel();
 		delta *= 1.0f / p_time;
 		velocity = delta;
-		AT(Vector, m_target, 0x124) = Vector(0.0f, 0.0f, 0.0f);
-		AT(Vector, m_target, 0x10c).FUN_inline_SetScaled(AT(Vector, m_target, 0x118), AT(float, m_target, 0x178));
-		AT(Vector, m_target, 0x100) = Vector(0.0f, 0.0f, 0.0f);
+		((cGeneralMobile*) m_target)->m_unk0xcc = Vector(0.0f, 0.0f, 0.0f);
+		((cGeneralMobile*) m_target)->m_unk0xb4.FUN_inline_SetScaled(((cGeneralMobile*) m_target)->GetVel(), ((cGeneralMobile*) m_target)->m_unk0x120);
+		((cGeneralMobile*) m_target)->m_unk0xa8 = Vector(0.0f, 0.0f, 0.0f);
 	}
 
 	SKEL_BODY(m_target)->SetPos(&point);

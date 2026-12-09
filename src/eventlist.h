@@ -19,11 +19,6 @@ class cEventList;
 #include "textparse.h" // cAsciiParser::GetNextString
 
 // Reader state, shared by the functions of both units.
-extern char g_unk0x572f28[0x40]; // current token 
-extern char* g_unk0x572f84; // script buffer
-extern char* g_unk0x572f88; // read cursor
-extern char* g_unk0x572f8c; // end of the buffer
-extern float g_unk0x572f90; // current time
 
 // FUN_inline_Abs (absolute value through the sign bit): model.h.
 

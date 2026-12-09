@@ -41,7 +41,7 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, void* p_e
 	sCineEntry* entry = (sCineEntry*) p_entries;
 	for (int i = 0; i < gpRaceData->m_count; i++) {
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
-		entry[i] = g_unk0x56fa28;
+		entry[i] = cCinematicOperator::m_ClearShot;
 		int priority = player->GetCinematicInterestRating();
 		if (p_slot == player->m_unk0x58 && priority < 8) {
 			priority = 8;

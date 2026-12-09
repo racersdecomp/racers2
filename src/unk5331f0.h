@@ -85,6 +85,7 @@ class cTriggerManager : public cObject {
 public:
 	static void Delete(); // 0x47e3b0 (PS2 cTriggerManager::Delete)
 	static cTriggerManager* Instance(); // 0x47e360 (PS2 cTriggerManager::Instance)
+	static cTriggerManager* m_pInstance; // PS2 cTriggerManager::m_pInstance (0x572d08)
 	cTriggerManager();
 	virtual ~cTriggerManager();
 

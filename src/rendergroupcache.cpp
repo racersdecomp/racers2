@@ -814,8 +814,6 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 }
 
 // The original unit ends with this cRenderer member (0x4bec30, before lightdata at 0x4becd0; PS2 cRenderer::SetOptions).
-extern float g_unk0x549bd8;
-extern int g_unk0x58a170;
 
 // FUNCTION: LEGORACERS2 0x4bec30
 void cRenderer::SetOptions(int p_level, int p_b, int p_c)
@@ -826,16 +824,16 @@ void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 	cRenderObject::FUN_004aa300(p_level);
 	int level = m_unk0x4d0;
 	if (level <= 2) {
-		g_unk0x549bd8 = 2147483648.0f;
-		g_unk0x58a170 = 1;
+		cModel::MipScreenSize = 2147483648.0f;
+		cModel::NoMipping = 1;
 	}
 	else {
-		g_unk0x549bd8 = 0.2f;
+		cModel::MipScreenSize = 0.2f;
 		if (level > 8) {
-			g_unk0x549bd8 = 0.0f;
+			cModel::MipScreenSize = 0.0f;
 		}
 
-		g_unk0x58a170 = 0;
+		cModel::NoMipping = 0;
 	}
 
 	VTable0x188(GetUnk0x7ec());

@@ -34,7 +34,7 @@ public:
 	int FreeSpaceRemaining();
 
 	// Set by the constructor when the whole heap could be allocated in one block.
-	static int g_unk0x578c9c;
+	static int MemorySystemOK;
 
 	sMemBlock* m_heap;          // 0x00
 	char* m_heapEnd;            // 0x04

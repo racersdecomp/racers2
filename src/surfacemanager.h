@@ -16,6 +16,15 @@ struct sSurface {
 		m_flags.m_rest = 0;
 	}
 
+	// Reset of the racer's surface record (cLegoRacer +0xe4) at the start of each physics step (cLegoCar::PreparePhysics
+	// 0x442f20; the stores go through the materialised `add eax, 0xe4`) and by the minifig (car1/car2 sAISurface).
+	void FUN_inline_ResetGrip()
+	{
+		m_type = 0;
+		m_unk0x04 = 1.0f;
+		m_unk0x00 = 1.0f;
+	}
+
 	float m_unk0x00;           // 0x00
 	float m_unk0x04;           // 0x04
 	float m_unk0x08;           // 0x08 amount (the dust / spark effects need >= 0.1)
@@ -59,10 +68,9 @@ struct sSurfaceManagerDesc {
 };
 
 class cSurfaceManagerBase;
-extern cSurfaceManagerBase* g_surfaceManager;
 
 // Abstract base of the surface manager, 0xb58 bytes (a cObject followed by the surface table). Its constructor records the
-// instance in g_surfaceManager.
+// instance in cSurfaceManagerBase::pSurfaceManager.
 // 0x4e7e90 is cSurfaceManagerBase's and cSurfaceManager's scalar deleting destructor, folded into one body (in the
 // original and in our link); reccmp names the folded body after the first symbol in the PDB.
 // SYNTHETIC: LEGORACERS2 0x4e7e90
@@ -71,14 +79,15 @@ extern cSurfaceManagerBase* g_surfaceManager;
 // VTABLE: LEGORACERS2 0x536d64
 class cSurfaceManagerBase : public cObject {
 public:
+	static cSurfaceManagerBase* pSurfaceManager; // PS2 cSurfaceManagerBase::pSurfaceManager (0x6843dc)
 	cSurfaceManagerBase(int p_type, sSurfaceManagerDesc* p_desc)
 		: cObject(p_type, (sObjectDesc*) p_desc, 0)
 	{
-		g_surfaceManager = this;
+		cSurfaceManagerBase::pSurfaceManager = this;
 		m_table = p_desc->m_table;
 	}
 
-	virtual ~cSurfaceManagerBase() { g_surfaceManager = 0; }
+	virtual ~cSurfaceManagerBase() { cSurfaceManagerBase::pSurfaceManager = 0; }
 	virtual sSurface* GetpSurface(int p_index) = 0; // vtable+0x50
 	virtual void CheatMode_RallySurfaces() = 0;               // vtable+0x54
 

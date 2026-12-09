@@ -19,7 +19,7 @@ sObjectDescHeadG6 g_unk0x572bb8 = sObjectDescHeadG6(2, "NoName", g_unk0x553888);
 sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
-cTriggerManager* g_unk0x572d08;
+cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
 cTriggerManager::cTriggerManager() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
@@ -37,24 +37,24 @@ cTriggerManager::~cTriggerManager()
 // FUNCTION: LEGORACERS2 0x47e360
 cTriggerManager* cTriggerManager::Instance()
 {
-	if (g_unk0x572d08 == 0) {
-		g_unk0x572d08 = new cTriggerManager();
-		g_unk0x572d08->InitialiseObject();
+	if (cTriggerManager::m_pInstance == 0) {
+		cTriggerManager::m_pInstance = new cTriggerManager();
+		cTriggerManager::m_pInstance->InitialiseObject();
 	}
 
-	return g_unk0x572d08;
+	return cTriggerManager::m_pInstance;
 }
 
 // FUNCTION: LEGORACERS2 0x47e3b0
 void cTriggerManager::Delete()
 {
-	if (g_unk0x572d08 != 0) {
-		g_unk0x572d08->ShutDownObject();
-		if (g_unk0x572d08 != 0) {
-			delete g_unk0x572d08;
+	if (cTriggerManager::m_pInstance != 0) {
+		cTriggerManager::m_pInstance->ShutDownObject();
+		if (cTriggerManager::m_pInstance != 0) {
+			delete cTriggerManager::m_pInstance;
 		}
 
-		g_unk0x572d08 = 0;
+		cTriggerManager::m_pInstance = 0;
 	}
 }
 

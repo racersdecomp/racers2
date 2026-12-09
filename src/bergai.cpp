@@ -24,13 +24,13 @@ sBodyDescInit BergInitSkel = sBodyDescInit(
 	sDescFileName("game data\\animation\\theberg\\theberg.skn"));
 
 // GLOBAL: LEGORACERS2 0x531310
-const float g_unk0x531310 = 0.3f;
+const float cLegoBergRacer::m_MinRunScale = 0.3f;
 // GLOBAL: LEGORACERS2 0x531314
-const float g_unk0x531314 = 1.1f;
+const float cLegoBergRacer::m_MaxRunScale = 1.1f;
 // GLOBAL: LEGORACERS2 0x531318
-const float g_unk0x531318 = 0.05f;
+const float cLegoBergRacer::m_RunScaleAddition = 0.05f;
 // GLOBAL: LEGORACERS2 0x53131c
-const float g_unk0x53131c = 1.2f;
+const float cLegoBergRacer::m_IdleToRunFade = 1.2f;
 
 // FUNCTION: LEGORACERS2 0x43e0c0
 cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc)
@@ -78,7 +78,7 @@ void cLegoBergRacer::InitialiseObject()
 	m_anim->InitAnimIDIntoSlot(m_unk0x204, 1);
 	m_anim->SetManualParameters(0, 1.0f, 1.0f, 0);
 	m_anim->SetManualParameters(1, 1.0f, 0.0f, 0);
-	m_unk0x220 = g_unk0x531310;
+	m_unk0x220 = cLegoBergRacer::m_MinRunScale;
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_body->InitialiseWalkingValues(0, 0);
@@ -165,7 +165,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 		ChangeBergMode(10);
 	}
 	if (m_unk0x224 > 0.0f) {
-		m_unk0x224 = m_unk0x224 - g_unk0x53131c * p_time;
+		m_unk0x224 = m_unk0x224 - cLegoBergRacer::m_IdleToRunFade * p_time;
 		if (m_unk0x224 < 0.0f) {
 			m_unk0x224 = 0.0f;
 		}
@@ -184,7 +184,7 @@ void cLegoBergRacer::FUN_0043e5b0()
 void cLegoBergRacer::ModeRunning(float p_time)
 {
 	if (m_unk0x224 < 1.0f) {
-		m_unk0x224 = g_unk0x53131c * p_time + m_unk0x224;
+		m_unk0x224 = cLegoBergRacer::m_IdleToRunFade * p_time + m_unk0x224;
 		if (m_unk0x224 > 1.0f) {
 			m_unk0x224 = 1.0f;
 		}
@@ -192,19 +192,19 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 	unsigned int flags = *(unsigned int*) GetControlData(0);
 	if (flags & 0x200) {
-		m_unk0x220 = m_unk0x220 - g_unk0x531318 * 3.0f;
+		m_unk0x220 = m_unk0x220 - cLegoBergRacer::m_RunScaleAddition * 3.0f;
 	} else if (flags & 0x100) {
-		if (m_unk0x220 < g_unk0x531314) {
-			m_unk0x220 = g_unk0x531318 + m_unk0x220;
-			if (m_unk0x220 > g_unk0x531314) {
-				m_unk0x220 = g_unk0x531314;
+		if (m_unk0x220 < cLegoBergRacer::m_MaxRunScale) {
+			m_unk0x220 = cLegoBergRacer::m_RunScaleAddition + m_unk0x220;
+			if (m_unk0x220 > cLegoBergRacer::m_MaxRunScale) {
+				m_unk0x220 = cLegoBergRacer::m_MaxRunScale;
 			}
 		}
 	} else {
-		m_unk0x220 = m_unk0x220 - g_unk0x531318 * 0.2f;
+		m_unk0x220 = m_unk0x220 - cLegoBergRacer::m_RunScaleAddition * 0.2f;
 	}
-	if (m_unk0x220 < g_unk0x531310) {
-		m_unk0x220 = g_unk0x531310;
+	if (m_unk0x220 < cLegoBergRacer::m_MinRunScale) {
+		m_unk0x220 = cLegoBergRacer::m_MinRunScale;
 		ChangeBergMode(9);
 	}
 	m_anim->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);

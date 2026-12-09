@@ -3,6 +3,7 @@
 
 #include "app.h"
 #include "maths.h"
+#include "mobilebody.h"
 
 // 0x4f1180 jmp thunk and 0x4f1190 initialiser for DOUBLE_PI (0x6e4804): see maths.h
 
@@ -42,7 +43,7 @@ void FUN_004f11e0(cObject* p_object, Vector* p_out)
 void FUN_004f1240(cObject* p_object, Vector* p_out)
 {
 	if (p_object) {
-		*p_out = *(Vector*) ((char*) p_object->m_unk0x54 + 0xc0);
+		*p_out = ((cMobilePhysics*) p_object->m_unk0x54)->GetVel();
 	}
 }
 

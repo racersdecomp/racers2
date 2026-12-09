@@ -31,6 +31,7 @@ struct sComboPattern {
 // SIZE 0x17c
 class cLegoCheatDetector {
 public:
+	static const sComboStep* m_pLegoCheatInits[16]; // PS2 cLegoCheatDetector::m_pLegoCheatInits (0x53ec88)
 	cLegoCheatDetector() { Clear(); }
 	// the current time: 0x434150, declared on cPauseMode (pausemode.h) - the same code
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }

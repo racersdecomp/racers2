@@ -44,29 +44,29 @@ extern const float g_unk0x533338 = -1.0f / 30.0f;
 // At most 64 entries: this unit's start-up globals follow at 0x572f1c (racestart.h RS_PowerBias), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
-cEventList* g_cutTable[64];
+cEventList* cEventList::m_pListsLoaded[64];
 
 // GLOBAL: LEGORACERS2 0x572f80
-int g_unk0x572f80;
+int cEventList::m_numLoaded;
 
 // PS2 cEventList statics of Scripted Event List.cpp (moved from eventlist.cpp, gtu1).
 // GLOBAL: LEGORACERS2 0x572f28
-char g_unk0x572f28[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
+char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
 
 // GLOBAL: LEGORACERS2 0x572f84
-char* g_unk0x572f84;
+char* cEventList::m_pBuffer;
 
 // GLOBAL: LEGORACERS2 0x572f88
-char* g_unk0x572f88;
+char* cEventList::m_pCurrent;
 
 // GLOBAL: LEGORACERS2 0x572f8c
-char* g_unk0x572f8c;
+char* cEventList::m_pEnd;
 
 // GLOBAL: LEGORACERS2 0x572f90
-float g_unk0x572f90;
+float cEventList::m_TimeStamp;
 
 // GLOBAL: LEGORACERS2 0x572f94
-int g_unk0x572f94;
+int cEventList::m_bAnyScriptActive;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName* p_name)
@@ -394,9 +394,9 @@ cEventList* cEventList::Create(const char* p_name)
 		return 0;
 	}
 
-	for (int i = 0; i < g_unk0x572f80; i++) {
-		if (FUN_inline_NameEq(p_name, g_cutTable[i]->m_name.m_name)) {
-			return g_cutTable[i];
+	for (int i = 0; i < cEventList::m_numLoaded; i++) {
+		if (FUN_inline_NameEq(p_name, cEventList::m_pListsLoaded[i]->m_name.m_name)) {
+			return cEventList::m_pListsLoaded[i];
 		}
 	}
 
@@ -405,8 +405,8 @@ cEventList* cEventList::Create(const char* p_name)
 	scene->InitialiseObject();
 	scene->m_flags.FUN_inline_SetFlag(4);
 
-	g_cutTable[g_unk0x572f80] = scene;
-	g_unk0x572f80++;
+	cEventList::m_pListsLoaded[cEventList::m_numLoaded] = scene;
+	cEventList::m_numLoaded++;
 	return scene;
 }
 
@@ -414,23 +414,23 @@ cEventList* cEventList::Create(const char* p_name)
 void cEventList::Destroy(const char* p_name)
 {
 	if (*p_name != '\0') {
-		cEventList* scene = g_cutTable[g_unk0x572f80 - 1];
+		cEventList* scene = cEventList::m_pListsLoaded[cEventList::m_numLoaded - 1];
 		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
 			return;
 		}
 
 		scene->ShutDownObject();
 		delete scene;
-		g_unk0x572f80--;
+		cEventList::m_numLoaded--;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47f990
 cEventList* cEventList::GetEventList(const char* p_name)
 {
-	for (int i = 0; i < g_unk0x572f80; i++) {
-		if (strcmp((const char*) g_cutTable[i]->m_unk0xac0.m_name, p_name) == 0) {
-			return g_cutTable[i];
+	for (int i = 0; i < cEventList::m_numLoaded; i++) {
+		if (strcmp((const char*) cEventList::m_pListsLoaded[i]->m_unk0xac0.m_name, p_name) == 0) {
+			return cEventList::m_pListsLoaded[i];
 		}
 	}
 
@@ -483,7 +483,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		cTriggerManager::Instance()->m_flags.FUN_inline_SetFlagNotify(8);
 		g_unk0x5544a8->FinishMenu(1);
 		g_unk0x554490->FUN_00460070();
-		g_unk0x572f94 = 1;
+		cEventList::m_bAnyScriptActive = 1;
 		m_flags.FUN_inline_ClearFlag(4);
 	}
 }
@@ -535,7 +535,7 @@ void cEventList::DeActivate()
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_state = 0;
 	cTriggerManager::Instance()->m_flags.FUN_inline_ClearFlagNotify(8);
-	g_unk0x572f94 = 0;
+	cEventList::m_bAnyScriptActive = 0;
 	m_flags.FUN_inline_SetFlag(4);
 }
 
@@ -652,7 +652,7 @@ void cEventList::SetSpeed(float p_speed)
 	m_unk0xa14 = p_speed;
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
-	g_unk0x572b58 = p_speed;
+	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
 		m_sounds[i].m_sound->VTable0x1c(p_speed);
 	}

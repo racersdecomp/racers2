@@ -42,7 +42,7 @@ int g_unk0x67a048[8];
 // the original (D10 hash bucket 0x3b4 > 0x38b; the address-style name sorted it before the array, so the array's
 // `[place * 4 - 4]` displacement was the flag's own address and the equivalence tester paired it with the flag).
 // GLOBAL: LEGORACERS2 0x67a068
-int g_drawGateLinks;
+int cCheckPointSupervisor::VisualisationOn;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
 cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
@@ -272,7 +272,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		return 0;
 	}
 
-	if (g_drawGateLinks) {
+	if (cCheckPointSupervisor::VisualisationOn) {
 		VisualiseCPLinks();
 	}
 

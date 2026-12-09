@@ -2,8 +2,6 @@
 #include "maths.h"
 #include "splinelinker.h"
 
-#define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
-
 // Static initialisers: 0x4d6ae0/0x4d6af0 (2 pi, from maths.h), 0x4d7330/0x4d7340 (the factory).
 
 // FUNCTION: LEGORACERS2 0x4d6b00
@@ -55,7 +53,7 @@ void cSplineLinker::InitialiseObject()
 	{
 		if (FUN_inline_IsNamed(&m_targetName)) {
 			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
-			m_target = (cGeneralStatic*) target;
+			m_target = (cGeneralMobile*) target;
 			FUN_inline_SyncBody(target->m_unk0x54);
 			cSplineObject* spline = m_spline;
 			if (spline) {
@@ -129,14 +127,14 @@ inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vecto
 }
 
 // Linear momentum from the velocity; the angular momentum is given.
-inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const Vector& p_angular)
+inline void FUN_inline_LinkMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 {
-	AT(Vector, p_target, 0x10c).FUN_inline_SetScaled(AT(Vector, p_target, 0x118), AT(float, p_target, 0x178));
-	AT(Vector, p_target, 0x100) = p_angular;
+	p_target->m_unk0xb4.FUN_inline_SetScaled(p_target->GetVel(), p_target->m_unk0x120);
+	p_target->m_unk0xa8 = p_angular;
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e60
-void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
+void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_target, float p_time)
 {
 	float distance = p_time * m_unk0x94 + m_unk0x98;
 	if (distance >= m_length) {
@@ -185,13 +183,13 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
 	if (body->VTable0x00(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
-		FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
-		Vector& spin = AT(Vector, p_target, 0x124);
+		FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
+		Vector& spin = p_target->m_unk0xcc;
 		spin = Vector(0.0f, 0.0f, 0.0f);
 		FUN_inline_LinkMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
 	}
 
-	FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
+	FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
 
 	body->SetPos(&pos);
 	if (m_unk0x9c & 4) {
@@ -206,7 +204,7 @@ void cSplineLinker::SetDistOffsetReal(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7270
-void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_speed)
+void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_target, int p_flag, float p_speed)
 {
 	if (p_flag) {
 		m_unk0x9c = 4;
@@ -226,7 +224,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralStatic* p_targe
 // FUNCTION: LEGORACERS2 0x4d7300
 void cSplineLinker::StopMotion()
 {
-	cGeneralStatic* target = m_target;
+	cGeneralMobile* target = m_target;
 	if (target) {
 		cUnk0x54* body = (cUnk0x54*) ((char*) target + 0x58);
 		body->SetPathedMobile(0);
