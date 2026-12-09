@@ -5,6 +5,8 @@
 
 --expect-drops FILE (hdr1): FILE is committed on the branch (tools/expected_drops.py has the format); check e drops of the
 listed addresses become INFO, unlisted drops still fail; accepted drops go to tools/repair_ledger.tsv in the land commit.
+shp2: every tools/expected_drops/*.tsv the branch adds or changes vs the integration base is read too (with or without
+the flag): a branch's own <tag>.tsv and the lists of the branches it carries.
 
 Works in the integrator worktree (default ../lr2-wt/integrator, branch integration; --wt or LR2_INTEGRATOR
 selects another worktree, e.g. a scratch worktree for testing). Steps:
@@ -419,27 +421,54 @@ def expect_path(commit):
     return None
 
 
-def load_expected(wt, branch):
-    """-> (path or None, rows {addr: row}, error or None); rows come from the branch's own committed file"""
+XD_DIR = 'tools/expected_drops/'
+
+
+def branch_drop_files(wt, base, sha):
+    """shp2 (2026-12-09): every tools/expected_drops/*.tsv the branch adds or changes relative to the integration base
+    (merge-base..sha), i.e. its own list AND the lists of the branches it carries. g10r3 / sic6 / sic7 FAILED on drops
+    they had listed because they were submitted without --expect-drops and only the flag's file was read."""
+    if not base:
+        return []
+    mb = git(wt, 'merge-base', base, sha)
+    if not mb:
+        return []
+    out = git(wt, 'diff', '--name-only', '--diff-filter=AM', mb, sha, '--', XD_DIR)
+    return sorted(f for f in out.splitlines() if f.startswith(XD_DIR) and f.endswith('.tsv'))
+
+
+def load_expected(wt, branch, base=None):
+    """-> (path(s) or None, rows {addr: row}, error or None); rows come from the branch's own committed files: the
+    --expect-drops file (if any) plus every expected-drops file the branch brings (branch_drop_files)"""
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import expected_drops
     sha = git(wt, 'rev-parse', branch + '^{commit}')
     path = expect_path(sha)
-    if not path:
+    paths = []
+    if path:
+        if os.path.isabs(path):
+            # an absolute path in the submitter's worktree: keep the part below the worktree root (tools/...)
+            path = path.replace(chr(92), '/')
+            i = path.find('/tools/')
+            path = path[i + 1:] if i >= 0 else os.path.basename(path)
+        path = re.sub(r'^(\./)+', '', path.replace(chr(92), '/'))
+        paths.append(path)
+    auto = [f for f in branch_drop_files(wt, base, sha) if f not in paths]
+    if not paths and not auto:
         return None, {}, None
-    if os.path.isabs(path):
-        # an absolute path in the submitter's worktree: keep the part below the worktree root (tools/...)
-        path = path.replace(chr(92), '/')
-        i = path.find('/tools/')
-        path = path[i + 1:] if i >= 0 else os.path.basename(path)
-    path = re.sub(r'^(\./)+', '', path.replace(chr(92), '/'))
-    p = sh(['git', 'show', '%s:%s' % (sha, path)], wt)
-    if p.returncode:
-        return path, {}, 'expected-drops file %s is not committed on %s' % (path, branch)
-    rows, errs = expected_drops.parse_text(p.stdout)
-    if errs:
-        return path, rows, 'expected-drops file %s: %s' % (path, '; '.join(errs)[:300])
-    return path, rows, None
+    rows, errs = {}, []
+    for f in paths + auto:
+        p = sh(['git', 'show', '%s:%s' % (sha, f)], wt)
+        if p.returncode:
+            errs.append('expected-drops file %s is not committed on %s' % (f, branch))
+            continue
+        r, e = expected_drops.parse_text(p.stdout)
+        if e:
+            errs.append('expected-drops file %s: %s' % (f, '; '.join(e)[:300]))
+        for a, row in r.items():
+            rows.setdefault(a, row)       # the explicit file first, then the carried lists
+    label = ', '.join(paths + ['%s (auto)' % f for f in auto])
+    return label, rows, ('; '.join(errs) if errs else None)
 
 
 def land_steps(wt, branch, name, nobuild, orig, before, target):
@@ -479,7 +508,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     problems = []
     full = {'precheck': {}, 'regressions': []}
     fold_files = []
-    exp_path, expected, exp_err = load_expected(wt, branch)
+    exp_path, expected, exp_err = load_expected(wt, branch, orig)
     exp_lines = []
     if exp_err:
         problems.append(exp_err)
