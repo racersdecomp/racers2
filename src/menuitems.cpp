@@ -25,7 +25,7 @@
 
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
-	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)
+	: m_active(0), m_id(p_id), m_wrap(0), m_needsMenuBox(0), m_needsTab(0), m_separateFromMenu(0)
 {
 	m_brackets[0] = 0;
 	m_brackets[1] = 0;
@@ -42,9 +42,9 @@ cMenuItem::~cMenuItem()
 void cMenuItem::FUN_00419740()
 {
 	m_active = 1;
-	m_unk0x1c = 0;
-	m_unk0x20 = 0;
-	m_unk0x24 = 0;
+	m_needsMenuBox = 0;
+	m_needsTab = 0;
+	m_separateFromMenu = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x419760
@@ -52,9 +52,9 @@ void cMenuItem::End()
 {
 	m_id = -1;
 	m_active = 0;
-	m_unk0x1c = 0;
-	m_unk0x20 = 0;
-	m_unk0x24 = 0;
+	m_needsMenuBox = 0;
+	m_needsTab = 0;
+	m_separateFromMenu = 0;
 }
 
 // GLOBAL: LEGORACERS2 0x530218
@@ -185,8 +185,8 @@ void cMenuItem::FindMenuItemBounds()
 	sPoint2 max;
 	m_boundsMin = sVec2(1.0f, 1.0f);
 	m_boundsMax = sVec2(0.0f, 0.0f);
-	m_unk0x38 = sVec2(1.0f, 1.0f);
-	m_unk0x40 = sVec2(0.0f, 0.0f);
+	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
+	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
 
 	cOverlay** bracket = m_brackets;
 	for (int i = 0; i < 2; i++, bracket++) {
@@ -1013,7 +1013,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 	}
 
 	unsigned int color;
-	if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
+	if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
 		color = *(unsigned int*) &NiceRedColour;
 	}
 	else {
@@ -1132,7 +1132,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 	if (m_selected != old) {
 		int index = m_selected ? 0 : 2;
 		unsigned int color;
-		if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
+		if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
 			color = *(unsigned int*) &NiceRedColour;
 		}
 		else {

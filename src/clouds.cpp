@@ -15,7 +15,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 {
 	float scale = 1.0f;
 	m_desc = *(sCloudsDesc*) p_desc;
-	int detail = gpRenderer->m_unk0x4d4;
+	int detail = gpRenderer->m_qualityLevel;
 	if (detail < 8) {
 		scale = 1.0f - (float) (8 - detail) * 0.1f;
 	}

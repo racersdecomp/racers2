@@ -116,8 +116,8 @@ public:
 
 			int count = params->m_count;
 			m_count = count;
-			if (gpRenderer->m_unk0x4d0 < 7) {
-				m_count = FloatToInt((float) (gpRenderer->m_unk0x4d0 + 3) * count * 0.1f);
+			if (gpRenderer->m_detailLevel < 7) {
+				m_count = FloatToInt((float) (gpRenderer->m_detailLevel + 3) * count * 0.1f);
 			}
 
 			float step = (g_pi + g_pi) / m_count;

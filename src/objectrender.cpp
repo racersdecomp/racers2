@@ -108,7 +108,7 @@ int cObject::IsVisible()
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
-				outside &= gpCurrentCamera->m_unk0x270.FUN_inline_Outcode(corner);
+				outside &= gpCurrentCamera->m_transCullingPlanes.FUN_inline_Outcode(corner);
 			}
 
 			if (outside) {
@@ -121,7 +121,7 @@ int cObject::IsVisible()
 		m_unk0x48->m_fade = 0;
 	}
 	else {
-		m_unk0x48->m_fade = (d - m_unk0x48->m_near) * m_unk0x48->m_unk0xc4;
+		m_unk0x48->m_fade = (d - m_unk0x48->m_near) * m_unk0x48->m_fadeScalar;
 	}
 
 	return 1;
@@ -199,10 +199,10 @@ static inline void FUN_inline_FlushCache(int p_index)
 {
 	cRenderer* display = gpRenderer;
 	display->VTable0x124(0);
-	display->m_unk0x4c8 = 0;
-	display->m_unk0x4cc = 0;
+	display->m_lastRenderPipeState = 0;
+	display->m_pLastRenderObject = 0;
 	display->m_caches[p_index]->Render();
-	if (display->m_unk0x4c8 != 0) {
+	if (display->m_lastRenderPipeState != 0) {
 		display->VTable0x124(0xe);
 	}
 }
@@ -231,7 +231,7 @@ static inline void FUN_DrawDebugBars()
 	texture.m_uv[0] = lo;
 	texture.m_uv[1] = hi;
 	quad.m_texture = texture;
-	quad.m_unk0x44 = 0;
+	quad.m_transparency = 0;
 	quad.m_color = 0xffffffff;
 
 	gpRenderer->VTable0x98(0);
@@ -304,7 +304,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 == 0 || camera->m_flags.m_bit0) {
+			if (camera->m_cameraIsActive == 0 || camera->m_flags.m_bit0) {
 				continue;
 			}
 
@@ -313,7 +313,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			camera->Use();
-			if (camera->m_unk0x1cc != 0) {
+			if (camera->m_bViewObjects != 0) {
 				int j;
 				int drawn;
 				cObject** list;
@@ -391,7 +391,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			gpRenderer->VTable0x18();
-			if (camera->m_unk0x1c8 != -1) {
+			if (camera->m_viewOverlaysType != -1) {
 				g_overlayManager.RenderOverlay(0);
 			}
 
@@ -407,9 +407,9 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_unk0x1c0 != 0 && !camera->m_flags.m_bit0) {
+			if (camera->m_cameraIsActive != 0 && !camera->m_flags.m_bit0) {
 				camera->Use();
-				if (camera->m_unk0x1c8 != -1) {
+				if (camera->m_viewOverlaysType != -1) {
 					g_overlayManager.RenderOverlay(1);
 				}
 			}

@@ -13,7 +13,7 @@
 void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 {
 	if (p_model != 0) {
-		m_unk0x48->m_unk0x08 = p_model;
+		m_unk0x48->m_pModel = p_model;
 		m_model = p_model;
 		m_unk0xcc = p_a;
 		m_unk0xd0 = p_b;
@@ -23,7 +23,7 @@ void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 // FUNCTION: LEGORACERS2 0x4037e0
 cModel* cLegoBrickObject::GetModelPointer()
 {
-	return m_unk0x48->m_unk0x08;
+	return m_unk0x48->m_pModel;
 }
 
 // FUNCTION: LEGORACERS2 0x4037f0

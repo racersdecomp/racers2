@@ -221,7 +221,7 @@ void cExplosionManager::Initialise()
 		FUN_inline_PadSite(); // match-only INLINE-PAD (x3; ibud6: sva24's sObjectFlags member sites replaced 2)
 		FUN_inline_PadSite();
 		FUN_inline_PadSite();
-		m_pRockModel = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
+		m_pRockModel = FUN_inline_Host(first)->m_unk0x48->m_pModel;
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.
@@ -300,7 +300,7 @@ void cExplosionManager::Shutdown()
 	for (i = 0x1f; i >= 0; i--) {
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
-		item->m_host->m_unk0x48->m_unk0x08 = m_pRockModel;
+		item->m_host->m_unk0x48->m_pModel = m_pRockModel;
 		item->m_host->ShutDownObject();
 		if (item->m_host) {
 			delete item->m_host;

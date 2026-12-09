@@ -278,8 +278,8 @@ void cEffectSkidmarks::Initialise()
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_unk0x0c = cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_unk0x10 = cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices);
+	m_mesh->m_pVertexBuffer = cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_pPrimitiveBuffer = cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
@@ -367,7 +367,7 @@ int cEffectSkidmarks::FUN_0047a810()
 void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
-	if (gpRenderer->m_unk0x4d0 > 5 && p_index >= 0) {
+	if (gpRenderer->m_detailLevel > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.SetQuad(m_mesh)) {
 				int n = FUN_0047a810();
@@ -397,7 +397,7 @@ int cEffectSkidmarks::Update()
 // FUNCTION: LEGORACERS2 0x47a8e0
 void cEffectSkidmarks::Render()
 {
-	if (m_mesh->m_unk0x00 > 0) { // PS2 NumFaces: unsigned short
+	if (m_mesh->m_numFaces > 0) { // PS2 NumFaces: unsigned short
 		cRenderGroupCache* drawer = gpRenderer->m_caches[0];
 		cRenderGroupCache* drawer2 = drawer;
 		int n = drawer2->m_tableSize - 1;

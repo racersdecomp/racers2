@@ -397,7 +397,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
-	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
+	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_pVertexBuffer;
 	m_params = (float*) gpRenderer->GetMaterial(m_material);
 	sMaterialColourValue c = *(sMaterialColourValue*) m_color0;
 	c *= m_fade;
@@ -502,7 +502,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 // FUNCTION: LEGORACERS2 0x48fbf0
 void cWeaponThunderBall::Render()
 {
-	if (gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_pos, m_radius)) {
+	if (gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisible(&m_pos, m_radius)) {
 		int n = gpRenderer->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;

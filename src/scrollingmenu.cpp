@@ -178,8 +178,8 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
-		desc.m_unk0x40 = p_descs->m_unk0x34;
-		desc.m_unk0x44 = p_descs->m_unk0x38;
+		desc.m_angle = p_descs->m_unk0x34;
+		desc.m_transparency = p_descs->m_unk0x38;
 		desc.m_rect[0] = pos;
 		desc.m_rect[1] = size;
 		desc.m_tile = tile;
@@ -1174,13 +1174,13 @@ void cScrollingMenu::InitIconOverlays()
 	cRGBA color(0xff, 0xff, 0xff, 0xff);
 	desc.m_color = *(unsigned int*) &color;
 	desc.m_texture.m_page = -1;
-	desc.m_unk0x40 = 0;
+	desc.m_angle = 0;
 	desc.m_viewport = 0;
 	desc.m_layer = 0;
 	desc.m_mode = 1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 
 	cOverlay** sprite = m_sprites;
 
@@ -1577,7 +1577,7 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 
 	int meshes = p_model->m_groups->m_numMeshes;
 	for (int i = 0; i < meshes; i++) {
-		cVertexBuffer* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
+		cVertexBuffer* vb = p_model->m_groups->m_meshes[i].m_pVertexBuffer;
 		int count = vb->GetNumVertices();
 		vb->Open(0, count, 0, 0);
 		int vert;

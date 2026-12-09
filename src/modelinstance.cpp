@@ -118,17 +118,17 @@ void cRenderObject::Initialise()
 {
 	Matrix matrix;
 
-	if (m_unk0x08 == 0 && m_name.m_name[0]) {
+	if (m_pModel == 0 && m_name.m_name[0]) {
 		cModel* model = cModel::FUN_004a7d40(m_name.m_name, 1, m_flags & 1, 0);
-		m_unk0x08 = model;
+		m_pModel = model;
 
 		if (model->m_shadow) {
 			m_flags |= 6;
 			model->SetShadowable(1, 0, 1);
 		}
 
-		if (!model->m_unk0x24 || cApplication::GetApp()->VTable0x14()) {
-			m_unk0xc4 = 0;
+		if (!model->m_allowFading || cApplication::GetApp()->VTable0x14()) {
+			m_fadeScalar = 0;
 			m_near = 8192.0f;
 			m_far = 8192.0f;
 		}
@@ -167,18 +167,18 @@ void cRenderObject::ShutDown()
 
 	if ((m_flags & 4) == 4) {
 		m_flags &= ~6;
-		m_unk0x08->SetShadowable(0, 0, 1);
+		m_pModel->SetShadowable(0, 0, 1);
 	}
 
 	if (m_flags & 1) {
-		if (m_unk0x08) {
-			delete m_unk0x08;
-			m_unk0x08 = 0;
+		if (m_pModel) {
+			delete m_pModel;
+			m_pModel = 0;
 		}
 	}
-	else if (m_unk0x08) {
-		ModelTracker.DeleteModel(m_unk0x08);
-		m_unk0x08 = 0;
+	else if (m_pModel) {
+		ModelTracker.DeleteModel(m_pModel);
+		m_pModel = 0;
 	}
 }
 
@@ -190,37 +190,37 @@ static inline float FUN_inline_ModelRadius(cModel* p_model)
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cRenderObject::Render()
 {
-	if (m_unk0x08) {
+	if (m_pModel) {
 		float distance = m_dist;
-		m_unk0xbc = gpRenderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
-		cModel* model = m_unk0x08;
+		m_projectedRadius = gpRenderer->FUN_inline_Size(distance, m_pModel->m_radius);
+		cModel* model = m_pModel;
 		m_lights.m_lightMask = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
-			int modelValue = model->m_unk0x04;
+			int modelValue = model->m_globalLight;
 			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, m_lights);
+			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_globalLight, m_lights);
 		}
 
-		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
-			m_unk0x08->RenderShadowVolume(this);
+		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
+			m_pModel->RenderShadowVolume(this);
 		}
 
-		m_unk0x08->Render(this);
+		m_pModel->Render(this);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9cb0
 void cRenderObject::RenderShadow()
 {
-	if (m_unk0x08) {
+	if (m_pModel) {
 		float dist = m_dist;
-		m_unk0xbc = gpRenderer->FUN_inline_Size(dist, m_unk0x08->m_radius);
-		if (m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
-			m_unk0x08->RenderShadowVolume(this);
+		m_projectedRadius = gpRenderer->FUN_inline_Size(dist, m_pModel->m_radius);
+		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
+			m_pModel->RenderShadowVolume(this);
 		}
 	}
 }
@@ -278,7 +278,7 @@ void cRenderObject::SetPosition(const Vector& p_pos)
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
-		sModelBounds* src = m_unk0x08->m_bounds;
+		sModelBounds* src = m_pModel->m_bounds;
 		FUN_inline_UpdateBounds(bounds, src);
 	}
 }
@@ -290,7 +290,7 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
-		sModelBounds* src = m_unk0x08->m_bounds;
+		sModelBounds* src = m_pModel->m_bounds;
 		FUN_inline_UpdateBounds(bounds, src);
 	}
 }
@@ -300,18 +300,18 @@ void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
 {
 	m_flags = (m_flags & ~2) | ((p_a & 1) << 1);
 
-	if (m_unk0x08) {
-		m_unk0x08->SetShadowable(p_a, p_b, p_c);
+	if (m_pModel) {
+		m_pModel->SetShadowable(p_a, p_b, p_c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4aa2a0
 void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 {
-	m_unk0xac = p_texture;
-	gpRenderer->VTable0x120(&m_unk0xac, 0);
+	m_textureBlend = p_texture;
+	gpRenderer->VTable0x120(&m_textureBlend, 0);
 
-	if (m_unk0xa8 == -1 && m_unk0xac.m_effect == -1) {
+	if (m_materialIndex == -1 && m_textureBlend.m_effect == -1) {
 		m_flags &= ~0x10;
 	}
 	else {
@@ -338,10 +338,10 @@ void cRenderObject::SetFading(int p_fading)
 	if (p_fading == 1) {
 		m_far = DefaultFadeBack;
 		m_near = DefaultFadeFront;
-		m_unk0xc4 = 1.0f / (DefaultFadeBack - DefaultFadeFront);
+		m_fadeScalar = 1.0f / (DefaultFadeBack - DefaultFadeFront);
 	}
 	else {
-		m_unk0xc4 = 0;
+		m_fadeScalar = 0;
 		m_near = 8192.0f;
 		m_far = 8192.0f;
 	}

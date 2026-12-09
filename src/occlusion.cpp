@@ -311,8 +311,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_unk0x0c = gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
+		m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(1, 0x10, 0, 1);
+		m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -497,15 +497,15 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			m_hidden = 1;
 		}
 		else {
-			cVertexBuffer* vertices = m_mesh->m_unk0x0c;
-			cPrimitiveBuffer* indices = m_mesh->m_unk0x10;
+			cVertexBuffer* vertices = m_mesh->m_pVertexBuffer;
+			cPrimitiveBuffer* indices = m_mesh->m_pPrimitiveBuffer;
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
 			float ray[3];
 			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
-			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
+			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
-				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
+				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {
 					Vector toEye = pos;
 					toEye -= *(Vector*) vertices->GetVector(index[0]);
 					Vector edge0 = *(Vector*) vertices->GetVector(index[1]);
@@ -809,7 +809,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 	cCullingPlanes* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_unk0x1d8;
+	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_cullingPlanes;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];

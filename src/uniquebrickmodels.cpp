@@ -208,7 +208,7 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	int i;
 
 	for (i = 0; i < meshCount; i++) {
-		cVertexBuffer* vb = model->m_groups->m_meshes[i].m_unk0x0c;
+		cVertexBuffer* vb = model->m_groups->m_meshes[i].m_pVertexBuffer;
 		vb->Open(0, vb->GetNumVertices(), 0, 0);
 		vb->SetVertex(0);
 		for (int n = vb->GetNumVertices(); n > 0; n--) {
@@ -249,7 +249,7 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		cRenderGroup* mesh = &model->m_groups->m_meshes[i];
 		if (UniquePinTypeTextureExists(mesh)) {
 			int set = ((unsigned char*) mesh->FUN_inline_FindLayer(0))[6] & 0xf;
-			cVertexBuffer* vb = mesh->m_unk0x0c;
+			cVertexBuffer* vb = mesh->m_pVertexBuffer;
 			vb->Open(0, vb->GetNumVertices(), 0, 0);
 			vb->SetVertex(0);
 			for (int n = vb->GetNumVertices(); n > 0; n--) {
@@ -470,7 +470,7 @@ void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBrick* p_brick)
 	if (meshCount > 0) {
 		int offset = 0;
 		for (int remaining = meshCount; remaining != 0; remaining--, offset += 0x3c) {
-			cVertexBuffer* vb = ((cRenderGroup*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
+			cVertexBuffer* vb = ((cRenderGroup*) ((char*) model->m_groups->m_meshes + offset))->m_pVertexBuffer;
 			vb->Open(0, vb->GetNumVertices(), 0, 0);
 			vb->SetVertex(0);
 			for (int n = vb->GetNumVertices(); n > 0; n--) {
@@ -538,7 +538,7 @@ int cLegoUniqueBlocks::UniquePinTypeTextureExists(cRenderGroup* p_mesh)
 	int id = layer ? layer->m_textureIndex : -1;
 	char* name = gpRenderer->GetTexture(id)->m_name;
 	if ((cLegoUniqueBlocks::FindStringInString("PIN", name) && !cLegoUniqueBlocks::FindStringInString("PINK", name)) || cLegoUniqueBlocks::FindStringInString("HOLE", name) || cLegoUniqueBlocks::FindStringInString("UND", name)) {
-		return p_mesh->m_unk0x0c->GetNumVertices();
+		return p_mesh->m_pVertexBuffer->GetNumVertices();
 	}
 	return 0;
 }
@@ -548,7 +548,7 @@ int cLegoUniqueBlocks::UniquePinTypeTextureExists(cRenderGroup* p_mesh)
 // FUNCTION: LEGORACERS2 0x405ab0
 int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out)
 {
-	cVertexBuffer* vb = p_mesh->m_unk0x0c;
+	cVertexBuffer* vb = p_mesh->m_pVertexBuffer;
 	int n = vb->GetNumVertices();
 	if (n != 0) {
 		Vector min;
@@ -639,7 +639,7 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, i
 		cRenderGroup* mesh = &model->m_groups->m_meshes[meshIndex];
 		int n = UniqueSeatPosTextureExists(mesh);
 		if (n) {
-			cVertexBuffer* vb = mesh->m_unk0x0c;
+			cVertexBuffer* vb = mesh->m_pVertexBuffer;
 			found = 1;
 			float highest = -3.4028235e+38f;
 			vb->Open(0, n, 0, 0);
@@ -680,7 +680,7 @@ int cLegoUniqueBlocks::UniqueSeatPosTextureExists(cRenderGroup* p_mesh)
 	int id = layer ? layer->m_textureIndex : -1;
 	char* name = gpRenderer->GetTexture(id)->m_name;
 	if (cLegoUniqueBlocks::FindStringInString("SEAT_POS", name)) {
-		return p_mesh->m_unk0x0c->GetNumVertices();
+		return p_mesh->m_pVertexBuffer->GetNumVertices();
 	}
 	return 0;
 }

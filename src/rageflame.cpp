@@ -97,9 +97,9 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
-	m_mesh->m_unk0x0c = gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
-	m_mesh->m_unk0x10 = gpRenderer->VTable0x100(tTriangleListPrimitive, 0xb4);
-	if (m_mesh->m_unk0x10->Open(0, 0, 1) == 1) {
+	m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
+	m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0xb4);
+	if (m_mesh->m_pPrimitiveBuffer->Open(0, 0, 1) == 1) {
 		int base = 0;
 		unsigned short* index = m_mesh->FUN_inline_GetIndices()->m_vertexIndices;
 		for (i = 0; i < 15; i++, base += 3) {
@@ -117,7 +117,7 @@ void cEffectFlameTrails::Initialise()
 			*index++ = base + 3;
 		}
 
-		m_mesh->m_unk0x10->Close(1, 1);
+		m_mesh->m_pPrimitiveBuffer->Close(1, 1);
 	}
 
 	gpRenderer->VTable0x48(*m_mesh);
@@ -237,7 +237,7 @@ void cEffectFlameTrails::Render()
 // FUNCTION: LEGORACERS2 0x476220
 void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
-	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
+	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_pVertexBuffer;
 	cActiveLights lights;
 	float uvA[2];
 	float uvB[2];
@@ -336,8 +336,8 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		}
 
 		vb->VTable0x08(1);
-		m_mesh->m_unk0x02 = (short) (trail->m_count * 3);
-		m_mesh->m_unk0x00 = (short) ((trail->m_count + 0x3fff) << 2);
+		m_mesh->m_numVertices = (short) (trail->m_count * 3);
+		m_mesh->m_numFaces = (short) ((trail->m_count + 0x3fff) << 2);
 		renderer = gpRenderer;
 		renderer->VTable0x4c(*m_mesh);
 	}

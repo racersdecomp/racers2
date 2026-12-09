@@ -123,7 +123,7 @@ void cStartLights::Render()
 		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
-			cCullingPlanes* frustum = &gpCurrentCamera->m_unk0x270;
+			cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes;
 			Vector* pos = &m_nodes[0]->m_unk0x10;
 			Vector* normal = frustum->m_normals;
 			Vector* end = frustum->m_normalsEnd;

@@ -311,7 +311,7 @@ cScreenFadeEvent::cScreenFadeEvent(sEventDesc* p_desc) : cEvent(9, p_desc), m_un
 // FUNCTION: LEGORACERS2 0x480c80
 void cScreenFadeEvent::Execute()
 {
-	g_unk0x5544a0->m_unk0x58->ScreenFade(m_unk0x10, 0);
+	g_unk0x5544a0->m_pScreenFades->ScreenFade(m_unk0x10, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480ca0

@@ -72,7 +72,7 @@ public:
 	eMenuBoxFadeMode m_phase;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
 	sPoint2 m_velocity;               // 0x58
 	float m_timer;                    // 0x60
-	int m_unk0x64;                    // 0x64
+	int m_currMenuType;                    // 0x64
 	int m_style;                      // 0x68 frame style (corner size / sprites)
 	int m_NextMenuBoxType;                   // 0x6c
 	sPoint2 m_pos;                    // 0x70 centre

@@ -67,7 +67,7 @@ public:
 	float m_ParticleLife;                 // 0x004 particle lifetime
 	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
 	Vector m_pos;                    // 0x00c
-	Vector m_unk0x18;                // 0x018
+	Vector m_spanVector;                // 0x018
 	sGeyserColor m_color;           // 0x024
 	float m_strength;               // 0x028 upward speed at full strength
 	float m_ramp;                   // 0x02c 0 - 1

@@ -107,7 +107,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		}
 
 		for (i = 0, numFaces = 0; i < FUN_inline_GroupCount(this, type); i++) {
-			numFaces += (unsigned short) FUN_inline_GroupMeshes(this, type)[i].m_unk0x00;
+			numFaces += (unsigned short) FUN_inline_GroupMeshes(this, type)[i].m_numFaces;
 		}
 
 		if (numFaces > 1000) {
@@ -124,9 +124,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			numVerts = 0;
 			vbase = 0;
 			for (meshIndex = 0; meshIndex < FUN_inline_GroupCount(this, type); meshIndex++) {
-				cVertexBuffer* vb = FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x0c;
-				cPrimitiveBuffer* ib = FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x10;
-				int numTris = (unsigned short) FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x00;
+				cVertexBuffer* vb = FUN_inline_GroupMeshes(this, type)[meshIndex].m_pVertexBuffer;
+				cPrimitiveBuffer* ib = FUN_inline_GroupMeshes(this, type)[meshIndex].m_pPrimitiveBuffer;
+				int numTris = (unsigned short) FUN_inline_GroupMeshes(this, type)[meshIndex].m_numFaces;
 				int vcount = vb->GetNumVertices();
 				if (ib->m_primitiveType == tTriangleListPrimitive) {
 					if (vb->Open(0, vcount, 0, 0) == 1) {
@@ -571,7 +571,7 @@ void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 			p_file->FUN_004a2290(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
 			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
 			m_shadow->m_instance++;
-			m_unk0x04 = 1;
+			m_globalLight = 1;
 			return;
 		}
 
@@ -594,16 +594,16 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 	flat.m_x = 0;
 	flat.m_y = 0;
 	flat.m_z = 0;
-	sShadowInfo* shadow = p_inst->m_unk0x08->m_shadow;
-	if (shadow->m_visible != 0 && m_unk0x4c0 >= 1) {
+	sShadowInfo* shadow = p_inst->m_pModel->m_shadow;
+	if (shadow->m_visible != 0 && m_numProjectedShadows >= 1) {
 		int texture = shadow->m_textureIndex;
 		if (texture == -1) {
-			texture = m_unk0x4bc;
+			texture = m_shadowTextureIndex;
 		}
 
 		ShadowMaterialIndex->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
-		cVertexBuffer* vb = ShadowMaterialIndex->m_unk0x0c;
-		cPrimitiveBuffer* ib = ShadowMaterialIndex->m_unk0x10;
+		cVertexBuffer* vb = ShadowMaterialIndex->m_pVertexBuffer;
+		cPrimitiveBuffer* ib = ShadowMaterialIndex->m_pPrimitiveBuffer;
 		float uv[2];
 		Matrix matrix;
 		Matrix objectMatrix;
@@ -646,7 +646,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 				corner->m_z = pos.m_z + corner->m_z;
 			}
 
-			cModel* model = p_inst->m_unk0x08;
+			cModel* model = p_inst->m_pModel;
 			float topY;
 			float botY;
 			if (model->m_bounds != 0) {
@@ -666,7 +666,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			q = ox;
 			vb->SetDirectAccess(1);
 			ib->SetDirectAccess(1);
-			sSimpleList* list = m_unk0x4c4;
+			sSimpleList* list = m_pShadowTerrains;
 			int index = 0;
 			if (list->m_count > 0) {
 				do {
@@ -674,11 +674,11 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					Vector* ilp = object->m_unk0x54->GetPos();
 					ox = *ilp;
 					objectMatrix = *object->m_unk0x54->GetMatrix();
-					ShadowMaterialIndex->m_unk0x00 = 0;
+					ShadowMaterialIndex->m_numFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
 							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
-							int n = (unsigned short) ShadowMaterialIndex->m_unk0x02;
+							int n = (unsigned short) ShadowMaterialIndex->m_numVertices;
 							q.FUN_004a4e00(objectMatrix);
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
 							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
@@ -724,7 +724,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 								} while (n != 0);
 							}
 							else {
-								ShadowMaterialIndex->m_unk0x00 = 0;
+								ShadowMaterialIndex->m_numFaces = 0;
 							}
 
 							ib->Close(1, 0);
@@ -733,14 +733,14 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 						vb->Close(1);
 					}
 
-					if ((unsigned short) ShadowMaterialIndex->m_unk0x00 > 0) {
+					if ((unsigned short) ShadowMaterialIndex->m_numFaces > 0) {
 						Vector* objectPos = object->m_unk0x54->GetPos();
 						Matrix* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
 						VTable0x4c(*ShadowMaterialIndex);
 					}
 
-					list = m_unk0x4c4;
+					list = m_pShadowTerrains;
 					index++;
 				} while (index < list->m_count);
 			}

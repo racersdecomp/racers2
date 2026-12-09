@@ -298,7 +298,7 @@ void cLegoWorld::InitialiseObject()
 		next += descSize;
 
 		int drop = !strcmp(header->m_name.m_name, "cAIQuad") ||
-			((((sObjectDesc*) dst)->m_flags & 0xc000000) && gpRenderer->m_unk0x4d0 <= 1);
+			((((sObjectDesc*) dst)->m_flags & 0xc000000) && gpRenderer->m_detailLevel <= 1);
 		if (drop) {
 			((sObjectDesc*) dst)->m_flags |= 0x1000000;
 		}

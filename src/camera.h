@@ -73,7 +73,7 @@ struct sCameraDesc {
 	sViewport m_viewport;   // 0x34
 	Quaternion m_rot;            // 0x44
 	Vector m_pos;            // 0x54
-	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_unk0x314
+	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
 	float m_unk0x64;        // 0x64
 };
 
@@ -92,7 +92,7 @@ public:
 	// Sphere test against the world-space culling planes.
 	int FUN_inline_SphereVisible(const Vector* p_pos, float p_radius)
 	{
-		return m_unk0x270.IsSphereInside(p_pos, p_radius);
+		return m_transCullingPlanes.IsSphereInside(p_pos, p_radius);
 	}
 
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04: set position and rotation
@@ -105,7 +105,7 @@ public:
 	int VTable0x40() { return 3; }           // vtable+0x40
 
 	virtual int VTable0x50();                                // 0x50: sizeof(cCamera)
-	virtual int VTable0x54();                                // 0x54: mode, from m_unk0x180
+	virtual int VTable0x54();                                // 0x54: mode, from m_pTarget
 	virtual float VTable0x58();                              // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual Quaternion* VTable0x5c() { return 0; }                // 0x5c: 0x403910
@@ -125,34 +125,34 @@ public:
 	int PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target);
 	int PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
-	cObject* m_unk0x180;        // 0x180 controller / target
-	cObject* m_unk0x184;        // 0x184
+	cObject* m_pTarget;        // 0x180 controller / target
+	cObject* m_pHost;        // 0x184
 	Vector m_pos;                // 0x188
 	Quaternion m_rot;                // 0x194
 	float m_fov;                // 0x1a4 degrees
 	float m_near;               // 0x1a8
 	float m_far;                // 0x1ac
-	sViewport m_viewport;       // 0x1b0
-	int m_unk0x1c0;             // 0x1c0 frustum needs updating
-	int m_unk0x1c4;             // 0x1c4 viewport handle
-	int m_unk0x1c8;             // 0x1c8
-	int m_unk0x1cc;             // 0x1cc
-	float m_unk0x1d0;           // 0x1d0 horizontal field of view, radians
-	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
+	sViewport m_windowCoords;       // 0x1b0
+	int m_cameraIsActive;             // 0x1c0 frustum needs updating
+	int m_viewport;             // 0x1c4 viewport handle
+	int m_viewOverlaysType;             // 0x1c8
+	int m_bViewObjects;             // 0x1cc
+	float m_horizFOV;           // 0x1d0 horizontal field of view, radians
+	float m_vertFOV;           // 0x1d4 vertical field of view, radians
 	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
 	// points (a plain member is expanded to nothing).
-	cCullingPlanes m_unk0x1d8; // 0x1d8 camera space
-	cCullingPlanes m_unk0x270; // 0x270 world space
-	Vector m_unk0x308;           // 0x308 view direction
-	int m_unk0x314;             // 0x314
-	int m_unk0x318;             // 0x318
-	float m_unk0x31c;           // 0x31c
-	float m_unk0x320;           // 0x320 free-fly speed
-	Vector m_unk0x324;           // 0x324 free-fly angles
-	Vector m_unk0x330;           // 0x330 position offset
-	Vector m_unk0x33c;           // 0x33c offset for mode 4
-	int m_unk0x348;             // 0x348
-	int m_unk0x34c;             // 0x34c
+	cCullingPlanes m_cullingPlanes; // 0x1d8 camera space
+	cCullingPlanes m_transCullingPlanes; // 0x270 world space
+	Vector m_zDirection;           // 0x308 view direction
+	int m_perspective;             // 0x314
+	int m_variableAspect;             // 0x318
+	float m_orthogonalZoom;           // 0x31c
+	float m_motionSpeed;           // 0x320 free-fly speed
+	Vector m_rotAngles;           // 0x324 free-fly angles
+	Vector m_shakeDelta;           // 0x330 position offset
+	Vector m_hostOffset;           // 0x33c offset for mode 4
+	int m_justTeleported;             // 0x348
+	int m_hasListenerAttached;             // 0x34c
 };
 
 // SIZE 0x1c

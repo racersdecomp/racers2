@@ -1724,7 +1724,7 @@ unsigned int cDisplay::VTable0x110(unsigned char p_flags)
 // FUNCTION: LEGORACERS2 0x4aeb70
 int cDisplay::VTable0x190()
 {
-	if (IsHardwareTnL() && GetUnk0x24570() == 1 && m_unk0x4d0 > 9 && m_unk0x4d4 > 8) {
+	if (IsHardwareTnL() && GetUnk0x24570() == 1 && m_detailLevel > 9 && m_qualityLevel > 8) {
 		return 1;
 	}
 	return 0;

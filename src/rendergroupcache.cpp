@@ -150,13 +150,13 @@ void cRenderGroupCacheC::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	sRenderGroupEntry* entry;
-	if (gpRenderer->m_unk0x4d0 >= 3 && m_count > 0) {
+	if (gpRenderer->m_detailLevel >= 3 && m_count > 0) {
 		if (gpRenderer->VTable0x190() == 1) {
 			while (*head) {
 				entry = *head;
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
-					if (!FUN_inline_HasShadow(inst->m_unk0x08)) {
+					if (!FUN_inline_HasShadow(inst->m_pModel)) {
 						gpRenderer->RenderShadowTexture(inst);
 					}
 
@@ -171,7 +171,7 @@ void cRenderGroupCacheC::Render()
 				entry = *head;
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
-					cModel* model = inst->m_unk0x08;
+					cModel* model = inst->m_pModel;
 					if (FUN_inline_HasShadow(model) == 1) {
 						model->BuildShadowVolume(inst);
 					}
@@ -199,8 +199,8 @@ void cRenderGroupCacheC::Render()
 // unless it is the default (0). PS2: cPS2Renderer::SetRenderPipeline.
 static inline void SetRenderPipeline(cRenderer* p_renderer, int p_mode)
 {
-	if (p_renderer->m_unk0x4c8 != p_mode) {
-		p_renderer->m_unk0x4c8 = p_mode;
+	if (p_renderer->m_lastRenderPipeState != p_mode) {
+		p_renderer->m_lastRenderPipeState = p_mode;
 		p_renderer->VTable0x124(0xe);
 		if (p_mode != 0) {
 			p_renderer->VTable0x124(p_mode);
@@ -228,11 +228,11 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		((sRenderEffects*) &mesh->m_flags)->m_noClipping = ~(inst->m_flags >> 3) & 1;
 		SetRenderPipeline(this, 0);
 
-		if (m_unk0x4cc != inst) {
-			m_unk0x4cc = inst;
+		if (m_pLastRenderObject != inst) {
+			m_pLastRenderObject = inst;
 			VTable0x2c((Quaternion*) &inst->m_rot, &inst->m_pos);
-			float radius = inst->m_unk0x08->m_radius;
-			VTable0x3c(&inst->m_pos, radius, inst->m_unk0x08->m_unk0x04, inst->m_lights);
+			float radius = inst->m_pModel->m_radius;
+			VTable0x3c(&inst->m_pos, radius, inst->m_pModel->m_globalLight, inst->m_lights);
 		}
 
 		if ((inst->m_flags & 0x10) == 0) {
@@ -287,7 +287,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 				VTable0x4c(*mesh);
 			}
 
-			int newMaterial = inst->m_unk0xa8;
+			int newMaterial = inst->m_materialIndex;
 			if (newMaterial != -1) {
 				savedMaterial = mesh->FUN_inline_GetMaterial();
 				mesh->FUN_inline_SetMaterial(newMaterial);
@@ -296,7 +296,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			if (inst->HasLayer()) {
 				savedLayers = *mesh->FUN_inline_GetLayers();
 				mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-				mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_unk0xac);
+				mesh->FUN_inline_GetLayers()->FUN_inline_Add(inst->m_textureBlend);
 				VTable0x80(*mesh);
 			}
 
@@ -319,21 +319,21 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		switch (p_entry.m_type) {
 		case 1: {
 			inst = (cRenderObject*) p_entry.m_transform;
-			cModel* model = inst->m_unk0x08;
+			cModel* model = inst->m_pModel;
 			float dist = inst->m_dist;
 			float radius = model->m_radius;
-			inst->m_unk0xbc = VTable0x58(radius, dist);
+			inst->m_projectedRadius = VTable0x58(radius, dist);
 			SetRenderPipeline(this, 0);
 
 			model->RenderDirectly(inst);
-			m_unk0x4cc = inst;
+			m_pLastRenderObject = inst;
 			break;
 		}
 		case 2: {
 			data = p_entry.m_data;
 			SetRenderPipeline(this, 5);
 
-			m_unk0x4cc = 0;
+			m_pLastRenderObject = 0;
 			VTable0x14c(*(cParticle*) data);
 			break;
 		}
@@ -341,16 +341,16 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			data = p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
-			m_unk0x4cc = 0;
+			m_pLastRenderObject = 0;
 			((cEffectRenderer*) data)->RenderDirectly(p_entry.m_transform);
-			m_unk0x4c8 = 0;
+			m_lastRenderPipeState = 0;
 			break;
 		}
 		case 3: {
 			data = p_entry.m_data;
 			SetRenderPipeline(this, 7);
 
-			m_unk0x4cc = 0;
+			m_pLastRenderObject = 0;
 			VTable0x140((sPrimitive*) data);
 			break;
 		}
@@ -358,7 +358,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			data = p_entry.m_data;
 			SetRenderPipeline(this, 0);
 
-			m_unk0x4cc = 0;
+			m_pLastRenderObject = 0;
 			((cObject*) data)->RenderDirectly(p_entry.m_transform);
 			break;
 		}
@@ -480,25 +480,25 @@ int cRenderer::InitialiseGeneric()
 {
 	cMemorySystem* mm;
 
-	m_unk0x4d0 = 8;
-	m_unk0x4d4 = 8;
-	m_unk0x4d8 = 3;
+	m_detailLevel = 8;
+	m_qualityLevel = 8;
+	m_compressionLevel = 3;
 
-	m_unk0x88 = (sUnk0x4c06d0*) new sMaterialEntryInit[0x7d];
+	m_pMaterials = (sUnk0x4c06d0*) new sMaterialEntryInit[0x7d];
 
 	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
-	m_unk0x8c = textures;
+	m_pBaseTextures = textures;
 
 	cMultiFrameTexture* sequences = new cMultiFrameTexture[0x20];
-	m_unk0x94 = (int) sequences;
+	m_pMultiFrameTextures = (int) sequences;
 
-	m_unk0x98 = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
-	m_unk0xa0 = (sUnk0x4c06d0**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
-	m_unk0xa8 = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
-	m_unk0xac = 0;
-	m_unk0xa4 = 0;
-	m_unk0x9c = 0;
-	m_unk0x90 = 0;
+	m_pAnimatedTextures = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
+	m_pAnimatedMaterials = (sUnk0x4c06d0**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
+	m_pMaterialAnimators = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
+	m_numMaterialAnimators = 0;
+	m_numAnimatedMaterials = 0;
+	m_numAnimatedTextures = 0;
+	m_numBaseTextures = 0;
 
 	m_cacheA.Initialise(0x800, 3000, 2, 0);
 	m_cacheB.Initialise(0x321, 0x200, 0, 1);
@@ -506,17 +506,17 @@ int cRenderer::InitialiseGeneric()
 	m_caches[0] = &m_cacheA;
 	m_caches[1] = &m_cacheB;
 	m_caches[2] = &m_cacheC;
-	m_unk0xb0 = 0;
-	m_unk0x4dc = 0;
-	void* zeroDst = m_unk0xb4;
+	m_delayedTextureLoading = 0;
+	m_defaultSkyBox = 0;
+	void* zeroDst = m_pHashTable;
 	ZERO_VARS(zeroDst, 0x400, rgcZero);
 
 	sSimpleList* list = new sSimpleList;
-	m_unk0x4c4 = list;
+	m_pShadowTerrains = list;
 	list->m_capacity = 0x10;
 	mm = cMemorySystem::GetMemorySys();
 	list->m_data = (char*) mm->GetMemory(list->m_elemSize * list->m_capacity, "Elements in a cSimpleList");
-	m_unk0x4c0 = 0;
+	m_numProjectedShadows = 0;
 	ShadowMaterialIndex = 0;
 	return Init();
 }
@@ -560,7 +560,7 @@ void cRenderer::FUN_004be330()
 
 	Shutdown();
 
-	sSimpleList* list = m_unk0x4c4;
+	sSimpleList* list = m_pShadowTerrains;
 	if (list != 0) {
 		if (list->m_data != 0) {
 			mm = cMemorySystem::GetMemorySys();
@@ -575,14 +575,14 @@ void cRenderer::FUN_004be330()
 	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
 	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_unk0xa8);
+	mm->Free(m_pMaterialAnimators);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_unk0xa0);
+	mm->Free(m_pAnimatedMaterials);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_unk0x98);
-	operator delete((void*) m_unk0x94);
-	operator delete(m_unk0x8c);
-	operator delete(m_unk0x88);
+	mm->Free(m_pAnimatedTextures);
+	operator delete((void*) m_pMultiFrameTextures);
+	operator delete(m_pBaseTextures);
+	operator delete(m_pMaterials);
 }
 
 // Hue (0 - 359), saturation and value (0 - 0x3ff) to a colour dword (b, g, r, a in memory order),
@@ -646,7 +646,7 @@ cBGRA cRenderer::FUN_004be460(int p_hue, int p_saturation, int p_value)
 // FUNCTION: LEGORACERS2 0x4be5b0
 void cRenderer::AddTerrainToShadowList(cObject* p_object)
 {
-	sSimpleList* list = m_unk0x4c4;
+	sSimpleList* list = m_pShadowTerrains;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
 	list->m_count++;
 	*(cObject**) slot = p_object;
@@ -656,8 +656,8 @@ void cRenderer::AddTerrainToShadowList(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4be5e0
 void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 {
-	for (int i = 0; i < m_unk0x4c4->m_count; i++) {
-		sSimpleList* list = m_unk0x4c4;
+	for (int i = 0; i < m_pShadowTerrains->m_count; i++) {
+		sSimpleList* list = m_pShadowTerrains;
 		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
 			list->m_count--;
 			if (i < list->m_count) {
@@ -688,7 +688,7 @@ void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 void cRenderer::InitialiseProjectedShadows()
 {
 	sMaterialInfo desc;
-	if (m_unk0x4c0 == 0) {
+	if (m_numProjectedShadows == 0) {
 		desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -696,35 +696,35 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_power = 0.0f;
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 6;
-		m_unk0x4b8 = LoadMaterial(&desc, 0);
-		m_unk0x4bc = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
+		m_shadowMaterialIndex = LoadMaterial(&desc, 0);
+		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		ShadowMaterialIndex = new cRenderGroup;
 		ShadowMaterialIndex->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
 		ShadowMaterialIndex->FUN_inline_SetIndices(VTable0x100(tTriangleListPrimitive, 0x1686));
 		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
-		ShadowMaterialIndex->FUN_inline_SetMaterial(m_unk0x4b8);
+		ShadowMaterialIndex->FUN_inline_SetMaterial(m_shadowMaterialIndex);
 		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
+		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_shadowTextureIndex, 0, 0);
 
 		VTable0x48(*ShadowMaterialIndex);
 	}
-	m_unk0x4c0++;
+	m_numProjectedShadows++;
 }
 
 // Drops a reference to the shadow quad; the last one frees it.
 // FUNCTION: LEGORACERS2 0x4be860
 void cRenderer::ShutdownProjectedShadows()
 {
-	if (m_unk0x4c0 != 0 && --m_unk0x4c0 == 0) {
+	if (m_numProjectedShadows != 0 && --m_numProjectedShadows == 0) {
 		cRenderGroup* mesh = ShadowMaterialIndex;
 		if (mesh != 0) {
 			delete mesh;
 			ShadowMaterialIndex = 0;
 		}
 
-		gpRenderer->UnloadTexture(m_unk0x4bc, 1);
-		gpRenderer->UnloadMaterial(m_unk0x4b8);
+		gpRenderer->UnloadTexture(m_shadowTextureIndex, 1);
+		gpRenderer->UnloadMaterial(m_shadowMaterialIndex);
 	}
 }
 
@@ -818,11 +818,11 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 // FUNCTION: LEGORACERS2 0x4bec30
 void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 {
-	m_unk0x4d0 = p_level;
-	m_unk0x4d4 = p_b;
-	m_unk0x4d8 = p_c;
+	m_detailLevel = p_level;
+	m_qualityLevel = p_b;
+	m_compressionLevel = p_c;
 	cRenderObject::FUN_004aa300(p_level);
-	int level = m_unk0x4d0;
+	int level = m_detailLevel;
 	if (level <= 2) {
 		cModel::MipScreenSize = 2147483648.0f;
 		cModel::NoMipping = 1;

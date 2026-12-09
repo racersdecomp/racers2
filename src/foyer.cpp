@@ -15,7 +15,7 @@
 
 inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 {
-	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->ScreenFade(p_mode, p_time);
+	((cUnk0x478bc0*) g_unk0x5544a0->m_pScreenFades)->ScreenFade(p_mode, p_time);
 }
 #include "unk679e34.h"
 #include "window.h"
@@ -332,7 +332,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		break;
 	}
 	case 3:
-		if (*(int*) g_unk0x5544a0->m_unk0x58 == 0) {
+		if (*(int*) g_unk0x5544a0->m_pScreenFades == 0) {
 			m_state = m_nextState;
 			m_nextState = 9;
 			return 1;

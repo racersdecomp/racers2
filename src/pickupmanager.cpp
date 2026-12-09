@@ -598,7 +598,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 
@@ -704,8 +704,8 @@ void cBonusPickupRenderer::Initialise()
 	m_unk0x04 = gpRenderer->LoadMaterial(&material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
-	cVertexBuffer* vertices = m_unk0x74->m_unk0x0c;
+	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
+	cVertexBuffer* vertices = m_unk0x74->m_pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {
 		vertices->SetVertex(0);
 		int count = vertices->GetNumVertices();

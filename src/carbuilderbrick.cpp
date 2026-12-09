@@ -49,7 +49,7 @@ void cLegoBrickObject::InitialiseObject()
 void cLegoBrickObject::ShutDownObject()
 {
 	if (m_origModel) {
-		m_unk0x48->m_unk0x08 = m_origModel;
+		m_unk0x48->m_pModel = m_origModel;
 	}
 
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
@@ -101,8 +101,8 @@ int cLegoBrickObject::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_unk0x48->m_unk0x08 != m_model) {
-		m_unk0x48->m_unk0x08 = m_model;
+	if (m_unk0x48->m_pModel != m_model) {
+		m_unk0x48->m_pModel = m_model;
 	}
 
 	return 1;
@@ -115,7 +115,7 @@ void cLegoBrickObject::Render()
 		cRenderObject* inst = m_unk0x48;
 
 		if (m_state & 0x100) {
-			cModel* model = inst->m_unk0x08;
+			cModel* model = inst->m_pModel;
 			int i, j;
 
 			for (i = 0; i < model->m_numGroups; i++) {

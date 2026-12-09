@@ -385,30 +385,30 @@ public:
 	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache
 	cRenderGroupCacheC m_cacheC;     // 0x54 PS2 ShadowCache
 	cRenderGroupCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
-	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
-	sModelTextureEntry* m_unk0x8c;   // 0x8c texture list
-	int m_unk0x90;              // 0x90 count
-	int m_unk0x94;              // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
-	sModelTextureEntry** m_unk0x98;  // 0x98 entries whose object has VTable0x10 nonzero
-	int m_unk0x9c;              // 0x9c count
-	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
-	int m_unk0xa4;              // 0xa4 count
-	sMaterialHook* m_unk0xa8;   // 0xa8
-	int m_unk0xac;              // 0xac count
-	int m_unk0xb0;              // 0xb0 1: defer loading textures
-	cTextureObject* m_unk0xb4[0x100]; // 0xb4 last texture created per name hash
+	sUnk0x4c06d0* m_pMaterials;    // 0x88 materials, 0x5c each
+	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
+	int m_numBaseTextures;              // 0x90 count
+	int m_pMultiFrameTextures;              // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
+	sModelTextureEntry** m_pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
+	int m_numAnimatedTextures;              // 0x9c count
+	sUnk0x4c06d0** m_pAnimatedMaterials;   // 0xa0
+	int m_numAnimatedMaterials;              // 0xa4 count
+	sMaterialHook* m_pMaterialAnimators;   // 0xa8
+	int m_numMaterialAnimators;              // 0xac count
+	int m_delayedTextureLoading;              // 0xb0 1: defer loading textures
+	cTextureObject* m_pHashTable[0x100]; // 0xb4 last texture created per name hash
 	cRenderGroup* ShadowMaterialIndex;     // 0x4b4 shadow quad mesh
-	int m_unk0x4b8;             // 0x4b8 its material
-	int m_unk0x4bc;             // 0x4bc its texture
-	int m_unk0x4c0;             // 0x4c0 reference count
-	sSimpleList* m_unk0x4c4;    // 0x4c4 list of objects
-	int m_unk0x4c8;             // 0x4c8 current draw mode
-	cRenderObject* m_unk0x4cc;       // 0x4cc instance being drawn
-	int m_unk0x4d0;             // 0x4d0 detail level
-	int m_unk0x4d4;             // 0x4d4
-	int m_unk0x4d8;             // 0x4d8
-	int m_unk0x4dc;             // 0x4dc 1: sky box faces found
-	int m_unk0x4e0[6];          // 0x4e0 sky box face texture ids
+	int m_shadowMaterialIndex;             // 0x4b8 its material
+	int m_shadowTextureIndex;             // 0x4bc its texture
+	int m_numProjectedShadows;             // 0x4c0 reference count
+	sSimpleList* m_pShadowTerrains;    // 0x4c4 list of objects
+	int m_lastRenderPipeState;             // 0x4c8 current draw mode
+	cRenderObject* m_pLastRenderObject;       // 0x4cc instance being drawn
+	int m_detailLevel;             // 0x4d0 detail level
+	int m_qualityLevel;             // 0x4d4
+	int m_compressionLevel;             // 0x4d8
+	int m_defaultSkyBox;             // 0x4dc 1: sky box faces found
+	int m_defaultSkyBoxTextures[6];          // 0x4e0 sky box face texture ids
 	int m_unk0x4f8;             // 0x4f8
 };
 
@@ -452,7 +452,7 @@ struct cRenderGroup {
 	cRenderGroup();
 #else
 	// match-only: the original inlines this constructor in every unit except model.cpp (see model.cpp)
-	cRenderGroup() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
+	cRenderGroup() : m_numFaces(0), m_numVertices(0), m_material(0), m_pBumpData(0), m_pVertexBuffer(0), m_pPrimitiveBuffer(0) {}
 #endif
 	~cRenderGroup();
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
@@ -471,53 +471,53 @@ struct cRenderGroup {
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
-	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_unk0x0c = p_vertices; }
-	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { m_unk0x10 = p_indices; }
-	cVertexBuffer* FUN_inline_GetVertices() { return m_unk0x0c; }
-	cPrimitiveBuffer* FUN_inline_GetIndices() { return m_unk0x10; }
-	void FUN_inline_SetNumPrims(int p_count) { m_unk0x00 = (short) p_count; }
-	void FUN_inline_SetNumVertices(int p_count) { m_unk0x02 = (short) p_count; }
-	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
-	int FUN_inline_GetMaterial() { return m_unk0x04; }
-	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
+	void FUN_inline_SetVertices(cVertexBuffer* p_vertices) { m_pVertexBuffer = p_vertices; }
+	void FUN_inline_SetIndices(cPrimitiveBuffer* p_indices) { m_pPrimitiveBuffer = p_indices; }
+	cVertexBuffer* FUN_inline_GetVertices() { return m_pVertexBuffer; }
+	cPrimitiveBuffer* FUN_inline_GetIndices() { return m_pPrimitiveBuffer; }
+	void FUN_inline_SetNumPrims(int p_count) { m_numFaces = (short) p_count; }
+	void FUN_inline_SetNumVertices(int p_count) { m_numVertices = (short) p_count; }
+	void FUN_inline_SetMaterial(int p_material) { m_material = (short) p_material; }
+	int FUN_inline_GetMaterial() { return m_material; }
+	int FUN_inline_GetNumPrims() { return m_numFaces; }                     // aitrack.cpp, spline.cpp
 	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
 	sRenderEffects GetEffects() const { return *(const sRenderEffects*) &m_flags; }
-	unsigned short FUN_inline_GetNumVertices() const { return m_unk0x02; }
-	// Number of indices that draw m_unk0x00 primitives of the given type (PS2 cRenderGroup::GetNumIndices,
+	unsigned short FUN_inline_GetNumVertices() const { return m_numVertices; }
+	// Number of indices that draw m_numFaces primitives of the given type (PS2 cRenderGroup::GetNumIndices,
 	// Rendering.cpp; no default: platform-specific primitives are not counted).
 	int GetNumIndices(ePrimitiveType p_type)
 	{
 		int count;
 		switch (p_type) {
 		case tTriangleListPrimitive:
-			count = m_unk0x00 * 3;
+			count = m_numFaces * 3;
 			break;
 		case tTriangleStripPrimitive:
 		case tTriangleFanPrimitive:
-			count = m_unk0x00 + 2;
+			count = m_numFaces + 2;
 			break;
 		case tLineListPrimitive:
-			count = m_unk0x00 << 1;
+			count = m_numFaces << 1;
 			break;
 		case tLineStripPrimitive:
-			count = m_unk0x00 + 1;
+			count = m_numFaces + 1;
 			break;
 		case tPointListPrimitive:
-			count = m_unk0x00;
+			count = m_numFaces;
 			break;
 		}
 		return count;
 	}
 
-	unsigned short m_unk0x00;      // 0x00 PS2 NumFaces
-	unsigned short m_unk0x02;      // 0x02 PS2 NumVertices
-	short m_unk0x04;               // 0x04 material
+	unsigned short m_numFaces;      // 0x00 PS2 NumFaces
+	unsigned short m_numVertices;      // 0x02 PS2 NumVertices
+	short m_material;               // 0x04 material
 	sModelMeshFlags m_flags;       // 0x06
-	void* m_unk0x08;               // 0x08
-	cVertexBuffer* m_unk0x0c;  // 0x0c
-	cPrimitiveBuffer* m_unk0x10;   // 0x10
+	void* m_pBumpData;               // 0x08
+	cVertexBuffer* m_pVertexBuffer;  // 0x0c
+	cPrimitiveBuffer* m_pPrimitiveBuffer;   // 0x10
 	cTextureBlends m_layers;     // 0x14
 };
 
@@ -776,8 +776,8 @@ public:
 class cModel {
 public:
 	cModel()
-		: m_magic(0x324c444d), m_unk0x04(0), m_radius(0), m_groups(0), m_unk0x10(0), m_bounds(0), m_unk0x18(0),
-		  m_unk0x1c(0), m_numGroups(0), m_unk0x24(1), m_shadow(0), m_unk0x40(0), m_unk0x44(0)
+		: m_magic(0x324c444d), m_globalLight(0), m_radius(0), m_groups(0), m_pSortedDetail(0), m_bounds(0), m_pRenderSkin(0),
+		  m_pPlatformSpecificGeometry(0), m_numGroups(0), m_allowFading(1), m_shadow(0), m_pCollData(0), m_collDataLen(0)
 	{
 	}
 	~cModel();
@@ -823,22 +823,22 @@ public:
 	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }
 
 	unsigned int m_magic;                // 0x00 "MDL2"
-	int m_unk0x04;               // 0x04
+	int m_globalLight;               // 0x04
 	float m_radius;              // 0x08
 	sModelGroup* m_groups;       // 0x0c
-	sModelGroup* m_unk0x10;      // 0x10 replaces m_groups when drawing translucent
+	sModelGroup* m_pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
 	sModelBounds* m_bounds;      // 0x14
-	cRenderSkin* m_unk0x18;     // 0x18
-	int m_unk0x1c;               // 0x1c
+	cRenderSkin* m_pRenderSkin;     // 0x18
+	int m_pPlatformSpecificGeometry;               // 0x1c
 	int m_numGroups;             // 0x20
-	int m_unk0x24;               // 0x24
+	int m_allowFading;               // 0x24
 	sShadowInfo* m_shadow;          // 0x28
 	cModelResources m_resources; // 0x2c
-	int m_unk0x34;               // 0x34
+	int m_unitInertiaTensor;               // 0x34
 	int m_unk0x38;               // 0x38
 	int m_unk0x3c;               // 0x3c
-	cUnk0x4fa8f0* m_unk0x40;     // 0x40 collision data
-	unsigned int m_unk0x44;      // 0x44 collision data size
+	cUnk0x4fa8f0* m_pCollData;     // 0x40 collision data
+	unsigned int m_collDataLen;      // 0x44 collision data size
 };
 
 // One loaded model and the name it was loaded under.

@@ -19,11 +19,11 @@
 cController::cController(int p_record)
 	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), NumMappings(0)
 {
-	m_unk0x168 = NULL;
+	m_pInputDevice = NULL;
 	m_lastFrame = -1;
 	m_record = p_record;
-	m_unk0x174 = p_record == 0;
-	m_unk0x178 = 0;
+	m_doesNotReplay = p_record == 0;
+	m_isRemote = 0;
 
 	if (p_record) {
 		m_history = (sControllerState*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
@@ -66,7 +66,7 @@ int cControlInterface::Restart(int p_keep)
 
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
-		if (p_keep == 1 || m_records[i]->m_unk0x174 == 1) {
+		if (p_keep == 1 || m_records[i]->m_doesNotReplay == 1) {
 			m_records[i]->m_record = 0;
 		}
 		else {
@@ -125,8 +125,8 @@ cInputDevice* cController::GetRealDevice()
 	}
 
 	sControllerBinding* binding = GetMapping(0);
-	if (m_unk0x168) {
-		return m_unk0x168;
+	if (m_pInputDevice) {
+		return m_pInputDevice;
 	}
 
 	switch (binding->m_deviceType) {
@@ -221,7 +221,7 @@ void cControlInterface::ReassignController(void* p_owner, void* p_newOwner, int 
 // FUNCTION: LEGORACERS2 0x4b8040
 void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record, int p_defaults)
 {
-	GetController(p_owner, p_device, 1, p_record)->m_unk0x168 = NULL;
+	GetController(p_owner, p_device, 1, p_record)->m_pInputDevice = NULL;
 
 	if (p_defaults) {
 		sControllerBinding buttons[12];
@@ -296,17 +296,17 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 	*p_state = NullData;
 
 	if (record) {
-		if (record->m_unk0x178 && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
+		if (record->m_isRemote && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
 			!gpNetworkManager->VTable0x78(record, frame - m_frameOffset)) {
 			gpNetworkManager->VTable0x7c(record, frame - m_frameOffset);
 		}
 
-		if (m_paused == 1 || record->m_unk0x174 == 1 || p_live == 1) {
+		if (m_paused == 1 || record->m_doesNotReplay == 1 || p_live == 1) {
 			PollInputDevices(1);
 			*p_state = record->m_state;
 		}
 		else {
-			if (record->m_unk0x178 == 0) {
+			if (record->m_isRemote == 0) {
 				while (frame > m_frame || m_frame == -1) {
 					if (record->m_record != 1) {
 						return;
@@ -317,7 +317,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 			}
 
 			if (record->m_record == 1) {
-				if (gpNetworkManager->VTable0x80() && record->m_unk0x178 == 0) {
+				if (gpNetworkManager->VTable0x80() && record->m_isRemote == 0) {
 					sControllerState state = *record->GetData(frame);
 					gpNetworkManager->VTable0x70(record, &state, frame);
 				}
@@ -459,7 +459,7 @@ int cControlInterface::PollInputDevices(int p_force)
 
 		for (i = 0; i < m_numRecords; i++) {
 			cController* record = m_records[i];
-			if (record->m_unk0x178 == 0) {
+			if (record->m_isRemote == 0) {
 				for (int k = 0; k < 2; k++) {
 					record->m_state.m_axis[k] = 0;
 				}
@@ -473,7 +473,7 @@ int cControlInterface::PollInputDevices(int p_force)
 	if (newFrames == 1) {
 		for (i = 0; i < m_numRecords; i++) {
 			cController* record = m_records[i];
-			if (record->m_record == 1 && record->m_unk0x174 == 0 && record->m_unk0x178 == 0) {
+			if (record->m_record == 1 && record->m_doesNotReplay == 0 && record->m_isRemote == 0) {
 				record->AddNewData(&record->m_state, first, last);
 			}
 		}
@@ -563,7 +563,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	float rampStep = frames * m_unk0x20;
 	float returnStep = frames * m_unk0x24;
 
-	if (p_record->m_unk0x178 != 0) {
+	if (p_record->m_isRemote != 0) {
 		return 0;
 	}
 
@@ -577,7 +577,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	}
 
 	int snap;
-	if (p_record->m_unk0x174 == 0 && gpControlInterface->m_paused == 0) {
+	if (p_record->m_doesNotReplay == 0 && gpControlInterface->m_paused == 0) {
 		snap = 0;
 	}
 	else {
@@ -586,7 +586,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 
 	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
 		sControllerBinding* binding = p_record->GetMapping(n);
-		cInputDevice* device = p_record->m_unk0x168;
+		cInputDevice* device = p_record->m_pInputDevice;
 		if (!device) {
 			switch (binding->m_deviceType) {
 			case tKeyboard:

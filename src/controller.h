@@ -116,11 +116,11 @@ public:
 	sControllerState m_state;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
 	sControllerBinding ControlMappings[14];   // 0x18
-	cInputDevice* m_unk0x168;  // 0x168 overrides the bindings' devices
+	cInputDevice* m_pInputDevice;  // 0x168 overrides the bindings' devices
 	unsigned int m_lastFrame;            // 0x16c last recorded frame, -1 for none
 	int m_record;                        // 0x170
-	int m_unk0x174;                      // 0x174 = !m_record
-	int m_unk0x178;                      // 0x178
+	int m_doesNotReplay;                      // 0x174 = !m_record
+	int m_isRemote;                      // 0x178
 };
 
 // SIZE 0x08

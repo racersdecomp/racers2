@@ -827,9 +827,9 @@ void cNetwork::FUN_004b2870(int p_id, cController* p_record)
 			if (m_players[i].m_playerId == p_id) {
 				m_players[i].m_record = p_record;
 				if (p_id != FUN_004b27d0()) {
-					p_record->m_unk0x178 = 1;
+					p_record->m_isRemote = 1;
 				} else {
-					p_record->m_unk0x178 = 0;
+					p_record->m_isRemote = 0;
 				}
 			}
 	}

@@ -618,7 +618,7 @@ int cLegoCar::UpdateObject(float p_time)
 			// The model named once for the store and the call (the original keeps it in ecx for the call;
 			// b349 95.66 -> 96.74, lever b330).
 			cRenderObject* model = m_unk0x48;
-			model->m_unk0xa8 = (short) m_unk0x1bc->m_unk0x1cc;
+			model->m_materialIndex = (short) m_unk0x1bc->m_unk0x1cc;
 			model->FUN_0043ff70();
 			m_unk0x48->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
 			m_unk0x48->m_flags |= 0x20;
@@ -645,8 +645,8 @@ int cLegoCar::UpdateObject(float p_time)
 			if (m_unk0x1bc->CanHaveShield() == 1) {
 				cRenderObject* model = w->m_unk0x48;
 				int index = (short) m_unk0x1bc->m_unk0x1cc;
-				model->m_unk0xa8 = index;
-				if (index == -1 && model->m_unk0xac.m_effect == -1) {
+				model->m_materialIndex = index;
+				if (index == -1 && model->m_textureBlend.m_effect == -1) {
 					model->m_flags &= 0xffffffef;
 				}
 				else {

@@ -49,16 +49,16 @@ struct sInitAtomPhysics {
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
-		m_unk0x1c = p_coF;
-		m_unk0x20 = p_coR;
-		m_unk0x24 = p_surfaceIndex;
+		m_coF = p_coF;
+		m_coR = p_coR;
+		m_surfaceIndex = p_surfaceIndex;
 	}
 
 	Vector m_pos;     // 0x00
 	Quaternion m_rot; // 0x0c
-	float m_unk0x1c;  // 0x1c CoF
-	float m_unk0x20;  // 0x20 CoR
-	int m_unk0x24;    // 0x24 SurfaceIndex
+	float m_coF;  // 0x1c CoF
+	float m_coR;  // 0x20 CoR
+	int m_surfaceIndex;    // 0x24 SurfaceIndex
 };
 typedef sInitAtomPhysics sPlacementDesc;
 
@@ -92,8 +92,8 @@ public:
 	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_unk0x08(0),
 		  m_unk0x0c(m_unk0x0c & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
-		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_unk0x50(p_desc->m_unk0x1c),
-		  m_unk0x54(p_desc->m_unk0x20), m_unk0x58(p_desc->m_unk0x24)
+		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_unk0x50(p_desc->m_coF),
+		  m_unk0x54(p_desc->m_coR), m_unk0x58(p_desc->m_surfaceIndex)
 	{
 		m_unk0x0c &= ~2;
 		m_rot.Normalise();

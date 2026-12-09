@@ -187,7 +187,7 @@ void cExplosionHotFragments::Render()
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(delta.GetLength() + size);
-		cCullingPlanes* frustum = &gpCurrentCamera->m_unk0x270; // world space
+		cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			Vector* point = normal + 6;
 			float dist = (pos.m_x - point->m_x) * normal->m_x;
@@ -296,7 +296,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
 	m_phaseStep = (g_pi * 4.0f) * cUnk0x54::PhysicsDeltaTime;
-	int detail = gpRenderer->m_unk0x4d0;
+	int detail = gpRenderer->m_detailLevel;
 	if (detail < 8) {
 		p_d = FloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}
@@ -789,8 +789,8 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_z = rnd.m_z + dir.m_z;
 	FUN_inline_FxLaunch(this, dir, 10.0f);
 	FUN_inline_BodyOf(m_host)->SetPos(&p_pos);
-	m_host->m_unk0x48->m_unk0x08 = p_model;
-	float radius = m_host->m_unk0x48->m_unk0x08->m_radius;
+	m_host->m_unk0x48->m_pModel = p_model;
+	float radius = m_host->m_unk0x48->m_pModel->m_radius;
 	m_host->cObject::m_unk0x50 = radius;
 	ToggleDebrisObject(1);
 	for (int i = 0; i < 110; i++) {
@@ -961,7 +961,7 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_unk0x44 = 3;
+	desc.m_transparency = 3;
 	m_sprite = g_overlayManager.GetOverlay(&desc);
 	m_sprite->SetVisibility(0);
 }

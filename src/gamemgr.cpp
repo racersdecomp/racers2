@@ -484,7 +484,7 @@ int cGameManager::UpdateObject(float p_time)
 	switch (m_unk0x58) {
 	case 0:
 		if (m_unk0x5c == 0) {
-			m_unk0xa8->m_unk0x58->ScreenFade(0, 0);
+			m_unk0xa8->m_pScreenFades->ScreenFade(0, 0);
 			m_unk0x78->Begin();
 			m_unk0x5c = 1;
 		}
@@ -797,14 +797,14 @@ void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_
 	cCamera* camera = new cCamera((sCameraDesc*) &desc);
 	m_unk0xe4[p_index] = camera;
 	camera->InitialiseObject();
-	camera->m_unk0x1c0 = 0;
-	camera->m_unk0x1c8 = p_a;
+	camera->m_cameraIsActive = 0;
+	camera->m_viewOverlaysType = p_a;
 	if (p_flag) {
 		cSoundInterface::GetSoundSystem(1)->VTable0x70(&camera->m_name, camera);
-		camera->m_unk0x34c = 1;
+		camera->m_hasListenerAttached = 1;
 	}
 	else {
-		camera->m_unk0x1cc = 0;
+		camera->m_bViewObjects = 0;
 	}
 }
 
@@ -1018,9 +1018,9 @@ void cGameManager::DestroyCameras()
 	do {
 		if (*slot) {
 			cCamera* camera = *slot;
-			if (camera->m_unk0x34c) {
+			if (camera->m_hasListenerAttached) {
 				cSoundInterface::GetSoundSystem(1)->VTable0x74(*slot);
-				camera->m_unk0x34c = 0;
+				camera->m_hasListenerAttached = 0;
 			}
 
 			camera->ShutDownObject();

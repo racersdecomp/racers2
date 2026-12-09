@@ -30,7 +30,7 @@ void cEffectScreenFades::GetOverlay()
 		desc.m_texture.m_uv[0].m_y = 1.0f;
 		desc.m_texture.m_uv[1].m_x = 1.0f;
 		desc.m_texture.m_uv[1].m_y = 0.0f;
-		desc.m_unk0x44 = 7;
+		desc.m_transparency = 7;
 		desc.m_layer = 10;
 		m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_sprite->SetVisibility(0);

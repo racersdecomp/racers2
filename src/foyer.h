@@ -78,7 +78,7 @@ public:
 	cPosRotObject(sObjectDesc* p_desc)
 		: cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot)
 	{
-		m_slot = *(int*) &p_desc->m_placement.m_unk0x1c;
+		m_slot = *(int*) &p_desc->m_placement.m_coF;
 	}
 
 	virtual int GetObjectSize() { return sizeof(*this); }

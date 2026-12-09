@@ -68,7 +68,7 @@ inline void FUN_inline_SetSpriteSpin(cOverlay* p_sprite, float p_spin)
 // The spin currently stored in a sprite.
 inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 {
-	return p_sprite->m_desc.m_unk0x40;
+	return p_sprite->m_desc.m_angle;
 }
 
 
@@ -137,7 +137,7 @@ void cWorldSnow::Initialise()
 	m_outside = 1;
 	m_intensity = 1.0f;
 	m_vel = FUN_inline_Vec3(0.0f, -0.1f, 0.0f);
-	m_aspect = (float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height;
+	m_aspect = (float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height;
 
 	m_tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
 	m_tex2 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
@@ -164,13 +164,13 @@ void cWorldSnow::Initialise()
 	// The lens sprites, hidden until a flake lands.
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
-	desc.m_unk0x44 = 2;
+	desc.m_transparency = 2;
 	desc.m_viewport = 3;
 	desc.m_texture = cTextureRect(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
-		desc.m_unk0x40 = 0.0f;
+		desc.m_angle = 0.0f;
 		m_slots[i].m_sprite = g_overlayManager.GetOverlay(&desc);
 		m_slots[i].m_sprite->SetVisibility(0);
 		m_slots[i].m_active = 0;
@@ -506,7 +506,7 @@ cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
 void cWorldSnowManager::InitialiseObject()
 {
 	int i;
-	int detail = cRenderer::Instance()->m_unk0x4d0;
+	int detail = cRenderer::Instance()->m_detailLevel;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
 	cObject::InitialiseObject();

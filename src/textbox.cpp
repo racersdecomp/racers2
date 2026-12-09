@@ -230,7 +230,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
 	desc.m_rect[1] = *(const sVec2*) &g_unk0x56c028;
-	desc.m_unk0x44 = 7;
+	desc.m_transparency = 7;
 
 	cOverlay** sprite = &m_sprites[0];
 	const cTextureRect* tpl = &res->TextureInfo[40];

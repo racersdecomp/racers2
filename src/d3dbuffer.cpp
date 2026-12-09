@@ -352,7 +352,7 @@ void cDisplay::VTable0x48(cRenderGroup& p_group)
 		VTable0x84(p_group);
 	}
 
-	if (p_group.m_unk0x0c->GetFlags() & 4) {
+	if (p_group.m_pVertexBuffer->GetFlags() & 4) {
 		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
 	}
 

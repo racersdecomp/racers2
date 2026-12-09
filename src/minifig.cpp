@@ -172,7 +172,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
 	if (created == 1) {
-		cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
+		cModel* model = m_unk0x64->m_unk0x48->m_pModel;
 		m_unk0x64->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(model->m_bounds, 1.75f, 3.5f);
 		InitialiseShield();
@@ -221,7 +221,7 @@ void cLegoMiniFig::InitialiseObject()
 void cLegoMiniFig::ShutDownObject()
 {
 	if (m_unk0x6c) {
-		m_unk0x68->m_unk0x48->m_unk0x08 = m_unk0x6c;
+		m_unk0x68->m_unk0x48->m_pModel = m_unk0x6c;
 	}
 
 	m_unk0x68->ShutDownObject();
@@ -294,18 +294,18 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		}
 	}
 
-	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_visible = shadowFlag;
+	m_unk0x64->m_unk0x48->m_pModel->m_shadow->m_visible = shadowFlag;
 	m_unk0x68->m_unk0x180 = speed;
 	m_unk0x64->m_unk0x180 = speed;
 	cRenderObject* model = m_unk0x68->m_unk0x48;
-	model->m_unk0xa8 = (short) m_unk0x188;
+	model->m_materialIndex = (short) m_unk0x188;
 	model->FUN_0043ff70();
 	m_unk0x68->m_unk0x48->SetForcedTexture(m_unk0x180);
 	m_unk0x68->m_unk0x48->m_flags |= 0x20;
 	cRenderObject* instance = m_unk0x64->m_unk0x48;
 	int id = (short) m_unk0x188;
-	instance->m_unk0xa8 = id;
-	if (id == -1 && instance->m_unk0xac.m_effect == -1) {
+	instance->m_materialIndex = id;
+	if (id == -1 && instance->m_textureBlend.m_effect == -1) {
 		instance->m_flags &= ~0x10;
 	}
 	else {
@@ -369,11 +369,11 @@ void cLegoMiniFig::PickHead(int p_head)
 {
 	cBodypartManager* db = g_unk0x554494;
 	if (!m_unk0x6c) {
-		m_unk0x6c = m_unk0x68->m_unk0x48->m_unk0x08;
+		m_unk0x6c = m_unk0x68->m_unk0x48->m_pModel;
 	}
 
-	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->GetHeadModel(p_head);
+	m_unk0x68->m_unk0x48->m_pModel->ReplaceTexture(m_unk0xa0, m_unk0xdc);
+	m_unk0x68->m_unk0x48->m_pModel = (cModel*) db->GetHeadModel(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
@@ -382,7 +382,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
 	cBodypartManager* db = g_unk0x554494;
 	int texture = db->GetTorsoTextureID(p_torso, p_variant);
-	cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
+	cModel* model = m_unk0x64->m_unk0x48->m_pModel;
 	model->ReplaceTexture(m_unk0x98, texture);
 	m_unk0x98 = texture;
 }
@@ -391,7 +391,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 void cLegoMiniFig::PickLegs(int p_legs)
 {
 	int texture = g_unk0x554494->GetLegTextureID(p_legs);
-	m_unk0x64->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0x9c, texture);
+	m_unk0x64->m_unk0x48->m_pModel->ReplaceTexture(m_unk0x9c, texture);
 	m_unk0x9c = texture;
 }
 
@@ -400,7 +400,7 @@ void cLegoMiniFig::PickExpression(int p_expression)
 {
 	cBodypartManager* db = g_unk0x554494;
 	int texture = db->GetFaceTextureID(m_unk0x90, p_expression);
-	cModel* model = m_unk0x68->m_unk0x48->m_unk0x08;
+	cModel* model = m_unk0x68->m_unk0x48->m_pModel;
 	model->ReplaceTexture(m_unk0xa0, texture);
 	m_unk0xa0 = texture;
 }
@@ -409,7 +409,7 @@ void cLegoMiniFig::PickExpression(int p_expression)
 void cLegoMiniFig::PickFace(int p_face)
 {
 	int texture = g_unk0x554494->GetFaceTextureID(p_face, 0);
-	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, texture);
+	m_unk0x68->m_unk0x48->m_pModel->ReplaceTexture(m_unk0xa0, texture);
 	m_unk0xa0 = texture;
 	m_unk0x90 = p_face;
 }

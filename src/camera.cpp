@@ -29,23 +29,23 @@ sInitMobilePhysics g_unk0x679eb8 = sInitMobilePhysics(sPlacementDesc(Vector(0.0f
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
 	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &g_unk0x679eb8),
-	  m_unk0x180(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_unk0x1c8(0), m_unk0x1cc(1), m_unk0x318(1),
-	  m_unk0x34c(0)
+	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
+	  m_hasListenerAttached(0)
 {
 	m_fov = 90.0f;
 	m_near = 0.1f;
 	m_far = 8192.0f;
-	m_viewport = p_desc->m_viewport;
+	m_windowCoords = p_desc->m_viewport;
 	SetPos(&p_desc->m_pos);
 	SetRot(&p_desc->m_rot);
 	StoreOldPQ();
-	m_unk0x1c0 = 1;
-	m_unk0x314 = (p_desc->m_unk0x60 >> 7) & 1;
-	m_unk0x31c = p_desc->m_unk0x64;
-	m_unk0x330 = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x33c = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x324 = Vector(0.0f, -1.0f, 0.0f);
-	m_unk0x320 = 0.0f;
+	m_cameraIsActive = 1;
+	m_perspective = (p_desc->m_unk0x60 >> 7) & 1;
+	m_orthogonalZoom = p_desc->m_unk0x64;
+	m_shakeDelta = Vector(0.0f, 0.0f, 0.0f);
+	m_hostOffset = Vector(0.0f, 0.0f, 0.0f);
+	m_rotAngles = Vector(0.0f, -1.0f, 0.0f);
+	m_motionSpeed = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba100
@@ -57,7 +57,7 @@ int cCamera::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4ba120
 int cCamera::VTable0x54()
 {
-	return m_unk0x180->VTable0x40();
+	return m_pTarget->VTable0x40();
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
@@ -75,7 +75,7 @@ float cCamera::VTable0x58()
 cCamera::~cCamera()
 {
 	if (!(m_flags.FUN_inline_Bits() & 1)) {
-		cRenderer::Instance()->VTable0xbc(m_unk0x1c4);
+		cRenderer::Instance()->VTable0xbc(m_viewport);
 	}
 
 	if (gpCurrentCamera == this) {
@@ -87,20 +87,20 @@ cCamera::~cCamera()
 void cCamera::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		if (!m_viewport.m_width) {
-			m_viewport.m_y = 0;
-			m_viewport.m_x = 0;
-			m_viewport.m_width = gpDisplayChars->m_width;
-			m_viewport.m_height = gpDisplayChars->m_height;
+		if (!m_windowCoords.m_width) {
+			m_windowCoords.m_y = 0;
+			m_windowCoords.m_x = 0;
+			m_windowCoords.m_width = gpDisplayChars->m_width;
+			m_windowCoords.m_height = gpDisplayChars->m_height;
 		}
 
-		m_unk0x1c4 = cRenderer::Instance()->VTable0xb0(m_viewport);
+		m_viewport = cRenderer::Instance()->VTable0xb0(m_windowCoords);
 	}
 
 	cObject::InitialiseObject();
-	m_unk0x348 = 0;
+	m_justTeleported = 0;
 
-	if (m_unk0x1c0) {
+	if (m_cameraIsActive) {
 		SetCameraActive();
 	}
 }
@@ -123,21 +123,21 @@ void cCamera::Use()
 	cRenderer::Instance()->VTable0x38(&matrix, &pos);
 
 	float fov;
-	if (m_unk0x314) {
+	if (m_perspective) {
 		fov = m_fov;
 	}
 	else {
-		fov = m_unk0x31c;
+		fov = m_orthogonalZoom;
 	}
 
-	cRenderer::Instance()->VTable0x28(fov, m_unk0x1d0, m_unk0x1d4, m_near, m_far, m_unk0x314);
+	cRenderer::Instance()->VTable0x28(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
 
-	if (m_unk0x1cc) {
+	if (m_bViewObjects) {
 		if (cOcclusionDeterminer::pOcclusionDeter) {
 			cOcclusionDeterminer::pOcclusionDeter->SetViewpoint(this);
 		}
 
-		if (m_unk0x314 == 1) {
+		if (m_perspective == 1) {
 			fov = 90.0f;
 		}
 		else {
@@ -152,60 +152,60 @@ void cCamera::Use()
 float cCamera::GetZOrder(const Vector* p_point)
 {
 	const Vector* pos = GetPos();
-	return (p_point->m_z - pos->m_z) * m_unk0x308.m_z + (p_point->m_y - pos->m_y) * m_unk0x308.m_y +
-		   (p_point->m_x - pos->m_x) * m_unk0x308.m_x;
+	return (p_point->m_z - pos->m_z) * m_zDirection.m_z + (p_point->m_y - pos->m_y) * m_zDirection.m_y +
+		   (p_point->m_x - pos->m_x) * m_zDirection.m_x;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba3b0
 void cCamera::SetCameraActive()
 {
-	m_unk0x1c0 = 1;
-	int height = m_viewport.m_height;
-	int width = m_viewport.m_width;
+	m_cameraIsActive = 1;
+	int height = m_windowCoords.m_height;
+	int width = m_windowCoords.m_width;
 
-	if (height >= width && m_unk0x318) {
-		m_unk0x1d4 = g_pi * m_fov * (1.0f / 180.0f);
-		m_unk0x1d0 = atanf(tanf(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
+	if (height >= width && m_variableAspect) {
+		m_vertFOV = g_pi * m_fov * (1.0f / 180.0f);
+		m_horizFOV = atanf(tanf(m_vertFOV * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
-		m_unk0x1d0 = g_pi * m_fov * (1.0f / 180.0f);
-		m_unk0x1d4 = atanf(tanf(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
+		m_horizFOV = g_pi * m_fov * (1.0f / 180.0f);
+		m_vertFOV = atanf(tanf(m_horizFOV * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 
-	float halfX = m_unk0x1d0 * 0.5f;
-	float halfY = m_unk0x1d4 * 0.5f;
-	cRenderer::Instance()->VTable0xb8(m_unk0x1c4);
+	float halfX = m_horizFOV * 0.5f;
+	float halfY = m_vertFOV * 0.5f;
+	cRenderer::Instance()->VTable0xb8(m_viewport);
 
 	Matrix unused;
 	unused.FUN_004a4d30(&m_rot);
 
 	int i;
-	if (m_unk0x314) {
+	if (m_perspective) {
 		float c = cosf(halfX);
-		m_unk0x1d8.m_normals[1] = Vector(c, 0.0f, sinf(halfX));
-		m_unk0x1d8.m_normals[2] = Vector(-c, 0.0f, sinf(halfX));
+		m_cullingPlanes.m_normals[1] = Vector(c, 0.0f, sinf(halfX));
+		m_cullingPlanes.m_normals[2] = Vector(-c, 0.0f, sinf(halfX));
 		c = cosf(halfY);
-		m_unk0x1d8.m_normals[3] = Vector(0.0f, c, sinf(halfY));
-		m_unk0x1d8.m_normals[4] = Vector(0.0f, -c, sinf(halfY));
+		m_cullingPlanes.m_normals[3] = Vector(0.0f, c, sinf(halfY));
+		m_cullingPlanes.m_normals[4] = Vector(0.0f, -c, sinf(halfY));
 
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8.m_points[i] = Vector(0.0f, 0.0f, 0.0f);
+			m_cullingPlanes.m_points[i] = Vector(0.0f, 0.0f, 0.0f);
 		}
 	}
 	else {
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8.m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
-			m_unk0x1d8.m_points[i] = Vector(0.0f, 0.0f, m_near);
+			m_cullingPlanes.m_normals[i] = Vector(0.0f, 0.0f, 1.0f);
+			m_cullingPlanes.m_points[i] = Vector(0.0f, 0.0f, m_near);
 		}
 	}
 
-	cCullingPlanes* local = &m_unk0x1d8;
+	cCullingPlanes* local = &m_cullingPlanes;
 	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
-	m_unk0x1d8.m_points[0] = Vector(0.0f, 0.0f, m_near);
-	m_unk0x1d8.m_normals[5] = Vector(0.0f, 0.0f, -1.0f);
-	m_unk0x1d8.m_points[5] = Vector(0.0f, 0.0f, m_far);
+	m_cullingPlanes.m_points[0] = Vector(0.0f, 0.0f, m_near);
+	m_cullingPlanes.m_normals[5] = Vector(0.0f, 0.0f, -1.0f);
+	m_cullingPlanes.m_points[5] = Vector(0.0f, 0.0f, m_far);
 
-	cCullingPlanes* world = &m_unk0x270;
+	cCullingPlanes* world = &m_transCullingPlanes;
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 
@@ -228,8 +228,8 @@ void cCamera::SetCameraActive()
 // FUNCTION: LEGORACERS2 0x4ba810
 void cCamera::SetDimensions(sViewport p_viewport)
 {
-	cRenderer::Instance()->VTable0xb4(m_unk0x1c4, p_viewport);
-	m_viewport = p_viewport;
+	cRenderer::Instance()->VTable0xb4(m_viewport, p_viewport);
+	m_windowCoords = p_viewport;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba870
@@ -237,27 +237,27 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	const Quaternion* rot = &p_rot;
 	Vector pos = p_pos;
-	pos.m_x += m_unk0x330.m_x;
-	pos.m_y += m_unk0x330.m_y;
-	pos.m_z += m_unk0x330.m_z;
+	pos.m_x += m_shakeDelta.m_x;
+	pos.m_y += m_shakeDelta.m_y;
+	pos.m_z += m_shakeDelta.m_z;
 
 	Matrix matrix;
 	matrix.FUN_004a4d30(rot);
 	m_rot = *rot;
 	m_pos = pos;
-	FUN_inline_Set(m_unk0x308, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	FUN_inline_Set(m_zDirection, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba930
 int cCamera::VTable0x20()
 {
-	if (m_unk0x180) {
+	if (m_pTarget) {
 		int result = 0;
-		if (m_unk0x180->SpecialCameraControl((int) this, (int) &result)) {
+		if (m_pTarget->SpecialCameraControl((int) this, (int) &result)) {
 			return result;
 		}
 
-		cMobilePhysics* target = (cMobilePhysics*) m_unk0x180->m_unk0x54;
+		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_unk0x54;
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
@@ -269,7 +269,7 @@ int cCamera::VTable0x20()
 			case 2:
 				return CameraBackAbove(target);
 			case 4: {
-				cMobilePhysics* other = (cMobilePhysics*) m_unk0x184->m_unk0x54;
+				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_unk0x54;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -282,8 +282,8 @@ int cCamera::VTable0x20()
 // FUNCTION: LEGORACERS2 0x4ba9f0
 void cCamera::FUN_004ba9f0()
 {
-	if (m_unk0x348) {
-		m_unk0x348--;
+	if (m_justTeleported) {
+		m_justTeleported--;
 		return;
 	}
 
@@ -405,13 +405,13 @@ int cCamera::FlyCamera()
 	}
 
 	if (speed != 0.0f) {
-		m_unk0x320 += 0.002f;
+		m_motionSpeed += 0.002f;
 	}
 	else {
-		m_unk0x320 = 0.0f;
+		m_motionSpeed = 0.0f;
 	}
 
-	speed *= m_unk0x320;
+	speed *= m_motionSpeed;
 
 	Vector pos = *GetPos();
 	pos.m_x += dir.m_x * speed;
@@ -419,11 +419,11 @@ int cCamera::FlyCamera()
 	pos.m_z += dir.m_z * speed;
 	SetPos(&pos);
 
-	m_unk0x324.m_y -= yaw;
-	m_unk0x324.m_x += pitch;
+	m_rotAngles.m_y -= yaw;
+	m_rotAngles.m_x += pitch;
 
 	Matrix euler;
-	euler.RotAnglesToMatrix(m_unk0x324);
+	euler.RotAnglesToMatrix(m_rotAngles);
 	Matrix transposed;
 	transposed.Transpose(euler);
 	Quaternion rot;
@@ -436,10 +436,10 @@ int cCamera::FlyCamera()
 int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
-	((cMobilePhysics*) m_unk0x184->m_unk0x54)->GetPos();
+	((cMobilePhysics*) m_pHost->m_unk0x54)->GetPos();
 
 	if (p_other != (cMobilePhysics*) this) {
-		Vector offset = m_unk0x33c;
+		Vector offset = m_hostOffset;
 		Matrix matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);

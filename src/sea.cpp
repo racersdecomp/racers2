@@ -65,7 +65,7 @@ void cSea::InitialiseObject()
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
-	if (gpRenderer->m_unk0x4d0 <= 2) {
+	if (gpRenderer->m_detailLevel <= 2) {
 		m_unk0x1e4[1].m_columns = 3;
 		m_unk0x1e4[1].m_rows = 3;
 		m_unk0x24c = 0;

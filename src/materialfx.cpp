@@ -245,7 +245,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
-		cRenderObject* instance = renderer->m_unk0x4cc;
+		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
 		sFxFade* fade = g_unk0x570490;
@@ -283,7 +283,7 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
-		cRenderObject* instance = renderer->m_unk0x4cc;
+		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->VTable0x168(1, &RotationMatrix, &Translation);
 		sFxFade* fade = g_unk0x570490;
 		for (int i = 0; i < g_unk0x570c20; i++, fade++) {
@@ -387,7 +387,7 @@ static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	if (p_mode == 0) {
-		cRenderObject* instance = gpRenderer->m_unk0x4cc;
+		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
 		if (g_unk0x570c30 == 1) {
 			int i;
 			for (i = 0; i < g_unk0x570c2c; i++) {
@@ -487,16 +487,16 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	float uv[2];
 
 	if (p_mode == 0) {
-		cModel* model = gpRenderer->m_unk0x4cc->m_unk0x08;
+		cModel* model = gpRenderer->m_pLastRenderObject->m_pModel;
 		int groups = model->m_numGroups;
 		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
 			cRenderGroup* mesh = model->m_groups[i].m_meshes;
 			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
-						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_unk0x04);
+						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
-							cVertexBuffer* vb = mesh->m_unk0x0c;
+							cVertexBuffer* vb = mesh->m_pVertexBuffer;
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {
 								vb->SetVertex(0);

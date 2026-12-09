@@ -177,7 +177,7 @@ inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
 	if (m_target) {
-		cModel* model = m_target->m_unk0x48->m_unk0x08;
+		cModel* model = m_target->m_unk0x48->m_pModel;
 		if (!model) {
 			m_target = 0;
 			return;
@@ -187,7 +187,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Vector dir;
 		Vector min;
 		int bestIndex = 0;
-		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_unk0x0c;
+		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
 		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
@@ -361,9 +361,9 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 // FUNCTION: LEGORACERS2 0x4cef80
 void cWaterFall::UpdateModel()
 {
-	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
+	sModelGroup* group = m_target->m_unk0x48->m_pModel->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
-	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
+	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_pVertexBuffer;
 	float deltaU;
 	float deltaV;
 	int offset;
@@ -684,7 +684,7 @@ void cWaterFall::Render()
 	if (m_target) {
 		float distance = gpCurrentCamera->GetZOrder(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
+			if (!gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -977,7 +977,7 @@ int cSteamPoint::UpdateObject(float p_time)
 void cSteamPoint::Render()
 {
 	if (gpCurrentCamera->GetZOrder(&m_centre) + m_radius > 0.1f) {
-		if (!gpCurrentCamera->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
+		if (!gpCurrentCamera->m_transCullingPlanes.FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 

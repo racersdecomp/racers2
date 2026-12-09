@@ -201,7 +201,7 @@ int cBonusGameManager::UpdateObject(float p_time)
 // Inline wrapper: its float parameter stays on the FPU stack until the call.
 inline void FUN_inline_BonusHud(int p_a, float p_b)
 {
-	g_unk0x5544a0->m_unk0x58->ScreenFade(p_a, p_b);
+	g_unk0x5544a0->m_pScreenFades->ScreenFade(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x496f00

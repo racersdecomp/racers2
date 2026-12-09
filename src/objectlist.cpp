@@ -109,13 +109,13 @@ void cObject::InitialiseObject()
 	}
 
 	cModel* inner;
-	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_unk0x08) != 0) {
+	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_pModel) != 0) {
 		if (first) {
-			int handle = FUN_004b9810((int) inner->m_unk0x40, m_unk0x54);
+			int handle = FUN_004b9810((int) inner->m_pCollData, m_unk0x54);
 			m_unk0x54->m_unk0x08 = handle;
 		}
 
-		if (inner->m_unk0x40) {
+		if (inner->m_pCollData) {
 			FUN_004b9850(m_unk0x54->GetCollisionObject());
 			UpdateCollObjectPosition();
 		}
@@ -135,7 +135,7 @@ void cObject::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4a2fe0
 void cObject::ShutDownObject()
 {
-	if (m_unk0x48 && m_unk0x54 && m_unk0x48->m_unk0x08) {
+	if (m_unk0x48 && m_unk0x54 && m_unk0x48->m_pModel) {
 		int handle = m_unk0x54->m_unk0x08;
 		if (handle) {
 			FUN_004b9870(&handle);
@@ -181,8 +181,8 @@ void cObject::UnlinkFromParent(int p_flag)
 // FUNCTION: LEGORACERS2 0x4a30e0
 void cObject::LinkToOcclusion(int p_a)
 {
-	if (m_unk0x48 && m_unk0x48->m_unk0x08) {
-		float tmp = m_unk0x48->m_unk0x08->m_radius;
+	if (m_unk0x48 && m_unk0x48->m_pModel) {
+		float tmp = m_unk0x48->m_pModel->m_radius;
 		float radius = tmp;
 		m_unk0x50 = radius;
 		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, radius, m_occlusion);

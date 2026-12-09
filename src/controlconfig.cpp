@@ -862,8 +862,8 @@ void cControllerConfig::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 // FUNCTION: LEGORACERS2 0x416130
 void cControllerConfig::FindMenuItemBounds()
 {
-	m_unk0x38 = sVec2(1.0f, 1.0f);
-	m_unk0x40 = sVec2(0.0f, 0.0f);
+	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
+	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
 	float width = GetMaxOptionStringWidth();
 	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;

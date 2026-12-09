@@ -134,7 +134,7 @@ void cWeaponBloodhound::InitialiseObject()
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
 		m_unk0x48->SetShadowable(1, 0, 0);
-		cModel* model = m_unk0x48->m_unk0x08;
+		cModel* model = m_unk0x48->m_pModel;
 		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);

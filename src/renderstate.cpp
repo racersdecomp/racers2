@@ -540,7 +540,7 @@ void cDisplay::VTable0x80(cRenderGroup& p_group)
 		return;
 	}
 
-	if (m_unk0x4d0 < 2) {
+	if (m_detailLevel < 2) {
 		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffdff);
 		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffffd);
 	}
@@ -1445,7 +1445,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 	}
 	{
 		cTextureBlends* tex = &p_group->m_layers;
-		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_unk0x0c;
+		cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group->m_pVertexBuffer;
 		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
 		IDirect3DIndexBuffer8* indexBuffer;

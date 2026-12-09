@@ -17,8 +17,8 @@ cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	m_dir -= m_start;
 	m_dir.Normalise();
 	m_curve.m_type = *(int*) &p_desc->m_placement.m_rot.m_w;
-	m_curve.m_offset = p_desc->m_placement.m_unk0x20;
-	m_curve.m_amplitude = *(float*) &p_desc->m_placement.m_unk0x24;
+	m_curve.m_offset = p_desc->m_placement.m_coR;
+	m_curve.m_amplitude = *(float*) &p_desc->m_placement.m_surfaceIndex;
 	m_curve.m_phase = *(float*) p_desc->m_unk0x5c;
 	m_curve.m_frequency = p_desc->m_unk0x60;
 	if (p_desc->m_unk0x64 != 0.0f) {

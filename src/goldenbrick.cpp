@@ -330,16 +330,16 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 	m_unk0x48 = m_inst;
 	m_unk0x48->SetPosition(*p_pos);
 	m_unk0x48->SetOrientation(*p_rot);
-	m_unk0x48->m_unk0x08 = p_model;
+	m_unk0x48->m_pModel = p_model;
 
 	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
-		m_unk0x48->m_unk0xbc = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
+		m_unk0x48->m_projectedRadius = gpRenderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_unk0x48->m_lights.m_lightMask = -1;
 		p_model->RenderDirectly(m_unk0x48);
 	}
 
-	m_unk0x48->m_unk0x08 = 0;
+	m_unk0x48->m_pModel = 0;
 	m_unk0x48 = saved;
 }
 

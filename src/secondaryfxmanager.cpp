@@ -25,22 +25,22 @@ cSecondaryEffectsManager::~cSecondaryEffectsManager()
 void cSecondaryEffectsManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_unk0x58 = new cUnk0x478bc0;
-	m_unk0x58->Initialise();
+	m_pScreenFades = new cUnk0x478bc0;
+	m_pScreenFades->Initialise();
 }
 
 // FUNCTION: LEGORACERS2 0x478fe0
 void cSecondaryEffectsManager::ShutDownObject()
 {
-	m_unk0x58->FUN_00478be0();
-	delete m_unk0x58;
+	m_pScreenFades->FUN_00478be0();
+	delete m_pScreenFades;
 	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x479010
 int cSecondaryEffectsManager::UpdateObject(float p_time)
 {
-	m_unk0x58->Update(p_time);
+	m_pScreenFades->Update(p_time);
 	return 1;
 }
 

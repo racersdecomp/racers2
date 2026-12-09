@@ -110,7 +110,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
 	*p_out = zero;
-	cModel* model = m_unk0x48->m_unk0x08;
+	cModel* model = m_unk0x48->m_pModel;
 	int count = model->m_groups->m_numMeshes;
 	int i;
 	int offset = 0;
@@ -129,7 +129,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 		String24 base;
 		file.GetSmallerName(&base);
 		if (strcmp(p_name, base.m_name) == 0) {
-			cVertexBuffer* verts = mesh->m_unk0x0c;
+			cVertexBuffer* verts = mesh->m_pVertexBuffer;
 			int n = verts->GetNumVertices();
 			verts->Open(0, n, 0, 0);
 			verts->SetVertex(0);
@@ -146,7 +146,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			}
 
 			verts->Close(0);
-			gpRenderer->GetMaterial(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
+			gpRenderer->GetMaterial(mesh->m_material)->m_unk0x44 = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out->m_x = scale * p_out->m_x;
 			p_out->m_y = scale * p_out->m_y;

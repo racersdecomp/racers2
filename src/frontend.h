@@ -215,34 +215,30 @@ public:
 	int m_depth;                  // 0x198 number of levels
 	eMenuType m_screen;           // 0x19c current screen (PS2 CurrMenuType)
 	eMenuType m_target;           // 0x1a0 screen being faded in, -1 none (PS2 NextMenuType)
-	int m_unk0x1a4;               // 0x1a4
+	int m_menuHasStarted;               // 0x1a4
 	int m_state;                  // 0x1a8 0 idle, 1 fading out, 2 fading in
 	float m_timer;                // 0x1ac
-	sVec2 m_unk0x1b0;             // 0x1b0 centre of the screen's text column (x, y)
-	float m_unk0x1b8;             // 0x1b8
-	float m_unk0x1bc;             // 0x1bc
-	float m_unk0x1c0;             // 0x1c0
-	float m_unk0x1c4;             // 0x1c4
-	float m_unk0x1c8;             // 0x1c8
-	float m_unk0x1cc;             // 0x1cc
-	float m_unk0x1d0;             // 0x1d0
-	float m_unk0x1d4;             // 0x1d4
-	int m_unk0x1d8;               // 0x1d8 result handed back once the fade ends
-	int m_unk0x1dc;               // 0x1dc
-	unsigned int m_unk0x1e0;      // 0x1e0 flags (named m_flags in w/g36; renamed: it hid cObject::m_flags)
-	int m_unk0x1e4;               // 0x1e4
-	int m_unk0x1e8;               // 0x1e8
-	int m_unk0x1ec;               // 0x1ec
-	int m_unk0x1f0[5];            // 0x1f0
-	int m_unk0x204;               // 0x204
-	int m_unk0x208;               // 0x208
-	cYesNo* m_unk0x20c;     // 0x20c
-	int m_unk0x210;               // 0x210
-	int m_unk0x214;               // 0x214
-	int m_unk0x218;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
-	int m_unk0x21c;               // 0x21c
-	sVec2 m_unk0x220;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
-	int m_unk0x228;               // 0x228
+	sVec2 m_menuPos;             // 0x1b0 centre of the screen's text column (x, y)
+	sVec2 m_menuBoundMin;         // 0x1b8
+	sVec2 m_menuBoundMax;         // 0x1c0
+	sVec2 m_menuTabBoundMin;      // 0x1c8
+	sVec2 m_menuTabBoundMax;      // 0x1d0
+	int m_menuReturnVal;               // 0x1d8 result handed back once the fade ends
+	int m_menuHasTab;               // 0x1dc
+	unsigned int m_menuFlags;      // 0x1e0 flags (named m_flags in w/g36; renamed: it hid cObject::m_flags)
+	int m_deBounce;               // 0x1e4
+	int m_menuCancellable;               // 0x1e8
+	int m_menuTransparent;               // 0x1ec
+	int m_greyedOutOptions[5];            // 0x1f0
+	int m_loadSaveState;               // 0x204
+	int m_yesNoSubMenuActive;               // 0x208
+	cYesNo* m_pYesNoSubItem;     // 0x20c
+	int m_lastYesNoMenuResult;               // 0x210
+	int m_yesNoSubMenuCurrTask;               // 0x214
+	int m_activePlayers;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
+	int m_nextActivePlayers;               // 0x21c
+	sVec2 m_mousePosition;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
+	int m_mouseActiveItem;               // 0x228
 	int m_numTexts;               // 0x22c number of texts that hold something
 	cTextString* m_texts[14];    // 0x230
 	cOverlay* m_sprite;     // 0x268

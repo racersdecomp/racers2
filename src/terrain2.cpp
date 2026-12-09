@@ -344,7 +344,7 @@ void cTerrain2::ShutDownObject()
 
 		FUN_004b9870(&cObject::m_unk0x54->m_unk0x08);
 		FUN_004b9890(&m_unk0x4a80);
-		int* link = (int*) &m_meshes[1].m_mesh.m_unk0x10;
+		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;
 		do {
 			*link = 0;
@@ -352,7 +352,7 @@ void cTerrain2::ShutDownObject()
 			i--;
 		} while (i != 0);
 
-		cVertexBuffer** vb = &m_meshes[0xff].m_mesh.m_unk0x0c;
+		cVertexBuffer** vb = &m_meshes[0xff].m_mesh.m_pVertexBuffer;
 		i = 0x100;
 		do {
 			(*vb)->Delete();
@@ -362,8 +362,8 @@ void cTerrain2::ShutDownObject()
 		} while (i != 0);
 
 		gpRenderer->UnloadMaterial(m_unk0x4a10);
-		m_meshes[0].m_mesh.m_unk0x10->Delete();
-		m_meshes[0].m_mesh.m_unk0x10 = 0;
+		m_meshes[0].m_mesh.m_pPrimitiveBuffer->Delete();
+		m_meshes[0].m_mesh.m_pPrimitiveBuffer = 0;
 		int& cnt = m_unk0x4ae8;
 		i = cnt - 1;
 		if (i >= 0) {
@@ -888,19 +888,19 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int vertexCount = rows * cols;
 	int quadCount = indexCount - 2;
 	for (int i = 0; i < 0x100; i++) {
-		slot->m_mesh.m_unk0x02 = (short) vertexCount;
-		slot->m_mesh.m_unk0x00 = (short) quadCount;
+		slot->m_mesh.m_numVertices = (short) vertexCount;
+		slot->m_mesh.m_numFaces = (short) quadCount;
 		int material = m_unk0x4a10;
-		slot->m_mesh.m_unk0x04 = material;
+		slot->m_mesh.m_material = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_unk0x0c = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
-		mesh->m_unk0x10 = ib;
+		mesh->m_pVertexBuffer = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->m_pPrimitiveBuffer = ib;
 		mesh->FUN_inline_GetLayers()->m_effects = 0;
 		mesh->FUN_inline_GetLayers()->m_numEffects = 0;
 		mesh->FUN_inline_GetLayers()->m_numCoords = 1;
 		mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
-		cVertexBuffer* vb = mesh->m_unk0x0c;
+		cVertexBuffer* vb = mesh->m_pVertexBuffer;
 		vb->Open(0, 0, 1, 0);
 		vb->SetVertex(0);
 		for (int ci = 0; ci < cols; ci++) {
@@ -1417,7 +1417,7 @@ const float g_terrain2Base = 68.0f;
 void cTerrain2::SetupDynamicMipDists()
 {
 	float size = gpRenderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
-	int detail = gpRenderer->m_unk0x4d0;
+	int detail = gpRenderer->m_detailLevel;
 	float scale;
 	if (detail >= 8) {
 		scale = (detail - 8) * 30.0f + g_terrain2Base; // 0x53156c (legocar.cpp)
@@ -1835,7 +1835,7 @@ void cTerrain2::WriteTerrainData()
 
 	sTerrainMeshSlot* slot = m_meshes;
 	for (j = 0x100; j != 0; j--) {
-		cVertexBuffer* vb = slot->m_mesh.m_unk0x0c;
+		cVertexBuffer* vb = slot->m_mesh.m_pVertexBuffer;
 		vb->SetVertex(0);
 		int v = 0;
 		if (vb->GetNumVertices() > 0) {

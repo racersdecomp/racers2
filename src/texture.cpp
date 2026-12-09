@@ -73,8 +73,8 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 		p_mode = 0;
 	}
 	else if (p_mode == 1) {
-		if (m_unk0xb4[hash] != 0 && ((cTexture*) m_unk0xb4[hash])->IsTextureTheSame(p_name, hash, p_type) != 0) {
-			return m_unk0xb4[hash];
+		if (m_pHashTable[hash] != 0 && ((cTexture*) m_pHashTable[hash])->IsTextureTheSame(p_name, hash, p_type) != 0) {
+			return m_pHashTable[hash];
 		}
 		for (i = 0; i < 800; i++) {
 			if (GetTexture(i)->IsTextureTheSame(p_name, hash, p_type) != 0) {
@@ -92,7 +92,7 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->VTable0x04() != 0) {
-				m_unk0xb4[hash] = item;
+				m_pHashTable[hash] = item;
 				return item;
 			}
 			item->m_unk0x06 &= 0xfffe;
@@ -106,11 +106,11 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 {
 	unsigned char hash;
-	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
+	m_shared = (short) (char) (p_flag & 1) | (m_shared & 0xfffe);
 	strcpy(m_name, p_name);
-	m_unk0x90 &= 0xfffd;
-	m_unk0x8c = p_type;
-	m_unk0x8e = 0;
+	m_shared &= 0xfffd;
+	m_mapType = p_type;
+	m_alphaMapType = 0;
 	hash = FUN_004bffb0(m_name);
 	m_unk0x06 = (hash << 6) | (m_unk0x06 & 0xc03f);
 }
@@ -122,13 +122,13 @@ int cTexture::VTable0x04()
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
 		cTGABitmap image;
-		if (m_unk0x8c == 9) {
+		if (m_mapType == 9) {
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
 			}
-			m_unk0x90 = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_unk0x90 & 0xfffd);
+			m_shared = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_shared & 0xfffd);
 		}
-		if (m_unk0x8c == 9 && gpRenderer->VTable0xe8() == 1) {
+		if (m_mapType == 9 && gpRenderer->VTable0xe8() == 1) {
 			char name[0x84];
 			FUN_inline_Memcpy(name, m_name, len + 1);
 			int face;
@@ -144,18 +144,18 @@ int cTexture::VTable0x04()
 		else {
 			int result;
 			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
-			if (m_unk0x8c == 3) {
+			if (m_mapType == 3) {
 				result = FUN_004bf920(m_name, &image);
 				if (result != 1) {
 					return 0;
 				}
-				gpRenderer->VTable0xe0(m_id, image, m_unk0x8c, m_name);
+				gpRenderer->VTable0xe0(m_id, image, m_mapType, m_name);
 				image.FUN_004f59c0();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
 				if (result == 1) {
-					gpRenderer->VTable0xe0(m_id, image, m_unk0x8c, m_name);
+					gpRenderer->VTable0xe0(m_id, image, m_mapType, m_name);
 					image.FUN_004f59c0();
 				}
 				else {
@@ -182,8 +182,8 @@ int FUN_004bffb0(const char* p_str)
 // FUNCTION: LEGORACERS2 0x4bffd0
 int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
-	if ((m_unk0x06 & 1) != 0 && (m_unk0x90 & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
-		if (strcmp(m_name, p_name) == 0 && m_unk0x8c == p_type) {
+	if ((m_unk0x06 & 1) != 0 && (m_shared & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
+		if (strcmp(m_name, p_name) == 0 && m_mapType == p_type) {
 			return 1;
 		}
 	}
@@ -405,14 +405,14 @@ int sUnk0x4c06d0::FUN_004c06a0(tMaterialCallback p_callback)
 // FUNCTION: LEGORACERS2 0x4c06d0
 sUnk0x4c06d0* cRenderer::GetMaterial(int p_id)
 {
-	return m_unk0x88 + p_id;
+	return m_pMaterials + p_id;
 }
 
 // FUNCTION: LEGORACERS2 0x4c06f0
 sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
 {
 	int i = 0;
-	char* name = &m_unk0x88->m_unk0x4c;
+	char* name = &m_pMaterials->m_unk0x4c;
 	for (; i < 0x7d; i++, name += 0x5c) {
 		if (name[0xc] != 0) {
 			if (strcmp(name, p_name) == 0) {
@@ -422,7 +422,7 @@ sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
 	}
 	return 0;
 found:
-	return (sUnk0x4c06d0*) ((int) m_unk0x88 + i * 0x5c);
+	return (sUnk0x4c06d0*) ((int) m_pMaterials + i * 0x5c);
 }
 
 // Returns the id of the new (or, with p_shared == 1, an identical shared) material; 0 when all
@@ -440,23 +440,23 @@ int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
 	int j;
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
-			if (m_unk0x88[i].FUN_004c05e0(p_desc) != 0) {
-				FUN_inline_MatAddRef(&m_unk0x88[i]);
+			if (m_pMaterials[i].FUN_004c05e0(p_desc) != 0) {
+				FUN_inline_MatAddRef(&m_pMaterials[i]);
 				return i;
 			}
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
-		if (m_unk0x88[i].m_unk0x58 == 0) {
-			m_unk0x88[i].FUN_004c0510(p_desc, p_shared);
-			FUN_inline_MatAddRef(&m_unk0x88[i]);
+		if (m_pMaterials[i].m_unk0x58 == 0) {
+			m_pMaterials[i].FUN_004c0510(p_desc, p_shared);
+			FUN_inline_MatAddRef(&m_pMaterials[i]);
 			if (p_desc->m_unk0x4c != 0) {
-				m_unk0xa0[m_unk0xa4] = &m_unk0x88[i];
-				m_unk0xa4++;
-				for (j = 0; j < m_unk0xac; j++) {
-					if (strcmp(m_unk0xa8[j].m_name, &m_unk0x88[i].m_unk0x4c) == 0) {
-						m_unk0x88[i].FUN_004c0670(m_unk0xa8[j].m_callback);
-						sUnk0x4c06d0* material = &m_unk0x88[i];
+				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
+				m_numAnimatedMaterials++;
+				for (j = 0; j < m_numMaterialAnimators; j++) {
+					if (strcmp(m_pMaterialAnimators[j].m_name, &m_pMaterials[i].m_unk0x4c) == 0) {
+						m_pMaterials[i].FUN_004c0670(m_pMaterialAnimators[j].m_callback);
+						sUnk0x4c06d0* material = &m_pMaterials[i];
 						if (material->m_unk0x54 != 0) {
 							material->m_unk0x54(material, 2);
 						}
@@ -474,38 +474,38 @@ int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
 void cRenderer::FUN_004c0910()
 {
 	int i = 0;
-	if (0 < m_unk0x9c) {
+	if (0 < m_numAnimatedTextures) {
 		do {
-			m_unk0x98[i]->m_object->VTable0x08();
+			m_pAnimatedTextures[i]->m_object->VTable0x08();
 			i++;
-		} while (i < m_unk0x9c);
+		} while (i < m_numAnimatedTextures);
 	}
 	i = 0;
-	if (0 < m_unk0xa4) {
+	if (0 < m_numAnimatedMaterials) {
 		do {
-			sUnk0x4c06d0* material = m_unk0xa0[i];
+			sUnk0x4c06d0* material = m_pAnimatedMaterials[i];
 			if (material->m_unk0x54 != 0) {
 				material->m_unk0x54(material, 3);
 			}
 			i++;
-		} while (i < m_unk0xa4);
+		} while (i < m_numAnimatedMaterials);
 	}
 	i = 0;
-	if (0 < m_unk0xa4) {
+	if (0 < m_numAnimatedMaterials) {
 		do {
-			sUnk0x4c06d0* material = m_unk0xa0[i];
+			sUnk0x4c06d0* material = m_pAnimatedMaterials[i];
 			if (material->m_unk0x54 != 0) {
 				material->m_unk0x54(material, 1);
 			}
 			i++;
-		} while (i < m_unk0xa4);
+		} while (i < m_numAnimatedMaterials);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
 cTextureObject* cRenderer::CreateMultiFrameTexture(char* p_name, int p_load)
 {
-	cMultiFrameTexture* list = (cMultiFrameTexture*) m_unk0x94;
+	cMultiFrameTexture* list = (cMultiFrameTexture*) m_pMultiFrameTextures;
 	int i;
 	for (i = 0; i < 0x20; i++) {
 		if ((list[i].m_flags & 1) != 0 && strcmp(p_name, list[i].m_name) == 0) {
@@ -535,14 +535,14 @@ int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 	}
 	entry = FUN_004c0b30(p_object);
 	if (entry == 0) {
-		entry = &m_unk0x8c[m_unk0x90];
-		m_unk0x90++;
+		entry = &m_pBaseTextures[m_numBaseTextures];
+		m_numBaseTextures++;
 		entry->m_object = p_object;
 		entry->m_refs = 0;
 		entry->m_flags = p_flags;
 		if (p_object->VTable0x10() != 0) {
-			m_unk0x98[m_unk0x9c] = entry;
-			m_unk0x9c++;
+			m_pAnimatedTextures[m_numAnimatedTextures] = entry;
+			m_numAnimatedTextures++;
 		}
 	}
 	entry->m_refs++;
@@ -553,9 +553,9 @@ int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 sModelTextureEntry* cRenderer::GetTextureBind(int p_id, unsigned int p_flags)
 {
 	int i = 0;
-	int count = m_unk0x90;
+	int count = m_numBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = m_unk0x8c;
+		sModelTextureEntry* entry = m_pBaseTextures;
 		for (; i < count; i++, entry++) {
 			if (!(entry->m_object->m_id != p_id || entry->m_flags != p_flags)) {
 				goto found;
@@ -564,16 +564,16 @@ sModelTextureEntry* cRenderer::GetTextureBind(int p_id, unsigned int p_flags)
 	}
 	return 0;
 found:
-	return &m_unk0x8c[i];
+	return &m_pBaseTextures[i];
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
 sModelTextureEntry* cRenderer::FUN_004c0b30(cTextureObject* p_object)
 {
 	int i = 0;
-	int count = m_unk0x90;
+	int count = m_numBaseTextures;
 	if (0 < count) {
-		sModelTextureEntry* entry = m_unk0x8c;
+		sModelTextureEntry* entry = m_pBaseTextures;
 		for (; i < count; i++, entry++) {
 			if (!(entry->m_object != p_object || entry->m_flags == 0)) {
 				goto found;
@@ -582,7 +582,7 @@ sModelTextureEntry* cRenderer::FUN_004c0b30(cTextureObject* p_object)
 	}
 	return 0;
 found:
-	return &m_unk0x8c[i];
+	return &m_pBaseTextures[i];
 }
 
 // Load (or share) a texture and return its id, -1 on failure. p_a: type (passed to VTable0x6c,
@@ -595,7 +595,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 {
 	char name[0x8c];
 	int len = strlen(p_name);
-	int load = m_unk0xb0 != 1;
+	int load = m_delayedTextureLoading != 1;
 	FUN_inline_Memcpy(name, p_name, len + 1);
 	strupr(name);
 	char* ext = name + len - 4;
@@ -606,7 +606,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 		if (VTable0x6c(p_mapType) == 1) {
 			if (p_b != -1) {
 				cTexture* item = GetTexture(p_b);
-				item->m_unk0x8e = p_mapType;
+				item->m_alphaMapType = p_mapType;
 				return GetTextureIndex(item, p_d);
 			}
 			return -1;
@@ -662,23 +662,23 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 		int i;
 		if ((object->m_flags & 1) != 0) {
 			if (object->VTable0x10() != 0) {
-				for (i = 0; i < m_unk0x9c; i++) {
-					if (m_unk0x98[i] == entry) {
-						m_unk0x9c--;
-						m_unk0x98[i] = m_unk0x98[m_unk0x9c];
+				for (i = 0; i < m_numAnimatedTextures; i++) {
+					if (m_pAnimatedTextures[i] == entry) {
+						m_numAnimatedTextures--;
+						m_pAnimatedTextures[i] = m_pAnimatedTextures[m_numAnimatedTextures];
 						break;
 					}
 				}
 			}
-			if (m_unk0x4dc == 1) {
+			if (m_defaultSkyBox == 1) {
 				for (i = 0; i < 6; i++) {
-					if (m_unk0x4e0[i] == object->m_id) {
-						m_unk0x4dc = 0;
+					if (m_defaultSkyBoxTextures[i] == object->m_id) {
+						m_defaultSkyBox = 0;
 						break;
 					}
 				}
 			}
-			cTextureObject** slot = &m_unk0xb4[(object->m_unk0x06 >> 6) & 0xff];
+			cTextureObject** slot = &m_pHashTable[(object->m_unk0x06 >> 6) & 0xff];
 			if (*slot == object) {
 				*slot = 0;
 			}
@@ -686,19 +686,19 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 			entry = GetTextureBind(p_id, p_flag);
 			entry->m_object->m_unk0x06 &= 0xfffe;
 		}
-		sModelTextureEntry* last = &m_unk0x8c[m_unk0x90 - 1];
+		sModelTextureEntry* last = &m_pBaseTextures[m_numBaseTextures - 1];
 		if (entry < last) {
 			*entry = *last;
 			if (last->m_object->VTable0x10() != 0) {
-				for (i = 0; i < m_unk0x9c; i++) {
-					if (m_unk0x98[i] == last) {
-						m_unk0x98[i] = entry;
+				for (i = 0; i < m_numAnimatedTextures; i++) {
+					if (m_pAnimatedTextures[i] == last) {
+						m_pAnimatedTextures[i] = entry;
 						break;
 					}
 				}
 			}
 		}
-		m_unk0x90--;
+		m_numBaseTextures--;
 	}
 }
 
@@ -706,13 +706,13 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 void cRenderer::UnloadMaterial(int p_id)
 {
 	if (p_id != -1) {
-		sUnk0x4c06d0* material = &m_unk0x88[p_id];
+		sUnk0x4c06d0* material = &m_pMaterials[p_id];
 		if (material->m_unk0x58 != 0 && --material->m_unk0x5a == 0) {
 			if (material->m_unk0x4c != 0) {
-				for (int i = 0; i < m_unk0xa4; i++) {
-					if (m_unk0xa0[i] == material) {
-						m_unk0xa4--;
-						m_unk0xa0[i] = m_unk0xa0[m_unk0xa4];
+				for (int i = 0; i < m_numAnimatedMaterials; i++) {
+					if (m_pAnimatedMaterials[i] == material) {
+						m_numAnimatedMaterials--;
+						m_pAnimatedMaterials[i] = m_pAnimatedMaterials[m_numAnimatedMaterials];
 						break;
 					}
 				}
@@ -726,9 +726,9 @@ void cRenderer::UnloadMaterial(int p_id)
 void cRenderer::RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback)
 {
 	sUnk0x4c06d0* material;
-	m_unk0xa8[m_unk0xac].m_callback = p_callback;
-	strcpy(m_unk0xa8[m_unk0xac].m_name, p_name);
-	m_unk0xac++;
+	m_pMaterialAnimators[m_numMaterialAnimators].m_callback = p_callback;
+	strcpy(m_pMaterialAnimators[m_numMaterialAnimators].m_name, p_name);
+	m_numMaterialAnimators++;
 	material = FUN_004c06f0(p_name);
 	if (material != 0) {
 		material->FUN_004c0670(p_callback);
@@ -738,15 +738,15 @@ void cRenderer::RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callb
 // FUNCTION: LEGORACERS2 0x4c1150
 void cRenderer::FUN_004c1150(tMaterialCallback p_callback)
 {
-	for (int i = 0; i < m_unk0xac; i++) {
-		if (m_unk0xa8[i].m_callback == p_callback) {
-			sUnk0x4c06d0* material = FUN_004c06f0(m_unk0xa8[i].m_name);
+	for (int i = 0; i < m_numMaterialAnimators; i++) {
+		if (m_pMaterialAnimators[i].m_callback == p_callback) {
+			sUnk0x4c06d0* material = FUN_004c06f0(m_pMaterialAnimators[i].m_name);
 			if (material != 0) {
 				material->FUN_004c06a0(p_callback);
 			}
-			m_unk0xac--;
-			if (i < m_unk0xac) {
-				m_unk0xa8[i] = m_unk0xa8[m_unk0xac];
+			m_numMaterialAnimators--;
+			if (i < m_numMaterialAnimators) {
+				m_pMaterialAnimators[i] = m_pMaterialAnimators[m_numMaterialAnimators];
 			}
 			return;
 		}
@@ -832,15 +832,15 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 void cRenderer::SetDelayedTextureLoading(int p_flag)
 {
 	int i;
-	m_unk0xb0 = p_flag;
-	if (p_flag == 0 && (i = 0, 0 < m_unk0x90)) {
+	m_delayedTextureLoading = p_flag;
+	if (p_flag == 0 && (i = 0, 0 < m_numBaseTextures)) {
 		do {
-			cTextureObject* object = m_unk0x8c[i].m_object;
+			cTextureObject* object = m_pBaseTextures[i].m_object;
 			if ((object->m_flags & 2) == 2) {
 				object->VTable0x04();
 			}
 			i++;
-		} while (i < m_unk0x90);
+		} while (i < m_numBaseTextures);
 	}
 }
 
@@ -865,17 +865,17 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 						}
 					}
 					if (j == 4) {
-						m_unk0x4e0[face] = p_resources->GetTexture(i);
+						m_defaultSkyBoxTextures[face] = p_resources->GetTexture(i);
 						break;
 					}
 				}
 			}
 		}
 		if (i == p_resources->NumTextureIndices) {
-			m_unk0x4dc = 0;
+			m_defaultSkyBox = 0;
 			return;
 		}
 	}
-	m_unk0x4dc = 1;
+	m_defaultSkyBox = 1;
 	m_unk0x4f8 = p_value;
 }

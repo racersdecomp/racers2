@@ -158,7 +158,7 @@ void cOverlay::SetAlpha(unsigned char p_alpha)
 // FUNCTION: LEGORACERS2 0x4b3060
 void cOverlay::SetAngle(float p_unk)
 {
-	m_desc.m_unk0x40 = p_unk;
+	m_desc.m_angle = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3070
@@ -177,7 +177,7 @@ void cOverlay::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 
 // FUNCTION: LEGORACERS2 0x4b30c0
 cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_numFrontLayers(0), m_unk0x24944(1), m_unk0x24948(0), m_unk0x2494c(0)
+	: cObject(9, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
 {
 	int i;
 
@@ -330,7 +330,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 		last = 15;
 	}
 
-	int viewport = gpCurrentCamera->m_unk0x1c8;
+	int viewport = gpCurrentCamera->m_viewOverlaysType;
 	if (viewport == -1) {
 		return;
 	}
@@ -354,7 +354,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 
 			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
 			if (sprite->m_desc.m_viewport == 3) {
-				if (!gpCurrentCamera->m_unk0x1cc) {
+				if (!gpCurrentCamera->m_bViewObjects) {
 					continue;
 				}
 			}
@@ -399,7 +399,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			cTextString* text = textNode->m_item;
 
 			if (text->m_desc.m_viewport == 3) {
-				if (!gpCurrentCamera->m_unk0x1cc) {
+				if (!gpCurrentCamera->m_bViewObjects) {
 					continue;
 				}
 			}
@@ -420,21 +420,21 @@ void cOverlayManager::RenderOverlay(int p_front)
 // FUNCTION: LEGORACERS2 0x4b3880
 void cOverlayManager::RegisterLocalisationManager(int p_unk)
 {
-	m_unk0x24948 = p_unk;
+	m_pLocalisationManager = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3890
 void cOverlayManager::UnregisterLocalisationManager(int p_unk)
 {
-	if (m_unk0x24948 == p_unk) {
-		m_unk0x24948 = 0;
+	if (m_pLocalisationManager == p_unk) {
+		m_pLocalisationManager = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b38b0
 void cOverlayManager::RegisterSpecialCharManager(int p_unk)
 {
-	m_unk0x2494c = p_unk;
+	m_pSpecialCharManager = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b38c0
@@ -808,7 +808,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 		((unsigned char*) &color)[3] = (unsigned char) FloatToInt(v);
 	}
 
-	quad.m_unk0x44 = 7;
+	quad.m_transparency = 7;
 
 	while (*text) {
 		wchar_t c = *text;

@@ -305,12 +305,12 @@ sTableEntry* cBestTimes::GetBestBonusTime(int p_world, int p_index)
 // FUNCTION: LEGORACERS2 0x40b000
 void cTrackLockData::FUN_0040b000()
 {
-	m_unk0x00 = 0;
-	m_unk0x04 = 0;
+	m_trackLockData = 0;
+	m_bonusLockData = 0;
 	for (int i = 0; i < 5; i++) {
 		m_ids[i] = -1;
 	}
-	m_unk0x1c = 0;
+	m_visitedWorlds = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b020
@@ -355,7 +355,7 @@ int cTrackLockData::GetWorldUnlockOrder(int p_id)
 // FUNCTION: LEGORACERS2 0x40b0a0
 void cTrackLockData::UnlockWorld(unsigned int p_id)
 {
-	m_unk0x00 |= 1 << p_id;
+	m_trackLockData |= 1 << p_id;
 	int i = 0;
 	for (; i < 5; i++) {
 		if (m_ids[i] == -1) {
@@ -368,65 +368,65 @@ void cTrackLockData::UnlockWorld(unsigned int p_id)
 // FUNCTION: LEGORACERS2 0x40b0d0
 void cTrackLockData::UnlockTrack(int p_world, int p_track)
 {
-	m_unk0x00 |= 1 << (p_world * 5 + 4 + p_track);
+	m_trackLockData |= 1 << (p_world * 5 + 4 + p_track);
 }
 
 // FUNCTION: LEGORACERS2 0x40b0f0
 int cTrackLockData::IsTrackUnlocked(int p_world, int p_track)
 {
-	return (m_unk0x00 & (1 << (p_world * 5 + 4 + p_track))) != 0;
+	return (m_trackLockData & (1 << (p_world * 5 + 4 + p_track))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b120
 void cTrackLockData::FUN_0040b120(unsigned int p_bit)
 {
-	m_unk0x1c |= 1 << p_bit;
+	m_visitedWorlds |= 1 << p_bit;
 }
 
 // FUNCTION: LEGORACERS2 0x40b140
 int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit)
 {
-	return (m_unk0x1c & (1 << p_bit)) != 0;
+	return (m_visitedWorlds & (1 << p_bit)) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b160
 void cTrackLockData::UnlockBonus(int p_world, int p_bonus, int p_c)
 {
-	m_unk0x04 |= 1 << (p_world * 3 + p_bonus);
+	m_bonusLockData |= 1 << (p_world * 3 + p_bonus);
 	if (p_bonus == 0 && p_c == 1) {
-		m_unk0x04 |= 1 << (p_world * 3 + 2);
+		m_bonusLockData |= 1 << (p_world * 3 + 2);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40b1b0
 int cTrackLockData::IsBonusUnlocked(int p_world, int p_bonus)
 {
-	return (m_unk0x04 & (1 << (p_bonus + p_world * 3))) != 0;
+	return (m_bonusLockData & (1 << (p_bonus + p_world * 3))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b1e0
 int cTrackLockData::GetBonusUnlockOrder(int p_world)
 {
-	return ((int) m_unk0x04 >> (p_world * 3 + 2)) & 1;
+	return ((int) m_bonusLockData >> (p_world * 3 + 2)) & 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40b200
 void cTrackLockData::SetBonusCompleted(int p_world, int p_index)
 {
-	m_unk0x04 |= 1 << (p_index + 0xf + p_world * 2);
+	m_bonusLockData |= 1 << (p_index + 0xf + p_world * 2);
 }
 
 // FUNCTION: LEGORACERS2 0x40b220
 int cTrackLockData::IsBonusCompleted(int p_world, int p_index)
 {
-	return (m_unk0x04 & (1 << (p_index + 0xf + p_world * 2))) != 0;
+	return (m_bonusLockData & (1 << (p_index + 0xf + p_world * 2))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b250
 void cTrackLockData::Merge(const cTrackLockData* p_other)
 {
-	m_unk0x00 |= p_other->m_unk0x00;
-	m_unk0x04 |= p_other->m_unk0x04;
+	m_trackLockData |= p_other->m_trackLockData;
+	m_bonusLockData |= p_other->m_bonusLockData;
 
 	int count = 0;
 	for (; count < 5; count++) {

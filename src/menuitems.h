@@ -83,13 +83,13 @@ public:
 	int m_id;                      // 0x10
 	int m_wrap;                    // 0x14
 	cFont* m_font;                 // 0x18
-	int m_unk0x1c;                 // 0x1c
-	int m_unk0x20;                 // 0x20
-	int m_unk0x24;                 // 0x24
+	int m_needsMenuBox;                 // 0x1c
+	int m_needsTab;                 // 0x20
+	int m_separateFromMenu;                 // 0x24
 	sPoint2 m_boundsMin;           // 0x28
 	sPoint2 m_boundsMax;           // 0x30
-	sPoint2 m_unk0x38;             // 0x38
-	sPoint2 m_unk0x40;             // 0x40
+	sPoint2 m_menuItemTabBoundMin;             // 0x38
+	sPoint2 m_menuItemTabBoundMax;             // 0x40
 };
 
 // Volume slider: a text, a bar and its markers.

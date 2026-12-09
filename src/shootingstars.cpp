@@ -115,7 +115,7 @@ static inline float FUN_inline_StarDrop(float p_d)
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::UpdateObject(float p_time)
 {
-	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_unk0x0c;
+	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_pVertexBuffer;
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
 
@@ -216,8 +216,8 @@ int cShootingStars::UpdateObject(float p_time)
 		freeStar->m_end = freeStar->m_pos;
 	}
 
-	m_mesh->m_unk0x02 = (short) vertices;
-	m_mesh->m_unk0x00 = (short) (vertices >> 1);
+	m_mesh->m_numVertices = (short) vertices;
+	m_mesh->m_numFaces = (short) (vertices >> 1);
 	return 0;
 }
 
@@ -234,7 +234,7 @@ void cShootingStars::Render()
 // FUNCTION: LEGORACERS2 0x479ac0
 void cShootingStars::RenderDirectly(void* p_unused)
 {
-	if ((unsigned short) m_mesh->m_unk0x00 > 0) {
+	if ((unsigned short) m_mesh->m_numFaces > 0) {
 		Vector pos;
 		pos.m_z = 0.0f;
 		pos.m_y = 0.0f;

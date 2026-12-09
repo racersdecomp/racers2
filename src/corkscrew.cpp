@@ -489,7 +489,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
 
-			if (m_unk0x1a4 && gpRenderer->m_unk0x4d0 >= 4) {
+			if (m_unk0x1a4 && gpRenderer->m_detailLevel >= 4) {
 				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
