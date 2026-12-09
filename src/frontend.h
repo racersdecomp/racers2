@@ -35,19 +35,6 @@ typedef cNameEntry sPageFlag;
 // The front-end's two-float point is the shared sVec2 (inline empty ctor, implicit copy).
 typedef sVec2 sFrontEndPoint;
 
-// Texture handle and its texture rectangle (the records of the table in the global 0x554488).
-// SIZE 0x14
-struct sFrontEndTexEntry {
-	sFrontEndTexEntry() : m_texture(-1)
-	{
-		m_uv[0] = sVec2(0.0f, 0.0f);
-		m_uv[1] = sVec2(1.0f, 1.0f);
-	}
-
-	int m_texture;
-	sFrontEndPoint m_uv[2];
-};
-
 // The input record the manager forwards is inputstate.h sEdgeControlData (m_buttons, m_pressed
 // (bit 0 accept, 0x202 back, 0x42 ...), AxesBits, EdgeAxesBits (bit 2 up, bit 3 down)); the input
 // manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.

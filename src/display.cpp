@@ -1134,12 +1134,6 @@ void cDisplay::GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int
 	*p_bpp = FormatToBpp(mode.Format);
 }
 
-// The texture block copied into it (texture handle + two uv corners, 5 dwords).
-struct sSetModeTexEntry {
-	int m_texture; // 0x00
-	sVec2 m_uv[2]; // 0x04
-};
-
 // Changes the full-screen mode: finds the closest mode (retrying with any refresh rate), resets the
 // device to it and redraws the loading texture on four buffers. Only does anything when the
 // options say full screen. Returns 0 when the display asks to quit afterwards (0x7ec == 8).
@@ -1181,14 +1175,14 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 
 			sOverlayProps desc;
 			sModelMeshLayers state;
-			sSetModeTexEntry texture;
+			cTextureRect texture;
 			int tex = m_unk0x810;
-			texture.m_texture = tex;
+			texture.m_page = tex;
 			sVec2 uv0(0.0f, 1.0f);
 			sVec2 uv1(1.0f, 0.0f);
 			texture.m_uv[0] = uv0;
 			texture.m_uv[1] = uv1;
-			*(sSetModeTexEntry*) &desc.m_texture = texture;
+			desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
 			FUN_inline_ResetLayers(&state, 1);

@@ -79,12 +79,12 @@ float g_unk0x55e650 = g_pi * 1.5f;
 const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
-inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sHudSprite* p_template)
+inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const cTextureRect* p_template)
 {
-	*(sHudSprite*) &p_sprite->m_desc.m_texture = *p_template;
+	p_sprite->m_desc.m_texture = *p_template;
 }
 
-inline sHudSprite* FUN_inline_Template(int p_index)
+inline cTextureRect* FUN_inline_Template(int p_index)
 {
 	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
@@ -499,14 +499,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_pFadeOverlays[i], &m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_pFadeShadowOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], (sHudSprite*) &m_icons[i]->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], &m_icons[i]->m_desc.m_texture);
 			}
 		}
 	}

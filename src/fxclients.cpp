@@ -42,8 +42,8 @@ void cExplosionFireball::Reinitialise()
 // FUNCTION: LEGORACERS2 0x4711b0
 int cExplosionFireball::Update()
 {
-	sFxTex tex;
-	tex.m_tex = 0;
+	cTextureRect tex;
+	tex.m_page = 0;
 	cParticle* node = m_node;
 	if (node == 0) {
 		return 0;
@@ -61,12 +61,12 @@ int cExplosionFireball::Update()
 		m_phase -= m_limit;
 	}
 
-	tex.m_tex = m_tex;
-	tex.m_u0 = (float) ((m_phase >> 16) & 3) * 0.25f;
-	tex.m_v0 = 1.0f - (float) (m_phase >> 18) * 0.25f;
-	tex.m_u1 = tex.m_u0 + 0.25f;
-	tex.m_v1 = tex.m_v0 - 0.25f;
-	*(sFxTex*) &node->m_unk0x20 = tex;
+	tex.m_page = m_tex;
+	tex.m_uv[0].m_x = (float) ((m_phase >> 16) & 3) * 0.25f;
+	tex.m_uv[0].m_y = 1.0f - (float) (m_phase >> 18) * 0.25f;
+	tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
+	tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.25f;
+	node->m_unk0x20 = tex;
 	return 1;
 }
 
@@ -114,11 +114,11 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		m_node->m_unk0x10 = *(Vector*) &m_pos;
 		sVec2 b(1.0f, 0.0f);
 		sVec2 a(0.0f, 1.0f);
-		sFxTex tex;
-		tex.m_tex = -1;
-		*(sVec2*) &tex.m_u0 = a;
-		*(sVec2*) &tex.m_u1 = b;
-		*(sFxTex*) &m_node->m_unk0x20 = tex;
+		cTextureRect tex;
+		tex.m_page = -1;
+		tex.m_uv[0] = a;
+		tex.m_uv[1] = b;
+		m_node->m_unk0x20 = tex;
 		m_node->m_unk0x48 = 4;
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
 		m_node->m_unk0x00 = *(Vector*) &zero;
@@ -271,20 +271,6 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	gpRenderer->VTable0x124(6);
 }
 
-// The texture block of a pool node built as one temporary: the handle and two corners.
-// SIZE 0x14
-struct sFxNodeTex {
-	sFxNodeTex(int p_tex, const sVec2& p_uv0, const sVec2& p_uv1) : m_tex(p_tex)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_tex;   // 0x00
-	sVec2 m_uv0; // 0x04
-	sVec2 m_uv1; // 0x0c
-};
-
 inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
 {
 	p_v.m_x += p_x;
@@ -331,7 +317,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_unk0x34 = 0.05f;
 		m_nodes[i]->m_unk0x10 = m_pos;
-		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+		m_nodes[i]->m_unk0x20 = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
@@ -869,15 +855,15 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 // FUNCTION: LEGORACERS2 0x472b70
 void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 {
-	sFxTex tex;
+	cTextureRect tex;
 	if (m_unk0x1dc != 0) {
-		tex.m_tex = m_unk0x1e4;
+		tex.m_page = m_unk0x1e4;
 		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
-		tex.m_u0 = (float) ((packed >> 16) & 3) * 0.25f;
-		tex.m_v0 = 1.0f - (float) (packed >> 18) * 0.5f;
-		tex.m_u1 = tex.m_u0 + 0.25f;
-		tex.m_v1 = tex.m_v0 - 0.5f;
-		*(sFxTex*) &p_node->m_unk0x20 = tex;
+		tex.m_uv[0].m_x = (float) ((packed >> 16) & 3) * 0.25f;
+		tex.m_uv[0].m_y = 1.0f - (float) (packed >> 18) * 0.5f;
+		tex.m_uv[1].m_x = tex.m_uv[0].m_x + 0.25f;
+		tex.m_uv[1].m_y = tex.m_uv[0].m_y - 0.5f;
+		p_node->m_unk0x20 = tex;
 		float age = (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
 		float size = 1.5f - age;
 		p_node->m_unk0x38 = size;
@@ -885,10 +871,10 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 	} else {
 		sVec2 uv0 = sVec2(0.0f, 1.0f);
 		sVec2 uv1 = sVec2(1.0f, 0.0f);
-		tex.m_tex = m_unk0x1e4;
-		*(sVec2*) &tex.m_u0 = uv0;
-		*(sVec2*) &tex.m_u1 = uv1;
-		*(sFxTex*) &p_node->m_unk0x20 = tex;
+		tex.m_page = m_unk0x1e4;
+		tex.m_uv[0] = uv0;
+		tex.m_uv[1] = uv1;
+		p_node->m_unk0x20 = tex;
 	}
 }
 
@@ -965,20 +951,6 @@ void cBoulderObject::RenderDirectly(void* p_a)
 	inst->m_model->RenderDirectly((cRenderObject*) inst);
 }
 
-// The texture part of a sprite description (0x2c - 0x40), assigned as one temporary.
-// SIZE 0x14
-struct sFxSpriteTex {
-	sFxSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_texture; // 0x00
-	sVec2 m_uv0;   // 0x04
-	sVec2 m_uv1;   // 0x0c
-};
-
 // FUNCTION: LEGORACERS2 0x472e30
 void cExplosionScreenFlash::Initialise()
 {
@@ -986,7 +958,7 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_color = 0xffff8000;
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
-	*(sFxSpriteTex*) &desc.m_texture = sFxSpriteTex(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;

@@ -11,7 +11,7 @@
 // subclasses, each built from overlay sprites and texts and driven by the input record of a
 // device. All class names are guesses from behaviour; the vtable addresses are the evidence.
 
-// sEdgeControlData: inputstate.h. sPoint2, sHudSprite, the sprite table cOverlayTextureManager and
+// sEdgeControlData: inputstate.h. sPoint2, cTextureRect, the sprite table cOverlayTextureManager and
 // cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
 // 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
 // Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.

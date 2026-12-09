@@ -124,23 +124,6 @@ float cWorldSnow::FUN_0046d9e0()
 	return (r - 0.5f) * 50.0f;
 }
 
-// The sprite description as the weather effects build it (see worldrain.cpp, whose init has the
-// same shapes): the clip rectangle is a struct of its own (vector constructor iterator), the
-// texture handle is built by the out-of-line constructor 0x40b840, and the texture part is
-// assigned as one 20-byte temporary.
-// SIZE 0x14
-struct sSnowSpriteTex {
-	sSnowSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_texture; // 0x00
-	sVec2 m_uv0;   // 0x04
-	sVec2 m_uv1;   // 0x0c
-};
-
 // FUNCTION: LEGORACERS2 0x46da20
 void cWorldSnow::Initialise()
 {
@@ -183,7 +166,7 @@ void cWorldSnow::Initialise()
 	desc.m_mode = 0;
 	desc.m_unk0x44 = 2;
 	desc.m_viewport = 3;
-	*(sSnowSpriteTex*) &desc.m_texture = sSnowSpriteTex(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+	desc.m_texture = cTextureRect(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
@@ -505,7 +488,7 @@ void cWorldSnow::SetupParticles()
 				node->m_unk0x3c = 0.5f;
 				flake[-1]->m_unk0x34 = 0.04f;
 				flake[-1]->m_unk0x10 += Vector(x, y, z);
-				flake[-1]->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				flake[-1]->m_unk0x20 = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}

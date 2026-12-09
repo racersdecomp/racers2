@@ -518,22 +518,10 @@ int cWeaponSlizer::VTable0x34(sContact* p_contact)
 	return m_unk0x184 != 4;
 }
 
-// A particle's texture handle and coordinates (the local in 0x48c910).
-struct sSlizerTex {
-	sSlizerTex(int p_handle, const sVec2& p_a, const sVec2& p_b)
-	{
-		m_handle = p_handle;
-		*(sVec2*) &m_uv[0] = p_a;
-		*(sVec2*) &m_uv[2] = p_b;
-	}
-	int m_handle;
-	float m_uv[4];
-};
-
 // FUNCTION: LEGORACERS2 0x48c910
 void cWeaponSlizer::InitTrailParticles()
 {
-	sSlizerTex tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = g_unk0x67a318.GetParticle();
@@ -541,7 +529,7 @@ void cWeaponSlizer::InitTrailParticles()
 			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
 			node->m_unk0x48 = 2;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
-			*(sSlizerTex*) &node->m_unk0x20 = tex;
+			node->m_unk0x20 = tex;
 			*(int*) ((char*) node + 0x58) = 0;
 			*(float*) ((char*) node + 0x50) = 1.0f;
 		}

@@ -517,7 +517,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	cOverlay** shadowp;
 	int base;
 	int i;
-	sHudSprite* entry;
+	cTextureRect* entry;
 	if (p_second != 0) {
 		corner = MenuBoxTabCornerSize;
 		mainp = &m_extra[0];
@@ -620,7 +620,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		}
 		(*mainp)->SetPosition(&pos);
 		(*mainp)->SetSize(&size);
-		*(sHudSprite*) ((char*) *mainp + 0x30) = *entry;
+		*(cTextureRect*) ((char*) *mainp + 0x30) = *entry;
 		(*mainp)->SetVisibility(1);
 		if (m_CurrMenuTrans != 0) {
 			(*mainp)->SetAlpha(200);
@@ -632,7 +632,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		shadowPos += shadow;
 		(*shadowp)->SetPosition(&shadowPos);
 		(*shadowp)->SetSize(&size);
-		*(sHudSprite*) ((char*) *shadowp + 0x30) = *entry;
+		*(cTextureRect*) ((char*) *shadowp + 0x30) = *entry;
 		(*shadowp)->SetVisibility(1);
 		entry++;
 		mainp++;

@@ -259,7 +259,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		n = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
 		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
-			*(sHudSprite*) &m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[262 + n];
+			m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[262 + n];
 			m_sprite->SetVisibility(1);
 			int base;
 			switch (n) {

@@ -26,6 +26,7 @@ void cScreenPrint::InitialiseObject()
 	cObject::InitialiseObject();
 
 	sTextStringProps desc;
+	desc.m_font = 0; // no font yet: FixUpFonts sets it once the fonts are loaded
 	desc.m_layer = 14;
 	float y = 0;
 	for (int i = 0; i < 4; i++) {

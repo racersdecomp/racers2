@@ -97,16 +97,16 @@ void cTriggerManager::InitialiseObject()
 		m_node = g_unk0x67a318.GetParticle();
 		m_node->m_unk0x1c = -1;
 		*((unsigned char*) m_node + 0x1f) = 0xff;
-		sUnk0x67a318Tex tex;
-		tex.m_unk0x04[0].m_x = 0.0f;
+		cTextureRect tex;
+		tex.m_uv[0].m_x = 0.0f;
 		m_node->m_unk0x40 = 0;
-		tex.m_unk0x04[1].m_y = 0.0f;
+		tex.m_uv[1].m_y = 0.0f;
 		FUN_inline_FlashNodeSize(m_node, 1.0f, 1.0f);
-		tex.m_unk0x04[0].m_y = 1.0f;
-		tex.m_unk0x04[1].m_x = 1.0f;
+		tex.m_uv[0].m_y = 1.0f;
+		tex.m_uv[1].m_x = 1.0f;
 		m_node->m_unk0x48 = 0;
-		tex.m_unk0x00 = gpRenderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
-		m_texture = tex.m_unk0x00;
+		tex.m_page = gpRenderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
+		m_texture = tex.m_page;
 		m_node->m_unk0x20 = tex;
 	}
 

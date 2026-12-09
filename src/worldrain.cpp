@@ -85,21 +85,6 @@ struct sThunderDescs {
 	sInitSoundEffect m_a, m_b, m_c;
 };
 
-// The texture part of the sprite description (0x2c - 0x40) as the rain builds it: one temporary
-// copied as a block.
-// SIZE 0x14
-struct sRainSpriteTex {
-	sRainSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_texture; // 0x00
-	sVec2 m_uv0;   // 0x04
-	sVec2 m_uv1;   // 0x0c
-};
-
 // Material description passed to the renderer's FUN_004be050 (layout of sMaterialParams, the
 // three colours as byte quads and the three values stored as integers).
 // SIZE 0x1c
@@ -249,7 +234,7 @@ void cWorldRain::Initialise()
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
-	*(sRainSpriteTex*) &desc.m_texture = sRainSpriteTex(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_unk0x40 = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);

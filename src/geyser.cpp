@@ -43,19 +43,19 @@ void cGeyserObject::Initialise()
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser01.tga", 0, -1, 1, 1);
 	m_texture[0] = tex;
-	m_tex[0] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex[0] = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser02.tga", 0, -1, 1, 1);
 	m_texture[1] = tex;
-	m_tex[1] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex[1] = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser03.tga", 0, -1, 1, 1);
 	m_texture[2] = tex;
-	m_tex[2] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex[2] = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	tex = gpRenderer->LoadTexture("game data\\common\\textures\\geyser04.tga", 0, -1, 1, 1);
 	m_texture[3] = tex;
-	m_tex[3] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex[3] = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	for (int i = 0; i < 0x80; i++) {
 		part[i] = 0;

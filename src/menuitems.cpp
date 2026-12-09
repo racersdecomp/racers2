@@ -93,7 +93,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		}
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&size);
-		*(sHudSprite*) &sprite->m_desc.m_texture = table->TextureInfo[0xa8 + i];
+		sprite->m_desc.m_texture = table->TextureInfo[0xa8 + i];
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -313,7 +313,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 		pos += g_volumeOffsets[i];
 		VolSprite(m_sprites, i)->SetPosition(&pos);
 		VolSprite(m_sprites, i)->SetSize(&g_volumeSizes[i]);
-		*(sHudSprite*) &VolSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xa4 + i];
+		VolSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xa4 + i];
 		VolSprite(m_sprites, i)->SetVisibility(1);
 		i++;
 	} while (i < 4);
@@ -527,7 +527,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	for (i = 0; i < 4; i++) {
 		SliderSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sHudSprite*) &SliderSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xab + i];
+		SliderSprite(m_sprites, i)->m_desc.m_texture = table->TextureInfo[0xab + i];
 		SliderSprite(m_sprites, i)->SetLayer((i == 3) + 9);
 		SliderSprite(m_sprites, i)->SetVisibility(1);
 	}

@@ -70,11 +70,19 @@ struct sOverlayRenderState {
 
 // A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
 // here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
-// (PS2 sOverlayProps::sOverlayProps runs it for Texture after Colour's).
+// (PS2 sOverlayProps::sOverlayProps runs it for Texture after Colour's). One type for every texture handle +
+// rectangle record: the HUD sprite table (PS2 cOverlayTextureManager::TextureInfo), particle nodes, geysers, fireworks.
 // SIZE 0x14
 struct cTextureRect {
 	// FUNCTION: LEGORACERS2 0x40b840
 	cTextureRect() : m_page(0) {}
+	cTextureRect(int p_page, const sVec2& p_uv0, const sVec2& p_uv1) : m_page(p_page)
+	{
+		m_uv[0] = p_uv0;
+		m_uv[1] = p_uv1;
+	}
+
+	void FUN_00434b00(); // whole texture: (0, 1) - (1, 0); hudgraphics.cpp
 
 	int m_page;     // 0x00 PS2 Index
 	sVec2 m_uv[2];  // 0x04 PS2 Coords

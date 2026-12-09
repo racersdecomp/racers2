@@ -3,29 +3,6 @@
 
 // Static initialisers: 0x478100 (2 pi, from maths.h), 0x478830 (g_laserUV), 0x478ba0 (the factory).
 
-// Default texture coordinates shared by every quad: (m_a, m_b) top left, (m_c, m_d) bottom right.
-struct sLaserUVRect {
-	sLaserUVRect(float p_a, float p_b, float p_c, float p_d)
-	{
-		m_a = p_a;
-		m_c = p_c;
-		m_d = p_d;
-		m_b = p_b;
-	}
-
-	float m_a;
-	float m_b;
-	float m_c;
-	float m_d;
-};
-
-struct sLaserQuadDefaults {
-	sLaserQuadDefaults(const sLaserUVRect& p_rect) : m_unk0x00(-1), m_rect(p_rect) {}
-
-	int m_unk0x00;
-	sLaserUVRect m_rect;
-};
-
 // FUNCTION: LEGORACERS2 0x478110
 cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	: cObject(9, p_desc, 0),
@@ -202,8 +179,9 @@ void cQuadRing::Render()
 	}
 }
 
+// The texture rectangle every laser quad uses: no texture, the whole image (cTextureRect, overlay.h).
 // GLOBAL: LEGORACERS2 0x5726e8
-sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
+cTextureRect g_laserQuadDefaults = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
 void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
@@ -227,15 +205,15 @@ void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaser
 		quad->m_verts[1].m_color.m_a = 0xff;
 		quad->m_verts[2].m_color.m_a = 0xff;
 		quad->m_verts[3].m_color.m_a = 0xff;
-		quad->m_unk0x0c = g_laserQuadDefaults.m_unk0x00;
-		quad->m_verts[0].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
-		quad->m_verts[1].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
-		quad->m_verts[2].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
-		quad->m_verts[3].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
-		quad->m_verts[0].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
-		quad->m_verts[1].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
-		quad->m_verts[2].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
-		quad->m_verts[3].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
+		quad->m_unk0x0c = g_laserQuadDefaults.m_page;
+		quad->m_verts[0].m_uv.m_u = g_laserQuadDefaults.m_uv[0].m_x;
+		quad->m_verts[1].m_uv.m_u = g_laserQuadDefaults.m_uv[1].m_x;
+		quad->m_verts[2].m_uv.m_u = g_laserQuadDefaults.m_uv[0].m_x;
+		quad->m_verts[3].m_uv.m_u = g_laserQuadDefaults.m_uv[1].m_x;
+		quad->m_verts[0].m_uv.m_v = g_laserQuadDefaults.m_uv[0].m_y;
+		quad->m_verts[1].m_uv.m_v = g_laserQuadDefaults.m_uv[0].m_y;
+		quad->m_verts[2].m_uv.m_v = g_laserQuadDefaults.m_uv[1].m_y;
+		quad->m_verts[3].m_uv.m_v = g_laserQuadDefaults.m_uv[1].m_y;
 		quad->m_unk0x04 = 1;
 	}
 }

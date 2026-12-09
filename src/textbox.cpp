@@ -233,10 +233,10 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	desc.m_unk0x44 = 7;
 
 	cOverlay** sprite = &m_sprites[0];
-	const sHudSprite* tpl = &res->TextureInfo[40];
+	const cTextureRect* tpl = &res->TextureInfo[40];
 	int i = 9;
 	do {
-		*(sHudSprite*) &desc.m_texture = *tpl;
+		desc.m_texture = *tpl;
 		if (*sprite == 0) {
 			*sprite = g_overlayManager.GetOverlay(&desc);
 		}
@@ -251,7 +251,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	}
 	FUN_inline_Sprite(m_sprites, 9)->SetLayer(6);
 
-	*(sHudSprite*) &desc.m_texture = res->TextureInfo[49];
+	desc.m_texture = res->TextureInfo[49];
 	if (m_sprites[10] == 0) {
 		m_sprites[10] = g_overlayManager.GetOverlay(&desc);
 	}
@@ -316,7 +316,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		sVec2 iconPos = *p_pos;
 		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
 		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
-		*(sHudSprite*) &m_sprites[9]->m_desc.m_texture =
+		*&m_sprites[9]->m_desc.m_texture =
 			g_unk0x554488->TextureInfo[icon];
 		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
 		FUN_inline_Sprite(m_sprites, 9)->SetSize(&iconSize);

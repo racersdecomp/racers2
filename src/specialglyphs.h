@@ -13,20 +13,10 @@
 // glyphs up while laying out a string. The instance pointer is the global at 0x679b74. The
 // class name follows the main checkout's overlay.h; the struct names are guesses.
 
-// Texture and UV rectangle of a glyph.
-// SIZE 0x14
-struct sGlyphTexture {
-	int m_texture; // 0x00
-	float m_u0;    // 0x04
-	float m_v0;    // 0x08
-	float m_u1;    // 0x0c
-	float m_v1;    // 0x10
-};
-
 // SIZE 0x3c
 struct sSpecialGlyph {
 	wchar_t m_name[16];      // 0x00 the text that selects this glyph
-	sGlyphTexture m_texture; // 0x20
+	cTextureRect m_texture; // 0x20
 	float m_aspect;          // 0x34 width relative to the height
 	float m_size;            // 0x38 height relative to the font height
 };
@@ -50,7 +40,7 @@ public:
 	void UnloadTextures();                                               // release the glyph textures
 	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement
 	void AddSpecialCharIcon(sSpecialGlyph* p_glyph);                         // add a glyph
-	void SetNewSpecialCharIconTexture(int p_glyph, const sGlyphTexture* p_texture);    // set its texture
+	void SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture);    // set its texture
 	int GetSpecialCharIconTextureIndex(int p_glyph);                                     // its texture
 	void AddSpecialCharString(sSpecialString* p_string);                       // add a string
 	void SetNewSpecialCharString(int p_index, sSpecialString* p_string);          // replace a string

@@ -199,19 +199,6 @@ void cMenuManager::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
-// The texture handle and its rectangle as 0x41c500 builds them (one constructor from two vector temporaries).
-struct sFrontEndTexInit {
-	sFrontEndTexInit(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
-	{
-		m_uv0 = p_uv0;
-		m_uv1 = p_uv1;
-	}
-
-	int m_texture; // 0x00
-	sVec2 m_uv0;   // 0x04
-	sVec2 m_uv1;   // 0x0c
-};
-
 // FUNCTION: LEGORACERS2 0x41c500
 void cMenuManager::ModeInitialise(int p_flag)
 {
@@ -220,7 +207,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 	g_unk0x554470->m_unk0x84->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
 	sOverlayProps desc;
-	*(sFrontEndTexInit*) &desc.m_texture = sFrontEndTexInit(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_mode = 1;
 	desc.m_layer = 8;
 	m_sprite = g_overlayManager.GetOverlay(&desc);
@@ -700,7 +687,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	ext.m_x = 0.0f;
 	ext.m_y = 0.0f;
 	int count = 9;
-	sHudSprite tex;
+	cTextureRect tex;
 	float yoff;
 	sFeRecord24 name;
 	int id;
@@ -898,7 +885,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	default:
 		return;
 	}
-	if (tex.m_tex != -1) {
+	if (tex.m_page != -1) {
 		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		float y = at.m_y + yoff;
@@ -907,7 +894,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition((sVec2*) &at);
 			m_sprite->SetSize((sVec2*) &ext);
-			*(sHudSprite*) &m_sprite->m_desc.m_texture = tex;
+			m_sprite->m_desc.m_texture = tex;
 			m_sprite->SetVisibility(1);
 		} else {
 			if (ext.m_x > p_size[0]) {

@@ -84,7 +84,7 @@ void cEffectSparkles::RenderDirectly(void*)
 	cParticle** slot = m_nodes;
 	gpRenderer->VTable0x124(5);
 	cParticle* node = *slot;
-	gpRenderer->VTable0x144(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+	gpRenderer->VTable0x144(node->m_unk0x20.m_page, node->m_unk0x48, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
 		gpRenderer->VTable0x148((sRenderItem*) *slot);
 	}
@@ -106,13 +106,13 @@ void cEffectSparkles::StartSparkle(const Vector* p_pos)
 			node->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
 			node->m_unk0x38 = 0.2f;
 			node->m_unk0x3c = 0.2f;
-			sUnk0x67a318Pair uv0 = FUN_inline_Pair(0.0f, 1.0f);
-			sUnk0x67a318Pair uv1 = FUN_inline_Pair(1.0f, 0.0f);
-			sStarTex tex;
-			tex.m_unk0x00 = m_tex;
-			tex.m_unk0x04[0] = uv0;
-			tex.m_unk0x04[1] = uv1;
-			*(sStarTex*) &node->m_unk0x20 = tex;
+			sVec2 uv0(0.0f, 1.0f);
+			sVec2 uv1(1.0f, 0.0f);
+			cTextureRect tex;
+			tex.m_page = m_tex;
+			tex.m_uv[0] = uv0;
+			tex.m_uv[1] = uv1;
+			node->m_unk0x20 = tex;
 			node->m_unk0x4c = 0;
 		}
 	}

@@ -10,17 +10,6 @@
 // entries (texture handle plus a UV rectangle) filled in groups by the loaders below; a bit of
 // m_flags records which group is loaded. The class name is a guess (the manager slot is 0x90).
 
-// One sprite: texture handle and UV rectangle (u0, v0, u1, v1).
-// SIZE 0x14
-struct sHudSprite {
-	void FUN_00434b00(); // full texture: (0, 1) - (1, 0)
-
-	sHudSprite() : m_tex(0) {}
-
-	int m_tex;      // 0x00
-	sVec2 m_uv[2];  // 0x04 (u0, v0), (u1, v1)
-};
-
 // Group bits of m_flags: 0x01 HUD graphics, 0x02 text box, 0x04 text box faces, 0x08 map faces
 // (players), 0x10 pause menu, 0x20 menu boxes, 0x40 backgrounds, 0x80 circular menu, 0x100 cursors,
 // 0x200 loading screen.
@@ -67,10 +56,10 @@ public:
 		TextureInfo[p_idx].m_uv[1].m_y = p_v1;
 	}
 
-	sHudSprite* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }
+	cTextureRect* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }
 
 	unsigned int m_flags; // 0x00
-	sHudSprite TextureInfo[280];  // 0x04
+	cTextureRect TextureInfo[280];  // 0x04
 	int m_slot[2];        // 0x15e4
 };
 

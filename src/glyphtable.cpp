@@ -78,7 +78,7 @@ void cSpecialCharManager::Initialise()
 		do {
 			*dst++ = *src;
 		} while (*src++ != 0);
-		glyph->m_texture.m_texture = -1;
+		glyph->m_texture.m_page = -1;
 		glyph->m_aspect = gdef->m_aspect * 0.75f;
 		glyph->m_size = gdef->m_size;
 		AddSpecialCharIcon(glyph);
@@ -126,16 +126,16 @@ void cSpecialCharManager::ShutDown()
 void cSpecialCharManager::LoadTextures()
 {
 	int i;
-	sGlyphTexture tex;
+	cTextureRect tex;
 
-	tex.m_texture = 0;
-	tex.m_u0 = 0.0f;
-	tex.m_v0 = 1.0f;
-	tex.m_u1 = 1.0f;
-	tex.m_v1 = 0.0f;
+	tex.m_page = 0;
+	tex.m_uv[0].m_x = 0.0f;
+	tex.m_uv[0].m_y = 1.0f;
+	tex.m_uv[1].m_x = 1.0f;
+	tex.m_uv[1].m_y = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
-		tex.m_texture = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
-		SetNewSpecialCharIconTexture(i, &tex);
+		tex.m_page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
+		SetNewSpecialCharIconTexture(i, tex);
 	}
 }
 
@@ -143,12 +143,12 @@ void cSpecialCharManager::LoadTextures()
 void cSpecialCharManager::UnloadTextures()
 {
 	int i;
-	sGlyphTexture tex;
+	cTextureRect tex;
 
-	tex.m_texture = -1;
+	tex.m_page = -1;
 	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
 		gpRenderer->UnloadTexture(GetSpecialCharIconTextureIndex(i), 1);
-		SetNewSpecialCharIconTexture(i, &tex);
+		SetNewSpecialCharIconTexture(i, tex);
 	}
 }
 

@@ -188,7 +188,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	for (i = 0; i < 4; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
 		Pos.m_x = (float) (i & 1) * Size.m_x;
 		Pos.m_y = (float) ((i >> 1) & 1) * Size.m_y;
 		pOverlay->SetPosition(&Pos);
@@ -202,7 +202,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	for (i = 0; i < 3; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
 		pOverlay->SetPosition(&sVec2(0.0f, 0.0f));
 		pOverlay->SetSize(&g_unk0x56be60);
 		pOverlay->SetVisibility(1);
@@ -211,7 +211,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.m_layer = 8;
 	m_sprites[7] = g_overlayManager.GetOverlay(&OverlayProps);
 	cOverlay* pOverlay = m_sprites[7];
-	*(sHudSprite*) &pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
+	pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	Pos = g_unk0x56be80;
 	// A named half bar length (one more x87 value entry on the product) lets the Pos copy stores issue first.
 	float HalfBarLen = g_unk0x5309bc * 0.5f;
@@ -229,13 +229,13 @@ void cLoadingScreensManager::InitialiseOverlays()
 	for (i = 0; i < 5; i++) {
 		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 
 		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
 		pOverlay = *ppOverlay;
-		*(sHudSprite*) &pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
+		pOverlay->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 

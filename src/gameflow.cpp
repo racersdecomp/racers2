@@ -1590,7 +1590,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 
 	int unit = -1;
 	if (m_unk0x64) {
-		unit = g_unk0x554488->TextureInfo[0xb2].m_tex;
+		unit = g_unk0x554488->TextureInfo[0xb2].m_page;
 	}
 
 	cRenderer* display = gpRenderer;

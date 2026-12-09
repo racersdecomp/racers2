@@ -33,7 +33,7 @@ void cMouseControl::Begin()
 	desc.m_rect[1].m_x = g_cursorSize.m_x + g_cursorStart.m_x;
 	float ry = desc.m_rect[1].m_y;
 	desc.m_rect[1].m_y = ry + g_cursorSize.m_y;
-	*(sHudSprite*) &desc.m_texture = table->TextureInfo[0x10d];
+	desc.m_texture = table->TextureInfo[0x10d];
 	desc.m_layer = 0xf;
 	m_sprite = g_overlayManager.GetOverlay(&desc);
 	m_sprite->SetVisibility(m_enabled);
@@ -102,7 +102,7 @@ void cMouseControl::GetCursorPosition(sVec2* p_pos)
 void cMouseControl::SetCursorActive(int p_pressed)
 {
 	if (m_enabled) {
-		*(sHudSprite*) &m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[p_pressed ? 0x10c : 0x10d];
+		m_sprite->m_desc.m_texture = g_unk0x554488->TextureInfo[p_pressed ? 0x10c : 0x10d];
 	}
 }
 

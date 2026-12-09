@@ -94,8 +94,8 @@ void cFireWork::Initialise()
 	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
 
 	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
-	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	*(sUnk0x67a318Tex*) &m_tex = tex;
+	cTextureRect tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex = tex;
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
@@ -517,7 +517,7 @@ void cFireWork::RenderDirectly(void* p_a)
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
-			cRenderer::Instance()->VTable0x144(first->m_tex.m_unk0x00, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->VTable0x144(first->m_tex.m_page, first->m_unk0x48, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
 					cRenderer::Instance()->VTable0x148((sRenderItem*) (cParticle*) *slot);
@@ -551,7 +551,7 @@ void cFireWork::GetParticles(Vector* p_pos)
 				node->m_unk0x5c = 0;
 				node->m_unk0x48 = 4;
 				node->m_unk0x34 = 1.0f;
-				node->m_tex = *(sUnk0x67a318Tex*) &m_tex;
+				node->m_tex = m_tex;
 			}
 
 			slot++;

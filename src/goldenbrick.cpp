@@ -197,7 +197,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_unk0x34 = 0.5f;
 				node->m_unk0x0c = 0xffffff00;
 				node->m_unk0x48 = 4;
-				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
 				int life = FloatToInt(cUnk0x54::Physics30FPSRatio * 50.0f);
 				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
@@ -301,7 +301,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			gpRenderer->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->VTable0x144((*p)->m_unk0x20.m_page, (*p)->m_unk0x48, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}

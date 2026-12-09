@@ -486,7 +486,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_unk0x20 = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
@@ -526,7 +526,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_unk0x20 = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
 				FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
@@ -633,7 +633,7 @@ void cWaterFall::CreateWaterDrops()
 					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+					node->m_unk0x20 = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = vel;
 					FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
@@ -907,7 +907,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
 					float distance = random2->m_float1.rand() * radius;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+					node->m_unk0x20 = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = sinf(angle) * distance + pos.m_x;
 					pos.m_z = cosf(angle) * distance + pos.m_z;
 					node->m_unk0x10 = pos;
