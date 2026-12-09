@@ -602,7 +602,7 @@ void cHUD::SetUpHUD()
 				SetRecordText();
 				float placeScale = FUN_inline_HudPos(m_manager, 0x20)->m_x;
 				cTextString* last = m_texts[6];
-				float gap = placeScale * (font->m_unk0x28 * font->m_unk0x14);
+				float gap = placeScale * (font->m_spaceWidth * font->m_xScale);
 				sVec2 pos = last->m_desc.m_pos;
 				float lastWidth = last->m_width;
 				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);

@@ -305,21 +305,21 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	m_id = p_id;
 	m_bits = bytes * 8;
 	m_numGlyphs = numGlyphs;
-	m_unk0x14 = 0.0015625f;
-	m_unk0x18 = 0.0020833334f;
-	m_unk0x2c = 1.0f;
-	m_unk0x1c = (float) (maxCell - 2);
-	m_unk0x20 = (float) rowSpan;
-	m_unk0x0c = 0;
-	m_unk0x24 = 0.0f;
-	m_unk0x28 = (float) (maxCell - 2) * 0.25f;
+	m_xScale = 0.0015625f;
+	m_yScale = 0.0020833334f;
+	m_pixelsBetweenCharacters = 1.0f;
+	m_maxWidth = (float) (maxCell - 2);
+	m_maxHeight = (float) rowSpan;
+	m_material = 0;
+	m_maxNumberWidth = 0.0f;
+	m_spaceWidth = (float) (maxCell - 2) * 0.25f;
 
 	unsigned char* digit = &charmap[0x30];
 	for (i = 10; i != 0; i--) {
 		if (*digit != 0xff) {
 			float w = m_glyphs[*digit].m_w;
-			if (w > m_unk0x24) {
-				m_unk0x24 = w;
+			if (w > m_maxNumberWidth) {
+				m_maxNumberWidth = w;
 			}
 		}
 		digit++;
@@ -342,9 +342,9 @@ int cFont::GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width)
 	p_quad->m_texture.m_uv[0].m_y = glyph->m_v;
 	p_quad->m_texture.m_uv[1].m_x = glyph->m_du + glyph->m_u;
 	p_quad->m_texture.m_uv[1].m_y = glyph->m_dv + glyph->m_v;
-	*p_width = (m_unk0x2c + glyph->m_w) * m_unk0x14;
-	p_quad->m_rect[1].m_x = glyph->m_w * m_unk0x14 + p_quad->m_rect[0].m_x;
-	p_quad->m_rect[1].m_y = glyph->m_h * m_unk0x18 + p_quad->m_rect[0].m_y;
+	*p_width = (m_pixelsBetweenCharacters + glyph->m_w) * m_xScale;
+	p_quad->m_rect[1].m_x = glyph->m_w * m_xScale + p_quad->m_rect[0].m_x;
+	p_quad->m_rect[1].m_y = glyph->m_h * m_yScale + p_quad->m_rect[0].m_y;
 	return 1;
 }
 
@@ -353,7 +353,7 @@ int cFont::GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width)
 int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width)
 {
 	if (*p_text == ' ') {
-		float w = m_unk0x28 * m_unk0x14;
+		float w = m_spaceWidth * m_xScale;
 		*p_width = w;
 		return 1;
 	}
@@ -366,7 +366,7 @@ int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_widt
 		}
 	}
 
-	*p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_unk0x2c) * m_unk0x14;
+	*p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_pixelsBetweenCharacters) * m_xScale;
 	return 1;
 }
 

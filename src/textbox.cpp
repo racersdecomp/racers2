@@ -136,7 +136,7 @@ int cTextBox::UpdateObject(float p_dt)
 		int next = (m_last + 1) % m_maxLines;
 		m_timer = m_timer - m_wait;
 		cFont* font = g_unk0x5544c4->m_pFonts[0];
-		float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
+		float lineHeight = font->m_maxHeight * font->m_yScale + g_unk0x530a00;
 
 		// Scroll the lines that are already shown.
 		for (int i = 1; i < m_maxLines; i++) {
@@ -409,8 +409,8 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 
 	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - g_unk0x56c020.m_x) - g_unk0x56c2d8.m_x;
 	cFont* font = g_unk0x5544c4->m_pFonts[0];
-	float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
-	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
+	float lineHeight = font->m_maxHeight * font->m_yScale + g_unk0x530a00;
+	float spaceWidth = font->m_spaceWidth * font->m_xScale;
 
 	int consumed;
 	int copied;

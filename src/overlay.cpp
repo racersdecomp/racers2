@@ -710,7 +710,7 @@ float cTextString::GetScale()
 float cTextString::GetStringHeight()
 {
 	cFont* font = m_desc.m_font;
-	return GetScale() * (font->m_unk0x20 * font->m_unk0x18);
+	return GetScale() * (font->m_maxHeight * font->m_yScale);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
@@ -759,9 +759,9 @@ void cTextString::Render(cTextureBlends& p_blends)
 {
 	sOverlayProps quad;
 	cFont* font = m_desc.m_font;
-	float lineHeight = font->m_unk0x20 * font->m_unk0x18;
-	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
-	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
+	float lineHeight = font->m_maxHeight * font->m_yScale;
+	float spaceWidth = font->m_spaceWidth * font->m_xScale;
+	float digitWidth = (font->m_pixelsBetweenCharacters + font->m_maxNumberWidth) * font->m_xScale;
 	int next = -1;
 	sVec2 pen;
 	pen.m_x = m_desc.m_pos.m_x;
@@ -957,10 +957,10 @@ float cTextString::CalcStringWidth()
 			}
 		}
 		else if (*text == ' ') {
-			charWidth = m_desc.m_font->m_unk0x28 * m_desc.m_font->m_unk0x14;
+			charWidth = m_desc.m_font->m_spaceWidth * m_desc.m_font->m_xScale;
 		}
 		else if ((m_desc.m_flags & 4) && *text >= '0' && *text <= '9') {
-			charWidth = (m_desc.m_font->m_unk0x2c + m_desc.m_font->m_unk0x24) * m_desc.m_font->m_unk0x14;
+			charWidth = (m_desc.m_font->m_pixelsBetweenCharacters + m_desc.m_font->m_maxNumberWidth) * m_desc.m_font->m_xScale;
 		}
 		else {
 			m_desc.m_font->GetCharacterWidth(text, &length, &charWidth);

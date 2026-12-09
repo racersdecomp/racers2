@@ -55,7 +55,7 @@ public:
 
 	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
 	{
-		return ((p_font->m_unk0x20 * p_font->m_unk0x18) * p_glyph->m_size) * p_glyph->m_aspect;
+		return ((p_font->m_maxHeight * p_font->m_yScale) * p_glyph->m_size) * p_glyph->m_aspect;
 	}
 
 	// 0x00 vtable pointer

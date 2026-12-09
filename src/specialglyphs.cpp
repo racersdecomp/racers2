@@ -73,7 +73,7 @@ void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_
 	sSpecialGlyph* glyph = m_glyphs[p_glyph];
 	float scale = p_text->GetScale();
 	cFont* font = p_text->m_desc.m_font;
-	float fontHeight = font->m_unk0x20 * font->m_unk0x18;
+	float fontHeight = font->m_maxHeight * font->m_yScale;
 	float height = fontHeight * glyph->m_size;
 	*p_width = height * glyph->m_aspect;
 	p_quad->m_rect[0].m_y += (fontHeight - height) * scale * 0.5f;

@@ -160,8 +160,8 @@ cTimeBar::cTimeBar()
 
 	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
 	m_font = font;
-	font->m_unk0x14 = 0.3f / 640.0f;
-	font->m_unk0x18 = 0.3f / 480.0f;
+	font->m_xScale = 0.3f / 640.0f;
+	font->m_yScale = 0.3f / 480.0f;
 
 	sOverlayProps spriteDesc;
 	spriteDesc.m_color = *(unsigned int*) &cRGBA(0x80, 0x80, 0xff, 0x10);
