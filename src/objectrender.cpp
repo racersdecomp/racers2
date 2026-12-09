@@ -128,7 +128,7 @@ int cObject::IsVisible()
 }
 
 // FUNCTION: LEGORACERS2 0x4aa730
-int sCameraFrustum::IsSphereInside(const Vector* p_pos, float p_radius)
+int cCullingPlanes::IsSphereInside(const Vector* p_pos, float p_radius)
 {
 	p_radius = -p_radius;
 	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {

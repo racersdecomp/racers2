@@ -419,7 +419,7 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
-// sCameraFrustum and the camera at gpCurrentCamera: camera.h.
+// cCullingPlanes and the camera at gpCurrentCamera: camera.h.
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: the original orders this store against the mesh constructor's other stores, which is what a

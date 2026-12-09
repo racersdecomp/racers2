@@ -574,16 +574,16 @@ int cBonusGameManager::StatePostAwardMenu(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x497a90
-void cBonusGameManager::SetUpHUD(sBonusHudSetup* p_setup)
+void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 {
-	m_ppCarriedOverlays = p_setup->m_unk0x00;
-	m_ppPickupOverlays = p_setup->m_unk0x08;
-	m_pPlayerOverlay = p_setup->m_unk0x0c;
-	m_pTargetOverlay = p_setup->m_unk0x10;
-	m_pScoreOverlay = p_setup->m_unk0x14;
-	m_pScoreString = p_setup->m_unk0x18;
-	m_pMapOverlay = p_setup->m_unk0x04;
-	m_mapTexture = p_setup->m_unk0x1c;
+	m_ppCarriedOverlays = p_items.m_ppCarriedOverlays;
+	m_ppPickupOverlays = p_items.m_ppPickupOverlays;
+	m_pPlayerOverlay = p_items.m_pPlayerOverlay;
+	m_pTargetOverlay = p_items.m_pTargetOverlay;
+	m_pScoreOverlay = p_items.m_pScoreOverlay;
+	m_pScoreString = p_items.m_pScoreString;
+	m_pMapOverlay = p_items.m_pMapOverlay;
+	m_mapTexture = p_items.m_mapTexture;
 	LoadTextures();
 	InitMapHUDItems();
 	InitScoreHUDItems();

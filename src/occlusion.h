@@ -3,6 +3,7 @@
 
 #include "maths.h"
 #include "d3dbuffer.h"
+#include "cullingplanes.h"
 
 // Terrain occlusion map (unit 0x4d2c90 - 0x4d62a0). A quad tree of boxes over the terrain cells
 // (strings "Occlusion quad trees", "Generating occlusion information, please wait ...") plus a
@@ -47,16 +48,7 @@ struct sOcclusionGrid {
 	int m_id;    // 0x0c number of the group
 };
 
-// The camera frustum in terrain space, five planes. Same layout as sCameraFrustum.
-// SIZE 0x98
-struct sOcclusionFrustum {
-	sOcclusionFrustum() : m_normalsEnd(m_points), m_count(6) {}
-
-	Vector m_normals[6];  // 0x00
-	Vector m_points[6];   // 0x48
-	Vector* m_normalsEnd; // 0x90
-	int m_count;         // 0x94
-};
+// The camera frustum in terrain space (five planes used): cullingplanes.h cCullingPlanes.
 
 // Source vertex buffer (system memory copy of vertices): a view of d3dbuffer.h sVertexSource, whose
 // layout function 0x4b5f10 (aitrack.cpp) is the "constructor". Only the fields this unit reads are named.
@@ -147,7 +139,7 @@ public:
 	int m_invisibleCount;                 // 0xfc
 	sOcclusionRow** m_visibleList;        // 0x100 rows of the invisible grids that can be seen
 	int m_visibleCount;                   // 0x104
-	sOcclusionFrustum m_frustum;          // 0x108
+	cCullingPlanes m_frustum;          // 0x108
 	cRenderGroup* m_mesh;                   // 0x1a0
 	int m_unk0x1a4;                       // 0x1a4
 	int m_unk0x1a8;                       // 0x1a8

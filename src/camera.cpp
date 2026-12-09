@@ -199,13 +199,13 @@ void cCamera::SetCameraActive()
 		}
 	}
 
-	sCameraFrustum* local = &m_unk0x1d8;
+	cCullingPlanes* local = &m_unk0x1d8;
 	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
 	m_unk0x1d8.m_points[0] = Vector(0.0f, 0.0f, m_near);
 	m_unk0x1d8.m_normals[5] = Vector(0.0f, 0.0f, -1.0f);
 	m_unk0x1d8.m_points[5] = Vector(0.0f, 0.0f, m_far);
 
-	sCameraFrustum* world = &m_unk0x270;
+	cCullingPlanes* world = &m_unk0x270;
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 

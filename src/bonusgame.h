@@ -50,16 +50,18 @@ struct sBonusRecord {
 
 class cBonusPickup; // bonuspickup.h
 
-// Hud sprite / text setup struct passed to cBonusGameManager::SetUpHUD by the derived games.
-struct sBonusHudSetup {
-	cOverlay** m_unk0x00; // 0x00 -> 0x104
-	cOverlay* m_unk0x04;  // 0x04 -> 0x108
-	cOverlay** m_unk0x08; // 0x08 -> 0x10c
-	cOverlay* m_unk0x0c;  // 0x0c -> 0x110
-	cOverlay* m_unk0x10;  // 0x10 -> 0x114
-	cOverlay* m_unk0x14;  // 0x14 -> 0x118
-	cTextString* m_unk0x18;    // 0x18 -> 0x11c
-	int m_unk0x1c;              // 0x1c -> 0x124
+// The HUD items the HUD hands to cBonusGameManager::SetUpHUD (PS2 sBonusGameHUDItems, passed by reference; built by
+// cHUD::SetUpHUD 0x42f620). Members named after the manager members they are copied to.
+// SIZE 0x20
+struct sBonusGameHUDItems {
+	cOverlay** m_ppCarriedOverlays; // 0x00
+	cOverlay* m_pMapOverlay;        // 0x04
+	cOverlay** m_ppPickupOverlays;  // 0x08
+	cOverlay* m_pPlayerOverlay;     // 0x0c
+	cOverlay* m_pTargetOverlay;     // 0x10
+	cOverlay* m_pScoreOverlay;      // 0x14
+	cTextString* m_pScoreString;    // 0x18
+	int m_mapTexture;               // 0x1c
 };
 
 // Base of the bonus-game objects (vtable 0x534574, constructor 0x496700). The name is a guess.
@@ -103,7 +105,7 @@ public:
 	int StateEndPause(float p_time);
 	int StateOutro(float p_time);
 	int StatePostAwardMenu(float p_time);
-	void SetUpHUD(sBonusHudSetup* p_setup);
+	void SetUpHUD(sBonusGameHUDItems& p_items);
 	void InitMapHUDItems();
 	void InitScoreHUDItems();
 	void FUN_00497d20();
