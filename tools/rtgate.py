@@ -25,7 +25,8 @@ also compares screenshot pixels - that needs the display awake. Without $LR2_SHA
    (iv)  ours-menu: `visual menu --exe ours --close --json` vs baseline ours_menu_visual, rules as (i)
    (v)   ours-race: `statediff race --exe ours --close --json` vs baseline ours_race_first_frame, rules as (ii)
          (the standalone exe reads our own data: the 3-row AI tuning table bug of rt7 showed only here)
-   The exe is whatever tools/cmp.sh last built in this tree (ship.py builds it before the gate); the tap DLL is
+   The exe must be this tree's build (rep8: tools/exefresh.py compares build/srcsnap with src/; a stale exe is
+   rebuilt with tools/cmp.sh first, or refused with --no-build = no verdict for these); the tap DLL is
    rebuilt here (`python tools/sb.py build`, a few seconds). No exe = no verdict for these.
 3. --ship (tools/ship.py passes it) adds the paths a player uses, on the real clock:
    (vi)  `scenario race --fresh` (real time; a NOT-REACHED run is retried once with --timeout 150)
@@ -180,6 +181,29 @@ def race_check(base, key, extra, ship=False):
     return once_more(one)
 
 
+def exe_for_tree(no_build):
+    """(rep8) The standalone checks run <build>/LEGORacers2.exe; rep7 got two false FAILs because that was the exe of an
+    earlier variant build, not of the tree under test. tools/exefresh.py compares the build's source snapshot with the
+    live tree; a stale exe is rebuilt with tools/cmp.sh (--no-build: refused) -> None when fresh, else the reason."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import exefresh
+    why = exefresh.stale()
+    if not why:
+        return None
+    first = "; ".join(why[:3]) + (f" (+{len(why) - 3} more)" if len(why) > 3 else "")
+    if no_build:
+        return f"exe is not this tree's build ({first}); rerun tools/cmp.sh or drop --no-build"
+    print(f"rtgate: exe is not this tree's build ({first}): rebuilding with tools/cmp.sh", flush=True)
+    t0 = time.time()
+    p = subprocess.run(["bash", os.path.join(ROOT, "tools", "cmp.sh")], cwd=ROOT, capture_output=True, text=True,
+                       errors="replace", timeout=3600)
+    print(f"rtgate: cmp.sh {time.time() - t0:.0f} s (exit {p.returncode})", flush=True)
+    why = exefresh.stale()
+    if p.returncode or why:
+        return "rebuild did not produce this tree's exe: " + ("; ".join(why[:3]) or (p.stdout + p.stderr).strip()[-300:])
+    return None
+
+
 def ours_ready():
     """Standalone exe present and the tap DLL / symbols rebuilt for it -> None, else the reason."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -271,11 +295,17 @@ def main():
 def gate(a):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import stalecheck
-    stalecheck.require("rtgate")  # exit 2 (no verdict): reccmp.json from another link than the exe
     skip = set()
     for i, x in enumerate(a):
         if x == "--skip" and i + 1 < len(a):
             skip |= set(a[i + 1].split(","))
+    stale_exe = None
+    if "ours" not in skip and not skip >= {"ours-menu", "ours-race"}:
+        stale_exe = exe_for_tree("--no-build" in a)  # (rep8) the standalone exe must be THIS tree's build
+        if stale_exe:
+            print("rtgate: standalone checks skipped: " + stale_exe, flush=True)
+            skip |= {"ours", "ours-menu", "ours-race"}
+    stalecheck.require("rtgate")  # exit 2 (no verdict): reccmp.json from another link than the exe
     if "visual" in skip:  # old name of the hooked menu check
         skip.add("menu")
     ship = "--ship" in a
@@ -288,6 +318,8 @@ def gate(a):
             print("rtgate FAIL: hook build failed\n" + out[-1500:])
             return 1
     fails, harness = [], []
+    if stale_exe:
+        harness.append("standalone: " + stale_exe)
     if "ours" not in skip:
         why = ours_ready()
         if why:
