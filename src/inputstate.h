@@ -13,10 +13,9 @@
 // inlined and folded (one word store). Every record is cleared by its ctor -> ClearData (cLegoRacer's records before
 // its vptr store, the network packet after its type). The AI object ctors call 0x427470; the bonus AI ctor (no
 // member ctor sites of its own, larger nested share) expands ClearData and calls SetAxis (inp1).
-// SetAxis's inline body is visible only in units that define LR2_SETAXIS_INLINE (I9: one definition seen two ways):
-// the secondary-controls units expand it (0x427470, 0x42b220); FlyCamera, the network packet and cLegoRacer's
-// UpdateObject call 0x448750 although their measured nested budget (250 - 440 IL) would inline the ~72 IL body
-// if it were visible. bonusai.cpp sees it so that one unit emits the out-of-line copy.
+// SetAxis's inline body is in this header for every unit (PS2: every file that calls it emitted its own multidef
+// copy, Camera.cpp included). The original still CALLS 0x448750 from FlyCamera, the network packet and cLegoRacer's
+// UpdateObject (nested share there 245 - 445 IL vs a ~72 IL body): those three are open drops (inp2 LEAD).
 struct sRawInput {
 	sRawInput() { ClearData(); }
 
