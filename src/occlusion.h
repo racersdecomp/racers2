@@ -123,6 +123,8 @@ public:
 	int m_unk0x1a8;                       // 0x1a8
 	cSourceVertexBuffer* m_vbA;           // 0x1ac terrain grid vertices
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
+	void CalculateStatistics(); // PS2, unreferenced (no PC code) (hdr28)
+	int GetGridInfo(int p_x, int p_z, int p_level); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 

@@ -420,6 +420,8 @@ public:
 	int m_defaultSkyBox;             // 0x4dc 1: sky box faces found
 	int m_defaultSkyBoxTextures[6];          // 0x4e0 sky box face texture ids
 	int m_unk0x4f8;             // 0x4f8
+	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code) (hdr28)
+	void UnloadAllTextures(); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 
@@ -529,6 +531,8 @@ struct cRenderGroup {
 	cVertexBuffer* m_pVertexBuffer;  // 0x0c
 	cPrimitiveBuffer* m_pPrimitiveBuffer;   // 0x10
 	cTextureBlends m_layers;     // 0x14
+	void FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const; // PS2, unreferenced (no PC code) (hdr28)
+	void Setup(int p_a, int p_b, unsigned short* p_indices, int p_count, cVertexBuffer* p_buffer); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // SIZE 0x14
@@ -850,6 +854,10 @@ public:
 	int m_unk0x3c;               // 0x3c
 	cUnk0x4fa8f0* m_pCollData;     // 0x40 collision data
 	unsigned int m_collDataLen;      // 0x44 collision data size
+	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2, unreferenced (no PC code) (hdr28)
+	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2, unreferenced (no PC code) (hdr28)
+	void ReplaceTexture(const char* p_old, const char* p_new); // PS2, unreferenced (no PC code) (hdr28)
+	void WriteShadowInfo(cFile& p_file); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // One loaded model and the name it was loaded under.

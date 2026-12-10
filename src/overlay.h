@@ -113,6 +113,7 @@ struct cOverlay {
 
 	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlayProps m_desc; // 0x04
+	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
@@ -244,6 +245,8 @@ public:
 	float m_time;                   // 0x248
 	int StringWidth;                    // 0x24c typewriter position
 	float m_width;                  // 0x250
+	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
+	void SetAlpha(unsigned char p_alpha); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 // SIZE 0x08
@@ -258,6 +261,7 @@ struct sOverlayTextNode {
 	sOverlayTextNode* m_next; // 0x04
 };
 
+class cSpecialCharManager; // special glyph table: specialglyphs.h (moved above cOverlayManager, hdr28)
 // SIZE 0x24950
 // VTABLE: LEGORACERS2 0x535cac
 class cOverlayManager : public cObject {
@@ -290,6 +294,7 @@ public:
 	int m_bSplitScreenHorizontal;                       // 0x24944
 	int m_pLocalisationManager;                       // 0x24948
 	int m_pSpecialCharManager;                       // 0x2494c
+	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 extern cOverlayManager g_overlayManager;
@@ -298,7 +303,6 @@ extern cOverlayManager g_overlayManager;
 // Not decompiled yet; provisional declarations for this unit.
 // ---------------------------------------------------------------------------
 
-class cSpecialCharManager; // special glyph table: specialglyphs.h
 
 // 0x679b6c / 0x679b70 / 0x679b74 are the last members of g_overlayManager (0x655228 + 0x24944 / 0x24948 /
 // 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay

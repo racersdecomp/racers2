@@ -116,6 +116,8 @@ public:
 
 // "Main Object List" manager. The list itself lives in globals; the instance only has a flag.
 // The name cObjectList is a guess.
+struct sContact; // collisiongrid.h (PS2 cCollisionInfo) (hdr28)
+
 class cObjectList {
 public:
 	cObjectList() : m_unk0x00(0), m_unk0x04(0) {}
@@ -157,6 +159,10 @@ public:
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
+	void CalcCollisionPointsOnOtherObjects(sContact* p_info, int p_count); // PS2, unreferenced (no PC code) (hdr28)
+	void CalcCollisionVel(sContact* p_info); // PS2, unreferenced (no PC code) (hdr28)
+	void GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out); // PS2, unreferenced (no PC code) (hdr28)
+	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 

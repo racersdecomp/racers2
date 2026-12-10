@@ -51,6 +51,8 @@ struct sControllerBinding {
 };
 
 class cController;
+class cControllerMapper; // PS2 type (hdr28)
+class cObject;           // objectlist.h (hdr28)
 struct String24;
 
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
@@ -121,6 +123,8 @@ public:
 	int m_record;                        // 0x170
 	int m_doesNotReplay;                      // 0x174 = !m_record
 	int m_isRemote;                      // 0x178
+	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
+	void WrapBuffer(); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // SIZE 0x08
@@ -247,6 +251,8 @@ public:
 	int PollInputDevice(cController* p_record, int p_frames);
 	void LoadController(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void SaveController(int p_a, const char* p_name); // save it
+	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
+	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 extern cControlInterface* gpControlInterface;
