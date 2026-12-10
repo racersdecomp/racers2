@@ -355,19 +355,18 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x11 (pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7 (dot1: the two forward-column dots m.GetColumn(2).Dot(..) replaced 4; pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
-		Vector fwd = m.FUN_inline_GetColumn(2);
 
 		if (m_speed > 0.005f) {
-			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
+			if (m.FUN_inline_GetColumn(2).Dot(delta) > 0.0f) {
 				float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
+		else if (m.FUN_inline_GetColumn(2).Dot(m_vel) < 0.0f &&
 				 cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}

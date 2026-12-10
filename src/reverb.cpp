@@ -146,7 +146,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 		d = *p_start;
 		d -= m_pos;
 		if (d.GetLengthSquared() <= m_radiusSq) {
-			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x10
+			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (dot1: the t1 Dot, AddScaled and corner Dot are real sites and replaced 5)
 			e = m_pos;
 			e -= *p_start;
 			float t0 = e.Dot(m_normal);
@@ -162,11 +162,9 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 					*p_t = -t1;
 				}
 				else if ((t0 < 0.0f && t1 > 0.0f) || (t0 > 0.0f && t1 < 0.0f)) {
-					t1 = t0 / ((m_normal.m_z * p_dir->m_z) + (m_normal.m_y * p_dir->m_y) + (p_dir->m_x * m_normal.m_x));
+					t1 = t0 / p_dir->Dot(m_normal);
 					q = *p_start;
-					q.m_x = t1 * p_dir->m_x + q.m_x;
-					q.m_y = t1 * p_dir->m_y + q.m_y;
-					q.m_z = t1 * p_dir->m_z + q.m_z;
+					q.AddScaled(*p_dir, t1);
 				}
 				else {
 					crossing = 0;
@@ -182,7 +180,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						b -= q;
 						Vector cross;
 						cross.FUN_inline_Cross(a, b);
-						if (cross.Dot(m_normal) < 0.0f) {
+						if (m_normal.Dot(cross) < 0.0f) {
 							return 0;
 						}
 					}
