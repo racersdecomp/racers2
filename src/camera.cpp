@@ -8,6 +8,7 @@
 #include <math.h>
 #include <string.h>
 #include "occlusion.h"
+#include "inputstate.h"
 
 // 0x4b9a20 / 0x4b9a30: DOUBLE_PI initialiser from maths.h (compiler-generated).
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).
@@ -379,19 +380,13 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 // FUNCTION: LEGORACERS2 0x4bade0
 int cCamera::FlyCamera()
 {
-	sUnk0x448750 input;
-	for (int i = 0; i < 2; i++) {
-		input.SetAxis(i, 0);
-	}
-
-	input.m_unk0x00 = 0;
-	input.m_buttons = 0;
+	sRawInput input;
 	gpControlInterface->ReadController(this, (sControllerState*) &input, 0, 0);
 
-	float yaw = input.m_dx * 0.00012303150f;
-	float pitch = input.m_dy * 0.00012303150f;
-	int forward = input.m_forward;
-	int backward = input.m_back;
+	float yaw = input.m_d[0] * 0.00012303150f;
+	float pitch = input.m_d[1] * 0.00012303150f;
+	int forward = input.m_buttons[1] & 1;
+	int backward = (input.m_buttons[1] >> 1) & 1;
 
 	Matrix* matrix = GetMatrix();
 	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);

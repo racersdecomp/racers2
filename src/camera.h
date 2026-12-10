@@ -225,24 +225,6 @@ public:
 
 extern cCamera* gpCurrentCamera;
 
-// Free-fly input (FlyCamera); same layout as sControllerState (controller.h), whose inline
-// constructor does not match the code here. SetAxis sets an axis from a float.
-// SIZE 0x04
-struct sUnk0x448750 {
-	void SetAxis(int p_index, float p_value);
-
-	unsigned char m_unk0x00;  // 0x00
-	union {
-		unsigned char m_buttons; // 0x01
-		struct {
-			unsigned char m_forward : 1; // bit 0
-			unsigned char m_back : 1;    // bit 1
-		};
-	};
-	signed char m_dx;         // 0x02
-	signed char m_dy;         // 0x03
-};
-
 class cCamera;
 
 // The occlusion map cOcclusionDeterminer::pOcclusionDeter (cOcclusionDeterminer): occlusion.h.

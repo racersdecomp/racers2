@@ -1,3 +1,4 @@
+#define LR2_SETAXIS_INLINE // this unit sees cControlData::SetAxis's inline body (inputstate.h)
 #include "speedconv.h"
 #include "inputstate.h"
 
@@ -147,9 +148,6 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 	for (int i = 0; i < 4; i++) {
 		if ((p_mask & (1 << i)) && IsControllerActive(i)) {
 			sRawInput raw;
-			raw.m_axes = 0;
-			raw.m_buttons[0] = 0;
-			raw.m_buttons[1] = 0;
 			gpControlInterface->ReadController(game, (sControllerState*) &raw, i, i != 3);
 			m_devices[i].CalculateEdgeValues(&raw);
 			if (i == 3) {

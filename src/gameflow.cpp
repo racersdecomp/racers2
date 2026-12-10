@@ -1,3 +1,4 @@
+#define LR2_SETAXIS_INLINE // this unit sees cControlData::SetAxis's inline body (inputstate.h)
 #include "speedconv.h"
 #include "display.h"
 #include "window.h"
@@ -291,17 +292,6 @@ void cSecondaryManager::InitialiseObject()
 	m_pCheatDetector = new cGfMenuE;
 	m_pCheatDetector->Initialise();
 	FUN_00429400();
-}
-
-// FUNCTION: LEGORACERS2 0x427470
-void sRawInput::FUN_00427470()
-{
-	for (int i = 0; i < 2; i++) {
-		m_d[i] = 0;
-	}
-
-	m_buttons[0] = 0;
-	m_buttons[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x427480
