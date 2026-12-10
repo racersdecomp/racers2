@@ -38,7 +38,6 @@ struct sRawInput {
 	};
 };
 
-#ifdef LR2_SETAXIS_INLINE
 // FUNCTION: LEGORACERS2 0x448750
 inline void sRawInput::SetAxis(int p_index, float p_value)
 {
@@ -50,7 +49,6 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 	}
 	m_d[p_index] = (signed char) (int) (p_value * 127.0f);
 }
-#endif
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
 struct sEdgeControlData {

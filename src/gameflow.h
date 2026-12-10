@@ -313,11 +313,6 @@ inline cGfSaveSystem* GfSave()
 	return &g_unk0x5543f8;
 }
 
-// The shared empty function 0x479030 (annotated on cGameManager in the stubs).
-inline void FUN_inline_Empty(void* p_this)
-{
-	((cGameManager*) p_this)->FUN_00479030();
-}
 
 // The next value of the second random number generator (inlined by the callers).
 inline unsigned int FUN_inline_NextRandom()

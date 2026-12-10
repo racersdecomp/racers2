@@ -96,6 +96,7 @@ public:
 class cMenuBoxManager {
 public:
 	cMenuBoxManager();                // clears the box pointers (PS2 Menu Box.cpp, out of line)
+	~cMenuBoxManager(); // PS2 out of line; empty on PC (ICF-folded into 0x479030)
 	void Initialise();               // create the boxes
 	void ShutDown();               // free everything
 	void Begin(eMBMMode p_hud);
