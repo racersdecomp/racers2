@@ -776,9 +776,15 @@ void cCarAIObject::UpdateDesiredPathOffset()
 		}
 
 		Matrix* matrix = m_car->GetMatrix();
-		Vector right(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Vector right;
+		right.m_x = matrix->FUN_inline_Get(2);
+		right.m_y = matrix->FUN_inline_Get(5);
+		right.m_z = matrix->FUN_inline_Get(8);
 		matrix = m_car->GetMatrix();
-		Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+		Vector up;
+		up.m_x = matrix->FUN_inline_Get(1);
+		up.m_y = matrix->FUN_inline_Get(4);
+		up.m_z = matrix->FUN_inline_Get(7);
 		for (int i = 0; i < m_nearCount && !found; i++) {
 			if (FUN_inline_IsCar(m_near[i].m_body->m_owner) && m_near[i].m_dist < g_unk0x56f7c8) {
 				Vector toOther = *m_near[i].m_body->GetPos();
