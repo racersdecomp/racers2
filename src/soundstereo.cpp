@@ -18,7 +18,7 @@ void cSoundStereo::DestroyBuffer(IDirectSoundBuffer** p_buf)
 }
 
 // GLOBAL: LEGORACERS2 0x6e47f4
-static cUnk0x4af2f0* s_sound;
+static cPS2SoundInterface* s_sound;
 
 // GLOBAL: LEGORACERS2 0x6e47f8
 static float s_unk0x6e47f8;

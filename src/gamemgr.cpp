@@ -4,6 +4,7 @@
 #include "gamestatics.h"
 #include "cheatinput.h"
 #include "gamemgr.h"
+#include "factoryrefs.h"
 #include "hud.h"
 #include "frontend.h"
 

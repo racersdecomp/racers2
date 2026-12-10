@@ -1,5 +1,6 @@
 #define _WIN32_DCOM
 #include "winmain.h"
+#include "initengine.h"
 
 #include "app.h"
 #include "display.h"

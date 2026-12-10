@@ -1,5 +1,8 @@
 #include "speedconv.h"
 #include "objectlist.h"
+#include "factoryrefs.h"
+#include "enginefactoryrefs.h"
+#include "platform.h"
 
 #include "collision.h"
 #include "modelinstance.h"
@@ -81,7 +84,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 cObject::~cObject()
 {
 	if (cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
-		cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(0);
+		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
 			sound->VTable0x40(this);
 		}

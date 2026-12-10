@@ -1103,7 +1103,7 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 // FUNCTION: LEGORACERS2 0x451210
 void cLegoMiniFig::ShutdownFootsteps()
 {
-	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
 	sound->VTable0x3c(steps->m_voices[1]);
 	sound->VTable0x3c(steps->m_voices[0]);

@@ -658,7 +658,7 @@ sInitSoundEffect g_unk0x576580 = sInitSoundEffect("SL_EXPLODE", "game data\\soun
 // FUNCTION: LEGORACERS2 0x48d310
 void cWeaponSlizer::LoadSounds()
 {
-	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576228, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);

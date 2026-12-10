@@ -102,7 +102,7 @@ void cWeaponBloodhound::InitialiseObject()
 			texture[39] = (char) ('1' + i);
 			m_unk0x4b8[i] = gpRenderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
-		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 launchName("Launch");
 		String24 flyName("FlyLoop");
 		String24 explodeName("Explode");
@@ -175,7 +175,7 @@ void cWeaponBloodhound::ShutDownObject()
 {
 	m_pRenderObject->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x4ec);
 	sm->VTable0x3c(m_unk0x4e8);
 	sm->VTable0x3c(m_unk0x4e4);

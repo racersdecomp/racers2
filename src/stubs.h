@@ -17,9 +17,6 @@ class cObject;
 void Fatal(const char* p_format, ...); // Fatal (debug.h)
 void MyPrintf(const char* p_format, ...); // MyPrintf (debug.h)
 
-// Aligned allocation used for the cMemorySystem heap.
-void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
-
 // Maths (Vector, Quaternion, Matrix): decompiled, see maths.h
 #include "maths.h"
 
@@ -44,7 +41,6 @@ class cRenderObject;
 
 // The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
 #include "soundmanager.h"
-typedef cPS2SoundInterface cUnk0x4af2f0;
 
 #include "controller.h" // cControlInterface (controller manager), decompiled in controller.cpp
 
@@ -56,16 +52,10 @@ class cPauseMode;
 int FUN_004b9810(int p_a, cAtomPhysics* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
-void FUN_004e7080();
-void FUN_0049a490();
-void FUN_004e7b10();
 int TimeBar_Start(const String24& p_name); // profiler: start timing
 void TimeBar_Stop(int p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
-
-int InitialiseEngine();  // set up the display (not decompiled)
-void ShutDownEngine(); // shut down the display
 
 extern cControlInterface* gpControlInterface;
 class ciCollisionSystem;

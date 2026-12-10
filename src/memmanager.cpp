@@ -1,4 +1,5 @@
 #include "memmanager.h"
+#include "platform.h"
 
 #include "stubs.h"
 

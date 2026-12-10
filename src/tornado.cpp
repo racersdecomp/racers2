@@ -105,7 +105,7 @@ void cWeaponNemesis::InitialiseObject()
 			whisp[55] = (char) ((i + 1) % 10) + '0';
 			m_unk0x457c[i] = gpRenderer->LoadTexture(whisp, 0, -1, 1, 1);
 		}
-		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("Grow");
 		static String24 SFXName2("Loop");
 		static String24 SFXName3("Fade");
@@ -217,7 +217,7 @@ void cWeaponNemesis::InitialiseObject()
 void cWeaponNemesis::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x4598);
 	sm->VTable0x3c(m_unk0x459c);
 	sm->VTable0x3c(m_unk0x45a0);

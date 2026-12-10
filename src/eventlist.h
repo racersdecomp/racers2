@@ -149,7 +149,7 @@ struct sDesc0x480fd0 : sEventDescHead {
 };
 typedef cMobileFadeEvent cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 
-// The sound manager interface used by KeywordSetSound (see cUnk0x4af2f0 in stubs.h).
+// The sound manager interface used by KeywordSetSound (see cPS2SoundInterface in stubs.h).
 
 // The reader is cEventList itself (cutscene.h): the parser methods (units 0x47ca60 and 0x47cc30)
 // are declared there with the object's own.

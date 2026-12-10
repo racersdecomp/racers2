@@ -68,7 +68,7 @@ cWeaponStealth::~cWeaponStealth()
 void cWeaponStealth::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 loopName("Stealth Loop");
 		String24 stealName("Stealth Steal");
 		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
@@ -98,7 +98,7 @@ void cWeaponStealth::InitialiseObject()
 void cWeaponStealth::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_unk0x1ac);
 	sm->VTable0x3c(m_unk0x1a8);
 }

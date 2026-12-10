@@ -121,7 +121,7 @@ void cWeaponThunderBall::InitialiseObject()
 		}
 		cRenderer::Instance()->VTable0x48(*m_mesh);
 
-		cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 fireName("Fire");
 		String24 dropName("Drop");
 		String24 chargeName("Charge");
@@ -160,7 +160,7 @@ void cWeaponThunderBall::InitialiseObject()
 void cWeaponThunderBall::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	cUnk0x4af2f0* sm = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	sm->VTable0x3c(m_fire);
 	sm->VTable0x3c(m_drop);
 	sm->VTable0x3c(m_charge);

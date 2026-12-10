@@ -1,4 +1,5 @@
 #include "particlepool.h"
+#include "enginefactoryrefs.h"
 #include "model.h" // cRenderer (gpRenderer)
 
 // Unit 0x4bd250 - 0x4bd5cc. Compiler-generated: the maths.h 2 pi initialiser (0x4bd250/0x4bd260,

@@ -5,6 +5,7 @@
 #include "memmanager.h"
 #include "objectlist.h"
 #include "stubs.h"
+#include "initengine.h"
 
 void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 

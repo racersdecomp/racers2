@@ -360,7 +360,7 @@ void cStartLightsManager::LoadStartSounds()
 // FUNCTION: LEGORACERS2 0x40fb70
 void cStartLightsManager::RemoveStartSounds()
 {
-	cUnk0x4af2f0* sound = cSoundInterface::GetSoundSystem(1);
+	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 
 	if (m_unk0xa4) {
 		sound->VTable0x3c((cSoundVoice*) m_unk0xa4);

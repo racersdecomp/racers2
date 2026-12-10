@@ -422,6 +422,7 @@ public:
 	int m_unk0x4f8;             // 0x4f8
 	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code) (hdr28)
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code) (hdr28)
+	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code) (hdr29)
 };
 
 
