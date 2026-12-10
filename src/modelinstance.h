@@ -99,6 +99,7 @@ public:
 	float m_far;            // 0xcc
 	sModelBounds* m_bounds; // 0xd0
 	cActiveLights m_lights; // 0xd4 PS2 ActiveLights
+	void SetModelName(char* p_name); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.

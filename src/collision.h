@@ -68,6 +68,8 @@ public:
 
 	int* ChangeShell(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
 	int FUN_004047a0(sUnk0x4f4eb0* p_object); // shared "return 0" function in the game code
+	void Interfer(cCollisionObject* p_object); // PS2, unreferenced (no PC code) (hdr28)
+	void VisualiseInternal(cCollisionObject* p_object); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 #endif // COLLISION_H

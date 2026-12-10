@@ -132,6 +132,7 @@ public:
 	float m_x; // 0x00
 	float m_y; // 0x04
 	float m_z; // 0x08
+	void PlaneProjection(Vector& p_a, Vector& p_b, Vector& p_c, int p_axis); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // match-only (hdv1): a by-value return builds a stack temporary and copies it, where Vector(x, y, z) constructs in place.
@@ -222,6 +223,7 @@ struct Matrix {
 	Vector FUN_inline_GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
 
 	float m_m[3][3]; // 0x00
+	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // A diagonal 3x3 matrix (PS2 MatDiag, Matrix's sibling: ps2_types.md MatDiag size 0xc). Used by the

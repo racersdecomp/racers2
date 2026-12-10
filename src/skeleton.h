@@ -59,6 +59,8 @@ struct cBone {
 	Quaternion m_rot;          // 0x1c local rotation
 	Quaternion m_worldRot;     // 0x2c
 	Vector m_worldPos;     // 0x3c
+	void CalcWRPosFromBRPos(Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
+	void CalcWRPosFromBRPos(Vector& p_in, Vector& p_out); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Tail of the description (copied into the object at 0x204).

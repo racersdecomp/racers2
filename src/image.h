@@ -156,6 +156,7 @@ struct cTGABitmap : public cBitmap {
 	int LoadHeader(const char* p_name);                                // save
 	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
 	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
+	void SaveFile(const char* p_name); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 

@@ -28,6 +28,7 @@ public:
 	char m_unk0x14[0x20 - 0x14];
 	cCineTarget* m_unk0x20;  // 0x20
 	char m_unk0x24[0x30 - 0x24];
+	void AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // The object a camera tracks: only the pointer at +0x58 is used, to two positions.

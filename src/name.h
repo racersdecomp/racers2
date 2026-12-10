@@ -77,6 +77,9 @@ struct sFileName {
 	}
 
 	char m_name[0x80]; // 0x00
+	void ConvertToUpperCase(); // PS2, unreferenced (no PC code) (hdr28)
+	int IsTemporary() const; // PS2, unreferenced (no PC code) (hdr28)
+	void MakeNamePermanent(); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 #endif // NAME_H

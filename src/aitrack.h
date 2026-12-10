@@ -334,6 +334,7 @@ public:
 	float m_scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
 	int m_agentCount;                 // 0x888
 	cAIObject* m_agents[32];           // 0x88c
+	void ResetObject(cGeneralMobile* p_object); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // VTABLE: LEGORACERS2 0x535e68
