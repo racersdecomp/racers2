@@ -252,7 +252,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 
 	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
 		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (ibud6: 2 of these 8 made surplus by real sites landed since)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (ibud6: 2 of these 8 made surplus by real sites landed since; pad4: AddScaled below replaces 1)
 		goto fail;
 	}
 	rec = FUN_inline_AddTri(p_hits, p_tri);
@@ -267,9 +267,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 	rec->m_unk0x24 = depth;
 	rec->m_unk0x00 = *(Vector*) p_centre;
 	float push = -p_dist;
-	rec->m_unk0x00.m_x = push * p_normal->m_x + rec->m_unk0x00.m_x;
-	rec->m_unk0x00.m_y = push * p_normal->m_y + rec->m_unk0x00.m_y;
-	rec->m_unk0x00.m_z = push * p_normal->m_z + rec->m_unk0x00.m_z;
+	rec->m_unk0x00.AddScaled(*p_normal, push);
 	FUN_inline_SetTriangle(rec, p_tri);
 	return 1;
 }
