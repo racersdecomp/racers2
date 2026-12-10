@@ -125,6 +125,8 @@ extern scTriangle* pTrianglesArray;
 
 // SIZE 0x10
 struct scMesh {
+	// PS2 inline (scShape::Allocate's new hull and terrain call Reset for it).
+	scMesh() { Reset(); }
 	// PS2 has no out-of-line ~scMesh: ~scTerrain and ~scAABBtree each call Delete() twice (their own + this one).
 	~scMesh() { Delete(); }
 	void Reset();
@@ -150,6 +152,12 @@ struct scMesh {
 
 // SIZE 0x14
 struct scTerrain {
+	// Inline (expanded in scShape::Allocate): the member mesh, then cleared again with the owner.
+	scTerrain()
+	{
+		m_mesh.Reset();
+		m_unk0x00 = 0;
+	}
 	~scTerrain(); // 0x4fae20
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
@@ -167,6 +175,20 @@ struct scTerrain {
 
 // SIZE 0x100
 struct scAABBtree {
+	// Inline (expanded in scShape::Allocate; PS2 Vector(0,0,0) + operator=): box centre and extents zeroed, the
+	// flat-box corners cleared, then Reset.
+	scAABBtree()
+	{
+		sVec3Zero zero;
+		m_unk0x24 = zero;
+		m_unk0x18 = zero;
+		for (int i = 0; i < 4; i++) {
+			float* corner = m_unk0xb4[i];
+			corner[0] = 0;
+			corner[1] = 0;
+		}
+		Reset();
+	}
 	int FUN_004fa9a0(int p_base);
 	void FUN_00508ee0();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh

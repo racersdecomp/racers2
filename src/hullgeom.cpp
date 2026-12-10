@@ -165,35 +165,10 @@ Vector* scShape::FUN_004f9340(Vector* p_out)
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
-// File-local views for the `new` expressions of Allocate: the original's element and object
-// constructors are inline (the sphere array keeps the dead count of its emptied constructor loop).
+// File-local view for the sphere array `new` of Allocate: the original's element constructor is an empty
+// inline (PS2 scSphere::scSphere(); the array keeps the dead count of its emptied constructor loop).
 struct sHullSphereNew : public sUnk0x14 {
 	sHullSphereNew() {}
-};
-
-struct sHullCellsNew : public scAABBtree {
-	sHullCellsNew()
-	{
-		m_mesh.Reset();
-		sVec3Zero zero;
-		m_unk0x24 = zero;
-		m_unk0x18 = zero;
-		for (int i = 0; i < 4; i++) {
-			int* p = (int*) m_unk0xb4[i];
-			p[0] = 0;
-			p[1] = 0;
-		}
-		Reset();
-	}
-};
-
-struct sHullOwnerNew : public scTerrain {
-	sHullOwnerNew()
-	{
-		m_mesh.Reset();
-		m_mesh.Reset();
-		m_unk0x00 = 0;
-	}
 };
 
 // FUNCTION: LEGORACERS2 0x4f9490
@@ -216,14 +191,14 @@ void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 	}
 
 	if (p_c) {
-		m_unk0x00 = new sHullCellsNew;
+		m_unk0x00 = new scAABBtree;
 	}
 	else {
 		m_unk0x00 = 0;
 	}
 
 	if (p_d) {
-		m_unk0x04 = new sHullOwnerNew;
+		m_unk0x04 = new scTerrain;
 	}
 	else {
 		m_unk0x04 = 0;
