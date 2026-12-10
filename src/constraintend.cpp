@@ -113,7 +113,9 @@ void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 	p_out->m_y = invMass * body->m_unk0xfc.m_y;
 	p_out->m_z = invMass * body->m_unk0xfc.m_z;
 	Vector offset = m_unk0x1c;
-	*p_out += m_unk0x10;
+	p_out->m_x = m_unk0x10.m_x + p_out->m_x;
+	p_out->m_y = m_unk0x10.m_y + p_out->m_y;
+	p_out->m_z = m_unk0x10.m_z + p_out->m_z;
 
 	Vector alpha = body->m_unk0x108;
 	alpha.FUN_004a4e00(body->m_unk0xd8);
