@@ -231,6 +231,7 @@ public:
 	void Update();                                                          // 0x507d60
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_buf);               // 0x507e10
 	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
 	scXSpanList m_x;              // 0x00
 	scZSpanList m_z;              // 0x14

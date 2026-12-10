@@ -199,7 +199,7 @@ struct sHullOwnerNew : public scTerrain {
 // FUNCTION: LEGORACERS2 0x4f9490
 void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 {
-	this->~scShape();
+	Delete();
 
 	if (p_a > 0) {
 		m_unk0x08 = new sHullSphereNew[p_a];
@@ -231,7 +231,7 @@ void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640
-scShape::~scShape()
+void scShape::Delete()
 {
 	scTerrain* owner = m_unk0x04;
 	if (owner) {

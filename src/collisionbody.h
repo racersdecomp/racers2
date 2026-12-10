@@ -21,6 +21,7 @@ class cUnk0x4f50e0;
 class scOBox {
 public:
 	scOBox(); // 0x505300
+	scOBox(const Vector& p_centre, const Vector& p_half, const Matrix& p_axes); // PS2, unreferenced (no PC code)
 
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
@@ -47,6 +48,10 @@ public:
 class cUnk0x4f50e0 {
 public:
 	cUnk0x4f50e0(); // 0x4f50e0
+	// PS2 scPhysics members, unreferenced (no PC code):
+	cUnk0x4f50e0(const Vector& p_pos);
+	cUnk0x4f50e0(const Vector& p_pos, const Matrix& p_rot);
+	int PositionHasChanged(const Vector& p_pos, const Matrix& p_rot) const;
 
 	void FUN_inline_Set(const Vector& p_pos, const Matrix& p_rot)
 	{
@@ -118,7 +123,9 @@ class scShape {
 public:
 	scShape();               // 0x4f9100
 	scShape(int p_source);   // 0x4f9110
-	~scShape();              // 0x4f9640
+	~scShape() { Delete(); } // PS2: never out of line (unreferenced); ~cCollisionShell calls Delete
+	void Delete();           // 0x4f9640 (PS2 name; Allocate calls it first)
+	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
 	Vector* FUN_004f91f0(Vector* p_out); // minimum corner
@@ -141,6 +148,7 @@ public:
 };
 
 class cCollisionShell;
+class cTerrain2; // PS2 cCollisionShell::Reset(cTerrain2*)
 
 // Sub-bodies of a model: placements, model indices and the child models (0x4fa5e0 - 0x4fa8b0,
 // hullnodelist.cpp).
@@ -149,6 +157,11 @@ class scChilds {
 public:
 	scChilds();  // 0x4fa5e0
 	~scChilds(); // 0x4fa600
+	// PS2 members, unreferenced (no PC code):
+	scChilds(cCollisionObject** p_objects, int p_count);
+	int ByteAlloc();
+	int HasATerrain();
+	int IsEmpty();
 
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int Read(int p_base);                                       // unpack
@@ -229,6 +242,11 @@ public:
 	cCollisionShell(scOBox* p_box); // 0x4d78b0
 	~cCollisionShell();                   // 0x4d7bc0
 	cCollisionShell(int p_source);        // 0x4d7be0
+	// PS2 members, unreferenced (no PC code):
+	cCollisionShell();
+	cCollisionShell(scShape& p_shape);
+	void Reset(cTerrain2* p_terrain);
+	void Compact(cCollisionShell*& p_shell, int& p_size);
 
 	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
@@ -270,6 +288,7 @@ public:
 	void UpdateBox(int p_index, const Vector* p_pos, int p_unused);
 	void GetOBox(scOBox* p_box); // world-space bounding box
 	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
+	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
 
 	// Bounding-sphere radius of the shell (no PS2 symbol: an author-plausible accessor, dfx2 lead).
 	float GetRadius() const { return m_model->m_bounds.m_radius; }

@@ -11,6 +11,7 @@
 // scShape + a nested scChilds), each with a convex hull of triangles.
 
 struct scAABBtree;
+struct scAABBox; // PS2 type (scAABBtree::SubdivideBox)
 struct scColl; // hullhits.h
 struct scTerrain;
 struct sUnk0x50b380; // hullquery.h
@@ -48,10 +49,16 @@ struct scTriangle {
 	int FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll); // PS2 Intersect(const scSphere&, float, scColl&) const
 	int FUN_0050c410(const scOBox& p_box, scColl& p_coll); // PS2 Intersect(const scOBox&, scColl&) const
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
-	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
+	sHullVertex* FUN_0050c390(float* p_dir); // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 	void Draw(const cUnk0x4f50e0* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
+	// PS2 members with no PC code (the PS2 link map lists them as unreferenced; this is their declaration):
+	void ComputePlane();
+	void Reset(sHullVertex* p_verts, int p_a, int p_b, int p_c);
+	void ResetTerrain(sHullVertex* p_a, sHullVertex* p_b, sHullVertex* p_c);
+	int FindMinBoxOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const;
+	int Overlap(const scOBox& p_box, Vector* p_axis, float* p_min, float* p_max, float* p_depth) const;
 
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
@@ -132,6 +139,8 @@ struct scMesh {
 	void ResetTriangleIndices(sHullVertex* p_old);
 	int FUN_004faa90(int p_base);
 	int FUN_004fad40(int p_dst, int* p_size, int p_arg);
+	Vector GetPmin() const; // PS2, unreferenced (no PC code)
+	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
 	scTriangle* m_tris; // 0x00
 	sHullVertex* m_verts;  // 0x04
@@ -160,8 +169,8 @@ struct scTerrain {
 struct scAABBtree {
 	int FUN_004fa9a0(int p_base);
 	void FUN_00508ee0();
-	~scAABBtree(); // 0x508ec0: FUN_00508e50, then the member ~scMesh
-	void FUN_00508e50(); // release the list and the mesh, Reset
+	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh
+	void Delete(); // 0x508e50 (PS2 name; PS2 inlines it into ~scAABBtree): release the list and the mesh, Reset
 	// PS2 multidef inline (scShape.cpp copy; called by scShape::Allocate's new hull and ~scAABBtree).
 	void Reset()
 	{
@@ -188,6 +197,7 @@ struct scAABBtree {
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
+	void SubdivideBox(const scAABBox& p_box, scAABBox* p_out) const; // PS2, unreferenced (no PC code)
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
 	// debug drawing, no PC code.
 	void DrawBranch(const sNodeEntry* p_branch, const cUnk0x4f50e0* p_physics) const;
@@ -199,7 +209,7 @@ struct scAABBtree {
 	Vector m_unk0x24;           // 0x24 box half extents
 	Vector m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
 	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
-	// 0x94 - 0xb4 is cleared by FUN_00508e50 and built by FUN_00508ee0
+	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by FUN_00508ee0
 	union {
 		int m_unk0x94[8];
 		struct {

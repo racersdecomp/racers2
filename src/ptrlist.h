@@ -56,6 +56,9 @@ public:
 	int GetData(int p_index);                                     // 0x507520
 	scNodePtr* Find(int p_data, scNodePtr* p_node);               // 0x507530
 	scNodePtr* AllocAfter(int p_data, scNodePtr* p_prev);         // 0x507550
+	// PS2 members, unreferenced (no PC code):
+	int CheckDeletedNode(scNodePtr* p_node) const;
+	int CheckValidNode(scNodePtr* p_node) const;
 
 	scNodePtr* m_nodes;  // 0x00
 	scNodePtr* m_free;   // 0x04
@@ -79,6 +82,9 @@ public:
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740
 	int IndexOf(scNodePtr* p_node);                      // 0x507770
 	int GetData(int p_index);                          // 0x507780
+	// PS2 members, unreferenced (no PC code):
+	int* BuildPointerList(int& p_count) const;
+	scNodePtr* GetNode(int p_index) const;
 
 	scNodePtr* m_head;       // 0x04
 	scNodeBuffer* m_pool;       // 0x08

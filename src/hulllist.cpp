@@ -45,7 +45,7 @@ inline sTriCell::~sTriCell()
 }
 
 // FUNCTION: LEGORACERS2 0x508e50
-void scAABBtree::FUN_00508e50()
+void scAABBtree::Delete()
 {
 	if (m_unk0x00) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -59,7 +59,7 @@ void scAABBtree::FUN_00508e50()
 // FUNCTION: LEGORACERS2 0x508ec0
 scAABBtree::~scAABBtree()
 {
-	FUN_00508e50();
+	Delete();
 }
 
 // A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.

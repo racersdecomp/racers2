@@ -25,7 +25,7 @@ int scInfoList::Remove(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5190
-scPartitionerInfo* scInfoList::BuildObjectList(int p_index)
+scPartitionerInfo* scInfoList::GetInfo(int p_index)
 {
 	return (scPartitionerInfo*) GetData(p_index);
 }
@@ -33,7 +33,7 @@ scPartitionerInfo* scInfoList::BuildObjectList(int p_index)
 // FUNCTION: LEGORACERS2 0x4f51a0
 cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 {
-	return BuildObjectList(p_index)->m_body;
+	return GetInfo(p_index)->m_body;
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0

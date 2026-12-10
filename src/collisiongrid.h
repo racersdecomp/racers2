@@ -30,6 +30,10 @@ public:
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void FUN_005088b0(scPartitionerMobile* p_broadPhase);         // FUN_00508520 for every entry on the x list
 	int FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
+	// PS2 members, unreferenced (no PC code):
+	~scPartitionerStatic();
+	sGridCell* GetVoxel(int p_x, int p_z) const;
+	void AddUnique(int p_value, int* p_list, int& p_count);
 
 	Vector m_origin;        // 0x00 minimum corner (y unused)
 	float m_size;          // 0x0c
@@ -46,6 +50,9 @@ int ProcessRayVoxel(int p_x, int p_z);
 class cMobilePhysics;
 struct sContact {
 	void SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
+	// PS2 cCollisionInfo members, unreferenced (no PC code):
+	void Inverse();
+	void Transform(Matrix* p_rot, Vector* p_pos);
 	Vector m_unk0x00;            // 0x00
 	Vector m_unk0x0c;            // 0x0c
 	Vector m_unk0x18;            // 0x18

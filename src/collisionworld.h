@@ -27,8 +27,9 @@ public:
 
 	int AddInfo(scPartitionerInfo* p_item);    // add, returns the handle (-1 on failure?)
 	int Remove(scPartitionerInfo* p_item);    // remove, returns -1
-	scPartitionerInfo* BuildObjectList(int p_index);   // GetData
-	cCollisionObject* FUN_004f51a0(int p_index);      // GetData(p_index)->m_body
+	scPartitionerInfo* GetInfo(int p_index);           // 0x4f5190 (PS2 name; const there)
+	cCollisionObject* FUN_004f51a0(int p_index);       // PS2 GetObject(int) const (that name is a windows.h macro): GetInfo(p_index)->m_body
+	cCollisionObject** BuildObjectList(int& p_count);  // PS2, unreferenced (no PC code)
 };
 
 // The collision world, created by 0x4b95e0 and kept in pPartitioner.
@@ -46,6 +47,8 @@ public:
 	void Intersect();
 	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
 	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
+	cCollisionObject** BuildObjectList(int& p_count); // PS2, unreferenced (no PC code)
+	~scPartitioner();                                 // PS2, unreferenced (no PC code)
 	void DrawPartitionInfo(cCollisionObject* p_object); // PS2 scDebug Output.cpp: debug drawing, no PC code
 
 	scPartitionerStatic* m_unk0x00; // 0x00
