@@ -327,6 +327,8 @@ inline unsigned int FUN_inline_NextRandom()
 	return r->m_seed;
 }
 
+struct sLegoControllerMappings; // PS2 type (hdr28)
+
 // The Game Manager's m_unk0x78 (g_unk0x554470, ctor 0x426f20); hudwidget.h and the other users
 // call it cHudResources (typedef in gmglobals.h).
 // SIZE 0x4f8
@@ -454,6 +456,7 @@ public:
 	int m_pCDCheckStrings;                   // 0x4cc
 	void* m_unk0x4d0;                 // 0x4d0
 	void* m_keyboardLayoutLanguage[9];              // 0x4d4
+	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
