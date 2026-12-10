@@ -213,6 +213,9 @@ inline void scColl::FUN_0050bc30(int p_i)
 // Frees the edge feature that owns the contact record p_rec. The original refuses FreeEdge (0x50bc30) in 0x50c410
 // while inlining the later vertex constructors: only a nested share does that (vc6_inlining ibud2 rule 4; rep7 grid:
 // with the call at top level no site / size combination reproduces the call list), so the call sits in this inline.
+// match-only NESTED-WRAPPER (rep8): the nesting is compiler-required (rep8: no zero-vector ctor is <= 40 IL, so the
+// vertex temp needs more remaining budget than FreeEdge's ~80 IL - impossible at one level), but PS2 has no symbol for
+// FreeEdge or any wrapper (MW inlined both), so this name and shape are unbacked. Replace when the real inline is known.
 inline void scColl::FreeEdgeCollision(sContact* p_rec)
 {
 	FUN_0050bc30(p_rec - m_recsC);
@@ -576,26 +579,24 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 		if (rec != 0) {
 			Vector corner;
 			p_box.FindMax((float*) &axis, (float*) &corner);
-			const float* A = (const float*) &p_box + axisIdx * 3 + 3;
 			Vector cr;
-			cr.FUN_inline_Cross(axis, *(const Vector*) A);
+			cr.FUN_inline_Cross(axis, p_box.m_axis[axisIdx]);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.Dot(cr);
 			Vector d = va->m_unk0x00;
 			d -= vb->m_unk0x00;
-			float denom = d.Dot(cr);
-			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
+			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same
+			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
+			float t = d.Dot(cr);
+			if (FUN_inline_AbsVal(t) < 0.0000001f) {
 				p_coll.FreeEdgeCollision(rec);
 				return 0;
 			}
 
-			float cry = cr.m_y;
-			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + ((cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y)))) / denom; // match-only DOUBLE-PAREN: likely pair of a DOT macro
+			t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
 			sHullVertex tmp;
-			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
-			float* pt = &t;
-			tmp.FUN_0050c9b0(vb, va, *pt);
+			tmp.FUN_0050c9b0(vb, va, t);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}
