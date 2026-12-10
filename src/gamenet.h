@@ -160,6 +160,10 @@ extern sGameSettings* gpGameData;
 inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) gpRaceData; }
 inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) gpGameData; }
 
+struct sPacket_CarData;     // PS2 packet types (hdr28)
+struct sPacket_MinifigData;
+struct sPacket_NameData;
+
 // VTABLE: LEGORACERS2 0x5342bc
 // SIZE 0x2b0c
 class cNetworkControl : public cObject {
@@ -255,6 +259,12 @@ public:
 	int m_unk0x2ab8[10];          // 0x2ab8
 	int m_unk0x2ae0[10];          // 0x2ae0
 	int m_unk0x2b08;              // 0x2b08
+	static void MessageHandler(void* p_data, int p_type, int p_from); // PS2, unreferenced (no PC code) (hdr28)
+	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
+	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
+	void ReceiveName(int p_from, sPacket_NameData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
+	void RequestCarData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
+	void RequestMinifigData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.
