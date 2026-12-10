@@ -156,15 +156,15 @@ int cGeyserObject::Update()
 				Vector& pos = p->m_position += p->m_velocity;
 				p->m_position = pos;
 				float lenSq = p->m_position.FUN_inline_DistanceSquared(oldPos);
-				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7 (pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
+				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (shp18: x7 -> x5, the wind reads are GetOldWindVel / GetWindVel sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
 				cEffectWind* wind = g_unk0x55449c->m_pFXWind;
-				Vector oldWind = wind->m_OldWindVel;
+				Vector oldWind = wind->GetOldWindVel();
 				oldWind *= 30.0f;
-				Vector newWind = wind->m_pos;
+				Vector newWind = wind->GetWindVel();
 				newWind *= 30.0f;
 				p->m_velocity -= oldWind;
 				p->m_velocity += newWind;

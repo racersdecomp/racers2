@@ -28,6 +28,8 @@ public:
 	cEffectWind();
 	void Update(); // update
 	Vector* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
+	const Vector& GetWindVel() const { return m_pos; }           // PS2 WindVel (geyser / car smoke)
+	const Vector& GetOldWindVel() const { return m_OldWindVel; } // last update's WindVel
 
 	Vector m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
 	Vector m_OldWindVel;       // 0x0c

@@ -34,8 +34,8 @@ void cEffectCarSmoke::Shutdown()
 int cEffectCarSmoke::Update()
 {
 	cEffectWind* camera = g_unk0x55449c->m_pFXWind;
-	Vector oldPos = camera->m_OldWindVel;
-	Vector newPos = camera->m_pos;
+	Vector oldPos = camera->GetOldWindVel();
+	Vector newPos = camera->GetWindVel();
 
 	cParticle** slot = m_particles;
 	for (int i = 0; i < m_count; i++) {
