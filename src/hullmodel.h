@@ -51,6 +51,7 @@ struct scTriangle {
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
+	void Draw(const cUnk0x4f50e0* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
 
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c

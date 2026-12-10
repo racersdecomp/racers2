@@ -14,6 +14,7 @@ class cAtomPhysics;
 class cCollisionObject;
 struct sContact;
 struct scSphere;
+class cUnk0x4f50e0;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -32,6 +33,9 @@ public:
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
 	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
 	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
+	// PS2 scDebug Output.cpp: the collision library's debug drawing, compiled out of the release build (no PS2
+	// caller, no PC code); left as an empty inline. Its dead call sites still count toward the caller's inline budget.
+	void Draw(const cUnk0x4f50e0* p_physics) const {}
 
 	Vector m_centre;  // 0x00
 	Vector m_axis[3]; // 0x0c
@@ -77,6 +81,11 @@ public:
 	Vector m_pos;     // 0x00
 	Matrix m_rot; // 0x0c
 };
+
+// Debug-draw hooks (PS2 scDebug Output.cpp pDebugStaticPhysics / pDebugMobilePhysics, .sbss): the frames the
+// collision debug drawing used; every use is compiled out (no references in the PS2 or PC code).
+extern cUnk0x4f50e0* pDebugStaticPhysics;
+extern cUnk0x4f50e0* pDebugMobilePhysics;
 
 // Result of a ray test (RayIntersect).
 struct sUnk0x4d81b0 {
