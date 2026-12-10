@@ -210,6 +210,14 @@ inline void scColl::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
+// Frees the edge feature that owns the contact record p_rec. The original refuses FreeEdge (0x50bc30) in 0x50c410
+// while inlining the later vertex constructors: only a nested share does that (vc6_inlining ibud2 rule 4; rep7 grid:
+// with the call at top level no site / size combination reproduces the call list), so the call sits in this inline.
+inline void scColl::FreeEdgeCollision(sContact* p_rec)
+{
+	FUN_0050bc30(p_rec - m_recsC);
+}
+
 // Takes an edge feature slot for the edge a - b and returns its contact record, or 0 when the
 // edge is already known, is an edge of a feature triangle or the list is full (the original tests
 // the returned address for 0, so this was a function returning the record).
@@ -578,13 +586,13 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			d -= vb->m_unk0x00;
 			float denom = d.Dot(cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
-				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
+				p_coll.FreeEdgeCollision(rec);
 				return 0;
 			}
 
-			sHullVertex tmp;
 			float cry = cr.m_y;
 			float t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + ((cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y)))) / denom; // match-only DOUBLE-PAREN: likely pair of a DOT macro
+			sHullVertex tmp;
 			// t is address-taken in the original: the quotient is stored and reloaded for the push (xr68).
 			float* pt = &t;
 			tmp.FUN_0050c9b0(vb, va, *pt);
