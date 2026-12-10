@@ -527,7 +527,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		for (int i = 0; i < m_count; i++) {
 			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) node->m_userFloats;
-			*rel -= node->m_velocity;
+			*rel -= node->GetVelocity();
 			node->m_position.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
 			node->m_position.m_y = rel->m_y;
 			node->m_position.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));

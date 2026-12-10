@@ -41,7 +41,7 @@ int cEffectCarSmoke::Update()
 	for (int i = 0; i < m_count; i++) {
 		cParticle* node = *slot;
 
-		Vector d = node->m_velocity;
+		Vector d = node->GetVelocity();
 		float grownA = node->m_xSize + 0.005f;
 		float grownB = node->m_ySize + 0.005f;
 		node->m_xSize = grownA;
@@ -88,9 +88,9 @@ int cEffectCarSmoke::Update()
 		}
 
 		slot++;
-		node->m_position.m_x = node->m_velocity.m_x + node->m_position.m_x;
-		node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
-		node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
+		node->m_position.m_x = node->GetVelocity().m_x + node->m_position.m_x;
+		node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
+		node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
 	}
 
 	return 1;

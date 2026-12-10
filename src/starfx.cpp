@@ -58,9 +58,9 @@ int cEffectSparkles::Update()
 				colour.m_alpha = (unsigned char) ((colour.m_alpha * alpha) >> 8);
 				node->m_colour = colour;
 				Vector& pos = node->m_position;
-				pos.m_x = pos.m_x + node->m_velocity.m_x;
-				pos.m_y = node->m_velocity.m_y + pos.m_y;
-				pos.m_z = node->m_velocity.m_z + pos.m_z;
+				pos.m_x = pos.m_x + node->GetVelocity().m_x;
+				pos.m_y = node->GetVelocity().m_y + pos.m_y;
+				pos.m_z = node->GetVelocity().m_z + pos.m_z;
 				slot++;
 			}
 			i++;

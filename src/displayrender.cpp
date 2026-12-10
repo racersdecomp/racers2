@@ -1544,7 +1544,7 @@ static inline int FloatBits(float p_f)
 void cDisplay::VTable0x148(cParticle& p_particle)
 {
 	float minSize = 0.002f;
-	Vector* pos = &p_particle.m_position;
+	const Vector* pos = &p_particle.GetPosition();
 	Vector screen;
 	__asm {
 		mov edx, pos

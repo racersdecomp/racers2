@@ -395,7 +395,7 @@ void cWeaponSlizer::Render()
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
 		if (node && node->m_userInts[3]) {
-			int key = gpRenderer->FUN_004bdf00(&node->m_position);
+			int key = gpRenderer->FUN_004bdf00(&node->GetPosition());
 			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
 	}
@@ -609,7 +609,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->m_xSize = size;
 			*(int*) &node->m_ySize = *(int*) &size;
 			float step = p_time * 4.0f;
-			Vector move = node->m_velocity;
+			Vector move = node->GetVelocity();
 			move *= step;
 			node->m_position.m_x = move.m_x + node->m_position.m_x;
 			node->m_position.m_y = move.m_y + node->m_position.m_y;

@@ -23,6 +23,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x48b0c0
 	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
 	const cBGRA& GetColourStore() const { return m_colourStore; } // base colour the effects fade from
+	const Vector& GetPosition() const { return m_position; } // PS2 Position
+	const Vector& GetVelocity() const { return m_velocity; } // PS2 Velocity
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
