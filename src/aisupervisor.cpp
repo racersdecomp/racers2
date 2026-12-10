@@ -376,10 +376,6 @@ void cLegoRacer::ShutDownObject()
 	}
 }
 
-// match-only INLINE-PAD: stands in for a missing real inline (inp4: the original has 2 more candidate sites after
-// UpdateObject's 5th sRawInput record, so that record calls SetAxis under ClearData like the other four)
-inline void FUN_inline_PadUpdateObject() {}
-
 // FUNCTION: LEGORACERS2 0x448fc0
 int cLegoRacer::UpdateObject(float p_time)
 {
@@ -526,12 +522,9 @@ int cLegoRacer::UpdateObject(float p_time)
 			if (forward.Dot(t->m_quads[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
-				up.m_x = 0.0f;
-				up.m_y = 1.0f;
-				up.m_z = 0.0f;
-				none.m_x = 0.0f;
-				none.m_y = 0.0f;
-				none.m_z = 0.0f;
+				// Vector::Set at both (cln1): the 2 inline sites the INLINE-PADs stood for (record 5 calls SetAxis).
+				up.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+				none.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 				ai->m_savedPos2 = t->m_quads[index].m_pos;
 				ai->m_savedPos2.m_y = ai->m_savedPos2.m_y + 0.5f;
 				ai->m_savedRot2.CreateLineOfSightOri(t->m_quads[index].m_dir, none, up, 0);
@@ -577,8 +570,6 @@ int cLegoRacer::UpdateObject(float p_time)
 			FUN_0044abd0(sound);
 		}
 	}
-	FUN_inline_PadUpdateObject();
-	FUN_inline_PadUpdateObject();
 	return 1;
 }
 

@@ -389,7 +389,7 @@ int cCamera::FlyCamera()
 	int backward = (input.m_buttons[1] >> 1) & 1;
 
 	Matrix* matrix = GetMatrix();
-	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	Vector dir = matrix->FUN_inline_GetColumn(2);
 
 	float speed = 0.0f;
 	if (forward) {
@@ -409,9 +409,7 @@ int cCamera::FlyCamera()
 	speed *= m_motionSpeed;
 
 	Vector pos = *GetPos();
-	pos.m_x += dir.m_x * speed;
-	pos.m_y += dir.m_y * speed;
-	pos.m_z += dir.m_z * speed;
+	pos.AddScaled(dir, speed);
 	SetPos(&pos);
 
 	m_rotAngles.m_y -= yaw;
