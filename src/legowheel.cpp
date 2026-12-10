@@ -572,7 +572,11 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	colour.m_blue += delta.m_blue;
 	colour.m_alpha += delta.m_alpha;
 
-	float flicker = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
+	// The draw is written through FUN_inline_NextL ([1, 2), the same step minus 1) with the subtraction in a
+	// second statement: the value is bit-identical (bits - 1.0f is exact here) and the split spelling makes the
+	// compiler fold the step mul-first (imul [eax + 0x10]), as the original does (0x44c5ad).
+	float bits01 = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
+	float flicker = bits01 - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks;
 	if (m_unk0x04 == -1) {
