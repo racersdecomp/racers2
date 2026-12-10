@@ -1001,7 +1001,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	Vector offset = params->m_unk0x130;
 	pos += offset;
 	Quaternion rot = p_rot;
-	rot.FUN_004a5500(params->m_unk0x13c);
+	rot.FUN_004a5500(params->FUN_inline_GetTilt());
 	cObject::StoreSubFrameState(pos, rot);
 }
 

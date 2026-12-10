@@ -283,7 +283,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	int active = shadowFlag;
 	if (m_unk0x5c) {
 		if (cEventList::m_bAnyScriptActive == 0) {
-			speed = m_unk0x5c->m_unk0x70;
+			speed = m_unk0x5c->FUN_inline_GetUnk0x70();
 		}
 
 		int mode = m_unk0x5c->m_unk0xdc;
