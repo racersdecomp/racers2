@@ -376,6 +376,10 @@ void cLegoRacer::ShutDownObject()
 	}
 }
 
+// match-only INLINE-PAD: stands in for a missing real inline (inp4: the original has 2 more candidate sites after
+// UpdateObject's 5th sRawInput record, so that record calls SetAxis under ClearData like the other four)
+inline void FUN_inline_PadUpdateObject() {}
+
 // FUNCTION: LEGORACERS2 0x448fc0
 int cLegoRacer::UpdateObject(float p_time)
 {
@@ -573,6 +577,8 @@ int cLegoRacer::UpdateObject(float p_time)
 			FUN_0044abd0(sound);
 		}
 	}
+	FUN_inline_PadUpdateObject();
+	FUN_inline_PadUpdateObject();
 	return 1;
 }
 
