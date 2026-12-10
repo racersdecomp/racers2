@@ -325,8 +325,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			max -= min;
 			max *= 0.5f;
 			Vector ext = max;
-			ext += Vector(2.0f, 4.0f, 2.0f);
 			m_centre = min;
+			ext += Vector(2.0f, 4.0f, 2.0f);
 			m_radius = ext.GetLength();
 			m_centre += max;
 			vertices->VTable0x08(0);
