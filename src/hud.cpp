@@ -914,7 +914,7 @@ int cHUD::UpdateObject(float p_time)
 				cRaceManager* race = g_unk0x554474;
 				done = race->m_state == 6;
 				if (race->m_unk0x60 != 0) {
-					break;
+					done = 0;
 				}
 			}
 			else {
