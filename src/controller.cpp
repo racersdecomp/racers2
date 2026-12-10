@@ -573,7 +573,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	unsigned int i;
 	for (i = 0; i < 2; i++) {
 		flags[i] = 0;
-		value[i] = (float) latest.m_d[i] * 0.007874016f;
+		value[i] = latest.GetAxis(i);
 	}
 
 	int snap;
@@ -956,8 +956,8 @@ void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = AxesBits;
 	m_buttons = (p_raw->m_buttons[0] << 8) | p_raw->m_buttons[1];
-	float x = (float) p_raw->m_d[0] * 0.007874016f;
-	float y = (float) p_raw->m_d[1] * 0.007874016f;
+	float x = p_raw->GetAxis(0);
+	float y = p_raw->GetAxis(1);
 	AxesBits = 0;
 	if (x < -0.5f) {
 		AxesBits = 1;

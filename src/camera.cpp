@@ -383,10 +383,10 @@ int cCamera::FlyCamera()
 	sRawInput input;
 	gpControlInterface->ReadController(this, &input, 0, 0);
 
-	float yaw = input.m_d[0] * 0.00012303150f;
-	float pitch = input.m_d[1] * 0.00012303150f;
-	int forward = input.m_buttons[1] & 1;
-	int backward = (input.m_buttons[1] >> 1) & 1;
+	float yaw = input.GetAxis(0) * (1.0f / 64.0f);
+	float pitch = input.GetAxis(1) * (1.0f / 64.0f);
+	int forward = input.GetLowButton(0);
+	int backward = input.GetLowButton(1);
 
 	Matrix* matrix = GetMatrix();
 	Vector dir = matrix->FUN_inline_GetColumn(2);

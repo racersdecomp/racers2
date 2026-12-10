@@ -23,6 +23,12 @@ struct sRawInput {
 	// 0x408850 / 0x42b220 / 0x4f4600 to calls; ReadController's static NullData stays at 100 without it).
 
 	void SetAxis(int p_index, float p_value);
+	// Axis as a float in [-1, 1] and one bit of the low button byte (cln2). PS2 FlyCamera scales the axis in two
+	// steps (* 1/127, then * 1/64: the axis read, then the turn rate); VC6 folds the pair into the PC's single
+	// 1/8128 constant. In FlyCamera these 4 calls are the inline sites after its record that make it call SetAxis
+	// like the original.
+	float GetAxis(int p_index) const { return m_d[p_index] * (1.0f / 127.0f); }
+	int GetLowButton(int p_bit) const { return (m_buttons[1] >> p_bit) & 1; }
 	// FUNCTION: LEGORACERS2 0x427470
 	void ClearData()
 	{
@@ -59,6 +65,9 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 	// contradiction came from that missing site. NEG (inp4): Clamp / Min / Max / accessor helpers inside SetAxis do
 	// not replace this pad (a nested inline call is only a call node in SetAxis's size: measured smaller, and every
 	// caller's threshold shifts equally). Content not recovered.
+	// cln2: FlyCamera (GetAxis / GetLowButton sites) and the network packet (sDpnPlayer WasSent / AddSent sites)
+	// now call SetAxis WITHOUT this pad. Still needing it: UpdateObject 0x448fc0 (85.06 without it; needs >= 16
+	// more inline sites after its 5th record) and the G10 row 0x4e2850 (the pad's `if` is one header symbol).
 	if (0) {
 		m_buttons[0] = (unsigned char) (p_index + 0); m_buttons[1] = (unsigned char) (p_index + 1); m_buttons[0] = (unsigned char) (p_index + 2); m_buttons[1] = (unsigned char) (p_index + 3);
 		m_buttons[0] = (unsigned char) (p_index + 4); m_buttons[1] = (unsigned char) (p_index + 5); m_buttons[0] = (unsigned char) (p_index + 6); m_buttons[1] = (unsigned char) (p_index + 7);

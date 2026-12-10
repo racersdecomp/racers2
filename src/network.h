@@ -167,6 +167,36 @@ struct sDpnPlayer {
 		} while (c-- != 0);
 		return latest;
 	}
+	// Whether the send history holds the frame (searched from the newest slot down). Members, not file-local
+	// helpers (cln2): the network packet 0x4f4190 spells these ring operations out twice each, and as calls they are
+	// the inline sites after its packet record that make it call SetAxis like the original.
+	int WasSent(unsigned int p_frame) const
+	{
+		int n = 0x40;
+		while (n--) {
+			if (m_seqB[n] == p_frame) {
+				return 1;
+			}
+		}
+		return 0;
+	}
+	// Record a frame in the send / receive history (a ring of 64).
+	void AddSent(unsigned int p_frame)
+	{
+		m_seqB[m_seqBIndex] = p_frame;
+		m_seqBIndex++;
+		if (m_seqBIndex == 0x40) {
+			m_seqBIndex = 0;
+		}
+	}
+	void AddReceived(unsigned int p_frame)
+	{
+		m_seqA[m_seqAIndex] = p_frame;
+		m_seqAIndex++;
+		if (m_seqAIndex == 0x40) {
+			m_seqAIndex = 0;
+		}
+	}
 	unsigned int LatestReceived() const
 	{
 		unsigned int latest = 0;

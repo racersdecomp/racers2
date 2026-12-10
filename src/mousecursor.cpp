@@ -59,14 +59,14 @@ void cMouseControl::Update(const sRawInput* p_input)
 		sPoint2 pos;
 		GetCursorPosition((sVec2*) &pos);
 
-		pos.m_x += (float) p_input->m_d[0] * (1.0f / 127.0f) * g_cursorSpeed;
+		pos.m_x += p_input->GetAxis(0) * g_cursorSpeed;
 		if (pos.m_x < 0.0f) {
 			pos.m_x = 0.0f;
 		}
 		else if (pos.m_x > 1.0f) {
 			pos.m_x = 1.0f;
 		}
-		pos.m_y += (float) p_input->m_d[1] * (1.0f / 127.0f) * g_cursorSpeed;
+		pos.m_y += p_input->GetAxis(1) * g_cursorSpeed;
 		if (pos.m_y < 0.0f) {
 			pos.m_y = 0.0f;
 		}
