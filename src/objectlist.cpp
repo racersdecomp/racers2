@@ -139,7 +139,7 @@ void cObject::InitialiseObject()
 void cObject::ShutDownObject()
 {
 	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
-		int handle = m_pPhysicsObject->m_pCollObject;
+		int handle = m_pPhysicsObject->GetCollisionObject();
 		if (handle) {
 			FUN_004b9870(&handle);
 		}
@@ -356,7 +356,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 				physical = 1;
 			}
 
-			if (unk->m_pCollObject && physical) {
+			if (unk->GetCollisionObject() && physical) {
 				MainpCollidableList[NumCollidableObjects] = object;
 				NumCollidableObjects++;
 			}

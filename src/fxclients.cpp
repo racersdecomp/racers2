@@ -177,7 +177,7 @@ void cExplosionHotFragments::Render()
 		Vector delta = pos;
 		cParticle* node = m_nodes[0];
 		delta -= node->GetPosition();
-		float size = __max(node->m_xSize, node->m_ySize);
+		float size = __max(node->FUN_inline_GetXSize(), node->m_ySize);
 		float radius = -(delta.GetLength() + size);
 		cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
@@ -866,7 +866,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
-	int id = host->m_pCollObject;
+	int id = host->GetCollisionObject();
 	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
 		host->m_flags.FUN_inline_ClearFlagNotify(8);

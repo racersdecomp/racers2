@@ -516,7 +516,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 			for (int layer = 0; layer < count; layer++) {
 				// Level 0 through the mip-level inline: its single-level test survives as a dead compare in the original.
 				unsigned int index = layers[layer].GetMipMapData(0)[m_width * y + x];
-				unsigned char* palette = layers[layer].m_palette;
+				unsigned char* palette = layers[layer].GetPalette();
 				float value = ((float) (palette[index * 4 + 2] + palette[index * 4 + 1] + palette[index * 4]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
 				weights[layer] = value;
 				float inv = 1.0f - value;
@@ -559,7 +559,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		colour.m_g = value;
 		colour.m_b = value;
 		colour.m_a = 0xff;
-		((sMaterialColour*) alpha.m_palette)[i] = colour;
+		((sMaterialColour*) alpha.GetPalette())[i] = colour;
 	}
 
 	for (; i < 0x10; i++) {
@@ -568,7 +568,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		colour.m_g = 0;
 		colour.m_b = (unsigned char) (i * 30);
 		colour.m_a = 0xff;
-		((sMaterialColour*) alpha.m_palette)[i] = colour;
+		((sMaterialColour*) alpha.GetPalette())[i] = colour;
 	}
 
 	int tileW = cellsX + 1;

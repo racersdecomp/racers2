@@ -42,7 +42,7 @@ int cEffectCarSmoke::Update()
 		cParticle* node = *slot;
 
 		Vector d = node->GetVelocity();
-		float grownA = node->m_xSize + 0.005f;
+		float grownA = node->FUN_inline_GetXSize() + 0.005f;
 		float grownB = node->m_ySize + 0.005f;
 		node->m_xSize = grownA;
 		node->m_ySize = grownB;
