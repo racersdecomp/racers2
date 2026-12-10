@@ -597,7 +597,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
 			// match-only DEAD-DEBUG-PAD (rep9; policy cfs1, user 2026-12-08; coordinator decision 2026-12-10): the
 			// collision library's debug drawing (PS2 scDebug Output.cpp: scTriangle::Draw / scOBox::Draw and the
-			// pDebug*Physics hooks, zero references in PS2 .text) is compiled out; nothing executes here in the
+			// pDebug*Physics hooks that scCollisionManager::Intersect sets; the Draw members have no caller) is compiled out; nothing executes here in the
 			// original (rep8: every instruction of this region is accounted for). The dead sites still count toward
 			// this function's inline budget: with them the original's call list comes out exactly (FreeEdge called,
 			// both zero-vector ctors of tmp inlined; rep8 grid). Content inferred, not recovered.

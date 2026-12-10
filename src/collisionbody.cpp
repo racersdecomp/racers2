@@ -40,7 +40,7 @@ cCollisionShell::cCollisionShell(int p_source)
 	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
 	// match-only DEAD-DEBUG-PAD (cfs1, cfs2; accepted by the user 2026-12-08): stands in for the original's compiled-out
 	// collision debug block (PS2 map: scDebug Output.cpp debug-draw functions and pDebugStaticObject / pDebugMobileObject /
-	// pDebugStaticPhysics / pDebugMobilePhysics, every use compiled out). Dead code still counts toward the ctor's F.size
+	// pDebugStaticPhysics / pDebugMobilePhysics; scCollisionManager::Intersect sets the hooks, every read is compiled out). Dead code still counts toward the ctor's F.size
 	// (inline budget = 2 * F.size, CTOR-FSIZE-IMPLICIT) and emits nothing; the original carried ~370 IL of it, so all 8
 	// corner Vector(x,y,z) of the bounds ctor inline and Dot stays a call. Its content is not recoverable; window 39..43
 	// statements of 9 IL (38: 1 corner called; 44: Dot inlined). Replace with the real debug code if it ever turns up.
