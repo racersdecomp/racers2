@@ -5,13 +5,9 @@
 
 // The quad set-up is an inline member (author-model helper: one named operation; the body written straight
 // into the constructor scores 74.63 against 83.84, cr8). The original inlines the normal's Set and calls its
-// `*=` and every corner operator after it; without the INLINE-PADs below ours inlines the `*=` (the original's InitQuad carries ~40
-// more IL: inliner budget, notes/workers/hdm2.md, sva9.md, cr8.md). notes/vc6_inlining.md.
-// match-only INLINE-PAD: stands in for a missing real inline (x4 in FUN_inline_InitQuad: the ~40 IL the original's
-// quad set-up carries more than ours, so the normal's `*=` and the corner operators are called; ipad1 84.26 -> 98.97)
-static inline void FUN_inline_PadQuad(const Matrix& p_m, sObjectDesc* p_desc)
-{
-}
+// `*=` and every corner operator after it: the column reads go through Matrix::FUN_inline_Get per element (the
+// original's ~40 extra IL; pad4 replaced the 4 INLINE-PADs that stood in for them; notes/workers/hdm2.md, sva9.md, cr8.md,
+// pad4.md). notes/vc6_inlining.md.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
@@ -32,21 +28,17 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
-	FUN_inline_PadQuad(m, p_desc); // match-only INLINE-PAD (x4)
-	FUN_inline_PadQuad(m, p_desc);
-	FUN_inline_PadQuad(m, p_desc);
-	FUN_inline_PadQuad(m, p_desc);
 
 	Vector c0;
-	c0.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
+	c0.FUN_inline_Set(m.FUN_inline_Get(0), m.FUN_inline_Get(3), m.FUN_inline_Get(6));
 	float halfWidth = p_desc->m_placement.m_coF * 0.5f;
 	c0 *= halfWidth;
 	Vector c1;
-	c1.FUN_inline_Set(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
+	c1.FUN_inline_Set(m.FUN_inline_Get(1), m.FUN_inline_Get(4), m.FUN_inline_Get(7));
 	float halfHeight = p_desc->m_placement.m_coR * 0.5f;
 	c1 *= halfHeight;
 
-	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
+	m_normal.FUN_inline_Set(m.FUN_inline_Get(2), m.FUN_inline_Get(5), m.FUN_inline_Get(8));
 	m_normal *= -1.0f;
 
 	m_corners[0] = m_pos;
