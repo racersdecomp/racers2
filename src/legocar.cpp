@@ -1495,12 +1495,6 @@ void cLegoCar::DamageChassis(float p_value)
 // GLOBAL: LEGORACERS2 0x5315a0
 const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 
-// Cosine between two unit vectors.
-static inline float CarDot(const Vector& p_a, const Vector& p_b)
-{
-	return p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y + p_a.m_z * p_b.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::Body0x3c(int p_a, int p_b)
 {
@@ -1555,7 +1549,9 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		if (len >= 0.001f) {
 			normal.Normalise();
 			vel /= len;
-			float value = CarDot(vel, normal) * speed * -1.0f;
+			// rep9: Vector::Dot, not a hand twin: the original sums (z + y) + x here, which the inlined Dot gives too (same
+			// rounding); the old CarDot(vel, normal) twin only kept vel.z resident past the dot (100 -> 99.20, accepted).
+			float value = normal.Dot(vel) * speed * -1.0f;
 			if (other->IsMobile(0) == 0) {
 				if (value < cLegoCar::m_MinCollisionVelThreshold) {
 					return;
