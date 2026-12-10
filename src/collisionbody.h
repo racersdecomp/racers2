@@ -90,8 +90,11 @@ extern cUnk0x4f50e0* pDebugMobilePhysics;
 extern cCollisionObject* pDebugStaticObject;
 extern cCollisionObject* pDebugMobileObject;
 
-// Result of a ray test (RayIntersect).
+// Result of a ray test (RayIntersect). PS2 cCollisionInfo.
 struct sUnk0x4d81b0 {
+	// PS2 scDebug Output.cpp cCollisionInfo::Draw(cCollisionInfo*, int): debug drawing, no PC code (dead-stripped on PS2).
+	void Draw(sUnk0x4d81b0* p_info, int p_mode);
+
 	Vector m_pos;            // 0x00
 	Vector m_normal;         // 0x0c
 	int m_unk0x18[4];       // 0x18

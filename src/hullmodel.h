@@ -170,6 +170,9 @@ struct scAABBtree {
 	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
+	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
+	// debug drawing, no PC code.
+	void DrawBranch(const sNodeEntry* p_branch, const cUnk0x4f50e0* p_physics) const;
 
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
