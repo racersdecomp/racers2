@@ -181,7 +181,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = g_pi * 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
-				float theta = cRandom::GetRandomWrapper()->GetNonCriticalRandFloat() * (g_pi * 2.0f);
+				float theta = FUN_inline_NonCriticalScaled((g_pi * 2.0f), cRandom::GetRandomWrapper()); // match-only DOUBLE-PAREN (one layer: the argument expression; cln1)
 				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN: likely FSIN(x)
 
 				Vector offset;

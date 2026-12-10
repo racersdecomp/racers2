@@ -137,7 +137,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	m_count++;
 
 	cRandom* random = cRandom::GetRandomWrapper();
-	float size = random->m_float1.rand() * 0.5f;
+	float size = random->FUN_inline_Scaled(0.5f);
 	node->m_colour = cBGRA(p_color);
 	node->m_colourStore = cBGRA(p_color);
 	node->m_position = *p_pos;
