@@ -3,31 +3,13 @@
 
 #include <windows.h>
 #include <mmsystem.h>
-#include "inputdevice.h"
+#include "inputstate.h"
 
 // Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cController per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
 // history ("Controller Data"); the manager (gpControlInterface) owns up to 12 records and the game
 // clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
 // are in the next unit ("ATDControlInterfacePollMutex").
-
-// One frame of controller state.
-// SIZE 0x04
-struct sControllerState {
-	sControllerState() { Clear(); }
-	~sControllerState() {}
-
-	void Clear()
-	{
-		*(short*) m_axis = 0;
-		m_buttonsHi = 0;
-		m_buttonsLo = 0;
-	}
-
-	unsigned char m_buttonsHi; // 0x00 buttons 8 - 15
-	unsigned char m_buttonsLo; // 0x01 buttons 0 - 7
-	signed char m_axis[2];     // 0x02 -127 .. 127
-};
 
 // Maps one device input onto one controller axis or button.
 // SIZE 0x18
@@ -86,7 +68,7 @@ public:
 	virtual int VTable0x64();
 	virtual void VTable0x68(int* p_ids, int* p_count);
 	virtual void VTable0x6c(int p_a, cController* p_record);
-	virtual void VTable0x70(cController* p_record, sControllerState* p_state, unsigned int p_frame);
+	virtual void VTable0x70(cController* p_record, sRawInput* p_state, unsigned int p_frame);
 	virtual void VTable0x74();
 	virtual int VTable0x78(cController* p_record, unsigned int p_frame);
 	virtual void VTable0x7c(cController* p_record, unsigned int p_frame);
@@ -107,15 +89,15 @@ public:
 	void AddNewMapping(const sControllerBinding* p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
 	sControllerBinding* GetMapping(int p_index);                     // binding
-	sControllerState* GetData(unsigned int p_frame);              // recorded state
-	sControllerState* GetLastUsedData();                                  // latest state
-	void AddNewData(const sControllerState* p_state, unsigned int p_from, unsigned int p_to); // record
+	sRawInput* GetData(unsigned int p_frame);              // recorded state
+	sRawInput* GetLastUsedData();                                  // latest state
+	void AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to); // record
 
 	volatile int m_valid;                        // 0x00 cleared when the history wraps; match-only: volatile keeps the load before == 1 in 0x4b90b0
 	void* m_owner;                       // 0x04
 	int m_device;                        // 0x08
-	sControllerState* m_history;         // 0x0c 0x4000 frames, "Controller Data"
-	sControllerState m_state;            // 0x10 state sampled this frame
+	sRawInput* m_history;         // 0x0c 0x4000 frames, "Controller Data"
+	sRawInput m_state;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
 	sControllerBinding ControlMappings[14];   // 0x18
 	cInputDevice* m_pInputDevice;  // 0x168 overrides the bindings' devices
@@ -240,7 +222,7 @@ public:
 	void ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(void* p_owner, int p_device, int p_record, int p_defaults);
 	void AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding);
-	void ReadController(void* p_owner, sControllerState* p_state, int p_device, int p_live);
+	void ReadController(void* p_owner, sRawInput* p_state, int p_device, int p_live);
 	void GetTime(sControllerTime* p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();

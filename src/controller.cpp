@@ -26,7 +26,7 @@ cController::cController(int p_record)
 	m_isRemote = 0;
 
 	if (p_record) {
-		m_history = (sControllerState*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
+		m_history = (sRawInput*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
 	}
 }
 
@@ -148,10 +148,10 @@ sControllerBinding* cController::GetMapping(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
-sControllerState* cController::GetData(unsigned int p_frame)
+sRawInput* cController::GetData(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
-		static sControllerState NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+		static sRawInput NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 		return &NullData;
 	}
 
@@ -161,13 +161,13 @@ sControllerState* cController::GetData(unsigned int p_frame)
 // 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
-sControllerState* cController::GetLastUsedData()
+sRawInput* cController::GetLastUsedData()
 {
 	if (m_history == NULL) {
 		return &m_state;
 	}
 
-	static sControllerState NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+	static sRawInput NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 	if (m_lastFrame == -1) {
 		return &NullData;
 	}
@@ -178,7 +178,7 @@ sControllerState* cController::GetLastUsedData()
 // 0x4b7f10: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7f20
-void cController::AddNewData(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
+void cController::AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to)
 {
 	for (; p_from <= p_to; p_from++) {
 		m_history[p_from & 0x3fff] = *p_state;
@@ -287,9 +287,9 @@ void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sContro
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cControlInterface::ReadController(void* p_owner, sControllerState* p_state, int p_device, int p_live)
+void cControlInterface::ReadController(void* p_owner, sRawInput* p_state, int p_device, int p_live)
 {
-	static sControllerState NullData;
+	static sRawInput NullData;
 
 	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
 	cController* record = GetController(p_owner, p_device, 0, 1);
@@ -318,7 +318,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 
 			if (record->m_record == 1) {
 				if (gpNetworkManager->VTable0x80() && record->m_isRemote == 0) {
-					sControllerState state = *record->GetData(frame);
+					sRawInput state = *record->GetData(frame);
 					gpNetworkManager->VTable0x70(record, &state, frame);
 				}
 
@@ -336,7 +336,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 	}
 
 	if (m_unk0x68 == 1) {
-		float axis = p_state->m_axis[0] * (-1.0f / 127.0f);
+		float axis = p_state->m_d[0] * (-1.0f / 127.0f);
 		if (axis < -1.0f) {
 			axis = -1.0f;
 		}
@@ -344,7 +344,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 			axis = 1.0f;
 		}
 
-		p_state->m_axis[0] = axis * 127.0f;
+		p_state->m_d[0] = axis * 127.0f;
 	}
 }
 
@@ -461,10 +461,10 @@ int cControlInterface::PollInputDevices(int p_force)
 			cController* record = m_records[i];
 			if (record->m_isRemote == 0) {
 				for (int k = 0; k < 2; k++) {
-					record->m_state.m_axis[k] = 0;
+					record->m_state.m_d[k] = 0;
 				}
-				record->m_state.m_buttonsHi = 0;
-				record->m_state.m_buttonsLo = 0;
+				record->m_state.m_buttons[0] = 0;
+				record->m_state.m_buttons[1] = 0;
 				PollInputDevice(record, count);
 			}
 		}
@@ -492,7 +492,7 @@ int cControlInterface::PollInputDevices(int p_force)
 // 1 / 2 are the negative / positive halves, 3 - 5 variants with abs / sign checks), 6 - 7 the
 // digital value (vtable +0x08). Target 0 writes the axis directly (clamped to -1..1), targets 1 / 2
 // ramp the axis towards -1 / +1, targets 3 / 4 set or clear button bit m_targetIndex (bits 0 - 7 in
-// m_buttonsLo, 8 - 15 in m_buttonsHi) against a 0.5 threshold. Axes without input return to centre
+// m_buttons[1], 8 - 15 in m_buttons[0]) against a 0.5 threshold. Axes without input return to centre
 // (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
 // Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
 // Helpers of PollInputDevice (compiler-inlined in the original). The jump-table cases are in the original's
@@ -502,18 +502,18 @@ static inline void FUN_inline_SetButton(cController* p_record, int p_index, floa
 {
 	if (p_index <= 7) {
 		if (p_value < 0.5f) {
-			p_record->m_state.m_buttonsLo &= ~(unsigned char) (1 << p_index);
+			p_record->m_state.m_buttons[1] &= ~(unsigned char) (1 << p_index);
 		}
 		else {
-			p_record->m_state.m_buttonsLo |= (unsigned char) (1 << p_index);
+			p_record->m_state.m_buttons[1] |= (unsigned char) (1 << p_index);
 		}
 	}
 	else {
 		if (p_value < 0.5f) {
-			p_record->m_state.m_buttonsHi &= ~(unsigned char) (1 << (p_index - 8));
+			p_record->m_state.m_buttons[0] &= ~(unsigned char) (1 << (p_index - 8));
 		}
 		else {
-			p_record->m_state.m_buttonsHi |= (unsigned char) (1 << (p_index - 8));
+			p_record->m_state.m_buttons[0] |= (unsigned char) (1 << (p_index - 8));
 		}
 	}
 }
@@ -526,7 +526,7 @@ static inline void FUN_inline_SetAxis(cController* p_record, int p_index, float 
 	else if (p_value > 1.0f) {
 		p_value = 1.0f;
 	}
-	p_record->m_state.m_axis[p_index] = (signed char) (int) (p_value * 127.0f);
+	p_record->m_state.m_d[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
 // Key ramp on an axis towards +1 / -1.
@@ -558,7 +558,7 @@ static inline unsigned int FUN_inline_GetFrame(cControlInterface* p_mgr)
 int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 {
 	cControlInterface* mgr = this;
-	sControllerState latest = *p_record->GetLastUsedData();
+	sRawInput latest = *p_record->GetLastUsedData();
 	float frames = (float) p_frames;
 	float rampStep = frames * m_unk0x20;
 	float returnStep = frames * m_unk0x24;
@@ -573,7 +573,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 	unsigned int i;
 	for (i = 0; i < 2; i++) {
 		flags[i] = 0;
-		value[i] = (float) latest.m_axis[i] * 0.007874016f;
+		value[i] = (float) latest.m_d[i] * 0.007874016f;
 	}
 
 	int snap;

@@ -383,7 +383,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (m_unk0x6c == 1) {
 			sRawInput state;
-			gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 1);
+			gpControlInterface->ReadController(this, &state, 0, 1);
 			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
 		}
@@ -398,7 +398,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	}
 	else {
 		sRawInput state;
-		gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 0);
+		gpControlInterface->ReadController(this, &state, 0, 0);
 		AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}

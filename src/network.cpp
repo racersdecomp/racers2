@@ -878,7 +878,7 @@ struct sControlPacket {
 };
 
 // FUNCTION: LEGORACERS2 0x4f4190
-void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, unsigned int p_frame)
+void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned int p_frame)
 {
 	sControlPacket packet;
 	DPNHANDLE handle;
@@ -901,7 +901,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, un
 		}
 
 		packet.m_frame = p_frame;
-		*(sControllerState*) &packet.m_state = *p_state;
+		packet.m_state = *p_state;
 		packet.m_playerId = FUN_004b27d0();
 		int result = FUN_004f3670(&packet, 0x10, 0x12, 0, &handle);
 		if (result != 3 && result != 4) {
@@ -926,7 +926,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, un
 		}
 
 		packet.m_frame = p_frame;
-		*(sControllerState*) &packet.m_state = *p_state;
+		packet.m_state = *p_state;
 		packet.m_playerId = FUN_004b27d0();
 		{
 			int result = FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
@@ -965,7 +965,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, un
 					packet.m_frame = sent;
 					packet.m_playerId = m_players[i].m_playerId;
 					cController* record = m_players[i].m_record;
-					*(sControllerState*) &packet.m_state = *record->GetData(sent);
+					packet.m_state = *record->GetData(sent);
 					FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
 				}
 			}

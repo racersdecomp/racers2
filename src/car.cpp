@@ -161,13 +161,13 @@ int cCar::UpdateObject(float p_time)
 		return changed;
 	}
 
-	sControllerState state;
+	sRawInput state;
 	if (!(m_unk0x1ac & 1)) {
 		gpControlInterface->ReadController(this, &state, 0, 0);
 	}
 
-	unsigned char buttons = state.m_buttonsLo;
-	float steer = (float) state.m_axis[0] * 0.007874016f;
+	unsigned char buttons = state.m_buttons[1];
+	float steer = (float) state.m_d[0] * 0.007874016f;
 	float oldSteer = m_unk0x190;
 	float sum = steer * m_unk0x19c + m_unk0x190;
 	m_unk0x190 = sum;
@@ -253,11 +253,10 @@ float cCar::GetBrakeTorqueMagnitude(float p_a)
 // FUNCTION: LEGORACERS2 0x4c8030
 int cCar::DetachWheels()
 {
-	sControllerState state;
+	sRawInput state;
 
-	state.Clear();
 	gpControlInterface->ReadController(this, &state, 0, 0);
-	if (state.m_buttonsLo & 8) {
+	if (state.m_buttons[1] & 8) {
 		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
 		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();
 		return 1;

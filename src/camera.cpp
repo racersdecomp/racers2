@@ -381,7 +381,7 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 int cCamera::FlyCamera()
 {
 	sRawInput input;
-	gpControlInterface->ReadController(this, (sControllerState*) &input, 0, 0);
+	gpControlInterface->ReadController(this, &input, 0, 0);
 
 	float yaw = input.m_d[0] * 0.00012303150f;
 	float pitch = input.m_d[1] * 0.00012303150f;

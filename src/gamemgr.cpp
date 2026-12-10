@@ -722,7 +722,7 @@ void cGameManager::DestroyWorld()
 	DestroyEverPresentThings(0);
 	m_loadedWorldID = -1;
 	gpInputSystem->VTable0x00(0);
-	sControllerState state;
+	sRawInput state;
 	gpControlInterface->ReadController(this, &state, 0, 1);
 	cSoundInterface::GetSoundSystem(1)->VTable0x1c(-1);
 	cSoundInterface::GetSoundSystem(1)->VTable0x50(0);
