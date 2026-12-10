@@ -118,8 +118,10 @@ extern scTriangle* pTrianglesArray;
 
 // SIZE 0x10
 struct scMesh {
+	// PS2 has no out-of-line ~scMesh: ~scTerrain and ~scAABBtree each call Delete() twice (their own + this one).
+	~scMesh() { Delete(); }
 	void Reset();
-	void FUN_004fb050();
+	void Delete(); // 0x4fb050 (PS2 name)
 	void Allocate(int p_numVerts, int p_numTris);
 	int FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg);
 	int FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg);
@@ -139,7 +141,7 @@ struct scMesh {
 
 // SIZE 0x14
 struct scTerrain {
-	void FUN_004fae20();
+	~scTerrain(); // 0x4fae20
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
 	int Intersect(scOBox& p_box, scColl& p_coll);
@@ -158,8 +160,23 @@ struct scTerrain {
 struct scAABBtree {
 	int FUN_004fa9a0(int p_base);
 	void FUN_00508ee0();
-	void FUN_00508e50(); // release the list and the mesh, clear the fields
-	void FUN_00508ec0(); // FUN_00508e50 + release the mesh again
+	~scAABBtree(); // 0x508ec0: FUN_00508e50, then the member ~scMesh
+	void FUN_00508e50(); // release the list and the mesh, Reset
+	// PS2 multidef inline (scShape.cpp copy; called by scShape::Allocate's new hull and ~scAABBtree).
+	void Reset()
+	{
+		m_unk0x00 = 0;
+		m_unk0x04 = 0;
+		m_mesh.Reset();
+		m_unk0x94[0] = 0;
+		m_unk0x94[1] = 0;
+		m_unk0x94[2] = 0;
+		m_unk0x94[3] = 0;
+		m_unk0x94[4] = 0;
+		m_unk0x94[5] = 0;
+		m_unk0x94[6] = 0;
+		m_unk0x94[7] = 0;
+	}
 	int FUN_004facd0(int p_dst, int* p_size, int p_arg);
 	int FUN_00509a90(scOBox* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
 	int FUN_00509c40(float* p_sphere, void* p_out);              // sphere vs the hull cells
@@ -170,6 +187,7 @@ struct scAABBtree {
 	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
+	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
 	// debug drawing, no PC code.
 	void DrawBranch(const sNodeEntry* p_branch, const cUnk0x4f50e0* p_physics) const;

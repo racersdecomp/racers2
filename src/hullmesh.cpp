@@ -20,7 +20,7 @@ void scMesh::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb050
-void scMesh::FUN_004fb050()
+void scMesh::Delete()
 {
 	if (m_verts) {
 		delete m_verts;
@@ -36,7 +36,7 @@ void scMesh::FUN_004fb050()
 // FUNCTION: LEGORACERS2 0x4fb080
 void scMesh::Allocate(int p_numVerts, int p_numTris)
 {
-	FUN_004fb050();
+	Delete();
 	m_tris = new scTriangle[p_numTris];
 	m_verts = new sHullVertex[p_numVerts];
 }

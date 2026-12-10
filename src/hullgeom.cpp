@@ -183,17 +183,7 @@ struct sHullCellsNew : public scAABBtree {
 			p[0] = 0;
 			p[1] = 0;
 		}
-		m_unk0x00 = 0;
-		m_unk0x04 = 0;
-		m_mesh.Reset();
-		m_unk0x94[0] = 0;
-		m_unk0x94[1] = 0;
-		m_unk0x94[2] = 0;
-		m_unk0x94[3] = 0;
-		m_unk0x94[4] = 0;
-		m_unk0x94[5] = 0;
-		m_unk0x94[6] = 0;
-		m_unk0x94[7] = 0;
+		Reset();
 	}
 };
 
@@ -245,13 +235,11 @@ scShape::~scShape()
 {
 	scTerrain* owner = m_unk0x04;
 	if (owner) {
-		owner->FUN_004fae20();
-		operator delete(owner);
+		delete owner;
 	}
 	scAABBtree* hull = m_unk0x00;
 	if (hull) {
-		hull->FUN_00508ec0();
-		operator delete(hull);
+		delete hull;
 	}
 	if (m_unk0x08) {
 		operator delete(m_unk0x08);

@@ -131,7 +131,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			float step = 1.0f / (float) scale;
 			unsigned short* child = &m_unk0x00[node + 1];
 			Vector half;
-			((sUnk0x50b380*) this)->FUN_0050b380(step, &half);
+			FindBranchScale(step, half);
 			sNodeEntry* out = g_unk0x6fe000.m_next;
 			unsigned int bit = 1;
 			for (int c = m_unk0x90; c > 0; c--) {
@@ -160,37 +160,37 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x50b380
-void sUnk0x50b380::FUN_0050b380(float p_scale, Vector* p_out)
+void scAABBtree::FindBranchScale(float p_scale, Vector& p_out) const
 {
-	Vector* v = &m_unk0x24;
-	switch (m_unk0x94) {
+	const Vector* v = &m_unk0x24;
+	switch (m_unk0x94_mask) {
 	case 0:
-		*p_out = *v;
+		p_out = *v;
 		return;
 	case 4:
-		p_out->m_x = p_scale * v->m_x;
+		p_out.m_x = p_scale * v->m_x;
 		return;
 	case 2:
-		p_out->m_y = p_scale * v->m_y;
+		p_out.m_y = p_scale * v->m_y;
 		return;
 	case 1:
-		p_out->m_z = p_scale * v->m_z;
+		p_out.m_z = p_scale * v->m_z;
 		return;
 	case 6:
-		p_out->m_x = p_scale * v->m_x;
-		p_out->m_y = p_scale * v->m_y;
+		p_out.m_x = p_scale * v->m_x;
+		p_out.m_y = p_scale * v->m_y;
 		return;
 	case 5:
-		p_out->m_x = p_scale * v->m_x;
-		p_out->m_z = p_scale * v->m_z;
+		p_out.m_x = p_scale * v->m_x;
+		p_out.m_z = p_scale * v->m_z;
 		return;
 	case 3:
-		p_out->m_y = p_scale * v->m_y;
-		p_out->m_z = p_scale * v->m_z;
+		p_out.m_y = p_scale * v->m_y;
+		p_out.m_z = p_scale * v->m_z;
 		return;
 	case 7:
-		p_out->m_x = p_scale * v->m_x;
-		p_out->m_y = p_scale * v->m_y;
-		p_out->m_z = p_scale * v->m_z;
+		p_out.m_x = p_scale * v->m_x;
+		p_out.m_y = p_scale * v->m_y;
+		p_out.m_z = p_scale * v->m_z;
 	}
 }

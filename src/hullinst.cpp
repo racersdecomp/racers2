@@ -9,10 +9,9 @@
 // with the compiler-generated initialiser of this unit's DOUBLE_PI (0x6f9974) at 0x4fae00 / 0x4fae10.
 
 // FUNCTION: LEGORACERS2 0x4fae20
-void scTerrain::FUN_004fae20()
+scTerrain::~scTerrain()
 {
-	m_mesh.FUN_004fb050();
-	m_mesh.FUN_004fb050();
+	m_mesh.Delete();
 }
 
 // FUNCTION: LEGORACERS2 0x4fae40

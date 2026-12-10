@@ -52,25 +52,14 @@ void scAABBtree::FUN_00508e50()
 		mm->Free(m_unk0x00);
 	}
 
-	m_mesh.FUN_004fb050();
-	m_unk0x00 = 0;
-	m_unk0x04 = 0;
-	m_mesh.Reset();
-	m_unk0x94[0] = 0;
-	m_unk0x94[1] = 0;
-	m_unk0x94[2] = 0;
-	m_unk0x94[3] = 0;
-	m_unk0x94[4] = 0;
-	m_unk0x94[5] = 0;
-	m_unk0x94[6] = 0;
-	m_unk0x94[7] = 0;
+	m_mesh.Delete();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x508ec0
-void scAABBtree::FUN_00508ec0()
+scAABBtree::~scAABBtree()
 {
 	FUN_00508e50();
-	m_mesh.FUN_004fb050();
 }
 
 // A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.
