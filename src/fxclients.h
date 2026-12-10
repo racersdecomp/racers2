@@ -17,15 +17,6 @@
 
 #include "bgra.h"
 
-// A vector with a constructor (Vector is an aggregate).
-struct sFxVec3 {
-	sFxVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
-
-	float m_x;
-	float m_y;
-	float m_z;
-};
-
 
 // Common base of the clients in this unit (PS2 cExplosionRenderer).
 // VTABLE: LEGORACERS2 0x532db0
