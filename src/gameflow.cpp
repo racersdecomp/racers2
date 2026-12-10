@@ -1,4 +1,3 @@
-#define LR2_SETAXIS_INLINE // this unit sees cControlData::SetAxis's inline body (inputstate.h)
 #include "speedconv.h"
 #include "display.h"
 #include "window.h"
@@ -214,24 +213,6 @@ cSecondaryManager::~cSecondaryManager()
 {
 }
 
-// The cameras' description built in one expression (the original keeps the header, rotation and
-// position temporaries alive together: separate slots).
-struct sGfCameraDesc : public sGmCameraDesc {
-	sGfCameraDesc(const sInitCObject& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
-	{
-		*(sInitCObject*) m_head = p_head;
-		*(sViewport*) m_viewport = p_view;
-		m_rot = p_rot;
-		m_pos = p_pos;
-	}
-
-	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
-	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
-	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
-	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
-	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
-};
-
 // FUNCTION: LEGORACERS2 0x4270a0
 void cSecondaryManager::InitialiseObject()
 {
@@ -252,17 +233,10 @@ void cSecondaryManager::InitialiseObject()
 	m_pControls->Initialise();
 
 	m_pMouseControl = new cGfObj7c;
-	FUN_inline_Empty(m_pMouseControl);
+	m_pMouseControl->Initialise();
 
 	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
-	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
-		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
-	desc.SetCamera(0);
-	desc.SetB3(0);
-	desc.SetB4(0);
-	desc.SetB56(0);
-	desc.SetB7(1);
-	desc.m_unk0x64 = 0.01f;
+	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
 	sObjectFlags* flags = &m_pCamera->m_flags;
@@ -287,7 +261,7 @@ void cSecondaryManager::InitialiseObject()
 	m_pCircularThing->Initialise();
 
 	m_pMessageBox = new cGfMenuD;
-	FUN_inline_Empty(m_pMessageBox);
+	m_pMessageBox->Initialise();
 
 	m_pCheatDetector = new cGfMenuE;
 	m_pCheatDetector->Initialise();
@@ -339,11 +313,7 @@ void cSecondaryManager::ShutDownObject()
 	}
 
 	m_pMessageBox->End();
-	cGfMenuD* menuD = m_pMessageBox;
-	if (menuD) {
-		FUN_inline_Empty(menuD);
-		delete menuD;
-	}
+	delete m_pMessageBox;
 	m_pMessageBox = 0;
 
 	m_pCircularThing->ShutDown();
@@ -353,11 +323,7 @@ void cSecondaryManager::ShutDownObject()
 	m_pCircularThing = 0;
 
 	m_pMenuBoxManager->ShutDown();
-	cMenuBoxManager* menuB = m_pMenuBoxManager;
-	if (menuB) {
-		FUN_inline_Empty(menuB);
-		delete menuB;
-	}
+	delete m_pMenuBoxManager;
 	m_pMenuBoxManager = 0;
 
 	m_pBackGroundManager->ShutDown();
@@ -386,7 +352,7 @@ void cSecondaryManager::ShutDownObject()
 	}
 
 	if (m_pMouseControl) {
-		FUN_inline_Empty(m_pMouseControl);
+		m_pMouseControl->ShutDown();
 		if (m_pMouseControl) {
 			delete m_pMouseControl;
 		}
@@ -394,7 +360,7 @@ void cSecondaryManager::ShutDownObject()
 	}
 
 	if (m_pControls) {
-		FUN_inline_Empty(m_pControls);
+		m_pControls->ShutDown();
 		if (m_pControls) {
 			delete m_pControls;
 		}
@@ -1715,14 +1681,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The three cameras.
 	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
-	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
-		sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f));
-	desc.SetCamera(0);
-	desc.SetB3(0);
-	desc.SetB4(0);
-	desc.SetB56(0);
-	desc.SetB7(1);
-	desc.m_unk0x64 = 0.01f;
+	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
 		m_pCamera3D[i]->InitialiseObject();

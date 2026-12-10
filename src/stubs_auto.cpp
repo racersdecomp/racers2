@@ -4,3 +4,45 @@
 // edit tools/stub_addresses.txt; to give a stub a real body or a hand-made layout, write it in
 // src/stubs.cpp (or your own file) and this copy goes away on the next build.
 
+#include "inputstate.h"
+#include "mousecursor.h"
+#include "textpair.h"
+#include "tipbox.h"
+
+// ---- Functions ----
+
+// autostub: ??1cMenuBoxManager@@QAE@XZ - not annotated (tools/stub_addresses.txt)
+// PS2 out-of-line dtor; empty on PC, folded into 0x479030 (inp2).
+cMenuBoxManager::~cMenuBoxManager()
+{
+}
+
+// autostub: ?Initialise@cMessageBox@@QAEXXZ - not annotated (tools/stub_addresses.txt)
+// PS2 cMessageBox::Initialise; empty on PC, ICF-folded into the shared ret 0x479030 (inp2).
+void cMessageBox::Initialise()
+{
+}
+
+// autostub: ??1cMessageBox@@QAE@XZ - not annotated (tools/stub_addresses.txt)
+// PS2 out-of-line dtor; empty on PC, folded into 0x479030 (inp2).
+cMessageBox::~cMessageBox()
+{
+}
+
+// autostub: ?Initialise@cMouseControl@@QAEXXZ - not annotated (tools/stub_addresses.txt)
+// PS2 name; empty on PC, folded into 0x479030 (inp2).
+void cMouseControl::Initialise()
+{
+}
+
+// autostub: ?ShutDown@cMouseControl@@QAEXXZ - not annotated (tools/stub_addresses.txt)
+// PS2 name; empty on PC, folded into 0x479030 (inp2).
+void cMouseControl::ShutDown()
+{
+}
+
+// autostub: ?ShutDown@cSecondaryControls@@QAEXXZ - not annotated (tools/stub_addresses.txt)
+// PS2 name; empty on PC, folded into 0x479030 (inp2).
+void cSecondaryControls::ShutDown()
+{
+}

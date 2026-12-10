@@ -15,6 +15,7 @@
 class cMessageBox {
 public:
 	cMessageBox();
+	~cMessageBox(); // PS2 out of line; empty on PC (ICF-folded into 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 
