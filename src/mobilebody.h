@@ -161,6 +161,7 @@ public:
 	Vector m_invIBody;                   // 0x114 inverse inertia (body frame diagonal)
 	float m_mass;                   // 0x120 mass
 	float m_invMass;                   // 0x124 1 / mass
+	void CheckIfObjectCanSleepNow(); // PS2, unreferenced (no PC code) (hdr29)
 };
 
 // The slots 0x14 - 0x24 are inline but defined after the class: the original emits them after the in-class

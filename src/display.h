@@ -520,6 +520,8 @@ struct sMaterial;
 class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
+	float GetAmbientAlpha() { return m_unk0x24538[3]; } // material ambient alpha (used by renderstate.cpp)
+	float GetFade() { return m_unk0xc7a2c; }                // (used by renderstate.cpp)
 	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
 	// by 0x4ab460) runs the member arrays' destructors (d3dbuffer.h, defined in display.cpp).
 

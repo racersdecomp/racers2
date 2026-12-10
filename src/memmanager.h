@@ -45,6 +45,9 @@ public:
 	int m_numFreeBlocks;        // 0x18
 	volatile int m_busy;        // 0x1c
 	int m_useCrt;               // 0x20
+	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
+	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, unreferenced (no PC code) (hdr29)
+	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
 };
 
 #endif
