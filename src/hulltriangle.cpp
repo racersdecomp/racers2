@@ -751,8 +751,7 @@ int scColl::FindCoplanarPlane(const Vector& p_normal) const
 	scTriangle* const* tri = m_tris;
 	int cnt = m_numA;
 	for (; cnt > 0; cnt--, tri++) {
-		Vector* n = &(*tri)->m_normal;
-		if (n->m_z * p_normal.m_z + n->m_y * p_normal.m_y + n->m_x * p_normal.m_x > 0.99f) {
+		if ((*tri)->m_normal.Dot(p_normal) > 0.99f) {
 			return m_numA - cnt;
 		}
 	}
