@@ -1163,7 +1163,8 @@ int cLegoRacer2Application::VTable0x7c()
 // ?BltBox2D_X4R4G4B4@CD3DXBlt@@IAEJXZ
 
 // LIBRARY: LEGORACERS2 0x526ce3
-// ?BltBox2D_P8@CD3DXBlt@@IAEJXZ
+// ?BltBox2D_A8P8@CD3DXBlt@@IAEJXZ
+// (identical-code fold: P8 / A8P8 / one more share this address; the linker's public name flips with our .text layout - lib1, pad6)
 
 // LIBRARY: LEGORACERS2 0x526ce9
 // ?BltBox2D_A8L8@CD3DXBlt@@IAEJXZ

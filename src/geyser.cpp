@@ -154,11 +154,9 @@ int cGeyserObject::Update()
 
 				Vector oldPos = p->m_position;
 				Vector& pos = p->m_position += p->m_velocity;
-				Vector delta = pos;
-				delta -= oldPos;
 				p->m_position = pos;
-				float lenSq = delta.GetLengthSquared();
-				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x31 (ptc2: was x36; the PS2 wind update as Vector -= / += replaces 4; pad4: the two colour setter calls replace 1)
+				float lenSq = p->m_position.FUN_inline_DistanceSquared(oldPos);
+				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7 (pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 

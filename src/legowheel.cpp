@@ -59,12 +59,6 @@ inline Vector FUN_inline_WheelSub(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
-// The original's grouping: (x + z) + y.
-inline float FUN_inline_WheelDot(const Vector& p_a, const Vector& p_b)
-{
-	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
-}
-
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
 static inline void FUN_inline_PadDot() {}
@@ -216,7 +210,7 @@ int cLegoWheel::VTable0x20()
 	Vector v = p;
 	v += carPos;
 	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
-	float compression = FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundPoint), axis);
+	float compression = axis.Dot(FUN_inline_WheelSub(v, groundPoint));
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -234,7 +228,7 @@ int cLegoWheel::VTable0x20()
 	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
 
-	float f = ((compression - m_unk0x228) * m_unk0x220) + (FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224);
+	float f = ((compression - m_unk0x228) * m_unk0x220) + (FUN_inline_WheelSub(v, groundVel).Dot(axis) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -274,7 +268,7 @@ int cLegoWheel::VTable0x20()
 	// operator statement scores the same and needs two fewer inline sites (svw1).
 	const Vector& s = m_unk0x288;
 	rel += s;
-	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	float slip = -normal->Dot(rel);
 	rel.AddScaled(*normal, slip);
 
 	m_unk0x284 = rel.GetLength();
@@ -282,7 +276,7 @@ int cLegoWheel::VTable0x20()
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21 (whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x18 (pad6: the slip dot as -normal->Dot(rel) is a real site and replaced 3; whl1/whl2/svw1/ibud6/car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
@@ -292,7 +286,7 @@ int cLegoWheel::VTable0x20()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(FUN_inline_WheelDot(sideForce, spinAxis) * m_unk0x21c);
+		torque = -(sideForce.Dot(spinAxis) * m_unk0x21c);
 	}
 
 	FUN_inline_ScaleContact(own);

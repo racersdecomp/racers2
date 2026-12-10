@@ -66,10 +66,6 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 	return 1;
 }
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
@@ -121,43 +117,6 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 	return FUN_0050ba00(this, &m_normal, p_sphere.m_radius, (float*) &p_sphere, p_dist, &p_coll);
 }
 
-inline int FUN_inline_FindVert(scColl* p_h, sHullVertex* p_v)
-{
-	sHullVertex** v = p_h->m_verts;
-	int n = p_h->m_numB;
-	for (; n > 0; n--, v++) {
-		if (*v == p_v) {
-			return p_h->m_numB - n;
-		}
-	}
-	return -1;
-}
-
-inline int FUN_inline_FindEdge(scColl* p_h, sHullVertex* p_v)
-{
-	sUnk0x5071c0* e = p_h->m_edges;
-	int n = p_h->m_numC;
-	for (; n > 0; n--, e++) {
-		if (e->m_a == p_v || e->m_b == p_v) {
-			return p_h->m_numC - n;
-		}
-	}
-	return -1;
-}
-
-inline int FUN_inline_FindTri(scColl* p_h, sHullVertex* p_v)
-{
-	scTriangle** t = p_h->m_tris;
-	int n = p_h->m_numA;
-	for (; n > 0; n--, t++) {
-		scTriangle* tri = *t;
-		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
-			return p_h->m_numA - n;
-		}
-	}
-	return -1;
-}
-
 inline void FUN_inline_FreeVert(scColl* p_h, int p_i)
 {
 	p_h->m_verts[p_i] = (sHullVertex*) p_h->m_unk0x2c0[1];
@@ -165,28 +124,20 @@ inline void FUN_inline_FreeVert(scColl* p_h, int p_i)
 	p_h->m_numB--;
 }
 
-inline void FUN_inline_FreeEdge(scColl* p_h, int p_i)
-{
-	p_h->m_edges[p_i].m_a = (sHullVertex*) p_h->m_unk0x2c0[0];
-	p_h->m_edges[p_i].m_b = (sHullVertex*) p_h->m_unk0x2c0[0];
-	p_h->m_unk0x2c0[0] = p_i;
-	p_h->m_numC--;
-}
-
 // A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
 // FUNCTION: LEGORACERS2 0x50b910
-sContact* scColl::AddPointCollision(sHullVertex* p_v)
+inline sContact* scColl::AddPointCollision(sHullVertex* p_v)
 {
+	if (FUN_0050bc00(p_v) >= 0) {
+		return 0;
+	}
+	if (FUN_0050bbd0(p_v) >= 0) {
+		return 0;
+	}
+	if (FUN_0050ca30(p_v) >= 0) {
+		return 0;
+	}
 	int n = m_numB;
-	if (FUN_inline_FindVert(this, p_v) >= 0) {
-		return 0;
-	}
-	if (FUN_inline_FindEdge(this, p_v) >= 0) {
-		return 0;
-	}
-	if (FUN_inline_FindTri(this, p_v) >= 0) {
-		return 0;
-	}
 	if (n >= 0x20) {
 		return 0;
 	}
@@ -201,63 +152,14 @@ sContact* scColl::AddPointCollision(sHullVertex* p_v)
 	return &m_recsB[slot];
 }
 
-// The sphere is in front of the triangle's face: adds the face feature (and drops the corner and
-// edge features of its corners, which it covers). p_dist is the sphere's distance from the plane.
-// The first feature triangle facing (almost) the same way as p_tri.
-inline int FUN_inline_FindFacing(scColl* p_h, scTriangle* p_tri)
-{
-	scTriangle** t = p_h->m_tris;
-	int n = p_h->m_numA;
-	for (; n > 0; n--, t++) {
-		if ((*t)->m_normal.Dot(p_tri->m_normal) > 0.99f) {
-			return p_h->m_numA - n;
-		}
-	}
-	return -1;
-}
-
-// Takes a triangle slot (from the free list first) for p_tri.
-inline sContact* FUN_inline_AddTri(scColl* p_h, scTriangle* p_tri)
-{
-	int slot = p_h->m_numA;
-	if (p_h->m_unk0x2c0[2] >= 0) {
-		slot = p_h->m_unk0x2c0[2];
-		p_h->m_unk0x2c0[2] = (int) p_h->m_tris[slot];
-	}
-	p_h->m_numA++;
-	p_h->m_tris[slot] = p_tri;
-	return &p_h->m_recsA[slot];
-}
-
+// The sphere is in front of the triangle's face: adds the face feature (scColl::AddPlaneCollision, which drops the
+// corner and edge features it covers). p_dist is the sphere's distance from the plane.
 // FUNCTION: LEGORACERS2 0x50ba00
 int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits)
 {
 	float depth = p_radius - p_dist;
-	sContact* rec;
-	int corner;
-	if (p_hits->m_numA >= 0x10) {
-		goto fail;
-	}
-
-	for (corner = 0; corner < 3; corner++) {
-		int slot = p_hits->FUN_0050bc00(p_tri->m_verts[corner]);
-		if (slot >= 0) {
-			FUN_inline_FreeVert(p_hits, slot);
-		}
-		int edge = p_hits->FUN_0050bbd0(p_tri->m_verts[corner]);
-		if (edge >= 0) {
-			p_hits->FUN_0050bc30(edge);
-		}
-	}
-
-	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (ibud6: 2 of these 8 made surplus by real sites landed since; pad4: AddScaled below replaces 1)
-		goto fail;
-	}
-	rec = FUN_inline_AddTri(p_hits, p_tri);
+	sContact* rec = p_hits->AddPlaneCollision(p_tri);
 	if (rec == 0) {
-	fail:
 		return 0;
 	}
 
@@ -268,12 +170,13 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 	rec->m_unk0x00 = *(Vector*) p_centre;
 	float push = -p_dist;
 	rec->m_unk0x00.AddScaled(*p_normal, push);
-	FUN_inline_SetTriangle(rec, p_tri);
+	((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
+	((sContactTri*) &rec->m_unk0x4a)->m_index = p_tri - pTrianglesArray;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x50bbd0
-int scColl::FUN_0050bbd0(sHullVertex* p_v)
+inline int scColl::FUN_0050bbd0(sHullVertex* p_v)
 {
 	int n = m_numC;
 	sUnk0x5071c0* edge = m_edges;
@@ -286,7 +189,7 @@ int scColl::FUN_0050bbd0(sHullVertex* p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x50bc00
-int scColl::FUN_0050bc00(sHullVertex* p_v)
+inline int scColl::FUN_0050bc00(sHullVertex* p_v)
 {
 	sHullVertex** v = m_verts;
 	int n = m_numB;
@@ -299,7 +202,7 @@ int scColl::FUN_0050bc00(sHullVertex* p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x50bc30
-void scColl::FUN_0050bc30(int p_i)
+inline void scColl::FUN_0050bc30(int p_i)
 {
 	m_edges[p_i].m_a = (sHullVertex*) m_unk0x2c0[0];
 	m_edges[p_i].m_b = (sHullVertex*) m_unk0x2c0[0];
@@ -384,7 +287,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 
 // The triangle slot that has p_a or p_b as a corner.
 // FUNCTION: LEGORACERS2 0x50bea0
-int scColl::FUN_0050bea0(sHullVertex* p_v0, sHullVertex* p_v1)
+inline int scColl::FUN_0050bea0(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int n = m_numA;
 	scTriangle** t = m_tris;
@@ -417,13 +320,13 @@ int scColl::FUN_0050bef0(sHullVertex* p_v0, sHullVertex* p_v1)
 // FUNCTION: LEGORACERS2 0x50bf30
 void scColl::FUN_0050bf30(sHullVertex* p_v0, sHullVertex* p_v1)
 {
-	int i = FUN_inline_FindVert(this, p_v0);
+	int i = FUN_0050bc00(p_v0);
 	if (i >= 0) {
 		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
 		m_unk0x2c0[1] = i;
 		m_numB--;
 	}
-	i = FUN_inline_FindVert(this, p_v1);
+	i = FUN_0050bc00(p_v1);
 	if (i >= 0) {
 		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
 		m_unk0x2c0[1] = i;
@@ -504,31 +407,6 @@ sHullVertex* scTriangle::FUN_0050c390(float* p_dir)
 	return best;
 }
 
-inline sContact* FUN_inline_AddVert(scColl* p_h, sHullVertex* p_v)
-{
-	if (p_h->FUN_0050bc00(p_v) >= 0) {
-		return 0;
-	}
-	if (p_h->FUN_0050bbd0(p_v) >= 0) {
-		return 0;
-	}
-	if (p_h->FUN_0050ca30(p_v) >= 0) {
-		return 0;
-	}
-	int n = p_h->m_numB;
-	if (n >= 0x20) {
-		return 0;
-	}
-	int slot = n;
-	if (p_h->m_unk0x2c0[1] >= 0) {
-		slot = p_h->m_unk0x2c0[1];
-		p_h->m_unk0x2c0[1] = (int) p_h->m_verts[slot];
-	}
-	p_h->m_numB = n + 1;
-	p_h->m_verts[slot] = p_v;
-	return &p_h->m_recsB[slot];
-}
-
 inline sContact* FUN_inline_AddEdgeOf(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, scTriangle* p_tri)
 {
 	int known = p_h->FUN_0050bef0(p_a, p_b);
@@ -593,15 +471,6 @@ inline float FUN_inline_AbsVal(float p_x)
 	return *(float*) &bits;
 }
 
-inline float FUN_inline_SubDot(Vector p_a, const Vector& p_b, const Vector& p_n)
-{
-	Vector d;
-	d.m_x = p_a.m_x - p_b.m_x;
-	d.m_y = p_a.m_y - p_b.m_y;
-	d.m_z = p_a.m_z - p_b.m_z;
-	return d.Dot(p_n);
-}
-
 inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)
 {
 	p_out->FUN_0050c9b0(p_a, p_b, p_t);
@@ -649,9 +518,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			rec->m_unk0x0c = axis;
 			rec->m_unk0x18 = axis;
 			float d = -depth;
-			rec->m_unk0x00.m_x = axis.m_x * d + rec->m_unk0x00.m_x;
-			rec->m_unk0x00.m_y = axis.m_y * d + rec->m_unk0x00.m_y;
-			rec->m_unk0x00.m_z = axis.m_z * d + rec->m_unk0x00.m_z;
+			rec->m_unk0x00.AddScaled(axis, d);
 			FUN_inline_SetTriangle(rec, this);
 			return 1;
 		}
@@ -661,7 +528,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 	case 2:
 	case 3: {
 		sHullVertex* v = FUN_0050c390((float*) &axis);
-		sContact* rec = FUN_inline_AddVert(&p_coll, v);
+		sContact* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
@@ -707,7 +574,9 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.Dot(cr);
-			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
+			Vector d = va->m_unk0x00;
+			d -= vb->m_unk0x00;
+			float denom = d.Dot(cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
 				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
 				return 0;
@@ -731,7 +600,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 
 // The triangle slot that has p_v as a corner.
 // FUNCTION: LEGORACERS2 0x50ca30
-int scColl::FUN_0050ca30(sHullVertex* p_v)
+inline int scColl::FUN_0050ca30(sHullVertex* p_v)
 {
 	scTriangle** t = m_tris;
 	int n = m_numA;
@@ -746,7 +615,7 @@ int scColl::FUN_0050ca30(sHullVertex* p_v)
 
 // The triangle slot whose normal is almost p_normal.
 // FUNCTION: LEGORACERS2 0x50ca70
-int scColl::FindCoplanarPlane(const Vector& p_normal) const
+inline int scColl::FindCoplanarPlane(const Vector& p_normal) const
 {
 	scTriangle* const* tri = m_tris;
 	int cnt = m_numA;
@@ -760,17 +629,17 @@ int scColl::FindCoplanarPlane(const Vector& p_normal) const
 
 // Drops the vertex and edge features that touch the triangle's corners.
 // FUNCTION: LEGORACERS2 0x50cad0
-void scColl::FUN_0050cad0(scTriangle* p_tri)
+inline void scColl::FUN_0050cad0(scTriangle* p_tri)
 {
 	int corner;
 	for (corner = 0; corner < 3; corner++) {
-		int i = FUN_inline_FindVert(this, p_tri->m_verts[corner]);
+		int i = FUN_0050bc00(p_tri->m_verts[corner]);
 		if (i >= 0) {
 			FUN_inline_FreeVert(this, i);
 		}
-		i = FUN_inline_FindEdge(this, p_tri->m_verts[corner]);
+		i = FUN_0050bbd0(p_tri->m_verts[corner]);
 		if (i >= 0) {
-			FUN_inline_FreeEdge(this, i);
+			FUN_0050bc30(i);
 		}
 	}
 }
