@@ -38,12 +38,6 @@ cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
 // GLOBAL: LEGORACERS2 0x54c104
 cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
-// Set around the FUN_004f96a0 call in scCollisionManager::Intersect; defined elsewhere.
-extern Vector* g_unk0x6ff034;
-extern Vector* g_unk0x6ff038;
-extern cCollisionObject* g_unk0x6ff03c;
-extern cCollisionObject* g_unk0x6ff040;
-
 // FUNCTION: LEGORACERS2 0x5084b0
 sGridCell::sGridCell()
 {
@@ -330,13 +324,13 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		}
 	}
 	else {
-		g_unk0x6ff03c = m_a;
-		g_unk0x6ff040 = m_b;
-		g_unk0x6ff034 = &m_a->m_placement.m_pos;
-		g_unk0x6ff038 = &m_b->m_placement.m_pos;
+		pDebugStaticObject = m_a;
+		pDebugMobileObject = m_b;
+		pDebugStaticPhysics = &m_a->m_placement;
+		pDebugMobilePhysics = &m_b->m_placement;
 		int result = shapeA->FUN_004f96a0(shapeB);
-		g_unk0x6ff03c = 0;
-		g_unk0x6ff040 = 0;
+		pDebugStaticObject = 0;
+		pDebugMobileObject = 0;
 
 		if (!result) {
 			return 0;
@@ -385,14 +379,17 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	return 1;
 }
 
+// The collision debug-draw hooks (PS2 scDebug Output.cpp .sbss, same order): scCollisionManager::Intersect points them at
+// the pair under test around the shape test (PS2 stores the same four values); only the compiled-out debug drawing reads
+// them. PS2 defines them in scDebug Output.cpp, which has no other PC code.
 // GLOBAL: LEGORACERS2 0x6ff034
-Vector* g_unk0x6ff034;
+cUnk0x4f50e0* pDebugStaticPhysics;
 
 // GLOBAL: LEGORACERS2 0x6ff038
-Vector* g_unk0x6ff038;
+cUnk0x4f50e0* pDebugMobilePhysics;
 
 // GLOBAL: LEGORACERS2 0x6ff03c
-cCollisionObject* g_unk0x6ff03c;
+cCollisionObject* pDebugStaticObject;
 
 // GLOBAL: LEGORACERS2 0x6ff040
-cCollisionObject* g_unk0x6ff040;
+cCollisionObject* pDebugMobileObject;

@@ -82,9 +82,9 @@ public:
 	Matrix m_rot; // 0x0c
 };
 
-// Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order: pDebugStaticPhysics, pDebugMobilePhysics,
-// pDebugStaticObject, pDebugMobileObject): what the collision debug drawing drew; every use is compiled out (no
-// references in the PS2 or PC code). The object hooks' type is inferred (DrawPartitionInfo takes a cCollisionObject*).
+// Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order): the pair scCollisionManager::Intersect is testing
+// (defined in collisiongrid.cpp). Types from the PS2 stores: the objects, and &object->m_placement (scPhysics). Only
+// the compiled-out debug drawing reads them.
 extern cUnk0x4f50e0* pDebugStaticPhysics;
 extern cUnk0x4f50e0* pDebugMobilePhysics;
 extern cCollisionObject* pDebugStaticObject;
