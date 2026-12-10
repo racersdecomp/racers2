@@ -371,8 +371,8 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		p_time = (ratio + 1.0f) * 0.5f;
 		m_unk0x459c->VTable0x1c(ratio * 1.5f + 0.5f);
 		m_unk0x459c->VTable0x18(p_time, p_time);
-		float s = m_unk0x1a4 * 0.5f;
 		Vector pos = m_unk0x198;
+		float s = m_unk0x1a4 * 0.5f;
 		pos.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
 		cRandom* rnd = cRandom::GetRandomWrapper(); // b330: the call object re-read through a named local
 		pos.m_y = rnd->FUN_inline_RandRange(0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
