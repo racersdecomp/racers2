@@ -38,24 +38,51 @@ cCollisionShell::cCollisionShell(int p_source)
 	Vector tmp1;
 	Vector tmp2;
 	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
-	// match-only DEAD-DEBUG-PAD (cfs1, cfs2; accepted by the user 2026-12-08): stands in for the original's compiled-out
-	// collision debug block (PS2 map: scDebug Output.cpp debug-draw functions and pDebugStaticObject / pDebugMobileObject /
-	// pDebugStaticPhysics / pDebugMobilePhysics; scCollisionManager::Intersect sets the hooks, every read is compiled out). Dead code still counts toward the ctor's F.size
-	// (inline budget = 2 * F.size, CTOR-FSIZE-IMPLICIT) and emits nothing; the original carried ~370 IL of it, so all 8
-	// corner Vector(x,y,z) of the bounds ctor inline and Dot stays a call. Its content is not recoverable; window 39..43
-	// statements of 9 IL (38: 1 corner called; 44: Dot inlined). Replace with the real debug code if it ever turns up.
+	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
+	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp pDebugStaticObject / pDebugMobileObject /
+	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
+	// of this shell (body, parent, sub-body, child placement) the debug objects use. The exact statements are a
+	// reconstruction; what the bytes fix (rep11, measured): dead code emits nothing but counts toward the ctor's F.size
+	// (inline budget 2 * F.size, CTOR-FSIZE-IMPLICIT), so the original carried ~560-620 IL of it for all 8 corner
+	// Vector(x,y,z) of the bounds ctor to inline with Dot still a call; and it was CALL-FREE: every call in a dead block
+	// (even an empty inline Draw or an out-of-line one) is one more inline-candidate site and needs ~+300 IL more
+	// (1 call: ~860-960 IL, 2 calls: ~1200), so no scDebug Draw calls here (RULE DEAD-CALL-SITES).
 	if (0) {
-		m_unk0x4c = p_source + 0; m_unk0x4c = p_source + 1; m_unk0x4c = p_source + 2; m_unk0x4c = p_source + 3;
-		m_unk0x4c = p_source + 4; m_unk0x4c = p_source + 5; m_unk0x4c = p_source + 6; m_unk0x4c = p_source + 7;
-		m_unk0x4c = p_source + 8; m_unk0x4c = p_source + 9; m_unk0x4c = p_source + 10; m_unk0x4c = p_source + 11;
-		m_unk0x4c = p_source + 12; m_unk0x4c = p_source + 13; m_unk0x4c = p_source + 14; m_unk0x4c = p_source + 15;
-		m_unk0x4c = p_source + 16; m_unk0x4c = p_source + 17; m_unk0x4c = p_source + 18; m_unk0x4c = p_source + 19;
-		m_unk0x4c = p_source + 20; m_unk0x4c = p_source + 21; m_unk0x4c = p_source + 22; m_unk0x4c = p_source + 23;
-		m_unk0x4c = p_source + 24; m_unk0x4c = p_source + 25; m_unk0x4c = p_source + 26; m_unk0x4c = p_source + 27;
-		m_unk0x4c = p_source + 28; m_unk0x4c = p_source + 29; m_unk0x4c = p_source + 30; m_unk0x4c = p_source + 31;
-		m_unk0x4c = p_source + 32; m_unk0x4c = p_source + 33; m_unk0x4c = p_source + 34; m_unk0x4c = p_source + 35;
-		m_unk0x4c = p_source + 36; m_unk0x4c = p_source + 37; m_unk0x4c = p_source + 38; m_unk0x4c = p_source + 39;
-		m_unk0x4c = p_source + 40;
+		for (int i = 0; i < m_unk0x38.m_unk0x08; i++) {
+			cCollisionShell* child = m_unk0x38.m_unk0x0c[m_unk0x38.m_unk0x04[i]];
+			if (pDebugStaticObject && pDebugStaticObject->m_model == child) {
+				pDebugStaticPhysics = &m_unk0x38.m_unk0x00[i];
+			}
+			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
+				pDebugMobilePhysics = &m_unk0x38.m_unk0x00[i];
+			}
+		}
+		if (pDebugStaticObject) {
+			if (pDebugStaticObject->m_model == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_placement;
+			}
+			else if (pDebugStaticObject->m_parent && pDebugStaticObject->m_parent->m_model == this) {
+				pDebugStaticPhysics = &pDebugStaticObject->m_parent->m_placement;
+			}
+			for (int j = 0; j < pDebugStaticObject->m_numChildren; j++) {
+				if (pDebugStaticObject->m_children[j]->m_model == this) {
+					pDebugStaticPhysics = &pDebugStaticObject->m_children[j]->m_placement;
+				}
+			}
+		}
+		if (pDebugMobileObject) {
+			if (pDebugMobileObject->m_model == this) {
+				pDebugMobilePhysics = &pDebugMobileObject->m_placement;
+			}
+			else if (pDebugMobileObject->m_parent && pDebugMobileObject->m_parent->m_model == this) {
+				pDebugMobilePhysics = &pDebugMobileObject->m_parent->m_placement;
+			}
+			for (int j = 0; j < pDebugMobileObject->m_numChildren; j++) {
+				if (pDebugMobileObject->m_children[j]->m_model == this) {
+					pDebugMobilePhysics = &pDebugMobileObject->m_children[j]->m_placement;
+				}
+			}
+		}
 	}
 }
 
