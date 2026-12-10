@@ -154,6 +154,30 @@ struct sDpnPlayer {
 	volatile unsigned int m_seqB[64]; // 0x148
 	volatile int m_seqBIndex;        // 0x248
 	volatile int m_seqAIndex;        // 0x24c
+
+	// The newest frame number in a 64-entry sequence ring (0xffffffff = empty slot).
+	unsigned int LatestSent() const
+	{
+		unsigned int latest = 0;
+		unsigned int c = 0x3f;
+		do {
+			if (m_seqB[c] > latest && m_seqB[c] != 0xffffffff) {
+				latest = m_seqB[c];
+			}
+		} while (c-- != 0);
+		return latest;
+	}
+	unsigned int LatestReceived() const
+	{
+		unsigned int latest = 0;
+		unsigned int c = 0x3f;
+		do {
+			if (m_seqA[c] > latest && m_seqA[c] != 0xffffffff) {
+				latest = m_seqA[c];
+			}
+		} while (c-- != 0);
+		return latest;
+	}
 };
 typedef sDpnPlayer sNetPlayer; // old name, used by network.cpp / netsession.cpp
 

@@ -850,20 +850,6 @@ int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
 	return 1;
 }
 
-// The newest frame number in a player's 64-entry sequence ring (0xffffffff = empty slot).
-// One helper for the per-player rings (A2): its result local is a range of its own (FR-16, f16a).
-static inline unsigned int FUN_inline_LatestSeq(volatile unsigned int* p_seq)
-{
-	unsigned int latest = 0;
-	unsigned int c = 0x3f;
-	do {
-		if (p_seq[c] > latest && p_seq[c] != 0xffffffff) {
-			latest = p_seq[c];
-		}
-	} while (c-- != 0);
-	return latest;
-}
-
 // Sends the local controller state of one frame (packet type -100). A client sends it to the host
 // only; the host sends it to everybody, then forwards the frames it holds for the remote players
 // that have not been forwarded yet.
@@ -941,20 +927,13 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 		}
 
 	forward:
-		self = FUN_004b26f0();
-		unsigned int latest = 0;
-		unsigned int c = 0x3f;
-		do {
-			if (self->m_seqB[c] > latest && self->m_seqB[c] != 0xffffffff) {
-				latest = self->m_seqB[c];
-			}
-		} while (c-- != 0);
+		unsigned int latest = FUN_004b26f0()->LatestSent();
 
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (m_players[i].m_isHost == 0) {
 				sNetPlayer* player = &m_players[i];
-				unsigned int sent = FUN_inline_LatestSeq(player->m_seqB);
-				unsigned int got = FUN_inline_LatestSeq(player->m_seqA);
+				unsigned int sent = player->LatestSent();
+				unsigned int got = player->LatestReceived();
 
 				unsigned int frameOffset = gpControlInterface->m_frameOffset;
 				if (latest > frameOffset && got < latest - frameOffset) {
@@ -1066,13 +1045,7 @@ void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
 	DPNHANDLE handle;
 
 	sNetPlayer* self = FUN_004b26f0();
-	unsigned int latest = 0;
-	unsigned int n = 0x3f;
-	do {
-		if (self->m_seqB[n] > latest && self->m_seqB[n] != 0xffffffff) {
-			latest = self->m_seqB[n];
-		}
-	} while (n-- != 0);
+	unsigned int latest = self->LatestSent();
 
 	if (latest >= (unsigned int) p_packet[1]) {
 		packet.m_frame = p_packet[1];

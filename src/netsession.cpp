@@ -280,13 +280,7 @@ found:
 	}
 
 	if (m_playerGone != 0) {
-		unsigned int latest = 0;
-		unsigned int n = 0x3f;
-		do {
-			if (player->m_seqA[n] > latest && player->m_seqA[n] != 0xffffffff) {
-				latest = player->m_seqA[n];
-			}
-		} while (n-- != 0);
+		unsigned int latest = player->LatestReceived();
 		m_playerGone(player->m_playerId, latest);
 	}
 

@@ -15,7 +15,8 @@
 // member ctor sites of its own, larger nested share) expands ClearData and calls SetAxis (inp1).
 // SetAxis's inline body is in this header for every unit (PS2: every file that calls it emitted its own multidef
 // copy, Camera.cpp included). The original still CALLS 0x448750 from FlyCamera, the network packet and cLegoRacer's
-// UpdateObject (the DEAD-DEBUG-PAD in the body below covers FlyCamera; the rest is open, inp3).
+// UpdateObject (the DEAD-DEBUG-PAD in the body below covers FlyCamera and, with its real extra site, the network
+// packet; UpdateObject's 5th record is open, inp3 / inp4).
 struct sRawInput {
 	sRawInput() { ClearData(); }
 	// No user-declared dtor (inp3 NEG: `~sRawInput() {}` adds a site per record and flips 0x497300 / 0x4c8030 /
@@ -53,9 +54,11 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 	// have carried as compiled-out code (the code part equals the PS2 copy: clamp + scale, 92 bytes). Measured
 	// 2026-12-10: dead IL here moves every caller's inline decision; 20 stores give FlyCamera 0x4bade0 = 100 (calls
 	// SetAxis like the original), 0x4e2850 = 100, UpdateObject 0x448fc0 97.78 (3 of its 5 original calls) while the
-	// cController ctor 0x4b7b80, StatePressWhenReady 0x497300, 0x42b220, 0x427470 keep inlining. NOT a full answer:
-	// the network packet 0x4f4190 needs more IL than the cController ctor allows (thresholds one 9-IL statement
-	// apart, wrong order), so some caller's site count still differs from the original. Content not recovered.
+	// cController ctor 0x4b7b80, StatePressWhenReady 0x497300, 0x42b220, 0x427470 keep inlining. The network
+	// packet 0x4f4190 calls too since inp4 gave it its missing real site (sDpnPlayer::LatestSent); inp3's ordering
+	// contradiction came from that missing site. NEG (inp4): Clamp / Min / Max / accessor helpers inside SetAxis do
+	// not replace this pad (a nested inline call is only a call node in SetAxis's size: measured smaller, and every
+	// caller's threshold shifts equally). Content not recovered.
 	if (0) {
 		m_buttons[0] = (unsigned char) (p_index + 0); m_buttons[1] = (unsigned char) (p_index + 1); m_buttons[0] = (unsigned char) (p_index + 2); m_buttons[1] = (unsigned char) (p_index + 3);
 		m_buttons[0] = (unsigned char) (p_index + 4); m_buttons[1] = (unsigned char) (p_index + 5); m_buttons[0] = (unsigned char) (p_index + 6); m_buttons[1] = (unsigned char) (p_index + 7);
