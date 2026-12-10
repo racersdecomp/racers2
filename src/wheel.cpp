@@ -237,10 +237,10 @@ int cWheel::VTable0x20()
 	spinAxis.FUN_004a4e00(m);
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= m_unk0x260 * m_unk0x21c;
-	rel += m_unk0x288;
 	Vector sideForce;
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
+	rel += m_unk0x288;
 
 	float normalPart = -rel.Dot(m_unk0x240);
 	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
