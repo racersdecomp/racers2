@@ -189,16 +189,6 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 	}
 }
 
-// Sets all four components to one value. The original loads the value once and stores it with `fst` x3 +
-// `fstp`; a float parameter gives integer moves instead (open diff in 0x4ea690).
-static inline void FUN_inline_SetAll4(sFloat4* p_v, float p_value)
-{
-	p_v->m_v[0] = p_value;
-	p_v->m_v[1] = p_value;
-	p_v->m_v[2] = p_value;
-	p_v->m_v[3] = p_value;
-}
-
 // The point count of one mip grid. The original reads the height through the full address and the width
 // through the materialised grid pointer (`lea` + [+4]): the inline parameter (rule AM1).
 static inline int FUN_inline_GridSize(sMapGrid* p_grid)
@@ -259,7 +249,12 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 		sUnk0x4c06d0* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
-			FUN_inline_SetAll4(&material, intensity);
+			// The original copies through the FPU (fld; fst x3; fstp); this form still gives integer moves
+			// (open; a by-value setter / getter / chained assignment give the same).
+			material.m_v[0] = intensity;
+			material.m_v[1] = intensity;
+			material.m_v[2] = intensity;
+			material.m_v[3] = intensity;
 		}
 
 		*(sFloat4*) ((char*) mat + 0x10) = material;
