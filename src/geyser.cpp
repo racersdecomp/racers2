@@ -156,7 +156,7 @@ int cGeyserObject::Update()
 				Vector& pos = p->m_position += p->m_velocity;
 				p->m_position = pos;
 				float lenSq = p->m_position.FUN_inline_DistanceSquared(oldPos);
-				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (shp18: x7 -> x5, the wind reads are GetOldWindVel / GetWindVel sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
+				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x4 (shp18: x7 -> x4, the wind reads GetOldWindVel / GetWindVel and the spawn colour GetColourStore are real sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
@@ -195,7 +195,7 @@ int cGeyserObject::Update()
 			pos.m_y = pos.m_y - p->m_userFloats[3];
 			p->m_position = pos;
 
-			cBGRA c = p->m_colourStore;
+			cBGRA c = p->GetColourStore();
 			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
 			p->FUN_0048b0c0(c);
 

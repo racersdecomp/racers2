@@ -67,7 +67,7 @@ int cEffectCarSmoke::Update()
 				continue;
 			}
 
-			cBGRA c = node->m_colourStore;
+			cBGRA c = node->GetColourStore();
 			float scaled = (t / node->m_userFloats[1]) * 255.0f;
 			int a;
 			__asm fld scaled

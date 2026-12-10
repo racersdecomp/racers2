@@ -310,7 +310,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 		if (*p) {
 			int age = (*p)->m_userInts[0];
 			if (age > 0) {
-				cBGRA color = (*p)->m_colourStore;
+				cBGRA color = (*p)->GetColourStore();
 				int index = (age >> 16) & 0xff;
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);

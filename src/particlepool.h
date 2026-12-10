@@ -22,6 +22,7 @@ public:
 	// that pass a plain value (shockwave 0xffff8000, waterfall 0) call this out-of-line copy (shockwave.cpp's COMDAT).
 	// FUNCTION: LEGORACERS2 0x48b0c0
 	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
+	const cBGRA& GetColourStore() const { return m_colourStore; } // base colour the effects fade from
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{

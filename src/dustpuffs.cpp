@@ -114,7 +114,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	}
 
 	fade *= 255.0f;
-	cBGRA color = p_node->m_colourStore;
+	cBGRA color = p_node->GetColourStore();
 	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(fade));
 	color.FUN_inline_Scale(alpha);
 	p_node->m_colour = color;
