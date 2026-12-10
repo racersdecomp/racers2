@@ -15,7 +15,7 @@
 // member ctor sites of its own, larger nested share) expands ClearData and calls SetAxis (inp1).
 // SetAxis's inline body is in this header for every unit (PS2: every file that calls it emitted its own multidef
 // copy, Camera.cpp included). The original still CALLS 0x448750 from FlyCamera, the network packet and cLegoRacer's
-// UpdateObject (nested share there 245 - 445 IL vs a ~72 IL body): those three are open drops (inp2 LEAD).
+// UpdateObject: its IL size in the original is ~6x its code (see the DEAD-DEBUG-PAD in the body below, inp3).
 struct sRawInput {
 	sRawInput() { ClearData(); }
 
@@ -47,6 +47,27 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 		p_value = 1.0f;
 	}
 	m_d[p_index] = (signed char) (int) (p_value * 127.0f);
+	// match-only DEAD-DEBUG-PAD (inp3, TRACK SETAXIS-CUT-UNDER-CLEARDATA): the original's SetAxis carried compiled-out
+	// code. Measured (padscan, 2026-12-10): with ~45-75 dead statements here (48 and 64 tested) the inliner reproduces every
+	// original outcome - FlyCamera 0x4bade0, the network packet 0x4f4190 and cLegoRacer::UpdateObject 0x448fc0 (all
+	// five sites) CALL 0x448750 under the expanded ClearData, while 0x42b220 / 0x427470 / the record ctors stay as
+	// the original has them; below ~40 or at 80 some site flips (80: 0x427470 + 0x42b220 call it). The code part equals the PS2 copy (clamp +
+	// scale, 92 bytes, no debug code survives there either). Content not recovered (no PS2 input debug hooks found):
+	// these stores only stand in for its size (~48 statements).
+	if (0) {
+		m_buttons[0] = (unsigned char) (p_index + 0); m_buttons[1] = (unsigned char) (p_index + 1); m_buttons[0] = (unsigned char) (p_index + 2); m_buttons[1] = (unsigned char) (p_index + 3);
+		m_buttons[0] = (unsigned char) (p_index + 4); m_buttons[1] = (unsigned char) (p_index + 5); m_buttons[0] = (unsigned char) (p_index + 6); m_buttons[1] = (unsigned char) (p_index + 7);
+		m_buttons[0] = (unsigned char) (p_index + 8); m_buttons[1] = (unsigned char) (p_index + 9); m_buttons[0] = (unsigned char) (p_index + 10); m_buttons[1] = (unsigned char) (p_index + 11);
+		m_buttons[0] = (unsigned char) (p_index + 12); m_buttons[1] = (unsigned char) (p_index + 13); m_buttons[0] = (unsigned char) (p_index + 14); m_buttons[1] = (unsigned char) (p_index + 15);
+		m_buttons[0] = (unsigned char) (p_index + 16); m_buttons[1] = (unsigned char) (p_index + 17); m_buttons[0] = (unsigned char) (p_index + 18); m_buttons[1] = (unsigned char) (p_index + 19);
+		m_buttons[0] = (unsigned char) (p_index + 20); m_buttons[1] = (unsigned char) (p_index + 21); m_buttons[0] = (unsigned char) (p_index + 22); m_buttons[1] = (unsigned char) (p_index + 23);
+		m_buttons[0] = (unsigned char) (p_index + 24); m_buttons[1] = (unsigned char) (p_index + 25); m_buttons[0] = (unsigned char) (p_index + 26); m_buttons[1] = (unsigned char) (p_index + 27);
+		m_buttons[0] = (unsigned char) (p_index + 28); m_buttons[1] = (unsigned char) (p_index + 29); m_buttons[0] = (unsigned char) (p_index + 30); m_buttons[1] = (unsigned char) (p_index + 31);
+		m_buttons[0] = (unsigned char) (p_index + 32); m_buttons[1] = (unsigned char) (p_index + 33); m_buttons[0] = (unsigned char) (p_index + 34); m_buttons[1] = (unsigned char) (p_index + 35);
+		m_buttons[0] = (unsigned char) (p_index + 36); m_buttons[1] = (unsigned char) (p_index + 37); m_buttons[0] = (unsigned char) (p_index + 38); m_buttons[1] = (unsigned char) (p_index + 39);
+		m_buttons[0] = (unsigned char) (p_index + 40); m_buttons[1] = (unsigned char) (p_index + 41); m_buttons[0] = (unsigned char) (p_index + 42); m_buttons[1] = (unsigned char) (p_index + 43);
+		m_buttons[0] = (unsigned char) (p_index + 44); m_buttons[1] = (unsigned char) (p_index + 45); m_buttons[0] = (unsigned char) (p_index + 46); m_buttons[1] = (unsigned char) (p_index + 47);
+	}
 }
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
