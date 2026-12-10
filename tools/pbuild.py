@@ -447,6 +447,29 @@ def includes_of(pp):
     return list(seen)
 
 
+C1083_RE = re.compile(r"C1083: Cannot open compiler generated file: '([^']+\.obj)': Permission denied", re.I)
+
+
+def unlink_c1083(logfile):
+    """nmake can decide to rebuild an object pbuild restored as a read-only hard link of a cache file; cl /Fo onto it
+    then fails with C1083 'Permission denied' (inp2/inp3, 2026-12-10). Unlink every object such a log names (the cache
+    keeps its own link; restore() re-arms the read-only guard on the next hit). Prints the count; exit 0 if any were
+    unlinked (the caller reruns cmake --build), 1 if none (a real failure)."""
+    try:
+        text = open(logfile, encoding='utf-8', errors='replace').read()
+    except OSError:
+        return 1
+    n = 0
+    for path in sorted(p for p in set(C1083_RE.findall(text)) if os.path.exists(p)):
+        try:
+            unlink_obj(path)
+            n += 1
+        except OSError as e:
+            print('pbuild: could not unlink %s: %s' % (path, e), file=sys.stderr)
+    print('pbuild: unlinked %d read-only object(s) named by C1083' % n)
+    return 0 if n else 1
+
+
 # ---------------------------------------------------------------------------------------- main
 
 def main():
@@ -473,6 +496,8 @@ def main():
             nocache = True
         elif x in ('--cache-info', '--cache-clear', '--cache-evict'):
             maint = x
+        elif x == '--unlink-c1083':   # after a failed `cmake --build`: unlink the read-only linked objects it named
+            return unlink_c1083(a.pop(0))
     croot = cache_dir()
     if maint:
         return maintenance(maint, croot)

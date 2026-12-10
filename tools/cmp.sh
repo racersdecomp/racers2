@@ -81,7 +81,7 @@ left=$(python "$root/tools/pbuild.py" --restore-only -j 8 -l "$bdir/pbuild.log" 
 _lap configure+restore
 [ "${LR2_PREWARM:-}" = 1 ] && { echo "prewarm: $((left)) object(s) not in the cache (compiled by the first tools/cmp.sh)"; exit 0; }
 [ -z "$LR2_PJOBS" ] && [ "$left" -le 2 ] && pj=1   # an incremental rebuild (or one fully served from the cache): a unit is enough
-build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" > "$bdir/pbuild.out" 2>&1; cmake --build . > build.log 2>&1; }
+build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" > "$bdir/pbuild.out" 2>&1; cmake --build . > build.log 2>&1 && return 0; local i; for i in 1 2 3 4 5; do python "$root/tools/pbuild.py" --unlink-c1083 build.log >> "$bdir/pbuild.out" 2>&1 || return 1; cmake --build . > build.log 2>&1 && return 0; done; return 1; }   # C1083 retry: nmake rebuilding a read-only cache link
 # A link that fails because another process holds the PDB (a perm job, a reccmp loop, a debugger) gets a
 # readable message naming the holder instead of a bare LNK1212.
 pdb_hint() {
