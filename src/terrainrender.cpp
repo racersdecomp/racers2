@@ -249,12 +249,12 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 		sUnk0x4c06d0* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
-			// The original copies through the FPU (fld; fst x3; fstp); this form still gives integer moves
-			// (open; a by-value setter / getter / chained assignment give the same).
-			material.m_v[0] = intensity;
-			material.m_v[1] = intensity;
-			material.m_v[2] = intensity;
-			material.m_v[3] = intensity;
+			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU
+			// value (fld; fst x3; fstp). Plain assignments copy with integer moves.
+			material.m_v[0] *= intensity;
+			material.m_v[1] *= intensity;
+			material.m_v[2] *= intensity;
+			material.m_v[3] *= intensity;
 		}
 
 		*(sFloat4*) ((char*) mat + 0x10) = material;

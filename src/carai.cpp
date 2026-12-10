@@ -1291,21 +1291,13 @@ void cCarAIObject::PinkMe()
 		rotation = m_savedRot;
 	}
 	float radius = m_car->cObject::m_radius;
-	Vector* own = m_car->GetPos();
-	float dx = position.m_x - own->m_x;
-	Vector d = position;
-	d.m_x = dx;
-	d.m_y = position.m_y - own->m_y;
-	d.m_z = d.m_z - own->m_z;
-	float lenSq = d.GetLengthSquared();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x21
-	FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x2 (ibud6: 8 of these 10 made surplus by real sites landed since)
+	// PS2: the distance test goes through Vector::DistanceSquared (its local d shares the frame slot of the
+	// block's d below), the block is `Vector d = position; d -= pos;` (one vector op per line).
+	float lenSq = position.FUN_inline_DistanceSquared(*m_car->GetPos());
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3 (shp16: 20 of 23 surplus once DistanceSquared is real)
 	if (radius < 100.0f && lenSq < radius * radius) {
-		d = position;
-		own = m_car->GetPos();
-		d.m_x = d.m_x - own->m_x;
-		d.m_y = d.m_y - own->m_y;
-		d.m_z = d.m_z - own->m_z;
+		Vector d = position;
+		d -= *m_car->GetPos();
 		d.Normalise();
 		d *= radius;
 		position += d;
