@@ -751,7 +751,7 @@ void cEventList::PushEvents(float p_after, float p_delta)
 				j++;
 				event++;
 				float time = entry->m_time;
-				entry->m_time = time + p_delta;
+				entry->FUN_inline_SetTime(time + p_delta);
 			} while (j < m_numEvents);
 		}
 	}
