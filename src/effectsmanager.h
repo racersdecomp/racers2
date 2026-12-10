@@ -36,7 +36,6 @@ public:
 	float m_strength;     // 0x30 5.0
 	float m_interval;     // 0x34 0.5
 	float m_timer;        // 0x38 time to the next gust
-	void SetWindSwirl(float p_swirl); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Unit 0x47a9c0: the star effect (cEffectSparkles, starfx.h). Constructed inline by the effects manager.
@@ -113,7 +112,6 @@ public:
 	int m_hotFragmentsTexture;          // 0xc4 snowflake texture
 	cModel* m_pRockModel;      // 0xc8 the rock model
 	int m_rockMapped;          // 0xcc set once the terrain's sound id has been applied
-	void AddToList(sFxPool* p_list); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // No vtable: cEffectCameraShaker (unk0x684.h), unit 0x46fab0.
@@ -150,7 +148,6 @@ public:
 
 	int m_CurrentGeyserIndex;       // 0x00 geysers started so far (PS2 member names)
 	cGeyserObject* m_Geysers[8];    // 0x04
-	void MakeGeyser(const Vector& p_pos, const cBGRA& p_colour, float p_size); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Unit 0x4742b0: the fireworks (cFireWorkManager, firework.h).
