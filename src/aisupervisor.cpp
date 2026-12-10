@@ -79,18 +79,6 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 		m_unk0x1d0[i] = 0;
 	}
 }
-// FUNCTION: LEGORACERS2 0x448750
-void sUnk0x448750::SetAxis(int p_index, float p_value)
-{
-	if (p_value < -1.0f) {
-		p_value = -1.0f;
-	}
-	else if (p_value > 1.0f) {
-		p_value = 1.0f;
-	}
-	(&m_dx)[p_index] = (unsigned char) (int) (p_value * 127.0f);
-}
-
 // FUNCTION: LEGORACERS2 0x4487a0
 int cLegoRacer::GetObjectSize()
 {
@@ -394,7 +382,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	int i;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (m_unk0x6c == 1) {
-			sAIInputRec state;
+			sRawInput state;
 			gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 1);
 			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
@@ -404,19 +392,19 @@ int cLegoRacer::UpdateObject(float p_time)
 			AF(int, 0xbc) = 0;
 			AF(int, 0xb8) = 0;
 			AF(int, 0xb4) = 0;
-			sAIInputRec state;
+			sRawInput state;
 			AF(int, 0xb0) = *(int*) &state;
 		}
 	}
 	else {
-		sAIInputRec state;
+		sRawInput state;
 		gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 0);
 		AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
-		sAIInputRec state;
+		sRawInput state;
 		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
 		*(int*) &state = *(int*) &agent->m_input;
 		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
@@ -427,7 +415,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		AF(int, 0xd0) = 0;
 		AF(int, 0xcc) = 0;
 		AF(int, 0xc8) = 0;
-		sAIInputRec state;
+		sRawInput state;
 		AF(int, 0xc4) = *(int*) &state;
 		cRacerGhostCar* replay = m_unk0x11c;
 		if (replay != 0) {

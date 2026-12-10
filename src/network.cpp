@@ -10,6 +10,7 @@
 
 #include "asmmem.h"
 #include "camera.h"
+#include "inputstate.h"
 #include "collision.h"
 #include "maths.h"
 #include "memmanager.h"
@@ -866,25 +867,21 @@ static inline unsigned int FUN_inline_LatestSeq(volatile unsigned int* p_seq)
 // Sends the local controller state of one frame (packet type -100). A client sends it to the host
 // only; the host sends it to everybody, then forwards the frames it holds for the remote players
 // that have not been forwarded yet.
+// The control-data message (type -100): the sender's player id, its cControlData and the frame number.
+struct sControlPacket {
+	sControlPacket() : m_type(-100) {}
+
+	int m_type;
+	int m_playerId;
+	sRawInput m_state;
+	unsigned int m_frame;
+};
+
 // FUNCTION: LEGORACERS2 0x4f4190
 void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, unsigned int p_frame)
 {
-	struct {
-		int m_type;
-		int m_playerId;
-		sUnk0x448750 m_state;
-		unsigned int m_frame;
-	} packet;
+	sControlPacket packet;
 	DPNHANDLE handle;
-
-	packet.m_type = -100;
-	int axis = 0;
-	do {
-		packet.m_state.SetAxis(axis, 0);
-		axis++;
-	} while (axis < 2);
-	packet.m_state.m_unk0x00 = 0;
-	packet.m_state.m_buttons = 0;
 
 	if (FUN_004b26f0() == 0) {
 		return;

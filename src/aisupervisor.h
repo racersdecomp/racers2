@@ -165,18 +165,6 @@ struct sAIObjectDesc {
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
-// The control record at +0xb0 / +0xc4: both axes cleared through 0x448750, then the two flag bytes.
-struct sAIInputRec : public sUnk0x448750 {
-	sAIInputRec()
-	{
-		int i;
-		for (i = 0; i < 2; i++) {
-			SetAxis(i, 0);
-		}
-		m_unk0x00 = 0;
-		m_buttons = 0;
-	}
-};
 // The analog state at +0xb4 / +0xc8: cleared from the last field down.
 struct sAIAnalogRec : public sAIAnalog {
 	sAIAnalogRec()
@@ -296,9 +284,9 @@ public:
 	String24 m_unk0x90;                 // 0x90
 	cCamera* m_unk0xa8;                // 0xa8 the racer's camera (bonus games: SetCameraActive)
 	int m_unk0xac;                     // 0xac
-	sAIInputRec m_unk0xb0;             // 0xb0
+	sRawInput m_unk0xb0;               // 0xb0
 	sAIAnalogRec m_unk0xb4;            // 0xb4
-	sAIInputRec m_unk0xc4;             // 0xc4
+	sRawInput m_unk0xc4;               // 0xc4
 	sAIAnalogRec m_unk0xc8;            // 0xc8
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc

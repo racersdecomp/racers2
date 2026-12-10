@@ -1,3 +1,4 @@
+#define LR2_SETAXIS_INLINE // this unit sees cControlData::SetAxis's inline body (inputstate.h)
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonusai.h"
