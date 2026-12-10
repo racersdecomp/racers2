@@ -657,8 +657,8 @@ void cAIController::PinkMe()
 		}
 	}
 
-	m_car->SetPos(&pos);
-	m_car->SetRot(&rot);
+	m_car->FUN_inline_MobileBody()->SetPos(&pos);
+	m_car->FUN_inline_MobileBody()->SetRot(&rot);
 	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	m_state = 1;
 	m_unk0x26c = 0;

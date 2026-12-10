@@ -128,10 +128,6 @@ cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::RefCount = 0;
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x455ca0
 cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
@@ -1300,7 +1296,6 @@ void cCarAIObject::PinkMe()
 	// PS2: the distance test goes through Vector::DistanceSquared (its local d shares the frame slot of the
 	// block's d below), the block is `Vector d = position; d -= pos;` (one vector op per line).
 	float lenSq = position.FUN_inline_DistanceSquared(*m_car->GetPos());
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x3 (shp16: 20 of 23 surplus once DistanceSquared is real)
 	if (radius < 100.0f && lenSq < radius * radius) {
 		Vector d = position;
 		d -= *m_car->GetPos();
@@ -1321,8 +1316,8 @@ void cCarAIObject::PinkMe()
 	cLegoCar* car = (cLegoCar*) m_car;
 	char* driver;
 	if (!FUN_inline_IsCar(car)) {
-		m_car->SetPos(&position);
-		m_car->SetRot(&rotation);
+		m_car->FUN_inline_MobileBody()->SetPos(&position);
+		m_car->FUN_inline_MobileBody()->SetRot(&rotation);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 		driver = AT(char*, AT(char*, m_car, 0x39c), 0x5c);
 	}
@@ -1331,8 +1326,8 @@ void cCarAIObject::PinkMe()
 		driver = (char*) ai;
 		ai->SetPosition(&position, 0);
 		ai->SetOrientation(&rotation, 0);
-		car->SetPos(&position);
-		car->SetRot(&rotation);
+		car->FUN_inline_MobileBody()->SetPos(&position);
+		car->FUN_inline_MobileBody()->SetRot(&rotation);
 		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
