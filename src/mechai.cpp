@@ -730,7 +730,7 @@ void cMechAIObject::FUN_0045b060(float p_time)
 		return;
 	}
 
-	if (progress->m_lap > progress->m_laps) {
+	if (progress->GetLap() > progress->GetNumLaps()) {
 		m_forward = 1;
 		return;
 	}

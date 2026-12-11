@@ -455,7 +455,7 @@ void cWeaponsManager::FindProbabilitySpread(float* p_out, sPickupRacer* p_racer)
 		p_out[6] = 0.0f;
 		break;
 	default: {
-		int place = p_racer->m_progress->m_place - 1;
+		int place = p_racer->m_progress->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numPlayers <= 4) {
 				p_out[i] = gWeaponPercentagesFourRacers[place][i];

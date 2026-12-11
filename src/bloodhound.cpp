@@ -358,9 +358,9 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	}
 	int index;
 	if (m_unk0x4cc != 0) {
-		index = m_unk0x4cc->m_unk0x120->m_place;
+		index = m_unk0x4cc->m_unk0x120->GetRacePosition();
 	} else {
-		index = m_unk0x190->m_unk0x120->m_place;
+		index = m_unk0x190->m_unk0x120->GetRacePosition();
 	}
 	sGameState* state = gpRaceData;
 	int remaining = state->m_count;
@@ -375,7 +375,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		steps--;
 		for (int i = 0; i < state->m_count; i++) {
 			cLegoRacer* racer = state->m_players[i];
-			if (racer->m_unk0x120->m_place == index) {
+			if (racer->m_unk0x120->GetRacePosition() == index) {
 				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
 					if (racer->IsStealthy() == 0) {
 						m_unk0x4cc = racer;

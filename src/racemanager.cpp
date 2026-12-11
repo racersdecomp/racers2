@@ -206,7 +206,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 2: {
 		AdjustDynamicCatchup();
 		sGameState* gs = gpRaceData;
-		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
+		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = FUN_inline_RaceTime(0);
 			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, gs->m_unk0x10);
 			float best = ((float*) entry)[5];
@@ -224,7 +224,7 @@ int cRaceManager::UpdateObject(float p_time)
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
 				cCheckPointObjectInfo* state = racer->m_unk0x120;
-				if (state->m_lap > state->m_laps) {
+				if (state->GetLap() > state->GetNumLaps()) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
 						FUN_inline_Session()->NetworkRacerFinished(*(int*) ((char*) racer + 0x5c));
@@ -314,7 +314,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 3: {
 		AdjustDynamicCatchup();
 		int done = g_unk0x554470->GetButtonPressed(0xffffffff);
-		int over = FUN_inline_RaceState(0)->m_lap > FUN_inline_RaceState(0)->m_laps;
+		int over = FUN_inline_RaceState(0)->GetLap() > FUN_inline_RaceState(0)->GetNumLaps();
 		if (m_time > 60.0f) {
 			over = 1;
 		}
@@ -909,7 +909,7 @@ void cRaceManager::AdjustDynamicCatchup()
 		int i;
 		for (i = 0; i < count; i++) {
 			cCheckPointObjectInfo* state = FUN_inline_RaceState(i);
-			float progress = (float) state->m_lap + state->m_progress;
+			float progress = (float) state->GetLap() + state->m_progress;
 			if (progress > high) {
 				high = progress;
 			}
@@ -923,7 +923,7 @@ void cRaceManager::AdjustDynamicCatchup()
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			cCheckPointObjectInfo* state = racer->m_unk0x120;
-			float diff = mid - ((float) state->m_lap + state->m_progress);
+			float diff = mid - ((float) state->GetLap() + state->m_progress);
 			if (diff < g_k0x52f7a4) {
 				diff = g_k0x52f7a4;
 			}

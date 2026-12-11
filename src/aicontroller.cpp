@@ -691,7 +691,7 @@ void cAIController::FUN_00454990(float p_time)
 		return;
 	}
 
-	if (progress->m_lap > progress->m_laps) {
+	if (progress->GetLap() > progress->GetNumLaps()) {
 		m_forward = 1;
 		return;
 	}
@@ -729,7 +729,7 @@ void cAIController::FUN_00454b00()
 		cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
-			if (progress != 0 && progress->m_lap > progress->m_laps) {
+			if (progress != 0 && progress->GetLap() > progress->GetNumLaps()) {
 				return;
 			}
 		}

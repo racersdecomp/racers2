@@ -432,7 +432,7 @@ int cLegoRacer::UpdateObject(float p_time)
 				Quaternion* rotation = GetOrientation();
 				m_unk0x11c->m_unk0x46520 = *rotation;
 				m_unk0x11c->GenerateGhostDataForFrame();
-				unsigned int flags = m_unk0x120->m_flags;
+				unsigned int flags = m_unk0x120->GetStateFlags();
 				if ((flags & 4) != 0) {
 					// char copy + if/else (as 0x410d70): keeps the original's `movsx; and 8; shr 3`
 					char c = flags;
@@ -458,18 +458,8 @@ int cLegoRacer::UpdateObject(float p_time)
 			m_unk0xd8 = m_unk0xd8 & 0xfffffffd;
 		}
 	}
-	if (m_unk0x1a0 > 0.0f) {
-		m_unk0x1a0 = m_unk0x1a0 - p_time;
-		if (m_unk0x1a0 < 0.0f) {
-			AF(int, 0x1a0) = 0;
-		}
-	}
-	if (m_unk0x1a4 > 0.0f) {
-		m_unk0x1a4 = m_unk0x1a4 - p_time;
-		if (m_unk0x1a4 < 0.0f) {
-			AF(int, 0x1a4) = 0;
-		}
-	}
+	FUN_inline_CountDown(m_unk0x1a0, p_time);
+	FUN_inline_CountDown(m_unk0x1a4, p_time);
 	if (AF(float, 0x110) > 0.0f) {
 		AF(float, 0x110) -= p_time * 0.4f;
 		if (AF(float, 0x110) < 0.0f) {
@@ -495,7 +485,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 	}
 	unsigned int bits;
-	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_flags) & 1) != 0) {
+	if (m_unk0x120 != 0 && ((bits = m_unk0x120->GetStateFlags()) & 1) != 0) {
 		char c = bits;
 		int bit2;
 		if (c & 4) {
@@ -538,8 +528,8 @@ int cLegoRacer::UpdateObject(float p_time)
 		// threading sees them before c2 if-converts them to `setne; add 2` (a `(x != 1) + 2` keeps the -1 test).
 		int sound = -1;
 		if (m_unk0x68 != 1) {
-			if (m_unk0x6c == 1 && m_unk0x120->m_lap > m_unk0x120->m_laps && bit2 != 0) {
-				if (m_unk0x120->m_place == 1) {
+			if (m_unk0x6c == 1 && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
+				if (m_unk0x120->GetRacePosition() == 1) {
 					sound = 2;
 				}
 				else {
@@ -550,11 +540,11 @@ int cLegoRacer::UpdateObject(float p_time)
 		else {
 			if (bit2 != 0) {
 				cCheckPointObjectInfo* progress = m_unk0x120;
-				if (progress->m_lap == progress->m_laps) {
+				if (progress->GetLap() == progress->GetNumLaps()) {
 					sound = 1;
 				}
-				else if (m_unk0x120->m_lap > m_unk0x120->m_laps) {
-					if (m_unk0x120->m_place == 1) {
+				else if (m_unk0x120->GetLap() > m_unk0x120->GetNumLaps()) {
+					if (m_unk0x120->GetRacePosition() == 1) {
 						sound = 2;
 					}
 					else {
@@ -562,7 +552,7 @@ int cLegoRacer::UpdateObject(float p_time)
 					}
 				}
 			}
-			if (sound == -1 && (m_unk0x120->m_flags & 2) == 0) {
+			if (sound == -1 && (m_unk0x120->GetStateFlags() & 2) == 0) {
 				sound = 0;
 			}
 		}
@@ -1087,7 +1077,7 @@ int cLegoRacer::GetCinematicInterestRating()
 		return 5;
 	}
 	if (m_unk0xdc != 2) {
-		return m_unk0x120->m_place != 1 ? 4 : 7;
+		return m_unk0x120->GetRacePosition() != 1 ? 4 : 7;
 	}
 	return 3;
 }

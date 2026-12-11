@@ -446,7 +446,7 @@ void cHUD::SetUpHUD()
 			return;
 		}
 		cFont* font = g_unk0x5544c4->m_pFonts[3];
-		int place = m_pCPObjectInfo->m_place;
+		int place = m_pCPObjectInfo->GetRacePosition();
 		int placeText = place + 0x2b;
 		int message;
 		if (place > 3 || place == gpRaceData->m_numPlayers) {
@@ -889,7 +889,7 @@ int cHUD::UpdateObject(float p_time)
 		if (m_manager->HUDMode != 0) {
 			break;
 		}
-		if (m_pCPObjectInfo->m_lap <= gpRaceData->m_unk0x14) {
+		if (m_pCPObjectInfo->GetLap() <= gpRaceData->m_unk0x14) {
 			break;
 		}
 		ClearHUD();
@@ -963,7 +963,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			cLegoRacer* car = gpRaceData->m_players[n];
 			cGeneralMobile* mob = (cGeneralMobile*) car->m_unk0x1e8;
 			sHudRacer* racer = table->FUN_inline_Find(mob);
-			if (racer->m_place == i + 1) {
+			if (racer->GetRacePosition() == i + 1) {
 				finisher = racer;
 				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(car->m_unk0x5c))->m_name;
 			}
@@ -988,7 +988,7 @@ char g_unk0x56bd24[0x10];
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
-	int place = m_pCPObjectInfo->m_lap;
+	int place = m_pCPObjectInfo->GetLap();
 	char* out = g_unk0x56bd24;
 	int count = 2;
 	if (gpRaceData->m_unk0x08 == 5) {
@@ -1078,7 +1078,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 	if (gpRaceData->m_unk0x08 == 5) {
 		if (m_newRecordTimer < 0.0f) {
 			sHudRacer* racer = m_pRacer->m_unk0x120;
-			unsigned int flags = racer->m_flags;
+			unsigned int flags = racer->GetStateFlags();
 			if ((flags & 4) && (flags & 8)) {
 				float best = FUN_inline_Stats(racer)->m_unk0x6c;
 				if (m_recordTime < 0.0f || best < m_recordTime) {
@@ -1153,7 +1153,7 @@ void cHUD::UpdateRacePosition()
 			index = bm->GetFightPosition(m_pRacer);
 		}
 		else {
-			index = m_pCPObjectInfo->m_place;
+			index = m_pCPObjectInfo->GetRacePosition();
 		}
 		cTextureRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
 		m_sprites[13]->m_desc.m_texture = *rect;
@@ -1905,7 +1905,7 @@ void cHUD::UpdateTarget()
 				sprite->SetPosition((sVec2*) &pos);
 				shown = 1;
 			}
-			int place = car->m_unk0x120->m_place;
+			int place = car->m_unk0x120->GetRacePosition();
 			if (place >= 1 && place <= 8) {
 				char buffer[8];
 				sprintf(buffer, ": %d", place);

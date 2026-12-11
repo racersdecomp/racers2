@@ -266,6 +266,18 @@ public:
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
 	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
+	// Ticks one countdown timer (the identical 0x1a0 / 0x1a4 blocks in UpdateObject): returns 1 when it ran out.
+	int FUN_inline_CountDown(float& p_timer, float p_dt)
+	{
+		if (p_timer > 0.0f) {
+			p_timer = p_timer - p_dt;
+			if (p_timer < 0.0f) {
+				*(int*) &p_timer = 0;
+				return 1;
+			}
+		}
+		return 0;
+	}
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
 	int m_unk0x5c;                     // 0x5c (description +0x38)

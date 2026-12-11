@@ -30,6 +30,13 @@ struct cCheckPointObjectInfo {
 	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
 
 	Vector* GetCPDir();
+	// Progress fields read from other units (user decision 2026-12-10: accessors are reasonable even
+	// without PS2 evidence; PS2 has no accessor symbols because it inlines fully). In-class inline
+	// members of the class that owns the data.
+	int GetLap() const { return m_lap; }
+	int GetNumLaps() const { return m_laps; }
+	int GetRacePosition() const { return m_place; }
+	unsigned int GetStateFlags() const { return m_flags; }
 	void ResetInfo();
 	void IncrementLap(int p_laps, int p_loop);
 
