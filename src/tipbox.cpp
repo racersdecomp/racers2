@@ -19,22 +19,22 @@ const float c_tipHalf = 0.5f;
 
 // Phase durations (seconds).
 // GLOBAL: LEGORACERS2 0x561170
-const float g_menuBoxTabTime = c_tipHalf * 0.15f;
+const float g_menuBoxTabDuration = c_tipHalf * 0.15f;
 
 // GLOBAL: LEGORACERS2 0x56118c
 const float g_menuBoxMainTime = c_tipHalf * 0.35f;
 
 // GLOBAL: LEGORACERS2 0x5611d0
-const float g_menuBoxTotalTime = c_tipHalf;
+const float g_tipBoxOverallTime = c_tipHalf;
 
 // GLOBAL: LEGORACERS2 0x561188
-const float g_menuBoxMainStartTime = g_menuBoxTotalTime - g_menuBoxTabTime;
+const float g_menuBoxMainStart = g_tipBoxOverallTime - g_menuBoxTabDuration;
 
 // GLOBAL: LEGORACERS2 0x5611a0
-const float g_menuBoxGrowStartTime = g_menuBoxMainStartTime - g_menuBoxMainTime;
+const float g_menuBoxExpandTime = g_menuBoxMainStart - g_menuBoxMainTime;
 
 // GLOBAL: LEGORACERS2 0x5611b0
-const float g_menuBoxGrowEndTime = g_menuBoxGrowStartTime - g_menuBoxMainTime;
+const float g_menuBoxGrowEndTime = g_menuBoxExpandTime - g_menuBoxMainTime;
 
 // Corner/border sizes of the frame styles (standard, pause, viewport, tab), tab offset and shadow scale
 // (PS2 Menu Box.cpp .rodata 0x38c030-0x38c078).
@@ -139,7 +139,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		}
 		m_type = type;
 		GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = g_menuBoxGrowStartTime;
+		m_timer = g_menuBoxExpandTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -151,7 +151,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		m_NextTabActive = 0;
 		m_type = 10;
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = g_menuBoxGrowStartTime;
+		m_timer = g_menuBoxExpandTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -161,7 +161,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		m_NextMenuBoxType = 0;
 		m_NextTabActive = 0;
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
-		m_timer = g_menuBoxGrowStartTime;
+		m_timer = g_menuBoxExpandTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		main = 1;
@@ -252,7 +252,7 @@ void cMenuBox::Fade()
 		m_phase = tMenuBoxFadeModeShrinkTab;
 		if (m_kind != tMenuBoxModeMenu) {
 			m_phase = tMenuBoxFadeModeShrinkTab;
-			m_timer = g_menuBoxTotalTime;
+			m_timer = g_tipBoxOverallTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
 		}
 	}
@@ -286,7 +286,7 @@ void cMenuBox::Update(float p_time)
 		if (page != m_currMenuType && g_unk0x5544a8->m_menuHasStarted != 0) {
 			m_currMenuType = page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
-			m_timer = g_menuBoxTotalTime;
+			m_timer = g_tipBoxOverallTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
 		}
 	}
@@ -307,7 +307,7 @@ void cMenuBox::Update(float p_time)
 		else {
 			m_NextMenuBoxPos = pos;
 			m_NextMenuBoxSize = size;
-			m_timer = g_menuBoxGrowStartTime;
+			m_timer = g_menuBoxExpandTime;
 			m_phase = tMenuBoxFadeModeGrowBox;
 			SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 		}
@@ -317,8 +317,8 @@ void cMenuBox::Update(float p_time)
 	m_timer = dt;
 	if (phase == tMenuBoxFadeModeShrinkTab) {
 		step = p_time;
-		if (dt < g_menuBoxMainStartTime) {
-			step = (dt - g_menuBoxMainStartTime) + p_time;
+		if (dt < g_menuBoxMainStart) {
+			step = (dt - g_menuBoxMainStart) + p_time;
 		}
 		if (m_CurrTabActive) {
 			sPoint2 v = m_velocity;
@@ -333,15 +333,15 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
 		}
 		p_time = p_time - step;
-		if (m_timer <= g_menuBoxMainStartTime) {
+		if (m_timer <= g_menuBoxMainStart) {
 			m_phase = tMenuBoxFadeModeShrinkBox;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkBox);
 		}
 	}
 	if (m_phase == tMenuBoxFadeModeShrinkBox) {
 		step = p_time;
-		if (m_timer < g_menuBoxGrowStartTime) {
-			step = (m_timer - g_menuBoxGrowStartTime) + p_time;
+		if (m_timer < g_menuBoxExpandTime) {
+			step = (m_timer - g_menuBoxExpandTime) + p_time;
 		}
 		if (m_style != -1) {
 			sPoint2 v = m_velocity;
@@ -356,7 +356,7 @@ void cMenuBox::Update(float p_time)
 			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
-		if (m_timer <= g_menuBoxGrowStartTime) {
+		if (m_timer <= g_menuBoxExpandTime) {
 			if (m_kind == tMenuBoxModeMenu) {
 				if (GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans)) {
 					m_phase = tMenuBoxFadeModeGrowBox;
@@ -472,7 +472,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 	case tMenuBoxFadeModeShrinkTab:
 		target = sVec2(0.0f, m_extraSize.m_y);
 		cur = m_extraSize;
-		inv = 1.0f / g_menuBoxTabTime;
+		inv = 1.0f / g_menuBoxTabDuration;
 		break;
 	case tMenuBoxFadeModeShrinkBox:
 		target = sVec2(m_size.m_x, 0.0f);
@@ -498,7 +498,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 		}
 		target = m_NextTabSize;
 		cur = m_extraSize;
-		inv = 1.0f / g_menuBoxTabTime;
+		inv = 1.0f / g_menuBoxTabDuration;
 		break;
 	default:
 		return;
