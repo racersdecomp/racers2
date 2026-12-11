@@ -1296,7 +1296,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 
 				int index = p_item->m_unk0x48;
 				if (index != -1) {
-					sCarBuilderEntry* entry = &ChassisTable[index];
+					sCarBuilderEntry* entry = &WheelData[index];
 					cCarBuilderManager* cb = g_unk0x554470->m_pCarBuilder; // first link of the chain loads before the argument (author habit A4)
 					int wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {

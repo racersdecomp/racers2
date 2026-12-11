@@ -109,7 +109,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 		chassis = 0;
 	}
 	cObject** wheel = &m_objs[0][0];
-	sCarBuilderEntry* info = &ChassisTable[chassis];
+	sCarBuilderEntry* info = &WheelData[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, wheel++) {
 			(*wheel)->m_flags.FUN_inline_SetFlagNotify(8);

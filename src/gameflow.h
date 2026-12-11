@@ -136,7 +136,7 @@ struct sBrickFileList;
 extern sBrickFileList UniqueBrickNamesWorldSpecific;
 // g_unk0x5544e8: gmglobals.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
-#define g_gfTable570e08 ((sGfTable570e08*) ChassisTable)
+#define g_gfTable570e08 ((sGfTable570e08*) WheelData)
 int FUN_00498270(int p_a);
 
 // g_unk0x554460: gmglobals.h.

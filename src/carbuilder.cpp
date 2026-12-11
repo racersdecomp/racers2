@@ -88,7 +88,7 @@ struct sChassisInfo {
 	float m_unk0x18;   // 0x18
 	char m_pad[0x0c];  // 0x1c
 };
-// ChassisTable: carbuilderentry.h (sCarBuilderEntry[41], the same 0x28-byte layout)
+// WheelData: carbuilderentry.h (sCarBuilderEntry[41], the same 0x28-byte layout)
 
 // The sound slots of the game object (0x554470 + 0x154); only the slot called here is typed.
 class cBuilderSound {
@@ -334,7 +334,7 @@ found:
 		int category;
 		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
 		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
-		sChassisInfo* info = (sChassisInfo*) ChassisTable + chassis;
+		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
 		for (int row = 0; row < 9; row++) {

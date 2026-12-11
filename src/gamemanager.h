@@ -471,7 +471,7 @@ public:
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68 (default values of the table at 0x15c)
 extern const char* g_unk0x53ed7c[46];    // car file names (the first eight: the default players)
-extern sCarBuilderEntry ChassisTable[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
+extern sCarBuilderEntry WheelData[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
 
 
 

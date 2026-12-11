@@ -123,7 +123,7 @@ inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const V
 // g_unk0x546b94 (41): the wheel model index (g_wheelModels), the wheel offset (m_a: x, y, z) and the
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
 // GLOBAL: LEGORACERS2 0x570e08
-sCarBuilderEntry ChassisTable[41] = {
+sCarBuilderEntry WheelData[41] = {
 	sCarBuilderEntry(0, Vector(0.0f, 0.0f, 0.0f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, 0.0f, 0.0f)),
 	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 0.8f), Vector(0.0f, 0.0f, 0.0f)),
 	sCarBuilderEntry(0, Vector(0.0f, -0.05f, 0.0f), Vector(0.8f, 0.0f, 1.2f), Vector(0.0f, 0.0f, 0.0f)),
@@ -187,11 +187,11 @@ float g_unk0x571480 = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-const sVec2 g_unk0x5715e0 = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
+const sVec2 CarBuilderString3DPos = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
-const sVec2 g_unk0x571608 = sVec2(0.08f, 0.845f);
+const sVec2 CarBuilderStringBricksLeftPos = sVec2(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
@@ -203,39 +203,42 @@ const Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
-sCbRgbInit g_unk0x5714a8(10, 27, 17);
+sCbRgbInit CarBuilderGridSize(10, 27, 17);
 
 // 0x467550
 // GLOBAL: LEGORACERS2 0x571610
-sCbRgbInit g_unk0x571610(5, 0, 8);
+sCbRgbInit CarBuilderGridCentre(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
-const Vector g_unk0x571488 = Vector(0.0f, 34.0f, 0.0f);
+const Vector TopDownCameraOffset = Vector(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0
-const Vector g_unk0x5715c0 = Vector(-0.2f, 0.0f, 0.4f);
+const Vector TopDownCameraLookOffsetBuild = Vector(-0.2f, 0.0f, 0.4f);
 
 // 0x4675e0
 // GLOBAL: LEGORACERS2 0x571470
-const Vector g_unk0x571470(0.0f, 0.0f, 0.0f);
+const Vector TopDownCameraLookOffsetDisplay(0.0f, 0.0f, 0.0f);
 
 // 0x467610
 // GLOBAL: LEGORACERS2 0x5714b8
-const Vector g_unk0x5714b8 = Vector(-1.0f, 0.0f, 0.0f);
+const Vector TopDownCameraUpDir = Vector(-1.0f, 0.0f, 0.0f);
 
 // 0x467640
 // GLOBAL: LEGORACERS2 0x5714d8
-const Vector g_unk0x5714d8(0.0f, 5.0f, 0.0f);
+const Vector ThreeDCameraCircleCentre(0.0f, 5.0f, 0.0f);
 
 // 0x467670
 // GLOBAL: LEGORACERS2 0x5714c8
-const Vector g_unk0x5714c8(0.0f, 2.0f, 0.0f);
+const Vector ThreeDCameraTargetOffset(0.0f, 2.0f, 0.0f);
 
 // 0x4676a0
+// match-only name: the true PC identifier is unknown - the PS2 build folded pi*0.2 to the literal
+// 0x3F20D97C in SetUpCameras and has no symbol for this object. This name's D10 bucket (0x2fb) is
+// the only slot between NoName (0x2ec) and TopDownCameraLookOffsetBuild (0x322), the original order.
 // GLOBAL: LEGORACERS2 0x5715b8
-float g_unk0x5715b8 = g_pi * 0.2f;
+float CarBuilderAngleStep = g_pi * 0.2f;
 
 // 0x4676d0
 // GLOBAL: LEGORACERS2 0x5714ac
@@ -247,7 +250,7 @@ float g_unk0x5715f4 = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
-const Vector g_unk0x5715d0(0.0f, 1.0f, 0.0f);
+const Vector ThreeDCameraUpDir(0.0f, 1.0f, 0.0f);
 
 // 0x467760
 // GLOBAL: LEGORACERS2 0x5715e8
@@ -255,14 +258,14 @@ const Vector CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
 
 // 0x467790
 // GLOBAL: LEGORACERS2 0x5714b0
-cRGBA g_unk0x5714b0(100, 100, 100, 255);
+cRGBA CarBuilderAmbLightCol(100, 100, 100, 255);
 
 // The three directional lights of the car builder scene (light.h sLightInit). The original builds each
 // colour and the direction as a by-value temporary (stack stores, then copies: 0x4677c0).
 
 // 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
 // GLOBAL: LEGORACERS2 0x5714e8
-sLightInit g_unk0x5714e8[3] = {
+sLightInit CarBuilderDirLightInit[3] = {
 	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.5f, 0.5f, 0.5f, 1.0f),
 		Vector(0.0f, -1.0f, 0.0f)),
 	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
@@ -327,7 +330,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	sInitCObject head(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888));
 	sCarBuilderDesc desc(
 		head,
-		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
+		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &CarBuilderGridSize, *(sBrickCell*) &CarBuilderGridCentre
 	);
 
 	m_object = new cBrickManager((sObjectDesc*) &desc);
@@ -542,11 +545,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 
 	desc.m_scale = 1.0f;
 	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
-	m_counters[0]->SetPosition((const sVec2*) &g_unk0x5715e0, -1);
+	m_counters[0]->SetPosition((const sVec2*) &CarBuilderString3DPos, -1);
 	m_counters[0]->SetLayer(6);
 	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
 	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
-	m_counters[1]->SetPosition((const sVec2*) &g_unk0x571608, -1);
+	m_counters[1]->SetPosition((const sVec2*) &CarBuilderStringBricksLeftPos, -1);
 	m_counters[1]->SetLayer(6);
 	m_counters[1]->SetScale(g_unk0x532918);
 	SetBricksLeftText();
@@ -684,7 +687,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						int count = *(int*) (rec + 0x6c);
 						int* seat = (int*) (rec + count * 0x14 + 0x7c);
 						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(seat[3], seat[4], *(Vector*) (rec + 0x360), 0);
-						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &ChassisTable[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
+						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &WheelData[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
 				else {
@@ -1363,11 +1366,11 @@ void cCarBuilderManager::SetUpLights()
 	if (m_unk0x27bc == -1) {
 		m_unk0x27bc = g_unk0x554470->GetAmbientLight(m_unk0x27b8);
 	}
-	m_unk0x27b8->m_desc.m_colour = g_unk0x5714b0;
+	m_unk0x27b8->m_desc.m_colour = CarBuilderAmbLightCol;
 	m_unk0x27b8->SetLightInfo();
 
 	for (int i = 0; i < 3; i++) {
-		sLightInit* lt = &g_unk0x5714e8[i];
+		sLightInit* lt = &CarBuilderDirLightInit[i];
 		cDirectionalLight** ptr = &m_ptrs3[i];
 		if (((int*) ptr)[3] == -1) {
 			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight(*ptr);
@@ -1429,7 +1432,7 @@ void cCarBuilderManager::SetUpCameras()
 	camera->SetCameraActive();
 
 	m_unk0x27b0 = 0.0f;
-	m_unk0x27b4 = g_unk0x5715b8;
+	m_unk0x27b4 = CarBuilderAngleStep;
 	UpdateCameras(0.0f);
 }
 
@@ -1466,11 +1469,11 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 
 	if (m_unk0x10 & 4) {
 		off = CarBuilderCarPosition;
-		base = g_unk0x5715c0;
+		base = TopDownCameraLookOffsetBuild;
 		scale = 1.2f;
 	}
 	else {
-		base = g_unk0x571470;
+		base = TopDownCameraLookOffsetDisplay;
 		off = CarDisplayCarPosition;
 		float* box = (float*) m_unk0x24->m_unk0x0c;
 		if (box != 0) {
@@ -1507,7 +1510,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 		}
 	}
 
-	Vector up = g_unk0x571488;
+	Vector up = TopDownCameraOffset;
 	up *= dist;
 	Vector a = off;
 	a += up;
@@ -1516,19 +1519,19 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	Vector b = off;
 	a += t;
 	b += t;
-	((cCamera*) m_ptrs2[0])->PointAtThereFromHere(a, b, g_unk0x5714b8);
+	((cCamera*) m_ptrs2[0])->PointAtThereFromHere(a, b, TopDownCameraUpDir);
 
 	Vector orbit;
 	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, sinf(m_unk0x27b0) * g_unk0x532924);
-	orbit.m_x += g_unk0x5714d8.m_x;
-	orbit.m_y += g_unk0x5714d8.m_y;
-	orbit.m_z += g_unk0x5714d8.m_z;
+	orbit.m_x += ThreeDCameraCircleCentre.m_x;
+	orbit.m_y += ThreeDCameraCircleCentre.m_y;
+	orbit.m_z += ThreeDCameraCircleCentre.m_z;
 	orbit *= scale;
 	Vector eye = off;
 	eye += orbit;
 	Vector target = off;
-	target += g_unk0x5714c8;
-	((cCamera*) m_ptrs2[1])->PointAtThereFromHere(eye, target, g_unk0x5715d0);
+	target += ThreeDCameraTargetOffset;
+	((cCamera*) m_ptrs2[1])->PointAtThereFromHere(eye, target, ThreeDCameraUpDir);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
 
