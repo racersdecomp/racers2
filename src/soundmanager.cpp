@@ -597,7 +597,8 @@ int cPS2SoundInterface::VTable0x48(int p_index)
 		Fatal("Invalid Parameter");
 	}
 
-	return (status & 0xff) & DSBSTATUS_PLAYING;
+	status &= 0xff;
+	return status & DSBSTATUS_PLAYING;
 }
 
 // FUNCTION: LEGORACERS2 0x4b02d0
