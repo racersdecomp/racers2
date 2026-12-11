@@ -24,6 +24,9 @@ When the queue drains (or after every N successful lands with --ship-every N) `t
 the integration tip with a clean build; --push also pushes it. --once handles a single entry and does not
 ship. --loop SEC keeps polling every SEC seconds instead of exiting when the queue is empty (the ship then
 happens whenever it drains). --no-ship never ships. LR2_SHIP_CMD replaces the ship command (testing).
+While the queue is idle the runner also runs `tools/wtclean.py --apply` at most once per 24 h (last run in
+notes/landq/wtclean_state.json; it keeps live workers, queued tags and recently modified trees; an error there
+never stops the runner).
 Idempotent: submitting the same branch@commit twice is a no-op; a newer commit of a still-PENDING branch
 supersedes the old entry. A runner that died mid-land is recovered at the next start (a half-done merge is
 aborted, a landed-but-unrecorded entry is marked LANDED, otherwise the entry goes back to PENDING).
@@ -81,6 +84,8 @@ LEDGER = os.path.join(QDIR, 'ledger.md')
 LOCK = os.path.join(QDIR, 'runner.lock')
 STOP = os.path.join(QDIR, 'STOP')
 STATE = os.path.join(QDIR, 'runner_state.json')   # survives the runner: last loop heartbeat + how it ended
+WTCLEAN_STATE = os.path.join(QDIR, 'wtclean_state.json')   # last wtclean --apply run (at most once per 24 h)
+WTCLEAN_EVERY_S = 24 * 3600
 CONFIG = os.path.join(QDIR, 'config.json')
 MARKER = 'LR2_LAND_CANDIDATE'   # written by tools/land.py while a land runs on a detached candidate
 
@@ -793,6 +798,49 @@ def stop_requested():
     return False
 
 
+def maybe_wtclean(keep):
+    """Run tools/wtclean.py --apply at most once per 24 h (WTCLEAN_STATE), only when the queue is idle.
+    Cleans finished worktrees (live workers, queued tags and recent trees are kept by wtclean itself).
+    Fail-safe: a wtclean error, crash or timeout is logged and never stops the runner."""
+    try:
+        try:
+            st = json.load(open(WTCLEAN_STATE))
+        except Exception:
+            st = {}
+        last = float(st.get('last_run') or 0)
+        if time.time() - last < WTCLEAN_EVERY_S:
+            return
+        # record the attempt BEFORE running: a crash or timeout must not retry every loop pass
+        st.update(last_run=time.time(), started=now())
+
+        def save_st():
+            tmp = WTCLEAN_STATE + '.tmp%d' % os.getpid()
+            json.dump(st, open(tmp, 'w'))
+            os.replace(tmp, WTCLEAN_STATE)
+
+        save_st()
+        log = os.path.join(QDIR, 'log-wtclean-%s.txt' % time.strftime('%Y%m%d-%H%M%S'))
+        cmd = [sys.executable, os.path.join(ROOT, 'tools', 'wtclean.py'), '--apply']
+        for p in keep:
+            if p:
+                cmd += ['--keep', p]
+        with open(log, 'w') as out:
+            rc = subprocess.run(cmd, stdout=out, stderr=subprocess.STDOUT, timeout=3600, cwd=ROOT).returncode
+        text = open(log, errors='replace').read()
+        m = re.search(r'^candidates (\d+)\s+remove (\d+)\s+kept (\d+)$', text, re.M)
+        r = re.search(r'^removed (\d+)', text, re.M)
+        if m and r:
+            counts = 'candidates %s, removed %s, kept %s' % (m.group(1), r.group(1), m.group(3))
+        else:
+            counts = 'no counts (exit %d; see %s)' % (rc, os.path.basename(log))
+        st.update(last=counts, rc=rc, finished=now())
+        save_st()
+        print('queue: wtclean %s' % counts, flush=True)
+        ledger('WTCLEAN %s' % counts)
+    except Exception as ex:
+        print('queue: wtclean skipped (%s)' % str(ex)[:200], flush=True)
+
+
 def cmd_run(a):
     once, push, nobuild, noship = ('--once' in a), ('--push' in a), ('--no-build' in a), ('--no-ship' in a)
     every = int(a[a.index('--ship-every') + 1]) if '--ship-every' in a else 0
@@ -826,6 +874,8 @@ def cmd_run(a):
                 if since_ship and not ns:
                     ship(integ, push)
                     since_ship = 0
+                if not any(x['status'] == 'RUNNING' for x in es):
+                    maybe_wtclean([ROOT, integ])      # idle queue: at most one cleanup per 24 h
                 if loop:
                     t_end = time.time() + loop
                     while time.time() < t_end and not os.path.exists(STOP):
