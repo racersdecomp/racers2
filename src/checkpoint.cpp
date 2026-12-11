@@ -131,10 +131,6 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
-// match-only INLINE-PAD: stands in for a missing real inline (fpu4: the original calls Vector::operator-= and
-// Vector::Dot out of line at the first DistanceSquared, so it has more candidate sites between that statement and the
-// gate-plane GateSubs; 8 sites flip it, pads after the hit block instead break the later GateSub expansions)
-static inline void FUN_inline_PadGate() {}
 
 // FUNCTION: LEGORACERS2 0x4bbb70
 int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
@@ -142,16 +138,15 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->FUN_inline_DistanceSquared(m_gate.m_centre);
 	*p_distSq = distSq;
-	FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); FUN_inline_PadGate(); // match-only INLINE-PAD x5 (pad3: hit.AddScaled(dir, t) is the real site that replaced 3)
 
-	if (distSq > m_radius * m_radius) {
+	if (distSq > GetRadius() * GetRadius()) {
 		return 0;
 	}
 
-	Vector p = p_racer->m_lastPos;
+	Vector p = p_racer->GetLastPos();
 	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject);
 	Vector cur = pos;
-	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
+	float da = FUN_inline_GateSub(GetGateCentre(), p).FUN_inline_Dot3(GetGateNormal());
 	sGateVec db_v = FUN_inline_GateSub(m_gate.m_centre, cur);
 	float db = db_v.FUN_inline_Dot3(m_gate.m_normal);
 

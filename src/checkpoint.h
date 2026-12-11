@@ -28,6 +28,7 @@ struct cCheckPointObjectInfo {
 	~cCheckPointObjectInfo(); // 0x479030, the shared empty function
 
 	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
+	const Vector& GetLastPos() const { return m_lastPos; }
 
 	Vector* GetCPDir();
 	// Progress fields read from other units (user decision 2026-12-10: accessors are reasonable even
@@ -82,6 +83,10 @@ struct sCheckPointDesc : public sObjectDesc {
 class cCheckPoint : public cGeneralStatic {
 public:
 	cCheckPoint(sCheckPointDesc* p_desc);
+
+	Vector& GetGateCentre() { return m_gate.m_centre; }
+	Vector& GetGateNormal() { return m_gate.m_normal; }
+	float GetRadius() const { return m_radius; }
 
 	virtual int VTable0x50();
 
