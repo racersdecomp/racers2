@@ -1316,7 +1316,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			limit = 0.65f;
-			alignment = (delta.m_z * view.m_z + delta.m_y * view.m_y) + view.m_x * delta.m_x;
+			float dz = delta.m_z; // match-only: named field (numbering tie of the dot product)
+			float dy = delta.m_y; // match-only: named field (numbering tie, as dz above)
+			alignment = (dz * view.m_z + dy * view.m_y) + view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
