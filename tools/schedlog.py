@@ -154,8 +154,8 @@ def parse_log(tmp, filt):
             ins = ds[1] if len(ds[1]) >= 8 else [0] * 8
             node = dict(ptr=ptr, instr=n[7], npred=n[8] & 0xffff, outdeg=n[8] >> 16, pri=n[10], cur=n[11], ready=n[12],
                         height=n[13] & 0xffff, order=n[13] >> 16, lat=n[14] & 0xff, f39=(n[14] >> 8) & 0xff,
-                        f3a=(n[14] >> 16) & 0xff, op=ins[1], kind=ins[2] & 0xff, fp=((ins[2] >> 16) & 0xf000) == 0x4000, line=ins[4] & 0xffff,
-                        cycle=ds[2][0] if ds[2] else 0)
+                        f3a=(n[14] >> 16) & 0xff, op=ins[1], kind=ins[2] & 0xff, fp=((ins[2] >> 16) & 0xf000) == 0x4000,
+                        f0a=(ins[2] >> 16) & 0xffff, line=ins[4] & 0xffff, cycle=ds[2][0] if ds[2] else 0)
             node['srcs'], node['dsts'] = decode_operands(ds[3:])
             w['nodes'][ptr] = node
             w['picks'].append(ptr)

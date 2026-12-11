@@ -235,19 +235,23 @@ int cLightningThread::Update()
 	if (1 < m_desc->m_numPoints - 1) {
 		do {
 			pos += step;
+			// One r / w pair for the three components: the original reuses a single pair
+			// per axis (X16 user-symbol count).
+			cRandom* r;
+			float w;
 			{
-				cRandom* r = cRandom::GetRandomWrapper();
-				float w = m_desc->m_unk0x64;
+				r = cRandom::GetRandomWrapper();
+				w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
 			}
 			{
-				cRandom* r = cRandom::GetRandomWrapper();
-				float w = m_desc->m_unk0x64;
+				r = cRandom::GetRandomWrapper();
+				w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
 			}
 			{
-				cRandom* r = cRandom::GetRandomWrapper();
-				float w = m_desc->m_unk0x64;
+				r = cRandom::GetRandomWrapper();
+				w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
 			}
 			i++;
@@ -297,16 +301,15 @@ int cLightningThread::Update()
 
 	desc = m_desc;
 	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
-	Vector* centre = &m_unk0x7a8;
-	*centre = desc->m_end;
-	*centre -= desc->m_start;
-	*centre *= 0.5f;
+	m_unk0x7a8 = desc->m_end;
+	m_unk0x7a8 -= desc->m_start;
+	m_unk0x7a8 *= 0.5f;
 	desc = m_desc;
 	// A max macro: the original evaluates the length twice and keeps the other operand in a stack temporary.
 	float radius = FMAX(m_unk0x7a8.GetLength(), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
-	*centre += desc->m_start;
+	m_unk0x7a8 += desc->m_start;
 	m_unk0x7c4 = 0;
 	return 1;
 }
