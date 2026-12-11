@@ -105,8 +105,8 @@ struct cBitmap {
 	unsigned char* GetData() const { return m_data; }
 	int GetWidth() const { return m_width; }
 	int GetHeight() const { return m_height; }
-	unsigned char GetBitsPerPixel() const { return m_bpp; }
-	unsigned char GetLevels() const { return m_levels; }
+	int GetBitsPerPixel() const { return m_bpp; }
+	int GetLevels() const { return m_levels; }
 	int GetKind() const { return m_kind; }
 	void SetPalette(unsigned char* p) { m_palette = p; }
 	void SetData(unsigned char* p) { m_data = p; }

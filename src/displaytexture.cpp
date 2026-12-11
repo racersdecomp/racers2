@@ -86,27 +86,27 @@ int cDisplay::FUN_004d8840()
 // Size and pixels of one mip level of an image (the level is a short, as the original's shifts show).
 inline short FUN_inline_TexWidth(const cBitmap* p_image, short p_level)
 {
-	return p_image->m_width >> p_level;
+	return p_image->GetWidth() >> p_level;
 }
 
 inline short FUN_inline_TexHeight(const cBitmap* p_image, short p_level)
 {
-	return p_image->m_height >> p_level;
+	return p_image->GetHeight() >> p_level;
 }
 
 inline void* FUN_inline_TexLevel(const cBitmap* p_image, int p_level)
 {
-	int bytes = p_image->m_bpp >> 3;
-	if (p_image->m_levels > 1) {
+	int bytes = p_image->GetBitsPerPixel() >> 3;
+	if (p_image->GetLevels() > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
 			offset += FUN_inline_TexWidth(p_image, i) * FUN_inline_TexHeight(p_image, i) * bytes;
 		}
 
-		return (char*) p_image->m_data + offset;
+		return (char*) p_image->GetData() + offset;
 	}
 
-	return p_image->m_data;
+	return p_image->GetData();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8950
@@ -114,18 +114,18 @@ void cDisplay::FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst)
 {
 	// Point-sampled resize of every mip level of p_src into p_dst (8 or 32 bits per pixel).
 	int levels;
-	if (p_src->m_levels < p_dst->m_levels) {
-		levels = p_src->m_levels;
+	if (p_src->GetLevels() < p_dst->GetLevels()) {
+		levels = p_src->GetLevels();
 	}
 	else {
-		levels = p_dst->m_levels;
+		levels = p_dst->GetLevels();
 	}
 
 	int level;
 	int stepX;
 	int stepY;
 	unsigned int y;
-	if (p_src->m_bpp == 8) {
+	if (p_src->GetBitsPerPixel() == 8) {
 		for (level = 0; level < levels; level++) {
 			unsigned char* dst = (unsigned char*) FUN_inline_TexLevel(p_dst, level);
 			unsigned char* src = (unsigned char*) FUN_inline_TexLevel(p_src, level);
@@ -180,24 +180,24 @@ void cDisplay::FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_ent
 	unsigned int bPos = pixelFormat->m_bShift;
 	unsigned int aPos = pixelFormat->m_aShift;
 	int bytes = pixelFormat->m_bytes;
-	unsigned int rows = p_source->m_height >> (short) p_level;
-	unsigned int width = p_source->m_width >> (short) p_level;
-	int pixelBytes = p_source->m_bpp >> 3;
+	unsigned int rows = p_source->GetHeight() >> (short) p_level;
+	unsigned int width = p_source->GetWidth() >> (short) p_level;
+	int pixelBytes = p_source->GetBitsPerPixel() >> 3;
 	unsigned char* src;
-	if (p_source->m_levels > 1) {
+	if (p_source->GetLevels() > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
-			offset += (p_source->m_width >> (short) i) * (p_source->m_height >> (short) i) * pixelBytes;
+			offset += (p_source->GetWidth() >> (short) i) * (p_source->GetHeight() >> (short) i) * pixelBytes;
 		}
-		src = (unsigned char*) p_source->m_data + offset;
+		src = (unsigned char*) p_source->GetData() + offset;
 	}
 	else {
-		src = (unsigned char*) p_source->m_data;
+		src = (unsigned char*) p_source->GetData();
 	}
 	unsigned char* dst = (unsigned char*) p_rect->pBits;
 	int skip = p_rect->Pitch - width * bytes;
 	int n;
-	switch (p_source->m_kind) {
+	switch (p_source->GetKind()) {
 	case 0:
 		// the pixel loops below are hand-written assembly in the original
 		switch (bytes) {
@@ -568,9 +568,9 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 // Bytes of all the mip levels together.
 inline int FUN_inline_TexSize(const cBitmap* p_image)
 {
-	int bytes = p_image->m_bpp >> 3;
+	int bytes = p_image->GetBitsPerPixel() >> 3;
 	int size = 0;
-	for (int i = 0; i < p_image->m_levels; i++) {
+	for (int i = 0; i < p_image->GetLevels(); i++) {
 		size += FUN_inline_TexHeight(p_image, i) * FUN_inline_TexWidth(p_image, i) * bytes;
 	}
 
@@ -582,11 +582,11 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 {
 	// Uploads the image into every mip level of the texture (or of cube face p_mode). When no
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
-	int srcWidth = p_source->m_width;
+	int srcWidth = p_source->GetWidth();
 	cBitmap image = *p_source;
-	int levels = p_source->m_levels;
+	int levels = p_source->GetLevels();
 	int start = 0;
-	int srcHeight = p_source->m_height;
+	int srcHeight = p_source->GetHeight();
 	if (p_texture->m_d3d.m_bit5 == 1) {
 		start = 1;
 	}
@@ -595,7 +595,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 	if (width != srcWidth >> start || p_texture->m_height != srcHeight >> start) {
 		int i;
 		for (i = 0; i < levels; i++) {
-			if (width == p_source->m_width >> (start + i) && p_texture->m_height == p_source->m_height >> (start + i)) {
+			if (width == p_source->GetWidth() >> (start + i) && p_texture->m_height == p_source->GetHeight() >> (start + i)) {
 				start += i;
 				break;
 			}
@@ -605,6 +605,8 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			image.m_width = width << start;
 			image.m_height = p_texture->m_height << start;
 			int n = 0;
+			// The copy's just-written short fields, read directly (acs2: int GetWidth()/GetHeight() here 74.5 -> 37.4,
+			// short locals 36.5; the original compares the two stored shorts).
 			for (int s = image.m_width < image.m_height ? image.m_width : image.m_height; s > 0; s >>= 1) {
 				n++;
 			}
@@ -667,8 +669,8 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			surface->Release();
 		}
 	}
-	if (image.m_data != FUN_inline_TexLevel(p_source, 0)) {
-		cMemorySystem::GetMemorySys()->Free(image.m_data);
+	if (image.GetData() != FUN_inline_TexLevel(p_source, 0)) {
+		cMemorySystem::GetMemorySys()->Free(image.GetData());
 	}
 	return 1;
 }
@@ -876,14 +878,14 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer. The two pixel loops are
 	// hand-written assembly in the original.
-	int bpp = p_source->m_bpp;
+	int bpp = p_source->GetBitsPerPixel();
 	switch (bpp) {
 	case 24: {
 		int total = 0;
-		int levels = p_source->m_levels;
+		int levels = p_source->GetLevels();
 		for (int i = 0; i < levels; i++) {
-			int h = p_source->m_height;
-			int w = p_source->m_width;
+			int h = p_source->GetHeight();
+			int w = p_source->GetWidth();
 			total += (w >> (short) i) * (h >> (short) i);
 		}
 		int count;
@@ -910,9 +912,9 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 	}
 	case 16: {
 		int count = 0;
-		int levels = p_source->m_levels;
+		int levels = p_source->GetLevels();
 		for (int i = 0; i < levels; i++) {
-			count += (p_source->m_height >> (short) i) * (p_source->m_width >> (short) i);
+			count += (p_source->GetHeight() >> (short) i) * (p_source->GetWidth() >> (short) i);
 		}
 		short* src;
 		unsigned int* dst;
@@ -948,7 +950,7 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 		break;
 	}
 	}
-	if (p_source->m_bpp != 8) {
+	if (p_source->GetBitsPerPixel() != 8) {
 		p_source->m_bpp = 32;
 	}
 }
@@ -958,7 +960,7 @@ int cDisplay::VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_nam
 {
 	VTable0x11c(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
-	if (!FUN_004d9970(texture, p_source.m_width, p_source.m_height, p_source.m_levels, 0, p_source.m_bpp, 0)) {
+	if (!FUN_004d9970(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 0)) {
 		return 0;
 	}
 	texture->FUN_004db920(&p_source, m_totalPhys);
@@ -997,7 +999,7 @@ int cDisplay::VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mod
 	cTexture* texture;
 	if (p_mode == 0) {
 		texture = &m_textures[p_id];
-		if (!FUN_004d9970(texture, p_source.m_width, p_source.m_height, p_source.m_levels, 0, p_source.m_bpp, 1)) {
+		if (!FUN_004d9970(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 1)) {
 			return 0;
 		}
 		short width = texture->m_width;
@@ -1488,15 +1490,15 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 // which is what gives the original's slot order; written out by hand they were one 4 x 8-reference group).
 static inline unsigned char* FUN_inline_TgaLevel(const cTGABitmap* p_image, int p_level)
 {
-	int bytes = p_image->m_bpp >> 3;
-	if (p_image->m_levels > 1) {
+	int bytes = p_image->GetBitsPerPixel() >> 3;
+	if (p_image->GetLevels() > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
-			offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
+			offset += (p_image->GetHeight() >> i) * (p_image->GetWidth() >> i) * bytes;
 		}
-		return p_image->m_data + offset;
+		return p_image->GetData() + offset;
 	}
-	return p_image->m_data;
+	return p_image->GetData();
 }
 
 // FUNCTION: LEGORACERS2 0x4dac90
@@ -1504,10 +1506,10 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 {
 	// Builds mip level p_level of the image from level p_level - 1 with a 2x2 box filter
 	// (8-bit images: average of the palette colours, mapped back to the nearest palette entry).
-	int depth = p_image->m_bpp;
-	int width = p_image->m_width >> p_level;
-	int height = p_image->m_height >> p_level;
-	int srcWidth = p_image->m_width >> (p_level - 1);
+	int depth = p_image->GetBitsPerPixel();
+	int width = p_image->GetWidth() >> p_level;
+	int height = p_image->GetHeight() >> p_level;
+	int srcWidth = p_image->GetWidth() >> (p_level - 1);
 	int y;
 	int x;
 	switch (depth) {
@@ -1630,35 +1632,35 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
 	cTGABitmap image;
-	if (p_image->m_bpp != 8 && p_image->m_bpp != 32) {
+	if (p_image->GetBitsPerPixel() != 8 && p_image->GetBitsPerPixel() != 32) {
 		return 0;
 	}
 
-	int height = p_image->m_height;
-	int width = p_image->m_width;
-	int y = p_image->m_height * width;
+	int height = p_image->GetHeight();
+	int width = p_image->GetWidth();
+	int y = p_image->GetHeight() * width;
 	image = *p_image;
 	image.m_flagBits &= 0xfe00;
 	image.m_bpp = 32;
 	image.m_palette = 0;
 	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(y * 4, "Temporary normal map");
 	const unsigned char* palette = p_image->GetPalette();
-	unsigned char* out = image.m_data;
+	unsigned char* out = image.GetData();
 	for (y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			float h;
 			float right;
 			float down;
-			if (p_image->m_bpp == 8) {
+			if (p_image->GetBitsPerPixel() == 8) {
 				const unsigned char* pixels = p_image->GetMipMapData(0);
 				unsigned int c = pixels[y * width + x];
 				h = FUN_inline_PaletteHeight(palette, c);
 				c = pixels[y * width + x + 1];
 				right = FUN_inline_PaletteHeight(palette, c);
-				c = (p_image->m_data + ((y + 1) % height) * width)[x];
+				c = (p_image->GetData() + ((y + 1) % height) * width)[x];
 				down = FUN_inline_PaletteHeight(palette, c);
 			}
-			else if (p_image->m_bpp == 32) {
+			else if (p_image->GetBitsPerPixel() == 32) {
 				const unsigned char* pixels = p_image->GetMipMapData(0);
 				h = FUN_inline_AlphaHeight(&pixels[(y * width + x) * 4]);
 				right = FUN_inline_AlphaHeight(&pixels[((x + 1) % width + y * width) * 4]);
@@ -1694,7 +1696,7 @@ void cDisplay::VTable0x11c(int p_index, int p_value)
 // FUNCTION: LEGORACERS2 0x4db920
 void cTexture::FUN_004db920(const cBitmap* p_source, int p_totalPhys)
 {
-	int bpp = p_source->m_bpp;
+	int bpp = p_source->GetBitsPerPixel();
 	switch (bpp) {
 	case 8:
 		m_d3d.m_format = 0;
