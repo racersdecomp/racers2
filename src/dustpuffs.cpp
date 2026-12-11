@@ -175,7 +175,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_colo
 			FUN_inline_SetDustBaseColor(node, p_color);
 			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_maxSize = 0.25f;
-			node->m_position = p_pos;
+			node->GetPosition() = p_pos;
 			node->m_userInts[0] = 0;
 			node->m_transparency = 2;
 			node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));

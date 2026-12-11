@@ -286,7 +286,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetVel();
+	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetVel();
 	*kartVel *= m_mass;
 	FUN_inline_MobileBody()->m_p = *kartVel;
 

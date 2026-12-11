@@ -48,7 +48,7 @@ int cEffectCarSmoke::Update()
 		node->m_ySize = grownB;
 		d -= oldPos;
 		d += newPos;
-		node->m_velocity = d;
+		node->GetVelocity() = d;
 
 		if (node->m_userInts[2] == 1) {
 			node->m_userFloats[0] = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
@@ -88,9 +88,9 @@ int cEffectCarSmoke::Update()
 		}
 
 		slot++;
-		node->m_position.m_x = node->GetVelocity().m_x + node->m_position.m_x;
-		node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
-		node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
+		node->GetPosition().m_x = node->GetVelocity().m_x + node->GetPosition().m_x;
+		node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
+		node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
 	}
 
 	return 1;
@@ -140,7 +140,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	float size = random->FUN_inline_Scaled(0.5f);
 	node->m_colour = cBGRA(p_color);
 	node->m_colourStore = cBGRA(p_color);
-	node->m_position = *p_pos;
+	node->GetPosition() = *p_pos;
 	node->m_transparency = 2;
 	size = size + 0.5f;
 	node->m_xSize = size;
@@ -153,7 +153,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	Vector* offset = effects->m_pFXWind->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	node->m_velocity = v;
+	node->GetVelocity() = v;
 
 	if (p_life == 0.0f) {
 		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();

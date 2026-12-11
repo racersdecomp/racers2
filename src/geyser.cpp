@@ -23,10 +23,6 @@ cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
 // GLOBAL: LEGORACERS2 0x5726c4
 int g_geyserTick;
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x477550
 cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
 {
@@ -153,10 +149,9 @@ int cGeyserObject::Update()
 				p->FUN_0048b0c0(c);
 
 				Vector oldPos = p->GetPosition();
-				Vector& pos = p->m_position += p->GetVelocity();
-				p->m_position = pos;
+				Vector& pos = p->GetPosition() += p->GetVelocity();
+				p->GetPosition() = pos;
 				float lenSq = p->GetPosition().FUN_inline_DistanceSquared(oldPos);
-				FUN_inline_PadDot(); // match-only INLINE-PAD x1 (acs1: x4 -> x1, the GetPosition / GetVelocity reads are real sites; shp18: x7 -> x4, the wind reads GetOldWindVel / GetWindVel and the spawn colour GetColourStore are real sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
@@ -166,8 +161,8 @@ int cGeyserObject::Update()
 				oldWind *= 30.0f;
 				Vector newWind = wind->GetWindVel();
 				newWind *= 30.0f;
-				p->m_velocity -= oldWind;
-				p->m_velocity += newWind;
+				p->GetVelocity() -= oldWind;
+				p->GetVelocity() += newWind;
 
 				if (p->GetVelocity().m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
@@ -181,10 +176,10 @@ int cGeyserObject::Update()
 						p->m_userFloats[1] = p->m_userFloats[1] + 0.05f;
 					}
 					float side = p->m_userFloats[2];
-					p->m_velocity.m_x = side * p->m_userFloats[1];
-					p->m_velocity.m_z = p->m_userFloats[3] * p->m_userFloats[1];
+					p->GetVelocity().m_x = side * p->m_userFloats[1];
+					p->GetVelocity().m_z = p->m_userFloats[3] * p->m_userFloats[1];
 				}
-				p->m_velocity.m_y = p->m_velocity.m_y - 0.0165f;
+				p->GetVelocity().m_y = p->GetVelocity().m_y - 0.0165f;
 			}
 			else {
 				p->m_userFloats[1] = 0.0f;
@@ -193,7 +188,7 @@ int cGeyserObject::Update()
 		else if (!spawned && m_state != 0) {
 			Vector pos = m_pos;
 			pos.m_y = pos.m_y - p->m_userFloats[3];
-			p->m_position = pos;
+			p->GetPosition() = pos;
 
 			cBGRA c = p->GetColourStore();
 			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
@@ -204,7 +199,7 @@ int cGeyserObject::Update()
 				g_unk0x55449c->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
-			p->m_velocity = up;
+			p->GetVelocity() = up;
 			p->m_texture = m_tex[g_geyserTick & 3];
 			p->m_userFloats[0] = 0.0f;
 			p->m_userFloats[1] = 0.1f;

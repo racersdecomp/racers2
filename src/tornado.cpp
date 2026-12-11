@@ -294,7 +294,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			}
 		}
 		if (m_unk0x4594 & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector base = *kart->GetPos();
 			Vector off;
 			off.m_x = 0.0f;
@@ -398,7 +398,7 @@ int cWeaponNemesis::VTable0x24()
 		sTorForce force;
 		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_players[i];
 		if (racer != (cLegoRacer*) m_unk0x190) {
-			cGeneralMobile* kart = (cGeneralMobile*) racer->m_unk0x1e8;
+			cGeneralMobile* kart = (cGeneralMobile*) racer->GetCurrentMobile();
 			Vector d = *kart->GetPos();
 			d -= m_unk0x198;
 			float dist2 = d.GetLengthSquared();
@@ -493,7 +493,7 @@ void cWeaponNemesis::Render()
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		Vector pos;
 		if (m_unk0x4594 & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector base = kart->m_pRenderObject->m_pos;
 			Vector off;
 			off.m_x = 0.0f;

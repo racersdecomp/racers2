@@ -193,7 +193,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 
 				node->m_xSize = 0.25f;
 				node->m_ySize = 0.25f;
-				node->m_position = offset;
+				node->GetPosition() = offset;
 				node->m_maxSize = 0.5f;
 				node->m_colourStore = cBGRA(0xffffff00);
 				node->m_transparency = 4;

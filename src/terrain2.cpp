@@ -171,8 +171,8 @@ void cTerrain2::InitialiseObject()
 			sFileName mapName;
 			m_dir.GetFileName(&mapName, "HeightMap.tga");
 			tga.LoadFile(mapName.m_name, 1);
-			m_height = tga.m_height;
-			m_width = tga.m_width;
+			m_height = tga.GetHeight();
+			m_width = tga.GetWidth();
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -1579,18 +1579,18 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 {
 	int tilesX = m_tilesX;
-	int width = p_image->m_width;
+	int width = p_image->GetWidth();
 	int cellWidth = (width - 1) / tilesX;
-	int cellHeight = (p_image->m_height - 1) / m_tilesY;
+	int cellHeight = (p_image->GetHeight() - 1) / m_tilesY;
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
 	// Level(0): its `m_levels == 1` test is the original's dead `cmp cl,1` (b103).
-	unsigned char* dst = p_image->GetMipMapData(0) + p_image->m_width * col * cellHeight + row * cellWidth;
+	unsigned char* dst = p_image->GetMipMapData(0) + p_image->GetWidth() * col * cellHeight + row * cellWidth;
 	for (int y = 0; y < cellHeight; y++) {
 		if (cellWidth > 0) {
 			memset(dst, p_value, cellWidth);
 		}
-		dst += p_image->m_width;
+		dst += p_image->GetWidth();
 	}
 }
 
@@ -1708,9 +1708,9 @@ void cTerrain2::GetTerrainHoles()
 	}
 	else {
 		int gridWidth = m_width;
-		int xScale = (gridWidth - 1) / image.m_width;
+		int xScale = (gridWidth - 1) / image.GetWidth();
 		int gridHeight = m_height;
-		int yScale = (gridHeight - 1) / image.m_height;
+		int yScale = (gridHeight - 1) / image.GetHeight();
 		if (xScale == 8) {
 			m_unk0x1d8 = 3;
 		}
