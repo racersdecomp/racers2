@@ -311,7 +311,11 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		dir.m_y = -(cosf(t2) * p_a);
 		dir.m_z = cosf(t1) * s2 * p_a;
 		dir += vel;
-		m_nodes[i]->GetVelocity() = dir;
+		// match-only REF-LOCAL: the velocity getter read directly is one inline site over the loop's budget
+		// (its first NonCritical goes out of line, 89.45); through a named reference the original's cut holds
+		// (96.08, same as a direct member write). The position getter alone is within budget.
+		Vector& velocity = m_nodes[i]->GetVelocity();
+		velocity = dir;
 	}
 
 	m_count = i;
