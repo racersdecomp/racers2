@@ -33,7 +33,7 @@ extern cObjectFactory* g_unk0x54220c; // cFlare
 extern cObjectFactory* g_unk0x542210; // cFlareCircle
 extern cObjectFactory* g_unk0x5478ec; // cLaserEffect
 extern cObjectFactory* g_unk0x542268; // cReverbInit
-extern cObjectFactory* g_unk0x541b78; // cBonusVortex
+extern cObjectFactory* pRegisterBonusVortex; // cBonusVortex
 extern cObjectFactory* g_unk0x547358; // cBoulderSpitter
 extern cObjectFactory* g_unk0x5478f8; // cShootingStars
 
@@ -72,7 +72,7 @@ void FUN_0049a490()
 	g_unk0x542210->GetVersionNum();
 	g_unk0x5478ec->GetVersionNum();
 	g_unk0x542268->GetVersionNum();
-	g_unk0x541b78->GetVersionNum();
+	pRegisterBonusVortex->GetVersionNum();
 	g_unk0x547358->GetVersionNum();
 	g_unk0x5478f8->GetVersionNum();
 }

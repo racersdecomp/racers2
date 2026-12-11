@@ -41,10 +41,10 @@ sVortexColour cBonusVortex::VortexCircleColourUndetermined = sVortexColour(0x00,
 float cBonusVortex::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
 
 // GLOBAL: LEGORACERS2 0x56c318
-cRegisterBonusVortex g_bonusVortexFactory = cRegisterBonusVortex("cBonusVortex");
+cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 
 // GLOBAL: LEGORACERS2 0x541b78
-cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
+cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
 
 // Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of

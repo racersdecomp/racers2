@@ -11,7 +11,7 @@
 // GLOBAL: LEGORACERS2 0x53066c
 const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
-const sHudVec2 g_unk0x56ba58(0.3f, 0.5f);
+const sHudVec2 MiniFigViewPortSize = sHudVec2(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
 const Vector g_unk0x56ba60 = Vector(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
@@ -78,7 +78,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_spriteHandle = figs->GetMiniFig(m_sprite);
 	cHudResources* cams = g_unk0x554470;
 	m_cameraHandle = cams->GetCamera3D((cObject**) &m_camera);
-	m_size = g_unk0x56ba58;
+	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
 	m_pos = *p_pos;
