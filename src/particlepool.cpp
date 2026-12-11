@@ -127,7 +127,7 @@ cParticle* cParticleManager::GetParticle()
 	node->m_transparency = 0;
 	node->m_zBias = 0;
 	node->m_angle = 0;
-	node->m_velocity = zero;
+	node->GetVelocity() = zero;
 	return node;
 }
 

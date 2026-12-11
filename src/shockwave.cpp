@@ -482,7 +482,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v -= unit;
 		float k = 1.0f / (p_b / p_a);
 		ShockScale(v, k);
-		node->m_velocity = v;
+		node->GetVelocity() = v;
 		m_nodes[m_count] = node;
 		m_count++;
 	}
@@ -528,9 +528,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) node->m_userFloats;
 			*rel -= node->GetVelocity();
-			node->m_position.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
-			node->m_position.m_y = rel->m_y;
-			node->m_position.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
+			node->GetPosition().m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
+			node->GetPosition().m_y = rel->m_y;
+			node->GetPosition().m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
 			nodes[i]->m_colour = colors[i & 3];
 		}
 

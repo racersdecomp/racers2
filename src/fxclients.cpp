@@ -110,10 +110,10 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 		col.m_green = (unsigned char) c;
 		col.m_red = (unsigned char) c;
 		m_node->m_colour = col;
-		m_node->m_position = m_pos;
+		m_node->GetPosition() = m_pos;
 		m_node->m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_node->m_transparency = 4;
-		m_node->m_velocity = Vector(0.0f, 0.0f, 0.0f);
+		m_node->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 		m_node->m_zBias = -0.005f;
 		Update();
 	}
@@ -300,7 +300,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		cRandom::GetRandomWrapper()->FUN_inline_RandVec(vel, speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_maxSize = 0.05f;
-		m_nodes[i]->m_position = m_pos;
+		m_nodes[i]->GetPosition() = m_pos;
 		m_nodes[i]->m_texture = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_transparency = 4;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
@@ -311,7 +311,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		dir.m_y = -(cosf(t2) * p_a);
 		dir.m_z = cosf(t1) * s2 * p_a;
 		dir += vel;
-		m_nodes[i]->m_velocity = dir;
+		m_nodes[i]->GetVelocity() = dir;
 	}
 
 	m_count = i;
@@ -601,8 +601,8 @@ int cExplosionSmokingDebris::Update()
 			}
 			else {
 				if (m_unk0x1dc == 0) {
-					node->m_position += node->GetVelocity();
-					node->m_velocity.m_y = node->m_velocity.m_y - 0.001f;
+					node->GetPosition() += node->GetVelocity();
+					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.001f;
 				}
 				else {
 					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_unk0x1e0;
@@ -821,12 +821,12 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	off += *m_host->FUN_inline_GetPos();
 	node->m_colour = cBGRA(0, 0, 0, 0);
-	node->m_position = off;
+	node->GetPosition() = off;
 	node->m_maxSize = 0.5f;
 	node->m_transparency = 4;
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
-	node->m_velocity = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
+	node->GetVelocity() = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;
 	float shade = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 	node->m_userInts[1] = FloatToInt((shade - 1.0f) * 127.0f + 128.0f);

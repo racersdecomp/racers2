@@ -556,9 +556,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->m_userInts[3] = 1;
 		pos.m_y -= 0.5f;
 		pos += fwd;
-		node->m_position = pos;
+		node->GetPosition() = pos;
 		fwd.m_y += 0.81525f;
-		node->m_velocity = fwd;
+		node->GetVelocity() = fwd;
 		node->m_userFloats[0] = g_unk0x533bb4;
 		node->m_userFloats[1] = 1.0f;
 	}
@@ -597,9 +597,9 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			float step = p_time * 4.0f;
 			Vector move = node->GetVelocity();
 			move *= step;
-			node->m_position.m_x = move.m_x + node->m_position.m_x;
-			node->m_position.m_y = move.m_y + node->m_position.m_y;
-			node->m_position.m_z = move.m_z + node->m_position.m_z;
+			node->GetPosition().m_x = move.m_x + node->GetPosition().m_x;
+			node->GetPosition().m_y = move.m_y + node->GetPosition().m_y;
+			node->GetPosition().m_z = move.m_z + node->GetPosition().m_z;
 			node->m_angle = FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
 		}
 	}

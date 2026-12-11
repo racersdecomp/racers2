@@ -149,10 +149,10 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 		node->m_colour = colour;
 		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
 		node->m_userInts[3] = 0;
-		node->m_position = p_pos;
+		node->GetPosition() = p_pos;
 		node->m_userInts[1] = 1;
 		node->m_userFloats[2] = 0.15f;
-		node->m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		node->GetVelocity() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 }
 
@@ -481,9 +481,9 @@ int cFireWork::Update()
 			w.m_y -= 0.005f;
 		}
 
-		p->m_position = v;
+		p->GetPosition() = v;
 		p->FUN_inline_SetSize(p->m_userFloats[2], p->m_userFloats[2]);
-		p->m_velocity = w;
+		p->GetVelocity() = w;
 		p->m_colour.m_red = (unsigned char) red;
 		p->m_colour.m_green = (unsigned char) green;
 		p->m_colour.m_blue = (unsigned char) blue;
