@@ -701,7 +701,7 @@ void scAABBtree::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNode
 			if (hit & bit) {
 				if (mask & bit) {
 					Vector* pos = &out->m_pos;
-					pos->m_x = factor * off[0] + p_entry->m_pos.m_x;
+					pos->m_x = off[0] * factor + p_entry->m_pos.m_x;
 					out->m_scale = (unsigned short) scale;
 					out->m_node = p_entry->m_node + *child;
 					p_queue->m_tail++;
