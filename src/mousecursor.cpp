@@ -92,7 +92,7 @@ void cMouseControl::SetCursorPosition(const sVec2* p_pos)
 // FUNCTION: LEGORACERS2 0x424130
 void cMouseControl::GetCursorPosition(sVec2* p_pos)
 {
-	*p_pos = m_sprite->m_desc.m_rect[0];
+	*p_pos = m_sprite->GetPosition();
 	*p_pos += CursorActivePointOffset;
 }
 

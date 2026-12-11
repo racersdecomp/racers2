@@ -490,7 +490,7 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				sVec2 size;
 				m_icons[i]->GetSize(&size);
 				m_pFadeOverlays[i]->SetSize(&size);
-				sVec2 pos = m_icons[i]->m_desc.m_rect[0];
+				sVec2 pos = m_icons[i]->GetPosition();
 				sVec2 half = size;
 				half *= 0.5f;
 				pos += half;

@@ -99,6 +99,7 @@ struct cOverlay {
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sVec2* p_pos);
+	const sVec2& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
 	void MovePosition(const sVec2* p_delta);
 	void SetSize(const sVec2* p_size);                               // negative components are kept
 	void GetSize(sVec2* p_size);

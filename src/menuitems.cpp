@@ -197,7 +197,7 @@ void cMenuItem::FindMenuItemBounds()
 		cOverlay* sprite = *bracket;
 		if (sprite) {
 			sPoint2 pos;
-			pos = sprite->m_desc.m_rect[0];
+			pos = sprite->GetPosition();
 			sPoint2 size;
 			sprite->GetSize(&size);
 			max = pos;
@@ -431,7 +431,7 @@ void cDial::FindMenuItemBounds()
 	cOverlay** sprite = m_sprites;
 	for (int i = 4; i != 0; i--, sprite++) {
 		sPoint2 pos;
-		pos = (*sprite)->m_desc.m_rect[0];
+		pos = (*sprite)->GetPosition();
 		sPoint2 size;
 		(*sprite)->GetSize(&size);
 		sPoint2 max;
