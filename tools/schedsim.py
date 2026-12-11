@@ -9,7 +9,8 @@ replay(window, order=None, drop=(), add=()) -> list of node pointers in issue or
 The model (read in c2.dll, notes/vc6_scheduling.md section 6): default /G5 row: issue width 2, 4 resource slots;
 static priority (node +0x28), ready list sorted by priority descending then pre-schedule order ascending; a ready node
 is issued in a cycle when its pairing class has free slots, its earliest cycle has come and no breakable predecessor
-is about to become ready; the second node of a cycle must be pairable with the first (per-opcode table 0x107a0dd8).
+is about to become ready; the second node of a cycle must be pairable with the first (per-opcode table 0x107a0dd8);
+after an fxch, a non-fp candidate is held while a ready x87 node could still pair with it (FUN_1073b500, /Ot).
 """
 import os
 import struct
@@ -60,7 +61,23 @@ def _pairable(t, a, b):
     return A and B
 
 
-def replay(w, t, order=None, drop=(), add=()):
+def _x87hold(nodes, ready, rtime, cycle, last, prev, cand):
+    """FUN_1073b500 first branch (/Ot: DAT_107ac0b4=1, DAT_10799218=2, DAT_107991f0=0): after an
+    fxch (or an fp-pseudo of one) was issued, a candidate whose instruction class is not fp is held
+    back while a ready x87 node could still issue within the next cycle."""
+    if last is None:
+        return False
+    lop = nodes[last]['op']
+    if not (lop == 0x5f or (lop == 0x162 and prev is not None and nodes[prev]['op'] == 0x5f)):
+        return False
+    cls = (nodes[cand].get('f0a', 0) >> 12) & 0xff
+    if not ((1 << cls) & 0xe):
+        return False
+    return any(nodes[p].get('instr', 0) and (nodes[p].get('f0a', 0) & 0xf000) == 0x4000
+               and rtime[p] <= cycle + 1 for p in ready)
+
+
+def replay(w, t, order=None, drop=(), add=(), x87hold=True):
     nodes = w['nodes']
     order = order or {p: nodes[p]['order'] for p in nodes}
     drop = set(drop)
@@ -85,6 +102,7 @@ def replay(w, t, order=None, drop=(), add=()):
     out = []
     cycle = 0
     guard = 0
+    last = prev = None
     while len(out) < len(nodes) and guard < 5000:
         guard += 1
         picked = []
@@ -113,6 +131,9 @@ def replay(w, t, order=None, drop=(), add=()):
                 if npred[p] != 0 and any((e[3] & 0x1f) > 0xf and e[0] not in done and npred[e[0]] == n24[e[0]] and
                                          rtime[e[0]] <= cycle + 1 for e in preds[p]):
                     continue
+                # FUN_1073b500: hold a non-fp candidate after an fxch while an x87 node can still pair
+                if x87hold and _x87hold(nodes, ready, rtime, cycle, last, prev, p):
+                    continue
                 u = slots[s] if slots[s] >= 1 else 0
                 if rtime[p] <= cycle + u:
                     chosen = (p, s, u)
@@ -125,6 +146,8 @@ def replay(w, t, order=None, drop=(), add=()):
             nodes[p]['_slot'] = s
             out.append(p)
             picked.append(p)
+            prev = last
+            last = p
             for e in succs[p]:
                 to = e[1]
                 tt = e[2] + u + cycle
