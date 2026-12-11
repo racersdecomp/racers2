@@ -152,11 +152,11 @@ int cGeyserObject::Update()
 				}
 				p->FUN_0048b0c0(c);
 
-				Vector oldPos = p->m_position;
-				Vector& pos = p->m_position += p->m_velocity;
+				Vector oldPos = p->GetPosition();
+				Vector& pos = p->m_position += p->GetVelocity();
 				p->m_position = pos;
-				float lenSq = p->m_position.FUN_inline_DistanceSquared(oldPos);
-				FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x4 (shp18: x7 -> x4, the wind reads GetOldWindVel / GetWindVel and the spawn colour GetColourStore are real sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
+				float lenSq = p->GetPosition().FUN_inline_DistanceSquared(oldPos);
+				FUN_inline_PadDot(); // match-only INLINE-PAD x1 (acs1: x4 -> x1, the GetPosition / GetVelocity reads are real sites; shp18: x7 -> x4, the wind reads GetOldWindVel / GetWindVel and the spawn colour GetColourStore are real sites; pad6: was x31; the length through Vector::FUN_inline_DistanceSquared nests Dot one level deeper, so 7 later sites cut it instead of 31; ptc2 / pad4 history in notes/workers/pad4.md)
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
@@ -169,14 +169,14 @@ int cGeyserObject::Update()
 				p->m_velocity -= oldWind;
 				p->m_velocity += newWind;
 
-				if (p->m_velocity.m_y > 0.5f) {
+				if (p->GetVelocity().m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
-				if (p->m_velocity.m_y < (m_state != 3 ? p->m_userFloats[4] : 1.0f) * 0.8f) {
+				if (p->GetVelocity().m_y < (m_state != 3 ? p->m_userFloats[4] : 1.0f) * 0.8f) {
 					if (p->m_userFloats[1] <= 1.0f) {
 						p->m_userFloats[1] = p->m_userFloats[1] + 0.05f;
 					}

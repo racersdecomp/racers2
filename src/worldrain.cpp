@@ -355,7 +355,7 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x7 (dot1: the two forward-column dots m.GetColumn(2).Dot(..) replaced 4; pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (acs1: the splash cOverlay::GetPosition read replaced 1; dot1: the two forward-column dots m.GetColumn(2).Dot(..) replaced 4; pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 
 		if (m_speed > 0.005f) {
@@ -387,7 +387,7 @@ int cWorldRain::Update()
 			}
 
 			cOverlay* a = s->m_a;
-			sVec2 pos = a->m_desc.m_rect[0];
+			sVec2 pos = a->GetPosition();
 			sVec2 move;
 			move.m_y = (float) s->m_cur * 0.000125f;
 			move.m_x = (pos.m_x - 0.5f) * (m_speed * 0.012f);

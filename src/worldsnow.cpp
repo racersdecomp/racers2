@@ -223,24 +223,24 @@ int cWorldSnow::Update()
 		cParticle** flake = m_flakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
 			cParticle* node = *flake;
-			if (node->m_position.m_x > hi.m_x) {
+			if (node->GetPosition().m_x > hi.m_x) {
 				node->m_position.m_x = node->m_position.m_x - 50.0f;
 			}
-			else if (node->m_position.m_x < lo.m_x) {
+			else if (node->GetPosition().m_x < lo.m_x) {
 				node->m_position.m_x = node->m_position.m_x + 50.0f;
 			}
 			node = *flake;
-			if (node->m_position.m_y > hi.m_y) {
+			if (node->GetPosition().m_y > hi.m_y) {
 				node->m_position.m_y = node->m_position.m_y - 50.0f;
 			}
-			else if (node->m_position.m_y < lo.m_y) {
+			else if (node->GetPosition().m_y < lo.m_y) {
 				node->m_position.m_y = node->m_position.m_y + 50.0f;
 			}
 			node = *flake;
-			if (node->m_position.m_z > hi.m_z) {
+			if (node->GetPosition().m_z > hi.m_z) {
 				node->m_position.m_z = node->m_position.m_z - 50.0f;
 			}
-			else if (node->m_position.m_z < lo.m_z) {
+			else if (node->GetPosition().m_z < lo.m_z) {
 				node->m_position.m_z = node->m_position.m_z + 50.0f;
 			}
 
@@ -249,7 +249,7 @@ int cWorldSnow::Update()
 			node->m_velocity -= oldVel;
 			node->m_velocity += m_vel;
 			node = *flake;
-			node->m_position += node->m_velocity;
+			node->m_position += node->GetVelocity();
 			(*flake)->m_colour = color;
 		}
 	}

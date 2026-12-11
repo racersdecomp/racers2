@@ -657,7 +657,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 	uv0.m_y = 1.0f;
 	uv1.m_x = 1.0f;
 	uv1.m_y = 0.0f;
-	pos = p_sprite->m_desc.m_rect[0];
+	pos = p_sprite->GetPosition();
 	size.m_x = 0.25f;
 	size.m_y = CB_TILE_HEIGHT;
 	float d;

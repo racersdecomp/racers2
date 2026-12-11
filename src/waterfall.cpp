@@ -653,14 +653,14 @@ void cWaterFall::UpdateWaterDrops()
 		do {
 			cParticle* node = *slot;
 			if (node) {
-				if (node->m_position.m_y < node->m_userFloats[3]) {
+				if (node->GetPosition().m_y < node->m_userFloats[3]) {
 					g_unk0x67a318.FreeParticle(node);
 					*slot = 0;
 				}
 				else {
-					node->m_position.m_x = node->m_position.m_x + node->m_velocity.m_x;
-					node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
-					node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
+					node->m_position.m_x = node->m_position.m_x + node->GetVelocity().m_x;
+					node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
+					node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
 					node->m_velocity.m_y = node->m_velocity.m_y - 0.02f;
 				}
 			}
@@ -940,9 +940,9 @@ int cSteamPoint::UpdateObject(float p_time)
 
 				if (!(*(unsigned int*) &size & 0x80000000) && index < m_unk0x140) {
 					if (moving == 1) {
-						node->m_position.m_x = node->m_position.m_x + node->m_velocity.m_x;
-						node->m_position.m_y = node->m_velocity.m_y + node->m_position.m_y;
-						node->m_position.m_z = node->m_velocity.m_z + node->m_position.m_z;
+						node->m_position.m_x = node->m_position.m_x + node->GetVelocity().m_x;
+						node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
+						node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
 					}
 
 					node->m_colour = color;

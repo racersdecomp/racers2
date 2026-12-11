@@ -381,7 +381,7 @@ void cDisplay::FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_ent
 		break;
 	case 2: {
 		unsigned int palette[256];
-		unsigned char* entry = (unsigned char*) p_source->m_palette;
+		unsigned char* entry = (unsigned char*) p_source->GetPalette();
 		// original hand-written asm
 		__asm {
 			mov esi, entry
@@ -1517,7 +1517,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 			src += (y << 1) * srcWidth;
 			unsigned char* lvl = FUN_inline_TgaLevel(p_image, p_level);
 			unsigned char* dst = lvl + y * width;
-			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
+			const sMipColour* palette = (const sMipColour*) p_image->GetPalette();
 			for (x = width; x > 0; x--) {
 				sMipColour c0 = palette[src[0]];
 				sMipColour c1 = palette[src[1]];
@@ -1642,7 +1642,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 	image.m_bpp = 32;
 	image.m_palette = 0;
 	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(y * 4, "Temporary normal map");
-	const unsigned char* palette = p_image->m_palette;
+	const unsigned char* palette = p_image->GetPalette();
 	unsigned char* out = image.m_data;
 	for (y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {

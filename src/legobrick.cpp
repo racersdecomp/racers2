@@ -587,7 +587,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		Quaternion rot = *body->GetRot();
-		rot.FUN_004a5500(params->m_unk0x13c);
+		rot.FUN_004a5500(params->FUN_inline_GetTilt());
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {

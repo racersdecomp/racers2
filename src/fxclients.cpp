@@ -160,7 +160,7 @@ int cExplosionHotFragments::Update()
 
 	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
-		(*node)->m_position += (*node)->m_velocity;
+		(*node)->m_position += (*node)->GetVelocity();
 		(*node)->m_velocity *= 0.99f;
 		(*node)->m_velocity -= Vector(0.0f, 0.0005f, 0.0f);
 	}
@@ -176,8 +176,8 @@ void cExplosionHotFragments::Render()
 		const Vector& pos = m_pos;
 		Vector delta = pos;
 		cParticle* node = m_nodes[0];
-		delta -= node->m_position;
-		float size = __max(node->m_xSize, node->m_ySize);
+		delta -= node->GetPosition();
+		float size = __max(node->FUN_inline_GetXSize(), node->m_ySize);
 		float radius = -(delta.GetLength() + size);
 		cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes; // world space
 		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
@@ -601,7 +601,7 @@ int cExplosionSmokingDebris::Update()
 			}
 			else {
 				if (m_unk0x1dc == 0) {
-					node->m_position += node->m_velocity;
+					node->m_position += node->GetVelocity();
 					node->m_velocity.m_y = node->m_velocity.m_y - 0.001f;
 				}
 				else {
@@ -866,7 +866,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
-	int id = host->m_pCollObject;
+	int id = host->GetCollisionObject();
 	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
 		host->m_flags.FUN_inline_ClearFlagNotify(8);

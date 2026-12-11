@@ -357,8 +357,8 @@ int cFireWork::Update()
 		int red = p->m_colour.m_red;
 		int green = p->m_colour.m_green;
 		int blue = p->m_colour.m_blue;
-		Vector v = p->m_position;
-		w = p->m_velocity;
+		Vector v = p->GetPosition();
+		w = p->GetVelocity();
 		v += w;
 		int count;
 		switch (p->m_userInts[1]) {
@@ -453,7 +453,7 @@ int cFireWork::Update()
 							m_voices[4]->VTable0x34();
 						}
 
-						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->m_position, cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
 						p->m_userInts[1] = 0;

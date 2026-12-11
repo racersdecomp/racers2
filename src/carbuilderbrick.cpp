@@ -126,7 +126,7 @@ void cLegoBrickObject::Render()
 				}
 			}
 
-			inst->m_fade = 0.0f;
+			inst->SetFade(0.0f);
 			inst->SetPosition(m_target);
 			model->RenderDirectly(*inst);
 
@@ -141,12 +141,12 @@ void cLegoBrickObject::Render()
 				}
 			}
 
-			inst->m_fade = 0.5f;
+			inst->SetFade(0.5f);
 			inst->SetPosition(pos);
 			inst->Render();
 		}
 		else {
-			inst->m_fade = 0.0f;
+			inst->SetFade(0.0f);
 			inst->Render();
 		}
 	}

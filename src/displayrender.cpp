@@ -1544,7 +1544,7 @@ static inline int FloatBits(float p_f)
 void cDisplay::VTable0x148(cParticle& p_particle)
 {
 	float minSize = 0.002f;
-	Vector* pos = &p_particle.m_position;
+	const Vector* pos = &p_particle.GetPosition();
 	Vector screen;
 	__asm {
 		mov edx, pos
@@ -1613,14 +1613,14 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	screen.m_y = sy * rw;
 	screen.m_z *= rw;
 	float scale = rw * m_transforms.m_unk0x248;
-	float sw = p_particle.m_xSize;
+	float sw = p_particle.FUN_inline_GetXSize();
 	float halfW = sw * scale;
 	float sh = p_particle.m_ySize;
 	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float size = p_particle.m_maxSize;
+	float size = p_particle.FUN_inline_GetMaxSize();
 	float maxW = size * m_view.m_halfSize.m_x;
 	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
