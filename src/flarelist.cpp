@@ -145,14 +145,14 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	node->m_texture = cTextureRect(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	Vector zero(0.0f, 0.0f, 0.0f);
-	node->m_velocity = zero;
+	node->GetVelocity() = zero;
 
 	if (p_desc->m_attach) {
 		entry->m_offset = p_desc->m_pos;
 		PositionFlareAtParent(entry);
 	}
 	else {
-		node->m_position = p_desc->m_pos;
+		node->GetPosition() = p_desc->m_pos;
 	}
 
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
@@ -191,5 +191,5 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 	cParticle* node = p_entry->m_node;
 	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject;
 	pos += placement->m_pos;
-	node->m_position = pos;
+	node->GetPosition() = pos;
 }

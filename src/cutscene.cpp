@@ -256,7 +256,7 @@ int cEventList::ProcessStateActive(float p_time)
 					((cLegoNormalRacer*) m_unk0x60)->SetModeStanding();
 				}
 
-				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->m_unk0x1e8;
+				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->GetCurrentMobile();
 				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
 				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
 				node->m_flags.FUN_inline_SetFlag(2);
@@ -517,7 +517,7 @@ void cEventList::DeActivate()
 		}
 
 		if (m_unk0x9ec != 0) {
-			m_unk0x60->m_unk0x1e8->m_flags.FUN_inline_ClearFlag(2);
+			m_unk0x60->GetCurrentMobile()->m_flags.FUN_inline_ClearFlag(2);
 			if (m_unk0x64 != 2) {
 				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
 			}

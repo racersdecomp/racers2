@@ -1343,7 +1343,7 @@ int cLegoSkeleton::VTable0x20()
 			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
-				Vector* velocity = &((cGeneralMobile*) car->m_unk0x1e8)->GetVel();
+				Vector* velocity = &((cGeneralMobile*) car->GetCurrentMobile())->GetVel();
 				float speed = (float) sqrt(velocity->GetLengthSquared());
 				FUN_00451800(speed * g_mpsToMph);
 			}

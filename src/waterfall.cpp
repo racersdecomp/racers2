@@ -480,7 +480,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
 				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-				node->m_position = pos;
+				node->GetPosition() = pos;
 				node->FUN_0048b0c0(0);
 				node->m_userInts[0] = 0;
 				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
@@ -520,7 +520,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
 				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-				node->m_position = pos;
+				node->GetPosition() = pos;
 				FUN_inline_SetWaterFallNodeColor(node, m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
 				cRandomFloat* gen = &rnd->m_float1;
@@ -570,7 +570,7 @@ void cWaterFall::UpdateWaterSplashes()
 			float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
 			node->m_xSize = size;
 			node->m_ySize = size;
-			node->m_position.m_y = node->m_userFloats[2] + node->m_position.m_y;
+			node->GetPosition().m_y = node->m_userFloats[2] + node->GetPosition().m_y;
 		}
 	}
 
@@ -627,8 +627,8 @@ void cWaterFall::CreateWaterDrops()
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
 					node->m_texture = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-					node->m_position = pos;
-					node->m_velocity = vel;
+					node->GetPosition() = pos;
+					node->GetVelocity() = vel;
 					FUN_inline_SetWaterFallNodeColor(node, m_color);
 					node->m_maxSize = 0.005f;
 					node->m_xSize = 0.1f;
@@ -658,10 +658,10 @@ void cWaterFall::UpdateWaterDrops()
 					*slot = 0;
 				}
 				else {
-					node->m_position.m_x = node->m_position.m_x + node->GetVelocity().m_x;
-					node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
-					node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
-					node->m_velocity.m_y = node->m_velocity.m_y - 0.02f;
+					node->GetPosition().m_x = node->GetPosition().m_x + node->GetVelocity().m_x;
+					node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
+					node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
+					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.02f;
 				}
 			}
 
@@ -903,8 +903,8 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = sinf(angle) * distance + pos.m_x;
 					pos.m_z = cosf(angle) * distance + pos.m_z;
-					node->m_position = pos;
-					node->m_velocity = m_velocity;
+					node->GetPosition() = pos;
+					node->GetVelocity() = m_velocity;
 					node->FUN_0048b0c0(0);
 					float rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
@@ -940,9 +940,9 @@ int cSteamPoint::UpdateObject(float p_time)
 
 				if (!(*(unsigned int*) &size & 0x80000000) && index < m_unk0x140) {
 					if (moving == 1) {
-						node->m_position.m_x = node->m_position.m_x + node->GetVelocity().m_x;
-						node->m_position.m_y = node->GetVelocity().m_y + node->m_position.m_y;
-						node->m_position.m_z = node->GetVelocity().m_z + node->m_position.m_z;
+						node->GetPosition().m_x = node->GetPosition().m_x + node->GetVelocity().m_x;
+						node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
+						node->GetPosition().m_z = node->GetVelocity().m_z + node->GetPosition().m_z;
 					}
 
 					node->m_colour = color;
@@ -950,7 +950,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_ySize = size;
 					int spin = FloatToInt((m_desc.m_unk0x70 * node->m_userFloats[0]) * (256.0f / (g_pi + g_pi)));
 					node->m_angle = spin & 0xff;
-					node->m_position.m_y = node->m_userFloats[2] + node->m_position.m_y;
+					node->GetPosition().m_y = node->m_userFloats[2] + node->GetPosition().m_y;
 				}
 				else {
 					g_unk0x67a318.FreeParticle(node);

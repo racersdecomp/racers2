@@ -22,7 +22,7 @@
 // The mobile body of a racer (cLegoRacer::m_unk0x1e8 is typed cObject*).
 static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
 {
-	return (cGeneralMobile*) p_racer->m_unk0x1e8;
+	return (cGeneralMobile*) p_racer->GetCurrentMobile();
 }
 
 // GLOBAL: LEGORACERS2 0x53356c
@@ -207,7 +207,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1ec = 0;
 	m_unk0x1f0 = 0;
 	m_unk0x1f4 = 0;
-	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 	m_vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
@@ -415,7 +415,7 @@ int cWeaponBloodhound::VTable0x20()
 		switch (m_unk0x188) {
 		case 2:
 			float step = m_unk0x1d8;
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->m_unk0x1e8;
+			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector* pos = &m_vel;
 			*pos = kart->GetVel();
 			pos->m_x += step * m_unk0x1dc.m_x;
@@ -535,7 +535,7 @@ int cWeaponBloodhound::TrackTarget()
 			m_unk0x4cc = 0;
 		}
 		else {
-			target = (cGeneralMobile*) m_unk0x4cc->m_unk0x1e8;
+			target = (cGeneralMobile*) m_unk0x4cc->GetCurrentMobile();
 		}
 	}
 
@@ -573,7 +573,7 @@ int cWeaponBloodhound::AttackTarget()
 	if (m_unk0x4cc == 0) {
 		return 1;
 	}
-	Vector aim = *((cGeneralMobile*) m_unk0x4cc->m_unk0x1e8)->GetPos();
+	Vector aim = *((cGeneralMobile*) m_unk0x4cc->GetCurrentMobile())->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FlyTowardsPoint(&aim, 1);
 	Vector toAim = aim;

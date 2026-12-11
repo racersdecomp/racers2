@@ -140,9 +140,9 @@ public:
 	// A random 3-vector with each component in [0, p_scale) from the cosmetic stream (fxclients).
 	void FUN_inline_RandVec(Vector& p_v, float p_scale)
 	{
-		float y = m_float1.rand() * p_scale;
-		float x = m_float1.rand() * p_scale;
-		p_v.FUN_inline_Set(x, y, m_float1.rand() * p_scale);
+		float y = GetRandomWrapper()->FUN_inline_Scaled(p_scale);
+		float x = GetRandomWrapper()->FUN_inline_Scaled(p_scale);
+		p_v.FUN_inline_Set(x, y, FUN_inline_Scaled(p_scale));
 	}
 
 	// A value in [-p_sub, p_mul - p_sub), 0 while disabled (icecrystal).

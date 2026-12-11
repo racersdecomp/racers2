@@ -143,7 +143,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		Vector pos = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject)->m_pos;
+		Vector pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
 		int i;
 
 		switch (m_unk0x188) {
@@ -179,7 +179,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
 				g_unk0x55449c->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject);
+				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				cBGRA orange(0xffff4000);
 				cBGRA yellow(0xffffff00);
@@ -239,7 +239,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
-		Vector raw = ((cUnk0x48View*) m_unk0x190->m_unk0x1e8->m_pRenderObject)->m_pos;
+		Vector raw = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
@@ -482,7 +482,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v -= unit;
 		float k = 1.0f / (p_b / p_a);
 		ShockScale(v, k);
-		node->m_velocity = v;
+		node->GetVelocity() = v;
 		m_nodes[m_count] = node;
 		m_count++;
 	}
@@ -528,9 +528,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			cParticle* node = nodes[i];
 			Vector* rel = (Vector*) node->m_userFloats;
 			*rel -= node->GetVelocity();
-			node->m_position.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
-			node->m_position.m_y = rel->m_y;
-			node->m_position.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
+			node->GetPosition().m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
+			node->GetPosition().m_y = rel->m_y;
+			node->GetPosition().m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + (axisZ.m_z * rel->m_z));
 			nodes[i]->m_colour = colors[i & 3];
 		}
 
