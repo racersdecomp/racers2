@@ -232,7 +232,7 @@ void cBattleManager::UpdateBattleInfo()
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 		m_slots[i].m_rank = -1;
 		if (m_slots[i].m_out == 0) {
-			cLegoCar* car = (cLegoCar*) gpRaceData->FUN_inline_Racer(i)->m_unk0x1e8;
+			cLegoCar* car = (cLegoCar*) gpRaceData->FUN_inline_Racer(i)->GetCurrentMobile();
 			m_slots[i].m_score = car->m_unk0x2bc / car->m_unk0x2b0;
 		}
 	}

@@ -139,7 +139,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_players[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
-					Vector p = *((cGeneralMobile*) kart->m_unk0x1e8)->GetPos();
+					Vector p = *((cGeneralMobile*) kart->GetCurrentMobile())->GetPos();
 					p -= m_unk0x208;
 					float distSq = p.GetLengthSquared();
 					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_unk0x110 < 1.0f) {

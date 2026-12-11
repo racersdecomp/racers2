@@ -398,7 +398,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 		if (!table) {
 			return;
 		}
-		cGeneralMobile* racer = p_car->m_unk0x1e8;
+		cGeneralMobile* racer = p_car->GetCurrentMobile();
 		m_pCPObjectInfo = (sHudRacer*) table->FUN_inline_Find(racer);
 	}
 	m_pRacer = p_car;
@@ -961,7 +961,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	for (int i = 0; i < count; i++) {
 		for (int n = 0; n < count; n++) {
 			cLegoRacer* car = gpRaceData->m_players[n];
-			cGeneralMobile* mob = (cGeneralMobile*) car->m_unk0x1e8;
+			cGeneralMobile* mob = (cGeneralMobile*) car->GetCurrentMobile();
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->m_place == i + 1) {
 				finisher = racer;
@@ -1166,7 +1166,7 @@ void cHUD::UpdateRacePosition()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	Vector* velocity = &m_pRacer->m_unk0x1e8->GetVel();
+	Vector* velocity = &m_pRacer->GetCurrentMobile()->GetVel();
 	float speed = (float) sqrt(velocity->GetLengthSquared()) * g_mpsToMph;
 	if (speed < m_currentSpeed) {
 		m_schmittTimer = cMobilePhysics::DeltaTime + m_schmittTimer;
@@ -1233,8 +1233,8 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector* pos;
 	Vector camPos;
 	if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
-		camMatrix = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetMatrix();
-		camPos = *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
+		camMatrix = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetMatrix();
+		camPos = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 	}
 	else {
 		camMatrix = *FUN_inline_BodyOf(m_pCamera)->GetMatrix();
@@ -1252,10 +1252,10 @@ void cHUD::UpdateCPArrow(float p_time)
 	case 7:
 		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
 			delta = targetPos;
-			delta -= *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
+			delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
-			targetMatrix = *m_pRacer->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
+			targetMatrix = *m_pRacer->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(pCPArrow, 1);
 			break;
@@ -1264,14 +1264,14 @@ void cHUD::UpdateCPArrow(float p_time)
 		return;
 	case 3: {
 		cLegoRacer* target = g_unk0x554478->GetOpponent(m_pRacer);
-		delta = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
-		delta -= *FUN_inline_BodyOf(m_pRacer->m_unk0x1e8)->GetPos();
+		delta = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
+		delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
-		targetPos = *FUN_inline_BodyOf(target->m_unk0x1e8)->GetPos();
-		targetMatrix = *target->m_unk0x1e8->cObject::m_pPhysicsObject->GetMatrix();
-		threshold = target->m_unk0x1e8->m_pRenderObject->m_pModel->m_radius;
+		targetPos = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
+		targetMatrix = *target->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
+		threshold = target->GetCurrentMobile()->m_pRenderObject->m_pModel->m_radius;
 		break;
 	}
 	default: {
@@ -1862,7 +1862,7 @@ void cHUD::UpdateStealWeaponIcons()
 			sHudScreenPos pos;
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
-				cObject* body = car->m_unk0x1e8;
+				cObject* body = car->GetCurrentMobile();
 				if (CalcScreenPosOfObject(body, (sVec2*) &pos, &distance) != 0) {
 					float clamped = distance;
 					if (distance < g_unk0x530778) {
@@ -1900,7 +1900,7 @@ void cHUD::UpdateTarget()
 		if (player->GetWeaponTarget(car)) {
 			sHudScreenPos pos;
 			float distance;
-			cObject* target = car->m_unk0x1e8;
+			cObject* target = car->GetCurrentMobile();
 			if (CalcScreenPosOfObject(target, (sVec2*) &pos, &distance)) {
 				sprite->SetPosition((sVec2*) &pos);
 				shown = 1;

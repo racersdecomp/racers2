@@ -185,24 +185,10 @@ inline void FUN_inline_SdColumn(Vector& p_out, const Matrix* p_m, int p_c)
 	p_out.m_z = p_m->FUN_inline_Get(p_c + 6);
 }
 
-// p_v = p_d + p_v (file-local inline; 0x48bb00).
-inline void FUN_inline_SdAdd(Vector& p_v, const Vector& p_d)
-{
-	p_v.m_x = p_d.m_x + p_v.m_x;
-	p_v.m_y = p_d.m_y + p_v.m_y;
-	p_v.m_z = p_d.m_z + p_v.m_z;
-}
-
-// The kart as 0x48bb00 sees it: its body part at 0x58 (file-local view).
-struct sSlizerKart {
-	char m_unk0x00[0x58];
-	cMobilePhysics m_body; // 0x58
-};
-
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
-	Matrix* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
+	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
 	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
 	m_vel = m_unk0x1a4;
@@ -211,10 +197,10 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
-	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->m_unk0x1e8)->GetVel();
+	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	m_p = *kartVel;
-	FUN_inline_SdAdd(m_p, m_unk0x1a4);
+	m_p += m_unk0x1a4;
 	m_vel = m_p;
 	m_unk0x1c0 = m_p;
 	m_pos = *m_unk0x190->GetPosition();
@@ -370,7 +356,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (m_unk0x194f > g_unk0x533bdc) {
 			DeactivateWeapon();
 		}
-		cObject* kart = (cObject*) m_unk0x190->m_unk0x1e8;
+		cObject* kart = (cObject*) m_unk0x190->GetCurrentMobile();
 		Vector* kartPos = ((cMobilePhysics*) ((char*) kart + 0x58))->GetPos();
 		Vector* pos = body->GetPos();
 		Vector d = *pos;
