@@ -502,14 +502,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 
 	sTextStringProps desc;
 	float size;
-	desc.m_color = 0xffffffff;
 	i = 0;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_flags = 0;
-	desc.m_layer = 0;
-	desc.m_speed = 0.0f;
-	desc.m_viewport = 0;
 	desc.m_font = m_font;
 	desc.m_scale = g_unk0x532914;
 
