@@ -131,7 +131,11 @@ public:
 	static void Destroy(const char* p_name); // 0x47f910 (PS2 cEventList::Destroy)
 	static cEventList* Create(const char* p_name); // 0x47f820 (PS2 cEventList::Create)
 	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
-	static cEventList* m_pListsLoaded[64]; // PS2 cEventList::m_pListsLoaded (0x572e1c)
+	// PS2 cEventList::m_pListsLoaded (0x572e1c). The PC identifier is UNVERIFIED: the VC6 .bss walk
+	// hashes the decorated name, and ?m_pListsLoaded@cEventList@@2PAPAV1@A gives bucket 0x327, which
+	// would sort after NoName; the original's address order (0x572e1c between MF_IntoRunBlend and
+	// RS_PowerBias) needs bucket 0xcf..0xd1 (rule D10). m_pEventTable is the D10-fitting stand-in.
+	static cEventList* m_pEventTable[64];
 	static int m_numLoaded; // PS2 cEventList::m_numLoaded (0x572f80)
 	static char* m_pBuffer; // PS2 cEventList::m_pBuffer (0x572f84)
 	static char* m_pCurrent; // PS2 cEventList::m_pCurrent (0x572f88)

@@ -44,7 +44,7 @@ extern const float g_unk0x533338 = -1.0f / 30.0f;
 // At most 64 entries: this unit's start-up globals follow at 0x572f1c (racestart.h RS_PowerBias), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
-cEventList* cEventList::m_pListsLoaded[64];
+cEventList* cEventList::m_pEventTable[64];
 
 // PS2 cEventList statics of Scripted Event List.cpp (moved from eventlist.cpp, gtu1).
 // GLOBAL: LEGORACERS2 0x572f28
@@ -396,8 +396,8 @@ cEventList* cEventList::Create(const char* p_name)
 	}
 
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (FUN_inline_NameEq(p_name, cEventList::m_pListsLoaded[i]->m_name.m_name)) {
-			return cEventList::m_pListsLoaded[i];
+		if (FUN_inline_NameEq(p_name, cEventList::m_pEventTable[i]->m_name.m_name)) {
+			return cEventList::m_pEventTable[i];
 		}
 	}
 
@@ -406,7 +406,7 @@ cEventList* cEventList::Create(const char* p_name)
 	scene->InitialiseObject();
 	scene->m_flags.FUN_inline_SetFlag(4);
 
-	cEventList::m_pListsLoaded[cEventList::m_numLoaded] = scene;
+	cEventList::m_pEventTable[cEventList::m_numLoaded] = scene;
 	cEventList::m_numLoaded++;
 	return scene;
 }
@@ -415,7 +415,7 @@ cEventList* cEventList::Create(const char* p_name)
 void cEventList::Destroy(const char* p_name)
 {
 	if (*p_name != '\0') {
-		cEventList* scene = cEventList::m_pListsLoaded[cEventList::m_numLoaded - 1];
+		cEventList* scene = cEventList::m_pEventTable[cEventList::m_numLoaded - 1];
 		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
 			return;
 		}
@@ -430,8 +430,8 @@ void cEventList::Destroy(const char* p_name)
 cEventList* cEventList::GetEventList(const char* p_name)
 {
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (strcmp((const char*) cEventList::m_pListsLoaded[i]->m_unk0xac0.m_name, p_name) == 0) {
-			return cEventList::m_pListsLoaded[i];
+		if (strcmp((const char*) cEventList::m_pEventTable[i]->m_unk0xac0.m_name, p_name) == 0) {
+			return cEventList::m_pEventTable[i];
 		}
 	}
 
