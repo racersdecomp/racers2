@@ -903,11 +903,11 @@ int cDisplay::Init()
 // FUNCTION: LEGORACERS2 0x4acd00
 void cDisplay::CheckNVidia()
 {
-	D3DADAPTER_IDENTIFIER8 id;
+	D3DADAPTER_IDENTIFIER8 ids[3];
 
 	m_nvidia = 0;
-	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &id) == D3D_OK && id.VendorId == 0x10de) {
-		switch (id.DeviceId) {
+	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && ids[1].VendorId == 0x10de) {
+		switch (ids[1].DeviceId) {
 		case 0x20:
 		case 0x28:
 		case 0x29:
