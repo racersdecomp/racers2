@@ -1250,9 +1250,11 @@ void cHUD::UpdateCPArrow(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
+	cFoyerManager* foyer;
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
-		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
+		foyer = g_unk0x55447c;
+		if (foyer->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 			dist = delta.GetLength();
