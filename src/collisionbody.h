@@ -16,6 +16,8 @@ struct sContact;
 struct scSphere;
 class cUnk0x4f50e0;
 class cTerrain2;
+struct Quaternion;
+struct Matrix;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -281,12 +283,12 @@ public:
 	cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
-	void Update(const Vector* p_pos, const Matrix* p_rot, int* p_c);
-	void Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
+	void Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c);
+	void Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, const int& p_c);
 	void Disable();
 	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
-	void UpdateBox(int p_index, const Vector* p_pos, int p_unused);
+	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox* p_box); // world-space bounding box
 	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)

@@ -1754,7 +1754,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat.FUN_004a4d30(p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), brick->GetInitPosition(), (int) &rotMat, 1);
+		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
 	}
 }
@@ -1821,7 +1821,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat.FUN_004a4d30(rot);
-	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], p_brick->GetInitPosition(), (int) &rotMat, 1);
+	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	SetShellSize();
 	FUN_004b9830((cCollisionObject*) m_unk0x08);

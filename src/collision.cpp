@@ -20,18 +20,18 @@ void ciCollisionSystem::ClearAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4c80
-void ciCollisionSystem::UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::UpdateBox(cCollisionObject* p_body, int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (p_body) {
-		p_body->UpdateBox(p_a, (const Vector*) p_b, p_c);
+		p_body->UpdateBox(p_index, p_pos, p_rot);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ca0
-void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c)
 {
 	if (p_body) {
-		p_body->Update((const Vector*) p_a, (const Matrix*) p_b, &p_c);
+		p_body->Update(p_pos, p_rot, p_c);
 	}
 }
 

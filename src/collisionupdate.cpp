@@ -135,7 +135,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->Update((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
+	unk->m_body->Update(*(const Vector*) unk->VTable0x14(), *(const Matrix*) unk->VTable0x18(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
