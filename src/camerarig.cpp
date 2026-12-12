@@ -191,7 +191,7 @@ void cScriptActor::EndScript()
 void cScriptActor::Update(float p_dt)
 {
 	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
-	m_owner->m_unk0x18c |= 0x4000;
+	m_owner->m_skeletonDisplayOff |= 0x4000;
 
 	m_elapsed = p_dt + m_elapsed;
 

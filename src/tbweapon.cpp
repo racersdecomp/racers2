@@ -81,7 +81,7 @@ void cWeaponThunderBall::InitialiseObject()
 		material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
-		material.m_unk0x48 = 2;
+		material.m_transparencyType = 2;
 		m_material = gpRenderer->LoadMaterial(&material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);

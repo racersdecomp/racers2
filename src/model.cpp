@@ -97,7 +97,7 @@ void cModel::Render(cRenderObject* p_inst)
 
 		cRenderGroup* mesh = group->m_meshes;
 		cRenderGroup* end = mesh + group->m_numMeshes;
-		Vector* offset = group->m_unk0x0c;
+		Vector* offset = group->m_pPositions;
 
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
@@ -117,7 +117,7 @@ void cModel::Render(cRenderObject* p_inst)
 		cRenderGroup* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			if (gpRenderer->GetMaterial(mesh->m_material)->m_unk0x48) {
+			if (gpRenderer->GetMaterial(mesh->m_material)->m_transparencyType) {
 				FUN_inline_Draw(gpRenderer, p_inst, mesh, unk);
 			}
 			else {
@@ -202,19 +202,19 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
-			int blended = material->m_unk0x48;
-			float opacity = material->m_unk0x44;
-			material->m_unk0x48 = 1;
+			int blended = material->m_transparencyType;
+			float opacity = material->m_transparency;
+			material->m_transparencyType = 1;
 
 			float alpha = p_obj.m_fade;
 			if (blended == 1) {
 				alpha = 1.0f - (1.0f - opacity) * (1.0f - alpha);
 			}
 
-			material->m_unk0x44 = alpha;
+			material->m_transparency = alpha;
 			gpRenderer->VTable0x4c(*mesh);
-			material->m_unk0x44 = opacity;
-			material->m_unk0x48 = blended;
+			material->m_transparency = opacity;
+			material->m_transparencyType = blended;
 		}
 	}
 	else {
@@ -691,7 +691,7 @@ static inline int FUN_inline_FreeChannel(cTextureBlends* p_layers)
 static inline sModelGroup* FUN_inline_GroupOfType(cModel* p_model, int p_type)
 {
 	for (int i = 0; i < p_model->m_numGroups; i++) {
-		if (p_model->m_groups[i].m_unk0x00 == p_type) {
+		if (p_model->m_groups[i].m_type == p_type) {
 			return &p_model->m_groups[i];
 		}
 	}
@@ -820,7 +820,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		int numGroups = m_numGroups;
 		m_groups = new sModelGroup[numGroups];
 		for (i = 0; i < numGroups; i++) {
-			m_groups[i].m_unk0x00 = i + 1;
+			m_groups[i].m_type = i + 1;
 		}
 
 		int group;
@@ -829,9 +829,9 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			if (geoTag == 0x314f4547) {
 				file->FUN_004a2290(&m_groups[group], 0x14, 1);
 				numMeshes = m_groups[group].m_numMeshes;
-				if (m_groups[group].m_unk0x0c != 0) {
-					m_groups[group].m_unk0x0c = new Vector[numMeshes];
-					file->FUN_004a2290(m_groups[group].m_unk0x0c, numMeshes * 0xc, 1);
+				if (m_groups[group].m_pPositions != 0) {
+					m_groups[group].m_pPositions = new Vector[numMeshes];
+					file->FUN_004a2290(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
 				}
 			}
 			else {
@@ -1050,7 +1050,7 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 	int count = m_numGroups;
 	m_groups = new sModelGroup[count];
 	for (i = 0; i < count; i++) {
-		m_groups[i].m_unk0x00 = i + 1;
+		m_groups[i].m_type = i + 1;
 	}
 
 	for (i = 0; i < m_numGroups; i++) {

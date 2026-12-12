@@ -416,7 +416,7 @@ void cEventList::Destroy(const char* p_name)
 {
 	if (*p_name != '\0') {
 		cEventList* scene = cEventList::m_pEventTable[cEventList::m_numLoaded - 1];
-		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
+		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 			return;
 		}
 

@@ -372,8 +372,8 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 		}
 		m_unk0xc70a0 = 0;
 	}
-	if (material->m_unk0x54 != 0) {
-		material->m_unk0x54(material, 0);
+	if (material->m_pCallback != 0) {
+		material->m_pCallback(material, 0);
 	}
 	material->FUN_004fb7f0(m_unk0x24528);
 	if (m_unk0xc6274 == 1) {
@@ -393,7 +393,7 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 		value = m_unk0xc6270;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	VTable0xc8(material->m_unk0x48);
+	VTable0xc8(material->m_transparencyType);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd0b0
@@ -410,7 +410,7 @@ void cDisplay::FUN_004dd0b0(int p_index)
 		value = m_unk0xc6270;
 	}
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
-	VTable0xc8(material->m_unk0x48);
+	VTable0xc8(material->m_transparencyType);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd130
@@ -576,7 +576,7 @@ static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
 	colour.m_r = FloatToInt(emissive.m_r * 255.0f);
 	colour.m_g = FloatToInt(emissive.m_g * 255.0f);
 	colour.m_b = FloatToInt(emissive.m_b * 255.0f);
-	float alpha = p_material->m_unk0x44;
+	float alpha = p_material->m_transparency;
 	colour.m_a = FloatToInt((1.0f - alpha) * 255.0f);
 	return colour;
 }

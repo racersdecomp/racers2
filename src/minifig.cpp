@@ -270,8 +270,8 @@ void cLegoMiniFig::ShutDownObject()
 // share the compare's zero register and the parts are not loaded ahead of the branch, b138).
 static inline void FUN_inline_SetCamera(cLegoSkeleton* p_part, cCamera* p_camera)
 {
-	p_part->m_unk0x188 = p_camera;
-	p_part->m_unk0x184 = 0;
+	p_part->m_pRenderCam = p_camera;
+	p_part->m_renderInAllCameras = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x44f250
@@ -295,8 +295,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	}
 
 	m_unk0x64->m_pRenderObject->m_pModel->m_shadow->m_visible = shadowFlag;
-	m_unk0x68->m_unk0x180 = speed;
-	m_unk0x64->m_unk0x180 = speed;
+	m_unk0x68->m_fadeValue = speed;
+	m_unk0x64->m_fadeValue = speed;
 	cRenderObject* model = m_unk0x68->m_pRenderObject;
 	model->m_materialIndex = (short) m_unk0x188;
 	model->FUN_0043ff70();
@@ -316,8 +316,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	m_unk0x64->m_pRenderObject->m_flags |= 0x20;
 	UpdateShield();
 	if (active != 0) {
-		m_unk0x68->m_unk0x184 = 1;
-		m_unk0x64->m_unk0x184 = 1;
+		m_unk0x68->m_renderInAllCameras = 1;
+		m_unk0x64->m_renderInAllCameras = 1;
 	}
 	else {
 		FUN_inline_SetCamera(m_unk0x68, (cCamera*) camera);
@@ -842,7 +842,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 
 	dir.Normalise();
 	m_unk0x64->m_unk0x2b8 = dir;
-	m_unk0x64->m_unk0x18c |= 0x60000;
+	m_unk0x64->m_skeletonDisplayOff |= 0x60000;
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 20000.0f;
@@ -1179,8 +1179,8 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_power = 0.0f;
-	desc.m_unk0x44 = 0.5f;
-	desc.m_unk0x48 = 1;
+	desc.m_transparency = 0.5f;
+	desc.m_transparencyType = 1;
 	desc.FUN_004c04e0("SHIELD");
 	m_unk0x17c = gpRenderer->LoadMaterial(&desc, 1);
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);

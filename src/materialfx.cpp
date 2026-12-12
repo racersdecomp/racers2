@@ -251,7 +251,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		sFxFade* fade = g_unk0x570490;
 		for (i = 0; i < g_unk0x570c20; i++, fade++) {
 			if (fade->m_key == instance) {
-				p_material->m_unk0x44 = FxFadeValue(fade);
+				p_material->m_transparency = FxFadeValue(fade);
 				return 1;
 			}
 		}
@@ -288,7 +288,7 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		sFxFade* fade = g_unk0x570490;
 		for (int i = 0; i < g_unk0x570c20; i++, fade++) {
 			if (fade->m_key == instance) {
-				p_material->m_unk0x44 = fade->FUN_inline_Value();
+				p_material->m_transparency = fade->FUN_inline_Value();
 				return 1;
 			}
 		}
@@ -495,7 +495,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
 						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
-						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
+						if (material != 0 && strcmp(&material->m_animName, name) == 0) {
 							cVertexBuffer* vb = mesh->m_pVertexBuffer;
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {
@@ -567,7 +567,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
 		g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
 		g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
-		p_material->m_unk0x44 = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
+		p_material->m_transparency = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
 		return 1;
 	}
 	if (p_mode == 2) {
@@ -575,8 +575,8 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		FUN_inline_FxSetColour(&p_material->m_ambient, 0.0f, 0.0f, 0.0f, 0.0f);
 		FUN_inline_FxSetColour(&p_material->m_specular, 0.0f, 0.0f, 0.0f, 0.0f);
 		FUN_inline_FxSetColour(&p_material->m_emissive, 0.7f, 0.7f, 0.7f, 0.7f);
-		p_material->m_unk0x44 = 0.4f;
-		p_material->m_unk0x48 = 1;
+		p_material->m_transparency = 0.4f;
+		p_material->m_transparencyType = 1;
 	}
 	return 1;
 }

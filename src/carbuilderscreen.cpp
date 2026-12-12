@@ -1468,7 +1468,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	else {
 		base = TopDownCameraLookOffsetDisplay;
 		off = CarDisplayCarPosition;
-		float* box = (float*) m_unk0x24->m_unk0x0c;
+		float* box = (float*) m_unk0x24->m_newCar;
 		if (box != 0) {
 			if (m_selected > -1) {
 				int index;

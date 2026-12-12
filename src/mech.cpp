@@ -72,7 +72,7 @@ void cLegoMechRacer::InitialiseObject()
 	}
 
 	m_unk0x1f4->InitialiseObject();
-	m_unk0x1e8 = m_unk0x1f4;
+	m_currentMobile = m_unk0x1f4;
 	if (created == 1) {
 		cModel* model = m_unk0x1f4->m_pRenderObject->m_pModel;
 		m_unk0x1f4->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
@@ -113,7 +113,7 @@ void cLegoMechRacer::ShutDownObject()
 	}
 
 	cLegoRacer::ShutDownObject();
-	m_unk0x1e8->m_pRenderObject->SetShadowable(0, 0, 1);
+	m_currentMobile->m_pRenderObject->SetShadowable(0, 0, 1);
 	m_unk0x1f4->ShutDownObject();
 	ShutdownFootsteps();
 	if (m_unk0x1f4) {
@@ -127,7 +127,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 	int result = cLegoRacer::UpdateObject(p_time);
 	if (CanHaveShield() == 1) {
 		cRenderObject* model = m_unk0x1f4->m_pRenderObject;
-		int id = (short) m_unk0x1cc;
+		int id = (short) m_forcedMaterial;
 		model->m_materialIndex = id;
 		if (id == -1 && model->m_textureBlend.m_effect == -1) {
 			model->m_flags &= ~0x10;
@@ -136,7 +136,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 			model->m_flags |= 0x10;
 		}
 
-		m_unk0x1f4->m_pRenderObject->SetForcedTexture(m_unk0x1c4);
+		m_unk0x1f4->m_pRenderObject->SetForcedTexture(m_forcedTexture);
 		m_unk0x1f4->m_pRenderObject->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
@@ -200,7 +200,7 @@ void cLegoMechRacer::SetDefaultMode()
 {
 	Quaternion rot = *GetOrientation();
 	m_unk0x1f4->SetForwardDirFromQuat(&rot);
-	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
+	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_unk0x1f4);
 	InitModeStanding();
 }
 
@@ -291,7 +291,7 @@ void cLegoMechRacer::SetPosition(Vector* p_pos, int p_flag)
 {
 	m_unk0x1f4->SetPos(p_pos);
 	if (p_flag) {
-		Vector* dst = &m_unk0x14c;
+		Vector* dst = &m_position;
 		Vector* pos = m_unk0x1f4->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
@@ -306,10 +306,10 @@ void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
 {
 	m_unk0x1f4->SetRot(p_rot);
 	if (p_flag) {
-		Quaternion* dst = &m_unk0x158;
+		Quaternion* dst = &m_orientation;
 		Quaternion* rot = m_unk0x1f4->GetRot();
 		*dst = *rot;
-		dst->FUN_004a5500(m_unk0x13c);
+		dst->FUN_004a5500(m_tilt);
 	}
 }
 

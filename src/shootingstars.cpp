@@ -47,7 +47,7 @@ void cShootingStars::InitialiseObject()
 	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
-	material.m_unk0x48 = 1;
+	material.m_transparencyType = 1;
 	m_material = gpRenderer->LoadMaterial(&material, 1);
 
 	m_mesh = new cRenderGroup;

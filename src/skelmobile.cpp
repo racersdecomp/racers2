@@ -269,7 +269,7 @@ int cWalkerSkeleton::VTable0x24()
 	m_w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_l = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	if (m_unk0x2a8 & 2) {
-		m_unk0x18c |= 0x40000;
+		m_skeletonDisplayOff |= 0x40000;
 		return 0;
 	}
 	cLegoRacer* owner = m_unk0x2a4;
@@ -292,13 +292,13 @@ int cWalkerSkeleton::VTable0x24()
 // FUNCTION: LEGORACERS2 0x452fc0
 int cWalkerSkeleton::VTable0x20()
 {
-	if (m_unk0x18c & 0x40000) {
-		m_unk0x18c &= ~0x40000;
+	if (m_skeletonDisplayOff & 0x40000) {
+		m_skeletonDisplayOff &= ~0x40000;
 		m_f.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	}
-	if (m_unk0x18c & 0x20000) {
+	if (m_skeletonDisplayOff & 0x20000) {
 		AddTo(&m_f, m_unk0x288);
-		m_unk0x18c &= ~0x20000;
+		m_skeletonDisplayOff &= ~0x20000;
 	}
 	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {
 		m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);

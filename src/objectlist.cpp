@@ -83,7 +83,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 // FUNCTION: LEGORACERS2 0x4a2ed0
 cObject::~cObject()
 {
-	if (cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
+	if (cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
 			sound->VTable0x40(this);

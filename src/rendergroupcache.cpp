@@ -244,18 +244,18 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 
 			int matIndex = mesh->FUN_inline_GetMaterial();
 			sUnk0x4c06d0* material = GetMaterial(matIndex);
-			int oldBlend = material->m_unk0x48;
-			float oldOpacity = material->m_unk0x44;
-			material->m_unk0x48 = 1;
+			int oldBlend = material->m_transparencyType;
+			float oldOpacity = material->m_transparency;
+			material->m_transparencyType = 1;
 			float opacity = inst->m_fade;
 			if (oldBlend == 1) {
 				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
 			}
 
-			material->m_unk0x44 = opacity;
+			material->m_transparency = opacity;
 			VTable0x4c(*mesh);
-			material->m_unk0x48 = oldBlend;
-			material->m_unk0x44 = oldOpacity;
+			material->m_transparencyType = oldBlend;
+			material->m_transparency = oldOpacity;
 			return;
 		}
 
@@ -265,9 +265,9 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			cTextureBlends savedLayers;
 			if (inst->IsFading()) {
 				material = GetMaterial(mesh->FUN_inline_GetMaterial());
-				oldBlend = material->m_unk0x48;
-				oldOpacity = material->m_unk0x44;
-				material->m_unk0x48 = 1;
+				oldBlend = material->m_transparencyType;
+				oldOpacity = material->m_transparency;
+				material->m_transparencyType = 1;
 				// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
 				// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
 				float opacity;
@@ -280,7 +280,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 					opacity = inst->m_fade;
 				}
 
-				material->m_unk0x44 = opacity;
+				material->m_transparency = opacity;
 			}
 
 			if ((inst->m_flags & 0x20) == 0x20) {
@@ -311,8 +311,8 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 		}
 
 		if (inst->IsFading()) {
-			material->m_unk0x48 = oldBlend;
-			material->m_unk0x44 = oldOpacity;
+			material->m_transparencyType = oldBlend;
+			material->m_transparency = oldOpacity;
 		}
 	}
 	else {
@@ -694,8 +694,8 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_power = 0.0f;
-		desc.m_unk0x44 = 0.5f;
-		desc.m_unk0x48 = 6;
+		desc.m_transparency = 0.5f;
+		desc.m_transparencyType = 6;
 		m_shadowMaterialIndex = LoadMaterial(&desc, 0);
 		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 

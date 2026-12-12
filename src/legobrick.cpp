@@ -554,7 +554,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		{
 			p_time = (m_unk0x1b4 - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
-			m_unk0x180 = p_time;
+			m_fadeValue = p_time;
 		}
 		m_flags.FUN_inline_SetFlag(2);
 	check:
@@ -591,12 +591,12 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_unk0x180 = params->FUN_inline_GetUnk0x70();
+				m_fadeValue = params->FUN_inline_GetUnk0x70();
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_pRenderObject;
 					model->m_materialIndex = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
-					m_pRenderObject->SetForcedTexture(params->m_unk0x1c4);
+					m_pRenderObject->SetForcedTexture(params->m_forcedTexture);
 					m_pRenderObject->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
 						g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
@@ -606,7 +606,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		else {
 			cRenderObject* inst = m_pRenderObject;
-			m_unk0x180 = 0;
+			m_fadeValue = 0;
 			inst->m_materialIndex = -1;
 			if (*(int*) &inst->m_textureBlend == -1) {
 				inst->m_flags &= ~0x10;
@@ -620,11 +620,11 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			int follow = *(int*) ((char*) params + 0x80);
 			cCamera* camera = *(cCamera**) ((char*) params + 0x84);
 			if (follow != 0) {
-				m_unk0x184 = 1;
+				m_renderInAllCameras = 1;
 			}
 			else {
-				m_unk0x188 = camera;
-				m_unk0x184 = 0;
+				m_pRenderCam = camera;
+				m_renderInAllCameras = 0;
 			}
 		}
 
