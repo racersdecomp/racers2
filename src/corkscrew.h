@@ -70,12 +70,12 @@ typedef cWeaponSensor cCorkscrewSensor;
 class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
-	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(p_pos, p_scale); }
+	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(*p_pos, p_scale); }
 	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
 	{
-		FUN_inline_Real()->InitiateBlastRing(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
+		FUN_inline_Real()->InitiateBlastRing(*p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
-	void Initiate(Vector* p_pos, float p_a, int p_b) { FUN_inline_Real()->Initiate(p_pos, p_a, p_b); }
+	void Initiate(Vector* p_pos, float p_a, int p_b) { FUN_inline_Real()->Initiate(*p_pos, p_a, p_b); }
 };
 
 // cEffectSkidmarks (skidmark.h) takes its arguments as raw words.
@@ -88,9 +88,9 @@ public:
 	}
 	void AddSkidmark(int p_handle, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
-		FUN_inline_Real()->AddSkidmark(p_handle, p_pos, p_dir, p_colour);
+		FUN_inline_Real()->AddSkidmark(p_handle, *p_pos, *p_dir, p_colour);
 	}
-	void CloseSkidmark(int* p_handle) { FUN_inline_Real()->CloseSkidmark(p_handle); }
+	void CloseSkidmark(int* p_handle) { FUN_inline_Real()->CloseSkidmark(*p_handle); }
 };
 
 // Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880; descinit.h types):

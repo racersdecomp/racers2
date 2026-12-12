@@ -102,7 +102,7 @@ int cEventList::FUN_0047cee0()
 cObject* cEventList::GetObject(int p_flag)
 {
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
-	return cObject::GetcObject(&String24(cEventList::m_Keyword), p_flag, 0);
+	return cObject::GetcObject(String24(cEventList::m_Keyword), p_flag, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47cfa0
@@ -228,7 +228,7 @@ void cEventList::KeywordActor()
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
 			desc.m_obj = GetObject(1);
-			__NewEvent(new cEvent0x480ae0((sEventDesc*) &desc));
+			__NewEvent(new cEvent0x480ae0((sEventDesc&) desc));
 			break;
 		}
 		case 0x1a: {
@@ -237,7 +237,7 @@ void cEventList::KeywordActor()
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
 			desc.m_obj = GetObject(1);
-			__NewEvent(new cEvent0x480b50((sEventDesc*) &desc));
+			__NewEvent(new cEvent0x480b50((sEventDesc&) desc));
 			break;
 		}
 		case 0x24: {
@@ -254,7 +254,7 @@ void cEventList::KeywordActor()
 			}
 
 			GetVector(&desc.m_unk0x10.m_x);
-			__NewEvent(new cEvent0x480ba0((sEventDesc*) &desc));
+			__NewEvent(new cEvent0x480ba0((sEventDesc&) desc));
 			break;
 		}
 		}
@@ -321,7 +321,7 @@ void cEventList::KeywordCinematic()
 		desc.m_unk0x30 = desc.m_unk0x24;
 	}
 
-	__NewEvent(new cEvent0x480480((sEventDesc*) &desc));
+	__NewEvent(new cEvent0x480480((sEventDesc&) desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47d650
@@ -474,7 +474,7 @@ void cEventList::KeywordSubtitle()
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 	desc.m_name = String24(cEventList::m_Keyword);
 	desc.m_unk0x24 = GetFloat();
-	__NewEvent(new cEvent0x480880((sEventDesc*) &desc));
+	__NewEvent(new cEvent0x480880((sEventDesc&) desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dce0
@@ -489,7 +489,7 @@ void cEventList::KeywordYesNo()
 	sDesc0x480c10 desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	__NewEvent(new cEvent0x480c10((sEventDesc*) &desc));
+	__NewEvent(new cEvent0x480c10((sEventDesc&) desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dd40
@@ -524,7 +524,7 @@ void cEventList::KeywordShake()
 	sDesc0x480c10 desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	__NewEvent(new cEvent0x480ca0((sEventDesc*) &desc));
+	__NewEvent(new cEvent0x480ca0((sEventDesc&) desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47de20
@@ -623,7 +623,7 @@ void cEventList::KeywordSparkyMenu()
 	sDesc0x480c10 desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
-	__NewEvent(new cEvent0x480f90((sEventDesc*) &desc));
+	__NewEvent(new cEvent0x480f90((sEventDesc&) desc));
 }
 
 // Empty on PC (no PS2 call at these points: a debug hook compiled out); shared with the other empty functions.

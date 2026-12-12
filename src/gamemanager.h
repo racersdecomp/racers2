@@ -41,7 +41,7 @@ struct sWideSlot {
 // The player setup at 0x130: a float and the two player names.
 // SIZE 0x2c
 struct sControlSetup {
-	void SetPlayerName(const sPlayerName* p_name, int p_index); // store a player name
+	void SetPlayerName(const sPlayerName& p_name, int p_index); // store a player name
 
 	sControlSetup()
 	{
@@ -81,7 +81,7 @@ public:
 	// A view of cController (controller.h); sInputEvent is its sControllerBinding.
 	void AddNewMapping(sInputEvent* p_event)
 	{
-		((cController*) this)->AddNewMapping((const sControllerBinding*) p_event);
+		((cController*) this)->AddNewMapping(*((const sControllerBinding*) p_event));
 	}
 
 	char m_unk0x00[0x14];
@@ -113,7 +113,7 @@ struct sTableEntry {
 // the entries (the -1 puts entry 0 at the object's address).
 class cBestTimes {
 public:
-	void SetBestLapTime(int p_a, int p_b, const sTableEntry* p_entry);
+	void SetBestLapTime(int p_a, int p_b, const sTableEntry& p_entry);
 	void SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry);
 	void SetBestBonusTime(int p_a, int p_b, const sTableEntry* p_entry); // PS2 Game Data.cpp; no PC caller found
 	sTableEntry* GetBestLapTime(int p_a, int p_b);
@@ -140,7 +140,7 @@ struct cTrackLockData {
 	int GetBonusUnlockOrder(int p_a) const;
 	void SetBonusCompleted(int p_a, int p_b);
 	int IsBonusCompleted(int p_a, int p_b) const;
-	void Merge(const cTrackLockData* p_other); // merge
+	void Merge(const cTrackLockData& p_other); // merge
 	void UnlockAllTracksForUnlockedWorlds(int p_a, int p_b);
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
 	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }

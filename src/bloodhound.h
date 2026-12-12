@@ -56,7 +56,7 @@ struct sBhQuad : public sBhQuadHead {
 // g_unk0x55449c->m_unk0x64 (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
-	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
+	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(*p_pos, p_scale, p_type); }
 };
 // A packed colour given by one constant.
 struct sBhStaticColour {

@@ -18,7 +18,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 
 	if (p_desc->m_parentName.m_name[0]) {
 		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) cObject::GetcObject(&p_desc->m_parentName, 1, &cLayerMask(group));
+		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->m_parentName, 1, &cLayerMask(group));
 		area->m_gateways[area->m_numGateways] = this;
 		area->m_numGateways++;
 	}
@@ -421,7 +421,7 @@ void cReverbAreaManager::ExitPauseMode()
 // FUNCTION: LEGORACERS2 0x43dbf0
 void cReverbAreaManager::CameraHasJumped(int p_index, const Vector* p_pos)
 {
-	cReverbArea* area = GetReverbArea(p_pos);
+	cReverbArea* area = GetReverbArea(*p_pos);
 	if (area == 0) {
 		LeaveArea(p_index, 0);
 		return;
@@ -437,15 +437,15 @@ void cReverbAreaManager::ListenerHasCutToNewPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x43dc40
-cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
+cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 {
 	int flag;
 	cTerrain2* partition = gpRaceData->m_unk0x48;
 	if (partition) {
 		Vector support;
 		Vector normal;
-		partition->GetSupportPoint(p_pos, &support, &normal);
-		if (p_pos->m_y < support.m_y) {
+		partition->GetSupportPoint(p_pos, support, normal);
+		if (p_pos.m_y < support.m_y) {
 			flag = 1;
 		}
 		else {
@@ -458,7 +458,7 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 
 	cReverbArea* found = 0;
 	for (int i = 0; i < m_numAreas; i++) {
-		if (m_areas[i]->Contains(p_pos, flag)) {
+		if (m_areas[i]->Contains(&p_pos, flag)) {
 			found = m_areas[i];
 			break;
 		}

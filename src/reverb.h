@@ -100,7 +100,7 @@ public:
 	void ExitPauseMode();
 	void CameraHasJumped(int p_index, const Vector* p_pos);
 	void ListenerHasCutToNewPosition();
-	cReverbArea* GetReverbArea(const Vector* p_pos);
+	cReverbArea* GetReverbArea(const Vector& p_pos);
 
 	int m_numAreas;               // 0x58
 	cReverbArea* m_areas[8];      // 0x5c

@@ -24,9 +24,9 @@ void cFoyerHotSpot::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43c330
-int cFoyerHotSpot::CheckObjectActivation(const Vector* p_pos) const
+int cFoyerHotSpot::CheckObjectActivation(const Vector& p_pos) const
 {
-	Vector d = *p_pos;
+	Vector d = p_pos;
 	d -= m_pos;
 
 	float distSq = d.GetLengthSquared();

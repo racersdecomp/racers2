@@ -240,7 +240,7 @@ struct MatDiag {
 	float m_diag[3]; // 0x00
 };
 
-void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int p_normalise);
+void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, int p_normalise);
 int Power2(int p_n);
 int Power2Shift(int p_n);
 void InitSineTable(float* p_table, int p_count);

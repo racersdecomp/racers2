@@ -520,7 +520,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
 	material.m_transparencyType = 1;
-	m_unk0x08 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x08 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x58 = gpRenderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new cRenderGroup;
@@ -581,7 +581,7 @@ void cWeaponPickupBandRenderer::Initialise()
 
 	cRenderer::Instance()->VTable0x48(*m_unk0x54);
 	material.m_transparencyType = 2;
-	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
+	m_unk0x70 = cRenderer::Instance()->LoadMaterial(material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
 	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
@@ -687,7 +687,7 @@ void cBonusPickupRenderer::Initialise()
 	material.m_power = 0.0f;
 	material.m_transparency = 0.5f;
 	material.m_transparencyType = 2;
-	m_unk0x04 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x04 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
 	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);

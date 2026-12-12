@@ -441,11 +441,11 @@ void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 
 // Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cRenderer::LoadMaterial(sMaterialParams* p_params, int p_shared)
+int cRenderer::LoadMaterial(sMaterialParams& p_params, int p_shared)
 {
 	sMaterialInfo desc;
-	desc.Convert(*p_params);
-	return LoadMaterial(&desc, p_shared);
+	desc.Convert(p_params);
+	return LoadMaterial(desc, p_shared);
 }
 
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
@@ -696,7 +696,7 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_power = 0.0f;
 		desc.m_transparency = 0.5f;
 		desc.m_transparencyType = 6;
-		m_shadowMaterialIndex = LoadMaterial(&desc, 0);
+		m_shadowMaterialIndex = LoadMaterial(desc, 0);
 		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		ShadowMaterialIndex = new cRenderGroup;

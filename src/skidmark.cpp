@@ -38,40 +38,40 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 }
 
 // FUNCTION: LEGORACERS2 0x479ca0
-int cWheelTrack::CalculateDirections(const Vector* p_pos, const Vector* p_dir, Vector* p_side, Vector* p_delta)
+int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, Vector& p_side, Vector& p_delta)
 {
-	*p_delta = *p_pos;
-	*p_delta -= m_last;
-	float x = (p_dir->m_z * p_delta->m_y) - (p_delta->m_z * p_dir->m_y);
-	float y = (p_delta->m_z * p_dir->m_x) - (p_dir->m_z * p_delta->m_x);
-	p_side->m_z = (p_delta->m_x * p_dir->m_y) - (p_dir->m_x * p_delta->m_y);
-	p_side->m_x = x;
-	p_side->m_y = y;
-	float len = (float) sqrt(x * x + y * y + p_side->m_z * p_side->m_z);
+	p_delta = p_pos;
+	p_delta -= m_last;
+	float x = (p_dir.m_z * p_delta.m_y) - (p_delta.m_z * p_dir.m_y);
+	float y = (p_delta.m_z * p_dir.m_x) - (p_dir.m_z * p_delta.m_x);
+	p_side.m_z = (p_delta.m_x * p_dir.m_y) - (p_dir.m_x * p_delta.m_y);
+	p_side.m_x = x;
+	p_side.m_y = y;
+	float len = (float) sqrt(x * x + y * y + p_side.m_z * p_side.m_z);
 	if (len < 0.0001f) {
 		return 0;
 	}
 	len = 1.0f / len;
 	x = len * x;
-	p_side->m_x = x;
+	p_side.m_x = x;
 	y = len * y;
-	p_side->m_y = y;
-	p_side->m_z = len * p_side->m_z;
+	p_side.m_y = y;
+	p_side.m_z = len * p_side.m_z;
 	float half = m_width * 0.5f;
 	float hx = x;
 	float hy = y;
-	p_side->m_x = hx * half;
-	p_side->m_y = hy * half;
-	p_side->m_z = p_side->m_z * half;
+	p_side.m_x = hx * half;
+	p_side.m_y = hy * half;
+	p_side.m_z = p_side.m_z * half;
 	if (Side.m_x * Side.m_x + Side.m_y * Side.m_y + Side.m_z * Side.m_z < 0.00001f) {
 		m_a = m_last;
 		m_b = m_last;
-		m_a -= *p_side;
-		m_b += *p_side;
+		m_a -= p_side;
+		m_b += p_side;
 	}
-	m_last = *p_pos;
-	Side = *p_side;
-	Dir = *p_delta;
+	m_last = p_pos;
+	Side = p_side;
+	Dir = p_delta;
 	return 1;
 }
 
@@ -114,39 +114,39 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
 {
 	Vector delta;
 	Vector side;
-	p_quad->m_id = m_index;
-	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
+	p_quad.m_id = m_index;
+	if (!CalculateDirections(p_pos, p_dir, side, delta)) {
 		return 0;
 	}
 	float len = delta.GetLengthSquared();
 	float t = MADD(FDIV(sqrtf(len), m_width), p_skid->GetTextureAspectRatio(), m_age);
-	p_quad->m_pos[0] = m_a;
-	p_quad->m_pos[1] = m_b;
-	p_quad->m_pos[2] = *p_pos;
-	p_quad->m_pos[3] = *p_pos;
-	p_quad->m_pos[2] -= side;
-	p_quad->m_pos[3] += side;
-	p_quad->m_color[0] = *(unsigned int*) &m_color;
-	p_quad->m_color[1] = *(unsigned int*) &m_color;
-	p_quad->m_color[2] = *p_color;
-	p_quad->m_color[3] = *p_color;
-	p_quad->m_uv[0] = sSkidUVC(0.0f, m_age);
-	p_quad->m_uv[1] = sSkidUVC(1.0f, m_age);
-	p_quad->m_uv[2] = sSkidUVC(0.0f, t);
-	p_quad->m_uv[3] = sSkidUVC(1.0f, t);
+	p_quad.m_pos[0] = m_a;
+	p_quad.m_pos[1] = m_b;
+	p_quad.m_pos[2] = p_pos;
+	p_quad.m_pos[3] = p_pos;
+	p_quad.m_pos[2] -= side;
+	p_quad.m_pos[3] += side;
+	p_quad.m_color[0] = *(unsigned int*) &m_color;
+	p_quad.m_color[1] = *(unsigned int*) &m_color;
+	p_quad.m_color[2] = *p_color;
+	p_quad.m_color[3] = *p_color;
+	p_quad.m_uv[0] = sSkidUVC(0.0f, m_age);
+	p_quad.m_uv[1] = sSkidUVC(1.0f, m_age);
+	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
+	p_quad.m_uv[3] = sSkidUVC(1.0f, t);
 	if ((p_skid->m_flags & 3) == 0) {
-		m_b = p_quad->m_pos[3];
-		m_a = p_quad->m_pos[2];
-		*(unsigned int*) &m_color = p_quad->m_color[2];
+		m_b = p_quad.m_pos[3];
+		m_a = p_quad.m_pos[2];
+		*(unsigned int*) &m_color = p_quad.m_color[2];
 		m_age = t;
 		m_index = p_skid->GetNewQuadIndex();
 		return 1;
 	}
-	p_quad->m_id = m_index;
+	p_quad.m_id = m_index;
 	return 1;
 }
 
@@ -261,7 +261,7 @@ void cEffectSkidmarks::Initialise()
 	desc.m_opacity = 1.0f;
 	desc.m_blend = 6;
 	desc.m_power = 0.0f;
-	m_tex = gpRenderer->LoadMaterial((sMaterialParams*) &desc, 0);
+	m_tex = gpRenderer->LoadMaterial((sMaterialParams&) desc, 0);
 
 	switch (m_type) {
 	case tIceCracks:
@@ -365,11 +365,11 @@ int cEffectSkidmarks::FUN_0047a810()
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
-void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
+void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
 	if (gpRenderer->m_detailLevel > 5 && p_index >= 0) {
-		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
+		if (WheelTracks[p_index].GenerateStrip(quad, p_pos, p_dir, p_color, this)) {
 			if (quad.SetQuad(m_mesh)) {
 				int n = FUN_0047a810();
 				m_mesh->FUN_inline_SetNumPrims(n * 2);
@@ -380,11 +380,11 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vecto
 }
 
 // FUNCTION: LEGORACERS2 0x47a8a0
-void cEffectSkidmarks::CloseSkidmark(int* p_index)
+void cEffectSkidmarks::CloseSkidmark(int& p_index)
 {
-	if (*p_index >= 0) {
-		WheelTracks[*p_index].Close();
-		*p_index = -1;
+	if (p_index >= 0) {
+		WheelTracks[*&p_index].Close();
+		p_index = -1;
 	}
 }
 

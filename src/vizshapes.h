@@ -26,7 +26,7 @@ struct sVizVertex {
 	float m_z; // 0x08
 };
 
-int VizCubeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount);
+int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount);
 
 
 struct Matrix;
@@ -35,7 +35,7 @@ struct Matrix;
 class vzPhysics {
 public:
 	vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale); // 0x502b30
-	void Transform(Vector* p_vector, Matrix* p_matrix);
+	void Transform(Vector& p_vector, Matrix& p_matrix);
 	void InverseTransform(Vector& p_vector);
 	void Transform(Vector* p_vector);
 

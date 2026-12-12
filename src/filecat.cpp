@@ -47,7 +47,7 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 
 	switch (p_mode) {
 	case 0:
-		if (!cFileCat::GetFileCat()->OpenReleaseFile(p_name, &result, this)) {
+		if (!cFileCat::GetFileCat()->OpenReleaseFile(p_name, result, this)) {
 			result = OpenFileForReading(p_name);
 			if (result) {
 				cFileCat::GetFileCat()->RegisterFileForReading(p_name, this);
@@ -150,7 +150,7 @@ void sFileName::SetName(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2420
-void sFileName::GetSmallerName(String24* p_out)
+void sFileName::GetSmallerName(String24& p_out)
 {
 	char* name = strrchr(m_name, '\\');
 	if (!name) {
@@ -160,10 +160,10 @@ void sFileName::GetSmallerName(String24* p_out)
 		name++;
 	}
 
-	strncpy(p_out->m_name, name, 0x11);
-	p_out->m_name[0x11] = '\0';
+	strncpy(p_out.m_name, name, 0x11);
+	p_out.m_name[0x11] = '\0';
 
-	char* ext = strrchr(p_out->m_name, '.');
+	char* ext = strrchr(p_out.m_name, '.');
 	if (ext) {
 		*ext = '\0';
 	}
@@ -343,7 +343,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2a30
-int cFileCat::OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file)
+int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 {
 	if (m_mode < 2) {
 		return 0;
@@ -386,14 +386,14 @@ int cFileCat::OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file)
 	}
 
 	if (!entry) {
-		*p_found = 0;
+		p_found = 0;
 		return 1;
 	}
 
 	p_file->m_size = entry->m_size;
 	p_file->m_offset = entry->m_offset;
 	p_file->m_pos = 0;
-	*p_found = 1;
+	p_found = 1;
 	return 1;
 }
 

@@ -267,11 +267,11 @@ void cExplosionHotFragments::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
-void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
+void cExplosionHotFragments::Initiate(Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_duration = p_b;
 	m_color = p_colour;
 	m_color.m_alpha = 0xff;

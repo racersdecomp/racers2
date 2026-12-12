@@ -163,7 +163,7 @@ int cCar::UpdateObject(float p_time)
 
 	sRawInput state;
 	if (!(m_unk0x1ac & 1)) {
-		gpControlInterface->ReadController(this, &state, 0, 0);
+		gpControlInterface->ReadController(this, state, 0, 0);
 	}
 
 	unsigned char buttons = state.m_buttons[1];
@@ -255,7 +255,7 @@ int cCar::DetachWheels()
 {
 	sRawInput state;
 
-	gpControlInterface->ReadController(this, &state, 0, 0);
+	gpControlInterface->ReadController(this, state, 0, 0);
 	if (state.GetLowButton(3)) {
 		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
 		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();

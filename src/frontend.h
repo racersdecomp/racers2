@@ -178,7 +178,7 @@ public:
 	int SelectMenuItem();
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
-	int UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit, int* p_item);
+	int UpdateLeftRightMenuItems(sEdgeControlData& p_rect, int& p_hit, int& p_item);
 	void UpdateDynamicMenuOptions(void* p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);
@@ -198,7 +198,7 @@ public:
 	float FUN_00423540(float p_a, float p_b);
 	void HighlightItem(int p_index, int p_selected);
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	void SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max);
+	void SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max);
 	void SetTabClipWindow(const sVec2& p_min, const sVec2& p_max);
 	float GetDialValue(int p_id);
 	float GetSliderValue(int p_id);

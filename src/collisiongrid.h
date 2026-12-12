@@ -22,7 +22,7 @@ struct sGridCell {
 // SIZE 0x24
 class scPartitionerStatic {
 public:
-	scPartitionerStatic(int p_cells, const Vector* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
+	scPartitionerStatic(int p_cells, const Vector& p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
 	sGridCell* GetVoxel(int p_x, int p_z);                 // 0x508500
 	void Intersect(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
 	void Add(scPartitionerInfo* p_entry);                   // 0x508740

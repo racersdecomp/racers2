@@ -89,7 +89,7 @@ class cLightningThread {
 public:
 	cLightningThread() : m_unk0x7c8(0) {}
 
-	void Initialise(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
+	void Initialise(sLightningDesc& p_desc, int p_material, int p_texture); // build the mesh
 	void UpdateBezier(int p_init);                                              // next set of random control points
 	int Update();                                                         // update the points, 1
 	void UpdateVertexBuffer();                                                        // write the vertices

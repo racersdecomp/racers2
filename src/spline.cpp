@@ -197,7 +197,7 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
-void cSpline::GetDirection(Vector* p_out, int p_index, float p_t) const
+void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -210,8 +210,8 @@ void cSpline::GetDirection(Vector* p_out, int p_index, float p_t) const
 	}
 
 	if (m_points[p_index].m_flags & 1) {
-		*p_out = m_points[next].m_pos;
-		*p_out -= m_points[p_index].m_pos;
+		p_out = m_points[next].m_pos;
+		p_out -= m_points[p_index].m_pos;
 		return;
 	}
 
@@ -241,15 +241,15 @@ void cSpline::GetDirection(Vector* p_out, int p_index, float p_t) const
 	float w1 = t2 * m_basis->m_d[7] + p_t * m_basis->m_d[6] + m_basis->m_d[5];
 	float w2 = t2 * m_basis->m_d[11] + p_t * m_basis->m_d[10] + m_basis->m_d[9];
 	float w3 = t2 * m_basis->m_d[15] + p_t * m_basis->m_d[14] + m_basis->m_d[13];
-	*p_out = m_points[prev].m_pos;
-	*p_out *= w0;
-	p_out->AddScaled(m_points[p_index].m_pos, w1);
-	p_out->AddScaled(m_points[next].m_pos, w2);
-	p_out->AddScaled(m_points[next2].m_pos, w3);
+	p_out = m_points[prev].m_pos;
+	p_out *= w0;
+	p_out.AddScaled(m_points[p_index].m_pos, w1);
+	p_out.AddScaled(m_points[next].m_pos, w2);
+	p_out.AddScaled(m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
-void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
+void cSpline::GetNormal(Vector& p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -262,10 +262,10 @@ void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
 	}
 
 	if (m_points[p_index].m_flags & 1) {
-		*p_out = m_points[next].m_up;
-		*p_out -= m_points[p_index].m_up;
-		*p_out *= p_t;
-		*p_out += m_points[p_index].m_up;
+		p_out = m_points[next].m_up;
+		p_out -= m_points[p_index].m_up;
+		p_out *= p_t;
+		p_out += m_points[p_index].m_up;
 		return;
 	}
 
@@ -299,11 +299,11 @@ void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
 	float w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + b[4];
 	float w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + b[8];
 	float w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + b[12];
-	*p_out = m_points[prev].m_up;
-	*p_out *= w0;
-	p_out->AddScaled(m_points[p_index].m_up, w1);
-	p_out->AddScaled(m_points[next].m_up, w2);
-	p_out->AddScaled(m_points[next2].m_up, w3);
+	p_out = m_points[prev].m_up;
+	p_out *= w0;
+	p_out.AddScaled(m_points[p_index].m_up, w1);
+	p_out.AddScaled(m_points[next].m_up, w2);
+	p_out.AddScaled(m_points[next2].m_up, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d15e0
@@ -433,7 +433,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
 	desc.m_blend = 0;
-	*p_material = gpRenderer->LoadMaterial(&desc, 1);
+	*p_material = gpRenderer->LoadMaterial(desc, 1);
 	sFileName unused;
 	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
 }
@@ -447,10 +447,10 @@ void cSpline::MakeSectionVertices(int& p_cursor, int p_index)
 		Vector up;
 		Vector tangent;
 		GetPoint(pos, p_index, t);
-		GetNormal(&up, p_index, t);
-		GetDirection(&tangent, p_index, t);
+		GetNormal(up, p_index, t);
+		GetDirection(tangent, p_index, t);
 		FUN_004d1800(&tangent, &up);
-		AddVerticesForCrossSection(&p_cursor, &pos, &tangent, &up);
+		AddVerticesForCrossSection(p_cursor, pos, tangent, up);
 	}
 }
 
@@ -590,7 +590,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 }
 
 // FUNCTION: LEGORACERS2 0x4d1d90
-float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
+float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 {
 	if (p_distance > m_length) {
 		if (m_closed) {
@@ -672,8 +672,8 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 		}
 	}
 
-	GetPoint(*p_out, index, t);
-	*p_index = index;
+	GetPoint(p_out, index, t);
+	p_index = index;
 	return t;
 }
 
@@ -683,8 +683,8 @@ void cSpline::MakeInitialVertices(int* p_cursor)
 	Vector pos;
 	Vector tangent;
 	GetPoint(pos, 0, 0.0f);
-	GetDirection(&tangent, 0, 0.0f);
-	AddVerticesForCrossSection(p_cursor, &pos, &tangent, &m_points[0].m_up);
+	GetDirection(tangent, 0, 0.0f);
+	AddVerticesForCrossSection(*p_cursor, pos, tangent, m_points[0].m_up);
 }
 
 // Vertex writers of the eight-vertex quad pair (AddVerticesForCrossSection); every value goes through one Vector there.
@@ -716,11 +716,11 @@ inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
-void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p_tangent, Vector* p_up) const
+void cSpline::AddVerticesForCrossSection(int& p_cursor, Vector& p_pos, Vector& p_tangent, Vector& p_up) const
 {
 	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	Vector side;
-		side.FUN_inline_Cross(*p_tangent, *p_up);
+		side.FUN_inline_Cross(p_tangent, p_up);
 	if (side.GetLengthSquared() == 0.0f) {
 		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
@@ -735,61 +735,61 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
+	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	FUN_inline_SetPos(source, 0, t);
-	FUN_inline_SetNormal(source, 0, *p_up);
+	FUN_inline_SetNormal(source, 0, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 1.0f;
 	FUN_inline_SetUV(source, 0, t);
-	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
+	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	FUN_inline_SetPos(source, 1, t);
-	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
+	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
 	FUN_inline_SetNormal(source, 1, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.88f;
 	FUN_inline_SetUV(source, 1, t);
-	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
+	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	FUN_inline_SetPos(source, 2, t);
-	FUN_inline_SetNormal(source, 2, *p_up);
+	FUN_inline_SetNormal(source, 2, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 0.0f;
 	FUN_inline_SetUV(source, 2, t);
-	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
+	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	FUN_inline_SetPos(source, 3, t);
-	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
+	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
 	FUN_inline_SetNormal(source, 3, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.88f;
 	FUN_inline_SetUV(source, 3, t);
-	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
+	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	FUN_inline_SetPos(source, 4, t);
-	FUN_inline_SetNormal(source, 4, *p_up);
+	FUN_inline_SetNormal(source, 4, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 1.0f;
 	FUN_inline_SetUV(source, 4, t);
-	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
+	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	FUN_inline_SetPos(source, 5, t);
-	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
+	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
 	FUN_inline_SetNormal(source, 5, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 5, t);
-	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
+	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	FUN_inline_SetPos(source, 6, t);
-	FUN_inline_SetNormal(source, 6, *p_up);
+	FUN_inline_SetNormal(source, 6, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 0.0f;
 	FUN_inline_SetUV(source, 6, t);
-	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
+	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	FUN_inline_SetPos(source, 7, t);
-	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
+	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
 	FUN_inline_SetNormal(source, 7, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 7, t);
 
-	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, *p_cursor);
-	*p_cursor = *p_cursor + 8;
+	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, p_cursor);
+	p_cursor = p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(source.m_data);

@@ -172,16 +172,16 @@ public:
 	int GetCornerPoints(int p_x, int p_z, Vector* p_out);             // the four corners of a cell
 	Vector* GetPmin(Vector* p_out) const;  // 0x4c4140 bounds minimum (terrainquery.cpp)
 	Vector* GetPmax(Vector* p_out) const;  // 0x4c41a0 bounds maximum
-	int GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b); // 0x4c4200 the terrain surface under a point
-	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);  // 0x4c4cb0
+	int GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b); // 0x4c4200 the terrain surface under a point
+	void BuildCollisionTerrain(scTerrain& p_hull, void* p_a, int p_b);  // 0x4c4cb0
 	int RayOccluded(const Vector& p_a, const Vector& p_end, float& p_t, Vector& p_out1, Vector& p_out2); // 0x4d6160 (occlusion.cpp)
 	int BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	void BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
+	void BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, float p_unused);
 	void BuildCollisionMesh(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	int GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
+	int GetTerrainCoverage(const Vector& p_pos, float p_radius, int& p_xMin, int& p_zMin, int& p_xMax, int& p_zMax);
 	void CalcSurfaceNormal(Vector& p_out, unsigned int p_x, int p_y);   // normal at a cell
 	void CreateLayerAlphaTempInf(unsigned char** p_out);                      // 0x4c9370
-	void GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector* p_out);
+	void GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector& p_out);
 	void CreateMipLevels();
 	sTerrainTile* GetGridInfo(int p_x, int p_y);
 	void CreateMipEdges();
@@ -196,7 +196,7 @@ public:
 	void ReadTerrainData();
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
-	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
+	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int& p_width, int& p_height); // grid vertices of a tile
 	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);

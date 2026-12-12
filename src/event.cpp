@@ -40,19 +40,19 @@ sEventDesc* sEventDesc::FUN_00480440()
 }
 
 // FUNCTION: LEGORACERS2 0x480480
-cCinematicEvent::cCinematicEvent(sEventDesc* p_desc)
-	: cEvent(1, p_desc), m_shot(), m_unk0x6c(p_desc->m_unk0x14), m_unk0x70(p_desc->m_unk0x18),
+cCinematicEvent::cCinematicEvent(sEventDesc& p_desc)
+	: cEvent(1, &p_desc), m_shot(), m_unk0x6c(p_desc.m_unk0x14), m_unk0x70(p_desc.m_unk0x18),
 	  m_unk0x74(0), m_unk0x78(0)
 {
-	m_shot.m_kind = p_desc->m_unk0x08;
-	m_shot.m_unk0x08 = p_desc->m_unk0x0c;
-	m_shot.m_unk0x0c = p_desc->m_unk0x10;
-	m_shot.m_unk0x58 = p_desc->m_unk0x1c;
-	m_shot.m_unk0x1c = p_desc->m_unk0x24;
-	m_shot.m_unk0x28 = p_desc->m_unk0x30;
-	m_shot.m_unk0x3c = p_desc->m_unk0x3c;
-	m_shot.m_unk0x18 = p_desc->m_unk0x20;
-	m_shot.m_unk0x38 = p_desc->m_unk0x48;
+	m_shot.m_kind = p_desc.m_unk0x08;
+	m_shot.m_unk0x08 = p_desc.m_unk0x0c;
+	m_shot.m_unk0x0c = p_desc.m_unk0x10;
+	m_shot.m_unk0x58 = p_desc.m_unk0x1c;
+	m_shot.m_unk0x1c = p_desc.m_unk0x24;
+	m_shot.m_unk0x28 = p_desc.m_unk0x30;
+	m_shot.m_unk0x3c = p_desc.m_unk0x3c;
+	m_shot.m_unk0x18 = p_desc.m_unk0x20;
+	m_shot.m_unk0x38 = p_desc.m_unk0x48;
 }
 
 // FUNCTION: LEGORACERS2 0x480540
@@ -185,9 +185,9 @@ void cCinematicEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480880
-cTextBoxEvent::cTextBoxEvent(sEventDesc* p_desc)
-	: cEvent(2, p_desc), m_unk0x10(p_desc->m_unk0x08), m_name(*(String24*) &p_desc->m_unk0x0c),
-	  m_unk0x2c(p_desc->m_unk0x24.m_x)
+cTextBoxEvent::cTextBoxEvent(sEventDesc& p_desc)
+	: cEvent(2, &p_desc), m_unk0x10(p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
+	  m_unk0x2c(p_desc.m_unk0x24.m_x)
 {
 }
 
@@ -259,19 +259,19 @@ void cExpressionEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480ae0
-cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
+cActorPositionEvent::cActorPositionEvent(sEventDesc& p_desc) : cEvent(5, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14((cEventObject*) p_desc.m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::Execute()
 {
-	m_unk0x10->SetPosition((const Vector*) ((char*) m_unk0x14 + 0x58));
-	m_unk0x10->SetOrientation((const Quaternion*) ((char*) m_unk0x14 + 0x64));
+	m_unk0x10->SetPosition(*((const Vector*) ((char*) m_unk0x14 + 0x58)));
+	m_unk0x10->SetOrientation(*((const Quaternion*) ((char*) m_unk0x14 + 0x64)));
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
-cActorMotionEvent::cActorMotionEvent(sEventDesc* p_desc) : cEvent(6, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+cActorMotionEvent::cActorMotionEvent(sEventDesc& p_desc) : cEvent(6, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c)
 {
 }
 
@@ -282,18 +282,18 @@ void cActorMotionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ba0
-cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(Vector*) &p_desc->m_unk0x10)
+cActorLinkEvent::cActorLinkEvent(sEventDesc& p_desc) : cEvent(7, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c), m_unk0x18(*(Vector*) &p_desc.m_unk0x10)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480bf0
 void cActorLinkEvent::Execute()
 {
-	m_unk0x10->LinkToMobile((cCamTarget*) m_unk0x14, &m_unk0x18);
+	m_unk0x10->LinkToMobile((cCamTarget*) m_unk0x14, m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x480c10
-cEvent0x5333dc::cEvent0x5333dc(sEventDesc* p_desc) : cEvent(8, p_desc)
+cEvent0x5333dc::cEvent0x5333dc(sEventDesc& p_desc) : cEvent(8, &p_desc)
 {
 }
 
@@ -315,7 +315,7 @@ void cScreenFadeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ca0
-cCameraShakeEvent::cCameraShakeEvent(sEventDesc* p_desc) : cEvent(10, p_desc)
+cCameraShakeEvent::cCameraShakeEvent(sEventDesc& p_desc) : cEvent(10, &p_desc)
 {
 }
 
@@ -417,11 +417,11 @@ cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cE
 // FUNCTION: LEGORACERS2 0x480f70
 void cSmokeEvent::Execute()
 {
-	g_unk0x55449c->m_pFXCarSmoke->MakeSmokeCloud(&m_unk0x10->m_pos);
+	g_unk0x55449c->m_pFXCarSmoke->MakeSmokeCloud(m_unk0x10->m_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x480f90
-cEvent0x53346c::cEvent0x53346c(sEventDesc* p_desc) : cEvent(19, p_desc)
+cEvent0x53346c::cEvent0x53346c(sEventDesc& p_desc) : cEvent(19, &p_desc)
 {
 }
 

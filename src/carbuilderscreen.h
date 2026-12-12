@@ -109,7 +109,7 @@ public:
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();
-	int GetState(int* p_out);
+	int GetState(int& p_out);
 	int GetChooseBrickState();
 	int GetChassisIndexFromChassisName(const char* p_name);
 	int GetChassisIndexFromChassisName(const sFileName& p_name) { return GetChassisIndexFromChassisName(p_name.m_name); }

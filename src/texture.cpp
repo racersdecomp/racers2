@@ -434,13 +434,13 @@ static inline sUnk0x4c06d0* FUN_inline_MatAddRef(sUnk0x4c06d0* p_material)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0770
-int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
+int cRenderer::LoadMaterial(sMaterialInfo& p_desc, int p_shared)
 {
 	int i;
 	int j;
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
-			if (m_pMaterials[i].FUN_004c05e0(p_desc) != 0) {
+			if (m_pMaterials[i].FUN_004c05e0(&p_desc) != 0) {
 				FUN_inline_MatAddRef(&m_pMaterials[i]);
 				return i;
 			}
@@ -448,9 +448,9 @@ int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
 	}
 	for (i = 0; i < 0x7d; i++) {
 		if (m_pMaterials[i].m_unk0x58 == 0) {
-			m_pMaterials[i].FUN_004c0510(p_desc, p_shared);
+			m_pMaterials[i].FUN_004c0510(&p_desc, p_shared);
 			FUN_inline_MatAddRef(&m_pMaterials[i]);
-			if (p_desc->m_animName != 0) {
+			if (p_desc.m_animName != 0) {
 				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
 				m_numAnimatedMaterials++;
 				for (j = 0; j < m_numMaterialAnimators; j++) {
@@ -847,12 +847,12 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
 // found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
-void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_value)
+void cRenderer::SetDefaultEnvironmentMap(cModelResources& p_resources, int p_value)
 {
 	for (int face = 0; face < 6; face++) {
 		int i;
-		for (i = 0; i < p_resources->NumTextureIndices; i++) {
-			cTextureObject* texture = GetTexture(p_resources->GetTexture(i));
+		for (i = 0; i < p_resources.NumTextureIndices; i++) {
+			cTextureObject* texture = GetTexture(p_resources.GetTexture(i));
 			if (texture != 0) {
 				char* end = texture->m_name;
 				int len = strlen(end);
@@ -865,13 +865,13 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 						}
 					}
 					if (j == 4) {
-						m_defaultSkyBoxTextures[face] = p_resources->GetTexture(i);
+						m_defaultSkyBoxTextures[face] = p_resources.GetTexture(i);
 						break;
 					}
 				}
 			}
 		}
-		if (i == p_resources->NumTextureIndices) {
+		if (i == p_resources.NumTextureIndices) {
 			m_defaultSkyBox = 0;
 			return;
 		}

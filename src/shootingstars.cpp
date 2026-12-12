@@ -48,7 +48,7 @@ void cShootingStars::InitialiseObject()
 	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_transparencyType = 1;
-	m_material = gpRenderer->LoadMaterial(&material, 1);
+	m_material = gpRenderer->LoadMaterial(material, 1);
 
 	m_mesh = new cRenderGroup;
 	int count = m_params.m_count;

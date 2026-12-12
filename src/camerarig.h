@@ -91,9 +91,9 @@ public:
 	void SetNextExpression(int p_state, float p_length);
 	void StartMotion(int p_a);
 	void StopMotion();
-	void SetPosition(const Vector* p_pos);
-	void SetOrientation(const Quaternion* p_rot);
-	void LinkToMobile(const cCamTarget* p_target, const Vector* p_offset);
+	void SetPosition(const Vector& p_pos);
+	void SetOrientation(const Quaternion& p_rot);
+	void LinkToMobile(const cCamTarget* p_target, const Vector& p_offset);
 	void SetupPodiumActor();
 
 	void SetSkeleton(cSkeleton* p_owner); // out of line (called by the cutscene)

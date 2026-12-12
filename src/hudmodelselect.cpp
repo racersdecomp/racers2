@@ -70,7 +70,7 @@ void cCarSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -82,14 +82,14 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_pos.m_y = halfHeight + m_pos.m_y;
 	if (p_build) {
 		SetUpLights();
 	}
 
 	m_view->m_unk0x04 = (char*) g_unk0x554470->m_pUniqueBlocksManager;
-	SetUpViewPort(&m_pos, &m_size);
+	SetUpViewPort(m_pos, m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();
@@ -196,7 +196,7 @@ void cCarSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 		size.m_y = m_size.m_y;
 	}
 
-	SetUpViewPort(&m_pos, &size);
+	SetUpViewPort(m_pos, size);
 }
 
 // FUNCTION: LEGORACERS2 0x42bb90
@@ -286,20 +286,20 @@ void cCarSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
+void cCarSelect::SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size)
 {
 	Vector target;
 	Vector eye;
 	if (m_camera) {
-		if (p_size->m_x >= 0.01f && p_size->m_y >= 0.01f) {
+		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
 			{
-				sHudVec2 corner = *p_size;
+				sHudVec2 corner = p_size;
 				corner *= -0.5f;
-				corner += *p_pos;
+				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
 				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
-					FloatToInt(screenWidth * p_size->m_x), FloatToInt(screenHeight * p_size->m_y)));
+					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
 			}
 			float fov = g_unk0x53063c;
 			m_camera->m_fov = fov;

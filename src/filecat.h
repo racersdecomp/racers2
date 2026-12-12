@@ -19,7 +19,7 @@ public:
 
 	void Initialise(int p_force);
 	void RegisterFileForReading(const char* p_name, cFile* p_file);
-	int OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file);
+	int OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file);
 	int ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag);
 	void CloseFile(cFile* p_file);
 	int GetFileSize(cFile* p_file);

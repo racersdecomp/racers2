@@ -187,7 +187,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing((Vector*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) &model->m_pos);
+				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) &model->m_pos);
 				cBGRA spark(0xffffff00);
 				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
@@ -283,7 +283,7 @@ void cShockwaveRing::Initialise()
 	mat.m_transparencyType = 4;
 
 	m_count = 0;
-	m_material = gpRenderer->LoadMaterial(&mat, 0);
+	m_material = gpRenderer->LoadMaterial(mat, 0);
 	m_tex = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	m_mesh->FUN_inline_SetNumVertices(99);

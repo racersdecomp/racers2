@@ -134,7 +134,7 @@ public:
 	virtual int GetObjectSize();             // 0x409180: returns sizeof (not in this unit)
 
 	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
-	void AddName(sBrickInfo* p_info);
+	void AddName(sBrickInfo& p_info);
 	sFileName* GetName(int p_id, int* p_category);
 	int GetUniqueIDFromName(const char* p_name);
 	int IsBlockActive(int p_id);
@@ -150,12 +150,11 @@ public:
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
 	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
 	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
-	void SetWorldMask(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
+	void SetWorldMask(int p_world, sFileName& p_generic, sFileName& p_list, sFileName& p_extra); // next unit: loads the lists of a world
 	void InitialiseUniqueModelBlocks(int p_a); // next unit
 	void ShutDownUniqueModelBlocks();        // next unit
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
-	int FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag); // next unit (carbuilder.cpp)
-	int FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag) { return FindSeatPosition(p_brick, p_rot, &p_out, p_flag); }
+	int FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag); // next unit (carbuilder.cpp)
 
 	float m_unk0x58;                     // 0x58 0.4
 	float m_unk0x5c;                     // 0x5c 0.16

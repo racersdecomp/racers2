@@ -43,7 +43,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	do {
 		done = ParseUniqueBricksLine(&cursor, end, &info, 0);
 		if (info.m_name.m_name[0]) {
-			AddName(&info);
+			AddName(info);
 		}
 	} while (!done);
 
@@ -237,15 +237,15 @@ int cLegoUniqueBlocks::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4047b0
-void cLegoUniqueBlocks::AddName(sBrickInfo* p_info)
+void cLegoUniqueBlocks::AddName(sBrickInfo& p_info)
 {
 	int i = m_count;
 	m_bricks[i].m_unk0x00 = 0;
-	m_bricks[i].m_name = p_info->m_name;
-	m_bricks[i].m_category = p_info->m_category;
-	m_bricks[i].m_scale = p_info->m_scale;
-	m_bricks[i].m_ori = p_info->m_ori;
-	m_bricks[i].m_offset = p_info->m_offset;
+	m_bricks[i].m_name = p_info.m_name;
+	m_bricks[i].m_category = p_info.m_category;
+	m_bricks[i].m_scale = p_info.m_scale;
+	m_bricks[i].m_ori = p_info.m_ori;
+	m_bricks[i].m_offset = p_info.m_offset;
 	m_bricks[i].m_unk0x138 = 0;
 	m_count++;
 }

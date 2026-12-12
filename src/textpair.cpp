@@ -41,7 +41,7 @@ void cMessageBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x423a30
-void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
+void cMessageBox::Begin(int p_id, sVec2& p_pos, float p_maxWidth)
 {
 	cTextString** text = m_texts;
 	int i = 2;
@@ -61,10 +61,10 @@ void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
 	wchar_t* str = 0;
 	g_unk0x55446c->GetString(p_id, &str);
 	if (str) {
-		pos = *p_pos;
+		pos = p_pos;
 		float scale = k_unk0x5303b8;
 		m_texts[0]->SetScale(scale);
-		m_texts[0]->SetPosition((sVec2*) &pos, -1);
+		m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
 		m_texts[0]->SetText(str, 9, 0);
 		if (m_texts[0]->m_width > p_maxWidth) {
 			int len = 0;
@@ -111,18 +111,18 @@ void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
 				scale = (p_maxWidth / w1) * scale;
 			}
 			m_texts[0]->SetScale(scale);
-			m_texts[0]->SetPosition((sVec2*) &pos, -1);
+			m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
 			m_texts[0]->SetText(g_unk0x561760, 9, 0);
 			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
 			m_texts[1]->SetScale(scale);
-			m_texts[1]->SetPosition((sVec2*) &pos, -1);
+			m_texts[1]->SetPosition(*((sVec2*) &pos), -1);
 			m_texts[1]->SetText(second, 9, 0);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x423d00
-void cMessageBox::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cMessageBox::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cTextString** text = m_texts;
 	int i = 2;
@@ -136,11 +136,11 @@ void cMessageBox::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423d30
-void cMessageBox::GetBounds(sVec2* p_min, sVec2* p_max)
+void cMessageBox::GetBounds(sVec2& p_min, sVec2& p_max)
 {
 	if (m_texts[0] == 0) {
-		*p_min = sVec2(1.0f, 1.0f);
-		*p_max = sVec2(0.0f, 0.0f);
+		p_min = sVec2(1.0f, 1.0f);
+		p_max = sVec2(0.0f, 0.0f);
 		return;
 	}
 
@@ -150,18 +150,18 @@ void cMessageBox::GetBounds(sVec2* p_min, sVec2* p_max)
 		if (*text && (*text)->m_text[0]) {
 			sPoint2 tmin;
 			sPoint2 tmax;
-			(*text)->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
-			if (tmin.m_x < p_min->m_x) {
-				p_min->m_x = tmin.m_x;
+			(*text)->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+			if (tmin.m_x < p_min.m_x) {
+				p_min.m_x = tmin.m_x;
 			}
-			if (tmin.m_y < p_min->m_y) {
-				p_min->m_y = tmin.m_y;
+			if (tmin.m_y < p_min.m_y) {
+				p_min.m_y = tmin.m_y;
 			}
-			if (tmax.m_x > p_max->m_x) {
-				p_max->m_x = tmax.m_x;
+			if (tmax.m_x > p_max.m_x) {
+				p_max.m_x = tmax.m_x;
 			}
-			if (tmax.m_y > p_max->m_y) {
-				p_max->m_y = tmax.m_y;
+			if (tmax.m_y > p_max.m_y) {
+				p_max.m_y = tmax.m_y;
 			}
 		}
 		text++;

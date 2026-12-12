@@ -116,7 +116,7 @@ void cSkyBox::InitialiseObject()
 		}
 	}
 
-	gpRenderer->SetDefaultEnvironmentMap(&model->m_resources, m_unk0x58);
+	gpRenderer->SetDefaultEnvironmentMap(model->m_resources, m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360

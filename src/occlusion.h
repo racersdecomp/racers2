@@ -59,7 +59,7 @@ public:
 	cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
-	void SetupGridInformation(cTerrain2* p_terrain);
+	void SetupGridInformation(cTerrain2& p_terrain);
 	// The box at (x, y) of a level (SetupGridInformation reads the level below through it: `level - 1` stays a value).
 	cOcclusionGridInfo* FUN_inline_Cell(int p_level, int p_x, int p_y)
 	{
@@ -76,7 +76,7 @@ public:
 	void CreateStaticInformation(cTerrain2& p_terrain);
 	void CreateStaticInformation(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	int CreateStaticInformation2(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
-	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
+	void GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, int& p_count);
 	int IsPolygonBackFacing(int p_quad, float* p_point);
 	int GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out);
 	void SaveInformation(const char* p_file);

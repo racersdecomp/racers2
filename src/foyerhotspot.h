@@ -33,7 +33,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x42d260 FOLDED
 	int GetObjectSize() { return sizeof(*this); } // 0x42d260 (shared with another 0x6c-byte class)
 
-	int CheckObjectActivation(const Vector* p_pos) const;
+	int CheckObjectActivation(const Vector& p_pos) const;
 
 	float m_radiusSq; // 0x64
 	int m_index;      // 0x68

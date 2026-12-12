@@ -91,7 +91,7 @@ void cEffectSparkles::RenderDirectly(void*)
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cEffectSparkles::StartSparkle(const Vector* p_pos)
+void cEffectSparkles::StartSparkle(const Vector& p_pos)
 {
 	if (gpRenderer->m_detailLevel > 3 && m_count != 500) {
 		cParticle* node = gParticleManager.GetParticle();
@@ -100,7 +100,7 @@ void cEffectSparkles::StartSparkle(const Vector* p_pos)
 			m_count++;
 			node->m_colour = cBGRA(0xfffae01e);
 			node->m_transparency = 2;
-			node->GetPosition() = *p_pos;
+			node->GetPosition() = p_pos;
 			node->m_maxSize = 0.1f;
 			node->GetVelocity() = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
 			node->m_xSize = 0.2f;

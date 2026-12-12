@@ -194,11 +194,11 @@ public:
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate
-	void AddTier(sRowDesc* p_desc);            // set up a row
+	void AddTier(sRowDesc& p_desc);            // set up a row
 	void AddItem(sItemDesc& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
-	void FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out);
+	void FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out);
 	void CalculateRotationQuat(Quaternion& p_out, int p_degrees);
 	void EndBuild();
 	void Show(int p_a, int p_b);

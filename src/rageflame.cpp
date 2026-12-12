@@ -79,7 +79,7 @@ void cEffectFlameTrails::Initialise()
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
 	material.m_transparencyType = 4;
-	m_material = gpRenderer->LoadMaterial(&material, 0);
+	m_material = gpRenderer->LoadMaterial(material, 0);
 	for (; i < 8; i++) {
 		name[37] = (char) ('1' + i);
 		m_textures[i] = gpRenderer->LoadTexture(name, 0, -1, 1, 1);

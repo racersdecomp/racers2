@@ -35,21 +35,21 @@ int cPassiveForceObject::ForceObjectIsSleeping()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd870
-void cPassiveForceObject::GetWorldPositionDiff(Vector* p_out)
+void cPassiveForceObject::GetWorldPositionDiff(Vector& p_out)
 {
 	Vector otherPos;
-	m_ends[0].GetWorldPos(&otherPos);
+	m_ends[0].GetWorldPos(otherPos);
 	m_ends[1].GetWorldPos(p_out);
-	*p_out -= otherPos;
+	p_out -= otherPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd8c0
-void cPassiveForceObject::GetWorldVelocityDiff(Vector* p_out)
+void cPassiveForceObject::GetWorldVelocityDiff(Vector& p_out)
 {
 	Vector otherVel;
 	m_ends[0].GetWorldVel(p_out);
-	m_ends[1].GetWorldVel(&otherVel);
-	*p_out -= otherVel;
+	m_ends[1].GetWorldVel(otherVel);
+	p_out -= otherVel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd910
@@ -111,7 +111,7 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 		cUnk0x54RigidView* parent = body->VTable0x28();
 		while (parent) {
 			Vector offset;
-			((cAtomPhysics*) body)->GetRelativeAttachedPos(&offset);
+			((cAtomPhysics*) body)->GetRelativeAttachedPos(offset);
 			point += offset;
 			body = parent;
 			parent = body->VTable0x28();
@@ -132,24 +132,24 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc10
-void cReactiveForceObject::GetWorldAccelDiff(Vector* p_out)
+void cReactiveForceObject::GetWorldAccelDiff(Vector& p_out)
 {
 	Vector otherAccel;
 	m_ends[0].GetWorldAcceleration(p_out);
-	m_ends[1].GetWorldAcceleration(&otherAccel);
-	*p_out -= otherAccel;
+	m_ends[1].GetWorldAcceleration(otherAccel);
+	p_out -= otherAccel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc60
-void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir)
+void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir)
 {
-	*p_out = *p_dir;
-	p_out->FUN_004a4e00(m_unk0x68);
-	Vector response = *p_out;
-	float scale = p_target->Dot(*p_dir) / response.Dot(*p_dir);
-	p_out->m_x = scale * p_dir->m_x;
-	p_out->m_y = scale * p_dir->m_y;
-	p_out->m_z = scale * p_dir->m_z;
+	p_out = p_dir;
+	p_out.FUN_004a4e00(m_unk0x68);
+	Vector response = p_out;
+	float scale = p_target.Dot(p_dir) / response.Dot(p_dir);
+	p_out.m_x = scale * p_dir.m_x;
+	p_out.m_y = scale * p_dir.m_y;
+	p_out.m_z = scale * p_dir.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdd00

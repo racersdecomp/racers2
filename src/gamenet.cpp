@@ -178,7 +178,7 @@ int cNetworkControl::ConnectToServer(int p_index)
 	gpNetworkManager->VTable0x2c(p_index);
 	m_clientState = 2;
 	sVec2 pos(0.5f, 0.5f);
-	FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10e, &pos, 0.8f);
+	FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10e, pos, 0.8f);
 	m_timer = 10000.0f;
 	return 1;
 }
@@ -327,7 +327,7 @@ void cNetworkControl::ProcessClient(float p_time)
 		if (state == 0) {
 			{
 				sVec2 pos(0.5f, 0.5f);
-				FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10d, &pos, 0.8f);
+				FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10d, pos, 0.8f);
 				m_timer = 5.0f;
 			}
 
@@ -574,7 +574,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 							SendPingResponse();
 							g_unk0x5544a8->PopMenu(1, 1);
 							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, &pos, 0.8f);
+							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}
 						else {
@@ -586,7 +586,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 
 							m_unk0x2a88 = 1;
 							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, &pos, 0.8f);
+							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}
 					}

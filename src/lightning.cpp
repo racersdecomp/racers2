@@ -56,9 +56,9 @@ static inline void FUN_inline_BoltCross(Vector& p_out, const Vector& p_a, const 
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
-void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_texture)
+void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_texture)
 {
-	m_desc = p_desc;
+	m_desc = &p_desc;
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = c_pi + c_pi;
@@ -400,7 +400,7 @@ void cLightning::InitialiseObject()
 	material.m_transparency = 0.0f;
 	material.m_transparencyType = 4;
 	m_unk0x20b4 = 1;
-	m_unk0x20a8 = gpRenderer->LoadMaterial(&material, 0);
+	m_unk0x20a8 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x20ac = gpRenderer
 					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
 	m_unk0x20b0 = gpRenderer
@@ -430,7 +430,7 @@ void cLightning::InitialiseObject()
 	}
 
 	for (i = 0; i < m_desc.m_numBolts; i++) {
-		m_unk0x058[i].Initialise(&m_desc, m_unk0x20a8, m_unk0x20ac);
+		m_unk0x058[i].Initialise(m_desc, m_unk0x20a8, m_unk0x20ac);
 	}
 
 	UpdateObject(0.0f);

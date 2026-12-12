@@ -50,7 +50,7 @@ struct cOcclusionLink {
 // VTABLE: LEGORACERS2 0x535240
 class cObject {
 public:
-	static cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
+	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54);
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
@@ -177,7 +177,7 @@ public:
 	~cGameLoopTimeController() {}
 
 	void ResetTimer(int p_a);
-	int UpdateNewFrame(float* p_dt);
+	int UpdateNewFrame(float& p_dt);
 
 	unsigned int m_sec;      // 0x00
 	unsigned int m_usec;     // 0x04

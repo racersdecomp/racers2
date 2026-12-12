@@ -63,15 +63,15 @@ static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst,
 }
 
 // FUNCTION: LEGORACERS2 0x4a7250
-void cModel::Render(cRenderObject* p_inst)
+void cModel::Render(cRenderObject& p_inst)
 {
 	Vector pos;
-	cUnk0x48View* inst = (cUnk0x48View*) p_inst;
+	cUnk0x48View* inst = (cUnk0x48View*) &p_inst;
 	inst->m_unk0xb4.m_visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
 
 	int unk;
 	if (inst->m_unk0xd0) {
-		unk = gpRenderer->GetZOrder(p_inst->GetCentreOffset());
+		unk = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
 	}
 	else {
 		unk = FUN_inline_Light(inst->m_unk0xb8);
@@ -103,12 +103,12 @@ void cModel::Render(cRenderObject* p_inst)
 			for (; mesh < end; mesh++, offset++) {
 				pos = inst->FUN_inline_Offset(offset);
 				int light = gpRenderer->GetZOrder(gpCurrentCamera->GetZOrder(&pos));
-				FUN_inline_Draw(gpRenderer, p_inst, mesh, light);
+				FUN_inline_Draw(gpRenderer, &p_inst, mesh, light);
 			}
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				FUN_inline_Draw(gpRenderer, p_inst, mesh, unk);
+				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
 			}
 		}
 	}
@@ -118,7 +118,7 @@ void cModel::Render(cRenderObject* p_inst)
 
 		for (; mesh < end; mesh++) {
 			if (gpRenderer->GetMaterial(mesh->m_material)->m_transparencyType) {
-				FUN_inline_Draw(gpRenderer, p_inst, mesh, unk);
+				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
 			}
 			else {
 				cTextureBlend* layer = FUN_inline_FindLayerM(mesh, 0);
@@ -126,7 +126,7 @@ void cModel::Render(cRenderObject* p_inst)
 				if (!layer || (texture = layer->m_textureIndex) == -1) {
 					texture = 0;
 				}
-				gpRenderer->m_caches[1]->VTable0x00(0, p_inst, mesh, texture);
+				gpRenderer->m_caches[1]->VTable0x00(0, &p_inst, mesh, texture);
 			}
 		}
 	}
@@ -788,7 +788,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 			file->Read(&params, 0x1c, 1);
 			material.Convert(params);
 		}
-		int id = gpRenderer->LoadMaterial(&material, 1);
+		int id = gpRenderer->LoadMaterial(material, 1);
 		m_resources.SetMaterial(i, id);
 	}
 

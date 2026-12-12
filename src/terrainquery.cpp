@@ -136,10 +136,10 @@ static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p
 
 
 // FUNCTION: LEGORACERS2 0x4c4200
-int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
+int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 {
 	cTerrain2* terrain = this;
-	Vector pos = *p_pos;
+	Vector pos = p_pos;
 	pos -= *terrain->cObject::m_pPhysicsObject->GetPos();
 	pos.TransposedMatMul(*terrain->cObject::m_pPhysicsObject->GetMatrix());
 
@@ -148,10 +148,10 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	int xMax;
 	int zMax;
 
-	if (!terrain->GetTerrainCoverage(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
-		*p_a = pos;
-		*p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, p_a, p_b);
+	if (!terrain->GetTerrainCoverage(pos, 0.0f, xMin, zMin, xMax, zMax)) {
+		p_a = pos;
+		p_b = Vector(0.0f, 1.0f, 0.0f);
+		FUN_inline_ToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -173,9 +173,9 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	}
 
 	if (points[3]->m_flags & 1) {
-		*p_a = pos;
-		*p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, p_a, p_b);
+		p_a = pos;
+		p_b = Vector(0.0f, 1.0f, 0.0f);
+		FUN_inline_ToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -201,11 +201,11 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 		return 0;
 	}
 
-	*p_a = pos;
-	p_a->AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
+	p_a = pos;
+	p_a.AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
 	n.Normalise();
-	*p_b = n;
-	FUN_inline_ToWorld(terrain, p_a, p_b);
+	p_b = n;
+	FUN_inline_ToWorld(terrain, &p_a, &p_b);
 	return 1;
 }
 
@@ -308,23 +308,23 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 // Builds the two triangles of every cell of the (p_nx x p_nz) patch BuildCollisionVertices left in the
 // hull's mesh, skipping the cells whose far corner is a hole.
 // FUNCTION: LEGORACERS2 0x4c4970
-void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, float p_unused)
+void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, float p_unused)
 {
 	int stride = p_nz + 2;
-	scTriangle* tri = p_hull->m_mesh.m_tris;
-	sHullVertex* v00 = p_hull->m_mesh.m_verts;
+	scTriangle* tri = p_hull.m_mesh.m_tris;
+	sHullVertex* v00 = p_hull.m_mesh.m_verts;
 	sHullVertex* v01 = v00 + 1;
 	sHullVertex* v11 = v01 + stride - 1;
 	sHullVertex* v10 = v11 - 1;
 	int* flag = &g_unk0x67a51c[stride];
-	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
+	p_hull.m_mesh.m_numTris = p_nx * p_nz * 2;
 	int i;
 	int j;
 
 	for (i = p_nx; i > 0; i--, v00++, v01++, v11++, v10++, flag++) {
 		for (j = p_nz; j > 0; j--, v00++, v01++, v11++, v10++, flag++) {
 			if (*flag != 0) {
-				p_hull->m_mesh.m_numTris -= 2;
+				p_hull.m_mesh.m_numTris -= 2;
 			} else {
 				float x0 = v00->m_unk0x00.m_x;
 				float y0 = v00->m_unk0x00.m_y;
@@ -408,12 +408,12 @@ void cTerrain2::BuildCollisionMesh(scTerrain& p_hull, int p_x0, int p_z0, int p_
 		return;
 	}
 
-	BuildCollisionTriangles(&p_hull, nx, nz, p_minY);
+	BuildCollisionTriangles(p_hull, nx, nz, p_minY);
 }
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_centre, int p_radiusBits)
+void cTerrain2::BuildCollisionTerrain(scTerrain& p_hull, void* p_centre, int p_radiusBits)
 {
 	cTerrain2* terrain = this;
 	const Vector* pos = (const Vector*) p_centre;
@@ -423,57 +423,57 @@ void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_centre, int p_r
 	int xMax;
 	int zMax;
 
-	terrain->GetTerrainCoverage(pos, radius, &xMin, &zMin, &xMax, &zMax);
+	terrain->GetTerrainCoverage(*pos, radius, xMin, zMin, xMax, zMax);
 
 	if (xMax > xMin && zMax > zMin) {
-		terrain->BuildCollisionMesh(*p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
+		terrain->BuildCollisionMesh(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
 		return;
 	}
 
-	p_hull->m_mesh.m_numVerts = 0; p_hull->m_mesh.m_numTris = 0;
+	p_hull.m_mesh.m_numVerts = 0; p_hull.m_mesh.m_numTris = 0;
 }
 
 // The grid range (in cells, clamped to the terrain) covered by a circle around a point; false if it
 // does not touch the terrain.
 // FUNCTION: LEGORACERS2 0x4c4d30
-int cTerrain2::GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
+int cTerrain2::GetTerrainCoverage(const Vector& p_pos, float p_radius, int& p_xMin, int& p_zMin, int& p_xMax, int& p_zMax)
 {
-	Vector pos = *p_pos;
+	Vector pos = p_pos;
 	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
 	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
 	float rx = p_radius * m_unk0x144;
 	float rz = p_radius * m_unk0x14c;
 	int outside;
 
-	*p_xMin = FloatToInt((cx - rx) - 0.5f);
-	*p_xMax = FloatToInt((rx + cx) + 0.5f);
-	*p_zMin = FloatToInt((cz - rz) - 0.5f);
-	*p_zMax = FloatToInt((rz + cz) + 0.5f);
+	p_xMin = FloatToInt((cx - rx) - 0.5f);
+	p_xMax = FloatToInt((rx + cx) + 0.5f);
+	p_zMin = FloatToInt((cz - rz) - 0.5f);
+	p_zMax = FloatToInt((rz + cz) + 0.5f);
 
-	if (*p_xMax > 0 && *p_zMax > 0) {
+	if (p_xMax > 0 && p_zMax > 0) {
 		outside = 0;
 	} else {
 		outside = 1;
 	}
 
-	if (*p_xMin < 0) {
-		*p_xMin = 0;
+	if (p_xMin < 0) {
+		p_xMin = 0;
 	}
 
-	if (*p_zMin < 0) {
-		*p_zMin = 0;
+	if (p_zMin < 0) {
+		p_zMin = 0;
 	}
 
-	if (*p_xMax >= m_width) {
-		*p_xMax = m_width - 1;
+	if (p_xMax >= m_width) {
+		p_xMax = m_width - 1;
 	}
 
-	if (*p_zMax >= m_height) {
-		*p_zMax = m_height - 1;
+	if (p_zMax >= m_height) {
+		p_zMax = m_height - 1;
 	}
 
 	int bad;
-	if (*p_xMin < m_width - 1 && *p_zMin < m_height - 1) {
+	if (p_xMin < m_width - 1 && p_zMin < m_height - 1) {
 		bad = 0;
 	} else {
 		bad = 1;

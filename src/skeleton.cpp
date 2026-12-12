@@ -372,7 +372,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 
 // FUNCTION: LEGORACERS2 0x4c2b60
-void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
+void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 {
 	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 
@@ -403,8 +403,8 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	Quaternion orientation;
 	orientation = headMatrix;
 
-	*p_pos = offset;
-	*p_rot = headMatrix;
+	p_pos = offset;
+	p_rot = headMatrix;
 }
 
 // GLOBAL: LEGORACERS2 0x67a3f8

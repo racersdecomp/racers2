@@ -63,7 +63,7 @@ struct cQuadRing {
 	cQuadRing() {}
 
 	void SetAlpha(unsigned char p_alpha);
-	void Build(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color);
+	void Build(const Vector& p_ringA, const Vector& p_ringB, const sLaserColor& p_color);
 	void Render();
 
 	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)
@@ -74,12 +74,12 @@ struct cQuadRing {
 // Eight points around a circle (a ring of the tube).
 // SIZE 0x60
 struct sLaserRing {
-	void Build(const Vector* p_centre, const Vector* p_axis, float p_radius);
+	void Build(const Vector& p_centre, const Vector& p_axis, float p_radius);
 
 	Vector m_pts[8]; // 0x00
 };
 
-void PerpendicularVector(Vector* p_out, const Vector* p_axis);
+void PerpendicularVector(Vector& p_out, const Vector& p_axis);
 
 // The animation curve object made by FUN_0047ad80 (unit 0x47ad60): cWave / sWaveDesc (wave.h).
 typedef sWaveDesc sLaserCurve;

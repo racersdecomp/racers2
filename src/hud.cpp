@@ -463,26 +463,26 @@ void cHUD::SetUpHUD()
 			message = -1;
 		}
 		if (message != -1) {
-			m_texts[0]->SetFont(font);
+			m_texts[0]->SetFont(*font);
 			m_texts[0]->SetText(message, 1, 0);
 			m_texts[0]->SetScale(FUN_inline_HudPos(m_manager, 0x32)->m_x);
-			m_texts[0]->SetPosition(FUN_inline_HudPos(m_manager, 0x31), -1);
+			m_texts[0]->SetPosition(*FUN_inline_HudPos(m_manager, 0x31), -1);
 			m_texts[0]->SetLayer(4);
 		}
 		if (placeText != -1) {
-			m_texts[1]->SetFont(font);
+			m_texts[1]->SetFont(*font);
 			m_texts[1]->SetText(placeText, 1, 0);
-			m_texts[1]->SetPosition(FUN_inline_HudPos(m_manager, 0x33), -1);
+			m_texts[1]->SetPosition(*FUN_inline_HudPos(m_manager, 0x33), -1);
 			m_texts[1]->SetLayer(4);
 		}
 		if (gpRaceData->m_unk0x00 != 2) {
-			m_texts[3]->SetFont(font);
+			m_texts[3]->SetFont(*font);
 			m_texts[3]->SetText(0x25, 1, 0);
-			m_texts[3]->SetPosition(FUN_inline_HudPos(m_manager, 0x34), -1);
+			m_texts[3]->SetPosition(*FUN_inline_HudPos(m_manager, 0x34), -1);
 			m_texts[3]->SetLayer(4);
-			m_texts[4]->SetFont(font);
+			m_texts[4]->SetFont(*font);
 			m_texts[4]->SetText(0x26, 1, 0);
-			m_texts[4]->SetPosition(FUN_inline_HudPos(m_manager, 0x36), -1);
+			m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x36), -1);
 			m_texts[4]->SetLayer(4);
 			scale = 0.8f;
 			if (gpRaceData->m_unk0x00 != 1) {
@@ -490,10 +490,10 @@ void cHUD::SetUpHUD()
 			}
 			sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
 			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
-			m_texts[5]->SetFont(font);
+			m_texts[5]->SetFont(*font);
 			m_texts[5]->SetScale(scale);
 			m_texts[5]->SetText(time.m_text, 0xd, 0);
-			m_texts[5]->SetPosition(FUN_inline_HudPos(m_manager, 0x35), -1);
+			m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x35), -1);
 			m_texts[5]->SetLayer(4);
 			float* lapTimes = stats->m_unk0x7c;
 			int laps = stats->m_unk0x78;
@@ -509,10 +509,10 @@ void cHUD::SetUpHUD()
 				float lap = lapTimes[i];
 				cTextString* text = m_texts[6 + i];
 				time.ConvertTimeToText(lap);
-				text->SetFont(font);
+				text->SetFont(*font);
 				text->SetScale(scale);
 				text->SetText(time.m_text, 0xd, 0);
-				text->SetPosition(&pos, -1);
+				text->SetPosition(pos, -1);
 				text->SetLayer(4);
 				pos.m_y += step;
 			}
@@ -524,10 +524,10 @@ void cHUD::SetUpHUD()
 	}
 	case 1: {
 			cFont* font = g_unk0x5544c4->m_pFonts[3];
-			m_texts[0]->SetFont(font);
+			m_texts[0]->SetFont(*font);
 			m_texts[0]->SetLayer(4);
 			m_texts[0]->SetText(0x20, 0, 0);
-			m_texts[0]->SetPosition(FUN_inline_HudPos(m_manager, 0x27), -1);
+			m_texts[0]->SetPosition(*FUN_inline_HudPos(m_manager, 0x27), -1);
 			m_texts[0]->SetScale(FUN_inline_HudPos(m_manager, 0x28)->m_x);
 			UpdateSpeedo();
 			scale = FUN_inline_HudPos(m_manager, 0x2c)->m_x;
@@ -543,21 +543,21 @@ void cHUD::SetUpHUD()
 			}
 			if (gpRaceData->m_unk0x04) {
 				m_sprites[9]->SetVisibility(1);
-				m_texts[16]->SetFont(font);
+				m_texts[16]->SetFont(*font);
 				m_texts[16]->SetLayer(4);
 				sVec2 pos = *FUN_inline_HudPos(m_manager, 8);
 				pos += *FUN_inline_HudPos(m_manager, 0x2d);
-				m_texts[16]->SetPosition(&pos, -1);
+				m_texts[16]->SetPosition(pos, -1);
 				m_texts[16]->SetScale(FUN_inline_HudPos(m_manager, 0x2e)->m_x);
 				UpdateGoldenBrick();
 			}
 			if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
-				m_texts[4]->SetFont(font);
-				m_texts[5]->SetFont(font);
-				m_texts[6]->SetFont(font);
-				m_texts[7]->SetFont(font);
-				m_texts[8]->SetFont(font);
-				m_texts[9]->SetFont(font);
+				m_texts[4]->SetFont(*font);
+				m_texts[5]->SetFont(*font);
+				m_texts[6]->SetFont(*font);
+				m_texts[7]->SetFont(*font);
+				m_texts[8]->SetFont(*font);
+				m_texts[9]->SetFont(*font);
 				m_texts[4]->SetLayer(4);
 				m_texts[5]->SetLayer(4);
 				m_texts[6]->SetLayer(4);
@@ -567,12 +567,12 @@ void cHUD::SetUpHUD()
 				m_texts[4]->SetText(0x1d, 0, 0);
 				m_texts[6]->SetText(0x1e, 0, 0);
 				m_texts[8]->SetText(0x1f, 0, 0);
-				m_texts[4]->SetPosition(FUN_inline_HudPos(m_manager, 0x18), -1);
-				m_texts[5]->SetPosition(FUN_inline_HudPos(m_manager, 0x19), -1);
-				m_texts[6]->SetPosition(FUN_inline_HudPos(m_manager, 0x1a), -1);
-				m_texts[7]->SetPosition(FUN_inline_HudPos(m_manager, 0x1b), -1);
-				m_texts[8]->SetPosition(FUN_inline_HudPos(m_manager, 0x1c), -1);
-				m_texts[9]->SetPosition(FUN_inline_HudPos(m_manager, 0x1d), -1);
+				m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x18), -1);
+				m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x19), -1);
+				m_texts[6]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1a), -1);
+				m_texts[7]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1b), -1);
+				m_texts[8]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1c), -1);
+				m_texts[9]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1d), -1);
 				scale = FUN_inline_HudPos(m_manager, 0x1e)->m_x;
 				m_texts[4]->SetScale(scale);
 				m_texts[5]->SetScale(scale);
@@ -588,17 +588,17 @@ void cHUD::SetUpHUD()
 				sVec2 pos = last->m_desc.m_pos;
 				float lastWidth = last->m_width;
 				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
-				m_texts[10]->SetFont(font);
+				m_texts[10]->SetFont(*font);
 				m_texts[10]->SetLayer(4);
-				m_texts[10]->SetPosition(&pos, -1);
+				m_texts[10]->SetPosition(pos, -1);
 				m_texts[10]->SetScale(placeScale);
 				UpdateLap();
-				m_texts[11]->SetFont(font);
+				m_texts[11]->SetFont(*font);
 				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(FUN_inline_HudPos(m_manager, 0x21), -1);
+				m_texts[11]->SetPosition(*FUN_inline_HudPos(m_manager, 0x21), -1);
 				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				UpdateRacePosition();
-				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0xe));
+				m_sprites[17]->SetPosition(*FUN_inline_HudPos(m_manager, 0xe));
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
@@ -617,7 +617,7 @@ void cHUD::SetUpHUD()
 				return;
 			}
 			if (g_unk0x554450 == 5) {
-				m_sprites[17]->SetPosition(FUN_inline_HudPos(m_manager, 0x3a));
+				m_sprites[17]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3a));
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
@@ -631,21 +631,21 @@ void cHUD::SetUpHUD()
 				m_sprites[15]->SetVisibility(1);
 				m_sprites[15]->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(7));
 				m_sprites[15]->SetAlpha(0);
-				m_texts[11]->SetFont(font);
+				m_texts[11]->SetFont(*font);
 				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(FUN_inline_HudPos(m_manager, 0x3c), -1);
+				m_texts[11]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3c), -1);
 				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				UpdateRacePosition();
 				return;
 			}
 			if (g_unk0x554450 == 6) {
-				m_texts[4]->SetFont(font);
-				m_texts[5]->SetFont(font);
+				m_texts[4]->SetFont(*font);
+				m_texts[5]->SetFont(*font);
 				m_texts[4]->SetLayer(4);
 				m_texts[5]->SetLayer(4);
 				m_texts[4]->SetText(0x89, 0, 0);
-				m_texts[4]->SetPosition(FUN_inline_HudPos(m_manager, 0x3f), -1);
-				m_texts[5]->SetPosition(FUN_inline_HudPos(m_manager, 0x3d), -1);
+				m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3f), -1);
+				m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3d), -1);
 				m_texts[4]->SetScale(FUN_inline_HudPos(m_manager, 0x40)->m_x);
 				m_texts[5]->SetScale(FUN_inline_HudPos(m_manager, 0x3e)->m_x);
 				UpdateBonusTimer();
@@ -661,9 +661,9 @@ void cHUD::SetUpCarUpgrades()
 	if (gpRaceData->m_unk0x04) {
 		cCarUpgradeAwards count = g_unk0x554484->m_medals;
 		cFont* font = g_unk0x5544c4->m_pFonts[3];
-		m_texts[1]->SetFont(font);
-		m_texts[2]->SetFont(font);
-		m_texts[3]->SetFont(font);
+		m_texts[1]->SetFont(*font);
+		m_texts[2]->SetFont(*font);
+		m_texts[3]->SetFont(*font);
 		m_texts[1]->SetLayer(4);
 		m_texts[2]->SetLayer(4);
 		m_texts[3]->SetLayer(4);
@@ -693,17 +693,17 @@ void cHUD::SetUpCarUpgrades()
 		sVec2 pos = *m1->m_positions.GetHUDPosition(0);
 		cHUDManager* m2 = m_manager;
 		pos += *m2->m_positions.GetHUDPosition(0x29);
-		m_texts[1]->SetPosition(&pos, -1);
+		m_texts[1]->SetPosition(pos, -1);
 		cHUDManager* m3 = m_manager;
 		pos = *m3->m_positions.GetHUDPosition(2);
 		cHUDManager* m4 = m_manager;
 		pos += *m4->m_positions.GetHUDPosition(0x2a);
-		m_texts[2]->SetPosition(&pos, -1);
+		m_texts[2]->SetPosition(pos, -1);
 		cHUDManager* m5 = m_manager;
 		pos = *m5->m_positions.GetHUDPosition(4);
 		cHUDManager* m6 = m_manager;
 		pos += *m6->m_positions.GetHUDPosition(0x2b);
-		m_texts[3]->SetPosition(&pos, -1);
+		m_texts[3]->SetPosition(pos, -1);
 		for (int j = 0; j < 3; j++) {
 			int sprite;
 			int rect;
@@ -919,12 +919,12 @@ int cHUD::UpdateObject(float p_time)
 				done = g_unk0x554478->m_state == 6;
 			}
 			if (done) {
-				m_texts[2]->SetFont(g_unk0x5544c4->m_pFonts[3]);
+				m_texts[2]->SetFont(*g_unk0x5544c4->m_pFonts[3]);
 				m_texts[2]->SetText(0x2b, 1, 0);
 				cHUDManager* mgr = m_manager;
 				m_texts[2]->SetScale(mgr->m_positions.GetHUDPosition(0x39)->m_x);
 				cHUDManager* mgr2 = m_manager;
-				m_texts[2]->SetPosition(mgr2->m_positions.GetHUDPosition(0x38), -1);
+				m_texts[2]->SetPosition(*mgr2->m_positions.GetHUDPosition(0x38), -1);
 				m_texts[2]->SetLayer(4);
 				m_hudState = 5;
 				m_timer = 0;
@@ -966,15 +966,15 @@ void cHUD::UpdateNetworkRaceResultsText()
 				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(car->m_unk0x5c))->m_name;
 			}
 		}
-		m_texts[3 + i]->SetFont(font);
+		m_texts[3 + i]->SetFont(*font);
 		m_texts[3 + i]->SetText((const wchar_t*) name, 1, 0);
-		m_texts[3 + i]->SetPosition(&namePos, -1);
+		m_texts[3 + i]->SetPosition(namePos, -1);
 		m_texts[3 + i]->SetLayer(4);
 		namePos.m_y += 0.05f;
 		cTimerText time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
-		m_texts[11 + i]->SetFont(font);
+		m_texts[11 + i]->SetFont(*font);
 		m_texts[11 + i]->SetText(time.m_text, 5, 0);
-		m_texts[11 + i]->SetPosition(&timePos, -1);
+		m_texts[11 + i]->SetPosition(timePos, -1);
 		m_texts[11 + i]->SetLayer(4);
 		timePos.m_y += 0.05f;
 	}
@@ -1083,13 +1083,13 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 					m_recordTime = best;
 					m_newRecordTimer = g_unk0x53075c;
 					cTextString* text = m_texts[14];
-					text->SetFont(g_unk0x5544c4->m_pFonts[3]);
+					text->SetFont(*g_unk0x5544c4->m_pFonts[3]);
 					text->SetLayer(4);
 					cHUDManager* m1 = m_manager;
 					text->SetScale(m1->m_positions.GetHUDPosition(0x26)->m_x);
 					text->SetText(0x140, 0x49, 0);
 					cHUDManager* m2 = m_manager;
-					text->SetPosition(m2->m_positions.GetHUDPosition(0x25), -1);
+					text->SetPosition(*m2->m_positions.GetHUDPosition(0x25), -1);
 				}
 			}
 		}
@@ -1110,16 +1110,16 @@ void cHUD::SetRecordText()
 {
 	if (gpRaceData->m_unk0x08 == 5) {
 		cFont* font = g_unk0x5544c4->m_pFonts[3];
-		m_texts[12]->SetFont(font);
-		m_texts[13]->SetFont(font);
+		m_texts[12]->SetFont(*font);
+		m_texts[13]->SetFont(*font);
 		m_texts[12]->SetLayer(4);
 		m_texts[13]->SetLayer(4);
 		cHUDManager* m1 = m_manager;
 		sVec2 start = *m1->m_positions.GetHUDPosition(0x23);
 		cHUDManager* m2 = m_manager;
 		sVec2 end = *m2->m_positions.GetHUDPosition(0x24);
-		m_texts[12]->SetPosition(&start, -1);
-		m_texts[13]->SetPosition(&end, -1);
+		m_texts[12]->SetPosition(start, -1);
+		m_texts[13]->SetPosition(end, -1);
 		cHUDManager* m3 = m_manager;
 		float scale = m3->m_positions.GetHUDPosition(0x1e)->m_x;
 		m_texts[12]->SetScale(scale);
@@ -1250,7 +1250,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
 		foyer = g_unk0x55447c;
-		if (foyer->GetTargetPos(&targetPos)) {
+		if (foyer->GetTargetPos(targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 			dist = delta.GetLength();
@@ -1555,7 +1555,7 @@ void cHUD::UpdateRageGauge(float p_time)
 				sVec2 rest = pos;
 				float partWidth = frac * size.m_x;
 				rest.m_x = partWidth + pos.m_x;
-				m_sprites[8]->SetPosition(&rest);
+				m_sprites[8]->SetPosition(rest);
 				sVec2 restSize = size;
 				restSize.m_x = size.m_x - part.m_x;
 				m_sprites[8]->SetSize(restSize);
@@ -1874,7 +1874,7 @@ void cHUD::UpdateStealWeaponIcons()
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->GetCurrentMobile();
-				if (CalcScreenPosOfObject(body, (sVec2*) &pos, &distance) != 0) {
+				if (CalcScreenPosOfObject(body, *((sVec2*) &pos), distance) != 0) {
 					float clamped = distance;
 					if (distance < g_unk0x530778) {
 						clamped = g_unk0x530778;
@@ -1884,7 +1884,7 @@ void cHUD::UpdateStealWeaponIcons()
 					}
 					float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
 					pos.m_y = pos.m_y - g_unk0x530784 * scale;
-					sprite->SetPosition((sVec2*) &pos);
+					sprite->SetPosition(*((sVec2*) &pos));
 					cHUDManager* mgr = m_manager;
 					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
@@ -1912,8 +1912,8 @@ void cHUD::UpdateTarget()
 			sHudScreenPos pos;
 			float distance;
 			cObject* target = car->GetCurrentMobile();
-			if (CalcScreenPosOfObject(target, (sVec2*) &pos, &distance)) {
-				sprite->SetPosition((sVec2*) &pos);
+			if (CalcScreenPosOfObject(target, *((sVec2*) &pos), distance)) {
+				sprite->SetPosition(*((sVec2*) &pos));
 				shown = 1;
 			}
 			int place = car->m_unk0x120->GetRacePosition();
@@ -1922,7 +1922,7 @@ void cHUD::UpdateTarget()
 				sprintf(buffer, ": %d", place);
 				int id = GetSTNDTHTextID(place);
 				cTextString* text = m_texts[15];
-				text->SetFont(g_unk0x5544c4->m_pFonts[3]);
+				text->SetFont(*g_unk0x5544c4->m_pFonts[3]);
 				text->SetLayer(4);
 				cHUDManager* mgr = m_manager;
 				text->SetScale(mgr->m_positions.GetHUDPosition(0x30)->m_x);
@@ -1930,7 +1930,7 @@ void cHUD::UpdateTarget()
 				text->CatText(buffer, 0);
 				text->CatText(id, 0);
 				mgr = m_manager;
-				text->SetPosition(mgr->m_positions.GetHUDPosition(0x2f), -1);
+				text->SetPosition(*mgr->m_positions.GetHUDPosition(0x2f), -1);
 			}
 		}
 	}
@@ -1941,7 +1941,7 @@ void cHUD::UpdateTarget()
 const double g_unk0x530938 = 0.001f; // the original widens the float constant
 
 // FUNCTION: LEGORACERS2 0x432c30
-int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance)
+int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_distance)
 {
 	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
@@ -1957,10 +1957,10 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
 			float x = (g_unk0x554470->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
-			p_screen->m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
-			p_screen->m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
+			p_screen.m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
+			p_screen.m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
 			float dist = delta.GetLength();
-			*p_distance = dist;
+			p_distance = dist;
 			return 1;
 		}
 	}
@@ -2123,7 +2123,7 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_power = 10.0f;
 	material.m_transparency = 0.0f;
 	material.m_transparencyType = 7;
-	m_materialIndex = gpRenderer->LoadMaterial(&material, 1);
+	m_materialIndex = gpRenderer->LoadMaterial(material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0

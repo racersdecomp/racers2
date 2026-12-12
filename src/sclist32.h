@@ -24,8 +24,8 @@ struct sCollisionShape {
 // SIZE 0x34
 struct scPartitionerInfo {
 	scPartitionerInfo(cCollisionObject* p_owner);                 // 0x4fb4f0
-	scPartitionerInfo(const Vector* p_a, const Vector* p_b);     // 0x4fb550 (box from two corners?)
-	scPartitionerInfo(const Vector* p_centre, float p_radius);  // 0x4fb610 (sphere)
+	scPartitionerInfo(const Vector& p_a, const Vector& p_b);     // 0x4fb550 (box from two corners?)
+	scPartitionerInfo(const Vector& p_centre, float p_radius);  // 0x4fb610 (sphere)
 	~scPartitionerInfo();                                      // 0x4fb680 (jmp to 0x4fb690)
 
 	void Disable(); // remove
@@ -116,7 +116,7 @@ public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
-	void Intersect(scList32* p_other);                 // contacts for pairs in both lists
+	void Intersect(scList32& p_other);                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 

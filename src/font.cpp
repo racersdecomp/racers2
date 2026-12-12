@@ -334,40 +334,40 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 // Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
 // position must already be set) for character p_char and returns its width.
 // FUNCTION: LEGORACERS2 0x4c3db0
-int cFont::GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width)
+int cFont::GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width)
 {
 	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
 
-	p_quad->m_texture.m_page = glyph->m_texture;
-	p_quad->m_texture.m_uv[0].m_x = glyph->m_u;
-	p_quad->m_texture.m_uv[0].m_y = glyph->m_v;
-	p_quad->m_texture.m_uv[1].m_x = glyph->m_du + glyph->m_u;
-	p_quad->m_texture.m_uv[1].m_y = glyph->m_dv + glyph->m_v;
-	*p_width = (m_pixelsBetweenCharacters + glyph->m_w) * m_xScale;
-	p_quad->m_rect[1].m_x = glyph->m_w * m_xScale + p_quad->m_rect[0].m_x;
-	p_quad->m_rect[1].m_y = glyph->m_h * m_yScale + p_quad->m_rect[0].m_y;
+	p_quad.m_texture.m_page = glyph->m_texture;
+	p_quad.m_texture.m_uv[0].m_x = glyph->m_u;
+	p_quad.m_texture.m_uv[0].m_y = glyph->m_v;
+	p_quad.m_texture.m_uv[1].m_x = glyph->m_du + glyph->m_u;
+	p_quad.m_texture.m_uv[1].m_y = glyph->m_dv + glyph->m_v;
+	p_width = (m_pixelsBetweenCharacters + glyph->m_w) * m_xScale;
+	p_quad.m_rect[1].m_x = glyph->m_w * m_xScale + p_quad.m_rect[0].m_x;
+	p_quad.m_rect[1].m_y = glyph->m_h * m_yScale + p_quad.m_rect[0].m_y;
 	return 1;
 }
 
 // Width of the character (or special glyph) at p_text; the length of a glyph name goes to p_length.
 // FUNCTION: LEGORACERS2 0x4c3e30
-int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width)
+int cFont::GetCharacterWidth(const wchar_t* p_text, int& p_length, float& p_width)
 {
 	if (*p_text == ' ') {
 		float w = GetSpaceWidth();
-		*p_width = w;
+		p_width = w;
 		return 1;
 	}
 
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	if (glyphs) {
 		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
-			*p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);
+			p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);
 			return 1;
 		}
 	}
 
-	*p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_pixelsBetweenCharacters) * m_xScale;
+	p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_pixelsBetweenCharacters) * m_xScale;
 	return 1;
 }
 

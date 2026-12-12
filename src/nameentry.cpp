@@ -146,7 +146,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 					m_grid[row][col] = text[0];
 					letter++;
 					text[1] = 0;
-					m_keys[row][col]->SetPosition(&pos, -1);
+					m_keys[row][col]->SetPosition(pos, -1);
 					m_keys[row][col]->SetText(text, 1, 0);
 				}
 				else {
@@ -167,7 +167,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 			wchar_t text[2];
 			text[0] = m_grid[m_rows][digit];
 			text[1] = 0;
-			m_keys[m_rows][digit]->SetPosition(&pos, -1);
+			m_keys[m_rows][digit]->SetPosition(pos, -1);
 			m_keys[m_rows][digit]->SetText(text, 1, 0);
 			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
@@ -189,13 +189,13 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 
 		pos.m_x = p_pos.m_x;
 		pos.m_y = pos.m_y + k_unk0x5303e4;
-		m_sprites[0]->SetPosition(&pos);
+		m_sprites[0]->SetPosition(pos);
 		m_sprites[0]->SetSize(g_unk0x5619e0);
 		pos.m_x = pos.m_x + g_unk0x5619f0;
-		m_sprites[1]->SetPosition(&pos);
+		m_sprites[1]->SetPosition(pos);
 		m_sprites[1]->SetSize(g_unk0x5619f8);
 		pos.m_x = pos.m_x + g_unk0x5619f4;
-		m_sprites[2]->SetPosition(&pos);
+		m_sprites[2]->SetPosition(pos);
 		m_sprites[2]->SetSize(g_unk0x5619f8);
 
 		m_len = 0;
@@ -222,7 +222,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 			}
 			m_nameText[i]->SetText(text, 1, 0);
 			m_nameText[i]->SetScale(k_unk0x5303f0);
-			m_nameText[i]->SetPosition(&pos, -1);
+			m_nameText[i]->SetPosition(pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
 		}
 
@@ -231,7 +231,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 		for (i = 0; i < 8; i++) {
 			m_cursorText[i]->SetText("-", 1, 0);
 			m_cursorText[i]->SetScale(k_unk0x5303f8);
-			m_cursorText[i]->SetPosition(&pos, -1);
+			m_cursorText[i]->SetPosition(pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
 		}
 
@@ -242,8 +242,8 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int 
 		HighlightUnderString(1);
 		cMouseControl* cursor = g_unk0x554470->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
-			cursor->GetCursorPosition(&m_mouse);
-			GetMouseActiveChar(&m_hoverRow, &m_hoverCol, cursor);
+			cursor->GetCursorPosition(m_mouse);
+			GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
 		}
 		FindMenuItemBounds();
 	}
@@ -375,12 +375,12 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 		if (cursor->m_pressed & 2) {
 			rightClick = 1;
 		}
-		GetMouseActiveChar(&m_hoverRow, &m_hoverCol, cursor);
+		GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
 		if (m_hoverRow != -1 && m_hoverCol != -1) {
 			cursor->SetCursorActive(1);
 		}
 		sPoint2 mouse;
-		cursor->GetCursorPosition((sVec2*) &mouse);
+		cursor->GetCursorPosition(*((sVec2*) &mouse));
 		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
@@ -704,27 +704,27 @@ wchar_t* cNameEntry::GetName()
 }
 
 // FUNCTION: LEGORACERS2 0x425480
-void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, const cMouseControl* p_cursor)
+void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl* p_cursor)
 {
-	*p_row = -1;
-	*p_col = -1;
+	p_row = -1;
+	p_col = -1;
 	if (m_len < 8) {
 		for (int row = 0; row < 5; row++) {
 			for (int col = 0; col < 10; col++) {
 				cTextString* text = m_keys[row][col];
 				if (text->m_text[0] != 0 && p_cursor->IsCursorWithinStringBounds(text)) {
-					*p_row = row;
-					*p_col = col;
+					p_row = row;
+					p_col = col;
 					break;
 				}
 			}
-			if (*p_row != -1) {
+			if (p_row != -1) {
 				break;
 			}
 		}
 	}
 
-	if (*p_row != -1) {
+	if (p_row != -1) {
 		return;
 	}
 
@@ -742,8 +742,8 @@ void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, const cMouseControl*
 				}
 			}
 			if (p_cursor->IsCursorWithinOverlayBounds(sprite)) {
-				*p_row = 5;
-				*p_col = i;
+				p_row = 5;
+				p_col = i;
 				return;
 			}
 		}
@@ -757,22 +757,22 @@ void cNameEntry::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	int i;
 	for (i = 0; i < 8; i++) {
 		if (m_nameText[i] != 0) {
-			m_nameText[i]->SetClipWindow(p_min, p_max);
+			m_nameText[i]->SetClipWindow(*p_min, *p_max);
 		}
 		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->SetClipWindow(p_min, p_max);
+			m_cursorText[i]->SetClipWindow(*p_min, *p_max);
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
 			if (m_keys[i][j] != 0) {
-				m_keys[i][j]->SetClipWindow(p_min, p_max);
+				m_keys[i][j]->SetClipWindow(*p_min, *p_max);
 			}
 		}
 	}
 	for (i = 0; i < 3; i++) {
 		if (m_sprites[i] != 0) {
-			m_sprites[i]->SetClipWindow(p_min, p_max);
+			m_sprites[i]->SetClipWindow(*p_min, *p_max);
 		}
 	}
 }
@@ -796,7 +796,7 @@ void cNameEntry::FindMenuItemBounds()
 			text = m_nameText[i - 8];
 		}
 		if (text->m_text[0] != 0) {
-			text->GetStringBounds((sVec2*) &lo, (sVec2*) &hi);
+			text->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}
@@ -815,7 +815,7 @@ void cNameEntry::FindMenuItemBounds()
 	for (int row = 0; row < 5; row++) {
 		for (int col = 0; col < 10; col++) {
 			if (m_keys[row][col]->m_text[0] != 0) {
-				m_keys[row][col]->GetStringBounds((sVec2*) &lo, (sVec2*) &hi);
+				m_keys[row][col]->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
 				if (lo.m_x < m_boundsMin.m_x) {
 					m_boundsMin.m_x = lo.m_x;
 				}
@@ -834,7 +834,7 @@ void cNameEntry::FindMenuItemBounds()
 
 	for (int k = 0; k < 3; k++) {
 		if (m_sprites[k] != 0) {
-			m_sprites[k]->GetOverlayBounds((sVec2*) &lo, (sVec2*) &hi);
+			m_sprites[k]->GetOverlayBounds(*((sVec2*) &lo), *((sVec2*) &hi));
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}

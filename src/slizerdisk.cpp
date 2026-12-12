@@ -194,7 +194,7 @@ void cWeaponSlizer::Launch()
 	m_vel = m_unk0x1a4;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
-		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
+		RotVectorAroundAnAxis(m_unk0x1a4, m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
 	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
@@ -281,7 +281,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &FUN_inline_MobileBody()->m_pos;
-		g_unk0x55449c->m_pExplosionManager->InitiateFireball(at, 1.0f);
+		g_unk0x55449c->m_pExplosionManager->InitiateFireball(*at, 1.0f);
 		cBGRA colour;
 		colour.m_blue = 0x40;
 		colour.m_green = 0x40;

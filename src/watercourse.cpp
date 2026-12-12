@@ -121,7 +121,7 @@ void cWaterCourse::InitialiseObject()
 	m_frame = 0;
 
 	m_segments = new cWaterCourseGrid[count];
-	m_material = gpRenderer->LoadMaterial(&m_desc.m_material, 1);
+	m_material = gpRenderer->LoadMaterial(m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = gpRenderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
@@ -474,15 +474,15 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 
 // Point on the Bezier curve at p_t (0 - 1) and the width of the ribbon there.
 // FUNCTION: LEGORACERS2 0x501460
-void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float* p_width, float p_t)
+void cWaterCourse::GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float& p_width, float p_t)
 {
-	int n = p_desc->m_numPoints - 1;
+	int n = p_desc.m_numPoints - 1;
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	*p_pos = zero;
-	*p_width = 0.0f;
+	p_pos = zero;
+	p_width = 0.0f;
 	// The counter starts after the two stores, and the binomial is one local divided in place (not one expression):
 	// both decide the frame (the counter's float copy below the locals, the binomial in a dead parameter's slot).
 	for (int i = 0; i < n + 1; i++) {
@@ -492,10 +492,10 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 		float weight = binomial * powf(p_t, i);
 		weight *= powf(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-		p_pos->m_x = weight * p_desc->m_points[i].m_x + p_pos->m_x;
-		p_pos->m_y = weight * p_desc->m_points[i].m_y + p_pos->m_y;
-		p_pos->m_z = weight * p_desc->m_points[i].m_z + p_pos->m_z;
-		*p_width = weight * p_desc->m_points[i].m_width + *p_width;
+		p_pos.m_x = weight * p_desc.m_points[i].m_x + p_pos.m_x;
+		p_pos.m_y = weight * p_desc.m_points[i].m_y + p_pos.m_y;
+		p_pos.m_z = weight * p_desc.m_points[i].m_z + p_pos.m_z;
+		p_width = weight * p_desc.m_points[i].m_width + p_width;
 	}
 }
 
@@ -525,21 +525,21 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 	if (p_t < 0.01f) {
 		// start of the curve: forward difference
-		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
-		GetBezierPoint(&m_desc, &pts[1], &unused, p_t + 0.01f);
+		GetBezierPoint(m_desc, pts[0], width, p_t);
+		GetBezierPoint(m_desc, pts[1], unused, p_t + 0.01f);
 		dir = FUN_inline_WaterSub(pts[1], pts[0]);
 	}
 	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
-		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
-		GetBezierPoint(&m_desc, &pts[1], &unused, p_t - 0.01f);
+		GetBezierPoint(m_desc, pts[0], width, p_t);
+		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
 		dir = FUN_inline_WaterSub(pts[0], pts[1]);
 	}
 	else {
 		// middle: central difference
-		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
-		GetBezierPoint(&m_desc, &pts[1], &unused, p_t - 0.01f);
-		GetBezierPoint(&m_desc, &pts[2], &unused, p_t + 0.01f);
+		GetBezierPoint(m_desc, pts[0], width, p_t);
+		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
+		GetBezierPoint(m_desc, pts[2], unused, p_t + 0.01f);
 		dir = FUN_inline_WaterSub(pts[0], pts[1]);
 		dir += FUN_inline_WaterSub(pts[2], pts[0]);
 	}

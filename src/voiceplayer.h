@@ -74,7 +74,7 @@ public:
 	void StartNPCText(int p_id, int p_textId, float p_time, int p_arg);
 	void RemoveNPCText(int p_id);
 	void RemoveNPCText();
-	int* GetNPCList(int p_speaker, int* p_count);       // does not use this
+	int* GetNPCList(int p_speaker, int& p_count);       // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this
 	void LoadNPCs(int p_speaker);
 	void DestroyNPCs(int p_speaker);

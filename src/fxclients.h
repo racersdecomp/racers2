@@ -75,7 +75,7 @@ public:
 	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
+	void Initiate(Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8

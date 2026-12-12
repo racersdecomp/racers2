@@ -8,12 +8,12 @@
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 
 // FUNCTION: LEGORACERS2 0x4d78b0
-cCollisionShell::cCollisionShell(scOBox* p_box)
+cCollisionShell::cCollisionShell(scOBox& p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
 	m_unk0x04.Reset();
 	m_unk0x04.Allocate(0, 1, 0, 0);
-	ResetBoundingBox(*p_box);
+	ResetBoundingBox(p_box);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
@@ -99,7 +99,7 @@ cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_own
 {
 	m_owner = p_owner;
 	if (m_model) {
-		m_children = m_model->m_unk0x38.AddCollisionObjects(this, &m_numChildren);
+		m_children = m_model->m_unk0x38.AddCollisionObjects(this, m_numChildren);
 		m_parent = 0;
 		((sBodyBits*) &m_unk0x88)->m_index = 0;
 		((sBodyBits*) &m_unk0x88)->m_fixed = 0;
@@ -129,8 +129,8 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Update(
-				&m_placement,
-				m_model->m_unk0x38.GetPhysics(m_children[i]->m_unk0x88 & 0x7fffffff),
+				m_placement,
+				*m_model->m_unk0x38.GetPhysics(m_children[i]->m_unk0x88 & 0x7fffffff),
 				p_c
 			);
 		}
@@ -138,9 +138,9 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090
-void cCollisionObject::Update(const scPhysics* p_parent, const scPhysics* p_local, const int& p_c)
+void cCollisionObject::Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c)
 {
-	m_placement.FUN_inline_Combine(*p_parent, *p_local);
+	m_placement.FUN_inline_Combine(p_parent, p_local);
 	m_unk0x3c.SetGroup((int*) &p_c);
 	m_unk0x3c.Update();
 }
@@ -170,30 +170,30 @@ void cCollisionObject::Enable()
 // FUNCTION: LEGORACERS2 0x4d8190
 int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 {
-	return m_unk0x04.RayIntersect(p_start, p_dir, p_out);
+	return m_unk0x04.RayIntersect(*p_start, *p_dir, *p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
-int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out)
 {
 	scPhysics inv;
 	inv.FUN_inline_Invert(m_placement);
 
-	Vector start = *p_start;
-	Vector dir = *p_dir;
+	Vector start = p_start;
+	Vector dir = p_dir;
 	inv.FUN_inline_Transform(start);
 	dir.FUN_004a4e00(inv.m_rot);
 
 	int result;
 
-	if (!m_model->RayIntersect(&start, &dir, p_out)) {
+	if (!m_model->RayIntersect(&start, &dir, &p_out)) {
 		result = 0;
 	}
 	else {
-		m_placement.FUN_inline_Transform(p_out->m_pos);
-		p_out->m_normal.FUN_004a4e00(m_placement.m_rot);
-		p_out->m_unk0x28 = m_owner;
-		p_out->m_unk0x2c = m_owner;
+		m_placement.FUN_inline_Transform(p_out.m_pos);
+		p_out.m_normal.FUN_004a4e00(m_placement.m_rot);
+		p_out.m_unk0x28 = m_owner;
+		p_out.m_unk0x2c = m_owner;
 		result = 1;
 	}
 	return result;
@@ -208,24 +208,24 @@ void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quatern
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
-void cCollisionObject::GetOBox(scOBox* p_box)
+void cCollisionObject::GetOBox(scOBox& p_box)
 {
 	cCollisionShell* model = m_model;
 	if (!model) {
 		return;
 	}
-	p_box->m_centre = model->m_bounds.m_max;
-	p_box->m_centre.m_x += model->m_bounds.m_min.m_x;
-	p_box->m_centre.m_y += model->m_bounds.m_min.m_y;
-	p_box->m_centre.m_z += model->m_bounds.m_min.m_z;
-	p_box->m_centre *= 0.5f;
+	p_box.m_centre = model->m_bounds.m_max;
+	p_box.m_centre.m_x += model->m_bounds.m_min.m_x;
+	p_box.m_centre.m_y += model->m_bounds.m_min.m_y;
+	p_box.m_centre.m_z += model->m_bounds.m_min.m_z;
+	p_box.m_centre *= 0.5f;
 
-	Vector* half = &p_box->m_half;
+	Vector* half = &p_box.m_half;
 	*half = model->m_bounds.m_max;
 	*half -= model->m_bounds.m_min;
 	*half *= 0.5f;
 
-	Matrix* axes = (Matrix*) p_box->m_axis;
+	Matrix* axes = (Matrix*) p_box.m_axis;
 	for (unsigned int i = 0; i < 3; i++) {
 		for (unsigned int j = 0; j < 3; j++) {
 			if (i == j) {
@@ -237,11 +237,11 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 		}
 	}
 
-	p_box->m_centre.FUN_004a4e00(m_placement.m_rot);
-	p_box->m_centre += m_placement.m_pos;
-	p_box->m_axis[0].FUN_004a4e00(m_placement.m_rot);
-	p_box->m_axis[1].FUN_004a4e00(m_placement.m_rot);
-	p_box->m_axis[2].FUN_004a4e00(m_placement.m_rot);
+	p_box.m_centre.FUN_004a4e00(m_placement.m_rot);
+	p_box.m_centre += m_placement.m_pos;
+	p_box.m_axis[0].FUN_004a4e00(m_placement.m_rot);
+	p_box.m_axis[1].FUN_004a4e00(m_placement.m_rot);
+	p_box.m_axis[2].FUN_004a4e00(m_placement.m_rot);
 }
 
 

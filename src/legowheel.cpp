@@ -208,7 +208,7 @@ int cLegoWheel::UpdatePhysics()
 	}
 
 	Vector groundPoint;
-	ground->GetWorldPos(&groundPoint);
+	ground->GetWorldPos(groundPoint);
 	Vector p = m_unk0x268;
 	p.FUN_004a4e00(*bodyMatrix);
 
@@ -232,7 +232,7 @@ int cLegoWheel::UpdatePhysics()
 	Vector vel = body->FUN_inline_MobileBody()->GetVel();
 	v += vel;
 	Vector groundVel;
-	ground->GetWorldVel(&groundVel);
+	ground->GetWorldVel(groundVel);
 
 	float f = ((compression - m_unk0x228) * m_unk0x220) + (FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224);
 	if (f > 0.0f) {
@@ -250,7 +250,7 @@ int cLegoWheel::UpdatePhysics()
 
 	float friction = m_unk0x22c;
 	Quaternion q;
-	GetWheelDirection(&q, 0);
+	GetWheelDirection(q, 0);
 	{
 		Quaternion bodyRot;
 		bodyRot = *bodyMatrix;
@@ -260,7 +260,7 @@ int cLegoWheel::UpdatePhysics()
 	m.FUN_004a4d30(q);
 
 	Vector rel;
-	GetWorldVelocityDiff(&rel);
+	GetWorldVelocityDiff(rel);
 	rel *= -1.0f;
 
 	Vector spinAxis;
@@ -523,14 +523,14 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
 	}
-	trails->AddSkidmark(m_unk0x00, &pos, &p_dir, (unsigned int*) &cBGRA(r, g, b, a));
+	trails->AddSkidmark(m_unk0x00, pos, p_dir, (unsigned int*) &cBGRA(r, g, b, a));
 }
 
 // FUNCTION: LEGORACERS2 0x44c4b0
 void cLegoTyreMarks::StopSkidding()
 {
 	if (m_unk0x00 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks)->CloseSkidmark(&m_unk0x00);
+		((cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks)->CloseSkidmark(m_unk0x00);
 	}
 }
 
@@ -538,7 +538,7 @@ void cLegoTyreMarks::StopSkidding()
 void cLegoTyreMarks::StopIceCracks()
 {
 	if (m_unk0x04 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks)->CloseSkidmark(&m_unk0x04);
+		((cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks)->CloseSkidmark(m_unk0x04);
 	}
 }
 
@@ -582,7 +582,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;
 	}
-	trails->AddSkidmark(m_unk0x04, &p_pos, &p_dir, (unsigned int*) &colour);
+	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, (unsigned int*) &colour);
 }
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
@@ -682,7 +682,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	spinQuat.m_w = cosf(angle * 0.5f);
 
 	Quaternion orientation;
-	GetWheelDirection(&orientation, 1);
+	GetWheelDirection(orientation, 1);
 	orientation.FUN_004a5500(spinQuat);
 	m_offsetOri = orientation;
 }

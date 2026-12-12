@@ -170,7 +170,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				int zMin;
 				int xMax;
 				int zMax;
-				if (!terrain->GetTerrainCoverage(((cGeneralMobile*) m_currentMobile)->GetPos(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
+				if (!terrain->GetTerrainCoverage(*(((cGeneralMobile*) m_currentMobile)->GetPos()), 6.0f, xMin, zMin, xMax, zMax)) {
 					driver->PinkMe();
 				}
 			}
@@ -401,7 +401,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 		Quaternion* tilt = &m_tilt;
 		*tilt = Quaternion(Vector(-(cLegoNormalRacer::m_MaxWheelieAngle * m_unk0x200), 0.0f, 0.0f), 0.9f);
 		tilt->Normalise();
-		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, tilt);
+		m_unk0x1f8->CalcWheeliePosOffset(m_unk0x130, *tilt);
 	}
 }
 

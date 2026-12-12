@@ -579,7 +579,7 @@ int cGameManager::UpdateObject(float p_time)
 			for (int i = 0; i < list->m_count; it++, i++) {
 				// original: the text is moved before its pointer is tested for null
 				sVec2 delta(0.0f, list->m_unk0x2e8);
-				(*it)->MovePosition(&delta);
+				(*it)->MovePosition(delta);
 				cTextString* item = *it;
 				int visible;
 				if (item) {
@@ -723,7 +723,7 @@ void cGameManager::DestroyWorld()
 	m_loadedWorldID = -1;
 	gpInputSystem->VTable0x00(0);
 	sRawInput state;
-	gpControlInterface->ReadController(this, &state, 0, 1);
+	gpControlInterface->ReadController(this, state, 0, 1);
 	cSoundInterface::GetSoundSystem(1)->VTable0x1c(-1);
 	cSoundInterface::GetSoundSystem(1)->VTable0x50(0);
 }
@@ -1160,7 +1160,7 @@ void cGameManager::LoadTrack()
 			sprintf(aiName.m_name, "AI Supervisor Track %d", g_gmData->m_unk0x10);
 		}
 
-		cObject* supervisor = cObject::GetcObject(&aiName, 1, 0);
+		cObject* supervisor = cObject::GetcObject(aiName, 1, 0);
 		if (m_pRaceManager) {
 			m_pRaceManager->m_unk0x68 = (cAISupervisor*) supervisor;
 		}
@@ -1169,7 +1169,7 @@ void cGameManager::LoadTrack()
 	if (m_gameState == 4) {
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
-		cGmCpSupervisor* cp = (cGmCpSupervisor*) cObject::GetcObject(&cpName, 1, 0);
+		cGmCpSupervisor* cp = (cGmCpSupervisor*) cObject::GetcObject(cpName, 1, 0);
 		m_pRaceManager->m_unk0x64 = (cCheckPointSupervisor*) cp;
 		SetupCpSupervisor(cp, g_gmData->m_unk0x14, g_gmData->m_unk0x08 == 5);
 		if (g_gmData->m_unk0x08 == 6) {
@@ -1471,9 +1471,9 @@ void cGameManager::SetDefaultPlayerNames()
 	sPlayerName name;
 
 	m_pLocalisationStringsManager->GetString(0x391, &text);
-	m_gameData.m_version.SetPlayerName(name.FUN_0040af30(text), 0);
+	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 0);
 	m_pLocalisationStringsManager->GetString(0x392, &text);
-	m_gameData.m_version.SetPlayerName(name.FUN_0040af30(text), 1);
+	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440

@@ -20,14 +20,14 @@ sNodeQueue g_unk0x700560;
 sNodeQueue g_unk0x701580;
 
 // FUNCTION: LEGORACERS2 0x509a90
-int scAABBtree::Intersect(scOBox* p_box, void* p_out)
+int scAABBtree::Intersect(scOBox& p_box, void* p_out)
 {
-	float ex = FUN_inline_AbsBits(p_box->m_axis[0].m_x) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
-	float ey = FUN_inline_AbsBits(p_box->m_axis[0].m_y) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
-	float ez = FUN_inline_AbsBits(p_box->m_axis[0].m_z) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
+	float ex = FUN_inline_AbsBits(p_box.m_axis[0].m_x) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
+	float ey = FUN_inline_AbsBits(p_box.m_axis[0].m_y) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
+	float ez = FUN_inline_AbsBits(p_box.m_axis[0].m_z) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
 
-	Vector hi = p_box->m_centre;
-	Vector lo = p_box->m_centre;
+	Vector hi = p_box.m_centre;
+	Vector lo = p_box.m_centre;
 	lo.m_x -= ex;
 	lo.m_y -= ey;
 	lo.m_z -= ez;
@@ -39,7 +39,7 @@ int scAABBtree::Intersect(scOBox* p_box, void* p_out)
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_box, &TriList, (int) p_out);
+	return m_mesh.Intersect(&p_box, TriList, (int) p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x509c40
@@ -58,7 +58,7 @@ int scAABBtree::Intersect(float* p_sphere, void* p_out)
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_sphere, &TriList, (int) p_out);
+	return m_mesh.Intersect(p_sphere, TriList, (int) p_out);
 }
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the

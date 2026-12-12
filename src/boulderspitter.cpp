@@ -92,7 +92,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 			Vector pos = params->m_center;
 			pos.m_x = sinf(angle) * radius + pos.m_x;
 			pos.m_z = cosf(angle) * radius + pos.m_z;
-			g_unk0x55449c->m_pExplosionManager->InitiateVolanicBoulder(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
+			g_unk0x55449c->m_pExplosionManager->InitiateVolanicBoulder(pos, params->m_unk0x14, params->m_unk0x18, m_model);
 		}
 	}
 

@@ -125,12 +125,12 @@ public:
 	void FUN_004a6710();                   // sleep test
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
-	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
+	void GetOffsetFromParentVelWS(const Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	Vector* GetAttachedPos() const;                 // world position of an attached body (static result)
 	Matrix* GetAttachedMat() const;             // world matrix of an attached body (static result)
 	Quaternion* GetAttachedQ() const;                 // world rotation of an attached body (static result)
-	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
-	void SetAttachedQ(const Quaternion* p_rot); // set the rotation of an attached body
+	void SetAttachedPos(const Vector& p_pos); // set the position of an attached body
+	void SetAttachedQ(const Quaternion& p_rot); // set the rotation of an attached body
 
 	// The body itself. Called on an object that derives from cMobilePhysics, it adjusts `this` without the null
 	// check a pointer conversion gets.
@@ -201,7 +201,7 @@ inline void cMobilePhysics::SetPos(const Vector* p_pos)
 		m_pos = *p_pos;
 	}
 	else {
-		SetAttachedPos(p_pos);
+		SetAttachedPos(*p_pos);
 	}
 }
 
@@ -213,7 +213,7 @@ inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
 		m_matrix.FUN_004a4d30(m_rot);
 	}
 	else {
-		SetAttachedQ(p_rot);
+		SetAttachedQ(*p_rot);
 	}
 }
 

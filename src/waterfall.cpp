@@ -59,14 +59,14 @@ void cWaterFall::InitialiseObject()
 	}
 
 	if (m_desc.m_source.m_name[0] != '\0') {
-		m_target = cObject::GetcObject(&m_desc.m_source, 1, 0);
+		m_target = cObject::GetcObject(m_desc.m_source, 1, 0);
 	}
 	else {
 		m_target = 0;
 	}
 
 	if (m_desc.m_second.m_name[0] != '\0') {
-		m_target2 = cObject::GetcObject(&m_desc.m_second, 1, 0);
+		m_target2 = cObject::GetcObject(m_desc.m_second, 1, 0);
 	}
 	else {
 		m_target2 = 0;
@@ -126,7 +126,7 @@ int cWaterFall::UpdateObject(float p_time)
 	cObject* oldTarget = m_target;
 	if (!oldTarget || m_unk0x4d8 != 0) {
 		if (m_desc.m_source.m_name[0] != '\0') {
-			m_target = cObject::GetcObject(&m_desc.m_source, 1, 0);
+			m_target = cObject::GetcObject(m_desc.m_source, 1, 0);
 		}
 		else {
 			m_target = 0;
@@ -135,7 +135,7 @@ int cWaterFall::UpdateObject(float p_time)
 
 	if (!m_target2 || m_unk0x4d8 != 0) {
 		if (m_desc.m_second.m_name[0] != '\0') {
-			m_target2 = cObject::GetcObject(&m_desc.m_second, 1, 0);
+			m_target2 = cObject::GetcObject(m_desc.m_second, 1, 0);
 		}
 		else {
 			m_target2 = 0;
@@ -418,7 +418,7 @@ void cWaterFall::UpdateModel()
 
 // Finds the segment of the path at the given distance from its start and the fraction along it.
 // FUNCTION: LEGORACERS2 0x4cf1f0
-void cWaterFall::GetEdgePosition(float p_distance, int* p_segment, float* p_fraction)
+void cWaterFall::GetEdgePosition(float p_distance, int& p_segment, float& p_fraction)
 {
 	if (p_distance < 0.0f) {
 		p_distance = 0.0f;
@@ -433,15 +433,15 @@ void cWaterFall::GetEdgePosition(float p_distance, int* p_segment, float* p_frac
 	for (; i < m_numPoints; i++) {
 		acc = acc + m_points[i].m_dist;
 		if (acc >= p_distance) {
-			*p_segment = i - 1;
+			p_segment = i - 1;
 			float start = acc - m_points[i].m_dist;
-			*p_fraction = (p_distance - start) / (acc - start);
+			p_fraction = (p_distance - start) / (acc - start);
 			return;
 		}
 	}
 
-	*p_segment = 0;
-	*p_fraction = 0.0f;
+	p_segment = 0;
+	p_fraction = 0.0f;
 }
 
 // The colour setter takes the cBGRA by value (no user copy constructor: VC6 loads m_color into eax
@@ -474,7 +474,7 @@ void cWaterFall::CreateWaterSplashes()
 			node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
-				GetEdgePosition(position, &segment, &fraction);
+				GetEdgePosition(position, segment, fraction);
 				pos = m_points[segment + 1].m_pos;
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
@@ -514,7 +514,7 @@ void cWaterFall::CreateWaterSplashes()
 			cParticle* node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
-				GetEdgePosition(position, &segment, &fraction);
+				GetEdgePosition(position, segment, fraction);
 				pos = m_points[segment + 1].m_pos;
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
@@ -829,7 +829,7 @@ void cSteamPoint::InitialiseObject()
 
 	String24 empty(g_unk0x553888);
 	if (!m_desc.m_target.FUN_inline_Equals(&empty)) {
-		cObject* object = cObject::GetcObject(&m_desc.m_target, 1, 0);
+		cObject* object = cObject::GetcObject(m_desc.m_target, 1, 0);
 		m_attached = object->m_pPhysicsObject;
 	}
 
@@ -1003,10 +1003,10 @@ void cSteamPoint::RenderDirectly(void* p_a)
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::AttachToObject(cAtomPhysics* p_object, const Vector* p_offset)
+void cSteamPoint::AttachToObject(cAtomPhysics* p_object, const Vector& p_offset)
 {
 	m_attached = p_object;
-	m_desc.m_offset = *p_offset;
+	m_desc.m_offset = p_offset;
 }
 
 // Moves the point and its velocity with the attached object.

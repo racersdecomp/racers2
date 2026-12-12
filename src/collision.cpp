@@ -118,13 +118,13 @@ int ciCollisionSystem::FindCollision(scCollisionManager** p_out)
 // FUNCTION: LEGORACERS2 0x4f4e70
 int ciCollisionSystem::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
 {
-	return pPartitioner->GetClosestMobiles(p_centre, p_radius, p_a);
+	return pPartitioner->GetClosestMobiles(*p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
 int ciCollisionSystem::RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result)
 {
-	return pPartitioner->RayIntersect(p_start, p_end, p_result);
+	return pPartitioner->RayIntersect(*p_start, *p_end, *p_result);
 }
 
 
@@ -172,7 +172,7 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 	if (!*p_shell) {
 		cUnk0x4fa8f0* shellBuffer =
 			(cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
-		cCollisionShell* builder = new cCollisionShell(&box);
+		cCollisionShell* builder = new cCollisionShell(box);
 		*p_shell = builder;
 		p_d = 0;
 		builder->Write((int) shellBuffer, &p_d, 0x8c);

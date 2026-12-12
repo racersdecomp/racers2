@@ -183,7 +183,7 @@ public:
 	void SetUpHUD();               // 0x42f620 (2662 bytes)
 	void UpdateStealWeaponIcons();               // 0x4328d0 (517 bytes)
 	void UpdateTarget();               // 0x432ae0 (327 bytes)
-	int CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
+	int CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_distance); // 0x432c30 (345 bytes): project an object to the screen
 	void UpdateGoldenBrick();               // 0x4321f0
 	void ClearHUD();               // 0x432d90
 	float CalcPulseTimeForWeapon(cLegoWeapon* p_weapon);  // 0x432260
@@ -248,7 +248,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
-	void CalcMapPosition(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
+	void CalcMapPosition(const Vector& p_pos, sVec2& p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cLegoRacer* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
 	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0

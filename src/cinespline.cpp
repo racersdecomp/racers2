@@ -16,7 +16,7 @@ Vector* cCinematicSpline::GetPoint(float p_t)
 	}
 	sCineSpline* spline = m_unk0x00;
 	float sxl = spline->m_length;
-	spline->GetPointAtDistance(&m_unk0x04, sxl * p_t, (int*) &unused);
+	spline->GetPointAtDistance(m_unk0x04, sxl * p_t, *((int*) &unused));
 	return &m_unk0x04;
 }
 
@@ -59,5 +59,5 @@ float cCinematicSpline::GetLength()
 // FUNCTION: LEGORACERS2 0x45dc70
 void cCinematicSpline::GetDirection(Vector* p_out, float p_t, void* p_unk)
 {
-	m_unk0x00->GetPointAtDistance(p_out, p_t, (int*) p_unk);
+	m_unk0x00->GetPointAtDistance(*p_out, p_t, *((int*) p_unk));
 }

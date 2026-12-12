@@ -139,7 +139,7 @@ public:
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
 	const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index); // 0x415570
-	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, const sCtlConfig* p_other,
+	void Begin(int p_id, sHudVec2& p_pos, int p_index, sCtlConfig& p_config, const sCtlConfig* p_other,
 	                  int p_wrap);
 	void SetUpOptions();
 	void HighlightOption(int p_index, int p_on);

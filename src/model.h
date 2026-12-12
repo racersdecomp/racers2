@@ -370,11 +370,11 @@ public:
 	int GetZOrder(float p_dist);
 	sUnk0x4c06d0* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
-	int LoadMaterial(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
-	int LoadMaterial(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
+	int LoadMaterial(sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
+	int LoadMaterial(sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
-	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
+	void SetDefaultEnvironmentMap(struct cModelResources& p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* GetMaterial(char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
@@ -386,7 +386,6 @@ public:
 	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cObject* p_object);
-	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
 	void SetDelayedTextureLoading(int p_flag);
 	void FUN_004c0910(); // texture.cpp // PS2? cRenderer::UpdateResources
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
@@ -798,7 +797,7 @@ public:
 	}
 	~cModel();
 
-	void Render(cRenderObject* p_inst);
+	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read

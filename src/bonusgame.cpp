@@ -139,8 +139,8 @@ void cBonusGameManager::InitialiseObject()
 		sTextStringProps textDesc;
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
-		m_pEndString->SetPosition(&pos, -1);
-		m_pEndString->SetFont(g_unk0x5544c4->m_pFonts[1]);
+		m_pEndString->SetPosition(pos, -1);
+		m_pEndString->SetFont(*g_unk0x5544c4->m_pFonts[1]);
 
 		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
@@ -342,7 +342,7 @@ inline sButtonBits FUN_inline_ButtonBits(sRawInput* p_state)
 int cBonusGameManager::StatePressWhenReady(float p_time)
 {
 	sRawInput state;
-	gpControlInterface->ReadController(m_pRacer, &state, 0, 1);
+	gpControlInterface->ReadController(m_pRacer, state, 0, 1);
 
 	if (FUN_inline_ButtonBits(&state).m_bits == 0) {
 		if (m_debounced == 0) {
@@ -492,7 +492,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 	m_state = 3;
 	m_pEndString->SetText(p_a, 1, 0);
 	sVec2 pos(0.5f, 0.5f);
-	m_pEndString->SetPosition(&pos, -1);
+	m_pEndString->SetPosition(pos, -1);
 	m_timer = 0;
 	m_pRacer->SetIgnoreControllerInputs(1);
 	m_pRacer->StopPlayerMoving(1);
@@ -611,13 +611,13 @@ void cBonusGameManager::InitMapHUDItems()
 void cBonusGameManager::InitScoreHUDItems()
 {
 	cHUDManager* hud = g_unk0x554480;
-	m_pScoreString->SetPosition(hud->m_positions.GetHUDPosition(0x45), -1);
+	m_pScoreString->SetPosition(*hud->m_positions.GetHUDPosition(0x45), -1);
 	cFont* font = FUN_inline_FontHolder()->m_pFonts[3];
-	m_pScoreString->SetFont(font);
+	m_pScoreString->SetFont(*font);
 	m_pScoreString->SetLayer(4);
 	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);
 	m_scoreStringScale = *scale;
-	m_pScoreOverlay->SetPosition(hud->m_positions.GetHUDPosition(0x43));
+	m_pScoreOverlay->SetPosition(*hud->m_positions.GetHUDPosition(0x43));
 	m_pScoreOverlay->SetSize(*hud->m_positions.GetHUDPosition(0x44));
 	m_pScoreOverlay->SetTexturePage(m_pickupIconOn);
 }
@@ -639,7 +639,7 @@ void cBonusGameManager::InitCarriedHUDItems()
 	for (int i = 0; i < 5; i++) {
 		cOverlay* sprite = m_ppCarriedOverlays[i];
 		sprite->SetTexturePage(m_pickupIconOff);
-		sprite->SetPosition((sVec2*) step.m_pos);
+		sprite->SetPosition(*((sVec2*) step.m_pos));
 		sprite->SetSize(*(sVec2*) step.m_size);
 		sprite->SetVisibility(0);
 		step.m_pos[0] = step.m_size[0] + step.m_pos[0] + c_unk0x534564;
@@ -668,8 +668,8 @@ void cBonusGameManager::UpdateMapHUDItems()
 			if (((cBonusPickup*) m_pickups[i])->m_unk0x180 == 1) {
 				cOverlay* sprite = m_ppPickupOverlays[i];
 				sprite->SetVisibility(1);
-				GetMapDotPosition((sVec2*) screen, m_pickups[i]->GetPos());
-				sprite->SetPosition((sVec2*) screen);
+				GetMapDotPosition(*((sVec2*) screen), *m_pickups[i]->GetPos());
+				sprite->SetPosition(*((sVec2*) screen));
 			}
 			else {
 				m_ppPickupOverlays[i]->SetVisibility(0);
@@ -678,15 +678,15 @@ void cBonusGameManager::UpdateMapHUDItems()
 		} while (i < m_numPickups);
 	}
 
-	GetMapDotPosition((sVec2*) screen, m_pRacer->GetPosition());
+	GetMapDotPosition(*((sVec2*) screen), *m_pRacer->GetPosition());
 	m.FUN_004a4d30(*m_pRacer->GetOrientation());
 	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
-	m_pPlayerOverlay->SetPosition((sVec2*) screen);
+	m_pPlayerOverlay->SetPosition(*((sVec2*) screen));
 	m_pPlayerOverlay->SetVisibility(1);
 
 	if (m_bShowTarget != 0) {
-		GetMapDotPosition((sVec2*) screen, &m_vTargetPos);
-		m_pTargetOverlay->SetPosition((sVec2*) screen);
+		GetMapDotPosition(*((sVec2*) screen), m_vTargetPos);
+		m_pTargetOverlay->SetPosition(*((sVec2*) screen));
 		m_pTargetOverlay->SetVisibility(1);
 	}
 	else {
@@ -771,7 +771,7 @@ void cBonusGameManager::LoadPickups()
 	while (1) {
 		char name[16];
 		sprintf(name, "pickup%i", m_numPickups);
-		cBonusPickup* pickup = (cBonusPickup*) cObject::GetcObject(&String24(name), 0, 0);
+		cBonusPickup* pickup = (cBonusPickup*) cObject::GetcObject(String24(name), 0, 0);
 		if (pickup == 0) {
 			break;
 		}
@@ -780,24 +780,24 @@ void cBonusGameManager::LoadPickups()
 		m_numPickups++;
 	}
 
-	cBonusPickup* target = (cBonusPickup*) cObject::GetcObject(&String24("target"), 1, 0);
+	cBonusPickup* target = (cBonusPickup*) cObject::GetcObject(String24("target"), 1, 0);
 	m_vTargetPos = *target->GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
-void cBonusGameManager::GetMapDotPosition(sVec2* p_out, Vector* p_pos)
+void cBonusGameManager::GetMapDotPosition(sVec2& p_out, Vector& p_pos)
 {
-	float z = (1.0f - (p_pos->m_z - m_terrainMinz) * m_invTerrainSizez) - 0.5f;
+	float z = (1.0f - (p_pos.m_z - m_terrainMinz) * m_invTerrainSizez) - 0.5f;
 	z = -z;
 	z = (z + 0.5f) * 0.8f + 0.05f;
 	float a = z * m_mapSize.m_x;
-	float x = (((p_pos->m_x - m_terrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
+	float x = (((p_pos.m_x - m_terrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
 	x = x * 0.8f + 0.05f;
 	float b = x * m_mapSize.m_y;
 	sVec2 off(a, b);
-	p_out->m_x = m_mapOrigin.m_x;
-	p_out->m_y = m_mapOrigin.m_y;
-	*p_out += off;
+	p_out.m_x = m_mapOrigin.m_x;
+	p_out.m_y = m_mapOrigin.m_y;
+	p_out += off;
 }
 
 // Returns 8 for every index below 5. The name is a guess.

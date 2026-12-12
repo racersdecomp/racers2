@@ -91,7 +91,7 @@ sBodyDescInit g_unk0x56f218 = sBodyDescInit(
 	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
 
 // FUNCTION: LEGORACERS2 0x44ec20
-cLegoSkeleton::cLegoSkeleton(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc), m_unk0x39c(0)
+cLegoSkeleton::cLegoSkeleton(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc), m_unk0x39c(0)
 {
 }
 
@@ -495,7 +495,7 @@ void cLegoMiniFig::PositionFigHead()
 {
 	Vector pos;
 	Quaternion rot;
-	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
+	m_unk0x64->GetHeadPosAndOrient(pos, rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
 	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
 }
@@ -1040,7 +1040,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 	m_unk0x64->HeadOverride(0);
 	if (g_unk0x554450 == 3) {
 		Vector target;
-		if (g_unk0x55447c->GetTargetPos(&target)) {
+		if (g_unk0x55447c->GetTargetPos(target)) {
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
@@ -1182,7 +1182,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_transparency = 0.5f;
 	desc.m_transparencyType = 1;
 	desc.SetAnimName("SHIELD");
-	m_unk0x17c = gpRenderer->LoadMaterial(&desc, 1);
+	m_unk0x17c = gpRenderer->LoadMaterial(desc, 1);
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;

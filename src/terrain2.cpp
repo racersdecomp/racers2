@@ -98,7 +98,7 @@ void cTerrain2::InitialiseObject()
 		char name[0x80];
 		m_pRenderObject = new cRenderTerrain(this, g_unk0x553888);
 
-		m_unk0x4a0c = gpRenderer->LoadMaterial(&m_material, 1);
+		m_unk0x4a0c = gpRenderer->LoadMaterial(m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
@@ -611,15 +611,15 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		GetVertexPos(tile->m_originX, tile->m_originY, minH, (Vector*) &tile->m_corner[0].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY, maxH, (Vector*) &tile->m_corner[1].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, (Vector*) &tile->m_corner[2].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, (Vector*) &tile->m_corner[3].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[4].m_pos);
-		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[5].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, (Vector*) &tile->m_corner[6].m_pos);
-		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, (Vector*) &tile->m_corner[7].m_pos);
-		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
+		GetVertexPos(tile->m_originX, tile->m_originY, minH, *((Vector*) &tile->m_corner[0].m_pos));
+		GetVertexPos(tile->m_originX, tile->m_originY, maxH, *((Vector*) &tile->m_corner[1].m_pos));
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, *((Vector*) &tile->m_corner[2].m_pos));
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, *((Vector*) &tile->m_corner[3].m_pos));
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, *((Vector*) &tile->m_corner[4].m_pos));
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, *((Vector*) &tile->m_corner[5].m_pos));
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, *((Vector*) &tile->m_corner[6].m_pos));
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, *((Vector*) &tile->m_corner[7].m_pos));
+		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, tile->m_centre);
 	}
 
 	int cells = tileH * tileW;
@@ -870,7 +870,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	params.m_emissive = 0.0f;
 	params.m_power = 0.0f;
 	params.m_opacity = 0.0f;
-	m_unk0x4a10 = gpRenderer->LoadMaterial(&params, 0);
+	m_unk0x4a10 = gpRenderer->LoadMaterial(params, 0);
 
 	char fileName[0x80];
 	strcpy(fileName, "TerrainMipped.tga");
@@ -941,7 +941,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					int x = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
 					Vector pos;
-					GetVertexPos(x, z, point->m_height, &pos);
+					GetVertexPos(x, z, point->m_height, pos);
 					vb->SetVector(pos);
 					Vector normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
@@ -986,14 +986,14 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
-void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_height, Vector* p_out)
+void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_height, Vector& p_out)
 {
-	p_out->m_x = (float) (p_x - (m_width >> 1));
-	p_out->m_z = (float) (p_y - (m_height >> 1));
-	p_out->m_y = (float) p_height;
-	p_out->m_x = m_scaleX * p_out->m_x;
-	p_out->m_y = (float) p_height * m_scaleY;
-	p_out->m_z = m_scaleZ * p_out->m_z;
+	p_out.m_x = (float) (p_x - (m_width >> 1));
+	p_out.m_z = (float) (p_y - (m_height >> 1));
+	p_out.m_y = (float) p_height;
+	p_out.m_x = m_scaleX * p_out.m_x;
+	p_out.m_y = (float) p_height * m_scaleY;
+	p_out.m_z = m_scaleZ * p_out.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4ca6a0
@@ -1045,7 +1045,7 @@ sTerrainTile* cTerrain2::GetGridInfo(int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca880
-void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height)
+void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int& p_width, int& p_height)
 {
 	// Writes the positions of one tile's height points (or, for level -1, of its four corners) into p_out.
 	sTerrainTile* tile = GetGridInfo(p_x, p_y);
@@ -1054,37 +1054,37 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	int originX = tile->m_originX - (m_width >> 1);
 	unsigned short* points = (unsigned short*) mip->m_data;
 	int originZ = tile->m_originY - (m_height >> 1);
-	*p_width = mip->m_width;
-	*p_height = mip->m_height;
+	p_width = mip->m_width;
+	p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
 		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
 		p_out->m_cursor += p_out->m_stride;
 
 		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
-			(float) (originX - 1 + *p_width) * m_scaleX,
-			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY,
+			(float) (originX - 1 + p_width) * m_scaleX,
+			(float) *(unsigned short*) ((char*) mip->m_data - 8 + p_width * 8) * m_scaleY,
 			(float) originZ * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
 		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
 			(float) originX * m_scaleX,
-			(float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY,
-			(float) (*p_height - 1 + originZ) * m_scaleZ
+			(float) *(unsigned short*) ((char*) mip->m_data + (p_height - 1) * p_width * 8) * m_scaleY,
+			(float) (p_height - 1 + originZ) * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
 		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
-			(float) (*p_width - 1 + originX) * m_scaleX,
-			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY,
-			(float) (*p_height - 1 + originZ) * m_scaleZ
+			(float) (p_width - 1 + originX) * m_scaleX,
+			(float) *(unsigned short*) ((char*) mip->m_data - 8 + p_height * p_width * 8) * m_scaleY,
+			(float) (p_height - 1 + originZ) * m_scaleZ
 		);
 		return;
 	}
 
-	for (int z = 0; z < *p_height; z++) {
-		for (int x = 0; x < *p_width; x++, points += 4) {
+	for (int z = 0; z < p_height; z++) {
+		for (int x = 0; x < p_width; x++, points += 4) {
 			unsigned short height = *points;
 			*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
 			p_out->m_cursor += p_out->m_stride;
@@ -1476,7 +1476,7 @@ void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float
 	local.m_z = local.m_z - origin->m_z;
 	local.TransposedMatMul(*cObject::m_pPhysicsObject->GetMatrix());
 	int xMin, zMin, xMax, zMax;
-	if (GetTerrainCoverage(&local, p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
+	if (GetTerrainCoverage(local, p_radius, xMin, zMin, xMax, zMax) != 0) {
 		GetSurfacePropsCoverage(xMin, zMin, xMax, zMax, p_out);
 	}
 }

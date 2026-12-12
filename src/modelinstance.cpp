@@ -209,7 +209,7 @@ void cRenderObject::Render()
 			m_pModel->RenderShadowVolume(*this);
 		}
 
-		m_pModel->Render(this);
+		m_pModel->Render(*this);
 	}
 }
 

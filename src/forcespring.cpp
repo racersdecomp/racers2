@@ -57,7 +57,7 @@ int cForceContact::UpdatePhysics()
 	{
 		// own scope: the original reuses this vector's stack slot for `normal` below
 		Vector sep;
-		GetWorldPositionDiff(&sep);
+		GetWorldPositionDiff(sep);
 		dir = &m_unk0xc0;
 		// rt6: the chains below are written with the original's grouping (race culprit)
 		scale = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
@@ -67,7 +67,7 @@ int cForceContact::UpdatePhysics()
 	}
 
 	Vector rel;
-	GetWorldVelocityDiff(&rel);
+	GetWorldVelocityDiff(rel);
 
 	Vector push(0.0f, 0.0f, 0.0f);
 	float v = ((rel.m_y * dir->m_y) + (rel.m_z * dir->m_z)) + (rel.m_x * dir->m_x);
@@ -78,7 +78,7 @@ int cForceContact::UpdatePhysics()
 
 	if (v < cPassiveForceObject::m_MaxContactNormalSpeed) {
 		Vector accel;
-		GetWorldAccelDiff(&accel);
+		GetWorldAccelDiff(accel);
 		float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
 		if (along < 0.0f) {
 			push = *dir;
@@ -105,7 +105,7 @@ int cForceContact::UpdatePhysics()
 	}
 	push += damp;
 	Vector* impulse = &m_force;
-	GetWorldForceToProduceAccelerationInDirection(impulse, &push, dir);
+	GetWorldForceToProduceAccelerationInDirection(*impulse, push, *dir);
 
 	float mass = ((float*) m_ends[1].m_body)[0x14];
 	float mass0 = ((float*) m_ends[0].m_body)[0x14];

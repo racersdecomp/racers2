@@ -37,7 +37,7 @@ struct sUnkFloat2 {
 // The font class (cFont, overlay.h; unit 0x4c3450, font.cpp).
 typedef cFont cUnk0x4c3540;
 
-void TimeBar_UserFunc_SetParams(float* p_scale, int* p_enabled, sFileName* p_fontName);
+void TimeBar_UserFunc_SetParams(float& p_scale, int& p_enabled, sFileName& p_fontName);
 
 // ---------------------------------------------------------------------------
 // Profiler

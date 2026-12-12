@@ -44,7 +44,7 @@ void cSplineLinker::InitialiseObject()
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{
 		if (FUN_inline_IsNamed(&m_name)) {
-			m_spline = (cSplineObject*) cObject::GetcObject(&m_name, 1, 0);
+			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
 		} else {
 			m_unk0x9c |= 0x80;
 		}
@@ -52,7 +52,7 @@ void cSplineLinker::InitialiseObject()
 
 	{
 		if (FUN_inline_IsNamed(&m_targetName)) {
-			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
+			cObject* target = cObject::GetcObject(m_targetName, 1, 0);
 			m_target = (cGeneralMobile*) target;
 			FUN_inline_SyncBody(target->m_pPhysicsObject);
 			cSplineObject* spline = m_spline;
@@ -146,7 +146,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 
 	Vector point;
 	int segment;
-	float fraction = p_spline->GetPointAtDistance(&point, distance, &segment);
+	float fraction = p_spline->GetPointAtDistance(point, distance, segment);
 	m_unk0x98 = distance;
 
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
@@ -156,14 +156,14 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		Vector up;
 		if (m_unk0x9c & 8) {
 			// 'to' stays unset on this path, as in the original.
-			p_spline->GetPointAtDistance(&from, distance, &segment);
+			p_spline->GetPointAtDistance(from, distance, segment);
 		}
 		else {
-			p_spline->GetDirection(&from, segment, fraction);
+			p_spline->GetDirection(from, segment, fraction);
 			to = Vector(0.0f, 0.0f, 0.0f);
 		}
 
-		p_spline->GetNormal(&up, segment, fraction);
+		p_spline->GetNormal(up, segment, fraction);
 		if (m_distOffsetReal < 0.0f) {
 			up *= -1.0f;
 		}

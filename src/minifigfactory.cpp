@@ -84,8 +84,8 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 
 	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
 	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(p_desc->m_name);
-	g_unk0x56cc30.m_unk0x3c = db->GetHeadID(name, &result);
-	g_unk0x56cc30.m_unk0x44 = db->GetTorsoID(name, &result);
+	g_unk0x56cc30.m_unk0x3c = db->GetHeadID(name, result);
+	g_unk0x56cc30.m_unk0x44 = db->GetTorsoID(name, result);
 
 	if (result == 0) {
 		g_unk0x56cc30.m_unk0x40 = g_unk0x56cc30.m_unk0x3c;

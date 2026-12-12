@@ -524,10 +524,10 @@ void cFireWork::RenderDirectly(void* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
-void cFireWork::GetParticles(Vector* p_pos)
+void cFireWork::GetParticles(Vector& p_pos)
 {
 	m_state = 0;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_stage = 0;
 	m_next = 0;
 	m_crackle = 0;
@@ -617,7 +617,7 @@ void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 	for (int i = 0; i < 4; i++, p++) {
 		if ((*p)->m_state == 0) {
 			(*p)->m_delay = p_delay;
-			(*p)->GetParticles(p_pos);
+			(*p)->GetParticles(*p_pos);
 			return;
 		}
 	}

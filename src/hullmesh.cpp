@@ -42,12 +42,12 @@ void scMesh::Allocate(int p_numVerts, int p_numTris)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb180
-int scMesh::Intersect(float* p_sphere, sTriCell* p_cell, int p_collisions)
+int scMesh::Intersect(float* p_sphere, sTriCell& p_cell, int p_collisions)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
-	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
-	if (node != p_cell->m_end) {
+	unsigned short* node = (unsigned short*) (p_cell.m_pool + p_cell.m_first);
+	if (node != p_cell.m_end) {
 		do {
 			scTriangle* tri = &m_tris[node[0]];
 			float dist = tri->m_normal.m_z * p_sphere[2] + tri->m_normal.m_y * p_sphere[1] +
@@ -60,26 +60,26 @@ int scMesh::Intersect(float* p_sphere, sTriCell* p_cell, int p_collisions)
 				hit = 1;
 			}
 
-			node = (unsigned short*) (node[1] + p_cell->m_pool);
-		} while (node != p_cell->m_end);
+			node = (unsigned short*) (node[1] + p_cell.m_pool);
+		} while (node != p_cell.m_end);
 	}
 
 	return hit;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb240
-int scMesh::Intersect(void* p_shape, sTriCell* p_cell, int p_collisions)
+int scMesh::Intersect(void* p_shape, sTriCell& p_cell, int p_collisions)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
-	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
-	while (node != p_cell->m_end) {
+	unsigned short* node = (unsigned short*) (p_cell.m_pool + p_cell.m_first);
+	while (node != p_cell.m_end) {
 		int triIndex = node[0];
 		if (m_tris[triIndex].Intersect(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
 			hit = 1;
 		}
 
-		node = (unsigned short*) (node[1] + p_cell->m_pool);
+		node = (unsigned short*) (node[1] + p_cell.m_pool);
 	}
 
 	return hit;
@@ -137,18 +137,18 @@ int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0
-int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell* p_cell)
+int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell& p_cell)
 {
 	int hit = 0;
 	pTrianglesArray = m_tris;
-	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
-	while (node != p_cell->m_end) {
+	unsigned short* node = (unsigned short*) (p_cell.m_pool + p_cell.m_first);
+	while (node != p_cell.m_end) {
 		int i = node[0];
 		if (m_tris[i].RayIntersect(*(const Vector*) p_origin, *(const Vector*) p_dir, *(sContact*) p_out)) {
 			hit = 1;
 		}
 
-		node = (unsigned short*) (node[1] + p_cell->m_pool);
+		node = (unsigned short*) (node[1] + p_cell.m_pool);
 	}
 
 	return hit;

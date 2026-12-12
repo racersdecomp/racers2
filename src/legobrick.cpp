@@ -210,7 +210,7 @@ void cCarBrickManager::InitialiseObject()
 					s_desc.m_owner = this;
 					sprintf(name, "LegoBrick%d", g_unk0x56d2e8++);
 					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
-					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
+					cLegoCarBrick* brick = new cLegoCarBrick(*((sGeneralMobileDesc*) &s_desc));
 					*bricks = brick;
 					brick->m_flags.m_bit22 = 1;
 					int brickId = entry->m_brickId;
@@ -461,8 +461,8 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43f870
-cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(11, p_desc), m_unk0x18c(((sBrickDesc*) p_desc)->m_owner), m_initPosition(((sBrickDesc*) p_desc)->m_entry)
+cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc& p_desc)
+	: cUnk0x5308d0(11, &p_desc), m_unk0x18c(((sBrickDesc*) &p_desc)->m_owner), m_initPosition(((sBrickDesc*) &p_desc)->m_entry)
 {
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
@@ -666,7 +666,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
-		g_unk0x55449c->m_pFXSparkles->StartSparkle(&pos);
+		g_unk0x55449c->m_pFXSparkles->StartSparkle(pos);
 	}
 end:
 	return 1;

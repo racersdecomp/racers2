@@ -21,7 +21,7 @@
 const float g_unk0x52f314 = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x403890
-cLegoBrickObject::cLegoBrickObject(sObjectDesc* p_desc) : cGeneralStatic(9, p_desc), m_origModel(0)
+cLegoBrickObject::cLegoBrickObject(sObjectDesc& p_desc) : cGeneralStatic(9, &p_desc), m_origModel(0)
 {
 }
 
@@ -191,13 +191,13 @@ void cLegoBrickObject::DeselectBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x403e00
-void cLegoBrickObject::StartFadingWireframeEffect(const Vector* p_target, const Vector* p_from, int p_unk)
+void cLegoBrickObject::StartFadingWireframeEffect(const Vector& p_target, const Vector& p_from, int p_unk)
 {
 	m_state |= 0x100;
-	m_target = *p_target;
+	m_target = p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;
 	m_curY = m_target.m_y;
-	m_destY = p_from->m_y + m_offset.m_y;
+	m_destY = p_from.m_y + m_offset.m_y;
 	m_newWireframeEffectPos = p_unk;
 	m_phase = -1;
 	m_timer = g_unk0x52f314;
@@ -205,11 +205,11 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector* p_target, const 
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
-void cLegoBrickObject::SetNewWireframeEffectPos(const Vector* p_target, const Vector* p_from, int p_unk)
+void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_unk)
 {
-	m_target = *p_target;
+	m_target = p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;
-	m_destY = p_from->m_y + m_offset.m_y;
+	m_destY = p_from.m_y + m_offset.m_y;
 	m_newWireframeEffectPos = p_unk;
 
 	float scale;

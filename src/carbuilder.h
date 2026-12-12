@@ -120,7 +120,7 @@ public:
 	void InitialiseObject();                  // 0x4011b0 slot 4: create the bricks
 	void ShutDownObject();                  // 0x401420 slot 7: destroy the bricks
 
-	void Update(float p_time, sBrickInput* p_input);
+	void Update(float p_time, sBrickInput& p_input);
 	int ChangeBrickToNewUniqueBlock(int p_brick, int p_rot);
 	int ActivateANewBrick(int p_brick, int p_rot);
 	void DeselectCurrentBrick();
@@ -130,7 +130,7 @@ public:
 	void MoveSelectedBrick(int p_dx, int p_dy, int p_dz);
 	void RotateSelectedBrick(int p_step);
 	void ClearBrickManager();
-	int GetCurrentChassisSeatPos(Vector* p_out, int p_absolute);
+	int GetCurrentChassisSeatPos(Vector& p_out, int p_absolute);
 	int GetCurrentBrickUniqueID();
 	void InitialiseGrid();
 	void ClearGrid();
@@ -139,15 +139,15 @@ public:
 	void RemoveCurrentBrick();
 	void PositionCurrentBrickInBestPos(const Vector& p_pos, int p_flag);
 	void FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell, int p_add);
-	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
-	void GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out);
-	void GetGridPosFromWorldPos(const Vector* p_pos, sBrickCell* p_cell);
-	void GetWorldPosFromGridPos(Vector* p_pos, sBrickCell* p_cell);
-	void AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell);
-	void RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_cell);
+	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_cellA, int p_brickB, int p_rotB, sBrickCell& p_cellB);
+	void GetBrickBounds(int p_brick, int p_rot, sBrickCell& p_cell, int* p_out);
+	void GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_cell);
+	void GetWorldPosFromGridPos(Vector& p_pos, sBrickCell& p_cell);
+	void AddBrickToGrid(int p_brick, int p_rot, sBrickCell& p_cell);
+	void RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell& p_cell);
 	int CheckBrickCollision(int p_brick, int p_rot, sBrickCell& p_cell);
-	int FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
-	int CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell);
+	int FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, int p_unk);
+	int CheckBrickPins(int p_brick, int p_rot, sBrickCell& p_cell);
 	void StoreOutCarCreationData(int p_save);
 	void CalcCarBounds(sBrickCreationWrapper* p_car);
 	void CreateEscapeList();

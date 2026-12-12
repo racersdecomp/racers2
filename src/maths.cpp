@@ -477,9 +477,9 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5d20
-void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int p_normalise)
+void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, int p_normalise)
 {
-	Vector axis = *p_axis;
+	Vector axis = p_axis;
 	if (p_normalise) {
 		axis.Normalise();
 	}
@@ -494,7 +494,7 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 	q.m_w = cosf(half);
 	Matrix m;
 	m.FUN_004a4d30(q);
-	p_v->FUN_004a4e00(m);
+	p_v.FUN_004a4e00(m);
 }
 
 // FUNCTION: LEGORACERS2 0x4a5dc0

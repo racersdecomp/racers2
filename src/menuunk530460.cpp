@@ -63,13 +63,13 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x425900
-void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
+void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
 	m_state = p_state;
-	m_pos.m_x = p_pos->m_x;
-	m_pos.m_y = p_pos->m_y;
+	m_pos.m_x = p_pos.m_x;
+	m_pos.m_y = p_pos.m_y;
 
 	sTextStringProps textDesc;
 	textDesc.m_color = 0xffffffff;
@@ -97,12 +97,12 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 
 	switch (m_state) {
 	case 0: {
-		sVec2 pos = *p_pos;
+		sVec2 pos = p_pos;
 		pos.m_x = k_unk0x53042c + pos.m_x;
 		slot = m_texts;
 		i = 8;
 		do {
-			(*slot++)->SetPosition(&pos, -1);
+			(*slot++)->SetPosition(pos, -1);
 			float stepY = k_unk0x530430;
 			pos.m_y = stepY + pos.m_y;
 			i--;
@@ -111,26 +111,26 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		// The three positions are declared then assigned and moved with sVec2 inline members: those inline sites
 		// are what push the sOverlayProps cTextureRect constructor out of line, as in the original.
 		sVec2 spritePos;
-		spritePos = *p_pos;
+		spritePos = p_pos;
 		spritePos += g_unk0x561a10;
 		spritePos.Set(spritePos.m_x + MenuTabOffset.m_x, spritePos.m_y + MenuTabOffset.m_y);
-		m_sprite->SetPosition(&spritePos);
+		m_sprite->SetPosition(spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
 		m_sprite->SetSize(spriteSize);
 
 		sVec2 textPos;
-		textPos = *p_pos;
+		textPos = p_pos;
 		textPos += g_unk0x561a20;
 		textPos += *(const sVec2*) &MenuTabOffset;
 		cTextString** text = &m_texts[8];
-		(*text)->SetPosition(&textPos, -1);
+		(*text)->SetPosition(textPos, -1);
 		(*text)->SetScale(k_unk0x530434);
 
 		sVec2 labelPos;
-		labelPos = *p_pos;
+		labelPos = p_pos;
 		labelPos += g_unk0x561a08;
 		labelPos += *(const sVec2*) &MenuTabOffset;
-		m_texts[9]->SetPosition(&labelPos, -1);
+		m_texts[9]->SetPosition(labelPos, -1);
 		m_texts[9]->SetScale(k_unk0x530438);
 
 		FindMenuItemBounds();
@@ -139,12 +139,12 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		sVec2 centre = m_sprite->GetPosition();
 		centre.m_x = x;
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
-		m_sprite->SetPosition(&centre);
+		m_sprite->SetPosition(centre);
 
 		for (int j = 8; j < 10; j++) {
 			centre = m_texts[j]->m_desc.m_pos;
 			centre.m_x = x;
-			m_texts[j]->SetPosition(&centre, -1);
+			m_texts[j]->SetPosition(centre, -1);
 		}
 		break;
 	}
@@ -157,12 +157,12 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		m_texts[1]->SetScale(k_unk0x530440);
 		break;
 	case 2: {
-		sVec2 pos = *p_pos;
+		sVec2 pos = p_pos;
 		slot = m_texts;
 		i = 10;
 		do {
 			(*slot)->SetScale(k_unk0x530444);
-			(*slot)->SetPosition(&pos, -1);
+			(*slot)->SetPosition(pos, -1);
 			pos.m_y = k_unk0x53043c + pos.m_y;
 			slot++;
 			i--;
@@ -236,7 +236,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 				return 0;
 			}
 
-			line->SetPosition(&pos, -1);
+			line->SetPosition(pos, -1);
 			m_texts[1]->SetText("-", 0x48, 0);
 			return 0;
 		}
@@ -315,10 +315,10 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x426130
-void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
+void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 {
-	*p_min = sVec2(1.0f, 1.0f);
-	*p_max = sVec2(0.0f, 0.0f);
+	p_min = sVec2(1.0f, 1.0f);
+	p_max = sVec2(0.0f, 0.0f);
 	m_sprite->GetOverlayBounds(p_min, p_max);
 
 	cTextString* text = m_texts[8];
@@ -327,18 +327,18 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 	const int* id = k_unk0x530454;
 	do {
 		text->SetText(*id, 9, 0);
-		text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
-		if (tmin.m_x < p_min->m_x) {
-			p_min->m_x = tmin.m_x;
+		text->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+		if (tmin.m_x < p_min.m_x) {
+			p_min.m_x = tmin.m_x;
 		}
-		if (tmin.m_y < p_min->m_y) {
-			p_min->m_y = tmin.m_y;
+		if (tmin.m_y < p_min.m_y) {
+			p_min.m_y = tmin.m_y;
 		}
-		if (tmax.m_x > p_max->m_x) {
-			p_max->m_x = tmax.m_x;
+		if (tmax.m_x > p_max.m_x) {
+			p_max.m_x = tmax.m_x;
 		}
-		if (tmax.m_y > p_max->m_y) {
-			p_max->m_y = tmax.m_y;
+		if (tmax.m_y > p_max.m_y) {
+			p_max.m_y = tmax.m_y;
 		}
 		id++;
 	} while ((int) id < (int) &k_unk0x530454[3]);
@@ -346,18 +346,18 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 
 	text = m_texts[9];
 	text->SetText(0x92, 9, 0);
-	text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
-	if (tmin.m_x < p_min->m_x) {
-		p_min->m_x = tmin.m_x;
+	text->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+	if (tmin.m_x < p_min.m_x) {
+		p_min.m_x = tmin.m_x;
 	}
-	if (tmin.m_y < p_min->m_y) {
-		p_min->m_y = tmin.m_y;
+	if (tmin.m_y < p_min.m_y) {
+		p_min.m_y = tmin.m_y;
 	}
-	if (tmax.m_x > p_max->m_x) {
-		p_max->m_x = tmax.m_x;
+	if (tmax.m_x > p_max.m_x) {
+		p_max.m_x = tmax.m_x;
 	}
-	if (tmax.m_y > p_max->m_y) {
-		p_max->m_y = tmax.m_y;
+	if (tmax.m_y > p_max.m_y) {
+		p_max.m_y = tmax.m_y;
 	}
 
 	float width = g_unk0x5544a8->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
@@ -365,11 +365,11 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 	tmin.m_x -= width * 0.5f;
 	tmax = tmin;
 	tmax.m_x += width;
-	if (tmin.m_x < p_min->m_x) {
-		p_min->m_x = tmin.m_x;
+	if (tmin.m_x < p_min.m_x) {
+		p_min.m_x = tmin.m_x;
 	}
-	if (tmax.m_x > p_max->m_x) {
-		p_max->m_x = tmax.m_x;
+	if (tmax.m_x > p_max.m_x) {
+		p_max.m_x = tmax.m_x;
 	}
 	text->SetText(-1, 0, 0);
 }
@@ -400,7 +400,7 @@ void cLobbyDetailsDisplay::FindMenuItemBounds()
 		m_boundsMax = p;
 		m_boundsMax.m_x = (k_unk0x53042c + k_unk0x53042c) + m_boundsMax.m_x;
 		m_boundsMax.m_y = 8.0f * k_unk0x530430 + m_boundsMax.m_y;
-		FindRaceDetailsTabBounds((sVec2*) &m_menuItemTabBoundMin, (sVec2*) &m_menuItemTabBoundMax);
+		FindRaceDetailsTabBounds(*((sVec2*) &m_menuItemTabBoundMin), *((sVec2*) &m_menuItemTabBoundMax));
 		break;
 	}
 }

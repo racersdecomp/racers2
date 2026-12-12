@@ -121,9 +121,9 @@ int cActorFactory::NewSparky()
 	if (!m_obj1) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		InitSparky.m_unk0x3c = table->GetHeadID("sparky", &local);
+		InitSparky.m_unk0x3c = table->GetHeadID("sparky", local);
 		InitSparky.m_unk0x40 = InitSparky.m_unk0x3c;
-		InitSparky.m_unk0x44 = table->GetTorsoID("sparky", &local);
+		InitSparky.m_unk0x44 = table->GetTorsoID("sparky", local);
 		InitSparky.m_unk0x48 = table->GetLegsID("sparky");
 		m_obj1 = new cCharacter(InitSparky);
 		m_obj1->m_flags.m_bit22 = 1;
@@ -161,8 +161,8 @@ int cActorFactory::NewAlienQueen()
 	if (!m_obj3) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		InitAlienQueen.m_unk0x3c = table->GetHeadID("rigel", &local);
-		InitAlienQueen.m_unk0x44 = table->GetTorsoID("rigel", &local);
+		InitAlienQueen.m_unk0x3c = table->GetHeadID("rigel", local);
+		InitAlienQueen.m_unk0x44 = table->GetTorsoID("rigel", local);
 		InitAlienQueen.m_unk0x40 = -1;
 		m_obj3 = new cCharacter(InitAlienQueen);
 		m_obj3->m_flags.m_bit22 = 1;
@@ -183,9 +183,9 @@ int cActorFactory::NewRocketRacer()
 	if (!m_obj4) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		InitRocketRacer.m_unk0x3c = table->GetHeadID("rocket racer", &local);
+		InitRocketRacer.m_unk0x3c = table->GetHeadID("rocket racer", local);
 		InitRocketRacer.m_unk0x40 = InitRocketRacer.m_unk0x3c;
-		InitRocketRacer.m_unk0x44 = table->GetTorsoID("rocket racer", &local);
+		InitRocketRacer.m_unk0x44 = table->GetTorsoID("rocket racer", local);
 		InitRocketRacer.m_unk0x48 = table->GetLegsID("rocket racer");
 		m_obj4 = new cCharacter(InitRocketRacer);
 		m_obj4->m_flags.m_bit22 = 1;
@@ -231,9 +231,9 @@ int cActorFactory::NewSanister()
 	if (!m_obj6) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		InitSanister.m_unk0x3c = table->GetHeadID("sam sanister", &local);
+		InitSanister.m_unk0x3c = table->GetHeadID("sam sanister", local);
 		InitSanister.m_unk0x40 = InitSanister.m_unk0x3c;
-		InitSanister.m_unk0x44 = table->GetTorsoID("sam sanister", &local);
+		InitSanister.m_unk0x44 = table->GetTorsoID("sam sanister", local);
 		InitSanister.m_unk0x48 = table->GetLegsID("sam sanister");
 		m_obj6 = new cCharacter(InitSanister);
 		m_obj6->m_flags.m_bit22 = 1;

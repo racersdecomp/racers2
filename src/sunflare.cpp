@@ -243,7 +243,7 @@ void cSunFlare::Render()
 						sVec2 size((m_size[i][0] + m_size[i][0]) * aspect, m_size[i][1] + m_size[i][1]);
 						sSunFlareColor c = scale;
 						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
-						m_sprite[i]->SetPosition(&pos[i]);
+						m_sprite[i]->SetPosition(pos[i]);
 						m_sprite[i]->SetSize(size);
 						m_sprite[i]->SetColour(*(const cBGRA*) &c);
 						m_sprite[i]->SetVisibility(1);

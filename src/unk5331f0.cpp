@@ -146,7 +146,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 			sPoint2 pos;
 			pos.m_x = 0.0f;
 			*(int*) &pos.m_y = *(int*) &t;
-			(*sprite)->SetPosition((sVec2*) &pos);
+			(*sprite)->SetPosition(*((sVec2*) &pos));
 			t += 0.33333334f;
 			if (t > 1.0f) {
 				t -= 1.0f;

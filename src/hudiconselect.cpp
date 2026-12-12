@@ -66,7 +66,7 @@ void cMiniFigSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42c510
-void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cMiniFigSelect::Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -81,13 +81,13 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_pos.m_y = halfHeight + m_pos.m_y;
 	if (p_build) {
 		SetUpLights();
 	}
 
-	SetUpViewPort(&m_pos, &m_size);
+	SetUpViewPort(m_pos, m_size);
 	m_sprite->ChangeMiniFigMode(6);
 	m_sprite->m_unk0x64->SetPos((const Vector*) &g_unk0x56ba60);
 	if (!m_unk0x48) {
@@ -102,9 +102,9 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
-void cMiniFigSelect::AddMiniFig(sHudIconEntry* p_entry)
+void cMiniFigSelect::AddMiniFig(sHudIconEntry& p_entry)
 {
-	m_entries[m_count] = *p_entry;
+	m_entries[m_count] = p_entry;
 	m_count = m_count + 1;
 }
 
@@ -206,7 +206,7 @@ void cMiniFigSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 		size.m_y = m_size.m_y;
 	}
 
-	SetUpViewPort(&m_pos, &size);
+	SetUpViewPort(m_pos, size);
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
@@ -243,9 +243,9 @@ void cMiniFigSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42ca10
-int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry* p_out)
+int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry& p_out)
 {
-	*p_out = m_entries[m_current];
+	p_out = m_entries[m_current];
 	return m_current;
 }
 
@@ -296,20 +296,20 @@ void cMiniFigSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42cca0
-void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
+void cMiniFigSelect::SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size)
 {
 	Vector target;
 	Vector eye;
 	if (m_camera) {
-		if (p_size->m_x >= 0.01f && p_size->m_y >= 0.01f) {
+		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
 			{
-				sHudVec2 corner = *p_size;
+				sHudVec2 corner = p_size;
 				corner *= -0.5f;
-				corner += *p_pos;
+				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
 				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
-					FloatToInt(screenWidth * p_size->m_x), FloatToInt(screenHeight * p_size->m_y)));
+					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
 			}
 			float fov = g_unk0x53066c;
 			m_camera->m_fov = fov;

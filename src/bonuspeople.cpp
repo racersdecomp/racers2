@@ -330,12 +330,12 @@ void cSandyBonusGame::LoadPickups()
 		cObject* obj;
 
 		sprintf(name, "pickup%i", m_numPickups);
-		obj = cObject::GetcObject(&(const String24&) String24(name), 0, 0);
+		obj = cObject::GetcObject(*(&(const String24&) String24(name)), 0, 0);
 
 		if (obj) {
 			m_pickups[m_numPickups] = (cBonusPerson*) obj;
 			sprintf(name, "target%i", m_numPickups);
-			obj = cObject::GetcObject(&(const String24&) String24(name), 0, 0);
+			obj = cObject::GetcObject(*(&(const String24&) String24(name)), 0, 0);
 			m_unk0x15c[m_numPickups] = (cBonusPerson*) obj;
 			m_unk0x1b8[m_numPickups] = 0;
 			m_numPickups++;
@@ -359,8 +359,8 @@ void cSandyBonusGame::UpdateMapHUDItems()
 			cOverlay* marker = m_ppPickupOverlays[i];
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-				GetMapDotPosition(pos, m_pickups[i]->GetPos());
-				marker->SetPosition(pos);
+				GetMapDotPosition(*pos, *m_pickups[i]->GetPos());
+				marker->SetPosition(*pos);
 				marker->SetVisibility(1);
 			}
 			else {
@@ -369,15 +369,15 @@ void cSandyBonusGame::UpdateMapHUDItems()
 		}
 	}
 
-	GetMapDotPosition(pos, m_pRacer->GetPosition());
+	GetMapDotPosition(*pos, *m_pRacer->GetPosition());
 	rot.FUN_004a4d30(*m_pRacer->GetOrientation());
 	m_pPlayerOverlay->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - g_pi * 0.5f));
-	m_pPlayerOverlay->SetPosition(pos);
+	m_pPlayerOverlay->SetPosition(*pos);
 	m_pPlayerOverlay->SetVisibility(1);
 
 	if (m_unk0x1f8 != -1 && m_unk0x200 == 1) {
-		GetMapDotPosition(pos, m_unk0x15c[m_unk0x1f8]->GetPos());
-		m_pTargetOverlay->SetPosition(pos);
+		GetMapDotPosition(*pos, *m_unk0x15c[m_unk0x1f8]->GetPos());
+		m_pTargetOverlay->SetPosition(*pos);
 		m_pTargetOverlay->SetVisibility(m_bShowTarget);
 	}
 	else {

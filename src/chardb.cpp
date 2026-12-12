@@ -313,7 +313,7 @@ void GetSmallerName(char* p_out, const char* p_path)
 }
 
 // FUNCTION: LEGORACERS2 0x44db00
-int cBodypartManager::GetHeadID(const char* p_name, int* p_result)
+int cBodypartManager::GetHeadID(const char* p_name, int& p_result)
 {
 	char head[64];
 	char base[64];
@@ -323,21 +323,21 @@ int cBodypartManager::GetHeadID(const char* p_name, int* p_result)
 	for (i = 0; i < m_unk0x458; i++) {
 		GetSmallerName(base, m_unk0x45c[i].m_name.m_name);
 		if (strcmp(base, p_name) == 0) {
-			*p_result = 0;
+			p_result = 0;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x47c; i++) {
 		GetSmallerName(base, m_unk0x480[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
-			*p_result = 1;
+			p_result = 1;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x48c; i++) {
 		GetSmallerName(base, m_unk0x490[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
-			*p_result = 2;
+			p_result = 2;
 			return i;
 		}
 	}
@@ -345,7 +345,7 @@ int cBodypartManager::GetHeadID(const char* p_name, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x44dcf0
-int cBodypartManager::GetTorsoID(const char* p_name, int* p_result)
+int cBodypartManager::GetTorsoID(const char* p_name, int& p_result)
 {
 	char torso[64];
 	char base[64];
@@ -355,21 +355,21 @@ int cBodypartManager::GetTorsoID(const char* p_name, int* p_result)
 	for (i = 0; i < m_unk0x460; i++) {
 		GetSmallerName(base, m_unk0x464[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			*p_result = 0;
+			p_result = 0;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x484; i++) {
 		GetSmallerName(base, m_unk0x488[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			*p_result = 1;
+			p_result = 1;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x494; i++) {
 		GetSmallerName(base, m_unk0x498[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			*p_result = 2;
+			p_result = 2;
 			return i;
 		}
 	}
@@ -398,8 +398,8 @@ void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 {
 	int kind;
 
-	p_info.m_headID = GetHeadID(p_name, &kind);
-	p_info.m_torsoID = GetTorsoID(p_name, &kind);
+	p_info.m_headID = GetHeadID(p_name, kind);
+	p_info.m_torsoID = GetTorsoID(p_name, kind);
 	if (kind == 0) {
 		p_info.m_legsID = GetLegsID(p_name);
 		p_info.m_faceID = p_info.m_headID;

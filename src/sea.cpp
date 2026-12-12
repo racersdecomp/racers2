@@ -96,7 +96,7 @@ void cSea::InitialiseObject()
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cRenderer* renderer;
-	m_unk0x1d8 = gpRenderer->LoadMaterial((sMaterialInfo*) &material, 1);
+	m_unk0x1d8 = gpRenderer->LoadMaterial((sMaterialInfo&) material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
 	m_unk0x1dc = gpRenderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);
@@ -435,7 +435,7 @@ void cSea::CreateRequiredGrids()
 	m_unk0x1cc = 0;
 	m_unk0x1c8 = 0;
 	if (m_desc.m_terrainName.m_name[0]) {
-		m_unk0x248 = (cTerrain2*) cObject::GetcObject(&m_desc.m_terrainName, 1, 0);
+		m_unk0x248 = (cTerrain2*) cObject::GetcObject(m_desc.m_terrainName, 1, 0);
 		if (m_unk0x248) {
 			int tilesX = m_unk0x248->m_tilesX >> 1;
 			int tilesY = m_unk0x248->m_tilesY >> 1;

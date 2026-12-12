@@ -186,7 +186,7 @@ int cWeaponOilslick::DropASplat()
 		return 0;
 	}
 
-	gpRaceData->m_unk0x48->GetSupportPoint(&from, &hit, &n);
+	gpRaceData->m_unk0x48->GetSupportPoint(from, hit, n);
 
 	Vector* pos = &m_unk0x208;
 	*pos = n;

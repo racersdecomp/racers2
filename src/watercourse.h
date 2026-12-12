@@ -83,7 +83,7 @@ public:
 	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void RenderDirectly(void* p_unused); // VTable0x34: 0x501270: draw the segments
 
-	void GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float* p_width, float p_t); // point on the curve
+	void GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float& p_width, float p_t); // point on the curve
 	void GetCurveNormal(float p_t, Vector* p_edges);                                         // left and right edge
 
 	sWaterCourseDesc m_desc;    // 0x058

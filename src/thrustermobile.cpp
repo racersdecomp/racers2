@@ -68,15 +68,15 @@ void cThrusterMobile::InitialiseObject()
 		flare.m_color.m_bytes.m_a = thruster[3];
 		flare.m_size = 1.25f;
 		Vector pos;
-		GetEffectPosition(&pos, "THRUSTERPOS01");
+		GetEffectPosition(pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_pFXFlares->StartFlare(flare);
-		((cSteamPoint*) m_unk0x184)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, &pos);
-		GetEffectPosition(&pos, "THRUSTERPOS02");
+		((cSteamPoint*) m_unk0x184)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
+		GetEffectPosition(pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_pFXFlares->StartFlare(flare);
-		((cSteamPoint*) m_unk0x188)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, &pos);
-		if (GetEffectPosition(&pos, "FLAREPOS01")) {
+		((cSteamPoint*) m_unk0x188)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
+		if (GetEffectPosition(pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
 			unsigned char* engine = (unsigned char*) &m_unk0x194;
 			flare.m_color.m_bytes.m_r = engine[0];
@@ -103,13 +103,13 @@ void cThrusterMobile::ShutDownObject()
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
 // average of its vertices in p_out (0 when there is no such mesh).
 // FUNCTION: LEGORACERS2 0x452110
-int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
+int cThrusterMobile::GetEffectPosition(Vector& p_out, const char* p_name)
 {
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	*p_out = zero;
+	p_out = zero;
 	cModel* model = m_pRenderObject->m_pModel;
 	int count = model->m_groups->m_numMeshes;
 	int i;
@@ -127,7 +127,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 		cTextureObject* texture = (cTextureObject*) gpRenderer->GetTexture(id);
 		sFileName file(texture->m_name);
 		String24 base;
-		file.GetSmallerName(&base);
+		file.GetSmallerName(base);
 		if (strcmp(p_name, base.m_name) == 0) {
 			cVertexBuffer* verts = mesh->m_pVertexBuffer;
 			int n = verts->GetNumVertices();
@@ -137,9 +137,9 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			if (n > 0) {
 				do {
 					Vector* v = verts->GetVector();
-					p_out->m_x = p_out->m_x + v->m_x;
-					p_out->m_y = v->m_y + p_out->m_y;
-					p_out->m_z = v->m_z + p_out->m_z;
+					p_out.m_x = p_out.m_x + v->m_x;
+					p_out.m_y = v->m_y + p_out.m_y;
+					p_out.m_z = v->m_z + p_out.m_z;
 					verts->SetNextVertex();
 					left--;
 				} while (left != 0);
@@ -148,9 +148,9 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			verts->Close(0);
 			gpRenderer->GetMaterial(mesh->m_material)->m_transparency = 2.0f;
 			float scale = 1.0f / (float) n;
-			p_out->m_x = scale * p_out->m_x;
-			p_out->m_y = scale * p_out->m_y;
-			p_out->m_z = scale * p_out->m_z;
+			p_out.m_x = scale * p_out.m_x;
+			p_out.m_y = scale * p_out.m_y;
+			p_out.m_z = scale * p_out.m_z;
 			return 1;
 		}
 	}

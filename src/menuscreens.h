@@ -22,7 +22,7 @@ class cPostRaceInfo : public cMenuItem {
 public:
 	cPostRaceInfo();
 
-	void Begin(int p_id, sVec2* p_pos);
+	void Begin(int p_id, sVec2& p_pos);
 
 	virtual void FindMenuItemBounds();                                   // 0x4266d0: bounds
 	virtual void Initialise(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -45,8 +45,8 @@ class cLobbyDetailsDisplay : public cMenuItem {
 public:
 	cLobbyDetailsDisplay();
 
-	void Begin(int p_id, const sVec2* p_pos, int p_state); // init
-	void FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max);                // bounds of the texts
+	void Begin(int p_id, const sVec2& p_pos, int p_state); // init
+	void FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max);                // bounds of the texts
 
 	virtual void FindMenuItemBounds();                                   // 0x426330: bounds
 	virtual void Initialise(cFont* p_font) { m_font = p_font; }  // 0x416b80

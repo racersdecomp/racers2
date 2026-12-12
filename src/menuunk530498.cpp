@@ -32,7 +32,7 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x426460
-void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
+void cPostRaceInfo::Begin(int p_id, sVec2& p_pos)
 {
 	cMenuItem::Begin();
 	int i = 0;
@@ -49,7 +49,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 	desc.m_layer = 9;
 	switch (gpRaceData->m_unk0x08) {
 	case 2: {
-		sVec2 pos = *p_pos;
+		sVec2 pos = p_pos;
 		m_texts[0] = g_overlayManager.GetTextString(desc, -1);
 		m_texts[0]->SetScale(k_unk0x530494);
 		int id;
@@ -60,16 +60,16 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 			id = 0x142;
 		}
 		m_texts[0]->SetText(id, 1, 0);
-		m_texts[0]->SetPosition(&pos, -1);
+		m_texts[0]->SetPosition(pos, -1);
 		cTextString** text = &m_texts[1];
 		do {
 			pos.m_y = k_unk0x530488 + pos.m_y;
-			pos.m_x = p_pos->m_x - k_unk0x53048c;
+			pos.m_x = p_pos.m_x - k_unk0x53048c;
 			*text = g_overlayManager.GetTextString(desc, -1);
 			(*text)->SetScale(k_unk0x530494);
 			(*text)->SetText(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
-			(*text)->SetPosition(&pos, -1);
-			pos.m_x = k_unk0x530490 + p_pos->m_x;
+			(*text)->SetPosition(pos, -1);
+			pos.m_x = k_unk0x530490 + p_pos.m_x;
 			text++;
 			*text = g_overlayManager.GetTextString(desc, -1);
 			(*text)->SetScale(k_unk0x530494);
@@ -82,7 +82,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 			}
 			sprintf(g_unk0x561a28, "%d", n);
 			(*text)->SetText(g_unk0x561a28, 4, 0);
-			(*text)->SetPosition(&pos, -1);
+			(*text)->SetPosition(pos, -1);
 			text++;
 			i++;
 		} while (i < 2);
@@ -116,7 +116,7 @@ void cPostRaceInfo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	int i = 6;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(p_min, p_max);
+			(*text)->SetClipWindow(*p_min, *p_max);
 		}
 		text++;
 		i--;
@@ -134,7 +134,7 @@ void cPostRaceInfo::FindMenuItemBounds()
 	int i = 6;
 	do {
 		if (*text && (*text)->m_text[0] != 0) {
-			(*text)->GetStringBounds((sVec2*) &min, (sVec2*) &max);
+			(*text)->GetStringBounds(*((sVec2*) &min), *((sVec2*) &max));
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
 			}

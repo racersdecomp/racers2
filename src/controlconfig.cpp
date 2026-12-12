@@ -479,15 +479,15 @@ void cControllerConfig::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
+void cControllerConfig::Begin(int p_id, sHudVec2& p_pos, int p_index, sCtlConfig& p_config,
                                   const sCtlConfig* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
-	m_posX = p_pos->m_x;
-	m_posY = p_pos->m_y;
-	m_config = *p_config;
+	m_posX = p_pos.m_x;
+	m_posY = p_pos.m_y;
+	m_config = p_config;
 	m_editing = -1;
 	m_index = p_index;
 	m_other = p_other;
@@ -839,14 +839,14 @@ void cControllerConfig::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
-			(*text)->SetClipWindow((sVec2*) p_min, (sVec2*) p_max);
+			(*text)->SetClipWindow(*((sVec2*) p_min), *((sVec2*) p_max));
 		}
 	}
 
 	cTextString** bind = m_binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
-			(*bind)->SetClipWindow((sVec2*) p_min, (sVec2*) p_max);
+			(*bind)->SetClipWindow(*((sVec2*) p_min), *((sVec2*) p_max));
 		}
 	}
 
@@ -900,7 +900,7 @@ void cControllerConfig::SetUpOptions()
 	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
 	title->SetText(0xa9, 0xd, 0);
 	title->CatText(number, 1);
-	title->SetPosition((sVec2*) &pos, -1);
+	title->SetPosition(*((sVec2*) &pos), -1);
 	pos.m_x = right;
 
 	int vals[3];
@@ -947,7 +947,7 @@ void cControllerConfig::SetUpOptions()
 		m_list1->End();
 	}
 
-	m_list1->Begin(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
+	m_list1->Begin(-1, *((sVec2*) &pos), ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
 	if (m_list2->m_active != 0) {
 		m_list2->End();
 	}
@@ -959,12 +959,12 @@ void cControllerConfig::SetUpOptions()
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->SetText(0x33d, 9, 0);
-		text->SetPosition((sVec2*) &pos, -1);
+		text->SetPosition(*((sVec2*) &pos), -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
 		pos.m_x = right;
-		m_list2->Begin(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
+		m_list2->Begin(-1, *((sVec2*) &pos), ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
 	}
 	else if (type == tKeyboard) {
 		for (row = 0; row < 2; row++) {
@@ -986,7 +986,7 @@ void cControllerConfig::SetUpOptions()
 			text->SetText(label, 9, 0);
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
-			text->SetPosition((sVec2*) &pos, -1);
+			text->SetPosition(*((sVec2*) &pos), -1);
 			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
@@ -994,7 +994,7 @@ void cControllerConfig::SetUpOptions()
 			}
 
 			pos.m_x = right;
-			bind->SetPosition((sVec2*) &pos, -1);
+			bind->SetPosition(*((sVec2*) &pos), -1);
 		}
 
 	}
@@ -1045,7 +1045,7 @@ void cControllerConfig::SetUpOptions()
 		text->SetText(label, 9, 0);
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
-		text->SetPosition((sVec2*) &pos, -1);
+		text->SetPosition(*((sVec2*) &pos), -1);
 		const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, *pair);
 		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
@@ -1053,19 +1053,19 @@ void cControllerConfig::SetUpOptions()
 		}
 
 		pos.m_x = right;
-		bind->SetPosition((sVec2*) &pos, -1);
+		bind->SetPosition(*((sVec2*) &pos), -1);
 	}
 
 	cTextString* text = m_texts[13];
 	text->SetText(0x39c, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
-	text->SetPosition((sVec2*) &pos, -1);
+	text->SetPosition(*((sVec2*) &pos), -1);
 	text = m_texts[14];
 	text->SetText(6, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
-	text->SetPosition((sVec2*) &pos, -1);
+	text->SetPosition(*((sVec2*) &pos), -1);
 
 	while (m_texts[m_selected]->m_text[0] == 0) {
 		m_selected = m_selected + 1;

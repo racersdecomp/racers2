@@ -156,7 +156,7 @@ int cTextBox::UpdateObject(float p_dt)
 			for (int i = 0; i < m_maxLines; i++) {
 				if (i != next) {
 					pos = sVec2(0.0f, -lineHeight);
-					m_lineTexts[i]->MovePosition(&pos);
+					m_lineTexts[i]->MovePosition(pos);
 				}
 			}
 		}
@@ -169,7 +169,7 @@ int cTextBox::UpdateObject(float p_dt)
 		pos.m_x += TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x;
 		pos += g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
-		m_lineTexts[next]->SetPosition(&pos, -1);
+		m_lineTexts[next]->SetPosition(pos, -1);
 		m_lineTexts[next]->SetText(m_lines[m_curLine], 0, 0);
 		int length = m_lineTexts[next]->GetNumChars();
 		m_wait = (float) length * m_baseSpeed;
@@ -291,7 +291,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_s
 	} else {
 		m_text->SetText(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
-	m_text->SetPosition(&textPos, -1);
+	m_text->SetPosition(textPos, -1);
 	m_text->SetColour(*(const cBGRA*) &NiceRedColour);
 
 	// The speaker's icon.
@@ -308,46 +308,46 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_s
 		sVec2 iconPos = p_pos;
 		iconPos += TextBoxHeadOffset;
 		m_sprites[9]->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(icon));
-		m_sprites[9]->SetPosition(&iconPos);
+		m_sprites[9]->SetPosition(iconPos);
 		m_sprites[9]->SetSize(iconSize);
 	}
 
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sVec2 pos = p_pos;
-	m_sprites[0]->SetPosition(&pos);
+	m_sprites[0]->SetPosition(pos);
 	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
-	m_sprites[1]->SetPosition(&pos);
+	m_sprites[1]->SetPosition(pos);
 	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
-	m_sprites[2]->SetPosition(&pos);
+	m_sprites[2]->SetPosition(pos);
 	pos.m_x = p_pos.m_x;
-	m_sprites[3]->SetPosition(&pos);
+	m_sprites[3]->SetPosition(pos);
 
 	sVec2 edge;
 	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
 	edge.m_y = g_unk0x56c028.m_y;
 	pos = p_pos;
 	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
-	m_sprites[4]->SetPosition(&pos);
+	m_sprites[4]->SetPosition(pos);
 	m_sprites[4]->SetSize(edge);
 	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
-	m_sprites[6]->SetPosition(&pos);
+	m_sprites[6]->SetPosition(pos);
 	m_sprites[6]->SetSize(edge);
 
 	edge.m_x = g_unk0x56c028.m_x;
 	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
 	pos = p_pos;
 	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
-	m_sprites[7]->SetPosition(&pos);
+	m_sprites[7]->SetPosition(pos);
 	m_sprites[7]->SetSize(edge);
 	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
-	m_sprites[5]->SetPosition(&pos);
+	m_sprites[5]->SetPosition(pos);
 	m_sprites[5]->SetSize(edge);
 
 	pos = p_pos;
 	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
 	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
 	pos += g_unk0x56c028;
-	m_sprites[8]->SetPosition(&pos);
+	m_sprites[8]->SetPosition(pos);
 	m_sprites[8]->SetSize(edge);
 
 	// The cursor in the lower right corner.
@@ -355,7 +355,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_s
 	sVec2 cursorSize = g_unk0x56bfd0;
 	cursorPos.m_x = ((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + cursorPos.m_x) + g_unk0x56bfc8.m_x;
 	cursorPos.m_y = ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + cursorPos.m_y;
-	m_sprites[10]->SetPosition(&cursorPos);
+	m_sprites[10]->SetPosition(cursorPos);
 	m_sprites[10]->SetSize(cursorSize);
 
 	StartJibber();
@@ -403,7 +403,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 
 	int consumed;
 	int copied;
-	CopyOverText(p_text, g_unk0x56c030, 0x100, &consumed, &copied);
+	CopyOverText(p_text, g_unk0x56c030, 0x100, consumed, copied);
 
 	int numWords = 0;
 	m_numLines = 0;
@@ -477,7 +477,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 				src[0] = ' ';
 			}
 			int length = 1;
-			if (font->GetCharacterWidth(src, &length, &charWidth)) {
+			if (font->GetCharacterWidth(src, length, charWidth)) {
 				wordWidth = charWidth + wordWidth;
 				lineWidth = charWidth + lineWidth;
 				if (lineWidth > maxWidth && !(wordWidth > maxWidth)) {
@@ -515,7 +515,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 			break;
 		}
 		if (!inMacro) {
-			CopyOverText(next, g_unk0x56c030, 0x100, &consumed, &copied);
+			CopyOverText(next, g_unk0x56c030, 0x100, consumed, copied);
 			src = g_unk0x56c030;
 			next = next + consumed;
 		}
@@ -529,7 +529,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 }
 
 // FUNCTION: LEGORACERS2 0x438940
-void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied)
+void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
 {
 	const wchar_t* src = p_text;
 	wchar_t* out = p_out;
@@ -543,8 +543,8 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 	wchar_t* expanded;
 	int remaining = 0;
 	int length;
-	*p_consumed = 0;
-	*p_copied = 0;
+	p_consumed = 0;
+	p_copied = 0;
 	int inside = 0;
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	int full = 0;
@@ -566,11 +566,11 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 			break;
 		}
 		if (!inside && glyphs != 0) {
-			if (glyphs->IsCharASpecialCharIcon(src, &length)) {
+			if (glyphs->IsCharASpecialCharIcon(src, length)) {
 				remaining = length;
 				inside = 1;
 				if (!full) {
-					*p_consumed += length;
+					p_consumed += length;
 				}
 			}
 			else {
@@ -581,7 +581,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 					saved = src + length;
 					src = g_unk0x56c234;
 					if (!full) {
-						*p_consumed += length;
+						p_consumed += length;
 					}
 				}
 			}
@@ -594,10 +594,10 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 		}
 		else {
 			if (!inside) {
-				(*p_consumed)++;
+				(p_consumed)++;
 			}
-			(*p_copied)++;
-			if (!inside && *p_copied > limit) {
+			(p_copied)++;
+			if (!inside && p_copied > limit) {
 				full = 1;
 			}
 		}
@@ -687,7 +687,7 @@ void cTextBox::StartJibber()
 {
 	EndJibber();
 	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
-		m_voice = GetRandomJibber(m_speaker, &m_variant);
+		m_voice = GetRandomJibber(m_speaker, m_variant);
 		m_voice->VTable0x1c(m_speed);
 		m_voice->VTable0x34();
 	}
@@ -725,14 +725,14 @@ void cTextBox::UpdateJibber(float p_dt)
 	}
 
 	if (m_done == 0) {
-		m_voice = GetRandomJibber(m_speaker, &m_variant);
+		m_voice = GetRandomJibber(m_speaker, m_variant);
 		m_voice->VTable0x1c(m_speed);
 		m_voice->VTable0x34();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x438d60
-cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
+cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	int set;
@@ -745,20 +745,20 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 	}
 
 	int count = g_textBoxVoices[set].m_count;
-	if (*p_last >= 0) {
+	if (p_last >= 0) {
 		count--;
 	}
 
 	cRandomInt* random = &cRandom::GetRandomWrapper()->m_int1;
 	random->m_seed = random->m_add + random->m_mul * random->m_seed;
 	int pick = (int) ((random->m_seed >> 8) * count) >> 24;
-	if (*p_last >= 0 && pick >= *p_last) {
+	if (p_last >= 0 && pick >= p_last) {
 		pick++;
 	}
-	*p_last = pick;
+	p_last = pick;
 
 	String24 name;
-	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, *p_last + 1);
+	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
 	cObject* owner = (cObject*) g_unk0x554490;
 	return sound->VTable0x44(owner, &name);
 }

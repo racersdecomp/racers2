@@ -16,7 +16,7 @@ cLegoBrickObject* cLegoBrickUtils::CreateALegoBrick()
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);
 
-	cLegoBrickObject* wheel = new cLegoBrickObject(&desc);
+	cLegoBrickObject* wheel = new cLegoBrickObject(desc);
 	wheel->InitialiseObject();
 	return wheel;
 }

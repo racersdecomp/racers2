@@ -71,14 +71,14 @@ public:
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
 	float SplitUpText(const wchar_t* p_text, float* p_width);                // lay out; returns the height
-	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied);
+	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
 	int CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button
 	void StartJibber();                                                      // start the voice
 	void EndJibber();                                                      // stop the voice
 	void UpdateJibber(float p_dt);                                            // keep the voice going
-	cSoundVoice* GetRandomJibber(int p_speaker, int* p_last);                    // start a random clip
+	cSoundVoice* GetRandomJibber(int p_speaker, int& p_last);                    // start a random clip
 
 	int m_active;                        // 0x58
 	int m_speaker;                       // 0x5c index into g_textBoxSpeakers

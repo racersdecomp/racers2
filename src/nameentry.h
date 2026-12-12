@@ -22,7 +22,7 @@ public:
 	void HighlightUnderString(int p_on);                                                        // highlight the cursor
 	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys
 	wchar_t* GetName();                                                            // the name once done
-	void GetMouseActiveChar(int* p_row, int* p_col, const cMouseControl* p_cursor);                  // key under the pointer
+	void GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl* p_cursor);                  // key under the pointer
 
 	virtual void FindMenuItemBounds();                                              // 0x425610: bounds
 	virtual void Initialise(cFont* p_font) { m_font = p_font; }             // 0x416b80

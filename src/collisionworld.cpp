@@ -41,7 +41,7 @@ scPartitioner::scPartitioner(int p_a, Vector& p_b, float p_c, int p_poolSize, in
 {
 	m_unk0x0c = new scNodeBuffer(p_poolSize);
 	m_unk0x08 = new scInfoList(m_unk0x0c);
-	m_unk0x00 = new scPartitionerStatic(p_a, &p_b, p_c, p_d, m_unk0x0c);
+	m_unk0x00 = new scPartitionerStatic(p_a, p_b, p_c, p_d, m_unk0x0c);
 	m_unk0x04 = new scPartitionerMobile(0x200, m_unk0x0c, m_unk0x08);
 }
 
@@ -115,7 +115,7 @@ void scPartitioner::Intersect()
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0
-int scPartitioner::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
+int scPartitioner::GetClosestMobiles(Vector& p_centre, float p_radius, int p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
 	int result = m_unk0x04->GetMobilesInArea(&volume, (sCollisionShape**) p_a);
@@ -123,15 +123,15 @@ int scPartitioner::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4f53e0
-int scPartitioner::RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result)
+int scPartitioner::RayIntersect(Vector& p_start, Vector& p_end, sUnk0x4f53e0& p_result)
 {
 	scPartitionerInfo volume(p_start, p_end);
-	Vector dir = *p_end;
-	dir.m_x -= p_start->m_x;
-	dir.m_y -= p_start->m_y;
-	dir.m_z -= p_start->m_z;
-	p_result->m_unk0x24 = 1.0f;
-	int hitMobile = m_unk0x04->RayIntersect(&volume, p_start, &dir, p_result);
-	int hitStatic = m_unk0x00->RayIntersect(&volume, p_start, &dir, p_result);
+	Vector dir = p_end;
+	dir.m_x -= p_start.m_x;
+	dir.m_y -= p_start.m_y;
+	dir.m_z -= p_start.m_z;
+	p_result.m_unk0x24 = 1.0f;
+	int hitMobile = m_unk0x04->RayIntersect(&volume, &p_start, &dir, &p_result);
+	int hitStatic = m_unk0x00->RayIntersect(&volume, &p_start, &dir, &p_result);
 	return hitMobile | hitStatic;
 }

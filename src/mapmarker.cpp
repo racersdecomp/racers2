@@ -53,7 +53,7 @@ void cHUDManager::CalcMapParameters()
 		char name[24] = "cMapMarker";
 		n++;
 		sprintf(name, "cMapMarker%d", n);
-		cMapMarker* marker = (cMapMarker*) cObject::GetcObject(&String24(name), 0, 0);
+		cMapMarker* marker = (cMapMarker*) cObject::GetcObject(String24(name), 0, 0);
 		if (marker && marker->m_unk0x64 == gpRaceData->m_unk0x10) {
 			markers[marker->m_index - 1] = marker;
 		}
@@ -135,28 +135,28 @@ void cHUDManager::CalcMapParameters()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHUDManager::CalcMapPosition(const Vector* p_pos, sVec2* p_out)
+void cHUDManager::CalcMapPosition(const Vector& p_pos, sVec2& p_out)
 {
-	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
-	p_out->m_x = m_scaleX * p_out->m_x;
-	p_out->m_y = m_scaleY * p_out->m_y;
+	FUN_inline_Rotate(p_pos.m_x, p_pos.m_y, p_pos.m_z, &p_out);
+	p_out.m_x = m_scaleX * p_out.m_x;
+	p_out.m_y = m_scaleY * p_out.m_y;
 
-	if (p_out->m_x < 0.0f) {
-		p_out->m_x = 0.0f;
+	if (p_out.m_x < 0.0f) {
+		p_out.m_x = 0.0f;
 	}
-	else if (p_out->m_x > m_size.m_x) {
-		p_out->m_x = m_size.m_x;
-	}
-
-	if (p_out->m_y < 0.0f) {
-		p_out->m_y = 0.0f;
-	}
-	else if (p_out->m_y > m_size.m_y) {
-		p_out->m_y = m_size.m_y;
+	else if (p_out.m_x > m_size.m_x) {
+		p_out.m_x = m_size.m_x;
 	}
 
-	p_out->m_x = p_out->m_x - m_size.m_x * 0.5f;
-	p_out->m_y = p_out->m_y - m_size.m_y * 0.5f;
+	if (p_out.m_y < 0.0f) {
+		p_out.m_y = 0.0f;
+	}
+	else if (p_out.m_y > m_size.m_y) {
+		p_out.m_y = m_size.m_y;
+	}
+
+	p_out.m_x = p_out.m_x - m_size.m_x * 0.5f;
+	p_out.m_y = p_out.m_y - m_size.m_y * 0.5f;
 }
 
 // Four colour bytes built in the argument list of the sprite colour call.
@@ -196,9 +196,9 @@ void cHUD::UpdateMap()
 					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
 					Vector pos = *racer->m_racer->GetPos();
 					sVec2 screen;
-					m_manager->CalcMapPosition(&pos, &screen);
+					m_manager->CalcMapPosition(pos, screen);
 					screen += *FUN_inline_HUDPos(m_manager, 0xe);
-					dot->SetPosition(&screen);
+					dot->SetPosition(screen);
 					if (racer == m_pCPObjectInfo) {
 						dot->SetColour(cBGRA(0, 0, 0xff, 0xff));
 					}
@@ -213,9 +213,9 @@ void cHUD::UpdateMap()
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
 			sVec2 screen;
-			m_manager->CalcMapPosition(&pos, &screen);
+			m_manager->CalcMapPosition(pos, screen);
 			screen += *FUN_inline_HUDPos(m_manager, 0x3a);
-			m_sprites[0x12 + i]->SetPosition(&screen);
+			m_sprites[0x12 + i]->SetPosition(screen);
 			if (m_pRacer == gpRaceData->m_players[i]) {
 				m_sprites[0x12 + i]->SetColour(cBGRA(0xff, 0, 0, 0xff));
 			}

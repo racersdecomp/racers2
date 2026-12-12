@@ -19,8 +19,8 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_magicNumber = 0xf00cf00c;
 
 	sPlayerName name;
-	m_gameData.m_version.SetPlayerName(name.FUN_0040af10("1UP"), 0);
-	m_gameData.m_version.SetPlayerName(name.FUN_0040af10("2UP"), 1);
+	m_gameData.m_version.SetPlayerName(*name.FUN_0040af10("1UP"), 0);
+	m_gameData.m_version.SetPlayerName(*name.FUN_0040af10("2UP"), 1);
 
 	for (int i = 0; i < 25; i++) {
 		m_gameData.m_numberOfLapsPerTrack[i] = DefaultNumberOfLapsPerTrack[i];
@@ -154,11 +154,11 @@ void cGameManager::InitialiseInitRaceData()
 }
 
 // FUNCTION: LEGORACERS2 0x40ad30
-void sControlSetup::SetPlayerName(const sPlayerName* p_name, int p_index)
+void sControlSetup::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
-	m_names[p_index] = *p_name;
+	m_names[p_index] = p_name;
 	if (g_unk0x679b74 != 0) {
-		((cUnk0x679b74Names*) g_unk0x679b74)->SetPlayerName(p_name, p_index);
+		((cUnk0x679b74Names*) g_unk0x679b74)->SetPlayerName(&p_name, p_index);
 	}
 }
 
@@ -279,9 +279,9 @@ sPlayerName* sPlayerName::FUN_0040af30(const wchar_t* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x40af60
-void cBestTimes::SetBestLapTime(int p_world, int p_race, const sTableEntry* p_entry)
+void cBestTimes::SetBestLapTime(int p_world, int p_race, const sTableEntry& p_entry)
 {
-	((sTableEntry*) this)[p_race + p_world * 5 - 1] = *p_entry;
+	((sTableEntry*) this)[p_race + p_world * 5 - 1] = p_entry;
 }
 
 // FUNCTION: LEGORACERS2 0x40af90
@@ -423,10 +423,10 @@ int cTrackLockData::IsBonusCompleted(int p_world, int p_index) const
 }
 
 // FUNCTION: LEGORACERS2 0x40b250
-void cTrackLockData::Merge(const cTrackLockData* p_other)
+void cTrackLockData::Merge(const cTrackLockData& p_other)
 {
-	m_trackLockData |= p_other->m_trackLockData;
-	m_bonusLockData |= p_other->m_bonusLockData;
+	m_trackLockData |= p_other.m_trackLockData;
+	m_bonusLockData |= p_other.m_bonusLockData;
 
 	int count = 0;
 	for (; count < 5; count++) {
@@ -437,7 +437,7 @@ void cTrackLockData::Merge(const cTrackLockData* p_other)
 
 	int* dst = &m_ids[count];
 	int i = 0;
-	const int* src = &p_other->m_ids[0];
+	const int* src = &p_other.m_ids[0];
 	for (; i < 5; i++, src++) {
 		int id = *src;
 		if (id == -1) {

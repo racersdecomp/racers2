@@ -486,7 +486,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			StopFurrow();
 			DeactivateWeapon();
-			((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
+			((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_pExplosionManager)->InitiateFireball(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && gpRenderer->m_detailLevel >= 4) {

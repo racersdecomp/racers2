@@ -48,7 +48,7 @@ void cLaserEffect::InitialiseObject()
 		float step = DOUBLE_PI * m_unk0xbc / m_count;
 
 		Vector perp;
-		PerpendicularVector(&perp, &m_dir);
+		PerpendicularVector(perp, m_dir);
 
 		int i = 0;
 		float angle = 0.0f;
@@ -61,7 +61,7 @@ void cLaserEffect::InitialiseObject()
 			Vector offsetA = perp;
 			centreA *= startFraction;
 			centreA += m_start;
-			RotVectorAroundAnAxis(&offsetA, &m_dir, angle, 0);
+			RotVectorAroundAnAxis(offsetA, m_dir, angle, 0);
 			offsetA *= m_unk0xb8;
 			centreA += offsetA;
 
@@ -70,15 +70,15 @@ void cLaserEffect::InitialiseObject()
 			centreB += m_start;
 			Vector offsetB = perp;
 			nextAngle = angle + step;
-			RotVectorAroundAnAxis(&offsetB, &m_dir, nextAngle, 0);
+			RotVectorAroundAnAxis(offsetB, m_dir, nextAngle, 0);
 			offsetB *= m_unk0xb8;
 			centreB += offsetB;
 
 			sLaserRing ringA;
 			sLaserRing ringB;
-			ringA.Build(&centreA, &m_dir, m_unk0xb4);
-			ringB.Build(&centreB, &m_dir, m_unk0xb4);
-			m_bolts[i].Build(ringA.m_pts, ringB.m_pts, &m_color);
+			ringA.Build(centreA, m_dir, m_unk0xb4);
+			ringB.Build(centreB, m_dir, m_unk0xb4);
+			m_bolts[i].Build(*ringA.m_pts, *ringB.m_pts, m_color);
 		}
 
 		if (m_unk0xac == 0) {
@@ -184,8 +184,10 @@ void cQuadRing::Render()
 cTextureRect g_laserQuadDefaults = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
+void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const sLaserColor& p_color)
 {
+	const Vector* p_ringA = &p_ringARef;
+	const Vector* p_ringB = &p_ringBRef;
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
@@ -196,7 +198,7 @@ void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaser
 		quad->m_verts[1].m_pos = p_ringB[i];
 		quad->m_verts[2].m_pos = p_ringA[j];
 		quad->m_verts[3].m_pos = p_ringB[j];
-		sLaserColor color = *p_color;
+		sLaserColor color = p_color;
 		quad->m_verts[0].m_color = color;
 		quad->m_verts[1].m_color = color;
 		quad->m_verts[2].m_color = color;
@@ -219,23 +221,23 @@ void cQuadRing::Build(const Vector* p_ringA, const Vector* p_ringB, const sLaser
 }
 
 // FUNCTION: LEGORACERS2 0x4789b0
-void sLaserRing::Build(const Vector* p_centre, const Vector* p_axis, float p_radius)
+void sLaserRing::Build(const Vector& p_centre, const Vector& p_axis, float p_radius)
 {
 	float step = DOUBLE_PI * 0.125f;
 	Vector start;
-	PerpendicularVector(&start, p_axis);
+	PerpendicularVector(start, p_axis);
 	Vector* point = m_pts;
 	for (int i = 0; i < 8; i++, point++) {
 		float* pointZ = &point->m_z;
 		*point = start;
-		RotVectorAroundAnAxis(point, p_axis, (float) i * step, 0);
+		RotVectorAroundAnAxis(*point, p_axis, (float) i * step, 0);
 		point->m_x = p_radius * point->m_x;
 		pointZ[-1] = p_radius * pointZ[-1];
 		pointZ[0] = p_radius * pointZ[0];
-		point->m_x = point->m_x + p_centre->m_x;
+		point->m_x = point->m_x + p_centre.m_x;
 		float y = pointZ[-1];
-		pointZ[-1] = y + p_centre->m_y;
-		pointZ[0] = p_centre->m_z + pointZ[0];
+		pointZ[-1] = y + p_centre.m_y;
+		pointZ[0] = p_centre.m_z + pointZ[0];
 	}
 }
 
@@ -248,34 +250,34 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x478a70
-void PerpendicularVector(Vector* p_out, const Vector* p_axis)
+void PerpendicularVector(Vector& p_out, const Vector& p_axis)
 {
 	float unit[3];
 	unit[0] = 0.0f;
 	unit[1] = 0.0f;
 	unit[2] = 0.0f;
 	float* pick = unit;
-	float smallest = p_axis->m_x;
-	if (p_axis->m_y < smallest) {
-		smallest = p_axis->m_y;
+	float smallest = p_axis.m_x;
+	if (p_axis.m_y < smallest) {
+		smallest = p_axis.m_y;
 		pick = unit + 1;
 	}
-	if (p_axis->m_z < smallest) {
+	if (p_axis.m_z < smallest) {
 		pick = unit + 2;
 	}
 	*pick = 1.0f;
-	float inv = 1.0f / LaserLenSq(p_axis->m_x, p_axis->m_y, p_axis->m_z);
-	float dot = unit[1] * p_axis->m_y;
-	dot += unit[2] * p_axis->m_z;
-	dot += unit[0] * p_axis->m_x;
+	float inv = 1.0f / LaserLenSq(p_axis.m_x, p_axis.m_y, p_axis.m_z);
+	float dot = unit[1] * p_axis.m_y;
+	dot += unit[2] * p_axis.m_z;
+	dot += unit[0] * p_axis.m_x;
 	float scale = dot * inv * inv;
 	Vector along;
-	along.m_x = scale * p_axis->m_x;
-	along.m_y = scale * p_axis->m_y;
-	along.m_z = scale * p_axis->m_z;
-	*p_out = *(Vector*) unit;
-	*p_out -= along;
-	p_out->Normalise();
+	along.m_x = scale * p_axis.m_x;
+	along.m_y = scale * p_axis.m_y;
+	along.m_z = scale * p_axis.m_z;
+	p_out = *(Vector*) unit;
+	p_out -= along;
+	p_out.Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x478b60

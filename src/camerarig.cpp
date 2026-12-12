@@ -330,32 +330,32 @@ void cScriptActor::StopMotion()
 }
 
 // FUNCTION: LEGORACERS2 0x47c940
-void cScriptActor::SetPosition(const Vector* p_pos)
+void cScriptActor::SetPosition(const Vector& p_pos)
 {
 	m_following = 0;
 	StopMotion();
-	m_owner->SetPos(p_pos);
+	m_owner->SetPos(&p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
-void cScriptActor::SetOrientation(const Quaternion* p_rot)
+void cScriptActor::SetOrientation(const Quaternion& p_rot)
 {
-	m_owner->SetRot(p_rot);
+	m_owner->SetRot(&p_rot);
 
 	Vector forward;
 	forward.m_x = 0.0f;
 	forward.m_y = 0.0f;
 	forward.m_z = 1.0f;
 	Matrix matrix;
-	matrix.FUN_004a4d30(*p_rot);
+	matrix.FUN_004a4d30(p_rot);
 	forward.FUN_004a4e00(matrix);
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0
-void cScriptActor::LinkToMobile(const cCamTarget* p_target, const Vector* p_offset)
+void cScriptActor::LinkToMobile(const cCamTarget* p_target, const Vector& p_offset)
 {
 	m_target = (cCamTarget*) p_target;
-	m_offset = *p_offset;
+	m_offset = p_offset;
 	m_following = 1;
 	StopMotion();
 }

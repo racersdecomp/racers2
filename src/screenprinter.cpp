@@ -66,7 +66,7 @@ void cScreenPrint::FixUpFonts()
 	cFont* font = g_unk0x5544c4->m_pFonts[0];
 	for (int i = 0; i < 4; i++) {
 		if (m_texts[i]) {
-			m_texts[i]->SetFont(font);
+			m_texts[i]->SetFont(*font);
 		}
 	}
 }

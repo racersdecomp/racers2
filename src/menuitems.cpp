@@ -95,7 +95,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_laye
 		else {
 			pos.m_x = pos.m_x + p_width;
 		}
-		sprite->SetPosition(&pos);
+		sprite->SetPosition(pos);
 		sprite->SetSize(size);
 		sprite->SetTextureRect(*table->FUN_inline_Entry(0xa8 + i));
 		sprite->SetLayer(p_layer);
@@ -178,7 +178,7 @@ void cMenuItem::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	for (int i = 0; i < 2; i++) {
 		if (m_brackets[i]) {
-			m_brackets[i]->SetClipWindow(p_min, p_max);
+			m_brackets[i]->SetClipWindow(*p_min, *p_max);
 		}
 	}
 }
@@ -269,7 +269,7 @@ static inline cOverlayTextureManager* FUN_inline_SpriteTable()
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
 // and the brackets.
 // FUNCTION: LEGORACERS2 0x419cb0
-void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step)
+void cDial::Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, float p_step)
 {
 	cMenuItem::Begin();
 	if (p_step <= 0.0f) {
@@ -279,7 +279,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	m_value = p_value;
 	m_step = p_step;
 	m_flags = p_flags;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	float half = g_volumeSizes[0].m_y * 0.5f;
 	m_pos.m_y = half + m_pos.m_y;
 
@@ -297,7 +297,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	m_text->SetText(0x1a, 1, 0);
 	sVec2 textPos = m_pos;
 	textPos += g_volumeTextOffset;
-	m_text->SetPosition(&textPos, -1);
+	m_text->SetPosition(textPos, -1);
 
 	sOverlayProps desc;
 	desc.m_layer = 9;
@@ -309,7 +309,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 		sVec2 pos;
 		pos = m_pos;
 		pos += g_volumeOffsets[i];
-		m_sprites[i]->SetPosition(&pos);
+		m_sprites[i]->SetPosition(pos);
 		m_sprites[i]->SetSize(g_volumeSizes[i]);
 		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
 		m_sprites[i]->SetVisibility(1);
@@ -388,7 +388,7 @@ void cDial::SetDotPosition()
 	pos.m_x = sinf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
 	pos.m_y = cosf((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
 	pos += m_pos;
-	m_sprites[1]->SetPosition(&pos);
+	m_sprites[1]->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
@@ -396,13 +396,13 @@ void cDial::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+		m_text->SetClipWindow(*p_min, *p_max);
 	}
 	cOverlay** sprite = m_sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->SetClipWindow(p_min, p_max);
+			(*sprite)->SetClipWindow(*p_min, *p_max);
 		}
 		sprite++;
 		i--;
@@ -517,13 +517,13 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 		m_sprites[i]->SetVisibility(1);
 	}
 
-	m_sprites[1]->SetPosition(&m_pos);
+	m_sprites[1]->SetPosition(m_pos);
 	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	m_sprites[0]->SetPosition(&pos);
+	m_sprites[0]->SetPosition(pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	m_sprites[2]->SetPosition(&pos);
-	m_sprites[3]->SetPosition(&pos);
+	m_sprites[2]->SetPosition(pos);
+	m_sprites[3]->SetPosition(pos);
 	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_y);
 	m_sprites[1]->SetSize(size);
 	size.m_x = c_sliderEndWidth;
@@ -550,11 +550,11 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	sVec2 textPos = m_pos;
 	textPos.m_y = textPos.m_y + (SliderSize.m_y * 0.5f + c_sliderLabelOffset);
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
-	m_texts[0]->SetPosition(&textPos, -1);
+	m_texts[0]->SetPosition(textPos, -1);
 	m_texts[1]->SetText(p_rightText, 2, 0);
 	m_texts[1]->SetScale(c_sliderLabelScale);
 	textPos.m_x = textPos.m_x + m_width;
-	m_texts[1]->SetPosition(&textPos, -1);
+	m_texts[1]->SetPosition(textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
 	SetUpArrowOverlays(center, ((m_width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
@@ -594,7 +594,7 @@ void cSlider::SetSliderPosition()
 	sPoint2 pos;
 	pos = m_pos;
 	pos.m_x += (m_shown - 0.5f) * (m_width - SliderSize.m_x);
-	m_sprites[3]->SetPosition(&pos);
+	m_sprites[3]->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
@@ -625,7 +625,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 				value = pos;
 			}
 			else {
-				FindNearestNotchValue(pos, &value);
+				FindNearestNotchValue(pos, value);
 				m_dragging = 0;
 			}
 		}
@@ -636,7 +636,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 				value = pos;
 			}
 			else {
-				FindNearestNotchValue(pos, &value);
+				FindNearestNotchValue(pos, value);
 			}
 		}
 	}
@@ -690,7 +690,7 @@ void cSlider::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	int i = 3;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(p_min, p_max);
+			(*text)->SetClipWindow(*p_min, *p_max);
 		}
 		text++;
 		i--;
@@ -699,7 +699,7 @@ void cSlider::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->SetClipWindow(p_min, p_max);
+			(*sprite)->SetClipWindow(*p_min, *p_max);
 		}
 		sprite++;
 		i--;
@@ -717,12 +717,12 @@ void cSlider::FindMenuItemBounds()
 		sPoint2 max;
 		if (i < 3) {
 			if ((*item)->m_text[0] != 0) {
-				(*item)->GetStringBounds(&min, &max);
+				(*item)->GetStringBounds(min, max);
 				goto bounds;
 			}
 		}
 		else {
-			((cOverlay*) *item)->GetOverlayBounds(&min, &max);
+			((cOverlay*) *item)->GetOverlayBounds(min, max);
 bounds:
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
@@ -746,7 +746,7 @@ bounds:
 float cSlider::FindMouseSliderVal()
 {
 	sPoint2 mouse;
-	g_unk0x554470->m_cursor->GetCursorPosition(&mouse);
+	g_unk0x554470->m_cursor->GetCursorPosition(mouse);
 	float width = m_width - SliderSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
@@ -762,17 +762,17 @@ float cSlider::FindMouseSliderVal()
 // 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp (G92): written as a literal.
 
 // FUNCTION: LEGORACERS2 0x41abf0
-int cSlider::FindNearestNotchValue(float p_value, float* p_out)
+int cSlider::FindNearestNotchValue(float p_value, float& p_out)
 {
 	float notch = 0.0f;
 	int i = 0;
 	int best = 0;
-	*p_out = 0.0f;
+	p_out = 0.0f;
 	float bestDist = 1000.0f;
 	do {
 		float dist = (float) fabs(notch - p_value);
 		if (dist < bestDist) {
-			*p_out = notch;
+			p_out = notch;
 			best = i;
 			bestDist = dist;
 		}
@@ -788,18 +788,18 @@ void cSlider::SetMessageText()
 {
 	if (m_labels) {
 		float unused;
-		int index = FindNearestNotchValue(m_value, &unused);
+		int index = FindNearestNotchValue(m_value, unused);
 		m_texts[2]->SetText(m_labels + index * 0x18, 1, 0);
 		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = m_pos;
 		pos.m_y += SliderSize.m_y * 0.5f + c_sliderLabelOffset;
-		m_texts[2]->SetPosition(&pos, -1);
+		m_texts[2]->SetPosition(pos, -1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41acd0
-void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap)
+void cOnOff::Begin(int p_id, const sVec2& p_pos, int p_state, int p_noCentre, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -825,10 +825,10 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
-	pos = *p_pos;
+	pos = p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition(&pos, -1);
+		m_text->SetPosition(pos, -1);
 	}
 	sPoint2 bracketPos;
 	bracketPos = pos;
@@ -870,27 +870,27 @@ int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41aee0
-void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
+void cOnOff::FindMaxOnOffStringBounds(sVec2& p_min, sVec2& p_max)
 {
 	sPoint2 min;
 	sPoint2 max;
-	*p_min = sVec2(1.0f, 1.0f);
-	*p_max = sVec2(0.0f, 0.0f);
+	p_min = sVec2(1.0f, 1.0f);
+	p_max = sVec2(0.0f, 0.0f);
 	int i = 0;
 	do {
 		m_text->SetText(i == 0, 1, 0);
-		m_text->GetStringBounds(&min, &max);
-		if (min.m_x < p_min->m_x) {
-			p_min->m_x = min.m_x;
+		m_text->GetStringBounds(min, max);
+		if (min.m_x < p_min.m_x) {
+			p_min.m_x = min.m_x;
 		}
-		if (min.m_y < p_min->m_y) {
-			p_min->m_y = min.m_y;
+		if (min.m_y < p_min.m_y) {
+			p_min.m_y = min.m_y;
 		}
-		if (max.m_x > p_max->m_x) {
-			p_max->m_x = max.m_x;
+		if (max.m_x > p_max.m_x) {
+			p_max.m_x = max.m_x;
 		}
-		if (max.m_y > p_max->m_y) {
-			p_max->m_y = max.m_y;
+		if (max.m_y > p_max.m_y) {
+			p_max.m_y = max.m_y;
 		}
 		i++;
 	} while (i < 2);
@@ -902,7 +902,7 @@ void cOnOff::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+		m_text->SetClipWindow(*p_min, *p_max);
 	}
 }
 
@@ -912,7 +912,7 @@ void cOnOff::FindMenuItemBounds()
 	cMenuItem::FindMenuItemBounds();
 	sPoint2 min;
 	sPoint2 max;
-	FindMaxOnOffStringBounds(&min, &max);
+	FindMaxOnOffStringBounds(min, max);
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;
 	}
@@ -943,7 +943,7 @@ cYesNo::~cYesNo()
 // Creates the two option chooser: five texts (the two option names, the label in the middle, the two
 // brackets' captions) laid out in a row, the selected one pulsing, and the brackets.
 // FUNCTION: LEGORACERS2 0x41b0d0
-void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, int p_text0, int p_textA,
+void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, int p_text0, int p_textA,
 	int p_textB, float p_width, int p_front, int p_wrap)
 {
 	cMenuItem::Begin();
@@ -1026,26 +1026,26 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 		total += widths[i];
 	}
 
-	sVec2 pos = *p_pos;
+	sVec2 pos = p_pos;
 	if (p_textA != -1) {
-		m_texts[3]->SetPosition(&pos, 9);
+		m_texts[3]->SetPosition(pos, 9);
 		pos.m_y = pos.m_y + 0.05f;
 	}
 	if (p_textB != -1) {
-		m_texts[4]->SetPosition(&pos, 9);
+		m_texts[4]->SetPosition(pos, 9);
 		pos.m_y = pos.m_y + 0.05f;
 	}
 	pos.m_x = pos.m_x - total * 0.5f;
 	for (i = 0; i < 3; i++) {
-		m_texts[i]->SetPosition(&pos, -1);
+		m_texts[i]->SetPosition(pos, -1);
 		pos.m_x = pos.m_x + widths[i];
 	}
 
 	sVec2 min;
 	sVec2 max;
-	m_texts[0]->GetStringBounds(&min, &max);
+	m_texts[0]->GetStringBounds(min, max);
 	float left = min.m_x;
-	m_texts[2]->GetStringBounds(&min, &max);
+	m_texts[2]->GetStringBounds(min, max);
 	float right = max.m_x;
 	// orig: the height call is evaluated first (constructor arguments right to left), x stored first
 	sVec2 center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
@@ -1053,8 +1053,8 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
-		cursor->GetCursorPosition(&m_mouse);
-		GetMouseActiveOption(&m_hover, cursor);
+		cursor->GetCursorPosition(m_mouse);
+		GetMouseActiveOption(m_hover, cursor);
 	}
 	FindMenuItemBounds();
 }
@@ -1093,12 +1093,12 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		int* hover = &m_hover;
-		GetMouseActiveOption(hover, cursor);
+		GetMouseActiveOption(*hover, cursor);
 		if (*hover != -1) {
 			cursor->SetCursorActive(1);
 		}
 		sPoint2 mouse;
-		cursor->GetCursorPosition(&mouse);
+		cursor->GetCursorPosition(mouse);
 		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
@@ -1135,15 +1135,15 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41b6f0
-void cYesNo::GetMouseActiveOption(int* p_out, const cMouseControl* p_cursor)
+void cYesNo::GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor)
 {
-	*p_out = -1;
+	p_out = -1;
 	if (p_cursor->IsCursorWithinStringBounds(m_texts[0])) {
-		*p_out = 1;
+		p_out = 1;
 		return;
 	}
 	if (p_cursor->IsCursorWithinStringBounds(m_texts[2])) {
-		*p_out = 0;
+		p_out = 0;
 	}
 }
 
@@ -1155,7 +1155,7 @@ void cYesNo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	int i = 5;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(p_min, p_max);
+			(*text)->SetClipWindow(*p_min, *p_max);
 		}
 		text++;
 		i--;
@@ -1212,7 +1212,7 @@ void cNumberSelect::FUN_0041b840()
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
-void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap)
+void cNumberSelect::Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, int p_max, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -1298,7 +1298,7 @@ void cNumberSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+		m_text->SetClipWindow(*p_min, *p_max);
 	}
 }
 
@@ -1348,7 +1348,7 @@ void cStringSelect::SetText(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x41bc20
-void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
+void cStringSelect::Begin(int p_id, const sVec2& p_pos, int* p_labels, int p_count, int p_selected,
 	int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap)
 {
 	cMenuItem::Begin();
@@ -1386,10 +1386,10 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
-	pos = *p_pos;
+	pos = p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->SetPosition(&pos, -1);
+		m_text->SetPosition(pos, -1);
 	}
 	if (m_count > 1) {
 		sPoint2 bracketPos;
@@ -1447,7 +1447,7 @@ void cStringSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(p_min, p_max);
+		m_text->SetClipWindow(*p_min, *p_max);
 	}
 }
 

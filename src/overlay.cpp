@@ -61,12 +61,12 @@ void cOverlay::SetVisibility(int p_visible)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e40
-void cOverlay::SetPosition(const sVec2* p_pos)
+void cOverlay::SetPosition(const sVec2& p_pos)
 {
 	sVec2 size = m_desc.m_rect[1];
 	size -= m_desc.m_rect[0];
-	m_desc.m_rect[0] = *p_pos;
-	m_desc.m_rect[1] = *p_pos;
+	m_desc.m_rect[0] = p_pos;
+	m_desc.m_rect[1] = p_pos;
 
 	if (m_desc.m_mode & 1) {
 		sVec2 half = size;
@@ -80,10 +80,10 @@ void cOverlay::SetPosition(const sVec2* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f00
-void cOverlay::MovePosition(const sVec2* p_delta)
+void cOverlay::MovePosition(const sVec2& p_delta)
 {
-	m_desc.m_rect[0] += *p_delta;
-	m_desc.m_rect[1] += *p_delta;
+	m_desc.m_rect[0] += p_delta;
+	m_desc.m_rect[1] += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f30
@@ -120,21 +120,21 @@ void cOverlay::GetSize(sVec2& p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
-void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max) const
+void cOverlay::GetOverlayBounds(sVec2& p_min, sVec2& p_max) const
 {
-	*p_min = m_desc.m_rect[0];
-	*p_max = m_desc.m_rect[1];
+	p_min = m_desc.m_rect[0];
+	p_max = m_desc.m_rect[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
-void cOverlay::SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
+void cOverlay::SetTexture(const sVec2& p_uv0, const sVec2& p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
 		m_desc.m_texture.m_page = p_texture;
 	}
 
-	m_desc.m_texture.m_uv[0] = *p_uv0;
-	m_desc.m_texture.m_uv[1] = *p_uv1;
+	m_desc.m_texture.m_uv[0] = p_uv0;
+	m_desc.m_texture.m_uv[1] = p_uv1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3030
@@ -169,10 +169,10 @@ void cOverlay::SetLayer(int p_layer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3090
-void cOverlay::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cOverlay::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	m_desc.m_clip[0] = *p_min;
-	m_desc.m_clip[1] = *p_max;
+	m_desc.m_clip[0] = p_min;
+	m_desc.m_clip[1] = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b30c0
@@ -447,7 +447,7 @@ void cTextString::ReInitialise(int p_id, const sTextStringProps& p_desc)
 	m_desc = p_desc;
 	m_flags = 3;
 	SetText(p_id, m_desc.m_flags, m_desc.m_speed);
-	SetPosition(&m_desc.m_pos, m_desc.m_flags);
+	SetPosition(m_desc.m_pos, m_desc.m_flags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3920
@@ -501,7 +501,7 @@ void cTextString::SetText(const wchar_t* p_text, unsigned int p_flags, float p_s
 				goto next;
 			}
 
-			int glyph = glyphs->GetSpecialCharIconIndex(src, &length);
+			int glyph = glyphs->GetSpecialCharIconIndex(src, length);
 			if (glyph > -1) {
 				m_markers[m_numMarkers] = dst - m_text;
 				m_numMarkers++;
@@ -532,7 +532,7 @@ void cTextString::SetText(const wchar_t* p_text, unsigned int p_flags, float p_s
 		pos.m_x += m_width;
 	}
 
-	SetPosition(&pos, p_flags);
+	SetPosition(pos, p_flags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b10
@@ -634,10 +634,10 @@ void cTextString::CatText(const char* p_text, int p_space)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d40
-void cTextString::SetPosition(const sVec2* p_pos, int p_align)
+void cTextString::SetPosition(const sVec2& p_pos, int p_align)
 {
-	m_desc.m_pos.m_x = p_pos->m_x;
-	m_desc.m_pos.m_y = p_pos->m_y;
+	m_desc.m_pos.m_x = p_pos.m_x;
+	m_desc.m_pos.m_y = p_pos.m_y;
 
 	if (p_align != -1) {
 		m_desc.m_flags = (m_desc.m_flags & ~3) | p_align;
@@ -654,11 +654,11 @@ void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3dc0
-void cTextString::MovePosition(const sVec2* p_delta)
+void cTextString::MovePosition(const sVec2& p_delta)
 {
 	// match-only: the position is one sVec2 in the original (operator+=); here it is two floats
 	sVec2* pos = &m_desc.m_pos;
-	*pos += *p_delta;
+	*pos += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0
@@ -681,9 +681,9 @@ void cTextString::SetLayer(int p_layer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e40
-void cTextString::SetFont(cFont* p_font)
+void cTextString::SetFont(cFont& p_font)
 {
-	m_desc.m_font = p_font;
+	m_desc.m_font = &p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e50
@@ -718,10 +718,10 @@ float cTextString::GetStringHeight() const
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
-void cTextString::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cTextString::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	m_desc.m_clip[0] = *p_min;
-	m_desc.m_clip[1] = *p_max;
+	m_desc.m_clip[0] = p_min;
+	m_desc.m_clip[1] = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f10
@@ -738,20 +738,20 @@ int cTextString::GetNumChars() const
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f30
-void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max) const
+void cTextString::GetStringBounds(sVec2& p_min, sVec2& p_max) const
 {
 	if (!m_text[0]) {
-		*p_min = sVec2(1.0f, 1.0f);
-		*p_max = sVec2(0.0f, 0.0f);
+		p_min = sVec2(1.0f, 1.0f);
+		p_max = sVec2(0.0f, 0.0f);
 		return;
 	}
 
-	p_min->m_x = m_desc.m_pos.m_x;
-	p_min->m_y = m_desc.m_pos.m_y;
-	p_max->m_x = m_desc.m_pos.m_x;
-	p_max->m_y = m_desc.m_pos.m_y;
-	p_max->m_x = m_width + p_max->m_x;
-	p_max->m_y += GetStringHeight();
+	p_min.m_x = m_desc.m_pos.m_x;
+	p_min.m_y = m_desc.m_pos.m_y;
+	p_max.m_x = m_desc.m_pos.m_x;
+	p_max.m_y = m_desc.m_pos.m_y;
+	p_max.m_x = m_width + p_max.m_x;
+	p_max.m_y += GetStringHeight();
 }
 
 // Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
@@ -852,11 +852,11 @@ void cTextString::Render(cTextureBlends& p_blends)
 			}
 
 			if (special) {
-				glyphs->SetSpecialCharOverlayInfo(c - 0xd903, this, &quad, &width);
+				glyphs->SetSpecialCharOverlayInfo(c - 0xd903, this, quad, width);
 				drawn = 1;
 			}
 			else {
-				drawn = m_desc.m_font->GetCharacter(c, &quad, &width);
+				drawn = m_desc.m_font->GetCharacter(c, quad, width);
 			}
 
 			if (drawn == 1) {
@@ -963,7 +963,7 @@ float cTextString::CalcStringWidth()
 			charWidth = m_desc.m_font->GetNumberWidth();
 		}
 		else {
-			m_desc.m_font->GetCharacterWidth(text, &length, &charWidth);
+			m_desc.m_font->GetCharacterWidth(text, length, charWidth);
 		}
 
 		if (scaled) {

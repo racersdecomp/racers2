@@ -31,14 +31,14 @@ void cSplineSkeleton::InitialiseObject()
 	}
 
 	if (!same) {
-		m_spline = (cSplineObject*) cObject::GetcObject(&m_name, 1, 0);
+		m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
 		{
 			String24 empty(g_unk0x553888);
 			same = m_targetName.FUN_inline_Equals(&empty);
 		}
 
 		if (!same) {
-			cObject* target = cObject::GetcObject(&m_targetName, 1, 0);
+			cObject* target = cObject::GetcObject(m_targetName, 1, 0);
 			m_target = (cSkeleton*) target;
 			cAtomPhysics* body = target->m_pPhysicsObject;
 			FUN_inline_SyncBody(body);
@@ -134,16 +134,16 @@ int cSplineSkeleton::UpdateObject(float p_time)
 
 	Vector point;
 	int segment;
-	float fraction = m_spline->GetPointAtDistance(&point, distance, &segment);
+	float fraction = m_spline->GetPointAtDistance(point, distance, segment);
 	m_unk0x98 = distance;
 
 	Vector up(0.0f, 1.0f, 0.0f);
 	if (m_unk0x9c & 4) {
-		m_spline->GetNormal(&up, segment, fraction);
+		m_spline->GetNormal(up, segment, fraction);
 	}
 
 	Vector tangent;
-	m_spline->GetDirection(&tangent, segment, fraction);
+	m_spline->GetDirection(tangent, segment, fraction);
 
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector origin(0.0f, 0.0f, 0.0f);

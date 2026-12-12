@@ -13,7 +13,7 @@
 // VTABLE: LEGORACERS2 0x52f318 cAtomPhysics
 class cLegoBrickObject : public cGeneralStatic {
 public:
-	cLegoBrickObject(sObjectDesc* p_desc);
+	cLegoBrickObject(sObjectDesc& p_desc);
 	~cLegoBrickObject();
 
 	void InitialiseObject();                          // vtable+0x10
@@ -25,15 +25,15 @@ public:
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* GetModelPointer();                                // previous unit: current model
-	void MoveThisBrick(const Vector* p_delta);                      // previous unit: move by
+	void MoveThisBrick(const Vector& p_delta);                      // previous unit: move by
 	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to // PS2? cLegoBrickObject::PositionThisBrick
 
 	void Activate();
 	void Deactivate();
 	void SelectBrick();
 	void DeselectBrick();
-	void StartFadingWireframeEffect(const Vector* p_target, const Vector* p_from, int p_unk);
-	void SetNewWireframeEffectPos(const Vector* p_target, const Vector* p_from, int p_unk);
+	void StartFadingWireframeEffect(const Vector& p_target, const Vector& p_from, int p_unk);
+	void SetNewWireframeEffectPos(const Vector& p_target, const Vector& p_from, int p_unk);
 	void EndFadingWireframeEffect();
 
 	// The position (cAtomPhysics slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).

@@ -82,7 +82,7 @@ void cWeaponThunderBall::InitialiseObject()
 		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_transparencyType = 2;
-		m_material = gpRenderer->LoadMaterial(&material, 0);
+		m_material = gpRenderer->LoadMaterial(material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
@@ -262,7 +262,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 
 	switch (m_state) {
 	case 3:
-		((cTBEffects*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
+		((cTBEffects*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
 			dev->VTable0x34(1.0f);
 		}

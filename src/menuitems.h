@@ -99,7 +99,7 @@ class cDial : public cMenuItem {
 public:
 	cDial();
 
-	void Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step);
+	void Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, float p_step);
 	void SetDotPosition();                                        // place the knob
 
 	virtual void FindMenuItemBounds();                                   // 0x41a170
@@ -129,7 +129,7 @@ public:
 		int p_leftText, int p_rightText, float p_width);
 	void SetSliderPosition();                      // place the thumb
 	float FindMouseSliderVal();                     // mouse position on the track, 0 - 1
-	int FindNearestNotchValue(float p_value, float* p_out); // nearest step
+	int FindNearestNotchValue(float p_value, float& p_out); // nearest step
 	void SetMessageText();                      // set the label
 
 	virtual void FindMenuItemBounds();                                   // 0x41aab0
@@ -158,8 +158,8 @@ public:
 class cOnOff : public cMenuItem {
 public:
 	cOnOff() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
-	void Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
-	void FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max); // bounds over both states
+	void Begin(int p_id, const sVec2& p_pos, int p_state, int p_noCentre, int p_wrap);
+	void FindMaxOnOffStringBounds(sVec2& p_min, sVec2& p_max); // bounds over both states
 
 	virtual void FindMenuItemBounds();                                   // 0x41b000
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
@@ -181,9 +181,9 @@ public:
 	cYesNo();
 	~cYesNo();
 
-	void Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
+	void Begin(int p_id, const sVec2& p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
-	void GetMouseActiveOption(int* p_out, const cMouseControl* p_cursor); // which option the pointer is over
+	void GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor); // which option the pointer is over
 
 	virtual void FindMenuItemBounds();                                   // 0x41b780
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
@@ -206,7 +206,7 @@ class cNumberSelect : public cMenuItem {
 public:
 	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041b840();                                  // format m_value into m_digits
-	void Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
+	void Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void FindMenuItemBounds();                                   // 0x41bae0
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
@@ -231,7 +231,7 @@ public:
 	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
 	~cStringSelect() {}
 	void SetText(int p_index);                      // show an entry
-	void Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
+	void Begin(int p_id, const sVec2& p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
 	virtual void FindMenuItemBounds();                                   // 0x41bef0

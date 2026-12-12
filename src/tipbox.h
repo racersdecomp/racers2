@@ -60,9 +60,9 @@ public:
 	void FUN_004189a0();                              // free and reset the geometry
 	void SetUpShrinkGrow(eMenuBoxFadeMode p_phase);      // start a phase
 	void SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPoint2& p_size, int p_second); // lay out the frame
-	int GetNextMenuType(int* p_style, int* p_extra);     // style of the menu manager's current page
-	int GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
-		sPoint2* p_extraSize, int* p_dim);            // geometry of the source
+	int GetNextMenuType(int& p_style, int& p_extra);     // style of the menu manager's current page
+	int GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size, sPoint2& p_extraPos,
+		sPoint2& p_extraSize, int& p_dim);            // geometry of the source
 
 	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
 	cOverlay* m_pOverlays[9];        // 0x04

@@ -78,7 +78,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
-	m_sprite->SetPosition(&sVec2(x, y));
+	m_sprite->SetPosition(sVec2(x, y));
 	m_sprite->SetSize(sVec2(size, size * p_aspect));
 
 	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
@@ -299,7 +299,7 @@ slots:
 			}
 
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
-			s->m_sprite->MovePosition(&move);
+			s->m_sprite->MovePosition(move);
 			FUN_inline_SetSpriteSpin(s->m_sprite,
 									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
 

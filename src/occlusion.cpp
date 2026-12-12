@@ -299,12 +299,12 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		if (p_generate == 0) {
 			m_ready = LoadInformation(p_file);
 			if (m_ready == 0) {
-				SetupGridInformation(&p_terrain);
+				SetupGridInformation(p_terrain);
 				return;
 			}
 		}
 		else {
-			SetupGridInformation(&p_terrain);
+			SetupGridInformation(p_terrain);
 			CreateStaticInformation(p_terrain);
 			SaveInformation(p_file);
 			m_ready = 1;
@@ -366,7 +366,7 @@ inline void FUN_inline_Max3(Vector& p_a, const Vector& p_b)
 
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
-void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
+void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 {
 	cOcclusionGridInfo* cell = m_grid[0];
 	int y;
@@ -383,7 +383,7 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 			cell->m_half.m_z = -2.1474836e+09f;
 			for (ty = 0; ty < m_tilesPerCell; ty++) {
 				for (tx = 0; tx < m_tilesPerCell; tx++) {
-					sTerrainTile* tile = p_terrain->GetGridInfo(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
+					sTerrainTile* tile = p_terrain.GetGridInfo(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
 					int c;
 					for (c = 0; c < 8; c++) {
 						if (cell->m_centre.m_x > tile->m_corner[c].m_pos.m_x) {
@@ -1132,7 +1132,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2& p_terrain, int p_x
 		for (j = 4; j < 8; j++) {
 			hitT = 1.0f;
 			if (p_terrain.RayOccluded(boxB[i], boxA[j], hitT, out1, out2) == 0) {
-				GetPolygons(&p_terrain, p_x1, p_y1, &count);
+				GetPolygons(p_terrain, p_x1, p_y1, count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int corner = 0; corner < 8; corner++) {
 						if (IsPolygonBackFacing(quad, &boxB[corner].m_x) == 0) {
@@ -1165,10 +1165,10 @@ inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
 
 // Fills the quads vertex buffer (m_vbB) with the terrain quads of the grid at (p_x, p_y).
 // FUNCTION: LEGORACERS2 0x4d54f0
-void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
+void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, int& p_count)
 {
 	int shift = m_unk0xf4;
-	*p_count = 0;
+	p_count = 0;
 	p_x <<= shift;
 	p_y <<= shift;
 	m_vbB->m_cursor = m_vbB->m_data;
@@ -1176,7 +1176,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 		for (int tileX = 0; tileX < m_tilesPerCell; tileX++) {
 			int width;
 			int height;
-			p_terrain->GetGridVertices(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
+			p_terrain.GetGridVertices(m_vbA, 0, tileX + p_x, tileY + p_y, width, height);
 			for (int row = 0; row < height - 1; row++) {
 				for (int step = 0; step < width - 1; step++) {
 					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step);
@@ -1187,7 +1187,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 					FUN_inline_VbNext(m_vbB);
 					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (row + 1) * width + step + 1);
 					FUN_inline_VbNext(m_vbB);
-					(*p_count)++;
+					(p_count)++;
 				}
 			}
 		}

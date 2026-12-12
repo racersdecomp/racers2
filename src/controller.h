@@ -86,7 +86,7 @@ public:
 
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
-	void AddNewMapping(const sControllerBinding* p_binding);           // add binding
+	void AddNewMapping(const sControllerBinding& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
 	sControllerBinding* GetMapping(int p_index);                     // binding
 	sRawInput* GetData(unsigned int p_frame);              // recorded state
@@ -222,8 +222,8 @@ public:
 	void ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(void* p_owner, int p_device, int p_record, int p_defaults);
 	void AddNewMapping(void* p_owner, int p_device, const sControllerBinding& p_binding);
-	void ReadController(void* p_owner, sRawInput* p_state, int p_device, int p_live);
-	void GetTime(sControllerTime* p_time);
+	void ReadController(void* p_owner, sRawInput& p_state, int p_device, int p_live);
+	void GetTime(sControllerTime& p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);

@@ -35,11 +35,11 @@ public:
 	virtual int Update(int* p_out, sMenuInput* p_input);    // 0x416df0: update
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max); // 0x417300: clip
 
-	void Begin(int p_a, sVec2* p_pos, int p_b);          // create the texts
+	void Begin(int p_a, sVec2& p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);
 	void SetTrackStrings();                                        // refresh the rows
 	void HighlightString(int p_row, int p_selected);               // row colour
-	void GetMouseActiveOption(int* p_row, const cMouseControl* p_cursor);      // row under the pointer
+	void GetMouseActiveOption(int& p_row, const cMouseControl* p_cursor);      // row under the pointer
 	void SetNewPosition(const sVec2& p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.

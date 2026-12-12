@@ -100,7 +100,7 @@ public:
 	void SetExternalForce(const Vector& p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
-	void GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot);
+	void GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot);
 	void CalculateHeadPoint(float p_time);
 	// The head's look-at target point, blended in from the start (inline in the original: always expanded,
 	// so the PS2 map has no name for it; used by the minifig's builder and look-around code).

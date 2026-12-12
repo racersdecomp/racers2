@@ -33,7 +33,7 @@ const float cLegoBergRacer::m_RunScaleAddition = 0.05f;
 const float cLegoBergRacer::m_IdleToRunFade = 1.2f;
 
 // FUNCTION: LEGORACERS2 0x43e0c0
-cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc)
+cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
 {
 }
 

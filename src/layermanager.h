@@ -32,7 +32,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4e6600
 	virtual int GetObjectSize() { return sizeof(cLayerManager); }
 
-	int GetLayerMask(const char* p_name, cLayerMask* p_mask);
+	int GetLayerMask(const char* p_name, cLayerMask& p_mask);
 
 	sLayerMasks m_layers;     // 0x058
 	String24 m_layerNames[10]; // 0x198

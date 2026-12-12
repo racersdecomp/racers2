@@ -458,7 +458,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 
 	int result = 1;
 	m_pControls->ReadSecondaryControllerData(-1);
-	m_pMouseControl->Update(&m_pControls->MouseControlData);
+	m_pMouseControl->Update(m_pControls->MouseControlData);
 	if (m_pControls->AnyControllerActivity()) {
 		g_unk0x5544c0->ResetTimer();
 	}
@@ -874,7 +874,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
 
-		m_pMessageBox->Begin(message, (sVec2*) &g_unkHalves, 0.8f);
+		m_pMessageBox->Begin(message, *((sVec2*) &g_unkHalves), 0.8f);
 		break;
 	}
 	}
@@ -1194,7 +1194,7 @@ void cSecondaryManager::ChooseCars()
 			else {
 				if (((sGfRace*) gpRaceData)->m_unk0x04) {
 					cStoryManager* save = g_unk0x554484;
-					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, (int*) player->m_unk0x334);
+					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, *((int*) player->m_unk0x334));
 					if (((sGfRace*) gpRaceData)->m_unk0x08 == 4 && ((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						player->m_car = *m_pCarCreationData[0x2d];
 					}
@@ -1524,7 +1524,7 @@ int cSecondaryManager::FUN_00429400()
 void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 {
 	for (int i = 0; i < 2; i++) {
-		((sControlSetup*) gpGameData)->SetPlayerName((const sPlayerName*) (((sGfSettings*) gpGameData)->m_unk0x04 + i * 0x14), i);
+		((sControlSetup*) gpGameData)->SetPlayerName(*((const sPlayerName*) (((sGfSettings*) gpGameData)->m_unk0x04 + i * 0x14)), i);
 	}
 
 	SetSoundSettings();
@@ -2230,7 +2230,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 
 				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[0])->SetPosition(&sVec2(0.5f, 0.45f), -1);
+				((cTextString*) m_numAvailableScreenReses[0])->SetPosition(sVec2(0.5f, 0.45f), -1);
 				((cTextString*) m_numAvailableScreenReses[0])->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
@@ -2242,7 +2242,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 
 				((cTextString*) m_numAvailableScreenReses[1])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[1])->SetPosition(&sVec2(0.5f, 0.52f), -1);
+				((cTextString*) m_numAvailableScreenReses[1])->SetPosition(sVec2(0.5f, 0.52f), -1);
 				((cTextString*) m_numAvailableScreenReses[1])->SetText(0x2b, 9, 0);
 			}
 

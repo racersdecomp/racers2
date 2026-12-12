@@ -232,11 +232,11 @@ float cLegoRacer2Application::GetVersionNumber()
 
 // Font used by the profiler's screen output (0x4e71c0 and others).
 // FUNCTION: LEGORACERS2 0x49adc0
-void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name)
+void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
 {
-	*p_unk = 0;
-	*p_size = 66.666664f;
-	*p_name = sFileName("game data\\fonts\\print_font.tga");
+	p_unk = 0;
+	p_size = 66.666664f;
+	p_name = sFileName("game data\\fonts\\print_font.tga");
 }
 
 // The world object (cLegoWorld) in the application unit 0x49ae10 - 0x49b5a0: it loads a world file
@@ -383,7 +383,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 		mask.m_bits[j] = 0;
 	}
 
-	pLayerManager->GetLayerMask(p_name.m_name, &mask);
+	pLayerManager->GetLayerMask(p_name.m_name, mask);
 
 	if (mask.IsLayerOn(0xfd) != p_a) {
 		mask.FlipLayer(0xfd);
@@ -473,7 +473,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, &mask);
+		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
@@ -506,7 +506,7 @@ void cLegoWorld::ShutdownGameObjects()
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, &mask);
+		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);

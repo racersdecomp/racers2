@@ -215,7 +215,7 @@ int cRaceManager::UpdateObject(float p_time)
 				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
 
 				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, &copy);
+				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, copy);
 			}
 		}
 
@@ -303,7 +303,7 @@ int cRaceManager::UpdateObject(float p_time)
 			cTextString** item = list->m_items;
 			for (i = 0; i < list->m_count; item++, i++) {
 				sVec2 delta(0.0f, dy);
-				(*item)->MovePosition(&delta);
+				(*item)->MovePosition(delta);
 				(*item)->SetVisibility(0);
 			}
 		}
@@ -811,7 +811,7 @@ inline void sGmTextSlot::FUN_0040e360(int p_id, const sTextStringProps* p_desc, 
 	m_text->SetText(p_id, 9, 0);
 	if (m_text != 0) {
 		m_text->SetVisibility(0);
-		m_text->SetPosition(&pos, -1);
+		m_text->SetPosition(pos, -1);
 	}
 }
 

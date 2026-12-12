@@ -1285,7 +1285,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_opacity = 0.0f;
 		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
 		material.Convert(params);
-		m_unk0xc7ed8 = LoadMaterial(&material, 0);
+		m_unk0xc7ed8 = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;
 		m_unk0xc7ee8 = VTable0x100(tTriangleStripPrimitive, 0x4a60);
 		m_unk0xc7ee8->SetDirectAccess(1);

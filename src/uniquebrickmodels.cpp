@@ -185,11 +185,11 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 
 // Marks the bricks of the three lists of a world.
 // FUNCTION: LEGORACERS2 0x404f90
-void cLegoUniqueBlocks::SetWorldMask(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
+void cLegoUniqueBlocks::SetWorldMask(int p_world, sFileName& p_generic, sFileName& p_list, sFileName& p_extra)
 {
-	FUN_00404e70(p_generic->m_name, 0, p_world);
-	FUN_00404e70(p_list->m_name, 0, p_world);
-	FUN_00404e70(p_extra->m_name, 0, p_world);
+	FUN_00404e70(p_generic.m_name, 0, p_world);
+	FUN_00404e70(p_list.m_name, 0, p_world);
+	FUN_00404e70(p_extra.m_name, 0, p_world);
 }
 
 // The model of a brick in a rotation.
@@ -625,9 +625,9 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 // The seat position of a brick: the average x / z of the SEAT_POS mesh's vertices, y at the lowest
 // float; p_flag adds the rotation's offset.
 // FUNCTION: LEGORACERS2 0x405cf0
-int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag)
+int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag)
 {
-	*p_out = Vector(0.0f, 0.0f, 0.0f);
+	p_out = Vector(0.0f, 0.0f, 0.0f);
 	sUniqueBrick* brick = &m_bricks[p_brick];
 	if (brick->m_category != 0) {
 		return 0;
@@ -647,9 +647,9 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, i
 			vb->SetVertex(0);
 			for (int i = 0; i < n; i++) {
 				Vector* vertex = vb->GetVector();
-				p_out->m_x = p_out->m_x + vertex->m_x;
-				p_out->m_y = p_out->m_y + vertex->m_y;
-				p_out->m_z = vertex->m_z + p_out->m_z;
+				p_out.m_x = p_out.m_x + vertex->m_x;
+				p_out.m_y = p_out.m_y + vertex->m_y;
+				p_out.m_z = vertex->m_z + p_out.m_z;
 				if (vertex->m_y > highest) {
 					highest = vertex->m_y;
 				}
@@ -657,18 +657,18 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, i
 			}
 			vb->Close(0);
 			float inverse = 1.0f / (float) n;
-			p_out->m_y = highest;
-			p_out->m_x = inverse * p_out->m_x;
-			p_out->m_z = inverse * p_out->m_z;
+			p_out.m_y = highest;
+			p_out.m_x = inverse * p_out.m_x;
+			p_out.m_z = inverse * p_out.m_z;
 			break;
 		}
 	}
 
 	if (p_flag && found) {
 		Vector offset = FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_offset;
-		p_out->m_x = offset.m_x + p_out->m_x;
-		p_out->m_y = offset.m_y + p_out->m_y;
-		p_out->m_z = offset.m_z + p_out->m_z;
+		p_out.m_x = offset.m_x + p_out.m_x;
+		p_out.m_y = offset.m_y + p_out.m_y;
+		p_out.m_z = offset.m_z + p_out.m_z;
 	}
 	return found;
 }

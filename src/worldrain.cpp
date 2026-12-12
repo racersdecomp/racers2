@@ -28,14 +28,14 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
 	sVec2 pos(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
-	m_a->SetPosition(&pos);
+	m_a->SetPosition(pos);
 
 	{
 		sVec2 size(x, x * p_aspect);
 		m_a->SetSize(size);
 	}
 
-	m_b->SetPosition(&pos);
+	m_b->SetPosition(pos);
 	m_b->SetSize(sVec2(x, x * p_aspect));
 
 	m_life = FloatToInt(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
@@ -123,7 +123,7 @@ void cWorldRain::Initialise()
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
-	m_material = gpRenderer->LoadMaterial((sMaterialParams*) &materialDesc, 0);
+	m_material = gpRenderer->LoadMaterial((sMaterialParams&) materialDesc, 0);
 	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
@@ -392,8 +392,8 @@ int cWorldRain::Update()
 			move.m_y = (float) s->m_cur * 0.000125f;
 			move.m_x = (pos.m_x - 0.5f) * (m_speed * 0.012f);
 			move.m_y += (pos.m_y + 1.0f) * (m_speed * 0.005f);
-			s->m_a->MovePosition(&move);
-			s->m_b->MovePosition(&move);
+			s->m_a->MovePosition(move);
+			s->m_b->MovePosition(move);
 
 			if (--s->m_life <= 0) {
 				m_splash[i].m_active = 0;

@@ -363,8 +363,8 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 	else {
 		UpdateCamTargetPosition(p_dt);
 		Vector pos;
-		GetObjectBoundCameraPosition(&pos, p_dt);
-		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && ObjectStaticRayCast(&pos)) {
+		GetObjectBoundCameraPosition(pos, p_dt);
+		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && ObjectStaticRayCast(pos)) {
 			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
 			m_entry.m_unk0x18 = 8;
 			m_unk0x90 = 1;
@@ -382,7 +382,7 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
-	GetObjectBoundCameraPosition(&pos, p_dt);
+	GetObjectBoundCameraPosition(pos, p_dt);
 	FUN_inline_AimAtTarget(this, pos);
 	return TimeCondition(p_dt);
 }
@@ -517,9 +517,9 @@ static inline void FUN_inline_CineBasis(Vector& p_out, const Vector& p_side, con
 }
 
 // FUNCTION: LEGORACERS2 0x45d690
-void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
+void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 {
-	*p_out = *m_entry.m_unk0x14->VTable0x14();
+	p_out = *m_entry.m_unk0x14->VTable0x14();
 	Matrix* m = m_entry.m_unk0x14->VTable0x18();
 	Vector fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	if (fwd.m_y < 0.8f) {
@@ -545,18 +545,18 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 		t.m_y = m_unk0xc0.m_y;
 		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
 		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
-		p_out->m_x = t.m_x + p_out->m_x;
-		p_out->m_y = t.m_y + p_out->m_y;
-		p_out->m_z = t.m_z + p_out->m_z;
+		p_out.m_x = t.m_x + p_out.m_x;
+		p_out.m_y = t.m_y + p_out.m_y;
+		p_out.m_z = t.m_z + p_out.m_z;
 	}
 	else {
 		Vector t;
 		Vector side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
 		Vector up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 		FUN_inline_CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
-		p_out->m_x = t.m_x + p_out->m_x;
-		p_out->m_y = t.m_y + p_out->m_y;
-		p_out->m_z = t.m_z + p_out->m_z;
+		p_out.m_x = t.m_x + p_out.m_x;
+		p_out.m_y = t.m_y + p_out.m_y;
+		p_out.m_z = t.m_z + p_out.m_z;
 	}
 }
 
@@ -600,12 +600,12 @@ struct sCineHit {
 };
 
 // FUNCTION: LEGORACERS2 0x45da90
-int cCinematicOperator::ObjectStaticRayCast(const Vector* p_pos)
+int cCinematicOperator::ObjectStaticRayCast(const Vector& p_pos)
 {
 	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
 	ciCollisionSystem* collision = pCollisionSystem;
-	if (collision->RayIntersect(const_cast<Vector*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
+	if (collision->RayIntersect(const_cast<Vector*>(&p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}
 	return 0;

@@ -17,7 +17,7 @@ scTerrain::~scTerrain()
 // FUNCTION: LEGORACERS2 0x4fae40
 int scTerrain::Intersect(void* p_sphere)
 {
-	m_unk0x00->BuildCollisionTerrain(this, p_sphere, ((int*) p_sphere)[3]);
+	m_unk0x00->BuildCollisionTerrain(*this, p_sphere, ((int*) p_sphere)[3]);
 	return m_mesh.m_numTris > 0;
 }
 
@@ -67,11 +67,11 @@ int scTerrain::FUN_004faf40(int p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit* p_hit)
+int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit& p_hit)
 {
 	Vector end = *(Vector*) p_start;
 	float hitFraction = 1.0f;
-	float length = p_hit->m_unk0x24;
+	float length = p_hit.m_unk0x24;
 	end.m_x = length * p_dir[0] + end.m_x;
 	end.m_y = length * p_dir[1] + end.m_y;
 	end.m_z = length * p_dir[2] + end.m_z;
@@ -81,8 +81,8 @@ int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit* p_hit)
 		return 0;
 	}
 
-	p_hit->m_unk0x00 = out1;
-	p_hit->m_unk0x0c = out2;
-	p_hit->m_unk0x24 = hitFraction * p_hit->m_unk0x24;
+	p_hit.m_unk0x00 = out1;
+	p_hit.m_unk0x0c = out2;
+	p_hit.m_unk0x24 = hitFraction * p_hit.m_unk0x24;
 	return 1;
 }

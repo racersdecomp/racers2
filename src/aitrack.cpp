@@ -91,7 +91,7 @@ extern cRegisterAISection g_aiSectionFactory;
 extern cRegisterAISupervisor g_aiSupervisorFactory;
 
 // The development-build sphere / box volumes register with this by name.
-#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) cObject::GetcObject(&String24("KillSphereSupervisor"), 0, 0))
+#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) cObject::GetcObject(String24("KillSphereSupervisor"), 0, 0))
 
 // ---------------------------------------------------------------------------
 // cKillSphere
@@ -138,7 +138,7 @@ int cKillSphere::UpdateObject(float p_time)
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			vizAddSphere(&m_pos, m_radius);
+			vizAddSphere(m_pos, m_radius);
 		}
 	}
 
@@ -403,7 +403,7 @@ void cAISection::InitialiseObject()
 			mask.FlipLayer(group);
 		}
 
-		m_supervisor = (cAISupervisor*) cObject::GetcObject(&desc->m_parentName, 1, &mask);
+		m_supervisor = (cAISupervisor*) cObject::GetcObject(desc->m_parentName, 1, &mask);
 		m_supervisor->RegisterAISection(this);
 	}
 }
@@ -543,7 +543,7 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	cAIQuad::MaterialIndex = gpRenderer->LoadMaterial((sMaterialParams*) &material, 1);
+	cAIQuad::MaterialIndex = gpRenderer->LoadMaterial((sMaterialParams&) material, 1);
 	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
@@ -1255,8 +1255,8 @@ int cAIObject::FindQuadrant(Vector& p_pos, Vector& p_dir, Vector& p_axis)
 	Vector right;
 	right = direction;
 	left = direction;
-	RotVectorAroundAnAxis(&left, &p_axis, angle, 0);
-	RotVectorAroundAnAxis(&right, &p_axis, -angle, 0);
+	RotVectorAroundAnAxis(left, p_axis, angle, 0);
+	RotVectorAroundAnAxis(right, p_axis, -angle, 0);
 	float dotLeft = left.m_z * p_dir.m_z + left.m_y * p_dir.m_y + left.m_x * p_dir.m_x;
 	float dotRight = right.m_z * p_dir.m_z + right.m_y * p_dir.m_y + right.m_x * p_dir.m_x;
 	if (dotLeft > 0.0f) {

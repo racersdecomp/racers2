@@ -379,11 +379,11 @@ cFxClient* cExplosionManager::GetElement(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
-void cExplosionManager::InitiateFireball(Vector* p_pos, float p_scale)
+void cExplosionManager::InitiateFireball(Vector& p_pos, float p_scale)
 {
 	cExplosionFireball* flip = (cExplosionFireball*) GetElement(&m_explosionFireballs);
 	if (flip != 0) {
-		flip->Initiate(*p_pos, 80.0f, 0x10, m_fireballTexture);
+		flip->Initiate(p_pos, 80.0f, 0x10, m_fireballTexture);
 	}
 }
 
@@ -392,16 +392,16 @@ void cExplosionManager::InitiateHotFragments(Vector& p_pos, float p_a, float p_b
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) GetElement(&m_explosionHotFragments);
 	if (burst != 0) {
-		burst->Initiate(&p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
+		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(Vector& p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) GetElement(&m_explosionBlastRings);
 	if (trail != 0) {
-		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
+		trail->Initiate(&p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
 	}
 }
 
@@ -450,7 +450,7 @@ void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos,
 }
 
 // FUNCTION: LEGORACERS2 0x474170
-void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model)
+void cExplosionManager::InitiateVolanicBoulder(Vector& p_pos, int p_a, int p_b, cModel* p_model)
 {
 	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;
@@ -460,26 +460,26 @@ void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, 
 
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) GetElement(&m_explosionSmokingDebris);
 		if (item != 0) {
-			item->Initiate(*p_pos, model, 100.0f, 8, m_firetrailTexture, *(float*) &p_a, *(float*) &p_b);
+			item->Initiate(p_pos, model, 100.0f, 8, m_firetrailTexture, *(float*) &p_a, *(float*) &p_b);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4741d0
-void cExplosionManager::Initiate(Vector* p_pos, float p_scale, int p_type)
+void cExplosionManager::Initiate(Vector& p_pos, float p_scale, int p_type)
 {
 	unsigned char type = p_type;
 	if (type & 1) {
 		InitiateFireball(p_pos, p_scale);
 	}
 	if (type & 2) {
-		InitiateHotFragments(*p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
+		InitiateHotFragments(p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
 	}
 	if (type & 4) {
 		InitiateBlastRing(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
 	}
 	if (type & 0x10) {
-		InitiateSmokingDebris(*p_pos, p_scale, 5, 0);
+		InitiateSmokingDebris(p_pos, p_scale, 5, 0);
 	}
 	if (type & 0x20) {
 		InitiateScreenFlash(cBGRA(0xffff8000), 0, 1.0f, 1.0f);

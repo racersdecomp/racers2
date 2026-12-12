@@ -99,15 +99,15 @@ int scChilds::Read(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0
-cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int* p_count)
+cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int& p_count)
 {
 	if (!m_unk0x08) {
-		*p_count = 0;
+		p_count = 0;
 		return 0;
 	}
 
 	int count = m_unk0x08;
-	*p_count = count;
+	p_count = count;
 	cCollisionObject** objects = (cCollisionObject**) operator new(count * 4);
 	for (int i = 0; i < m_unk0x08; i++) {
 		cAtomPhysics* owner = p_owner->m_owner;
@@ -116,7 +116,7 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int*
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;
 		int local = p_owner->m_unk0x3c.m_type;
-		objects[i]->Update(&p_owner->m_placement, (scPhysics*) ((char*) m_unk0x00 + i * 0x30), local);
+		objects[i]->Update(p_owner->m_placement, *(scPhysics*) ((char*) m_unk0x00 + i * 0x30), local);
 	}
 
 	return objects;

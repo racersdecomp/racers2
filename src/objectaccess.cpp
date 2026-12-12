@@ -10,7 +10,7 @@
 // FUNCTION: LEGORACERS2 0x4f11a0
 cObject* FUN_004f11a0(String24 p_name)
 {
-	return cObject::GetcObject(&p_name, 1, 0);
+	return cObject::GetcObject(p_name, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f11c0

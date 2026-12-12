@@ -118,7 +118,7 @@ void cBrickManager::InitialiseObject()
 	m_uniqueBricks = FUN_inline_Unk554470()->m_pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			m_uniqueBricks->SetWorldMask(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
+			m_uniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_sandy)[i]), sFileName(g_unk0x553888));
 		}
 	}
 
@@ -179,14 +179,14 @@ void cBrickManager::ShutDownObject()
 // (the inline's arguments are evaluated before the call's pushes: INLINE-ARG-PREEVAL).
 static inline int FindFitAndPos(cBrickManager* p_mgr, int p_brick, int p_rot, sBrickCell* p_cell, int p_flag, Vector* p_pos)
 {
-	int fit = p_mgr->FindBestGridPos(p_brick, p_rot, p_cell, p_flag);
-	p_mgr->GetWorldPosFromGridPos(p_pos, p_cell);
+	int fit = p_mgr->FindBestGridPos(p_brick, p_rot, *p_cell, p_flag);
+	p_mgr->GetWorldPosFromGridPos(*p_pos, *p_cell);
 	return fit;
 }
 
 // Moves or rotates the brick being held by one step according to the controller.
 // FUNCTION: LEGORACERS2 0x401490
-void cBrickManager::Update(float p_time, sBrickInput* p_input)
+void cBrickManager::Update(float p_time, sBrickInput& p_input)
 {
 	if (m_current < 0 || m_current == m_held) {
 		return;
@@ -195,7 +195,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 	int dx = 0;
 	int dz = 0;
 	int rot = 0;
-	unsigned int dpad = p_input->m_dpad;
+	unsigned int dpad = p_input.m_dpad;
 	if (dpad != 0) {
 		if (dpad & 1) {
 			dz = -1;
@@ -211,10 +211,10 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 			dx = 1;
 		}
 	}
-	else if (p_input->m_buttons & 0x120) {
+	else if (p_input.m_buttons & 0x120) {
 		rot = 1;
 	}
-	else if (p_input->m_buttons & 0x90) {
+	else if (p_input.m_buttons & 0x90) {
 		rot = 3;
 	}
 
@@ -240,7 +240,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 	}
 
 	int result = 2;
-	if (FindBestGridPos(m_currentBrick->m_unk0xcc, turned, &cand, 0) >= 2) {
+	if (FindBestGridPos(m_currentBrick->m_unk0xcc, turned, cand, 0) >= 2) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		dx = cand.m_x - cur.m_x;
 		int dy = cand.m_y - cur.m_y;
@@ -259,7 +259,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 			sBrickCell placed = cand;
 			Vector pos;
 			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
-			m_currentBrick->SetNewWireframeEffectPos(((cAtomPhysics*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
+			m_currentBrick->SetNewWireframeEffectPos(*(((cAtomPhysics*) ((char*) m_currentBrick + 0x58))->GetPos()), pos, placedFit == 4);
 		}
 
 		if (result == -1) {
@@ -298,9 +298,9 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	Vector* offset = &brick->m_offset;
 	Vector undo = *offset;
 	FUN_inline_Negate(&undo);
-	brick->MoveThisBrick(&undo);
+	brick->MoveThisBrick(undo);
 	undo = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
-	brick->MoveThisBrick(&undo);
+	brick->MoveThisBrick(undo);
 	*offset = undo;
 	return 1;
 }
@@ -514,7 +514,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 	}
 	else {
 		Vector pos = *((cAtomPhysics*) ((char*) m_currentBrick + 0x58))->GetPos();
-		m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
+		m_currentBrick->StartFadingWireframeEffect(pos, pos, 1);
 	}
 
 	m_currentBrick->SelectBrick();
@@ -526,10 +526,10 @@ void cBrickManager::PositionSelectedBrick(const Vector* p_pos, int p_offset)
 	if (m_current >= 0) {
 		m_currentBrick->FUN_00403850(p_pos);
 		if (p_offset) {
-			m_currentBrick->MoveThisBrick(&m_currentBrick->m_offset);
+			m_currentBrick->MoveThisBrick(m_currentBrick->m_offset);
 		}
 
-		GetGridPosFromWorldPos(p_pos, &m_cells[m_current]);
+		GetGridPosFromWorldPos(*p_pos, m_cells[m_current]);
 	}
 }
 
@@ -541,7 +541,7 @@ void cBrickManager::MoveSelectedBrick(int p_dx, int p_dy, int p_dz)
 		delta.m_x = p_dx * m_cellSize;
 		delta.m_y = p_dy * m_cellHeight;
 		delta.m_z = p_dz * m_cellSize;
-		m_currentBrick->MoveThisBrick(&delta);
+		m_currentBrick->MoveThisBrick(delta);
 		int y = m_cells[m_current].m_y + p_dy;
 		int z = m_cells[m_current].m_z + p_dz;
 		m_cells[m_current].m_x += p_dx;
@@ -596,7 +596,7 @@ void cBrickManager::ClearBrickManager()
 }
 
 // FUNCTION: LEGORACERS2 0x401f80
-int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
+int cBrickManager::GetCurrentChassisSeatPos(Vector& p_out, int p_absolute)
 {
 	int id;
 	int rot;
@@ -612,11 +612,11 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 		rot = m_heldBrick->m_unk0xd0;
 	}
 
-	int result = m_uniqueBricks->FindSeatPosition(id, rot, *p_out, 0);
+	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
 		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
 		Vector seatOffset = *offset;
-		*p_out += seatOffset;
+		p_out += seatOffset;
 	}
 
 	return result;
@@ -668,18 +668,18 @@ int cBrickManager::PlaceCurrentBrick()
 	int rot = m_currentBrick->m_unk0xd0;
 	sBrickCell cell = m_cells[m_current];
 	if (m_current != m_held) {
-		if (FindBestGridPos(brick, rot, &cell, 1) != 4) {
+		if (FindBestGridPos(brick, rot, cell, 1) != 4) {
 			return 0;
 		}
 
 		m_cells[m_current] = cell;
 		Vector pos;
-		GetWorldPosFromGridPos(&pos, &cell);
+		GetWorldPosFromGridPos(pos, cell);
 		PositionCurrentBrickInBestPos(pos, 1);
 		m_currentBrick->EndFadingWireframeEffect();
 	}
 
-	AddBrickToGrid(brick, rot, &cell);
+	AddBrickToGrid(brick, rot, cell);
 	FlagCoveredBricks(brick, rot, cell, 1);
 	return 1;
 }
@@ -691,7 +691,7 @@ void cBrickManager::RemoveCurrentBrick()
 		int brick = m_currentBrick->m_unk0xcc;
 		int rot = m_currentBrick->m_unk0xd0;
 		sBrickCell cell = m_cells[m_current];
-		RemoveBrickFromGrid(brick, rot, &cell);
+		RemoveBrickFromGrid(brick, rot, cell);
 		FlagCoveredBricks(brick, rot, cell, 0);
 	}
 }
@@ -705,21 +705,21 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 			pos = p_pos;
 		} else {
 			sBrickCell cell;
-			GetGridPosFromWorldPos(&p_pos, &cell);
-			FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, p_flag);
-			GetWorldPosFromGridPos(&pos, &cell);
+			GetGridPosFromWorldPos(p_pos, cell);
+			FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, cell, p_flag);
+			GetWorldPosFromGridPos(pos, cell);
 		}
 
 		PositionSelectedBrick(&pos, 1);
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
-			GetGridPosFromWorldPos(&p_pos, &cell);
+			GetGridPosFromWorldPos(p_pos, cell);
 			int rot = m_currentBrick->m_unk0xd0;
 			int brick = m_currentBrick->m_unk0xcc;
-			int result = FindBestGridPos(brick, rot, &cell, 1);
+			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
-			GetWorldPosFromGridPos(&target, &cell);
-			m_currentBrick->StartFadingWireframeEffect(((cAtomPhysics*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);
+			GetWorldPosFromGridPos(target, cell);
+			m_currentBrick->StartFadingWireframeEffect(*(((cAtomPhysics*) ((char*) m_currentBrick + 0x58))->GetPos()), target, result == 4);
 		}
 	}
 }
@@ -729,7 +729,7 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell
 {
 	int step = (p_add != 0) ? 1 : -1;
 	int box[6];
-	GetBrickBounds(p_brick, p_rot, &p_cell, box);
+	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	cLegoBrickObject** bricks = m_bricks;
 	int i = 0;
 	if (i < m_numBricks) {
@@ -742,9 +742,9 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell
 					id = other->m_unk0xcc;
 					int rot = other->m_unk0xd0;
 					int box2[6];
-					GetBrickBounds(id, rot, cell, box2);
+					GetBrickBounds(id, rot, *cell, box2);
 					if (box2[0] <= box[3] && box2[3] >= box[0] && box2[2] <= box[5] && box2[5] >= box[2]) {
-						if (BricksCoincideInXZ(p_brick, p_rot, &p_cell, id, rot, cell) != 0) {
+						if (BricksCoincideInXZ(p_brick, p_rot, p_cell, id, rot, *cell) != 0) {
 							other->m_unk0xdc += step;
 						}
 					}
@@ -759,15 +759,16 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell
 }
 
 // FUNCTION: LEGORACERS2 0x402470
-int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB)
+int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_cellARef, int p_brickB, int p_rotB, sBrickCell& p_cellB)
 {
+	sBrickCell* p_cellA = &p_cellARef;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	for (int n = 0; n < 0x69; n++) {
 		((int*) g_unk0x553640)[n] = 0;
 	}
 
 	int box[6];
-	GetBrickBounds(p_brickA, p_rotA, p_cellA, box);
+	GetBrickBounds(p_brickA, p_rotA, *p_cellA, box);
 	sBrickCell* size = (sBrickCell*) &p_cellA;
 	size->m_x = (char) box[3] - (char) box[0] + 1;
 	size->m_y = (char) box[4] - (char) box[1] + 1;
@@ -801,50 +802,50 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_ce
 }
 
 // FUNCTION: LEGORACERS2 0x402680
-void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out)
+void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell& p_cell, int* p_out)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
 	FUN_inline_RotateCell(&origin, &header->m_origin, p_rot);
 	sBrickCell size;
 	FUN_inline_RotateCell(&size, &header->m_size, p_rot);
-	p_out[0] = p_cell->m_x - origin.m_x;
-	p_out[1] = p_cell->m_y - origin.m_y;
-	p_out[2] = p_cell->m_z - origin.m_z;
+	p_out[0] = p_cell.m_x - origin.m_x;
+	p_out[1] = p_cell.m_y - origin.m_y;
+	p_out[2] = p_cell.m_z - origin.m_z;
 	p_out[3] = (size.m_x - 1) + p_out[0];
 	p_out[4] = (size.m_y - 1) + p_out[1];
 	p_out[5] = (size.m_z - 1) + p_out[2];
 }
 
 // FUNCTION: LEGORACERS2 0x402770
-void cBrickManager::GetGridPosFromWorldPos(const Vector* p_pos, sBrickCell* p_cell)
+void cBrickManager::GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_cell)
 {
-	Vector rel = *p_pos;
+	Vector rel = p_pos;
 	rel -= m_origin;
 	float invx = 1.0f / m_cellSize;
 	float invy = 1.0f / m_cellHeight;
 	char x = FUN_inline_ToCell(rel.m_x, invx);
 	char y = FUN_inline_ToCell(rel.m_y, invy);
 	char z = FUN_inline_ToCell(rel.m_z, invx);
-	p_cell->m_x = m_originCell.m_x + x;
-	p_cell->m_y = m_originCell.m_y + y;
-	p_cell->m_z = m_originCell.m_z + z;
+	p_cell.m_x = m_originCell.m_x + x;
+	p_cell.m_y = m_originCell.m_y + y;
+	p_cell.m_z = m_originCell.m_z + z;
 }
 
 // FUNCTION: LEGORACERS2 0x402820
-void cBrickManager::GetWorldPosFromGridPos(Vector* p_pos, sBrickCell* p_cell)
+void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, sBrickCell& p_cell)
 {
-	int dx = p_cell->m_x - m_originCell.m_x;
-	int dy = p_cell->m_y - m_originCell.m_y;
-	int dz = p_cell->m_z - m_originCell.m_z;
-	*p_pos = m_origin;
-	p_pos->m_x = (float) dx * m_cellSize + p_pos->m_x;
-	p_pos->m_y = (float) dy * m_cellHeight + p_pos->m_y;
-	p_pos->m_z = (float) dz * m_cellSize + p_pos->m_z;
+	int dx = p_cell.m_x - m_originCell.m_x;
+	int dy = p_cell.m_y - m_originCell.m_y;
+	int dz = p_cell.m_z - m_originCell.m_z;
+	p_pos = m_origin;
+	p_pos.m_x = (float) dx * m_cellSize + p_pos.m_x;
+	p_pos.m_y = (float) dy * m_cellHeight + p_pos.m_y;
+	p_pos.m_z = (float) dz * m_cellSize + p_pos.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4028b0
-void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell)
+void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell& p_cell)
 {
 	int box[6];
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
@@ -854,37 +855,37 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell)
 	size.m_z = (char) box[5] - (char) box[2] + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
-	sBrickCell* cell = (sBrickCell*) &p_cell;
-	cell->m_x = 0;
-	cell->m_z = 0;
-	cell->m_y = 0;
+	sBrickCell cell;
+	cell.m_x = 0;
+	cell.m_z = 0;
+	cell.m_y = 0;
 	if (size.m_y > 0) {
 		do {
-			cell->m_z = 0;
+			cell.m_z = 0;
 			if (size.m_z > 0) {
 				do {
-					cell->m_x = 0;
+					cell.m_x = 0;
 					if (size.m_x > 0) {
 						do {
-							*voxel |= collision->GetVoxelFlags(p_brick, p_rot, *cell);
+							*voxel |= collision->GetVoxelFlags(p_brick, p_rot, cell);
 							voxel++;
-							cell->m_x++;
-						} while (cell->m_x < size.m_x);
+							cell.m_x++;
+						} while (cell.m_x < size.m_x);
 					}
 
 					voxel += m_dims.m_x - size.m_x;
-					cell->m_z++;
-				} while (cell->m_z < size.m_z);
+					cell.m_z++;
+				} while (cell.m_z < size.m_z);
 			}
 
 			voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
-			cell->m_y++;
-		} while (cell->m_y < size.m_y);
+			cell.m_y++;
+		} while (cell.m_y < size.m_y);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x402a10
-void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_cell)
+void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell& p_cell)
 {
 	int box[6];
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
@@ -894,35 +895,35 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_ce
 	size.m_z = (char) box[5] - (char) box[2] + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
-	sBrickCell* cell = (sBrickCell*) &p_cell;
-	cell->m_x = 0;
-	cell->m_z = 0;
-	cell->m_y = 0;
+	sBrickCell cell;
+	cell.m_x = 0;
+	cell.m_z = 0;
+	cell.m_y = 0;
 	if (size.m_y > 0) {
 		do {
-			cell->m_z = 0;
+			cell.m_z = 0;
 			if (size.m_z > 0) {
 				do {
-					cell->m_x = 0;
+					cell.m_x = 0;
 					if (size.m_x > 0) {
 						do {
-							if (collision->GetVoxelFlags(p_brick, p_rot, *cell) != 0) {
+							if (collision->GetVoxelFlags(p_brick, p_rot, cell) != 0) {
 								*voxel = 0;
 							}
 
 							voxel++;
-							cell->m_x++;
-						} while (cell->m_x < size.m_x);
+							cell.m_x++;
+						} while (cell.m_x < size.m_x);
 					}
 
 					voxel += m_dims.m_x - size.m_x;
-					cell->m_z++;
-				} while (cell->m_z < size.m_z);
+					cell.m_z++;
+				} while (cell.m_z < size.m_z);
 			}
 
 			voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
-			cell->m_y++;
-		} while (cell->m_y < size.m_y);
+			cell.m_y++;
+		} while (cell.m_y < size.m_y);
 	}
 }
 
@@ -931,7 +932,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, sBrickCell& p_cel
 {
 	int result = 4;
 	int box[6];
-	GetBrickBounds(p_brick, p_rot, &p_cell, box);
+	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	if (box[0] < 0 || box[1] < 0 || box[2] < 0 || box[3] >= m_dims.m_x || box[5] >= m_dims.m_z) {
 		return 0;
 	}
@@ -969,7 +970,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, sBrickCell& p_cel
 	}
 
 	if (result == 4) {
-		if (CheckBrickPins(p_brick, p_rot, &p_cell) == 0) {
+		if (CheckBrickPins(p_brick, p_rot, p_cell) == 0) {
 			result = 3;
 		}
 	}
@@ -981,7 +982,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, sBrickCell& p_cel
 // fits), 2 (fits, but only at the top), 3, or 4 (fits and is supported). The cell is written back
 // when p_commit is set, or when it reached the grid height.
 // FUNCTION: LEGORACERS2 0x402d70
-int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, int p_commit)
+int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, int p_commit)
 {
 	int result = 0;
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
@@ -993,9 +994,9 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, i
 		origin = header->m_origin;
 	}
 
-	p_cell->m_y = m_dims.m_y + origin.m_y;
+	p_cell.m_y = m_dims.m_y + origin.m_y;
 	unsigned char top = m_dims.m_y;
-	sBrickCell cur = *p_cell;
+	sBrickCell cur = p_cell;
 	cur.m_y--;
 	int done = 0;
 	while (1) {
@@ -1015,7 +1016,7 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, i
 			if (result <= 2) {
 				result = 2;
 				if (cur.m_y >= top || p_commit) {
-					*p_cell = cur;
+					p_cell = cur;
 				}
 			}
 			break;
@@ -1023,14 +1024,14 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, i
 			if (result <= 3) {
 				result = 3;
 				if (cur.m_y >= top || p_commit) {
-					*p_cell = cur;
+					p_cell = cur;
 				}
 			}
 			break;
 		case 4:
 			result = 4;
 			if (cur.m_y >= top || p_commit) {
-				*p_cell = cur;
+				p_cell = cur;
 			}
 			break;
 		default:
@@ -1050,7 +1051,7 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, i
 
 // Counts the supported cells under the brick; returns 1 when there is at least one.
 // FUNCTION: LEGORACERS2 0x402eb0
-int cBrickManager::CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell)
+int cBrickManager::CheckBrickPins(int p_brick, int p_rot, sBrickCell& p_cell)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	int box[6];

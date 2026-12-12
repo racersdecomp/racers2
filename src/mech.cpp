@@ -66,7 +66,7 @@ sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
 	sDescFileName("game data\\animation\\bluemech\\bluemech.skn"));
 
 // FUNCTION: LEGORACERS2 0x445ec0
-cMechBody::cMechBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc)
+cMechBody::cMechBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
 {
 }
 

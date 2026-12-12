@@ -278,10 +278,10 @@ void cAnimMaster::BlendActiveAnims(int p_flag)
 		total += weights[j];
 		float t = 1.0f - (1.0f / total) * weights[j];
 		if (j == 1) {
-			BlendTwoFrames(&active[0]->m_pose, &active[1]->m_pose, t, p_flag);
+			BlendTwoFrames(active[0]->m_pose, active[1]->m_pose, t, p_flag);
 		}
 		else {
-			BlendTwoFrames(&m_pose, &active[j]->m_pose, t, p_flag);
+			BlendTwoFrames(m_pose, active[j]->m_pose, t, p_flag);
 		}
 	}
 
@@ -321,34 +321,34 @@ void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c59b0
-void cAnimMaster::BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag)
+void cAnimMaster::BlendTwoFrames(sAnimPose& p_a, sAnimPose& p_b, float p_t, int p_flag)
 {
 	float u = 1.0f - p_t;
 
 	Vector pos;
-	pos.m_x = p_t * p_a->m_pos.m_x;
-	pos.m_y = p_t * p_a->m_pos.m_y;
-	pos.m_z = p_t * p_a->m_pos.m_z;
-	pos.m_x += u * p_b->m_pos.m_x;
-	pos.m_y += u * p_b->m_pos.m_y;
-	pos.m_z += u * p_b->m_pos.m_z;
+	pos.m_x = p_t * p_a.m_pos.m_x;
+	pos.m_y = p_t * p_a.m_pos.m_y;
+	pos.m_z = p_t * p_a.m_pos.m_z;
+	pos.m_x += u * p_b.m_pos.m_x;
+	pos.m_y += u * p_b.m_pos.m_y;
+	pos.m_z += u * p_b.m_pos.m_z;
 
 	Vector unk;
-	unk.m_x = p_t * p_a->m_unk0x10.m_x;
-	unk.m_y = p_t * p_a->m_unk0x10.m_y;
-	unk.m_z = p_t * p_a->m_unk0x10.m_z;
-	unk.m_x += u * p_b->m_unk0x10.m_x;
-	unk.m_y += u * p_b->m_unk0x10.m_y;
-	unk.m_z += u * p_b->m_unk0x10.m_z;
+	unk.m_x = p_t * p_a.m_unk0x10.m_x;
+	unk.m_y = p_t * p_a.m_unk0x10.m_y;
+	unk.m_z = p_t * p_a.m_unk0x10.m_z;
+	unk.m_x += u * p_b.m_unk0x10.m_x;
+	unk.m_y += u * p_b.m_unk0x10.m_y;
+	unk.m_z += u * p_b.m_unk0x10.m_z;
 
 	m_pose.m_pos = pos;
 	m_pose.m_unk0x10 = unk;
 
 	if (p_flag) {
-		Quaternion* a = p_a->m_rots;
+		Quaternion* a = p_a.m_rots;
 		int n = m_numBones;
 		Quaternion* dst = m_pose.m_rots;
-		Quaternion* b = p_b->m_rots;
+		Quaternion* b = p_b.m_rots;
 		if (p_t == 1.0f) {
 			for (; n > 0; n--) {
 				*dst = *a;

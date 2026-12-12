@@ -181,7 +181,7 @@ int cWheel::UpdatePhysics()
 	m_unk0x280 = m_ends[other].m_body->m_owner;
 
 	Vector groundPoint;
-	m_ends[other].GetWorldPos(&groundPoint);
+	m_ends[other].GetWorldPos(groundPoint);
 
 	Vector p = m_unk0x268;
 	p.FUN_004a4e00(*body->VTable0x18());
@@ -198,9 +198,9 @@ int cWheel::UpdatePhysics()
 	}
 
 	Vector groundVel;
-	m_ends[other].GetWorldVel(&groundVel);
+	m_ends[other].GetWorldVel(groundVel);
 	Vector bodyVel;
-	FUN_inline_Body().GetOffsetFromParentVelWS(&m_unk0x268, &bodyVel);
+	FUN_inline_Body().GetOffsetFromParentVelWS(m_unk0x268, bodyVel);
 
 	Vector n = bodyVel;
 	n -= groundVel;
@@ -223,13 +223,13 @@ int cWheel::UpdatePhysics()
 
 	float friction = m_unk0x22c;
 	Quaternion q;
-	GetWheelDirection(&q, 0);
+	GetWheelDirection(q, 0);
 	q.FUN_004a5500(*body->VTable0x1c());
 	Matrix m;
 	m.FUN_004a4d30(q);
 
 	Vector rel;
-	GetWorldVelocityDiff(&rel);
+	GetWorldVelocityDiff(rel);
 	rel *= -1.0f;
 
 	Vector spinAxis;
@@ -292,7 +292,7 @@ int cWheel::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd2d0
-void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
+void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 {
 	float angle = 0.0f;
 	cCar* car = FUN_004cca50();
@@ -312,7 +312,7 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 		Quaternion q;
 		*(Vector*) &q = axis;
 		q.m_w = cosf(angle);
-		*p_out = q;
+		p_out = q;
 		return;
 	}
 
@@ -325,7 +325,7 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 	Quaternion q;
 	*(Vector*) &q = axis;
 	q.m_w = cosf(angle);
-	*p_out = q;
+	p_out = q;
 }
 
 extern const float g_unk0x531ae8;
@@ -389,7 +389,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	spinQuat.m_w = cosf(angle * 0.5f);
 
 	Quaternion q;
-	GetWheelDirection(&q, 1);
+	GetWheelDirection(q, 1);
 	q.FUN_004a5500(spinQuat);
 	m_offsetOri = q;
 }

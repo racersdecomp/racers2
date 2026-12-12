@@ -135,7 +135,7 @@ void cSecondaryBackGroundManager::Begin()
 			if ((i & 2) == 0) {
 				pos.m_y = 0.0f;
 			}
-			m_sprites[i]->SetPosition((sVec2*) &pos);
+			m_sprites[i]->SetPosition(*((sVec2*) &pos));
 		}
 	}
 }

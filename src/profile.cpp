@@ -53,7 +53,7 @@ inline void cTimeBar::SetScale(float p_scale)
 
 	for (i = 0; i < 4; i++) {
 		sVec2 pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_scale) + c_profileLeft, c_profileTop);
-		m_markers[i]->SetPosition(&pos);
+		m_markers[i]->SetPosition(pos);
 
 		sVec2 size(0.01f, 0.02f);
 		m_markers[i]->SetSize(size);
@@ -64,7 +64,7 @@ inline void cTimeBar::SetScale(float p_scale)
 			(c_profileRight - c_profileLeft) * (((float) i * c_profile60Hz + c_profile120Hz) / m_scale) + c_profileLeft,
 			c_profileTop
 		);
-		m_markers[4 + i]->SetPosition(&pos);
+		m_markers[4 + i]->SetPosition(pos);
 
 		sVec2 size(0.005f, 0.02f);
 		m_markers[4 + i]->SetSize(size);
@@ -79,7 +79,7 @@ inline void cTimeBar::SetScale(float p_scale)
 					c_profileLeft,
 				c_profileTop
 			);
-			m_markers[8 + i * 2 + j]->SetPosition(&pos);
+			m_markers[8 + i * 2 + j]->SetPosition(pos);
 
 			sVec2 size(0.005f, 0.01f);
 			m_markers[8 + i * 2 + j]->SetSize(size);
@@ -93,7 +93,7 @@ inline cTimeBar* cTimeBar::GetTimeBar()
 	float scale;
 	int enabled;
 
-	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
+	TimeBar_UserFunc_SetParams(scale, enabled, fontName);
 
 	if (!enabled) {
 		return NULL;
@@ -156,7 +156,7 @@ cTimeBar::cTimeBar()
 	float scale;
 	int enabled;
 
-	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
+	TimeBar_UserFunc_SetParams(scale, enabled, fontName);
 
 	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
 	m_font = font;
@@ -181,7 +181,7 @@ cTimeBar::cTimeBar()
 		m_timers[i].m_bar->SetVisibility(0);
 
 		sVec2 pos(c_profileLeft, y);
-		m_timers[i].m_bar->SetPosition(&pos);
+		m_timers[i].m_bar->SetPosition(pos);
 
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
 		m_timers[i].m_bar->SetSize(size);
@@ -200,7 +200,7 @@ cTimeBar::cTimeBar()
 		m_markers[i]->SetVisibility(1);
 
 		sVec2 pos(0.0f, c_profileTop);
-		m_markers[i]->SetPosition(&pos);
+		m_markers[i]->SetPosition(pos);
 
 		sVec2 size(0.01f, 0.01f);
 		m_markers[i]->SetSize(size);

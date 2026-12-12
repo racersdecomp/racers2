@@ -127,7 +127,7 @@ void cObject::InitialiseObject()
 	m_parent = 0;
 
 	if (m_parentName.m_name[0]) {
-		cObject* parent = cObject::GetcObject(&m_parentName, 1, 0);
+		cObject* parent = cObject::GetcObject(m_parentName, 1, 0);
 		LinkToParent(parent, 0);
 	}
 
@@ -487,9 +487,9 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 }
 
 // FUNCTION: LEGORACERS2 0x4a37f0
-cObject* cObject::GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask)
+cObject* cObject::GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask)
 {
-	return cObjectList::GetpObjList()->GetcObject(p_name, p_unused, p_mask);
+	return cObjectList::GetpObjList()->GetcObject(&p_name, p_unused, p_mask);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3810
@@ -505,7 +505,7 @@ void cGameLoopTimeController::ResetTimer(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840
-int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
+int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 {
 	unsigned int sec;
 	unsigned int usec;
@@ -514,7 +514,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 	int behind = 0;
 
 	if (g_unk0x679fe0) {
-		*p_dt = 0.0f;
+		p_dt = 0.0f;
 		return 0;
 	}
 
@@ -522,13 +522,13 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 
 	if (cApplication::GetApp()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
-		*p_dt = 0.0f;
+		p_dt = 0.0f;
 		return g_unk0x578c10;
 	}
 
 	if (g_unk0x5499bc) {
 		g_unk0x5499bc = 0;
-		*p_dt = 0.0f;
+		p_dt = 0.0f;
 		return 1;
 	}
 
@@ -549,14 +549,14 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 1;
 	}
 
-	*p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cAtomPhysics::PhysicsFPS) * 1e-06f;
+	p_dt = (float) ((m_sec * 1000000 - sec * 1000000 - usec + m_usec) * cAtomPhysics::PhysicsFPS) * 1e-06f;
 
-	if (*p_dt < 0.0f || *p_dt > 1.001f) {
+	if (p_dt < 0.0f || p_dt > 1.001f) {
 		if (late) {
-			*p_dt = 0.0f;
+			p_dt = 0.0f;
 		}
 		else {
-			*p_dt = 0.0f;
+			p_dt = 0.0f;
 		}
 	}
 
@@ -601,7 +601,7 @@ void AppMainLoop()
 
 	FUN_004e7b10();
 
-	while (frameTimer->UpdateNewFrame(&dt)) {
+	while (frameTimer->UpdateNewFrame(dt)) {
 		int handle = TimeBar_Start(String24("Move All Time"));
 		list->DoNetworkStoreRecall((int*) &frameTimer->m_ticks);
 

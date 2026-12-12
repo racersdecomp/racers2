@@ -45,7 +45,7 @@ void cStoryManager::SetDefaultValues()
 	m_numPlayers = gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
-		SetPlayerName(&gpGameData->m_controls.m_names[i], i);
+		SetPlayerName(gpGameData->m_controls.m_names[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		sSaveVec4 colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
@@ -75,9 +75,9 @@ void cStoryManager::SetDefaultValues()
 }
 
 // FUNCTION: LEGORACERS2 0x410b60
-void cStoryManager::SetPlayerName(const sSaveName* p_name, int p_index)
+void cStoryManager::SetPlayerName(const sSaveName& p_name, int p_index)
 {
-	*(sSaveName*) &m_names[p_index] = *p_name;
+	*(sSaveName*) &m_names[p_index] = p_name;
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
@@ -100,9 +100,9 @@ sSaveRecord* cStoryManager::GetCarCreationData(int p_world, int p_race)
 }
 
 // FUNCTION: LEGORACERS2 0x410c10
-sSaveVec4* cStoryManager::GetCharacter(int p_index, int* p_value)
+sSaveVec4* cStoryManager::GetCharacter(int p_index, int& p_value)
 {
-	*p_value = m_values[p_index];
+	p_value = m_values[p_index];
 	return &m_colours[p_index];
 }
 
@@ -461,7 +461,7 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_unk0x0c, flag)) {
 		m_raceBits.UnlockBonus(gpRaceData->m_unk0x0c, flag, p_obj->m_unk0xb4);
-		gpGameData->m_unlocks.Merge(&m_raceBits);
+		gpGameData->m_unlocks.Merge(m_raceBits);
 		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
 	int mode = gpRaceData->m_unk0x08;
@@ -541,7 +541,7 @@ void cStoryManager::SetNewUnlockedTracks()
 			m_raceBits.UnlockTrack(i, j);
 		}
 	}
-	gpGameData->m_unlocks.Merge(&m_raceBits);
+	gpGameData->m_unlocks.Merge(m_raceBits);
 	gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 }
 
@@ -557,7 +557,7 @@ void cStoryManager::StartLoadedAdventure()
 {
 	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
-		gpGameData->m_controls.SetPlayerName(&m_names[i], i);
+		gpGameData->m_controls.SetPlayerName(m_names[i], i);
 	}
 	gpRaceData->m_unk0x0c = m_unk0x1de0;
 	gpRaceData->m_unk0x08 = 7;
@@ -633,7 +633,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_unk0x0c == 0) {
-				SetPlayerName(&gpGameData->m_controls.m_names[i], i);
+				SetPlayerName(gpGameData->m_controls.m_names[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_slots[i].m_unk0x324, gpRaceData->m_slots[i].m_unk0x334, i);
 			}
 			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_unk0x0c);
@@ -810,7 +810,7 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411d40
-void cStoryManager::GetFoyerTarget(int* p_stage, int* p_b)
+void cStoryManager::GetFoyerTarget(int* p_stage, int& p_b)
 {
 	if (gpRaceData->m_unk0x0c == 0) {
 		int stage = m_unk0x1de4;
@@ -819,10 +819,10 @@ void cStoryManager::GetFoyerTarget(int* p_stage, int* p_b)
 		} else {
 			*p_stage = -1;
 		}
-		*p_b = m_unk0x1dec;
+		p_b = m_unk0x1dec;
 	} else {
 		*p_stage = -1;
-		*p_b = -1;
+		p_b = -1;
 	}
 }
 
@@ -931,7 +931,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 	if (bRace) {
 		m_raceBits.UnlockAllBonuses();
-		gpGameData->m_unlocks.Merge(&m_raceBits);
+		gpGameData->m_unlocks.Merge(m_raceBits);
 	}
 	if (bFlags) {
 		m_unk0x1e24.UnlockAll();

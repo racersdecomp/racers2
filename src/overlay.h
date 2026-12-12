@@ -98,20 +98,20 @@ struct cOverlay {
 	void ReInitialise(const sOverlayProps* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
-	void SetPosition(const sVec2* p_pos);
+	void SetPosition(const sVec2& p_pos);
 	const sVec2& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
-	void MovePosition(const sVec2* p_delta);
+	void MovePosition(const sVec2& p_delta);
 	void SetSize(const sVec2& p_size);                               // negative components are kept
 	void GetSize(sVec2& p_size);
-	void GetOverlayBounds(sVec2* p_min, sVec2* p_max) const;
-	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
+	void GetOverlayBounds(sVec2& p_min, sVec2& p_max) const;
+	void SetTexture(const sVec2& p_uv0, const sVec2& p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetTextureRect(const cTextureRect& p_rect) { m_desc.m_texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetAngle(float p_unk);
 	void SetLayer(int p_layer);
-	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
+	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // clip rectangle
 
 	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlayProps m_desc; // 0x04
@@ -176,8 +176,8 @@ struct cFont {
 	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
-	int GetCharacter(wchar_t p_char, sOverlayProps* p_quad, float* p_width);
-	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
+	int GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width);
+	int GetCharacterWidth(const wchar_t* p_text, int& p_length, float& p_width);
 
 	// Scaled metrics: the same products are written at every text layout site (text string, text box,
 	// HUD, special glyphs), i.e. one accessor each.
@@ -226,18 +226,18 @@ public:
 	void CatText(const wchar_t* p_text, int p_space);       // append
 	void CatText(int p_id, int p_space);
 	void CatText(const char* p_text, int p_space);
-	void SetPosition(const sVec2* p_pos, int p_align);          // align -1: keep
-	void MovePosition(const sVec2* p_delta);
+	void SetPosition(const sVec2& p_pos, int p_align);          // align -1: keep
+	void MovePosition(const sVec2& p_delta);
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetLayer(int p_layer);
-	void SetFont(cFont* p_font);
+	void SetFont(cFont& p_font);
 	void SetScale(float p_scale);
 	float GetScale() const;                                        // scale
 	float GetStringHeight() const;                                        // height
-	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
+	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);   // clip rectangle
 	int GetNumChars() const;                                          // length
-	void GetStringBounds(sVec2* p_min, sVec2* p_max) const;               // bounds
+	void GetStringBounds(sVec2& p_min, sVec2& p_max) const;               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
 	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible

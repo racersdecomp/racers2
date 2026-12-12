@@ -68,7 +68,7 @@ public:
 
 	cMobilePhysics& FUN_inline_Body() { return *(cMobilePhysics*) ((char*) this + 0x58); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)
-	void GetWheelDirection(Quaternion* p_out, int p_relative);
+	void GetWheelDirection(Quaternion& p_out, int p_relative);
 	void MoveTheWheel(float p_compression, float p_torque);
 
 

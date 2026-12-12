@@ -111,9 +111,9 @@ void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7da0
-void cController::AddNewMapping(const sControllerBinding* p_binding)
+void cController::AddNewMapping(const sControllerBinding& p_binding)
 {
-	ControlMappings[NumMappings] = *p_binding;
+	ControlMappings[NumMappings] = p_binding;
 	NumMappings++;
 }
 
@@ -283,17 +283,17 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 // FUNCTION: LEGORACERS2 0x4b8220
 void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding& p_binding)
 {
-	GetController(p_owner, p_device, 0, 1)->AddNewMapping(&p_binding);
+	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cControlInterface::ReadController(void* p_owner, sRawInput* p_state, int p_device, int p_live)
+void cControlInterface::ReadController(void* p_owner, sRawInput& p_state, int p_device, int p_live)
 {
 	static sRawInput NullData;
 
 	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
 	cController* record = GetController(p_owner, p_device, 0, 1);
-	*p_state = NullData;
+	p_state = NullData;
 
 	if (record) {
 		if (record->m_isRemote && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
@@ -303,7 +303,7 @@ void cControlInterface::ReadController(void* p_owner, sRawInput* p_state, int p_
 
 		if (m_paused == 1 || record->m_doesNotReplay == 1 || p_live == 1) {
 			PollInputDevices(1);
-			*p_state = record->m_state;
+			p_state = record->m_state;
 		}
 		else {
 			if (record->m_isRemote == 0) {
@@ -323,20 +323,20 @@ void cControlInterface::ReadController(void* p_owner, sRawInput* p_state, int p_
 				}
 
 				if (frame < m_frameOffset) {
-					*p_state = NullData;
+					p_state = NullData;
 				}
 				else {
-					*p_state = *record->GetData(frame - m_frameOffset);
+					p_state = *record->GetData(frame - m_frameOffset);
 				}
 			}
 			else {
-				*p_state = *record->GetData(frame);
+				p_state = *record->GetData(frame);
 			}
 		}
 	}
 
 	if (m_unk0x68 == 1) {
-		float axis = p_state->m_d[0] * (-1.0f / 127.0f);
+		float axis = p_state.m_d[0] * (-1.0f / 127.0f);
 		if (axis < -1.0f) {
 			axis = -1.0f;
 		}
@@ -344,7 +344,7 @@ void cControlInterface::ReadController(void* p_owner, sRawInput* p_state, int p_
 			axis = 1.0f;
 		}
 
-		p_state->m_d[0] = axis * 127.0f;
+		p_state.m_d[0] = axis * 127.0f;
 	}
 }
 
@@ -373,23 +373,23 @@ static inline void FUN_inline_TimeAdd(sControllerTimeVal* p_a, const sController
 }
 
 // FUNCTION: LEGORACERS2 0x4b8460
-void cControlInterface::GetTime(sControllerTime* p_time)
+void cControlInterface::GetTime(sControllerTime& p_time)
 {
 	cMDTimer* timer = gpTimer();
-	timer->GetTimeInMicroSeconds(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
-	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
+	timer->GetTimeInMicroSeconds(&p_time.m_real.m_sec, &p_time.m_real.m_usec);
+	p_time.m_ticks = p_time.m_real.m_usec * m_rate / 1000000 + p_time.m_real.m_sec * m_rate;
 
 	if (m_paused == 1) {
-		p_time->m_game.m_sec = m_pauseTime.m_game.m_sec;
-		p_time->m_game.m_usec = m_pauseTime.m_game.m_usec;
-		p_time->m_gameTicks = m_pauseTime.m_gameTicks;
+		p_time.m_game.m_sec = m_pauseTime.m_game.m_sec;
+		p_time.m_game.m_usec = m_pauseTime.m_game.m_usec;
+		p_time.m_gameTicks = m_pauseTime.m_gameTicks;
 		return;
 	}
 
-	p_time->m_game = p_time->m_real;
-	FUN_inline_TimeSub(&p_time->m_game, &m_pausedTime);
-	p_time->m_gameTicks = p_time->m_ticks;
-	p_time->m_gameTicks -= m_pausedTicks;
+	p_time.m_game = p_time.m_real;
+	FUN_inline_TimeSub(&p_time.m_game, &m_pausedTime);
+	p_time.m_gameTicks = p_time.m_ticks;
+	p_time.m_gameTicks -= m_pausedTicks;
 }
 
 // FUNCTION: LEGORACERS2 0x4b8520
@@ -402,7 +402,7 @@ void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, u
 	time.m_game.m_usec = 0;
 	time.m_ticks = 0;
 	time.m_gameTicks = 0;
-	GetTime(&time);
+	GetTime(time);
 	*p_sec = time.m_game.m_sec;
 	*p_usec = time.m_game.m_usec;
 	*p_ticks = time.m_gameTicks;
@@ -831,7 +831,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 	}
 
 	if (p_paused == 1) {
-		GetTime(&m_pauseTime);
+		GetTime(m_pauseTime);
 	}
 	else {
 		sControllerTime now;
@@ -841,7 +841,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 		now.m_game.m_usec = 0;
 		now.m_ticks = 0;
 		now.m_gameTicks = 0;
-		GetTime(&now);
+		GetTime(now);
 
 		// time spent paused = now - the time the pause started
 		FUN_inline_TimeSub(&now.m_real, &m_pauseTime.m_real);
@@ -855,7 +855,7 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 // FUNCTION: LEGORACERS2 0x4b9030
 void cControlInterface::StartRetry()
 {
-	GetTime(&m_unk0x9c);
+	GetTime(m_unk0x9c);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
@@ -951,13 +951,13 @@ int cControlInterface::ReplayAllowed()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
+void sEdgeControlData::CalculateEdgeValues(const sRawInput& p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = AxesBits;
-	m_buttons = (p_raw->m_buttons[0] << 8) | p_raw->m_buttons[1];
-	float x = p_raw->GetAxis(0);
-	float y = p_raw->GetAxis(1);
+	m_buttons = (p_raw.m_buttons[0] << 8) | p_raw.m_buttons[1];
+	float x = p_raw.GetAxis(0);
+	float y = p_raw.GetAxis(1);
 	AxesBits = 0;
 	if (x < -0.5f) {
 		AxesBits = 1;

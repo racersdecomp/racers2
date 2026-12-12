@@ -86,7 +86,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		g_unk0x5543f8.SetCamerasActive();
 		m_state = 1;
 		m_time = 0.0f;
-		g_unk0x554470->m_pMessageBox->Begin(0x153, &sVec2(0.5f, 0.5f), 0.8f);
+		g_unk0x554470->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
 		g_unk0x5543f8.PlayMusic(1, 1);
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		break;
@@ -97,7 +97,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			m_state = 2;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
-				g_unk0x554470->m_pMessageBox->Begin(0x154, &sVec2(0.5f, 0.5f), 0.8f);
+				g_unk0x554470->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
 			g_unk0x5543f8.PlayMusic(1, 2);
@@ -150,7 +150,7 @@ int cBattleManager::UpdateObject(float p_dt)
 				if (m_slots[0].m_out != 0) {
 					y = 0.75f;
 				}
-				g_unk0x554470->m_pMessageBox->Begin(0x210, &sVec2(0.5f, y), 0.8f);
+				g_unk0x554470->m_pMessageBox->Begin(0x210, sVec2(0.5f, y), 0.8f);
 				return 1;
 			}
 
@@ -162,10 +162,10 @@ int cBattleManager::UpdateObject(float p_dt)
 
 			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(human)));
 			if (m_slots[human].m_out != 0) {
-				g_unk0x554470->m_pMessageBox->Begin(0x211, &sVec2(0.5f, 0.5f), 0.8f);
+				g_unk0x554470->m_pMessageBox->Begin(0x211, sVec2(0.5f, 0.5f), 0.8f);
 			}
 			else {
-				g_unk0x554470->m_pMessageBox->Begin(0x210, &sVec2(0.5f, 0.5f), 0.8f);
+				g_unk0x554470->m_pMessageBox->Begin(0x210, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
 			if (FUN_inline_Session()->m_mode == 1) {

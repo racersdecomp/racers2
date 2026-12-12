@@ -123,12 +123,12 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508690
-scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
+scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector& p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
 {
 	m_cells = p_cells;
 	m_size = p_halfSize + p_halfSize;
 	m_invCellSize = p_cells / m_size;
-	m_origin = *p_center;
+	m_origin = p_center;
 	m_origin.m_x -= p_halfSize;
 	m_origin.m_z -= p_halfSize;
 	m_shift = FindPowerOfTwo(p_cells);
@@ -258,7 +258,7 @@ int ProcessRayVoxel(int p_x, int p_z)
 		*g_unk0x54c100 = body;
 		g_unk0x54c100++;
 
-		if (body->RayIntersect((const Vector*) g_unk0x6fdfc49y, (const Vector*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
+		if (body->RayIntersect(*((const Vector*) g_unk0x6fdfc49y), *((const Vector*) g_unk0x6fd7bcnz), *((sUnk0x4d81b0*) g_unk0x6fdfcc0))) {
 			g_unk0x6fd7c00a = 1;
 		}
 	}
@@ -371,7 +371,7 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	box.m_axis[1].FUN_004a4e00(xf->m_rot);
 	box.m_axis[2].FUN_004a4e00(xf->m_rot);
 
-	if (!p_shape->ShapeBoxRayIntersect(&box, out)) {
+	if (!p_shape->ShapeBoxRayIntersect(box, *out)) {
 		return 0;
 	}
 

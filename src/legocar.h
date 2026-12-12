@@ -168,7 +168,7 @@ public:
 	void SpeedBoost(float p_a);
 	void GetBackWheelPos(Vector* p_out);
 	void GetBackWheelOffset(Vector* p_out);
-	void CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot);
+	void CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot);
 	int SpecialCameraControl(cCamera* p_camera, int& p_result); // VTable0x44: slot 17: 0x443c00
 	void DisableCar();
 	void EnableCar();

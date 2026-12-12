@@ -1026,7 +1026,7 @@ int cCarAIObject::DoObstacleAvoid()
 	else {
 		angle = (g_pi * 0.0055555557f) * 50.0f;
 	}
-	RotVectorAroundAnAxis(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
+	RotVectorAroundAnAxis(aim, axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_dir = aim;
 	m_unk0x2c8 = (m_unk0x2c8 != 9) ? 2 : 10;
 	m_unk0x2c0 = k_unk0x532078;

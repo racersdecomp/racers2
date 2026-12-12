@@ -128,9 +128,9 @@ struct cCinematicOperator {
 	float GetBoundingRadius(const cCineTarget* p_target);
 	void UpdateCamTargetPosition(float p_dt);
 	void InitializeCamTargetPosition();
-	void GetObjectBoundCameraPosition(Vector* p_out, float p_dt);
+	void GetObjectBoundCameraPosition(Vector& p_out, float p_dt);
 	void DoFirstPersonView();
-	int ObjectStaticRayCast(const Vector* p_pos);
+	int ObjectStaticRayCast(const Vector& p_pos);
 	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
 
 	int m_unk0x00;                // 0x00 mode

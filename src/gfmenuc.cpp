@@ -202,7 +202,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 		if (m_icons[6] == 0) {
 			m_icons[6] = g_overlayManager.GetOverlay(desc);
 			m_icons[6]->SetLayer(2);
-			m_icons[6]->SetPosition(&CircularThingPos);
+			m_icons[6]->SetPosition(CircularThingPos);
 			m_icons[6]->SetSize(CircularThingSize);
 			m_icons[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
@@ -213,7 +213,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			sVec2 offset = CircularThingSize;
 			offset *= CircularThingShadowOffsetMult;
 			pos += offset;
-			m_pShadowOverlays[6]->SetPosition(&pos);
+			m_pShadowOverlays[6]->SetPosition(pos);
 			m_pShadowOverlays[6]->SetSize(CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
 			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
@@ -392,8 +392,8 @@ void cCircularThing::Update(float p_time)
 				if (m_IconAngles[i] >= 0.0f) {
 					sVec2 pos;
 					float scale;
-					CalcIconPos(m_angle - m_IconAngles[i], &pos, &scale);
-					m_icons[i]->SetPosition(&pos);
+					CalcIconPos(m_angle - m_IconAngles[i], pos, scale);
+					m_icons[i]->SetPosition(pos);
 					if (i == m_PulsingIcon) {
 						float t;
 						if (m_PulseTimer > c_unk0x52fa48) {
@@ -420,7 +420,7 @@ void cCircularThing::Update(float p_time)
 					off.m_x *= CircularThingShadowOffsetMult.m_x;
 					off.m_y *= my;
 					pos += off;
-					m_pShadowOverlays[i]->SetPosition(&pos);
+					m_pShadowOverlays[i]->SetPosition(pos);
 					m_pShadowOverlays[i]->SetSize(size);
 					m_pShadowOverlays[i]->SetAlpha((unsigned char) (a >> 1));
 				}
@@ -440,7 +440,7 @@ void cCircularThing::Update(float p_time)
 
 // Position and scale of the icon at p_angle on the ring.
 // FUNCTION: LEGORACERS2 0x412ca0
-void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
+void cCircularThing::CalcIconPos(float p_angle, sVec2& p_pos, float& p_scale)
 {
 	float twoPi = g_pi + g_pi;
 	if (p_angle < 0.0f) {
@@ -457,12 +457,12 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 	angle += g_unk0x55e63c;
 	float s1 = sinf(angle - g_pi * 0.5f);
 	float ns = -(sinf(angle) * c_unk0x52fa3c);
-	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
-	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
-	p_pos->m_x = CircularThingPos.m_x + p_pos->m_x;
-	p_pos->m_y = CircularThingPos.m_y + p_pos->m_y;
-	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
-	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
+	p_pos.m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
+	p_pos.m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
+	p_pos.m_x = CircularThingPos.m_x + p_pos.m_x;
+	p_pos.m_y = CircularThingPos.m_y + p_pos.m_y;
+	p_pos.m_x = g_unk0x55e630.m_x + p_pos.m_x;
+	p_pos.m_y = g_unk0x55e630.m_y + p_pos.m_y;
 	float s3 = sinf(g_pi * 0.5f + p_angle);
 	float k;
 	if (s3 > 0.0f) {
@@ -471,7 +471,7 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 	else {
 		k = c_unk0x52fa44;
 	}
-	*p_scale = k * s3 + 1.0f;
+	p_scale = k * s3 + 1.0f;
 }
 
 // Copies the sprites of the main set into the fading set (position, size and picture), so that
@@ -490,14 +490,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				sVec2 half = size;
 				half *= 0.5f;
 				pos += half;
-				m_pFadeOverlays[i]->SetPosition(&pos);
+				m_pFadeOverlays[i]->SetPosition(pos);
 				m_pFadeOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
-				m_pFadeShadowOverlays[i]->SetPosition(&pos);
+				m_pFadeShadowOverlays[i]->SetPosition(pos);
 				m_pFadeShadowOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
 			}
 		}
@@ -593,7 +593,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 			}
 			if (m_icons[i]) {
 				sVec2 centre(0.5f, 0.5f);
-				m_icons[i]->SetPosition(&centre);
+				m_icons[i]->SetPosition(centre);
 				sVec2 size(0.2f, 0.2f);
 				m_icons[i]->SetSize(size);
 			}

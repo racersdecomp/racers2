@@ -127,14 +127,14 @@ int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
-void scList32::Intersect(scList32* p_other)
+void scList32::Intersect(scList32& p_other)
 {
-	if (!m_count || !p_other->m_count) {
+	if (!m_count || !p_other.m_count) {
 		return;
 	}
 
 	sScEntry* entry = &m_entries[m_head.m_next];
-	sScEntry* other = &p_other->m_entries[p_other->m_head.m_next];
+	sScEntry* other = &p_other.m_entries[p_other.m_head.m_next];
 	sIdPair pair;
 	sIdPair otherPair(other->m_value);
 
@@ -149,8 +149,8 @@ void scList32::Intersect(scList32* p_other)
 			}
 			else {
 				while (otherPair < pair) {
-					other = &p_other->m_entries[other->m_next];
-					if (other == p_other->m_end) {
+					other = &p_other.m_entries[other->m_next];
+					if (other == p_other.m_end) {
 						return;
 					}
 
@@ -248,7 +248,7 @@ void scPartitionerMobile::Update()
 {
 	m_x.FUN_00507ef0(&m_pairsX);
 	m_z.FUN_00507f80(&m_pairsZ);
-	m_pairsX.Intersect(&m_pairsZ);
+	m_pairsX.Intersect(m_pairsZ);
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
@@ -306,7 +306,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_start, v
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (shapes[i]->m_unk0x08->RayIntersect((const Vector*) p_start, (const Vector*) p_end, (sUnk0x4d81b0*) p_hit)) {
+			if (shapes[i]->m_unk0x08->RayIntersect(*((const Vector*) p_start), *((const Vector*) p_end), *((sUnk0x4d81b0*) p_hit))) {
 				result = 1;
 			}
 		}

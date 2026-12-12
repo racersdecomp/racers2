@@ -70,11 +70,11 @@ struct cMaterialPoint {
 
 	void InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
 	void Initialise(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
-	void GetWorldPos(Vector* p_out);                                     // world position of the point
+	void GetWorldPos(Vector& p_out);                                     // world position of the point
 	void CacheWorldRelPos();                                                 // update m_unk0x1c
-	void GetWorldVel(Vector* p_out);                                     // velocity of the point
+	void GetWorldVel(Vector& p_out);                                     // velocity of the point
 	void CacheAccelVec();                                                 // update m_unk0x10
-	void GetWorldAcceleration(Vector* p_out);                                     // acceleration of the point
+	void GetWorldAcceleration(Vector& p_out);                                     // acceleration of the point
 	void GetEffectiveInvMassMatrix(Matrix& p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
@@ -104,8 +104,8 @@ public:
 	virtual ~cPassiveForceObject() {}
 
 	int ForceObjectIsSleeping();                   // both ends fixed or frozen
-	void GetWorldPositionDiff(Vector* p_out);      // separation of the two points
-	void GetWorldVelocityDiff(Vector* p_out);      // relative velocity
+	void GetWorldPositionDiff(Vector& p_out);      // separation of the two points
+	void GetWorldVelocityDiff(Vector& p_out);      // relative velocity
 	void ApplyForce(int p_reverse);     // apply m_force as an impulse
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
@@ -126,8 +126,8 @@ class cReactiveForceObject : public cPassiveForceObject {
 public:
 	cReactiveForceObject() : m_unk0xbc(0) {}
 
-	void GetWorldAccelDiff(Vector* p_out);      // relative acceleration
-	void GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir);
+	void GetWorldAccelDiff(Vector& p_out);      // relative acceleration
+	void GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
 	Matrix m_unk0x68;  // 0x68 PS2? WorldForceToProduceAccelerationInDirection

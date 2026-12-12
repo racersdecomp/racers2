@@ -49,8 +49,8 @@ static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x452460
-cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc* p_desc)
-	: cSkeleton(*p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
+cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc& p_desc)
+	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
 {
 	m_footsteps.m_on = 0;
 	m_footsteps.m_next = 0;
@@ -217,7 +217,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 			Vector pos = *GetPos();
 			Vector out;
 			char scratch[12];
-			gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &out);
+			gpRaceData->m_unk0x48->GetSupportPoint(pos, *((Vector*) scratch), out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {

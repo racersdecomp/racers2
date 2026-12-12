@@ -244,7 +244,7 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 		break;
 	case 3: {
 		cGfScreen6c* screen = g_unk0x554470->m_pCarBuilder;
-		switch (screen->GetState((int*) &p_flags)) {
+		switch (screen->GetState(*((int*) &p_flags))) {
 		case 0:
 			if (gpRaceData->m_unk0x04 != 0) {
 				switch (gpRaceData->m_unk0x0c) {
@@ -383,34 +383,34 @@ void cNPCTextManager::RemoveNPCText()
 }
 
 // FUNCTION: LEGORACERS2 0x4600a0
-int* cNPCTextManager::GetNPCList(int p_speaker, int* p_count)
+int* cNPCTextManager::GetNPCList(int p_speaker, int& p_count)
 {
 	int* list;
-	*p_count = 0;
+	p_count = 0;
 	switch (p_speaker) {
 	case 0:
 		list = SandyNPCs;
-		*p_count = g_unk0x543c80;
+		p_count = g_unk0x543c80;
 		break;
 	case 1:
 		list = ArcticNPCs;
-		*p_count = g_unk0x543ca8;
+		p_count = g_unk0x543ca8;
 		break;
 	case 2:
 		list = DinoNPCs;
-		*p_count = g_unk0x543ccc;
+		p_count = g_unk0x543ccc;
 		break;
 	case 3:
 		list = MarsNPCs;
-		*p_count = g_unk0x543cf0;
+		p_count = g_unk0x543cf0;
 		break;
 	case 4:
 		list = XalaxNPCs;
-		*p_count = g_unk0x543d34;
+		p_count = g_unk0x543d34;
 		break;
 	default:
 		list = g_unk0x570c54;
-		*p_count = g_unk0x543d38;
+		p_count = g_unk0x543d38;
 		break;
 	}
 	return list;
@@ -420,7 +420,7 @@ int* cNPCTextManager::GetNPCList(int p_speaker, int* p_count)
 unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 {
 	int count;
-	int* list = GetNPCList(p_speaker, &count);
+	int* list = GetNPCList(p_speaker, count);
 	unsigned int mask = 0;
 	for (int i = 0; i < count; i++, list++) {
 		int bit = g_unk0x543730[*list * 5];

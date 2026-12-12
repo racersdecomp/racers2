@@ -296,12 +296,12 @@ int scOBox::Intersect(float* p_sphere, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x505ae0
-int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_depths)
+int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths)
 {
-	*p_rel = p_other->m_centre;
-	*p_rel -= m_centre;
+	p_rel = p_other.m_centre;
+	p_rel -= m_centre;
 	Vector* A = m_axis;
-	Vector* B = p_other->m_axis;
+	Vector* B = p_other.m_axis;
 
 	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
 	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
@@ -314,8 +314,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	Vector* b2 = &B[2];
 	float c02 = FUN_inline_AbsBits(B[2].Dot(A[0]));
 	*p_axes = A[0];
-	*p_depths = ((((c02 * p_other->m_half.m_z) + c01 * p_other->m_half.m_y) + (c00 * p_other->m_half.m_x)) + m_half.m_x) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c02 * p_other.m_half.m_z) + c01 * p_other.m_half.m_y) + (c00 * p_other.m_half.m_x)) + m_half.m_x) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -327,8 +327,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	float c11 = FUN_inline_AbsBits(((a1->m_z * b1->m_z) + (a1->m_y * b1->m_y)) + (a1->m_x * b1->m_x));
 	float c12 = FUN_inline_AbsBits(((a1->m_z * b2->m_z) + (a1->m_y * b2->m_y)) + (b2->m_x * a1->m_x));
 	*p_axes = *a1;
-	*p_depths = ((((c12 * p_other->m_half.m_z) + (c11 * p_other->m_half.m_y)) + (c10 * p_other->m_half.m_x)) + m_half.m_y) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c12 * p_other.m_half.m_z) + (c11 * p_other.m_half.m_y)) + (c10 * p_other.m_half.m_x)) + m_half.m_y) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -340,8 +340,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	float c21 = FUN_inline_AbsBits(((a2->m_z * b1->m_z) + (a2->m_y * b1->m_y)) + (a2->m_x * b1->m_x));
 	float c22 = FUN_inline_AbsBits(((a2->m_z * b2->m_z) + (a2->m_y * b2->m_y)) + (a2->m_x * b2->m_x));
 	*p_axes = *a2;
-	*p_depths = ((((c22 * p_other->m_half.m_z) + (c21 * p_other->m_half.m_y)) + (c20 * p_other->m_half.m_x)) + m_half.m_z) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c22 * p_other.m_half.m_z) + (c21 * p_other.m_half.m_y)) + (c20 * p_other.m_half.m_x)) + m_half.m_z) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -349,8 +349,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	*p_axes = B[0];
-	*p_depths = ((((c00 * m_half.m_x) + (c20 * m_half.m_z)) + (c10 * m_half.m_y)) + p_other->m_half.m_x) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c00 * m_half.m_x) + (c20 * m_half.m_z)) + (c10 * m_half.m_y)) + p_other.m_half.m_x) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -358,8 +358,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	*p_axes = *b1;
-	*p_depths = ((((c01 * m_half.m_x) + (c21 * m_half.m_z)) + (c11 * m_half.m_y)) + p_other->m_half.m_y) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c01 * m_half.m_x) + (c21 * m_half.m_z)) + (c11 * m_half.m_y)) + p_other.m_half.m_y) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -367,8 +367,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	*p_axes = *b2;
-	*p_depths = ((((c02 * m_half.m_x) + (c22 * m_half.m_z)) + (c12 * m_half.m_y)) + p_other->m_half.m_z) -
-			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	*p_depths = ((((c02 * m_half.m_x) + (c22 * m_half.m_z)) + (c12 * m_half.m_y)) + p_other.m_half.m_z) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel.m_z) + (p_axes->m_y * p_rel.m_y)) + (p_rel.m_x * p_axes->m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -378,8 +378,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	// cross products A_i x B_j
 
 	p_axes->FUN_inline_Cross(B[0], A[0]);
-	*p_depths = (((c01 * p_other->m_half.m_z) + (c02 * p_other->m_half.m_y)) + ((c10 * m_half.m_z) + (c20 * m_half.m_y))) -
-			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	*p_depths = (((c01 * p_other.m_half.m_z) + (c02 * p_other.m_half.m_y)) + ((c10 * m_half.m_z) + (c20 * m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_rel.m_z * p_axes->m_z)) + (p_axes->m_x * p_rel.m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -387,8 +387,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(B[0], *a1);
-	*p_depths = (((c11 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_y)) + ((c20 * m_half.m_x) + (c00 * m_half.m_z))) -
-			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	*p_depths = (((c11 * p_other.m_half.m_z) + (c12 * p_other.m_half.m_y)) + ((c20 * m_half.m_x) + (c00 * m_half.m_z))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_rel.m_z * p_axes->m_z)) + (p_axes->m_x * p_rel.m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -396,8 +396,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(B[0], A[2]);
-	*p_depths = (((c10 * m_half.m_x) + (c00 * m_half.m_y)) + ((c21 * p_other->m_half.m_z) + (c22 * p_other->m_half.m_y))) -
-			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	*p_depths = (((c10 * m_half.m_x) + (c00 * m_half.m_y)) + ((c21 * p_other.m_half.m_z) + (c22 * p_other.m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_rel.m_z * p_axes->m_z)) + (p_axes->m_x * p_rel.m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -405,8 +405,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(*b1, A[0]);
-	*p_depths = (((c00 * p_other->m_half.m_z) + (c02 * p_other->m_half.m_x)) + ((c11 * m_half.m_z) + (c21 * m_half.m_y))) -
-			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	*p_depths = (((c00 * p_other.m_half.m_z) + (c02 * p_other.m_half.m_x)) + ((c11 * m_half.m_z) + (c21 * m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_rel.m_z * p_axes->m_z)) + (p_axes->m_x * p_rel.m_x));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -414,8 +414,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(B[1], *a1);
-	*p_depths = (((c10 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_x)) + ((c21 * m_half.m_x) + (c01 * m_half.m_z))) -
-			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	*p_depths = (((c10 * p_other.m_half.m_z) + (c12 * p_other.m_half.m_x)) + ((c21 * m_half.m_x) + (c01 * m_half.m_z))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_axes->m_x * p_rel.m_x)) + (p_rel.m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -423,8 +423,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(*b1, *a2);
-	*p_depths = (((c11 * m_half.m_x) + (c01 * m_half.m_y)) + ((c20 * p_other->m_half.m_z) + (c22 * p_other->m_half.m_x))) -
-			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	*p_depths = (((c11 * m_half.m_x) + (c01 * m_half.m_y)) + ((c20 * p_other.m_half.m_z) + (c22 * p_other.m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_axes->m_x * p_rel.m_x)) + (p_rel.m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -432,8 +432,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(B[2], A[0]);
-	*p_depths = ((c01 * p_other->m_half.m_x + c00 * p_other->m_half.m_y) + (c12 * m_half.m_z + c22 * m_half.m_y)) -
-			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	*p_depths = ((c01 * p_other.m_half.m_x + c00 * p_other.m_half.m_y) + (c12 * m_half.m_z + c22 * m_half.m_y)) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_axes->m_x * p_rel.m_x)) + (p_rel.m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -441,8 +441,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(*b2, *a1);
-	*p_depths = (((c22 * m_half.m_x) + (c02 * m_half.m_z)) + ((c10 * p_other->m_half.m_y) + (c11 * p_other->m_half.m_x))) -
-			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	*p_depths = (((c22 * m_half.m_x) + (c02 * m_half.m_z)) + ((c10 * p_other.m_half.m_y) + (c11 * p_other.m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_axes->m_x * p_rel.m_x)) + (p_rel.m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -450,8 +450,8 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(*b2, A[2]);
-	*p_depths = (((c12 * m_half.m_x) + (c02 * m_half.m_y)) + ((c20 * p_other->m_half.m_y) + (c21 * p_other->m_half.m_x))) -
-			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	*p_depths = (((c12 * m_half.m_x) + (c02 * m_half.m_y)) + ((c20 * p_other.m_half.m_y) + (c21 * p_other.m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel.m_y) + (p_axes->m_x * p_rel.m_x)) + (p_rel.m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
 	}
@@ -459,19 +459,19 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 }
 
 // FUNCTION: LEGORACERS2 0x506580
-int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
+int scOBox::FindMinBoxOverlap(scOBox& p_other, float* p_rel, float* p_axis, float& p_depth, int& p_index)
 {
 	Vector axes[15];
 	float depths[15];
 	float scale;
 	int i;
 
-	if (Overlap(p_other, (Vector*) p_rel, axes, depths) == 0) {
+	if (Overlap(p_other, *((Vector*) p_rel), axes, depths) == 0) {
 		return 0;
 	}
 
 	scale = 1.0f;
-	*p_depth = 1e6f;
+	p_depth = 1e6f;
 	for (i = 0; i < 15; i++) {
 		float z = axes[i].m_z;
 		float y = axes[i].m_y;
@@ -480,15 +480,15 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
 			depths[i] /= len;
-			if (depths[i] < *p_depth) {
-				*p_depth = depths[i];
-				*p_index = i;
+			if (depths[i] < p_depth) {
+				p_depth = depths[i];
+				p_index = i;
 				scale = len;
 			}
 		}
 	}
 	scale = RECIP(scale);
-	i = *p_index;
+	i = p_index;
 	*(Vector*) p_axis = axes[i];
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
@@ -503,7 +503,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 
 
 // FUNCTION: LEGORACERS2 0x5066f0
-int scOBox::Intersect(scOBox* p_other)
+int scOBox::Intersect(scOBox& p_other)
 {
 	Vector rel;
 	Vector axis;
@@ -511,7 +511,7 @@ int scOBox::Intersect(scOBox* p_other)
 	int index;
 	Vector* n;
 
-	if (FindMinBoxOverlap(p_other, (float*) &rel, (float*) &axis, &depth, &index) == 0) {
+	if (FindMinBoxOverlap(p_other, (float*) &rel, (float*) &axis, depth, index) == 0) {
 		return 0;
 	}
 
@@ -520,7 +520,7 @@ int scOBox::Intersect(scOBox* p_other)
 	case 0:
 	case 1:
 	case 2: {
-		p_other->FindMax((float*) &axis, (float*) c);
+		p_other.FindMax((float*) &axis, (float*) c);
 		c->m_unk0x4a &= 0xfffd;
 		n = &c->m_unk0x0c;
 		*n = axis;
@@ -562,11 +562,11 @@ int scOBox::Intersect(scOBox* p_other)
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
 		FUN_00505370((float*) n, (float*) &pA);
-		p_other->FindMax((float*) n, (float*) &pB);
+		p_other.FindMax((float*) n, (float*) &pB);
 		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
 		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
 		// Both locals declared together: the cross product's fmul operand order (X16 temp ids) follows.
-		Vector* oaxes = p_other->m_axis;
+		Vector* oaxes = p_other.m_axis;
 		Vector* axes = m_axis;
 		float cx = oaxes[ia].m_y * n->m_x - oaxes[ia].m_x * n->m_y;
 		float cy = n->m_y * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
@@ -689,7 +689,7 @@ void scOBox::BuildBoundingBox(int p_list, int p_count, int p_min, int p_d)
 				scOBox box;
 				Vector bmin;
 				Vector bmax;
-				(*list)->GetOBox(&box);
+				(*list)->GetOBox(box);
 				box.FUN_00506b90(&bmax);
 				box.FUN_00506a30(&bmin);
 				FUN_00507120(&lo, bmin);

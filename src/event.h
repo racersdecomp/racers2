@@ -68,7 +68,7 @@ public:
 // VTABLE: LEGORACERS2 0x53336c
 class cCinematicEvent : public cEvent {
 public:
-	cCinematicEvent(sEventDesc* p_desc);
+	cCinematicEvent(sEventDesc& p_desc);
 	void Execute();
 	void Initialise();
 	void Shutdown();
@@ -88,7 +88,7 @@ public:
 // VTABLE: LEGORACERS2 0x53337c
 class cTextBoxEvent : public cEvent {
 public:
-	cTextBoxEvent(sEventDesc* p_desc);
+	cTextBoxEvent(sEventDesc& p_desc);
 	void Execute();
 	void Initialise();
 
@@ -128,7 +128,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333ac
 class cActorPositionEvent : public cEvent {
 public:
-	cActorPositionEvent(sEventDesc* p_desc);
+	cActorPositionEvent(sEventDesc& p_desc);
 	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -139,7 +139,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333bc
 class cActorMotionEvent : public cEvent {
 public:
-	cActorMotionEvent(sEventDesc* p_desc);
+	cActorMotionEvent(sEventDesc& p_desc);
 	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -150,7 +150,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333cc
 class cActorLinkEvent : public cEvent {
 public:
-	cActorLinkEvent(sEventDesc* p_desc);
+	cActorLinkEvent(sEventDesc& p_desc);
 	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -162,7 +162,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333dc
 class cEvent0x5333dc : public cEvent {
 public:
-	cEvent0x5333dc(sEventDesc* p_desc);
+	cEvent0x5333dc(sEventDesc& p_desc);
 	void Execute();
 };
 
@@ -180,7 +180,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333fc
 class cCameraShakeEvent : public cEvent {
 public:
-	cCameraShakeEvent(sEventDesc* p_desc);
+	cCameraShakeEvent(sEventDesc& p_desc);
 	void Execute();
 };
 
@@ -256,7 +256,7 @@ public:
 // VTABLE: LEGORACERS2 0x53346c
 class cEvent0x53346c : public cEvent {
 public:
-	cEvent0x53346c(sEventDesc* p_desc);
+	cEvent0x53346c(sEventDesc& p_desc);
 	void Execute();
 };
 

@@ -6,7 +6,7 @@
 #include "aisupervisor.h"
 #include "gamenet.h"
 #include "inputstate.h"
-inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues((const sRawInput*) p_state); }
+inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((const sRawInput*) p_state)); }
 #include "bergai.h"
 
 #include <math.h>
@@ -205,15 +205,15 @@ void cLegoRacer::InitialiseObject()
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
 		}
 		else if (g_unk0x554450 == 5) {
-			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Battle"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Battle"), 1, 0);
 		}
 		else if (g_unk0x554450 == 6) {
-			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Bonus"), 1, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Bonus"), 1, 0);
 		}
 		else if (g_unk0x554450 == 3) {
-			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Explore"), 0, 0);
+			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Explore"), 0, 0);
 			if (m_unk0x88 == 0) {
-				m_unk0x88 = (cAISupervisor*) cObject::GetcObject(&String24("AI Supervisor Foyer"), 1, 0);
+				m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
 		g_unk0x5543f8.AssignController(this);
@@ -306,7 +306,7 @@ void cLegoRacer::InitialiseObject()
 		if (FUN_004b4a60("/startpos") != 0) {
 			GetForceFeedbackDevice("/startpos", name, 0x17);
 		}
-		cObject* start = cObject::GetcObject(&String24(name), 1, 0);
+		cObject* start = cObject::GetcObject(String24(name), 1, 0);
 		Vector position = *(Vector*) ((char*) start + 0x58);
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
@@ -383,7 +383,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (m_unk0x6c == 1) {
 			sRawInput state;
-			gpControlInterface->ReadController(this, &state, 0, 1);
+			gpControlInterface->ReadController(this, state, 0, 1);
 			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
 		}
@@ -398,7 +398,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	}
 	else {
 		sRawInput state;
-		gpControlInterface->ReadController(this, &state, 0, 0);
+		gpControlInterface->ReadController(this, state, 0, 0);
 		AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
@@ -616,7 +616,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
 		Vector position = *((cGeneralMobile*) m_currentMobile)->GetPos();
 		cReverbAreaManager* reverb = g_unk0x5544bc;
-		int blocked = (int) reverb->GetReverbArea(&position);
+		int blocked = (int) reverb->GetReverbArea(position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != m_unk0x1bc) {
 			if (++m_unk0x1c0 >= 5) {
@@ -1223,7 +1223,7 @@ void cLegoRacer::InitialiseShield()
 		desc.m_transparency = 0.5f;
 		desc.m_transparencyType = 1;
 		desc.SetAnimName("MSHIELD");
-		m_unk0x1b8 = gpRenderer->LoadMaterial(&desc, 1);
+		m_unk0x1b8 = gpRenderer->LoadMaterial(desc, 1);
 		int texture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;

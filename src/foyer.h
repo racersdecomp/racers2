@@ -146,7 +146,7 @@ public:
 	void GoToBonus(int p_a, int p_b);
 	void DoScreenFade(int p_a);
 	void FreezePlayers(int p_a);
-	int GetTargetPos(Vector* p_out);
+	int GetTargetPos(Vector& p_out);
 	void SetTargetPos(int p_a);
 	void SetFoyerTargetTrigger(int p_i);
 	void SetFoyerTargetHotSpot(int p_i);

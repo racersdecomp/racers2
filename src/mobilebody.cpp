@@ -382,7 +382,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 		self->m_physicsGroup = self->m_oldPhysicsGroup;
 
 		Vector velocity;
-		self->GetOffsetFromParentVelWS(&self->m_offsetPos, &velocity);
+		self->GetOffsetFromParentVelWS(self->m_offsetPos, velocity);
 		float scale = self->m_mass;
 		self->m_p.FUN_inline_SetScaled(velocity, scale);
 		self->m_l = Vector(0.0f, 0.0f, 0.0f);
@@ -421,36 +421,36 @@ Vector* cMobilePhysics::GetAttachedPos() const
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0
-void cAtomPhysics::GetRelativeAttachedPos(Vector* p_out)
+void cAtomPhysics::GetRelativeAttachedPos(Vector& p_out)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
-	*p_out = self->m_offsetPos;
-	p_out->FUN_004a4e00(*self->m_pParentPhys->GetMatrix());
+	p_out = self->m_offsetPos;
+	p_out.FUN_004a4e00(*self->m_pParentPhys->GetMatrix());
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
-void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
+void cMobilePhysics::GetOffsetFromParentVelWS(const Vector& p_rel, Vector& p_out)
 {
 	Vector r;
 	if (!m_pParentPhys->IsMobile(0)) {
 		r.m_x = 0.0f;
 		r.m_y = 0.0f;
 		r.m_z = 0.0f;
-		*p_out = r;
+		p_out = r;
 		return;
 	}
 	cMobilePhysics* parent = (cMobilePhysics*) m_pParentPhys;
-	r = *p_rel;
+	r = p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
 	float x = r.m_z * parent->m_w.m_y - r.m_y * parent->m_w.m_z;
 	float y = r.m_x * parent->m_w.m_z - r.m_z * parent->m_w.m_x;
-	p_out->m_z = r.m_y * parent->m_w.m_x - r.m_x * parent->m_w.m_y;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_x = p_out->m_x + parent->m_vel.m_x;
-	p_out->m_y = p_out->m_y + parent->m_vel.m_y;
-	p_out->m_z = parent->m_vel.m_z + p_out->m_z;
+	p_out.m_z = r.m_y * parent->m_w.m_x - r.m_x * parent->m_w.m_y;
+	p_out.m_x = x;
+	p_out.m_y = y;
+	p_out.m_x = p_out.m_x + parent->m_vel.m_x;
+	p_out.m_y = p_out.m_y + parent->m_vel.m_y;
+	p_out.m_z = parent->m_vel.m_z + p_out.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
@@ -471,10 +471,10 @@ Quaternion* cMobilePhysics::GetAttachedQ() const
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
-void cMobilePhysics::SetAttachedPos(const Vector* p_pos)
+void cMobilePhysics::SetAttachedPos(const Vector& p_pos)
 {
 	Vector* pos = &m_offsetPos;
-	*pos = *p_pos;
+	*pos = p_pos;
 	*pos -= *m_pParentPhys->GetPos();
 	Matrix parentMatrix;
 	parentMatrix.FUN_004a4d30(*m_pParentPhys->GetRot());
@@ -493,10 +493,10 @@ static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaterni
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
-void cMobilePhysics::SetAttachedQ(const Quaternion* p_rot)
+void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 {
 	m_offsetOri = *m_pParentPhys->GetRot();
-	FUN_inline_Conjugate(m_offsetOri, m_offsetOri).FUN_004a5500(*p_rot);
+	FUN_inline_Conjugate(m_offsetOri, m_offsetOri).FUN_004a5500(p_rot);
 }
 
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit

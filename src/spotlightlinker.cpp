@@ -18,7 +18,7 @@ void cSpotLightLinker::InitialiseObject()
 		m_unk0x88 |= 0x80;
 	}
 	else {
-		m_unk0x74 = (cSpotLight*) cObject::GetcObject(&m_unk0x58, 1, 0);
+		m_unk0x74 = (cSpotLight*) cObject::GetcObject(m_unk0x58, 1, 0);
 		m_unk0x70 = (cUnk0x4d1d90*) m_parent;
 		SetLength(m_unk0x70->m_length);
 	}
@@ -48,7 +48,7 @@ void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 
 	Vector position;
 	int unused;
-	p_curve->GetPointAtDistance(&position, t, &unused);
+	p_curve->GetPointAtDistance(position, t, unused);
 	m_unk0x80 = t;
 
 	if ((position -= m_unk0x74->m_position).GetLengthSquared() > 0.0f) {

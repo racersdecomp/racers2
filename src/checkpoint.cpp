@@ -73,7 +73,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc& p_desc)
 		mask.FlipLayer(group);
 	}
 
-	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(&p_desc.m_parentName, 1, &mask);
+	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(p_desc.m_parentName, 1, &mask);
 	m_supervisor->RegisterCheckPoint(this);
 }
 
@@ -133,11 +133,11 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
 
 // FUNCTION: LEGORACERS2 0x4bbb70
-int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
+int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float& p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->FUN_inline_DistanceSquared(m_gate.m_centre);
-	*p_distSq = distSq;
+	p_distSq = distSq;
 
 	if (distSq > GetRadius() * GetRadius()) {
 		return 0;
@@ -315,7 +315,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 					if (*next) {
 						float dist;
 						cCheckPoint* cp = m_checkPoints[*next - 1];
-						if (cp->DoObjectToCPCheck(racer, p_time, &dist)) {
+						if (cp->DoObjectToCPCheck(racer, p_time, dist)) {
 							racer->CurrentCPIndex = *next;
 							crossed = 1;
 							racer->m_flags |= 1;
@@ -576,7 +576,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 						to.m_y -= from.m_y;
 						to.m_z -= from.m_z;
 						to.Normalise();
-						vizAddCylinder(&from, &to, 0.2f, sqrtf(distSq));
+						vizAddCylinder(from, to, 0.2f, sqrtf(distSq));
 					}
 				}
 			}

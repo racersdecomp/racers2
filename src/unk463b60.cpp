@@ -181,7 +181,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x2780->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_unk0x2784 = g_overlayManager.GetTextString(textDesc, -1);
-	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);
+	m_unk0x2784->SetPosition(sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->SetLayer(6);
 	m_unk0x2784->SetScale(0.6857143f);
 	sOverlayProps spriteDesc;
@@ -365,18 +365,18 @@ void cCharacterBuilderManager::Begin(int p_player)
 	pos.m_x = x;
 	float y = k_unk0x532728;
 	pos.m_y = y;
-	m_unk0x2774->SetPosition(&pos, -1);
+	m_unk0x2774->SetPosition(pos, -1);
 	pos.m_x = k_unk0x532738 + x;
 	pos.m_y = k_unk0x532738 + k_unk0x532728;
-	m_unk0x2778->SetPosition(&pos, -1);
+	m_unk0x2778->SetPosition(pos, -1);
 	float posX = k_unk0x532730;
 	pos.m_x = posX;
 	float posY = k_unk0x53272c;
 	pos.m_y = posY;
-	m_unk0x277c->SetPosition(&pos, -1);
+	m_unk0x277c->SetPosition(pos, -1);
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
-	m_unk0x2780->SetPosition(&pos, -1);
+	m_unk0x2780->SetPosition(pos, -1);
 	m_unk0x2784->SetText((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
@@ -444,7 +444,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	if (0 < g_unk0x544be8) {
 		sUnk0x544b98* tier = CharacterBuilderMenuTiers;
 		do {
-			m_unk0x410.AddTier(tier);
+			m_unk0x410.AddTier(*tier);
 			i++;
 			tier++;
 		} while (i < g_unk0x544be8);
@@ -627,8 +627,8 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 	else {
 		posB.m_x = 0.825f;
 	}
-	m_unk0x275c->SetPosition(&posA);
-	m_unk0x2760->SetPosition(&posB);
+	m_unk0x275c->SetPosition(posA);
+	m_unk0x2760->SetPosition(posB);
 	m_unk0x275c->SetTexturePage(m_unk0x2764);
 	m_unk0x2760->SetTexturePage(m_unk0x2768);
 	ClipOverlayToViewport(m_unk0x275c);
@@ -700,9 +700,9 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 			size.m_y = (1.0f - uv1.m_y) * size.m_y;
 		}
 	}
-	p_sprite->SetPosition(&pos);
+	p_sprite->SetPosition(pos);
 	p_sprite->SetSize(size);
-	p_sprite->SetTexture(&uv0, &uv1, -1);
+	p_sprite->SetTexture(uv0, uv1, -1);
 	p_sprite->SetVisibility(1);
 }
 // GLOBAL: LEGORACERS2 0x532724

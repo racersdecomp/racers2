@@ -62,7 +62,7 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 	rec->m_unk0x0c = p_vertex->m_unk0x0c;
 	rec->m_unk0x0c *= -1.0f;
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = p_sphere.FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = p_sphere.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x18);
 	return 1;
 }
 
@@ -290,7 +290,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 	float len = -sqrtf(lenSq);
 	rec->m_unk0x0c *= 1.0f / len;
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((scSphere*) p_sphere)->FindCollisionDepth(&rec->m_unk0x00, &rec->m_unk0x0c);
+	rec->m_unk0x24 = ((scSphere*) p_sphere)->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 	return 1;
 }
 

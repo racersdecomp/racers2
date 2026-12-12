@@ -294,9 +294,9 @@ void cScrollingMenu::BeginBuild()
 }
 
 // FUNCTION: LEGORACERS2 0x460b10
-void cScrollingMenu::AddTier(sRowDesc* p_desc)
+void cScrollingMenu::AddTier(sRowDesc& p_desc)
 {
-	int* row = m_table[p_desc->m_row];
+	int* row = m_table[p_desc.m_row];
 	int i;
 
 	for (i = 0; i < 5; i++) {
@@ -308,9 +308,9 @@ void cScrollingMenu::AddTier(sRowDesc* p_desc)
 	}
 
 	row[ROW_DIR] = 0;
-	row[ROW_PARENT] = p_desc->m_parent;
-	row[ROW_UNK6C] = p_desc->m_unk0x6c;
-	row[ROW_LOOP] = p_desc->m_loop;
+	row[ROW_PARENT] = p_desc.m_parent;
+	row[ROW_UNK6C] = p_desc.m_unk0x6c;
+	row[ROW_LOOP] = p_desc.m_loop;
 }
 
 // FUNCTION: LEGORACERS2 0x460b60
@@ -414,8 +414,8 @@ void cScrollingMenu::EndBuild()
 
 	m_labels[0]->m_text->SetColour(color);
 	m_labels[1]->m_text->SetColour(color);
-	m_labels[0]->m_text->SetPosition(&pos, -1);
-	m_labels[1]->m_text->SetPosition(&pos, -1);
+	m_labels[0]->m_text->SetPosition(pos, -1);
+	m_labels[1]->m_text->SetPosition(pos, -1);
 	m_labels[0]->m_text->SetLayer(6);
 	m_labels[1]->m_text->SetLayer(6);
 	m_labels[0]->m_text->SetVisibility(0);
@@ -1008,7 +1008,7 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 	float y0 = cScrollingMenu::ICON_Y_POSITION - half;
 	float y1 = cScrollingMenu::ENLARGED_ICON_SIZE + y0;
 	sVec2 pos;
-	p_in->GetCursorPosition(&pos);
+	p_in->GetCursorPosition(pos);
 	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->SetCursorActive(1), pressed != 0)))) {
 		result = 3;
 	}
@@ -1257,7 +1257,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
-				sprite->SetPosition(&spos);
+				sprite->SetPosition(spos);
 				}
 				sprite->SetTexturePage(p_item->m_unk0x28);
 				sVec2 ssize;
@@ -1382,7 +1382,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cCamera* camera = m_camera;
 				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
 				Vector center;
-				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, &center);
+				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, center);
 				Vector w = v;
 				float s = ((1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * 8.0f) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1418,7 +1418,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sVec2 tpos;
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
-				text->SetPosition(&tpos, -1);
+				text->SetPosition(tpos, -1);
 				text->SetText((const char*) &name, 9, 0);
 			}
 		}
@@ -1621,15 +1621,15 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x463550
-void cScrollingMenu::FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out)
+void cScrollingMenu::FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out)
 {
-	*p_out = p_box->m_a;
-	p_out->m_x = p_box->m_b.m_x + p_out->m_x;
-	p_out->m_y = p_box->m_b.m_y + p_out->m_y;
-	p_out->m_z = p_box->m_b.m_z + p_out->m_z;
-	p_out->m_x = p_out->m_x * 0.5f;
-	p_out->m_z = p_out->m_z * 0.5f;
-	p_out->m_y = p_out->m_y * -0.5f;
+	p_out = p_box->m_a;
+	p_out.m_x = p_box->m_b.m_x + p_out.m_x;
+	p_out.m_y = p_box->m_b.m_y + p_out.m_y;
+	p_out.m_z = p_box->m_b.m_z + p_out.m_z;
+	p_out.m_x = p_out.m_x * 0.5f;
+	p_out.m_z = p_out.m_z * 0.5f;
+	p_out.m_y = p_out.m_y * -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x4635c0
@@ -1675,7 +1675,7 @@ void cScrollingMenu::InitArrows()
 		}
 
 		pos.m_y = cScrollingMenu::ICON_Y_POSITION + 0.002f;
-		m_arrows[i]->SetPosition(&pos);
+		m_arrows[i]->SetPosition(pos);
 	}
 }
 
@@ -1776,13 +1776,13 @@ void cScrollingTextString::MovePosition(const sVec2* p_pos)
 		pos.m_x = 0.0f;
 	}
 
-	m_text->SetPosition((const sVec2*) &pos, -1);
+	m_text->SetPosition(*((const sVec2*) &pos), -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4639a0
 void cScrollingTextString::SetFontAndSize(cFont* p_font, float p_scale)
 {
-	m_text->SetFont(p_font);
+	m_text->SetFont(*p_font);
 	m_text->SetScale(p_scale);
 	m_scale = p_scale;
 }
@@ -1806,7 +1806,7 @@ void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed
 	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
-	m_text->SetPosition((const sVec2*) &pos, -1);
+	m_text->SetPosition(*((const sVec2*) &pos), -1);
 	m_text->SetScale(m_scale);
 }
 

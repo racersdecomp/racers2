@@ -140,11 +140,11 @@ public:
 	cStoryManager();                                  // 0x410fc0
 	~cStoryManager();                                 // empty (FOLDED 0x479030)
 	void SetDefaultValues();                          // reset to a new game
-	void SetPlayerName(const sSaveName* p_name, int p_i);
+	void SetPlayerName(const sSaveName& p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
 	sSaveRecord* GetCarCreationData(int p_a, int p_b);
-	sSaveVec4* GetCharacter(int p_i, int* p_value);
+	sSaveVec4* GetCharacter(int p_i, int& p_value);
 	void StartAdventure();
 	void SetStoryRaceDifficulty();
 	int RegisterGoldenBrick(cGoldenBrick* p_obj);
@@ -167,7 +167,7 @@ public:
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int GetStartOfFoyerScript(int p_i);
-	void GetFoyerTarget(int* p_a, int* p_b);
+	void GetFoyerTarget(int* p_a, int& p_b);
 	void TeleportToWorld(int p_i);
 	void AtJumpPointNotTeleporting();
 	void SetTargetJumpPoint(int p_i);

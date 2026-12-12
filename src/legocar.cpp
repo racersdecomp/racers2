@@ -1042,21 +1042,21 @@ void cLegoCar::GetBackWheelOffset(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x443930
-void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
+void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 {
 	Vector mid;
 	Vector offset;
 	Matrix rotMat;
 	Matrix bodyMat;
 	GetBackWheelOffset(&offset);
-	rotMat.FUN_004a4d30(*p_rot);
+	rotMat.FUN_004a4d30(p_rot);
 	offset.FUN_004a4e00(rotMat);
 	bodyMat.FUN_004a4d30(*(FUN_inline_BodyOf(this)->GetRot()));
 	offset.FUN_004a4e00(bodyMat);
 	GetBackWheelPos(&mid);
 	mid -= *FUN_inline_BodyOf(this)->GetPos();
 	mid -= offset;
-	*p_out += mid;
+	p_out += mid;
 }
 
 // FUNCTION: LEGORACERS2 0x4439f0
@@ -1216,7 +1216,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			Vector hit;
 			char scratch[12];
 			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
-			if (gpRaceData->m_unk0x48->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
+			if (gpRaceData->m_unk0x48->GetSupportPoint(pos, *((Vector*) scratch), hit) != 0) {
 				up = hit;
 			}
 		}
