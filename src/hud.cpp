@@ -1318,9 +1318,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			limit = 0.65f;
-			float dz = delta.m_z; // match-only: named field (numbering tie of the dot product)
-			float dy = delta.m_y; // match-only: named field (numbering tie, as dz above)
-			alignment = (dz * view.m_z + dy * view.m_y) + view.m_x * delta.m_x;
+			// match-only: named fields + accumulator chain (X16/FX-N1)
+			float dy = delta.m_y;
+			float dz = delta.m_z;
+			alignment = dz * view.m_z;
+			alignment += dy * view.m_y;
+			alignment += view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1378,7 +1381,13 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		float along = delta.m_z * up.m_z + (delta.m_y * up.m_y + delta.m_x * up.m_x);
+		// match-only: up.m_x referenced before up.m_z (FX-N1) + named delta fields (X16)
+		float along = up.m_x;
+		float dx2 = delta.m_x;
+		float dy2 = delta.m_y;
+		float dz2 = delta.m_z;
+		along = dy2 * up.m_y + dz2 * up.m_z;
+		along += dx2 * up.m_x;
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
