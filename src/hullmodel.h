@@ -50,7 +50,7 @@ struct scTriangle {
 	sHullVertex* FUN_0050c390(float* p_dir); // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
-	void Draw(const cUnk0x4f50e0* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
+	void Draw(const scPhysics* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
 	// PS2 members with no PC code (the PS2 link map lists them as unreferenced; this is their declaration):
 	void ComputePlane();
 	void Reset(sHullVertex* p_verts, int p_a, int p_b, int p_c);
@@ -220,7 +220,7 @@ struct scAABBtree {
 	void SubdivideBox(const scAABBox& p_box, scAABBox* p_out) const; // PS2, unreferenced (no PC code)
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
 	// debug drawing, no PC code.
-	void DrawBranch(const sNodeEntry* p_branch, const cUnk0x4f50e0* p_physics) const;
+	void DrawBranch(const sNodeEntry* p_branch, const scPhysics* p_physics) const;
 
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04

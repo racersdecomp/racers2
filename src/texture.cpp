@@ -276,7 +276,7 @@ int cMultiFrameTexture::Load()
 		} while (cursor < end);
 	}
 done:
-	cMemorySystem::GetMemorySys()->Free(buf);
+	cMemorySystem::GetMemorySys()->FreeMemory(buf);
 	if (NumFrames > 0) {
 		scale = (float) (int) cAtomPhysics::PhysicsFPS * (1.0f / 30.0f);
 		scale *= cAtomPhysics::PhysicsDeltaMS;

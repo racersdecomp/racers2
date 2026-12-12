@@ -179,7 +179,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 		}
 	} while (!done);
 
-	cMemorySystem::GetMemorySys()->Free(buffer);
+	cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 	return 1;
 }
 

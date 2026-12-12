@@ -1134,7 +1134,7 @@ void cDisplay::VTable0x84(cRenderGroup& p_group)
 		*out++ = t;
 		*out++ = b;
 	}
-	cMemorySystem::GetMemorySys()->Free(faces);
+	cMemorySystem::GetMemorySys()->FreeMemory(faces);
 }
 
 // Texture coordinates copied as one block.

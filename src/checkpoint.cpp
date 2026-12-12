@@ -78,7 +78,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb00
-int cCheckPoint::VTable0x50()
+int cCheckPoint::GetObjectSize()
 {
 	return sizeof(*this);
 }

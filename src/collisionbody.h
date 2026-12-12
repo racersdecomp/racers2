@@ -14,7 +14,7 @@ class cAtomPhysics;
 class cCollisionObject;
 struct sContact;
 struct scSphere;
-class cUnk0x4f50e0;
+class scPhysics;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -36,7 +36,7 @@ public:
 	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
 	// PS2 scDebug Output.cpp: the collision library's debug drawing, compiled out of the release build (no PS2
 	// caller, no PC code); left as an empty inline. Its dead call sites still count toward the caller's inline budget.
-	void Draw(const cUnk0x4f50e0* p_physics) const {}
+	void Draw(const scPhysics* p_physics) const {}
 
 	Vector m_centre;  // 0x00
 	Vector m_axis[3]; // 0x0c
@@ -45,12 +45,12 @@ public:
 
 // Position and orientation (constructor at 0x4f50e0).
 // SIZE 0x30
-class cUnk0x4f50e0 {
+class scPhysics {
 public:
-	cUnk0x4f50e0(); // 0x4f50e0
+	scPhysics(); // 0x4f50e0
 	// PS2 scPhysics members, unreferenced (no PC code):
-	cUnk0x4f50e0(const Vector& p_pos);
-	cUnk0x4f50e0(const Vector& p_pos, const Matrix& p_rot);
+	scPhysics(const Vector& p_pos);
+	scPhysics(const Vector& p_pos, const Matrix& p_rot);
 	int PositionHasChanged(const Vector& p_pos, const Matrix& p_rot) const;
 
 	void FUN_inline_Set(const Vector& p_pos, const Matrix& p_rot)
@@ -60,7 +60,7 @@ public:
 	}
 
 	// this = inverse(p_other)
-	void FUN_inline_Invert(const cUnk0x4f50e0& p_other)
+	void FUN_inline_Invert(const scPhysics& p_other)
 	{
 		m_rot.Transpose(p_other.m_rot);
 		m_pos = p_other.m_pos;
@@ -75,7 +75,7 @@ public:
 	}
 
 	// this = parent * local
-	void FUN_inline_Combine(const cUnk0x4f50e0& p_parent, const cUnk0x4f50e0& p_local)
+	void FUN_inline_Combine(const scPhysics& p_parent, const scPhysics& p_local)
 	{
 		m_pos = p_local.m_pos;
 		m_pos.FUN_004a4e00(p_parent.m_rot);
@@ -90,8 +90,8 @@ public:
 // Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order): the pair scCollisionManager::Intersect is testing
 // (defined in collisiongrid.cpp). Types from the PS2 stores: the objects, and &object->m_placement (scPhysics). Only
 // the compiled-out debug drawing reads them.
-extern cUnk0x4f50e0* pDebugStaticPhysics;
-extern cUnk0x4f50e0* pDebugMobilePhysics;
+extern scPhysics* pDebugStaticPhysics;
+extern scPhysics* pDebugMobilePhysics;
 extern cCollisionObject* pDebugStaticObject;
 extern cCollisionObject* pDebugMobileObject;
 
@@ -166,9 +166,9 @@ public:
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int Read(int p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int* p_count); // create the sub-bodies
-	cUnk0x4f50e0* GetPhysics(unsigned int p_index);                   // placement of a sub-body
+	scPhysics* GetPhysics(unsigned int p_index);                   // placement of a sub-body
 
-	cUnk0x4f50e0* m_unk0x00;    // 0x00 placements PS2? Physics
+	scPhysics* m_unk0x00;    // 0x00 placements PS2? Physics
 	int* m_unk0x04;             // 0x04 model index of each sub-body
 	int m_unk0x08;              // 0x08 number of sub-bodies
 	cCollisionShell** m_unk0x0c;   // 0x0c models
@@ -281,7 +281,7 @@ public:
 	~cCollisionObject();                                        // 0x4d7fa0
 
 	void Update(const Vector* p_pos, const Matrix* p_rot, int* p_c);
-	void Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
+	void Update(const scPhysics* p_parent, const scPhysics* p_local, int* p_c);
 	void Disable();
 	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
@@ -316,7 +316,7 @@ public:
 	}
 
 	cCollisionShell* m_model;          // 0x00
-	cUnk0x4f50e0 m_placement;       // 0x04
+	scPhysics m_placement;       // 0x04
 	cAtomPhysics* m_owner;              // 0x34
 	int m_unk0x38;                  // 0x38
 	scPartitionerInfo m_unk0x3c;      // 0x3c

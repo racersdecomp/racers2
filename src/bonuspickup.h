@@ -42,9 +42,9 @@ public:
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual int UpdateObject(float p_time); // VTable0x18
-	virtual int VTable0x20();
+	virtual int UpdatePhysics();
 	virtual void Render(); // vtable+0x30
-	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34
 
 	void StateActive(float p_time);
 	void StateInAir(float p_time);

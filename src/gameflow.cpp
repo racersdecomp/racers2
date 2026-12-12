@@ -341,7 +341,7 @@ void cSecondaryManager::ShutDownObject()
 	for (i = 0x2d; i >= 0; i--) {
 		if (m_pCarCreationData[i]) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_pCarCreationData[i]);
+			mm->FreeMemory(m_pCarCreationData[i]);
 			m_pCarCreationData[i] = 0;
 		}
 	}
@@ -1924,7 +1924,7 @@ void cSecondaryManager::DestroyLanguageStrings()
 
 		if (m_unk0x4d0) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_unk0x4d0);
+			mm->FreeMemory(m_unk0x4d0);
 			m_unk0x4d0 = 0;
 		}
 	}

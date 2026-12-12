@@ -235,7 +235,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 
 	if (!StaticBuff) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(MainpObjectList);
+		mm->FreeMemory(MainpObjectList);
 	}
 
 	StaticBuff = 0;
@@ -244,12 +244,12 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 
 	if (MainpPhysicalList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(MainpPhysicalList);
+		mm->FreeMemory(MainpPhysicalList);
 	}
 
 	if (MainpCollidableList) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(MainpCollidableList);
+		mm->FreeMemory(MainpCollidableList);
 	}
 
 	MainpPhysicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
@@ -500,7 +500,7 @@ void cGameLoopTimeController::ResetTimer(int p_a)
 	m_sec = 0;
 	m_lastUsec = 0;
 	m_lastSec = 0;
-	gpTimer()->VTable0x14();
+	gpTimer()->ResetTimers();
 	gpControlInterface->Restart(p_a);
 }
 

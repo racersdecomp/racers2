@@ -670,7 +670,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 		}
 	}
 	if (image.GetData() != FUN_inline_TexLevel(p_source, 0)) {
-		cMemorySystem::GetMemorySys()->Free(image.GetData());
+		cMemorySystem::GetMemorySys()->FreeMemory(image.GetData());
 	}
 	return 1;
 }
@@ -1453,7 +1453,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 				if (FUN_004dabe0(text, "ALPHA CHANNEL", &value) == 1) {
 					p_options->m_alpha = value;
 				}
-				cMemorySystem::GetMemorySys()->Free(text);
+				cMemorySystem::GetMemorySys()->FreeMemory(text);
 				result = 1;
 			}
 		}

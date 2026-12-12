@@ -61,8 +61,8 @@ public:
 
 	void InitialiseObject();
 	void ShutDownObject();
-	int VTable0x20();
-	int VTable0x24();
+	int UpdatePhysics();
+	int PreparePhysics();
 	void RelinkToOcclusion(int p_a); // VTable0x4c
 
 	float FUN_inline_Unk0x50() { return cObject::m_radius; }

@@ -148,7 +148,7 @@ inline void cLegoWheel::FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
 // FUNCTION: LEGORACERS2 0x44b3d0
-int cLegoWheel::VTable0x20()
+int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_unk0x1bc;
@@ -374,14 +374,14 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 
 // Body slot 0x34: every contact of a wheel is told to both bodies.
 // FUNCTION: LEGORACERS2 0x44c040
-int cLegoWheel::VTable0x34(sContact* p_contact)
+int cLegoWheel::PreventCollisionImpulse(sContact* p_contact)
 {
 	p_contact->m_unk0x48 = 0x20;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x44c050
-int cLegoWheel::VTable0x24()
+int cLegoWheel::PreparePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {

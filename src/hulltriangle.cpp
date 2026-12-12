@@ -177,7 +177,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 inline int scColl::FUN_0050bbd0(sHullVertex* p_v)
 {
 	int n = m_numC;
-	sUnk0x5071c0* edge = m_edges;
+	scEdge* edge = m_edges;
 	for (; n > 0; n--, edge++) {
 		if (edge->m_a == p_v || edge->m_b == p_v) {
 			return m_numC - n;
@@ -316,7 +316,7 @@ inline int scColl::FindPlaneWithEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 int scColl::FindEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int left = m_numC;
-	sUnk0x5071c0* edge = m_edges;
+	scEdge* edge = m_edges;
 	for (; left > 0; left--, edge++) {
 		if (edge->m_a == p_v0 && edge->m_b == p_v1) {
 			return m_numC - left;

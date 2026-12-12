@@ -42,7 +42,7 @@ cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
 cBrickCollisionData::~cBrickCollisionData()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_buffer);
+	mm->FreeMemory(m_buffer);
 }
 
 // Rotates a cell position by p_rot quarter turns about the vertical axis inside a brick of size p_size.

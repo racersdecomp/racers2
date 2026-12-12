@@ -147,12 +147,12 @@ void cTGABitmap::FUN_004f59c0()
 
 	unsigned char* data = GetMipMapData(0);
 	if (data != 0) {
-		cMemorySystem::GetMemorySys()->Free(data);
+		cMemorySystem::GetMemorySys()->FreeMemory(data);
 		m_data = 0;
 	}
 	unsigned char* palette = m_palette;
 	if (palette != 0) {
-		cMemorySystem::GetMemorySys()->Free(palette);
+		cMemorySystem::GetMemorySys()->FreeMemory(palette);
 		m_palette = 0;
 	}
 }

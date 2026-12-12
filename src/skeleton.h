@@ -82,7 +82,7 @@ struct sSkeletonDesc : public sGeneralMobileDesc {
 class cSkeleton : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int Body0x08() { return 0; }
+	int CanBePutToSleep() { return 0; }
 	cSkeleton(sSkeletonDesc* p_desc); // 0x4c1ee0, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -90,8 +90,8 @@ public:
 	int UpdateObject(float p_time); // VTable0x18
 	void InitialiseObject();
 	void ShutDownObject();
-	int VTable0x20();
-	int VTable0x24();
+	int UpdatePhysics();
+	int PreparePhysics();
 	void PreRenderFunc();
 	int GetCameraMode(); // VTable0x40: 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
 

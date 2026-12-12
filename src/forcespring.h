@@ -60,8 +60,8 @@ public:
 	virtual int GetObjectSize() { return sizeof(cContactForceController); }
 	void ClearAll();                                           // empty the list
 	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
-	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint
-	int VTable0x24();  // 0x4fbf50: slot 2 of every constraint
+	int UpdatePhysics();  // 0x4fbf90: slot 3 of every constraint
+	int PreparePhysics();  // 0x4fbf50: slot 2 of every constraint
 
 	cForceContact m_constraints[0x80]; // 0x58
 	int m_count;                           // 0x6658

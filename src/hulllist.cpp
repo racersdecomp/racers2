@@ -39,7 +39,7 @@ inline sTriCell::~sTriCell()
 
 		if (m_pool) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_pool);
+			mm->FreeMemory(m_pool);
 		}
 	}
 }
@@ -49,7 +49,7 @@ void scAABBtree::Delete()
 {
 	if (m_unk0x00) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x00);
+		mm->FreeMemory(m_unk0x00);
 	}
 
 	m_mesh.Delete();

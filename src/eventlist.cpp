@@ -88,7 +88,7 @@ void cEventList::Build()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(cEventList::m_pBuffer);
+	mm->FreeMemory(cEventList::m_pBuffer);
 }
 
 // FUNCTION: LEGORACERS2 0x47cee0

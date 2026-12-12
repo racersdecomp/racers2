@@ -848,7 +848,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 }
 
 // FUNCTION: LEGORACERS2 0x409180
-int cLegoUniqueBlocks::VTable0x50()
+int cLegoUniqueBlocks::GetObjectSize()
 {
 	return sizeof(*this);
 }

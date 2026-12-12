@@ -74,7 +74,7 @@ int cLegoRacer2Application::GetMaxcObjects()
 }
 
 // FUNCTION: LEGORACERS2 0x49a7d0
-const char* cLegoRacer2Application::GetName()
+const char* cLegoRacer2Application::GetAppName()
 {
 	return "LEGO Racers 2";
 }
@@ -338,7 +338,7 @@ void cLegoWorld::InitialiseObject()
 		m_numRecords++;
 	}
 
-	cMemorySystem::GetMemorySys()->Free(data);
+	cMemorySystem::GetMemorySys()->FreeMemory(data);
 
 	pLayerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
 		layerRecord->m_header.m_name.m_name,
@@ -361,12 +361,12 @@ void cLegoWorld::ShutDownObject()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(pWorldFile);
+	mm->FreeMemory(pWorldFile);
 	cObject::ShutDownObject();
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(ppSortedObjects);
+	mm->FreeMemory(ppSortedObjects);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_objects);
+	mm->FreeMemory(m_objects);
 }
 
 // Pushes a frame for the layer p_name and creates every kept object whose layer (description

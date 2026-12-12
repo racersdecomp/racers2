@@ -283,7 +283,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 	}
 
-	cMemorySystem::GetMemorySys()->Free(surf.GetData());
+	cMemorySystem::GetMemorySys()->FreeMemory(surf.GetData());
 	image.FUN_004f59c0();
 
 	glyph = m_glyphs;

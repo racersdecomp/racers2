@@ -64,7 +64,7 @@ public:
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	int VTable0x24();
+	int PreparePhysics();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x486c30
 	int GetObjectSize() { return sizeof(cWeaponNemesis); }

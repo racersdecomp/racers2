@@ -68,7 +68,7 @@ cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43b540
-int cGoldenBrick::VTable0x50()
+int cGoldenBrick::GetObjectSize()
 {
 	return sizeof(*this);
 }
@@ -128,7 +128,7 @@ void cGoldenBrick::ShutDownObject()
 		m_nodes[i] = 0;
 	}
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_nodes);
+	mm->FreeMemory(m_nodes);
 
 	for (i = 1; i >= 0; i--) {
 		if (m_shards[i]) {
@@ -352,7 +352,7 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 }
 
 // FUNCTION: LEGORACERS2 0x43c100
-int cGoldenBrick::VTable0x34(sContact* p_contact)
+int cGoldenBrick::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (m_state == 1) {
 		cObject* other = p_contact->m_shapeA->m_owner;

@@ -118,7 +118,7 @@ void scPartitioner::Intersect()
 int scPartitioner::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
-	int result = m_unk0x04->Query(&volume, (sCollisionShape**) p_a);
+	int result = m_unk0x04->GetMobilesInArea(&volume, (sCollisionShape**) p_a);
 	return result;
 }
 

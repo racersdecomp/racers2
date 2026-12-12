@@ -186,7 +186,7 @@ void cBonusPickup::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x496160
-int cBonusPickup::VTable0x34(sContact* p_contact)
+int cBonusPickup::PreventCollisionImpulse(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {
@@ -202,7 +202,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x4961b0
-int cBonusPickup::VTable0x20()
+int cBonusPickup::UpdatePhysics()
 {
 	int result = cMobilePhysics::StandardUpdatePhysics();
 

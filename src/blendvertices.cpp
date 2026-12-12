@@ -39,14 +39,14 @@ cRenderSkin::~cRenderSkin()
 
 	for (int i = m_numVertices; i > 0; i--, vertex--) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(vertex->m_positions);
+		mm->FreeMemory(vertex->m_positions);
 		mm = cMemorySystem::GetMemorySys();
-		mm->Free(vertex->m_lookup);
+		mm->FreeMemory(vertex->m_lookup);
 	}
 
 	delete m_vertices;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_blend);
+	mm->FreeMemory(m_blend);
 }
 
 // Skinning update: when m_unk0x14 is set, clears it, builds a 3x3 matrix (from the quaternion at

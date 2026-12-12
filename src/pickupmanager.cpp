@@ -575,7 +575,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		}
 
 		FUN_inline_PickupWriteIndices(indices, temp, n);
-		cMemorySystem::GetMemorySys()->Free(temp);
+		cMemorySystem::GetMemorySys()->FreeMemory(temp);
 		indices->Close(1, 1);
 	}
 

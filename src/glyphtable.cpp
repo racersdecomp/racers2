@@ -117,9 +117,9 @@ void cSpecialCharManager::ShutDown()
 	m_numStrings = 0;
 	m_numGlyphs = 0;
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_stringStore);
+	mm->FreeMemory(m_stringStore);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_glyphStore);
+	mm->FreeMemory(m_glyphStore);
 }
 
 // FUNCTION: LEGORACERS2 0x433680

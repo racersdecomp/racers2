@@ -109,7 +109,7 @@ inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 {
 	if (p_buffer) {
 		if (p_buffer->m_owned && p_buffer->m_data) {
-			{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(p_buffer->m_data); }
+			{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(p_buffer->m_data); }
 		}
 		delete p_buffer;
 	}
@@ -325,15 +325,15 @@ cOcclusionDeterminer::~cOcclusionDeterminer()
 	}
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_grid[i]); }
+		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_grid[i]); }
 	}
-	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_visData); }
-	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_rowsBase); }
+	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_visData); }
+	{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_rowsBase); }
 	if (m_visibleList) {
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_visibleList); }
+		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_visibleList); }
 	}
 	if (m_invisible) {
-		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->Free(m_invisible); }
+		{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(m_invisible); }
 	}
 	cOcclusionDeterminer::pOcclusionDeter = 0;
 }
@@ -902,7 +902,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain)
 {
 	cApplication* app = cApplication::GetApp();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
-	float start = (float) (int) gpTimer()->VTable0x08();
+	float start = (float) (int) gpTimer()->GetTimeInMilliSeconds();
 
 	m_vbB = FUN_inline_NewVertexBuffer(1, 0x1000);
 	m_vbA = FUN_inline_NewVertexBuffer(1, 0x121);
@@ -925,7 +925,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain)
 
 			cMDTimer* timer = gpTimer();
 			float progress = (float) done / total;
-			float minutes = ((float) (int) timer->VTable0x08() - start) * 1.6666667e-05f;
+			float minutes = ((float) (int) timer->GetTimeInMilliSeconds() - start) * 1.6666667e-05f;
 			if (minutes > 5.0f && progress > 0.0f) {
 				minutes = (1.0f / progress) * minutes;
 				cApplication* printer = cApplication::GetApp();

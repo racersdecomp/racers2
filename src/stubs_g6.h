@@ -84,14 +84,14 @@ struct sShotState : public sShotStateData {
 // Object with a position at +0x58 (the event list's actors).
 class cEventObject : public cObject {
 public:
-	virtual int VTable0x50() { return 0; }
+	virtual int GetObjectSize() { return 0; }
 	Vector m_pos; // 0x58
 };
 
 // Object with an embedded body at +0x58.
 class cEventMobile : public cObject {
 public:
-	virtual int VTable0x50() { return 0; }
+	virtual int GetObjectSize() { return 0; }
 	void CalculateRotationQuat() { ((cSpinner*) this)->CalculateRotationQuat(); } // (spinner.h)
 	char m_unk0x58[0xc]; // 0x58 (the body)
 	float m_unk0x64;     // 0x64

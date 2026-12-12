@@ -305,9 +305,9 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		m_b = p_objA;
 	}
 
-	cUnk0x4f50e0* placementA = &m_a->m_placement;
-	cUnk0x4f50e0* placementB = &m_b->m_placement;
-	cUnk0x4f50e0* rel = &m_rel;
+	scPhysics* placementA = &m_a->m_placement;
+	scPhysics* placementB = &m_b->m_placement;
+	scPhysics* rel = &m_rel;
 	rel->m_pos.m_x = placementB->m_pos.m_x - placementA->m_pos.m_x;
 	rel->m_pos.m_y = placementB->m_pos.m_y - placementA->m_pos.m_y;
 	rel->m_pos.m_z = placementB->m_pos.m_z - placementA->m_pos.m_z;
@@ -337,7 +337,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		}
 	}
 
-	cUnk0x4f50e0 unused;
+	scPhysics unused;
 
 	for (int i = first; i < m_count; i++) {
 		sContact* contact = &m_contacts[i];
@@ -361,7 +361,7 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	sContact* out = &m_contacts[m_count];
 	scCollisionManager* buffer = pCollisionManager;
 	scOBox box = *p_template;
-	cUnk0x4f50e0* xf = &buffer->m_rel;
+	scPhysics* xf = &buffer->m_rel;
 
 	box.m_centre.FUN_004a4e00(xf->m_rot);
 	box.m_centre.m_x += xf->m_pos.m_x;
@@ -383,10 +383,10 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 // the pair under test around the shape test (PS2 stores the same four values); only the compiled-out debug drawing reads
 // them. PS2 defines them in scDebug Output.cpp, which has no other PC code.
 // GLOBAL: LEGORACERS2 0x6ff034
-cUnk0x4f50e0* pDebugStaticPhysics;
+scPhysics* pDebugStaticPhysics;
 
 // GLOBAL: LEGORACERS2 0x6ff038
-cUnk0x4f50e0* pDebugMobilePhysics;
+scPhysics* pDebugMobilePhysics;
 
 // GLOBAL: LEGORACERS2 0x6ff03c
 cCollisionObject* pDebugStaticObject;

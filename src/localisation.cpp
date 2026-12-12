@@ -85,19 +85,19 @@ void cLocalisationStringsManager::Destroy()
 {
 	if (m_lookup) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_lookup);
+		mm->FreeMemory(m_lookup);
 		m_lookup = NULL;
 	}
 
 	if (m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_data);
+		mm->FreeMemory(m_data);
 		m_data = NULL;
 	}
 
 	if (m_extensions) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_extensions);
+		mm->FreeMemory(m_extensions);
 		m_extensions = NULL;
 	}
 

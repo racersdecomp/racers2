@@ -650,7 +650,7 @@ static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& 
 }
 
 // FUNCTION: LEGORACERS2 0x485520
-int cWeaponCorkScrew::VTable0x24()
+int cWeaponCorkScrew::PreparePhysics()
 {
 	if (m_unk0x1a0 == 3) {
 		CS_V3(0x160) = Vector(0.0f, 0.0f, 0.0f);
@@ -686,7 +686,7 @@ int cWeaponCorkScrew::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4857b0
-int cWeaponCorkScrew::VTable0x20()
+int cWeaponCorkScrew::UpdatePhysics()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
@@ -718,13 +718,13 @@ int cWeaponCorkScrew::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x485980
-void cWeaponCorkScrew::Body0x3c(int p_a, int p_b)
+void cWeaponCorkScrew::CollisionCallBack(int p_a, int p_b)
 {
 	m_unk0x1a4 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x485990
-int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
+int cWeaponCorkScrew::PreventCollisionImpulse(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {

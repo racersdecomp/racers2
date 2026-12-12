@@ -421,7 +421,7 @@ cRenderGroup::~cRenderGroup()
 {
 	if (m_pBumpData) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_pBumpData);
+		mm->FreeMemory(m_pBumpData);
 	}
 
 	if (m_pPrimitiveBuffer) {
@@ -774,8 +774,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		m_resources.SetTexture(i, indices[i]);
 	}
 
-	cMemorySystem::GetMemorySys()->Free(indices);
-	cMemorySystem::GetMemorySys()->Free(bitmaps);
+	cMemorySystem::GetMemorySys()->FreeMemory(indices);
+	cMemorySystem::GetMemorySys()->FreeMemory(bitmaps);
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
@@ -924,7 +924,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					mesh->m_pVertexBuffer = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
 					FUN_inline_FillVertices(mesh->m_pVertexBuffer, &header);
 					mm = cMemorySystem::GetMemorySys();
-					mm->Free(header.m_data);
+					mm->FreeMemory(header.m_data);
 				}
 
 				// The indices
@@ -1001,7 +1001,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				if (header.m_unk0x1c != 0 && header.m_data != 0) {
 					cMemorySystem* mm = cMemorySystem::GetMemorySys();
-					mm->Free(header.m_data);
+					mm->FreeMemory(header.m_data);
 				}
 			}
 		}
@@ -1218,7 +1218,7 @@ void cModelResources::Shutdown()
 {
 	if (m_ids) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_ids);
+		mm->FreeMemory(m_ids);
 	}
 
 	Reset();

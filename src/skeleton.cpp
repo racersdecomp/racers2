@@ -123,7 +123,7 @@ void cSkeleton::InitialiseObject()
 		sObjectFlags* flags = &m_unk0x1e4->m_flags;
 		flags->FUN_inline_Or(0x400000);
 
-		cMemorySystem::GetMemorySys()->Free(header);
+		cMemorySystem::GetMemorySys()->FreeMemory(header);
 	}
 
 	cGeneralMobile::InitialiseObject();
@@ -223,7 +223,7 @@ static inline Vector FUN_inline_Sum(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4c24e0
-int cSkeleton::VTable0x20()
+int cSkeleton::UpdatePhysics()
 {
 	if (!(m_skeletonDisplayOff & 0x400)) {
 		if (m_skeletonDisplayOff & 0x40000) {
@@ -262,7 +262,7 @@ int cSkeleton::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4c26c0
-int cSkeleton::VTable0x24()
+int cSkeleton::PreparePhysics()
 {
 	if (!(m_skeletonDisplayOff & 0x400)) {
 		return StandardPreparePhysics();

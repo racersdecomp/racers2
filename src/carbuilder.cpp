@@ -172,7 +172,7 @@ void cBrickManager::ShutDownObject()
 	} while (offset >= 0);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_bricks);
+	mm->FreeMemory(m_bricks);
 }
 
 // Snaps a cell to the best grid position for a brick and returns that position in world space
@@ -654,7 +654,7 @@ void cBrickManager::ClearGrid()
 void cBrickManager::ShutDownGrid()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_voxels);
+	mm->FreeMemory(m_voxels);
 }
 
 // FUNCTION: LEGORACERS2 0x402110

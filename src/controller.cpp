@@ -35,7 +35,7 @@ cController::~cController()
 {
 	if (m_history) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_history);
+		mm->FreeMemory(m_history);
 	}
 
 	m_history = NULL;
@@ -376,7 +376,7 @@ static inline void FUN_inline_TimeAdd(sControllerTimeVal* p_a, const sController
 void cControlInterface::GetTime(sControllerTime* p_time)
 {
 	cMDTimer* timer = gpTimer();
-	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
+	timer->GetTimeInMicroSeconds(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
 	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
 
 	if (m_paused == 1) {
@@ -861,7 +861,7 @@ void cControlInterface::StartRetry()
 // FUNCTION: LEGORACERS2 0x4b9040
 void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 {
-	gpTimer()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
+	gpTimer()->GetTimeInMicroSeconds(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	unsigned int* usec = &m_unk0xb4.m_usec;
 	sControllerTimeVal* t = &m_unk0xb4;
 	t->m_usec -= m_unk0x9c.m_real.m_usec;

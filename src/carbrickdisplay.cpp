@@ -57,7 +57,7 @@ void cCarDisplay::ShutDown()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_bricks);
+	mm->FreeMemory(m_bricks);
 }
 
 // Places the bricks of a car (p_data) in the display: each brick object is given its model and

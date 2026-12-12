@@ -1335,7 +1335,7 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x4518d0
-int cLegoSkeleton::VTable0x20()
+int cLegoSkeleton::UpdatePhysics()
 {
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
@@ -1350,7 +1350,7 @@ int cLegoSkeleton::VTable0x20()
 		}
 	}
 
-	return cWalkerSkeleton::VTable0x20();
+	return cWalkerSkeleton::UpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x451960

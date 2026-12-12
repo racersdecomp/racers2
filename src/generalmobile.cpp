@@ -54,13 +54,13 @@ void cGeneralMobile::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf10
-int cGeneralMobile::VTable0x20()
+int cGeneralMobile::UpdatePhysics()
 {
 	return StandardUpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf20
-int cGeneralMobile::VTable0x24()
+int cGeneralMobile::PreparePhysics()
 {
 	return StandardPreparePhysics();
 }

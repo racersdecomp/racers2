@@ -113,7 +113,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 		}
 
 		indexBuffer->FUN_inline_AddIndices(indices, indexCount);
-		cMemorySystem::GetMemorySys()->Free(indices);
+		cMemorySystem::GetMemorySys()->FreeMemory(indices);
 		indexBuffer->Close(1, 1);
 	}
 

@@ -401,7 +401,7 @@ void cWorldSnow::Shutdown()
 
 	if (m_flakes != 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_flakes);
+		mm->FreeMemory(m_flakes);
 	}
 	m_flakes = 0;
 

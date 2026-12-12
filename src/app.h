@@ -60,7 +60,7 @@ public:
 	virtual int DoNotWaitForWindowsMessages() { return 1; }             // VTable0x24: 0x24
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void EndAppMainLoop() {}                       // VTable0x28: 0x28
-	virtual const char* GetName();                     // 0x2c
+	virtual const char* GetAppName();                  // 0x2c
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int DrawLines() { return 0; }             // VTable0x30: 0x30
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -123,7 +123,7 @@ public:
 	void LoadConfigFile();                                                           // 0x49b5d0, not in this unit
 	void SaveConfigFile();                                                           // 0x49b780, not in this unit
 	float GetVersionNumber();                                                          // 0x49adb0
-	const char* GetName();                                                       // 0x49a7d0
+	const char* GetAppName();                                                       // 0x49a7d0
 	int DrawOverdrawMap();                                                            // 0x49a6a0
 	int WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);   // VTable0x38: 0x493550, not in this unit
 	int GetMainIconHandle();                                                            // VTable0x3c: 0x49a7f0
@@ -181,7 +181,7 @@ inline int cLegoRacer2Application::DrawOverdrawMap()
 // 0x49a6b0 is cApplication's scalar deleting destructor (cLR2App's folded into it).
 
 // FUNCTION: LEGORACERS2 0x49a6d0
-inline const char* cApplication::GetName()
+inline const char* cApplication::GetAppName()
 {
 	return "NextGen Game";
 }

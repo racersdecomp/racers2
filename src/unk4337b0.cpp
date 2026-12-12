@@ -285,7 +285,7 @@ float cPauseMode::GetCurrentTimeInSeconds()
 {
 	unsigned int sec;
 	unsigned int usec;
-	gpTimer()->VTable0x0c(&sec, &usec);
+	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
 	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
 }
 

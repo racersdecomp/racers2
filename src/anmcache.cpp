@@ -131,7 +131,7 @@ void cAnimHandler::ActivateAnim(int p_index)
 	entry->m_unk0x13c = 1.0f / entry->m_unk0x138;
 	entry->m_unk0x144 = entry->m_unk0x13c * entry->m_unk0x130;
 
-	cMemorySystem::GetMemorySys()->Free(header);
+	cMemorySystem::GetMemorySys()->FreeMemory(header);
 }
 
 // FUNCTION: LEGORACERS2 0x4f67e0
@@ -140,6 +140,6 @@ void cAnimHandler::FreeAnim(int p_index)
 	sAnmEntry* entry = &m_entries[p_index];
 	if (--entry->m_refCount == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(entry->m_data);
+		mm->FreeMemory(entry->m_data);
 	}
 }

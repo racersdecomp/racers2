@@ -798,7 +798,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(source.m_data);
+		mm->FreeMemory(source.m_data);
 	}
 }
 

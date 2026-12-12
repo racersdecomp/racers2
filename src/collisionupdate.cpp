@@ -66,7 +66,7 @@ void cObjectList::MoveAllObjects(float p_time)
 					body->m_delayedWakeup = 0;
 				}
 			}
-			object->VTable0x24();
+			object->PreparePhysics();
 		}
 	}
 
@@ -76,7 +76,7 @@ void cObjectList::MoveAllObjects(float p_time)
 			break;
 		}
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
-			object->VTable0x20();
+			object->UpdatePhysics();
 		}
 	}
 
@@ -89,7 +89,7 @@ void cObjectList::MoveAllObjects(float p_time)
 				break;
 			}
 			if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
-				object->VTable0x20();
+				object->UpdatePhysics();
 			}
 		}
 		pass--;
@@ -98,7 +98,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	for (; i >= 0; i--) {
 		cObject* object = MainpPhysicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
-			object->VTable0x20();
+			object->UpdatePhysics();
 		}
 	}
 
@@ -225,10 +225,10 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			}
 
 			int veto = 0;
-			if (a->VTable0x34(c)) {
+			if (a->PreventCollisionImpulse(c)) {
 				veto = 1;
 			}
-			if (b->VTable0x34(c)) {
+			if (b->PreventCollisionImpulse(c)) {
 				veto = 1;
 			}
 			if (veto) {
@@ -248,8 +248,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
 							FUN_inline_BodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
-							a->Body0x3c((int) c, (int) &bodyA);
-							b->Body0x3c((int) c, (int) &bodyB);
+							a->CollisionCallBack((int) c, (int) &bodyA);
+							b->CollisionCallBack((int) c, (int) &bodyB);
 							b->m_p += bodyB.m_unk0x14;
 							b->m_l.m_x = bodyB.m_unk0x20.m_x + b->m_l.m_x;
 							b->m_l.m_y = bodyB.m_unk0x20.m_y + b->m_l.m_y;
@@ -260,15 +260,15 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
 							FUN_inline_BodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
-							a->Body0x3c((int) c, (int) &bodyA);
-							b->Body0x3c((int) c, (int) &bodyC);
+							a->CollisionCallBack((int) c, (int) &bodyA);
+							b->CollisionCallBack((int) c, (int) &bodyC);
 						}
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
 						bodyA.m_unk0x10 *= b->m_coR;
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
-						a->Body0x3c((int) c, (int) &bodyA);
+						a->CollisionCallBack((int) c, (int) &bodyA);
 					}
 
 					a->m_p.m_x = bodyA.m_unk0x14.m_x + a->m_p.m_x;

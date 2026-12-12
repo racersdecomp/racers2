@@ -633,7 +633,7 @@ void cScrollingMenu::Destroy()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_items);
+	mm->FreeMemory(m_items);
 }
 
 // FUNCTION: LEGORACERS2 0x461410

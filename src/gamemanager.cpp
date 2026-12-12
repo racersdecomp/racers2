@@ -49,7 +49,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_imageQuality = 8;
 	m_gameData.m_graphicsCompression = 3;
 
-	int speed = gpTimer()->VTable0x1c();
+	int speed = gpTimer()->GetCPURating();
 	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
 		speed += 10;
 	}

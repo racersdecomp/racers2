@@ -64,9 +64,9 @@ public:
 	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
 	// trivial functions.
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x20() { return 0; }
+	virtual int UpdatePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x24() { return 0; }
+	virtual int PreparePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void UpdateCollision() {} // VTable0x28
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

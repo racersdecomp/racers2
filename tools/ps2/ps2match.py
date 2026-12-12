@@ -3,6 +3,7 @@
 usage: python tools/ps2/ps2match.py [--name-anchors] [--holdout FRAC --seed N] [--out build/ps1/matches.json]
        python tools/ps2/ps2match.py --name-diff          # HIGH pairs whose PS2 name differs from ours
        python tools/ps2/ps2match.py --name-crosscheck    # our names the other evidence contradicts
+       python tools/ps2/ps2match.py --slot-names         # PS2 names for our placeholder-named vtable slots
 
 Stages (each pair records the stage and its evidence codes):
   N  (--name-anchors) name anchors: our current PC name `Class::Method` (from reccmp.json via pcdb) equals
@@ -20,6 +21,9 @@ Stages (each pair records the stage and its evidence codes):
      (measured: 0 inversions apart from __sinit); DP alignment between consecutive matched pairs.
 Similarity (sim): size ratio (calibrated on S anchors), shared strings / rare constants, matched call
 neighbours, vtable references, `ret N` vs parameter count (penalty only).
+--slot-names (implies --name-anchors) walks every paired PS2 <-> PC vtable and lists the slots whose PC
+function has a placeholder name (FUN_/VTable/Body0x/unk) with the PS2 name of the same slot. Only the primary
+table of a class is paired; secondary (multiple-inheritance) tables follow the base class's slot names.
 --name-diff (implies --name-anchors) lists the HIGH pairs whose PS2 Class::Method differs from our name.
 --name-crosscheck splits the name anchors into 5 folds, hides one fold at a time and reports every hidden
 name where the other stages pair the PS2 function or the PC function with something else (band HIGH/MEDIUM):
@@ -619,6 +623,16 @@ def name_diff(m, fin):
             print("%x\t%s\t%s\t%s\t%s %s\t%s" % (x, ours, m.P[p]["name"], m.P[p]["file"], st, ev, m.P[p].get("bind")))
 
 
+def slot_names(m):
+    for cls, xa in sorted(m.vtpair.items()):
+        for i, (a2, b) in enumerate(zip(m.pvt[cls]["slots"][2:], m.xvt[xa]["slots"])):
+            if a2 is None or a2 not in m.P or b not in m.X:
+                continue
+            ours = m.name_key(m.X[b].get("name"))
+            if re.search(r"FUN_|VTable|Body0x|unk|Unk", ours) and b not in FOLDED:
+                print("%x\t%s\t+%02x\t%s\tvt %s@%x" % (b, ours, i * 4, m.P[a2]["name"], cls, xa))
+
+
 def name_crosscheck(a):
     a.name_anchors = True
     m = M(a)
@@ -653,11 +667,12 @@ def main():
     ap.add_argument("--name-anchors", action="store_true", help="seed with our current Class::Method names")
     ap.add_argument("--name-diff", action="store_true")
     ap.add_argument("--name-crosscheck", action="store_true")
+    ap.add_argument("--slot-names", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     if a.name_crosscheck:
         return name_crosscheck(a)
-    a.name_anchors |= a.name_diff
+    a.name_anchors |= a.name_diff or a.slot_names
     m, log = run(a)
     for l in log:
         print(l)
@@ -666,6 +681,8 @@ def main():
     print("bands:", dict(bands))
     if a.name_diff:
         return name_diff(m, fin)
+    if a.slot_names:
+        return slot_names(m)
     if a.holdout:
         print("holdout:", recovery(m, fin, m.hidden, a.verbose))
         if a.name_anchors:

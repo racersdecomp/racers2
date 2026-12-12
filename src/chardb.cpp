@@ -194,7 +194,7 @@ void cBodypartManager::InitialiseObject()
 			}
 		}
 
-		cMemorySystem::GetMemorySys()->Free(buffer);
+		cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 
 		switch (list) {
 		case 1:

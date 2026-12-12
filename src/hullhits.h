@@ -23,7 +23,7 @@ struct sSatAxis {
 };
 
 // An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
-struct sUnk0x5071c0 {
+struct scEdge {
 	int ComputeDepthAndNormal(scOBox* p_box, sContact* p_out);
 
 	sHullVertex* m_a;   // 0x00
@@ -49,7 +49,7 @@ struct scColl {
 	void DeletePlaneLinks(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 	sContact* AddPlaneCollision(scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
-	sUnk0x5071c0 m_edges[0x20]; // 0x000
+	scEdge m_edges[0x20]; // 0x000
 	sHullVertex* m_verts[0x20]; // 0x200
 	scTriangle* m_tris[0x10]; // 0x280
 	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)

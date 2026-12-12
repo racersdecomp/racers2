@@ -380,7 +380,7 @@ void cCarBuilderManager::DestroyWheelModels()
 		}
 	}
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_wheelModels);
+	mm->FreeMemory(m_wheelModels);
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0

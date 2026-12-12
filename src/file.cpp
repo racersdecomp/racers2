@@ -135,13 +135,13 @@ cCompressedChunkCache::~cCompressedChunkCache()
 {
 	if (m_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_buffer);
+		mm->FreeMemory(m_buffer);
 		m_buffer = NULL;
 	}
 
 	if (m_chunks) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_chunks);
+		mm->FreeMemory(m_chunks);
 		m_chunks = NULL;
 	}
 }

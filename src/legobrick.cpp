@@ -331,7 +331,7 @@ void cCarBrickManager::ShutDownObject()
 			} while (remaining != 0);
 		}
 		cMemorySystem* mem = cMemorySystem::GetMemorySys();
-		mem->Free(m_unk0x64);
+		mem->FreeMemory(m_unk0x64);
 	}
 }
 
@@ -468,7 +468,7 @@ cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
 	m_unk0x1bc = 0;
 }
 
-// 0x43f910 cLegoCarBrick::VTable0x50 is in-class (header).
+// 0x43f910 cLegoCarBrick::GetObjectSize is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x43f920
 void cLegoCarBrick::InitialiseObject()
@@ -686,10 +686,10 @@ void cRenderObject::FUN_0043ff70()
 // 0x43ffb0 is the empty destructor registered for s_rotations of 0x43f9b0 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x43ffc0
-int cLegoCarBrick::VTable0x24()
+int cLegoCarBrick::PreparePhysics()
 {
 	if (m_unk0x1b0 & 4) {
-		return cGeneralMobile::VTable0x24();
+		return cGeneralMobile::PreparePhysics();
 	}
 	return 0;
 }
@@ -722,7 +722,7 @@ Quaternion* cLegoCarBrick::FUN_00440070()
 // 0x4401d0 is the empty destructor registered for s_rotations of 0x440070 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x4401e0
-int cLegoCarBrick::VTable0x20()
+int cLegoCarBrick::UpdatePhysics()
 {
 	if ((m_unk0x1b0 & 4) == 0) {
 		return 0;
@@ -743,7 +743,7 @@ int cLegoCarBrick::VTable0x20()
 		}
 		m_unk0x1ac = 0;
 	}
-	return cGeneralMobile::VTable0x20();
+	return cGeneralMobile::UpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4402b0

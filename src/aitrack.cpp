@@ -201,7 +201,7 @@ void cKillBox::ShutDownObject()
 
 	if (cApplication::GetApp()->VTable0x14() && m_verts) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_verts);
+		mm->FreeMemory(m_verts);
 	}
 }
 
@@ -521,7 +521,7 @@ static inline void FUN_inline_FreeSource(cSourceVertexBuffer& p_vb)
 {
 	if (p_vb.m_owned && p_vb.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(p_vb.m_data);
+		mm->FreeMemory(p_vb.m_data);
 	}
 }
 

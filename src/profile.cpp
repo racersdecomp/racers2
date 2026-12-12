@@ -142,7 +142,7 @@ int TimeBar_Start(const String24& p_name)
 			timer->m_label->SetText(timer->m_name.m_name, 0, 0);
 		}
 
-		gpTimer()->VTable0x0c(&timer->m_sec, &timer->m_usec);
+		gpTimer()->GetTimeInMicroSeconds(&timer->m_sec, &timer->m_usec);
 		timer->m_running = 1;
 		return (int) timer;
 	}
@@ -217,7 +217,7 @@ void TimeBar_Stop(int p_handle)
 		unsigned int sec;
 		unsigned int usec;
 
-		gpTimer()->VTable0x0c(&sec, &usec);
+		gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
 
 		int elapsed = (sec - timer->m_sec) * 1000000 - timer->m_usec + usec;
 		timer->m_time = (float) elapsed / (profiler->m_scale * 1000.0f);

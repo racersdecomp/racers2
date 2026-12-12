@@ -864,7 +864,7 @@ void cSteamPoint::ShutDownObject()
 
 	m_numParticles = 0;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_particles);
+	mm->FreeMemory(m_particles);
 	m_particles = 0;
 	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 	cObject::ShutDownObject();

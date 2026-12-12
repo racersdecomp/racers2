@@ -254,7 +254,7 @@ int scShape::Intersect(scShape* p_other)
 		scOBox* end = box + p_other->m_unk0x14;
 		if (box != end) {
 			do {
-				cUnk0x4f50e0* rel = &pCollisionManager->m_rel;
+				scPhysics* rel = &pCollisionManager->m_rel;
 				local = *box;
 				local.m_centre.FUN_004a4e00(rel->m_rot);
 				local.m_centre.m_x += rel->m_pos.m_x;

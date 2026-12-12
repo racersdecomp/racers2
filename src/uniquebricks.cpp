@@ -47,7 +47,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 		}
 	} while (!done);
 
-	cMemorySystem::GetMemorySys()->Free(buffer);
+	cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 
 	if (m_useCollision) {
 		m_collision = new cBrickCollisionData(this);

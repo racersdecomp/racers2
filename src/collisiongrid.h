@@ -82,8 +82,8 @@ public:
 	int m_count;               // 0x4c00
 	cCollisionObject* m_a;         // 0x4c04
 	cCollisionObject* m_b;         // 0x4c08
-	cUnk0x4f50e0 m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
-	cUnk0x4f50e0 m_unk0x4c3c;     // 0x4c3c
+	scPhysics m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
+	scPhysics m_unk0x4c3c;     // 0x4c3c
 	int m_unk0x4c6c;           // 0x4c6c
 };
 

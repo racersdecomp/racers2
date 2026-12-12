@@ -58,7 +58,7 @@ void cAnimMaster::ShutDownObject()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pose.m_rots);
+	mm->FreeMemory(m_pose.m_rots);
 	cObject::ShutDownObject();
 }
 
@@ -132,7 +132,7 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 	}
 
 	if (!m_animList) {
-		cMemorySystem::GetMemorySys()->Free(list);
+		cMemorySystem::GetMemorySys()->FreeMemory(list);
 	}
 
 	m_animList = 0;

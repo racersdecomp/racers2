@@ -500,7 +500,7 @@ void cNetworkControl::ServerStartingRace()
 	}
 
 	cMDTimer* clock = gpTimer();
-	int timer = clock->VTable0x08();
+	int timer = clock->GetTimeInMilliSeconds();
 	float maxTime = 0.0f;
 	for (i = 0; i < count; i++) {
 		int index = FUN_inline_FindPlayer(ids[i]);

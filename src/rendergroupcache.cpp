@@ -40,9 +40,9 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 void cRenderGroupCache::Shutdown()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_lookup);
+	mm->FreeMemory(m_lookup);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_order);
+	mm->FreeMemory(m_order);
 	delete m_entries;
 }
 
@@ -564,7 +564,7 @@ void cRenderer::FUN_004be330()
 	if (list != 0) {
 		if (list->m_data != 0) {
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(list->m_data);
+			mm->FreeMemory(list->m_data);
 			list->m_data = 0;
 		}
 
@@ -575,11 +575,11 @@ void cRenderer::FUN_004be330()
 	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
 	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pMaterialAnimators);
+	mm->FreeMemory(m_pMaterialAnimators);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pAnimatedMaterials);
+	mm->FreeMemory(m_pAnimatedMaterials);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pAnimatedTextures);
+	mm->FreeMemory(m_pAnimatedTextures);
 	operator delete((void*) m_pMultiFrameTextures);
 	operator delete(m_pBaseTextures);
 	operator delete(m_pMaterials);
@@ -804,7 +804,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			}
 
 			indices->FUN_inline_AddIndices(tempIndices, indexCount);
-			cMemorySystem::GetMemorySys()->Free(tempIndices);
+			cMemorySystem::GetMemorySys()->FreeMemory(tempIndices);
 			vertices->Close(1);
 			indices->Close(1, 1);
 		}

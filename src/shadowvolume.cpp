@@ -371,9 +371,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			}
 		}
 
-		cMemorySystem::GetMemorySys()->Free(vectors);
-		cMemorySystem::GetMemorySys()->Free(edges);
-		cMemorySystem::GetMemorySys()->Free(faces);
+		cMemorySystem::GetMemorySys()->FreeMemory(vectors);
+		cMemorySystem::GetMemorySys()->FreeMemory(edges);
+		cMemorySystem::GetMemorySys()->FreeMemory(faces);
 	}
 
 	if (user < 0x20) {
@@ -497,12 +497,12 @@ void cModel::DeleteShadowInfo()
 				if (m_shadow->m_volumes == 0) {
 					if (m_shadow->m_pEdges != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_pEdges);
+						mm->FreeMemory(m_shadow->m_pEdges);
 					}
 
 					if (m_shadow->m_pNormals != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_pNormals);
+						mm->FreeMemory(m_shadow->m_pNormals);
 					}
 				}
 			}

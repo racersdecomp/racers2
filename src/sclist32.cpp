@@ -284,7 +284,7 @@ int FUN_00507dc0(
 }
 
 // FUNCTION: LEGORACERS2 0x507e10
-int scPartitionerMobile::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf)
+int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf)
 {
 	int max = (int) *p_buf;
 	int countX = m_x.Query(p_box, p_buf, max);
@@ -301,7 +301,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_start, v
 	sCollisionShape* shapes[0x100];
 
 	shapes[0] = (sCollisionShape*) 0x100;
-	count = Query(p_box, shapes);
+	count = GetMobilesInArea(p_box, shapes);
 	result = 0;
 
 	if (count > 0) {

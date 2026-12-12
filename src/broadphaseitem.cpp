@@ -107,7 +107,7 @@ void scPartitionerInfo::SetGroup(int* p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb7a0
-void scPartitionerInfo::FUN_004fb7a0()
+void scPartitionerInfo::Update()
 {
 	if (m_index != -1) {
 		CalculateBoundingSquare();

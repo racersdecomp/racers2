@@ -135,7 +135,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 		}
 	}
 
-	cMemorySystem::GetMemorySys()->Free(buf);
+	cMemorySystem::GetMemorySys()->FreeMemory(buf);
 }
 
 // FUNCTION: LEGORACERS2 0x42dcb0

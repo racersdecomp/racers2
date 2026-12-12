@@ -254,7 +254,7 @@ void cFileCat::Initialise(int p_force)
 			}
 
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_entries);
+			mm->FreeMemory(m_entries);
 
 			cFile data(m_dataName, 0, 0);
 			m_dataSize = data.Size();
@@ -335,7 +335,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 
 			cFile data(m_dataName, 3, 0);
 			data.Write(buf, padded);
-			cMemorySystem::GetMemorySys()->Free(buf);
+			cMemorySystem::GetMemorySys()->FreeMemory(buf);
 			m_dataSize += padded;
 		}
 		break;

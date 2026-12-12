@@ -32,7 +32,7 @@ struct scPartitionerInfo {
 	void CalculateBoundingSquare(); // bounds from the body
 	void Enable(); // insert
 	void SetGroup(int* p_flag); // PS2? scPartitionerInfo::Update
-	void FUN_004fb7a0();
+	void Update();
 
 	// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).
 	int CanCollide(scPartitionerInfo* p_other) const
@@ -229,7 +229,7 @@ class scPartitionerMobile {
 public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
-	int Query(scPartitionerInfo* p_box, sCollisionShape** p_buf);               // 0x507e10
+	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
 	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 

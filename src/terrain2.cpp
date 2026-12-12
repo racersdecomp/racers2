@@ -256,13 +256,13 @@ void cTerrain2::InitialiseObject()
 			k = 16;
 			do {
 				mm = cMemorySystem::GetMemorySys();
-				mm->Free(*level);
+				mm->FreeMemory(*level);
 				level--;
 				k--;
 			} while (k != 0);
 
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_points);
+			mm->FreeMemory(m_points);
 			m_points = 0;
 			SetupMipDists();
 			CreateMipLevels();
@@ -373,7 +373,7 @@ void cTerrain2::ShutDownObject()
 			do {
 				sMapGrid* mip = (sMapGrid*) ((char*) m_tiles + offset + 0x90);
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				mm->Free(mip->m_edges);
+				mm->FreeMemory(mip->m_edges);
 				offset -= 0x20;
 				count--;
 			} while (count != 0);
@@ -384,16 +384,16 @@ void cTerrain2::ShutDownObject()
 			int offset = i * 0x20;
 			int count = i;
 			do {
-				cMemorySystem::GetMemorySys()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
+				cMemorySystem::GetMemorySys()->FreeMemory(*(void**) ((char*) m_tiles + offset + 0x90));
 				offset -= 0x20;
 				count--;
 			} while (count != 0);
 		}
 
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4a7c);
+		mm->FreeMemory(m_unk0x4a7c);
 		mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4ae4);
+		mm->FreeMemory(m_unk0x4ae4);
 		delete m_tiles;
 		i = m_unk0x134 - 1;
 		if (i >= 0) {
@@ -413,13 +413,13 @@ void cTerrain2::ShutDownObject()
 			}
 
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_unk0x4a8c);
+			mm->FreeMemory(m_unk0x4a8c);
 			m_unk0x4a8c = 0;
 		}
 
 		if (m_unk0x4a88 != 0) {
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_unk0x4a88);
+			mm->FreeMemory(m_unk0x4a88);
 			m_unk0x4a88 = 0;
 		}
 
@@ -860,7 +860,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	COPY_VARS(dest, indices, bytes, copyIndices);
 	ib->m_currentIndices += indexCount;
 	ib->Close(1, 1);
-	cMemorySystem::GetMemorySys()->Free(indices);
+	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
 	sMaterialParams params;
 	params.m_blend = 0;
@@ -981,7 +981,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	}
 
 	if (p_file != 0) {
-		cMemorySystem::GetMemorySys()->Free(data);
+		cMemorySystem::GetMemorySys()->FreeMemory(data);
 	}
 }
 
@@ -1666,7 +1666,7 @@ void cTerrain2::ApplyOffsetHeights()
 
 	if (cApplication::GetApp()->VTable0x14() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4a88);
+		mm->FreeMemory(m_unk0x4a88);
 		m_unk0x4a88 = 0;
 	}
 }

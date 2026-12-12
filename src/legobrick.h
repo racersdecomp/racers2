@@ -69,8 +69,8 @@ public:
 	void InitialiseObject();               // slot 4: 0x43f920
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f9b0
 	void ShutDownObject();               // slot 7: 0x43f970
-	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobilePhysics's slot 0x2c)
-	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
+	int UpdatePhysics();                  // slot 8: 0x4401e0 (also cMobilePhysics's slot 0x2c)
+	int PreparePhysics();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x43f910
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50

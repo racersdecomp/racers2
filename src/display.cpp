@@ -82,7 +82,7 @@ void cPrimitiveBuffer::Delete()
 {
 	if (m_managedIndices == 1 && m_vertexIndices) {
 		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->Free(m_vertexIndices);
+		manager->FreeMemory(m_vertexIndices);
 		m_vertexIndices = 0;
 	}
 }
@@ -610,7 +610,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetName());
+	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetAppName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -1787,7 +1787,7 @@ inline cPrimitiveBuffer::~cPrimitiveBuffer()
 {
 	if (m_managedIndices == 1 && m_vertexIndices) {
 		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->Free(m_vertexIndices);
+		manager->FreeMemory(m_vertexIndices);
 		m_vertexIndices = 0;
 	}
 }
@@ -1806,7 +1806,7 @@ inline sVertexBufferData::~sVertexBufferData()
 {
 	if (m_owned && m_data) {
 		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->Free(m_data);
+		manager->FreeMemory(m_data);
 	}
 }
 

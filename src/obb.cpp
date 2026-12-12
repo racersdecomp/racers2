@@ -794,7 +794,7 @@ void FUN_00507170(Vector* p_dst, Vector p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
-int sUnk0x5071c0::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
+int scEdge::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
 {
 	if (p_box == 0) {
 		return 0;
