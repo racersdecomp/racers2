@@ -583,7 +583,7 @@ int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 			cr.FUN_inline_Cross(axis, p_box.m_axis[axisIdx]);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
-			float cornerDot = corner.Dot(cr);
+			float cornerDot = cr.Dot(corner);
 			Vector d = va->m_unk0x00;
 			d -= vb->m_unk0x00;
 			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same

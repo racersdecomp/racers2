@@ -184,7 +184,8 @@ void cHUD::InitialiseObject()
 	sVec2 size = *FUN_inline_HudPos(m_manager, 7);
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
-	desc.m_rect[1] += size;
+	desc.m_rect[1].m_x += size.m_x;
+	desc.m_rect[1].m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -206,7 +207,8 @@ void cHUD::InitialiseObject()
 	sVec2 size3 = *FUN_inline_HudPos(m_manager, 0x13);
 	size3.m_x *= (1.0f / 3.0f);
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x12);
-	desc.m_rect[1] += size3;
+	desc.m_rect[1].m_x += size3.m_x;
+	desc.m_rect[1].m_y += size3.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
 		m_sprites[10 + i] = g_overlayManager.GetOverlay(&desc);
