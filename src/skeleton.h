@@ -111,7 +111,7 @@ public:
 	}
 
 	// Slot 20 (0x4c1f40): size getter
-	virtual int VTable0x50();
+	virtual int GetObjectSize(); // VTable0x50
 
 	unsigned int m_unk0x18c;     // 0x18c flags
 	int m_unk0x190;              // 0x190 number of bones

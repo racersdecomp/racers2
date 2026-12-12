@@ -83,7 +83,7 @@ cSkeleton::cSkeleton(sSkeletonDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1f40
-int cSkeleton::VTable0x50()
+int cSkeleton::GetObjectSize()
 {
 	return sizeof(cSkeleton);
 }

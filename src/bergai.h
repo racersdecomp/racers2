@@ -68,7 +68,7 @@ class cBergBody : public cWalkerSkeleton {
 public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); }        // 0x445ee0
+	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
 	int SpecialCameraControl(int p_a, int p_b);                         // VTable0x44: 0x43e450
 
 	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
