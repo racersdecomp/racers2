@@ -1,8 +1,14 @@
 """Match PS2 functions (ps2db.json) to original PC functions (pcdb.json).
 
-usage: python tools/ps2/ps2match.py [--holdout FRAC --seed N] [--out build/ps1/matches.json]
+usage: python tools/ps2/ps2match.py [--name-anchors] [--holdout FRAC --seed N] [--out build/ps1/matches.json]
+       python tools/ps2/ps2match.py --name-diff          # HIGH pairs whose PS2 name differs from ours
+       python tools/ps2/ps2match.py --name-crosscheck    # our names the other evidence contradicts
 
 Stages (each pair records the stage and its evidence codes):
+  N  (--name-anchors) name anchors: our current PC name `Class::Method` (from reccmp.json via pcdb) equals
+     exactly one PS2 function and no other PC function has it. Added after S (strings win a conflict). This
+     adds about 2400 anchors (fnm3: HIGH pairs 1691 -> 2700) and relies on our names being right: a pair of
+     stage N only repeats what we already believe. --name-crosscheck tests the names themselves.
   S  string anchors: literals referenced by both (case-folded); weight 1/(|P|*|X|) per string,
      mutual best with margin.  __sinit_<file> only votes for file<->unit (not a name).
   U  file <-> unit table (PC units = notes/units.txt ranges) from the votes.
@@ -14,6 +20,12 @@ Stages (each pair records the stage and its evidence codes):
      (measured: 0 inversions apart from __sinit); DP alignment between consecutive matched pairs.
 Similarity (sim): size ratio (calibrated on S anchors), shared strings / rare constants, matched call
 neighbours, vtable references, `ret N` vs parameter count (penalty only).
+--name-diff (implies --name-anchors) lists the HIGH pairs whose PS2 Class::Method differs from our name.
+--name-crosscheck splits the name anchors into 5 folds, hides one fold at a time and reports every hidden
+name where the other stages pair the PS2 function or the PC function with something else (band HIGH/MEDIUM):
+the old name is then suspect (check the body; the recovery is not proof).
+With --holdout, name anchors are hidden at the same FRAC and their recovery is reported as `name holdout`
+(self-check: fnm3 measured 260/260 correct among recovered HIGH pairs).
 --holdout hides a fraction of the S anchors (they still are not used as anchors) and reports how many of
 them the other stages recover correctly, per band.
 """
@@ -83,6 +95,39 @@ class M:
         return True
 
     # ---------------- S: strings
+    # ---------------- N: names
+    @staticmethod
+    def name_key(n):
+        return (n or "").split("(")[0].strip()
+
+    @staticmethod
+    def real_name(n):
+        return "::" in n and not re.search(r"FUN_|VTable|unk|Unk|\$", n)
+
+    def name_candidates(self):
+        ps = collections.defaultdict(list)
+        xs = collections.defaultdict(list)
+        for p in self.pgame:
+            ps[self.name_key(self.P[p]["name"])].append(p)
+        for x in self.xok:
+            n = self.name_key(self.X[x].get("name"))
+            if self.real_name(n):
+                xs[n].append(x)
+        return sorted((ps[k][0], x[0]) for k, x in xs.items() if len(x) == 1 and len(ps.get(k, [])) == 1)
+
+    def stage_names(self, hidden_names=(), holdout_frac=0.0, seed=1):
+        rnd = random.Random(seed + 6)
+        self.hidden_names = {}
+        n = 0
+        for p, x in self.name_candidates():
+            if p in hidden_names or (holdout_frac and rnd.random() < holdout_frac):
+                self.hidden_names[p] = x
+                continue
+            if self.accept(p, x, "N", "N1"):
+                self.unit_votes[self.P[p]["file"]][self.unit_of(x)] += 0.2
+                n += 1
+        return n
+
     def stage_strings(self, holdout_frac=0.0, seed=1):
         ps = collections.defaultdict(set)
         xs = collections.defaultdict(set)
@@ -466,7 +511,9 @@ def finalize(m):
             codes.append("O")
         ncall = max([int(e[1:]) for e in evl if e.startswith("C")] or [0])
         contra = "A!" in evl
-        if st == "S" or len(kinds) >= 2 or ncall >= 3:
+        if st == "N":
+            codes.insert(0, "N1")
+        if st in ("S", "N") or len(kinds) >= 2 or ncall >= 3:
             band = 3
         elif kinds:
             band = 2
@@ -526,11 +573,15 @@ def align(P_, X_, score):
     return out[::-1]
 
 
-def run(a):
+def run(a, hidden_names=()):
     m = M(a)
     log = []
     na = m.stage_strings(a.holdout, a.seed)
     log.append("S anchors %d (hidden %d)" % (na, len(m.hidden)))
+    m.hidden_names = {}
+    if a.name_anchors:
+        nn = m.stage_names(hidden_names, a.holdout, a.seed)
+        log.append("N name anchors %d (hidden %d)" % (nn, len(m.hidden_names)))
     m.stage_units()
     log.append("U file<->unit %d" % len(m.file_unit))
     log.append("calibration mu %.3f sigma %.3f" % m.calibrate())
@@ -545,6 +596,53 @@ def run(a):
     return m, log
 
 
+def recovery(m, fin, hidden, verbose):
+    res = collections.Counter()
+    for p, x in hidden.items():
+        if p not in m.mp:
+            res["unrecovered"] += 1
+        else:
+            res[(fin[p][3], fin[p][0] == x)] += 1
+            if fin[p][0] != x and verbose:
+                print("  WRONG %x %s -> %x %s (true %x %s) %s" % (p, m.P[p]["name"][:50], fin[p][0],
+                      m.X[fin[p][0]]["name"][:40], x, m.X[x]["name"][:40], fin[p][1:]))
+    return sorted(res.items(), key=str)
+
+
+def name_diff(m, fin):
+    """HIGH pairs whose PS2 Class::Method is not our name (stage N pairs agree by construction)."""
+    for p, (x, st, ev, b, s) in sorted(fin.items(), key=lambda t: t[1][0]):
+        if b != "HIGH" or st == "N":
+            continue
+        ps2, ours = m.name_key(m.P[p]["name"]), m.name_key(m.X[x].get("name"))
+        if ps2 != ours:
+            print("%x\t%s\t%s\t%s\t%s %s\t%s" % (x, ours, m.P[p]["name"], m.P[p]["file"], st, ev, m.P[p].get("bind")))
+
+
+def name_crosscheck(a):
+    a.name_anchors = True
+    m = M(a)
+    cands = m.name_candidates()
+    random.Random(a.seed).shuffle(cands)
+    seen = {}
+    for k in range(5):
+        fold = dict(cands[k::5])
+        m, _ = run(a, set(fold))
+        fin = finalize(m)
+        for p, x in m.hidden_names.items():
+            got = fin.get(p)
+            if got and got[0] != x and got[3] != "LOW":
+                seen[x] = "%x\t%s\tPS2 function paired with %x %s\t%s %s %s" % (
+                    x, m.name_key(m.X[x]["name"]), got[0], m.X[got[0]].get("name"), got[3], got[1], got[2])
+            q = m.mx.get(x)
+            if q is not None and q != p and fin[q][3] != "LOW":
+                seen[x] = "%x\t%s\tPC function paired with %s\t%s %s %s" % (
+                    x, m.name_key(m.X[x]["name"]), m.P[q]["name"], fin[q][3], fin[q][1], fin[q][2])
+    for x in sorted(seen):
+        print(seen[x])
+    print("suspect names: %d of %d name anchors" % (len(seen), len(cands)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ps2", default="build/ps1/ps2db.json")
@@ -552,25 +650,26 @@ def main():
     ap.add_argument("--out", default="build/ps1/matches.json")
     ap.add_argument("--holdout", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--name-anchors", action="store_true", help="seed with our current Class::Method names")
+    ap.add_argument("--name-diff", action="store_true")
+    ap.add_argument("--name-crosscheck", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
+    if a.name_crosscheck:
+        return name_crosscheck(a)
+    a.name_anchors |= a.name_diff
     m, log = run(a)
     for l in log:
         print(l)
     fin = finalize(m)
     bands = collections.Counter(v[3] for v in fin.values())
     print("bands:", dict(bands))
+    if a.name_diff:
+        return name_diff(m, fin)
     if a.holdout:
-        res = collections.Counter()
-        for p, x in m.hidden.items():
-            if p not in m.mp:
-                res["unrecovered"] += 1
-            else:
-                res[(fin[p][3], fin[p][0] == x)] += 1
-                if fin[p][0] != x and a.verbose:
-                    print("  WRONG %x %s -> %x %s (true %x %s) %s" % (p, m.P[p]["name"][:50], fin[p][0],
-                          m.X[fin[p][0]]["name"][:40], x, m.X[x]["name"][:40], fin[p][1:]))
-        print("holdout:", sorted(res.items(), key=str))
+        print("holdout:", recovery(m, fin, m.hidden, a.verbose))
+        if a.name_anchors:
+            print("name holdout:", recovery(m, fin, m.hidden_names, a.verbose))
         return
     out = dict(pairs=[dict(ps2=p, pc=x, stage=st, ev=ev, band=b, sim=s)
                       for p, (x, st, ev, b, s) in sorted(fin.items())],
