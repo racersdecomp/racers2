@@ -816,27 +816,27 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 
 	int written = 0;
 	unsigned short* p = indices;
-	int lo = 0;
-	int hi = cols;
+	int v0 = 0;
+	int v1 = cols;
 	for (a = rows >> 1; a > 0; a--) {
 		for (int i = 0; i < cols; i++) {
-			*p++ = (short) lo;
-			lo++;
-			*p++ = (short) hi;
-			hi++;
+			*p++ = (short) v0;
+			v0++;
+			*p++ = (short) v1;
+			v1++;
 			written += 2;
 		}
 
 		*p = p[-1];
 		p++;
 		written++;
-		hi = (hi - 1) & 0xffff;
-		lo = (cols + hi) & 0xffff;
+		v0 = (unsigned short) (v1 - 1);
+		v1 = (unsigned short) (v0 + cols);
 		for (int j = 0; j < cols; j++) {
-			*p++ = (short) hi;
-			hi--;
-			*p++ = (short) lo;
-			lo--;
+			*p++ = (short) v0;
+			v0--;
+			*p++ = (short) v1;
+			v1--;
 			written += 2;
 		}
 
@@ -846,8 +846,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 			written++;
 		}
 
-		lo = (lo + 1) & 0xffff;
-		hi = (cols + lo) & 0xffff;
+		v0 = (unsigned short) (v1 + 1);
+		v1 = (unsigned short) (v0 + cols);
 	}
 
 	if (written != indexCount) {
