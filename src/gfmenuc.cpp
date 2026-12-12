@@ -83,22 +83,6 @@ inline cTextureRect* FUN_inline_Template(int p_index)
 	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
 
-// A sprite colour built byte by byte (r, g, b, a in memory order).
-struct sGfColour {
-	sGfColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
-
 // FUNCTION: LEGORACERS2 0x4122d0
 cCircularThing::cCircularThing()
 {
@@ -180,8 +164,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
 				m_pFadeShadowOverlays[i]->SetLayer(3);
 				m_pFadeShadowOverlays[i]->SetSize(CircularThingIconSize);
-				sGfColour shadow(0, 0, 0, 0x80);
-				m_pFadeShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
+				m_pFadeShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
 			}
 			else {
 				m_icons[i] = g_overlayManager.GetOverlay(desc);
@@ -190,8 +173,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
 				m_pShadowOverlays[i]->SetLayer(3);
 				m_pShadowOverlays[i]->SetSize(CircularThingIconSize);
-				sGfColour shadow(0, 0, 0, 0x80);
-				m_pShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
+				m_pShadowOverlays[i]->SetColour(cBGRA(0, 0, 0, 0x80));
 			}
 			created++;
 		}
@@ -211,12 +193,12 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = CircularThingSize;
-			offset *= CircularThingShadowOffsetMult;
+			offset.m_x *= CircularThingShadowOffsetMult.m_x;
+			offset.m_y *= CircularThingShadowOffsetMult.m_y;
 			pos += offset;
 			m_pShadowOverlays[6]->SetPosition(pos);
 			m_pShadowOverlays[6]->SetSize(CircularThingSize);
-			sGfColour shadow(0, 0, 0, 0x80);
-			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
+			m_pShadowOverlays[6]->SetColour(cBGRA(0, 0, 0, 0x80));
 			m_pShadowOverlays[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
 	}
