@@ -81,20 +81,16 @@ void cAmbientLight::SetLightInfo()
 void cPointLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
-	Vector zero;
 
 	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
 	FUN_004beef0(light, this);
 	light->Type = D3DLIGHT_POINT;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
 	light->Range = m_unk0xa0.m_x;
 	light->Attenuation0 = 0.0f;
 	light->Attenuation1 = m_unk0xa0.m_z;
 	light->Attenuation2 = 0.0f;
 	light->Falloff = 1.0f;
-	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &zero, m_unk0xa0.m_x);
+	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_unk0xa0.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0

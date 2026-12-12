@@ -3,7 +3,15 @@
 
 usage:
   python tools/schedlog.py src/unit.cpp --fn 0xADDR [--variant SPEC.py NAME] [--win N ...] [--edges] [--raw]
+  python tools/schedlog.py src/unit.cpp --fn 0xADDR --whatif WIN [--target i,j,..] [--drop a-b,..] [--add a-b-lat,..]
+                           [--search]
   python tools/schedlog.py --selftest
+
+--whatif (op36, 2026-12-12): replay window WIN with edges dropped / added (pre-schedule indices as printed) and the
+heights RECOMPUTED (a dropped alias edge lowers everything above it, which schedwhy's single-edge search does not
+model). --target = the original's order as pre-indices (a prefix is enough, the rest is taken from our order) ->
+HIT when the replay gives it; --search tries every single edge drop and every pair of memory-edge drops. Write the
+target by hand from the original listing (schedwhy mis-pairs identical [esp+n] texts).
 
 Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
 patched compiler) and prints, per scheduling WINDOW of the function (notes/vc6_scheduling.md):
@@ -238,6 +246,68 @@ def report(res, a):
                                                               (' breakable(%x)' % f16) if f16 & 0x1f else ''))
 
 
+def _recompute(w, pre, drop=(), add=()):
+    """(op36) copy of window w with edges dropped / added and every node's height and priority recomputed
+    (h = max(h(succ) + lat) + 1, leaves 1; priority carries height << 13). Exact on unmodified windows."""
+    import copy
+    w = copy.deepcopy(w)
+    drop = set(drop)
+    edges = [e for e in w['edges'] if e[0] in w['nodes'] and e[1] in w['nodes'] and (e[0], e[1]) not in drop]
+    edges += [(f, to, 0, lat, 0) for (f, to, lat) in add]
+    w['edges'] = edges
+    succ = {p: [] for p in pre}
+    for (f, to, fl, lat, f16) in edges:
+        succ[f].append((to, lat))
+    h = {}
+    for p in reversed(pre):
+        h[p] = max([h[s] + lat for s, lat in succ[p] if s in h] + [0]) + 1
+    for p in pre:
+        n = w['nodes'][p]
+        n['pri'] += (h[p] - n['height']) << 13
+        n['height'] = h[p]
+    return w
+
+
+def whatif(res, a):
+    """(op36) --whatif WIN: replay one window with --drop / --add edges (pre-schedule indices) and recomputed
+    heights; with --target (the original's order as pre-indices, a prefix is enough) also print HIT and, with
+    --search, every single edge drop / pair of memory-edge drops that reproduces the target. Used to prove the
+    may-alias edges behind 0x4b96f0 and 0x4bee30 (notes/research/TRACKS.md SCHED-ALIAS-MEMBER-FORM)."""
+    import itertools
+    import schedsim as ss
+    t = ss.tables(tp.BIN)
+    w0 = res['wins'][a.whatif]
+    nodes = w0['nodes']
+    pre = sorted(nodes, key=lambda p: nodes[p]['order'])
+    idx = {p: k for k, p in enumerate(pre)}
+    bad = sum(1 for p in pre if _recompute(w0, pre)['nodes'][p]['height'] != nodes[p]['height'])
+    print('# window %d: %d node(s); height model mismatches %d' % (a.whatif, len(pre), bad))
+    print('logged ', [idx[p] for p in w0['picks']])
+    tgt = None
+    if a.target:
+        tgt = [pre[int(x)] for x in a.target.split(',')]
+        tgt += [p for p in w0['picks'] if p not in tgt]
+        print('target ', [idx[p] for p in tgt])
+
+    def pairs(s, n):
+        return [tuple(pre[int(v)] for v in x.split('-')[:2]) + tuple(int(v) for v in x.split('-')[2:n])
+                for x in (s or '').split(',') if x]
+    drop, add = pairs(a.drop, 2), pairs(a.add, 3)
+    if drop or add:
+        ww = _recompute(w0, pre, drop, add)
+        out = ss.replay(ww, t)
+        print('what-if', [idx[p] for p in out], 'HIT' if out == tgt else '')
+        for p in pre:
+            if ww['nodes'][p]['height'] != nodes[p]['height']:
+                print('   h %d: %d -> %d' % (idx[p], nodes[p]['height'], ww['nodes'][p]['height']))
+    if a.search and tgt:
+        es = [(e[0], e[1]) for e in w0['edges'] if e[0] in idx and e[1] in idx]
+        mem = [(e[0], e[1]) for e in w0['edges'] if e[0] in idx and e[1] in idx and edge_kind(e[2]).startswith('memory')]
+        for c in [[e] for e in es] + [list(c) for c in itertools.combinations(mem, 2)]:
+            if ss.replay(_recompute(w0, pre, c), t) == tgt:
+                print('HIT drop', ['%d->%d' % (idx[x], idx[y]) for x, y in c])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('unit', nargs='?')
@@ -246,13 +316,21 @@ def main():
     ap.add_argument('--win', type=int, nargs='*')
     ap.add_argument('--edges', action='store_true')
     ap.add_argument('--all', action='store_true', help='also windows where nothing moved')
+    ap.add_argument('--whatif', type=int, metavar='WIN', help='replay window WIN with --drop / --add (heights recomputed)')
+    ap.add_argument('--target', help='--whatif: the original order as pre-indices (prefix)')
+    ap.add_argument('--drop', help='--whatif: edges a-b,... to drop')
+    ap.add_argument('--add', help='--whatif: edges a-b-lat,... to add')
+    ap.add_argument('--search', action='store_true', help='--whatif: single drops / memory-edge pair drops that give --target')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
     if not a.unit or not a.fn:
         ap.error('unit and --fn are required')
-    report(measure(a.unit, a.fn, a.variant), a)
+    res = measure(a.unit, a.fn, a.variant)
+    if a.whatif is not None:
+        return whatif(res, a)
+    report(res, a)
 
 
 SELFTEST_UNITS = ('carai.cpp', 'hud.cpp', 'waterfall.cpp')
