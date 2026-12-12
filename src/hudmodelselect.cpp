@@ -95,7 +95,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 		sHudVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays((const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -115,7 +115,7 @@ void cCarSelect::SetCurrCar(int p_index)
 	Quaternion rot;
 	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	m_view->SetNewCar(m_models[m_current], (Vector*) &CarSelectPos, &rot, 1);
+	m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -123,7 +123,7 @@ int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
-		int step = UpdateArrows(p_input, 1);
+		int step = UpdateArrows(*p_input, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
@@ -153,7 +153,7 @@ int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
 				Quaternion rot;
 				(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
-				m_view->SetNewCar(m_models[m_current], (Vector*) &CarSelectPos, &rot, 1);
+				m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
 				*p_out = 3;
 			}
 		}

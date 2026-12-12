@@ -59,7 +59,7 @@ void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 	int i;
 	sTextStringProps desc;
 	desc.m_font = m_font;
-	m_title = g_overlayManager.GetTextString(&desc, -1);
+	m_title = g_overlayManager.GetTextString(desc, -1);
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 0;
 	if (m_title) {
@@ -72,8 +72,8 @@ void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 	}
 	desc.m_layer = 9;
 	for (i = 0; i < 10; i++) {
-		m_labels[i] = g_overlayManager.GetTextString(&desc, -1);
-		m_values[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_labels[i] = g_overlayManager.GetTextString(desc, -1);
+		m_values[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 	float halfName = m_unk0xb4 * 0.5f;
 	sPoint2 left = *(sPoint2*) p_pos;
@@ -361,15 +361,15 @@ void cLeagueTracks::GetMouseActiveOption(int* p_row, const cMouseControl* p_curs
 }
 
 // FUNCTION: LEGORACERS2 0x417450
-void cLeagueTracks::SetNewPosition(const sVec2* p_pos)
+void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
 {
-	if (FUN_inline_AbsBits(m_pos.m_x - p_pos->m_x) <= 0.0001f && FUN_inline_AbsBits(m_pos.m_y - p_pos->m_y) <= 0.0001f) {
+	if (FUN_inline_AbsBits(m_pos.m_x - p_pos.m_x) <= 0.0001f && FUN_inline_AbsBits(m_pos.m_y - p_pos.m_y) <= 0.0001f) {
 		return;
 	}
 	float halfValue = m_unk0xb4 * 0.5f;
-	m_pos = *(sPoint2*) p_pos;
-	sPoint2 left = *(sPoint2*) p_pos;
-	sPoint2 right = *(sPoint2*) p_pos;
+	m_pos = *(sPoint2*) &p_pos;
+	sPoint2 left = *(sPoint2*) &p_pos;
+	sPoint2 right = *(sPoint2*) &p_pos;
 	left.m_x = left.m_x - halfValue;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (int i = 0; i < 10; i++) {

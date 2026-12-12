@@ -251,7 +251,7 @@ int cKillBox::PointInBox(float* p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5460
-cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc* p_desc) : cObject(8, p_desc, 0)
+cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc& p_desc) : cObject(8, &p_desc, 0)
 {
 }
 
@@ -1211,12 +1211,12 @@ void cAIObject::PerceiveEnvironment()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7250
-float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
+float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
 	float chalf = m_car->cObject::m_radius * 0.5f;
 	float radius = rhalf + chalf;
-	Vector offset = *p_target;
+	Vector offset = p_target;
 	Vector* pos = m_car->GetPos();
 	offset.m_x = offset.m_x - pos->m_x;
 	offset.m_y = offset.m_y - pos->m_y;
@@ -1245,20 +1245,20 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
+int cAIObject::FindQuadrant(Vector& p_pos, Vector& p_dir, Vector& p_axis)
 {
 	float angle = g_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
-	Vector direction = *p_pos;
+	Vector direction = p_pos;
 	direction.Normalise();
 	Vector left;
 	Vector right;
 	right = direction;
 	left = direction;
-	RotVectorAroundAnAxis(&left, p_axis, angle, 0);
-	RotVectorAroundAnAxis(&right, p_axis, -angle, 0);
-	float dotLeft = left.m_z * p_dir->m_z + left.m_y * p_dir->m_y + left.m_x * p_dir->m_x;
-	float dotRight = right.m_z * p_dir->m_z + right.m_y * p_dir->m_y + right.m_x * p_dir->m_x;
+	RotVectorAroundAnAxis(&left, &p_axis, angle, 0);
+	RotVectorAroundAnAxis(&right, &p_axis, -angle, 0);
+	float dotLeft = left.m_z * p_dir.m_z + left.m_y * p_dir.m_y + left.m_x * p_dir.m_x;
+	float dotRight = right.m_z * p_dir.m_z + right.m_y * p_dir.m_y + right.m_x * p_dir.m_x;
 	if (dotLeft > 0.0f) {
 		if (dotRight > 0.0f) {
 			return 0;

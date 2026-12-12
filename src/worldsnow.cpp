@@ -79,7 +79,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
 	m_sprite->SetPosition(&sVec2(x, y));
-	m_sprite->SetSize(&sVec2(size, size * p_aspect));
+	m_sprite->SetSize(sVec2(size, size * p_aspect));
 
 	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
@@ -145,7 +145,7 @@ void cWorldSnow::Initialise()
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_angle = 0.0f;
-		m_slots[i].m_sprite = g_overlayManager.GetOverlay(&desc);
+		m_slots[i].m_sprite = g_overlayManager.GetOverlay(desc);
 		m_slots[i].m_sprite->SetVisibility(0);
 		m_slots[i].m_active = 0;
 	}

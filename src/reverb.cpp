@@ -27,7 +27,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
-	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
+	m.FUN_004a4d30(p_desc->m_placement.m_rot);
 
 	Vector c0;
 	c0.FUN_inline_Set(m.FUN_inline_Get(0), m.FUN_inline_Get(3), m.FUN_inline_Get(6));

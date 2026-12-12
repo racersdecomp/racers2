@@ -202,7 +202,7 @@ void cEventList::KeywordActor()
 
 			desc.m_unk0x24 = GetFloat();
 			desc.m_unk0x28 = GetFloat();
-			__NewEvent(new cEvent0x4809e0((sEventDesc*) &desc));
+			__NewEvent(new cEvent0x4809e0(*(sEventDesc*) &desc));
 			break;
 		}
 		default:
@@ -219,7 +219,7 @@ void cEventList::KeywordActor()
 				desc.m_actor->SetFaceTexturesRequired();
 			}
 
-			__NewEvent(new cEvent0x480a70((sEventDesc*) &desc));
+			__NewEvent(new cEvent0x480a70(*(sEventDesc*) &desc));
 			break;
 		}
 		case 0x19: {
@@ -340,7 +340,7 @@ void cEventList::KeywordGlobal()
 			m_unk0x9e8 = 1;
 			m_unk0x9d4 = (sCutscenePlaced*) GetObject(1);
 			Matrix matrix;
-			matrix.FUN_004a4d30(&m_unk0x9d4->m_rot);
+			matrix.FUN_004a4d30(m_unk0x9d4->m_rot);
 			float x = matrix.m_m[0][2];
 			m_unk0x9d8.m_x = x;
 			float y = matrix.m_m[1][2];

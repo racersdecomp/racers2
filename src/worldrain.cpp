@@ -32,11 +32,11 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 
 	{
 		sVec2 size(x, x * p_aspect);
-		m_a->SetSize(&size);
+		m_a->SetSize(size);
 	}
 
 	m_b->SetPosition(&pos);
-	m_b->SetSize(&sVec2(x, x * p_aspect));
+	m_b->SetSize(sVec2(x, x * p_aspect));
 
 	m_life = FloatToInt(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
@@ -234,12 +234,12 @@ void cWorldRain::Initialise()
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_texture.m_page = m_texDrop2;
 		desc.m_transparency = 2;
-		m_splash[i].m_a = g_overlayManager.GetOverlay(&desc);
+		m_splash[i].m_a = g_overlayManager.GetOverlay(desc);
 		m_splash[i].m_a->SetVisibility(0);
 
 		desc.m_texture.m_page = m_texDrop1;
 		desc.m_transparency = 6;
-		m_splash[i].m_b = g_overlayManager.GetOverlay(&desc);
+		m_splash[i].m_b = g_overlayManager.GetOverlay(desc);
 		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
 	}
@@ -251,7 +251,7 @@ void cWorldRain::Initialise()
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_transparency = 3;
-	m_flash = g_overlayManager.GetOverlay(&desc);
+	m_flash = g_overlayManager.GetOverlay(desc);
 	m_flash->SetVisibility(0);
 
 	// Thunder sounds: names, files and descriptions built once (cr8: the previous names were picked

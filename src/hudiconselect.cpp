@@ -95,7 +95,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 		sHudVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays((const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -120,7 +120,7 @@ int cMiniFigSelect::Update(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
-		int step = UpdateArrows(p_input, 1);
+		int step = UpdateArrows(*p_input, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;

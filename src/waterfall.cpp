@@ -189,7 +189,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
-		matrix.FUN_004a4d30(&m_target->m_pRenderObject->m_rot);
+		matrix.FUN_004a4d30(m_target->m_pRenderObject->m_rot);
 		float bestLength = 0.0f;
 		cObject* target = m_target;
 		Vector offset = target->m_pRenderObject->m_pos;
@@ -793,7 +793,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 		}
 
 		Matrix matrix;
-		matrix.FUN_004a4d30(rot);
+		matrix.FUN_004a4d30(*rot);
 		// The emission direction is the rotation's z axis (column 2).
 		m_velocity.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 		m_velocity *= m_desc.m_unk0x6c;
@@ -1017,7 +1017,7 @@ void cSteamPoint::UpdatePosAndOri()
 	Quaternion* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
+	matrix.FUN_004a4d30(*rot);
 	pos->FUN_004a4e00(matrix);
 	Vector* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
@@ -1026,7 +1026,7 @@ void cSteamPoint::UpdatePosAndOri()
 	m_centre = *pos;
 	Vector* velocity = &m_velocity;
 	*velocity = m_velocity2;
-	matrix.FUN_004a4d30(rot);
+	matrix.FUN_004a4d30(*rot);
 	velocity->FUN_004a4e00(matrix);
 	*velocity *= m_desc.m_unk0x6c;
 }

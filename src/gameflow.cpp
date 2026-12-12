@@ -1700,7 +1700,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
-	m_pMiniFig = new cLegoMiniFig(&figure);
+	m_pMiniFig = new cLegoMiniFig(figure);
 	m_pMiniFig->InitialiseObject();
 	progress->FUN_00502a10(0.33f);
 	progress->Update(0);
@@ -2218,8 +2218,8 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				sTextStringProps desc;
 				desc.m_font = g_unk0x5544c4->m_pFonts[1];
 				desc.m_layer = 0xf;
-				m_numAvailableScreenReses[0] = (int) g_overlayManager.GetTextString(&desc, -1);
-				m_numAvailableScreenReses[1] = (int) g_overlayManager.GetTextString(&desc, -1);
+				m_numAvailableScreenReses[0] = (int) g_overlayManager.GetTextString(desc, -1);
+				m_numAvailableScreenReses[1] = (int) g_overlayManager.GetTextString(desc, -1);
 
 				float scale = 0.5f;
 				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);

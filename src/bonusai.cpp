@@ -313,7 +313,7 @@ void cBonusAIObject::Following(float p_time)
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		quadrant = FindQuadrant(&fwd, &m_dir, &up);
+		quadrant = FindQuadrant(fwd, m_dir, up);
 	}
 	if (m_unk0x258 < 0.0f || quadrant) {
 		m_unk0x2ac = 0;
@@ -357,7 +357,7 @@ void cBonusAIObject::ChaseStuff()
 			fwd.m_z = fz;
 			toTarget = *m_target->GetPos();
 			toTarget -= *m_car->GetPos();
-			if (FindQuadrant(&fwd, &toTarget, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
+			if (FindQuadrant(fwd, toTarget, Vector(0.0f, 1.0f, 0.0f)) == 0) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
 			}

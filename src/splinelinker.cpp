@@ -173,7 +173,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 
 	Vector pos(m_unk0xa8, m_unk0xac, 0.0f);
 	Matrix matrix;
-	matrix.FUN_004a4d30(&rot);
+	matrix.FUN_004a4d30(rot);
 	pos.FUN_004a4e00(matrix);
 	pos += point;
 	if (m_unk0x9c & 0x10) {

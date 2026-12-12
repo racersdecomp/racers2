@@ -87,8 +87,8 @@ public:
 	void SetUpCamera();
 	void ReturnCamera();
 	void InitScrollingState(int p_a, float p_b);
-	int SelectBodyPart(sUnk0x4653b0Msg* p_msg);
-	void ApplyBodyPart(sUnk0x4653b0Msg* p_msg);
+	int SelectBodyPart(sUnk0x4653b0Msg& p_msg);
+	void ApplyBodyPart(sUnk0x4653b0Msg& p_msg);
 
 	int m_unk0x00;                  // 0x00
 	int m_unk0x04;                  // 0x04
