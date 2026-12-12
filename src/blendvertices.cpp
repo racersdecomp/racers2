@@ -95,9 +95,10 @@ void cRenderSkin::ProcessBlendVertices()
 				v += ct;
 
 				w = (float) inf->m_weight * 0.00390625f;
-				out.m_x = v.m_x * w + out.m_x;
-				out.m_y = v.m_y * w + out.m_y;
+				// match-only: SHAPE (accumulated z, y, x: statement order decides the x87 store order; x, y, z = 89.08)
 				out.m_z = v.m_z * w + out.m_z;
+				out.m_y = v.m_y * w + out.m_y;
+				out.m_x = v.m_x * w + out.m_x;
 			}
 		}
 		*(Vector*) vertex->m_out = out;
