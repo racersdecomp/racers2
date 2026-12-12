@@ -291,9 +291,8 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			vel = car->GetVel();
 			m_pos = *car->GetPos();
-			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
-			body->SetPos(&m_pos);
-			body->SetVelocity(vel);
+			((cTBBody*) ((char*) this + 0x58))->SetPos(&m_pos);
+			((cTBBody*) ((char*) this + 0x58))->SetVelocity(vel);
 			float v = (m_time * 0.5f) / m_ThunderBuildTime;
 			if (dev) {
 				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);

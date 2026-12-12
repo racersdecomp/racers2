@@ -41,7 +41,8 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 		SWAP_BITS(lo, hi);
 	}
 
-	if (plane >= lo && plane <= hi) {
+	bool inPlane = plane >= lo && plane <= hi;
+	if (inPlane) {
 		Vector axis;
 		axis.FUN_inline_Cross(p_dir, edge0);
 		float s = p_start.Dot(axis);

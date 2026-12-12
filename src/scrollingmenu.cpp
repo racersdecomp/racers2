@@ -1252,11 +1252,13 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			}
 			if (p_item->m_unk0x34 == 0) {
 				cOverlay* sprite = m_sprites[m_numSprites];
+				{
 				sVec2 spos;
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
 				sprite->SetPosition(&spos);
+				}
 				sprite->SetTexturePage(p_item->m_unk0x28);
 				sVec2 ssize;
 				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
@@ -1266,7 +1268,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			}
 			else if (p_item->m_unk0x34 == 1) {
 				cObject* obj = m_objects[m_numObjects];
-				float fx = x - 0.5f;
+				float fx = x;
+				fx -= 0.5f;
 				m_numObjects++;
 				((int*) obj->m_pRenderObject)[2] = (int) p_item->m_model;
 				Vector pos = g_unk0x570cc8;
