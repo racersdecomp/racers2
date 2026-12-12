@@ -41,7 +41,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	sBrickInfo info;
 	int done;
 	do {
-		done = FUN_00404450(&cursor, end, &info, 0);
+		done = ParseUniqueBricksLine(&cursor, end, &info, 0);
 		if (info.m_name.m_name[0]) {
 			AddName(&info);
 		}
@@ -74,7 +74,7 @@ void cLegoUniqueBlocks::ShutDownObject()
 // comment ('#') lines. With p_skip set only the name is read. Returns nonzero at the end of the
 // buffer.
 // FUNCTION: LEGORACERS2 0x404450
-int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip)
+int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip)
 {
 	if (**p_cursor == '#') {
 		while (**p_cursor != '\n' && *p_cursor < p_end) {

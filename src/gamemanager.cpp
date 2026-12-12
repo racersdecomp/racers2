@@ -378,7 +378,7 @@ int cTrackLockData::IsTrackUnlocked(int p_world, int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x40b120
-void cTrackLockData::FUN_0040b120(unsigned int p_bit)
+void cTrackLockData::SetWorldVisited(unsigned int p_bit)
 {
 	m_visitedWorlds |= 1 << p_bit;
 }

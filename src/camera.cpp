@@ -145,7 +145,7 @@ void cCamera::Use()
 			fov = m_fov;
 		}
 
-		cRenderObject::FUN_004aa3c0(fov, 90.0f);
+		cRenderObject::SetDistanceScalar(fov, 90.0f);
 	}
 }
 

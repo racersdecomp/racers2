@@ -137,7 +137,7 @@ extern sBrickFileList UniqueBrickNamesWorldSpecific;
 // g_unk0x5544e8: gmglobals.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
 #define g_gfTable570e08 ((sGfTable570e08*) WheelData)
-int FUN_00498270(int p_a);
+int GetNumberOfRacers(int p_a);
 
 // g_unk0x554460: gmglobals.h.
 extern int pNVRResource;
@@ -357,7 +357,7 @@ public:
 	void RestartMenu();
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
-	int FUN_00428620(unsigned char* p_data, int p_size); // PS2? cSecondaryManager::CalculateCheckSum
+	int CalculateCheckSum(unsigned char* p_data, int p_size);
 
 	int FUN_004285a0();
 	int FUN_00429400();

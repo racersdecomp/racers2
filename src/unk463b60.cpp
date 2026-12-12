@@ -229,7 +229,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	DrawPartOverlays(p_time);
 	if (m_unk0x00 != 5) {
 		cScrollingMenu* menu = &m_unk0x410;
-		if (menu->FUN_00461de0(p_time)) {
+		if (menu->Update(p_time)) {
 			sMenuSelection selection;
 			menu->GetCurrentSelection(&selection);
 			if (m_unk0x27ac) {

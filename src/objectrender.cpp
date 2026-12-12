@@ -366,7 +366,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				quad.m_rect[1] = sVec2(1.0f, 1.0f);
 				gpRenderer->VTable0x124(0xb);
 				for (j = 0; j < 32; j++) {
-					quad.m_color = gpRenderer->FUN_004be460((j + 18) * 8 % 360, 0x3ff, 0x3ff);
+					quad.m_color = gpRenderer->ConvertHSVToBGR((j + 18) * 8 % 360, 0x3ff, 0x3ff);
 					gpRenderer->VTable0xf4(&quad, state);
 					gpRenderer->VTable0x124(0xc);
 				}

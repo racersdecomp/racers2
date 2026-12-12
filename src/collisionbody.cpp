@@ -23,7 +23,7 @@ void cCollisionShell::ResetBoundingBox(scOBox* p_box)
 	*m_unk0x04.m_unk0x0c = *p_box;
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -37,7 +37,7 @@ cCollisionShell::cCollisionShell(int p_source)
 {
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
 	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
 	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp pDebugStaticObject / pDebugMobileObject /
 	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
@@ -124,7 +124,7 @@ cCollisionObject::~cCollisionObject()
 void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c)
 {
 	m_placement.FUN_inline_Set(*p_pos, *p_rot);
-	m_unk0x3c.FUN_004fb740(p_c);
+	m_unk0x3c.SetGroup(p_c);
 	m_unk0x3c.FUN_004fb7a0();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
@@ -141,14 +141,14 @@ void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c
 void cCollisionObject::Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
 {
 	m_placement.FUN_inline_Combine(*p_parent, *p_local);
-	m_unk0x3c.FUN_004fb740(p_c);
+	m_unk0x3c.SetGroup(p_c);
 	m_unk0x3c.FUN_004fb7a0();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
 void cCollisionObject::Disable()
 {
-	m_unk0x3c.FUN_004fb690();
+	m_unk0x3c.Disable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Disable();
@@ -159,7 +159,7 @@ void cCollisionObject::Disable()
 // FUNCTION: LEGORACERS2 0x4d8150
 void cCollisionObject::Enable()
 {
-	m_unk0x3c.FUN_004fb710();
+	m_unk0x3c.Enable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Enable();
@@ -284,7 +284,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 	FUN_inline_UpdatePriority();
 	Vector tmp1;
 	Vector tmp2;
-	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.FUN_004f91f0(&tmp2), *m_model->m_unk0x04.FUN_004f9340(&tmp1));
+	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.GetPmin(&tmp2), *m_model->m_unk0x04.GetPmax(&tmp1));
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();

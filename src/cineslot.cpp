@@ -84,16 +84,16 @@ typedef float (cCinematicOperator::*tCineFov)(float);
 
 // GLOBAL: LEGORACERS2 0x5324e0
 const tCineInit g_cineInitTable[10] = { &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030,
-	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c920, &cCinematicOperator::FUN_0045c990, &cCinematicOperator::FUN_00479030,
+	&cCinematicOperator::FUN_00479030, &cCinematicOperator::InitShotObjectStatic, &cCinematicOperator::InitShotObjectObject, &cCinematicOperator::FUN_00479030,
 	&cCinematicOperator::FUN_00479030, &cCinematicOperator::InitShotPathObject, &cCinematicOperator::FUN_00479030 };
 // GLOBAL: LEGORACERS2 0x532508
-const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::FUN_0045d270, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
+const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotFixedStatic, &cCinematicOperator::UpdateShotFixedObject,
 	&cCinematicOperator::UpdateShotFixedPath, &cCinematicOperator::UpdateShotObjectStatic, &cCinematicOperator::UpdateShotObjectObject, &cCinematicOperator::UpdateShotObjectPath,
-	&cCinematicOperator::FUN_0045d270, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
+	&cCinematicOperator::UpdateShotNULL, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
 // GLOBAL: LEGORACERS2 0x532530
-const tCineFov g_cineFovTable[9] = { &cCinematicOperator::FUN_0045cbe0, &cCinematicOperator::FUN_0045cbf0, &cCinematicOperator::ZoomInHold,
-	&cCinematicOperator::ZoomIn, &cCinematicOperator::HoldZoomOut, &cCinematicOperator::ZoomOut, &cCinematicOperator::FUN_0045cdb0,
-	&cCinematicOperator::FixedSizeZoom, &cCinematicOperator::FUN_0045cd90 };
+const tCineFov g_cineFovTable[9] = { &cCinematicOperator::NoZoom, &cCinematicOperator::DefaultZoom, &cCinematicOperator::ZoomInHold,
+	&cCinematicOperator::ZoomIn, &cCinematicOperator::HoldZoomOut, &cCinematicOperator::ZoomOut, &cCinematicOperator::FixedValueZoom,
+	&cCinematicOperator::FixedSizeZoom, &cCinematicOperator::CustomSizeZoom };
 
 // Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
 // GLOBAL: LEGORACERS2 0x56f9c0
@@ -106,7 +106,7 @@ Vector g_unk0x56fab8[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.0f),
 	Vector(-5.0f, 1.7f, 0.0f), Vector(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c920
-void cCinematicOperator::FUN_0045c920()
+void cCinematicOperator::InitShotObjectStatic()
 {
 	m_entry.m_unk0x50 = g_unk0x56fa88;
 	m_entry.m_unk0x34 = m_entry.m_unk0x14;
@@ -123,7 +123,7 @@ void cCinematicOperator::FUN_0045c920()
 }
 
 // FUNCTION: LEGORACERS2 0x45c990
-void cCinematicOperator::FUN_0045c990()
+void cCinematicOperator::InitShotObjectObject()
 {
 	m_entry.m_unk0x50 = g_unk0x56fa88;
 	m_unk0xc0 = m_entry.m_unk0x1c;
@@ -214,13 +214,13 @@ void cCinematicOperator::SetZoom(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cbe0
-float cCinematicOperator::FUN_0045cbe0(float p_unused)
+float cCinematicOperator::NoZoom(float p_unused)
 {
 	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x45cbf0
-float cCinematicOperator::FUN_0045cbf0(float p_unused)
+float cCinematicOperator::DefaultZoom(float p_unused)
 {
 	return m_unk0x0c;
 }
@@ -296,13 +296,13 @@ float cCinematicOperator::FixedSizeZoom(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cd90
-float cCinematicOperator::FUN_0045cd90(float p_dist)
+float cCinematicOperator::CustomSizeZoom(float p_dist)
 {
 	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist)) * m_entry.m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x45cdb0
-float cCinematicOperator::FUN_0045cdb0(float p_unused)
+float cCinematicOperator::FixedValueZoom(float p_unused)
 {
 	return m_entry.m_unk0x0c;
 }
@@ -405,7 +405,7 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d270
-int cCinematicOperator::FUN_0045d270(float p_dt)
+int cCinematicOperator::UpdateShotNULL(float p_dt)
 {
 	return 2;
 }

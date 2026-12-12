@@ -180,7 +180,7 @@ public:
 
 	void __NewEvent(cEvent* p_event); // add an event
 	void Build();                       // Build
-	int FUN_0047cee0();                 // read a token, true unless it is "$end" // PS2? cEventList::KeywordFade
+	int FUN_0047cee0();                 // read a token, true unless it is "$end"
 	cObject* GetObject(int p_flag);  // read a token, find the object of that name
 	float GetFloat();               // read a float
 	int GetInt();                 // read an int
@@ -189,21 +189,21 @@ public:
 	int GetActor();                 // actor index by the actor keyword table
 	float GetNextEventTime(float p_time, int p_a);
 	void KeywordActor();
-	void FUN_0047d420(); // PS2? cEventList::KeywordMobile
+	void KeywordCinematic();
 	void KeywordGlobal();
 	void KeywordSetSound();
+	void KeywordSound();
+	void KeywordSubtitle();
+	void KeywordTime();
+	void KeywordYesNo();
+	void KeywordEffect();
+	void KeywordFade();
+	void KeywordShake();
+	void KeywordSmoke();
+	void KeywordSpinner();
+	void KeywordMobile();
 	void KeywordJibber();
 	void KeywordRenderSleep();
-	void FUN_0047dce0();
-	void FUN_0047dcf0(); // PS2? cEventList::KeywordYesNo
-	void FUN_0047dd40();
-	void FUN_0047dd70();
-	void FUN_0047ddd0(); // PS2? cEventList::KeywordShake
-	void FUN_0047de20();
-	void FUN_0047de80();
-	void FUN_0047dee0(); // PS2? cEventList::KeywordSubtitle
-	void FUN_0047e020();
-	void FUN_0047e080();
 	void KeywordSparkyMenu();
 
 	int m_state;                      // 0x58

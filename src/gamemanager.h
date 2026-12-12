@@ -134,7 +134,7 @@ struct cTrackLockData {
 	void UnlockWorld(unsigned int p_id);
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b);
-	void FUN_0040b120(unsigned int p_bit); // PS2? cTrackLockData::SetWorldVisited
+	void SetWorldVisited(unsigned int p_bit);
 	int HasWorldBeenVisited(unsigned int p_bit);
 	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b);

@@ -387,9 +387,9 @@ struct sSlVec4B : public sVec4 {
 void cStartLightsManager::Begin(int p_a)
 {
 	if (p_a == 0) {
-		m_unk0x8c[0] = gpRenderer->FUN_004c06f0("LIGHT1");
-		m_unk0x8c[1] = gpRenderer->FUN_004c06f0("LIGHT2");
-		m_unk0x8c[2] = gpRenderer->FUN_004c06f0("LIGHT3");
+		m_unk0x8c[0] = gpRenderer->GetMaterial("LIGHT1");
+		m_unk0x8c[1] = gpRenderer->GetMaterial("LIGHT2");
+		m_unk0x8c[2] = gpRenderer->GetMaterial("LIGHT3");
 
 		sUnk0x4c06d0** slot = m_unk0x8c;
 		for (int i = 0; i < 3; i++, slot++) {

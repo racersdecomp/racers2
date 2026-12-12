@@ -726,7 +726,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 			result = 0xc;
 		}
 	}
-	m_raceBits.FUN_0040b120(p_world);
+	m_raceBits.SetWorldVisited(p_world);
 	return result;
 }
 
@@ -794,7 +794,7 @@ int cStoryManager::HasBossBeenDefeated(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411cb0
-int cStoryManager::FUN_00411cb0(int p_world)
+int cStoryManager::GetStartOfFoyerScript(int p_world)
 {
 	cGoldenBrickAwards* unlocks = &m_unlocks;
 	if (unlocks->AwardAllRace() < WorldAccess[p_world][0]) {

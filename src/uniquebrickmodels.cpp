@@ -165,7 +165,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 	sBrickInfo info;
 	int done;
 	do {
-		done = FUN_00404450(&cursor, end, &info, 1);
+		done = ParseUniqueBricksLine(&cursor, end, &info, 1);
 		if (info.m_name.m_name[0]) {
 			int id = GetUniqueIDFromName(info.m_name.m_name);
 			if (id > -1) {

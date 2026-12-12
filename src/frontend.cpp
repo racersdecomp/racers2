@@ -3321,7 +3321,7 @@ int cMenuManager::SelectMenuItem()
 		if (item >= 0 && item <= 2) {
 			g_unk0x554484->AwardCarBonus(item);
 			if (gpRaceData->m_players[0] != 0) {
-				gpRaceData->m_players[0]->FUN_0044abd0(5);
+				gpRaceData->m_players[0]->PlaySound(5);
 			}
 			result = 0;
 			FinishMenu(1);

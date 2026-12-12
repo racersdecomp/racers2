@@ -4,7 +4,7 @@
 #include "objectlist.h"
 #include "name.h"
 #include "model.h"
-#include "textparse.h" // cAsciiParser::LineChecker / cAsciiParser::GetNextString (list parser), FUN_0045df40 (prepend), FUN_0045dfd0 (append)
+#include "textparse.h" // cAsciiParser::LineChecker / cAsciiParser::GetNextString (list parser), FUN_0045df40 (prepend), PreCatString (append)
 
 // Unit 0x44cc60 - 0x44e320: the character part database (g_unk0x554494). Eight text lists
 // ("head model names", "torso texture names", ...) name the files of the minifig parts; the loader
@@ -36,7 +36,7 @@ struct sCharacterInfo {
 };
 
 // Base name of a part file: no directory, no extension (0x44daa0).
-void FUN_0044daa0(char* p_out, const char* p_path);
+void GetSmallerName(char* p_out, const char* p_path);
 
 /// A list file name as the database stores it: plain data, no constructor (the original's inline
 // constructor of the Bodypart Manager, 0x407250, copies the names in without constructing them).

@@ -137,8 +137,8 @@ struct scMesh {
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
 	int RayIntersect(void* p_a, void* p_b, void* p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
-	int FUN_004faa90(int p_base); // PS2? scAABBtree::Read
-	int FUN_004fad40(int p_dst, int* p_size, int p_arg);
+	int Read(int p_base);
+	int Write(int p_dst, int* p_size, int p_arg);
 	Vector GetPmin() const; // PS2, unreferenced (no PC code)
 	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
@@ -206,7 +206,7 @@ struct scAABBtree {
 		m_unk0x94[6] = 0;
 		m_unk0x94[7] = 0;
 	}
-	int FUN_004facd0(int p_dst, int* p_size, int p_arg); // PS2? scTerrain::Write
+	int Write(int p_dst, int* p_size, int p_arg);
 	int Intersect(scOBox* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
 	int Intersect(float* p_sphere, void* p_out);              // sphere vs the hull cells
 	int Intersect(float* p_min, float* p_max);                // bounds overlap test

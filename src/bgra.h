@@ -2,7 +2,7 @@
 #define BGRA_H
 
 // A colour in memory order blue, green, red, alpha (PS2 cBGRA, size 4). The user-declared constructor makes VC6
-// return it through a hidden pointer (cRenderer::FUN_004be460's first stack argument). No user copy constructor:
+// return it through a hidden pointer (cRenderer::ConvertHSVToBGR's first stack argument). No user copy constructor:
 // by-value cBGRA arguments are pushed as a dword (0x4780b0 -> cGeyserObject::GetParticles, PS2 by value) and
 // copies into inline setters stay in a register (dust puffs, flares, waterfall). One type for the particle colour
 // (the former particlepool.h sColorBGRA, geyser.h sGeyserColor, starfx.h sStarColor ... twins).

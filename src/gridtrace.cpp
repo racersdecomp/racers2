@@ -102,7 +102,7 @@ sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)
 // FUNCTION: LEGORACERS2 0x4f88f0
 int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback)
 {
-	if (FUN_004f8ab0(&p_x, &p_y, &p_dx, &p_dy, (float) p_w, (float) p_h)) {
+	if (Clip(&p_x, &p_y, &p_dx, &p_dy, (float) p_w, (float) p_h)) {
 		float cellX = (float) FloatToInt(p_x - 0.5f) + 0.5f;
 		float cellY = (float) FloatToInt(p_y - 0.5f) + 0.5f;
 		while (1) {
@@ -160,7 +160,7 @@ int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tG
 }
 
 // FUNCTION: LEGORACERS2 0x4f8ab0
-int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
+int Clip(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
 {
 	float dx = *p_dx;
 	if (FUN_inline_AbsBits(dx) > 0.0001f || FUN_inline_AbsBits(*p_dy) > 0.0001f) {

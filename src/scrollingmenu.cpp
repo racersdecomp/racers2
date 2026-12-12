@@ -1016,12 +1016,12 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 }
 
 // FUNCTION: LEGORACERS2 0x461de0
-int cScrollingMenu::FUN_00461de0(float p_dt)
+int cScrollingMenu::Update(float p_dt)
 {
 	int i;
 	cScrollingTextString** label = m_labels;
 	for (i = 2; i != 0; i--) {
-		(*label)->FUN_00463af0(p_dt);
+		(*label)->Update(p_dt);
 		label++;
 	}
 	m_numSprites = 0;
@@ -1830,7 +1830,7 @@ void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_fl
 }
 
 // FUNCTION: LEGORACERS2 0x463af0
-void cScrollingTextString::FUN_00463af0(float p_dt)
+void cScrollingTextString::Update(float p_dt)
 {
 	float delta[2];
 

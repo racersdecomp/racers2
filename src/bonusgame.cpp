@@ -802,7 +802,7 @@ void cBonusGameManager::GetMapDotPosition(sVec2* p_out, Vector* p_pos)
 
 // Returns 8 for every index below 5. The name is a guess.
 // FUNCTION: LEGORACERS2 0x498270
-int FUN_00498270(int p_index)
+int GetNumberOfRacers(int p_index)
 {
 	int table[5] = { 8, 8, 8, 8, 8 };
 	return table[p_index];

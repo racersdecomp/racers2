@@ -37,13 +37,13 @@ void Fatal(const char* p_format, ...)
 		Fatal("TempString too small in Fatal()");
 	}
 
-	FUN_004ab310(buffer, 1);
+	WriteErrorMessage(buffer, 1);
 	FUN_004e7b50(buffer);
 	FUN_004e7b80();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab310
-void FUN_004ab310(const char* p_message, int p_fatal)
+void WriteErrorMessage(const char* p_message, int p_fatal)
 {
 	if (cFile::UserFunc_GetFileSysMode() != 3) {
 		InitialiseErrorFile();
@@ -75,6 +75,6 @@ void MyPrintf(const char* p_format, ...)
 		Fatal("TempString too small in MyPrintf()");
 	}
 
-	FUN_004ab310(buffer, 0);
+	WriteErrorMessage(buffer, 0);
 	cApplication::GetApp()->DisplayStringToWindow(buffer);
 }

@@ -577,7 +577,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	}
 	int result = 0;
 	int sound = -1;
-	int active = m_menuB.FUN_00461de0(p_time);
+	int active = m_menuB.Update(p_time);
 
 	switch (m_state) {
 	case 0:

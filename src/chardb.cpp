@@ -150,42 +150,42 @@ void cBodypartManager::InitialiseObject()
 			FUN_0045df40(word, path);
 			switch (list) {
 			case 1:
-				FUN_0045dfd0(word, " torso.TGA");
+				PreCatString(word, " torso.TGA");
 				m_unk0x464[i].m_name.SetName(word);
 				m_unk0x464[i].m_texture = -1;
 				break;
 			case 2:
-				FUN_0045dfd0(word, " legs.TGA");
+				PreCatString(word, " legs.TGA");
 				m_unk0x46c[i].m_name.SetName(word);
 				m_unk0x46c[i].m_texture = -1;
 				break;
 			case 3:
-				FUN_0045dfd0(word, " face.TGA");
+				PreCatString(word, " face.TGA");
 				m_unk0x478[i].m_name.SetName(word);
 				m_unk0x478[i].m_texture = -1;
 				break;
 			case 4:
-				FUN_0045dfd0(word, ".MD2");
+				PreCatString(word, ".MD2");
 				m_unk0x480[i].m_name.SetName(word);
 				m_unk0x480[i].m_flags = 0;
 				break;
 			case 5:
-				FUN_0045dfd0(word, " torso.TGA");
+				PreCatString(word, " torso.TGA");
 				m_unk0x488[i].m_name.SetName(word);
 				m_unk0x488[i].m_texture = -1;
 				break;
 			case 6:
-				FUN_0045dfd0(word, ".MD2");
+				PreCatString(word, ".MD2");
 				m_unk0x490[i].m_name.SetName(word);
 				m_unk0x490[i].m_flags = 0;
 				break;
 			case 7:
-				FUN_0045dfd0(word, " torso.TGA");
+				PreCatString(word, " torso.TGA");
 				m_unk0x498[i].m_name.SetName(word);
 				m_unk0x498[i].m_texture = -1;
 				break;
 			default:
-				FUN_0045dfd0(word, ".MD2");
+				PreCatString(word, ".MD2");
 				m_unk0x45c[i].m_name.SetName(word);
 				m_unk0x45c[i].m_flags = 0;
 				if (store) {
@@ -296,7 +296,7 @@ cModel* cBodypartManager::GetHeadModel(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44daa0
-void FUN_0044daa0(char* p_out, const char* p_path)
+void GetSmallerName(char* p_out, const char* p_path)
 {
 	const char* name = strrchr(p_path, '\\');
 	if (name == 0) {
@@ -321,21 +321,21 @@ int cBodypartManager::GetHeadID(const char* p_name, int* p_result)
 
 	sprintf(head, "%s head", p_name);
 	for (i = 0; i < m_unk0x458; i++) {
-		FUN_0044daa0(base, m_unk0x45c[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x45c[i].m_name.m_name);
 		if (strcmp(base, p_name) == 0) {
 			*p_result = 0;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x47c; i++) {
-		FUN_0044daa0(base, m_unk0x480[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x480[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
 			*p_result = 1;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x48c; i++) {
-		FUN_0044daa0(base, m_unk0x490[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x490[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
 			*p_result = 2;
 			return i;
@@ -353,21 +353,21 @@ int cBodypartManager::GetTorsoID(const char* p_name, int* p_result)
 
 	sprintf(torso, "%s torso", p_name);
 	for (i = 0; i < m_unk0x460; i++) {
-		FUN_0044daa0(base, m_unk0x464[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x464[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
 			*p_result = 0;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x484; i++) {
-		FUN_0044daa0(base, m_unk0x488[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x488[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
 			*p_result = 1;
 			return i;
 		}
 	}
 	for (i = 0; i < m_unk0x494; i++) {
-		FUN_0044daa0(base, m_unk0x498[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x498[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
 			*p_result = 2;
 			return i;
@@ -385,7 +385,7 @@ int cBodypartManager::GetLegsID(const char* p_name)
 
 	sprintf(legs, "%s legs", p_name);
 	for (i = 0; i < m_unk0x468; i++) {
-		FUN_0044daa0(base, m_unk0x46c[i].m_name.m_name);
+		GetSmallerName(base, m_unk0x46c[i].m_name.m_name);
 		if (strcmp(base, legs) == 0) {
 			return i;
 		}

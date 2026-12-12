@@ -886,8 +886,8 @@ void cSecondaryManager::FUN_00428540()
 	char* save = (char*) g_unk0x554484;
 	*(sGfBlockA*) &g_unk0x561b60 = *(sGfBlockA*) ((sGfSettings*) gpGameData);
 	g_unk0x569b1c = *(sGfBlockB*) (save + 0x1e34);
-	g_unk0x569b18 = FUN_00428620((unsigned char*) &g_unk0x561b60, 0x7fb8);
-	g_unk0x56b94c = FUN_00428620((unsigned char*) &g_unk0x569b1c, 0x1e30);
+	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &g_unk0x561b60, 0x7fb8);
+	g_unk0x56b94c = CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30);
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
@@ -897,12 +897,12 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	if (g_unk0x569b18 != FUN_00428620((unsigned char*) &g_unk0x561b60, 0x7fb8)) {
+	if (g_unk0x569b18 != CalculateCheckSum((unsigned char*) &g_unk0x561b60, 0x7fb8)) {
 		return 0;
 	}
 
 	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &g_unk0x561b60;
-	if (g_unk0x56b94c != FUN_00428620((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
+	if (g_unk0x56b94c != CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
 		return 0;
 	}
 
@@ -910,7 +910,7 @@ int cSecondaryManager::FUN_004285a0()
 }
 
 // FUNCTION: LEGORACERS2 0x428620
-int cSecondaryManager::FUN_00428620(unsigned char* p_data, int p_size)
+int cSecondaryManager::CalculateCheckSum(unsigned char* p_data, int p_size)
 {
 	int sum = 0;
 	unsigned char* cursor = p_data;
@@ -945,7 +945,7 @@ void cSecondaryManager::SetRaceData()
 		switch (((sGfRace*) gpRaceData)->m_unk0x08) {
 		case 4:
 			humans = 1;
-			((sGfRace*) gpRaceData)->m_unk0x18 = FUN_00498270(((sGfRace*) gpRaceData)->m_unk0x0c);
+			((sGfRace*) gpRaceData)->m_unk0x18 = GetNumberOfRacers(((sGfRace*) gpRaceData)->m_unk0x0c);
 			break;
 		case 7:
 			((sGfRace*) gpRaceData)->m_unk0x18 = 1;

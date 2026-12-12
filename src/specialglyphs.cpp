@@ -83,7 +83,7 @@ void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4c5030
-float cSpecialCharManager::FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font)
+float cSpecialCharManager::GetSpecialCharIconWidth(const wchar_t* p_text, int* p_length, cFont* p_font)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		sSpecialGlyph* glyph = m_glyphs[i];
@@ -96,7 +96,7 @@ float cSpecialCharManager::FUN_004c5030(const wchar_t* p_text, int* p_length, cF
 }
 
 // FUNCTION: LEGORACERS2 0x4c5090
-float cSpecialCharManager::FUN_004c5090(int p_glyph, cFont* p_font)
+float cSpecialCharManager::GetSpecialCharIconWidth(int p_glyph, cFont* p_font)
 {
 	return FUN_inline_GlyphWidth(m_glyphs[p_glyph], p_font);
 }

@@ -320,7 +320,7 @@ void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa300
-void cRenderObject::FUN_004aa300(int p_level)
+void cRenderObject::ChangeDetailLevel(int p_level)
 {
 	if (p_level < 8) {
 		DefaultFadeFront = p_level * 14 + 38;
@@ -348,7 +348,7 @@ void cRenderObject::SetFading(int p_fading)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa3c0
-void cRenderObject::FUN_004aa3c0(float p_a, float p_b)
+void cRenderObject::SetDistanceScalar(float p_a, float p_b)
 {
 	if (p_a < p_b) {
 		float ratio = p_b / p_a;

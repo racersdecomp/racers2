@@ -297,7 +297,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = res->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
+		icon = res->GetPlayerFaceIndex((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}

@@ -68,7 +68,7 @@ cNetworkControl::cNetworkControl(sObjectDesc* p_desc)
 // 0x493680 cNetworkControl::VTable0x50 is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x4936d0
-void cNetworkControl::FUN_004936d0()
+void cNetworkControl::ClearNetPlayerData()
 {
 	for (int i = 0; i < 8; i++) {
 		sNetPlayer* player = &m_players[i];
@@ -124,7 +124,7 @@ void cNetworkControl::StartTheRace()
 {
 	gpNetworkManager->VTable0x38();
 	gpNetworkManager->VTable0x04(0);
-	FUN_004936d0();
+	ClearNetPlayerData();
 	m_serverState = 0;
 	gpNetworkManager->VTable0x3c(0);
 }
@@ -149,7 +149,7 @@ void cNetworkControl::SendPingResponse()
 
 	gpNetworkManager->VTable0x04(0);
 	gpNetworkManager->VTable0x34();
-	FUN_004936d0();
+	ClearNetPlayerData();
 	m_clientState = 0;
 }
 

@@ -362,7 +362,7 @@ int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_widt
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	if (glyphs) {
 		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
-			*p_width = glyphs->FUN_004c5030(p_text, p_length, this);
+			*p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);
 			return 1;
 		}
 	}

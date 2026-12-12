@@ -90,34 +90,33 @@ struct cCinematicOperator {
 	static const float MAX_ZOOM_FACTOR; // PS2 cCinematicOperator::MAX_ZOOM_FACTOR (0x5324d4)
 	static const float ZOOM_FACTOR_RANGE; // PS2 cCinematicOperator::ZOOM_FACTOR_RANGE (0x5324d8)
 	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
-	void InitShotObjectObject(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
 	~cCinematicOperator(); // 0x479030
 
-	void FUN_0045c920();
-	void FUN_0045c990();
+	void InitShotObjectStatic();
+	void InitShotObjectObject();
 	void InitShotPathObject();
 	void InitializeShot();
 	int UpdateShot(float p_dt);
 	// The manager passes its argument through unchanged (the same dword).
 	int TimeCondition(float p_dt);
 	void SetZoom(float p_dist);
-	float FUN_0045cbe0(float p_unused);
-	float FUN_0045cbf0(float p_unused);
+	float NoZoom(float p_unused);
+	float DefaultZoom(float p_unused);
 	float ZoomInHold(float p_dist);
 	float ZoomIn(float p_dist);
 	float HoldZoomOut(float p_dist);
 	float ZoomOut(float p_dist);
 	float FixedSizeZoom(float p_dist);
-	float FUN_0045cd90(float p_dist);
-	float FUN_0045cdb0(float p_unused);
+	float CustomSizeZoom(float p_dist);
+	float FixedValueZoom(float p_unused);
 	int UpdateShotFixedStatic(float p_dt);
 	int UpdateShotFixedObject(float p_dt);
 	int UpdateShotFixedPath(float p_dt);
 	int UpdateShotObjectStatic(float p_dt);
 	int UpdateShotObjectObject(float p_dt);
 	int UpdateShotObjectPath(float p_dt);
-	int FUN_0045d270(float p_dt);
+	int UpdateShotNULL(float p_dt);
 	int UpdateShotPathObject(float p_dt);
 	int UpdateShotPathPath(float p_dt);
 	float GetBoundingRadius(cCineTarget* p_target);

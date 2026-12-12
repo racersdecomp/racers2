@@ -953,7 +953,7 @@ float cTextString::CalcStringWidth()
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 			if (glyphs) {
-				charWidth = glyphs->FUN_004c5090(*text - 0xd903, m_desc.m_font);
+				charWidth = glyphs->GetSpecialCharIconWidth(*text - 0xd903, m_desc.m_font);
 			}
 		}
 		else if (*text == ' ') {
