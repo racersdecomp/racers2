@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence
+0x450e70	100	G10 symbol count (+1 inline cOverlay::SetTextureRect)	drop is a static-pair load order swap (effective match); 0x419cb0 reaches 100 with the inline (byte-exact)
