@@ -824,7 +824,7 @@ void FUN_004dddc0(const Vector* p_angles, float* p_out)
 	p_out[2] = sy;
 	p_out[4] = (sysx * cz) + (sz * cx);
 	p_out[5] = (cz * cx) - (sysx * sz);
-	p_out[6] = -(cy * c);
+	p_out[6] = (((-(cy * c)))); // UNSURE-PAREN: macro-like paren layers (x87 pseudo count) keep the store order
 	p_out[8] = (sz * c) - (sycx * cz);
 	p_out[9] = (sycx * sz) + (cz * c);
 	p_out[10] = cy * cx;
