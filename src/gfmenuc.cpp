@@ -422,7 +422,9 @@ void cCircularThing::Update(float p_time)
 					}
 					m_icons[i]->SetAlpha(a);
 					sVec2 off = size;
-					off *= CircularThingShadowOffsetMult;
+					float my = CircularThingShadowOffsetMult.m_y;
+					off.m_x *= CircularThingShadowOffsetMult.m_x;
+					off.m_y *= my;
 					pos += off;
 					m_pShadowOverlays[i]->SetPosition(&pos);
 					m_pShadowOverlays[i]->SetSize(&size);
