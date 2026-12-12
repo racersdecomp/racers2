@@ -10,6 +10,7 @@ usage:
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --memrefs       # where each piece WITHOUT a register is referenced
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --force 'k3#15e:pri=100' [--force ...]
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --poke 7523:edx+0xc=10010 [--force ...]
+        # op32: --force 'k3#134:tie=30' rewrites the tie key (+0x40, hex as printed) = the definition-ordinal tie break.
         # op32: --force 'k4#a:drop=eax' removes eax from the range's available set at its round-1 insertion (a PICK force:
         # register preference / availability, not order).
         # op32 CHAINED FORCE: operand-order write at a comparator hit (tiepredict --poke syntax) + priority forces in
@@ -214,7 +215,7 @@ def main():
                     help='rben1: per piece, the benefit ledger of its insertion round: every counted reference '
                          '(+cost x 2^depth) and every entry / exit pseudo-copy charge (-cost x 2^depth), by block and '
                          'line; exit copies in a loop block whose symbol is not in the loop set are free (logged 0)')
-    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N|drop=REG[+REG]|only=REG[+REG]',
+    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N|tie=HEX|drop=REG[+REG]|only=REG[+REG]',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
                          'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
     ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEX',
@@ -273,8 +274,11 @@ def main():
                 print('# FORCE %s: available {%s} -> {%s} (list insertion hit %d, record %x)' % (
                     want, ','.join(regset([0, 0, FIND_AVAIL[0]])), ','.join(regset([0, 0, mask])), hit, rec))
                 continue
-            field, off = ('benefit', '3c') if ':ben=' in f else ('priority', 'c')
-            want, _, val = f.partition(':ben=' if field == 'benefit' else ':pri=')
+            field, off, sep = (('benefit', '3c', ':ben=') if ':ben=' in f else
+                               ('tie key', '40', ':tie=') if ':tie=' in f else ('priority', 'c', ':pri='))   # op32: tie=
+            want, _, val = f.partition(sep)
+            if field == 'tie key':
+                val = str(int(val, 16))     # tie keys are printed in hex by regwhatif / regprio
             hit, rec, old = find_insert(tmp0, filt, want)
             acts.append(' w%d:mcx+%s=%x' % (hit, off, int(val) & 0xffffffff))
             print('# FORCE %s: %s (pri %d) -> %s (list insertion hit %d, record %x)' % (want, field, old, val, hit, rec))
