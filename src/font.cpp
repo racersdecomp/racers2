@@ -379,6 +379,6 @@ void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
 	m_id = p_id;
 
 	for (int i = 0; i < NumTextures; i++) {
-		gpRenderer->FUN_004c0ec0(m_ids[i]);
+		gpRenderer->LoadTexture(m_ids[i]);
 	}
 }

@@ -534,7 +534,7 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 	m_volumes = 0;
 	m_instance = 0;
 	if (p_other->m_textureIndex != -1) {
-		gpRenderer->FUN_004c0ec0(m_textureIndex);
+		gpRenderer->LoadTexture(m_textureIndex);
 		m_projected |= 1 << m_instance;
 	}
 

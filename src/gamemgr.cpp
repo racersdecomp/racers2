@@ -690,7 +690,7 @@ void cGameManager::LoadWorld()
 	LoadEverPresentThings(0);
 	progress->FUN_00502a10(0.05f);
 	progress->Update(0);
-	FUN_004092d0();
+	CreateCameras();
 	progress->FUN_00502a10(0.06f);
 	progress->Update(0);
 	CreateInGameManagers(0.06f, 0.2f);
@@ -921,7 +921,7 @@ void cGameManager::DestroyInGameManagers()
 }
 
 // FUNCTION: LEGORACERS2 0x4092d0
-void cGameManager::FUN_004092d0()
+void cGameManager::CreateCameras()
 {
 	switch (g_gmData->m_unk0x1c) {
 	case 0: {

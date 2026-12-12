@@ -217,7 +217,7 @@ cSecondaryManager::~cSecondaryManager()
 void cSecondaryManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	FUN_0042ab00();
+	FindKeyboardLayoutType();
 	FindAndStoreAvailableScreenReses();
 
 	if (cApplication::GetApp()->IsNTSCBuild()) {
@@ -534,7 +534,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				cGfMenuF* menu = ((cGfMenuF*) g_unk0x5544a8);
 				if (((sGfRace*) gpRaceData)->m_unk0x00 == 1 && (~menu->m_activePlayers & 1) == 0) {
 					if (((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
-						menu->FUN_00422ff0(2);
+						menu->SetNextActivePlayers(2);
 						StartMenu(tMenuEnterName);
 					}
 					else {
@@ -601,7 +601,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
 	m_secState = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_menu, tMenuControlSecondaries);
+	((cGfMenuF*) g_unk0x5544a8)->StartMenu(p_menu, tMenuControlSecondaries);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
@@ -2116,7 +2116,7 @@ void cSecondaryManager::ResetCameraViewport()
 }
 
 // FUNCTION: LEGORACERS2 0x42ab00
-void cSecondaryManager::FUN_0042ab00()
+void cSecondaryManager::FindKeyboardLayoutType()
 {
 	CHAR name[12];
 

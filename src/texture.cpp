@@ -642,7 +642,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ec0
-void cRenderer::FUN_004c0ec0(int p_id)
+void cRenderer::LoadTexture(int p_id)
 {
 	if (p_id != -1) {
 		sModelTextureEntry* entry = GetTextureBind(p_id, 1);

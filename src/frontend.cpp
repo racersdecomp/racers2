@@ -985,7 +985,7 @@ void cMenuManager::ClearMenuStack()
 }
 
 // FUNCTION: LEGORACERS2 0x41dd50
-void cMenuManager::FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item)
+void cMenuManager::StartMenu(eMenuType p_screen, eMenuControllers p_item)
 {
 	m_screen = tMenuTypeInvalid;
 	m_menuHasStarted = 0;
@@ -997,7 +997,7 @@ void cMenuManager::StartNewRootMenu(eMenuType p_screen)
 {
 	RemoveMenu(1);
 	ClearMenuStack();
-	FUN_0041dd50(p_screen, tMenuControlSecondaries);
+	StartMenu(p_screen, tMenuControlSecondaries);
 }
 
 // FUNCTION: LEGORACERS2 0x41ddb0
@@ -1718,7 +1718,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			for (int off = 0; off < 0x20; off += 0x10) {
 				choice->AddMiniFig((sHudIconEntry*) ((char*) gpGameData + 0x7f6c + off));
 			}
-			choice->FUN_0042c6b0(gpGameData->m_unk0x7f8c[~m_activePlayers & 1]);
+			choice->SetCurrMiniFig(gpGameData->m_unk0x7f8c[~m_activePlayers & 1]);
 		}
 		break;
 	}
@@ -1813,7 +1813,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_y = at.m_y + 0.09f;
 			choice->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 0, 1);
 			choice->AddMiniFig((sHudIconEntry*) &player->m_unk0x324);
-			choice->FUN_0042c6b0(0);
+			choice->SetCurrMiniFig(0);
 			choice->m_needsMenuBox = 1;
 		}
 		cCarSelect* blob = (cCarSelect*) GetMenuItem(0xb);
@@ -3700,7 +3700,7 @@ void cMenuManager::SetActivePlayers(int p_style)
 }
 
 // FUNCTION: LEGORACERS2 0x422ff0
-void cMenuManager::FUN_00422ff0(int p_style)
+void cMenuManager::SetNextActivePlayers(int p_style)
 {
 	m_nextActivePlayers = p_style;
 }

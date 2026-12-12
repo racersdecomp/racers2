@@ -276,7 +276,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					}
 
 					if (category == 2) {
-						((cSkyBox*) MainpObjectList[j])->FUN_004e9390(camera->m_pos);
+						((cSkyBox*) MainpObjectList[j])->SetPosition(camera->m_pos);
 					}
 				}
 

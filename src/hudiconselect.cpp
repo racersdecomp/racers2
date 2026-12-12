@@ -109,7 +109,7 @@ void cMiniFigSelect::AddMiniFig(sHudIconEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6b0
-void cMiniFigSelect::FUN_0042c6b0(int p_index)
+void cMiniFigSelect::SetCurrMiniFig(int p_index)
 {
 	m_current = p_index;
 	FUN_0042c810(p_index);

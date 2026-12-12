@@ -139,7 +139,7 @@ public:
 	int FUN_0047a810();
 	void AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color);
 	void CloseSkidmark(int* p_index);
-	float FUN_0047a990();
+	float GetTextureAspectRatio();
 	int IsInitialised();
 
 	cWheelTrack* WheelTracks; // 0x04

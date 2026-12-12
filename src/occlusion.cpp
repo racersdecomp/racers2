@@ -75,8 +75,8 @@ struct sOcclusionCorners {
 	float m_corner[8][3]; // x, y, z; no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
 };
 
-// Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
-// contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
+// Cross product helper (0x4d5be0, inline, defined after IsPolygonBackFacing). Its out-of-line copy (called by
+// contactresponse.cpp and hulltriangle.cpp) exists only because IsPolygonBackFacing's fourth test is budget-cut into a call.
 struct sVec3Cross : public Vector {
 	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
@@ -1135,7 +1135,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 				GetPolygons(p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int corner = 0; corner < 8; corner++) {
-						if (FUN_004d5720(quad, &boxB[corner * 3]) == 0) {
+						if (IsPolygonBackFacing(quad, &boxB[corner * 3]) == 0) {
 							return 0;
 						}
 					}
@@ -1210,7 +1210,7 @@ inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720
-int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
+int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 {
 	p_quad <<= 2;
 	Vector* corner0 = FUN_inline_VertexPos(m_vbB, p_quad++);

@@ -766,7 +766,7 @@ int cStartOfRace::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4107b0
-void cStartOfRace::FUN_004107b0()
+void cStartOfRace::End()
 {
 	m_state = 6;
 	m_lights->FUN_00410040();

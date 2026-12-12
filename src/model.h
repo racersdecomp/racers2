@@ -383,7 +383,7 @@ public:
 	sModelTextureEntry* GetTextureBind(int p_id, unsigned int p_flags);
 	sModelTextureEntry* GetTextureBind(cTextureObject* p_object);
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
-	void FUN_004c0ec0(int p_id);
+	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cObject* p_object);
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers

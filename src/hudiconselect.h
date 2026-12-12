@@ -32,7 +32,7 @@ public:
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddMiniFig(sHudIconEntry* p_entry);
-	void FUN_0042c6b0(int p_index);
+	void SetCurrMiniFig(int p_index);
 	void FUN_0042c810(int p_index);
 	int GetMiniFigInfo(sHudIconEntry* p_out);
 	void SetUpLights();

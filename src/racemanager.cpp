@@ -956,7 +956,7 @@ void cRaceManager::EndRace(int p_flag)
 	cRandom::GetRandomWrapper()->m_unk0x48 = 0;
 	g_unk0x554480->ClearAllHUDs();
 	m_unk0x64->ResetCheckPointSystem();
-	m_unk0x6c->FUN_004107b0();
+	m_unk0x6c->End();
 	if (gpRaceData->m_unk0x00 == 2) {
 		gpNetworkManager->VTable0x84(0);
 	}

@@ -394,7 +394,7 @@ public:
 	void StartTheRace(int p_a);
 	void FindAndStoreAvailableScreenReses();
 	void ResetCameraViewport();
-	void FUN_0042ab00();
+	void FindKeyboardLayoutType();
 
 	int DoCDCheck(int p_a);
 	void LoadStuffNeededForCDCheck();

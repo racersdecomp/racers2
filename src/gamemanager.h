@@ -369,7 +369,7 @@ public:
 	void LoadFoyer();
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);
-	void FUN_004092d0();
+	void CreateCameras();
 	void CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
 	void ResetCameraViewports();
 	void DestroyFoyer();

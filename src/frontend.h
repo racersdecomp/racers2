@@ -166,7 +166,7 @@ public:
 	void PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
 	void ClearMenuStack();
-	void FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item);
+	void StartMenu(eMenuType p_screen, eMenuControllers p_item);
 	void StartNewRootMenu(eMenuType p_screen);
 	void RestartMenu(eMenuControllers p_flag, eMenuType p_screen);
 	int CanCancelMenu();
@@ -184,7 +184,7 @@ public:
 	void SetControlsActive(int p_flag);
 	void SetWaitForKeyPress(int p_flag);
 	void SetActivePlayers(int p_style);
-	void FUN_00422ff0(int p_style);
+	void SetNextActivePlayers(int p_style);
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
 	void FindNumMenuOptions();
