@@ -36,7 +36,7 @@ struct sShootingStar {
 class cShootingStars : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cShootingStars(sObjectDesc* p_desc); // 0x479060
 
 	void InitialiseObject();           // 0x479100 init: material, mesh with count * 4 vertices

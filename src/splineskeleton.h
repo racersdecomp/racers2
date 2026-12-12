@@ -43,7 +43,7 @@ public:
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x14() { return 1; }
+	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time); // VTable0x18: 0x4d65d0, not decompiled
 
 	void SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p_target);

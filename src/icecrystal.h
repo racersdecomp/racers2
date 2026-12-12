@@ -100,7 +100,7 @@ public:
 	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
 	int VTable0x24() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
 	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
 

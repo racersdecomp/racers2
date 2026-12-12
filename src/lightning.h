@@ -123,7 +123,7 @@ public:
 class cLightning : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
 
 	virtual void InitialiseObject();           // 0x4fd730

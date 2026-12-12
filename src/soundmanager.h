@@ -255,7 +255,7 @@ public:
 	virtual void VTable0x90(int p_flush) = 0;
 	virtual void VTable0x94() = 0;
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x98() {}
+	virtual void StreamingSFXMainLoop() {} // VTable0x98
 	virtual void VTable0x9c(int p_format) = 0;
 	virtual void VTable0xa0() = 0;
 	virtual void VTable0xa4(const void* p_data, int p_size, int p_unused) = 0;
@@ -314,7 +314,7 @@ public:
 	void VTable0x90(int p_flush);                                         // vtable+0x90 stop
 	void VTable0x94();                                                    // vtable+0x94 end commentary
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x98() {}                                                  // vtable+0x98 0x4038d0 (empty)
+	void StreamingSFXMainLoop() {}                                                  // VTable0x98: vtable+0x98 0x4038d0 (empty)
 	void VTable0x9c(int p_format);                                        // vtable+0x9c create stream buffer
 	void VTable0xa0();                                                    // vtable+0xa0 release stream buffer
 	void VTable0xa4(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data

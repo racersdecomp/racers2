@@ -169,7 +169,7 @@ struct sPacket_NameData;
 class cNetworkControl : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cNetworkControl(sObjectDesc* p_desc);
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
 	~cNetworkControl() {}

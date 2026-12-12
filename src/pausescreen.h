@@ -38,7 +38,7 @@ public:
 	// Inline in the Game Manager's init (0x407250), which owns the only instance (m_unk0x70).
 	cLegoPauseController() {}
 
-	virtual void VTable0x00();         // 0x40b670
+	virtual void Initialise();         // VTable0x00: 0x40b670
 	virtual void ShutDown();         // 0x40b680
 	virtual void BeginPauseMode(int p_a);  // 0x40b6f0
 	virtual void EndPauseMode();         // 0x40b850

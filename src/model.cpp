@@ -553,7 +553,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 
 	if (regenerate) {
 		MyPrintf("Regenerate Collision for Model %s.", p_name);
-		cApplication::GetApp()->VTable0x8c((int) p_name, (int) model);
+		cApplication::GetApp()->RegenerateCollisionData((int) p_name, (int) model);
 	}
 
 	if (!p_unique) {

@@ -661,7 +661,7 @@ int cStartOfRace::UpdateObject(float p_time)
 	case 0:
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
-			player->VTable0x7c(0);
+			player->SetIgnorePlayerInputs(0);
 			player->StopPlayerMoving(1);
 		}
 

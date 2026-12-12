@@ -210,7 +210,7 @@ void cGameManager::InitialiseObject()
 		m_pPauseDetector->m_flags.m_bit22 = 1;
 		m_pPauseDetector->InitialiseObject();
 		m_pPauseController = new cLegoPauseController;
-		m_pPauseController->VTable0x00();
+		m_pPauseController->Initialise();
 		cSoundInterface::GetSoundSystem(1)->VTable0x54("host0:..\\");
 
 		sFileName heads("game data\\characters\\heads\\heads.txt");

@@ -50,7 +50,7 @@ public:
 
 	void InitialiseObject();        // vtable+0x10: reset
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
+	int ReInitialisable() { return 0; } // VTable0x14: vtable+0x14: 0x403910
 	// FUNCTION: LEGORACERS2 0x4c1830
 	int UpdateObject(float p_dt) // VTable0x18
 	{
@@ -106,7 +106,7 @@ public:
 
 	void InitialiseObject();           // vtable+0x10: create the timers on first use
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
+	int ReInitialisable() { return 0; } // VTable0x14: vtable+0x14: 0x403910
 	void ShutDownObject();           // vtable+0x1c: destroy the timers
 	// FUNCTION: LEGORACERS2 0x4c1a50
 	virtual int GetObjectSize() { return sizeof(cLapTimerManager); }

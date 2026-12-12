@@ -19,7 +19,7 @@ class cForceContact : public cReactiveForceObject {
 public:
 	cForceContact() {}
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x04() { return 1; } // 0x403920
+	virtual int GetSpecialType() { return 1; } // VTable0x04: 0x403920
 	virtual int PreparePhysics();            // slot 2: set up (returns 0)
 	virtual int UpdatePhysics();            // slot 3: solve
 

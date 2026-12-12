@@ -21,7 +21,7 @@ public:
 	void ShutDownObject();                          // vtable+0x1c
 	void Render();                          // vtable+0x30
 	// FUNCTION: LEGORACERS2 0x403970
-	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50 (0x403970)
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: vtable+0x50 (0x403970)
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* GetModelPointer();                                // previous unit: current model

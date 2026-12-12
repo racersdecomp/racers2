@@ -58,7 +58,7 @@ public:
 	static float m_WhorlCircleAngle; // PS2 cWeaponNemesis::m_WhorlCircleAngle (0x575260)
 	static float m_OneOverEffectRadius; // PS2 cWeaponNemesis::m_OneOverEffectRadius (0x5753f8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponNemesis(sGeneralMobileDesc* p_desc);
 
 	void InitialiseObject();
