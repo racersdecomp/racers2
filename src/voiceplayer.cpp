@@ -156,7 +156,7 @@ int cNPCTextManager::UpdateObject(float p_time)
 	if (m_id != -1 && m_time >= 0.0f) {
 		m_time = m_time - p_time * m_speed;
 		if (m_time <= 0.0f) {
-			FUN_00460050(m_id);
+			RemoveNPCText(m_id);
 		}
 		return 1;
 	}
@@ -182,7 +182,7 @@ const float g_unk0x532624 = 0.0f;
 
 // Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
 // FUNCTION: LEGORACERS2 0x45faf0
-void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_time, int p_arg)
 {
 	int textId;
 	sVec2 bubblePos;
@@ -311,7 +311,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		return;
 	}
 
-	FUN_00460070();
+	RemoveNPCText();
 	wchar_t* text = 0;
 	g_unk0x55446c->GetString(textId, &text);
 	m_time = p_time;
@@ -330,14 +330,14 @@ int mywcslen(const short* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x45feb0
-void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
 	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
-	FUN_00460070();
+	RemoveNPCText();
 	wchar_t* text = 0;
-	g_unk0x55446c->FUN_004b7910(p_key, &text);
+	g_unk0x55446c->GetString(p_key, &text);
 	m_time = p_time;
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
@@ -349,12 +349,12 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 }
 
 // FUNCTION: LEGORACERS2 0x45ffb0
-void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(int p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
 	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
-	FUN_00460070();
+	RemoveNPCText();
 	wchar_t* text = 0;
 	g_unk0x55446c->GetString(p_textId, &text);
 	m_time = p_time;
@@ -363,15 +363,15 @@ void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_a
 }
 
 // FUNCTION: LEGORACERS2 0x460050
-void cNPCTextManager::FUN_00460050(int p_id)
+void cNPCTextManager::RemoveNPCText(int p_id)
 {
 	if (m_id == p_id) {
-		FUN_00460070();
+		RemoveNPCText();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x460070
-void cNPCTextManager::FUN_00460070()
+void cNPCTextManager::RemoveNPCText()
 {
 	if (m_id != -1) {
 		if (m_bubble && m_bubble->m_active) {

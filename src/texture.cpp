@@ -476,7 +476,7 @@ void cRenderer::FUN_004c0910()
 	int i = 0;
 	if (0 < m_numAnimatedTextures) {
 		do {
-			m_pAnimatedTextures[i]->m_object->VTable0x08();
+			m_pAnimatedTextures[i]->m_object->Update();
 			i++;
 		} while (i < m_numAnimatedTextures);
 	}
@@ -540,7 +540,7 @@ int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 		entry->m_object = p_object;
 		entry->m_refs = 0;
 		entry->m_flags = p_flags;
-		if (p_object->VTable0x10() != 0) {
+		if (p_object->IsAnimated() != 0) {
 			m_pAnimatedTextures[m_numAnimatedTextures] = entry;
 			m_numAnimatedTextures++;
 		}
@@ -661,7 +661,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 		cTextureObject* object = entry->m_object;
 		int i;
 		if ((object->m_flags & 1) != 0) {
-			if (object->VTable0x10() != 0) {
+			if (object->IsAnimated() != 0) {
 				for (i = 0; i < m_numAnimatedTextures; i++) {
 					if (m_pAnimatedTextures[i] == entry) {
 						m_numAnimatedTextures--;
@@ -689,7 +689,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 		sModelTextureEntry* last = &m_pBaseTextures[m_numBaseTextures - 1];
 		if (entry < last) {
 			*entry = *last;
-			if (last->m_object->VTable0x10() != 0) {
+			if (last->m_object->IsAnimated() != 0) {
 				for (i = 0; i < m_numAnimatedTextures; i++) {
 					if (m_pAnimatedTextures[i] == last) {
 						m_pAnimatedTextures[i] = entry;

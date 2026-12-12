@@ -220,7 +220,7 @@ void cSecondaryManager::InitialiseObject()
 	FUN_0042ab00();
 	FindAndStoreAvailableScreenReses();
 
-	if (cApplication::GetApp()->VTable0x7c()) {
+	if (cApplication::GetApp()->IsNTSCBuild()) {
 		if (pNVRResource == 0) {
 			pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
@@ -477,7 +477,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				eMenuType message = tMenuMainMenu;
 				if (m_bootState == 0) {
 					int unused;
-					if (cApplication::GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
+					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
@@ -872,7 +872,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
 
-		m_pMessageBox->FUN_00423a30(message, (sVec2*) &g_unkHalves, 0.8f);
+		m_pMessageBox->Begin(message, (sVec2*) &g_unkHalves, 0.8f);
 		break;
 	}
 	}
@@ -1892,7 +1892,7 @@ void cSecondaryManager::LoadLanguageStrings()
 		sFileName path;
 		m_unk0x4d0 = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
 		unsigned int mask = 8;
-		if (cApplication::GetApp()->VTable0x7c() == 0) {
+		if (cApplication::GetApp()->IsNTSCBuild() == 0) {
 			mask = 0xfffffff7;
 		}
 
@@ -2221,7 +2221,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 
 				float scale = 0.5f;
 				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[0])->FUN_004b3b10(0x39f, 9, 0);
+				((cTextString*) m_numAvailableScreenReses[0])->SetText(0x39f, 9, 0);
 				float width0 = ((cTextString*) m_numAvailableScreenReses[0])->m_width;
 				if (width0 > 0.8f) {
 					scale = (0.8f / width0) * 0.5f;
@@ -2229,11 +2229,11 @@ int cSecondaryManager::DoCDCheck(int p_a)
 
 				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);
 				((cTextString*) m_numAvailableScreenReses[0])->SetPosition(&sVec2(0.5f, 0.45f), -1);
-				((cTextString*) m_numAvailableScreenReses[0])->FUN_004b3b10(0x39f, 9, 0);
+				((cTextString*) m_numAvailableScreenReses[0])->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
 				((cTextString*) m_numAvailableScreenReses[1])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[1])->FUN_004b3b10(0x2b, 9, 0);
+				((cTextString*) m_numAvailableScreenReses[1])->SetText(0x2b, 9, 0);
 				float width1 = ((cTextString*) m_numAvailableScreenReses[1])->m_width;
 				if (width1 > 0.8f) {
 					scale = (0.8f / width1) * 0.5f;
@@ -2241,7 +2241,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 
 				((cTextString*) m_numAvailableScreenReses[1])->SetScale(scale);
 				((cTextString*) m_numAvailableScreenReses[1])->SetPosition(&sVec2(0.5f, 0.52f), -1);
-				((cTextString*) m_numAvailableScreenReses[1])->FUN_004b3b10(0x2b, 9, 0);
+				((cTextString*) m_numAvailableScreenReses[1])->SetText(0x2b, 9, 0);
 			}
 
 			m_unk0x4c0 = 1;

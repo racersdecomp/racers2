@@ -58,7 +58,7 @@ int cCamera::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4ba120
 int cCamera::VTable0x54()
 {
-	return m_pTarget->VTable0x40();
+	return m_pTarget->GetCameraMode();
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED

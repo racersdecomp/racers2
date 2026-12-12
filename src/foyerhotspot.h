@@ -28,7 +28,7 @@ public:
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x42d260 FOLDED
 	int GetObjectSize() { return sizeof(*this); } // 0x42d260 (shared with another 0x6c-byte class)

@@ -53,14 +53,14 @@ void cWheel::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4cca10
-void cWheel::VTable0x08()
+void cWheel::YouveBeenLinked()
 {
 	m_unk0x1f4 = m_parent;
 	m_unk0x268 = *(Vector*) &m_offsetPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4cca40
-void cWheel::VTable0x0c()
+void cWheel::YouveBeenUnlinked()
 {
 	m_unk0x1f4 = 0;
 }

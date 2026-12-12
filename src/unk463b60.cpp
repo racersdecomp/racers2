@@ -282,7 +282,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					menu->MoveUp();
 					InitScrollingState(3, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
-					g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
+					g_unk0x554490->StartNPCText(0u, idx, -1.0f, m_unk0x04);
 				}
 				else {
 					result = -1;
@@ -333,7 +333,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = p_player;
-	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, p_player);
+	g_unk0x554490->StartNPCText(0u, 2, -1.0f, p_player);
 	m_unk0x0c.Show();
 	SetUpCamera();
 	SetUpLights();
@@ -347,10 +347,10 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x2768 = -1;
 	m_unk0x275c->SetTexturePage(selection.m_unk0x0c);
 	DrawPartOverlays(0);
-	m_unk0x2774->FUN_004b3b10(0x396, 10, 0);
-	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
-	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
-	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
+	m_unk0x2774->SetText(0x396, 10, 0);
+	m_unk0x2778->SetText(0x396, 10, 0);
+	m_unk0x277c->SetText(0x397, 10, 0);
+	m_unk0x2780->SetText(0x397, 10, 0);
 	float firstWidth = m_unk0x2774->m_width;
 	float secondWidth = m_unk0x277c->m_width;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
@@ -377,7 +377,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
 	m_unk0x2780->SetPosition(&pos, -1);
-	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
+	m_unk0x2784->SetText((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
 
@@ -404,7 +404,7 @@ void cCharacterBuilderManager::End()
 	m_unk0x00 = -1;
 	cUnk0x554490* mgr = g_unk0x554490;
 	if (!mgr->m_id) {
-		mgr->FUN_00460050(0);
+		mgr->RemoveNPCText(0);
 	}
 	m_unk0x0c.Hide();
 	m_unk0x410.Hide();
@@ -413,11 +413,11 @@ void cCharacterBuilderManager::End()
 	ReturnCamera();
 	m_unk0x275c->SetVisibility(0);
 	m_unk0x2760->SetVisibility(0);
-	m_unk0x2774->FUN_004b3b10(-1, 0, 0);
-	m_unk0x2778->FUN_004b3b10(-1, 0, 0);
-	m_unk0x277c->FUN_004b3b10(-1, 0, 0);
-	m_unk0x2780->FUN_004b3b10(-1, 0, 0);
-	m_unk0x2784->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2774->SetText(-1, 0, 0);
+	m_unk0x2778->SetText(-1, 0, 0);
+	m_unk0x277c->SetText(-1, 0, 0);
+	m_unk0x2780->SetText(-1, 0, 0);
+	m_unk0x2784->SetText(-1, 0, 0);
 	m_unk0x00 = -1;
 }
 
@@ -766,7 +766,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 	}
 	m_unk0x00++;
 done:
-	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, m_unk0x04);
+	g_unk0x554490->StartNPCText(0u, 2, -1.0f, m_unk0x04);
 	return result;
 }
 

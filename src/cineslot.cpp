@@ -170,7 +170,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 	if (m_unk0x90 != 0) {
 		cCineSlotObject* object = m_unk0x04;
 		m_unk0x90 = 0;
-		object->FUN_inline_Sub()->VTable0x40();
+		object->FUN_inline_Sub()->GetCameraMode();
 		object->m_unk0x348 = 2;
 		g_unk0x5544bc->ListenerHasCutToNewPosition();
 	}

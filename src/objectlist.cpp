@@ -163,7 +163,7 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 	m_parent = p_parent;
 
 	if (!p_flag) {
-		VTable0x08();
+		YouveBeenLinked();
 	}
 }
 
@@ -177,7 +177,7 @@ void cObject::UnlinkFromParent(int p_flag)
 	m_parent = 0;
 
 	if (!p_flag) {
-		VTable0x0c();
+		YouveBeenUnlinked();
 	}
 }
 
@@ -266,7 +266,7 @@ void cObjectList::AddObjectToList(cObject* p_object)
 	}
 
 	if (NumOfWorldObjects >= MaxObjects) {
-		if (cApplication::GetApp()->VTable0x68()) {
+		if (cApplication::GetApp()->AllowListRealloc()) {
 			ReallocList(MaxObjects + 0x100);
 		}
 	}
@@ -382,7 +382,7 @@ void cObjectList::InitialiseAllObjects()
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->m_flags.FUN_inline_Bits() & 1) {
-			cApplication::GetApp()->VTable0x10(&object->m_name);
+			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -404,7 +404,7 @@ void cObjectList::ReInitialiseAllObjects()
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if (object->VTable0x14()) {
+		if (object->ReInitialisable()) {
 			sObjectFlags& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
 			if (flags.FUN_inline_Bits() & 1) {
@@ -423,8 +423,8 @@ void cObjectList::ReInitialiseAllObjects()
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if ((object->m_flags.FUN_inline_Bits() & 1) && object->VTable0x14()) {
-			cApplication::GetApp()->VTable0x10(&object->m_name);
+		if ((object->m_flags.FUN_inline_Bits() & 1) && object->ReInitialisable()) {
+			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -585,7 +585,7 @@ void AppMainLoop()
 	float time;
 	int total = TimeBar_Start(String24("Total Time"));
 
-	if (cApplication::GetApp()->VTable0x1c()) {
+	if (cApplication::GetApp()->DoNotProcessAppMainLoop()) {
 		return;
 	}
 
@@ -634,7 +634,7 @@ void AppMainLoop()
 	}
 
 	list->RenderAllObjects(dt);
-	cApplication::GetApp()->VTable0x28();
+	cApplication::GetApp()->EndAppMainLoop();
 	g_unk0x5499c0 = 0;
 	TimeBar_Stop(total);
 }

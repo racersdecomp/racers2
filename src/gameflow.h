@@ -332,7 +332,7 @@ class cSecondaryManager : public cObject {
 public:
 	static void RequestExitGame(); // 0x42a860 (PS2 cSecondaryManager::RequestExitGame)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cSecondaryManager(sObjectDesc* p_desc);
 	void CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // PS2 name (no PC body; return type not attested)
 	void SetMemoryCardSlot(int p_slot); // PS2 name (no PC body; return type not attested)
@@ -357,7 +357,7 @@ public:
 	void RestartMenu();
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
-	int FUN_00428620(unsigned char* p_data, int p_size);
+	int FUN_00428620(unsigned char* p_data, int p_size); // PS2? cSecondaryManager::CalculateCheckSum
 
 	int FUN_004285a0();
 	int FUN_00429400();

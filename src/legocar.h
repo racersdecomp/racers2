@@ -109,9 +109,9 @@ public:
 
 	void FatalIfInitialised();
 	void ShutDownObject();
-	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count);
+	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count); // PS2? cAtomPhysics::cAtomPhysics
 	void FatalIfShutdown();
-	void FUN_004452f0(cLegoCar* p_car);
+	void InitialiseObject(cLegoCar* p_car);
 	void DeleteBricks();
 	void DetachBrick(int p_index);
 	void AttachBrick(int p_index, cLegoShellBrick* p_brick);

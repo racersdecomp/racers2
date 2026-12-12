@@ -50,7 +50,7 @@ public:
 	static const float MAX_DISTANCE_TO_CAMERA; // PS2 cCinematicCamera::MAX_DISTANCE_TO_CAMERA (0x5322e8)
 	static const float MIN_DISTANCE_TO_CAMERA; // PS2 cCinematicCamera::MIN_DISTANCE_TO_CAMERA (0x5322ec)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cCinematicCamera(sObjectDesc* p_desc);
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();

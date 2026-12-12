@@ -48,13 +48,13 @@ public:
 	virtual void SetDefaultMode();                     // 0x447920
 	virtual void StopPlayerMoving(int p_a);              // 0x447b20
 	virtual void KillPlayerMotion();                     // 0x447b70
-	virtual void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (same code as cLegoMechRacer's)
+	virtual void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (same code as cLegoMechRacer's)
 	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x447e50
 
 	void SetModeOnFoot();
 	void SetModeDriving();
 	void SetModeStanding();
-	void FUN_00447c50(float p_a);
+	void FUN_00447c50(float p_a); // PS2? cLegoNormalRacer::DoWheelie
 	void DoWheelie(float p_a);
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();

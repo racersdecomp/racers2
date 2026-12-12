@@ -21,12 +21,12 @@ public:
 	void ShutDownObject();                          // vtable+0x1c
 	void Render();                          // vtable+0x30
 	// FUNCTION: LEGORACERS2 0x403970
-	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50 (0x403970)
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: vtable+0x50 (0x403970)
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* GetModelPointer();                                // previous unit: current model
 	void MoveThisBrick(const Vector* p_delta);                      // previous unit: move by
-	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to
+	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to // PS2? cLegoBrickObject::PositionThisBrick
 
 	void Activate();
 	void Deactivate();

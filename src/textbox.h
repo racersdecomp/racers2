@@ -58,7 +58,7 @@ enum eTextBoxJibberFlags {
 class cTextBox : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cTextBox(sObjectDesc* p_desc);
 	virtual ~cTextBox();
 	void InitialiseObject();           // slot 4: init
@@ -116,7 +116,7 @@ public:
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
 	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
-	void FUN_00439030();
+	void FUN_00439030(); // PS2? cTextBoxManager::GetDefaultTextBoxCharTime
 	void FUN_00439040(float p_speed);
 	void FUN_00439050(float p_speed);
 	float ResetTextBoxCharTime();

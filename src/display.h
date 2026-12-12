@@ -349,18 +349,18 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int VTable0x00(char*) { return 1; }
 	virtual int VTable0x04();        // 0x4bfd70 load
-	virtual void VTable0x08() {}
+	virtual void Update() {} // VTable0x08
 	virtual void VTable0x0c();       // 0x4c0050 release
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x10() { return 0; }
+	virtual int IsAnimated() { return 0; } // VTable0x10
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x14(unsigned int) {}
-	virtual int VTable0x18(); // 0x4abe80
+	virtual void SetAnimationFrame(unsigned int) {} // VTable0x14
+	virtual int UsesDefaultSkyBox(); // VTable0x18: 0x4abe80
 	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
 	virtual void FUN_004da500(int p_unused);                             // 0x20
 	virtual void FUN_004da540(cBitmap& p_bitmap);                               // 0x24
 
-	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
+	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
 	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
@@ -500,14 +500,14 @@ public:
 	// 0x486a70 in the original (folded with cWeaponIcespikes::VTable0x20, annotated there)
 	virtual int VTable0x04() { return 1; }
 	// 0x479030 in the original (folded with cSecondaryEffectsManager::Render, annotated there)
-	virtual void VTable0x08() {}
+	virtual void Update() {} // VTable0x08
 	virtual void VTable0x0c(); // 0x4ea440 (d3dbuffer.cpp)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x10() { return 1; }
+	virtual int IsAnimated() { return 1; } // VTable0x10
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x14(unsigned int) {}
+	virtual void SetAnimationFrame(unsigned int) {} // VTable0x14
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x18() { return 0; }
+	virtual int UsesDefaultSkyBox() { return 0; } // VTable0x18
 
 	char m_unk0x88[0x124 - 0x88]; // 0x88
 };

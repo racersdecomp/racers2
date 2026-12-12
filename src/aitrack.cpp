@@ -543,7 +543,7 @@ void cAIQuad::MakeModel()
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
-	cAIQuad::MaterialIndex = gpRenderer->FUN_004be050((sMaterialParams*) &material, 1);
+	cAIQuad::MaterialIndex = gpRenderer->LoadMaterial((sMaterialParams*) &material, 1);
 	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
@@ -849,10 +849,11 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		float* scratch = m_scratch;
 		float best = scratch[0];
 		bestIndex = list[0];
-		for (i = 1; i < 8; i++) {
+		int* entry = list + 1;
+		for (i = 1; i < 8; i++, entry++) {
 			if (scratch[i] >= 0.0f && best > scratch[i]) {
 				best = scratch[i];
-				bestIndex = list[i];
+				bestIndex = *entry;
 			}
 		}
 	}

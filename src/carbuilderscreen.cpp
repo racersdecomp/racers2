@@ -468,7 +468,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_unk0x14 = p_c;
 	m_state = 0;
 	m_unk0x0c = p_a;
-	int owner = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up
+	int bNew = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
@@ -479,18 +479,18 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	i = 0;
 	if (limit > 0) {
 		do {
-			m_menuB.SetItemEnabled(1, i, i < numTotal, owner);
+			m_menuB.SetItemEnabled(1, i, i < numTotal, bNew);
 			i++;
 		} while (i < limit);
 	}
 	i = 1;
 	do {
 		if (i != 2) {
-			m_menuB.SetCurrList(i, owner);
+			m_menuB.SetCurrList(i, bNew);
 		}
 		i++;
 	} while (i <= 8);
-	m_menuB.SetCurrList(0xb, owner);
+	m_menuB.SetCurrList(0xb, bNew);
 	m_menuA.Show();
 	m_menuB.Show(m_unk0x279c, 1);
 	m_menuB.HideText();
@@ -513,7 +513,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 			id = 0x395;
 		}
 		*text = g_overlayManager.GetTextString(&desc, -1);
-		(*text)->FUN_004b3b10(id, 0xa, 0.0f);
+		(*text)->SetText(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
 		if (odd) {
@@ -540,7 +540,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[0]->SetPosition((const sVec2*) &CarBuilderString3DPos, -1);
 	m_counters[0]->SetLayer(6);
-	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
+	m_counters[0]->SetText(0x61, 2, 0.0f);
 	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[1]->SetPosition((const sVec2*) &CarBuilderStringBricksLeftPos, -1);
 	m_counters[1]->SetLayer(6);
@@ -583,7 +583,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 0:
 		if (!(m_unk0x10 & 1)) {
 			m_unk0x10 |= 1;
-			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			m_unk0x18 = 0.0f;
 			break;
 		}
@@ -597,7 +597,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		m_unk0x18 = 0.0f;
 		m_state = 1;
 		m_menuB.Show(m_unk0x279c, 0);
-		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 		m_unk0x10 |= 0x10;
 		sound = 0;
 		break;
@@ -693,7 +693,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_menuB.HideText();
 					}
 				}
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == 10) {
 				sound = 0;
@@ -717,14 +717,14 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				else {
 					m_state = 3;
 				}
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
 				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
 				m_state = 3;
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
 			else {
 			if (sel.m_row == 3) {
@@ -733,7 +733,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				DisableMenuItems();
 				m_menuB.MoveUp();
 				((cBrickManager*) m_object)->DeselectCurrentBrick();
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
 			else {
 				sound = 7;
@@ -742,7 +742,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_state = 2;
 				m_menuB.HideText();
 			}
-			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			if (m_object->m_numActive == 1) {
 				m_unk0x10 |= 0x400;
 			}
@@ -757,7 +757,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		else {
 		sound = 5;
 		m_menuB.MoveDown(-1);
-		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 		switch (sel.m_unk0x04) {
 		case 1:
 			bSlot = 1;
@@ -801,7 +801,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						DisableMenuItems();
 					}
 					m_menuB.MoveUp();
-					g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+					g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_numActive == 0x14) {
 						((cBrickManager*) m_object)->CycleThruActiveBricks(-1);
 						((cBrickManager*) m_object)->RemoveCurrentBrick();
@@ -821,7 +821,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					m_state = 2;
 					m_menuB.HideText();
 				}
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
 		if (bSlot || bBack || bList) {
 			sMenuSelection sel2;
@@ -890,7 +890,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 3:
 		if (!(m_unk0x10 & 2)) {
 			m_unk0x10 |= 2;
-			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			m_menuB.HideText();
 			m_unk0x18 = 0.0f;
 		}
@@ -920,7 +920,7 @@ void cCarBuilderManager::End()
 {
 	m_state = -1;
 	if (g_unk0x554490->m_id == 0) {
-		g_unk0x554490->FUN_00460050(0);
+		g_unk0x554490->RemoveNPCText(0);
 	}
 	m_object->ClearBrickManager();
 	m_unk0x24->DestroyCar();
@@ -1245,7 +1245,7 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 	m_menuB.MakeSureCurrentItemIsEnabled();
 	m_object->DeselectCurrentBrick();
 	m_state = 1;
-	g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+	g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4696e0
@@ -1442,14 +1442,9 @@ void cCarBuilderManager::ReturnCameras()
 	}
 }
 
-// A file-local max helper: the by-value float parameters are what the original's compare keeps on the x87 stack.
-static inline float MaxF(float p_a, float p_b)
-{
-	if (p_a > p_b) {
-		return p_a;
-	}
-	return p_b;
-}
+// A file-local max macro: the original re-evaluates its operands (the compare loads box[6] and the
+// taken arm loads it again), which a by-value inline cannot do.
+#define MaxF(p_a, p_b) ((p_a) > (p_b) ? (p_a) : (p_b))
 
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderManager::UpdateCameras(float p_dt)
@@ -1484,8 +1479,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 				}
 			}
 			scale = dist;
-			float w = -box[3];
-			w = MaxF(box[6], w);
+			float w = MaxF(box[6], -box[3]);
 			if (w > 2.2f) {
 				dist = (w * 0.45454544f) * dist;
 			}
@@ -1533,7 +1527,7 @@ void cCarBuilderManager::SetBricksLeftText()
 {
 	char buffer[12];
 	sprintf(buffer, "x%d", 0x14 - m_object->m_numActive);
-	m_counters[1]->FUN_004b3b70(buffer, 8, 0);
+	m_counters[1]->SetText(buffer, 8, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x46a000

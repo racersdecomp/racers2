@@ -145,7 +145,7 @@ public:
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
 	sSaveRecord* GetCarCreationData(int p_a, int p_b);
 	sSaveVec4* GetCharacter(int p_i, int* p_value);
-	void FUN_004110e0();
+	void StartAdventure();
 	void SetStoryRaceDifficulty();
 	int RegisterGoldenBrick(cGoldenBrick* p_obj);
 	void UnregisterGoldenBrick(cGoldenBrick* p_obj);
@@ -163,10 +163,10 @@ public:
 	int DoINeedToPlayTheCredits();
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);
-	int FUN_00411a30(int p_i);
+	int GetJumpPointScript(int p_i);
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
-	int FUN_00411cb0(int p_i);
+	int FUN_00411cb0(int p_i); // PS2? cStoryManager::GetStartOfFoyerScript
 	void GetFoyerTarget(int* p_a, int* p_b);
 	void TeleportToWorld(int p_i);
 	void AtJumpPointNotTeleporting();

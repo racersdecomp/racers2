@@ -39,7 +39,7 @@ cMenuItem::~cMenuItem()
 }
 
 // FUNCTION: LEGORACERS2 0x419740
-void cMenuItem::FUN_00419740()
+void cMenuItem::Begin()
 {
 	m_active = 1;
 	m_needsMenuBox = 0;
@@ -265,7 +265,7 @@ static inline float VolWidth(cTextString* p_text)
 // FUNCTION: LEGORACERS2 0x419cb0
 void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	if (p_step <= 0.0f) {
 		p_step = c_volumeDefaultStep;
 	}
@@ -288,7 +288,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	m_text = g_overlayManager.GetTextString(&textDesc, -1);
-	m_text->FUN_004b3b10(0x1a, 1, 0);
+	m_text->SetText(0x1a, 1, 0);
 	sVec2 textPos = m_pos;
 	textPos += g_volumeTextOffset;
 	m_text->SetPosition(&textPos, -1);
@@ -484,7 +484,7 @@ const float c_sliderSpeedDiv = 2.0f;
 void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
 	int p_leftText, int p_rightText, float p_width)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_value = p_value;
 	m_step = p_step;
@@ -537,13 +537,13 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	for (i = 0; i < 3; i++) {
 		m_texts[i] = g_overlayManager.GetTextString(&textDesc, -1);
 	}
-	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
+	m_texts[0]->SetText(p_leftText, 0, 0);
 	m_texts[0]->SetScale(c_sliderLabelScale);
 	sVec2 textPos = m_pos;
 	textPos.m_y = textPos.m_y + (SliderSize.m_y * 0.5f + c_sliderLabelOffset);
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
 	m_texts[0]->SetPosition(&textPos, -1);
-	m_texts[1]->FUN_004b3b10(p_rightText, 2, 0);
+	m_texts[1]->SetText(p_rightText, 2, 0);
 	m_texts[1]->SetScale(c_sliderLabelScale);
 	textPos.m_x = textPos.m_x + m_width;
 	m_texts[1]->SetPosition(&textPos, -1);
@@ -781,7 +781,7 @@ void cSlider::SetMessageText()
 	if (m_labels) {
 		float unused;
 		int index = FindNearestNotchValue(m_value, &unused);
-		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
+		m_texts[2]->SetText(m_labels + index * 0x18, 1, 0);
 		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = m_pos;
@@ -793,7 +793,7 @@ void cSlider::SetMessageText()
 // FUNCTION: LEGORACERS2 0x41acd0
 void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 
@@ -812,7 +812,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	desc.m_layer = 9;
 	m_text = g_overlayManager.GetTextString(&desc, -1);
 	m_text->SetPosition(p_pos, -1);
-	m_text->FUN_004b3b10(label, 1, 0);
+	m_text->SetText(label, 1, 0);
 	FindMenuItemBounds();
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
@@ -854,7 +854,7 @@ int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
 			m_state = dir == -1;
 		}
 		if (m_state != old) {
-			m_text->FUN_004b3b10(m_state == 0, 1, 0);
+			m_text->SetText(m_state == 0, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -870,7 +870,7 @@ void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
 	*p_max = sVec2(0.0f, 0.0f);
 	int i = 0;
 	do {
-		m_text->FUN_004b3b10(i == 0, 1, 0);
+		m_text->SetText(i == 0, 1, 0);
 		m_text->GetStringBounds(&min, &max);
 		if (min.m_x < p_min->m_x) {
 			p_min->m_x = min.m_x;
@@ -886,7 +886,7 @@ void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
 		}
 		i++;
 	} while (i < 2);
-	m_text->FUN_004b3b10(m_state == 0, 1, 0);
+	m_text->SetText(m_state == 0, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x41afd0
@@ -938,7 +938,7 @@ cYesNo::~cYesNo()
 void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, int p_text0, int p_textA,
 	int p_textB, float p_width, int p_front, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 	m_selected = p_selected;
@@ -961,32 +961,32 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
 	m_texts[3]->SetScale(1.0f);
-	m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
+	m_texts[3]->SetText(p_textA, 8, 0);
 	float widthA = m_texts[3]->m_width;
 	if (widthA > p_width) {
 		m_texts[3]->SetScale(p_width / widthA);
-		m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
+		m_texts[3]->SetText(p_textA, 8, 0);
 	}
 	m_texts[4]->SetScale(1.0f);
-	m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
+	m_texts[4]->SetText(p_textB, 8, 0);
 	float widthB = m_texts[4]->m_width;
 	if (widthB > p_width) {
 		m_texts[4]->SetScale(p_width / widthB);
-		m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
+		m_texts[4]->SetText(p_textB, 8, 0);
 	}
 	// orig: both arms push their own id into one shared call (tail-merged)
 	if (p_text0 == -1) {
-		m_texts[0]->FUN_004b3b10(2, 0, 0);
+		m_texts[0]->SetText(2, 0, 0);
 	}
 	else {
-		m_texts[0]->FUN_004b3b10(p_text0, 0, 0);
+		m_texts[0]->SetText(p_text0, 0, 0);
 	}
-	m_texts[1]->FUN_004b3b70("/", 0, 0);
+	m_texts[1]->SetText("/", 0, 0);
 	if (p_text2 == -1) {
-		m_texts[2]->FUN_004b3b10(3, 0, 0);
+		m_texts[2]->SetText(3, 0, 0);
 	}
 	else {
-		m_texts[2]->FUN_004b3b10(p_text2, 0, 0);
+		m_texts[2]->SetText(p_text2, 0, 0);
 	}
 
 	cBGRA color;
@@ -1206,7 +1206,7 @@ void cNumberSelect::FUN_0041b840()
 // FUNCTION: LEGORACERS2 0x41b8a0
 void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 	m_value = p_value;
@@ -1226,7 +1226,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 	m_text = g_overlayManager.GetTextString(&desc, -1);
 	FUN_0041b840();
 	m_text->SetPosition(p_pos, -1);
-	m_text->FUN_004b3b70(m_digits, 1, 0);
+	m_text->SetText(m_digits, 1, 0);
 	if (m_min < m_max) {
 		FindMenuItemBounds();
 		sPoint2 pos;
@@ -1278,7 +1278,7 @@ int cNumberSelect::Update(int* p_changed, sEdgeControlData* p_input)
 		if (m_value != old) {
 			FUN_0041b840();
 			cTextString* text = m_text;
-			text->FUN_004b3b70(m_digits, 1, 0);
+			text->SetText(m_digits, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -1301,7 +1301,7 @@ void cNumberSelect::FindMenuItemBounds()
 	int saved = m_value;
 	m_value = m_max;
 	FUN_0041b840();
-	m_text->FUN_004b3b70(m_digits, 1, 0);
+	m_text->SetText(m_digits, 1, 0);
 	cTextString* item = m_text;
 	sPoint2 min = item->m_desc.m_pos;
 	sPoint2 max = min;
@@ -1324,18 +1324,18 @@ void cNumberSelect::FindMenuItemBounds()
 	}
 	m_value = saved;
 	FUN_0041b840();
-	m_text->FUN_004b3b70(m_digits, 1, 0);
+	m_text->SetText(m_digits, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x41bbc0
 void cStringSelect::SetText(int p_index)
 {
-	m_text->FUN_004b3b10(m_labels[p_index], 0xd, 0);
+	m_text->SetText(m_labels[p_index], 0xd, 0);
 	int number = m_numbers[p_index];
 	if (number >= 0) {
 		String24 buf;
 		sprintf(buf.m_name, "%d", number);
-		m_text->FUN_004b3d00(buf.m_name, 1);
+		m_text->CatText(buf.m_name, 1);
 	}
 }
 
@@ -1343,7 +1343,7 @@ void cStringSelect::SetText(int p_index)
 void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 	int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 	m_selected = p_selected;

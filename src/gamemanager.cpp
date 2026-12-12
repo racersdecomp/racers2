@@ -35,7 +35,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_rumbleOn = 0;
 	m_gameData.m_unk0x1dc = 0;
 	m_gameData.m_language = 2;
-	if (cApplication::GetApp()->VTable0x7c()) {
+	if (cApplication::GetApp()->IsNTSCBuild()) {
 		m_gameData.m_language = 3;
 	}
 

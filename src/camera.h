@@ -102,7 +102,7 @@ public:
 	// In-class (PS2 cCamera::GetCameraMode multidef): the original folds it with the inline register
 	// VTable0x08s at 0x4ba110, apart from the out-of-line UserFunc_GetFileSysMode 0x49ada0.
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-	int VTable0x40() { return 3; }           // vtable+0x40
+	int GetCameraMode() { return 3; }           // VTable0x40: vtable+0x40
 
 	virtual int VTable0x50();                                // 0x50: sizeof(cCamera)
 	virtual int VTable0x54();                                // 0x54: mode, from m_pTarget

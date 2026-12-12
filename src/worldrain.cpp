@@ -78,7 +78,7 @@ struct sThunderDescs {
 	sInitSoundEffect m_a, m_b, m_c;
 };
 
-// Material description passed to the renderer's FUN_004be050 (layout of sMaterialParams, the
+// Material description passed to the renderer's LoadMaterial (layout of sMaterialParams, the
 // three colours as byte quads and the three values stored as integers).
 // SIZE 0x1c
 struct sRainMaterialParams {
@@ -123,7 +123,7 @@ void cWorldRain::Initialise()
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
-	m_material = gpRenderer->FUN_004be050((sMaterialParams*) &materialDesc, 0);
+	m_material = gpRenderer->LoadMaterial((sMaterialParams*) &materialDesc, 0);
 	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six

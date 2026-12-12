@@ -71,7 +71,7 @@ public:
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	int VTable0x50();
+	int GetObjectSize(); // VTable0x50
 
 	int m_type;               // 0x2a4 1 BLUE, 2 HOPPER, 3 BEAST, 4 TREX, 5 STEG, 0 unknown
 	int m_stepCount;          // 0x2a8

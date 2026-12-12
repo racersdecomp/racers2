@@ -120,7 +120,7 @@ int cStartLights::Update()
 void cStartLights::Render()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->GetPosition());
+		int dist = gpRenderer->GetZOrder(&m_nodes[0]->GetPosition());
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes;
@@ -661,7 +661,7 @@ int cStartOfRace::UpdateObject(float p_time)
 	case 0:
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
-			player->VTable0x7c(0);
+			player->SetIgnorePlayerInputs(0);
 			player->StopPlayerMoving(1);
 		}
 

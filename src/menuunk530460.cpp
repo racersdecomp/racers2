@@ -65,7 +65,7 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 // FUNCTION: LEGORACERS2 0x425900
 void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_state = p_state;
 	m_pos.m_x = p_pos->m_x;
@@ -212,14 +212,14 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 	case 2:
 		for (; k < 10; k++) {
 			const wchar_t* line = (const wchar_t*) session->m_chat.GetChatLine(k);
-			m_texts[k]->FUN_004b3980(line, 8, 0);
+			m_texts[k]->SetText(line, 8, 0);
 		}
 
 		return 0;
 	case 1:
 		const wchar_t* chat;
 		chat = (const wchar_t*) session->m_chat.GetEditLine((unsigned int*) &n);
-		m_texts[0]->FUN_004b3980(chat, 8, 0);
+		m_texts[0]->SetText(chat, 8, 0);
 		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
 			n = 1;
@@ -240,7 +240,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 			}
 
 			line->SetPosition(&pos, -1);
-			m_texts[1]->FUN_004b3b70("-", 0x48, 0);
+			m_texts[1]->SetText("-", 0x48, 0);
 			return 0;
 		}
 
@@ -250,10 +250,10 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		for (k = 0; k < 8; k++) {
 			sNetName* name = session->GetPlayerName(k);
 			if (name) {
-				m_texts[i++]->FUN_004b3980((const wchar_t*) name, 1, 0);
+				m_texts[i++]->SetText((const wchar_t*) name, 1, 0);
 			}
 			else {
-				m_texts[i++]->FUN_004b3b70("---", 1, 0);
+				m_texts[i++]->SetText("---", 1, 0);
 			}
 		}
 
@@ -280,7 +280,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 				base = 0x92;
 			}
 
-			m_texts[i++]->FUN_004b3b10(base + rank - 1, 9, 0);
+			m_texts[i++]->SetText(base + rank - 1, 9, 0);
 			int text;
 			switch (session->m_unk0x27f0) {
 			case 0:
@@ -300,12 +300,12 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 				last = m_texts[i];
 			}
 
-			last->FUN_004b3b10(text, 9, 0);
+			last->SetText(text, 9, 0);
 			return 0;
 		}
 
 		m_sprite->SetVisibility(0);
-		m_texts[i++]->FUN_004b3b10(-1, 0, 0);
+		m_texts[i++]->SetText(-1, 0, 0);
 		last = m_texts[i];
 		break;
 	}
@@ -313,7 +313,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		return 0;
 	}
 
-	last->FUN_004b3b10(-1, 0, 0);
+	last->SetText(-1, 0, 0);
 	return 0;
 }
 
@@ -329,7 +329,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 	sPoint2 tmax;
 	const int* id = k_unk0x530454;
 	do {
-		text->FUN_004b3b10(*id, 9, 0);
+		text->SetText(*id, 9, 0);
 		text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
 		if (tmin.m_x < p_min->m_x) {
 			p_min->m_x = tmin.m_x;
@@ -345,10 +345,10 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 		}
 		id++;
 	} while ((int) id < (int) &k_unk0x530454[3]);
-	text->FUN_004b3b10(-1, 0, 0);
+	text->SetText(-1, 0, 0);
 
 	text = m_texts[9];
-	text->FUN_004b3b10(0x92, 9, 0);
+	text->SetText(0x92, 9, 0);
 	text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
 	if (tmin.m_x < p_min->m_x) {
 		p_min->m_x = tmin.m_x;
@@ -374,7 +374,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 	if (tmax.m_x > p_max->m_x) {
 		p_max->m_x = tmax.m_x;
 	}
-	text->FUN_004b3b10(-1, 0, 0);
+	text->SetText(-1, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x426330

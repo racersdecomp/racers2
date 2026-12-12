@@ -15,7 +15,7 @@
 class cCamera;
 struct cRenderGroup;
 
-// Material description passed to the renderer's FUN_004be050 (7 ints, the first is 2): a view of sMaterialParams (model.h).
+// Material description passed to the renderer's LoadMaterial (7 ints, the first is 2): a view of sMaterialParams (model.h).
 // SIZE 0x1c
 struct sRainMaterialDesc {
 	int m_type;     // 0x00
@@ -93,7 +93,7 @@ public:
 class cWorldRainManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWorldRainManager(sObjectDesc* p_desc);
 
 	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains

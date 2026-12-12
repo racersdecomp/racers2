@@ -87,7 +87,7 @@ public:
 	virtual void ProcessPickup(cBonusPickup* p_pickup) = 0;
 	virtual void DropAllPickups();               // 0x4975b0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x70(int) {}          // 0x403930
+	virtual void StaticCollision(int) {}          // VTable0x70: 0x403930
 	// FUNCTION: LEGORACERS2 0x4954b0
 	virtual float BonusGameGravity() { return cMobilePhysics::AccelDueToGravity; }
 	virtual void DropPickup();               // 0x4974f0
@@ -108,7 +108,7 @@ public:
 	void SetUpHUD(sBonusGameHUDItems& p_items);
 	void InitMapHUDItems();
 	void InitScoreHUDItems();
-	void FUN_00497d20();
+	void UpdateHUD();
 	void FUN_00498100();
 	void GetMapDotPosition(sVec2* p_out, Vector* p_pos);
 

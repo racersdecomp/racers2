@@ -53,11 +53,11 @@ public:
 	cWheel(sWheelDesc* p_desc); // 0x4cc820, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x14() { return 1; } // 0x403920
+	virtual int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int Body0x08() { return 0; }   // cMobilePhysics slot 0x08 (0x403910)
-	virtual void VTable0x08();             // 0x4cca10: remember the parent and its offset
-	virtual void VTable0x0c();             // 0x4cca40: forget the parent
+	virtual void YouveBeenLinked();             // VTable0x08: 0x4cca10: remember the parent and its offset
+	virtual void YouveBeenUnlinked();             // VTable0x0c: 0x4cca40: forget the parent
 	virtual void InitialiseObject();           // 0x4cc940
 	virtual int VTable0x20();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
 	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)

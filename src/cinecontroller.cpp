@@ -67,11 +67,11 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, void* p_e
 // (an inline body folds into a different shared group in our link).
 // Slots 1 and 2: the shared empty function 0x479030.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cCinematicGameInterfaceLR2::VTable0x04()
+void cCinematicGameInterfaceLR2::InitGameInterface()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cCinematicGameInterfaceLR2::VTable0x08()
+void cCinematicGameInterfaceLR2::ShutdownGameInterface()
 {
 }

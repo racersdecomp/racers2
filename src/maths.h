@@ -51,7 +51,7 @@ public:
 		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
 	float Normalise();                                             // normalise, returns the old length
-	float FUN_004af2b0() const;                                       // length, in the sound manager unit
+	float FUN_004af2b0() const;                                       // length, in the sound manager unit // PS2? cPS2SoundEffect::StopSound
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
 	Vector& FUN_004a4e00(const Matrix& p_m);                        // this = m * this
 	Vector& TransposedMatMul(const Matrix& p_m);                        // this = transpose(m) * this
@@ -197,7 +197,7 @@ struct Matrix {
 	Matrix& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
 	Matrix& Transpose(const Matrix& p_m);                          // this = transpose(m)
 	Matrix& CreateSkewSymTransSquared(const Vector& p_v);                              // -[v]x^2 (point inertia)
-	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m
+	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m // PS2? Matrix::operator +=
 	Matrix& Invert(const Matrix& p_m);                          // this = inverse(m)
 	float Determinant() const;                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b

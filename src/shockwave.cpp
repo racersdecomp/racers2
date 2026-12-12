@@ -154,7 +154,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 			}
 
 			m_unk0x6a0 = 0.75f;
-			m_sparks.FUN_0048ae20(p_time, m_ShockBuildTime);
+			m_sparks.Initialise(p_time, m_ShockBuildTime);
 			m_sparks.Update(0.0f, m_ShockBuildTime);
 			m_unk0x188 = 2;
 			break;
@@ -414,7 +414,7 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsign
 	entry->m_unk0x0c = p_angle;
 	entry->m_unk0x00 = *p_pos;
 	entry->m_unk0x18 = p_height;
-	int depth = gpRenderer->FUN_004bdf00((Vector*) p_pos);
+	int depth = gpRenderer->GetZOrder((Vector*) p_pos);
 	gpRenderer->m_caches[0]->VTable0x00(4, entry, this, depth);
 	m_count++;
 }
@@ -446,7 +446,7 @@ static inline void ShockScale(Vector& p_v, const float& p_s)
 }
 
 // FUNCTION: LEGORACERS2 0x48ae20
-void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
+void cShockwaveParticles::Initialise(float p_a, float p_b)
 {
 	cTextureRect tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	Shutdown();
@@ -543,7 +543,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 void cShockwaveParticles::Render(const Vector* p_pos)
 {
 	m_unk0x400 = *p_pos;
-	int z = gpRenderer->FUN_004bdf00(&m_unk0x400);
+	int z = gpRenderer->GetZOrder(&m_unk0x400);
 	cRenderer* view = gpRenderer;
 	view->m_caches[0]->VTable0x00(4, 0, this, z);
 }

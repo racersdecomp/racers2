@@ -194,7 +194,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		SetTargetPos(1);
 		m_unk0x150 = 0;
 		cStoryManager* save = g_unk0x554484;
-		int scene = save->FUN_00411a30(gpRaceData->m_unk0x0c);
+		int scene = save->GetJumpPointScript(gpRaceData->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
@@ -367,7 +367,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
-			g_unk0x554490->FUN_00460070();
+			g_unk0x554490->RemoveNPCText();
 			FreezePlayers(0);
 			m_state = 1;
 		}

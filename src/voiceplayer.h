@@ -64,16 +64,16 @@ public:
 	int UpdateObject(float p_time);                      // VTable0x18: slot 6 (0x45fa80)
 
 	void SetTimerSpeed(float p_speed);
-	void FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg);
-	void FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg);
+	void StartNPCText(unsigned int p_flags, int p_kind, float p_time, int p_arg);
+	void StartNPCText(int p_id, const char* p_key, float p_time, int p_arg);
 	// The bonus games pass the key as a name (its characters are at offset 0).
-	void FUN_0045feb0(int p_id, const String24& p_key, float p_time, int p_arg)
+	void StartNPCText(int p_id, const String24& p_key, float p_time, int p_arg)
 	{
-		FUN_0045feb0(p_id, (const char*) &p_key, p_time, p_arg);
+		StartNPCText(p_id, (const char*) &p_key, p_time, p_arg);
 	}
-	void FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg);
-	void FUN_00460050(int p_id);
-	void FUN_00460070();
+	void StartNPCText(int p_id, int p_textId, float p_time, int p_arg);
+	void RemoveNPCText(int p_id);
+	void RemoveNPCText();
 	int* GetNPCList(int p_speaker, int* p_count);       // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this
 	void LoadNPCs(int p_speaker);

@@ -201,7 +201,7 @@ void cTextBoxEvent::Initialise()
 	cLocalisationStringsManager* table = g_unk0x679b70;
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
-	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
+	table->GetString(m_name.m_name, (wchar_t**) &out);
 	f = mywcslen((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
@@ -218,7 +218,7 @@ void cTextBoxEvent::Execute()
 		m_unk0x10 = 0x3d;
 	}
 
-	g_unk0x554490->FUN_0045feb0((int) m_unk0x10, (const char*) &m_name, m_unk0x2c, 0);
+	g_unk0x554490->StartNPCText((int) m_unk0x10, (const char*) &m_name, m_unk0x2c, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0

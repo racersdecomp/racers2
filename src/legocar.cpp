@@ -1766,7 +1766,7 @@ void cCarShellManager::FatalIfShutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4452f0
-void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
+void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 {
 	FatalIfInitialised();
 	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);

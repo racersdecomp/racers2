@@ -106,7 +106,7 @@ public:
 
 	void FUN_004b03b0(); // reset
 	void FUN_004b04e0(); // release and reset
-	void FUN_004b0500(); // release
+	void FUN_004b0500(); // release // PS2? cPS2SoundInterface::CdStopTrack
 
 	Vector m_pos;                 // 0x04
 	Vector m_unk0x10;             // 0x10
@@ -255,7 +255,7 @@ public:
 	virtual void VTable0x90(int p_flush) = 0;
 	virtual void VTable0x94() = 0;
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x98() {}
+	virtual void StreamingSFXMainLoop() {} // VTable0x98
 	virtual void VTable0x9c(int p_format) = 0;
 	virtual void VTable0xa0() = 0;
 	virtual void VTable0xa4(const void* p_data, int p_size, int p_unused) = 0;
@@ -314,7 +314,7 @@ public:
 	void VTable0x90(int p_flush);                                         // vtable+0x90 stop
 	void VTable0x94();                                                    // vtable+0x94 end commentary
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x98() {}                                                  // vtable+0x98 0x4038d0 (empty)
+	void StreamingSFXMainLoop() {}                                                  // VTable0x98: vtable+0x98 0x4038d0 (empty)
 	void VTable0x9c(int p_format);                                        // vtable+0x9c create stream buffer
 	void VTable0xa0();                                                    // vtable+0xa0 release stream buffer
 	void VTable0xa4(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
@@ -328,9 +328,9 @@ public:
 	cSoundVoice* FUN_004b0320(); // free voice
 	void FUN_004b07c0();
 	void FUN_004b07e0();
-	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name
+	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name // PS2? cPS2SoundInterface::StreamingSFXVol
 	cSoundSample* FUN_004b0870();                   // a free sample slot
-	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case
+	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case // PS2? cPS2SoundInterface::StreamingSFXPlay
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
 	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
 	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
