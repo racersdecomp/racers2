@@ -24,9 +24,9 @@ public:
 	int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x410380 (shared)
 
 	void FixUpFonts();                              // give every text the current font
-	void SetStringText(const char* p_text, int p_slot); // set one text
+	void SetStringText(char* p_text, int p_slot); // set one text
 	void ClearString(int p_slot);                    // clear one text
-	void PrintSpec(int p_slot, const char* p_format, ...); // printf into one text
+	void PrintSpec(int p_slot, char* p_format, ...); // printf into one text
 
 	cTextString* m_texts[4]; // 0x58
 	void Print(char*, ...); // PS2 (no PC body; return type assumed)

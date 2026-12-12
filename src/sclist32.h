@@ -117,8 +117,8 @@ public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
-	void Intersect(const scList32& p_other);                 // contacts for pairs in both lists
-	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
+	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
+	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 
 	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
@@ -241,7 +241,7 @@ public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
 	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
-	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	int RayIntersect(scPartitionerInfo* p_box, const void* p_a, const void* p_b, void* p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
 	scXSpanList m_x;              // 0x00

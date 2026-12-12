@@ -1306,7 +1306,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 }
 
 // FUNCTION: LEGORACERS2 0x429060
-int cSecondaryManager::GetButtonPressed(unsigned int p_mask)
+int cSecondaryManager::GetButtonPressed(int p_mask)
 {
 	m_pControls->ReadSecondaryControllerData(-1);
 	for (int i = 0; i <= 2; i++) {

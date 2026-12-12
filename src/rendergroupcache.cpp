@@ -441,7 +441,7 @@ void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 
 // Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cRenderer::LoadMaterial(sMaterialParams& p_params, int p_shared)
+int cRenderer::LoadMaterial(const sMaterialParams& p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.Convert(p_params);
@@ -731,7 +731,7 @@ void cRenderer::ShutdownProjectedShadows()
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
-void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale)
+void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale)
 {
 	int segments = p_count * 2;
 	int rings = p_count & 0xfffffffe;

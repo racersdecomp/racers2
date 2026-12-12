@@ -313,7 +313,7 @@ void GetSmallerName(char* p_out, const char* p_path)
 }
 
 // FUNCTION: LEGORACERS2 0x44db00
-int cBodypartManager::GetHeadID(const char* p_name, int& p_result)
+int cBodypartManager::GetHeadID(char* p_name, int& p_result)
 {
 	char head[64];
 	char base[64];
@@ -345,7 +345,7 @@ int cBodypartManager::GetHeadID(const char* p_name, int& p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x44dcf0
-int cBodypartManager::GetTorsoID(const char* p_name, int& p_result)
+int cBodypartManager::GetTorsoID(char* p_name, int& p_result)
 {
 	char torso[64];
 	char base[64];
@@ -377,7 +377,7 @@ int cBodypartManager::GetTorsoID(const char* p_name, int& p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x44dec0
-int cBodypartManager::GetLegsID(const char* p_name)
+int cBodypartManager::GetLegsID(char* p_name)
 {
 	char legs[64];
 	char base[64];

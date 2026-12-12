@@ -83,11 +83,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void CollisionEffectCallBack(sContact*) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
-	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
+	virtual Vector* GetPos() const { return (Vector*) &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
-	virtual Matrix* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
+	virtual Matrix* GetMatrix() const { return (Matrix*) &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
-	virtual Quaternion* GetRot() { return &m_rot; }       // 0x1c: 0x403960
+	virtual Quaternion* GetRot() const { return (Quaternion*) &m_rot; }       // 0x1c: 0x403960
 	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

@@ -509,7 +509,7 @@ void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBrick* p_brick)
 
 // Substring test: is p_needle in p_haystack?
 // FUNCTION: LEGORACERS2 0x4059a0
-int cLegoUniqueBlocks::FindStringInString(const char* p_needle, const char* p_haystack)
+int cLegoUniqueBlocks::FindStringInString(char* p_needle, char* p_haystack)
 {
 	int needleLength = (int) strlen(p_needle);
 	int start = 0;

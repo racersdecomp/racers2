@@ -1085,7 +1085,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 			if (brickMask != 0) {
 				name = *bricks->GetName(i, cat);
 				if (cat == category) {
-					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, desc);
+					MakeBrickMenuItem(bricks, (char*) &name, cat, i, desc);
 					unsigned int visible = 1;
 					if (m_unk0x00 == -1) {
 						visible = brickMask;
@@ -1202,7 +1202,7 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 }
 
 // FUNCTION: LEGORACERS2 0x469590
-void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, tBrickType p_flag, int p_id, sCarBuilderItemDesc& p_desc)
+void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, sCarBuilderItemDesc& p_desc)
 {
 	p_desc.m_type = p_flag + 3;
 	p_desc.m_unk0x04 = 9;
@@ -1636,7 +1636,7 @@ void cCarBuilderManager::GetDriverPos(Vector& p_out)
 }
 
 // GLOBAL: LEGORACERS2 0x546b94
-const char* g_unk0x546b94[41] = {
+char* g_unk0x546b94[41] = {
 	"sandy police chassis", "Chassis beach bug", "Chassis CG4x4", "Chassis digger", "Chassis dumptruck",
 	"Chassis firetruck", "Chassis postvan", "Sandy Bonus Car", "arctic utility chassis",
 	"arctic skidoo chassis", "arctic buggy chassis", "arctic arm vehicle chassis",
@@ -1649,10 +1649,10 @@ const char* g_unk0x546b94[41] = {
 	"ghost chassis", "lightor_chassis", "snake_chassis", "warrior_chassis", "Rocket Racer Chassis", 0};
 
 // FUNCTION: LEGORACERS2 0x46a200
-int cCarBuilderManager::GetChassisIndexFromChassisName(const char* p_name)
+int cCarBuilderManager::GetChassisIndexFromChassisName(char* p_name)
 {
 	int i = 0;
-	const char** entry = g_unk0x546b94;
+	char** entry = g_unk0x546b94;
 	do {
 		if (!cLegoUniqueBlocks::FindStringInString(*entry, p_name)) {
 			entry++;

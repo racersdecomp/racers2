@@ -102,7 +102,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4819d0
 	int GetObjectSize() { return sizeof(cWeaponBloodhound); }
 	// FUNCTION: LEGORACERS2 0x4819e0
-	float GetVersionNumber() { return m_LaunchTime; }
+	float GetVersionNumber() const { return m_LaunchTime; }
 
 	static const float m_LaunchTime; // PS2 name
 	void ActivateWeapon(cLegoRacer* p_a);

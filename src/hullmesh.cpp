@@ -138,14 +138,14 @@ int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0
-int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell& p_cell)
+int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, void* p_out, const sTriCell& p_cell)
 {
 	int hit = 0;
 	pTrianglesArray = m_tris;
 	unsigned short* node = (unsigned short*) (p_cell.m_pool + p_cell.m_first);
 	while (node != p_cell.m_end) {
 		int i = node[0];
-		if (m_tris[i].RayIntersect(*(const Vector*) p_origin, *(const Vector*) p_dir, *(sContact*) p_out)) {
+		if (m_tris[i].RayIntersect(p_origin, p_dir, *(sContact*) p_out)) {
 			hit = 1;
 		}
 
@@ -156,7 +156,7 @@ int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell& p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4fb460
-int scMesh::RayIntersect(void* p_start, void* p_dir, void* p_hit)
+int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, void* p_hit)
 {
 	if (!m_numTris) {
 		return 0;
@@ -166,7 +166,7 @@ int scMesh::RayIntersect(void* p_start, void* p_dir, void* p_hit)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->RayIntersect(*(const Vector*) p_start, *(const Vector*) p_dir, *(sContact*) p_hit)) {
+		if (tri->RayIntersect(p_start, p_dir, *(sContact*) p_hit)) {
 			hit = 1;
 		}
 	}

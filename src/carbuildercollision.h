@@ -35,10 +35,10 @@ public:
 	cBrickCollisionData(cLegoUniqueBlocks* p_bricks);
 	~cBrickCollisionData();
 
-	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sBrickCell* p_in, int p_rot);
+	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, const sBrickCell* p_in, int p_rot);
 	void ReadBrickCollisionData();
-	unsigned char* FUN_004036d0(int p_brick, int p_rot, sBrickCell* p_cell);
-	unsigned char GetVoxelFlags(int p_brick, int p_rot, sBrickCell& p_cell);
+	unsigned char* FUN_004036d0(int p_brick, int p_rot, const sBrickCell* p_cell);
+	unsigned char GetVoxelFlags(int p_brick, int p_rot, const sBrickCell& p_cell);
 
 	cLegoUniqueBlocks* m_bricks;                  // 0x00
 	char* m_buffer;                           // 0x04

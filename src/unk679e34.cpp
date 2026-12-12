@@ -38,7 +38,7 @@ void InitCollisionSystem()
 	}
 }
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
+void sContact::SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {

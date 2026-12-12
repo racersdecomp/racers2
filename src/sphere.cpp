@@ -8,7 +8,7 @@
 
 
 // FUNCTION: LEGORACERS2 0x509600
-int scSphere::Intersect(const scSphere& p_other)
+int scSphere::Intersect(scSphere& p_other)
 {
 	float delta = m_centre.m_x - p_other.m_centre.m_x;
 	float dy = m_centre.m_y - p_other.m_centre.m_y;
@@ -120,7 +120,7 @@ float scSphere::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) 
 	return farHit;
 }
 // FUNCTION: LEGORACERS2 0x509a40
-void scSphere::Transform(const scPhysics* p_placement)
+void scSphere::Transform(scPhysics* p_placement)
 {
 	p_placement->FUN_inline_Transform(m_centre);
 }

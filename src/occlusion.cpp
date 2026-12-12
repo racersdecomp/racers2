@@ -124,7 +124,7 @@ inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
-cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
+cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
 {
 	m_mesh = 0;
 	m_vbA = 0;
@@ -143,18 +143,13 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 	Matrix* rot = TERRAIN_PART(&p_terrain)->S18();
 	m_rot = *rot;
 
-	int tilesX = p_terrain.m_tilesX;
-	m_width = tilesX;
-	int tilesY = p_terrain.m_tilesY;
-	m_height = tilesY;
-	int big = tilesY;
-	if (tilesX > tilesY) {
-		big = tilesX;
-	}
+	m_width = p_terrain.m_tilesX;
+	m_height = p_terrain.m_tilesY;
+	int big = m_width > m_height ? m_width : m_height;
 	if (big > p_maxSize) {
 		int excess = big - p_maxSize;
-		m_width = tilesX - excess;
-		m_height = m_height - excess;
+		m_width -= excess;
+		m_height -= excess;
 	}
 	m_unk0xec = p_terrain.m_tilesY - 1;
 	m_log2Height = Power2Shift(p_terrain.m_tilesY);
@@ -166,7 +161,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 	m_visibleCount = 0;
 	int i;
 	for (int tile = 0; tile < p_terrain.m_tileCount; tile++) {
-		if ((p_terrain.m_tiles[tile].m_flags & 0xfe) != 0xe) {
+		if (p_terrain.m_tiles[tile].m_level != 7) {
 			m_invisibleCount++;
 		}
 	}
@@ -180,7 +175,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		for (; y < p_terrain.m_tilesY; y++) {
 			int x;
 			for (x = 0; x < p_terrain.m_tilesX; x++) {
-				if ((p_terrain.GetGridInfo(x, y)->m_flags & 0xfe) != 0xe) {
+				if (p_terrain.GetGridInfo(x, y)->m_level != 7) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -232,12 +227,15 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
 		Matrix matrix;
-		matrix.FUN_004a4d30(m_rot);
+		// UNSURE-REF (op41): the original reads the identity test through the pointer it passed to
+		// FUN_004a4d30 (`fld [edi+0xc]` with edi = &m_rot); a this-relative read gives `[esi+0x40]`.
+		const Quaternion& rot = m_rot;
+		matrix.FUN_004a4d30(rot);
 		m_matrix.Transpose(matrix);
 		int identity;
-		float w = m_rot.m_w;
-		if (w == 1.0f && FUN_inline_AbsBits(-m_rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-m_rot.m_y) <= 0.0001f &&
-			FUN_inline_AbsBits(-m_rot.m_z) <= 0.0001f) {
+		float w = rot.m_w;
+		if (w == 1.0f && FUN_inline_AbsBits(-rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-rot.m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {
@@ -1330,7 +1328,7 @@ void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraH
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
 // FUNCTION: LEGORACERS2 0x4d5e50
-void cOcclusionDeterminer::SaveInformation(const char* p_file)
+void cOcclusionDeterminer::SaveInformation(char* p_file)
 {
 	int result;
 	cFile file(p_file, tFileWrite, &result);
@@ -1351,7 +1349,7 @@ void cOcclusionDeterminer::SaveInformation(const char* p_file)
 
 // Loads the map; returns 0 if the file is missing or does not match.
 // FUNCTION: LEGORACERS2 0x4d5f30
-int cOcclusionDeterminer::LoadInformation(const char* p_file)
+int cOcclusionDeterminer::LoadInformation(char* p_file)
 {
 	int result;
 	cFile file(p_file, tFileRead, &result);

@@ -1,3 +1,4 @@
 address	unit	file_line	symbols_added	cause	allowed_residues	worker
 0x4360d0	hudgraphics.cpp	src/hudgraphics.cpp:13	57 symbols	G10	57 (or -1 mod 64)	obo7
 0x4fed90	sea.cpp	src/sea.cpp:428	0 (S counter +2: two in-class static data member declarations, no symbols)	bss-order	guard $S n with D10 bucket in (0x02e, 0x18e): n = 49,52,54,55,58,60,61,64,66-70 (now 52; was 49 before bss8)	op39
+0x439bd0	bonusvortex.cpp	src/bonusvortex.cpp:51	0 (S counter +22: 22 static data member declarations)	bss-order	guard $S bucket between WhorlPoints (531) and CirclePoints (622): S136/S142/S156	obo14

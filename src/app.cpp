@@ -62,25 +62,25 @@ cApplication* cApplication::GetApp()
 // 0x49a7a0: compiler-generated destructor thunk for GameApp, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x49a7b0
-int cLegoRacer2Application::memGetMaxMallocs()
+int cLegoRacer2Application::memGetMaxMallocs() const
 {
 	return 0x6d60;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7c0
-int cLegoRacer2Application::GetMaxcObjects()
+int cLegoRacer2Application::GetMaxcObjects() const
 {
 	return 1500;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7d0
-const char* cLegoRacer2Application::GetAppName()
+const char* cLegoRacer2Application::GetAppName() const
 {
 	return "LEGO Racers 2";
 }
 
 // FUNCTION: LEGORACERS2 0x49a7e0
-int cLegoRacer2Application::memGetHeapSize()
+int cLegoRacer2Application::memGetHeapSize() const
 {
 	return 0x1900000;
 }
@@ -225,7 +225,7 @@ int cFile::UserFunc_GetFileSysMode()
 }
 
 // FUNCTION: LEGORACERS2 0x49adb0
-float cLegoRacer2Application::GetVersionNumber()
+float cLegoRacer2Application::GetVersionNumber() const
 {
 	return 0.901f;
 }

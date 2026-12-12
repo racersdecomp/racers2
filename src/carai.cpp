@@ -576,22 +576,23 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	else {
 		target = m_dir;
 	}
+	// The parens round the x products below are paren layers: they set the x87 term order (SUMWALK).
 	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
 	Vector axis;
 	cMobilePhysics* body = m_car->FUN_inline_MobileBody();
 	Matrix* matrix = body->GetMatrix();
+	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
 	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 2);
-	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
 	if (target.GetLengthSquared() < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
-	if (axis.GetLengthSquared() < 0.001f) {
+	if ((axis.m_x * axis.m_x) + axis.m_y * axis.m_y + axis.m_z * axis.m_z < 0.001f) {
 		axis = Vector(0.0f, 0.0f, 1.0f);
 	}
 	axis.Normalise();
 	target.Normalise();
-	float dot = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
+	float dot = axis.m_y * target.m_y + axis.m_z * target.m_z + (axis.m_x * target.m_x);
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -604,11 +605,11 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 0);
 	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 0);
 	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 0);
-	if (axis.GetLengthSquared() < 0.001f) {
+	if ((axis.m_x * axis.m_x) + axis.m_y * axis.m_y + axis.m_z * axis.m_z < 0.001f) {
 		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
-	float side = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
+	float side = axis.m_y * target.m_y + axis.m_z * target.m_z + (axis.m_x * target.m_x);
 	if (steer < 0.2f) {
 		m_unk0x2e0 += p_time;
 	}
@@ -636,7 +637,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		else {
 			cross.Normalise();
 		}
-		float lat = axis.m_y * cross.m_y + axis.m_z * cross.m_z + axis.m_x * cross.m_x;
+		float lat = axis.m_y * cross.m_y + axis.m_z * cross.m_z + (axis.m_x * cross.m_x);
 		float right18 = node->m_width0;
 		float right1c = node->m_width1;
 		float absLat;

@@ -564,7 +564,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 }
 
 // FUNCTION: LEGORACERS2 0x4a80c0
-int cModel::ReadCollisionData(cFile& p_file, int p_tag, unsigned int p_size)
+int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 {
 	ResetCollData(0, 0);
 	if (p_tag != 0x444c4f43) {
@@ -1251,7 +1251,7 @@ void cModelResources::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x4a97e0
-int cModelResources::GetTexture(int p_index)
+int cModelResources::GetTexture(int p_index) const
 {
 	return m_ids[p_index];
 }

@@ -208,7 +208,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 }
 
 // FUNCTION: LEGORACERS2 0x4c24b0
-void cSkeleton::SetExternalForce(const Vector& p_vec)
+void cSkeleton::SetExternalForce(Vector& p_vec)
 {
 	m_unk0x288 = p_vec;
 	m_skeletonDisplayOff |= 0x20000;

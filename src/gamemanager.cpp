@@ -353,7 +353,7 @@ int cTrackLockData::GetWorldUnlockOrder(int p_id) const
 }
 
 // FUNCTION: LEGORACERS2 0x40b0a0
-void cTrackLockData::UnlockWorld(unsigned int p_id)
+void cTrackLockData::UnlockWorld(int p_id)
 {
 	m_trackLockData |= 1 << p_id;
 	int i = 0;
@@ -384,7 +384,7 @@ void cTrackLockData::SetWorldVisited(unsigned int p_bit)
 }
 
 // FUNCTION: LEGORACERS2 0x40b140
-int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit) const
+int cTrackLockData::HasWorldBeenVisited(int p_bit) const
 {
 	return (m_visitedWorlds & (1 << p_bit)) != 0;
 }

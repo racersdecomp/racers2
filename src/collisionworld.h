@@ -47,7 +47,7 @@ public:
 	void UpdateMobile(scPartitionerInfo* p_item);
 	void Intersect();
 	int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a);
-	int RayIntersect(Vector& p_start, Vector& p_end, sUnk0x4f53e0& p_result);
+	int RayIntersect(const Vector& p_start, const Vector& p_end, sUnk0x4f53e0& p_result);
 	cCollisionObject** BuildObjectList(int& p_count); // PS2, unreferenced (no PC code)
 	~scPartitioner();                                 // PS2, unreferenced (no PC code)
 	void DrawPartitionInfo(cCollisionObject* p_object); // PS2 scDebug Output.cpp: debug drawing, no PC code

@@ -23,7 +23,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43ca00
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void StartCollSFX(int p_index, const Vector* p_pos, float p_speed);
+	void StartCollSFX(int p_index, Vector* p_pos, float p_speed);
 	float CalculateImpactVolume(float p_speed);
 
 	int m_count;                  // 0x58
