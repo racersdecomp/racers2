@@ -898,7 +898,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition((sVec2*) &at);
 			m_sprite->SetSize((sVec2*) &ext);
-			m_sprite->m_desc.m_texture = tex;
+			m_sprite->SetTextureRect(tex);
 			m_sprite->SetVisibility(1);
 		} else {
 			if (ext.m_x > p_size[0]) {

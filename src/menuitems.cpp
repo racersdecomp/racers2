@@ -97,7 +97,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 		}
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&size);
-		sprite->m_desc.m_texture = *table->FUN_inline_Entry(0xa8 + i);
+		sprite->SetTextureRect(*table->FUN_inline_Entry(0xa8 + i));
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
 		i++;
@@ -512,7 +512,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	for (i = 0; i < 4; i++) {
 		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		m_sprites[i]->m_desc.m_texture = *table->FUN_inline_Entry(0xab + i);
+		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
 		m_sprites[i]->SetLayer((i == 3) + 9);
 		m_sprites[i]->SetVisibility(1);
 	}
