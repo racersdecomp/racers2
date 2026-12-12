@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence
+0x427eb0	99.22	site-exact fix: p_time/const-3 priority flip swaps esi/edi (now 95.35)	original 0x428176 loads g_unk0x554450 before the m_mode != 3 test; int mode local emits the same load (PS2 also loads before the test)
