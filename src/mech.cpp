@@ -15,7 +15,7 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #include "eventnames.h"
 #include "maths.h"
 
-// match-only GUARD-PAD (rule D37): class-static declarations advance the unit's $S counter from 105 to 152, which
+// match-only GUARD-PAD (rule D37): class-static declarations advance the unit's $S counter from 105 to 146, which
 // puts SetupFootsteps' guard where the original has it (between NoName and BlueSound1, 0x56e918). Remove when real
 // header declarations move the counter.
 struct sMechGuardPad {
@@ -24,7 +24,7 @@ struct sMechGuardPad {
 	static int s_pad16, s_pad17, s_pad18, s_pad19, s_pad20, s_pad21, s_pad22, s_pad23;
 	static int s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29, s_pad30, s_pad31;
 	static int s_pad32, s_pad33, s_pad34, s_pad35, s_pad36, s_pad37, s_pad38, s_pad39;
-	static int s_pad40, s_pad41, s_pad42, s_pad43, s_pad44, s_pad45, s_pad46;
+	static int s_pad40;
 };
 
 // The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
