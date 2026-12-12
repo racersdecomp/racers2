@@ -29,10 +29,10 @@ void cLegoUniqueBlocks::InitialiseObject()
 	m_count = 0;
 
 	cFile file(m_fileName.m_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for ubnames");
-	file.FUN_004a2290(buffer, size, 1);
-	file.Size();
+	file.Read(buffer, size, 1);
+	file.CloseFile();
 
 	char* end = buffer + size - 1;
 	char* cursor = buffer;
@@ -41,7 +41,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	sBrickInfo info;
 	int done;
 	do {
-		done = FUN_00404450(&cursor, end, &info, 0);
+		done = ParseUniqueBricksLine(&cursor, end, &info, 0);
 		if (info.m_name.m_name[0]) {
 			AddName(&info);
 		}
@@ -74,7 +74,7 @@ void cLegoUniqueBlocks::ShutDownObject()
 // comment ('#') lines. With p_skip set only the name is read. Returns nonzero at the end of the
 // buffer.
 // FUNCTION: LEGORACERS2 0x404450
-int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip)
+int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip)
 {
 	if (**p_cursor == '#') {
 		while (**p_cursor != '\n' && *p_cursor < p_end) {

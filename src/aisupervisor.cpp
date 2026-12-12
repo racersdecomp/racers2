@@ -557,7 +557,7 @@ int cLegoRacer::UpdateObject(float p_time)
 			}
 		}
 		if (sound != -1) {
-			FUN_0044abd0(sound);
+			PlaySound(sound);
 		}
 	}
 	return 1;
@@ -882,7 +882,7 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
-			FUN_0044abd0(4);
+			PlaySound(4);
 			g_unk0x554484->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
@@ -1137,7 +1137,7 @@ void cLegoRacer::RemoveSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cLegoRacer::FUN_0044abd0(int p_index) const
+void cLegoRacer::PlaySound(int p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -1222,7 +1222,7 @@ void cLegoRacer::InitialiseShield()
 		desc.m_power = 0.0f;
 		desc.m_transparency = 0.5f;
 		desc.m_transparencyType = 1;
-		desc.FUN_004c04e0("MSHIELD");
+		desc.SetAnimName("MSHIELD");
 		m_unk0x1b8 = gpRenderer->LoadMaterial(&desc, 1);
 		int texture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;

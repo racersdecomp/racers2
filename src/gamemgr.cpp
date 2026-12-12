@@ -64,7 +64,7 @@ sGameState* gpRaceData = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
 // extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
 // and "Config" are unreferenced; a pooled literal would sit among the functions' strings and would be shared).
 // GLOBAL: LEGORACERS2 0x53e3c4
-char g_unk0x53e3c4[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
+char LocalisationFileExtensions[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
 
 // GLOBAL: LEGORACERS2 0x53e3e8
 static char g_unk0x53e3e8[] = "Software\\LEGO media\\games\\LEGO Racers 2";
@@ -101,7 +101,7 @@ char g_unk0x5542f4[0x100];
 cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
 
 // GLOBAL: LEGORACERS2 0x55dfe0
-sFileName g_unk0x55dfe0 = sFileName("Game Data\\Text\\Lego Strings");
+sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
 
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sInitCObject* p_desc)
@@ -198,7 +198,7 @@ void cGameManager::InitialiseObject()
 		InitialiseRaceData();
 		InitialiseInitRaceData();
 		m_pLocalisationStringsManager = new cLocalisationStringsManager;
-		m_pLocalisationStringsManager->Initialise(g_unk0x55dfe0, g_unk0x53e3c4[0], 9);
+		m_pLocalisationStringsManager->Initialise(LocalisationFileRootName, LocalisationFileExtensions[0], 9);
 		m_pLocalisationStringsManager->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
 		g_overlayManager.RegisterLocalisationManager((int) m_pLocalisationStringsManager);
 		SetDefaultPlayerNames();
@@ -690,7 +690,7 @@ void cGameManager::LoadWorld()
 	LoadEverPresentThings(0);
 	progress->FUN_00502a10(0.05f);
 	progress->Update(0);
-	FUN_004092d0();
+	CreateCameras();
 	progress->FUN_00502a10(0.06f);
 	progress->Update(0);
 	CreateInGameManagers(0.06f, 0.2f);
@@ -921,7 +921,7 @@ void cGameManager::DestroyInGameManagers()
 }
 
 // FUNCTION: LEGORACERS2 0x4092d0
-void cGameManager::FUN_004092d0()
+void cGameManager::CreateCameras()
 {
 	switch (g_gmData->m_unk0x1c) {
 	case 0: {
@@ -1493,7 +1493,7 @@ void cGameManager::PlayBootVideos()
 		sound->Suspend();
 	}
 
-	cGmMoviePlayer* player = FUN_0049a390();
+	cGmMoviePlayer* player = GetVideoPlayer();
 	sFileName path;
 	int i;
 	const char** name;

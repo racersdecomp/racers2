@@ -520,7 +520,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 	unsigned int a = (base.m_a * alpha) >> 8;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks;
 	if (m_unk0x00 == -1) {
-		m_unk0x00 = trails->FUN_0047a780(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
+		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
 	}
 	trails->AddSkidmark(m_unk0x00, &pos, &p_dir, (unsigned int*) &cBGRA(r, g, b, a));
@@ -579,7 +579,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks;
 	if (m_unk0x04 == -1) {
-		m_unk0x04 = trails->FUN_0047a780(life, p_pos, p_dir, colour);
+		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;
 	}
 	trails->AddSkidmark(m_unk0x04, &p_pos, &p_dir, (unsigned int*) &colour);

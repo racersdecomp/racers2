@@ -1010,7 +1010,7 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	m_unk0x88 = file.FUN_004a22c0();
+	m_unk0x88 = file.Size();
 	if (m_unk0x88 <= 0) {
 		return 0;
 	}
@@ -1022,11 +1022,11 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	if (file.FUN_004a2290((void*) m_unk0x8c, m_unk0x88, 1) == 0) {
+	if (file.Read((void*) m_unk0x8c, m_unk0x88, 1) == 0) {
 		return 0;
 	}
 
-	file.Size();
+	file.CloseFile();
 	return 1;
 }
 

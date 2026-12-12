@@ -125,16 +125,15 @@ public:
 // SIZE 0x20
 struct cTrackLockData {
 	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
-	void LockAll(); // PS2 name (no PC body; return type not attested)
 	void UnlockAll(); // PS2 name (no PC body; return type not attested)
-	cTrackLockData() { FUN_0040b000(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
-	void FUN_0040b000(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	cTrackLockData() { LockAll(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id) const;          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b) const;
-	void FUN_0040b120(unsigned int p_bit); // PS2? cTrackLockData::SetWorldVisited
+	void SetWorldVisited(unsigned int p_bit);
 	int HasWorldBeenVisited(unsigned int p_bit) const;
 	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b) const;
@@ -142,7 +141,7 @@ struct cTrackLockData {
 	void SetBonusCompleted(int p_a, int p_b);
 	int IsBonusCompleted(int p_a, int p_b) const;
 	void Merge(const cTrackLockData* p_other); // merge
-	void FUN_0040b2c0(int p_a, int p_b);
+	void UnlockAllTracksForUnlockedWorlds(int p_a, int p_b);
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
 	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
@@ -362,14 +361,14 @@ public:
 	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
-	int FUN_0040a540(int p_set, int* p_language); // PS2? cTrackLockData::UnlockAllTracksForUnlockedWorlds
+	int FUN_0040a540(int p_set, int* p_language);
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);
 	void LoadFoyer();
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);
-	void FUN_004092d0();
+	void CreateCameras();
 	void CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
 	void ResetCameraViewports();
 	void DestroyFoyer();
@@ -470,7 +469,7 @@ public:
 
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68 (default values of the table at 0x15c)
-extern const char* g_unk0x53ed7c[46];    // car file names (the first eight: the default players)
+extern const char* DefaultCarNames[46];    // car file names (the first eight: the default players)
 extern sCarBuilderEntry WheelData[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
 
 

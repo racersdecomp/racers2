@@ -125,8 +125,8 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
 // character entry is a speaker's name and voice set followed by the next speaker's ids.
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
-extern int g_unk0x53ee34[5];
-extern int g_unk0x53ee48[5];
+extern int NumCarsPerWorld[5];
+extern int FirstCarsPerWorld[5];
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
@@ -137,7 +137,7 @@ extern sBrickFileList UniqueBrickNamesWorldSpecific;
 // g_unk0x5544e8: gmglobals.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
 #define g_gfTable570e08 ((sGfTable570e08*) WheelData)
-int FUN_00498270(int p_a);
+int GetNumberOfRacers(int p_a);
 
 // g_unk0x554460: gmglobals.h.
 extern int pNVRResource;
@@ -151,15 +151,15 @@ struct sGfSaveBuf {
 struct sGfBlockB {
 	unsigned int m_d[0x78d];
 };
-extern sGfSaveBuf g_unk0x561b60; // the 0x9df0-byte GameSave file image
+extern sGfSaveBuf LoadSaveDataBuffer; // the 0x9df0-byte GameSave file image
 // 0x569b14 / 0x569b18 / 0x569b1c / 0x56b94c are fields of that image (the file is read into it whole), not
 // separate globals: +0x7fb4 the 0xf00cf00c magic (the settings block's last dwords), +0x7fb8 the settings
 // checksum, +0x7fbc the progress block, +0x9dec its checksum. As separate globals the checks of 0x4285a0 always
 // failed, so a saved game's settings (texture detail etc.) were never loaded.
-#define g_unk0x569b14 (*(unsigned int*) ((char*) &g_unk0x561b60 + 0x7fb4))
-#define g_unk0x569b18 (*(int*) ((char*) &g_unk0x561b60 + 0x7fb8))
-#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &g_unk0x561b60 + 0x7fbc))
-#define g_unk0x56b94c (*(int*) ((char*) &g_unk0x561b60 + 0x9dec))
+#define g_unk0x569b14 (*(unsigned int*) ((char*) &LoadSaveDataBuffer + 0x7fb4))
+#define g_unk0x569b18 (*(int*) ((char*) &LoadSaveDataBuffer + 0x7fb8))
+#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &LoadSaveDataBuffer + 0x7fbc))
+#define g_unk0x56b94c (*(int*) ((char*) &LoadSaveDataBuffer + 0x9dec))
 // g_unk0x554488: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554488 is a view.
 extern const char* g_unk0x53eecc;
 extern const char* g_unk0x53eed0;
@@ -227,8 +227,8 @@ void IQuiteEnjoyedThatSoLetsDoItAgain();
 void LetsGoNextRaceDriverTypePeople();
 void ThatsItManGameOverManGameOver();
 
-// The movie player returned by FUN_0049a390: slot 0 plays a file.
-// The movie player returned by FUN_0049a390: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
+// The movie player returned by GetVideoPlayer: slot 0 plays a file.
+// The movie player returned by GetVideoPlayer: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
 // VTABLE: LEGORACERS2 0x53496c
 class cGmMoviePlayer {
 public:
@@ -240,7 +240,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                   // 0x473140
 };
-cGmMoviePlayer* FUN_0049a390();
+cGmMoviePlayer* GetVideoPlayer();
 
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
@@ -304,10 +304,10 @@ typedef cGameManager cGfSaveSystem;
 // 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
 // g_unk0x554450: gmglobals.h.
 // g_unk0x554454: gmglobals.h.
-extern sFileName g_unk0x55dfe0; // the text file name (gamemgr.cpp)
+extern sFileName LocalisationFileRootName; // the text file name (gamemgr.cpp)
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
-extern const char* g_unk0x53ed54[10]; // followed in memory by g_unk0x53ed7c (gamemanager.h): the original indexes past 10
-extern char g_unk0x53e3c4[9][4];
+extern const char* g_unk0x53ed54[10]; // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
+extern char LocalisationFileExtensions[9][4];
 inline cGfSaveSystem* GfSave()
 {
 	return &g_unk0x5543f8;
@@ -357,7 +357,7 @@ public:
 	void RestartMenu();
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
-	int FUN_00428620(unsigned char* p_data, int p_size); // PS2? cSecondaryManager::CalculateCheckSum
+	int CalculateCheckSum(unsigned char* p_data, int p_size);
 
 	int FUN_004285a0();
 	int FUN_00429400();
@@ -374,7 +374,7 @@ public:
 	void ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id);
 	void LoadGame();
 	void FUN_004293b0();
-	void FUN_004293d0();
+	void CheckMemCardSpace();
 	void SetScreenResolution(int p_value);
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
@@ -394,7 +394,7 @@ public:
 	void StartTheRace(int p_a);
 	void FindAndStoreAvailableScreenReses();
 	void ResetCameraViewport();
-	void FUN_0042ab00();
+	void FindKeyboardLayoutType();
 
 	int DoCDCheck(int p_a);
 	void LoadStuffNeededForCDCheck();

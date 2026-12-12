@@ -67,7 +67,7 @@ const char* g_unk0x53ed54[10] = {
 // The car file table: 46 entries (Sandy 7, Arctic 8, Adventure 8, Mars 8, CarCraze 14 and the bonus car); the
 // first eight are the default players' cars. A table of eight read past its end for the other cars.
 // GLOBAL: LEGORACERS2 0x53ed7c
-const char* g_unk0x53ed7c[46] = {
+const char* DefaultCarNames[46] = {
 	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
 	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
 	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
@@ -118,10 +118,10 @@ const char* g_unk0x53ed7c[46] = {
 
 // 0x53ee34 / 0x53ee48 follow the 0x53ed54 / 0x53ed7c string tables in .data (gameflow's loop ends at 0x53ee34).
 // GLOBAL: LEGORACERS2 0x53ee34
-int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
+int NumCarsPerWorld[5] = { 7, 8, 7, 8, 6 };
 
 // GLOBAL: LEGORACERS2 0x53ee48
-int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
+int FirstCarsPerWorld[5] = { 0, 7, 16, 23, 31 };
 
 
 // GLOBAL: LEGORACERS2 0x53ee5c
@@ -160,7 +160,7 @@ struct sGfHalves {
 static sGfHalves g_unkHalves;
 
 // GLOBAL: LEGORACERS2 0x561b60
-sGfSaveBuf g_unk0x561b60;
+sGfSaveBuf LoadSaveDataBuffer;
 
 // GLOBAL: LEGORACERS2 0x56b950
 int pNVRResource;
@@ -217,7 +217,7 @@ cSecondaryManager::~cSecondaryManager()
 void cSecondaryManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	FUN_0042ab00();
+	FindKeyboardLayoutType();
 	FindAndStoreAvailableScreenReses();
 
 	if (cApplication::GetApp()->IsNTSCBuild()) {
@@ -486,7 +486,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 
 				StartMenu(message);
 				if (message == tMenuBootCheckSpace) {
-					FUN_004293d0();
+					CheckMemCardSpace();
 				}
 			}
 		}
@@ -534,7 +534,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				cGfMenuF* menu = ((cGfMenuF*) g_unk0x5544a8);
 				if (((sGfRace*) gpRaceData)->m_unk0x00 == 1 && (~menu->m_activePlayers & 1) == 0) {
 					if (((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
-						menu->FUN_00422ff0(2);
+						menu->SetNextActivePlayers(2);
 						StartMenu(tMenuEnterName);
 					}
 					else {
@@ -569,7 +569,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 			sound->Suspend();
 		}
 
-		FUN_0049a390()->VTable0x00(m_videoName.m_name, 1);
+		GetVideoPlayer()->VTable0x00(m_videoName.m_name, 1);
 		sound->Restore();
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
@@ -601,7 +601,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
 	m_secState = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_menu, tMenuControlSecondaries);
+	((cGfMenuF*) g_unk0x5544a8)->StartMenu(p_menu, tMenuControlSecondaries);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
@@ -676,7 +676,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		cSecondaryManager::RequestExitGame();
 		break;
 	case 6:
-		FUN_004293d0();
+		CheckMemCardSpace();
 		break;
 	case 7:
 		if (g_unk0x679fe0) {
@@ -863,8 +863,8 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			strcat(path.m_name, "\\");
 			strcat(path.m_name, g_unk0x53eed0);
 			cFile file(path.m_name, 1, 0);
-			m_loadSaveSuccess = file.Write(&g_unk0x561b60, 0x9df0);
-			file.Size();
+			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
+			file.CloseFile();
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
 			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
 			app2->VTable0x84(app->VTable0x80(1));
@@ -884,10 +884,10 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 void cSecondaryManager::FUN_00428540()
 {
 	char* save = (char*) g_unk0x554484;
-	*(sGfBlockA*) &g_unk0x561b60 = *(sGfBlockA*) ((sGfSettings*) gpGameData);
+	*(sGfBlockA*) &LoadSaveDataBuffer = *(sGfBlockA*) ((sGfSettings*) gpGameData);
 	g_unk0x569b1c = *(sGfBlockB*) (save + 0x1e34);
-	g_unk0x569b18 = FUN_00428620((unsigned char*) &g_unk0x561b60, 0x7fb8);
-	g_unk0x56b94c = FUN_00428620((unsigned char*) &g_unk0x569b1c, 0x1e30);
+	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8);
+	g_unk0x56b94c = CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30);
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
@@ -897,12 +897,12 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	if (g_unk0x569b18 != FUN_00428620((unsigned char*) &g_unk0x561b60, 0x7fb8)) {
+	if (g_unk0x569b18 != CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8)) {
 		return 0;
 	}
 
-	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &g_unk0x561b60;
-	if (g_unk0x56b94c != FUN_00428620((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
+	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &LoadSaveDataBuffer;
+	if (g_unk0x56b94c != CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
 		return 0;
 	}
 
@@ -910,7 +910,7 @@ int cSecondaryManager::FUN_004285a0()
 }
 
 // FUNCTION: LEGORACERS2 0x428620
-int cSecondaryManager::FUN_00428620(unsigned char* p_data, int p_size)
+int cSecondaryManager::CalculateCheckSum(unsigned char* p_data, int p_size)
 {
 	int sum = 0;
 	unsigned char* cursor = p_data;
@@ -945,7 +945,7 @@ void cSecondaryManager::SetRaceData()
 		switch (((sGfRace*) gpRaceData)->m_unk0x08) {
 		case 4:
 			humans = 1;
-			((sGfRace*) gpRaceData)->m_unk0x18 = FUN_00498270(((sGfRace*) gpRaceData)->m_unk0x0c);
+			((sGfRace*) gpRaceData)->m_unk0x18 = GetNumberOfRacers(((sGfRace*) gpRaceData)->m_unk0x0c);
 			break;
 		case 7:
 			((sGfRace*) gpRaceData)->m_unk0x18 = 1;
@@ -1223,8 +1223,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
 	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
-	int base = g_unk0x53ee48[((sGfRace*) gpRaceData)->m_unk0x0c];
-	int count = g_unk0x53ee34[((sGfRace*) gpRaceData)->m_unk0x0c];
+	int base = FirstCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
+	int count = NumCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int i;
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 2) {
@@ -1444,7 +1444,7 @@ void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_
 	if (i < 3) {
 		m_dirLightKey[i] = -1;
 		p_out = 0;
-		m_pDirLight[i]->FUN_004bed30(0);
+		m_pDirLight[i]->SwitchLight(0);
 	}
 }
 
@@ -1458,7 +1458,7 @@ void cSecondaryManager::LoadGame()
 	}
 
 	for (int i = 0; i < 0x277c; i++) {
-		g_unk0x561b60.m_d[i] = 0;
+		LoadSaveDataBuffer.m_d[i] = 0;
 	}
 }
 
@@ -1468,12 +1468,12 @@ void cSecondaryManager::FUN_004293b0()
 	m_secState = 3;
 	m_loadSaveState = 1;
 	for (int i = 0; i < 0x277c; i++) {
-		g_unk0x561b60.m_d[i] = 0;
+		LoadSaveDataBuffer.m_d[i] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4293d0
-void cSecondaryManager::FUN_004293d0()
+void cSecondaryManager::CheckMemCardSpace()
 {
 	m_secState = 5;
 	m_loadSaveState = 1;
@@ -1500,10 +1500,10 @@ int cSecondaryManager::FUN_00429400()
 	strcat(path.m_name, g_unk0x53eed0);
 	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		if (size == 0x9df0) {
-			result = file.FUN_004a2290(&g_unk0x561b60, size, 1);
-			file.Size();
+			result = file.Read(&LoadSaveDataBuffer, size, 1);
+			file.CloseFile();
 			if (result) {
 				result = FUN_004285a0();
 			}
@@ -1672,7 +1672,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	g_unk0x554488->LoadMouseCursorTextures();
 	progress->FUN_00502a10(0.1f);
 	progress->Update(0);
-	((cGfG554494*) g_unk0x554494)->FUN_0044e210();
+	((cGfG554494*) g_unk0x554494)->CacheAllTheThingsThatNeedCaching();
 	progress->FUN_00502a10(0.2f);
 	progress->Update(0);
 	g_unk0x554490->LoadNPCs(-1);
@@ -1718,7 +1718,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_pDirLight[i] = new cDirectionalLight((sObjectDesc*) &lightDesc);
 		m_pDirLight[i]->InitialiseObject();
-		m_pDirLight[i]->FUN_004bed30(0);
+		m_pDirLight[i]->SwitchLight(0);
 	}
 
 	progress->FUN_00502a10(0.34f);
@@ -1796,12 +1796,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 void cDirectionalLight::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		FUN_004bece0();
+		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	FUN_004bed30(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
+	SwitchLight(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
 }
 
 // 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
@@ -1874,7 +1874,7 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 		}
 
 		g_unk0x554490->DestroyNPCs(-1);
-		((cGfG554494*) g_unk0x554494)->FUN_0044e290();
+		((cGfG554494*) g_unk0x554494)->TrashAllTheThingsThatNeedTrashing();
 		g_unk0x554488->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
 		cSoundInterface::GetSoundSystem(1)->VTable0x74(m_pCamera);
@@ -1902,11 +1902,11 @@ void cSecondaryManager::LoadLanguageStrings()
 				m_keyboardLayoutLanguage[i] = 0;
 			}
 			else {
-				sprintf(path.m_name, "%s.%s", (const char*) &g_unk0x55dfe0, g_unk0x53e3c4[i]);
+				sprintf(path.m_name, "%s.%s", (const char*) &LocalisationFileRootName, LocalisationFileExtensions[i]);
 				cFile file(path.m_name, 0, 0);
-				int size = file.FUN_004a22c0();
-				file.FUN_004a2290(data, size, 1);
-				file.Size();
+				int size = file.Size();
+				file.Read(data, size, 1);
+				file.CloseFile();
 				m_keyboardLayoutLanguage[i] = data;
 				data += 120000;
 			}
@@ -2116,7 +2116,7 @@ void cSecondaryManager::ResetCameraViewport()
 }
 
 // FUNCTION: LEGORACERS2 0x42ab00
-void cSecondaryManager::FUN_0042ab00()
+void cSecondaryManager::FindKeyboardLayoutType()
 {
 	CHAR name[12];
 

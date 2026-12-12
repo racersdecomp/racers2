@@ -119,7 +119,7 @@ public:
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
 
-	void FUN_0043f4a0(float p_a);      // take off every brick that is on the car
+	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
 	int AttatchNextBrick(float p_a);       // put back the last loose brick
 	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car

@@ -224,11 +224,11 @@ inline void scColl::FreeEdgeCollision(sContact* p_rec)
 // the returned address for 0, so this was a function returning the record).
 inline sContact* FUN_inline_AddEdge(scColl* p_hits, sHullVertex* p_a, sHullVertex* p_b)
 {
-	if (p_hits->FUN_0050bef0(p_a, p_b) >= 0) {
+	if (p_hits->FindEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
 
-	if (p_hits->FUN_0050bea0(p_a, p_b) >= 0) {
+	if (p_hits->FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
 
@@ -296,7 +296,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVer
 
 // The triangle slot that has p_a or p_b as a corner.
 // FUNCTION: LEGORACERS2 0x50bea0
-inline int scColl::FUN_0050bea0(sHullVertex* p_v0, sHullVertex* p_v1)
+inline int scColl::FindPlaneWithEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int n = m_numA;
 	scTriangle** t = m_tris;
@@ -313,7 +313,7 @@ inline int scColl::FUN_0050bea0(sHullVertex* p_v0, sHullVertex* p_v1)
 }
 
 // FUNCTION: LEGORACERS2 0x50bef0
-int scColl::FUN_0050bef0(sHullVertex* p_v0, sHullVertex* p_v1)
+int scColl::FindEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int left = m_numC;
 	sUnk0x5071c0* edge = m_edges;
@@ -418,12 +418,12 @@ sHullVertex* scTriangle::FUN_0050c390(float* p_dir)
 
 inline sContact* FUN_inline_AddEdgeOf(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, scTriangle* p_tri)
 {
-	int known = p_h->FUN_0050bef0(p_a, p_b);
+	int known = p_h->FindEdge(p_a, p_b);
 	if (p_tri == 0) {
 		if (known >= 0) {
 			return 0;
 		}
-		if (p_h->FUN_0050bea0(p_a, p_b) >= 0) {
+		if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
 			return 0;
 		}
 		int n = p_h->m_numC;
@@ -441,7 +441,7 @@ inline sContact* FUN_inline_AddEdgeOf(scColl* p_h, sHullVertex* p_a, sHullVertex
 		p_h->FUN_0050bf30(p_a, p_b);
 		return &p_h->m_recsC[idx];
 	}
-	if (p_h->FUN_0050bea0(p_a, p_b) >= 0) {
+	if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
 	if (known >= 0) {
@@ -492,7 +492,7 @@ inline sContact* scColl::AddPlaneCollision(scTriangle* p_tri)
 	if (m_numA >= 0x10) {
 		return 0;
 	}
-	FUN_0050cad0(p_tri);
+	DeletePlaneLinks(p_tri);
 	if (FindCoplanarPlane(p_tri->m_normal) >= 0) {
 		return 0;
 	}
@@ -651,7 +651,7 @@ inline int scColl::FindCoplanarPlane(const Vector& p_normal) const
 
 // Drops the vertex and edge features that touch the triangle's corners.
 // FUNCTION: LEGORACERS2 0x50cad0
-inline void scColl::FUN_0050cad0(scTriangle* p_tri)
+inline void scColl::DeletePlaneLinks(scTriangle* p_tri)
 {
 	int corner;
 	for (corner = 0; corner < 3; corner++) {

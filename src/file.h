@@ -21,29 +21,29 @@ public:
 
 	// 0x4a21b0 - 0x4a2300 (filecat.cpp)
 	cFile(const char* p_name, int p_mode, int* p_result); // 0x4a21b0
-	~cFile();                                              // 0x4a22d0, a jmp to Size
+	~cFile();                                              // 0x4a22d0, a jmp to CloseFile
 
 	void OpenFile(const char* p_name, int p_mode, int* p_result); // Open
-	int FUN_004a2290(void* p_buf, int p_size, int p_flag);            // Read
-	void Size();                                              // Close
-	int FUN_004a22c0();                                               // GetSize
-	int FUN_004a22e0(int p_delta);                                    // Seek (relative)
+	int Read(void* p_buf, int p_size, int p_flag);
+	void CloseFile();
+	int Size();
+	int SeekCurrent(int p_delta); // relative
 	static int FileExists(const char* p_name);                      // Exists
 
 	// 0x4a4570 - 0x4a4b60 (file.cpp)
-	BOOL OpenRead(const char* p_name);                                     // 0x4a4570
-	BOOL OpenCreate(const char* p_name);                                   // 0x4a4620
-	BOOL OpenAlways(const char* p_name);                                   // 0x4a46a0
+	BOOL OpenFileForReading(const char* p_name);                                     // 0x4a4570
+	BOOL OpenFileForWriting(const char* p_name);                                   // 0x4a4620
+	BOOL OpenFileForAll(const char* p_name);                                   // 0x4a46a0
 	DWORD SeekEnd();                                                       // 0x4a4720
 	DWORD Seek(int p_offset);                                              // 0x4a4740
-	DWORD SeekCurrent(LONG p_offset);                                      // 0x4a4790
-	BOOL OpenAppend(const char* p_name);                                   // 0x4a47b0
+	DWORD InternalSeekCurrent(LONG p_offset);                                      // 0x4a4790
+	BOOL OpenFileForAppending(const char* p_name);                                   // 0x4a47b0
 	BOOL ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk); // 0x4a49f0
-	BOOL Read(void* p_buf, DWORD p_size, int p_offset, int p_unk);         // 0x4a4a90
+	BOOL InternalRead(void* p_buf, DWORD p_size, int p_offset, int p_unk);         // 0x4a4a90
 	BOOL ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk);      // 0x4a4ac0
 	BOOL Write(const void* p_buf, DWORD p_size);                           // 0x4a4b00
-	DWORD GetSize();                                                       // 0x4a4b40
-	void Close();                                                          // 0x4a4b60
+	DWORD InternalSize();                                                       // 0x4a4b40
+	void InternalCloseFile();                                                          // 0x4a4b60
 
 	static int FUN_004a4b80(const char* p_name); // 0x4a4b80: raw exists (FindFirstFileA) // PS2? cFile::InternalSize
 

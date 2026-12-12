@@ -110,6 +110,6 @@ public:
 	cParticle* m_free;            // 0xa4
 };
 
-extern cParticleManager g_unk0x67a318;
+extern cParticleManager gParticleManager;
 
 #endif // PARTICLEPOOL_H

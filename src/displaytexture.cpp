@@ -1435,9 +1435,9 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 			int ok;
 			cFile file(path, 0, &ok);
 			if (ok == 1) {
-				int size = file.FUN_004a22c0();
+				int size = file.Size();
 				char* text = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 1, "Temporary bitmap info");
-				file.FUN_004a2290(text, size, 0);
+				file.Read(text, size, 0);
 				text[size] = 0;
 				strupr(text);
 				int value;

@@ -145,7 +145,7 @@ void cCamera::Use()
 			fov = m_fov;
 		}
 
-		cRenderObject::FUN_004aa3c0(fov, 90.0f);
+		cRenderObject::SetDistanceScalar(fov, 90.0f);
 	}
 }
 
@@ -283,7 +283,7 @@ int cCamera::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba9f0
-void cCamera::FUN_004ba9f0()
+void cCamera::StoreCamVel()
 {
 	if (m_justTeleported) {
 		m_justTeleported--;

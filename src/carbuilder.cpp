@@ -167,7 +167,7 @@ void cBrickManager::ShutDownObject()
 
 	int offset = 0x8c;
 	do {
-		FUN_004042a0(*(cLegoBrickObject**) ((char*) m_bricks + offset));
+		DestroyALegoBrick(*(cLegoBrickObject**) ((char*) m_bricks + offset));
 		offset -= 4;
 	} while (offset >= 0);
 
@@ -1133,7 +1133,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	if (p_save != 0) {
 		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
 		file.Write(&m_saved, 0x2f4);
-		file.Size();
+		file.CloseFile();
 	}
 }
 
@@ -1188,8 +1188,8 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
 	cFile file(p_file.m_name, 0, 0);
-	file.FUN_004a2290(p_data, 0x2f4, 1);
-	file.Size();
+	file.Read(p_data, 0x2f4, 1);
+	file.CloseFile();
 }
 
 // FUNCTION: LEGORACERS2 0x4033c0

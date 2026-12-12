@@ -140,7 +140,7 @@ public:
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
-	void FUN_004e7ae0(int* p_frame); // platform.cpp
+	void DoNetworkStoreRecall(int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);
 	int GetNumWorldCameras();               // objectrender.cpp

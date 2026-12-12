@@ -127,7 +127,7 @@ int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
-void scList32::FUN_00507a80(scList32* p_other)
+void scList32::Intersect(scList32* p_other)
 {
 	if (!m_count || !p_other->m_count) {
 		return;
@@ -248,7 +248,7 @@ void scPartitionerMobile::Update()
 {
 	m_x.FUN_00507ef0(&m_pairsX);
 	m_z.FUN_00507f80(&m_pairsZ);
-	m_pairsX.FUN_00507a80(&m_pairsZ);
+	m_pairsX.Intersect(&m_pairsZ);
 }
 
 // FUNCTION: LEGORACERS2 0x507d90

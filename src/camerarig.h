@@ -57,7 +57,7 @@ public:
 	virtual void VTable0x04() {}
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c() {}
-	virtual void FUN_004d6350() {} // 0x10
+	virtual void InitialiseObject() {} // 0x10
 	virtual void VTable0x14() {}
 	virtual void VTable0x18() {}
 	virtual void ShutDownObject() {} // 0x1c
@@ -68,7 +68,7 @@ public:
 		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, p_owner);
 	}
 	void StartMotion() { ((cSplineSkeleton*) this)->StartMotion(); }
-	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); } // PS2? cSplineSkeleton::StopMotion
+	void StopMotion() { ((cSplineSkeleton*) this)->StopMotion(); }
 
 	int m_unk0x04;
 	unsigned int m_flags; // 0x08

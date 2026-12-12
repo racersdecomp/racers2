@@ -53,7 +53,7 @@ void cCarDisplay::ShutDown()
 	}
 
 	for (i = 35; i >= 0; i--) {
-		FUN_004042a0(((cObject**) m_bricks)[i]);
+		DestroyALegoBrick(((cObject**) m_bricks)[i]);
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();

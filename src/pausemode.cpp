@@ -109,7 +109,7 @@ void cPauseMode::FUN_004bb8f0(float p_delay)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb910
-int cPauseMode::FUN_004bb910()
+int cPauseMode::IsPauseTimeBlockOn()
 {
 	if (m_timerEnd < 0.0f) {
 		return 0;

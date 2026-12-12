@@ -97,7 +97,7 @@ struct sMiniFigShieldDesc {
 		m_data[0x12] = 1;
 	}
 
-	void FUN_004c04e0(const char* p_name) { ((sAIShieldName*) this)->FUN_004c04e0(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
+	void SetAnimName(const char* p_name) { ((sAIShieldName*) this)->SetAnimName(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
 
 	int m_data[0x16];
 };

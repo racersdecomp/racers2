@@ -80,7 +80,7 @@ class cModel;
 
 // The effect spawner (names follow the constructor address 0x4731f0; unit 0x473150, effects.cpp):
 // it owns pools of flipbooks, bursts, trails, hosted effects and sprites, takes items out of them on
-// request (FUN_00473f00) and keeps the live ones in an active list that it updates and draws.
+// request (GetElement) and keeps the live ones in an active list that it updates and draws.
 // SIZE 0xd0
 class cExplosionManager {
 public:
@@ -90,7 +90,7 @@ public:
 	int Update();  // update
 	void FUN_00473c60(); // draw
 	void Shutdown(); // shut down
-	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0 // PS2? cExplosionList::GetElement
+	cFxClient* GetElement(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
 	void InitiateFireball(Vector* p_pos, float p_scale);
 	void InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d);
 	void InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
@@ -144,9 +144,9 @@ class cEffectGeyser {
 public:
 	cEffectGeyser();      // 0x477fd0
 	~cEffectGeyser();     // 0x478010
-	void FUN_00478030(); // init
+	void Initialise(); // init
 	void FUN_00478050(); // shut down
-	int FUN_00478070();  // update
+	int Update();  // update
 	void FUN_00478090(); // draw
 	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
 

@@ -11,7 +11,7 @@
 #include "model.h"
 
 
-int FUN_004bffb0(const char* p_str); // name hash (byte sum)
+int ComputeHash(const char* p_str); // name hash (byte sum)
 
 // The renderer's texture slots are cTexture (display.h).
 

@@ -41,18 +41,18 @@ scPartitionerInfo::scPartitionerInfo(const Vector* p_centre, float p_radius)
 // FUNCTION: LEGORACERS2 0x4fb680
 scPartitionerInfo::~scPartitionerInfo()
 {
-	FUN_004fb690();
+	Disable();
 }
 
 // FUNCTION: LEGORACERS2 0x4fb690
-void scPartitionerInfo::FUN_004fb690()
+void scPartitionerInfo::Disable()
 {
 	if (m_index != -1) {
 		int handle;
 		if (m_type != 0) {
-			handle = pPartitioner->FUN_004f52f0(this);
+			handle = pPartitioner->RemoveMobile(this);
 		} else {
-			handle = pPartitioner->FUN_004f52d0(this);
+			handle = pPartitioner->RemoveStatic(this);
 		}
 
 		m_cellX0 = 0;
@@ -81,26 +81,26 @@ void scPartitionerInfo::CalculateBoundingSquare()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb710
-void scPartitionerInfo::FUN_004fb710()
+void scPartitionerInfo::Enable()
 {
 	if (m_index == -1) {
 		CalculateBoundingSquare();
 		if (m_type) {
 			m_index = pPartitioner->AddMobile(this);
 		} else {
-			m_index = pPartitioner->FUN_004f5260(this);
+			m_index = pPartitioner->AddStatic(this);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fb740
-void scPartitionerInfo::FUN_004fb740(int* p_flag)
+void scPartitionerInfo::SetGroup(int* p_flag)
 {
 	if (m_index != -1) {
 		if ((*p_flag == 0) ^ (m_type == 0)) {
-			FUN_004fb690();
+			Disable();
 			m_type = *p_flag;
-			FUN_004fb710();
+			Enable();
 		}
 	}
 	m_type = *p_flag;
@@ -112,9 +112,9 @@ void scPartitionerInfo::FUN_004fb7a0()
 	if (m_index != -1) {
 		CalculateBoundingSquare();
 		if (m_type) {
-			pPartitioner->FUN_004f5340(this);
+			pPartitioner->UpdateMobile(this);
 		} else {
-			pPartitioner->FUN_004f5330(this);
+			pPartitioner->UpdateStatic(this);
 		}
 	}
 }

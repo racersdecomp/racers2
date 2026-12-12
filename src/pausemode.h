@@ -23,7 +23,6 @@ class cPauseModeController;
 // VTABLE: LEGORACERS2 0x5360d0
 class cPauseMode : public cObject {
 public:
-	int IsPauseTimeBlockOn(); // PS2 name (no PC body; return type not attested)
 	cPauseMode(const sInitCObject& p_desc);
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener
@@ -34,7 +33,7 @@ public:
 	void ProcessUnpause();                          // unpause now
 	void UpdatePauseMode();                          // per-frame update
 	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
-	int FUN_004bb910();                           // timer still running // PS2? cPauseMode::GetCurrentTimeInSeconds
+	int IsPauseTimeBlockOn();                           // timer still running // PS2? cPauseMode::GetCurrentTimeInSeconds
 	void CleanupPossiblePauseLock();                          // cancel a pause request
 
 	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)

@@ -266,7 +266,7 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 			return;
 		}
 		manager->UnlockWorld(device);
-		manager->FUN_0040b2c0(1, 0);
+		manager->UnlockAllTracksForUnlockedWorlds(1, 0);
 		m_active |= 1 << p_cheat;
 		break;
 	}

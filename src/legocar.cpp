@@ -1339,7 +1339,7 @@ void cLegoCar::FUN_00444530(float p_amount)
 	m_unk0x2bc -= p_amount;
 	if (m_unk0x2bc <= 0.0f) {
 		m_unk0x2bc = 0;
-		m_unk0x298->FUN_0043f4a0(5.0f);
+		m_unk0x298->DetatchAllBricks(5.0f);
 		m_voices[8]->VTable0x34();
 	}
 }

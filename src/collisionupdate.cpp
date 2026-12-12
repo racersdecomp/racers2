@@ -16,7 +16,7 @@
 #include "mobilebody.h"
 #include "objflags.h"
 
-extern cUnk0x67a090 g_unk0x67a090;
+extern cUnk0x67a090 gTheReplayChecker;
 
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
@@ -28,7 +28,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		return;
 	}
 
-	g_unk0x67a090.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 10);
+	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 10);
 	cAtomPhysics::UniqueFrameID++;
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
@@ -102,7 +102,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		}
 	}
 
-	g_unk0x67a090.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 0x14);
+	gTheReplayChecker.DoMobileReplayCheck(FUN_inline_GetFrameTimer()->m_ticks, 0x14);
 }
 
 // Fills a body record for the impulse solver.

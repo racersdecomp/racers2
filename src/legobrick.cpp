@@ -359,7 +359,7 @@ int cCarBrickManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43f4a0
-void cCarBrickManager::FUN_0043f4a0(float p_a)
+void cCarBrickManager::DetatchAllBricks(float p_a)
 {
 	for (int i = 0; i < m_unk0x60; i++) {
 		cLegoCarBrick* brick = m_unk0x64[i];

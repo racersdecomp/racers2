@@ -169,7 +169,7 @@ int FUN_0042af30();
 
 
 
-// The movie player cGmMoviePlayer / FUN_0049a390: gameflow.h.
+// The movie player cGmMoviePlayer / GetVideoPlayer: gameflow.h.
 
 // One object record of a world file (.WRL): the record header (tag 'OBMG', class name, description
 // version), the description size, then the description itself (m_descSize bytes, of which only the
@@ -292,6 +292,6 @@ int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_unk0x5542f4[0x100];
 extern sFileName UniqueBrickNamesFile; // 0x5538c8 (uniquebricks.cpp)
-extern char g_unk0x53e3c4[9][4];
+extern char LocalisationFileExtensions[9][4];
 
 #endif // GAMEMGR_H

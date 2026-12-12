@@ -181,7 +181,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x493680
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void FUN_004936d0(); // PS2? cNetworkControl::ClearNetPlayerData
+	void ClearNetPlayerData();
 	void DeadPlayerCallback(int p_id, int p_frames);
 	int StartServer();
 	void StartTheRace();

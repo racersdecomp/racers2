@@ -61,7 +61,7 @@ const float g_k0x52f7a4 = -0.25f;
 // GLOBAL: LEGORACERS2 0x52f7a8
 const float g_k0x52f7a8 = 99999.9f;
 
-extern cUnk0x67a090 g_unk0x67a090;
+extern cUnk0x67a090 gTheReplayChecker;
 
 inline cCheckPointObjectInfo* FUN_inline_RaceState(int p_index)
 {
@@ -147,7 +147,7 @@ int cRaceManager::UpdateObject(float p_time)
 		else {
 			mode = 1;
 		}
-		g_unk0x67a090.SetMobileReplayCheckerMode(mode);
+		gTheReplayChecker.SetMobileReplayCheckerMode(mode);
 		if (FUN_004b4a60("/loadcontroldata")) {
 			gpControlInterface->LoadController(0, sFileName("ControlData.dat").m_name);
 			m_unk0x60 = 1;
@@ -961,7 +961,7 @@ void cRaceManager::EndRace(int p_flag)
 	cRandom::GetRandomWrapper()->m_unk0x48 = 0;
 	g_unk0x554480->ClearAllHUDs();
 	m_unk0x64->ResetCheckPointSystem();
-	m_unk0x6c->FUN_004107b0();
+	m_unk0x6c->End();
 	if (gpRaceData->m_unk0x00 == 2) {
 		gpNetworkManager->VTable0x84(0);
 	}

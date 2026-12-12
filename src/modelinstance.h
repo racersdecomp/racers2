@@ -59,8 +59,8 @@ public:
 	float GetFadeScalar() const { return m_fadeScalar; } // PS2 FadeScalar
 	void SetFade(float p_fade) { m_fade = p_fade; } // PS2 Fade
 
-	static void FUN_004aa300(int p_level); // PS2? cRenderObject::ChangeDetailLevel
-	static void FUN_004aa3c0(float p_a, float p_b); // PS2? cRenderObject::SetDistanceScalar
+	static void ChangeDetailLevel(int p_level);
+	static void SetDistanceScalar(float p_a, float p_b);
 
 	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src);
 

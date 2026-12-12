@@ -12,14 +12,14 @@
 // 0x49a390 - 0x49a470; the atexit function 0x49a3d0 is the empty destructor of the static.
 
 // FUNCTION: LEGORACERS2 0x49a390
-cGmMoviePlayer* FUN_0049a390()
+cGmMoviePlayer* GetVideoPlayer()
 {
 	// The guard of s_player.
 	// static local at 0x578620 (not a reccmp GLOBAL: D8)
-	// ?$S12@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4EA
+	// ?$S12@?1??GetVideoPlayer@@YAPAVcGmMoviePlayer@@XZ@4EA
 
 	// static local at 0x578624 (not a reccmp GLOBAL: D8)
-	// ?s_player@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4V2@A
+	// ?s_player@?1??GetVideoPlayer@@YAPAVcGmMoviePlayer@@XZ@4V2@A
 	static cGmMoviePlayer s_player;
 	return &s_player;
 }

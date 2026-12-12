@@ -127,7 +127,7 @@ void cWeaponsManager::ShutDownObject()
 	}
 
 	cObject::ShutDownObject();
-	FUN_00490570();
+	DestroyAllWeaponsForThisGame();
 	m_fxB.Shutdown();
 	m_fxA.Shutdown();
 }
@@ -353,7 +353,7 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 }
 
 // FUNCTION: LEGORACERS2 0x490570
-void cWeaponsManager::FUN_00490570()
+void cWeaponsManager::DestroyAllWeaponsForThisGame()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		if (m_items[i]) {
@@ -619,7 +619,7 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_y = m_unk0x24.m_y + euler->m_y;
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
 	m_unk0x30.RotAnglesToMatrix(*euler);
-	SetBGRA(m_unk0x5c, gpRenderer->FUN_004be460(m_unk0x10 >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_unk0x5c, gpRenderer->ConvertHSVToBGR(m_unk0x10 >> 16, 0x3ff, 0x3ff));
 	sMaterialColourValue* emissive = &m_unk0x58->m_emissive;
 	emissive->m_r = m_unk0x5c.m_r;
 	emissive->m_g = m_unk0x5c.m_g;
@@ -635,7 +635,7 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_y = m_unk0x8c.m_y + euler->m_y;
 	euler->m_z = m_unk0x8c.m_z + euler->m_z;
 	m_unk0x98.RotAnglesToMatrix(*euler);
-	SetBGRA(m_unk0xc4, gpRenderer->FUN_004be460(m_unk0x78 >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_unk0xc4, gpRenderer->ConvertHSVToBGR(m_unk0x78 >> 16, 0x3ff, 0x3ff));
 	m_unk0xd4 = sinf(m_unk0x80.m_y) * 0.25f + 0.75f;
 	m_unk0x6c = cosf(m_unk0x80.m_y) * 0.25f + 0.75f;
 	return 1;
@@ -747,8 +747,8 @@ int cBonusPickupRenderer::Update()
 	float z = m_rot.m_z;
 	flipped.m_z = z;
 	m_matrixB.RotAnglesToMatrix(flipped);
-	SetBGRA(m_colourA, gpRenderer->FUN_004be460(m_angle >> 16, 0x3ff, 0x3ff));
-	SetBGRA(m_colourB, gpRenderer->FUN_004be460(other >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_colourA, gpRenderer->ConvertHSVToBGR(m_angle >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_colourB, gpRenderer->ConvertHSVToBGR(other >> 16, 0x3ff, 0x3ff));
 	return 1;
 }
 

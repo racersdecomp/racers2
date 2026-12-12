@@ -15,7 +15,7 @@ void cEffectSparkles::Shutdown()
 {
 	cParticle** node = m_nodes;
 	for (int i = m_count; i > 0; i--, node++) {
-		g_unk0x67a318.FreeParticle(*node);
+		gParticleManager.FreeParticle(*node);
 	}
 	m_count = 0;
 	gpRenderer->UnloadTexture(m_tex, 1);
@@ -34,7 +34,7 @@ int cEffectSparkles::Update()
 			if (age > 0.5f) {
 				m_count--;
 				*slot = m_nodes[m_count];
-				g_unk0x67a318.FreeParticle(node);
+				gParticleManager.FreeParticle(node);
 			}
 			else {
 				float intensity;
@@ -94,7 +94,7 @@ void cEffectSparkles::RenderDirectly(void*)
 void cEffectSparkles::StartSparkle(const Vector* p_pos)
 {
 	if (gpRenderer->m_detailLevel > 3 && m_count != 500) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (node) {
 			m_nodes[m_count] = node;
 			m_count++;

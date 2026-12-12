@@ -7,7 +7,7 @@ struct sBrickCreationWrapper; // brickcreation.h
 
 class cBrickCollisionData;
 
-// One line of UniqueBricks*.txt as parsed by FUN_00404450, e.g.
+// One line of UniqueBricks*.txt as parsed by ParseUniqueBricksLine, e.g.
 // "game data\objects\bricks\sandy\Chassis\Chassis CG4x4.MD2   SCALE=1.5  ORI=225  OFFSET=0.2".
 // SIZE 0x90
 struct sBrickInfo {
@@ -133,7 +133,7 @@ public:
 	int UpdateObject(float p_time);           // VTable0x18: 0x4047a0
 	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
 
-	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip); // PS2? cLegoUniqueBlocks::ParseUniqueBricksLine
+	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
 	void AddName(sBrickInfo* p_info);
 	sFileName* GetName(int p_id, int* p_category);
 	int GetUniqueIDFromName(const char* p_name);

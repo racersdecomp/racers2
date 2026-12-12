@@ -124,7 +124,7 @@ cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, fr
 cCircularThing::cCircularThing() 0x4122d0
 cWeaponPickupBandRenderer::Initialise() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
 cUnk0x554478::GetFightPosition(cObject*) 0x406980  # Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.
-g_unk0x561b60 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
+LoadSaveDataBuffer 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
 pNVRResource 0x56b950
 BergInitSkel 0x56cdb8  # w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
 g_unk0x570c54 0x570c54

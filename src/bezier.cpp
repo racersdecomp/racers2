@@ -22,7 +22,7 @@ float Factorial(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x50d890
-void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector& p_out)
+void GetBezierPoint(const Vector* p_points, int p_count, float p_t, Vector& p_out)
 {
 	Vector zero;
 	zero.m_x = 0.0f;

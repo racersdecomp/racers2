@@ -43,7 +43,7 @@ const float c_unk0x534570 = 10.0f;
 // Tables in .data (0x549348 ...). The countdown table is indexed by the warning beeps already
 // played; its entries are the times left (seconds) at which a warning sounds.
 // GLOBAL: LEGORACERS2 0x54934c
-float g_unk0x54934c[] = {
+float TimeGateValues[] = {
 	30.0f, 25.0f, 20.0f, 15.0f, 13.0f, 11.0f, 9.0f, 7.0f, 5.0f, 4.0f, 3.0f, 2.5f, 2.0f, 1.66f, 1.33f, 1.0f, 0.75f, 0.5f,
 	0.25f, 0.0f, -1.0f,
 	// 21 more values follow in the original (not read by this code; kept for the layout).
@@ -365,7 +365,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 int cBonusGameManager::StateActive(float p_time)
 {
 	m_gameTimer = m_gameTimer - p_time;
-	if (m_gameTimer < g_unk0x54934c[m_timeGate]) {
+	if (m_gameTimer < TimeGateValues[m_timeGate]) {
 		m_pTimerSound->VTable0x1c(2.0f);
 		m_pTimerSound->VTable0x34();
 		m_timeGate++;
@@ -802,7 +802,7 @@ void cBonusGameManager::GetMapDotPosition(sVec2* p_out, Vector* p_pos)
 
 // Returns 8 for every index below 5. The name is a guess.
 // FUNCTION: LEGORACERS2 0x498270
-int FUN_00498270(int p_index)
+int GetNumberOfRacers(int p_index)
 {
 	int table[5] = { 8, 8, 8, 8, 8 };
 	return table[p_index];

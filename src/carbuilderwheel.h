@@ -45,7 +45,7 @@ struct sInitGeneralStatic {
 	char m_model[0x80];          // 0x5c sFileName
 };
 
-void FUN_004042a0(cObject* p_object);
+void DestroyALegoBrick(cObject* p_object);
 
 extern char g_unk0x553888[];
 

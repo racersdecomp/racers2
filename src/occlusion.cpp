@@ -51,11 +51,11 @@ cTerrain2* gpTerrain;
 // GLOBAL: LEGORACERS2 0x67b85c
 int g_unk0x67b85c;
 // GLOBAL: LEGORACERS2 0x67ba6c
-int g_unk0x67ba6c;
+int gNumInvisibleGrids;
 // GLOBAL: LEGORACERS2 0x67ba68
 int g_unk0x67ba68;
 // GLOBAL: LEGORACERS2 0x67ba70
-float g_unk0x67ba70;
+float gMaxGridHeight;
 // GLOBAL: LEGORACERS2 0x67bae0
 float* g_unk0x67bae0;
 // GLOBAL: LEGORACERS2 0x67b864
@@ -75,8 +75,8 @@ struct sOcclusionCorners {
 	float m_corner[8][3]; // x, y, z; no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
 };
 
-// Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
-// contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
+// Cross product helper (0x4d5be0, inline, defined after IsPolygonBackFacing). Its out-of-line copy (called by
+// contactresponse.cpp and hulltriangle.cpp) exists only because IsPolygonBackFacing's fourth test is budget-cut into a call.
 struct sVec3Cross : public Vector {
 	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
@@ -563,14 +563,14 @@ int __cdecl ExitGridCheck(int p_x, int p_y)
 	if ((TILE_TYPE(tile) & 0xfe) == 0xe) {
 		cOcclusionGridInfo* cell = &g_unk0x67b854->m_grid[0][(p_y << g_unk0x67b854->m_log2Width) + p_x];
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
-		if (g_unk0x67ba70 < top) {
-			g_unk0x67ba70 = top;
+		if (gMaxGridHeight < top) {
+			gMaxGridHeight = top;
 			return 1;
 		}
 	}
 	else {
 		if (g_unk0x67b854->GetGridCluster(p_x, p_y) != g_unk0x67b85c) {
-			g_unk0x67ba70 = 2.1474836e+09f;
+			gMaxGridHeight = 2.1474836e+09f;
 			return 0;
 		}
 	}
@@ -595,16 +595,16 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 		if ((GetTerrainGridVisibility(gx, gy) & 4) == 0) {
 			g_unk0x67b85c = GetGridCluster(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
-				g_unk0x67ba70 = -2.1474836e+09f;
+				gMaxGridHeight = -2.1474836e+09f;
 				sVec2 delta;
 				delta.m_x = (float) ((corner & 1) + gx) - px;
 				delta.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
 				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, ExitGridCheck);
-				if (g_unk0x67ba70 > top) {
+				if (gMaxGridHeight > top) {
 					break;
 				}
 			}
-			if (g_unk0x67ba70 > top) {
+			if (gMaxGridHeight > top) {
 				m_visibleList[m_visibleCount] = (sOcclusionRow*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
 				m_visibleCount++;
 			}
@@ -980,17 +980,17 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain)
 int __cdecl InvisibleGridCheck(int p_x, int p_y)
 {
 	sTerrainTile* tile = gpTerrain->GetGridInfo(p_x, p_y);
-	if ((TILE_TYPE(tile) & 0xfe) != 0xe && g_unk0x67ba6c < 0x20) {
+	if ((TILE_TYPE(tile) & 0xfe) != 0xe && gNumInvisibleGrids < 0x20) {
 		int i;
-		for (i = 0; i < g_unk0x67ba6c; i++) {
+		for (i = 0; i < gNumInvisibleGrids; i++) {
 			if (g_unk0x67b868[i].m_x == p_x && g_unk0x67b868[i].m_y == p_y) {
 				return 1;
 			}
 		}
-		g_unk0x67b868[g_unk0x67ba6c].m_x = p_x;
-		g_unk0x67b868[g_unk0x67ba6c].m_y = p_y;
-		g_unk0x67b868[g_unk0x67ba6c].m_group = 0;
-		g_unk0x67ba6c++;
+		g_unk0x67b868[gNumInvisibleGrids].m_x = p_x;
+		g_unk0x67b868[gNumInvisibleGrids].m_y = p_y;
+		g_unk0x67b868[gNumInvisibleGrids].m_group = 0;
+		gNumInvisibleGrids++;
 	}
 	return 1;
 }
@@ -1012,7 +1012,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 		int result = CreateStaticInformation2(p_terrain, p_x1, p_y1, p_x2, p_y2);
 		if (result != 0) {
 			// Walk the 16 rays between the corners of the two cells and collect the undrawn grids they cross.
-			g_unk0x67ba6c = 0;
+			gNumInvisibleGrids = 0;
 			int a;
 			for (a = 0; a < 4; a++) {
 				for (int b = 0; b < 4; b++) {
@@ -1033,8 +1033,8 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 			int i;
 			// original: the author's guard (PS2 CreateStaticInformation keeps `blez count` + MW's jump to the
 			// bottom test only on this loop - PS2-LOOP-GUARD, notes/workers/ps2x2.md)
-			if (g_unk0x67ba6c > 0) {
-				for (i = 0; i < g_unk0x67ba6c; i++) {
+			if (gNumInvisibleGrids > 0) {
+				for (i = 0; i < gNumInvisibleGrids; i++) {
 					int j;
 					for (j = 0; j < i; j++) {
 						if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
@@ -1052,7 +1052,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 
 			if (groups > 0) {
 				cOcclusionGridInfo* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
-				for (i = 0; i < g_unk0x67ba6c; i++) {
+				for (i = 0; i < gNumInvisibleGrids; i++) {
 					int gx = g_unk0x67b868[i].m_x >> m_unk0xf4;
 					int gy = g_unk0x67b868[i].m_y >> m_unk0xf4;
 					float boxB[24];
@@ -1135,7 +1135,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 				GetPolygons(p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int corner = 0; corner < 8; corner++) {
-						if (FUN_004d5720(quad, &boxB[corner * 3]) == 0) {
+						if (IsPolygonBackFacing(quad, &boxB[corner * 3]) == 0) {
 							return 0;
 						}
 					}
@@ -1210,7 +1210,7 @@ inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720
-int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
+int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 {
 	p_quad <<= 2;
 	Vector* corner0 = FUN_inline_VertexPos(m_vbB, p_quad++);
@@ -1357,14 +1357,14 @@ int cOcclusionDeterminer::LoadInformation(const char* p_file)
 	int version;
 	int width;
 	int height;
-	if (result != 0 && (file.FUN_004a2290(&version, 4, 1), version == 3)) {
-		file.FUN_004a2290(&width, 4, 1);
-		file.FUN_004a2290(&height, 4, 1);
+	if (result != 0 && (file.Read(&version, 4, 1), version == 3)) {
+		file.Read(&width, 4, 1);
+		file.Read(&height, 4, 1);
 		if (width == m_width && height == m_height) {
-			file.FUN_004a2290(m_visData, m_visSize, 1);
+			file.Read(m_visData, m_visSize, 1);
 			int i;
 			for (i = 0; i < m_numLevels; i++) {
-				file.FUN_004a2290(m_grid[i], height * width * 0x20, 1);
+				file.Read(m_grid[i], height * width * 0x20, 1);
 				width = width >> 1;
 				height = height >> 1;
 			}

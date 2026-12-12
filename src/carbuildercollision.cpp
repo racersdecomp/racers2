@@ -91,9 +91,9 @@ void cBrickCollisionData::ReadBrickCollisionData()
 			strcpy(name.GetFileExtension(), "BCD");
 
 			cFile file(name.m_name, 0, 0);
-			int size = file.FUN_004a22c0();
-			file.FUN_004a2290(m_headers[i], size, 1);
-			file.Size();
+			int size = file.Size();
+			file.Read(m_headers[i], size, 1);
+			file.CloseFile();
 			buffer += size;
 		}
 	}

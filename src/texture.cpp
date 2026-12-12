@@ -11,7 +11,7 @@
 // The mip file extension: a const array of this unit (.rdata, after its maths constants), read by all
 // four users below. The pooled ".MIP" literal belongs to image.cpp (D14).
 // GLOBAL: LEGORACERS2 0x5363c0
-extern const char g_unk0x5363c0[] = ".MIP";
+extern const char MIPExtention[] = ".MIP";
 
 // Sky box face suffixes: the file names (0x4bfd70) and the name endings (0x4c1540).
 // GLOBAL: LEGORACERS2 0x54a50c
@@ -28,7 +28,7 @@ int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 	FUN_inline_Memcpy(name, p_name, len + 1);
 	char* suffix = name + len - 4;
 	strcpy(suffix, "_NM");
-	strcat(suffix, g_unk0x5363c0);
+	strcat(suffix, MIPExtention);
 	if (p_image->LoadFile(name, 0) == 0) {
 		if (p_image->LoadFile(p_name, 0) == 0) {
 			return 0;
@@ -47,12 +47,12 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 	char name[0x84];
 	int len = strlen(p_name);
 	FUN_inline_Memcpy(name, p_name, len + 1);
-	strcpy(name + len - 4, g_unk0x5363c0);
+	strcpy(name + len - 4, MIPExtention);
 	if (p_image.LoadFile(name, 0) == 0) {
 		if (p_image.LoadFile(p_name, 0) == 0) {
 			return 0;
 		}
-		gpRenderer->VTable0xd8(p_name, g_unk0x5363c0, &p_image);
+		gpRenderer->VTable0xd8(p_name, MIPExtention, &p_image);
 		p_image.FUN_004f59c0();
 		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
@@ -67,7 +67,7 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 {
 	int i;
 	cTexture* item;
-	int hash = FUN_004bffb0(p_name);
+	int hash = ComputeHash(p_name);
 	cTGABitmap image;
 	if (*p_name == 0) {
 		p_mode = 0;
@@ -111,7 +111,7 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 	m_shared &= 0xfffd;
 	m_mapType = p_type;
 	m_alphaMapType = 0;
-	hash = FUN_004bffb0(m_name);
+	hash = ComputeHash(m_name);
 	m_unk0x06 = (hash << 6) | (m_unk0x06 & 0xc03f);
 }
 
@@ -168,7 +168,7 @@ int cTexture::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4bffb0
-int FUN_004bffb0(const char* p_str)
+int ComputeHash(const char* p_str)
 {
 	int sum = 0;
 	char ch = *p_str;
@@ -221,15 +221,15 @@ int cMultiFrameTexture::Load()
 
 	cFile file(m_name, 0, 0);
 	cMemorySystem* memory = cMemorySystem::GetMemorySys();
-	buf = (char*) memory->GetMemoryHigh(file.FUN_004a22c0(), "Temporary IFL file");
-	end = buf + file.FUN_004a22c0();
+	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
+	end = buf + file.Size();
 	cursor = buf;
 	m_unk0x06 &= 0xfffd;
 	name = path;
 	m_pos = 0;
 	NumFrames = 0;
-	file.FUN_004a2290(buf, file.FUN_004a22c0(), 1);
-	file.Size();
+	file.Read(buf, file.Size(), 1);
+	file.CloseFile();
 	strcpy(path, m_name);
 	for (i = strlen(m_name) - 1; i > 0; i--) {
 		if (path[i] == '\\') {
@@ -342,7 +342,7 @@ void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
-void sMaterialInfo::FUN_004c04e0(char* p_name)
+void sMaterialInfo::SetAnimName(char* p_name)
 {
 	strcpy(&m_animName, p_name);
 }
@@ -409,7 +409,7 @@ sUnk0x4c06d0* cRenderer::GetMaterial(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4c06f0
-sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
+sUnk0x4c06d0* cRenderer::GetMaterial(char* p_name)
 {
 	int i = 0;
 	char* name = &m_pMaterials->m_animName;
@@ -533,7 +533,7 @@ int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 	if (p_object == 0) {
 		return -1;
 	}
-	entry = FUN_004c0b30(p_object);
+	entry = GetTextureBind(p_object);
 	if (entry == 0) {
 		entry = &m_pBaseTextures[m_numBaseTextures];
 		m_numBaseTextures++;
@@ -568,7 +568,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
-sModelTextureEntry* cRenderer::FUN_004c0b30(cTextureObject* p_object)
+sModelTextureEntry* cRenderer::GetTextureBind(cTextureObject* p_object)
 {
 	int i = 0;
 	int count = m_numBaseTextures;
@@ -621,7 +621,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 			strcpy(name + i, "HighRes\\");
 			strcpy(name + i + 8, p_name + i);
 			i = strlen(name);
-			strcpy(name + i - 4, g_unk0x5363c0);
+			strcpy(name + i - 4, MIPExtention);
 			if (cFile::FileExists(name) == 0) {
 				FUN_inline_Memcpy(name, p_name, len + 1);
 			}
@@ -642,7 +642,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ec0
-void cRenderer::FUN_004c0ec0(int p_id)
+void cRenderer::LoadTexture(int p_id)
 {
 	if (p_id != -1) {
 		sModelTextureEntry* entry = GetTextureBind(p_id, 1);
@@ -729,7 +729,7 @@ void cRenderer::RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callb
 	m_pMaterialAnimators[m_numMaterialAnimators].m_callback = p_callback;
 	strcpy(m_pMaterialAnimators[m_numMaterialAnimators].m_name, p_name);
 	m_numMaterialAnimators++;
-	material = FUN_004c06f0(p_name);
+	material = GetMaterial(p_name);
 	if (material != 0) {
 		material->FUN_004c0670(p_callback);
 	}
@@ -740,7 +740,7 @@ void cRenderer::FUN_004c1150(tMaterialCallback p_callback)
 {
 	for (int i = 0; i < m_numMaterialAnimators; i++) {
 		if (m_pMaterialAnimators[i].m_callback == p_callback) {
-			sUnk0x4c06d0* material = FUN_004c06f0(m_pMaterialAnimators[i].m_name);
+			sUnk0x4c06d0* material = GetMaterial(m_pMaterialAnimators[i].m_name);
 			if (material != 0) {
 				material->FUN_004c06a0(p_callback);
 			}

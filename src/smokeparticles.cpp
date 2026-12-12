@@ -21,7 +21,7 @@ void cEffectCarSmoke::Shutdown()
 {
 	cParticle** slot = m_particles;
 	for (int i = m_count; i > 0; i--) {
-		g_unk0x67a318.FreeParticle(*slot);
+		gParticleManager.FreeParticle(*slot);
 		*slot = 0;
 		slot++;
 	}
@@ -63,7 +63,7 @@ int cEffectCarSmoke::Update()
 			if (t <= 0.0f) {
 				m_count--;
 				*slot = m_particles[m_count];
-				g_unk0x67a318.FreeParticle(node);
+				gParticleManager.FreeParticle(node);
 				continue;
 			}
 
@@ -128,7 +128,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 		return 0;
 	}
 
-	cParticle* node = g_unk0x67a318.GetParticle();
+	cParticle* node = gParticleManager.GetParticle();
 	if (node == 0) {
 		return 0;
 	}

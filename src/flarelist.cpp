@@ -28,7 +28,7 @@ void cEffectFlares::Shutdown()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
-		g_unk0x67a318.FreeParticle(m_entries[i].m_node);
+		gParticleManager.FreeParticle(m_entries[i].m_node);
 		m_entries[i].m_node = 0;
 	}
 
@@ -123,7 +123,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		return -1;
 	}
 
-	cParticle* node = g_unk0x67a318.GetParticle();
+	cParticle* node = gParticleManager.GetParticle();
 	if (!node) {
 		return -1;
 	}
@@ -166,7 +166,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 void cEffectFlares::StopFlare(int p_handle)
 {
 	if (p_handle >= 0 && p_handle < 0x100) {
-		g_unk0x67a318.FreeParticle(m_entries[p_handle].m_node);
+		gParticleManager.FreeParticle(m_entries[p_handle].m_node);
 		m_entries[p_handle].m_node = 0;
 		m_count--;
 	}
