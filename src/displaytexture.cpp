@@ -1544,11 +1544,10 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				unsigned short c1 = src[1];
 				unsigned short c2 = src[srcWidth];
 				unsigned short c3 = src[srcWidth + 1];
-				unsigned int r = (unsigned int) (((c0 >> 10) & 0x1f) + ((c1 >> 10) & 0x1f) + ((c2 >> 10) & 0x1f) + ((c3 >> 10) & 0x1f)) >> 2;
 				unsigned int a = (unsigned int) ((c0 >> 15) + (c1 >> 15) + (c2 >> 15) + (c3 >> 15)) >> 2;
 				unsigned int g = (unsigned int) (((c0 >> 5) & 0x1f) + ((c1 >> 5) & 0x1f) + ((c2 >> 5) & 0x1f) + ((c3 >> 5) & 0x1f)) >> 2;
 				unsigned int b = (unsigned int) ((c0 & 0x1f) + (c1 & 0x1f) + (c2 & 0x1f) + (c3 & 0x1f)) >> 2;
-				*dst++ = (unsigned short) ((((r | a << 5) << 5 | g) << 5) | b);
+				*dst++ = (unsigned short) ((((((unsigned int) (((c0 >> 10) & 0x1f) + ((c1 >> 10) & 0x1f) + ((c2 >> 10) & 0x1f) + ((c3 >> 10) & 0x1f)) >> 2) | a << 5) << 5 | g) << 5) | b);
 				src += 2;
 			}
 		}

@@ -215,7 +215,8 @@ void cTerrain2::InitialiseObject()
 				}
 			}
 
-			float scaleY = g_terrain2HeightScale * m_scaleY;
+			float sy = m_scaleY;
+			float scaleY = g_terrain2HeightScale * sy;
 			*(Vector*) &m_unk0x150 = *(Vector*) &m_scaleX;
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;

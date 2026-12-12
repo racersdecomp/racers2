@@ -900,24 +900,24 @@ int cLegoCar::VTable0x20()
 // destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // The placement static is a PS2 sInitAtomPhysics (sPlacementDesc, stubs.h) built by its own constructor.
-// original: PC atexit stubs in 0x443690 - 0x4436d0 for it and s_body (an sInitMobilePhysics); PS2 types have no
+// original: PC atexit stubs in 0x443690 - 0x4436d0 for it and DefaultLegoCarPhysics (an sInitMobilePhysics); PS2 types have no
 // dtor (the derived types only add one).
 // SIZE 0x28
-struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
+struct sLcPlacementDesc : public sPlacementDesc {
+	sLcPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
 		: sPlacementDesc(p_pos, p_rot, p_coF, p_coR, p_surfaceIndex)
 	{
 	}
-	~sLcCarPlacement() {}
+	~sLcPlacementDesc() {}
 };
 
 // SIZE 0x38
-struct sLcCarBody : public sInitMobilePhysics {
-	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
+struct scChassisPhysics : public sInitMobilePhysics {
+	scChassisPhysics(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
 		: sInitMobilePhysics(p_placement, p_mass, p_unitInvIBody)
 	{
 	}
-	~sLcCarBody() {}
+	~scChassisPhysics() {}
 };
 
 // The default header of a description: no flags, "NoName", the default parent name.
@@ -926,8 +926,8 @@ struct sLcDefaultHeader : public sInitCObject {
 };
 
 // SIZE 0x104
-struct sLcCarDesc {
-	sLcCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
+struct sLcLegoCarDesc {
+	sLcLegoCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
 	{
 		m_unk0xf0 = 10000.0f;
 		m_unk0xf4 = 1.0f;
@@ -935,7 +935,7 @@ struct sLcCarDesc {
 		m_unk0xfc = 1.0f;
 		m_unk0x100 = 2000.0f;
 	}
-	~sLcCarDesc() {}
+	~sLcLegoCarDesc() {}
 
 	sInitGeneralMobile m_head; // 0x00
 	float m_unk0xf0;     // 0xf0
@@ -946,29 +946,29 @@ struct sLcCarDesc {
 };
 
 // SIZE 0x0c
-struct sLcCarExtra : public Vector {
-	sLcCarExtra(float p_x, float p_y, float p_z)
+struct scHandling : public Vector {
+	scHandling(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
 		m_y = p_y;
 		m_z = p_z;
 	}
-	~sLcCarExtra() {}
+	~scHandling() {}
 };
 
 // What the "cLegoCar" factory receives.
 // SIZE 0x110
-struct sLcCarFullDesc {
-	sLcCarFullDesc(const sLcCarDesc& p_desc, cLegoRacer* p_params, void* p_entry, sLcCarExtra* p_extra)
+struct sLcFullDesc {
+	sLcFullDesc(const sLcLegoCarDesc& p_desc, cLegoRacer* p_params, void* p_entry, scHandling* p_extra)
 		: m_desc(p_desc), m_params(p_params), m_entry(p_entry), m_extra(p_extra)
 	{
 	}
-	~sLcCarFullDesc() {}
+	~sLcFullDesc() {}
 
-	sLcCarDesc m_desc;        // 0x00
+	sLcLegoCarDesc m_desc;        // 0x00
 	cLegoRacer* m_params; // 0x104
 	void* m_entry;            // 0x108 the car's settings entry (gpRaceData table)
-	sLcCarExtra* m_extra;     // 0x10c
+	scHandling* m_extra;     // 0x10c
 };
 
 // Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
@@ -977,21 +977,21 @@ struct sLcCarFullDesc {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcCarPlacement s_placement(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static sLcCarBody s_body(s_placement, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcCarDesc s_desc(sInitGeneralMobile(
-		sLcDefaultHeader(), s_body,
+	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
+	static sLcLegoCarDesc CarInit(sInitGeneralMobile(
+		sLcDefaultHeader(), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
-	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
-	static sLcCarFullDesc s_full(s_desc, p_params, 0, &s_extra);
+	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
+	static sLcFullDesc LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	void* entry = &gpRaceData->m_slots[p_params->m_unk0x58].m_unk0x20;
-	s_desc.m_head.m_head.m_name = String24(p_name);
-	s_full.m_desc.m_head.m_head.m_name = String24(p_name);
-	s_desc.m_unk0xf0 = 10000.0f;
-	s_full.m_entry = entry;
-	s_full.m_params = p_params;
-	return g_objectFactoryList.ObjectFactory((const char*) &String24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
+	CarInit.m_head.m_head.m_name = String24(p_name);
+	LegoCarInit.m_desc.m_head.m_head.m_name = String24(p_name);
+	CarInit.m_unk0xf0 = 10000.0f;
+	LegoCarInit.m_entry = entry;
+	LegoCarInit.m_params = p_params;
+	return g_objectFactoryList.ObjectFactory((const char*) &String24("cLegoCar"), 0x110, (sObjectDesc*) &LegoCarInit, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
