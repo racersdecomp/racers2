@@ -99,6 +99,11 @@ sDisplayStats g_unk0x67bc78;
 // original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
 // end compares of VTable0x140's vertex loops name 0x67bd58).
+// Four bytes at 0x67bd54 that nothing in the exe references: the last static array ends at 0x67bd54 and the
+// next global is at 0x67bd58, so the original declared one more (dead) variable here. DEAD-DEBUG-PAD.
+// GLOBAL: LEGORACERS2 0x67bd54
+int g_unk0x67bd54 = 0;
+
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_unk0x67bd58 = 0;
 
@@ -2190,24 +2195,24 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		return;
 	}
 	case 5: {
-		static sScreenVertex2 vertices[3];
+		static sScreenVertex2 triVerts[3];
 		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 3; i++) {
 			sPrimVertex2* in = &prim2->m_vertices[i];
-			vertices[i].m_x = in->m_x;
-			vertices[i].m_y = in->m_y;
-			vertices[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			vertices[i].m_rhw = 1.0f / in->m_z;
-			vertices[i].m_colour = in->m_colour;
-			vertices[i].m_u0 = in->m_u0;
-			vertices[i].m_v0 = in->m_v0;
-			vertices[i].m_u1 = in->m_u1;
-			vertices[i].m_v1 = in->m_v1;
+			triVerts[i].m_x = in->m_x;
+			triVerts[i].m_y = in->m_y;
+			triVerts[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
+			triVerts[i].m_rhw = 1.0f / in->m_z;
+			triVerts[i].m_colour = in->m_colour;
+			triVerts[i].m_u0 = in->m_u0;
+			triVerts[i].m_v0 = in->m_v0;
+			triVerts[i].m_u1 = in->m_u1;
+			triVerts[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_flags & 0x80) {
 			FUN_inline_SetStageTexture(0, prim2->m_texture0);
 			FUN_inline_SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
@@ -2217,7 +2222,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		pass = 1;
 		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
 			do {
-				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
+				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
 			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
@@ -2246,24 +2251,24 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		return;
 	}
 	case 7: {
-		static sScreenVertex2 drawVerts[4];
+		static sScreenVertex2 quadStrip[4];
 		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 4; i++) {
 			sPrimVertex2* in = &prim2->m_vertices[i];
-			drawVerts[i].m_x = in->m_x;
-			drawVerts[i].m_y = in->m_y;
-			drawVerts[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			drawVerts[i].m_rhw = 1.0f / in->m_z;
-			drawVerts[i].m_colour = in->m_colour;
-			drawVerts[i].m_u0 = in->m_u0;
-			drawVerts[i].m_v0 = in->m_v0;
-			drawVerts[i].m_u1 = in->m_u1;
-			drawVerts[i].m_v1 = in->m_v1;
+			quadStrip[i].m_x = in->m_x;
+			quadStrip[i].m_y = in->m_y;
+			quadStrip[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
+			quadStrip[i].m_rhw = 1.0f / in->m_z;
+			quadStrip[i].m_colour = in->m_colour;
+			quadStrip[i].m_u0 = in->m_u0;
+			quadStrip[i].m_v0 = in->m_v0;
+			quadStrip[i].m_u1 = in->m_u1;
+			quadStrip[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_flags & 0x80) {
 			FUN_inline_SetStageTexture(0, prim2->m_texture0);
 			FUN_inline_SetStageTexture(1, prim2->m_texture1);
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, drawVerts, sizeof(sScreenVertex2));
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 			return;
 		}
 		VTable0xc8(prim2->m_blend);
@@ -2272,7 +2277,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_unk0x10;
 		pass = 0;
 		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1) {
-			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, drawVerts, sizeof(sScreenVertex2));
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 		}
 		break;
 	}
