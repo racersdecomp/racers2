@@ -316,6 +316,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 	// One pointer for the nearest listener and the manager's first listener (orig: one stack slot,
 	// cleared before the branch).
 	cSoundUnk0x34* listener = 0;
+	{
 	Vector pos;
 
 	if (p_sound->m_flags & 0x80) {
@@ -415,6 +416,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			FUN_004f1240(listener->m_unk0x24, &mainPos);
 			buf3d->SetVelocity(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
 		}
+	}
 	}
 	buffer->SetVolume(VolumeToDb3D(s_updateManager->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan));
 }

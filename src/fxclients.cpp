@@ -721,8 +721,8 @@ inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	FUN_inline_BodyOf(p_fx->m_host)->SetVelocity(p_vel);
-	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);
 	Vector spin;
 	spin.FUN_inline_Set(spinX, spinY, spinZ);
