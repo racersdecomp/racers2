@@ -88,6 +88,12 @@ def new_tag(prefix, note=None):
     return tag
 
 
+def note(tag):
+    """The --note given when `tag` was reserved (None if none). headless.py launch uses it as the dashboard task."""
+    row = connect().execute("SELECT note FROM tags WHERE tag = ?", (tag,)).fetchone()
+    return row[0].strip() if row and row[0] and row[0].strip() else None
+
+
 def sha(prompt_file):
     try:
         return hashlib.sha256(open(prompt_file, "rb").read()).hexdigest()[:16]
