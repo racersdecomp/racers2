@@ -62,9 +62,8 @@ void cClouds::InitialiseObject()
 		cRandom* layerRnd = cRandom::GetRandomWrapper();
 		float spread = g_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
-		float angle = r * spread + angle0;
-		float sine = (float) sin(angle);
-		float cosine = (float) cos(angle);
+		float sine = (float) sin((r * spread + angle0));
+		float cosine = (float) cos((r * spread + angle0));
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
 			float dist = FUN_inline_NonCriticalScaled((((m_desc.m_unk0x40[layer] * 0.25f))), cRandom::GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro (cln1: through the header random helper)
 			Vector vel(dist * sine, 0.0f, dist * cosine);
