@@ -465,7 +465,6 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	float depths[15];
 	float scale;
 	int i;
-	float* d;
 	float* v;
 
 	if (Overlap(p_other, (Vector*) p_rel, (Vector*) axes, depths) == 0) {
@@ -474,16 +473,16 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 
 	scale = 1.0f;
 	*p_depth = 1e6f;
-	for (i = 0, d = depths, v = axes; i < 15; i++, v += 3, d++) {
+	for (i = 0, v = axes; i < 15; i++, v += 3) {
 		float z = v[2];
 		float y = v[1];
 		float x = v[0];
 		float lenSq = ((x * x) + (z * z)) + (y * y); // rt6: the original's grouping (race culprit)
 		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
-			*d = *d / len;
-			if (*d < *p_depth) {
-				*p_depth = *d;
+			depths[i] /= len;
+			if (depths[i] < *p_depth) {
+				*p_depth = depths[i];
 				*p_index = i;
 				scale = len;
 			}

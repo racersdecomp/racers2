@@ -93,7 +93,21 @@ os.remove(h.path('bad', 'json'))
 
 # --- command line
 prompt = os.path.join(TMP, 'brief.txt')
-open(prompt, 'w').write('brief\n')
+open(prompt, 'w').write('# what: selftest brief\nbrief\n')
+# a launch without a task summary is refused (dashboard Task column); --what or a spec supplies one
+bare = os.path.join(TMP, 'bare.txt')
+open(bare, 'w').write('brief\n')
+rc, out = cli('launch', 'zzdry', '--model', 'savant', '--prompt-file', bare, '--dry-run')
+check('launch without a task summary is refused', rc != 0 and 'task summary' in out, out)
+rc, out = cli('launch', 'zzdry', '--model', 'savant', '--prompt-file', bare, '--what', 'x', '--dry-run')
+check('--what supplies the task summary', rc == 0 and 'would launch' in out, out)
+spec = os.path.join(TMP, 'spec.json')
+open(spec, 'w').write('{"prefix": "zzspec", "model": "savant", "what": "spec task", "prompt": "hi {{tag}}"}')
+rc, out = cli('launch', '--spec', spec, '--dry-run')
+check('--spec with prefix/prompt/what dry-runs', rc == 0 and 'would launch zzspec?' in out, out)
+open(spec, 'w').write('{"prefix": "zzspec", "model": "savant", "prompt": "hi"}')
+rc, out = cli('launch', '--spec', spec, '--dry-run')
+check('--spec without what is refused', rc != 0 and 'what' in out, out)
 for deps, want in (('done', 'would launch'), ('pend', 'WAITING and start a gate'), ('canc', 'BLOCKED, not launch')):
     rc, out = cli('launch', 'zzdry', '--model', 'savant', '--prompt-file', prompt, '--after', deps, '--dry-run')
     check('dry run --after ' + deps, rc == 0 and want in out and not os.path.exists(h.path('zzdry', 'json')), out)
@@ -124,7 +138,7 @@ if w:
     check('waitany: WAITING is still running', w.poll() is None, w.poll() is not None and w.stdout.read())
 entry('w/dep1a', 'LANDED', eid='1000000900000001')
 check('gate launches once the dep lands', until(lambda: h.load('t1').get('pid') and 'status' not in h.load('t1')))
-check('prompt copied for ocrun.sh', open(h.path('t1', 'txt')).read() == 'brief\n')
+check('prompt copied for ocrun.sh', open(h.path('t1', 'txt')).read() == '# what: selftest brief\nbrief\n')
 check('gate exits after launching', until(lambda: not h.gate_alive('t1')))
 if w:
     time.sleep(1.5)

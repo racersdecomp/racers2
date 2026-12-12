@@ -70,9 +70,9 @@ void cClouds::InitialiseObject()
 			float halfWidth = RAND_RANGE(minW, w);
 			cloud->m_halfWidth = halfWidth;
 			cloud->m_halfHeight = RAND_RANGE(minH, h);
-			cloud->m_pos = Vector(RAND_RANGE(-m_desc.m_extent, m_desc.m_extent),
+			cloud->m_pos = Vector(cRandom::GetRandomWrapper()->FUN_inline_NcRange(-m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
-				RAND_RANGE(-m_desc.m_extent, m_desc.m_extent));
+				cRandom::GetRandomWrapper()->FUN_inline_NcRange(-m_desc.m_extent, m_desc.m_extent));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			sCloudMesh* mesh = &cloud->m_mesh;

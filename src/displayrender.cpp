@@ -1651,14 +1651,11 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
 	int angle = p_particle.m_angle;
 	if (angle == 0) {
-		v[0].m_x = left;
-		v[0].m_y = top;
-		v[1].m_x = right;
-		v[3].m_y = bottom;
-		v[2].m_y = bottom;
-		v[3].m_x = right;
-		v[1].m_y = top;
-		v[2].m_x = left;
+		// The corners and texture coordinates are copied as bit patterns, like the compares above.
+		FLOAT_BITS(v[2].m_x) = FLOAT_BITS(v[0].m_x) = FLOAT_BITS(left);
+		FLOAT_BITS(v[3].m_x) = FLOAT_BITS(v[1].m_x) = FLOAT_BITS(right);
+		FLOAT_BITS(v[1].m_y) = FLOAT_BITS(v[0].m_y) = FLOAT_BITS(top);
+		FLOAT_BITS(v[3].m_y) = FLOAT_BITS(v[2].m_y) = FLOAT_BITS(bottom);
 	}
 	else {
 		float sn = SineLookup(angle);
@@ -1682,10 +1679,10 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 	}
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
-	v[0].m_u = v[2].m_u = p_particle.m_texture.m_uv[0].m_x;
-	v[0].m_v = v[1].m_v = p_particle.m_texture.m_uv[0].m_y;
-	v[1].m_u = v[3].m_u = p_particle.m_texture.m_uv[1].m_x;
-	v[2].m_v = v[3].m_v = p_particle.m_texture.m_uv[1].m_y;
+	FLOAT_BITS(v[0].m_u) = FLOAT_BITS(v[2].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_x);
+	FLOAT_BITS(v[0].m_v) = FLOAT_BITS(v[1].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_y);
+	FLOAT_BITS(v[1].m_u) = FLOAT_BITS(v[3].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_x);
+	FLOAT_BITS(v[2].m_v) = FLOAT_BITS(v[3].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_y);
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
