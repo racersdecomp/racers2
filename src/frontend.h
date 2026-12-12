@@ -199,7 +199,7 @@ public:
 	void HighlightItem(int p_index, int p_selected);
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max);
-	void SetTabClipWindow(const sVec2* p_min, const sVec2* p_max);
+	void SetTabClipWindow(const sVec2& p_min, const sVec2& p_max);
 	float GetDialValue(int p_id);
 	float GetSliderValue(int p_id);
 	int GetOnOffValue(int p_id);

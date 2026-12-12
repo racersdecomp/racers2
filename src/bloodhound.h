@@ -113,7 +113,7 @@ public:
 	void CheckForTargettingChange(int p_direction);
 	int TrackTarget();
 	int AttackTarget();
-	void FlyTowardsPoint(Vector* p_target, int p_mode);
+	void FlyTowardsPoint(Vector& p_target, int p_mode);
 
 	float m_unk0x194[8];             // 0x194 cos table
 	float m_unk0x1b4[8];             // 0x1b4 the same

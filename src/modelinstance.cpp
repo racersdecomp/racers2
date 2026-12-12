@@ -139,7 +139,7 @@ void cRenderObject::Initialise()
 			sModelBounds* src = model->m_bounds;
 			Vector* corner = bounds->m_corners;
 			const Vector* from = src->m_corners;
-			matrix.FUN_004a4d30(&m_rot);
+			matrix.FUN_004a4d30(m_rot);
 
 			for (int i = 0; i < 8; i++, corner++, from++) {
 				*corner = *from;
@@ -206,7 +206,7 @@ void cRenderObject::Render()
 		}
 
 		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
-			m_pModel->RenderShadowVolume(this);
+			m_pModel->RenderShadowVolume(*this);
 		}
 
 		m_pModel->Render(this);
@@ -220,7 +220,7 @@ void cRenderObject::RenderShadow()
 		float dist = m_dist;
 		m_projectedRadius = gpRenderer->FUN_inline_Size(dist, m_pModel->m_radius);
 		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
-			m_pModel->RenderShadowVolume(this);
+			m_pModel->RenderShadowVolume(*this);
 		}
 	}
 }
@@ -254,7 +254,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 {
 	Vector* corner = p_bounds->m_corners;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&m_rot);
+	matrix.FUN_004a4d30(m_rot);
 	const Vector* from = p_src->m_corners;
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;

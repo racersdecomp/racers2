@@ -467,7 +467,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	cRenderer::Instance()->SetDelayedTextureLoading(1);
-	model->ReadModel(p_name, &file, p_unique, p_unk);
+	model->ReadModel(p_name, file, p_unique, p_unk);
 
 	int regenerate = 0;
 	int tag;
@@ -475,10 +475,10 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	while (FUN_inline_ReadChunkHeader(&file, &tag, &size)) {
 		switch (tag) {
 		case 0x30414853:
-			model->ReadShadowInfo(&file, 0x30414853, size);
+			model->ReadShadowInfo(file, 0x30414853, size);
 			break;
 		case 0x304e4b53:
-			model->m_pRenderSkin = new cRenderSkin(model, &file);
+			model->m_pRenderSkin = new cRenderSkin(model, file);
 
 			if (model->m_bounds) {
 				Vector* corners = model->m_bounds->m_corners;
@@ -533,7 +533,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 			break;
 		case 0x444c4f43:
 			if (p_collision == 1) {
-				if (!model->ReadCollisionData(&file, 0x444c4f43, size)) {
+				if (!model->ReadCollisionData(file, 0x444c4f43, size)) {
 					regenerate = 1;
 				}
 			}
@@ -564,7 +564,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 }
 
 // FUNCTION: LEGORACERS2 0x4a80c0
-int cModel::ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size)
+int cModel::ReadCollisionData(cFile& p_file, int p_tag, unsigned int p_size)
 {
 	ResetCollData(0, 0);
 	if (p_tag != 0x444c4f43) {
@@ -579,7 +579,7 @@ int cModel::ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size)
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pCollData = (cUnk0x4fa8f0*) mm->GetMemory(m_collDataLen, "New Collision Data");
-	p_file->Read(m_pCollData, m_collDataLen, 1);
+	p_file.Read(m_pCollData, m_collDataLen, 1);
 	return FUN_004b97f0(m_pCollData) != 0;
 }
 
@@ -701,9 +701,9 @@ static inline sModelGroup* FUN_inline_GroupOfType(cModel* p_model, int p_type)
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
-void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk)
+void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk)
 {
-	cFile* file = p_file;
+	cFile* file = &p_file;
 	int streamed = 0;
 	int local84 = 0; // running vertex total (never read)
 	int totalMeshes = 0;
@@ -1066,7 +1066,7 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 
 	if (m_shadow) {
 		m_shadow = new sShadowInfo;
-		m_shadow->FUN_004c6d60(p_other.m_shadow);
+		m_shadow->FUN_004c6d60(*p_other.m_shadow);
 	}
 
 	if (m_pCollData && m_collDataLen > 0) {
@@ -1194,12 +1194,12 @@ void cModel::SetShadowable(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9680
-void cModel::RenderShadowVolume(cRenderObject* p_instance) const
+void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 {
 	if (m_shadow) {
-		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance.m_pos, m_radius + 50.0f)) {
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[2]->VTable0x00(1, p_instance, 0, 0);
+			renderer->m_caches[2]->VTable0x00(1, &p_instance, 0, 0);
 		}
 	}
 }

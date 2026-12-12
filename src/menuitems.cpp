@@ -64,7 +64,7 @@ extern const float c_bracketScaleY = 19.0f / 384.0f;
 extern const float c_bracketScaleX = 15.0f / 512.0f;
 
 // FUNCTION: LEGORACERS2 0x419780
-void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale)
+void cMenuItem::SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_layer, float p_scale)
 {
 	if (p_layer == -1) {
 		p_layer = 9;
@@ -86,9 +86,9 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 
 	int i = 0;
 	do {
-		cOverlay* sprite = g_overlayManager.GetOverlay(&desc);
+		cOverlay* sprite = g_overlayManager.GetOverlay(desc);
 		m_brackets[i] = sprite;
-		sVec2 pos = *p_pos;
+		sVec2 pos = p_pos;
 		if (!i) {
 			pos.m_x = pos.m_x - p_width;
 		}
@@ -96,7 +96,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 			pos.m_x = pos.m_x + p_width;
 		}
 		sprite->SetPosition(&pos);
-		sprite->SetSize(&size);
+		sprite->SetSize(size);
 		sprite->SetTextureRect(*table->FUN_inline_Entry(0xa8 + i));
 		sprite->SetLayer(p_layer);
 		sprite->SetVisibility(1);
@@ -116,7 +116,7 @@ void cMenuItem::RemoveArrowOverlays()
 }
 
 // FUNCTION: LEGORACERS2 0x419940
-int cMenuItem::UpdateArrows(sEdgeControlData* p_input, int p_axis)
+int cMenuItem::UpdateArrows(sEdgeControlData& p_input, int p_axis)
 {
 	int i;
 
@@ -129,10 +129,10 @@ int cMenuItem::UpdateArrows(sEdgeControlData* p_input, int p_axis)
 	int result = 0;
 	unsigned int stick;
 	if (p_axis) {
-		stick = p_input->EdgeAxesBits;
+		stick = p_input.EdgeAxesBits;
 	}
 	else {
-		stick = p_input->AxesBits;
+		stick = p_input.AxesBits;
 	}
 
 	if (stick & 3) {
@@ -199,7 +199,7 @@ void cMenuItem::FindMenuItemBounds()
 			sPoint2 pos;
 			pos = sprite->GetPosition();
 			sPoint2 size;
-			sprite->GetSize(&size);
+			sprite->GetSize(size);
 			max = pos;
 			max += size;
 			if (pos.m_x < m_boundsMin.m_x) {
@@ -293,7 +293,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(&textDesc, -1);
+	m_text = g_overlayManager.GetTextString(textDesc, -1);
 	m_text->SetText(0x1a, 1, 0);
 	sVec2 textPos = m_pos;
 	textPos += g_volumeTextOffset;
@@ -305,12 +305,12 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	cOverlayTextureManager* table = FUN_inline_SpriteTable();
 	int i = 0;
 	do {
-		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
+		m_sprites[i] = g_overlayManager.GetOverlay(desc);
 		sVec2 pos;
 		pos = m_pos;
 		pos += g_volumeOffsets[i];
 		m_sprites[i]->SetPosition(&pos);
-		m_sprites[i]->SetSize(&g_volumeSizes[i]);
+		m_sprites[i]->SetSize(g_volumeSizes[i]);
 		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
 		m_sprites[i]->SetVisibility(1);
 		i++;
@@ -320,7 +320,7 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	sVec2 bracketPos;
 	bracketPos = m_pos;
 	bracketPos.m_y += c_volumeBracketY;
-	SetUpArrowOverlays(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
+	SetUpArrowOverlays(bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -350,7 +350,7 @@ int cDial::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	float old = m_value;
-	int dir = UpdateArrows(p_input, 0);
+	int dir = UpdateArrows(*p_input, 0);
 	if (dir) {
 		m_value = (float) dir * m_step + m_value;
 	}
@@ -441,7 +441,7 @@ void cDial::FindMenuItemBounds()
 		sPoint2 pos;
 		pos = (*sprite)->GetPosition();
 		sPoint2 size;
-		(*sprite)->GetSize(&size);
+		(*sprite)->GetSize(size);
 		sPoint2 max;
 		max = pos;
 		max += size;
@@ -510,7 +510,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
+		m_sprites[i] = g_overlayManager.GetOverlay(desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
 		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xab + i));
 		m_sprites[i]->SetLayer((i == 3) + 9);
@@ -525,11 +525,11 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_sprites[2]->SetPosition(&pos);
 	m_sprites[3]->SetPosition(&pos);
 	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_y);
-	m_sprites[1]->SetSize(&size);
+	m_sprites[1]->SetSize(size);
 	size.m_x = c_sliderEndWidth;
-	m_sprites[0]->SetSize(&size);
-	m_sprites[2]->SetSize(&size);
-	m_sprites[3]->SetSize(&SliderSize);
+	m_sprites[0]->SetSize(size);
+	m_sprites[2]->SetSize(size);
+	m_sprites[3]->SetSize(SliderSize);
 	SetSliderPosition();
 
 	sTextStringProps textDesc;
@@ -543,7 +543,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	for (i = 0; i < 3; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(&textDesc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(textDesc, -1);
 	}
 	m_texts[0]->SetText(p_leftText, 0, 0);
 	m_texts[0]->SetScale(c_sliderLabelScale);
@@ -557,7 +557,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_texts[1]->SetPosition(&textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
-	SetUpArrowOverlays(&center, ((m_width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
+	SetUpArrowOverlays(center, ((m_width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
 	FindMenuItemBounds();
 }
 
@@ -641,7 +641,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 	}
 	if (!m_dragging) {
-		int dir = UpdateArrows(p_input, 1);
+		int dir = UpdateArrows(*p_input, 1);
 		if (dir) {
 			value = (float) dir * m_step + value;
 		}
@@ -818,7 +818,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(&desc, -1);
+	m_text = g_overlayManager.GetTextString(desc, -1);
 	m_text->SetPosition(p_pos, -1);
 	m_text->SetText(label, 1, 0);
 	FindMenuItemBounds();
@@ -833,7 +833,7 @@ void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, in
 	sPoint2 bracketPos;
 	bracketPos = pos;
 	bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
-	SetUpArrowOverlays(&bracketPos, width * 0.5f, -1, 1.0f);
+	SetUpArrowOverlays(bracketPos, width * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();
 }
 
@@ -852,7 +852,7 @@ void cOnOff::End()
 int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
-	int dir = UpdateArrows(p_input, 1);
+	int dir = UpdateArrows(*p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
 		if (m_wrap != 0) {
@@ -964,7 +964,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 	desc.m_layer = layer;
 	int i;
 	for (i = 0; i < 5; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
@@ -1049,7 +1049,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, in
 	float right = max.m_x;
 	// orig: the height call is evaluated first (constructor arguments right to left), x stored first
 	sVec2 center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
-	SetUpArrowOverlays(&center, center.m_x - left, layer, 1.0f);
+	SetUpArrowOverlays(center, center.m_x - left, layer, 1.0f);
 
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
@@ -1083,7 +1083,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 	*p_changed = -1;
 	int old = m_selected;
 	int result = 0;
-	int dir = UpdateArrows(p_input, 1);
+	int dir = UpdateArrows(*p_input, 1);
 	if (dir == -1) {
 		m_selected = 1;
 	}
@@ -1231,7 +1231,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(&desc, -1);
+	m_text = g_overlayManager.GetTextString(desc, -1);
 	FUN_0041b840();
 	m_text->SetPosition(p_pos, -1);
 	m_text->SetText(m_digits, 1, 0);
@@ -1241,7 +1241,7 @@ void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, 
 		pos = m_boundsMin;
 		pos += m_boundsMax;
 		pos *= 0.5f;
-		SetUpArrowOverlays(&pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
+		SetUpArrowOverlays(pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
 	}
 	FindMenuItemBounds();
 }
@@ -1261,7 +1261,7 @@ void cNumberSelect::End()
 int cNumberSelect::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
-	int dir = UpdateArrows(p_input, 1);
+	int dir = UpdateArrows(*p_input, 1);
 	if (dir) {
 		int min = m_min;
 		int old = m_value;
@@ -1378,7 +1378,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.GetTextString(&desc, -1);
+	m_text = g_overlayManager.GetTextString(desc, -1);
 	m_text->SetScale(m_scale);
 	SetText(m_selected);
 	m_text->SetPosition(p_pos, -1);
@@ -1395,7 +1395,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 		sPoint2 bracketPos;
 		bracketPos = pos;
 		bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
-		SetUpArrowOverlays(&bracketPos, width * 0.5f, -1, m_scale);
+		SetUpArrowOverlays(bracketPos, width * 0.5f, -1, m_scale);
 	}
 	FindMenuItemBounds();
 }
@@ -1415,7 +1415,7 @@ void cStringSelect::End()
 int cStringSelect::Update(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
-	int dir = UpdateArrows(p_input, 1);
+	int dir = UpdateArrows(*p_input, 1);
 	if (dir) {
 		int old = m_selected;
 		int selected = dir + m_selected;

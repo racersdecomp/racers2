@@ -439,7 +439,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980
-void cSpline::MakeSectionVertices(int* p_cursor, int p_index)
+void cSpline::MakeSectionVertices(int& p_cursor, int p_index)
 {
 	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;
@@ -450,7 +450,7 @@ void cSpline::MakeSectionVertices(int* p_cursor, int p_index)
 		GetNormal(&up, p_index, t);
 		GetDirection(&tangent, p_index, t);
 		FUN_004d1800(&tangent, &up);
-		AddVerticesForCrossSection(p_cursor, &pos, &tangent, &up);
+		AddVerticesForCrossSection(&p_cursor, &pos, &tangent, &up);
 	}
 }
 
@@ -859,11 +859,11 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	int i;
 	for (i = 0; i < m_count - 1; i++) {
-		MakeSectionVertices(&cursor, i);
+		MakeSectionVertices(cursor, i);
 	}
 
 	if (m_closed != 0) {
-		MakeSectionVertices(&cursor, m_count - 1);
+		MakeSectionVertices(cursor, m_count - 1);
 	}
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));

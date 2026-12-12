@@ -15,7 +15,7 @@ class cNameEntry : public cMenuItem {
 public:
 	cNameEntry(); // 0x4243b0
 
-	void Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap); // build
+	void Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int p_wrap); // build
 	void AddNameChar(int p_row, int p_col);                                            // type a key
 	void DeleteNameChar();                                                                // backspace
 	void HighlightActiveChars(int p_on);                                                        // highlight the selected key

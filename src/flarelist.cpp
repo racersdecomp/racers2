@@ -109,7 +109,7 @@ static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, cBGRA p_color
 }
 
 // FUNCTION: LEGORACERS2 0x477170
-int cEffectFlares::StartFlare(sFlareDesc* p_desc)
+int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 {
 	sFlareEntry* entry = m_entries;
 	int i;
@@ -131,28 +131,28 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	m_count++;
 	entry = &m_entries[i];
 	entry->m_node = node;
-	entry->m_attach = p_desc->m_attach;
+	entry->m_attach = p_desc.m_attach;
 
-	if (m_textures[p_desc->m_texture] == -1) {
-		LoadFlareTexture(p_desc->m_texture, 1);
+	if (m_textures[p_desc.m_texture] == -1) {
+		LoadFlareTexture(p_desc.m_texture, 1);
 	}
 
-	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc->m_color);
-	entry->m_color = p_desc->m_color.m_value;
+	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc.m_color);
+	entry->m_color = p_desc.m_color.m_value;
 	node->m_transparency = 2;
-	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
+	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_maxSize = 1.0f;
-	node->m_texture = cTextureRect(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_texture = cTextureRect(m_textures[p_desc.m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	Vector zero(0.0f, 0.0f, 0.0f);
 	node->GetVelocity() = zero;
 
-	if (p_desc->m_attach) {
-		entry->m_offset = p_desc->m_pos;
+	if (p_desc.m_attach) {
+		entry->m_offset = p_desc.m_pos;
 		PositionFlareAtParent(entry);
 	}
 	else {
-		node->GetPosition() = p_desc->m_pos;
+		node->GetPosition() = p_desc.m_pos;
 	}
 
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
@@ -185,7 +185,7 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
 	Vector pos = p_entry->m_offset;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&((sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject)->m_rot);
+	matrix.FUN_004a4d30(*(&((sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject)->m_rot));
 	pos.FUN_004a4e00(matrix);
 
 	cParticle* node = p_entry->m_node;

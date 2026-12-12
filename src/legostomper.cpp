@@ -35,7 +35,7 @@ struct sStomperAnim {
 
 // FUNCTION: LEGORACERS2 0x491a60
 cLegoStomperMech::cLegoStomperMech(sSkeletonDesc* p_desc)
-	: cSkeleton(p_desc), m_stepCount(0), m_stepIndex(0), m_unk0x2b0(0), m_wrapped(0), m_wrapTime(0)
+	: cSkeleton(*p_desc), m_stepCount(0), m_stepIndex(0), m_unk0x2b0(0), m_wrapped(0), m_wrapTime(0)
 {
 }
 
@@ -199,7 +199,7 @@ void cLegoStomperMech::InitialiseObject()
 		cRenderObject* inst = m_pRenderObject;
 		cModel* model = inst->m_pModel;
 		inst->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
+		model->m_shadow->SetDimensions(*model->m_bounds, 1.5f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
 }
