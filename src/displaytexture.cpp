@@ -814,7 +814,7 @@ chosen:
 	if (levels >= (unsigned int) FUN_004d9030(width, height)) {
 		levels = FUN_004d9030(width, height);
 	}
-	if ((GetUnk0x7ec() >= 7 || m_compressionLevel >= 8) && levels > 4) {
+	if ((GetVideoRAMScheme() >= 7 || m_compressionLevel >= 8) && levels > 4) {
 		width >>= 1;
 		height >>= 1;
 		levels--;
@@ -969,14 +969,14 @@ int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_
 	}
 	texture->FUN_004db920(&p_source, m_totalPhys);
 	unsigned int bits;
-	if (GetUnk0x7ec() < 5 && m_compressionLevel < 6) {
+	if (GetVideoRAMScheme() < 5 && m_compressionLevel < 6) {
 		bits = (p_source.m_flagBits >> 9) & 1;
 	}
 	else {
 		bits = (p_source.m_flagBits >> 10) & 1;
 	}
 	if (m_compressionLevel == 1) {
-		if (GetUnk0x7ec() <= 1) {
+		if (GetVideoRAMScheme() <= 1) {
 			bits = 0;
 		}
 	}
@@ -1015,14 +1015,14 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 		}
 		texture->FUN_004db920(&p_source, m_totalPhys);
 		unsigned int bits;
-		if (GetUnk0x7ec() < 5 && m_compressionLevel < 6) {
+		if (GetVideoRAMScheme() < 5 && m_compressionLevel < 6) {
 			bits = (p_source.m_flagBits >> 9) & 1;
 		}
 		else {
 			bits = (p_source.m_flagBits >> 10) & 1;
 		}
 			if (m_compressionLevel == 1) {
-			if (GetUnk0x7ec() <= 1) {
+			if (GetVideoRAMScheme() <= 1) {
 				bits = 0;
 			}
 		}
@@ -1207,7 +1207,7 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 			}
 		}
 	}
-	if (p_exact == 0 && (GetUnk0x7ec() >= 5 || m_compressionLevel >= 6) && bits > 0x10) {
+	if (p_exact == 0 && (GetVideoRAMScheme() >= 5 || m_compressionLevel >= 6) && bits > 0x10) {
 		bits = 0x10;
 	}
 search:
@@ -1241,7 +1241,7 @@ search:
 }
 
 // FUNCTION: LEGORACERS2 0x4da490
-int cTexture::FUN_004da490(void** p_bits, int p_unused, int* p_pitch)
+int cTexture::Lock(void** p_bits, int p_unused, int* p_pitch)
 {
 	IDirect3DSurface8* surface;
 	D3DLOCKED_RECT rect;
@@ -1258,7 +1258,7 @@ int cTexture::FUN_004da490(void** p_bits, int p_unused, int* p_pitch)
 }
 
 // FUNCTION: LEGORACERS2 0x4da500
-void cTexture::FUN_004da500(int p_unused)
+void cTexture::Unlock(int p_unused)
 {
 	IDirect3DSurface8* surface;
 
@@ -1269,7 +1269,7 @@ void cTexture::FUN_004da500(int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4da540
-void cTexture::FUN_004da540(cBitmap& p_bitmap)
+void cTexture::UploadBitmap(cBitmap& p_bitmap)
 {
 	IDirect3DSurface8* surface;
 	D3DLOCKED_RECT rect;
@@ -1797,7 +1797,7 @@ int cDisplay::SetLoadingState(int p_mode)
 					FUN_004bf6e0();
 					ResetStates();
 				}
-				if (GetUnk0x7ec() == 8) {
+				if (GetVideoRAMScheme() == 8) {
 					return 0;
 				}
 				CreateVertexBuffers();
@@ -2044,29 +2044,29 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 // FUNCTION: LEGORACERS2 0x4dc250
 int cDisplay::DegradeVideoRAMScheme()
 {
-	// Out of video memory: steps down one quality setting per call (state in m_unk0x7ec) and
+	// Out of video memory: steps down one quality setting per call (state in m_videoRAMScheme) and
 	// returns 1 when the device has to be reset with the new settings. 0..2 no multisampling,
 	// 3 a single back buffer, 4 compressed / 16-bit texture formats, 6 a smaller display mode,
 	// 7 halve all textures.
-	switch (m_unk0x7ec) {
+	switch (m_videoRAMScheme) {
 	case 0:
-		m_unk0x7ec = 1;
+		m_videoRAMScheme = 1;
 	case 1:
-		m_unk0x7ec = 2;
+		m_videoRAMScheme = 2;
 	case 2:
 		if (m_presentParams.MultiSampleType != D3DMULTISAMPLE_NONE) {
 			m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
 			return 1;
 		}
-		m_unk0x7ec = 3;
+		m_videoRAMScheme = 3;
 	case 3:
 		if (m_presentParams.BackBufferCount > 1) {
 			m_presentParams.BackBufferCount = 1;
 			return 1;
 		}
-		m_unk0x7ec = 4;
+		m_videoRAMScheme = 4;
 	case 4: {
-		m_unk0x7ec = 5;
+		m_videoRAMScheme = 5;
 		for (int i = 0; i < 8; i++) {
 			int index = FUN_004da240(i, 1, 0);
 			sTextureEntry* entry = &m_entries[index];
@@ -2077,7 +2077,7 @@ int cDisplay::DegradeVideoRAMScheme()
 		return 0;
 	}
 	case 5:
-		m_unk0x7ec = 6;
+		m_videoRAMScheme = 6;
 	case 6:
 		if (gpDisplayChars->m_fullscreen == 1) {
 			int bpp = m_bpp;
@@ -2109,7 +2109,7 @@ int cDisplay::DegradeVideoRAMScheme()
 			}
 		}
 	halve: {
-		m_unk0x7ec = 7;
+		m_videoRAMScheme = 7;
 		cTexture* texture = m_textures;
 		for (int n = 800; n != 0; n--, texture++) {
 			if (texture->m_unk0x06 & 1) {
@@ -2119,7 +2119,7 @@ int cDisplay::DegradeVideoRAMScheme()
 		return 0;
 	}
 	case 7:
-		m_unk0x7ec = 8;
+		m_videoRAMScheme = 8;
 	default:
 		return 0;
 	}
@@ -2134,7 +2134,7 @@ int cDisplay::UseHighResolutionTextures()
 	if (m_compressionLevel >= 4) {
 		return 0;
 	}
-	if (GetUnk0x7ec() > 0) {
+	if (GetVideoRAMScheme() > 0) {
 		return 0;
 	}
 	return (int) m_textureMem >= 0x1000000;
@@ -2143,7 +2143,7 @@ int cDisplay::UseHighResolutionTextures()
 // FUNCTION: LEGORACERS2 0x4dc510
 void cDisplay::SetVideoRAMScheme(int p_value)
 {
-	m_unk0x7ec = p_value;
+	m_videoRAMScheme = p_value;
 	for (int i = 0; i < 8; i++) {
 		int index = FUN_004da240(i, 1, 0);
 		sTextureEntry* entry = &m_entries[index];

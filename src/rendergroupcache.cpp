@@ -836,5 +836,5 @@ void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 		cModel::NoMipping = 0;
 	}
 
-	SetVideoRAMScheme(GetUnk0x7ec());
+	SetVideoRAMScheme(GetVideoRAMScheme());
 }

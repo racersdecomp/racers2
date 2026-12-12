@@ -422,7 +422,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 		}
 
 		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_pEdges + m_shadow->m_numEdges;
-		cVertexBuffer* vb = gpRenderer->GetUnk0xc7eec();
+		cVertexBuffer* vb = gpRenderer->GetShadowBuffer();
 		int count = 0;
 		if (vb != 0 && vb->Open(0, 0, 1, 1) == 1) {
 			char* dst = vb->GetVertexOffset(0) + vb->GetVectorOffset();

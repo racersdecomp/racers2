@@ -417,7 +417,7 @@ void cWaterSheet::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	gpRenderer->SetWorldMatrix(&m_desc.m_rot, &m_desc.m_pos);
 	gpRenderer->SetupLights(&m_desc.m_pos, m_unk0x68, 0, lights);
-	gpRenderer->SetUnk0xc7a2c(1.0f - m_desc.m_unk0x1cc);
+	gpRenderer->SetCustomAlpha(1.0f - m_desc.m_unk0x1cc);
 	gpRenderer->ProcessAndRenderGeometry(*m_unk0xd0);
 }
 

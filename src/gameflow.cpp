@@ -1552,7 +1552,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	}
 
 	cRenderer* display = gpRenderer;
-	display->SetUnk0x810(unit);
+	display->SetLoadingTexture(unit);
 
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
 	// it in memory from the start, address taken below); `old` is the copy the retry uses, copied
@@ -1563,10 +1563,10 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	old.m_height = mode.m_height;
 	old.m_bpp = mode.m_bpp;
 	display = gpRenderer;
-	int ok = display->SetMode(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
+	int ok = display->SetScreenResolution(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
 	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
 	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
-	if (ok == 0 && gpRenderer->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
+	if (ok == 0 && gpRenderer->SetScreenResolution(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
 		cSecondaryManager::RequestExitGame();
 	} else {
 		ResetCameraViewport();
@@ -1787,7 +1787,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 
 	ResetCameraViewport();
-	((sGfSettings*) gpGameData)->m_unk0x21c = gpRenderer->GetUnk0x7ec();
+	((sGfSettings*) gpGameData)->m_unk0x21c = gpRenderer->GetVideoRAMScheme();
 	m_pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(0, 1);
@@ -2024,12 +2024,12 @@ void cSecondaryManager::RequestExitGame()
 void cSecondaryManager::FindAndStoreAvailableScreenReses()
 {
 	m_unk0x4bc = 0;
-	int count = gpRenderer->GetModeCount();
+	int count = gpRenderer->GetNumScreenResolutions();
 	for (int index = 0; index < count; index++) {
 		sDisplayMode mode;
 		int refresh;
 
-		gpRenderer->GetMode(index, &mode.m_width, &mode.m_height, &mode.m_bpp, &refresh);
+		gpRenderer->GetScreenResolution(index, &mode.m_width, &mode.m_height, &mode.m_bpp, &refresh);
 		if (mode.m_bpp != 0x10 && mode.m_bpp != 0x20) {
 			continue;
 		}

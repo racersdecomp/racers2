@@ -243,7 +243,7 @@ int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, 
 			if (!ok) {
 				return 0;
 			}
-			gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
+			gpRenderer->GetTexture(tex)->UploadBitmap(surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
@@ -280,7 +280,7 @@ int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, 
 		if (!ok) {
 			return 0;
 		}
-		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
+		gpRenderer->GetTexture(tex)->UploadBitmap(surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
