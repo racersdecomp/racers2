@@ -350,7 +350,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
 	// FUNCTION: LEGORACERS2 0x4b6cb0
-	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
+	int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
