@@ -739,7 +739,8 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vec
 			t *= -1.0f;
 		}
 
-		if (d.Dot(t) < 0.0f) {
+		// written out: x87 term order needs these operand orders (SUMWALK sweep, 4 exact forms)
+		if (d.m_x * t.m_x + t.m_y * d.m_y + t.m_z * d.m_z < 0.0f) {
 			break;
 		}
 
