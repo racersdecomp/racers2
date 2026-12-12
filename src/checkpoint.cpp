@@ -280,7 +280,8 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		for (i = 0; i < m_racerCount; i++, racer++) {
 			racer->m_flags = 0;
 
-			if (racer->GetLap() > racer->GetNumLaps()) {
+			int lap = racer->GetLap();
+			if (lap > racer->GetNumLaps()) {
 				m_finished++;
 				if (racer->GetRacePosition() >= last) {
 					last = racer->GetRacePosition();
