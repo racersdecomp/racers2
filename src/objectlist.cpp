@@ -405,7 +405,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->VTable0x14()) {
-			sObjectFlags& flags = object->m_flags;
+			sObjectFlags& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
 			if (flags.FUN_inline_Bits() & 1) {
 				ok = 0;

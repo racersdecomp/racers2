@@ -570,7 +570,7 @@ static inline void FUN_inline_ResetLayers(cTextureBlends* p_layers, unsigned cha
 static inline void FUN_inline_AddLayer(cTextureBlends* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 {
 	if (p_layers->m_numEffects < 4) {
-		cTextureBlend& layer = p_layers->m_blends[p_layers->m_numEffects++];
+		cTextureBlend& layer = p_layers->m_blends[p_layers->m_numEffects++]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		layer.m_effect = p_id;
 		layer.m_textureIndex = (short) p_texture;
 		layer.m_coordIndex = p_a;

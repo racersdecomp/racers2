@@ -202,8 +202,8 @@ void cMobilePhysics::StoreCurrentInvI()
 void cMobilePhysics::UpdateVelAndw()
 {
 	float invMass = m_invMass;
-	Vector& ang = m_l;
-	Vector& angVel = m_w;
+	Vector& ang = m_l; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vector& angVel = m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	m_vel.m_x = invMass * m_p.m_x;
 	m_vel.m_y = invMass * m_p.m_y;
 	m_vel.m_z = invMass * m_p.m_z;
@@ -265,7 +265,7 @@ int cMobilePhysics::StandardPreparePhysics()
 void cMobilePhysics::FUN_004a6710()
 {
 	if ((m_unk0x0c & 2) && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
-		sObjectFlags& flags = m_owner->m_flags;
+		sObjectFlags& flags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
@@ -290,7 +290,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 		return AttachedUpdatePhysics();
 	}
 	FUN_004a6710();
-	sObjectFlags& ownerFlags = m_owner->m_flags;
+	sObjectFlags& ownerFlags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (((ownerFlags.FUN_inline_Bits() >> 3) & 2) | (ownerFlags.FUN_inline_Bits() & 2)) {
 		return 0;
 	}

@@ -302,7 +302,7 @@ int cWalkerSkeleton::VTable0x20()
 	}
 	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {
 		m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		Vector& momentum = m_p;
+		Vector& momentum = m_p; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	m_unk0x2a8 &= ~4;

@@ -103,7 +103,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (cApplication::GetApp()->VTable0x14() != 0) {
+		if (cApplication::GetApp()->IsEditor()) {
 			load = 0;
 		}
 
@@ -171,8 +171,8 @@ void cTerrain2::InitialiseObject()
 			sFileName mapName;
 			m_dir.GetFileName(&mapName, "HeightMap.tga");
 			tga.LoadFile(mapName.m_name, 1);
-			m_height = tga.GetHeight();
 			m_width = tga.GetWidth();
+			m_height = tga.GetHeight();
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -284,12 +284,12 @@ void cTerrain2::InitialiseObject()
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
 		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
-		m_matrix.Transpose(*cObject::m_pPhysicsObject->GetMatrix());
+		m_matrix.Transpose(*cObject::m_pPhysicsObject->GetRotationMat());
 		m_offset.m_y = 0.0f;
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		Quaternion* rot = cObject::m_pPhysicsObject->GetRot();
+		Quaternion* rot = cObject::m_pPhysicsObject->GetQuaternion();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f && FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -298,7 +298,7 @@ void cTerrain2::InitialiseObject()
 			m_origin = m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
 		} else {
-			Vector* pos = cObject::m_pPhysicsObject->GetPos();
+			Vector* pos = cObject::m_pPhysicsObject->GetPosition();
 			m_origin = *pos;
 			m_origin -= m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
@@ -365,7 +365,7 @@ void cTerrain2::ShutDownObject()
 		gpRenderer->UnloadMaterial(m_unk0x4a10);
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer->Delete();
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer = 0;
-		int& cnt = m_unk0x4ae8;
+		int& cnt = m_unk0x4ae8; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		i = cnt - 1;
 		if (i >= 0) {
 			int offset = i * 0x20;
@@ -1803,7 +1803,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sMapGrid& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			*(int*) &mip.m_data -= data;
 			*(int*) &mip.m_edges -= edges;
 		}
@@ -1816,7 +1816,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sMapGrid& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			*(int*) &mip.m_data += data;
 			*(int*) &mip.m_edges += edges;
 		}

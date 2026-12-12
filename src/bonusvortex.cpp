@@ -279,7 +279,7 @@ int cBonusVortex::VTable0x34(sContact* p_contact)
 void cObject::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);
-	unsigned int& flags = m_flags.FUN_inline_BitsRef();
+	unsigned int& flags = m_flags.FUN_inline_BitsRef(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (((flags >> 1) & 1) != set) {
 		flags = ((set & 1) << 1) | (flags & ~2u);
 	}

@@ -834,7 +834,7 @@ void cSteamPoint::InitialiseObject()
 	}
 
 	unsigned int visible = m_desc.m_unk0x9c != 0;
-	sSteamPointFlags& flags = (sSteamPointFlags&) m_flags;
+	sSteamPointFlags& flags = (sSteamPointFlags&) m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (flags.m_bit3 != visible) {
 		flags.m_bit3 = visible;
 		if (flags.m_bit3 == 0) {
