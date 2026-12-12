@@ -29,7 +29,7 @@ public:
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void Intersect(scPartitionerMobile* p_broadPhase);         // Intersect for every entry on the x list
-	int FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
+	int RayIntersect(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
 	// PS2 members, unreferenced (no PC code):
 	~scPartitionerStatic();
 	sGridCell* GetVoxel(int p_x, int p_z) const;

@@ -722,7 +722,7 @@ int cEventList::IsRunning()
 }
 
 // FUNCTION: LEGORACERS2 0x4801e0
-unsigned int cEventList::FUN_004801e0()
+unsigned int cEventList::GetTriggerObject()
 {
 	unsigned int index = m_validTriggerObject;
 	if (index <= 12) {

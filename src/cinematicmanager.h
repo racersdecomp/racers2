@@ -37,7 +37,7 @@ public:
 // Object a slot controls: the race camera (camera.h cCamera; the methods forward to it).
 class cCineSlotObject : public cObject {
 public:
-	void FUN_004ba9f0() { ((cCamera*) this)->FUN_004ba9f0(); }
+	void StoreCamVel() { ((cCamera*) this)->StoreCamVel(); }
 	void PointAtThereFromHere(const Vector& p_from, const Vector& p_to, const Vector& p_up) // look at
 	{
 		((cCamera*) this)->PointAtThereFromHere(p_from, p_to, p_up);
@@ -160,7 +160,7 @@ struct cCinematicOperator {
 // State of the manager (0xc20 bytes).
 struct cCinematicDirectorImp {
 	void SelectShot(int p_shot); // PS2 name (no PC body; return type not attested)
-	void FUN_0045bb90();
+	void InitOperators();
 	void SortShotList();
 	void SelectObjectBoundShot(int p_slot);
 	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);

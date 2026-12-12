@@ -336,7 +336,7 @@ int cEffectSkidmarks::GetNewQuadIndex()
 }
 
 // FUNCTION: LEGORACERS2 0x47a780
-int cEffectSkidmarks::FUN_0047a780(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
+int cEffectSkidmarks::StartSkidmark(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
 {
 	int used = m_used;
 	int i;

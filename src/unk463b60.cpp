@@ -532,7 +532,7 @@ void cCharacterBuilderManager::SetUpLights()
 			light->m_diffuse = def->m_diffuse;
 			light->m_specular = def->m_specular;
 			light->m_direction = def->m_direction;
-			light->FUN_004bed30(1);
+			light->SwitchLight(1);
 			light->SetLightInfo();
 		}
 	}

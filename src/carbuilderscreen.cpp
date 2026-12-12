@@ -1373,7 +1373,7 @@ void cCarBuilderManager::SetUpLights()
 			light->m_diffuse = lt->m_diffuse;
 			light->m_specular = lt->m_specular;
 			light->m_direction = lt->m_direction;
-			light->FUN_004bed30(1);
+			light->SwitchLight(1);
 			light->SetLightInfo();
 		}
 	}

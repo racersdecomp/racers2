@@ -229,7 +229,7 @@ public:
 	void SetPosition(const sVec2* p_pos, int p_align);          // align -1: keep
 	void MovePosition(const sVec2* p_delta);
 	void SetColour(const cBGRA& p_color);
-	void FUN_004b3e00(unsigned char p_alpha);
+	void SetAlpha(unsigned char p_alpha);
 	void SetLayer(int p_layer);
 	void SetFont(cFont* p_font);
 	void SetScale(float p_scale);
@@ -248,7 +248,6 @@ public:
 	int StringWidth;                    // 0x24c typewriter position
 	float m_width;                  // 0x250
 	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
-	void SetAlpha(unsigned char p_alpha); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 // SIZE 0x08

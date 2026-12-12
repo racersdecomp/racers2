@@ -127,7 +127,7 @@ void cWeaponsManager::ShutDownObject()
 	}
 
 	cObject::ShutDownObject();
-	FUN_00490570();
+	DestroyAllWeaponsForThisGame();
 	m_fxB.Shutdown();
 	m_fxA.Shutdown();
 }
@@ -353,7 +353,7 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 }
 
 // FUNCTION: LEGORACERS2 0x490570
-void cWeaponsManager::FUN_00490570()
+void cWeaponsManager::DestroyAllWeaponsForThisGame()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		if (m_items[i]) {

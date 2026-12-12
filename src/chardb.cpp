@@ -460,7 +460,7 @@ void cBodypartManager::CacheFace(int p_group, int p_index, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x44e210
-void cBodypartManager::FUN_0044e210()
+void cBodypartManager::CacheAllTheThingsThatNeedCaching()
 {
 	int i;
 	int end;
@@ -483,7 +483,7 @@ void cBodypartManager::FUN_0044e210()
 }
 
 // FUNCTION: LEGORACERS2 0x44e290
-void cBodypartManager::FUN_0044e290()
+void cBodypartManager::TrashAllTheThingsThatNeedTrashing()
 {
 	int i;
 	int end1;

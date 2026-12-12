@@ -269,13 +269,13 @@ void cMiniFigSelect::SetUpLights()
 	m_lights[0]->m_diffuse = g_unk0x56bac0;
 	m_lights[0]->m_specular = g_unk0x56bae0;
 	m_lights[0]->m_direction = g_unk0x56baf0;
-	m_lights[0]->FUN_004bed30(1);
+	m_lights[0]->SwitchLight(1);
 	m_lights[0]->SetLightInfo();
 	m_lights[1]->m_ambient = g_unk0x56baa0;
 	m_lights[1]->m_diffuse = g_unk0x56ba38;
 	m_lights[1]->m_specular = g_unk0x56ba28;
 	m_lights[1]->m_direction = g_unk0x56bad0;
-	m_lights[1]->FUN_004bed30(1);
+	m_lights[1]->SwitchLight(1);
 	m_lights[1]->SetLightInfo();
 }
 

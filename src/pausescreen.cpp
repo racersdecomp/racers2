@@ -166,7 +166,7 @@ void cLegoPauseController::BeginPauseMode(int p_a)
 // FUNCTION: LEGORACERS2 0x40b850
 void cLegoPauseController::EndPauseMode()
 {
-	g_unk0x5544bc->FUN_0043dbc0();
+	g_unk0x5544bc->ExitPauseMode();
 	if (m_sprite != 0) {
 		m_sprite->Free();
 		m_sprite = 0;

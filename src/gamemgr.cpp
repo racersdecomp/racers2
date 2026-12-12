@@ -1493,7 +1493,7 @@ void cGameManager::PlayBootVideos()
 		sound->Suspend();
 	}
 
-	cGmMoviePlayer* player = FUN_0049a390();
+	cGmMoviePlayer* player = GetVideoPlayer();
 	sFileName path;
 	int i;
 	const char** name;

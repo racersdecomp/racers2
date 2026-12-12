@@ -45,8 +45,8 @@ public:
 	cLightData(const struct sLightInit* p_init);
 	~cLightData(); // 0x4bed00
 
-	void FUN_004bece0();
-	void FUN_004bed30(int p_enable);
+	void CreateLight();
+	void SwitchLight(int p_enable);
 
 	sVec4 m_ambient;  // 0x00
 	sVec4 m_diffuse;  // 0x10
@@ -120,7 +120,7 @@ public:
 	}
 
 	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
-	void FUN_004bee30();
+	void SetLightInfo();
 
 	Vector m_position;   // 0x94
 	sVec4 m_unk0xa0;    // 0xa0
@@ -137,7 +137,7 @@ public:
 		m_direction.Normalise();
 	}
 
-	void FUN_004befe0();
+	void SetLightInfo();
 
 	// FUNCTION: LEGORACERS2 0x4ffd40
 	virtual void SetDirection(const Vector* p_direction) // vtable+0x50
@@ -149,12 +149,12 @@ public:
 	virtual void InitialiseObject()
 	{
 		if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-			FUN_004bece0();
+			CreateLight();
 		}
 
 		cObject::InitialiseObject();
-		FUN_004befe0();
-		FUN_004bed30(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
+		SetLightInfo();
+		SwitchLight(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
 	}
 
 	Vector m_position;   // 0x94

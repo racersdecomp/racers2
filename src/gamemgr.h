@@ -169,7 +169,7 @@ int FUN_0042af30();
 
 
 
-// The movie player cGmMoviePlayer / FUN_0049a390: gameflow.h.
+// The movie player cGmMoviePlayer / GetVideoPlayer: gameflow.h.
 
 // One object record of a world file (.WRL): the record header (tag 'OBMG', class name, description
 // version), the description size, then the description itself (m_descSize bytes, of which only the

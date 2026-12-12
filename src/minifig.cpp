@@ -1165,7 +1165,7 @@ struct sShMat {
 		m_name[0] = 0;
 		m_cb = 0;
 	}
-	void FUN_004c04e0(const char* p_name) { ((sAIShieldName*) this)->FUN_004c04e0(p_name); }
+	void SetAnimName(const char* p_name) { ((sAIShieldName*) this)->SetAnimName(p_name); }
 };
 
 // A colour value of the shield material, built as a temporary and copied as one block.
@@ -1181,7 +1181,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_power = 0.0f;
 	desc.m_transparency = 0.5f;
 	desc.m_transparencyType = 1;
-	desc.FUN_004c04e0("SHIELD");
+	desc.SetAnimName("SHIELD");
 	m_unk0x17c = gpRenderer->LoadMaterial(&desc, 1);
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;

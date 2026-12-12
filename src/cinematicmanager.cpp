@@ -83,7 +83,7 @@ void cCinematicDirector::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_viewportState->FUN_0045bb90();
+	m_viewportState->InitOperators();
 	for (int i = 0; i < 16; i++) {
 		m_viewportState->m_sorted[i] = &m_viewportState->m_entries[i];
 	}
@@ -108,7 +108,7 @@ void cCinematicDirector::RegisterCamera(cCinematicCamera* p_camera)
 }
 
 // FUNCTION: LEGORACERS2 0x45bb90
-void cCinematicDirectorImp::FUN_0045bb90()
+void cCinematicDirectorImp::InitOperators()
 {
 	m_slotCount = m_unk0x000->GetNumViewports();
 	cCinematicOperator* slot = m_slots;

@@ -174,7 +174,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 		object->m_unk0x348 = 2;
 		g_unk0x5544bc->ListenerHasCutToNewPosition();
 	}
-	m_unk0x04->FUN_004ba9f0();
+	m_unk0x04->StoreCamVel();
 	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(&m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
 		p_dt = p_dt + m_unk0x78;
 		m_unk0x78 = p_dt;

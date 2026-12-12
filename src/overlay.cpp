@@ -668,7 +668,7 @@ void cTextString::SetColour(const cBGRA& p_color)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e00
-void cTextString::FUN_004b3e00(unsigned char p_alpha)
+void cTextString::SetAlpha(unsigned char p_alpha)
 {
 	m_desc.m_color.m_alpha = p_alpha;
 }

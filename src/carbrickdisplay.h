@@ -14,7 +14,7 @@
 
 // A brick object (0x104 bytes, constructor 0x403890): cLegoBrickObject (carbuilderbrick.h).
 typedef cLegoBrickObject cCarBrick;
-// FUN_004042a0: carbuilderwheel.h.
+// DestroyALegoBrick: carbuilderwheel.h.
 
 // What BuildCar shows: a car (chassis) with its bricks. In the game manager it is the
 // 0x2f4-byte record of a built car (0x6c / 0x94c into the player's slot). The names are guesses.

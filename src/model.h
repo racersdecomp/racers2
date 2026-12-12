@@ -121,7 +121,7 @@ struct sMaterialInfo {
 		m_animName = 0;
 	}
 
-	void FUN_004c04e0(char* p_name);
+	void SetAnimName(char* p_name);
 	void Convert(sMaterialParams p_params);
 	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).

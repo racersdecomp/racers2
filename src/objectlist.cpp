@@ -603,7 +603,7 @@ void AppMainLoop()
 
 	while (frameTimer->UpdateNewFrame(&dt)) {
 		int handle = TimeBar_Start(String24("Move All Time"));
-		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
+		list->DoNetworkStoreRecall((int*) &frameTimer->m_ticks);
 
 		if (cObjectList::PhysicalAndCollidablesValid != 1) {
 			list->ValidatePhysicalAndCollidables();

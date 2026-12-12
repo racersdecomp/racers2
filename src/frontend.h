@@ -174,7 +174,7 @@ public:
 	void CreateMenu(eMenuType p_screen, int p_selected);
 	static void FUN_00420bd0();
 	void RemoveMenu(int p_flag);
-	cMenuItem* FUN_00420c80(int p_screen);
+	cMenuItem* GetMenuItem(int p_screen);
 	int SelectMenuItem();
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
@@ -182,7 +182,7 @@ public:
 	void UpdateDynamicMenuOptions(void* p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);
-	void FUN_00422fa0(int p_flag);
+	void SetWaitForKeyPress(int p_flag);
 	void SetActivePlayers(int p_style);
 	void FUN_00422ff0(int p_style);
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index

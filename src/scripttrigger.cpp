@@ -109,7 +109,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 		switch (m_state) {
 		case 0:
 			m_unk0x17c = 0;
-			target = (cObject*) m_cutscene1->FUN_004801e0();
+			target = (cObject*) m_cutscene1->GetTriggerObject();
 			if (inside != 0 && target->IsVisible() != 0) {
 				unsigned char* bytes = (unsigned char*) &p_dt;
 				*(unsigned short*) (bytes + 2) = 0;
@@ -182,7 +182,7 @@ void cScriptTrigger::Render()
 		cTriggerManager* marker = cTriggerManager::Instance();
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
-			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
+			cObject* object = (cObject*) m_cutscene1->GetTriggerObject();
 			Vector pos = *object->m_pPhysicsObject->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = cTriggerManager::Instance()->m_node;

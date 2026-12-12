@@ -492,7 +492,7 @@ inline sContact* scColl::AddPlaneCollision(scTriangle* p_tri)
 	if (m_numA >= 0x10) {
 		return 0;
 	}
-	FUN_0050cad0(p_tri);
+	DeletePlaneLinks(p_tri);
 	if (FindCoplanarPlane(p_tri->m_normal) >= 0) {
 		return 0;
 	}
@@ -651,7 +651,7 @@ inline int scColl::FindCoplanarPlane(const Vector& p_normal) const
 
 // Drops the vertex and edge features that touch the triangle's corners.
 // FUNCTION: LEGORACERS2 0x50cad0
-inline void scColl::FUN_0050cad0(scTriangle* p_tri)
+inline void scColl::DeletePlaneLinks(scTriangle* p_tri)
 {
 	int corner;
 	for (corner = 0; corner < 3; corner++) {

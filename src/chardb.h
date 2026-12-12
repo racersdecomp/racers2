@@ -89,8 +89,8 @@ public:
 	void CacheLegs(int p_index, int p_load);            // legs texture load / release
 	void CacheTorso(int p_index, int p_kind, int p_load); // torso texture load / release
 	void CacheFace(int p_group, int p_index, int p_load); // face texture load / release
-	void FUN_0044e210();                                   // load the textures of the last nine entries
-	void FUN_0044e290();                                   // release them
+	void CacheAllTheThingsThatNeedCaching();                                   // load the textures of the last nine entries
+	void TrashAllTheThingsThatNeedTrashing();                                   // release them
 
 	sCharDbName m_names[8];           // 0x058 list file names, in the order head, torso, legs, face,
 	                                  //       alien head, alien torso, Rama head, Rama torso

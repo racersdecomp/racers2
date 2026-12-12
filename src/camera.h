@@ -117,7 +117,7 @@ public:
 	float GetZOrder(const Vector* p_point);
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
-	void FUN_004ba9f0();
+	void StoreCamVel();
 	int LookFromObjectCentre(cMobilePhysics* p_target);
 	int CameraOnPole(cMobilePhysics* p_target);
 	int CameraBackAbove(cMobilePhysics* p_target);

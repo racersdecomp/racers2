@@ -64,7 +64,7 @@ public:
 	void StartGlobalShake(float p_a, float p_b, float p_c);
 	void MakeAShake(int p_kind, const Vector* p_pos, float p_a, float p_b, float p_c, float p_d);
 	sUnk0x684Item* GetNextShake();   // allocate an entry, NULL when full
-	void FUN_004700b0(int p_index);  // remove an entry (the last one takes its place)
+	void StopAShake(int p_index);  // remove an entry (the last one takes its place)
 
 	// Init and shut down: both 0x479030, the shared bare ret (annotated as
 	// cSecondaryEffectsManager::Render), so they call that copy (effectsmanager.cpp).

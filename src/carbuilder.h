@@ -10,7 +10,7 @@
 #include "uniquebricks.h"
 #include "unk554470.h"
 
-void FUN_004042a0(cObject* p_object); // free a brick (carbuilderwheel.h)
+void DestroyALegoBrick(cObject* p_object); // free a brick (carbuilderwheel.h)
 
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
 // per world. The static initialiser at 0x4010f0 builds the five normal lists (consecutive in

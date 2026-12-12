@@ -283,7 +283,7 @@ int cCamera::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba9f0
-void cCamera::FUN_004ba9f0()
+void cCamera::StoreCamVel()
 {
 	if (m_justTeleported) {
 		m_justTeleported--;

@@ -486,7 +486,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 
 				StartMenu(message);
 				if (message == tMenuBootCheckSpace) {
-					FUN_004293d0();
+					CheckMemCardSpace();
 				}
 			}
 		}
@@ -569,7 +569,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 			sound->Suspend();
 		}
 
-		FUN_0049a390()->VTable0x00(m_videoName.m_name, 1);
+		GetVideoPlayer()->VTable0x00(m_videoName.m_name, 1);
 		sound->Restore();
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
@@ -676,7 +676,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		cSecondaryManager::RequestExitGame();
 		break;
 	case 6:
-		FUN_004293d0();
+		CheckMemCardSpace();
 		break;
 	case 7:
 		if (g_unk0x679fe0) {
@@ -1444,7 +1444,7 @@ void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_
 	if (i < 3) {
 		m_dirLightKey[i] = -1;
 		p_out = 0;
-		m_pDirLight[i]->FUN_004bed30(0);
+		m_pDirLight[i]->SwitchLight(0);
 	}
 }
 
@@ -1473,7 +1473,7 @@ void cSecondaryManager::FUN_004293b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4293d0
-void cSecondaryManager::FUN_004293d0()
+void cSecondaryManager::CheckMemCardSpace()
 {
 	m_secState = 5;
 	m_loadSaveState = 1;
@@ -1672,7 +1672,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	g_unk0x554488->LoadMouseCursorTextures();
 	progress->FUN_00502a10(0.1f);
 	progress->Update(0);
-	((cGfG554494*) g_unk0x554494)->FUN_0044e210();
+	((cGfG554494*) g_unk0x554494)->CacheAllTheThingsThatNeedCaching();
 	progress->FUN_00502a10(0.2f);
 	progress->Update(0);
 	g_unk0x554490->LoadNPCs(-1);
@@ -1718,7 +1718,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_pDirLight[i] = new cDirectionalLight((sObjectDesc*) &lightDesc);
 		m_pDirLight[i]->InitialiseObject();
-		m_pDirLight[i]->FUN_004bed30(0);
+		m_pDirLight[i]->SwitchLight(0);
 	}
 
 	progress->FUN_00502a10(0.34f);
@@ -1796,12 +1796,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 void cDirectionalLight::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		FUN_004bece0();
+		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	FUN_004bed30(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
+	SwitchLight(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
 }
 
 // 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
@@ -1874,7 +1874,7 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 		}
 
 		g_unk0x554490->DestroyNPCs(-1);
-		((cGfG554494*) g_unk0x554494)->FUN_0044e290();
+		((cGfG554494*) g_unk0x554494)->TrashAllTheThingsThatNeedTrashing();
 		g_unk0x554488->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
 		cSoundInterface::GetSoundSystem(1)->VTable0x74(m_pCamera);

@@ -342,7 +342,7 @@ void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
-void sMaterialInfo::FUN_004c04e0(char* p_name)
+void sMaterialInfo::SetAnimName(char* p_name)
 {
 	strcpy(&m_animName, p_name);
 }

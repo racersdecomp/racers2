@@ -167,7 +167,7 @@ public:
 	void StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f);
 	cObject* GetActorSkeleton(int p_i);
 	int IsRunning();
-	unsigned int FUN_004801e0();
+	unsigned int GetTriggerObject();
 	int HasValidTriggerObject();
 	void PushEvents(float p_after, float p_delta);
 	void StretchEvents(float p_from, float p_to, float p_new);

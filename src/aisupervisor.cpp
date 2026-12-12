@@ -1222,7 +1222,7 @@ void cLegoRacer::InitialiseShield()
 		desc.m_power = 0.0f;
 		desc.m_transparency = 0.5f;
 		desc.m_transparencyType = 1;
-		desc.FUN_004c04e0("MSHIELD");
+		desc.SetAnimName("MSHIELD");
 		m_unk0x1b8 = gpRenderer->LoadMaterial(&desc, 1);
 		int texture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;

@@ -227,8 +227,8 @@ void IQuiteEnjoyedThatSoLetsDoItAgain();
 void LetsGoNextRaceDriverTypePeople();
 void ThatsItManGameOverManGameOver();
 
-// The movie player returned by FUN_0049a390: slot 0 plays a file.
-// The movie player returned by FUN_0049a390: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
+// The movie player returned by GetVideoPlayer: slot 0 plays a file.
+// The movie player returned by GetVideoPlayer: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
 // VTABLE: LEGORACERS2 0x53496c
 class cGmMoviePlayer {
 public:
@@ -240,7 +240,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                   // 0x473140
 };
-cGmMoviePlayer* FUN_0049a390();
+cGmMoviePlayer* GetVideoPlayer();
 
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
@@ -374,7 +374,7 @@ public:
 	void ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id);
 	void LoadGame();
 	void FUN_004293b0();
-	void FUN_004293d0();
+	void CheckMemCardSpace();
 	void SetScreenResolution(int p_value);
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);

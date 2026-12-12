@@ -167,7 +167,7 @@ void cBrickManager::ShutDownObject()
 
 	int offset = 0x8c;
 	do {
-		FUN_004042a0(*(cLegoBrickObject**) ((char*) m_bricks + offset));
+		DestroyALegoBrick(*(cLegoBrickObject**) ((char*) m_bricks + offset));
 		offset -= 4;
 	} while (offset >= 0);
 

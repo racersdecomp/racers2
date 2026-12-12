@@ -9,7 +9,7 @@
 
 // NECESSARY names (original names unknown; suffixes chosen for the hash walk): the .bss variables below sit in the original's address order only when their
 // identifier hash buckets ascend (rule D10); the GLOBAL annotations carry the real addresses.
-// Bodies already handed to the callback by FUN_005088f0's grid walk.
+// Bodies already handed to the callback by RayIntersect's grid walk.
 // GLOBAL: LEGORACERS2 0x6fd5bc
 cCollisionObject* g_unk0x6fd5bc46[0x80];
 
@@ -203,7 +203,7 @@ void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int scPartitionerStatic::FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c)
+int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c)
 {
 	g_unk0x6fdfd00v = this;
 	g_unk0x6fdfc49y = p_from;
