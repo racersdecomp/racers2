@@ -344,7 +344,7 @@ void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, in
 	float speed = m_manager->ResetTextBoxCharTime();
 	int length = mywcslen((short*) text);
 	if ((float) length * speed > p_time - 0.5f) {
-		m_manager->FUN_00439050((p_time - 0.5f) / (float) length);
+		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}
 }
 

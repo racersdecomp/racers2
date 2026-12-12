@@ -189,7 +189,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 void vizReset()
 {
 	if (vizEnabled()) {
-		FUN_004e8b80(1);
+		vizSetToDefault(1);
 		g_unk0x684490.FUN_005028d0(0, 0, 0);
 		g_unk0x6844b0.FUN_005028d0(0, 0, 0);
 
@@ -289,7 +289,7 @@ void vizSetOutline(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8b80
-void FUN_004e8b80(int p_flag)
+void vizSetToDefault(int p_flag)
 {
 	if (vizEnabled()) {
 		vizPhysics = g_unk0x684440;

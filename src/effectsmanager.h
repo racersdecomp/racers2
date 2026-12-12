@@ -144,9 +144,9 @@ class cEffectGeyser {
 public:
 	cEffectGeyser();      // 0x477fd0
 	~cEffectGeyser();     // 0x478010
-	void FUN_00478030(); // init
+	void Initialise(); // init
 	void FUN_00478050(); // shut down
-	int FUN_00478070();  // update
+	int Update();  // update
 	void FUN_00478090(); // draw
 	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
 

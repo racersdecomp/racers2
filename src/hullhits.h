@@ -40,8 +40,8 @@ struct scColl {
 	int FUN_0050bc00(sHullVertex* p_v);                       // vertex slot of p_v, -1
 	void FUN_0050bc30(int p_i);                               // free edge slot p_i
 	void FreeEdgeCollision(sContact* p_rec);                  // free the edge slot whose contact record is p_rec (inline; match-only NESTED-WRAPPER)
-	int FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
-	int FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
+	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
+	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
 	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1

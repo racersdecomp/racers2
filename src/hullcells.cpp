@@ -100,19 +100,19 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 		float hi = p_max[0];
 		float lo = p_min[0];
 		if (*m_unk0x00 == 0) {
-			TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
 		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
-				TriList.FUN_0050a110(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
+				TriList.InsertSortedArray(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
 			} else {
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &g_unk0x701580);
 			}
 			e = g_unk0x701580.FUN_0050a2e0();
 		}
@@ -123,7 +123,7 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 		float hi = p_max[1];
 		float lo = p_min[1];
 		if (*m_unk0x00 == 0) {
-			TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
 		g_unk0x701580.FUN_0050a280(c, 0, 0);
@@ -135,7 +135,7 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &g_unk0x701580);
 			}
 			e = g_unk0x701580.FUN_0050a2e0();
 		}
@@ -158,7 +158,7 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &g_unk0x701580);
 			}
 			e = g_unk0x701580.FUN_0050a2e0();
 		}
@@ -268,7 +268,7 @@ static inline int FUN_inline_TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_
 // is a set (m_unk0x14). `last` in the insert is uninitialised when a search reaches the end of the
 // list at once (HAZARD of the original, kept).
 // FUNCTION: LEGORACERS2 0x50a110
-void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
+void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
 {
 	if (m_unk0x0c + p_count > m_unk0x10) {
 		p_count = m_unk0x10 - m_unk0x0c;
@@ -320,7 +320,7 @@ sNodeEntry* sNodeQueue::FUN_0050a2e0()
 	return FUN_inline_Pop(this);
 }
 
-// The body of sTriCell::FUN_0050a110 as 0x50a300 expands it (0x50a300 is a wrapper: the list's first word is the
+// The body of sTriCell::InsertSortedArray as 0x50a300 expands it (0x50a300 is a wrapper: the list's first word is the
 // count). The ids go through p_items in the fast path and a second cursor in the search loop. `last` is
 // uninitialised in the original and lands in the wrapper's dead p_cell slot, so it starts as that pointer value;
 // written as an initialiser here (same value; HAZARD of the original, kept).
@@ -428,7 +428,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)
 {
 	if (*m_unk0x00 == 0) {
-		TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 		return 1;
 	}
 
@@ -599,7 +599,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 {
 	unsigned short* root = m_unk0x00;
 	if (*root == 0) {
-		TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 		return 1;
 	}
 
@@ -677,7 +677,7 @@ unsigned int scAABBtree::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, floa
 
 // One long axis: queues the children of the entry that reach p_lo .. p_hi.
 // FUNCTION: LEGORACERS2 0x50abf0
-void scAABBtree::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue)
+void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue)
 {
 	unsigned int mask = 7;
 	float x = p_entry->m_pos.m_x;

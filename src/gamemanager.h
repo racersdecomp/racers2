@@ -125,10 +125,9 @@ public:
 // SIZE 0x20
 struct cTrackLockData {
 	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
-	void LockAll(); // PS2 name (no PC body; return type not attested)
 	void UnlockAll(); // PS2 name (no PC body; return type not attested)
-	cTrackLockData() { FUN_0040b000(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
-	void FUN_0040b000(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	cTrackLockData() { LockAll(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id);          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
@@ -142,7 +141,7 @@ struct cTrackLockData {
 	void SetBonusCompleted(int p_a, int p_b);
 	int IsBonusCompleted(int p_a, int p_b);
 	void Merge(const cTrackLockData* p_other); // merge
-	void FUN_0040b2c0(int p_a, int p_b);
+	void UnlockAllTracksForUnlockedWorlds(int p_a, int p_b);
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
 	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
@@ -362,7 +361,7 @@ public:
 	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
-	int FUN_0040a540(int p_set, int* p_language); // PS2? cTrackLockData::UnlockAllTracksForUnlockedWorlds
+	int FUN_0040a540(int p_set, int* p_language);
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);

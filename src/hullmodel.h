@@ -68,7 +68,7 @@ struct scTriangle {
 struct sTriCell {
 	sTriCell();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~sTriCell(); // inline in hulllist.cpp (the atexit function 0x508e10)
-	void FUN_0050a110(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
+	void InsertSortedArray(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
 	int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
 	void FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
 
@@ -81,7 +81,7 @@ struct sTriCell {
 	int m_unk0x14;                 // 0x14
 };
 extern sTriCell TriList;
-void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FUN_0050a110, the count is the first word
+void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::InsertSortedArray, the count is the first word
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
 // size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
@@ -187,8 +187,8 @@ struct scAABBtree {
 		}
 		Reset();
 	}
-	int FUN_004fa9a0(int p_base);
-	void FUN_00508ee0();
+	int Read(int p_base);
+	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh
 	void Delete(); // 0x508e50 (PS2 name; PS2 inlines it into ~scAABBtree): release the list and the mesh, Reset
 	// PS2 multidef inline (scShape.cpp copy; called by scShape::Allocate's new hull and ~scAABBtree).
@@ -213,7 +213,7 @@ struct scAABBtree {
 	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
 	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
 	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
-	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
+	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
@@ -229,7 +229,7 @@ struct scAABBtree {
 	Vector m_unk0x24;           // 0x24 box half extents
 	Vector m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
 	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
-	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by FUN_00508ee0
+	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by GetSubdivisionInfo
 	union {
 		int m_unk0x94[8];
 		struct {

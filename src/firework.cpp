@@ -569,7 +569,7 @@ cFireWorkManager::~cFireWorkManager()
 }
 
 // FUNCTION: LEGORACERS2 0x475ab0
-void cFireWorkManager::FUN_00475ab0()
+void cFireWorkManager::Initialise()
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	m_enabled = 0;
@@ -601,7 +601,7 @@ int cFireWorkManager::FUN_00475af0()
 }
 
 // FUNCTION: LEGORACERS2 0x475b20
-void cFireWorkManager::FUN_00475b20()
+void cFireWorkManager::Render()
 {
 	if (m_enabled != 0) {
 		for (int i = 0; i < 4; i++) {

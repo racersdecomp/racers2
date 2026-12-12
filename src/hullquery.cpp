@@ -104,7 +104,7 @@ void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 	TriList.m_first = 0xffff;
 	float tmax = p_c->m_unk0x24.m_x;
 	if (*m_unk0x00 == 0) {
-		TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 		return;
 	}
 

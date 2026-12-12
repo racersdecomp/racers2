@@ -135,7 +135,7 @@ void cCinematicOperator::InitShotObjectObject()
 void cCinematicOperator::InitShotPathObject()
 {
 	if (m_entry.m_unk0x50->HasTrackSpline()) {
-		m_unk0xf8 = m_entry.m_unk0x50->FUN_0045b660(m_entry.m_unk0x34->VTable0x14());
+		m_unk0xf8 = m_entry.m_unk0x50->GetTrackPosition(m_entry.m_unk0x34->VTable0x14());
 		m_unk0xfc = m_entry.m_unk0x48->GetLength();
 		m_unk0xf4 = m_unk0xf8 = m_unk0xfc * m_unk0xf8;
 	}
@@ -416,7 +416,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
 	if (m_entry.m_unk0x50->HasTrackSpline() != 0) {
-		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
+		m_unk0xf4 = m_entry.m_unk0x50->GetTrackPosition(&m_unk0x94) * m_unk0xfc;
 		float param = (m_unk0xf4 - m_unk0xf8) * p_dt;
 		param = param + param + m_unk0xf8;
 		m_unk0xf8 = param;

@@ -69,7 +69,7 @@ void cStoryManager::SetDefaultValues()
 	m_unlocks.Reset();
 	m_medals.Reset();
 	m_unk0x1e00 = 0;
-	m_raceBits.FUN_0040b000();
+	m_raceBits.LockAll();
 	m_unk0x1e24.LockAll();
 	m_unk0x1e28 = 0;
 }
@@ -462,7 +462,7 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_unk0x0c, flag)) {
 		m_raceBits.UnlockBonus(gpRaceData->m_unk0x0c, flag, p_obj->m_unk0xb4);
 		gpGameData->m_unlocks.Merge(&m_raceBits);
-		gpGameData->m_unlocks.FUN_0040b2c0(1, 0);
+		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
 	int mode = gpRaceData->m_unk0x08;
 	if (mode == 7) {
@@ -542,7 +542,7 @@ void cStoryManager::SetNewUnlockedTracks()
 		}
 	}
 	gpGameData->m_unlocks.Merge(&m_raceBits);
-	gpGameData->m_unlocks.FUN_0040b2c0(1, 0);
+	gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411670

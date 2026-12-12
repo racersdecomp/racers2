@@ -64,7 +64,7 @@ scAABBtree::~scAABBtree()
 
 // A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.
 // FUNCTION: LEGORACERS2 0x508ee0
-void scAABBtree::FUN_00508ee0()
+void scAABBtree::GetSubdivisionInfo()
 {
 	m_unk0x9c.m_x = m_unk0x18.m_x - m_unk0x24.m_x;
 	m_unk0x9c.m_y = m_unk0x18.m_y - m_unk0x24.m_y;

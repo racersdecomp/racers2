@@ -29,7 +29,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		return 0;
 	}
 
-	if (gPauseMode.FUN_004bb910() != 0) {
+	if (gPauseMode.IsPauseTimeBlockOn() != 0) {
 		return 0;
 	}
 

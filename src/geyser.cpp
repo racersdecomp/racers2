@@ -295,7 +295,7 @@ cEffectGeyser::~cEffectGeyser()
 }
 
 // FUNCTION: LEGORACERS2 0x478030
-void cEffectGeyser::FUN_00478030()
+void cEffectGeyser::Initialise()
 {
 	cGeyserObject** g = m_Geysers;
 	m_CurrentGeyserIndex = 0;
@@ -313,7 +313,7 @@ void cEffectGeyser::FUN_00478050()
 }
 
 // FUNCTION: LEGORACERS2 0x478070
-int cEffectGeyser::FUN_00478070()
+int cEffectGeyser::Update()
 {
 	for (int i = 0; i < 8; i++) {
 		m_Geysers[i]->Update();

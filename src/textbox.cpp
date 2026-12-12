@@ -836,7 +836,7 @@ void cTextBoxManager::FUN_00439040(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x439050
-void cTextBoxManager::FUN_00439050(float p_speed)
+void cTextBoxManager::OverrideTextBoxCharTime(float p_speed)
 {
 	m_boxes[0]->m_baseSpeed = p_speed;
 }

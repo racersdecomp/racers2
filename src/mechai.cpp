@@ -58,7 +58,7 @@ const float g_unk20 = 20.0f;
 // GLOBAL: LEGORACERS2 0x532250
 const float g_unk5 = 5.0f;
 
-// Object classes (cObject flags >> 13) that FUN_0045a740 tries to avoid, in order of preference:
+// Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // 5 (bonus objects), 0 (cars).
 // GLOBAL: LEGORACERS2 0x532254
 const int g_unk0x532254[2] = {5, 0};
@@ -206,19 +206,19 @@ int cMechAIObject::UpdateObject(float p_time)
 
 	if (m_tick == 9) {
 		if (g_unk0x554450 == 4) {
-			FUN_0045b060(m_unk0x2bc);
+			CheckpointTest(m_unk0x2bc);
 		}
 
 		m_unk0x2bc = 0.0f;
 	}
 
 	if (m_tick == 0x11 && m_unk0x26c == 0) {
-		FUN_0045a740();
+		ExaminePerception();
 	}
 
 	switch (m_state) {
 	case 7:
-		FUN_0045a4e0();
+		Recovering();
 		break;
 	case 2:
 	case 5:
@@ -254,7 +254,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_unk0x2c0 = 0.0f;
 	}
 	else {
-		FUN_00459ed0(p_time);
+		DecideWhereToGo(p_time);
 	}
 
 	if (m_unk0x2d8 > 0.0f) {
@@ -266,9 +266,9 @@ int cMechAIObject::UpdateObject(float p_time)
 	return 1;
 }
 
-// Steering decision, as cAIController::FUN_00453a60 with this unit's constants.
+// Steering decision, as cAIController::DecideWhereToGo with this unit's constants.
 // FUNCTION: LEGORACERS2 0x459ed0
-void cMechAIObject::FUN_00459ed0(float p_time)
+void cMechAIObject::DecideWhereToGo(float p_time)
 {
 	sAIQuadRec* quad = 0;
 	if (m_supervisor->m_count > 0 && m_section != 0) {
@@ -427,7 +427,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the
 // quad's width again, then go back to state 1. Called from the update of both classes.
 // FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
-void cMechAIObject::FUN_0045a4e0()
+void cMechAIObject::Recovering()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];
@@ -468,9 +468,9 @@ void cMechAIObject::FUN_0045a4e0()
 	m_input.SetBit2(0);
 }
 
-// Choose which nearby object to avoid, see cAIController::FUN_00454070.
+// Choose which nearby object to avoid, see cAIController::ExaminePerception.
 // FUNCTION: LEGORACERS2 0x45a740
-void cMechAIObject::FUN_0045a740()
+void cMechAIObject::ExaminePerception()
 {
 	if ((unsigned char) (m_car->m_flags.FUN_inline_Bits() >> 13) == 3 && m_nearCount != 0) {
 		if (m_nearCount > 1) {
@@ -500,12 +500,12 @@ void cMechAIObject::FUN_0045a740()
 					switch (cls) {
 					case 5:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-							found = FUN_0045ab70();
+							found = DoCheckpointInteraction();
 						}
 						break;
 					case 0:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-							found = FUN_0045a8c0();
+							found = DoObstacleAvoid();
 						}
 						break;
 					default:
@@ -533,7 +533,7 @@ void cMechAIObject::FUN_0045a740()
 
 // Start an avoidance manoeuvre around the car m_target. Returns 1 if one was started.
 // FUNCTION: LEGORACERS2 0x45a8c0
-int cMechAIObject::FUN_0045a8c0()
+int cMechAIObject::DoObstacleAvoid()
 {
 	if (m_speed < g_unk5) {
 		return 0;
@@ -596,7 +596,7 @@ int cMechAIObject::FUN_0045a8c0()
 
 // Same for a bonus object. Returns 1 if a manoeuvre was started.
 // FUNCTION: LEGORACERS2 0x45ab70
-int cMechAIObject::FUN_0045ab70()
+int cMechAIObject::DoCheckpointInteraction()
 {
 	int result = 0;
 	Matrix* matrix = m_car->GetMatrix();
@@ -707,9 +707,9 @@ void cMechAIObject::PinkMe()
 	m_input.SetBit2(0);
 }
 
-// Choose the direction of travel (m_forward) in a race, see cAIController::FUN_00454990.
+// Choose the direction of travel (m_forward) in a race, see cAIController::CheckpointTest.
 // FUNCTION: LEGORACERS2 0x45b060
-void cMechAIObject::FUN_0045b060(float p_time)
+void cMechAIObject::CheckpointTest(float p_time)
 {
 	if (m_supervisor->m_count <= 0) {
 		return;

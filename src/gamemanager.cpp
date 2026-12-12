@@ -80,7 +80,7 @@ void cGameManager::InitialiseGameData()
 	}
 
 	m_gameData.m_trackLockData.UnlockWorld(0);
-	m_gameData.m_trackLockData.FUN_0040b2c0(1, 0);
+	m_gameData.m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 
 	for (int slot = 0; slot < 0x28; slot++) {
 		m_gameData.m_garageCars[slot].m_count = 0;
@@ -303,7 +303,7 @@ sTableEntry* cBestTimes::GetBestBonusTime(int p_world, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40b000
-void cTrackLockData::FUN_0040b000()
+void cTrackLockData::LockAll()
 {
 	m_trackLockData = 0;
 	m_bonusLockData = 0;
@@ -459,7 +459,7 @@ void cTrackLockData::Merge(const cTrackLockData* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x40b2c0
-void cTrackLockData::FUN_0040b2c0(int p_a, int p_b)
+void cTrackLockData::UnlockAllTracksForUnlockedWorlds(int p_a, int p_b)
 {
 	for (int i = 0; i < 5; i++) {
 		if (IsControllerActive(i) != 0) {

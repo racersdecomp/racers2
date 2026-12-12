@@ -47,9 +47,9 @@ void cEffectsManager::InitialiseObject()
 		m_pDustPuffs = new cEffectDustPuffs;
 		m_pDustPuffs->Initialise();
 		m_pGeysers = new cEffectGeyser;
-		m_pGeysers->FUN_00478030();
+		m_pGeysers->Initialise();
 		m_pFireWorks = new cFireWorkManager;
-		m_pFireWorks->FUN_00475ab0();
+		m_pFireWorks->Initialise();
 		m_pFXFlares = new cEffectFlares;
 		m_pFXFlares->Initialise();
 		m_pFlameTrails = new cUnk0x475c90;
@@ -110,7 +110,7 @@ int cEffectsManager::UpdateObject(float p_time)
 	m_pCorkFurrow->Update();
 	m_pIceCracks->Update();
 	m_pFXFlares->Update();
-	m_pGeysers->FUN_00478070();
+	m_pGeysers->Update();
 	m_pFireWorks->FUN_00475af0();
 	m_pFlameTrails->Update();
 	return 1;
@@ -127,6 +127,6 @@ void cEffectsManager::Render()
 	m_pIceCracks->Render();
 	m_pFXFlares->Render();
 	m_pGeysers->FUN_00478090();
-	m_pFireWorks->FUN_00475b20();
+	m_pFireWorks->Render();
 	m_pFlameTrails->Render();
 }
