@@ -24,6 +24,7 @@ Default output: only ranges that cross calls (register esi/edi/ebx/ebp) and the 
 VARIANTS[NAME] (+ CHAIN) to a temporary copy of the unit first, so source forms can be compared without touching src/.
 """
 import argparse
+import re
 import os
 import shutil
 import subprocess
@@ -138,10 +139,30 @@ def measure(unit, fn, variant=None, keep_asm=False):
     return res
 
 
+
+CMP_FN = 0x1070f6ae          # op32: the commutative-operand comparator FUN_1070f6ae (tiepredict CMP_FN)
+
+
+def poke_line():
+    """op32 (chained forces): env REGPRIO_POKE = 'HIT:REG+OFF=HEX,...' in tools/tiepredict.py --poke syntax (comparator
+    hit numbers as tiepredict --all / --hits print them) -> one c2force logger line writing those operand rank keys, so an
+    operand-order force (tiepredict) and a priority force (regsplit --force) act in the SAME compile. '' when unset."""
+    spec = os.environ.get('REGPRIO_POKE', '').strip()
+    if not spec:
+        return ''
+    acts = []
+    for pk in re.split(r'[,;\s]+', spec):
+        m = re.match(r'^(\d+):e?([a-d]x|[sd]i|bp)\+(?:0x)?([0-9a-fA-F]+)=(?:0x)?([0-9a-fA-F]+)$', pk)
+        if not m:
+            sys.exit('REGPRIO_POKE: bad poke %r (want HIT:edx+0xc=HEX)' % pk)
+        acts.append('w%s:m%s+%x=%s' % (m.group(1), m.group(2), int(m.group(3), 16), m.group(4)))
+    return '%x %s\n' % (CMP_FN, ' '.join(acts))
+
+
 def compile_unit(unit, variant=None):
     """Compile the unit under the logger; returns the temporary directory holding log.txt and u.asm."""
     unit = os.path.abspath(unit)
-    if os.environ.get('REGPRIO_DBG') == 'force':    # the logger with write actions (tools/c2replay/c2force.c)
+    if os.environ.get('REGPRIO_DBG') == 'force' or os.environ.get('REGPRIO_POKE'):   # write actions (c2force.c)
         import c2replay as _C
         import c2replay_force as _CF
         dbg = _CF.debugger(_C)
@@ -177,7 +198,7 @@ def compile_unit(unit, variant=None):
                         '%x eax+0x1c:1 ebx+0x1c:1\n' % EV_NEW1 +
                         '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW2 +
                         '%x esi+0x1c:1 [esi+0x14]+0x1c:1\n' % EV_NEW3 +
-                        os.environ.get('REGPRIO_BP', '').replace(';', '\n'))   # extra logger lines (research)
+                        os.environ.get('REGPRIO_BP', '').replace(';', '\n') + '\n' + poke_line())   # extra lines; op32 pokes
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
