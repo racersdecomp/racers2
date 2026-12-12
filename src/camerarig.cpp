@@ -162,7 +162,7 @@ void cScriptActor::StartScript()
 	m_owner->HeadOverride(0);
 	m_following = 0;
 
-	unsigned int& flags = m_camera->m_flags;
+	unsigned int& flags = m_camera->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
 	if (flags & 4) {
 		flags &= ~4;
@@ -180,7 +180,7 @@ void cScriptActor::EndScript()
 	display->SetManualSpeed(0, m_rate[0]);
 	display->SetManualSpeed(1, m_rate[1]);
 
-	unsigned int& flags = m_camera->m_flags;
+	unsigned int& flags = m_camera->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
 	if ((flags & 4) != 4) {
 		flags |= 4;

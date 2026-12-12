@@ -73,12 +73,12 @@ void cLegoNormalRacer::InitialiseObject()
 		m_unk0x1e8 = (cGeneralMobile*) car;
 	}
 	m_unk0x1f4->InitialiseObject();
-	sObjectFlags& flags1 = m_unk0x1f4->m_flags;
+	sObjectFlags& flags1 = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags1.FUN_inline_Or(0x400000);
 	m_unk0x1f8->InitialiseObject();
-	sObjectFlags& flags2 = m_unk0x1f8->m_flags;
+	sObjectFlags& flags2 = m_unk0x1f8->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags2.FUN_inline_Or(0x400000);
-	sObjectFlags& flags3 = m_unk0x1f8->m_flags;
+	sObjectFlags& flags3 = m_unk0x1f8->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags3.FUN_inline_SetMask(0xffe07fff, 0x6000);
 	m_unk0x1f8->m_unk0x264 = 0.0f;
 	m_unk0x1e8 = m_unk0x1f8;

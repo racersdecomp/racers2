@@ -142,7 +142,7 @@ cStaticChar* cActorFactory::NewBossMech()
 		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
 		m_obj2->m_flags.m_bit22 = 1;
 		m_obj2->InitialiseObject();
-		sObjectFlags& flags = m_obj2->m_flags;
+		sObjectFlags& flags = m_obj2->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
@@ -214,7 +214,7 @@ cStaticChar* cActorFactory::NewBerg()
 	if (!m_obj5) {
 		m_obj5 = new cStaticChar((sSkeletonDesc*) &InitBerg);
 		m_obj5->InitialiseObject();
-		sObjectFlags& flags = m_obj5->m_flags;
+		sObjectFlags& flags = m_obj5->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.FUN_inline_Or(0x400000);
 	}
 

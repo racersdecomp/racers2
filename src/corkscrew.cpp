@@ -154,13 +154,13 @@ void cWeaponCorkScrew::InitialiseObject()
 
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
-	sObjectFlags& flags = m_flags;
+	sObjectFlags& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.FUN_inline_SetMask(0xffe09fff, 0x8000);
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1f8->InitialiseObject();
 
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 8) != 8) {
 			flags.FUN_inline_Or(8);
 
@@ -170,25 +170,25 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 4) != 4) {
 			flags.FUN_inline_Or(4);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags;
+		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x208->m_flags;
+		sObjectFlags& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x208->m_flags;
+		sObjectFlags& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 4) != 4) {
 			flags.FUN_inline_Or(4);
 		}

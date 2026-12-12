@@ -880,7 +880,7 @@ int cLegoCar::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4431a0
 int cLegoCar::VTable0x20()
 {
-	unsigned int& flags = m_unk0x1ac;
+	unsigned int& flags = m_unk0x1ac; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float throttle = m_unk0x18c;
 	flags &= ~8;
 	Vector* vel = &m_vel;

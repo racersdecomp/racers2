@@ -347,7 +347,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		facing.m_y = fy;
 		float fz = matrix->m_m[2][2];
 		facing.m_z = fz;
-		Vector& velocity = m_unk0x2ec;
+		Vector& velocity = m_unk0x2ec; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		velocity = m_car->GetVel();
 		if (velocity.GetLengthSquared() < 0.0001f) {
 			m_unk0x2cc = 0.0f;
@@ -809,7 +809,7 @@ void cCarAIObject::Recovering()
 		float* n = (float*) node;
 		m_dir = node->m_pos;
 		m_dir -= *m_car->GetPos();
-		const Vector& tv = m_dir;
+		const Vector& tv = m_dir; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if (FUN_inline_LenSq3(tv.m_x, tv.m_y, tv.m_z) < 0.001f) {
 			m_dir = Vector(0.0f, 0.0f, 1.0f);
 		}

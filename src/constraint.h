@@ -24,7 +24,7 @@ public:
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
 	{
-		sObjectFlags& flags = m_owner->m_flags;
+		sObjectFlags& flags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		return ((flags.FUN_inline_Bits() >> 3) & 2) | (flags.FUN_inline_Bits() & 2);
 	}
 

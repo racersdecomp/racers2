@@ -203,7 +203,7 @@ void cExplosionManager::Initialise()
 			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			FUN_inline_Host(item)->InitialiseObject();
-			sObjectFlags& flags = FUN_inline_Host(item)->m_flags;
+			sObjectFlags& flags = FUN_inline_Host(item)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 
