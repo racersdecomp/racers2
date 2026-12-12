@@ -152,7 +152,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 		}
 		m_pos = m_pInitDataStore->m_placement.m_pos;
 		m_rot = m_pInitDataStore->m_placement.m_rot;
-		m_matrix.FUN_004a4d30(&m_rot);
+		m_matrix.FUN_004a4d30(m_rot);
 		m_delayedWakeup = 0;
 		StoreCurrentInvI();
 	}
@@ -171,7 +171,7 @@ void cAtomPhysics::SetPos(const Vector* p_pos)
 void cAtomPhysics::SetRot(const Quaternion* p_rot)
 {
 	m_rot = *p_rot;
-	m_matrix.FUN_004a4d30(&m_rot);
+	m_matrix.FUN_004a4d30(m_rot);
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
@@ -321,7 +321,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);
 	m_rot.Normalise();
-	m_matrix.FUN_004a4d30(&m_rot);
+	m_matrix.FUN_004a4d30(m_rot);
 	StoreCurrentInvI();
 	UpdateVelAndw();
 	return 1;
@@ -375,7 +375,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 	if (p_flag == 0) {
 		self->m_pos = *self->GetPos();
 		self->m_rot = *self->GetRot();
-		self->m_matrix.FUN_004a4d30(&self->m_rot);
+		self->m_matrix.FUN_004a4d30(self->m_rot);
 		Vector zero(0.0f, 0.0f, 0.0f);
 		self->m_t = zero;
 		self->m_f = zero;
@@ -457,7 +457,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out
 Matrix* cMobilePhysics::GetAttachedMat() const
 {
 	static cMatrix33Static Temp; // original: PS2 name Temp; atexit stub 0x4a7030
-	Temp.FUN_004a4d30(GetAttachedQ());
+	Temp.FUN_004a4d30(*GetAttachedQ());
 	return &Temp;
 }
 
@@ -477,7 +477,7 @@ void cMobilePhysics::SetAttachedPos(const Vector* p_pos)
 	*pos = *p_pos;
 	*pos -= *m_pParentPhys->GetPos();
 	Matrix parentMatrix;
-	parentMatrix.FUN_004a4d30(m_pParentPhys->GetRot());
+	parentMatrix.FUN_004a4d30(*m_pParentPhys->GetRot());
 	pos->TransposedMatMul(parentMatrix);
 }
 

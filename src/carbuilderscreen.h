@@ -98,14 +98,14 @@ public:
 	void ReturnMiniFig();
 	void ReturnLights();
 	void ReturnCameras();
-	void GetDriverPos(Vector* p_out);
+	void GetDriverPos(Vector& p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
-	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc);
+	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc& p_desc);
 	// PS2: MakePreBuiltCarMenuItem(int,int,sBrickCreationWrapper*,sInitScrollingMenuItem&) and
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
 	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
 	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
-	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();

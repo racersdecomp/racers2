@@ -214,11 +214,11 @@ int cGeyserObject::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyserObject::GetParticles(const Vector* p_pos, cBGRA p_color, float p_strength)
+void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_strength)
 {
 	int i;
 
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_color = p_color;
 	m_strength = p_strength;
 	m_state = 1;
@@ -338,5 +338,5 @@ void cEffectGeyser::FUN_004780b0(const Vector* p_pos, const int* p_color, float 
 	if (m_CurrentGeyserIndex == 8) {
 		Fatal("Trying to allocate Too many Geysers\r\n");
 	}
-	geyser->GetParticles(p_pos, *(const cBGRA*) p_color, p_strength);
+	geyser->GetParticles(*p_pos, *(const cBGRA*) p_color, p_strength);
 }

@@ -92,10 +92,10 @@ public:
 	void Shutdown(); // shut down
 	cFxClient* GetElement(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
 	void InitiateFireball(Vector* p_pos, float p_scale);
-	void InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d);
+	void InitiateHotFragments(Vector& p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d);
 	void InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
 	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e); // (corkscrew.cpp)
-	void InitiateSmokingDebris(Vector* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
+	void InitiateSmokingDebris(Vector& p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
 	void InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos, float p_speed, float p_range); // spawn a sprite
 	void Initiate(Vector* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 

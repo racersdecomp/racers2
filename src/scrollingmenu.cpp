@@ -185,7 +185,7 @@ void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 		desc.m_tile = tile;
 		desc.m_mode = p_descs->m_unk0x3c;
 
-		m_sprites[m_count] = g_overlayManager.GetOverlay(&desc);
+		m_sprites[m_count] = g_overlayManager.GetOverlay(desc);
 		m_sprites[m_count]->SetLayer(p_descs->m_unk0x40);
 		m_names[m_count] = p_descs->m_name;
 		m_sprites[m_count]->SetVisibility(0);
@@ -314,50 +314,50 @@ void cScrollingMenu::AddTier(sRowDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x460b60
-void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
+void cScrollingMenu::AddItem(sItemDesc& p_desc, int p_mask)
 {
-	int link = p_desc->m_link;
-	int row = p_desc->m_row;
+	int link = p_desc.m_link;
+	int row = p_desc.m_row;
 	sMenuItem* item = GetNewItem();
 
 	NewLinkedListEntry(row, item, p_mask);
 
-	if (p_desc->m_texture != 0) {
-		item->m_unk0x28 = gpRenderer->LoadTexture(p_desc->m_texture, 0, -1, 1, 1);
+	if (p_desc.m_texture != 0) {
+		item->m_unk0x28 = gpRenderer->LoadTexture(p_desc.m_texture, 0, -1, 1, 1);
 	}
 	else {
 		item->m_unk0x28 = -1;
 	}
 
-	if (p_desc->m_model != 0) {
-		item->m_model = cModel::FUN_004a7d40(p_desc->m_model, 0, 0, 1);
+	if (p_desc.m_model != 0) {
+		item->m_model = cModel::FUN_004a7d40(p_desc.m_model, 0, 0, 1);
 		FindModelParams(item->m_model, item);
 
 		float scale = 1.0f;
 
-		if (p_desc->m_size != 0.0f) {
-			scale = 1.0f / p_desc->m_size;
+		if (p_desc.m_size != 0.0f) {
+			scale = 1.0f / p_desc.m_size;
 		}
 
 		item->m_scale = scale * item->m_scale;
-		item->m_offset[1] = p_desc->m_offsetY + item->m_offset[1];
+		item->m_offset[1] = p_desc.m_offsetY + item->m_offset[1];
 		m_hasObjects = 1;
 	}
 	else {
 		item->m_model = 0;
 	}
 
-	if (p_desc->m_unk0x14 != 0) {
-		item->m_unk0x30 = p_desc->m_unk0x14;
+	if (p_desc.m_unk0x14 != 0) {
+		item->m_unk0x30 = p_desc.m_unk0x14;
 
-		if (p_desc->m_size > 0.001f) {
-			item->m_scale = 1.0f / p_desc->m_size;
+		if (p_desc.m_size > 0.001f) {
+			item->m_scale = 1.0f / p_desc.m_size;
 		}
 		else {
 			item->m_scale = 1.0f;
 		}
 
-		float y = p_desc->m_offsetY;
+		float y = p_desc.m_offsetY;
 		Vector offset;
 		offset.m_x = 0.0f;
 		offset.m_y = y;
@@ -369,18 +369,18 @@ void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
 		item->m_unk0x30 = 0;
 	}
 
-	item->m_unk0x48 = p_desc->m_unk0x20;
-	item->m_unk0x50 = p_desc->m_unk0x28;
-	item->m_unk0x34 = p_desc->m_unk0x18;
-	item->m_unk0x38 = p_desc->m_unk0x1c;
-	item->m_id = p_desc->m_id;
+	item->m_unk0x48 = p_desc.m_unk0x20;
+	item->m_unk0x50 = p_desc.m_unk0x28;
+	item->m_unk0x34 = p_desc.m_unk0x18;
+	item->m_unk0x38 = p_desc.m_unk0x1c;
+	item->m_id = p_desc.m_id;
 	item->m_unk0x40 = link;
 	item->m_mask = p_mask;
 
 	int i;
 
 	for (i = 0; i < 5; i++) {
-		item->m_values[i] = p_desc->m_values[i];
+		item->m_values[i] = p_desc.m_values[i];
 	}
 }
 
@@ -911,19 +911,19 @@ void cScrollingMenu::MakeSureCurrentItemIsEnabled()
 }
 
 // FUNCTION: LEGORACERS2 0x461b10
-int cScrollingMenu::GetCurrentSelection(sMenuSelection* p_out)
+int cScrollingMenu::GetCurrentSelection(sMenuSelection& p_out)
 {
 	if (!m_current) {
 		return 0;
 	}
 
-	p_out->m_id = m_current->m_id;
-	p_out->m_unk0x04 = m_current->m_unk0x40;
-	p_out->m_row = m_row;
-	p_out->m_unk0x0c = m_current->m_unk0x28;
-	p_out->m_unk0x10 = (int) m_current->m_model;
-	p_out->m_unk0x14 = m_current->m_unk0x30;
-	p_out->m_scale = m_current->m_scale;
+	p_out.m_id = m_current->m_id;
+	p_out.m_unk0x04 = m_current->m_unk0x40;
+	p_out.m_row = m_row;
+	p_out.m_unk0x0c = m_current->m_unk0x28;
+	p_out.m_unk0x10 = (int) m_current->m_model;
+	p_out.m_unk0x14 = m_current->m_unk0x30;
+	p_out.m_scale = m_current->m_scale;
 	return 1;
 }
 
@@ -1184,7 +1184,7 @@ void cScrollingMenu::InitIconOverlays()
 	cOverlay** sprite = m_sprites;
 
 	for (i = 0x20; i != 0; i--) {
-		cOverlay* icon = g_overlayManager.GetOverlay(&desc);
+		cOverlay* icon = g_overlayManager.GetOverlay(desc);
 		icon->SetLayer(2);
 		icon->SetVisibility(0);
 		icon->SetTexturePage(-1);
@@ -1263,7 +1263,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sVec2 ssize;
 				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
 				ssize.m_x = size;
-				sprite->SetSize(&ssize);
+				sprite->SetSize(ssize);
 				sprite->SetVisibility(1);
 			}
 			else if (p_item->m_unk0x34 == 1) {
@@ -1352,7 +1352,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							}
 							wv.m_y = entry->m_a.m_y;
 							Matrix matrix;
-							matrix.FUN_004a4d30(&quat);
+							matrix.FUN_004a4d30(quat);
 							wv.FUN_004a4e00(matrix);
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
@@ -1400,7 +1400,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				effect->SetNewCar((sCarBrickData*) p_item->m_unk0x30, &pos, &quat, 0);
+				effect->SetNewCar((sCarBrickData*) p_item->m_unk0x30, pos, quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {
@@ -1408,7 +1408,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					sTextStringProps desc;
 					desc.m_font = g_unk0x5544c4->m_pFonts[1];
 					desc.m_layer = 3;
-					m_texts[m_numTexts] = g_overlayManager.GetTextString(&desc, -1);
+					m_texts[m_numTexts] = g_overlayManager.GetTextString(desc, -1);
 				}
 				cTextString* text = m_texts[m_numTexts];
 				m_numTexts++;
@@ -1660,7 +1660,7 @@ void cScrollingMenu::InitArrows()
 		desc.m_texture.m_uv[0] = sVec2(x * 0.0078125f, 0.1328125f);
 		desc.m_texture.m_uv[1] = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
 
-		m_arrows[i] = g_overlayManager.GetOverlay(&desc);
+		m_arrows[i] = g_overlayManager.GetOverlay(desc);
 		m_arrows[i]->SetLayer(0xe);
 		m_arrows[i]->SetVisibility(0);
 
@@ -1747,7 +1747,7 @@ void cScrollingTextString::Initialise()
 	desc.m_viewport = 0;
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 
-	m_text = g_overlayManager.GetTextString(&desc, -1);
+	m_text = g_overlayManager.GetTextString(desc, -1);
 	m_width = 0.0f;
 }
 

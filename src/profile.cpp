@@ -33,12 +33,12 @@ const float c_profile60Hz = 1000.0f / 60.0f;
 
 static inline cTextString* ProfCreateText(sTextStringProps* p_desc)
 {
-	return g_overlayManager.GetTextString((const sTextStringProps*) p_desc, -1);
+	return g_overlayManager.GetTextString(*(const sTextStringProps*) p_desc, -1);
 }
 
 static inline cOverlay* ProfCreate(sOverlayProps* p_desc)
 {
-	return g_overlayManager.GetOverlay((const sOverlayProps*) p_desc);
+	return g_overlayManager.GetOverlay(*(const sOverlayProps*) p_desc);
 }
 
 
@@ -56,7 +56,7 @@ inline void cTimeBar::SetScale(float p_scale)
 		m_markers[i]->SetPosition(&pos);
 
 		sVec2 size(0.01f, 0.02f);
-		m_markers[i]->SetSize(&size);
+		m_markers[i]->SetSize(size);
 	}
 
 	for (i = 0; i < 4; i++) {
@@ -67,7 +67,7 @@ inline void cTimeBar::SetScale(float p_scale)
 		m_markers[4 + i]->SetPosition(&pos);
 
 		sVec2 size(0.005f, 0.02f);
-		m_markers[4 + i]->SetSize(&size);
+		m_markers[4 + i]->SetSize(size);
 	}
 
 	for (i = 0; i < 4; i++) {
@@ -82,7 +82,7 @@ inline void cTimeBar::SetScale(float p_scale)
 			m_markers[8 + i * 2 + j]->SetPosition(&pos);
 
 			sVec2 size(0.005f, 0.01f);
-			m_markers[8 + i * 2 + j]->SetSize(&size);
+			m_markers[8 + i * 2 + j]->SetSize(size);
 		}
 	}
 }
@@ -184,7 +184,7 @@ cTimeBar::cTimeBar()
 		m_timers[i].m_bar->SetPosition(&pos);
 
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
-		m_timers[i].m_bar->SetSize(&size);
+		m_timers[i].m_bar->SetSize(size);
 
 		labelPos.m_y = y - c_profileRowHeight * 0.5f;
 		textDesc.m_pos = labelPos;
@@ -203,7 +203,7 @@ cTimeBar::cTimeBar()
 		m_markers[i]->SetPosition(&pos);
 
 		sVec2 size(0.01f, 0.01f);
-		m_markers[i]->SetSize(&size);
+		m_markers[i]->SetSize(size);
 	}
 }
 
@@ -225,7 +225,7 @@ void TimeBar_Stop(int p_handle)
 		timer->m_running = 0;
 
 		sVec2 size(timer->m_time, c_profileRowHeight * 0.5f);
-		timer->m_bar->SetSize(&size);
+		timer->m_bar->SetSize(size);
 		timer->m_bar->SetVisibility(1);
 	}
 }

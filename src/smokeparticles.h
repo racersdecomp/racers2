@@ -27,7 +27,7 @@ public:
 	void RenderDirectly(void* p_a); // 0x4703b0 slot 3: the renderer's draw callback
 	void Shutdown();        // 0x470140 slot 4: free the particles and the texture
 
-	int StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color); // add a particle
+	int StartSmokeParticle(Vector& p_pos, float p_life, unsigned int p_color); // add a particle
 	void MakeSmokeCloud(Vector* p_center);                                 // ring of 64 particles
 	void MakeSmokePuff(Vector& p_pos, int p_count); // PS2 (dead-stripped there); no PC code found
 	int FUN_004706d0(Vector* p_pos, float p_life, unsigned int p_color);
