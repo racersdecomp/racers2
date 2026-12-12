@@ -2104,6 +2104,11 @@ inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
 	}
 }
 
+// TEMP-HEADER-PAD: bss-order ($S guard bucket of VTable0x140's statics; see tools/header_pads.tsv)
+struct sTempHeaderPadGuard {
+	static int m_pad0;
+};
+
 // FUNCTION: LEGORACERS2 0x4e0db0
 void cDisplay::VTable0x140(sPrimitive* p_prim)
 {
