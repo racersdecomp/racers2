@@ -29,4 +29,3 @@
 0x491ab0:0x577ddc cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x577f10 cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x578028 cLegoStomperMech: same .bss static order (b342)
-0x443360:0x56d868 cLegoCar::CreateALegoCar: sLcCarFullDesc::m_extra and sLcCarExtra are separate function-local statics in another .bss order (D10); the pointer is set at run time to the right object, no runtime effect. xq7
