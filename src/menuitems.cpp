@@ -549,7 +549,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_texts[1]->SetPosition(&textPos, -1);
 	SetMessageText();
 	sVec2 center = m_pos;
-	SetUpArrowOverlays(&center, HALF(m_width), -1, 1.0f);
+	SetUpArrowOverlays(&center, ((m_width * 0.5f)), -1, 1.0f); // match-only: double paren layer keeps the fmul after the two center loads
 	FindMenuItemBounds();
 }
 
