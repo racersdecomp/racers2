@@ -148,11 +148,11 @@ static inline void FUN_inline_CountContact(scCollisionManager* p_manager)
 }
 
 // FUNCTION: LEGORACERS2 0x505630
-int scOBox::Intersect(float* p_sphere, int p_flag)
+int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 {
 	float* f = (float*) this;
-	float radius = p_sphere[3];
-	Vector rel = *(Vector*) p_sphere;
+	float radius = p_sphere.m_radius;
+	Vector rel = p_sphere.m_centre;
 	float* half = &f[12];
 	float pen[3];
 	float dist[3];
@@ -210,7 +210,7 @@ int scOBox::Intersect(float* p_sphere, int p_flag)
 		n0->m_y = sgn * n0->m_y;
 		n0->m_z = sgn * n0->m_z;
 		*n1 = *n0;
-		c->m_unk0x00 = *(Vector*) p_sphere;
+		c->m_unk0x00 = p_sphere.m_centre;
 		c->m_unk0x4a &= 0xfffd;
 		float r = radius - *depth;
 		c->m_unk0x00.m_x = r * n0->m_x + c->m_unk0x00.m_x;
@@ -255,7 +255,7 @@ int scOBox::Intersect(float* p_sphere, int p_flag)
 			rel.m_z = s * f[11] + rel.m_z;
 		}
 		float lenSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + vx * vx;
-		if (lenSq > p_sphere[4]) {
+		if (lenSq > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(lenSq);
@@ -269,7 +269,7 @@ int scOBox::Intersect(float* p_sphere, int p_flag)
 		c->m_unk0x24 = depth;
 		Vector* n1 = &c->m_unk0x18;
 		*n1 = rel;
-		c->m_unk0x00 = *(Vector*) p_sphere;
+		c->m_unk0x00 = p_sphere.m_centre;
 		float r = radius;
 		r -= depth;
 		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;

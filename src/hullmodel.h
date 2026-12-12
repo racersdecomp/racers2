@@ -131,9 +131,9 @@ struct scMesh {
 	void Reset();
 	void Delete(); // 0x4fb050 (PS2 name)
 	void Allocate(int p_numVerts, int p_numTris);
-	int Intersect(float* p_sphere, const sTriCell& p_cell, int p_arg);
-	int Intersect(void* p_a, const sTriCell& p_cell, int p_arg);
-	int Intersect(float* p_sphere, int p_arg);
+	int Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll);
+	int Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll);
+	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell& p_cell);
 	int RayIntersect(void* p_a, void* p_b, void* p_c);
@@ -158,8 +158,8 @@ struct scTerrain {
 		m_unk0x00 = 0;
 	}
 	~scTerrain(); // 0x4fae20
-	int Intersect(void* p_a);
-	int Intersect(float* p_sphere, int p_b);
+	int Intersect(scSphere& p_sphere);
+	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll);
 	void Build(cTerrain2* p_owner);
 	int FUN_004faf20(int p_a);
@@ -210,13 +210,13 @@ struct scAABBtree {
 		m_unk0x94[7] = 0;
 	}
 	int Write(int p_dst, int* p_size, int p_arg);
-	int Intersect(scOBox& p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
-	int Intersect(float* p_sphere, void* p_out);              // sphere vs the hull cells
-	int Intersect(float* p_min, float* p_max);                // bounds overlap test
-	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
-	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
-	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
-	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
+	int Intersect(scOBox& p_box, scColl& p_coll);        // box vs the hull cells (0x5095e0 unit)
+	int Intersect(scSphere& p_sphere, scColl& p_coll);        // sphere vs the hull cells
+	int Intersect(const Vector& p_min, const Vector& p_max) const; // bounds overlap test
+	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
+	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
+	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
+	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380& p_c); // hullquery.cpp
 	void Intersect(void* p_a, void* p_b, sUnk0x50b380& p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale

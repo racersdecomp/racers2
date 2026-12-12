@@ -173,7 +173,7 @@ public:
 	Vector* GetPmin(Vector* p_out) const;  // 0x4c4140 bounds minimum (terrainquery.cpp)
 	Vector* GetPmax(Vector* p_out) const;  // 0x4c41a0 bounds maximum
 	int GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b); // 0x4c4200 the terrain surface under a point
-	void BuildCollisionTerrain(scTerrain& p_hull, void* p_a, int p_b);  // 0x4c4cb0
+	void BuildCollisionTerrain(scTerrain& p_hull, const Vector& p_centre, float p_radius);  // 0x4c4cb0
 	int RayOccluded(const Vector& p_a, const Vector& p_end, float& p_t, Vector& p_out1, Vector& p_out2); // 0x4d6160 (occlusion.cpp)
 	int BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	void BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, float p_unused);

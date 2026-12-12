@@ -28,7 +28,7 @@ public:
 
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
-	int Intersect(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
+	int Intersect(scSphere& p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths); // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(scOBox& p_other, float* p_rel, float* p_axis, float& p_depth, int& p_index);
 	int Intersect(scOBox& p_other);              // box vs box: adds a contact
