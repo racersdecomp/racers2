@@ -72,7 +72,7 @@ void cScreenPrint::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x45f900
-void cScreenPrint::SetStringText(const char* p_text, int p_slot)
+void cScreenPrint::SetStringText(char* p_text, int p_slot)
 {
 	if (g_unk0x5544c4->m_pFonts[0]) {
 		m_texts[p_slot]->SetText(p_text, 0, 0);
@@ -88,7 +88,7 @@ void cScreenPrint::ClearString(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45f950
-void cScreenPrint::PrintSpec(int p_slot, const char* p_format, ...)
+void cScreenPrint::PrintSpec(int p_slot, char* p_format, ...)
 {
 	char buf[512];
 	va_list args;

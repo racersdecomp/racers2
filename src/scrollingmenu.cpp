@@ -159,7 +159,7 @@ cStaticOverlayManager::cStaticOverlayManager()
 }
 
 // FUNCTION: LEGORACERS2 0x460690
-void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
+void cStaticOverlayManager::Build(sIconDesc* p_descs, int p_count)
 {
 	int i;
 
@@ -1100,7 +1100,7 @@ sMenuItem* cScrollingMenu::GetNewItem()
 }
 
 // FUNCTION: LEGORACERS2 0x4621e0
-void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, unsigned int p_mask)
+void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask)
 {
 	int dir;
 
@@ -1421,7 +1421,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(tpos, -1);
-				text->SetText((const char*) &name, 9, 0);
+				text->SetText((char*) &name, 9, 0);
 			}
 		}
 		float limit = 1.1f - step;
@@ -1790,7 +1790,7 @@ void cScrollingTextString::SetFontAndSize(cFont* p_font, float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x4639d0
-void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed)
+void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 {
 	if (p_id == -1) {
 		m_text->SetText(-1, 0, 0);
@@ -1802,7 +1802,7 @@ void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed
 			return;
 		}
 
-		RepeatString((const wchar_t*) p_id, p_flags, p_speed);
+		RepeatString((wchar_t*) p_id, p_flags, p_speed);
 	}
 
 	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
@@ -1813,7 +1813,7 @@ void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed
 }
 
 // FUNCTION: LEGORACERS2 0x463a60
-void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed)
+void cScrollingTextString::RepeatString(wchar_t* p_text, int p_flags, float p_speed)
 {
 	m_text->SetText(p_text, p_flags, p_speed);
 	m_text->SetScale(m_scale);

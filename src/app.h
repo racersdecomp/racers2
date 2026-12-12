@@ -44,7 +44,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void SaveConfigFile() {}                       // 0x04: save settings
 	virtual ~cApplication() {}                                 // 0x08
-	virtual float GetVersionNumber() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
+	virtual float GetVersionNumber() const { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void __cdecl DisplayStatus(String24* p_name) {} // VTable0x10: 0x10
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -60,11 +60,11 @@ public:
 	virtual int DoNotWaitForWindowsMessages() { return 1; }             // VTable0x24: 0x24
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void EndAppMainLoop() {}                       // VTable0x28: 0x28
-	virtual const char* GetAppName();                  // 0x2c
+	virtual const char* GetAppName() const;                  // 0x2c
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int DrawLines() { return 0; }             // VTable0x30: 0x30
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int DrawOverdrawMap() { return 0; }             // 0x34
+	virtual int DrawOverdrawMap() const { return 0; }             // 0x34
 	virtual int WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // VTable0x38: 0x38: window message hook
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetMainIconHandle() { return 0; }             // VTable0x3c: 0x3c
@@ -74,25 +74,25 @@ public:
 	virtual void PerformPreEngineInit() {}                       // VTable0x44: 0x44
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void PerformPostEngineInit() {}                       // VTable0x48: 0x48
-	virtual int memGetHeapSize();                          // 0x4c: heap size for cMemorySystem
-	virtual int memGetMaxMallocs();                          // 0x50
+	virtual int memGetHeapSize() const;                          // 0x4c: heap size for cMemorySystem
+	virtual int memGetMaxMallocs() const;                          // 0x50
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int memFatalOnFragment() { return 1; }             // VTable0x54: 0x54
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void eMemUsedWillChange() {}                       // VTable0x58: 0x58
-	virtual int GetvizMaxIndices();                          // 0x5c
-	virtual int GetvizMaxVertices();                          // 0x60
-	virtual int GetMaxcObjects();                          // 0x64: cObjectList capacity
+	virtual int GetvizMaxIndices() const;                          // 0x5c
+	virtual int GetvizMaxVertices() const;                          // 0x60
+	virtual int GetMaxcObjects() const;                          // 0x64: cObjectList capacity
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int AllowListRealloc() { return 0; }             // VTable0x68: 0x68
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VisualiseCollisionShells() { return 0; }             // VTable0x6c: 0x6c
-	virtual int GetPhysicsFPS();                        // 0x70
+	virtual int GetPhysicsFPS() const;                        // 0x70
 	// In-class: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
 	// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }             // 0x74
-	virtual float GetSecondsPerFrame();                      // 0x78
+	virtual float GetSecondsPerFrame() const;                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsNTSCBuild() { return 0; }             // VTable0x7c: 0x7c
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
@@ -122,17 +122,17 @@ public:
 
 	void LoadConfigFile();                                                           // 0x49b5d0, not in this unit
 	void SaveConfigFile();                                                           // 0x49b780, not in this unit
-	float GetVersionNumber();                                                          // 0x49adb0
-	const char* GetAppName();                                                       // 0x49a7d0
-	int DrawOverdrawMap();                                                            // 0x49a6a0
+	float GetVersionNumber() const;                                                          // 0x49adb0
+	const char* GetAppName() const;                                                       // 0x49a7d0
+	int DrawOverdrawMap() const;                                                            // 0x49a6a0
 	int WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);   // VTable0x38: 0x493550, not in this unit
 	int GetMainIconHandle();                                                            // VTable0x3c: 0x49a7f0
 	void PerformPreEngineInit();                                                           // VTable0x44: 0x479030, not in this unit
 	void PerformPostEngineInit();                                                           // VTable0x48: 0x479030, not in this unit
-	int memGetHeapSize();                                                            // 0x49a7e0
-	int memGetMaxMallocs();                                                            // 0x49a7b0
-	int GetMaxcObjects();                                                            // 0x49a7c0
-	int GetPhysicsFPS();                                                          // 0x49a690
+	int memGetHeapSize() const;                                                            // 0x49a7e0
+	int memGetMaxMallocs() const;                                                            // 0x49a7b0
+	int GetMaxcObjects() const;                                                            // 0x49a7c0
+	int GetPhysicsFPS() const;                                                          // 0x49a690
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int GetVersionNum() { return 1; }                                               // 0x403920
 	int IsNTSCBuild();                                                            // VTable0x7c: 0x486a70, not in this unit
@@ -149,31 +149,31 @@ inline int cApplication::MessageIsNotASpecialCase(MSG* p_msg)
 }
 
 // FUNCTION: LEGORACERS2 0x49a650
-inline int cApplication::GetvizMaxIndices()
+inline int cApplication::GetvizMaxIndices() const
 {
 	return 0xffff;
 }
 
 // FUNCTION: LEGORACERS2 0x49a660
-inline int cApplication::GetvizMaxVertices()
+inline int cApplication::GetvizMaxVertices() const
 {
 	return 0x8000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a670
-inline float cApplication::GetSecondsPerFrame()
+inline float cApplication::GetSecondsPerFrame() const
 {
 	return 1.0f / cApplication::GetApp()->GetPhysicsFPS();
 }
 
 // FUNCTION: LEGORACERS2 0x49a690
-inline int cLegoRacer2Application::GetPhysicsFPS()
+inline int cLegoRacer2Application::GetPhysicsFPS() const
 {
 	return 30;
 }
 
 // FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-inline int cLegoRacer2Application::DrawOverdrawMap()
+inline int cLegoRacer2Application::DrawOverdrawMap() const
 {
 	return m_unk0x10;
 }
@@ -181,7 +181,7 @@ inline int cLegoRacer2Application::DrawOverdrawMap()
 // 0x49a6b0 is cApplication's scalar deleting destructor (cLR2App's folded into it).
 
 // FUNCTION: LEGORACERS2 0x49a6d0
-inline const char* cApplication::GetAppName()
+inline const char* cApplication::GetAppName() const
 {
 	return "NextGen Game";
 }
@@ -193,25 +193,25 @@ inline int cApplication::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wPara
 }
 
 // FUNCTION: LEGORACERS2 0x49a6f0
-inline int cApplication::memGetHeapSize()
+inline int cApplication::memGetHeapSize() const
 {
 	return 0x1c00000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a700
-inline int cApplication::memGetMaxMallocs()
+inline int cApplication::memGetMaxMallocs() const
 {
 	return 0x2000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a710
-inline int cApplication::GetMaxcObjects()
+inline int cApplication::GetMaxcObjects() const
 {
 	return 0x400;
 }
 
 // FUNCTION: LEGORACERS2 0x49a720
-inline int cApplication::GetPhysicsFPS()
+inline int cApplication::GetPhysicsFPS() const
 {
 	return 60;
 }

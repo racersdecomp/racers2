@@ -40,16 +40,16 @@ struct sVisTarget {
 int vizEnabled();
 void vizShutDown(int p_a, int p_b, int p_c);
 void vizStartup(int p_a, int p_b, int p_c);
-void vizAddMesh(Vector& p_pos, Matrix& p_rot, Vector& p_scale, int p_unused);
+void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale, int p_unused);
 void vizReset();
-void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused);
+void FUN_004e8890(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused);
 void FUN_004e8900(int p_a, int p_b, int p_c, int p_d);
-void vizAddCylinder(Vector& p_pos, Vector& p_dir, float p_a, float p_b);
-void vizAddSphere(Vector& p_pos, float p_radius);
+void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_a, float p_b);
+void vizAddSphere(const Vector& p_pos, float p_radius);
 void vizSetColour(const cRGBA& p_colour); // PS2 signature
 void vizSetOutline(int p_flag);
 void vizSetToDefault(int p_flag);
-int vizCameraInCylinder(Vector& p_pos, Vector& p_dir, float p_a, float p_b);
-int vizCameraInSphere(Vector& p_pos, float p_radius);
+int vizCameraInCylinder(const Vector& p_pos, const Vector& p_dir, float p_a, float p_b);
+int vizCameraInSphere(const Vector& p_pos, float p_radius);
 
 #endif // VISUALISE_H

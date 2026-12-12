@@ -377,7 +377,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
 	m_unk0x2780->SetPosition(pos, -1);
-	m_unk0x2784->SetText((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
+	m_unk0x2784->SetText((wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
 

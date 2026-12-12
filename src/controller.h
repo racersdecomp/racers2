@@ -41,7 +41,7 @@ struct String24;
 class cControllerSync {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04(void (*p_callback)(int, int));                       // game session callback
+	virtual void VTable0x04(void (*p_callback)(int, unsigned int));                       // game session callback
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
@@ -88,7 +88,7 @@ public:
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
 	void AddNewMapping(const sControllerBinding& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
-	sControllerBinding* GetMapping(int p_index);                     // binding
+	sControllerBinding* GetMapping(unsigned int p_index);                     // binding
 	sRawInput* GetData(unsigned int p_frame);              // recorded state
 	sRawInput* GetLastUsedData();                                  // latest state
 	void AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to); // record
@@ -230,7 +230,7 @@ public:
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void StartRetry();                                  // restart the interval timer (not in this unit)
 	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
-	int PollInputDevice(cController* p_record, int p_frames);
+	int PollInputDevice(cController* p_record, unsigned int p_frames);
 	void LoadController(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void SaveController(int p_a, const char* p_name); // save it
 	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)

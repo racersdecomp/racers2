@@ -429,7 +429,7 @@ void cAtomPhysics::GetRelativeAttachedPos(Vector& p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
-void cMobilePhysics::GetOffsetFromParentVelWS(const Vector& p_rel, Vector& p_out)
+void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 {
 	Vector r;
 	if (!m_pParentPhys->IsMobile(0)) {

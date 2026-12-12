@@ -14,7 +14,7 @@ struct sMiniFigParams {
 };
 
 // GLOBAL: LEGORACERS2 0x541f10
-const char* g_unk0x541f10[] = {
+char* g_unk0x541f10[] = {
 	"alexis sanister",
 	"rocket racer",
 	"postman",
@@ -80,7 +80,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
 	cBodypartManager* db = g_unk0x554494;
-	const char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
+	char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
 
 	g_unk0x56cc30.m_layer = (unsigned char) (((sObjectDesc*) p_desc)->m_flags >> 5);
 	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(((sObjectDesc*) p_desc)->m_name);

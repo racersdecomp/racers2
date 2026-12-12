@@ -80,7 +80,7 @@ void cNetworkControl::ClearNetPlayerData()
 }
 
 // FUNCTION: LEGORACERS2 0x493740
-void DeadPlayerCallbackPassthrough(int p_id, int p_frames)
+void DeadPlayerCallbackPassthrough(int p_id, unsigned int p_frames)
 {
 	if (FUN_inline_Session() != 0) {
 		FUN_inline_Session()->DeadPlayerCallback(p_id, p_frames);
@@ -88,7 +88,7 @@ void DeadPlayerCallbackPassthrough(int p_id, int p_frames)
 }
 
 // FUNCTION: LEGORACERS2 0x493760
-void cNetworkControl::DeadPlayerCallback(int p_id, int p_frames)
+void cNetworkControl::DeadPlayerCallback(int p_id, unsigned int p_frames)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	m_players[index].m_unk0x2c = gpControlInterface->m_frameOffset + p_frames;

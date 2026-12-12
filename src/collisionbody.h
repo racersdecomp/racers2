@@ -29,8 +29,8 @@ public:
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
 	int Intersect(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
-	int Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths); // box vs box SAT, 15 axes
-	int FindMinBoxOverlap(scOBox& p_other, float* p_rel, float* p_axis, float& p_depth, int& p_index);
+	int Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const; // box vs box SAT, 15 axes
+	int FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_axis, float& p_depth, int& p_index) const;
 	int Intersect(scOBox& p_other);              // box vs box: adds a contact
 	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
 	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
@@ -134,13 +134,13 @@ public:
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
-	Vector* GetPmin(Vector* p_out); // minimum corner
-	Vector* GetPmax(Vector* p_out); // maximum corner
+	Vector* GetPmin(Vector* p_out) const; // minimum corner
+	Vector* GetPmax(Vector* p_out) const; // maximum corner
 	void Allocate(int p_a, int p_b, int p_c, int p_d);
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
 	int Intersect(scOBox& p_box);                            // contacts with a box
-	int RayIntersect(Vector& p_start, Vector& p_dir, sUnk0x4d81b0& p_out); // ray test
+	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out); // ray test
 	int Read(int p_base);                                    // unpack (hullnode.cpp)
 	int Write(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out);           // contacts with a box
@@ -172,7 +172,7 @@ public:
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int Read(int p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
-	scPhysics* GetPhysics(unsigned int p_index);                   // placement of a sub-body
+	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
 
 	scPhysics* m_unk0x00;    // 0x00 placements PS2? Physics
 	int* m_unk0x04;             // 0x04 model index of each sub-body
@@ -246,7 +246,7 @@ struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 // SIZE 0x50
 class cCollisionShell {
 public:
-	cCollisionShell(scOBox& p_box); // 0x4d78b0
+	cCollisionShell(const scOBox& p_box); // 0x4d78b0
 	~cCollisionShell();                   // 0x4d7bc0
 	cCollisionShell(cTerrain2* p_source);        // 0x4d7be0
 	// PS2 members, unreferenced (no PC code):
@@ -293,7 +293,7 @@ public:
 	void Enable();
 	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out);
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
-	void GetOBox(scOBox& p_box); // world-space bounding box
+	void GetOBox(scOBox& p_box) const; // world-space bounding box
 	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
 

@@ -50,7 +50,7 @@ struct sWaterCourseDesc {
 struct cWaterCourseGrid {
 	cWaterCourseGrid();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
-	void CentreGeometry(const Vector& p_offset);                         // centre the grid on its bounds
+	void CentreGeometry(Vector& p_offset);                         // centre the grid on its bounds
 
 	cVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")

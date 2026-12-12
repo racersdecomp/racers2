@@ -56,7 +56,7 @@ struct sOcclusionGrid {
 class cOcclusionDeterminer {
 public:
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
-	cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
+	cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
 	void SetupGridInformation(cTerrain2& p_terrain);
@@ -79,8 +79,8 @@ public:
 	void GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, int& p_count);
 	int IsPolygonBackFacing(int p_quad, float* p_point);
 	int GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out);
-	void SaveInformation(const char* p_file);
-	int LoadInformation(const char* p_file);
+	void SaveInformation(char* p_file);
+	int LoadInformation(char* p_file);
 
 	cTerrain2* m_terrain;                 // 0x00
 	int m_ready;                          // 0x04 the visibility data exists

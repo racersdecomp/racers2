@@ -97,7 +97,7 @@ public:
 
 	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
-	void SetExternalForce(const Vector& p_vec);
+	void SetExternalForce(Vector& p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
 	void GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot);

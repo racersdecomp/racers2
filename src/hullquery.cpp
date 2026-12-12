@@ -23,7 +23,7 @@ const float g_hullEpsilon = 1e-5f;
 sNodeQueue g_unk0x6fe000;
 
 // FUNCTION: LEGORACERS2 0x50ad20
-int scAABBtree::RayIntersect(void* p_a, void* p_b, sUnk0x50b380& p_c)
+int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c)
 {
 	Intersect(p_a, p_b, p_c);
 	return m_mesh.RayIntersect(p_a, p_b, &p_c, TriList);
@@ -98,7 +98,7 @@ int RayCubeIntersect(float* p_origin, float* p_dir, float& p_tmax, float* p_cent
 // triangle ids of the leaves the ray reaches in TriList. This object's box centre (0x18), half
 // extents (0x24), corner offsets (0x30) and axis mask (0x94) drive the descent.
 // FUNCTION: LEGORACERS2 0x50b090
-void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380& p_c)
+void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c)
 {
 	TriList.m_unk0x0c = 0;
 	TriList.m_first = 0xffff;
@@ -141,7 +141,7 @@ void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380& p_c)
 					o->m_x = step * corner->m_x + o->m_x;
 					o->m_y = step * corner->m_y + o->m_y;
 					o->m_z = step * corner->m_z + o->m_z;
-					if (RayCubeIntersect((float*) p_a, (float*) p_b, tmax, &o->m_x, &half.m_x)) {
+					if (RayCubeIntersect((float*) &p_a, (float*) &p_b, tmax, &o->m_x, &half.m_x)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
 						out = FUN_inline_Advance(&g_unk0x6fe000);

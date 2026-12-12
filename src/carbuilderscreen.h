@@ -105,14 +105,14 @@ public:
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
 	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
 	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
-	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc);
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();
 	int GetState(int& p_out);
 	int GetChooseBrickState();
-	int GetChassisIndexFromChassisName(const char* p_name);
-	int GetChassisIndexFromChassisName(const sFileName& p_name) { return GetChassisIndexFromChassisName(p_name.m_name); }
+	int GetChassisIndexFromChassisName(char* p_name);
+	int GetChassisIndexFromChassisName(const sFileName& p_name) { return GetChassisIndexFromChassisName((char*) p_name.m_name); }
 
 	int m_unk0x00;                      // 0x00
 	int m_player;                       // 0x04 index into the per-player data

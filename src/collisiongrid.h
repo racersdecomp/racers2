@@ -29,7 +29,7 @@ public:
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void Intersect(scPartitionerMobile* p_broadPhase);         // Intersect for every entry on the x list
-	int RayIntersect(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
+	int RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, void* p_c);
 	// PS2 members, unreferenced (no PC code):
 	~scPartitionerStatic();
 	sGridCell* GetVoxel(int p_x, int p_z) const;
@@ -49,7 +49,7 @@ int ProcessRayVoxel(int p_x, int p_z);
 // SIZE 0x4c
 class cMobilePhysics;
 struct sContact {
-	void SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
+	void SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
 	// PS2 cCollisionInfo members, unreferenced (no PC code):
 	void Inverse();
 	void Transform(Matrix* p_rot, Vector* p_pos);

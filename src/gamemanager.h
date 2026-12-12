@@ -130,11 +130,11 @@ struct cTrackLockData {
 	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id) const;          // index of p_id in the list, or -1
-	void UnlockWorld(unsigned int p_id);
+	void UnlockWorld(int p_id);
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b) const;
 	void SetWorldVisited(unsigned int p_bit);
-	int HasWorldBeenVisited(unsigned int p_bit) const;
+	int HasWorldBeenVisited(int p_bit) const;
 	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b) const;
 	int GetBonusUnlockOrder(int p_a) const;

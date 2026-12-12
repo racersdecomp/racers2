@@ -353,7 +353,7 @@ void cLegoWheel::StoreSpecialContact(sContact* p_contact)
 	cLegoCar* car = (cLegoCar*) m_parent;
 
 	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != cAtomPhysics::UniqueFrameID) {
-		SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
+		SetupContactPoints((sUnk0x4cdb00Desc*) contact);
 		if (m_unk0x2ac == 0) {
 			if (contact->m_unk0x0c.m_y < 0.25f) {
 				return;

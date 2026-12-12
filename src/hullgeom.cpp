@@ -99,7 +99,7 @@ void FUN_004f91b0(float* p_max, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-Vector* scShape::GetPmin(Vector* p_out)
+Vector* scShape::GetPmin(Vector* p_out) const
 {
 	Vector min;
 	min.m_x = 1e8f;
@@ -132,7 +132,7 @@ Vector* scShape::GetPmin(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-Vector* scShape::GetPmax(Vector* p_out)
+Vector* scShape::GetPmax(Vector* p_out) const
 {
 	Vector max;
 	max.m_x = -1e8f;
@@ -536,7 +536,7 @@ int scShape::Intersect(scOBox& p_box)
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::RayIntersect(Vector& p_start, Vector& p_dir, sUnk0x4d81b0& p_out)
+int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out)
 {
 	int hit = 0;
 	int i = 0;
@@ -552,7 +552,7 @@ int scShape::RayIntersect(Vector& p_start, Vector& p_dir, sUnk0x4d81b0& p_out)
 	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
 		int childHit;
 		if (m_unk0x00) {
-			childHit = m_unk0x00->RayIntersect(&p_start, &p_dir, *((sUnk0x50b380*) &p_out));
+			childHit = m_unk0x00->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
 		}
 		else {
 			childHit = m_unk0x04->RayIntersect((float*) &p_start, (float*) &p_dir, *((sRayHit*) &p_out));
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, &p_out, TriList)) {
+		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(&probe) && m_unk0x04->m_mesh.RayIntersect(box, &sweep, &p_out)) {
+		if (m_unk0x04->Intersect(&probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
 			return 1;
 		}
 	}
