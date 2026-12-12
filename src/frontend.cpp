@@ -2146,11 +2146,6 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	UpdateMenuTab(1);
 }
 
-// FUNCTION: LEGORACERS2 0x420bd0
-void cMenuManager::FUN_00420bd0()
-{
-}
-
 // FUNCTION: LEGORACERS2 0x420be0
 void cMenuManager::RemoveMenu(int p_flag)
 {
