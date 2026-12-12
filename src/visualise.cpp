@@ -66,7 +66,7 @@ struct sIdentityTransform : public vzPhysics {
 };
 
 // GLOBAL: LEGORACERS2 0x684400
-sIdentityTransform g_unk0x684400;
+sIdentityTransform vizPhysics;
 
 // Definition order is the original's initialiser order, not address order.
 // GLOBAL: LEGORACERS2 0x6844c4
@@ -176,7 +176,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 			return;
 		}
 
-		g_unk0x684490.Build(vertexCount, vizColour, &g_unk0x684400, &transform);
+		g_unk0x684490.Build(vertexCount, vizColour, &vizPhysics, &transform);
 		g_unk0x6844b0.Build(vertexCount, triangleCount, 0);
 		int addedVertices = g_unk0x684490.m_count;
 		int addedTriangles = g_unk0x6844b0.m_count;
@@ -189,7 +189,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 void vizReset()
 {
 	if (vizEnabled()) {
-		FUN_004e8b80(1);
+		vizSetToDefault(1);
 		g_unk0x684490.FUN_005028d0(0, 0, 0);
 		g_unk0x6844b0.FUN_005028d0(0, 0, 0);
 
@@ -289,10 +289,10 @@ void vizSetOutline(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8b80
-void FUN_004e8b80(int p_flag)
+void vizSetToDefault(int p_flag)
 {
 	if (vizEnabled()) {
-		g_unk0x684400 = g_unk0x684440;
+		vizPhysics = g_unk0x684440;
 		vizOutline = vizDefaultOutline;
 		vizColour = g_unk0x6844a4;
 		vizCulling = vizDefaultCulling;
@@ -316,7 +316,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_he
 
 		Matrix rotMatrix;
 		rotMatrix.FUN_004a4d30(&rot);
-		g_unk0x684400.Transform(&pos, &rotMatrix);
+		vizPhysics.Transform(&pos, &rotMatrix);
 
 		Vector local = vizCameraPos;
 		Vector scale;
@@ -339,7 +339,7 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 {
 	if (p_radius >= 0.0001f) {
 		Vector pos = *p_pos;
-		g_unk0x684400.Transform(&pos);
+		vizPhysics.Transform(&pos);
 
 		Vector local = vizCameraPos;
 		Vector scale;

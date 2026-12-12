@@ -29,7 +29,7 @@ void cEffectDustPuffs::Initialise()
 	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
 	m_head = 0;
 	m_tail = 0;
-	g_unk0x67a318.RegisterRenderer(this);
+	gParticleManager.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
@@ -57,7 +57,7 @@ void cEffectDustPuffs::FreeAllParticles()
 void cEffectDustPuffs::Shutdown()
 {
 	FreeAllParticles();
-	g_unk0x67a318.UnregisterRenderer(this);
+	gParticleManager.UnregisterRenderer(this);
 	cRenderer::Instance()->UnloadTexture(m_texture, 1);
 	m_texture = -1;
 }
@@ -196,7 +196,7 @@ int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 		return 0;
 	}
 
-	g_unk0x67a318.FreeParticle(m_nodes[p_index]);
+	gParticleManager.FreeParticle(m_nodes[p_index]);
 	m_nodes[p_index] = 0;
 	m_head++;
 	return 1;
@@ -205,7 +205,7 @@ int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 // FUNCTION: LEGORACERS2 0x470c00
 cParticle* cEffectDustPuffs::GetFreeParticle()
 {
-	cParticle* node = g_unk0x67a318.GetParticle();
+	cParticle* node = gParticleManager.GetParticle();
 	if (!node) {
 		return 0;
 	}

@@ -40,7 +40,7 @@ sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e
 }
 
 // FUNCTION: LEGORACERS2 0x4042a0
-void FUN_004042a0(cObject* p_object)
+void DestroyALegoBrick(cObject* p_object)
 {
 	p_object->ShutDownObject();
 	delete p_object;

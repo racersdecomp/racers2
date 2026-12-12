@@ -111,12 +111,12 @@ void cAnimHandler::ActivateAnim(int p_index)
 	strcpy(fileName + strlen(fileName), ".bsa");
 
 	cFile file(fileName, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 
 	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x20, "ANM Header");
 	entry->m_data = cMemorySystem::GetMemorySys()->GetMemory(size - 0x20, "ANM Body");
-	file.FUN_004a2290(header, 0x20, 1);
-	file.FUN_004a2290(entry->m_data, size - 0x20, 1);
+	file.Read(header, 0x20, 1);
+	file.Read(entry->m_data, size - 0x20, 1);
 
 	entry->m_unk0x12c = header->m_unk0x10;
 	entry->m_unk0x124 = header->m_unk0x12;
@@ -131,7 +131,7 @@ void cAnimHandler::ActivateAnim(int p_index)
 	entry->m_unk0x13c = 1.0f / entry->m_unk0x138;
 	entry->m_unk0x144 = entry->m_unk0x13c * entry->m_unk0x130;
 
-	cMemorySystem::GetMemorySys()->Free(header);
+	cMemorySystem::GetMemorySys()->FreeMemory(header);
 }
 
 // FUNCTION: LEGORACERS2 0x4f67e0
@@ -140,6 +140,6 @@ void cAnimHandler::FreeAnim(int p_index)
 	sAnmEntry* entry = &m_entries[p_index];
 	if (--entry->m_refCount == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(entry->m_data);
+		mm->FreeMemory(entry->m_data);
 	}
 }

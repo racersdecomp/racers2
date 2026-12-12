@@ -9,7 +9,7 @@
 
 // Unit 0x4ce3a0 - 0x4d0b40: two effect objects, cWaterFall and cSteamPoint (factory strings
 // "cWaterFall" at 0x54aaf8 and "cSteamPoint" at 0x54ab1c, particle allocation tag
-// "Steam point particles"). Both draw sprites from the particle pool (g_unk0x67a318). The member
+// "Steam point particles"). Both draw sprites from the particle pool (gParticleManager). The member
 // names are guesses from behaviour.
 
 #include "objflags.h"

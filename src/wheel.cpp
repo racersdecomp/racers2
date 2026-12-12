@@ -27,7 +27,7 @@ cWheel::cWheel(sWheelDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4cc930
-int cWheel::VTable0x50()
+int cWheel::GetObjectSize()
 {
 	return sizeof(cWheel);
 }
@@ -72,7 +72,7 @@ cCar* cWheel::FUN_004cca50()
 }
 
 // FUNCTION: LEGORACERS2 0x4cca60
-int cWheel::VTable0x34(sContact* p_contact)
+int cWheel::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (m_parent) {
 		p_contact->m_unk0x48 = 0x20;
@@ -105,7 +105,7 @@ void cWheel::StoreSpecialContact(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x4ccb10
-int cWheel::VTable0x24()
+int cWheel::PreparePhysics()
 {
 	if (m_parent != m_unk0x1f4) {
 		Vector saved = m_unk0x268;
@@ -150,7 +150,7 @@ int cWheel::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4ccc40
-int cWheel::VTable0x20()
+int cWheel::UpdatePhysics()
 {
 	if (!m_parent) {
 		return FUN_inline_Body().StandardUpdatePhysics();

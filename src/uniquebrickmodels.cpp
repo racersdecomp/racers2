@@ -153,10 +153,10 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 	}
 
 	cFile file(p_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for Unique Blocks mask");
-	file.FUN_004a2290(buffer, size, 1);
-	file.Size();
+	file.Read(buffer, size, 1);
+	file.CloseFile();
 
 	char* end = buffer + size - 1;
 	char* cursor = buffer;
@@ -165,7 +165,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 	sBrickInfo info;
 	int done;
 	do {
-		done = FUN_00404450(&cursor, end, &info, 1);
+		done = ParseUniqueBricksLine(&cursor, end, &info, 1);
 		if (info.m_name.m_name[0]) {
 			int id = GetUniqueIDFromName(info.m_name.m_name);
 			if (id > -1) {
@@ -179,7 +179,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 		}
 	} while (!done);
 
-	cMemorySystem::GetMemorySys()->Free(buffer);
+	cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 	return 1;
 }
 

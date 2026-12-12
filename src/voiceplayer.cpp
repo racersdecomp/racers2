@@ -96,31 +96,31 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 int g_unk0x570c54[1];
 
 // GLOBAL: LEGORACERS2 0x543c14
-int g_unk0x543c14[27] = { 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 60, 46 };
+int SandyNPCs[27] = { 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 60, 46 };
 
 // GLOBAL: LEGORACERS2 0x543c80
 int g_unk0x543c80 = 27;
 
 // GLOBAL: LEGORACERS2 0x543c84
-int g_unk0x543c84[9] = { 0, 38, 39, 40, 41, 42, 43, 44, 45 };
+int ArcticNPCs[9] = { 0, 38, 39, 40, 41, 42, 43, 44, 45 };
 
 // GLOBAL: LEGORACERS2 0x543ca8
 int g_unk0x543ca8 = 9;
 
 // GLOBAL: LEGORACERS2 0x543cac
-int g_unk0x543cac[8] = { 0, 31, 32, 33, 34, 35, 36, 37 };
+int DinoNPCs[8] = { 0, 31, 32, 33, 34, 35, 36, 37 };
 
 // GLOBAL: LEGORACERS2 0x543ccc
 int g_unk0x543ccc = 8;
 
 // GLOBAL: LEGORACERS2 0x543cd0
-int g_unk0x543cd0[8] = { 0, 46, 47, 48, 49, 50, 51, 52 };
+int MarsNPCs[8] = { 0, 46, 47, 48, 49, 50, 51, 52 };
 
 // GLOBAL: LEGORACERS2 0x543cf0
 int g_unk0x543cf0 = 8;
 
 // GLOBAL: LEGORACERS2 0x543cf4
-int g_unk0x543cf4[16] = { 0, 54, 55, 56, 57, 58, 59, 60, 38, 46, 53, 8, 9, 10, 11, 31 };
+int XalaxNPCs[16] = { 0, 54, 55, 56, 57, 58, 59, 60, 38, 46, 53, 8, 9, 10, 11, 31 };
 
 // GLOBAL: LEGORACERS2 0x543d34
 int g_unk0x543d34 = 16;
@@ -344,7 +344,7 @@ void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, in
 	float speed = m_manager->ResetTextBoxCharTime();
 	int length = mywcslen((short*) text);
 	if ((float) length * speed > p_time - 0.5f) {
-		m_manager->FUN_00439050((p_time - 0.5f) / (float) length);
+		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}
 }
 
@@ -389,23 +389,23 @@ int* cNPCTextManager::GetNPCList(int p_speaker, int* p_count)
 	*p_count = 0;
 	switch (p_speaker) {
 	case 0:
-		list = g_unk0x543c14;
+		list = SandyNPCs;
 		*p_count = g_unk0x543c80;
 		break;
 	case 1:
-		list = g_unk0x543c84;
+		list = ArcticNPCs;
 		*p_count = g_unk0x543ca8;
 		break;
 	case 2:
-		list = g_unk0x543cac;
+		list = DinoNPCs;
 		*p_count = g_unk0x543ccc;
 		break;
 	case 3:
-		list = g_unk0x543cd0;
+		list = MarsNPCs;
 		*p_count = g_unk0x543cf0;
 		break;
 	case 4:
-		list = g_unk0x543cf4;
+		list = XalaxNPCs;
 		*p_count = g_unk0x543d34;
 		break;
 	default:

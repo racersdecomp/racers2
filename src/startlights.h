@@ -165,7 +165,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x410380
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void FUN_004107b0();
+	void End();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)
 
 	int m_state;           // 0x58

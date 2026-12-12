@@ -48,7 +48,7 @@ void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b);
 void vizAddSphere(Vector* p_pos, float p_radius);
 void vizSetColour(const cRGBA& p_colour); // PS2 signature
 void vizSetOutline(int p_flag);
-void FUN_004e8b80(int p_flag);
+void vizSetToDefault(int p_flag);
 int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b);
 int vizCameraInSphere(Vector* p_pos, float p_radius);
 

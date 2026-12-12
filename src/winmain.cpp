@@ -37,7 +37,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	MSG msg;
 
 	if (!CreateMutexA(NULL, FALSE, "Saracen II") || GetLastError() == ERROR_ALREADY_EXISTS) {
-		HWND hwnd = FindWindowA("Saracen II", cApplication::GetApp()->GetName());
+		HWND hwnd = FindWindowA("Saracen II", cApplication::GetApp()->GetAppName());
 		if (hwnd) {
 			if (IsIconic(hwnd)) {
 				ShowWindow(hwnd, SW_RESTORE);

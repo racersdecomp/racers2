@@ -16,7 +16,7 @@ public:
 	virtual void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x451b60
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: size of the object
-	virtual int VTable0x34(sContact* p_contact);
+	virtual int PreventCollisionImpulse(sContact* p_contact);
 };
 
 #endif // THEPITS_H

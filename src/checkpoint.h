@@ -88,7 +88,7 @@ public:
 	Vector& GetGateNormal() { return m_gate.m_normal; }
 	float GetRadius() const { return m_radius; }
 
-	virtual int VTable0x50();
+	virtual int GetObjectSize();
 
 	void InitialiseObject();
 	void ShutDownObject();

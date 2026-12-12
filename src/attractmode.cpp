@@ -19,13 +19,13 @@ sInitCObject g_attractDesc = sInitCObject(sObjectFlags(10), &String24("NoName"),
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390
-sIdleDemo g_unk0x53e390[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
+sIdleDemo Demos[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
 cDemoManager::cDemoManager()
 	: cObject(9, (sObjectDesc*) &g_attractDesc, 0), m_state(0), m_text(0)
 {
-	m_demoIndex = (int) gpTimer()->VTable0x08() % 5;
+	m_demoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
 }
 
 // SYNTHETIC: LEGORACERS2 0x406b00
@@ -98,7 +98,7 @@ int cDemoManager::StateMenu(int p_a)
 // FUNCTION: LEGORACERS2 0x406ce0
 void cDemoManager::StartDemoRace()
 {
-	sIdleDemo* demo = &g_unk0x53e390[m_demoIndex];
+	sIdleDemo* demo = &Demos[m_demoIndex];
 	gpRaceData->m_unk0x0c = demo->m_unk0x00;
 	gpRaceData->m_unk0x10 = demo->m_unk0x04;
 	gpRaceData->m_unk0x08 = 8;

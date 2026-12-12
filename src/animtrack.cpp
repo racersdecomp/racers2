@@ -26,7 +26,7 @@ cAnimPlayer::cAnimPlayer(int p_numBones)
 cAnimPlayer::~cAnimPlayer()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pose.m_rots);
+	mm->FreeMemory(m_pose.m_rots);
 }
 
 // Starts playing an animation at its first frame.

@@ -168,11 +168,11 @@ public:
 	virtual void ProcessPickup(cBonusPickup* p_pickup);
 };
 
-int FUN_00498270(int p_index);
+int GetNumberOfRacers(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return g_unk0x5544c4; }
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
-extern float g_unk0x54934c[]; // warning times (bonusgame.cpp)
+extern float TimeGateValues[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H

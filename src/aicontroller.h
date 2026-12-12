@@ -62,7 +62,7 @@ struct sAIEventData {
 //   cBonusAIObject.
 // cMechAIObject and cAIController are SIBLINGS on cLegoAIObject: on PS2 each has its own InitialiseObject /
 // ResetObject / StartSequenceInitiated / PinkMe; the PC linker folded their identical InitialiseObject (0x459950) and
-// FUN_0045a4e0 copies. Neither cAIObject nor cLegoAIObject is constructed on its own (their vtables do not exist on
+// Recovering copies. Neither cAIObject nor cLegoAIObject is constructed on its own (their vtables do not exist on
 // PC); the supervisor keeps its agents as cAIObject (aitrack.cpp). PerceiveEnvironment, ApproxCollisionPredict and
 // FindQuadrant are cAIObject members compiled into the AI supervisor unit (PS2 AI System.cpp, our aitrack.cpp).
 // Member split cAIObject / cLegoAIObject: the AI System members (car, input, supervisor, section, the near list)
@@ -192,12 +192,12 @@ public:
 	virtual void StartSequenceInitiated(); // 0x453620
 	virtual void PinkMe();                 // 0x454790: put the car back on the track (respawn)
 
-	void FUN_0045a4e0();                   // state 7 handling: the same body as cMechAIObject's (folded)
-	void FUN_00453a60(float p_time);       // steering decision, writes m_input
-	void FUN_00454070();                   // choose the object to steer around
-	int FUN_004541f0();                    // avoid a car (class 0): 1 = a manoeuvre was started
-	int FUN_004544a0();                    // avoid a bonus object (class 5)
-	void FUN_00454990(float p_time);       // choose the driving direction along the track
+	void Recovering();                   // state 7 handling: the same body as cMechAIObject's (folded)
+	void DecideWhereToGo(float p_time);       // steering decision, writes m_input
+	void ExaminePerception();                   // choose the object to steer around
+	int DoObstacleAvoid();                    // avoid a car (class 0): 1 = a manoeuvre was started
+	int DoCheckpointInteraction();                    // avoid a bonus object (class 5)
+	void CheckpointTest(float p_time);       // choose the driving direction along the track
 	void FUN_00454b00();                   // use a weapon
 
 	// The same members as cMechAIObject's (mechai.h; Berg AI.cpp is a copy of Mech AI.cpp).

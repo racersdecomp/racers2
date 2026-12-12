@@ -5,7 +5,7 @@
 #include "mobilebody.h"
 
 // Unit 0x4bcd90 - 0x4bd088: cGeneralMobile, its factory, the slot 0x30 function of a subclass
-// (cUnk0x5308d0) and the static object g_unk0x67a090.
+// (cUnk0x5308d0) and the static object gTheReplayChecker.
 
 // cAtomPhysics (stubs.h) with slot 0x14 typed: it returns the position (0x403940 in cAtomPhysics's own
 // vtable: return &m_pos). Fold into cAtomPhysics when merging.
@@ -61,8 +61,8 @@ public:
 
 	void InitialiseObject();
 	void ShutDownObject();
-	int VTable0x20();
-	int VTable0x24();
+	int UpdatePhysics();
+	int PreparePhysics();
 	void RelinkToOcclusion(int p_a); // VTable0x4c
 
 	float FUN_inline_Unk0x50() { return cObject::m_radius; }

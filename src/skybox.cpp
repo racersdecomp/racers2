@@ -128,7 +128,7 @@ void cSkyBox::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4e9390
-void cSkyBox::FUN_004e9390(const Vector& p_pos)
+void cSkyBox::SetPosition(const Vector& p_pos)
 {
 	m_pRenderObject->SetPosition(p_pos);
 }

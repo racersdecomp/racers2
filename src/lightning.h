@@ -12,7 +12,7 @@ extern char g_unk0x553888[]; // ""
 
 // Unit 0x4fc750 - 0x4fdd10: "cLightning", a game object that draws up to four jagged bolts between
 // two points (texture "lightning.tga", a flare "big_flare.tga" at both ends). Each bolt is a
-// camera-facing ribbon of quads whose points wander along a Bezier curve (FUN_0050d890) and are
+// camera-facing ribbon of quads whose points wander along a Bezier curve (GetBezierPoint) and are
 // displaced by a sine wave. All names are guesses from behaviour.
 
 // The renderer gpRenderer (the sound/graphics device wrapper) as this unit uses it: its
@@ -92,7 +92,7 @@ public:
 	void Initialise(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
 	void UpdateBezier(int p_init);                                              // next set of random control points
 	int Update();                                                         // update the points, 1
-	void FUN_004fd400();                                                        // write the vertices // PS2? cLightningThread::UpdateVertexBuffer
+	void UpdateVertexBuffer();                                                        // write the vertices
 	void Render();                                                        // cull and draw
 	void Shutdown();                                                        // free the mesh
 

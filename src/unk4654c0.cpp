@@ -7,7 +7,7 @@
 // 0x4654e0 of the item table (see g_unk0x545c34).
 
 // GLOBAL: LEGORACERS2 0x545b70
-sRowDesc g_unk0x545b70[12] = {
+sRowDesc CarBuilderMenuTiers[12] = {
 	{ 0, -1, 3, 0 },
 	{ 1, 0, 89, 1 },
 	{ 9, 0, 89, 0 },

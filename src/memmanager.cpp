@@ -163,7 +163,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4150
-void cMemorySystem::Free(void* p_ptr)
+void cMemorySystem::FreeMemory(void* p_ptr)
 {
 	if (m_useCrt) {
 		free(p_ptr);
@@ -184,7 +184,7 @@ void* operator new(size_t p_size)
 // FUNCTION: LEGORACERS2 0x4a41b0
 void operator delete(void* p_ptr)
 {
-	cMemorySystem::GetMemorySys()->Free(p_ptr);
+	cMemorySystem::GetMemorySys()->FreeMemory(p_ptr);
 }
 
 // FUNCTION: LEGORACERS2 0x4a41d0

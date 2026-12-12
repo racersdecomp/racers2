@@ -62,7 +62,7 @@ struct sIdleDemo {
 	int m_unk0x04; // 0x04 goes to sGameData::m_unk0x10
 };
 
-extern sIdleDemo g_unk0x53e390[];
+extern sIdleDemo Demos[];
 
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).

@@ -40,7 +40,7 @@ static sLightInit s_characterLights[2] = {
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
 // GLOBAL: LEGORACERS2 0x544b98
-sUnk0x544b98 g_unk0x544b98[5] = {
+sUnk0x544b98 CharacterBuilderMenuTiers[5] = {
 	{ 0, -1, 83, 1 },
 	{ 1, 0, 84, 1 },
 	{ 2, 1, 85, 1 },
@@ -229,7 +229,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	DrawPartOverlays(p_time);
 	if (m_unk0x00 != 5) {
 		cScrollingMenu* menu = &m_unk0x410;
-		if (menu->FUN_00461de0(p_time)) {
+		if (menu->Update(p_time)) {
 			sMenuSelection selection;
 			menu->GetCurrentSelection(&selection);
 			if (m_unk0x27ac) {
@@ -442,7 +442,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	m_unk0x410.BeginBuild();
 	int i = 0;
 	if (0 < g_unk0x544be8) {
-		sUnk0x544b98* tier = g_unk0x544b98;
+		sUnk0x544b98* tier = CharacterBuilderMenuTiers;
 		do {
 			m_unk0x410.AddTier(tier);
 			i++;
@@ -532,7 +532,7 @@ void cCharacterBuilderManager::SetUpLights()
 			light->m_diffuse = def->m_diffuse;
 			light->m_specular = def->m_specular;
 			light->m_direction = def->m_direction;
-			light->FUN_004bed30(1);
+			light->SwitchLight(1);
 			light->SetLightInfo();
 		}
 	}

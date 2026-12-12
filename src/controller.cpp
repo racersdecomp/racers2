@@ -35,7 +35,7 @@ cController::~cController()
 {
 	if (m_history) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_history);
+		mm->FreeMemory(m_history);
 	}
 
 	m_history = NULL;
@@ -376,7 +376,7 @@ static inline void FUN_inline_TimeAdd(sControllerTimeVal* p_a, const sController
 void cControlInterface::GetTime(sControllerTime* p_time)
 {
 	cMDTimer* timer = gpTimer();
-	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
+	timer->GetTimeInMicroSeconds(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
 	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
 
 	if (m_paused == 1) {
@@ -861,7 +861,7 @@ void cControlInterface::StartRetry()
 // FUNCTION: LEGORACERS2 0x4b9040
 void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 {
-	gpTimer()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
+	gpTimer()->GetTimeInMicroSeconds(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	unsigned int* usec = &m_unk0xb4.m_usec;
 	sControllerTimeVal* t = &m_unk0xb4;
 	t->m_usec -= m_unk0x9c.m_real.m_usec;
@@ -916,15 +916,15 @@ void cControlInterface::LoadController(int p_a, const char* p_name)
 	cFile file(p_name, 0, &result);
 	if (result != 0) {
 		int header[4];
-		file.FUN_004a2290(header, 0x10, 1);
+		file.Read(header, 0x10, 1);
 		if (header[0] == 0x12344321 && header[1] == 1 && header[2] == m_numRecords) {
 			Restart(0);
 			for (int i = 0; i < m_numRecords; i++) {
 				int flag;
-				file.FUN_004a2290(&flag, 4, 1);
+				file.Read(&flag, 4, 1);
 				if (flag == 1) {
 					m_records[i]->m_record = 0;
-					file.FUN_004a2290(m_records[i]->m_history, 0x10000, 1);
+					file.Read(m_records[i]->m_history, 0x10000, 1);
 				}
 			}
 		}

@@ -198,7 +198,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 
 
 // FUNCTION: LEGORACERS2 0x452b30
-int cWalkerSkeleton::VTable0x34(sContact* p_contact)
+int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 {
 	sCollisionShape* side = p_contact->m_shapeA;
 	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
@@ -263,7 +263,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x452dd0
-int cWalkerSkeleton::VTable0x24()
+int cWalkerSkeleton::PreparePhysics()
 {
 	m_t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -290,7 +290,7 @@ int cWalkerSkeleton::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x452fc0
-int cWalkerSkeleton::VTable0x20()
+int cWalkerSkeleton::UpdatePhysics()
 {
 	if (m_skeletonDisplayOff & 0x40000) {
 		m_skeletonDisplayOff &= ~0x40000;

@@ -421,7 +421,7 @@ cRenderGroup::~cRenderGroup()
 {
 	if (m_pBumpData) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_pBumpData);
+		mm->FreeMemory(m_pBumpData);
 	}
 
 	if (m_pPrimitiveBuffer) {
@@ -446,7 +446,7 @@ void cModel::ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size)
 
 inline int FUN_inline_ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
 {
-	return p_file->FUN_004a2290(p_tag, 4, 1) && *p_tag && p_file->FUN_004a2290(p_size, 4, 1);
+	return p_file->Read(p_tag, 4, 1) && *p_tag && p_file->Read(p_size, 4, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7d40
@@ -538,16 +538,16 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 				}
 			}
 			else {
-				file.FUN_004a22e0(size);
+				file.SeekCurrent(size);
 			}
 			break;
 		default:
-			file.FUN_004a22e0(size);
+			file.SeekCurrent(size);
 			break;
 		}
 	}
 
-	file.Size();
+	file.CloseFile();
 	cRenderer::Instance()->SetDelayedTextureLoading(0);
 	model->FinaliseRenderGroups();
 
@@ -579,7 +579,7 @@ int cModel::ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size)
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pCollData = (cUnk0x4fa8f0*) mm->GetMemory(m_collDataLen, "New Collision Data");
-	p_file->FUN_004a2290(m_pCollData, m_collDataLen, 1);
+	p_file->Read(m_pCollData, m_collDataLen, 1);
 	return FUN_004b97f0(m_pCollData) != 0;
 }
 
@@ -714,44 +714,44 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	int i;
 	int bitmapIndex;
 
-	file->FUN_004a2290(&m_magic, 4, 1);
+	file->Read(&m_magic, 4, 1);
 	// Constant first (fx44, measured: `m_magic >= k` 98.02, `m_magic > k - 1` 99.81, this spelling 100).
 	if (0x314c444d <= m_magic) {
-		file->FUN_004a2290(&chunkSize, 4, 1);
+		file->Read(&chunkSize, 4, 1);
 	}
 
-	file->FUN_004a2290(&m_unitInertiaTensor, 0xc, 1);
-	file->FUN_004a2290(&m_radius, 4, 1);
+	file->Read(&m_unitInertiaTensor, 0xc, 1);
+	file->Read(&m_radius, 4, 1);
 
 	if (m_magic >= 0x314c444d) {
 		int boundsFlag;
-		file->FUN_004a2290(&m_allowFading, 4, 1);
-		file->FUN_004a2290(&boundsFlag, 4, 1);
+		file->Read(&m_allowFading, 4, 1);
+		file->Read(&boundsFlag, 4, 1);
 		if (boundsFlag != 0) {
 			m_bounds = new sModelBounds;
 
 			sModelBoundsRecord box;
 			float angle;
-			file->FUN_004a2290(&box, 0x24, 1);
-			file->FUN_004a2290(&angle, 4, 1);
+			file->Read(&box, 0x24, 1);
+			file->Read(&angle, 4, 1);
 
 			FUN_inline_SetBounds(box, angle);
 		}
 
 		char skip[0x40];
-		file->FUN_004a2290(skip, 0x40, 1);
+		file->Read(skip, 0x40, 1);
 	}
 	else {
 		m_allowFading = 0;
 	}
 
 	// Bitmaps: names and flags, loaded through the renderer.
-	file->FUN_004a2290(&numBitmaps, 4, 1);
+	file->Read(&numBitmaps, 4, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	sModelBitmap* bitmaps = (sModelBitmap*) mm->GetMemoryHigh(numBitmaps * 0x108, "Temporary model bitmaps");
 	mm = cMemorySystem::GetMemorySys();
 	int* indices = (int*) mm->GetMemoryHigh(numBitmaps * 4, "Temporary model bitmap indices");
-	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
+	file->Read(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
 		cRenderer* renderer = gpRenderer;
@@ -768,24 +768,24 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		}
 	}
 
-	file->FUN_004a2290(&numMaterials, 4, 1);
+	file->Read(&numMaterials, 4, 1);
 	m_resources.Initialise(numBitmaps, numMaterials);
 	for (i = 0; i < numBitmaps; i++) {
 		m_resources.SetTexture(i, indices[i]);
 	}
 
-	cMemorySystem::GetMemorySys()->Free(indices);
-	cMemorySystem::GetMemorySys()->Free(bitmaps);
+	cMemorySystem::GetMemorySys()->FreeMemory(indices);
+	cMemorySystem::GetMemorySys()->FreeMemory(bitmaps);
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
 		sMaterialParams params;
 		sMaterialInfo material;
 		if (m_magic >= 0x324c444d) {
-			file->FUN_004a2290(&material, 0x58, 1);
+			file->Read(&material, 0x58, 1);
 		}
 		else {
-			file->FUN_004a2290(&params, 0x1c, 1);
+			file->Read(&params, 0x1c, 1);
 			material.Convert(params);
 		}
 		int id = gpRenderer->LoadMaterial(&material, 1);
@@ -795,8 +795,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	// Old-format files default the geometry tag. The tag test ends before the streamed-geometry test (two ifs, fx44): c2
 	// then parks the default block in the hole after the streamed arm, as the original.
 	if (m_magic >= 0x314c444d) {
-		file->FUN_004a2290(&geoTag, 4, 1);
-		file->FUN_004a2290(&chunkSize, 4, 1);
+		file->Read(&geoTag, 4, 1);
+		file->Read(&chunkSize, 4, 1);
 	}
 	else {
 		geoTag = 0x304f4547;
@@ -804,18 +804,18 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	if (geoTag == 0x30473250) {
 		if (gpRenderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
 			streamed = 1;
-			file->FUN_004a2290(&geoTag, 4, 1);
-			file->FUN_004a2290(&chunkSize, 4, 1);
+			file->Read(&geoTag, 4, 1);
+			file->Read(&chunkSize, 4, 1);
 		}
 		else {
-			file->FUN_004a22e0(chunkSize);
-			file->FUN_004a2290(&geoTag, 4, 1);
-			file->FUN_004a2290(&chunkSize, 4, 1);
+			file->SeekCurrent(chunkSize);
+			file->Read(&geoTag, 4, 1);
+			file->Read(&chunkSize, 4, 1);
 		}
 	}
 
 	if (geoTag == 0x304f4547 ||geoTag == 0x314f4547) {
-		file->FUN_004a2290(&m_numGroups, 4, 1);
+		file->Read(&m_numGroups, 4, 1);
 		// One load of the count: the numbering loop compares a register, no reload after its stores (score -0.7, kept).
 		int numGroups = m_numGroups;
 		m_groups = new sModelGroup[numGroups];
@@ -827,15 +827,15 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		for (group = 0; group < m_numGroups; group++) {
 			int numMeshes;
 			if (geoTag == 0x314f4547) {
-				file->FUN_004a2290(&m_groups[group], 0x14, 1);
+				file->Read(&m_groups[group], 0x14, 1);
 				numMeshes = m_groups[group].m_numMeshes;
 				if (m_groups[group].m_pPositions != 0) {
 					m_groups[group].m_pPositions = new Vector[numMeshes];
-					file->FUN_004a2290(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
+					file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
 				}
 			}
 			else {
-				file->FUN_004a2290(&numMeshes, 4, 1);
+				file->Read(&numMeshes, 4, 1);
 				m_groups[group].m_numMeshes = numMeshes;
 			}
 
@@ -850,7 +850,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				int usesLayers = 0;
 				int j;
 
-				file->FUN_004a2290(mesh, 0x3c, 1);
+				file->Read(mesh, 0x3c, 1);
 				mesh->m_pBumpData = 0;
 				mesh->m_pVertexBuffer = 0;
 				mesh->m_pPrimitiveBuffer = 0;
@@ -904,9 +904,9 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				sModelVertexHeader header;
 				header.m_count = 0;
 				header.m_data = 0;
-				file->FUN_004a2290(&header, 0x28, 1);
+				file->Read(&header, 0x28, 1);
 				if (streamed == 1) {
-					file->FUN_004a22e0(header.m_count * header.m_stride);
+					file->SeekCurrent(header.m_count * header.m_stride);
 					mesh->m_pVertexBuffer = 0;
 					header.m_data = 0;
 					header.m_unk0x1c = 0;
@@ -916,7 +916,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					cMemorySystem* mm = cMemorySystem::GetMemorySys();
 					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
-					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
+					file->Read(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int mask = mesh->m_layers.m_effects;
 					unsigned int format = gpRenderer->VTable0x110(mask);
 					sModelVertexHeader* vh = &header;
@@ -924,7 +924,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					mesh->m_pVertexBuffer = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
 					FUN_inline_FillVertices(mesh->m_pVertexBuffer, &header);
 					mm = cMemorySystem::GetMemorySys();
-					mm->Free(header.m_data);
+					mm->FreeMemory(header.m_data);
 				}
 
 				// The indices
@@ -932,7 +932,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				int numIndices;
 				if (m_magic >= 0x314c444d) {
 					sModelIndexInfo info;
-					file->FUN_004a2290(&info, 0xc, 1);
+					file->Read(&info, 0xc, 1);
 					type = info.m_type;
 					numIndices = info.m_count;
 					switch (type) {
@@ -956,7 +956,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				}
 				else {
 					int count;
-					file->FUN_004a2290(&type, 4, 1);
+					file->Read(&type, 4, 1);
 					switch (type) {
 					case 0:
 						count = (unsigned short) mesh->m_numFaces * 3;
@@ -980,7 +980,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				if (streamed == 1) {
 					int handle = gpRenderer->VTable0x164(m_pPlatformSpecificGeometry, group, meshIndex);
-					file->FUN_004a22e0(numIndices * 2);
+					file->SeekCurrent(numIndices * 2);
 					cPrimitiveBuffer* indexBuffer = gpRenderer->VTable0x100(tPlatformSpecificPrimitive, 0);
 					mesh->m_pPrimitiveBuffer = indexBuffer;
 					indexBuffer->m_vertexIndices = (unsigned short*) handle;
@@ -1001,7 +1001,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				if (header.m_unk0x1c != 0 && header.m_data != 0) {
 					cMemorySystem* mm = cMemorySystem::GetMemorySys();
-					mm->Free(header.m_data);
+					mm->FreeMemory(header.m_data);
 				}
 			}
 		}
@@ -1218,7 +1218,7 @@ void cModelResources::Shutdown()
 {
 	if (m_ids) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_ids);
+		mm->FreeMemory(m_ids);
 	}
 
 	Reset();

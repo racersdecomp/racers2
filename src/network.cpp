@@ -122,7 +122,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 				else if (FUN_004b26b0() == m_localDpnid) {
 					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
 				}
-				cMemorySystem::GetMemorySys()->Free(info);
+				cMemorySystem::GetMemorySys()->FreeMemory(info);
 				return 0;
 			}
 		}
@@ -412,7 +412,7 @@ void cNetPacketPool::FUN_004f3930()
 	delete m_slots;
 	m_slots = 0;
 	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
-	memManager->Free(m_buffer);
+	memManager->FreeMemory(m_buffer);
 	m_buffer = 0;
 	m_lock = 0;
 }
@@ -713,7 +713,7 @@ void cNetQueue::FUN_004f3eb0()
 	}
 	m_lock = 1;
 	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
-	memManager->Free(m_buffer);
+	memManager->FreeMemory(m_buffer);
 	m_buffer = 0;
 	m_lock = 0;
 }

@@ -100,7 +100,7 @@ int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0** p_buffer)
 {
 	if (*p_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(*p_buffer);
+		mm->FreeMemory(*p_buffer);
 	}
 
 	*p_buffer = 0;

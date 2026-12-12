@@ -206,7 +206,7 @@ struct sPickupRot {
 // Slot 13 (0x34) of the cAtomPhysics vtable at 0x5339e8 (an override from the second base, so `this`
 // arrives as the object + 0x58): tells the other party of a collision about the pickup.
 // FUNCTION: LEGORACERS2 0x489860
-int cWeaponPickup::VTable0x34(sContact* p_contact)
+int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
 {
 	sHitInfo* hit = (sHitInfo*) p_contact;
 	cObject* other = hit->m_a->m_owner;
@@ -218,7 +218,7 @@ int cWeaponPickup::VTable0x34(sContact* p_contact)
 }
 
 // The child's body (cAtomPhysics at +0x58) with slot 0x24 typed: it sets the rotation (stubs.h
-// declares cAtomPhysics::VTable0x24 without a parameter).
+// declares cAtomPhysics::PreparePhysics without a parameter).
 class cPickupBodyView {
 public:
 	virtual void VTable0x00();

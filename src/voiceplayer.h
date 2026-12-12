@@ -24,15 +24,15 @@ typedef cTextBoxManager cUnk0x55448c;
 // The HUD manager g_unk0x554480 (cHUDManager, hud.h), the localisation g_unk0x55446c: gmglobals.h.
 
 // Tables of voice sample indices per speaker (data at 0x543c14 - 0x543d38).
-extern int g_unk0x543c14[];
+extern int SandyNPCs[];
 extern int g_unk0x543c80;
-extern int g_unk0x543c84[];
+extern int ArcticNPCs[];
 extern int g_unk0x543ca8;
-extern int g_unk0x543cac[];
+extern int DinoNPCs[];
 extern int g_unk0x543ccc;
-extern int g_unk0x543cd0[];
+extern int MarsNPCs[];
 extern int g_unk0x543cf0;
-extern int g_unk0x543cf4[];
+extern int XalaxNPCs[];
 extern int g_unk0x543d34;
 extern int g_unk0x570c54[];
 extern int g_unk0x543d38;

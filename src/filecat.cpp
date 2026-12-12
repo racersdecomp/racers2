@@ -48,20 +48,20 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 	switch (p_mode) {
 	case 0:
 		if (!cFileCat::GetFileCat()->OpenReleaseFile(p_name, &result, this)) {
-			result = OpenRead(p_name);
+			result = OpenFileForReading(p_name);
 			if (result) {
 				cFileCat::GetFileCat()->RegisterFileForReading(p_name, this);
 			}
 		}
 		break;
 	case 1:
-		result = OpenCreate(p_name);
+		result = OpenFileForWriting(p_name);
 		break;
 	case 2:
-		result = OpenAlways(p_name);
+		result = OpenFileForAll(p_name);
 		break;
 	case 3:
-		result = OpenAppend(p_name);
+		result = OpenFileForAppending(p_name);
 		break;
 	}
 
@@ -71,31 +71,31 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2290
-int cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
+int cFile::Read(void* p_buf, int p_size, int p_flag)
 {
 	return cFileCat::GetFileCat()->ReadData(this, p_buf, p_size, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22b0
-void cFile::Size()
+void cFile::CloseFile()
 {
-	cFileCat::GetFileCat()->FUN_004a2c20(this);
+	cFileCat::GetFileCat()->CloseFile(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22c0
-int cFile::FUN_004a22c0()
+int cFile::Size()
 {
-	return cFileCat::GetFileCat()->FUN_004a2c40(this);
+	return cFileCat::GetFileCat()->GetFileSize(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22d0
 cFile::~cFile()
 {
-	Size();
+	CloseFile();
 }
 
 // FUNCTION: LEGORACERS2 0x4a22e0
-int cFile::FUN_004a22e0(int p_delta)
+int cFile::SeekCurrent(int p_delta)
 {
 	return cFileCat::GetFileCat()->SeekCurrent(this, p_delta);
 }
@@ -237,9 +237,9 @@ void cFileCat::Initialise(int p_force)
 		}
 		else {
 			cFile list(m_listName, 0, 0);
-			int size = list.FUN_004a22c0();
+			int size = list.Size();
 			m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
-			list.FUN_004a2290(m_entries, size, 1);
+			list.Read(m_entries, size, 1);
 			m_numEntries = size / 0x88;
 
 			for (i = 0; i < m_numEntries; i++) {
@@ -254,10 +254,10 @@ void cFileCat::Initialise(int p_force)
 			}
 
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_entries);
+			mm->FreeMemory(m_entries);
 
 			cFile data(m_dataName, 0, 0);
-			m_dataSize = data.FUN_004a22c0();
+			m_dataSize = data.Size();
 
 			if (m_dataSize & 0x7ff) {
 				Fatal("offset misaligned");
@@ -268,9 +268,9 @@ void cFileCat::Initialise(int p_force)
 	case 2:
 	case 3: {
 		cFile list(m_listName, 0, 0);
-		int size = list.FUN_004a22c0();
+		int size = list.Size();
 		m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
-		list.FUN_004a2290(m_entries, size, 1);
+		list.Read(m_entries, size, 1);
 		m_numEntries = size / 0x88;
 
 		for (i = 0; i < m_numEntries; i++) {
@@ -314,7 +314,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 			m_uniqueNames[m_numUniqueNames] = name;
 			m_numUniqueNames++;
 
-			int size = p_file->FUN_004a22c0();
+			int size = p_file->Size();
 			sFileEntry entry;
 			(sFileName&) entry = name;
 			entry.m_offset = m_dataSize;
@@ -329,13 +329,13 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 				memset(buf, 0xc7, padded);
 			}
 
-			int pos = p_file->FUN_004a22e0(0);
-			p_file->FUN_004a2290(buf, size, 1);
+			int pos = p_file->SeekCurrent(0);
+			p_file->Read(buf, size, 1);
 			p_file->Seek(pos);
 
 			cFile data(m_dataName, 3, 0);
 			data.Write(buf, padded);
-			cMemorySystem::GetMemorySys()->Free(buf);
+			cMemorySystem::GetMemorySys()->FreeMemory(buf);
 			m_dataSize += padded;
 		}
 		break;
@@ -403,32 +403,32 @@ int cFileCat::ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag)
 	int pos = p_file->m_offset + p_file->m_pos;
 
 	if (p_file->m_size == -1) {
-		return p_file->Read(p_buf, p_size, pos, p_flag);
+		return p_file->InternalRead(p_buf, p_size, pos, p_flag);
 	}
 
 	if (pos != m_dataPos && m_dataFile.m_compressed == 0) {
 		m_dataFile.Seek(pos);
 	}
 
-	int result = m_dataFile.Read(p_buf, p_size, pos, p_flag);
+	int result = m_dataFile.InternalRead(p_buf, p_size, pos, p_flag);
 	p_file->m_pos += p_size;
 	m_dataPos = p_file->m_offset + p_file->m_pos;
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c20
-void cFileCat::FUN_004a2c20(cFile* p_file)
+void cFileCat::CloseFile(cFile* p_file)
 {
 	if (p_file->m_size == -1) {
-		p_file->Close();
+		p_file->InternalCloseFile();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c40
-int cFileCat::FUN_004a2c40(cFile* p_file)
+int cFileCat::GetFileSize(cFile* p_file)
 {
 	if (p_file->m_size == -1) {
-		return p_file->GetSize();
+		return p_file->InternalSize();
 	}
 
 	return p_file->m_size;
@@ -459,7 +459,7 @@ int cFileCat::FileExists(const char* p_name)
 int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 {
 	if (p_file->m_size == -1) {
-		return p_file->SeekCurrent(p_delta);
+		return p_file->InternalSeekCurrent(p_delta);
 	}
 
 	int pos = p_file->m_pos + p_delta + p_file->m_offset;

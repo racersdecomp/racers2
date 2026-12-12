@@ -326,7 +326,7 @@ void cScriptActor::StartMotion(int p_spline)
 // FUNCTION: LEGORACERS2 0x47c930
 void cScriptActor::StopMotion()
 {
-	m_camera->FUN_004d65a0();
+	m_camera->StopMotion();
 }
 
 // FUNCTION: LEGORACERS2 0x47c940

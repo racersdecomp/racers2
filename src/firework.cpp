@@ -119,7 +119,7 @@ void cFireWork::Shutdown()
 	sm->VTable0x3c(m_voices[1]);
 	sm->VTable0x3c(m_voices[0]);
 	for (int i = 0x100; i != 0; i--) {
-		g_unk0x67a318.FreeParticle(*slot);
+		gParticleManager.FreeParticle(*slot);
 		*slot = 0;
 		slot++;
 	}
@@ -534,7 +534,7 @@ void cFireWork::GetParticles(Vector* p_pos)
 	if (!m_particles[0]) {
 		cParticle** slot = m_particles;
 		for (int i = 0x100; i != 0; i--) {
-			cParticle* node = g_unk0x67a318.GetParticle();
+			cParticle* node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
 				node->m_userFloats[0] = 0.0f;
@@ -569,7 +569,7 @@ cFireWorkManager::~cFireWorkManager()
 }
 
 // FUNCTION: LEGORACERS2 0x475ab0
-void cFireWorkManager::FUN_00475ab0()
+void cFireWorkManager::Initialise()
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	m_enabled = 0;
@@ -601,7 +601,7 @@ int cFireWorkManager::FUN_00475af0()
 }
 
 // FUNCTION: LEGORACERS2 0x475b20
-void cFireWorkManager::FUN_00475b20()
+void cFireWorkManager::Render()
 {
 	if (m_enabled != 0) {
 		for (int i = 0; i < 4; i++) {

@@ -102,9 +102,9 @@ void cSkeleton::InitialiseObject()
 
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		cFile file((const char*) &m_params, 0, 0);
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
-		file.FUN_004a2290(header, size, 1);
+		file.Read(header, size, 1);
 
 		m_unk0x190 = header->m_numBones;
 		m_unk0x198 = header->m_root;
@@ -123,7 +123,7 @@ void cSkeleton::InitialiseObject()
 		sObjectFlags* flags = &m_unk0x1e4->m_flags;
 		flags->FUN_inline_Or(0x400000);
 
-		cMemorySystem::GetMemorySys()->Free(header);
+		cMemorySystem::GetMemorySys()->FreeMemory(header);
 	}
 
 	cGeneralMobile::InitialiseObject();
@@ -223,7 +223,7 @@ static inline Vector FUN_inline_Sum(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4c24e0
-int cSkeleton::VTable0x20()
+int cSkeleton::UpdatePhysics()
 {
 	if (!(m_skeletonDisplayOff & 0x400)) {
 		if (m_skeletonDisplayOff & 0x40000) {
@@ -262,7 +262,7 @@ int cSkeleton::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4c26c0
-int cSkeleton::VTable0x24()
+int cSkeleton::PreparePhysics()
 {
 	if (!(m_skeletonDisplayOff & 0x400)) {
 		return StandardPreparePhysics();

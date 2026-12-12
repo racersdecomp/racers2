@@ -188,7 +188,7 @@ public:
 	// A contact with something that refuses (body slot 0x3c). In the class body: the original
 	// emits it in the inline flush after the constructor, before ??_G (b274).
 	// FUNCTION: LEGORACERS2 0x473ae0
-	void Body0x3c(int p_a, int p_b)
+	void CollisionCallBack(int p_a, int p_b)
 	{
 		sContact* contact = (sContact*) p_a;
 		void* self = (void*) cObject::m_pPhysicsObject;

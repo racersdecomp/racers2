@@ -54,10 +54,10 @@ class cFireWorkManager {
 public:
 	cFireWorkManager();
 	~cFireWorkManager();     // 0x475a90
-	void FUN_00475ab0(); // init
+	void Initialise(); // init
 	void FUN_00475ad0(); // shut down
 	int FUN_00475af0();  // update
-	void FUN_00475b20(); // draw
+	void Render(); // draw
 	void MakeFireWork(Vector* p_pos, float p_delay); // launch the first idle firework
 	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 

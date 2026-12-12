@@ -662,7 +662,7 @@ void sD3DVertexBuffer::FUN_004ea2f0()
 			FUN_004ea340();
 			cApplication::GetApp()->eMemUsedWillChange();
 			cMemorySystem* memManager = cMemorySystem::GetMemorySys();
-			memManager->Free(m_local);
+			memManager->FreeMemory(m_local);
 			m_local = 0;
 			m_flags.m_used = 0;
 		}
@@ -706,7 +706,7 @@ void sD3DAlloc::FUN_004ea3e0()
 		if (--m_count < 1) {
 			cApplication::GetApp()->eMemUsedWillChange();
 			cMemorySystem* memManager = cMemorySystem::GetMemorySys();
-			memManager->Free(m_base);
+			memManager->FreeMemory(m_base);
 			m_base = 0;
 		}
 	}

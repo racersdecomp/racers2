@@ -48,7 +48,7 @@ void cStartLights::Initialise()
 
 	for (i = 0; i < 6; i++) {
 		if (m_nodes[i] == 0) {
-			if ((m_nodes[i] = g_unk0x67a318.GetParticle()) == 0) {
+			if ((m_nodes[i] = gParticleManager.GetParticle()) == 0) {
 				break;
 			}
 		}
@@ -169,7 +169,7 @@ void cStartLights::Shutdown()
 	cParticle** node = m_nodes;
 
 	for (int i = 0; i < m_count; i++, node++) {
-		g_unk0x67a318.FreeParticle(*node);
+		gParticleManager.FreeParticle(*node);
 		*node = 0;
 	}
 
@@ -304,7 +304,7 @@ void cStartLightsManager::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_unk0xac->FUN_004bed30(0);
+	m_unk0xac->SwitchLight(0);
 	for (int i = 0; i < 3; i++) {
 		m_unk0x8c[i] = 0;
 	}
@@ -315,12 +315,12 @@ void cStartLightsManager::InitialiseObject()
 void cPointLight::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		FUN_004bece0();
+		CreateLight();
 	}
 
 	cObject::InitialiseObject();
-	FUN_004bee30();
-	FUN_004bed30(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
+	SetLightInfo();
+	SwitchLight(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
@@ -387,9 +387,9 @@ struct sSlVec4B : public sVec4 {
 void cStartLightsManager::Begin(int p_a)
 {
 	if (p_a == 0) {
-		m_unk0x8c[0] = gpRenderer->FUN_004c06f0("LIGHT1");
-		m_unk0x8c[1] = gpRenderer->FUN_004c06f0("LIGHT2");
-		m_unk0x8c[2] = gpRenderer->FUN_004c06f0("LIGHT3");
+		m_unk0x8c[0] = gpRenderer->GetMaterial("LIGHT1");
+		m_unk0x8c[1] = gpRenderer->GetMaterial("LIGHT2");
+		m_unk0x8c[2] = gpRenderer->GetMaterial("LIGHT3");
 
 		sUnk0x4c06d0** slot = m_unk0x8c;
 		for (int i = 0; i < 3; i++, slot++) {
@@ -417,7 +417,7 @@ void cStartLightsManager::Begin(int p_a)
 			offset.m_y = offset.m_y + carPos->m_y;
 			offset.m_z = offset.m_z + carPos->m_z;
 			m_unk0xac->m_position = offset;
-			m_unk0xac->FUN_004bee30();
+			m_unk0xac->SetLightInfo();
 
 			m_unk0x98 = 0;
 			m_unk0x9c = RS_PowerWindowTime;
@@ -500,7 +500,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 			break;
 		case 6:
 			m_unk0xb4 = 0.0f;
-			m_unk0xac->FUN_004bed30(0);
+			m_unk0xac->SwitchLight(0);
 			break;
 		}
 		if (voice) {
@@ -512,7 +512,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 		glow *= g_k0x52f7e0;
 		m_unk0xb4 = glow;
 		m_unk0xac->m_diffuse = sStartLightsColour(0.0f, glow, 0.0f, 0.0f);
-		m_unk0xac->FUN_004bee30();
+		m_unk0xac->SetLightInfo();
 		m_unk0xb4 = m_unk0xb4 / g_k0x52f7e0;
 		FUN_00410090(0, 2);
 		FUN_00410090(1, 2);
@@ -543,7 +543,7 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 
 	if (p_mode == 0) {
 		col = sVec4(0.1f, 0.1f, 0.1f, 0.0f);
-		m_unk0xac->FUN_004bed30(0);
+		m_unk0xac->SwitchLight(0);
 	}
 	else {
 		if (p_mode == 2) {
@@ -555,8 +555,8 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 			m_unk0xac->m_diffuse = sVec4(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
-		m_unk0xac->FUN_004bee30();
-		m_unk0xac->FUN_004bed30(1);
+		m_unk0xac->SetLightInfo();
+		m_unk0xac->SwitchLight(1);
 	}
 
 	sUnk0x4c06d0* material = m_unk0x8c[p_which];
@@ -766,7 +766,7 @@ int cStartOfRace::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4107b0
-void cStartOfRace::FUN_004107b0()
+void cStartOfRace::End()
 {
 	m_state = 6;
 	m_lights->FUN_00410040();

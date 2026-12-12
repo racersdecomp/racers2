@@ -132,7 +132,7 @@ public:
 	void RemoveWeaponFromActiveList(cLegoWeapon* p_weapon);
 	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer);
 	void CreateAllWeaponsForThisGame();
-	void FUN_00490570();
+	void DestroyAllWeaponsForThisGame();
 	int WeaponBlackBoxAllocator(cObject* p_racer);
 	void WeaponInstantAllocator(cObject* p_racer, int p_type);
 	void FindProbabilitySpread(float* p_out, sPickupRacer* p_racer);

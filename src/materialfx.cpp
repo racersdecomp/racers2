@@ -81,10 +81,10 @@ struct sFxTrack {
 };
 
 // GLOBAL: LEGORACERS2 0x570490
-sFxFade g_unk0x570490[0xbe];
+sFxFade ShieldLinks[0xbe];
 
 // GLOBAL: LEGORACERS2 0x570b18
-sFxTrack g_unk0x570b18[0x10];
+sFxTrack TankTrackLinks[0x10];
 
 // GLOBAL: LEGORACERS2 0x570c18
 float g_unk0x570c18;
@@ -93,7 +93,7 @@ float g_unk0x570c18;
 float g_unk0x570c1c;
 
 // GLOBAL: LEGORACERS2 0x570c20
-int g_unk0x570c20;
+int NumShieldLinks;
 
 // GLOBAL: LEGORACERS2 0x570c24
 unsigned int g_unk0x570c24;
@@ -102,7 +102,7 @@ unsigned int g_unk0x570c24;
 float g_unk0x570c28;
 
 // GLOBAL: LEGORACERS2 0x570c2c
-int g_unk0x570c2c;
+int NumTankTrackLinks;
 
 // GLOBAL: LEGORACERS2 0x570c30
 int g_unk0x570c30;
@@ -248,8 +248,8 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
-		sFxFade* fade = g_unk0x570490;
-		for (i = 0; i < g_unk0x570c20; i++, fade++) {
+		sFxFade* fade = ShieldLinks;
+		for (i = 0; i < NumShieldLinks; i++, fade++) {
 			if (fade->m_key == instance) {
 				p_material->m_transparency = FxFadeValue(fade);
 				return 1;
@@ -263,7 +263,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
 		sFxRgba colour;
-		FxSetRgba(&colour, gpRenderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
+		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
 		em->m_r = (float) colour.m_r * 0.003921569f;
 		em->m_g = (float) colour.m_g * 0.003921569f;
@@ -285,8 +285,8 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->VTable0x168(1, &RotationMatrix, &Translation);
-		sFxFade* fade = g_unk0x570490;
-		for (int i = 0; i < g_unk0x570c20; i++, fade++) {
+		sFxFade* fade = ShieldLinks;
+		for (int i = 0; i < NumShieldLinks; i++, fade++) {
 			if (fade->m_key == instance) {
 				p_material->m_transparency = fade->FUN_inline_Value();
 				return 1;
@@ -306,10 +306,10 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e930
 void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_value)
 {
-	int count = g_unk0x570c20;
+	int count = NumShieldLinks;
 	if (count != 0xbe) {
-		sFxFade* fade = &g_unk0x570490[count];
-		g_unk0x570c20++;
+		sFxFade* fade = &ShieldLinks[count];
+		NumShieldLinks++;
 		fade->m_key = p_model;
 		*(int*) &fade->m_value = p_value;
 	}
@@ -320,10 +320,10 @@ void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_value)
 void cGameManager::RemoveFromShieldAnimator(cRenderObject* p_model)
 {
 	int i;
-	for (i = 0; i < g_unk0x570c20; i++) {
-		if (g_unk0x570490[i].m_key == p_model) {
-			g_unk0x570c20--;
-			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20];
+	for (i = 0; i < NumShieldLinks; i++) {
+		if (ShieldLinks[i].m_key == p_model) {
+			NumShieldLinks--;
+			ShieldLinks[i] = ShieldLinks[NumShieldLinks];
 			i--;
 		}
 	}
@@ -334,9 +334,9 @@ void cGameManager::RemoveFromShieldAnimator(cRenderObject* p_model)
 void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 {
 	int i;
-	for (i = 0; i < g_unk0x570c20; i++) {
-		if (g_unk0x570490[i].m_key == p_model) {
-			g_unk0x570490[i].m_value = p_value;
+	for (i = 0; i < NumShieldLinks; i++) {
+		if (ShieldLinks[i].m_key == p_model) {
+			ShieldLinks[i].m_value = p_value;
 		}
 	}
 }
@@ -390,8 +390,8 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
 		if (g_unk0x570c30 == 1) {
 			int i;
-			for (i = 0; i < g_unk0x570c2c; i++) {
-				cMobilePhysics* body = g_unk0x570b18[i].m_body;
+			for (i = 0; i < NumTankTrackLinks; i++) {
+				cMobilePhysics* body = TankTrackLinks[i].m_body;
 				Vector v = body->GetVel();
 				float len2 = v.GetLengthSquared();
 				float speed;
@@ -412,13 +412,13 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				else {
 					speed = 0.0f;
 				}
-				g_unk0x570b18[i].m_acc += FloatToInt(speed * 65536.0f);
+				TankTrackLinks[i].m_acc += FloatToInt(speed * 65536.0f);
 			}
 			g_unk0x570c30 = 0;
 		}
 		int i;
-		sFxTrack* track = g_unk0x570b18;
-		for (i = 0; i < g_unk0x570c2c; i++, track++) {
+		sFxTrack* track = TankTrackLinks;
+		for (i = 0; i < NumTankTrackLinks; i++, track++) {
 			if (track->m_key == instance) {
 				int param = track->m_param;
 				sModelTextureEntry* entry = gpRenderer->GetTextureBind(param, 1);
@@ -440,10 +440,10 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45edf0
 void cGameManager::AddToTankTrackAnimator(int p_model, cMobilePhysics* p_body, int p_param)
 {
-	int count = g_unk0x570c2c;
+	int count = NumTankTrackLinks;
 	if (count != 0x10) {
-		sFxTrack* entry = &g_unk0x570b18[count];
-		g_unk0x570c2c = count + 1;
+		sFxTrack* entry = &TankTrackLinks[count];
+		NumTankTrackLinks = count + 1;
 		entry->m_key = (cRenderObject*) p_model;
 		entry->m_body = p_body;
 		entry->m_param = p_param;
@@ -456,10 +456,10 @@ void cGameManager::AddToTankTrackAnimator(int p_model, cMobilePhysics* p_body, i
 void cGameManager::RemoveFromTankTrackAnimator(int p_model)
 {
 	int i;
-	for (i = 0; i < g_unk0x570c2c; i++) {
-		if (g_unk0x570b18[i].m_key == (cRenderObject*) p_model) {
-			g_unk0x570c2c--;
-			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c];
+	for (i = 0; i < NumTankTrackLinks; i++) {
+		if (TankTrackLinks[i].m_key == (cRenderObject*) p_model) {
+			NumTankTrackLinks--;
+			TankTrackLinks[i] = TankTrackLinks[NumTankTrackLinks];
 			i--;
 		}
 	}

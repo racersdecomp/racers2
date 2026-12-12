@@ -1,6 +1,6 @@
 // One compilation unit: the .data layout (0x549b58 flag, then the "GameData.gtc", "GameData.dat",
 // "Compressed data buffer", "sCompressedChunkInfo array" literals) and the dynamic initialiser for
-// g_unk0x578ca8 at 0x4a47e0-0x4a4810 sit in source order between OpenAppend and the cache constructor.
+// g_unk0x578ca8 at 0x4a47e0-0x4a4810 sit in source order between OpenFileForAppending and the cache constructor.
 #include "file.h"
 
 #include "filecat.h"
@@ -14,7 +14,7 @@
 int g_unk0x549b58 = 1;
 
 // FUNCTION: LEGORACERS2 0x4a4570
-BOOL cFile::OpenRead(const char* p_name)
+BOOL cFile::OpenFileForReading(const char* p_name)
 {
 	const char* name = p_name;
 
@@ -34,7 +34,7 @@ BOOL cFile::OpenRead(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4620
-BOOL cFile::OpenCreate(const char* p_name)
+BOOL cFile::OpenFileForWriting(const char* p_name)
 {
 	m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	while (m_handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_LOCK_VIOLATION) {
@@ -46,7 +46,7 @@ BOOL cFile::OpenCreate(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a46a0
-BOOL cFile::OpenAlways(const char* p_name)
+BOOL cFile::OpenFileForAll(const char* p_name)
 {
 	m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	while (m_handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_LOCK_VIOLATION) {
@@ -67,7 +67,7 @@ DWORD cFile::SeekEnd()
 // FUNCTION: LEGORACERS2 0x4a4740
 DWORD cFile::Seek(int p_offset)
 {
-	int size = FUN_004a22c0();
+	int size = Size();
 
 	if (p_offset < -size) {
 		p_offset = -size;
@@ -88,16 +88,16 @@ DWORD cFile::Seek(int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4790
-DWORD cFile::SeekCurrent(LONG p_offset)
+DWORD cFile::InternalSeekCurrent(LONG p_offset)
 {
 	DWORD pos = SetFilePointer(m_handle, p_offset, NULL, FILE_CURRENT);
 	return pos != 0xffffffff ? pos : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a47b0
-BOOL cFile::OpenAppend(const char* p_name)
+BOOL cFile::OpenFileForAppending(const char* p_name)
 {
-	if (!OpenAlways(p_name)) {
+	if (!OpenFileForAll(p_name)) {
 		return FALSE;
 	}
 
@@ -122,10 +122,10 @@ cCompressedChunkCache::cCompressedChunkCache()
 
 	if (cFile::UserFunc_GetFileSysMode() >= 2) {
 		cFile file(gCompressInfName, 0, 0);
-		m_numChunks = file.FUN_004a22c0() / sizeof(sCompressedChunkInfo);
+		m_numChunks = file.Size() / sizeof(sCompressedChunkInfo);
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_chunks = (sCompressedChunkInfo*) mm->GetMemory(file.FUN_004a22c0(), "sCompressedChunkInfo array");
-		file.FUN_004a2290(m_chunks, file.FUN_004a22c0(), 1);
+		m_chunks = (sCompressedChunkInfo*) mm->GetMemory(file.Size(), "sCompressedChunkInfo array");
+		file.Read(m_chunks, file.Size(), 1);
 		m_buffer = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(0x20080, "Compressed data buffer");
 	}
 }
@@ -135,13 +135,13 @@ cCompressedChunkCache::~cCompressedChunkCache()
 {
 	if (m_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_buffer);
+		mm->FreeMemory(m_buffer);
 		m_buffer = NULL;
 	}
 
 	if (m_chunks) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_chunks);
+		mm->FreeMemory(m_chunks);
 		m_chunks = NULL;
 	}
 }
@@ -222,7 +222,7 @@ BOOL cFile::ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4a90
-BOOL cFile::Read(void* p_buf, DWORD p_size, int p_offset, int p_unk)
+BOOL cFile::InternalRead(void* p_buf, DWORD p_size, int p_offset, int p_unk)
 {
 	if (m_compressed) {
 		ReadCompressed(p_buf, p_size, p_offset, p_unk);
@@ -257,7 +257,7 @@ BOOL cFile::Write(const void* p_buf, DWORD p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b40
-DWORD cFile::GetSize()
+DWORD cFile::InternalSize()
 {
 	DWORD size = GetFileSize(m_handle, NULL);
 	if (size == 0xffffffff) {
@@ -267,7 +267,7 @@ DWORD cFile::GetSize()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b60
-void cFile::Close()
+void cFile::InternalCloseFile()
 {
 	if (m_handle != INVALID_HANDLE_VALUE) {
 		CloseHandle(m_handle);

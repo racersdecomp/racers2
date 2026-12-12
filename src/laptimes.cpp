@@ -171,7 +171,7 @@ void cLapTimerManager::ShutDownObject()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pool);
+	mm->FreeMemory(m_pool);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1be0

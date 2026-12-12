@@ -97,7 +97,7 @@ public:
 	void EnterArea(int p_index, cReverbArea* p_area);
 	void LeaveArea(int p_index, int p_flag);
 	void EnterPauseMode();
-	void FUN_0043dbc0();
+	void ExitPauseMode();
 	void CameraHasJumped(int p_index, const Vector* p_pos);
 	void ListenerHasCutToNewPosition();
 	cReverbArea* GetReverbArea(const Vector* p_pos);
