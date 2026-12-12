@@ -423,6 +423,26 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 	FUN_inline_InsertMany(p_cell, p_items + 1, *p_items);
 }
 
+// Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
+static inline int FUN_inline_Mask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
+{
+	int mask = 0x1f;
+	if (p_pos.m_x < p_min1) {
+		mask = 0x1a;
+	}
+	else if (p_pos.m_x > p_max1) {
+		mask = 0x15;
+	}
+
+	if (p_pos.m_y < p_min2) {
+		mask &= 0x1c;
+	}
+	else if (p_pos.m_y > p_max2) {
+		mask &= 0x13;
+	}
+	return mask;
+}
+
 // Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
 // p_c2 are the root node's position.
 // FUNCTION: LEGORACERS2 0x50a470
@@ -448,20 +468,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 				return 1;
 			}
 
-			unsigned int mask = 0x1f;
-			if (e->m_pos.m_x < p_min1) {
-				mask = 0x1a;
-			}
-			else if (e->m_pos.m_x > p_max1) {
-				mask = 0x15;
-			}
-
-			if (e->m_pos.m_y < p_min2) {
-				mask &= 0x1c;
-			}
-			else if (e->m_pos.m_y > p_max2) {
-				mask &= 0x13;
-			}
+			unsigned int mask = FUN_inline_Mask2D(e->m_pos, p_min1, p_min2, p_max1, p_max2);
 
 			unsigned int hit = bits;
 			unsigned int visit = mask & hit;
