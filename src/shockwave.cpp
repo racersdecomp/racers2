@@ -29,8 +29,6 @@ const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 const float cWeaponShockwave::m_ShockFireTime = 4.0f;
 // GLOBAL: LEGORACERS2 0x533ab4
 const int cWeaponShockwave::m_TotalShocks = 8;
-// GLOBAL: LEGORACERS2 0x533b98
-const float g_unk0x533b98 = 1.01f;
 // (0x533b9c is annotated in contactresponse.cpp)
 const float g_unk0x533b9c = 0.06666667f;
 
@@ -172,8 +170,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				}
 			}
 
-			float shrink = m_unk0x6a0;
-			m_unk0x6a0 = shrink * g_unk0x533b98;
+			m_unk0x6a0 *= 1.01f;
 			m_sparks.Update(m_unk0x6a4, m_ShockBuildTime);
 			if (m_unk0x6a4 >= m_ShockBuildTime) {
 				m_unk0x188 = 3;
@@ -205,8 +202,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				}
 			}
 
-			float shrink = m_unk0x6a0;
-			m_unk0x6a0 = shrink * g_unk0x533b98;
+			m_unk0x6a0 *= 1.01f;
 			if (m_unk0x6ac < m_TotalShocks) {
 				if (m_unk0x6ac == 2) {
 					m_unk0x6b8->VTable0x34();
