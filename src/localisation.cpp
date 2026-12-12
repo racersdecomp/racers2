@@ -158,7 +158,7 @@ int cLocalisationStringsManager::GetString(int p_index, wchar_t** p_string)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7910
-int cLocalisationStringsManager::GetString(const char* p_key, wchar_t** p_string)
+int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t** p_string)
 {
 	int lo = 0;
 	int hi = m_numStrings - 1;
@@ -171,7 +171,7 @@ int cLocalisationStringsManager::GetString(const char* p_key, wchar_t** p_string
 
 		int mid = ((hi - lo) >> 1) + lo;
 		sLocalisationLookup* entry = &m_lookup[mid];
-		int cmp = strcmp(p_key, entry->m_key);
+		int cmp = strcmp(p_key.m_name, entry->m_key);
 		if (cmp == 0) {
 			index = entry->m_index;
 		}

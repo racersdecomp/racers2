@@ -68,12 +68,7 @@ public:
 
 	void SetTimerSpeed(float p_speed);
 	void StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p_time, int p_arg);
-	void StartNPCText(eNPCType p_id, const char* p_key, float p_time, int p_arg);
-	// The bonus games pass the key as a name (its characters are at offset 0).
-	void StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
-	{
-		StartNPCText(p_id, (const char*) &p_key, p_time, p_arg);
-	}
+	void StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg);
 	void StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg);
 	void RemoveNPCText(eNPCType p_id);
 	void RemoveNPCText();

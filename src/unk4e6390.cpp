@@ -38,7 +38,7 @@ void cWorld::InitialiseObject()
 		file.Read(s_buffer, size, 1);
 
 		if ((unsigned char) (s_buffer->m_flags >> 5) != 0xff) {
-			g_objectFactoryList.ObjectFactory(header.m_name.m_name, size, s_buffer, 1);
+			g_objectFactoryList.ObjectFactory(header.m_name, size, s_buffer, 1);
 		}
 	}
 }

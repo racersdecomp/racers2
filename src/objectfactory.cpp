@@ -57,15 +57,15 @@ cObjectFactory* cObjectFactoryList::GetClassRegistration(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd1b0
-cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
+cObject* cObjectFactoryList::ObjectFactory(const String24& p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
 {
-	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name);
+	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name.m_name);
 	if (factory) {
 		return factory->MakeGameObj(p_a, p_desc);
 	}
 
 	if (p_fatal) {
-		Fatal("Unknown object class name '%s'", p_name);
+		Fatal("Unknown object class name '%s'", p_name.m_name);
 	}
 
 	return 0;

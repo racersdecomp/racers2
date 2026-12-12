@@ -698,7 +698,7 @@ void cGameManager::LoadWorld()
 	cTriggerManager::Instance();
 	progress->FUN_00502a10(0.21f);
 	progress->Update(0);
-	m_pWorld = new cLegoWorld(GetWorldName(g_gmData->m_unk0x0c));
+	m_pWorld = new cLegoWorld(*(sFileName*) GetWorldName(g_gmData->m_unk0x0c));
 	m_pWorld->InitialiseObject();
 	progress->FUN_00502a10(0.22f);
 	progress->Update(0);

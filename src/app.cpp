@@ -245,8 +245,8 @@ void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
 
 
 // FUNCTION: LEGORACERS2 0x49ae10
-cLegoWorld::cLegoWorld(const char* p_name)
-	: cWorld(*(const sFileName*) p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
+cLegoWorld::cLegoWorld(sFileName& p_name)
+	: cWorld(p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
 	  NumLayerMasksLoaded(0)
 {
 }
@@ -341,7 +341,7 @@ void cLegoWorld::InitialiseObject()
 	cMemorySystem::GetMemorySys()->FreeMemory(data);
 
 	pLayerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
-		layerRecord->m_header.m_name.m_name,
+		layerRecord->m_header.m_name,
 		layerDescSize,
 		layerDesc,
 		1
@@ -383,7 +383,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 		mask.m_bits[j] = 0;
 	}
 
-	pLayerManager->GetLayerMask(p_name.m_name, mask);
+	pLayerManager->GetLayerMask(p_name, mask);
 
 	if (mask.IsLayerOn(0xfd) != p_a) {
 		mask.FlipLayer(0xfd);
@@ -394,7 +394,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 
 		unsigned char layer = desc->m_flags >> 5;
 		if (mask.IsLayerOn(layer)) {
-			const char* name = m_records[i]->m_header.m_name.m_name;
+			const String24& name = m_records[i]->m_header.m_name;
 			m_objects[m_numObjects] = g_objectFactoryList.ObjectFactory(
 				name,
 				m_records[i]->m_descSize,
@@ -473,7 +473,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
@@ -506,7 +506,7 @@ void cLegoWorld::ShutdownGameObjects()
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);

@@ -531,7 +531,7 @@ void cFoyerManager::LoadJumpPointScripts(int p_set)
 
 			for (int j = 0; j < jumpCount; j++) {
 				GetJumpPointScriptFileName(name, p_set, i, j);
-				m_jumps[i][j] = cEventList::Create(name.m_name);
+				m_jumps[i][j] = cEventList::Create(name);
 			}
 		}
 	}
@@ -547,7 +547,7 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
 					GetJumpPointScriptFileName(name, p_set, i, j);
-					cEventList::Destroy(name.m_name);
+					cEventList::Destroy(name);
 					m_jumps[i][j] = 0;
 				}
 			}

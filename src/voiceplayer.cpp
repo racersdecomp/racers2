@@ -330,7 +330,7 @@ int mywcslen(const short* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x45feb0
-void cNPCTextManager::StartNPCText(eNPCType p_id, const char* p_key, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);

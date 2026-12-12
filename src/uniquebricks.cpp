@@ -262,10 +262,10 @@ sFileName* cLegoUniqueBlocks::GetName(int p_id, tBrickType& p_category)
 }
 
 // FUNCTION: LEGORACERS2 0x404870
-int cLegoUniqueBlocks::GetUniqueIDFromName(const char* p_name)
+int cLegoUniqueBlocks::GetUniqueIDFromName(const sFileName& p_name)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (!strcmp(m_bricks[i].m_name.m_name, p_name)) {
+		if (!strcmp(m_bricks[i].m_name.m_name, p_name.m_name)) {
 			return i;
 		}
 	}

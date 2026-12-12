@@ -991,7 +991,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	CarInit.m_unk0xf0 = 10000.0f;
 	LegoCarInit.m_entry = entry;
 	LegoCarInit.m_params = p_params;
-	return g_objectFactoryList.ObjectFactory((const char*) &String24("cLegoCar"), 0x110, (sObjectDesc*) &LegoCarInit, 1);
+	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), 0x110, (sObjectDesc*) &LegoCarInit, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0

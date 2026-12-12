@@ -139,7 +139,7 @@ public:
 	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
 	void AddName(const sBrickInfo& p_info);
 	sFileName* GetName(int p_id, tBrickType& p_category);
-	int GetUniqueIDFromName(const char* p_name);
+	int GetUniqueIDFromName(const sFileName& p_name);
 	int IsBlockActive(int p_id);
 	float GetBrickScale(int p_id);
 	int GetBrickOriIndex(int p_id);
