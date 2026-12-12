@@ -673,7 +673,7 @@ void cEventList::EnterYesNoState()
 	float pos[2];
 	pos[0] = 0.5f;
 	pos[1] = 0.65f;
-	FUN_inline_Unk554470()->StartYesNoSubMenu((int) pos, 0, -1, -1, -1, -1);
+	FUN_inline_Unk554470()->StartYesNoSubMenu(*(const sVec2*) pos, 0, -1, -1, -1, -1);
 	m_state = 3;
 	m_unk0xa2c.FUN_inline_Clear();
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);

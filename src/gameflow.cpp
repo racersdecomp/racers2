@@ -619,7 +619,7 @@ void cSecondaryManager::RestartMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x427e40
-void cSecondaryManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+void cSecondaryManager::StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	m_secState = 2;
 	((cGfMenuF*) g_unk0x5544a8)->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
@@ -639,7 +639,7 @@ int cSecondaryManager::GetLastYesNoSubMenuResult()
 }
 
 // FUNCTION: LEGORACERS2 0x427eb0
-void cSecondaryManager::UpdateMenu(int p_a, float p_time)
+void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 {
 	cGfInput* input = 0;
 	if (p_a == 0) {
@@ -655,7 +655,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 
 	int idle = 0;
 	cGfMenuF* menu = (cGfMenuF*) g_unk0x5544a8;
-	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, (sEdgeControlData*) p_a, input)) {
+	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, p_a, input)) {
 	case 1:
 		StartTheRace(0);
 		break;

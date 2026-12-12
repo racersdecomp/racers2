@@ -355,7 +355,7 @@ public:
 	void Begin();
 	void StartMenu(eMenuType p_a);
 	void RestartMenu();
-	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
 	int CalculateCheckSum(unsigned char* p_data, int p_size);
 
@@ -380,7 +380,7 @@ public:
 	void StartCarBuilder(int p_a, int p_b);
 	void SetVideoToPlay(const char* p_name);
 
-	void UpdateMenu(int p_a, float p_time);
+	void UpdateMenu(sEdgeControlData* p_a, float p_time);
 	void UpdateLoadSave(float p_time);
 	void SetRaceData();
 	void ChooseCars();
