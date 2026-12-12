@@ -803,8 +803,9 @@ public:
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
 
-	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is a
-	// literal on PC (25.0 from the shared constant pool), not a static.
+	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is
+	// declared as there; PC code takes 25.0 from the shared constant pool, so no definition here.
+	static const float MAX_RADIUS;
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
 	int ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size);

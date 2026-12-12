@@ -173,6 +173,9 @@ struct scTerrain {
 
 // SIZE 0x100
 struct scAABBtree {
+	// PS2 static (scAABBtree.cpp, 24 bytes of zero-initialised data); no PC use found, never defined here.
+	static int TriList[6]; // UNSURE type: only the size is recorded
+
 	// Inline (expanded in scShape::Allocate; PS2 Vector(0,0,0) + operator=): box centre and extents zeroed, the
 	// flat-box corners cleared, then Reset.
 	scAABBtree()
