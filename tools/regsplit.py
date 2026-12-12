@@ -9,6 +9,11 @@ usage:
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --free          # batched mode: the free-register set of every block
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --memrefs       # where each piece WITHOUT a register is referenced
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --force 'k3#15e:pri=100' [--force ...]
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --poke 7523:edx+0xc=10010 [--force ...]
+        # op32: --force 'k4#a:drop=eax' removes eax from the range's available set at its round-1 insertion (a PICK force:
+        # register preference / availability, not order).
+        # op32 CHAINED FORCE: operand-order write at a comparator hit (tiepredict --poke syntax) + priority forces in
+        # one compile (also regwhatif --poke: the allocator model then runs on the order-forced compile).
         # WHAT-IF in the REAL c2: the priority of that range (DESC or DESC/PRI as printed in PIECES) is overwritten in
         # the range record at its first list insertion of round 1 (logger tools/c2replay/c2force.c, write action
         # mcx+c), c2 then pops, starves and splits by itself; the trace below is of the forced compile and the
@@ -78,6 +83,9 @@ def regset(ch):
     return []
 
 
+FIND_AVAIL = [None]
+
+
 def find_insert(tmp, filt, want):
     """First list insertion of the range DESC[/PRI] in the function -> (hit number, record address, priority)."""
     desc, _, wpri = want.partition('/')
@@ -99,6 +107,8 @@ def find_insert(tmp, filt, want):
         d = ('const %d' % rp.s32(cv[6])) if kind == 0xd and len(cv) > 6 else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
         m = re.search(r'ecx=([0-9a-fA-F]+)', parts[0])
         if d == desc and m and (not wpri or int(wpri) == rp.s32(rg[3])):
+            av = ds[5] if len(ds) > 5 else []
+            FIND_AVAIL[0] = av[2] if len(av) > 2 and av[0] == 0 else None    # op32: logged available-register mask
             return int(head[2].lstrip('#')), int(m.group(1), 16), rp.s32(rg[3])
     sys.exit('regsplit: no list insertion of %s in the function' % want)
 
@@ -204,15 +214,20 @@ def main():
                     help='rben1: per piece, the benefit ledger of its insertion round: every counted reference '
                          '(+cost x 2^depth) and every entry / exit pseudo-copy charge (-cost x 2^depth), by block and '
                          'line; exit copies in a loop block whose symbol is not in the loop set are free (logged 0)')
-    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N',
+    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N|ben=N|drop=REG[+REG]|only=REG[+REG]',
                     help='WHAT-IF in the real c2: write this priority into the range record at its first list '
                          'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
+    ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEX',
+                    help='op32 chained force: also write an operand rank key at comparator hit HIT (tools/tiepredict.py '
+                         '--poke syntax) in the same compile, so an operand-order force and --force priorities combine')
     ap.add_argument('--nofree', action='append', default=[], metavar='BLK:ROUND',
                     help='WHAT-IF in the real c2 (fr1): in the batched split logged in priority round ROUND, block BLK '
                          'is given NO free register (the free set tested at 0x10721877 is emptied), so every starved '
                          'range live there is cut INSIDE it (FUN_1074d3c2): its references there become one-block '
                          'reload pieces. ROUND = the Rn of the SPLIT line; BLK:* = the first batch that visits BLK')
     a = ap.parse_args()
+    if a.poke:
+        os.environ['REGPRIO_POKE'] = ','.join(a.poke)
     os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '') + ';' + extra_bp()).strip(';')
     filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
     if a.nofree:
@@ -239,6 +254,25 @@ def main():
         tmp0 = rp.compile_unit(a.unit, a.variant)
         acts = []
         for f in a.force:
+            if ':drop=' in f or ':only=' in f:   # op32: edit the range's available set at its insertion (pick force)
+                only = ':only=' in f
+                want, _, regs = f.partition(':only=' if only else ':drop=')
+                hit, rec, old = find_insert(tmp0, filt, want)
+                if FIND_AVAIL[0] is None:
+                    sys.exit('--force %s: available set not logged at that insertion' % f)
+                num = {v: k for k, v in REGN.items()}
+                mask = FIND_AVAIL[0]
+                if only:      # keep only these registers (bits outside the register numbers are kept as logged)
+                    for b, r in REGN.items():
+                        if r not in regs.split('+'):
+                            mask &= ~(1 << b)
+                else:
+                    for r in regs.split('+'):
+                        mask &= ~(1 << num[r])
+                acts.append(' w%d:pcx+20+0+8=%x' % (hit, mask))
+                print('# FORCE %s: available {%s} -> {%s} (list insertion hit %d, record %x)' % (
+                    want, ','.join(regset([0, 0, FIND_AVAIL[0]])), ','.join(regset([0, 0, mask])), hit, rec))
+                continue
             field, off = ('benefit', '3c') if ':ben=' in f else ('priority', 'c')
             want, _, val = f.partition(':ben=' if field == 'benefit' else ':pri=')
             hit, rec, old = find_insert(tmp0, filt, want)
@@ -248,8 +282,10 @@ def main():
         os.environ['REGPRIO_LI'] = ''.join(acts)
         os.environ['REGPRIO_DBG'] = 'force'
         os.environ['REGPRIO_KEEP'] = '1'
+    if a.poke:
+        os.environ['REGPRIO_KEEP'] = '1'
     tmp = rp.compile_unit(a.unit, a.variant)
-    if a.force or a.nofree:
+    if a.force or a.nofree or a.poke:
         wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
         print('# %d write(s) done: %s' % (len(wr), '; '.join(wr)))
         print('# forced listing: %s' % os.path.join(tmp, 'u.asm'))
