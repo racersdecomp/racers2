@@ -83,7 +83,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 
 	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
-	m_life = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
+	m_life = FloatToInt(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(150.0f, 250.0f));
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	m_cur = 0;
 	m_age = 0;

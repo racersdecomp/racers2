@@ -682,16 +682,16 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x154 = 1.0f;
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
-	cRandomFloat* ga = &cRandom::GetRandomWrapper()->m_float1;
-	float lookY = ga->FUN_inline_NextL();
-	float lookX = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL();
+	float lookY = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
+	float lookX = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 
 	Vector target;
 	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
 	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 	target.m_z = 1.0f;
 	m_unk0x64->FUN_inline_SetHeadTarget(target);
-	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionObject* collision = (cCollisionObject*) m_unk0x64->GetCollisionObject();
+	FUN_004b9830(collision);
 }
 
 // FUNCTION: LEGORACERS2 0x450070
