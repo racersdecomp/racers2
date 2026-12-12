@@ -787,6 +787,6 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 
 int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 {
-	return ((cDiskSensorBody*) FUN_inline_MobileBody())->PreventCollisionImpulse(p_contact);
+	return ((cDiskSensorBody*) FUN_inline_MobileBody())->cDiskSensorBody::PreventCollisionImpulse(p_contact);
 }
 
