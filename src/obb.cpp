@@ -5,6 +5,7 @@
 #include "sphere.h"
 
 #include "maths.h"
+#include "mathmacros.h"
 
 #include <math.h>
 
@@ -488,7 +489,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 			}
 		}
 	}
-	scale = (1.0f / (scale)); // match-only DOUBLE-PAREN: likely RECIP
+	scale = RECIP(scale);
 	i = *p_index;
 	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
