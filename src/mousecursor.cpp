@@ -90,7 +90,7 @@ void cMouseControl::SetCursorPosition(const sVec2* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x424130
-void cMouseControl::GetCursorPosition(sVec2* p_pos)
+void cMouseControl::GetCursorPosition(sVec2* p_pos) const
 {
 	*p_pos = m_sprite->GetPosition();
 	*p_pos += CursorActivePointOffset;
@@ -105,7 +105,7 @@ void cMouseControl::SetCursorActive(int p_pressed)
 }
 
 // FUNCTION: LEGORACERS2 0x4241a0
-int cMouseControl::IsCursorWithinStringBounds(cTextString* p_text)
+int cMouseControl::IsCursorWithinStringBounds(const cTextString* p_text) const
 {
 	sPoint2 min;
 	sPoint2 max;
@@ -116,7 +116,7 @@ int cMouseControl::IsCursorWithinStringBounds(cTextString* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x424220
-int cMouseControl::IsCursorWithinOverlayBounds(cOverlay* p_sprite)
+int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 {
 	sPoint2 min;
 	sPoint2 max;

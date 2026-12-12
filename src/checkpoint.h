@@ -93,7 +93,7 @@ public:
 	void InitialiseObject();
 	void ShutDownObject();
 
-	int DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq);
+	int DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq);
 
 	cCheckPointSupervisor* m_supervisor; // 0xb4
 	int m_index;                         // 0xb8 1-based

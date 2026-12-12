@@ -158,14 +158,14 @@ int cEventList::GetActor()
 }
 
 // FUNCTION: LEGORACERS2 0x47d0b0
-float cEventList::GetNextEventTime(float p_time, int p_type)
+float cEventList::GetNextEventTime(float p_time, int p_type) const
 {
 	int i = 0;
 	int count = m_numEvents;
 	int* event;
 
 	if (0 < count) {
-		cEvent** slot = m_events;
+		cEvent* const* slot = m_events;
 		for (; i < count; i++, slot++) {
 			event = (int*) *slot;
 			if (event[1] == p_type && *(float*) &event[2] > p_time) {

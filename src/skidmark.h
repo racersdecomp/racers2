@@ -140,7 +140,7 @@ public:
 	void AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color);
 	void CloseSkidmark(int* p_index);
 	float FUN_0047a990();
-	int IsInitialised();
+	int IsInitialised() const;
 
 	cWheelTrack* WheelTracks; // 0x04
 	int m_used;           // 0x08

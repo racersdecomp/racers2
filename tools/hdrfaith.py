@@ -1,6 +1,8 @@
 """Header faithfulness against the PS2 symbols (worker b230).
 
   python tools/hdrfaith.py [--top N] [--class NAME] [--all-trust] [--tsv OUT] [--order-check]
+  python tools/hdrfaith.py --sigs [--class NAME] [--tsv OUT]   param types / const / ref-vs-ptr of every PS2-paired
+                                                               function, from our built PDB (worker ps2a1)
 
 For each class of ours that is paired to a PS2 class (ps2_names_classes.tsv, with the DWARF trust of
 notes/ps2_types_diff.md on top), compares what OUR header declares with what the PS2 ELF defines for that class:
@@ -28,6 +30,7 @@ import argparse, collections, csv, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "ps2"))
+import builddir  # noqa: E402
 import dossier  # noqa: E402
 import mwdemangle  # noqa: E402
 
@@ -365,6 +368,150 @@ def score_diff(base, new):
             print("  %-4s %s %6.2f -> %6.2f %s %s" % (tag, a, 100 * s0, 100 * s1, "REG" if r else "   ", name))
 
 
+# ---------------------------------------------------------------- --sigs: compiled signatures vs PS2 signatures
+# Our side is the decorated public of OUR PDB (exact return / param / const / static), found through reccmp.json
+# (original address -> recompiled address). PS2 side is the map's demangled name (params and method const only:
+# MW mangling has no return type and no static).
+CANON = {"char": "c", "signed char": "sc", "unsigned char": "uc", "short": "s", "unsigned short": "us", "int": "i",
+         "long": "i", "unsigned int": "u", "unsigned long": "u", "unsigned": "u", "float": "f", "double": "d",
+         "bool": "b", "void": "v", "__int64": "q", "unsigned __int64": "uq", "long long": "q",
+         "unsigned long long": "uq"}
+
+
+def canon_ms(t):
+    if t.kind == "basic":
+        return ("k" if "const" in t.cv else "") + CANON.get(t.name, t.name)
+    if t.kind == "enum":
+        return "i"
+    if t.kind == "class":
+        return ("k" if "const" in t.cv else "") + "C"
+    if t.kind in ("ptr", "ref"):
+        return canon_ms(t.inner) + ("*" if t.kind == "ptr" else "&")
+    if t.kind == "func":
+        return "F"
+    if t.kind == "array":
+        return canon_ms(t.inner) + "[]"
+    return "?"
+
+
+def canon_ps2(s):
+    s = s.strip()
+    if "(" in s:
+        return "F" if "(*)(" in s or "(*" in s and ")(" in s else s
+    m = re.match(r"^(.*?)((?:\s*(?:\*|&|const\b|\[\d*\]))*)$", s)
+    base, tail = m.group(1).strip(), m.group(2)
+    k = ""
+    if base.startswith("const "):
+        base, k = base[6:], "k"
+    if re.match(r"\s*const\b", tail):
+        k = "k"
+        tail = re.sub(r"^\s*const\b", "", tail)
+    stars = "".join(c for c in re.sub(r"const\b|\[\d*\]", "", tail) if c in "*&") + ("[]" if "[" in tail else "")
+    b = base.rsplit("::", 1)[-1]
+    if not stars and re.match(r"[et][A-Z]", b):
+        return k + "i"  # enum (PS2 eFoo / tFoo)
+    return k + CANON.get(base, "C") + stars
+
+
+def our_publics(bdir):
+    """recompiled address -> decorated public name of our exe"""
+    import struct, subprocess, msvcdemangle
+    exe = open(os.path.join(bdir, "LEGORacers2.exe"), "rb").read()
+    pe = struct.unpack_from("<I", exe, 0x3c)[0]
+    nsec, optsz = struct.unpack_from("<H", exe, pe + 6)[0], struct.unpack_from("<H", exe, pe + 20)[0]
+    base = struct.unpack_from("<I", exe, pe + 24 + 28)[0]
+    secs = [struct.unpack_from("<I", exe, pe + 24 + optsz + 40 * i + 12)[0] for i in range(nsec)]
+    import reccmp
+    cv = os.path.join(os.path.dirname(reccmp.__file__), "bin", "cvdump.exe")
+    txt = subprocess.run([cv, "-p", os.path.join(bdir, "LEGORacers2.pdb")], capture_output=True, text=True,
+                         errors="replace", check=True).stdout
+    out = collections.defaultdict(list)
+    for m in re.finditer(r"S_PUB32: \[([0-9A-F]{4}):([0-9A-F]{8})\], Flags: \w+, (\S+)", txt):
+        sec = int(m.group(1), 16)
+        if 0 < sec <= nsec:
+            out[base + secs[sec - 1] + int(m.group(2), 16)].append(m.group(3))
+    return out
+
+
+def sig_diffs(dbdir, bands=("HIGH", "MEDIUM")):
+    import msvcdemangle
+    bdir = builddir.default()
+    db = json.load(open(os.path.join(dbdir, "ps2db.json")))
+    mt = json.load(open(os.path.join(dbdir, "matches.json")))
+    ps = {f["addr"]: f for f in db["funcs"]}
+    pubs = our_publics(bdir)
+    rc = {int(r["address"], 16): r for r in json.load(open(os.path.join(bdir, "reccmp.json")))["data"]}
+    ann = annotated(SRC)
+    rows = []
+    for p in mt["pairs"]:
+        if p["band"] not in bands or p["pc"] not in rc or p["ps2"] not in ps:
+            continue
+        r = rc[p["pc"]]
+        if "recomp" not in r:
+            continue
+        f = ps[p["ps2"]]
+        md = mwdemangle.parse(f.get("mangled", "")) if f.get("mangled") else None
+        if not md:
+            continue
+        syms = []
+        for n in pubs.get(int(r["recomp"], 16), []):
+            try:
+                syms.append(msvcdemangle.parse(n))
+            except msvcdemangle.DemangleError:
+                pass
+        syms = [s for s in syms if s.kind == "func"]
+        if not syms:
+            continue
+        # ICF folds give several publics for one address: take the one whose method name agrees, else the first
+        s = next((x for x in syms if x.name == md.get("method")), syms[0])
+        if len(syms) > 1 and s.name != md.get("method"):
+            continue
+        ours = [canon_ms(a) for a in s.args if not (a.kind == "basic" and a.name == "void")]
+        theirs = [canon_ps2(x) for x in (md.get("params") or []) if x.strip() not in ("void", "...")]
+        d = []
+        if len(ours) != len(theirs):
+            d.append("COUNT")
+        else:
+            for i, (a, b) in enumerate(zip(ours, theirs)):
+                if a == b:
+                    continue
+                ak, bk = a.replace("k", ""), b.replace("k", "")
+                if ak == bk:
+                    d.append("PCONST%d" % i)
+                elif ak.rstrip("*&") == bk.rstrip("*&"):
+                    d.append("REFPTR%d" % i)
+                elif ak.rstrip("*&") == "C" and bk.rstrip("*&") == "v" or ak.rstrip("*&") == "v" and bk.rstrip("*&") == "C":
+                    d.append("VOIDP%d" % i)
+                elif set((ak, bk)) <= {"i", "u"}:
+                    d.append("SIGN%d" % i)
+                else:
+                    d.append("TYPE%d" % i)
+        oc = "const" in s.this_cv
+        pc = bool(md.get("const"))
+        if s.scope and md.get("cls") and s.storage != "static" and oc != pc:
+            d.append("MCONST+" if pc else "MCONST-")
+        if not d:
+            continue
+        rows.append(dict(pc=p["pc"], band=p["band"], kinds=d, ps2=f["name"], file=f["file"],
+                         ours="%s%s %s(%s)%s" % ("static " if s.storage == "static" else "", s.ret.text() if s.ret else "",
+                                                s.qualname, msvcdemangle.args_text(s.args, s.varargs), " const" if oc else ""),
+                         unit=ann.get(p["pc"], ("", "?"))[1], score=r.get("matching", 0)))
+    return rows
+
+
+def sig_report(a, dbdir):
+    rows = sig_diffs(dbdir)
+    rows.sort(key=lambda r: (r["unit"], r["pc"]))
+    cnt = collections.Counter(re.sub(r"\d+$", "", k) for r in rows for k in r["kinds"])
+    print("%d paired functions differ in signature: %s" % (len(rows), dict(cnt)))
+    out = open(a.tsv, "w", encoding="utf-8") if a.tsv else sys.stdout
+    for r in rows:
+        if a.cls and a.cls not in r["ours"] and a.cls not in r["ps2"]:
+            continue
+        out.write("0x%x\t%s\t%s\t%s\t%s\t%s\t%.0f\n" % (r["pc"], r["band"], ",".join(r["kinds"]), r["unit"], r["ours"], r["ps2"],
+                                                       100 * r["score"]))
+
+
 def main():
     if len(sys.argv) == 4 and sys.argv[1] == "--diff":
         return score_diff(sys.argv[2], sys.argv[3])
@@ -375,8 +522,11 @@ def main():
     ap.add_argument("--tsv")
     ap.add_argument("--order-check", action="store_true")
     ap.add_argument("--db")
+    ap.add_argument("--sigs", action="store_true", help="compiled signatures (our PDB) vs PS2 signatures")
     a = ap.parse_args()
     dbdir = dossier.find_db(a.db)
+    if a.sigs:
+        return sig_report(a, dbdir)
     db = json.load(open(os.path.join(dbdir, "ps2db.json")))
     mt = json.load(open(os.path.join(dbdir, "matches.json")))
     pc_of = collections.defaultdict(list)

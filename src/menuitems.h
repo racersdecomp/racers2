@@ -183,7 +183,7 @@ public:
 
 	void Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
-	void GetMouseActiveOption(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
+	void GetMouseActiveOption(int* p_out, const cMouseControl* p_cursor); // which option the pointer is over
 
 	virtual void FindMenuItemBounds();                                   // 0x41b780
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
