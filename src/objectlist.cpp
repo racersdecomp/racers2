@@ -86,7 +86,7 @@ cObject::~cObject()
 	if (cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
-			sound->VTable0x40(this);
+			sound->SfxRemoveAllFromObj(this);
 		}
 	}
 
@@ -209,7 +209,7 @@ unsigned int sObjectDesc::GetEditorSleepAll()
 // FUNCTION: LEGORACERS2 0x4a3150
 void sObjectDesc::FlipEditorSleepAll()
 {
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		m_flags &= ~0x10;
 	}
 }
@@ -520,7 +520,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 
 	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		g_unk0x578c10 ^= 1;
 		p_dt = 0.0f;
 		return g_unk0x578c10;
@@ -592,7 +592,7 @@ void AppMainLoop()
 	cObjectList* list = cObjectList::GetpObjList();
 	time = cAtomPhysics::PhysicsDeltaTime;
 
-	if (g_unk0x5499c0 || cApplication::GetApp()->VTable0x14()) {
+	if (g_unk0x5499c0 || cApplication::GetApp()->IsEditor()) {
 		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
@@ -616,7 +616,7 @@ void AppMainLoop()
 		handle = TimeBar_Start(String24("Update All Time"));
 		list->UpdateAllObjects(time);
 
-		if (cApplication::GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			list->InitialiseAllObjects();
 		}
 
@@ -625,7 +625,7 @@ void AppMainLoop()
 	}
 
 	int handle = TimeBar_Start(String24("Update Sound Time"));
-	cSoundInterface::GetSoundSystem(1)->VTable0x1c(frameTimer->m_ticks);
+	cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();
 

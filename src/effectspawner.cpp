@@ -137,7 +137,7 @@ static inline char* FUN_inline_Str(String24& p_s)
 // the member store reads eax (CRP-1, notes/workers/crp1.md).
 static inline void FUN_inline_SetVoice(cSoundVoice* const& p_voice, int p_value)
 {
-	p_voice->VTable0x08(p_value);
+	p_voice->SetFlags(p_value);
 }
 
 // FUNCTION: LEGORACERS2 0x473250
@@ -209,9 +209,9 @@ void cExplosionManager::Initialise()
 
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
 			sm->SfxAddSound((sInitSoundEffect*) &sound, FUN_inline_Host(item), 0);
-			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
+			item->m_sound = sm->SfxGetSound(FUN_inline_Host(item), &SoundName);
 			FUN_inline_SetVoice(item->m_sound, 0x180);
-			item->m_sound->VTable0x2c(150.0f, 250.0f);
+			item->m_sound->SetObjectDistances(150.0f, 250.0f);
 		}
 
 		// crack hfx1: the six FUN_inline_Site() budget sites (fx42) are removed; the original's missing inline sites
@@ -299,7 +299,7 @@ void cExplosionManager::Shutdown()
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	for (i = 0x1f; i >= 0; i--) {
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
-		sm->VTable0x3c(item->m_sound);
+		sm->SfxRemoveSound(item->m_sound);
 		item->m_host->m_pRenderObject->m_pModel = m_pRockModel;
 		item->m_host->ShutDownObject();
 		if (item->m_host) {

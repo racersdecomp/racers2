@@ -344,8 +344,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 	state.m_blends[0].m_tilingInfo = 0;
 	state.m_effects = 1;
 
-	cRenderer::Instance()->VTable0x124(9);
-	cRenderer::Instance()->VTable0x98(0);
+	cRenderer::Instance()->SetRenderPipeline(9);
+	cRenderer::Instance()->SetZBuffer(0);
 
 	for (int layer = first; layer <= last; layer++) {
 		sOverlaySpriteNode* spriteNode = m_spriteLayers[layer];
@@ -378,7 +378,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			state.m_blends[0].m_textureIndex = sprite->m_desc.m_texture.m_page;
 
 			if (sprite->m_desc.m_mode != 2) {
-				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, state);
+				cRenderer::Instance()->RenderOverlay(&sprite->m_desc, state);
 				continue;
 			}
 
@@ -393,7 +393,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
 					quad.m_rect[0] = pos;
 					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
-					cRenderer::Instance()->VTable0xf4(&quad, state);
+					cRenderer::Instance()->RenderOverlay(&quad, state);
 				}
 			}
 		}
@@ -417,8 +417,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(10);
-	cRenderer::Instance()->VTable0x98(1);
+	cRenderer::Instance()->SetRenderPipeline(10);
+	cRenderer::Instance()->SetZBuffer(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
@@ -879,7 +879,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 				if (quad.IsInClipWindow()) {
 					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
-					cRenderer::Instance()->VTable0xf4(&quad, p_blends);
+					cRenderer::Instance()->RenderOverlay(&quad, p_blends);
 				}
 			}
 			break;

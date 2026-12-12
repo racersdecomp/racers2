@@ -49,9 +49,9 @@ struct sCarWheelDesc {
 cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sCarDesc* desc = (sCarDesc*) p_desc;
-	cApplication::GetApp()->VTable0x14();
+	cApplication::GetApp()->IsEditor();
 	cCar* car = new cCar(desc);
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		return car;
 	}
 
@@ -257,8 +257,8 @@ int cCar::DetachWheels()
 
 	gpControlInterface->ReadController(this, state, 0, 0);
 	if (state.GetLowButton(3)) {
-		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
-		cSoundInterface::GetSoundSystem(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();
+		cSoundInterface::GetSoundSystem(1)->SfxGetSound(this, &String24("Bill"))->StopSound();
+		cSoundInterface::GetSoundSystem(1)->SfxGetSound(this, &String24("Frank"))->StopSound();
 		return 1;
 	}
 

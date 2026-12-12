@@ -56,8 +56,8 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
-	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xd, count * 4, 1, 1));
-	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices));
+	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xd, count * 4, 1, 1));
+	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
 
 	// One layer: id 0, no texture.
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -87,7 +87,7 @@ void cShootingStars::InitialiseObject()
 	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cAtomPhysics::PhysicsFPS * 0.25f);
-	cRenderer::Instance()->VTable0x48(*m_mesh);
+	cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0
@@ -122,9 +122,9 @@ int cShootingStars::UpdateObject(float p_time)
 
 	// uv after the first call, i before star: the original stores them through the zero register (esc1).
 	sVec2 uv(0.0f, 0.0f);
-	vb->VTable0x1c(1);
-	if (vb->VTable0x04(0, 0, 1, 0) == 1) {
-		vb->VTable0x4c(0);
+	vb->SetDirectAccess(1);
+	if (vb->Open(0, 0, 1, 0) == 1) {
+		vb->SetVertex(0);
 		int i = 0;
 		sShootingStar* star = m_stars;
 		for (; i < m_params.m_count; i++, star++) {
@@ -157,40 +157,40 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
-					vb->VTable0x78(&p);
-					vb->VTable0x88(&m_color);
-					vb->VTable0x90(0, &uv);
-					vb->VTable0x50();
+					vb->SetVector(&p);
+					vb->SetColour(&m_color);
+					vb->SetTextureCoord(0, &uv);
+					vb->SetNextVertex();
 
 					p = star->m_pos;
 					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
-					vb->VTable0x78(&p);
-					vb->VTable0x88(&m_color);
-					vb->VTable0x90(0, &uv);
-					vb->VTable0x50();
+					vb->SetVector(&p);
+					vb->SetColour(&m_color);
+					vb->SetTextureCoord(0, &uv);
+					vb->SetNextVertex();
 
 					p = star->m_end;
 					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
-					vb->VTable0x78(&p);
-					vb->VTable0x88(&m_color);
-					vb->VTable0x90(0, &uv);
-					vb->VTable0x50();
+					vb->SetVector(&p);
+					vb->SetColour(&m_color);
+					vb->SetTextureCoord(0, &uv);
+					vb->SetNextVertex();
 
 					p = star->m_end;
 					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
-					vb->VTable0x78(&p);
-					vb->VTable0x88(&m_color);
-					vb->VTable0x90(0, &uv);
-					vb->VTable0x50();
+					vb->SetVector(&p);
+					vb->SetColour(&m_color);
+					vb->SetTextureCoord(0, &uv);
+					vb->SetNextVertex();
 
 					vertices += 4;
 				}
@@ -199,9 +199,9 @@ int cShootingStars::UpdateObject(float p_time)
 				freeStar = star;
 			}
 		}
-		vb->VTable0x08(1);
+		vb->Close(1);
 	}
-	vb->VTable0x1c(0);
+	vb->SetDirectAccess(0);
 
 	if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		float base = ((1.0f / (float) (int) cAtomPhysics::PhysicsFPS) * 1536.0f) * 4.0f;
@@ -229,7 +229,7 @@ void cShootingStars::Render()
 	// cache pointer through a local copy of gpRenderer (0x479a90: that keeps the original's two cache registers).
 	cRenderGroupCache* queue = cRenderer::Instance()->m_caches[0];
 	cRenderer* view = cRenderer::Instance();
-	view->m_caches[0]->VTable0x00(5, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
+	view->m_caches[0]->Add(5, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
 }
 
 // FUNCTION: LEGORACERS2 0x479ac0
@@ -243,8 +243,8 @@ void cShootingStars::RenderDirectly(void* p_unused)
 		Quaternion rot;
 		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
-		gpRenderer->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
-		gpRenderer->VTable0x4c(*m_mesh);
+		gpRenderer->SetWorldMatrix(&rot, &gpCurrentCamera->m_pos);
+		gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 	}
 }
 

@@ -40,12 +40,12 @@ struct sCloudMesh {
 // uses it. Slot 5 returns the camera position.
 class cCameraPosView {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual Vector* VTable0x14() = 0;
+	virtual void IsMobile() = 0;
+	virtual void GetPhysicsGroup() = 0;
+	virtual void CanBePutToSleep() = 0;
+	virtual void GetSurfacePropsAtPos() = 0;
+	virtual void CollisionEffectCallBack() = 0;
+	virtual Vector* GetPos() = 0;
 };
 
 // The camera position (the camera pointer goes through a local: the global is reloaded at every
@@ -53,7 +53,7 @@ public:
 inline Vector* FUN_inline_CameraPos()
 {
 	cCamera* camera = gpCurrentCamera;
-	return ((cCameraPosView*) ((char*) camera + 0x58))->VTable0x14();
+	return ((cCameraPosView*) ((char*) camera + 0x58))->GetPos();
 }
 
 // One cloud.

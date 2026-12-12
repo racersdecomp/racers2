@@ -115,12 +115,12 @@ void cLoadingScreensManager::Update(int Begin)
 		m_time = DeltaTime + m_time;
 		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
-		if (gpRenderer->VTable0x0c() == 1) {
+		if (gpRenderer->BeginRendering() == 1) {
 			g_unk0x554470->m_pCamera->Use();
 			g_overlayManager.RenderOverlay(0);
-			gpRenderer->VTable0x10();
-			gpRenderer->VTable0x24();
-			gpRenderer->VTable0x20(7);
+			gpRenderer->FinishRendering();
+			gpRenderer->DisplayBackSurface();
+			gpRenderer->EraseBackSurface(7);
 		}
 	}
 }

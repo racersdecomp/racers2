@@ -17,12 +17,12 @@
 // +0x1e8 object, and the cAtomPhysics of an object).
 class cPosSource {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos();
 };
 
 // The object the singleton's +0x5c points at.

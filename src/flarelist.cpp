@@ -57,7 +57,7 @@ void cEffectFlares::Render()
 {
 	if (m_count) {
 		sFlareEntry* entry = m_entries;
-		cRenderer::Instance()->VTable0x68();
+		cRenderer::Instance()->CalculateMatrices();
 
 		for (int i = 0; i != m_count; entry++) {
 			cParticle* node = entry->m_node;
@@ -67,13 +67,13 @@ void cEffectFlares::Render()
 				}
 
 				Vector screen;
-				cRenderer::Instance()->VTable0x60(&node->GetPosition(), (float*) &screen);
+				cRenderer::Instance()->TransformAndProject(&node->GetPosition(), (float*) &screen);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
 				node->m_angle = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cRenderer* view = cRenderer::Instance();
 				int depth = view->GetZOrder(&node->GetPosition());
 				cRenderer* view2 = cRenderer::Instance();
-				view2->m_caches[0]->VTable0x00(2, 0, node, depth);
+				view2->m_caches[0]->Add(2, 0, node, depth);
 				i++;
 			}
 		}

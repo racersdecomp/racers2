@@ -441,7 +441,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 		case 4:
 		case 6:
 			if (m_unk0x1ec.m_device) {
-				m_unk0x1ec.m_device->VTable0x40(80.0f, 1.0f, 1.0f);
+				m_unk0x1ec.m_device->ApplyRumble(80.0f, 1.0f, 1.0f);
 			}
 			if (m_currentMobile == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;

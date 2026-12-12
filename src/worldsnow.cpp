@@ -338,7 +338,7 @@ void cWorldSnow::Render()
 			m_slots[i].m_sprite->SetVisibility(m_slots[i].m_active);
 		}
 		cRenderer* view2 = cRenderer::Instance();
-		view2->m_caches[0]->VTable0x00(4, 0, this, 1);
+		view2->m_caches[0]->Add(4, 0, this, 1);
 	}
 }
 
@@ -362,10 +362,10 @@ void cWorldSnow::RenderDirectly(void* p_a)
 			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
-			gpRenderer->VTable0x2c(&identity, &Vector(0.0f, 0.0f, 0.0f));
+			gpRenderer->SetWorldMatrix(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
 			cParticle** flake = m_flakes;
-			cRenderer::Instance()->VTable0x124(5);
+			cRenderer::Instance()->SetRenderPipeline(5);
 			for (i = 0; i < 2; i++) {
 				int tex;
 				if (i == 0) {
@@ -376,12 +376,12 @@ void cWorldSnow::RenderDirectly(void* p_a)
 				}
 				cParticle** end = flake + (m_numFlakes >> 1);
 				cParticle* first = *m_flakes;
-				cRenderer::Instance()->VTable0x144(tex, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+				cRenderer::Instance()->SetupParticleRendering(tex, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 				for (; flake < end; flake++) {
-					cRenderer::Instance()->VTable0x148(**flake);
+					cRenderer::Instance()->RenderParticle(**flake);
 				}
 			}
-			cRenderer::Instance()->VTable0x124(6);
+			cRenderer::Instance()->SetRenderPipeline(6);
 		}
 	}
 }

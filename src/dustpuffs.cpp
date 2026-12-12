@@ -125,13 +125,13 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 // FUNCTION: LEGORACERS2 0x4709e0
 void cEffectDustPuffs::Render()
 {
-	cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, 0);
+	cRenderer::Instance()->m_caches[0]->Add(4, 0, this, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
 void cEffectDustPuffs::RenderDirectly(void* p_a)
 {
-	cRenderer::Instance()->VTable0x124(5);
+	cRenderer::Instance()->SetRenderPipeline(5);
 
 	unsigned int end = FUN_inline_End();
 	unsigned int i = m_head;
@@ -139,7 +139,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->VTable0x144(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->SetupParticleRendering(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -147,11 +147,11 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 	for (i = m_head; i < end; i++) {
 		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
-			cRenderer::Instance()->VTable0x148(*node);
+			cRenderer::Instance()->RenderParticle(*node);
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(6);
+	cRenderer::Instance()->SetRenderPipeline(6);
 }
 
 // Colour setters taking the cBGRA by value (no user copy constructor: the temporary binds without a copy).

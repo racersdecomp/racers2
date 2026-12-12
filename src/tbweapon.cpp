@@ -87,8 +87,8 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
 		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
-		m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, m_NumVectors, 1, 1));
-		m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, m_NumIndices));
+		m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xb, m_NumVectors, 1, 1));
+		m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, m_NumIndices));
 
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -119,7 +119,7 @@ void cWeaponThunderBall::InitialiseObject()
 			cMemorySystem::GetMemorySys()->FreeMemory(idx);
 			ib->Close(1, 1);
 		}
-		cRenderer::Instance()->VTable0x48(*m_mesh);
+		cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
 
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 fireName("Fire");
@@ -134,21 +134,21 @@ void cWeaponThunderBall::InitialiseObject()
 		sm->SfxAddSound((sInitSoundEffect*) &fireDesc, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &dropDesc, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &chargeDesc, this, 0);
-		m_fire = sm->VTable0x44(this, &fireName);
-		m_fire->VTable0x18(1.0f, 1.0f);
-		m_fire->VTable0x1c(1.0f);
-		m_fire->VTable0x08(0x1c0);
-		m_fire->VTable0x38();
-		m_drop = sm->VTable0x44(this, &dropName);
-		m_drop->VTable0x18(1.0f, 1.0f);
-		m_drop->VTable0x1c(1.0f);
-		m_drop->VTable0x08(0x1c0);
-		m_drop->VTable0x38();
-		m_charge = sm->VTable0x44(this, &chargeName);
-		m_charge->VTable0x18(1.0f, 1.0f);
-		m_charge->VTable0x1c(1.0f);
-		m_charge->VTable0x08(0x5c0);
-		m_charge->VTable0x38();
+		m_fire = sm->SfxGetSound(this, &fireName);
+		m_fire->SetVol(1.0f, 1.0f);
+		m_fire->SetPitch(1.0f);
+		m_fire->SetFlags(0x1c0);
+		m_fire->StopSound();
+		m_drop = sm->SfxGetSound(this, &dropName);
+		m_drop->SetVol(1.0f, 1.0f);
+		m_drop->SetPitch(1.0f);
+		m_drop->SetFlags(0x1c0);
+		m_drop->StopSound();
+		m_charge = sm->SfxGetSound(this, &chargeName);
+		m_charge->SetVol(1.0f, 1.0f);
+		m_charge->SetPitch(1.0f);
+		m_charge->SetFlags(0x5c0);
+		m_charge->StopSound();
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(4);
@@ -161,9 +161,9 @@ void cWeaponThunderBall::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_fire);
-	sm->VTable0x3c(m_drop);
-	sm->VTable0x3c(m_charge);
+	sm->SfxRemoveSound(m_fire);
+	sm->SfxRemoveSound(m_drop);
+	sm->SfxRemoveSound(m_charge);
 	gpRenderer->UnloadMaterial(m_material);
 	gpRenderer->UnloadTexture(m_tex2, 1);
 	gpRenderer->UnloadTexture(m_tex1, 1);
@@ -202,7 +202,7 @@ void cWeaponThunderBall::UseWeapon()
 	m_time = 0.0f;
 	m_state = 2;
 	m_phase = 2;
-	m_charge->VTable0x34();
+	m_charge->StartSound();
 	Vector* pos = ((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetPos();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
@@ -242,7 +242,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 				dev = 0;
 			}
 			else {
-				dev = d->VTable0x24() ? d : 0;
+				dev = d->IsAForceFeedbackDevice() ? d : 0;
 			}
 		}
 	}
@@ -250,7 +250,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	if (m_phase == 2 && !(buttons & 8)) {
 		float time = m_time;
 		if (time >= 1.0f) {
-			m_drop->VTable0x34();
+			m_drop->StartSound();
 			m_phase = 1;
 		}
 		else {
@@ -264,10 +264,10 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	case 3:
 		((cTBEffects*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
-			dev->VTable0x34(1.0f);
+			dev->ApplyJolt(1.0f);
 		}
-		m_fire->VTable0x34();
-		m_charge->VTable0x38();
+		m_fire->StartSound();
+		m_charge->StopSound();
 		if (m_phase == 2) {
 			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
 		}
@@ -295,12 +295,12 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			((cTBBody*) ((char*) this + 0x58))->SetVelocity(vel);
 			float v = (m_time * 0.5f) / m_ThunderBuildTime;
 			if (dev) {
-				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);
+				dev->ApplyConstantForce(0, v < 0.2f ? 0.2f : v);
 			}
 		}
 		else {
 			if (dev) {
-				dev->VTable0x48();
+				dev->RemoveConstantForce();
 			}
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			body->SetPos(&m_pos);
@@ -313,20 +313,20 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		cSoundVoice* charge = m_charge;
 		if (m_time < 2.0f) {
 			float f = m_time * 0.25f + 0.5f;
-			charge->VTable0x18(f, f);
+			charge->SetVol(f, f);
 		}
 		else {
-			charge->VTable0x18(1.0f, 1.0f);
+			charge->SetVol(1.0f, 1.0f);
 		}
 		cSoundVoice* charge2 = m_charge;
 		if (m_time < 4.0f) {
-			charge2->VTable0x1c(m_time * 0.125f + 0.5f);
+			charge2->SetPitch(m_time * 0.125f + 0.5f);
 			float t = m_time * 0.125f; // oa1: the original names this product (one fp-pseudo entry, schedwhy PSEUDO-ORIG)
-			m_fire->VTable0x1c(t + 0.5f);
+			m_fire->SetPitch(t + 0.5f);
 		}
 		else {
-			charge2->VTable0x1c(1.0f);
-			m_fire->VTable0x1c(1.0f);
+			charge2->SetPitch(1.0f);
+			m_fire->SetPitch(1.0f);
 		}
 		GenerateVertices(m_radius, 1);
 		if (m_fade < 1.0f) {
@@ -338,7 +338,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		m_radius = m_radius + 0.005f;
 		if (m_time >= m_ThunderBuildTime || hit) {
 			if (dev) {
-				dev->VTable0x48();
+				dev->RemoveConstantForce();
 			}
 			m_state = 3;
 			m_time = cWeaponThunderBall::m_ThunderBuildTime;
@@ -390,10 +390,10 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[1] = c;
 
-	if (vb->VTable0x04(0, m_NumVectors, 1, 0) != 1) {
+	if (vb->Open(0, m_NumVectors, 1, 0) != 1) {
 		return;
 	}
-	vb->VTable0x4c(0);
+	vb->SetVertex(0);
 	if (p_mode == 0) {
 		// A unit sphere of 17 x 17 vertices, with the normals and the texture coordinates.
 		float v = 0.0f;
@@ -408,14 +408,14 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = sinf((float) j * g_unk0x576f20) * ring;
 				pos.m_y = -(cosf(g_unk0x576a48 * fi) * p_radius);
 				pos.m_z = -(cosf((float) j * g_unk0x576f20) * ring);
-				vb->VTable0x78(&pos);
+				vb->SetVector(&pos);
 				pos.Normalise();
-				vb->VTable0x80(&pos);
+				vb->SetNormal(&pos);
 				sTBUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
-				vb->VTable0x90(0, &uv);
-				vb->VTable0x50();
+				vb->SetTextureCoord(0, &uv);
+				vb->SetNextVertex();
 				u = m_GV_UDelta + u;
 				j++;
 			} while (j <= m_XComplexity);
@@ -453,7 +453,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				if (k >= 8) {
 					k = 0x10 - k;
 				}
-				Vector* normal = vb->VTable0x60();
+				Vector* normal = vb->GetNormal();
 				Vector pos = *normal;
 				float scale;
 				if (p_mode == 2) {
@@ -464,8 +464,8 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = pos.m_x * scale;
 				pos.m_y = pos.m_y * scale;
 				pos.m_z = pos.m_z * scale;
-				vb->VTable0x78(&pos);
-				vb->VTable0x50();
+				vb->SetVector(&pos);
+				vb->SetNextVertex();
 				phase++;
 				phase &= 0xf;
 				col++;
@@ -480,7 +480,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 			m_wavePhase = 0;
 		}
 	}
-	vb->VTable0x08(1);
+	vb->Close(1);
 }
 
 // FUNCTION: LEGORACERS2 0x48fbf0
@@ -491,7 +491,7 @@ void cWeaponThunderBall::Render()
 		if (n < 0) {
 			n = 0;
 		}
-		gpRenderer->m_caches[0]->VTable0x00(5, 0, this, n);
+		gpRenderer->m_caches[0]->Add(5, 0, this, n);
 	}
 }
 
@@ -506,6 +506,6 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	} else {
 		pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
 	}
-	cRenderer::Instance()->VTable0x30(&rot, &pos);
-	cRenderer::Instance()->VTable0x4c(*m_mesh);
+	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
+	cRenderer::Instance()->ProcessAndRenderGeometry(*m_mesh);
 }

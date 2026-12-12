@@ -8,7 +8,7 @@
 HRESULT g_unk0x6e455c;
 
 // FUNCTION: LEGORACERS2 0x4ec590
-int cKeyboardDevice::VTable0x00(int p_flag)
+int cKeyboardDevice::UpdateFromHardware(int p_flag)
 {
 	if (m_device) {
 		g_unk0x6e455c = m_device->GetDeviceState(sizeof(m_keys), m_keys);
@@ -30,7 +30,7 @@ int cKeyboardDevice::VTable0x00(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4ec630
-int cKeyboardDevice::VTable0x04(unsigned int p_key)
+int cKeyboardDevice::IsButtonDown(unsigned int p_key)
 {
 	return m_keys[p_key] >> 7;
 }

@@ -28,16 +28,16 @@ typedef cAnimMaster cUnk0x1e4Anim;
 // The position / rotation part of a body (at +0x58 of the body, the secondary vtable 0x531320).
 class cUnk0x58Part {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14(); // position
-	virtual void VTable0x18();
-	virtual Quaternion* VTable0x1c(); // rotation
-	virtual void VTable0x20(Vector* p_pos);
-	virtual void VTable0x24(Quaternion* p_rot);
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos(); // position
+	virtual void GetMatrix();
+	virtual Quaternion* GetRot(); // rotation
+	virtual void SetPos(Vector* p_pos);
+	virtual void SetRot(Quaternion* p_rot);
 };
 
 // Footstep sound state at body+0x304.

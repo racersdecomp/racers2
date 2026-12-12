@@ -92,12 +92,12 @@ void cLegoStomperMech::InitialiseObject()
 			sm->SfxAddSound((sInitSoundEffect*) &thud2, this, 0);
 			sm->SfxAddSound((sInitSoundEffect*) &piston2, this, 0);
 			sm->SfxAddSound((sInitSoundEffect*) &swivel2, this, 0);
-			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Thud"));
-			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("Piston"));
-			cSoundVoice* sound2 = sm->VTable0x44(this, &String24("Swivel"));
-			cSoundVoice* sound3 = sm->VTable0x44(this, &String24("Thud2"));
-			cSoundVoice* sound4 = sm->VTable0x44(this, &String24("Piston2"));
-			cSoundVoice* sound5 = sm->VTable0x44(this, &String24("Swivel2"));
+			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("Thud"));
+			cSoundVoice* sound1 = sm->SfxGetSound(this, &String24("Piston"));
+			cSoundVoice* sound2 = sm->SfxGetSound(this, &String24("Swivel"));
+			cSoundVoice* sound3 = sm->SfxGetSound(this, &String24("Thud2"));
+			cSoundVoice* sound4 = sm->SfxGetSound(this, &String24("Piston2"));
+			cSoundVoice* sound5 = sm->SfxGetSound(this, &String24("Swivel2"));
 			m_steps[0].m_time = 0.0f;
 			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 8.0f;
@@ -128,10 +128,10 @@ void cLegoStomperMech::InitialiseObject()
 			sm->SfxAddSound((sInitSoundEffect*) &bthud, this, 0);
 			sm->SfxAddSound((sInitSoundEffect*) &lift2, this, 0);
 			sm->SfxAddSound((sInitSoundEffect*) &bthud2, this, 0);
-			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("BLift"));
-			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("BThud"));
-			cSoundVoice* sound2 = sm->VTable0x44(this, &String24("BLift2"));
-			cSoundVoice* sound3 = sm->VTable0x44(this, &String24("BThud2"));
+			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("BLift"));
+			cSoundVoice* sound1 = sm->SfxGetSound(this, &String24("BThud"));
+			cSoundVoice* sound2 = sm->SfxGetSound(this, &String24("BLift2"));
+			cSoundVoice* sound3 = sm->SfxGetSound(this, &String24("BThud2"));
 			m_steps[0].m_time = 1.0f;
 			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 0.0f;
@@ -152,8 +152,8 @@ void cLegoStomperMech::InitialiseObject()
 			static sStomperSound fthud(m_name, "FThud", "game data\\sounds\\mars\\frogfoot.vag");
 			sm->SfxAddSound((sInitSoundEffect*) &hop, this, 0);
 			sm->SfxAddSound((sInitSoundEffect*) &fthud, this, 0);
-			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("FHop"));
-			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("FThud"));
+			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("FHop"));
+			cSoundVoice* sound1 = sm->SfxGetSound(this, &String24("FThud"));
 			m_steps[0].m_time = 16.0f;
 			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 0.0f;
@@ -166,7 +166,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->SfxAddSound((sInitSoundEffect*) &foot, this, 0);
-			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Foot"));
+			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("Foot"));
 			m_steps[0].m_time = 3.0f;
 			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 5.0f;
@@ -179,7 +179,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->SfxAddSound((sInitSoundEffect*) &foot, this, 0);
-			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Foot"));
+			cSoundVoice* sound0 = sm->SfxGetSound(this, &String24("Foot"));
 			m_steps[0].m_time = 0.0f;
 			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 6.0f;
@@ -237,7 +237,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 			}
 
 			if (step->m_sound) {
-				step->m_sound->VTable0x34();
+				step->m_sound->StartSound();
 			}
 
 			float dust = step->m_dust;

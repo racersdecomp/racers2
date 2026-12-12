@@ -63,35 +63,35 @@ void cFireWork::Initialise()
 	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode2, (cObject*) this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &SFXCrackle, (cObject*) this, 0);
 
-	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
-	m_voices[0]->VTable0x18(1.0f, 1.0f);
-	m_voices[0]->VTable0x1c(1.0f);
-	m_voices[0]->VTable0x08(0x80);
-	m_voices[0]->VTable0x28(1.0f, 0.0f, 0.0f);
+	m_voices[0] = sm->SfxGetSound((cObject*) this, &launchName);
+	m_voices[0]->SetVol(1.0f, 1.0f);
+	m_voices[0]->SetPitch(1.0f);
+	m_voices[0]->SetFlags(0x80);
+	m_voices[0]->SetDirection(1.0f, 0.0f, 0.0f);
 
-	m_voices[1] = sm->VTable0x44((cObject*) this, &squealName);
-	m_voices[1]->VTable0x18(1.0f, 1.0f);
-	m_voices[1]->VTable0x1c(1.0f);
-	m_voices[1]->VTable0x08(0x80);
-	m_voices[1]->VTable0x28(1.0f, 0.0f, 0.0f);
+	m_voices[1] = sm->SfxGetSound((cObject*) this, &squealName);
+	m_voices[1]->SetVol(1.0f, 1.0f);
+	m_voices[1]->SetPitch(1.0f);
+	m_voices[1]->SetFlags(0x80);
+	m_voices[1]->SetDirection(1.0f, 0.0f, 0.0f);
 
-	m_voices[2] = sm->VTable0x44((cObject*) this, &explode1Name);
-	m_voices[2]->VTable0x18(1.0f, 1.0f);
-	m_voices[2]->VTable0x1c(1.0f);
-	m_voices[2]->VTable0x08(0x80);
-	m_voices[2]->VTable0x28(1.0f, 0.0f, 0.0f);
+	m_voices[2] = sm->SfxGetSound((cObject*) this, &explode1Name);
+	m_voices[2]->SetVol(1.0f, 1.0f);
+	m_voices[2]->SetPitch(1.0f);
+	m_voices[2]->SetFlags(0x80);
+	m_voices[2]->SetDirection(1.0f, 0.0f, 0.0f);
 
-	m_voices[3] = sm->VTable0x44((cObject*) this, &explode2Name);
-	m_voices[3]->VTable0x18(1.0f, 1.0f);
-	m_voices[3]->VTable0x1c(1.0f);
-	m_voices[3]->VTable0x08(0x80);
-	m_voices[3]->VTable0x28(1.0f, 0.0f, 0.0f);
+	m_voices[3] = sm->SfxGetSound((cObject*) this, &explode2Name);
+	m_voices[3]->SetVol(1.0f, 1.0f);
+	m_voices[3]->SetPitch(1.0f);
+	m_voices[3]->SetFlags(0x80);
+	m_voices[3]->SetDirection(1.0f, 0.0f, 0.0f);
 
-	m_voices[4] = sm->VTable0x44((cObject*) this, &crackleName);
-	m_voices[4]->VTable0x18(1.0f, 1.0f);
-	m_voices[4]->VTable0x1c(1.0f);
-	m_voices[4]->VTable0x08(0x80);
-	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
+	m_voices[4] = sm->SfxGetSound((cObject*) this, &crackleName);
+	m_voices[4]->SetVol(1.0f, 1.0f);
+	m_voices[4]->SetPitch(1.0f);
+	m_voices[4]->SetFlags(0x80);
+	m_voices[4]->SetDirection(1.0f, 0.0f, 0.0f);
 
 	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	cTextureRect tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
@@ -113,11 +113,11 @@ void cFireWork::Shutdown()
 {
 	cParticle** slot = m_particles;
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_voices[4]);
-	sm->VTable0x3c(m_voices[3]);
-	sm->VTable0x3c(m_voices[2]);
-	sm->VTable0x3c(m_voices[1]);
-	sm->VTable0x3c(m_voices[0]);
+	sm->SfxRemoveSound(m_voices[4]);
+	sm->SfxRemoveSound(m_voices[3]);
+	sm->SfxRemoveSound(m_voices[2]);
+	sm->SfxRemoveSound(m_voices[1]);
+	sm->SfxRemoveSound(m_voices[0]);
 	for (int i = 0x100; i != 0; i--) {
 		gParticleManager.FreeParticle(*slot);
 		*slot = 0;
@@ -211,8 +211,8 @@ int cFireWork::Update()
 		}
 		}
 
-		m_voices[0]->VTable0x34();
-		m_voices[1]->VTable0x34();
+		m_voices[0]->StartSound();
+		m_voices[1]->StartSound();
 		m_rocketPos = m_pos;
 		m_rocketVel = vel;
 		m_state++;
@@ -238,20 +238,20 @@ int cFireWork::Update()
 		int burst = 0;
 		switch (m_stage) {
 		case 0:
-			m_voices[2]->VTable0x34();
+			m_voices[2]->StartSound();
 			m_crackle = 0;
 			m_stage = 1;
 			burst = 1;
 			break;
 		case 1:
-			m_voices[2]->VTable0x34();
-			m_voices[3]->VTable0x34();
+			m_voices[2]->StartSound();
+			m_voices[3]->StartSound();
 			m_stage = 2;
 			g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = 1;
 			break;
 		case 2:
-			m_voices[3]->VTable0x34();
+			m_voices[3]->StartSound();
 			m_crackle = 1;
 			m_stage = 0;
 			burst = 1;
@@ -335,16 +335,16 @@ int cFireWork::Update()
 			} while (travelled < length);
 		}
 
-		m_voices[0]->VTable0x20(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
-		m_voices[1]->VTable0x20(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
-		m_voices[2]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_voices[3]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_voices[4]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
-		m_voices[0]->VTable0x24(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
-		m_voices[1]->VTable0x24(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
-		m_voices[2]->VTable0x24(0.0f, 0.0f, 0.0f);
-		m_voices[3]->VTable0x24(0.0f, 0.0f, 0.0f);
-		m_voices[4]->VTable0x24(0.0f, 0.0f, 0.0f);
+		m_voices[0]->SetPosition(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
+		m_voices[1]->SetPosition(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
+		m_voices[2]->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[3]->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[4]->SetPosition(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[0]->SetVelocity(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
+		m_voices[1]->SetVelocity(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
+		m_voices[2]->SetVelocity(0.0f, 0.0f, 0.0f);
+		m_voices[3]->SetVelocity(0.0f, 0.0f, 0.0f);
+		m_voices[4]->SetVelocity(0.0f, 0.0f, 0.0f);
 	}
 
 	slot = m_particles;
@@ -450,7 +450,7 @@ int cFireWork::Update()
 						p->m_userFloats[2] = 2.0f;
 						p->m_userInts[1]++;
 						if (i & 1) {
-							m_voices[4]->VTable0x34();
+							m_voices[4]->StartSound();
 						}
 
 						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
@@ -497,7 +497,7 @@ void cFireWork::Render()
 {
 	if (m_particles[0]) {
 		int h = cRenderer::Instance()->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, h);
+		cRenderer::Instance()->m_caches[0]->Add(4, 0, this, h);
 	}
 }
 
@@ -505,22 +505,22 @@ void cFireWork::Render()
 void cFireWork::RenderDirectly(void* p_a)
 {
 	cParticle** slot = m_particles;
-	cRenderer::Instance()->VTable0x124(5);
+	cRenderer::Instance()->SetRenderPipeline(5);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_userInts[1] != 0) {
 			cParticle* first = *slot;
-			cRenderer::Instance()->VTable0x144(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			cRenderer::Instance()->SetupParticleRendering(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_userInts[1] != 0) {
-					cRenderer::Instance()->VTable0x148(**slot);
+					cRenderer::Instance()->RenderParticle(**slot);
 				}
 			}
 			break;
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(6);
+	cRenderer::Instance()->SetRenderPipeline(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0

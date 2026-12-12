@@ -122,7 +122,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 1);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}
@@ -148,7 +148,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 0);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}

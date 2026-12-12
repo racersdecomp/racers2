@@ -76,7 +76,7 @@ float cCamera::GetTargetInterpolant()
 cCamera::~cCamera()
 {
 	if (!(m_flags.FUN_inline_Bits() & 1)) {
-		cRenderer::Instance()->VTable0xbc(m_viewport);
+		cRenderer::Instance()->DeleteViewport(m_viewport);
 	}
 
 	if (gpCurrentCamera == this) {
@@ -95,7 +95,7 @@ void cCamera::InitialiseObject()
 			m_windowCoords.m_height = gpDisplayChars->m_height;
 		}
 
-		m_viewport = cRenderer::Instance()->VTable0xb0(m_windowCoords);
+		m_viewport = cRenderer::Instance()->CreateViewport(m_windowCoords);
 	}
 
 	cObject::InitialiseObject();
@@ -121,7 +121,7 @@ void cCamera::Use()
 	Matrix matrix;
 	matrix.FUN_004a4d30(m_rot);
 	Vector pos = m_pos;
-	cRenderer::Instance()->VTable0x38(&matrix, &pos);
+	cRenderer::Instance()->SetViewMatrix(&matrix, &pos);
 
 	float fov;
 	if (m_perspective) {
@@ -131,7 +131,7 @@ void cCamera::Use()
 		fov = m_orthogonalZoom;
 	}
 
-	cRenderer::Instance()->VTable0x28(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
+	cRenderer::Instance()->SetProjectionMatrix(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
 
 	if (m_bViewObjects) {
 		if (cOcclusionDeterminer::pOcclusionDeter) {
@@ -175,7 +175,7 @@ void cCamera::SetCameraActive()
 
 	float halfX = m_horizFOV * 0.5f;
 	float halfY = m_vertFOV * 0.5f;
-	cRenderer::Instance()->VTable0xb8(m_viewport);
+	cRenderer::Instance()->SetCurrentViewport(m_viewport);
 
 	Matrix unused;
 	unused.FUN_004a4d30(m_rot);
@@ -231,7 +231,7 @@ void cCamera::SetCameraActive()
 // FUNCTION: LEGORACERS2 0x4ba810
 void cCamera::SetDimensions(sViewport p_viewport)
 {
-	cRenderer::Instance()->VTable0xb4(m_viewport, p_viewport);
+	cRenderer::Instance()->SetViewport(m_viewport, p_viewport);
 	m_windowCoords = p_viewport;
 }
 

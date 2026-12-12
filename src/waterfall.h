@@ -44,30 +44,30 @@ struct sWaterFallPoint {
 // of these slots differently).
 class cWaterFallVertices {
 public:
-	virtual void VTable0x00() = 0;
-	virtual int VTable0x04(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void VTable0x08(int p_flag) = 0;                                      // unlock
+	virtual void Delete() = 0;
+	virtual int Open(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
+	virtual void Close(int p_flag) = 0;                                      // unlock
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual int VTable0x2c() = 0; // vertex size
-	virtual int VTable0x30() = 0; // vertex count
-	virtual int VTable0x34() = 0; // texture coordinate sets
-	virtual char* VTable0x38(int p_index) = 0; // vertex data
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual int VTable0x48() = 0; // offset of the texture coordinates
-	virtual void VTable0x4c() = 0;
-	virtual void VTable0x50() = 0;
-	virtual float* VTable0x54(int p_index) = 0; // position of a vertex
+	virtual void Copy() = 0;
+	virtual void SetModifiable() = 0;
+	virtual void SetDirectAccess() = 0;
+	virtual void Optimise() = 0;
+	virtual void GetHardwareBuffer() = 0;
+	virtual void GetFlags() = 0;
+	virtual int GetVertexSize() = 0; // vertex size
+	virtual int GetNumVertices() = 0; // vertex count
+	virtual int GetNumTextureCoords() = 0; // texture coordinate sets
+	virtual char* GetVertexOffset(int p_index) = 0; // vertex data
+	virtual void GetVectorOffset() = 0;
+	virtual void GetNormalOffset() = 0;
+	virtual void GetColourOffset() = 0;
+	virtual int GetTextureCoordsOffset() = 0; // offset of the texture coordinates
+	virtual void SetVertex() = 0;
+	virtual void SetNextVertex() = 0;
+	virtual float* GetVector(int p_index) = 0; // position of a vertex
 	virtual void VTable0x58() = 0;
-	virtual float* VTable0x5c(int p_index) = 0; // normal of a vertex
+	virtual float* GetNormal(int p_index) = 0; // normal of a vertex
 };
 
 // SIZE 0x4dc

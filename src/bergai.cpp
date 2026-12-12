@@ -120,8 +120,8 @@ int cLegoBergRacer::UpdateObject(float p_time)
 	}
 	m_body->SteerWalkerSkeletonByAngle(turn);
 	m_body->MoveWalkerSkeleton(3.5f, 0);
-	SetPosition(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14(), 1);
-	SetOrientation(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c(), 1);
+	SetPosition(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos(), 1);
+	SetOrientation(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot(), 1);
 	return result;
 }
 
@@ -216,9 +216,9 @@ void cLegoBergRacer::ModeRunning(float p_time)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::SetOrientation(Quaternion* p_rot, int p_update)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetRot(p_rot);
 	if (p_update) {
-		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
+		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot();
 		m_orientation.FUN_004a5500(m_tilt);
 	}
 }
@@ -234,12 +234,12 @@ void cLegoBergRacer::SetupFootsteps()
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
 	sound->SfxAddSound(&BergSound1, m_body, 0);
-	voice->m_voice = sound->VTable0x44(m_body, &String24("Thud"));
+	voice->m_voice = sound->SfxGetSound(m_body, &String24("Thud"));
 	voice->m_unk0x04 = 1;
-	voice->m_voice->VTable0x18(0.5f, 0.5f);
-	voice->m_voice->VTable0x1c(1.0f);
-	voice->m_voice->VTable0x08(0x80);
-	voice->m_voice->VTable0x38();
+	voice->m_voice->SetVol(0.5f, 0.5f);
+	voice->m_voice->SetPitch(1.0f);
+	voice->m_voice->SetFlags(0x80);
+	voice->m_voice->StopSound();
 	voice->m_unk0x3c = 1.0f;
 	voice->m_unk0x48 = 1.0f;
 	voice->m_unk0x34 = 2;
@@ -253,7 +253,7 @@ void cLegoBergRacer::SetupFootsteps()
 void cLegoBergRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x3c(m_body->FUN_inline_Voice()->m_voice);
+	sound->SfxRemoveSound(m_body->FUN_inline_Voice()->m_voice);
 }
 
 // FUNCTION: LEGORACERS2 0x43e9b0
@@ -271,10 +271,10 @@ void* cLegoBergRacer::GetSurfaceNormal()
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoBergRacer::SetPosition(Vector* p_pos, int p_flag)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetPos(p_pos);
 	if (p_flag) {
 		Vector* dst = &m_position;
-		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
+		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;

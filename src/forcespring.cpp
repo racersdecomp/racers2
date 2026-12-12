@@ -141,8 +141,8 @@ void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
 			cForceShapeView* shapeA = (cForceShapeView*)contact->m_shapeA;
 			cForceShapeView* shapeB = (cForceShapeView*)contact->m_shapeB;
 			if (contact->m_unk0x48 & 0x20) {
-				shapeA->VTable0x38(contact);
-				shapeB->VTable0x38(contact);
+				shapeA->StoreSpecialContact(contact);
+				shapeB->StoreSpecialContact(contact);
 			}
 			else if (contact->m_unk0x48 & 2) {
 				if (m_count >= 0x80) {

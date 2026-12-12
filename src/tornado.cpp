@@ -122,26 +122,26 @@ void cWeaponNemesis::InitialiseObject()
 		sm->SfxAddSound((sInitSoundEffect*) &SFXLoop, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &SFXFade, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &SFXDrop, this, 0);
-		m_unk0x4598 = sm->VTable0x44(this, &SFXName1);
-		m_unk0x459c = sm->VTable0x44(this, &SFXName2);
-		m_unk0x45a0 = sm->VTable0x44(this, &SFXName3);
-		m_unk0x45a4 = sm->VTable0x44(this, &SFXName4);
-		m_unk0x4598->VTable0x18(1.0f, 1.0f);
-		m_unk0x4598->VTable0x1c(1.0f);
-		m_unk0x4598->VTable0x08(0x1c0);
-		m_unk0x4598->VTable0x38();
-		m_unk0x459c->VTable0x18(1.0f, 1.0f);
-		m_unk0x459c->VTable0x1c(1.0f);
-		m_unk0x459c->VTable0x08(0x5c0);
-		m_unk0x459c->VTable0x38();
-		m_unk0x45a0->VTable0x18(1.0f, 1.0f);
-		m_unk0x45a0->VTable0x1c(1.0f);
-		m_unk0x45a0->VTable0x08(0x1c0);
-		m_unk0x45a0->VTable0x38();
-		m_unk0x45a4->VTable0x18(1.0f, 1.0f);
-		m_unk0x45a4->VTable0x1c(1.0f);
-		m_unk0x45a4->VTable0x08(0x1c0);
-		m_unk0x45a4->VTable0x38();
+		m_unk0x4598 = sm->SfxGetSound(this, &SFXName1);
+		m_unk0x459c = sm->SfxGetSound(this, &SFXName2);
+		m_unk0x45a0 = sm->SfxGetSound(this, &SFXName3);
+		m_unk0x45a4 = sm->SfxGetSound(this, &SFXName4);
+		m_unk0x4598->SetVol(1.0f, 1.0f);
+		m_unk0x4598->SetPitch(1.0f);
+		m_unk0x4598->SetFlags(0x1c0);
+		m_unk0x4598->StopSound();
+		m_unk0x459c->SetVol(1.0f, 1.0f);
+		m_unk0x459c->SetPitch(1.0f);
+		m_unk0x459c->SetFlags(0x5c0);
+		m_unk0x459c->StopSound();
+		m_unk0x45a0->SetVol(1.0f, 1.0f);
+		m_unk0x45a0->SetPitch(1.0f);
+		m_unk0x45a0->SetFlags(0x1c0);
+		m_unk0x45a0->StopSound();
+		m_unk0x45a4->SetVol(1.0f, 1.0f);
+		m_unk0x45a4->SetPitch(1.0f);
+		m_unk0x45a4->SetFlags(0x1c0);
+		m_unk0x45a4->StopSound();
 	}
 	cWeapon::InitialiseObject();
 	m_flags.FUN_inline_SetFlagNotify(8);
@@ -218,10 +218,10 @@ void cWeaponNemesis::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_unk0x4598);
-	sm->VTable0x3c(m_unk0x459c);
-	sm->VTable0x3c(m_unk0x45a0);
-	sm->VTable0x3c(m_unk0x45a4);
+	sm->SfxRemoveSound(m_unk0x4598);
+	sm->SfxRemoveSound(m_unk0x459c);
+	sm->SfxRemoveSound(m_unk0x45a0);
+	sm->SfxRemoveSound(m_unk0x45a4);
 	for (int i = 5; i >= 0; i--) {
 		gpRenderer->UnloadTexture(m_unk0x457c[i], 1);
 	}
@@ -264,8 +264,8 @@ void cWeaponNemesis::UseWeapon()
 		n--;
 	} while (n != 0);
 	m_unk0x4594 = 1;
-	m_unk0x4598->VTable0x34();
-	m_unk0x459c->VTable0x34();
+	m_unk0x4598->StartSound();
+	m_unk0x459c->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x487860
@@ -274,7 +274,7 @@ void cWeaponNemesis::DeactivateWeapon()
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(2);
 	cWeapon::DeactivateWeapon();
-	m_unk0x459c->VTable0x38();
+	m_unk0x459c->StopSound();
 }
 
 // FUNCTION: LEGORACERS2 0x4878b0
@@ -330,7 +330,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8)) {
 				m_unk0x188 = 4;
 				m_unk0x4594 &= ~1;
-				m_unk0x45a4->VTable0x34();
+				m_unk0x45a4->StartSound();
 			}
 			break;
 		case 4:
@@ -349,7 +349,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			break;
 		case 5:
 			if (m_unk0x194 == 0.0f) {
-				m_unk0x45a0->VTable0x34();
+				m_unk0x45a0->StartSound();
 			}
 			m_unk0x194 = p_time + m_unk0x194;
 			m_unk0x1a4 = m_unk0x1a4 - p_time * m_unk0x1a8;
@@ -369,8 +369,8 @@ int cWeaponNemesis::UpdateObject(float p_time)
 		}
 		float ratio = m_unk0x1a4 / cWeaponNemesis::m_WhorlMaxSizeAttached;
 		p_time = (ratio + 1.0f) * 0.5f;
-		m_unk0x459c->VTable0x1c(ratio * 1.5f + 0.5f);
-		m_unk0x459c->VTable0x18(p_time, p_time);
+		m_unk0x459c->SetPitch(ratio * 1.5f + 0.5f);
+		m_unk0x459c->SetVol(p_time, p_time);
 		Vector pos = m_unk0x198;
 		float s = m_unk0x1a4 * 0.5f;
 		pos.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandRange(-s, s) + pos.m_x;
@@ -580,7 +580,7 @@ void cWeaponNemesis::Render()
 				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
+				view->m_caches[0]->Add(3, 0, quad, 100);
 			}
 		}
 		for (k = 0; k < 7; k++) {
@@ -593,7 +593,7 @@ void cWeaponNemesis::Render()
 				q->m_v[2].m_pos = b[1];
 				q->m_v[3].m_pos = b[3];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->VTable0x00(3, 0, quad, 100);
+				view->m_caches[0]->Add(3, 0, quad, 100);
 				quad++;
 				b += 2;
 			}

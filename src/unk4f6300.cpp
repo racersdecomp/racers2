@@ -19,7 +19,7 @@ int InitialiseEngine()
 		return 0;
 	}
 
-	if (!gpInputSystem->VTable0x04()) {
+	if (!gpInputSystem->Initialise()) {
 		return 0;
 	}
 
@@ -35,6 +35,6 @@ void ShutDownEngine()
 	AppShutDown();
 	FUN_004af360();
 	gpControlInterface->FUN_004b7d40();
-	gpInputSystem->VTable0x08();
+	gpInputSystem->Shutdown();
 	gpRenderer->FUN_004be330();
 }

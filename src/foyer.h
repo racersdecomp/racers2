@@ -30,16 +30,16 @@ class cLegoRacer;
 // Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
 class cFoyerNodeInner {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20(const Vector* p_pos);
-	virtual void VTable0x24(const Quaternion* p_rot);
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual void GetPos();
+	virtual void GetMatrix();
+	virtual void GetRot();
+	virtual void SetPos(const Vector* p_pos);
+	virtual void SetRot(const Quaternion* p_rot);
 };
 
 class cFoyerNode : public cObject {

@@ -34,19 +34,19 @@ cWave* FUN_0047ad80(const sWaveDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x47aef0
-float cWaveSine::VTable0x04(float p_time)
+float cWaveSine::Evaluate(float p_time)
 {
 	return sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af30
-float cWaveSine::VTable0x08(float p_offset)
+float cWaveSine::PhaseEvaluate(float p_offset)
 {
 	return sin((p_offset + m_current) * DOUBLE_PI) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af50
-float cWaveTriangle::VTable0x04(float p_time)
+float cWaveTriangle::Evaluate(float p_time)
 {
 	float phase = FUN_inline_SetPhase(p_time);
 	if (phase < 0.5) {
@@ -56,7 +56,7 @@ float cWaveTriangle::VTable0x04(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47afb0
-float cWaveTriangle::VTable0x08(float p_offset)
+float cWaveTriangle::PhaseEvaluate(float p_offset)
 {
 	float phase = p_offset + m_current;
 	if (phase < 0.5) {
@@ -66,50 +66,50 @@ float cWaveTriangle::VTable0x08(float p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x47aff0
-float cWaveSquare::VTable0x04(float p_time)
+float cWaveSquare::Evaluate(float p_time)
 {
 	return (FUN_inline_SetPhase(p_time) < 0.5f ? -1.0f : 1.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b050
-float cWaveSquare::VTable0x08(float p_offset)
+float cWaveSquare::PhaseEvaluate(float p_offset)
 {
 	return (p_offset + m_current < 0.5f ? -1.0f : 1.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b090
-float cWaveSawUp::VTable0x04(float p_time)
+float cWaveSawUp::Evaluate(float p_time)
 {
 	return (FUN_inline_SetPhase(p_time) * 2.0f - 1.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b0d0
-float cWaveSawUp::VTable0x08(float p_offset)
+float cWaveSawUp::PhaseEvaluate(float p_offset)
 {
 	return ((p_offset + m_current) * 2.0f - 1.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b0f0
-float cWaveSawDown::VTable0x04(float p_time)
+float cWaveSawDown::Evaluate(float p_time)
 {
 	return (1.0f - FUN_inline_SetPhase(p_time) * 2.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b130
-float cWaveSawDown::VTable0x08(float p_offset)
+float cWaveSawDown::PhaseEvaluate(float p_offset)
 {
 	return (1.0f - (p_offset + m_current) * 2.0f) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47b150
-float cWaveNoisySine::VTable0x04(float p_time)
+float cWaveNoisySine::Evaluate(float p_time)
 {
 	float value = sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_amplitude + m_offset;
 	return (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 
 // FUNCTION: LEGORACERS2 0x47b1c0
-float cWaveNoisySine::VTable0x08(float p_offset)
+float cWaveNoisySine::PhaseEvaluate(float p_offset)
 {
 	float value = sin((p_offset + m_current) * DOUBLE_PI) * m_amplitude + m_offset;
 	return (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;

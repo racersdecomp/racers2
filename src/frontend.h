@@ -82,23 +82,23 @@ struct sFePlayerRec {
 // calls them.
 class sFeObj549fbc {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(int p_a);
-	virtual int VTable0x40();
+	virtual void Initialise();
+	virtual void SetDeadPlayerCallback();
+	virtual void Shutdown();
+	virtual void EnumerateDevices();
+	virtual void GetDevices();
+	virtual void GetServiceProviders();
+	virtual void SelectServiceProvider();
+	virtual void EnumerateSessions();
+	virtual void CancelSessionEnumeration();
+	virtual void GetSessions();
+	virtual void CreateSession();
+	virtual void ConnectToSession();
+	virtual void CloseSession();
+	virtual void CloseClient();
+	virtual void CloseServer();
+	virtual void ServerIsReady(int p_a);
+	virtual int IsServerReady();
 };
 
 // Colours of the unit's static initialisers (a byte-wise constructor, read as one 32 bit value).

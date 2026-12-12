@@ -435,7 +435,7 @@ void cEventList::KeywordSetSound()
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
 	sound->SfxAddSound(&desc, entry->m_obj, 0);
-	entry->m_sound = sound->VTable0x44(entry->m_obj, &entry->m_name);
+	entry->m_sound = sound->SfxGetSound(entry->m_obj, &entry->m_name);
 }
 
 // FUNCTION: LEGORACERS2 0x47db60

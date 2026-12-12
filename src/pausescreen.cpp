@@ -120,9 +120,9 @@ static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 }
 
 // FUNCTION: LEGORACERS2 0x40b6a0
-void cLegoPauseController::VTable0x10(float p_dt)
+void cLegoPauseController::UpdatePauseMode(float p_dt)
 {
-	UpdatePauseMode(p_dt);
+	cPauseModeController::UpdatePauseMode(p_dt);
 	if (g_unk0x5544b0->m_mode != 3) {
 		g_unk0x5544b0->UpdateObject(p_dt);
 		return;

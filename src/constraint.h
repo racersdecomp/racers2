@@ -9,17 +9,17 @@
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
 class cUnk0x54RigidView {
 public:
-	virtual int VTable0x00(int);              // nonzero: the body moves (is simulated)
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();              // position
-	virtual Matrix* VTable0x18();          // orientation
-	virtual Quaternion* VTable0x1c();             // rotation
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual cUnk0x54RigidView* VTable0x28(); // body this one is attached to, or 0
+	virtual int IsMobile(int);              // nonzero: the body moves (is simulated)
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos();              // position
+	virtual Matrix* GetMatrix();          // orientation
+	virtual Quaternion* GetRot();             // rotation
+	virtual void SetPos();
+	virtual void SetRot();
+	virtual cUnk0x54RigidView* GetpParentPhysics(); // body this one is attached to, or 0
 
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()

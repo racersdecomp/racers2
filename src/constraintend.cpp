@@ -22,7 +22,7 @@ void cMaterialPoint::InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_stat
 		m_static = 1;
 	}
 	else {
-		m_static = !m_body->VTable0x00(0);
+		m_static = !m_body->IsMobile(0);
 	}
 }
 
@@ -32,8 +32,8 @@ void cMaterialPoint::Initialise(const sUnk0x4cdd70Attach* p_attach)
 	if (p_attach) {
 		InitialiseWR(p_attach, 0);
 		if (m_static) {
-			m_local.FUN_004a4e00(*m_body->VTable0x18());
-			m_local += *m_body->VTable0x14();
+			m_local.FUN_004a4e00(*m_body->GetMatrix());
+			m_local += *m_body->GetPos();
 		}
 	}
 }
@@ -47,7 +47,7 @@ void cMaterialPoint::GetWorldPos(Vector& p_out)
 	}
 
 	p_out = m_unk0x1c;
-	p_out += *m_body->VTable0x14();
+	p_out += *m_body->GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4cdec0
@@ -59,7 +59,7 @@ void cMaterialPoint::CacheWorldRelPos()
 	}
 
 	m_unk0x1c = m_local;
-	m_unk0x1c.FUN_004a4e00(*m_body->VTable0x18());
+	m_unk0x1c.FUN_004a4e00(*m_body->GetMatrix());
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10

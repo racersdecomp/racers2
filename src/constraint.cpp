@@ -26,7 +26,7 @@ int cPassiveForceObject::ForceObjectIsSleeping()
 	cMaterialPoint* end;
 	for (i = 0, end = m_ends; i < 2; i++, end++) {
 		cUnk0x54RigidView* body = end->m_body;
-		if (body->VTable0x00(0) && !body->FUN_inline_IsFrozen()) {
+		if (body->IsMobile(0) && !body->FUN_inline_IsFrozen()) {
 			return 0;
 		}
 	}
@@ -108,20 +108,20 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 		const Vector* src = i == 0 ? &p_desc->m_point0 : &p_desc->m_point1;
 
 		Vector point = *src;
-		cUnk0x54RigidView* parent = body->VTable0x28();
+		cUnk0x54RigidView* parent = body->GetpParentPhysics();
 		while (parent) {
 			Vector offset;
 			((cAtomPhysics*) body)->GetRelativeAttachedPos(offset);
 			point += offset;
 			body = parent;
-			parent = body->VTable0x28();
+			parent = body->GetpParentPhysics();
 		}
 
-		if (body->VTable0x00(0)) {
-			point.TransposedMatMul(*body->VTable0x18());
+		if (body->IsMobile(0)) {
+			point.TransposedMatMul(*body->GetMatrix());
 		}
 		else {
-			point += *body->VTable0x14();
+			point += *body->GetPos();
 		}
 
 		sUnk0x4cdd70Attach attach;

@@ -96,7 +96,7 @@ void cGameManager::InitialiseGameData()
 	PlayMusic(0, -1);
 	m_pSecondaryManager->SetSoundSettings();
 	m_pSecondaryManager->SetSoundQuality();
-	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
+	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40abc0

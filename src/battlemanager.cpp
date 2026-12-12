@@ -64,7 +64,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		g_unk0x5543f8.ReinitialiseObjectsAndManagers();
 		if (gpRaceData->m_unk0x00 == 2) {
-			gpNetworkManager->VTable0x84(1);
+			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -82,7 +82,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			}
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		g_unk0x5543f8.SetCamerasActive();
 		m_state = 1;
 		m_time = 0.0f;
@@ -101,7 +101,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			}
 
 			g_unk0x5543f8.PlayMusic(1, 2);
-			gpInputSystem->VTable0x00(1);
+			gpInputSystem->SwitchAllForceFeedback(1);
 		}
 
 		break;
@@ -137,7 +137,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		if (count >= gpRaceData->m_numPlayers - 1) {
 			m_state = 4;
 			m_time = 0.0f;
-			gpInputSystem->VTable0x00(0);
+			gpInputSystem->SwitchAllForceFeedback(0);
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
@@ -178,7 +178,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		if (FUN_inline_Session()->CanEndRace() != 0) {
 			m_time = 0.0f;
 			m_state = 4;
-			gpInputSystem->VTable0x00(0);
+			gpInputSystem->SwitchAllForceFeedback(0);
 		}
 
 		break;
@@ -296,7 +296,7 @@ void cBattleManager::EndBattle(int p_flag)
 	g_unk0x554470->m_pMessageBox->End();
 	g_unk0x554480->ClearAllHUDs();
 	if (gpRaceData->m_unk0x00 == 2) {
-		gpNetworkManager->VTable0x84(0);
+		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -318,7 +318,7 @@ void cBattleManager::RestartBattle()
 {
 	EndBattle(0);
 	m_state = 0;
-	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 }
 
 // FUNCTION: LEGORACERS2 0x406960

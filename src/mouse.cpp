@@ -32,7 +32,7 @@ BOOL CALLBACK FUN_004ec450(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref)
 }
 
 // FUNCTION: LEGORACERS2 0x4ec470
-int cMouseDevice::VTable0x00(int p_flag)
+int cMouseDevice::UpdateFromHardware(int p_flag)
 {
 	if (m_device) {
 		g_unk0x6e4554 = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
@@ -50,7 +50,7 @@ int cMouseDevice::VTable0x00(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4ec4d0
-int cMouseDevice::VTable0x04(unsigned int p_button)
+int cMouseDevice::IsButtonDown(unsigned int p_button)
 {
 	if (p_button >= m_caps.dwButtons) {
 		return 0;
@@ -60,7 +60,7 @@ int cMouseDevice::VTable0x04(unsigned int p_button)
 }
 
 // FUNCTION: LEGORACERS2 0x4ec500
-float cMouseDevice::VTable0x0c(int p_axis)
+float cMouseDevice::GetAxisPosition(int p_axis)
 {
 	float value = 0.0f;
 

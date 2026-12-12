@@ -24,24 +24,24 @@
 // Physical part of an object (cAtomPhysics in stubs.h), with the slot types used here.
 class cUnk0x54View {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual Vector* VTable0x14() = 0; // position
-	virtual void VTable0x18() = 0;
-	virtual Quaternion* VTable0x1c() = 0; // rotation
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
+	virtual void IsMobile() = 0;
+	virtual void GetPhysicsGroup() = 0;
+	virtual void CanBePutToSleep() = 0;
+	virtual void GetSurfacePropsAtPos() = 0;
+	virtual void CollisionEffectCallBack() = 0;
+	virtual Vector* GetPos() = 0; // position
+	virtual void GetMatrix() = 0;
+	virtual Quaternion* GetRot() = 0; // rotation
+	virtual void SetPos() = 0;
+	virtual void SetRot() = 0;
+	virtual void GetpParentPhysics() = 0;
+	virtual void UpdatePhysics() = 0;
+	virtual void PreparePhysics() = 0;
+	virtual void PreventCollisionImpulse() = 0;
+	virtual void StoreSpecialContact() = 0;
+	virtual void CollisionCallBack() = 0;
+	virtual void StoreOldPQ() = 0;
+	virtual void GetOldPQ(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
 };
 
 // cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
@@ -159,20 +159,20 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 		cUnk0x54View* phys = (cUnk0x54View*) object->m_pPhysicsObject;
 
 		if (phys && !(((object->m_flags.FUN_inline_Bits() >> 1) & 8) | (object->m_flags.FUN_inline_Bits() & 8))) {
-			phys->VTable0x44(&pos, &rot);
+			phys->GetOldPQ(&pos, &rot);
 
 			if (object->m_flags.FUN_inline_Bits() & 0x2000000) {
 				object->m_flags.FUN_inline_ClearFlag(0x2000000);
 
-				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
-				phys->VTable0x40();
+				object->StoreSubFrameState(*phys->GetPos(), *phys->GetRot());
+				phys->StoreOldPQ();
 			}
 			else if (still) {
-				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
+				object->StoreSubFrameState(*phys->GetPos(), *phys->GetRot());
 			}
 			else {
-				lerpPos.LinearInterpolation(pos, *phys->VTable0x14(), p_dt);
-				lerpRot.LinearInterpolatation(rot, *phys->VTable0x1c(), p_dt);
+				lerpPos.LinearInterpolation(pos, *phys->GetPos(), p_dt);
+				lerpRot.LinearInterpolatation(rot, *phys->GetRot(), p_dt);
 				object->StoreSubFrameState(lerpPos, lerpRot);
 			}
 		}
@@ -184,21 +184,21 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 static inline void FUN_inline_FlushCache(int p_index)
 {
 	cRenderer* display = gpRenderer;
-	display->VTable0x124(0);
+	display->SetRenderPipeline(0);
 	display->m_lastRenderPipeState = 0;
 	display->m_pLastRenderObject = 0;
 	display->m_caches[p_index]->Render();
 	if (display->m_lastRenderPipeState != 0) {
-		display->VTable0x124(0xe);
+		display->SetRenderPipeline(0xe);
 	}
 }
 
 // Sets the same sampler mode on texture stages 2, 1 and 0.
 static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 {
-	gpRenderer->VTable0x94(2, p_mode, p_value);
-	gpRenderer->VTable0x94(1, p_mode, p_value);
-	gpRenderer->VTable0x94(0, p_mode, p_value);
+	gpRenderer->SetStencilWriteOp(2, p_mode, p_value);
+	gpRenderer->SetStencilWriteOp(1, p_mode, p_value);
+	gpRenderer->SetStencilWriteOp(0, p_mode, p_value);
 }
 
 // Draws all objects ("Begin Rendering", "Rendering Time"). The scene is drawn once per camera
@@ -231,7 +231,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	}
 
 	begin = TimeBar_Start(String24("Begin Rendering"));
-	canRender = gpRenderer->VTable0x0c();
+	canRender = gpRenderer->BeginRendering();
 	TimeBar_Stop(begin);
 	timer = TimeBar_Start(String24("Rendering Time"));
 	MoveRenderObjectsToSubFrame(p_dt);
@@ -282,7 +282,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				drawn = 0;
 				int count = NumOfWorldObjects;
-				if (gpRenderer->VTable0xa8()) {
+				if (gpRenderer->SkyBoxClearsZBuffer()) {
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = MainpObjectList[drawn];
@@ -291,22 +291,22 @@ void cObjectList::RenderAllObjects(float p_dt)
 						}
 					}
 
-					gpRenderer->VTable0xa0();
-					gpRenderer->VTable0x88(1);
-					gpRenderer->VTable0x90(7);
-					gpRenderer->VTable0x94(2, 1, 0);
+					gpRenderer->SetZBufferWriteOnly();
+					gpRenderer->SetStencilBuffer(1);
+					gpRenderer->SetStencilTestOp(7);
+					gpRenderer->SetStencilWriteOp(2, 1, 0);
 					firstObject->Render();
 					FUN_inline_FlushCache(1);
-					gpRenderer->VTable0x88(0);
-					gpRenderer->VTable0x98(1);
+					gpRenderer->SetStencilBuffer(0);
+					gpRenderer->SetZBuffer(1);
 					drawn++;
 				}
 
 				if (cApplication::GetApp()->DrawOverdrawMap()) {
-					gpRenderer->VTable0x88(1);
-					gpRenderer->VTable0x90(7);
-					gpRenderer->VTable0x94(2, 6, 0);
-					gpRenderer->VTable0x94(1, 6, 0);
+					gpRenderer->SetStencilBuffer(1);
+					gpRenderer->SetStencilTestOp(7);
+					gpRenderer->SetStencilWriteOp(2, 6, 0);
+					gpRenderer->SetStencilWriteOp(1, 6, 0);
 				}
 
 				list = &MainpObjectList[drawn];
@@ -321,21 +321,21 @@ void cObjectList::RenderAllObjects(float p_dt)
 				} while (list != end);
 
 				FUN_inline_FlushCache(1);
-				gpRenderer->VTable0x14();
+				gpRenderer->SyncDraw();
 				FUN_inline_FlushCache(2);
-				gpRenderer->VTable0x14();
+				gpRenderer->SyncDraw();
 				FUN_inline_FlushCache(0);
 			}
 			else {
 				if (cApplication::GetApp()->DrawOverdrawMap()) {
-					gpRenderer->VTable0x88(1);
-					gpRenderer->VTable0x90(7);
-					gpRenderer->VTable0x94(2, 6, 0);
-					gpRenderer->VTable0x94(1, 6, 0);
+					gpRenderer->SetStencilBuffer(1);
+					gpRenderer->SetStencilTestOp(7);
+					gpRenderer->SetStencilWriteOp(2, 6, 0);
+					gpRenderer->SetStencilWriteOp(1, 6, 0);
 				}
 			}
 
-			gpRenderer->VTable0x18();
+			gpRenderer->FilterScreen();
 			if (camera->m_viewOverlaysType != -1) {
 				g_overlayManager.RenderOverlay(0);
 			}
@@ -352,27 +352,27 @@ void cObjectList::RenderAllObjects(float p_dt)
 				quad.m_transparency = 0;
 				quad.m_color = 0xffffffff;
 
-				gpRenderer->VTable0x98(0);
+				gpRenderer->SetZBuffer(0);
 				for (i = 0; i < 32; i++) {
 					quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
 					quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
 					FUN_inline_SetSamplers(2, i);
-					gpRenderer->VTable0xf4(&quad, state);
+					gpRenderer->RenderOverlay(&quad, state);
 				}
 
 				FUN_inline_SetSamplers(0, i);
 
 				quad.m_rect[0] = sVec2(0.0f, 0.0f);
 				quad.m_rect[1] = sVec2(1.0f, 1.0f);
-				gpRenderer->VTable0x124(0xb);
+				gpRenderer->SetRenderPipeline(0xb);
 				for (j = 0; j < 32; j++) {
 					quad.m_color = gpRenderer->ConvertHSVToBGR((j + 18) * 8 % 360, 0x3ff, 0x3ff);
-					gpRenderer->VTable0xf4(&quad, state);
-					gpRenderer->VTable0x124(0xc);
+					gpRenderer->RenderOverlay(&quad, state);
+					gpRenderer->SetRenderPipeline(0xc);
 				}
 
-				gpRenderer->VTable0x124(0xd);
-				gpRenderer->VTable0x98(1);
+				gpRenderer->SetRenderPipeline(0xd);
+				gpRenderer->SetZBuffer(1);
 			}
 		}
 
@@ -395,12 +395,12 @@ void cObjectList::RenderAllObjects(float p_dt)
 	TimeBar_Stop(timer);
 	finish = TimeBar_Start(String24("Finish Rendering"));
 	if (canRender == 1) {
-		gpRenderer->VTable0x10();
+		gpRenderer->FinishRendering();
 	}
 
-	gpRenderer->VTable0x24();
-	if (!gpRenderer->VTable0xa8()) {
-		gpRenderer->VTable0x20(7);
+	gpRenderer->DisplayBackSurface();
+	if (!gpRenderer->SkyBoxClearsZBuffer()) {
+		gpRenderer->EraseBackSurface(7);
 	}
 
 	TimeBar_Stop(finish);

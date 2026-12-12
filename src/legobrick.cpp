@@ -216,7 +216,7 @@ void cCarBrickManager::InitialiseObject()
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_pRenderObject->m_pModel = model;
-					if (gpRenderer->VTable0x190() == 1) {
+					if (gpRenderer->UsesShadowVolumes() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
 					brick->ManageTextureAnimation(1, m_unk0x58);
@@ -286,7 +286,7 @@ void cCarBrickManager::ShutDownObject()
 			cRenderObject* inst = brick->m_pRenderObject;
 			cModel* model = inst->m_pModel;
 			brick->ManageTextureAnimation(0, m_unk0x58);
-			if (gpRenderer->VTable0x190() == 1) {
+			if (gpRenderer->UsesShadowVolumes() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
 			int handle = *(int*) ((char*) brick->cObject::m_pPhysicsObject + 8);

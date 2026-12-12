@@ -172,40 +172,40 @@ int FUN_004b4a60(const char* p_switch);
 // declarations of 0x80 / 0x84 take other arguments).
 class cGfAppView {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
+	virtual void LoadConfigFile() = 0;
+	virtual void SaveConfigFile() = 0;
 	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
-	virtual void VTable0x4c() = 0;
-	virtual void VTable0x50() = 0;
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78() = 0;
-	virtual void VTable0x7c() = 0;
-	virtual int VTable0x80(int p_a) = 0;
-	virtual void VTable0x84(int p_a) = 0;
+	virtual void GetVersionNumber() = 0;
+	virtual void DisplayStatus() = 0;
+	virtual void IsEditor() = 0;
+	virtual void ForceMainLoop() = 0;
+	virtual void DoNotProcessAppMainLoop() = 0;
+	virtual void MessageIsNotASpecialCase() = 0;
+	virtual void DoNotWaitForWindowsMessages() = 0;
+	virtual void EndAppMainLoop() = 0;
+	virtual void GetAppName() = 0;
+	virtual void DrawLines() = 0;
+	virtual void DrawOverdrawMap() = 0;
+	virtual void WindowProcessor() = 0;
+	virtual void GetMainIconHandle() = 0;
+	virtual void GetMainKeyboardAccelerators() = 0;
+	virtual void PerformPreEngineInit() = 0;
+	virtual void PerformPostEngineInit() = 0;
+	virtual void memGetHeapSize() = 0;
+	virtual void memGetMaxMallocs() = 0;
+	virtual void memFatalOnFragment() = 0;
+	virtual void eMemUsedWillChange() = 0;
+	virtual void GetvizMaxIndices() = 0;
+	virtual void GetvizMaxVertices() = 0;
+	virtual void GetMaxcObjects() = 0;
+	virtual void AllowListRealloc() = 0;
+	virtual void VisualiseCollisionShells() = 0;
+	virtual void GetPhysicsFPS() = 0;
+	virtual void GetVersionNum() = 0;
+	virtual void GetSecondsPerFrame() = 0;
+	virtual void IsNTSCBuild() = 0;
+	virtual int GetDisplayMode(int p_a) = 0;
+	virtual void SetDisplayMode(int p_a) = 0;
 };
 
 // Objects of other units that the flow's menu handler calls into (placeholders).
@@ -234,11 +234,11 @@ class cGmMoviePlayer {
 public:
 	~cGmMoviePlayer() {} // (the static's atexit function, 0x49a3d0)
 
-	virtual void VTable0x00(const char* p_name, int p_loop); // 0x49a3e0
+	virtual void PlayVideo(const char* p_name, int p_loop); // 0x49a3e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x04() {}                             // 0x479030
+	virtual void StopVideo() {}                             // 0x479030
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x08() { return 0; }                   // 0x473140
+	virtual int IsVideoPlaying() { return 0; }                   // 0x473140
 };
 cGmMoviePlayer* GetVideoPlayer();
 
@@ -280,9 +280,9 @@ typedef cCarBuilderManager cGfScreen6c;
 class cGfDisc {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual int VTable0x08(const char* p_a, const char* p_b, const char* p_c, int p_d, int p_e, const char* p_f);
-	virtual void VTable0x0c(int p_handle);
+	virtual void OnBootCheck();
+	virtual int CreateResource(const char* p_a, const char* p_b, const char* p_c, int p_d, int p_e, const char* p_f);
+	virtual void DestroyResource(int p_handle);
 };
 // FUN_004c1d30 returns the disc object (unk53648c.h cUnk0x5364c0); cGfDisc is a view of it.
 // 0x17c is cheatinput.h cLegoCheatDetector.

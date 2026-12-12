@@ -129,8 +129,8 @@ int cSandyBonusGame::StateActive(float p_time)
 	m_gameTimer = r;
 
 	if (r < TimeGateValues[m_timeGate]) {
-		m_pTimerSound->VTable0x1c(2.0f);
-		m_pTimerSound->VTable0x34();
+		m_pTimerSound->SetPitch(2.0f);
+		m_pTimerSound->StartSound();
 		m_timeGate++;
 	}
 
@@ -534,7 +534,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 void cSandyBonusGame::DropAllPickups()
 {
 	if (m_unk0x200 == 1) {
-		m_pGuardSound->VTable0x34();
+		m_pGuardSound->StartSound();
 		PingThePassengerOutOfTheTaxi();
 		m_unk0x1a8 = 3.0f;
 		m_unk0x200 = 0;
@@ -555,6 +555,6 @@ void cSandyBonusGame::Render()
 		listener->m_unk0x10 = pos;
 		int h = gpRenderer->GetZOrder(&pos);
 
-		gpRenderer->m_caches[1]->VTable0x00(2, 0, listener, h);
+		gpRenderer->m_caches[1]->Add(2, 0, listener, h);
 	}
 }

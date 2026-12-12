@@ -129,7 +129,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 	m_mesh = 0;
 	m_vbA = 0;
 	m_vbB = 0;
-	if (cApplication::GetApp()->VTable0x14() == 0) {
+	if (cApplication::GetApp()->IsEditor() == 0) {
 		cOcclusionDeterminer::pOcclusionDeter = this;
 	}
 	m_unk0xcc = 10.0f;
@@ -312,8 +312,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
+		m_mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
+		m_mesh->m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -503,7 +503,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
 			float ray[3];
-			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
+			gpRenderer->GetTerrainGeometry(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {

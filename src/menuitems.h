@@ -28,29 +28,29 @@ public:
 	virtual void VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20(float p_left, float p_right); // music volume?
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual void VTable0x64();
-	virtual void VTable0x68(float p_left, float p_right); // effects volume?
+	virtual void GetQuality();
+	virtual void SetQuality();
+	virtual void CreateSoundSample();
+	virtual void UpdateSoundSystem();
+	virtual void MasterSetVolume(float p_left, float p_right); // music volume?
+	virtual void MasterGetVolume();
+	virtual void MasterSetReverb();
+	virtual void MasterPauseSounds();
+	virtual void MasterStopSounds();
+	virtual void SfxAddSound();
+	virtual void UpLoadAllSounds();
+	virtual void SfxRemoveSound();
+	virtual void SfxRemoveAllFromObj();
+	virtual void SfxGetSound();
+	virtual void GetSoundStatus();
+	virtual void SetCacheSizes();
+	virtual void FlushCache();
+	virtual void SetFileRootPath();
+	virtual void CdSetStreamingMusic();
+	virtual void CdPlayTrack();
+	virtual void CdStopTrack();
+	virtual void CdPauseTrack();
+	virtual void CdSetVol(float p_left, float p_right); // effects volume?
 };
 
 // Base class: two selection bracket sprites and the common state.

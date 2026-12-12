@@ -360,7 +360,7 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 			if (m_unk0x2fc != 0) {
 				int voice = entry->m_unk0x08;
 				if (voice >= 0) {
-					m_footsteps.m_voices[voice]->VTable0x34();
+					m_footsteps.m_voices[voice]->StartSound();
 				}
 			}
 		}

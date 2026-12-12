@@ -70,10 +70,10 @@ public:
 
 	void InitialiseObject(); // slot 4: 0x44cd00, load the eight lists
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }          // slot 5: 0x403910
+	int ReInitialisable() { return 0; }          // slot 5: 0x403910
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int VTable0x18(float p_time) { return 0; } // slot 6: 0x4047a0
-	virtual int VTable0x50();                  // slot 20: 0x407f30, the size (0x49c)
+	int UpdateObject(float p_time) { return 0; } // slot 6: 0x4047a0
+	virtual int GetObjectSize();                  // slot 20: 0x407f30, the size (0x49c)
 
 	const sFileName* GetHeadModelName(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
 	int GetTorsoTextureID(int p_index, int p_kind);             // torso texture

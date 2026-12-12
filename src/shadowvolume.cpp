@@ -404,7 +404,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 	Quaternion* rot = &p_inst.m_rot;
 	matrix.FUN_004a4d30(*rot);
 	Vector light = p_inst.m_lights.m_globalDirection;
-	if (gpRenderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
+	if (gpRenderer->UsesShadowVolumes() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
 		light.FUN_004a4e00(transposed);
@@ -476,8 +476,8 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 
 			vb->Close(1);
 			if (count > 0) {
-				gpRenderer->VTable0x2c(rot, &p_inst.m_pos);
-				gpRenderer->VTable0x150(count);
+				gpRenderer->SetWorldMatrix(rot, &p_inst.m_pos);
+				gpRenderer->RenderShadowVolume(count);
 			}
 		}
 	}
@@ -558,7 +558,7 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(const sShadowInfo& p_other)
 void cModel::ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size)
 {
 	if (p_tag == 0x30414853) {
-		if (gpRenderer->VTable0x190() == 1) {
+		if (gpRenderer->UsesShadowVolumes() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
 			p_file.Read(&m_shadow->m_numNormals, 4, 1);
@@ -677,7 +677,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 					ShadowMaterialIndex->m_numFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
-							VTable0xfc((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
+							GetTerrainGeometry((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
 							int n = (unsigned short) ShadowMaterialIndex->m_numVertices;
 							q.FUN_004a4e00(objectMatrix);
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
@@ -736,8 +736,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 					if ((unsigned short) ShadowMaterialIndex->m_numFaces > 0) {
 						Vector* objectPos = object->m_pPhysicsObject->GetPos();
 						Matrix* objectMat = object->m_pPhysicsObject->GetMatrix();
-						VTable0x30(objectMat, objectPos);
-						VTable0x4c(*ShadowMaterialIndex);
+						SetWorldMatrix(objectMat, objectPos);
+						ProcessAndRenderGeometry(*ShadowMaterialIndex);
 					}
 
 					list = m_pShadowTerrains;

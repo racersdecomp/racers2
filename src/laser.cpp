@@ -111,7 +111,7 @@ int cLaserEffect::UpdateObject(float p_time)
 {
 	p_time = p_time + m_time;
 	m_time = p_time;
-	int intensity = FloatToInt(m_curveObj->VTable0x04(p_time));
+	int intensity = FloatToInt(m_curveObj->Evaluate(p_time));
 	if (m_unk0xac == 0) {
 		if (intensity < 0) {
 			intensity = 0;
@@ -175,7 +175,7 @@ void cQuadRing::Render()
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
 		int handle = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
-		gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, handle);
+		gpRenderer->m_caches[0]->Add(3, 0, quad, handle);
 	}
 }
 

@@ -1082,16 +1082,16 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	static sInitSoundEffect Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->SfxAddSound(&Step1, m_unk0x64, 0);
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
-	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
-	steps->m_voices[1] = sound->VTable0x44(m_unk0x64, &String24("MFStep2"));
-	steps->m_voices[0]->VTable0x18(volume, volume);
-	steps->m_voices[0]->VTable0x1c(1.0f);
-	steps->m_voices[0]->VTable0x08(0x80);
-	steps->m_voices[0]->VTable0x38();
-	steps->m_voices[1]->VTable0x18(volume, volume);
-	steps->m_voices[1]->VTable0x1c(1.0f);
-	steps->m_voices[1]->VTable0x08(0x80);
-	steps->m_voices[1]->VTable0x38();
+	steps->m_voices[0] = sound->SfxGetSound(m_unk0x64, &String24("MFStep1"));
+	steps->m_voices[1] = sound->SfxGetSound(m_unk0x64, &String24("MFStep2"));
+	steps->m_voices[0]->SetVol(volume, volume);
+	steps->m_voices[0]->SetPitch(1.0f);
+	steps->m_voices[0]->SetFlags(0x80);
+	steps->m_voices[0]->StopSound();
+	steps->m_voices[1]->SetVol(volume, volume);
+	steps->m_voices[1]->SetPitch(1.0f);
+	steps->m_voices[1]->SetFlags(0x80);
+	steps->m_voices[1]->StopSound();
 	steps->m_numVoices = 2;
 	steps->m_numSteps = 2;
 	steps->m_steps[0].m_unk0x00 = 6.0f;
@@ -1107,8 +1107,8 @@ void cLegoMiniFig::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
-	sound->VTable0x3c(steps->m_voices[1]);
-	sound->VTable0x3c(steps->m_voices[0]);
+	sound->SfxRemoveSound(steps->m_voices[1]);
+	sound->SfxRemoveSound(steps->m_voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x451250
@@ -1313,20 +1313,20 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
 				cInputDevice* device = record->GetRealDevice();
-				if (device && device->VTable0x24()) {
-					device->VTable0x2c(0.5f);
-					device->VTable0x30(0.0f);
+				if (device && device->IsAForceFeedbackDevice()) {
+					device->ApplySpring(0.5f);
+					device->ApplyFriction(0.0f);
 					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
 					cInputDevice* effect = owner->m_unk0x1ec.m_device;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
-							effect->VTable0x54();
+							effect->RemoveSinePeriodic();
 							owner->m_unk0x1ec.m_sinePlaying = 0;
 							return;
 						}
 
 						if (!owner->m_unk0x1ec.m_sinePlaying) {
-							effect->VTable0x38(100.0f, 0.5f);
+							effect->ApplySinePeriodic(100.0f, 0.5f);
 							owner->m_unk0x1ec.m_sinePlaying = 1;
 						}
 					}

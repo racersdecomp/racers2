@@ -58,12 +58,11 @@ public:
 	virtual void ShutDown() = 0;
 	virtual void BeginPauseMode(cObject* p_a) = 0;     // paused
 	virtual void EndPauseMode() = 0;            // unpaused
-	virtual void VTable0x10(float p_dt) = 0;  // update while paused
+	virtual void UpdatePauseMode(float p_dt);  // update while paused: the 2D overlays
 
 	void FUN_004bb980();           // register with gPauseMode // PS2? cPauseModeController::Initialise
 	void FUN_004bb990();           // unregister // PS2? cPauseModeController::ShutDown
 	void FUN_004bb9a0(cObject* p_a); // PS2? cPauseModeController::BeginPauseMode
-	void UpdatePauseMode(float p_dt); // update the 2D overlays
 
 	cObject* m_unk0x04; // 0x04
 };

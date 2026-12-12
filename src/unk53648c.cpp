@@ -16,25 +16,25 @@ cUnk0x53648c::cUnk0x53648c()
 // extern twin 0x4ac0e0 (cDisplay::VTable0x15c), which the original keeps apart (D39).
 
 // FUNCTION: LEGORACERS2 0x4c1d10
-int cUnk0x53648c::VTable0x10(int, int, int, int)
+int cUnk0x53648c::GetNVRStatusInfo(int, int, int, int)
 {
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
-void cUnk0x53648c::VTable0x1c(int, int, int)
+void cUnk0x53648c::SeekNVRFile(int, int, int)
 {
 }
 
 // Identical to VTable0x1c; the linker folded them into 0x4c1d20.
 // FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
-void cUnk0x53648c::VTable0x20(int, int, int)
+void cUnk0x53648c::ReadNVRFile(int, int, int)
 {
 }
 
 // Identical to VTable0x1c; the linker folded them into 0x4c1d20.
 // FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
-void cUnk0x53648c::VTable0x24(int, int, int)
+void cUnk0x53648c::WriteNVRFile(int, int, int)
 {
 }
 

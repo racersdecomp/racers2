@@ -137,8 +137,8 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 
 	if (p_mode == 0) {
-		gpRenderer->VTable0x168(1, &s_matrix, &s_offset);
-		gpRenderer->VTable0x168(9, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(9, &s_matrix, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {
@@ -182,8 +182,8 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 
 	if (p_mode == 0) {
-		gpRenderer->VTable0x168(1, &s_matrix, &s_offset);
-		gpRenderer->VTable0x168(9, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(9, &s_matrix, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {
@@ -246,7 +246,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
-		renderer->VTable0x168(1, &s_matrix, &s_offset);
+		renderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
 		int i;
 		sFxFade* fade = ShieldLinks;
 		for (i = 0; i < NumShieldLinks; i++, fade++) {
@@ -284,7 +284,7 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
-		renderer->VTable0x168(1, &RotationMatrix, &Translation);
+		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		sFxFade* fade = ShieldLinks;
 		for (int i = 0; i < NumShieldLinks; i++, fade++) {
 			if (fade->m_key == instance) {
@@ -549,8 +549,8 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				mesh++;
 			}
 		}
-		gpRenderer->VTable0x168(1, &s_matrix0, &s_offset);
-		gpRenderer->VTable0x168(9, &s_matrix0, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &s_matrix0, &s_offset);
+		gpRenderer->SetMapTypeTransform(9, &s_matrix0, &s_offset);
 		return 1;
 	}
 	if (p_mode == 1) {

@@ -47,15 +47,15 @@ void cControlInterface::Initialise(unsigned int p_rate, unsigned int p_ticksPerF
 	m_ticksPerFrame = p_ticksPerFrame;
 	m_rate = p_rate;
 	m_frameOffset = 0;
-	VTable0x00();
+	InitialiseThread();
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c70
 int cControlInterface::Restart(int p_keep)
 {
-	HANDLE token = VTable0x08();
+	HANDLE token = LockControlInterface();
 	while (!token) {
-		token = VTable0x08();
+		token = LockControlInterface();
 	}
 
 	m_paused = 0;
@@ -84,14 +84,14 @@ int cControlInterface::Restart(int p_keep)
 		}
 	}
 
-	VTable0x0c(token);
+	UnlockControlInterface(token);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d40
 void cControlInterface::FUN_004b7d40()
 {
-	VTable0x04();
+	ShutdownThread();
 
 	for (int i = m_numRecords - 1; i >= 0; i--) {
 		cController* record = m_records[i];
@@ -135,7 +135,7 @@ cInputDevice* cController::GetRealDevice()
 	case tMouse:
 		return gpControlInterface->m_unk0x60;
 	case tJoystick:
-		return gpInputSystem->VTable0x10(binding->m_deviceId, tJoystick);
+		return gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
 	}
 
 	return NULL;
@@ -228,7 +228,7 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 		sControllerBinding axes[2];
 		int i;
 
-		if (gpInputSystem->VTable0x10(p_device, tJoystick)) {
+		if (gpInputSystem->GetNextDevice(p_device, tJoystick)) {
 			for (i = 0; i < 2; i++) {
 				axes[i].m_target = 0;
 				axes[i].m_targetIndex = i & 1;
@@ -296,9 +296,9 @@ void cControlInterface::ReadController(void* p_owner, sRawInput& p_state, int p_
 	p_state = NullData;
 
 	if (record) {
-		if (record->m_isRemote && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
-			!gpNetworkManager->VTable0x78(record, frame - m_frameOffset)) {
-			gpNetworkManager->VTable0x7c(record, frame - m_frameOffset);
+		if (record->m_isRemote && frame > m_frameOffset && gpNetworkManager->AreWeBroadcastingControlData() &&
+			!gpNetworkManager->IsFrameAvailable(record, frame - m_frameOffset)) {
+			gpNetworkManager->StopForData(record, frame - m_frameOffset);
 		}
 
 		if (m_paused == 1 || record->m_doesNotReplay == 1 || p_live == 1) {
@@ -317,9 +317,9 @@ void cControlInterface::ReadController(void* p_owner, sRawInput& p_state, int p_
 			}
 
 			if (record->m_record == 1) {
-				if (gpNetworkManager->VTable0x80() && record->m_isRemote == 0) {
+				if (gpNetworkManager->AreWeBroadcastingControlData() && record->m_isRemote == 0) {
 					sRawInput state = *record->GetData(frame);
-					gpNetworkManager->VTable0x70(record, &state, frame);
+					gpNetworkManager->BroadcastControlData(record, &state, frame);
 				}
 
 				if (frame < m_frameOffset) {
@@ -421,7 +421,7 @@ unsigned int cControlInterface::GetRealTimeInputFrame()
 // FUNCTION: LEGORACERS2 0x4b85a0
 int cControlInterface::PollInputDevices(int p_force)
 {
-	HANDLE token = VTable0x08();
+	HANDLE token = LockControlInterface();
 	if (!token) {
 		return 0;
 	}
@@ -453,9 +453,9 @@ int cControlInterface::PollInputDevices(int p_force)
 
 	int i;
 	if (newFrames | p_force) {
-		m_unk0x5c = gpInputSystem->VTable0x10(0, tKeyboard);
-		m_unk0x60 = gpInputSystem->VTable0x10(0, tMouse);
-		gpInputSystem->VTable0x0c();
+		m_unk0x5c = gpInputSystem->GetNextDevice(0, tKeyboard);
+		m_unk0x60 = gpInputSystem->GetNextDevice(0, tMouse);
+		gpInputSystem->Update();
 
 		for (i = 0; i < m_numRecords; i++) {
 			cController* record = m_records[i];
@@ -479,7 +479,7 @@ int cControlInterface::PollInputDevices(int p_force)
 		}
 	}
 
-	VTable0x0c(token);
+	UnlockControlInterface(token);
 	return newFrames;
 }
 
@@ -596,7 +596,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 				device = mgr->m_unk0x60;
 				break;
 			case tJoystick:
-				device = gpInputSystem->VTable0x10(binding->m_deviceId, tJoystick);
+				device = gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
 				break;
 			default:
 				continue;
@@ -608,7 +608,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 
 		switch (binding->m_inputType) {
 		case 3: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
@@ -620,7 +620,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 4: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (v < 0.0f) {
 				if (binding->m_target != 0) {
 					if (binding->m_target > 2 && binding->m_target <= 4) {
@@ -634,7 +634,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 5: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (!(v < 0.0f)) {
 				if (binding->m_target != 0) {
 					if (binding->m_target > 2 && binding->m_target <= 4) {
@@ -648,7 +648,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 0: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 0:
 				flags[binding->m_targetIndex] |= 1;
@@ -683,7 +683,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 1: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v <= -0.5f) {
@@ -706,7 +706,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 2: {
-			float v = device->VTable0x0c(binding->m_inputIndex);
+			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v >= 0.5f) {
@@ -729,7 +729,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 6: {
-			float v = device->VTable0x08(binding->m_inputIndex);
+			float v = device->GetButton(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 1:
 				flags[binding->m_targetIndex] |= 1;
@@ -763,7 +763,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 			break;
 		}
 		case 7: {
-			float v = device->VTable0x08(binding->m_inputIndex);
+			float v = device->GetButton(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 1:
 				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v * -1.0f);

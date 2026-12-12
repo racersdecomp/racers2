@@ -45,27 +45,27 @@ struct sSkidQuad {
 // The vertex buffer wrapper held by the skidmark mesh (created by the renderer, slot 0x44).
 class cSkidVB {
 public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_a, int p_b, int p_c, int p_d); // 0x04
-	virtual void VTable0x08(int p_a); // 0x08
+	virtual void Delete();
+	virtual int Open(int p_a, int p_b, int p_c, int p_d); // 0x04
+	virtual void Close(int p_a); // 0x08
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c(int p_a); // 0x4c
-	virtual void VTable0x50(); // 0x50
+	virtual void Copy();
+	virtual void SetModifiable();
+	virtual void SetDirectAccess();
+	virtual void Optimise();
+	virtual void GetHardwareBuffer();
+	virtual void GetFlags();
+	virtual void GetVertexSize();
+	virtual void GetNumVertices();
+	virtual void GetNumTextureCoords();
+	virtual void GetVertexOffset();
+	virtual void GetVectorOffset();
+	virtual void GetNormalOffset();
+	virtual void GetColourOffset();
+	virtual void GetTextureCoordsOffset();
+	virtual void SetVertex(int p_a); // 0x4c
+	virtual void SetNextVertex(); // 0x50
 	virtual void VTable0x54();
 	virtual void VTable0x58();
 	virtual void VTable0x5c();
@@ -75,13 +75,13 @@ public:
 	virtual void VTable0x6c();
 	virtual void VTable0x70();
 	virtual void VTable0x74();
-	virtual void VTable0x78(const Vector* p_pos); // 0x78
+	virtual void SetVector(const Vector* p_pos); // 0x78
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
-	virtual void VTable0x88(const unsigned int* p_color); // 0x88
+	virtual void SetColour(const unsigned int* p_color); // 0x88
 	virtual void VTable0x8c();
-	virtual void VTable0x90(int p_a, const sSkidUV* p_uv); // 0x90
+	virtual void SetTextureCoord(int p_a, const sSkidUV* p_uv); // 0x90
 };
 
 class cEffectSkidmarks;

@@ -584,7 +584,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			return 0;
 		}
 
-		cInputDevice* pad = gpInputSystem->VTable0x10(device, type);
+		cInputDevice* pad = gpInputSystem->GetNextDevice(device, type);
 		if (pad == 0) {
 			m_editing = -1;
 			return 0;
@@ -594,7 +594,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 		int pressed = count;
 		int i;
 		for (i = 0; i < count; i++) {
-			if (pad->VTable0x04(i)) {
+			if (pad->IsButtonDown(i)) {
 				pressed = count;
 				if (!found) {
 					pressed = i;
@@ -606,9 +606,9 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 		int kind = 0;
 		if (pressed >= count) {
-			int axes = pad->VTable0x14();
+			int axes = pad->GetAxesNum();
 			for (i = 1; i < axes; i++) {
-				float v = pad->VTable0x0c(i);
+				float v = pad->GetAxisPosition(i);
 				if (v < -0.5f) {
 					kind = 2;
 					pressed = i;
@@ -808,7 +808,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 					dev = m_config.m_device;
 				}
 
-				if (gpInputSystem->VTable0x10(dev, m_config.m_mode)) {
+				if (gpInputSystem->GetNextDevice(dev, m_config.m_mode)) {
 					m_editing = m_selected - 2;
 					m_binds[m_editing]->SetText(-1, 0, 0);
 					m_waiting = 1;

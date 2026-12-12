@@ -17,7 +17,7 @@
 // FUNCTION: LEGORACERS2 0x4f6df0
 void cTerrain2::eInitEditorData()
 {
-	if (cApplication::GetApp()->VTable0x14() != 0) {
+	if (cApplication::GetApp()->IsEditor() != 0) {
 		int size = m_width * m_height * 2;
 		m_unk0x4a8c = cMemorySystem::GetMemorySys()->GetMemory(size, "Pre Offset Terrain Height Data");
 		for (int x = 0; x < m_width; x++) {

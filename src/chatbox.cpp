@@ -166,7 +166,7 @@ void cChatHandler::AddMyLine()
 			msg.m_text[i + 5] = m_lines[0].m_text[i];
 		}
 
-		gpNetworkManager->VTable0x48(&msg, 0x34, 0x4a, m_playerId, reply);
+		gpNetworkManager->TransmitMessage(&msg, 0x34, 0x4a, m_playerId, reply);
 		ClearEditLine();
 		m_dirty = 1;
 	}
@@ -223,8 +223,8 @@ void cPacketTracker::UpdateTrackers()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (m_used[i]) {
-			if (gpNetworkManager->VTable0x4c(m_slots[i]) > 1) {
-				gpNetworkManager->VTable0x50(m_slots[i]);
+			if (gpNetworkManager->GetMessageStatus(m_slots[i]) > 1) {
+				gpNetworkManager->FreeMessage(m_slots[i]);
 				m_used[i] = 0;
 			}
 		}

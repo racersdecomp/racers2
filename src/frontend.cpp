@@ -2671,8 +2671,8 @@ int cMenuManager::SelectMenuItem()
 			FE_NET->ServerStartingPreRace();
 			break;
 		case 1: {
-			int off = ((sFeObj549fbc*) gpNetworkManager)->VTable0x40() == 0;
-			((sFeObj549fbc*) gpNetworkManager)->VTable0x3c(off);
+			int off = ((sFeObj549fbc*) gpNetworkManager)->IsServerReady() == 0;
+			((sFeObj549fbc*) gpNetworkManager)->ServerIsReady(off);
 			if (off != 0) {
 				m_texts[1]->SetText(0xf3, 0x41, 0);
 			} else {
@@ -3702,7 +3702,7 @@ void cMenuManager::SetNextActivePlayers(int p_style)
 // FUNCTION: LEGORACERS2 0x423000
 void cMenuManager::PlayMenuSound(int p_index)
 {
-	g_unk0x554470->m_pSounds[p_index]->VTable0x34();
+	g_unk0x554470->m_pSounds[p_index]->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x423020

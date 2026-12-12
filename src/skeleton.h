@@ -28,7 +28,7 @@ public:
 class cUnk0x4f5d60 {
 public:
 	virtual void VTable0x00();
-	virtual int VTable0x04(cUnk0x284* p_object);
+	virtual int SkeletalPreRender(cUnk0x284* p_object);
 
 	static cUnk0x4f5d60* GetPlatformSpecificAccelerator();
 };

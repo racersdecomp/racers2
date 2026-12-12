@@ -30,21 +30,21 @@ public:
 // told about the contact when both bodies of a contact are dynamic.
 class cForceShapeView {
 public:
-	virtual int VTable0x00(int);
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38(sContact* p_contact); // contact notification
+	virtual int IsMobile(int);
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual void GetPos();
+	virtual void GetMatrix();
+	virtual void GetRot();
+	virtual void SetPos();
+	virtual void SetRot();
+	virtual void GetpParentPhysics();
+	virtual void UpdatePhysics();
+	virtual void PreparePhysics();
+	virtual void PreventCollisionImpulse();
+	virtual void StoreSpecialContact(sContact* p_contact); // contact notification
 };
 
 // List of constraints, one global instance at 0x67dd40 (constructed at 0x4e66c9). Vtable 0x536c50.

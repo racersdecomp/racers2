@@ -905,7 +905,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	if (sound != -1) {
 		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_pSounds[sound];
 		if (ui) {
-			ui->VTable0x34();
+			ui->StartSound();
 		}
 	}
 	UpdateCameras(p_time);

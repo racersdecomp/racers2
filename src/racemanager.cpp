@@ -163,7 +163,7 @@ int cRaceManager::UpdateObject(float p_time)
 		SetCinematicsEnabled(m_unk0x60 != 0 || gpRaceData->m_unk0x08 == 8);
 
 		if (gpRaceData->m_unk0x00 == 2) {
-			gpNetworkManager->VTable0x84(1);
+			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -177,7 +177,7 @@ int cRaceManager::UpdateObject(float p_time)
 			}
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
@@ -192,7 +192,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 1:
 		if (m_unk0x6c->m_state == 5) {
 			if (m_unk0x60 == 0 && gpRaceData->m_unk0x08 != 8) {
-				gpInputSystem->VTable0x00(1);
+				gpInputSystem->SwitchAllForceFeedback(1);
 			}
 
 			m_unk0x64->ResetTimers();
@@ -260,7 +260,7 @@ int cRaceManager::UpdateObject(float p_time)
 		m_state = 4;
 		SetCinematicsEnabled(1);
 		cInputManager* input = gpInputSystem;
-		input->VTable0x00(0);
+		input->SwitchAllForceFeedback(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 		}
@@ -963,7 +963,7 @@ void cRaceManager::EndRace(int p_flag)
 	m_unk0x64->ResetCheckPointSystem();
 	m_unk0x6c->End();
 	if (gpRaceData->m_unk0x00 == 2) {
-		gpNetworkManager->VTable0x84(0);
+		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -987,7 +987,7 @@ void cRaceManager::RestartRace(int p_a)
 {
 	m_unk0x60 = p_a;
 	EndRace(0);
-	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_state = g_unk0x554484->DoINeedToPlayTheCredits() != 0 ? 12 : 0;
 }
 

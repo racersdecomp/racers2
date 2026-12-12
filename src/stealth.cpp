@@ -77,16 +77,16 @@ void cWeaponStealth::InitialiseObject()
 		static sInitSoundEffect stealDesc(stealName, stealFile, m_name);
 		sm->SfxAddSound((sInitSoundEffect*) &loopDesc, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &stealDesc, this, 0);
-		m_unk0x1a8 = sm->VTable0x44(this, &loopName);
-		m_unk0x1ac = sm->VTable0x44(this, &stealName);
-		m_unk0x1a8->VTable0x18(0.85f, 0.85f);
-		m_unk0x1a8->VTable0x1c(1.0f);
-		m_unk0x1a8->VTable0x08(0x5c0);
-		m_unk0x1a8->VTable0x38();
-		m_unk0x1ac->VTable0x18(1.0f, 1.0f);
-		m_unk0x1ac->VTable0x1c(1.0f);
-		m_unk0x1ac->VTable0x08(0x1c0);
-		m_unk0x1ac->VTable0x38();
+		m_unk0x1a8 = sm->SfxGetSound(this, &loopName);
+		m_unk0x1ac = sm->SfxGetSound(this, &stealName);
+		m_unk0x1a8->SetVol(0.85f, 0.85f);
+		m_unk0x1a8->SetPitch(1.0f);
+		m_unk0x1a8->SetFlags(0x5c0);
+		m_unk0x1a8->StopSound();
+		m_unk0x1ac->SetVol(1.0f, 1.0f);
+		m_unk0x1ac->SetPitch(1.0f);
+		m_unk0x1ac->SetFlags(0x1c0);
+		m_unk0x1ac->StopSound();
 	}
 	cWeapon::InitialiseObject();
 	m_flags.FUN_inline_SetFlagNotify(8);
@@ -99,8 +99,8 @@ void cWeaponStealth::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_unk0x1ac);
-	sm->VTable0x3c(m_unk0x1a8);
+	sm->SfxRemoveSound(m_unk0x1ac);
+	sm->SfxRemoveSound(m_unk0x1a8);
 }
 
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
@@ -121,7 +121,7 @@ void cWeaponStealth::UseWeapon()
 	m_unk0x19c = 0;
 	m_unk0x1a0 = 0;
 	m_unk0x1a4 = 0;
-	m_unk0x1a8->VTable0x34();
+	m_unk0x1a8->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x48e090
@@ -135,8 +135,8 @@ void cWeaponStealth::DeactivateWeapon()
 		m_unk0x190->m_unk0x80 = 1;
 	}
 	m_unk0x190->m_unk0xd8 &= ~0x80;
-	m_unk0x1a8->VTable0x38();
-	m_unk0x1ac->VTable0x38();
+	m_unk0x1a8->StopSound();
+	m_unk0x1ac->StopSound();
 }
 
 // FUNCTION: LEGORACERS2 0x48e120
@@ -240,8 +240,8 @@ void cWeaponStealth::ProcessMessage(const String24* p_event, void* p_data)
 					m_unk0x19c = m_unk0x190->FUN_inline_GetUnk0x70();
 					m_unk0x1a0 = 0;
 					m_unk0x190->m_unk0x80 = 1;
-					m_unk0x1a8->VTable0x38();
-					m_unk0x1ac->VTable0x34();
+					m_unk0x1a8->StopSound();
+					m_unk0x1ac->StartSound();
 				}
 			}
 		}

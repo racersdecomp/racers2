@@ -168,18 +168,18 @@ public:
 	virtual void VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(cSoundVoice* p_sound);
+	virtual void GetQuality();
+	virtual void SetQuality();
+	virtual void CreateSoundSample();
+	virtual void UpdateSoundSystem();
+	virtual void MasterSetVolume();
+	virtual void MasterGetVolume();
+	virtual void MasterSetReverb();
+	virtual void MasterPauseSounds();
+	virtual void MasterStopSounds();
+	virtual void SfxAddSound();
+	virtual void UpLoadAllSounds();
+	virtual void SfxRemoveSound(cSoundVoice* p_sound);
 };
 
 // FUNCTION: LEGORACERS2 0x47f330
@@ -203,7 +203,7 @@ void cEventList::ShutDownObject()
 
 	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) cSoundInterface::GetSoundSystem(1);
 	for (i = m_soundCount - 1; i >= 0; i--) {
-		sound->VTable0x3c(m_sounds[i].m_sound);
+		sound->SfxRemoveSound(m_sounds[i].m_sound);
 	}
 
 	for (i = 1; i >= 0; i--) {
@@ -257,8 +257,8 @@ int cEventList::ProcessStateActive(float p_time)
 				}
 
 				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->GetCurrentMobile();
-				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
-				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
+				node->m_inner.SetPos(&m_unk0x9e4->m_pos);
+				node->m_inner.SetRot(&m_unk0x9e4->m_rot);
 				node->m_flags.FUN_inline_SetFlag(2);
 			}
 
@@ -585,7 +585,7 @@ void cEventList::UpdateActors(float p_time)
 // FUNCTION: LEGORACERS2 0x47fe40
 void cEventList::StartSound(int p_slot) const
 {
-	m_sounds[p_slot].m_sound->VTable0x34();
+	m_sounds[p_slot].m_sound->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x47fe60
@@ -655,7 +655,7 @@ void cEventList::SetSpeed(float p_speed)
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
-		m_sounds[i].m_sound->VTable0x1c(p_speed);
+		m_sounds[i].m_sound->SetPitch(p_speed);
 	}
 
 	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);

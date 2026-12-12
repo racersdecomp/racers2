@@ -52,8 +52,8 @@ void cPauseMode::ProcessPause()
 	}
 
 	gpControlInterface->FUN_004b8f40(1);
-	cSoundInterface::GetSoundSystem(1)->VTable0x2c(1);
-	gpInputSystem->VTable0x00(0);
+	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(1);
+	gpInputSystem->SwitchAllForceFeedback(0);
 	m_paused = 1;
 }
 
@@ -69,8 +69,8 @@ void cPauseMode::ProcessUnpause()
 	gpControlInterface->FUN_004b8f40(0);
 
 	if (m_unpauseArg) {
-		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
-		gpInputSystem->VTable0x00(1);
+		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
+		gpInputSystem->SwitchAllForceFeedback(1);
 	}
 
 	m_paused = 0;
@@ -95,10 +95,10 @@ void cPauseMode::UpdatePauseMode()
 		m_time = now;
 
 		if (m_listener) {
-			m_listener->VTable0x10(dt);
+			m_listener->UpdatePauseMode(dt);
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x1c(FUN_inline_GetFrameTimer()->m_ticks);
+		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(FUN_inline_GetFrameTimer()->m_ticks);
 	}
 }
 

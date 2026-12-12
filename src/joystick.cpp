@@ -573,7 +573,7 @@ int cForceEffect::FUN_004ed810()
 }
 
 // FUNCTION: LEGORACERS2 0x4ed850
-void cJoystick::VTable0x20()
+void cJoystick::Shutdown()
 {
 	SetForegroundWindow(g_unk0x67a4a0.m_hwnd);
 	FUN_004ee0c0();
@@ -600,7 +600,7 @@ cJoystick::cJoystick()
 }
 
 // FUNCTION: LEGORACERS2 0x4ed940
-int cJoystick::VTable0x24()
+int cJoystick::IsAForceFeedbackDevice()
 {
 	return 0 < m_numForceAxes;
 }
@@ -622,7 +622,7 @@ int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
 
 	SetForegroundWindow(g_unk0x67a4a0.m_hwnd);
 	if (m_unk0x2118) {
-		VTable0x20();
+		Shutdown();
 	}
 
 	m_type = tJoystick;
@@ -786,7 +786,7 @@ int cJoystick::FUN_004edd20(const DIDEVICEOBJECTINSTANCE* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4edd50
-int cJoystick::VTable0x00(int p_flag)
+int cJoystick::UpdateFromHardware(int p_flag)
 {
 	DIDEVCAPS* caps = &m_caps;
 	DWORD flags;
@@ -879,7 +879,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4edec0
-void cJoystick::VTable0x44()
+void cJoystick::RemoveAllForces()
 {
 	for (int i = 0; i < 7; i++) {
 		m_effects[i].FUN_004ed7c0();
@@ -887,11 +887,11 @@ void cJoystick::VTable0x44()
 }
 
 // FUNCTION: LEGORACERS2 0x4edee0
-void cJoystick::VTable0x18(int p_enable)
+void cJoystick::SwitchForceFeedBack(int p_enable)
 {
 	if (p_enable == 0) {
 		m_forceEnabled = 0;
-		VTable0x44();
+		RemoveAllForces();
 	}
 	else {
 		m_forceEnabled = 1;
@@ -899,7 +899,7 @@ void cJoystick::VTable0x18(int p_enable)
 }
 
 // FUNCTION: LEGORACERS2 0x4edf10
-int cJoystick::VTable0x14()
+int cJoystick::GetAxesNum()
 {
 	return m_numAxes;
 }
@@ -944,7 +944,7 @@ void cJoystickAxis::FUN_004edfc0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee020
-int cJoystick::VTable0x04(unsigned int p_button)
+int cJoystick::IsButtonDown(unsigned int p_button)
 {
 	if (p_button >= m_caps.dwButtons) {
 		return 0;
@@ -954,9 +954,9 @@ int cJoystick::VTable0x04(unsigned int p_button)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee050
-float cJoystick::VTable0x08(int p_button)
+float cJoystick::GetButton(int p_button)
 {
-	if (VTable0x04(p_button) == 1) {
+	if (IsButtonDown(p_button) == 1) {
 		return 1.0f;
 	}
 
@@ -964,7 +964,7 @@ float cJoystick::VTable0x08(int p_button)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee080
-float cJoystick::VTable0x0c(int p_axis)
+float cJoystick::GetAxisPosition(int p_axis)
 {
 	if (p_axis < m_numAxes && p_axis >= 0) {
 		return m_axes[p_axis].FUN_004edcf0();
@@ -1023,7 +1023,7 @@ void cJoystick::FUN_004ee190(cJoystick* p_joystick)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee3d0
-void cJoystick::VTable0x28(int p_motor, float p_value)
+void cJoystick::ApplyConstantForce(int p_motor, float p_value)
 {
 	if (m_forceEnabled) {
 		switch (p_motor) {
@@ -1042,7 +1042,7 @@ void cJoystick::VTable0x28(int p_motor, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee430
-void cJoystick::VTable0x2c(float p_coefficient)
+void cJoystick::ApplySpring(float p_coefficient)
 {
 	if (m_forceEnabled) {
 		m_effects[2].FUN_004ed580(p_coefficient);
@@ -1050,7 +1050,7 @@ void cJoystick::VTable0x2c(float p_coefficient)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee450
-void cJoystick::VTable0x30(float p_coefficient)
+void cJoystick::ApplyFriction(float p_coefficient)
 {
 	if (m_forceEnabled) {
 		m_effects[1].FUN_004ed5e0(p_coefficient);
@@ -1058,7 +1058,7 @@ void cJoystick::VTable0x30(float p_coefficient)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee470
-void cJoystick::VTable0x38(float p_frequency, float p_magnitude)
+void cJoystick::ApplySinePeriodic(float p_frequency, float p_magnitude)
 {
 	if (m_forceEnabled) {
 		m_effects[3].FUN_004ed6a0(p_frequency, p_magnitude);
@@ -1066,7 +1066,7 @@ void cJoystick::VTable0x38(float p_frequency, float p_magnitude)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee4a0
-void cJoystick::VTable0x34(float p_strength)
+void cJoystick::ApplyJolt(float p_strength)
 {
 	if (m_forceEnabled) {
 		m_effects[5].FUN_004ed640(p_strength, p_strength);
@@ -1074,7 +1074,7 @@ void cJoystick::VTable0x34(float p_strength)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee4c0
-void cJoystick::VTable0x3c(float p_a, float p_b, float p_c)
+void cJoystick::ApplySquarePeriodic(float p_a, float p_b, float p_c)
 {
 	if (m_forceEnabled) {
 		m_effects[4].FUN_004ed760(p_a, p_b, p_c);
@@ -1082,7 +1082,7 @@ void cJoystick::VTable0x3c(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee4f0
-void cJoystick::VTable0x40(float p_frequency, float p_magnitude, float p_duration)
+void cJoystick::ApplyRumble(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_forceEnabled) {
 		m_effects[6].FUN_004ed700(p_frequency, p_magnitude, p_duration);
@@ -1090,7 +1090,7 @@ void cJoystick::VTable0x40(float p_frequency, float p_magnitude, float p_duratio
 }
 
 // FUNCTION: LEGORACERS2 0x4ee520
-void cJoystick::VTable0x48()
+void cJoystick::RemoveConstantForce()
 {
 	if (m_forceEnabled) {
 		m_effects[0].FUN_004ed7c0();
@@ -1098,7 +1098,7 @@ void cJoystick::VTable0x48()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee540
-void cJoystick::VTable0x60()
+void cJoystick::RemoveRumble()
 {
 	if (m_forceEnabled) {
 		m_effects[6].FUN_004ed7c0();
@@ -1106,7 +1106,7 @@ void cJoystick::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee560
-void cJoystick::VTable0x4c()
+void cJoystick::RemoveSpring()
 {
 	if (m_forceEnabled) {
 		m_effects[2].FUN_004ed7c0();
@@ -1114,7 +1114,7 @@ void cJoystick::VTable0x4c()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee580
-void cJoystick::VTable0x50()
+void cJoystick::RemoveFriction()
 {
 	if (m_forceEnabled) {
 		m_effects[1].FUN_004ed7c0();
@@ -1122,7 +1122,7 @@ void cJoystick::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee5a0
-void cJoystick::VTable0x54()
+void cJoystick::RemoveSinePeriodic()
 {
 	if (m_forceEnabled) {
 		m_effects[3].FUN_004ed7c0();
@@ -1130,7 +1130,7 @@ void cJoystick::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee5c0
-void cJoystick::VTable0x58()
+void cJoystick::RemoveSquarePeriodic()
 {
 	if (m_forceEnabled) {
 		m_effects[4].FUN_004ed7c0();
@@ -1138,7 +1138,7 @@ void cJoystick::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee5e0
-void cJoystick::VTable0x5c()
+void cJoystick::RemoveJolt()
 {
 	if (m_forceEnabled) {
 		m_effects[5].FUN_004ed7c0();

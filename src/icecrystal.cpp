@@ -319,7 +319,7 @@ void cWeaponIcespikes::Render()
 
 			for (int i = 16; i != 0; i--) {
 				cRenderer* renderer = gpRenderer;
-				renderer->m_caches[0]->VTable0x00(3, 0, shard, 100);
+				renderer->m_caches[0]->Add(3, 0, shard, 100);
 				shard++;
 			}
 		} else {

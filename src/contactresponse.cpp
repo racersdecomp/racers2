@@ -179,8 +179,8 @@ void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4f
 		float weightA;
 		float weightB;
 		FUN_004fc530(p_bodyA->GetUnk0x120(), p_bodyB->GetUnk0x120(), &weightA, &weightB);
-		Vector moveA = *p_bodyA->VTable0x14();
-		Vector moveB = *p_bodyB->VTable0x14();
+		Vector moveA = *p_bodyA->GetPos();
+		Vector moveB = *p_bodyB->GetPos();
 		float push = weightA * p_contact->m_unk0x24 * 0.5f;
 		moveA.m_x = push * p_contact->m_normal.m_x + moveA.m_x;
 		moveA.m_y = push * p_contact->m_normal.m_y + moveA.m_y;
@@ -189,8 +189,8 @@ void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4f
 		moveB.m_x = push * p_contact->m_normal.m_x + moveB.m_x;
 		moveB.m_y = push * p_contact->m_normal.m_y + moveB.m_y;
 		moveB.m_z = push * p_contact->m_normal.m_z + moveB.m_z;
-		p_bodyA->VTable0x20(&moveA);
-		p_bodyB->VTable0x20(&moveB);
+		p_bodyA->SetPos(&moveA);
+		p_bodyB->SetPos(&moveB);
 	}
 }
 
@@ -207,11 +207,11 @@ void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
 	if (!(p_contact->m_flags & 2) && FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
 		float bounce = -FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
 		bounce = FUN_004fc4e0(bounce);
-		Vector move = *p_body->VTable0x14();
+		Vector move = *p_body->GetPos();
 		float push = bounce * p_contact->m_unk0x24;
 		move.m_x = push * p_contact->m_normal.m_x + move.m_x;
 		move.m_y = push * p_contact->m_normal.m_y + move.m_y;
 		move.m_z = push * p_contact->m_normal.m_z + move.m_z;
-		p_body->VTable0x20(&move);
+		p_body->SetPos(&move);
 	}
 }

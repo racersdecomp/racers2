@@ -170,7 +170,7 @@ public:
 		static int CamInited = 0;
 		sCameraDesc* desc = (sCameraDesc*) p_desc;
 
-		if (!cApplication::GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			if (CamInited) {
 				return 0;
 			}

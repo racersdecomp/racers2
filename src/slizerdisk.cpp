@@ -230,8 +230,8 @@ void cWeaponSlizer::Launch()
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
 	m_unk0x1bc = g_unk0x533bd4;
-	m_unk0x2ca8->VTable0x34();
-	m_unk0x2cac->VTable0x34();
+	m_unk0x2ca8->StartSound();
+	m_unk0x2cac->StartSound();
 }
 
 // Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
@@ -288,7 +288,7 @@ void cWeaponSlizer::DeactivateWeapon()
 		colour.m_red = 0xff;
 		colour.m_alpha = 0;
 		g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
-		m_unk0x2cb4->VTable0x34();
+		m_unk0x2cb4->StartSound();
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(2);
@@ -300,7 +300,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	cWeapon::DeactivateWeapon();
 	FreeTrailParticles();
-	m_unk0x2cac->VTable0x38();
+	m_unk0x2cac->StopSound();
 }
 
 // a x b by value; z is computed first.
@@ -382,7 +382,7 @@ void cWeaponSlizer::Render()
 		cParticle* node = *slot;
 		if (node && node->m_userInts[3]) {
 			int key = gpRenderer->GetZOrder(&node->GetPosition());
-			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
+			gpRenderer->m_caches[0]->Add(2, 0, node, key);
 		}
 	}
 	sSlizerVertex* vert = m_unk0x10a4;
@@ -422,7 +422,7 @@ void cWeaponSlizer::Render()
 				pair[3].m_unk0x0c = colour2;
 			}
 			int key = gpRenderer->GetZOrder(&pair[0].m_unk0x00);
-			gpRenderer->m_caches[0]->VTable0x00(3, 0, vert, key);
+			gpRenderer->m_caches[0]->Add(3, 0, vert, key);
 		}
 	}
 }
@@ -488,7 +488,7 @@ void cWeaponSlizer::CollisionCallBack(int p_a, int p_b)
 		if (++m_unk0x1d8 == 0x32) {
 			DeactivateWeapon();
 		} else {
-			m_unk0x2cb0->VTable0x34();
+			m_unk0x2cb0->StartSound();
 		}
 	}
 }
@@ -649,16 +649,16 @@ void cWeaponSlizer::LoadSounds()
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);
 	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576580, this, 0);
-	m_unk0x2cac = sm->VTable0x44(this, &String24("SL_FLY"));
-	m_unk0x2cb0 = sm->VTable0x44(this, &String24("SL_BOUNCE"));
-	m_unk0x2ca8 = sm->VTable0x44(this, &String24("SL_FIRE"));
-	m_unk0x2cb4 = sm->VTable0x44(this, &String24("SL_EXPLODE"));
+	m_unk0x2cac = sm->SfxGetSound(this, &String24("SL_FLY"));
+	m_unk0x2cb0 = sm->SfxGetSound(this, &String24("SL_BOUNCE"));
+	m_unk0x2ca8 = sm->SfxGetSound(this, &String24("SL_FIRE"));
+	m_unk0x2cb4 = sm->SfxGetSound(this, &String24("SL_EXPLODE"));
 }
 
 // FUNCTION: LEGORACERS2 0x48d3e0
 void cWeaponSlizer::FreeSounds()
 {
-	cSoundInterface::GetSoundSystem(1)->VTable0x40(this);
+	cSoundInterface::GetSoundSystem(1)->SfxRemoveAllFromObj(this);
 }
 
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored

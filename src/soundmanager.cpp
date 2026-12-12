@@ -115,7 +115,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	m_suspended = 0;
 	m_disabled = 0;
 	m_unk0x24b9c = 0;
-	VTable0x28(0.0f, 0.0f);
+	MasterSetReverb(0.0f, 0.0f);
 	m_dt = FUN_004f12e0();
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
@@ -134,13 +134,13 @@ void cPS2SoundInterface::FUN_004af4e0()
 	case 1:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(0);
+			SetQuality(0);
 		}
 		break;
 	case 2:
 		g_soundDriver = new cSound3D(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(1);
+			SetQuality(1);
 		}
 		break;
 	case 3:
@@ -153,7 +153,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	default:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(0);
+			SetQuality(0);
 		}
 		break;
 	}
@@ -163,20 +163,20 @@ void cPS2SoundInterface::FUN_004af4e0()
 	FUN_004b02d0();
 	FUN_004b07c0();
 	FUN_004b0d80();
-	VTable0x20(1.0f, 1.0f);
-	VTable0x28(0.0f, 0.0f);
+	MasterSetVolume(1.0f, 1.0f);
+	MasterSetReverb(0.0f, 0.0f);
 	m_unk0x18 = -1;
-	VTable0x2c(0);
+	MasterPauseSounds(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4af6c0
-void cPS2SoundInterface::VTable0x10(int* p_mode)
+void cPS2SoundInterface::GetQuality(int* p_mode)
 {
 	*p_mode = m_mode;
 }
 
 // FUNCTION: LEGORACERS2 0x4af6d0
-void cPS2SoundInterface::VTable0x14(int p_mode)
+void cPS2SoundInterface::SetQuality(int p_mode)
 {
 	if (m_mode != p_mode) {
 		m_mode = p_mode;
@@ -188,7 +188,7 @@ void cPS2SoundInterface::VTable0x14(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4af710
-void cPS2SoundInterface::VTable0x20(float p_volume, float p_unk)
+void cPS2SoundInterface::MasterSetVolume(float p_volume, float p_unk)
 {
 	float volume = p_volume;
 	if (p_volume < 0.0f || p_volume > 1.0f) {
@@ -214,14 +214,14 @@ void cPS2SoundInterface::VTable0x20(float p_volume, float p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4af790
-void cPS2SoundInterface::VTable0x24(float* p_volume, float* p_unk)
+void cPS2SoundInterface::MasterGetVolume(float* p_volume, float* p_unk)
 {
 	*p_volume = m_volume;
 	*p_unk = m_unk0x28;
 }
 
 // FUNCTION: LEGORACERS2 0x4af7b0
-void cPS2SoundInterface::VTable0x28(float p_a, float p_b)
+void cPS2SoundInterface::MasterSetReverb(float p_a, float p_b)
 {
 	m_unk0x34 = 1;
 	m_unk0x2c = p_a * 4000.0f - 2000.0f;
@@ -229,7 +229,7 @@ void cPS2SoundInterface::VTable0x28(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4af7e0
-void cPS2SoundInterface::VTable0x2c(int p_flag)
+void cPS2SoundInterface::MasterPauseSounds(int p_flag)
 {
 	m_unk0x38 = p_flag != 0;
 	if (m_unk0x249f4) {
@@ -238,7 +238,7 @@ void cPS2SoundInterface::VTable0x2c(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4af810
-void cPS2SoundInterface::VTable0x1c(int p_time)
+void cPS2SoundInterface::UpdateSoundSystem(int p_time)
 {
 	if (!m_disabled && !m_suspended) {
 		m_dt = FUN_004f12e0();
@@ -328,10 +328,10 @@ void cPS2SoundInterface::FUN_004af980()
 									(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 									voice->m_unk0x98 + 1.0f;
 							}
-							voice->VTable0x34();
+							voice->StartSound();
 						}
 						else {
-							voice->VTable0x34();
+							voice->StartSound();
 							voice->m_unk0xb0 = 2;
 							voice->m_unk0xac = 0.0f;
 							voice->m_unk0xa8 = voice->m_unk0xa0;
@@ -348,7 +348,7 @@ void cPS2SoundInterface::FUN_004af980()
 								(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 								voice->m_unk0x90 + 1.0f;
 						}
-						voice->VTable0x38();
+						voice->StopSound();
 					}
 					else {
 						voice->m_unk0xb0 = 1;
@@ -359,7 +359,7 @@ void cPS2SoundInterface::FUN_004af980()
 				break;
 			case 1:
 				if (voice->m_unk0xb4 <= 0.0f) {
-					voice->VTable0x38();
+					voice->StopSound();
 					voice->m_unk0xac = 0.0f;
 					if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
 						voice->m_unk0xa8 = voice->m_unk0x98;
@@ -377,7 +377,7 @@ void cPS2SoundInterface::FUN_004af980()
 				break;
 			case 2:
 				if (voice->m_unk0xb4 >= 1.0f) {
-					voice->VTable0x34();
+					voice->StartSound();
 					voice->m_unk0xac = 0.0f;
 					if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
 						voice->m_unk0xa8 = voice->m_unk0x90;
@@ -555,7 +555,7 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner,
 }
 
 // FUNCTION: LEGORACERS2 0x4b01e0
-void cPS2SoundInterface::VTable0x3c(cSoundVoice* p_voice)
+void cPS2SoundInterface::SfxRemoveSound(cSoundVoice* p_voice)
 {
 	if (p_voice) {
 		p_voice->FUN_004b04e0();
@@ -563,7 +563,7 @@ void cPS2SoundInterface::VTable0x3c(cSoundVoice* p_voice)
 }
 
 // FUNCTION: LEGORACERS2 0x4b01f0
-void cPS2SoundInterface::VTable0x40(cObject* p_owner)
+void cPS2SoundInterface::SfxRemoveAllFromObj(cObject* p_owner)
 {
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
@@ -575,7 +575,7 @@ void cPS2SoundInterface::VTable0x40(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0220
-cSoundVoice* cPS2SoundInterface::VTable0x44(cObject* p_owner, const String24* p_name)
+cSoundVoice* cPS2SoundInterface::SfxGetSound(cObject* p_owner, const String24* p_name)
 {
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
@@ -590,7 +590,7 @@ cSoundVoice* cPS2SoundInterface::VTable0x44(cObject* p_owner, const String24* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4b0290
-int cPS2SoundInterface::VTable0x48(int p_index)
+int cPS2SoundInterface::GetSoundStatus(int p_index)
 {
 	DWORD status;
 	if (m_voices[p_index].m_buffer->GetStatus(&status)) {
@@ -725,13 +725,13 @@ void cSoundVoice::FUN_004b0500()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0550
-int cSoundVoice::VTable0x30()
+int cSoundVoice::GetSoundIndex()
 {
 	return m_index;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0560
-void cSoundVoice::VTable0x20(float p_x, float p_y, float p_z)
+void cSoundVoice::SetPosition(float p_x, float p_y, float p_z)
 {
 	m_unk0x10.m_x = p_x;
 	m_unk0x10.m_y = p_y;
@@ -739,7 +739,7 @@ void cSoundVoice::VTable0x20(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0580
-void cSoundVoice::VTable0x24(float p_x, float p_y, float p_z)
+void cSoundVoice::SetVelocity(float p_x, float p_y, float p_z)
 {
 	m_pos.m_x = p_x;
 	m_pos.m_y = p_y;
@@ -747,7 +747,7 @@ void cSoundVoice::VTable0x24(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4b05a0
-void cSoundVoice::VTable0x28(float p_x, float p_y, float p_z)
+void cSoundVoice::SetDirection(float p_x, float p_y, float p_z)
 {
 	m_unk0x1c.m_x = p_x;
 	m_unk0x1c.m_y = p_y;
@@ -755,46 +755,46 @@ void cSoundVoice::VTable0x28(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4b05c0
-void cSoundVoice::VTable0x2c(float p_unused, float p_minDist)
+void cSoundVoice::SetObjectDistances(float p_unused, float p_minDist)
 {
 	m_unk0x8c = p_minDist;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05d0
-void cSoundVoice::VTable0x04(unsigned int p_priority)
+void cSoundVoice::SetPriority(unsigned int p_priority)
 {
 	m_flags = (m_flags & ~0xf) | p_priority;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05f0
-void cSoundVoice::VTable0x08(unsigned int p_flags)
+void cSoundVoice::SetFlags(unsigned int p_flags)
 {
 	m_flags = (m_flags & 0xf) | p_flags;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0610
-void cSoundVoice::VTable0x0c(float p_min, float p_max)
+void cSoundVoice::SetOffTimes(float p_min, float p_max)
 {
 	m_unk0x90 = p_min;
 	m_unk0x94 = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0630
-void cSoundVoice::VTable0x10(float p_min, float p_max)
+void cSoundVoice::SetOnTimes(float p_min, float p_max)
 {
 	m_unk0x98 = p_min;
 	m_unk0x9c = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0650
-void cSoundVoice::VTable0x14(float p_fadeIn, float p_fadeOut)
+void cSoundVoice::SetFadeTimes(float p_fadeIn, float p_fadeOut)
 {
 	m_unk0xa0 = p_fadeIn;
 	m_unk0xa4 = p_fadeOut;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0670
-void cSoundVoice::VTable0x18(float p_volume, float p_pan)
+void cSoundVoice::SetVol(float p_volume, float p_pan)
 {
 	float volume = p_volume;
 	if (p_volume < 0.0f || p_volume > 1.0f) {
@@ -820,7 +820,7 @@ void cSoundVoice::VTable0x18(float p_volume, float p_pan)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0700
-void cSoundVoice::VTable0x1c(float p_pitch)
+void cSoundVoice::SetPitch(float p_pitch)
 {
 	float pitch = p_pitch;
 	if (p_pitch < 0.0f || p_pitch > 4.0f) {
@@ -835,7 +835,7 @@ void cSoundVoice::VTable0x1c(float p_pitch)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0750
-void cSoundVoice::VTable0x34()
+void cSoundVoice::StartSound()
 {
 	m_unk0x34 = 0;
 	m_flags |= 0x10;
@@ -844,13 +844,13 @@ void cSoundVoice::VTable0x34()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0780
-void cSoundVoice::VTable0x38()
+void cSoundVoice::StopSound()
 {
 	m_flags &= ~0x10;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0790
-void cSoundVoice::VTable0x3c(int p_flag)
+void cSoundVoice::AllowReverb(int p_flag)
 {
 	if (p_flag) {
 		m_flags |= 0x100;
@@ -1045,7 +1045,7 @@ void cSoundSample::FUN_004b0bd0()
 
 // Adds a listener (the camera) under an object.
 // FUNCTION: LEGORACERS2 0x4b0c20
-void cPS2SoundInterface::VTable0x70(String24* p_name, cObject* p_owner)
+void cPS2SoundInterface::ListenerAdd(String24* p_name, cObject* p_owner)
 {
 	cSoundUnk0x34* listener = FUN_004b0da0();
 	if (listener != 0) {
@@ -1058,7 +1058,7 @@ void cPS2SoundInterface::VTable0x70(String24* p_name, cObject* p_owner)
 
 // Removes the listener of an object.
 // FUNCTION: LEGORACERS2 0x4b0c60
-void cPS2SoundInterface::VTable0x74(cObject* p_object)
+void cPS2SoundInterface::ListenerRemove(cObject* p_object)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -1071,7 +1071,7 @@ void cPS2SoundInterface::VTable0x74(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0ca0
-void cPS2SoundInterface::VTable0x78(cObject* p_object, int p_value)
+void cPS2SoundInterface::ListenerPause(cObject* p_object, int p_value)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -1080,7 +1080,7 @@ void cPS2SoundInterface::VTable0x78(cObject* p_object, int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0cc0
-void cPS2SoundInterface::VTable0x7c(cObject* p_object, int p_value)
+void cPS2SoundInterface::ListenerReverb(cObject* p_object, int p_value)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -1090,7 +1090,7 @@ void cPS2SoundInterface::VTable0x7c(cObject* p_object, int p_value)
 
 // Sets two values of a listener, each limited to 0 - 1.
 // FUNCTION: LEGORACERS2 0x4b0ce0
-void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_unk0x28, float p_unk0x2c)
+void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p_unk0x2c)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -1312,13 +1312,13 @@ void cPS2SoundInterface::Restore()
 	case 1:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(0);
+			SetQuality(0);
 		}
 		break;
 	case 2:
 		g_soundDriver = new cSound3D(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(1);
+			SetQuality(1);
 		}
 		break;
 	case 3:
@@ -1331,7 +1331,7 @@ void cPS2SoundInterface::Restore()
 	default:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			VTable0x14(0);
+			SetQuality(0);
 		}
 		break;
 	}
@@ -1353,7 +1353,7 @@ void cPS2SoundInterface::Restore()
 			}
 
 			if (m_voices[i].m_unk0x38 != 0) {
-				m_voices[i].VTable0x34();
+				m_voices[i].StartSound();
 			}
 		}
 

@@ -348,7 +348,7 @@ void cHUD::InitialiseObject()
 	static sInitSoundEffect s_desc(sample, s_file, m_name, 0);
 
 	sound->SfxAddSound(&s_desc, this, 0);
-	m_pSFXPowerSpin = sound->VTable0x44(this, &sample);
+	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
 }
 
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
@@ -358,7 +358,7 @@ void cHUD::ShutDownObject()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	if (m_pSFXPowerSpin) {
-		sound->VTable0x3c(m_pSFXPowerSpin);
+		sound->SfxRemoveSound(m_pSFXPowerSpin);
 		m_pSFXPowerSpin = 0;
 	}
 	cOverlay** sprite = &m_sprites[0x3a];
@@ -1704,8 +1704,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				alphaA = 0.0f;
 				p_time = 0.0f;
 				if (m_pSFXPowerSpin) {
-					m_pSFXPowerSpin->VTable0x38();
-					m_pSFXPowerSpin->VTable0x34();
+					m_pSFXPowerSpin->StopSound();
+					m_pSFXPowerSpin->StartSound();
 				}
 			}
 			else {
@@ -1945,7 +1945,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 {
 	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
-		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).VTable0x14();
+		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).GetPos();
 		Vector* camPos = (*m_pCamera).GetPos();
 		delta -= *camPos;
 		Matrix transposed;
