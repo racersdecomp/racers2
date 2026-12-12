@@ -17,7 +17,7 @@ public:
 	~cLegoFontManager();                    // empty (FOLDED 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown();            // release all four fonts
-	void LoadFonts(unsigned int p_mode); // create the selected fonts
+	void LoadFonts(int p_mode); // create the selected fonts
 	void DestroyFonts(int p_mode);          // release the selected fonts
 
 	cFont* m_pFonts[4];        // 0x00

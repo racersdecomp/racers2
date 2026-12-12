@@ -129,7 +129,7 @@ public:
 
 	static cObjectList* GetpObjList(); // GetMemorySys
 
-	void ReallocList(unsigned int p_capacity);
+	void ReallocList(int p_capacity);
 	void AddObjectToList(const cObject* p_object);
 	void RemoveObjectFromList(const cObject* p_object);
 	void EnsureHeirarchyOrder();

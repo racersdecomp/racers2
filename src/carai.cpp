@@ -174,42 +174,40 @@ void cCarAIObject::ResetObject()
 		m_section = m_supervisor->m_sections[0];
 		m_quad = 0;
 	}
-	float f = k_unk0x5320a0;
-	f *= 0.5f;
-	float v = f * FUN_inline_AIGame()->m_unk0x20; // loaded before the 0x320 store in the listing
-	m_unk0x320 = 10000.0f;
-	m_unk0x2e0 = 0.0f;
-	m_unk0x2d0 = 0.0f;
-	m_unk0x2e4 = 0.0f;
-	v += f;
-	m_unk0x254 = v;
+	// Store order follows PS2 cCarAIObject::ResetObject; VC6 hoists the constant stores itself.
+	float f = k_unk0x5320a0 * 0.5f;
+	m_unk0x254 = f * FUN_inline_AIGame()->m_unk0x20 + f;
 	m_unk0x2c8 = 0;
+	m_unk0x2c0 = 10000.0f;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
-	F(int, 0x1f8) = m_unk0x2a8;
 	m_unk0x2b0 = 1;
 	F(int, 0x2ac) = 0;
 	m_unk0x2cc = 0.0f;
 	m_unk0x2ec = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x26c = 1;
-	m_aiReachedTarget = 1;
-	m_unk0x2c0 = 10000.0f;
 	F(float, 0x2d8) = 0.0f;
 	m_unk0x2c4 = 0.0f;
 	F(int, 0x2dc) = 0;
+	m_unk0x2e0 = 0.0f;
+	m_unk0x2d0 = 0.0f;
+	m_unk0x2e4 = 0.0f;
 	F(float, 0x2e8) = 0.0f;
 	m_unk0x2d4 = 0.0f;
 	F(int, 0x2b8) = 0;
+	m_unk0x26c = 1;
 	m_unk0x304 = 0;
+	m_aiReachedTarget = 1;
 	F(int, 0x23c) = 0;
 	F(int, 0x30c) = 0;
 	m_unk0x310 = 10001.0f;
 	m_unk0x314 = 0.0f;
 	m_unk0x31c = 0;
+	m_unk0x320 = 10000.0f;
 	m_unk0x318 = 0;
 	F(int, 0x218) = 0;
 	F(int, 0x238) = 0;
 	m_target = 0;
 	F(int, 0x328) = 0;
+	F(int, 0x1f8) = m_unk0x2a8;
 	sAINear* entry = m_near;
 	for (; entry != (sAINear*) &m_nearCount; entry++) {
 		entry->m_dist = 0;
@@ -578,22 +576,23 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	else {
 		target = m_dir;
 	}
+	// The parens round the x products below are paren layers: they set the x87 term order (SUMWALK).
 	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
 	Vector axis;
 	cMobilePhysics* body = m_car->FUN_inline_MobileBody();
 	Matrix* matrix = body->GetMatrix();
+	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
 	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 2);
-	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 2);
 	if (target.GetLengthSquared() < 0.001f) {
 		target = Vector(0.0f, 0.0f, 1.0f);
 	}
-	if (axis.GetLengthSquared() < 0.001f) {
+	if ((axis.m_x * axis.m_x) + axis.m_y * axis.m_y + axis.m_z * axis.m_z < 0.001f) {
 		axis = Vector(0.0f, 0.0f, 1.0f);
 	}
 	axis.Normalise();
 	target.Normalise();
-	float dot = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
+	float dot = axis.m_y * target.m_y + axis.m_z * target.m_z + (axis.m_x * target.m_x);
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -606,11 +605,11 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	axis.m_x = cAIObject::FUN_inline_MGet(matrix, 0, 0);
 	axis.m_y = cAIObject::FUN_inline_MGet(matrix, 1, 0);
 	axis.m_z = cAIObject::FUN_inline_MGet(matrix, 2, 0);
-	if (axis.GetLengthSquared() < 0.001f) {
+	if ((axis.m_x * axis.m_x) + axis.m_y * axis.m_y + axis.m_z * axis.m_z < 0.001f) {
 		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
-	float side = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
+	float side = axis.m_y * target.m_y + axis.m_z * target.m_z + (axis.m_x * target.m_x);
 	if (steer < 0.2f) {
 		m_unk0x2e0 += p_time;
 	}
@@ -638,7 +637,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		else {
 			cross.Normalise();
 		}
-		float lat = axis.m_y * cross.m_y + axis.m_z * cross.m_z + axis.m_x * cross.m_x;
+		float lat = axis.m_y * cross.m_y + axis.m_z * cross.m_z + (axis.m_x * cross.m_x);
 		float right18 = node->m_width0;
 		float right1c = node->m_width1;
 		float absLat;

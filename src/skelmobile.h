@@ -76,6 +76,7 @@ public:
 	int m_unk0x2fc;              // 0x2fc
 	int m_unk0x300;              // 0x300
 	sSkelFootsteps m_footsteps; // 0x304
+	void SteerWalkerSkeleton(Quaternion&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // SKELMOBILE_H

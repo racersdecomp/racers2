@@ -64,7 +64,7 @@ class cStaticOverlayManager {
 public:
 	cStaticOverlayManager();                                       // 0x460680 (out of line)
 	~cStaticOverlayManager();                                      // empty (0x479030 FOLDED)
-	void Build(const sIconDesc* p_descs, int p_count); // build the sprites
+	void Build(sIconDesc* p_descs, int p_count); // build the sprites
 	void Show();                              // show all
 	void Hide();                              // hide all
 	void Destroy();                              // free all
@@ -73,6 +73,7 @@ public:
 	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200
 	int m_count;                     // 0x400
+	int GetOverlay(char*); // PS2 (no PC body; return type assumed)
 };
 
 // A text with its width, used for the two label slots. SIZE 0x0c
@@ -86,8 +87,8 @@ public:
 	void ShutDown();             // free the text
 	void MovePosition(const sVec2* p_pos);
 	void SetFontAndSize(cFont* p_font, float p_scale);
-	void SetText(int p_id, unsigned int p_flags, float p_speed);
-	void RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed);
+	void SetText(int p_id, int p_flags, float p_speed);
+	void RepeatString(wchar_t* p_text, int p_flags, float p_speed);
 
 	cTextString* m_text; // 0x00
 	float m_width;        // 0x04
@@ -251,7 +252,7 @@ public:
 		}
 	}
 	sMenuItem* GetNewItem();
-	void NewLinkedListEntry(int p_row, sMenuItem* p_item, unsigned int p_mask);
+	void NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask);
 	sMenuItem* FindTierItemWithId(int p_row, int p_id, int p_dir);
 	void InitIconOverlays();
 	void InitIconObjects();
@@ -302,6 +303,7 @@ public:
 	int m_unk0x2300;                  // 0x2300
 	int m_unk0x2304;                  // 0x2304
 	int m_unk0x2308;                  // 0x2308
+	void ShowIcons(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // SCROLLINGMENU_H

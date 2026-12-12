@@ -355,7 +355,7 @@ void cShockwaveRing::Shutdown()
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, unsigned int p_angle)
+void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, int p_angle)
 {
 	float half = p_height * 0.5f;
 	p_height = half;
@@ -397,7 +397,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsigned int p_angle, const Vector* p_pos)
+void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_angle, const Vector* p_pos)
 {
 	float size = p_size * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];

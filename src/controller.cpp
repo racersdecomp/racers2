@@ -142,7 +142,7 @@ cInputDevice* cController::GetRealDevice()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e30
-sControllerBinding* cController::GetMapping(int p_index)
+sControllerBinding* cController::GetMapping(unsigned int p_index)
 {
 	return &ControlMappings[p_index];
 }
@@ -555,11 +555,11 @@ static inline unsigned int FUN_inline_GetFrame(cControlInterface* p_mgr)
 }
 
 // FUNCTION: LEGORACERS2 0x4b86f0
-int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
+int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_frames)
 {
 	cControlInterface* mgr = this;
 	sRawInput latest = *p_record->GetLastUsedData();
-	float frames = (float) p_frames;
+	float frames = (float) (int) p_frames;
 	float rampStep = frames * m_unk0x20;
 	float returnStep = frames * m_unk0x24;
 
@@ -951,7 +951,7 @@ int cControlInterface::ReplayAllowed()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sEdgeControlData::CalculateEdgeValues(const sRawInput& p_raw)
+void sEdgeControlData::CalculateEdgeValues(sRawInput& p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = AxesBits;

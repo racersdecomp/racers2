@@ -93,7 +93,7 @@ void cWheel::StoreSpecialContact(sContact* p_contact)
 		}
 
 		if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
-			SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
+			SetupContactPoints((sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
 			float y = m_unk0x240.m_y;

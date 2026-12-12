@@ -21,6 +21,7 @@ public:
 	float m_unk0x15c; // 0x15c
 	float m_unk0x160; // 0x160
 	int m_unk0x164;   // 0x164
+	void Reset(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // BONUSARCTIC_H

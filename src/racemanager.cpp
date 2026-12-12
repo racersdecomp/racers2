@@ -431,8 +431,7 @@ void cCredits::InitText()
 	m_unk0x2d4 = 0.55f;
 
 	sTextStringProps red;
-	red.m_clip[0] = sVec2(0.0f, 0.0f);
-	red.m_clip[1] = sVec2(1.0f, 1.0f);
+	// the constructor already sets the clip window (PS2 stores it once per description)
 	red.m_font = font;
 	red.m_pos = sVec2(0.5f, 0.0f);
 	red.m_color = cBGRA(0xff, 0x5a, 0x5a, 0xff);

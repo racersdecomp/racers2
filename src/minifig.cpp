@@ -470,7 +470,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x44f820
-void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
+void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 {
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
@@ -646,7 +646,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
-void cLegoMiniFig::TellMiniFigAboutCarHit(const Vector* p_vec)
+void cLegoMiniFig::TellMiniFigAboutCarHit(Vector* p_vec)
 {
 	Vector dir = *p_vec;
 	if (dir.m_z > 0.0f) {
@@ -711,7 +711,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		anim->SetManualBlend(weight);
 	}
 	else if (m_unk0x138 < m_unk0x13c) {
-		const char* name = m_unk0x140;
+		char* name = m_unk0x140;
 		if (name) {
 			m_unk0x140 = 0;
 			SetNextBuilderAnim(name, 1.0f, 0);
@@ -755,7 +755,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x450300
-void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_speed, int p_headMode)
+void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMode)
 {
 	if (m_unk0x138 <= MF_BuilderAnimTime) {
 		m_unk0x140 = p_name;

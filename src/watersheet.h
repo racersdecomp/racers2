@@ -122,6 +122,7 @@ public:
 	cRenderGroup* m_unk0xd0;        // 0xd0
 	sWaterSheetDesc m_desc;            // 0xd4
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
+	int GetObjectSize(); // PS2 (no PC body; return type assumed)
 };
 
 // The description as the editor stores it (0x194 bytes): the same head and texture names, the

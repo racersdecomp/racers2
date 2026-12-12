@@ -98,6 +98,7 @@ public:
 	cParticle** m_nodes;  // 0x11c
 	int m_texture;               // 0x120 "snowflake2.tga"
 	int m_counter;               // 0x124 updates since the last re-normalisation of m_rot
+	void StartFade(int); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x530edc

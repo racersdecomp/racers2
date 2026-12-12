@@ -47,6 +47,7 @@ public:
 	int m_tail;                       // 0xf4
 	sComboPattern m_LegoCheats[16];     // 0xf8
 	unsigned int m_active;            // 0x178 bit mask of active cheats
+	void ShutDown(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CHEATINPUT_H

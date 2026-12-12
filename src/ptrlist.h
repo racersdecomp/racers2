@@ -40,6 +40,7 @@ struct scNodePtr {
 	int m_data;         // 0x00 the payload, usually a pointer
 	scNodePtr* m_prev;  // 0x04
 	scNodePtr* m_next;  // 0x08
+	void Delete(); // PS2 (no PC body; return type assumed)
 };
 
 // Fixed pool of list nodes with a free list.
@@ -64,6 +65,9 @@ public:
 	scNodePtr* m_free;   // 0x04
 	int m_used;          // 0x08
 	int m_capacity;      // 0x0c
+	int GetItem(int) const; // PS2 (no PC body; return type assumed)
+	int GetTag(scNodePtr*) const; // PS2 (no PC body; return type assumed)
+	void NewAfter(void*, scNodePtr*); // PS2 (no PC body; return type assumed)
 };
 
 // Returns non-zero when p_b belongs before p_a.
@@ -89,6 +93,7 @@ public:
 	scNodePtr* m_head;       // 0x04
 	scNodeBuffer* m_pool;       // 0x08
 	tListCompare m_compare;  // 0x0c
+	int GetItem(int) const; // PS2 (no PC body; return type assumed)
 };
 
 #endif // PTRLIST_H

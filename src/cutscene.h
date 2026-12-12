@@ -244,6 +244,8 @@ public:
 	String24 m_unk0xac0;               // 0xac0
 	int m_unk0xad8;                   // 0xad8
 	int m_unk0xadc;                   // 0xadc
+	void Barf(); // PS2 (no PC body; return type assumed)
+	int GetSecondaryKeyword(); // PS2 (no PC body; return type assumed)
 };
 
 

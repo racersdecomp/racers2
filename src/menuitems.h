@@ -147,7 +147,7 @@ public:
 	float m_shown;                // 0x5c
 	float m_speed;                // 0x60
 	int m_dragging;               // 0x64
-	const char* m_labels;         // 0x68 0x18-byte names
+	char* m_labels;               // 0x68 0x18-byte names
 	cTextString* m_texts[3];     // 0x6c
 	cOverlay* m_sprites[4]; // 0x78
 };

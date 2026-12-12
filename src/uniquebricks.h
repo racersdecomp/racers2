@@ -113,7 +113,7 @@ struct sInitLegoUniqueBlocks {
 // VTABLE: LEGORACERS2 0x52f68c
 class cLegoUniqueBlocks : public cObject {
 public:
-	static int FindStringInString(const char* p_needle, const char* p_haystack); // 0x4059a0 (PS2 cLegoUniqueBlocks::FindStringInString)
+	static int FindStringInString(char* p_needle, char* p_haystack); // 0x4059a0 (PS2 cLegoUniqueBlocks::FindStringInString)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
@@ -174,6 +174,7 @@ public:
 	cBrickCollisionData* m_collision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_unk0x27a0c;                    // 0x27a0c
+	void SetUniqueBlockMask(const sFileName&, int*, int); // PS2 (no PC body; return type assumed)
 };
 
 extern sFileName UniqueBrickNamesFile;
