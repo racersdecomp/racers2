@@ -27,8 +27,8 @@ public:
 	unsigned int LoadPlayerFace(int p_set); // face groups (bit mask) of a character set
 	void LoadCharacterFaceTextures(int p_mask);      // load the text box faces for a character set
 	void RemoveCharacterFaceTextures(int p_mask);      // release them
-	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx
-	int FUN_004359a0(int* p_pos);       // face entry for a position
+	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx // PS2? cOverlayTextureManager::LoadPlayerFaceTextures
+	int FUN_004359a0(int* p_pos);       // face entry for a position // PS2? cOverlayTextureManager::GetPlayerFaceIndex
 	void FUN_00435a30(unsigned int p_idx); // load one player face quarter
 	void FUN_00435b40(int* p_pos);      // load the faces (0: all, else the one for a position)
 	void RemovePlayerFaceTextures(int* p_pos);      // release them

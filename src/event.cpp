@@ -201,7 +201,7 @@ void cTextBoxEvent::Initialise()
 	cLocalisationStringsManager* table = g_unk0x679b70;
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
-	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
+	table->GetString(m_name.m_name, (wchar_t**) &out);
 	f = mywcslen((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;

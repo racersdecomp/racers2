@@ -433,7 +433,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
 	desc.m_blend = 0;
-	*p_material = gpRenderer->FUN_004be050(&desc, 1);
+	*p_material = gpRenderer->LoadMaterial(&desc, 1);
 	sFileName unused;
 	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
 }

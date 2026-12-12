@@ -102,7 +102,7 @@ public:
 	void ChangeBergMode(int p_state);
 	void InitModeStanding();
 	void ModeStanding(float p_time);
-	void FUN_0043e5b0();
+	void FUN_0043e5b0(); // PS2? cLegoBergRacer::InitModeRunning
 	void ModeRunning(float p_time);
 	void SetupFootsteps();
 	void ShutdownFootsteps();

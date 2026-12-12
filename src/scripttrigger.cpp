@@ -188,7 +188,7 @@ void cScriptTrigger::Render()
 			cParticle* node = cTriggerManager::Instance()->m_node;
 			node->GetPosition() = pos;
 			cRenderer* renderer = gpRenderer;
-			int light = renderer->FUN_004bdf00(&pos);
+			int light = renderer->GetZOrder(&pos);
 			renderer = gpRenderer;
 			renderer->m_caches[1]->VTable0x00(2, 0, node, light);
 		}

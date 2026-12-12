@@ -69,7 +69,7 @@ inline int FUN_inline_AddCorner(scTriangle* p_tri, const scSphere& p_sphere, Vec
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
-int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
+int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
 	int prev = 2;
 	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
@@ -510,7 +510,7 @@ inline sContact* scColl::AddPlaneCollision(scTriangle* p_tri)
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
-int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
+int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll)
 {
 	Vector axis;
 	float depth;

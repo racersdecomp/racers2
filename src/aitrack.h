@@ -267,7 +267,7 @@ public:
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
 
-// Material description passed to the renderer's FUN_004be050 (0x1c bytes): a view of sMaterialParams
+// Material description passed to the renderer's LoadMaterial (0x1c bytes): a view of sMaterialParams
 // (model.h, field names from m1).
 struct sRendererMaterialDesc {
 	int m_blend;        // 0x00

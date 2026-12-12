@@ -200,7 +200,7 @@ void cClouds::Render()
 					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
 				}
 
-				int light = gpRenderer->FUN_004bdf00(&cloud->m_pos);
+				int light = gpRenderer->GetZOrder(&cloud->m_pos);
 				cRenderGroupCache* cloudRenderer = gpRenderer->m_caches[0];
 				cloudRenderer->VTable0x00(3, 0, &cloud->m_mesh, light);
 			}

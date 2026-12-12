@@ -406,9 +406,9 @@ void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhys
 		for (int i = 0; i < m_count; i++) {
 			Vector position = *(Vector*) data;
 			if (p_transform2) {
-				p_transform2->FUN_00502c40(&position);
+				p_transform2->Transform(&position);
 			}
-			p_transform->FUN_00502c40(&position);
+			p_transform->Transform(&position);
 			FUN_inline_Buffer()->SetVector(position);
 			FUN_inline_Buffer()->SetColour(colour);
 			sVizUV uv = {0, 0};
@@ -471,7 +471,7 @@ vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, cons
 }
 
 // FUNCTION: LEGORACERS2 0x502b80
-void vzPhysics::FUN_00502b80(Vector* p_vector, Matrix* p_matrix)
+void vzPhysics::Transform(Vector* p_vector, Matrix* p_matrix)
 {
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;
@@ -497,7 +497,7 @@ void vzPhysics::InverseTransform(Vector* p_vector)
 }
 
 // FUNCTION: LEGORACERS2 0x502c40
-void vzPhysics::FUN_00502c40(Vector* p_vector)
+void vzPhysics::Transform(Vector* p_vector)
 {
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;

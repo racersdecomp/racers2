@@ -719,7 +719,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			id = -1;
 			break;
 		}
-		title->FUN_004b3b10(id, 9, 0);
+		title->SetText(id, 9, 0);
 		title->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
 		sGameState* state = gpRaceData;
@@ -736,7 +736,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_x = p_size[0] * 0.5f + ilm;
 			at.m_y += 0.18666667f;
 			cTextString* label = m_texts[10];
-			label->FUN_004b3b10(0xa6, 5, 0);
+			label->SetText(0xa6, 5, 0);
 			label->SetScale(g_unk0x5302ac);
 			label->SetPosition((sVec2*) &at, -1);
 			at.m_y = at.m_y + 0.02f;
@@ -744,20 +744,20 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 				gpRaceData->m_unk0x0c, p_c + 1);
 			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			cTextString* time = m_texts[11];
-			time->FUN_004b3b70(timeText.m_text, 5, 0);
+			time->SetText(timeText.m_text, 5, 0);
 			time->SetScale(g_unk0x5302ac);
 			time->SetPosition((sVec2*) &at, -1);
 			at.m_y = at.m_y + 0.03f;
 			count = 0xd;
 			cTextString* who = m_texts[12];
-			who->FUN_004b3980((const wchar_t*) name.m_v, 1, 0);
+			who->SetText((const wchar_t*) name.m_v, 1, 0);
 			who->SetScale(g_unk0x5302ac);
 			who->SetPosition((sVec2*) &at, -1);
 		} else {
-			m_texts[10]->FUN_004b3b10(-1, 0, 0);
-			m_texts[11]->FUN_004b3b10(-1, 0, 0);
-			m_texts[12]->FUN_004b3b10(-1, 0, 0);
-			m_texts[13]->FUN_004b3b10(-1, 0, 0);
+			m_texts[10]->SetText(-1, 0, 0);
+			m_texts[11]->SetText(-1, 0, 0);
+			m_texts[12]->SetText(-1, 0, 0);
+			m_texts[13]->SetText(-1, 0, 0);
 		}
 		break;
 	}
@@ -775,12 +775,12 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cTextString* text = m_texts[9];
-			text->FUN_004b3b10(0xaf, 5, 0);
-			text->FUN_004b3d00(timeText.m_text, 1);
+			text->SetText(0xaf, 5, 0);
+			text->CatText(timeText.m_text, 1);
 			text->SetScale(g_unk0x5302ac);
 			text->SetPosition((sVec2*) &at, -1);
 		} else {
-			m_texts[9]->FUN_004b3b10(-1, 0, 0);
+			m_texts[9]->SetText(-1, 0, 0);
 		}
 		break;
 	}
@@ -826,7 +826,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			id = -1;
 			break;
 		}
-		title->FUN_004b3b10(id, 9, 0);
+		title->SetText(id, 9, 0);
 		m_texts[9]->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
 		sGameState* state = gpRaceData;
@@ -871,9 +871,9 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			}
 			count = 0xb;
 			cTextString* detail = m_texts[10];
-			detail->FUN_004b3b10(id, 5, 0);
+			detail->SetText(id, 5, 0);
 			if (digits[0] != 0) {
-				detail->FUN_004b3d00(digits, 1);
+				detail->CatText(digits, 1);
 			}
 			detail->SetScale(g_unk0x5302ac);
 			detail->SetPosition((sVec2*) &at, -1);
@@ -1093,10 +1093,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	switch (p_screen) {
 	case 0:
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0x1de, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x1df, 0, 0);
-		m_texts[2]->FUN_004b3b10(5, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x1e0, 0, 0);
+		m_texts[0]->SetText(0x1de, 0, 0);
+		m_texts[1]->SetText(0x1df, 0, 0);
+		m_texts[2]->SetText(5, 0, 0);
+		m_texts[3]->SetText(0x1e0, 0, 0);
 		gpRaceData->m_unk0x04 = 0;
 		gpRaceData->m_unk0x00 = -1;
 		gpRaceData->m_unk0x08 = -1;
@@ -1105,14 +1105,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 1:
 		m_menuTransparent = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x8c, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x64, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x65, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x11, 0, 0);
-		m_texts[3]->FUN_004b3b10(0xf, 0, 0);
-		m_texts[4]->FUN_004b3b10(0x66, 0, 0);
-		m_texts[5]->FUN_004b3b10(0x34b, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x8c, 0, 0);
+		m_texts[0]->SetText(0x64, 0, 0);
+		m_texts[1]->SetText(0x65, 0, 0);
+		m_texts[2]->SetText(0x11, 0, 0);
+		m_texts[3]->SetText(0xf, 0, 0);
+		m_texts[4]->SetText(0x66, 0, 0);
+		m_texts[5]->SetText(0x34b, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x04 = 0;
 		gpRaceData->m_unk0x00 = -1;
 		gpRaceData->m_unk0x08 = -1;
@@ -1122,14 +1122,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 2:
 		m_menuTransparent = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x64, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x67, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x68, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x69, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x6a, 0, 0);
-		m_texts[4]->FUN_004b3b10(0x141, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x64, 0, 0);
+		m_texts[0]->SetText(0x67, 0, 0);
+		m_texts[1]->SetText(0x68, 0, 0);
+		m_texts[2]->SetText(0x69, 0, 0);
+		m_texts[3]->SetText(0x6a, 0, 0);
+		m_texts[4]->SetText(0x141, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x04 = 0;
 		gpRaceData->m_unk0x00 = 0;
 		gpRaceData->m_unk0x08 = -1;
@@ -1138,14 +1138,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 3:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x65, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x75, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x77, 0, 0);
+		m_texts[6]->SetText(0x65, 0, 0);
+		m_texts[0]->SetText(0x75, 0, 0);
+		m_texts[1]->SetText(0x77, 0, 0);
 		if (FE_NET->m_state != 7) {
 			m_greyedOutOptions[1] = 1;
 		}
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x00 = -1;
 		gpRaceData->m_unk0x08 = -1;
 		SetActivePlayers(3);
@@ -1153,81 +1153,81 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 4:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x11, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x12, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x13, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x11, 0, 0);
+		m_texts[0]->SetText(0x12, 0, 0);
+		m_texts[1]->SetText(0x13, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
 	case 5:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xf, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x7b, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x7c, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x7a, 0, 0);
+		m_texts[6]->SetText(0xf, 0, 0);
+		m_texts[0]->SetText(0x7b, 0, 0);
+		m_texts[1]->SetText(0x7c, 0, 0);
+		m_texts[2]->SetText(0x7a, 0, 0);
 		if (cApplication::GetApp()->VTable0x7c() == 0) {
-			m_texts[3]->FUN_004b3b10(0x23d, 0, 0);
+			m_texts[3]->SetText(0x23d, 0, 0);
 		}
-		m_texts[4]->FUN_004b3b10(10, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[4]->SetText(10, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
 	case 6:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x66, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x83, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x19, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x66, 0, 0);
+		m_texts[0]->SetText(0x83, 0, 0);
+		m_texts[1]->SetText(0x19, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
 	case 7: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10((m_loadSaveState == 1 || m_loadSaveState == 2) ? 0x83 : 0x19, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x31e, 0, 0);
-		m_texts[0]->FUN_004b3d00("1", 1);
-		m_texts[1]->FUN_004b3b10(0x31e, 0, 0);
-		m_texts[1]->FUN_004b3d00("2", 1);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText((m_loadSaveState == 1 || m_loadSaveState == 2) ? 0x83 : 0x19, 0, 0);
+		m_texts[0]->SetText(0x31e, 0, 0);
+		m_texts[0]->CatText("1", 1);
+		m_texts[1]->SetText(0x31e, 0, 0);
+		m_texts[1]->CatText("2", 1);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->SetText(0xa8, 0, 0);
 		p_selected = g_unk0x554470->m_memoryCardSlot == 2;
 		break;
 	}
 	case 8:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x7b, 0, 0);
-		m_texts[0]->FUN_004b3b10(9, 0, 0);
-		m_texts[1]->FUN_004b3b10(8, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x20c, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x7b, 0, 0);
+		m_texts[0]->SetText(9, 0, 0);
+		m_texts[1]->SetText(8, 0, 0);
+		m_texts[2]->SetText(0x20c, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
 	case 9:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x7c, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xa9, 0, 0);
-		m_texts[0]->FUN_004b3d00("1", 1);
-		m_texts[1]->FUN_004b3b10(0xa9, 0, 0);
-		m_texts[1]->FUN_004b3d00("2", 1);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x7c, 0, 0);
+		m_texts[0]->SetText(0xa9, 0, 0);
+		m_texts[0]->CatText("1", 1);
+		m_texts[1]->SetText(0xa9, 0, 0);
+		m_texts[1]->CatText("2", 1);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);
 		break;
 	case 10: {
 		m_menuPos = sVec2(0.375f, 0.4f);
 		rowGap = 0.12f;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x7a, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x32c, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x32d, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x33f, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x80, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x7a, 0, 0);
+		m_texts[0]->SetText(0x32c, 0, 0);
+		m_texts[1]->SetText(0x32d, 0, 0);
+		m_texts[2]->SetText(0x33f, 0, 0);
+		m_texts[3]->SetText(0x80, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		sVec2 at = m_menuPos;
 		at.m_x = FUN_00423540(titleScale, 1.0f) * 0.5f - 0.08f + at.m_x;
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
@@ -1287,21 +1287,21 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				float step = 1.0f / (float) (count - 1);
 				slider->Begin(3, &at, (float) found * step, step, s_modeNames, 0x20d, 0x20f, 0.3f);
 			} else {
-				m_texts[3]->FUN_004b3b10(-1, 0, 0);
+				m_texts[3]->SetText(-1, 0, 0);
 			}
 		}
 		break;
 	}
 	case 0xb: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0x23d, 0, 0);
+		m_texts[0]->SetText(0x23d, 0, 0);
 		int back;
 		if (GetRootMenuType() != 0xb) {
 			back = 0xb2;
 		} else {
 			back = 0xb7;
 		}
-		m_texts[8]->FUN_004b3b10(back, 0, 0);
+		m_texts[8]->SetText(back, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
 			const int* table = (cApplication::GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
@@ -1326,8 +1326,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0xc: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(10, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(10, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
 		if (toggle != 0) {
 			toggle->Begin(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa4, 1, 1);
@@ -1337,8 +1337,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0xd: {
 		m_menuPos = sVec2(0.5f, 0.44f);
 		m_menuHasTab = 1;
-		m_texts[0]->FUN_004b3b10(9, 0, 0);
-		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[0]->SetText(9, 0, 0);
+		m_texts[8]->SetText(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_menuPos;
@@ -1350,8 +1350,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0xe: {
 		m_menuPos = sVec2(0.5f, 0.44f);
 		m_menuHasTab = 1;
-		m_texts[0]->FUN_004b3b10(8, 0, 0);
-		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[0]->SetText(8, 0, 0);
+		m_texts[8]->SetText(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_menuPos;
@@ -1362,8 +1362,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0xf: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0x20c, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(0x20c, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
 			int ids[3];
@@ -1377,16 +1377,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x10:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xaa, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
-		m_texts[1]->FUN_004b3b10(0xab, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0xaa, 0, 0);
+		m_texts[0]->SetText(0x7d, 0, 0);
+		m_texts[1]->SetText(0xab, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
 	case 0x11: {
 		m_menuCancellable = 0;
 		m_menuPos = sVec2(0.5f, 0.37f);
-		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
+		m_texts[0]->SetText(0x7d, 0, 0);
 		cControllerConfig* mode = (cControllerConfig*) FUN_00420c80(0xd);
 		if (mode != 0) {
 			sVec2 at = m_menuPos;
@@ -1398,8 +1398,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x12: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0xab, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(0xab, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
 		if (toggle != 0) {
 			toggle->Begin(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa8[~(unsigned int) m_activePlayers & 1], 1, 1);
@@ -1409,12 +1409,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x13:
 		m_menuTransparent = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x75, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x68, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x78, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x79, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x75, 0, 0);
+		m_texts[0]->SetText(0x68, 0, 0);
+		m_texts[1]->SetText(0x78, 0, 0);
+		m_texts[2]->SetText(0x79, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x04 = 0;
 		gpRaceData->m_unk0x00 = 1;
 		gpRaceData->m_unk0x08 = -1;
@@ -1423,11 +1423,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x14:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x77, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xb4, 0, 0);
-		m_texts[1]->FUN_004b3b10(0xb3, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x77, 0, 0);
+		m_texts[0]->SetText(0xb4, 0, 0);
+		m_texts[1]->SetText(0xb3, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x00 = 2;
 		gpRaceData->m_unk0x08 = -1;
 		SetActivePlayers(1);
@@ -1436,26 +1436,26 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x15:
 		m_menuTransparent = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xb4, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x68, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x78, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x79, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0xb4, 0, 0);
+		m_texts[0]->SetText(0x68, 0, 0);
+		m_texts[1]->SetText(0x78, 0, 0);
+		m_texts[2]->SetText(0x79, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		gpRaceData->m_unk0x00 = 2;
 		gpRaceData->m_unk0x08 = -1;
 		break;
 	case 0x16:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xf0, 0, 0);
-		m_texts[0]->FUN_004b3b70("SESSION1", 0, 0);
-		m_texts[1]->FUN_004b3b70("SESSION2", 0, 0);
-		m_texts[2]->FUN_004b3b70("SESSION3", 0, 0);
-		m_texts[3]->FUN_004b3b70("SESSION4", 0, 0);
-		m_texts[4]->FUN_004b3b70("SESSION5", 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0xf0, 0, 0);
+		m_texts[0]->SetText("SESSION1", 0, 0);
+		m_texts[1]->SetText("SESSION2", 0, 0);
+		m_texts[2]->SetText("SESSION3", 0, 0);
+		m_texts[3]->SetText("SESSION4", 0, 0);
+		m_texts[4]->SetText("SESSION5", 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		SetUpNetworkSessionsMenu();
 		FE_NET->StartClient();
 		break;
@@ -1463,14 +1463,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.8f, 0.78f);
 		m_menuCancellable = 0;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xf1, 0, 0);
+		m_texts[6]->SetText(0xf1, 0, 0);
 		if (FE_NET->m_mode == 1) {
-			m_texts[0]->FUN_004b3b10(0xf2, 0, 0);
-			m_texts[1]->FUN_004b3b10(0xf3, 0, 0);
+			m_texts[0]->SetText(0xf2, 0, 0);
+			m_texts[1]->SetText(0xf3, 0, 0);
 		}
-		m_texts[2]->FUN_004b3b10(0xf4, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[2]->SetText(0xf4, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		cLobbyDetailsDisplay* page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->Begin(-1, &sVec2(0.68f, 0.07f), 0);
@@ -1494,23 +1494,23 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x18:
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[6]->FUN_004b3b10(0x11, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xa9, 0, 0);
-		m_texts[0]->FUN_004b3d00("1", 1);
-		m_texts[1]->FUN_004b3b10(0xa9, 0, 0);
-		m_texts[1]->FUN_004b3d00("2", 1);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x11, 0, 0);
+		m_texts[0]->SetText(0xa9, 0, 0);
+		m_texts[0]->CatText("1", 1);
+		m_texts[1]->SetText(0xa9, 0, 0);
+		m_texts[1]->CatText("2", 1);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);
 		break;
 	case 0x19:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x67, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xac, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x340, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x67, 0, 0);
+		m_texts[0]->SetText(0xac, 0, 0);
+		m_texts[1]->SetText(0x340, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		if (*(int*) &g_unk0x554484->m_backup != 1) {
 			m_greyedOutOptions[1] = 1;
 		}
@@ -1519,14 +1519,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.32f, 0.5f);
 		m_menuHasTab = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x78, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xf2, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x11a, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x11b, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x72, 0, 0);
-		m_texts[4]->FUN_004b3b10(0x11c, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x78, 0, 0);
+		m_texts[0]->SetText(0xf2, 0, 0);
+		m_texts[1]->SetText(0x11a, 0, 0);
+		m_texts[2]->SetText(0x11b, 0, 0);
+		m_texts[3]->SetText(0x72, 0, 0);
+		m_texts[4]->SetText(0x11c, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		if (gpRaceData->m_unk0x1a6c == 0) {
 			m_greyedOutOptions[0] = 1;
 			m_greyedOutOptions[2] = 1;
@@ -1547,14 +1547,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x1b: {
 		m_menuTransparent = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0x6b, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x84, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x86, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x87, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x85, 0, 0);
-		m_texts[4]->FUN_004b3b10(0x88, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0x6b, 0, 0);
+		m_texts[0]->SetText(0x84, 0, 0);
+		m_texts[1]->SetText(0x86, 0, 0);
+		m_texts[2]->SetText(0x87, 0, 0);
+		m_texts[3]->SetText(0x85, 0, 0);
+		m_texts[4]->SetText(0x88, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		for (i = 0; i < 5; i++) {
 			if (gpGameData->m_unlocks.IsControllerActive(i) == 0) {
 				int slot;
@@ -1630,12 +1630,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			title = 0x69;
 		}
 		style = 0;
-		m_texts[6]->FUN_004b3b10(title, 0, 0);
+		m_texts[6]->SetText(title, 0, 0);
 		for (i = 0; i < count; i++) {
-			m_texts[i]->FUN_004b3b10(base + i, 0, 0);
+			m_texts[i]->SetText(base + i, 0, 0);
 		}
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		for (i = 0; i < count; i++) {
 			if (gpGameData->m_unlocks.IsTrackUnlocked(car, i + 1) == 0) {
 				m_greyedOutOptions[i] = 1;
@@ -1649,8 +1649,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x1d: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0xb, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(0xb, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cNumberSelect* number = (cNumberSelect*) FUN_00420c80(8);
 		if (number != 0) {
 			int car;
@@ -1672,11 +1672,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_menuHasTab = 1;
 		style = 0;
-		m_texts[6]->FUN_004b3b10(0xb0, 0, 0);
-		m_texts[0]->FUN_004b3b10(0xad, 0, 0);
-		m_texts[1]->FUN_004b3b10(0xae, 0, 0);
-		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[6]->SetText(0xb0, 0, 0);
+		m_texts[0]->SetText(0xad, 0, 0);
+		m_texts[1]->SetText(0xae, 0, 0);
+		m_texts[5]->SetText(6, 0, 0);
+		m_texts[8]->SetText(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
 			if (gpGameData->m_unlocks.IsBonusUnlocked(gpRaceData->m_unk0x0c, i) == 0) {
 				m_greyedOutOptions[i] = 1;
@@ -1686,8 +1686,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x1f: {
 		m_menuCancellable = 0;
 		m_menuPos = sVec2(0.5f, 0.36f);
-		m_texts[0]->FUN_004b3b10(0xb6, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb1, 0, 0);
+		m_texts[0]->SetText(0xb6, 0, 0);
+		m_texts[8]->SetText(0xb1, 0, 0);
 		sPageFlag* flag = (sPageFlag*) FUN_00420c80(0xc);
 		if (flag != 0) {
 			flag->Begin(0, &sVec2(0.5f, 0.25f),
@@ -1697,8 +1697,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x20: {
 		m_menuPos = sVec2(0.5f, 0.36f);
-		m_texts[0]->FUN_004b3b10(0x6e, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(0x6e, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
 			choice->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
@@ -1724,8 +1724,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x21: {
 		m_menuPos = sVec2(0.5f, 0.36f);
-		m_texts[0]->FUN_004b3b10(0x6d, 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
+		m_texts[0]->SetText(0x6d, 0, 0);
+		m_texts[8]->SetText(0xb2, 0, 0);
 		cCarSelect* blob = (cCarSelect*) FUN_00420c80(0xb);
 		if (blob != 0) {
 			int first = 0;
@@ -1803,8 +1803,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_menuHasTab = 1;
 		}
 		unsigned int who = ~m_activePlayers & 1;
-		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
-		m_texts[8]->FUN_004b3b10(0xb7, 0, 0);
+		m_texts[0]->SetText((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
+		m_texts[8]->SetText(0xb7, 0, 0);
 		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
 		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
@@ -1837,13 +1837,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x23: {
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x17, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x18, 0, 0);
-		m_texts[2]->FUN_004b3b10(8, 0, 0);
-		m_texts[3]->FUN_004b3b10(9, 0, 0);
+		m_texts[6]->SetText(0x16, 0, 0);
+		m_texts[0]->SetText(0x17, 0, 0);
+		m_texts[1]->SetText(0x18, 0, 0);
+		m_texts[2]->SetText(8, 0, 0);
+		m_texts[3]->SetText(9, 0, 0);
 		if (gpRaceData->m_unk0x04 != 0 && gpRaceData->m_unk0x08 == 7) {
-			m_texts[4]->FUN_004b3b10(0x19, 0, 0);
+			m_texts[4]->SetText(0x19, 0, 0);
 		}
 		int id = 0x239;
 		if (gpRaceData->m_unk0x08 == 3) {
@@ -1853,30 +1853,30 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		} else if (gpRaceData->m_unk0x08 == 2) {
 			id = 0x3a3;
 		}
-		m_texts[5]->FUN_004b3b10(id, 0, 0);
+		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
 	case 0x24: {
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x17, 0, 0);
-		m_texts[1]->FUN_004b3b10(8, 0, 0);
-		m_texts[2]->FUN_004b3b10(9, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x19, 0, 0);
+		m_texts[6]->SetText(0x16, 0, 0);
+		m_texts[0]->SetText(0x17, 0, 0);
+		m_texts[1]->SetText(8, 0, 0);
+		m_texts[2]->SetText(9, 0, 0);
+		m_texts[3]->SetText(0x19, 0, 0);
 		int id;
 		if (*(int*) ((char*) g_unk0x55447c + 0xe4) != 0) {
 			id = 0x247;
 		} else {
 			id = 0x23a;
 		}
-		m_texts[5]->FUN_004b3b10(id, 0, 0);
+		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
 	case 0x25: {
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x18, 0, 0);
-		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[6]->SetText(0x16, 0, 0);
+		m_texts[0]->SetText(0x18, 0, 0);
+		m_texts[7]->SetText(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_menuPos;
@@ -1890,9 +1890,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x26: {
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-		m_texts[0]->FUN_004b3b10(8, 0, 0);
-		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[6]->SetText(0x16, 0, 0);
+		m_texts[0]->SetText(8, 0, 0);
+		m_texts[7]->SetText(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_menuPos;
@@ -1906,9 +1906,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x27: {
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-		m_texts[0]->FUN_004b3b10(9, 0, 0);
-		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[6]->SetText(0x16, 0, 0);
+		m_texts[0]->SetText(9, 0, 0);
+		m_texts[7]->SetText(0x1c, 0, 0);
 		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_menuPos;
@@ -1924,7 +1924,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		int id = 0x239;
 		if (g_unk0x679fe0 != 0) {
 			style = 1;
-			m_texts[6]->FUN_004b3b10(0x16, 0, 0);
+			m_texts[6]->SetText(0x16, 0, 0);
 			switch (gpRaceData->m_unk0x08) {
 			case 7:
 				id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
@@ -1942,8 +1942,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		} else if (gpRaceData->m_unk0x04 != 0) {
 			id = 0x23a;
 		}
-		m_texts[0]->FUN_004b3b10(id, 0, 0);
-		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[0]->SetText(id, 0, 0);
+		m_texts[7]->SetText(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_menuPos;
@@ -1976,14 +1976,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		} else {
 			id = m_loadSaveState != 1 ? 0x19 : 0x83;
 		}
-		m_texts[0]->FUN_004b3b10(id, 0, 0);
+		m_texts[0]->SetText(id, 0, 0);
 		int row;
 		if (g_unk0x554450 != 0) {
 			row = 7;
 		} else {
 			row = 8;
 		}
-		m_texts[row]->FUN_004b3b10(0x1c, 0, 0);
+		m_texts[row]->SetText(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_menuPos;
@@ -1997,7 +1997,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case 0x2b: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0x83, 0, 0);
+		m_texts[0]->SetText(0x83, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_menuPos;
@@ -2015,16 +2015,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		} else if (gpRaceData->m_unk0x08 == 3) {
 			title = 0x39b;
 		}
-		m_texts[6]->FUN_004b3b10(title, 0, 0);
+		m_texts[6]->SetText(title, 0, 0);
 		if (gpRaceData->m_unk0x04 != 0) {
-			m_texts[0]->FUN_004b3b10(0x14c, 0, 0);
+			m_texts[0]->SetText(0x14c, 0, 0);
 			if (gpRaceData->m_unk0x0c != 0) {
-				m_texts[3]->FUN_004b3b10(0x23b, 0, 0);
+				m_texts[3]->SetText(0x23b, 0, 0);
 			}
 		}
 		if (gpRaceData->m_unk0x08 == 2) {
 			if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
-				m_texts[0]->FUN_004b3b10(0x13f, 0, 0);
+				m_texts[0]->SetText(0x13f, 0, 0);
 			}
 			cPostRaceInfo* page = (cPostRaceInfo*) FUN_00420c80(2);
 			if (page != 0) {
@@ -2038,19 +2038,19 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			// cmp 2 / jne, then a sub 3 / je / dec chain whose three arms are identical (orig 0x420643).
 			switch (gpRaceData->m_unk0x08) {
 			case 3:
-				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				m_texts[1]->SetText(0x238, 0, 0);
 				break;
 			case 4:
-				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				m_texts[1]->SetText(0x238, 0, 0);
 				break;
 			default:
-				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				m_texts[1]->SetText(0x238, 0, 0);
 				break;
 			}
 		}
 		if (gpRaceData->m_unk0x08 != 3 && gpRaceData->m_unk0x08 != 4 && gpRaceData->m_unk0x00 != 2 &&
 			gpControlInterface->ReplayAllowed() != 0) {
-			m_texts[2]->FUN_004b3b10(0x62, 0, 0);
+			m_texts[2]->SetText(0x62, 0, 0);
 		}
 		int id = 7;
 		if (gpRaceData->m_unk0x04 != 0) {
@@ -2058,18 +2058,18 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		} else if (gpRaceData->m_unk0x08 == 4) {
 			id = 0x33b;
 		}
-		m_texts[5]->FUN_004b3b10(id, 0, 0);
+		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
 	case 0x2d:
 		m_menuPos = *(sVec2*) &g_unk0x561720;
-		m_texts[0]->FUN_004b3b10(0x17, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x19, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x23b, 0, 0);
+		m_texts[0]->SetText(0x17, 0, 0);
+		m_texts[1]->SetText(0x19, 0, 0);
+		m_texts[2]->SetText(0x23b, 0, 0);
 		break;
 	case 0x2e: {
 		m_menuPos = sVec2(0.5f, 0.5f);
-		m_texts[0]->FUN_004b3b10(0x19, 0, 0);
+		m_texts[0]->SetText(0x19, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_menuPos;
@@ -2081,19 +2081,19 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0x2f:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x14e, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x86, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x87, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x85, 0, 0);
-		m_texts[3]->FUN_004b3b10(0x88, 0, 0);
+		m_texts[6]->SetText(0x14e, 0, 0);
+		m_texts[0]->SetText(0x86, 0, 0);
+		m_texts[1]->SetText(0x87, 0, 0);
+		m_texts[2]->SetText(0x85, 0, 0);
+		m_texts[3]->SetText(0x88, 0, 0);
 		break;
 	case 0x30:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
-		m_texts[6]->FUN_004b3b10(0x1da, 0, 0);
-		m_texts[0]->FUN_004b3b10(0x1db, 0, 0);
-		m_texts[1]->FUN_004b3b10(0x1dc, 0, 0);
-		m_texts[2]->FUN_004b3b10(0x1dd, 0, 0);
+		m_texts[6]->SetText(0x1da, 0, 0);
+		m_texts[0]->SetText(0x1db, 0, 0);
+		m_texts[1]->SetText(0x1dc, 0, 0);
+		m_texts[2]->SetText(0x1dd, 0, 0);
 		break;
 	}
 	FindNumMenuOptions();
@@ -2170,7 +2170,7 @@ void cMenuManager::RemoveMenu(int p_flag)
 		HighlightItem(i, 0);
 	}
 	for (i = 0; i < 14; i++) {
-		m_texts[i]->FUN_004b3b10(-1, 0, 0);
+		m_texts[i]->SetText(-1, 0, 0);
 	}
 	if (m_sprite) {
 		m_sprite->SetVisibility(0);
@@ -2680,9 +2680,9 @@ int cMenuManager::SelectMenuItem()
 			int off = ((sFeObj549fbc*) gpNetworkManager)->VTable0x40() == 0;
 			((sFeObj549fbc*) gpNetworkManager)->VTable0x3c(off);
 			if (off != 0) {
-				m_texts[1]->FUN_004b3b10(0xf3, 0x41, 0);
+				m_texts[1]->SetText(0xf3, 0x41, 0);
 			} else {
-				m_texts[1]->FUN_004b3b10(0x10b, 0x41, 0);
+				m_texts[1]->SetText(0x10b, 0x41, 0);
 			}
 			break;
 		}
@@ -3653,7 +3653,7 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 			color = GreyedOutColour.m_value;
 		}
 		if (!keep || sel != i) {
-			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
+			m_texts[i]->SetText(wide.m_chars, 1, 0);
 			m_texts[i]->SetColour(*(const cBGRA*) &color);
 		}
 	}
@@ -3780,7 +3780,7 @@ float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
 				count = 4;
 			}
 			for (int i = 0; i < count; i++) {
-				p_text->FUN_004b3b10(i + base, 0, 0);
+				p_text->SetText(i + base, 0, 0);
 				float width = p_text->m_width;
 				if (width > widest) {
 					widest = width;
@@ -3898,7 +3898,7 @@ void cMenuManager::FindMenuBounds()
 		if (FE_NET->m_mode == 1) {
 			sVec2 topLeft;
 			sVec2 bottomRight;
-			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
+			m_texts[1]->SetText(0x10b, 1, 0);
 			m_texts[1]->GetStringBounds(&topLeft, &bottomRight);
 			if (topLeft.m_x < mn.m_x) {
 				mn.m_x = topLeft.m_x;
@@ -3912,7 +3912,7 @@ void cMenuManager::FindMenuBounds()
 			if (bottomRight.m_y > mx.m_y) {
 				mx.m_y = bottomRight.m_y;
 			}
-			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
+			m_texts[1]->SetText(0xf3, 1, 0);
 		}
 		break;
 	}

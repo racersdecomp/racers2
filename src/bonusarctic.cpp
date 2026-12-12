@@ -156,7 +156,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > k_unk0x53446c) {
 				DropAllPickups();
 				cMobilePhysics::ChangeGravity(m_unk0x15c);
-				g_unk0x554490->FUN_00460050(0);
+				g_unk0x554490->RemoveNPCText(0);
 				m_unk0x164 = 2;
 				return 1;
 			}

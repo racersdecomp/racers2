@@ -133,7 +133,7 @@ public:
 	int UpdateObject(float p_time);           // VTable0x18: 0x4047a0
 	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
 
-	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
+	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip); // PS2? cLegoUniqueBlocks::ParseUniqueBricksLine
 	void AddName(sBrickInfo* p_info);
 	sFileName* GetName(int p_id, int* p_category);
 	int GetUniqueIDFromName(const char* p_name);

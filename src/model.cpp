@@ -29,7 +29,7 @@ inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 
 inline int FUN_inline_Light(float p_value)
 {
-	return cRenderer::Instance()->FUN_004bdf30(p_value);
+	return cRenderer::Instance()->GetZOrder(p_value);
 }
 
 inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
@@ -71,7 +71,7 @@ void cModel::Render(cRenderObject* p_inst)
 
 	int unk;
 	if (inst->m_unk0xd0) {
-		unk = gpRenderer->FUN_004bdf00(p_inst->GetCentreOffset());
+		unk = gpRenderer->GetZOrder(p_inst->GetCentreOffset());
 	}
 	else {
 		unk = FUN_inline_Light(inst->m_unk0xb8);
@@ -102,7 +102,7 @@ void cModel::Render(cRenderObject* p_inst)
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
 				pos = inst->FUN_inline_Offset(offset);
-				int light = gpRenderer->FUN_004bdf30(gpCurrentCamera->GetZOrder(&pos));
+				int light = gpRenderer->GetZOrder(gpCurrentCamera->GetZOrder(&pos));
 				FUN_inline_Draw(gpRenderer, p_inst, mesh, light);
 			}
 		}

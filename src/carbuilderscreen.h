@@ -92,7 +92,7 @@ public:
 	int GetStoredWheelModel(int p_index);
 	void LoadPreBuiltCars();
 	void DestroyPreBuiltCars();
-	void FUN_00467f80(int p_slot);
+	void FUN_00467f80(int p_slot); // PS2? sBrickCreationWrapper::operator =
 	void End();
 	void Destroy();
 	void ReturnMiniFig();

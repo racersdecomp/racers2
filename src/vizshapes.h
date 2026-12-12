@@ -35,9 +35,9 @@ struct Matrix;
 class vzPhysics {
 public:
 	vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale); // 0x502b30
-	void FUN_00502b80(Vector* p_vector, Matrix* p_matrix);
+	void Transform(Vector* p_vector, Matrix* p_matrix);
 	void InverseTransform(Vector* p_vector);
-	void FUN_00502c40(Vector* p_vector);
+	void Transform(Vector* p_vector);
 
 	Vector m_translation;  // 0x00
 	Matrix m_rotation; // 0x0c
@@ -50,7 +50,7 @@ class cVizBatch {
 public:
 	cVizBatch();                                                // 0x5029f0
 	void FUN_005028d0(int p_count, void* p_data, int p_stride); // init
-	void FUN_00502a10(void* p_buffer);                          // set the buffer
+	void FUN_00502a10(void* p_buffer);                          // set the buffer // PS2? cLoadingScreensManager::SetLoadingProgress
 
 	void* m_data;   // 0x00
 	int m_stride;   // 0x04

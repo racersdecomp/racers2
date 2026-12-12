@@ -37,8 +37,8 @@ public:
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
-	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
-	void FUN_00502a10(float p_a);
+	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated). // PS2? cLoadingScreensManager::SetLoadingProgress
+	void FUN_00502a10(float p_a); // PS2? cLoadingScreensManager::SetLoadingProgress
 
 	int m_active;            // 0x00
 	int m_worldLoading;           // 0x04 -1 or an id
