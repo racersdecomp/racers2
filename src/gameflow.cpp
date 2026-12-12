@@ -654,7 +654,8 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 	}
 
 	int idle = 0;
-	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, tMenuControlSecondaries, (sEdgeControlData*) p_a, input)) {
+	cGfMenuF* menu = (cGfMenuF*) g_unk0x5544a8;
+	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, (sEdgeControlData*) p_a, input)) {
 	case 1:
 		StartTheRace(0);
 		break;
@@ -792,8 +793,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		m_secState = 9;
 	}
 
-	int state = m_secState;
-	if (state != 2 && state != 3 && state != 4 && state != 5) {
+	if (m_secState != 2 && m_secState != 3 && m_secState != 4 && m_secState != 5) {
 		m_pBackGroundManager->SetMode(0);
 		m_pMenuBoxManager->SwitchOnOff(0);
 		m_pCircularThing->SwitchOnOff(0);
