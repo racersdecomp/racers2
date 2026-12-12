@@ -75,7 +75,7 @@ public:
 	cRegisterSplineSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4d6a00
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc); }
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV);
 };
 

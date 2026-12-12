@@ -761,7 +761,7 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					goto done;
 				}
 				m_unk0x1e24.UnlockCar(v);
-				gpGameData->m_trackFlags.Merge(&m_unk0x1e24.m_flags);
+				gpGameData->m_trackFlags.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10)) {

@@ -169,7 +169,7 @@ struct cCarLockData {
 	void UnlockAll();
 	void UnlockCar(int p_id);
 	int IsCarUnlocked(int p_id) const;
-	void Merge(const unsigned int* p_other);
+	void Merge(const cCarLockData& p_other);
 
 	unsigned int m_flags; // 0x00
 };
@@ -379,7 +379,7 @@ public:
 	void AddToTankTrackAnimator(cRenderObject* p_a, class cMobilePhysics* p_b, int p_c);
 	void RemoveFromTankTrackAnimator(cRenderObject* p_a);
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
-	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);
+	void AddToShieldAnimator(class cRenderObject* p_model, float p_a);
 
 	int m_gameState;               // 0x58
 	int m_waiting;               // 0x5c

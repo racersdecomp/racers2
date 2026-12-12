@@ -46,7 +46,7 @@ struct sCarWheelDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4c7800
-cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sCarDesc* desc = (sCarDesc*) p_desc;
 	cApplication::GetApp()->VTable0x14();

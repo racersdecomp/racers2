@@ -281,13 +281,13 @@ int cBonusPickup::IgnoreRacerCollision()
 class cRegisterBonusPickup : public cObjectFactory {
 public:
 	cRegisterBonusPickup() : cObjectFactory("cBonusPickup") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x496450
-cObject* cRegisterBonusPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBonusPickup::MakeGameObj(int p_unused, void* p_desc)
 {
-	return new cBonusPickup(p_desc);
+	return new cBonusPickup((sObjectDesc*) p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x5781f8

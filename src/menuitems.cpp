@@ -116,7 +116,7 @@ void cMenuItem::RemoveArrowOverlays()
 }
 
 // FUNCTION: LEGORACERS2 0x419940
-int cMenuItem::UpdateArrows(sEdgeControlData& p_input, int p_axis)
+int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 {
 	int i;
 

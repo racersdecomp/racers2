@@ -709,7 +709,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 			}
 			if (menu->m_menuHasTab != 0) {
 				hasExtra = 1;
-				menu->GetMenuBounds((float*) &extraMin, (float*) &extraMax);
+				menu->GetMenuBounds(*(sVec2*) &extraMin, *(sVec2*) &extraMax);
 			}
 			p_dim = menu->m_menuTransparent;
 			break;

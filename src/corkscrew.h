@@ -88,7 +88,7 @@ public:
 	}
 	void AddSkidmark(int p_handle, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
-		FUN_inline_Real()->AddSkidmark(p_handle, *p_pos, *p_dir, p_colour);
+		FUN_inline_Real()->AddSkidmark(p_handle, *p_pos, *p_dir, *(const cBGRA*) p_colour);
 	}
 	void CloseSkidmark(int* p_handle) { FUN_inline_Real()->CloseSkidmark(*p_handle); }
 };

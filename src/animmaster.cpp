@@ -189,7 +189,7 @@ void cAnimMaster::StopAnim(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c56a0
-void cAnimMaster::SetManualParameters(int p_track, float p_speed, float p_weight, int p_unused)
+void cAnimMaster::SetManualParameters(int p_track, float p_speed, float p_weight, float p_unused)
 {
 	cAnimPlayer* track = m_tracks[p_track];
 	track->m_speed = p_speed;

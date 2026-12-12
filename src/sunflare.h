@@ -45,7 +45,7 @@ public:
 	cRegisterSunFlare(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46f6f0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSunFlare(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSunFlare((sObjectDesc*) p_desc); }
 };
 
 #endif // SUNFLARE_H

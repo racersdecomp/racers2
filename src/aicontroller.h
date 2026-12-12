@@ -82,7 +82,7 @@ public:
 	// Compiled into the AI supervisor unit (aitrack.cpp).
 	void PerceiveEnvironment();                                 // collect the objects near the car
 	float ApproxCollisionPredict(Vector& p_target, float p_radius); // lateral distance / width
-	int FindQuadrant(Vector& p_pos, Vector& p_dir, Vector& p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
+	int FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
 	// The AI subsystem's vector helpers, shared by the AI units (they were file-local twins in
 	// aicontroller.cpp / mechai.cpp / bonusai.cpp / carai.cpp). The PS2 build inlines them at every
@@ -223,7 +223,7 @@ public:
 	cRegisterBergAIObject(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x453450
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAIController(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAIController((sObjectDesc*) p_desc); }
 };
 
 #endif // AICONTROLLER_H

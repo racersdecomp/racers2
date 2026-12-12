@@ -152,7 +152,7 @@ public:
 	cRegisterWaterSheet(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4f8290
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterSheet(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterSheet((sObjectDesc*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                            // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4f82c0

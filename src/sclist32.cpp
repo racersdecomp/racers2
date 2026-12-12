@@ -127,7 +127,7 @@ int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
-void scList32::Intersect(scList32& p_other)
+void scList32::Intersect(const scList32& p_other)
 {
 	if (!m_count || !p_other.m_count) {
 		return;

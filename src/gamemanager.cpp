@@ -529,7 +529,7 @@ int cCarLockData::IsCarUnlocked(int p_id) const
 }
 
 // FUNCTION: LEGORACERS2 0x40b3d0
-void cCarLockData::Merge(const unsigned int* p_other)
+void cCarLockData::Merge(const cCarLockData& p_other)
 {
-	m_flags |= *p_other;
+	m_flags |= *((const unsigned int*) &p_other);
 }

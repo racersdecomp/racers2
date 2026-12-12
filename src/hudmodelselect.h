@@ -18,13 +18,13 @@ public:
 	virtual int Update(int* p_out, sEdgeControlData* p_a);               // 0x42b990 slot 4
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
-	void Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddCar(sCarBrickData* p_model);
 	void SetCurrCar(int p_index);
 	int GetCCData(sCarBrickData** p_out);
 	void SetUpLights();
 	void RemoveLights();
-	void SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size);
+	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
 	sCarBrickData* m_models[80];      // 0x4c

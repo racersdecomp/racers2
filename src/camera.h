@@ -162,7 +162,7 @@ public:
 	cRegisterCamera() : cObjectFactory("cCamera") {}
 
 	// FUNCTION: LEGORACERS2 0x4b9a70
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		// Set when the first camera has been created outside the editor (PS2: a local static, CamInited).
 		// static local at 0x679ef4 (not a reccmp GLOBAL: D8; paired by tools/staticpairs.py)

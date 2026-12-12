@@ -21,7 +21,7 @@ struct cRenderGroup;
 // m_half the half extents.
 // SIZE 0x20
 struct cOcclusionGridInfo {
-	void SetupCorners(float* p_out);                      // the 8 corners, 0x4d5cd0
+	void SetupCorners(Vector* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(Vector* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
 	Vector m_centre;     // 0x00
@@ -67,8 +67,8 @@ public:
 	}
 	int SetViewpoint(cCamera& p_camera);
 	int GetGridCluster(int p_x, int p_y);
-	void SetupVisibleGridList(Vector& p_pos);
-	int GetOcclusionLink(Vector& p_pos, float p_radius, cOcclusionLink& p_out);
+	void SetupVisibleGridList(const Vector& p_pos);
+	int GetOcclusionLink(const Vector& p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int CreateViewingFrustumInformation(cCamera& p_camera);

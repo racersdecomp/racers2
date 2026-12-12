@@ -22,7 +22,7 @@ class cPostRaceInfo : public cMenuItem {
 public:
 	cPostRaceInfo();
 
-	void Begin(int p_id, sVec2& p_pos);
+	void Begin(int p_id, const sVec2& p_pos);
 
 	virtual void FindMenuItemBounds();                                   // 0x4266d0: bounds
 	virtual void Initialise(cFont* p_font) { m_font = p_font; }  // 0x416b80

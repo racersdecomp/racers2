@@ -184,7 +184,7 @@ public:
 	cRegisterSea(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4ff880
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSea(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSea((sObjectDesc*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                                                              // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4ff8b0

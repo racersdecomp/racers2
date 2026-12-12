@@ -237,7 +237,7 @@ int cLegoUniqueBlocks::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4047b0
-void cLegoUniqueBlocks::AddName(sBrickInfo& p_info)
+void cLegoUniqueBlocks::AddName(const sBrickInfo& p_info)
 {
 	int i = m_count;
 	m_bricks[i].m_unk0x00 = 0;

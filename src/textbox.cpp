@@ -266,7 +266,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_s
 		j--;
 	} while (j != 0);
 
-	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + SplitUpText(p_text, &size.m_x);
+	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + SplitUpText(p_text, *(sVec2*) &size.m_x);
 	if (height < (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y) {
 		height = (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y;
 	}
@@ -390,13 +390,13 @@ void cTextBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x4385c0
-float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
+float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
 {
 	if (p_text == 0) {
 		return 0.0f;
 	}
 
-	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
+	float maxWidth = ((*((float*) &p_width) - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
 	cFont* font = g_unk0x5544c4->m_pFonts[0];
 	float lineHeight = font->GetHeight() + g_unk0x530a00;
 	float spaceWidth = font->GetSpaceWidth();
@@ -809,7 +809,7 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2& p_pos, sVec2& p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {

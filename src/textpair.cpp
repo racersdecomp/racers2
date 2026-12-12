@@ -41,7 +41,7 @@ void cMessageBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x423a30
-void cMessageBox::Begin(int p_id, sVec2& p_pos, float p_maxWidth)
+void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 {
 	cTextString** text = m_texts;
 	int i = 2;

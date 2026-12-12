@@ -44,7 +44,7 @@ class cHUDPositions {
 public:
 	void InitialiseHUDPositions();
 	void GetHUDPosFileName(sFileName& p_name);
-	void ReadHUDPositionsFromFile(sFileName& p_name);
+	void ReadHUDPositionsFromFile(const sFileName& p_name);
 	float ConvertStringToFloat(const char* p_str); // parse a decimal number (does not use this)
 	sVec2* GetHUDPosition(int p_index);
 

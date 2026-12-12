@@ -785,7 +785,7 @@ void cBonusGameManager::LoadPickups()
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
-void cBonusGameManager::GetMapDotPosition(sVec2& p_out, Vector& p_pos)
+void cBonusGameManager::GetMapDotPosition(sVec2& p_out, const Vector& p_pos)
 {
 	float z = (1.0f - (p_pos.m_z - m_terrainMinz) * m_invTerrainSizez) - 0.5f;
 	z = -z;

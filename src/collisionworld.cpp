@@ -37,7 +37,7 @@ cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0
-scPartitioner::scPartitioner(int p_a, Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused)
+scPartitioner::scPartitioner(int p_a, const Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused)
 {
 	m_unk0x0c = new scNodeBuffer(p_poolSize);
 	m_unk0x08 = new scInfoList(m_unk0x0c);
@@ -115,7 +115,7 @@ void scPartitioner::Intersect()
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0
-int scPartitioner::GetClosestMobiles(Vector& p_centre, float p_radius, int p_a)
+int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, int p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
 	int result = m_unk0x04->GetMobilesInArea(&volume, (sCollisionShape**) p_a);

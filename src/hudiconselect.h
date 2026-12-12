@@ -30,14 +30,14 @@ public:
 	virtual int Update(int* p_out, sEdgeControlData* p_a);               // 0x42c6d0 slot 4
 	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
 
-	void Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void AddMiniFig(sHudIconEntry& p_entry);
+	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void AddMiniFig(const sHudIconEntry& p_entry);
 	void SetCurrMiniFig(int p_index);
 	void FUN_0042c810(int p_index);
 	int GetMiniFigInfo(sHudIconEntry& p_out);
 	void SetUpLights();
 	void RemoveLights();
-	void SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size);
+	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
 	sHudIconEntry m_entries[10];      // 0x4c

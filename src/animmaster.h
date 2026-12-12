@@ -53,7 +53,7 @@ public:
 	void InitAnimIntoSlot(const char* p_name, int p_track);    // play a named animation
 	void InitAnimIDIntoSlot(int p_anim, int p_track);            // play by cache index
 	void StopAnim(int p_track);                        // stop
-	void SetManualParameters(int p_track, float p_speed, float p_weight, int p_unused);
+	void SetManualParameters(int p_track, float p_speed, float p_weight, float p_unused);
 	void SetManualSpeed(int p_track, float p_speed);
 	void SetAnimBlend(float p_weight, int p_track);
 	float GetAnimBlend(int p_track);                       // weight

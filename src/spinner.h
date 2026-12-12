@@ -72,7 +72,7 @@ public:
 	cRegisterSpinner() : cObjectFactory("cSpinner") {}
 
 	// FUNCTION: LEGORACERS2 0x4d7860
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSpinner(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpinner((sObjectDesc*) p_desc); }
 };
 
 #endif // SPINNER_H
