@@ -84,6 +84,18 @@ public:
 	float m_cacheLen[16];   // 0x134 distance from the previous sample
 	cCubicSpline* m_basis;  // 0x174
 	cModel* m_model;        // 0x178 model drawn in the editor
+	// The point after p_index: wraps on a closed spline, else stays on the last point.
+	int GetNextIndex(int p_index) const
+	{
+		int next = p_index + 1;
+		if (next >= m_count) {
+			if (m_closed != 0) {
+				return 0;
+			}
+			return m_count - 1;
+		}
+		return next;
+	}
 	void GetDirection(Vector& p_out, sSplinePoint* p_p0, sSplinePoint* p_p1, sSplinePoint* p_p2, sSplinePoint* p_p3, float p_t) const; // PS2, unreferenced (no PC code) (hdr28)
 	void UpdateNormal(Vector& p_normal, Vector* p_up); // PS2, unreferenced (no PC code) (hdr28)
 };
