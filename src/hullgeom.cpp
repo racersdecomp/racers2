@@ -221,7 +221,7 @@ void scShape::Delete()
 }
 
 // FUNCTION: LEGORACERS2 0x4f96a0
-int scShape::FUN_004f96a0(scShape* p_other)
+int scShape::Intersect(scShape* p_other)
 {
 	int result = 0;
 
@@ -240,7 +240,7 @@ int scShape::FUN_004f96a0(scShape* p_other)
 					rep movsd
 				}
 				local.Transform(&pCollisionManager->m_rel);
-				if (FUN_004f97f0(&local)) {
+				if (Intersect(&local)) {
 					result = 1;
 				}
 				sphere++;
@@ -263,7 +263,7 @@ int scShape::FUN_004f96a0(scShape* p_other)
 				local.m_axis[0].FUN_004a4e00(rel->m_rot);
 				local.m_axis[1].FUN_004a4e00(rel->m_rot);
 				local.m_axis[2].FUN_004a4e00(rel->m_rot);
-				if (FUN_004f9d50(&local)) {
+				if (Intersect(&local)) {
 					result = 1;
 				}
 				box++;
@@ -310,7 +310,7 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p
 // front-end IL) needs the few extra IL they cost so the third sContact array constructor in scColl still inlines,
 // as in the original (no constructor call; same for the twin 0x4f9d50).
 // FUNCTION: LEGORACERS2 0x4f97f0
-int scShape::FUN_004f97f0(scSphere* p_sphere)
+int scShape::Intersect(scSphere* p_sphere)
 {
 	scColl hits;
 	int result = 0;
@@ -330,7 +330,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
-			if (b->FUN_00505630((float*) p_sphere, 0)) {
+			if (b->Intersect((float*) p_sphere, 0)) {
 				result = 1;
 			}
 		}
@@ -344,7 +344,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->FUN_00509c40((float*) p_sphere, &hits) : m_unk0x04->FUN_004fae70((float*) p_sphere, (int) &hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect((float*) p_sphere, &hits) : m_unk0x04->Intersect((float*) p_sphere, (int) &hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -439,7 +439,7 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9d50
-int scShape::FUN_004f9d50(scOBox* p_box)
+int scShape::Intersect(scOBox* p_box)
 {
 	scColl hits;
 	int result = 0;
@@ -449,7 +449,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		sUnk0x14* s = m_unk0x08;
 		sUnk0x14* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (p_box->FUN_00505630((float*) s, 1)) {
+			if (p_box->Intersect((float*) s, 1)) {
 				result = 1;
 			}
 		}
@@ -473,7 +473,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->FUN_00509a90(p_box, &hits) : m_unk0x04->Intersect(*p_box, hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, &hits) : m_unk0x04->Intersect(*p_box, hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
+		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box->m_centre, dir, p_box);
-		if (m_unk0x04->FUN_004fae40(&probe) && m_unk0x04->m_mesh.FUN_004fb460(box, &sweep, p_out)) {
+		if (m_unk0x04->Intersect(&probe) && m_unk0x04->m_mesh.RayIntersect(box, &sweep, p_out)) {
 			return 1;
 		}
 	}

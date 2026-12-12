@@ -666,7 +666,7 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 void cWeaponsManager::RenderPickupBand(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = gpRenderer->FUN_004bdf00(mobile.GetPos());
+	int light = gpRenderer->GetZOrder(mobile.GetPos());
 	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxA, light);
 }
 
@@ -776,6 +776,6 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = gpRenderer->FUN_004bdf00(mobile.GetPos());
+	int light = gpRenderer->GetZOrder(mobile.GetPos());
 	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxB, light);
 }

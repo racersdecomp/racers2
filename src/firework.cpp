@@ -496,7 +496,7 @@ int cFireWork::Update()
 void cFireWork::Render()
 {
 	if (m_particles[0]) {
-		int h = cRenderer::Instance()->FUN_004bdf00(&m_pos);
+		int h = cRenderer::Instance()->GetZOrder(&m_pos);
 		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, h);
 	}
 }

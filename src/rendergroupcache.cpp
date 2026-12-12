@@ -368,9 +368,9 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 
 // Lighting value of a world position: the squared distance falloff of its camera depth.
 // FUNCTION: LEGORACERS2 0x4bdf00
-int cRenderer::FUN_004bdf00(const Vector* p_pos)
+int cRenderer::GetZOrder(const Vector* p_pos)
 {
-	return FUN_004bdf30(gpCurrentCamera->GetZOrder(p_pos));
+	return GetZOrder(gpCurrentCamera->GetZOrder(p_pos));
 }
 
 
@@ -381,7 +381,7 @@ const float g_unk0x53638c = 1.8189894e-12f;
 const float g_unk0x536390 = 8192.0f;
 
 // FUNCTION: LEGORACERS2 0x4bdf30
-int cRenderer::FUN_004bdf30(float p_dist)
+int cRenderer::GetZOrder(float p_dist)
 {
 	if (*(unsigned int*) &p_dist & 0x80000000) {
 		return 0;
@@ -441,7 +441,7 @@ void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 
 // Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cRenderer::FUN_004be050(sMaterialParams* p_params, int p_shared)
+int cRenderer::LoadMaterial(sMaterialParams* p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.Convert(*p_params);

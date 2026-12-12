@@ -51,7 +51,7 @@ void cLeagueTracks::Initialise(cFont* p_font)
 // FUNCTION: LEGORACERS2 0x416b90
 void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_a;
 	m_wrap = p_b;
 	m_selected = -1;
@@ -65,7 +65,7 @@ void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 	if (m_title) {
 		m_unk0xb0 = g_unk0x5544a8->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
-		m_title->FUN_004b3b70(g_menuWidthText, 4, 0);
+		m_title->SetText(g_menuWidthText, 4, 0);
 		m_unk0xb4 = m_title->m_width;
 		m_unk0xb4 = m_unk0xb4 * g_menuTextScale;
 		m_title->Free();
@@ -239,8 +239,8 @@ void cLeagueTracks::SetTrackStrings()
 		cTextString* label = m_labels[i];
 		cTextString* value = m_values[i];
 		if (i >= rows) {
-			label->FUN_004b3b70("-------", 1, 0);
-			value->FUN_004b3b10(-1, 0, 0);
+			label->SetText("-------", 1, 0);
+			value->SetText(-1, 0, 0);
 		}
 		else {
 			int id = gpRaceData->m_item[i] - 1;
@@ -263,10 +263,10 @@ void cLeagueTracks::SetTrackStrings()
 			default:
 				id = -1;
 			}
-			label->FUN_004b3b10(id, 1, 0);
+			label->SetText(id, 1, 0);
 			char text[4];
 			int number = gpRaceData->m_value[i];
-			value->FUN_004b3b70(FUN_inline_FormatNumber(text, number), 4, 0);
+			value->SetText(FUN_inline_FormatNumber(text, number), 4, 0);
 		}
 		label->SetScale(g_menuTextScale);
 		value->SetScale(g_menuTextScale);

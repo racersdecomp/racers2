@@ -483,7 +483,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 
 		cTriggerManager::Instance()->m_flags.FUN_inline_SetFlagNotify(8);
 		g_unk0x5544a8->FinishMenu(1);
-		g_unk0x554490->FUN_00460070();
+		g_unk0x554490->RemoveNPCText();
 		cEventList::m_bAnyScriptActive = 1;
 		m_flags.FUN_inline_ClearFlag(4);
 	}
@@ -495,7 +495,7 @@ void cEventList::DeActivate()
 	FlushPositionEvents();
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
-	g_unk0x554490->FUN_00460070();
+	g_unk0x554490->RemoveNPCText();
 	End();
 	cUnk0x4d6b00** overlay = m_overlays;
 	for (int i = 2; i != 0; i--, overlay++) {

@@ -34,7 +34,7 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 // FUNCTION: LEGORACERS2 0x426460
 void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	int i = 0;
 	m_id = p_id;
 	sTextStringProps desc;
@@ -59,7 +59,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 		else {
 			id = 0x142;
 		}
-		m_texts[0]->FUN_004b3b10(id, 1, 0);
+		m_texts[0]->SetText(id, 1, 0);
 		m_texts[0]->SetPosition(&pos, -1);
 		cTextString** text = &m_texts[1];
 		do {
@@ -67,7 +67,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 			pos.m_x = p_pos->m_x - k_unk0x53048c;
 			*text = g_overlayManager.GetTextString(&desc, -1);
 			(*text)->SetScale(k_unk0x530494);
-			(*text)->FUN_004b3980(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
+			(*text)->SetText(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
 			(*text)->SetPosition(&pos, -1);
 			pos.m_x = k_unk0x530490 + p_pos->m_x;
 			text++;
@@ -81,7 +81,7 @@ void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 				n = gpRaceData->m_unk0x1a70[0] - gpRaceData->m_unk0x1a70[1];
 			}
 			sprintf(g_unk0x561a28, "%d", n);
-			(*text)->FUN_004b3b70(g_unk0x561a28, 4, 0);
+			(*text)->SetText(g_unk0x561a28, 4, 0);
 			(*text)->SetPosition(&pos, -1);
 			text++;
 			i++;

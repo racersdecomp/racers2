@@ -71,8 +71,8 @@ public:
 	int VTable0x34(sContact* p_contact);
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
-	void FUN_0043c140(int p_collected);
-	// 0x43c190: FUN_0043c140(0). Called by cStoryManager (gameprogress.cpp) on its m_tracked bricks.
+	void FUN_0043c140(int p_collected); // PS2? cGoldenBrick::PreventCollisionImpulse
+	// 0x43c190: FUN_0043c140(0). Called by cStoryManager (gameprogress.cpp) on its m_tracked bricks. // PS2? cGoldenBrick::PreventCollisionImpulse
 	void GoldenBrickCollected();
 	// 0x43c1a0: p_out = quaternion for a rotation of p_angle (radians) around p_axis (not normalised).
 	// A member in the original (ecx is passed but unused).

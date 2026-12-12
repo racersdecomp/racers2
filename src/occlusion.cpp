@@ -305,7 +305,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 		else {
 			SetupGridInformation(p_terrain);
-			FUN_004d4a50(p_terrain);
+			CreateStaticInformation(p_terrain);
 			SaveInformation(p_file);
 			m_ready = 1;
 		}
@@ -472,7 +472,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 	m_unk0xb0 = m_unk0xb4;
 	m_hidden = 0;
 	if (m_ready == 0) {
-		FUN_004d46a0(p_camera);
+		CreateViewingFrustumInformation(p_camera);
 		return 0;
 	}
 
@@ -488,7 +488,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 	if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
 		cOcclusionGridInfo* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
 		if ((m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y < pos.m_y) {
-			FUN_004d46a0(p_camera);
+			CreateViewingFrustumInformation(p_camera);
 			return 0;
 		}
 		pos.m_x = pos.m_x + m_offset.m_x;
@@ -530,14 +530,14 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		if (m_hidden == 0) {
 			m_unk0xb0 = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * cellZ + cellX) * m_numLevels * 8);
 		}
-		FUN_004d46a0(p_camera);
+		CreateViewingFrustumInformation(p_camera);
 		if (m_hidden == 1) {
 			SetupVisibleGridList(&pos);
 			return 0;
 		}
 		return 1;
 	}
-	FUN_004d46a0(p_camera);
+	CreateViewingFrustumInformation(p_camera);
 	return 0;
 }
 
@@ -793,7 +793,7 @@ inline void FUN_inline_SetFrustumCount(cCullingPlanes* p_frustum, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4d46a0
-int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
+int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera* p_camera)
 {
 	int level = m_numLevels - 1;
 	int below = level - 1;
@@ -827,7 +827,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 		for (x = 0; x < width; x++) {
 			int state = CompareGridToFrustum(cell);
 			if (state == 8 && below >= 0) {
-				FUN_004d48e0(below, x, y);
+				CreateViewingFrustumInformation(below, x, y);
 			}
 			cell->m_state = state;
 			cell++;
@@ -838,7 +838,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 
 // Classifies the four boxes under one box of the level above (recursing where they straddle).
 // FUNCTION: LEGORACERS2 0x4d48e0
-void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
+void cOcclusionDeterminer::CreateViewingFrustumInformation(int p_level, int p_x, int p_y)
 {
 	p_x <<= 1;
 	p_y <<= 1;
@@ -849,22 +849,22 @@ void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 	if (next >= 0) {
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, p_x, p_y);
+			CreateViewingFrustumInformation(next, p_x, p_y);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, nextX, p_y);
+			CreateViewingFrustumInformation(next, nextX, p_y);
 		}
 		cell += (m_width >> p_level) - 1;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, p_x, nextY);
+			CreateViewingFrustumInformation(next, p_x, nextY);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, nextX, nextY);
+			CreateViewingFrustumInformation(next, nextX, nextY);
 		}
 	}
 	else {
@@ -898,7 +898,7 @@ inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int
 // Generates the visibility data: for every viewer cell, the 2-bit visibility of every cell, then
 // the upper levels from the lower ones. Reports progress through the application.
 // FUNCTION: LEGORACERS2 0x4d4a50
-void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
+void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain)
 {
 	cApplication* app = cApplication::GetApp();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
@@ -919,7 +919,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 			for (rowIndex = 0; rowIndex < m_height; rowIndex++) {
 				int col;
 				for (col = 0; col < m_width; col++) {
-					FUN_004d4f40(p_terrain, col, rowIndex, x, y);
+					CreateStaticInformation(p_terrain, col, rowIndex, x, y);
 				}
 			}
 
@@ -999,7 +999,7 @@ int __cdecl InvisibleGridCheck(int p_x, int p_y)
 // to the second is blocked by the terrain, 1 if they are only partly visible (checked against the
 // quads), 0 if visible.
 // FUNCTION: LEGORACERS2 0x4d4f40
-void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
+void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	sOcclusionRow* row = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * p_y2 + p_x2) * m_numLevels * 8);
 	if (p_x2 == p_x1 && p_y2 == p_y1) {

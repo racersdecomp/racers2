@@ -98,7 +98,7 @@ void cTerrain2::InitialiseObject()
 		char name[0x80];
 		m_pRenderObject = new cRenderTerrain(this, g_unk0x553888);
 
-		m_unk0x4a0c = gpRenderer->FUN_004be050(&m_material, 1);
+		m_unk0x4a0c = gpRenderer->LoadMaterial(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
@@ -870,7 +870,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	params.m_emissive = 0.0f;
 	params.m_power = 0.0f;
 	params.m_opacity = 0.0f;
-	m_unk0x4a10 = gpRenderer->FUN_004be050(&params, 0);
+	m_unk0x4a10 = gpRenderer->LoadMaterial(&params, 0);
 
 	char fileName[0x80];
 	strcpy(fileName, "TerrainMipped.tga");

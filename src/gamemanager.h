@@ -18,7 +18,7 @@
 // SIZE 0x14
 struct sPlayerName {
 	sPlayerName* FUN_0040aef0();                    // fill with eight '-'
-	sPlayerName* FUN_0040af10(const char* p_name);  // widen p_name into this
+	sPlayerName* FUN_0040af10(const char* p_name);  // widen p_name into this // PS2? sPlayerName::sPlayerName
 	sPlayerName* FUN_0040af30(const wchar_t* p_name);
 
 	wchar_t m_chars[10]; // 0x00
@@ -127,14 +127,14 @@ struct cTrackLockData {
 	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
 	void LockAll(); // PS2 name (no PC body; return type not attested)
 	void UnlockAll(); // PS2 name (no PC body; return type not attested)
-	cTrackLockData() { FUN_0040b000(); }
-	void FUN_0040b000(); // reset
+	cTrackLockData() { FUN_0040b000(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	void FUN_0040b000(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id);          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
 	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b);
-	void FUN_0040b120(unsigned int p_bit);
+	void FUN_0040b120(unsigned int p_bit); // PS2? cTrackLockData::SetWorldVisited
 	int HasWorldBeenVisited(unsigned int p_bit);
 	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b);
@@ -362,7 +362,7 @@ public:
 	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
-	int FUN_0040a540(int p_set, int* p_language);
+	int FUN_0040a540(int p_set, int* p_language); // PS2? cTrackLockData::UnlockAllTracksForUnlockedWorlds
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);

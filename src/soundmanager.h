@@ -106,7 +106,7 @@ public:
 
 	void FUN_004b03b0(); // reset
 	void FUN_004b04e0(); // release and reset
-	void FUN_004b0500(); // release
+	void FUN_004b0500(); // release // PS2? cPS2SoundInterface::CdStopTrack
 
 	Vector m_pos;                 // 0x04
 	Vector m_unk0x10;             // 0x10
@@ -328,9 +328,9 @@ public:
 	cSoundVoice* FUN_004b0320(); // free voice
 	void FUN_004b07c0();
 	void FUN_004b07e0();
-	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name
+	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name // PS2? cPS2SoundInterface::StreamingSFXVol
 	cSoundSample* FUN_004b0870();                   // a free sample slot
-	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case
+	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case // PS2? cPS2SoundInterface::StreamingSFXPlay
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
 	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
 	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object

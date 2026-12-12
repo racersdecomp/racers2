@@ -54,7 +54,7 @@ public:
 	void SetModeOnFoot();
 	void SetModeDriving();
 	void SetModeStanding();
-	void FUN_00447c50(float p_a);
+	void FUN_00447c50(float p_a); // PS2? cLegoNormalRacer::DoWheelie
 	void DoWheelie(float p_a);
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();

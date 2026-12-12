@@ -462,7 +462,7 @@ void cLightning::Render()
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
 			cRenderer* renderer = gpRenderer;
-			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_start);
+			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
 			renderer->m_caches[0]->VTable0x00(5, 0, this, dist);
 		}
@@ -471,14 +471,14 @@ void cLightning::Render()
 		// computed again for this call (nesting lets c2 keep it in a register across both).
 		if (m_unk0x20b8[0]) {
 			cRenderer* renderer = gpRenderer;
-			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_start);
+			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
 			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 		}
 
 		if (m_unk0x20b8[1]) {
 			cRenderer* renderer = gpRenderer;
-			int dist = gpRenderer->FUN_004bdf00(&m_desc.m_end);
+			int dist = gpRenderer->GetZOrder(&m_desc.m_end);
 			renderer = gpRenderer;
 			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}

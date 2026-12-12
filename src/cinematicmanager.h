@@ -167,7 +167,7 @@ struct cCinematicDirectorImp {
 	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);
 	cCinematicCamera* FindCameraForShot(sCineEntry* p_entry);
 	void FUN_0045c100(int p_slot);
-	void FUN_0045c160(sCineEntry* p_entry);
+	void FUN_0045c160(sCineEntry* p_entry); // PS2? cCinematicDirectorImp::SetShotParameters
 	int RangeForDistanceSquared(float p_value);
 
 	cCinematicGameInterfaceLR2* m_unk0x000;       // 0x000

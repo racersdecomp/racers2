@@ -24,11 +24,11 @@ class scPartitionerStatic {
 public:
 	scPartitionerStatic(int p_cells, const Vector* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
 	sGridCell* GetVoxel(int p_x, int p_z);                 // 0x508500
-	void FUN_00508520(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
+	void Intersect(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
 	void Add(scPartitionerInfo* p_entry);                   // 0x508740
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
-	void FUN_005088b0(scPartitionerMobile* p_broadPhase);         // FUN_00508520 for every entry on the x list
+	void Intersect(scPartitionerMobile* p_broadPhase);         // Intersect for every entry on the x list
 	int FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
 	// PS2 members, unreferenced (no PC code):
 	~scPartitionerStatic();

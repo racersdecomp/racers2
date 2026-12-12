@@ -803,7 +803,7 @@ inline void sGmTextSlot::FUN_0040e360(int p_id, const sTextStringProps* p_desc, 
 
 	m_text = g_overlayManager.GetTextString(p_desc, p_id);
 	FitToScreenWidth();
-	m_text->FUN_004b3b10(p_id, 9, 0);
+	m_text->SetText(p_id, 9, 0);
 	if (m_text != 0) {
 		m_text->SetVisibility(0);
 		m_text->SetPosition(&pos, -1);

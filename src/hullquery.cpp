@@ -25,7 +25,7 @@ sNodeQueue g_unk0x6fe000;
 // FUNCTION: LEGORACERS2 0x50ad20
 int scAABBtree::RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
-	FUN_0050b090(p_a, p_b, p_c);
+	Intersect(p_a, p_b, p_c);
 	return m_mesh.RayIntersect(p_a, p_b, p_c, &g_unk0x6fdfd8);
 }
 
@@ -98,7 +98,7 @@ int RayCubeIntersect(float* p_origin, float* p_dir, float* p_tmax, float* p_cent
 // triangle ids of the leaves the ray reaches in g_unk0x6fdfd8. This object's box centre (0x18), half
 // extents (0x24), corner offsets (0x30) and axis mask (0x94) drive the descent.
 // FUNCTION: LEGORACERS2 0x50b090
-void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
+void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	g_unk0x6fdfd8.m_unk0x0c = 0;
 	g_unk0x6fdfd8.m_first = 0xffff;
