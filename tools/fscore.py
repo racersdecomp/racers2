@@ -449,14 +449,14 @@ def run_score(a):
             continue
         o = coff.Obj(obj)
         res = {ad: sc.score(ad, unit, obj, o) for ad in addrs}
-        if a.others or name == 'base':
+        if a.others or name.split('+')[0] == 'base':
             others = {ad: sc.score(ad, unit, obj, o) for ad in allf if ad not in addrs} if a.others else {}
         for ad in addrs:
             r = res[ad]
             b = sc.build.get(ad, {}).get('matching')
             bs = base_scores[ad] if base_scores and base_scores.get(ad) else None
             extra = []
-            if name != 'base' and bs:
+            if name.split('+')[0] != 'base' and bs:
                 extra.append('base %s' % pct(bs))
             if b is not None:
                 extra.append('build %.2f%%' % (100 * b))
@@ -467,14 +467,14 @@ def run_score(a):
             if a.diff and r and r.get('result') is not None and r['ratio'] < 1.0:
                 print('    ' + diff_text(r['result']).replace('\n', '\n    '))
         if a.others:
-            if name == 'base':
+            if name.split('+')[0] == 'base':
                 base_others = others
             else:
                 ch = ['%x:%s>%s' % (ad, pct(base_others.get(ad)), pct(r)) for ad, r in others.items()
                       if r and base_others.get(ad) and abs(r['ratio'] - base_others[ad]['ratio']) > 1e-9]
                 if ch:
                     print('    others changed: ' + ' '.join(ch))
-        if name == 'base':
+        if name.split('+')[0] == 'base':
             base_scores = res
             if not a.src and not a.header:
                 off = ['0x%x' % ad for ad in addrs if res.get(ad) and sc.build.get(ad, {}).get('matching') is not None
