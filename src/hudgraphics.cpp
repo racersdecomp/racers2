@@ -10,6 +10,18 @@
 #include <stdio.h>
 #include <string.h>
 
+// TEMP-HEADER-PAD: 57 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv)
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5,
+	g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11,
+	g_tempHudPad12, g_tempHudPad13, g_tempHudPad14, g_tempHudPad15, g_tempHudPad16, g_tempHudPad17,
+	g_tempHudPad18, g_tempHudPad19, g_tempHudPad20, g_tempHudPad21, g_tempHudPad22, g_tempHudPad23,
+	g_tempHudPad24, g_tempHudPad25, g_tempHudPad26, g_tempHudPad27, g_tempHudPad28, g_tempHudPad29,
+	g_tempHudPad30, g_tempHudPad31, g_tempHudPad32, g_tempHudPad33, g_tempHudPad34, g_tempHudPad35,
+	g_tempHudPad36, g_tempHudPad37, g_tempHudPad38, g_tempHudPad39, g_tempHudPad40, g_tempHudPad41,
+	g_tempHudPad42, g_tempHudPad43, g_tempHudPad44, g_tempHudPad45, g_tempHudPad46, g_tempHudPad47,
+	g_tempHudPad48, g_tempHudPad49, g_tempHudPad50, g_tempHudPad51, g_tempHudPad52, g_tempHudPad53,
+	g_tempHudPad54, g_tempHudPad55, g_tempHudPad56;
+
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
 // below, in this order.
@@ -773,29 +785,25 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		TextureInfo[187].m_page = tex;
 		SetTextureUVs(187, u20, v20, u21, v21);
 		if (p_mode == 1) {
-			cRenderer* rend = cRenderer::Instance();
-			int redTex = rend->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
-			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
-			TextureInfo[188].m_page = redTex;
-			TextureInfo[188].m_uv[0].m_x = 0.003828125f;
-			TextureInfo[188].m_uv[1].m_x = 0.48835936f;
-			TextureInfo[188].m_uv[1].m_y = 0.5116406f;
-			TextureInfo[189].m_page = redTex;
-			SetTextureUVs(189, 0.5038281f, 0.9961719f, 0.9883594f, 0.5116406f);
-			TextureInfo[190].m_page = redTex;
-			SetTextureUVs(190, 0.5038281f, 0.49617186f, 0.9883594f, 0.011640625f);
-			TextureInfo[191].m_page = redTex;
-			SetTextureUVs(191, 0.003828125f, 0.49617186f, 0.48835936f, 0.011640625f);
-			TextureInfo[192].m_page = redTex;
-			SetTextureUVs(192, 0.48820314f, 0.9961719f, 0.5039844f, 0.5116406f);
-			TextureInfo[193].m_page = redTex;
-			SetTextureUVs(193, 0.5038281f, 0.5117969f, 0.9883594f, 0.49601564f);
-			TextureInfo[194].m_page = redTex;
-			SetTextureUVs(194, 0.48820314f, 0.49617186f, 0.5039844f, 0.011640625f);
-			TextureInfo[195].m_page = redTex;
-			SetTextureUVs(195, 0.003828125f, 0.5117969f, 0.48835936f, 0.49601564f);
-			TextureInfo[196].m_page = redTex;
-			SetTextureUVs(196, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
+			TextureInfo[188].m_page = tex;
+			SetTextureUVs(188, u00, v00, u01, v01);
+			TextureInfo[189].m_page = tex;
+			SetTextureUVs(189, u10, v00, u11, v01);
+			TextureInfo[190].m_page = tex;
+			SetTextureUVs(190, u10, v10, u11, v11);
+			TextureInfo[191].m_page = tex;
+			SetTextureUVs(191, u00, v10, u01, v11);
+			TextureInfo[192].m_page = tex;
+			SetTextureUVs(192, u20, v00, u21, v01);
+			TextureInfo[193].m_page = tex;
+			SetTextureUVs(193, u10, v20, u11, v21);
+			TextureInfo[194].m_page = tex;
+			SetTextureUVs(194, u20, v10, u21, v11);
+			TextureInfo[195].m_page = tex;
+			SetTextureUVs(195, u00, v20, u01, v21);
+			TextureInfo[196].m_page = tex;
+			SetTextureUVs(196, u20, v20, u21, v21);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0, -1, 1, 1);
 			TextureInfo[206].m_page = tex;
 			SetTextureUVs(206, 0.0f, 1.0f, 1.0f, 0.0f);
