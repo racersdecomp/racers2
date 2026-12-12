@@ -120,8 +120,8 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			m_timer = p_dt;
 			if (p_dt > cWeaponOilslick::m_MaxOilTime - cWeaponOilslick::m_FadeDownTime) {
 				sOilColour col;
-				p_dt = (1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime)) * 255.0f;
-				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(p_dt);
+				float fade = 1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime);
+				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(fade * 255.0f);
 				FUN_inline_SetQuadColour(&m_quad, col);
 				if (m_timer >= cWeaponOilslick::m_MaxOilTime) {
 					DeactivateWeapon();
@@ -138,8 +138,10 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			int i;
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_players[i];
-				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
-					Vector p = *((cGeneralMobile*) kart->GetCurrentMobile())->GetPos();
+				cLegoRacer* owner = (cLegoRacer*) m_unk0x190;
+				if (kart->m_unk0xdc == 1 && kart != owner) {
+					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
+					Vector p = *mobile->GetPos();
 					p -= m_unk0x208;
 					float distSq = p.GetLengthSquared();
 					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_unk0x110 < 1.0f) {
