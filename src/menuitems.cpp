@@ -260,6 +260,12 @@ static inline float VolWidth(cTextString* p_text)
 	return p_text->m_width;
 }
 
+// The sprite table (a cGameManager member, read through an inline accessor).
+static inline cOverlayTextureManager* FUN_inline_SpriteTable()
+{
+	return g_unk0x554488;
+}
+
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
 // and the brackets.
 // FUNCTION: LEGORACERS2 0x419cb0
@@ -296,21 +302,23 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	sOverlayProps desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = FUN_inline_SpriteTable();
 	int i = 0;
 	do {
 		m_sprites[i] = g_overlayManager.GetOverlay(&desc);
-		sVec2 pos = m_pos;
+		sVec2 pos;
+		pos = m_pos;
 		pos += g_volumeOffsets[i];
 		m_sprites[i]->SetPosition(&pos);
 		m_sprites[i]->SetSize(&g_volumeSizes[i]);
-		m_sprites[i]->m_desc.m_texture = *table->FUN_inline_Entry(0xa4 + i);
+		m_sprites[i]->SetTextureRect(*table->FUN_inline_Entry(0xa4 + i));
 		m_sprites[i]->SetVisibility(1);
 		i++;
 	} while (i < 4);
 	m_sprites[1]->SetLayer(10);
 	SetDotPosition();
-	sVec2 bracketPos = m_pos;
+	sVec2 bracketPos;
+	bracketPos = m_pos;
 	bracketPos.m_y += c_volumeBracketY;
 	SetUpArrowOverlays(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
 	FindMenuItemBounds();

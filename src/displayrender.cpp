@@ -592,10 +592,10 @@ void cDisplay::VTable0x4c(cRenderGroup& p_group)
 	FUN_004dcf30(p_group);
 	FUN_inline_SetGeometry(source, indices);
 	if (!p_group.GetEffects().m_noPolygons) {
-		unsigned int mask = p_group.m_layers.m_effects;
-		if (mask & 8) {
+		if (p_group.m_layers.m_effects & 8) {
 			FUN_004de990(&p_group);
 		}
+		unsigned int mask = p_group.m_layers.m_effects;
 		sMaterial* material = m_materialList.FUN_004e24c0(mask);
 		if (material->m_numPasses > 0) {
 			sRenderPass* pass = material->m_passes;
