@@ -185,7 +185,7 @@ void cWeaponBloodhound::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x482180
-void cWeaponBloodhound::ActivateWeapon(int p_a)
+void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	m_physicsGroup = m_unk0x190->m_unk0x60;

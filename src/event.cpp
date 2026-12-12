@@ -347,7 +347,7 @@ cMobileMotionEvent::cMobileMotionEvent(sEventDesc* p_desc) : cEvent(14, p_desc),
 // FUNCTION: LEGORACERS2 0x480d90
 void cMobileMotionEvent::Execute()
 {
-	m_list->StartSplineLinker(m_unk0x10, m_unk0x14, m_unk0x18, m_unk0x1c, m_unk0x20);
+	m_list->StartSplineLinker(m_unk0x10, (cGeneralMobile*) m_unk0x14, (cSpline*) m_unk0x18, m_unk0x1c, m_unk0x20);
 }
 
 // FUNCTION: LEGORACERS2 0x480db0

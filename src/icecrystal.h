@@ -113,7 +113,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x485d30
 	virtual float GetVersionNumber() { return 1.0f; }
-	virtual void ActivateWeapon(int p_a); // 0x488b00 (not in this unit)
+	virtual void ActivateWeapon(cLegoRacer* p_a); // 0x488b00 (not in this unit)
 	virtual void UseWeapon();     // 0x485fb0
 	virtual void DeactivateWeapon();     // 0x486030
 

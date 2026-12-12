@@ -445,7 +445,7 @@ int cWeaponIcespikes::VTable0x20()
 
 // Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponIcespikes::ActivateWeapon(int p_a)
+void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;

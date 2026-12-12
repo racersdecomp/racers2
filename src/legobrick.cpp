@@ -747,7 +747,7 @@ int cLegoCarBrick::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4402b0
-void cLegoCarBrick::CollisionEffectCallBack(int p_contact)
+void cLegoCarBrick::CollisionEffectCallBack(sContact* p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
 	cMobilePhysics* mine = contact->m_unk0x28;

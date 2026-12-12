@@ -62,7 +62,7 @@ public:
 	virtual int VTable0x20();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
 	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
 	virtual int VTable0x34(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
-	virtual void StoreSpecialContact(int p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
+	virtual void StoreSpecialContact(sContact* p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
 	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
 	virtual int VTable0x50();                    // 0x4cc930 size getter
 

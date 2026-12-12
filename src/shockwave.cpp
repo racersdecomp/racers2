@@ -589,7 +589,7 @@ void cShockwaveParticles::Shutdown()
 
 // Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponShockwave::ActivateWeapon(int p_a)
+void cWeaponShockwave::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 }
