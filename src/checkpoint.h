@@ -35,6 +35,7 @@ struct cCheckPointObjectInfo {
 	// without PS2 evidence; PS2 has no accessor symbols because it inlines fully). In-class inline
 	// members of the class that owns the data.
 	int GetLap() const { return m_lap; }
+	void FUN_inline_ResetFlags() { m_flags = 0; }
 	int GetNumLaps() const { return m_laps; }
 	int GetRacePosition() const { return m_place; }
 	unsigned int GetStateFlags() const { return m_flags; }
