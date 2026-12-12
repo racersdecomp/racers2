@@ -90,7 +90,7 @@ public:
 	int Update();  // update
 	void FUN_00473c60(); // draw
 	void Shutdown(); // shut down
-	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
+	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0 // PS2? cExplosionList::GetElement
 	void InitiateFireball(Vector* p_pos, float p_scale);
 	void InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d);
 	void InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
@@ -148,7 +148,7 @@ public:
 	void FUN_00478050(); // shut down
 	int FUN_00478070();  // update
 	void FUN_00478090(); // draw
-	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser
+	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
 
 	int m_CurrentGeyserIndex;       // 0x00 geysers started so far (PS2 member names)
 	cGeyserObject* m_Geysers[8];    // 0x04

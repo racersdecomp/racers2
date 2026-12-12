@@ -15,7 +15,7 @@
 class cCamera;
 struct cRenderGroup;
 
-// Material description passed to the renderer's FUN_004be050 (7 ints, the first is 2): a view of sMaterialParams (model.h).
+// Material description passed to the renderer's LoadMaterial (7 ints, the first is 2): a view of sMaterialParams (model.h).
 // SIZE 0x1c
 struct sRainMaterialDesc {
 	int m_type;     // 0x00

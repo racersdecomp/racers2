@@ -61,7 +61,7 @@ public:
 	cMenuItem(int p_id);
 	~cMenuItem();
 
-	void FUN_00419740();                                                                   // begin init
+	void Begin();                                                                   // begin init
 	void SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
 	void RemoveArrowOverlays();                                                                   // free the brackets
 	int UpdateArrows(sEdgeControlData* p_input, int p_axis);                             // -1 / 0 / 1 from input

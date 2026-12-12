@@ -31,7 +31,7 @@ struct scPartitionerInfo {
 	void FUN_004fb690(); // remove
 	void CalculateBoundingSquare(); // bounds from the body
 	void FUN_004fb710(); // insert
-	void FUN_004fb740(int* p_flag);
+	void FUN_004fb740(int* p_flag); // PS2? scPartitionerInfo::Update
 	void FUN_004fb7a0();
 
 	// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).
@@ -116,7 +116,7 @@ public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
-	void FUN_00507a80(scList32* p_other);                 // contacts for pairs in both lists
+	void FUN_00507a80(scList32* p_other);                 // contacts for pairs in both lists // PS2? scTestList::Intersect
 	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 

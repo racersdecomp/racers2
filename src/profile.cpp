@@ -139,7 +139,7 @@ int TimeBar_Start(const String24& p_name)
 		}
 
 		if (timer->m_label) {
-			timer->m_label->FUN_004b3b70(timer->m_name.m_name, 0, 0);
+			timer->m_label->SetText(timer->m_name.m_name, 0, 0);
 		}
 
 		gpTimer()->VTable0x0c(&timer->m_sec, &timer->m_usec);

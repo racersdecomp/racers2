@@ -41,7 +41,7 @@ public:
 	int FUN_004f5260(scPartitionerInfo* p_item);
 	int AddMobile(scPartitionerInfo* p_item);
 	int FUN_004f52d0(scPartitionerInfo* p_item);
-	int FUN_004f52f0(scPartitionerInfo* p_item);
+	int FUN_004f52f0(scPartitionerInfo* p_item); // PS2? scPartitioner::RemoveStatic
 	void FUN_004f5330(scPartitionerInfo* p_item);
 	void FUN_004f5340(scPartitionerInfo* p_item);
 	void Intersect();

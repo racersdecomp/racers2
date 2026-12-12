@@ -316,7 +316,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_he
 
 		Matrix rotMatrix;
 		rotMatrix.FUN_004a4d30(&rot);
-		g_unk0x684400.FUN_00502b80(&pos, &rotMatrix);
+		g_unk0x684400.Transform(&pos, &rotMatrix);
 
 		Vector local = vizCameraPos;
 		Vector scale;
@@ -339,7 +339,7 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 {
 	if (p_radius >= 0.0001f) {
 		Vector pos = *p_pos;
-		g_unk0x684400.FUN_00502c40(&pos);
+		g_unk0x684400.Transform(&pos);
 
 		Vector local = vizCameraPos;
 		Vector scale;

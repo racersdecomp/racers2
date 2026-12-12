@@ -14,7 +14,7 @@
 // Description of an event as built by the parser: the owning list, the time, then fields that
 // depend on the type. SIZE 0x4c
 struct sEventDesc {
-	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event
+	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event // PS2? sInitCinematicEvent::sInitCinematicEvent
 
 	cEventList* m_list; // 0x00 (cutscene.h)
 	float m_time;       // 0x04

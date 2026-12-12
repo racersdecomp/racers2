@@ -120,7 +120,7 @@ int cStartLights::Update()
 void cStartLights::Render()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = gpRenderer->FUN_004bdf00(&m_nodes[0]->GetPosition());
+		int dist = gpRenderer->GetZOrder(&m_nodes[0]->GetPosition());
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			cCullingPlanes* frustum = &gpCurrentCamera->m_transCullingPlanes;

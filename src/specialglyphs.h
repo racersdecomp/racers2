@@ -47,8 +47,8 @@ public:
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
 	int IsCharASpecialCharIcon(const wchar_t* p_text, int* p_length);            // any glyph at p_text
 	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps* p_quad, float* p_width);
-	float FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font); // width of the glyph at p_text
-	float FUN_004c5090(int p_glyph, cFont* p_font);                    // glyph width
+	float FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font); // width of the glyph at p_text // PS2? cSpecialCharManager::GetSpecialCharIconWidth
+	float FUN_004c5090(int p_glyph, cFont* p_font);                    // glyph width // PS2? cSpecialCharManager::GetSpecialCharIconWidth
 	int GetSpecialCharIconIndex(const wchar_t* p_text, int* p_length);            // glyph index or -1
 	sSpecialGlyph* GetSpecialCharIconCode(int p_glyph);
 	int IsCharASpecialCharString(const wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string

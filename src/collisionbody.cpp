@@ -121,14 +121,14 @@ cCollisionObject::~cCollisionObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c)
+void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c)
 {
 	m_placement.FUN_inline_Set(*p_pos, *p_rot);
 	m_unk0x3c.FUN_004fb740(p_c);
 	m_unk0x3c.FUN_004fb7a0();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->FUN_004d8090(
+			m_children[i]->Update(
 				&m_placement,
 				m_model->m_unk0x38.GetPhysics(m_children[i]->m_unk0x88 & 0x7fffffff),
 				p_c
@@ -138,7 +138,7 @@ void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, in
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090
-void cCollisionObject::FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
+void cCollisionObject::Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
 {
 	m_placement.FUN_inline_Combine(*p_parent, *p_local);
 	m_unk0x3c.FUN_004fb740(p_c);

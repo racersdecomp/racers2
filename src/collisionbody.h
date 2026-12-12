@@ -25,7 +25,7 @@ public:
 
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
-	int FUN_00505630(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
+	int Intersect(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_depths); // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
 	int Intersect(scOBox* p_other);              // box vs box: adds a contact
@@ -128,15 +128,15 @@ public:
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
-	Vector* FUN_004f91f0(Vector* p_out); // minimum corner
-	Vector* FUN_004f9340(Vector* p_out); // maximum corner
+	Vector* FUN_004f91f0(Vector* p_out); // minimum corner // PS2? scShape::GetPmin
+	Vector* FUN_004f9340(Vector* p_out); // maximum corner // PS2? scShape::GetPmax
 	void Allocate(int p_a, int p_b, int p_c, int p_d);
-	int FUN_004f96a0(scShape* p_other);                          // contacts with another model
-	int FUN_004f97f0(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
-	int FUN_004f9d50(scOBox* p_box);                            // contacts with a box
+	int Intersect(scShape* p_other);                          // contacts with another model
+	int Intersect(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
+	int Intersect(scOBox* p_box);                            // contacts with a box
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out); // ray test
 	int Read(int p_base);                                    // unpack (hullnode.cpp)
-	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
+	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp) // PS2? scMesh::Write
 	int ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out);           // contacts with a box
 
 	scAABBtree* m_unk0x00;    // 0x00
@@ -280,8 +280,8 @@ public:
 	cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
-	void FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c);
-	void FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
+	void Update(const Vector* p_pos, const Matrix* p_rot, int* p_c);
+	void Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
 	void Disable();
 	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
