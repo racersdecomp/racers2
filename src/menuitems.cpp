@@ -73,15 +73,15 @@ void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_laye
 	cOverlayTextureManager* table = g_unk0x554488;
 
 	sOverlayProps desc;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sVec2 size;
 	size.m_x = scaleX * c_bracketScaleX;
 	size.m_y = scaleY * c_bracketScaleY;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 	desc.m_mode = 1;
 
 	int i = 0;
