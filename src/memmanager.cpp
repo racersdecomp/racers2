@@ -64,7 +64,7 @@ void cMemorySystem::ExitFunction()
 // FUNCTION: LEGORACERS2 0x4a3f80
 cMemorySystem::cMemorySystem()
 {
-	m_unk0x0c = 0;
+	m_engineShutDown = 0;
 	m_busy = 0;
 	m_useCrt = 0;
 	gpCurr = NULL;
@@ -107,7 +107,7 @@ cMemorySystem::cMemorySystem()
 // FUNCTION: LEGORACERS2 0x4a4040
 void cMemorySystem::SetEngineShutDown()
 {
-	m_unk0x0c = 1;
+	m_engineShutDown = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
