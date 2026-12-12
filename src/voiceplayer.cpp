@@ -316,7 +316,7 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 	g_unk0x55446c->GetString(textId, &text);
 	m_time = p_time;
 	m_id = 0;
-	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, 0, flag, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, 0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
@@ -340,7 +340,7 @@ void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, in
 	g_unk0x55446c->GetString(p_key, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
 	int length = mywcslen((short*) text);
 	if ((float) length * speed > p_time - 0.5f) {
@@ -359,7 +359,7 @@ void cNPCTextManager::StartNPCText(int p_id, int p_textId, float p_time, int p_a
 	g_unk0x55446c->GetString(p_textId, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x460050

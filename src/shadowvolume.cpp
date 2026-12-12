@@ -398,12 +398,12 @@ inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha
 // Draws the shadow volume of an instance: for every edge on the silhouette (one face towards the
 // light, the other away) a quad from the edge to the edge pushed 50 units along the light.
 // FUNCTION: LEGORACERS2 0x4c6980
-void cModel::BuildShadowVolume(cRenderObject* p_inst) const
+void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 {
 	Matrix matrix;
-	Quaternion* rot = &p_inst->m_rot;
-	matrix.FUN_004a4d30(rot);
-	Vector light = p_inst->m_lights.m_globalDirection;
+	Quaternion* rot = &p_inst.m_rot;
+	matrix.FUN_004a4d30(*rot);
+	Vector light = p_inst.m_lights.m_globalDirection;
 	if (gpRenderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
@@ -476,7 +476,7 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst) const
 
 			vb->Close(1);
 			if (count > 0) {
-				gpRenderer->VTable0x2c(rot, &p_inst->m_pos);
+				gpRenderer->VTable0x2c(rot, &p_inst.m_pos);
 				gpRenderer->VTable0x150(count);
 			}
 		}
@@ -524,27 +524,27 @@ void cModel::DeleteShadowInfo()
 // Makes this shadow data a user of the other model's: the counts and the texture are copied, the
 // edge and face lists are duplicated.
 // FUNCTION: LEGORACERS2 0x4c6d60
-sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
+sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo& p_other)
 {
-	m_numEdges = p_other->m_numEdges;
-	m_numNormals = p_other->m_numNormals;
-	m_visible = p_other->m_visible;
-	m_textureIndex = p_other->m_textureIndex;
+	m_numEdges = p_other.m_numEdges;
+	m_numNormals = p_other.m_numNormals;
+	m_visible = p_other.m_visible;
+	m_textureIndex = p_other.m_textureIndex;
 	m_projected = 0;
 	m_volumes = 0;
 	m_instance = 0;
-	if (p_other->m_textureIndex != -1) {
+	if (p_other.m_textureIndex != -1) {
 		gpRenderer->LoadTexture(m_textureIndex);
 		m_projected |= 1 << m_instance;
 	}
 
-	if (p_other->m_pNormals != 0) {
+	if (p_other.m_pNormals != 0) {
 		cMemorySystem* faces = cMemorySystem::GetMemorySys();
 		m_pNormals = (char*) faces->GetMemory(m_numNormals * 12, "Shadow face info");
 		cMemorySystem* edges = cMemorySystem::GetMemorySys();
 		m_pEdges = (char*) edges->GetMemory(m_numEdges * 0x24, "Shadow edge info");
-		FUN_inline_Memcpy(m_pEdges, p_other->m_pEdges, m_numEdges * 0x24);
-		FUN_inline_Memcpy(m_pNormals, p_other->m_pNormals, m_numNormals * 12);
+		FUN_inline_Memcpy(m_pEdges, p_other.m_pEdges, m_numEdges * 0x24);
+		FUN_inline_Memcpy(m_pNormals, p_other.m_pNormals, m_numNormals * 12);
 		m_volumes |= 1 << m_instance;
 	}
 
@@ -555,34 +555,34 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 // Reads the "SHA0" chunk of a model file: the face normals and the edges. Any other chunk is
 // skipped.
 // FUNCTION: LEGORACERS2 0x4c6e80
-void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
+void cModel::ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size)
 {
 	if (p_tag == 0x30414853) {
 		if (gpRenderer->VTable0x190() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
-			p_file->Read(&m_shadow->m_numNormals, 4, 1);
+			p_file.Read(&m_shadow->m_numNormals, 4, 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pNormals = (char*) mm->GetMemory(m_shadow->m_numNormals * 12, "Shadow face info");
-			p_file->Read(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
-			p_file->Read(&m_shadow->m_numEdges, 4, 1);
+			p_file.Read(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
+			p_file.Read(&m_shadow->m_numEdges, 4, 1);
 			mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pEdges = (char*) mm->GetMemory(m_shadow->m_numEdges * 0x24, "Shadow edge info");
-			p_file->Read(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
+			p_file.Read(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
 			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
 			m_shadow->m_instance++;
 			m_globalLight = 1;
 			return;
 		}
 
-		p_file->SeekCurrent(p_size);
+		p_file.SeekCurrent(p_size);
 	}
 }
 
 // Draws the shadow an instance throws on the objects around it (the renderer's list): the shadow
 // quad is projected onto each object's mesh, darker the closer the object is below the instance.
 // FUNCTION: LEGORACERS2 0x4c6fe0
-void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
+void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 {
 	unsigned int colour = 0xa0a0a0a0;
 	Vector ox;
@@ -594,7 +594,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 	flat.m_x = 0;
 	flat.m_y = 0;
 	flat.m_z = 0;
-	sShadowInfo* shadow = p_inst->m_pModel->m_shadow;
+	sShadowInfo* shadow = p_inst.m_pModel->m_shadow;
 	if (shadow->m_visible != 0 && m_numProjectedShadows >= 1) {
 		int texture = shadow->m_textureIndex;
 		if (texture == -1) {
@@ -607,13 +607,13 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		float uv[2];
 		Matrix matrix;
 		Matrix objectMatrix;
-		matrix.FUN_004a4d30(&p_inst->m_rot);
+		matrix.FUN_004a4d30(p_inst.m_rot);
 		Vector up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
-		Vector pos = p_inst->m_pos;
+		Vector pos = p_inst.m_pos;
 		float upY;
 		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
-			float fade = p_inst->m_fade;
+			float fade = p_inst.m_fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
@@ -646,7 +646,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 				corner->m_z = pos.m_z + corner->m_z;
 			}
 
-			cModel* model = p_inst->m_pModel;
+			cModel* model = p_inst.m_pModel;
 			float topY;
 			float botY;
 			if (model->m_bounds != 0) {
@@ -754,7 +754,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 // Fits the projected shadow to the model's bounding box: the centre of the box in x and z, the
 // half extents scaled by the two factors.
 // FUNCTION: LEGORACERS2 0x4c75d0
-void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
+void sShadowInfo::SetDimensions(sModelBounds& p_bounds, float p_a, float p_b)
 {
 	Vector min;
 	min.m_x = 2147483648.0f;
@@ -764,7 +764,7 @@ void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 	max.m_x = -2147483648.0f;
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
-	Vector* corner = p_bounds->m_corners;
+	Vector* corner = p_bounds.m_corners;
 	for (int i = 8; i != 0; i--) {
 		if (min.m_x > corner->m_x) {
 			min.m_x = corner->m_x;

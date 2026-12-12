@@ -191,7 +191,7 @@ struct sPackedQuat {
 // Row-major 3x3 matrix; vectors are columns (v' = M v, see FUN_004a4e00).
 // SIZE 0x24
 struct Matrix {
-	Matrix& FUN_004a4d30(const Quaternion* p_rot);                            // from quaternion
+	Matrix& FUN_004a4d30(const Quaternion& p_rot);                            // from quaternion
 	Matrix& GetMatMul(const Matrix& p_a, const Matrix& p_b);  // this = a * b
 	Matrix& GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b);  // this = transpose(a) * b
 	Matrix& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)

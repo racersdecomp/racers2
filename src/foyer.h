@@ -152,7 +152,7 @@ public:
 	void SetFoyerTargetHotSpot(int p_i);
 	void LoadJumpPointScripts(int p_a);
 	void DestroyJumpPointScripts(int p_a);
-	void GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_b, int p_c);
+	void GetJumpPointScriptFileName(sFileName& p_out, int p_a, int p_b, int p_c);
 	void NotifyScriptHasStarted(int p_i);
 	void ActivateJumpPointScript(int p_i);
 	void SetBossGate();

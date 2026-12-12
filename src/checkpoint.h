@@ -82,7 +82,7 @@ struct sCheckPointDesc : public sObjectDesc {
 // VTABLE: LEGORACERS2 0x53612c cAtomPhysics
 class cCheckPoint : public cGeneralStatic {
 public:
-	cCheckPoint(sCheckPointDesc* p_desc);
+	cCheckPoint(sCheckPointDesc& p_desc);
 
 	Vector& GetGateCentre() { return m_gate.m_centre; }
 	Vector& GetGateNormal() { return m_gate.m_normal; }
@@ -115,7 +115,7 @@ public:
 	static int VisualisationOn; // PS2 cCheckPointSupervisor::VisualisationOn (0x67a068)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cCheckPointSupervisor(sObjectDesc* p_desc);
+	cCheckPointSupervisor(sObjectDesc& p_desc);
 	~cCheckPointSupervisor();
 
 	// FUNCTION: LEGORACERS2 0x4bbff0
@@ -167,7 +167,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4bcc40
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	{
-		return new cCheckPointSupervisor(p_desc);
+		return new cCheckPointSupervisor(*p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
@@ -192,7 +192,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4bcce0
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	{
-		return new cCheckPoint((sCheckPointDesc*) p_desc);
+		return new cCheckPoint(*(sCheckPointDesc*) p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4bcd10
 	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)

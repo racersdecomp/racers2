@@ -530,7 +530,7 @@ void cFoyerManager::LoadJumpPointScripts(int p_set)
 			}
 
 			for (int j = 0; j < jumpCount; j++) {
-				GetJumpPointScriptFileName(&name, p_set, i, j);
+				GetJumpPointScriptFileName(name, p_set, i, j);
 				m_jumps[i][j] = cEventList::Create(name.m_name);
 			}
 		}
@@ -546,7 +546,7 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 		if (i != p_set) {
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
-					GetJumpPointScriptFileName(&name, p_set, i, j);
+					GetJumpPointScriptFileName(name, p_set, i, j);
 					cEventList::Destroy(name.m_name);
 					m_jumps[i][j] = 0;
 				}
@@ -557,19 +557,19 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 
 // Builds the path of the jump point script for a world, area and jump kind.
 // FUNCTION: LEGORACERS2 0x43aec0
-void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_set, int p_world, int p_jump)
+void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int p_world, int p_jump)
 {
 	char levelName[0x40];
 	if (FUN_004b4a60("/levelname")) {
 		GetForceFeedbackDevice("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
-			sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_set],
+			sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_set],
 					g_unk0x541c20[p_world], g_unk0x541c0c[p_jump]);
 			return;
 		}
 	}
 
-	sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", g_unk0x541c34[p_set], g_unk0x541c20[p_world],
+	sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", g_unk0x541c34[p_set], g_unk0x541c20[p_world],
 			g_unk0x541c0c[p_jump]);
 }
 

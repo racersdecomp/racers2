@@ -36,7 +36,7 @@ void InitCollisionSystem()
 	}
 
 	if (!pPartitioner) {
-		pPartitioner = new scPartitioner(0x20, &Vector(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
+		pPartitioner = new scPartitioner(0x20, Vector(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
 	}
 
 	if (!pCollisionManager) {

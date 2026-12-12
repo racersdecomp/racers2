@@ -98,7 +98,7 @@ void cLegoMechRacer::InitialiseObject()
 	if (created == 1) {
 		cModel* model = m_unk0x1f4->m_pRenderObject->m_pModel;
 		m_unk0x1f4->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
+		model->m_shadow->SetDimensions(*model->m_bounds, 1.5f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
 
@@ -221,7 +221,7 @@ void cLegoMechRacer::ChangeMechMode(int p_mode)
 void cLegoMechRacer::SetDefaultMode()
 {
 	Quaternion rot = *GetOrientation();
-	m_unk0x1f4->SetForwardDirFromQuat(&rot);
+	m_unk0x1f4->SetForwardDirFromQuat(rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_unk0x1f4);
 	InitModeStanding();
 }

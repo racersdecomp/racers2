@@ -41,13 +41,13 @@ void cBone::CalcBonePos()
 	Vector pos = m_offset;
 	Matrix matrix;
 	if (m_parentIndex >= 0) {
-		matrix.FUN_004a4d30(&m_parent->m_worldRot);
+		matrix.FUN_004a4d30(m_parent->m_worldRot);
 		pos.FUN_004a4e00(matrix);
 		pos += m_parent->m_worldPos;
 	}
 	else {
 		pos += m_owner->m_unk0x1ec;
-		matrix.FUN_004a4d30(((cMobilePhysics*) ((char*) m_owner + 0x58))->GetRot());
+		matrix.FUN_004a4d30(*(((cMobilePhysics*) ((char*) m_owner + 0x58))->GetRot()));
 		pos.FUN_004a4e00(matrix);
 	}
 	m_worldPos = pos;

@@ -157,7 +157,7 @@ void cRenderGroupCacheC::Render()
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
 					if (!FUN_inline_HasShadow(inst->m_pModel)) {
-						gpRenderer->RenderShadowTexture(inst);
+						gpRenderer->RenderShadowTexture(*inst);
 					}
 
 					entry = entry->m_next;
@@ -173,7 +173,7 @@ void cRenderGroupCacheC::Render()
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
 					cModel* model = inst->m_pModel;
 					if (FUN_inline_HasShadow(model) == 1) {
-						model->BuildShadowVolume(inst);
+						model->BuildShadowVolume(*inst);
 					}
 
 					entry = entry->m_next;
@@ -188,7 +188,7 @@ void cRenderGroupCacheC::Render()
 
 		for (entry = *head; entry; entry = *++head) {
 			do {
-				gpRenderer->RenderShadowTexture((cRenderObject*) entry->m_transform);
+				gpRenderer->RenderShadowTexture(*(cRenderObject*) entry->m_transform);
 				entry = entry->m_next;
 			} while (entry);
 		}
