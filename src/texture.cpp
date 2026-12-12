@@ -11,7 +11,7 @@
 // The mip file extension: a const array of this unit (.rdata, after its maths constants), read by all
 // four users below. The pooled ".MIP" literal belongs to image.cpp (D14).
 // GLOBAL: LEGORACERS2 0x5363c0
-extern const char g_unk0x5363c0[] = ".MIP";
+extern const char MIPExtention[] = ".MIP";
 
 // Sky box face suffixes: the file names (0x4bfd70) and the name endings (0x4c1540).
 // GLOBAL: LEGORACERS2 0x54a50c
@@ -28,7 +28,7 @@ int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 	FUN_inline_Memcpy(name, p_name, len + 1);
 	char* suffix = name + len - 4;
 	strcpy(suffix, "_NM");
-	strcat(suffix, g_unk0x5363c0);
+	strcat(suffix, MIPExtention);
 	if (p_image->LoadFile(name, 0) == 0) {
 		if (p_image->LoadFile(p_name, 0) == 0) {
 			return 0;
@@ -47,12 +47,12 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 	char name[0x84];
 	int len = strlen(p_name);
 	FUN_inline_Memcpy(name, p_name, len + 1);
-	strcpy(name + len - 4, g_unk0x5363c0);
+	strcpy(name + len - 4, MIPExtention);
 	if (p_image.LoadFile(name, 0) == 0) {
 		if (p_image.LoadFile(p_name, 0) == 0) {
 			return 0;
 		}
-		gpRenderer->VTable0xd8(p_name, g_unk0x5363c0, &p_image);
+		gpRenderer->VTable0xd8(p_name, MIPExtention, &p_image);
 		p_image.FUN_004f59c0();
 		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
@@ -621,7 +621,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 			strcpy(name + i, "HighRes\\");
 			strcpy(name + i + 8, p_name + i);
 			i = strlen(name);
-			strcpy(name + i - 4, g_unk0x5363c0);
+			strcpy(name + i - 4, MIPExtention);
 			if (cFile::FileExists(name) == 0) {
 				FUN_inline_Memcpy(name, p_name, len + 1);
 			}

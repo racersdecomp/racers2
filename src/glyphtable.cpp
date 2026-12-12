@@ -43,7 +43,7 @@ sGlyphDef InitSpecialCharIcons[10] = {
 int NumInitSpecialCharIcons = 10;
 
 // GLOBAL: LEGORACERS2 0x53fe10
-sStringDef g_unk0x53fe10[10] = {
+sStringDef InitSpecialCharStrings[10] = {
 	{ "~~1UP", 0 },
 	{ "~~2UP", 0 },
 	{ "~~O", 0 },
@@ -85,7 +85,7 @@ void cSpecialCharManager::Initialise()
 	}
 
 	sSpecialString* str = m_stringStore;
-	const sStringDef* sdef = g_unk0x53fe10;
+	const sStringDef* sdef = InitSpecialCharStrings;
 	for (i = 0; i < g_unk0x53fed8; i++, sdef++, str++) {
 		src = (const unsigned char*) sdef->m_name;
 		dst = str->m_name;

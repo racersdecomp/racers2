@@ -416,7 +416,7 @@ void cLightning::InitialiseObject()
 	}
 
 	for (; i < 2; i++) {
-		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
+		m_unk0x20b8[i] = gParticleManager.GetParticle();
 		if (m_unk0x20b8[i]) {
 			Vector* pos = &m_unk0x20b8[i]->GetPosition();
 			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
@@ -507,11 +507,11 @@ void cLightning::ShutDownObject()
 	}
 
 	if (m_unk0x20b8[1]) {
-		g_unk0x67a318.FreeParticle(m_unk0x20b8[1]);
+		gParticleManager.FreeParticle(m_unk0x20b8[1]);
 	}
 
 	if (m_unk0x20b8[0]) {
-		g_unk0x67a318.FreeParticle(m_unk0x20b8[0]);
+		gParticleManager.FreeParticle(m_unk0x20b8[0]);
 	}
 
 	cRenderer* renderer = gpRenderer;

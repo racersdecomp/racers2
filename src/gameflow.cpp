@@ -67,7 +67,7 @@ const char* g_unk0x53ed54[10] = {
 // The car file table: 46 entries (Sandy 7, Arctic 8, Adventure 8, Mars 8, CarCraze 14 and the bonus car); the
 // first eight are the default players' cars. A table of eight read past its end for the other cars.
 // GLOBAL: LEGORACERS2 0x53ed7c
-const char* g_unk0x53ed7c[46] = {
+const char* DefaultCarNames[46] = {
 	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
 	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
 	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
@@ -118,10 +118,10 @@ const char* g_unk0x53ed7c[46] = {
 
 // 0x53ee34 / 0x53ee48 follow the 0x53ed54 / 0x53ed7c string tables in .data (gameflow's loop ends at 0x53ee34).
 // GLOBAL: LEGORACERS2 0x53ee34
-int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
+int NumCarsPerWorld[5] = { 7, 8, 7, 8, 6 };
 
 // GLOBAL: LEGORACERS2 0x53ee48
-int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
+int FirstCarsPerWorld[5] = { 0, 7, 16, 23, 31 };
 
 
 // GLOBAL: LEGORACERS2 0x53ee5c
@@ -160,7 +160,7 @@ struct sGfHalves {
 static sGfHalves g_unkHalves;
 
 // GLOBAL: LEGORACERS2 0x561b60
-sGfSaveBuf g_unk0x561b60;
+sGfSaveBuf LoadSaveDataBuffer;
 
 // GLOBAL: LEGORACERS2 0x56b950
 int pNVRResource;
@@ -863,7 +863,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			strcat(path.m_name, "\\");
 			strcat(path.m_name, g_unk0x53eed0);
 			cFile file(path.m_name, 1, 0);
-			m_loadSaveSuccess = file.Write(&g_unk0x561b60, 0x9df0);
+			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
 			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
@@ -884,9 +884,9 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 void cSecondaryManager::FUN_00428540()
 {
 	char* save = (char*) g_unk0x554484;
-	*(sGfBlockA*) &g_unk0x561b60 = *(sGfBlockA*) ((sGfSettings*) gpGameData);
+	*(sGfBlockA*) &LoadSaveDataBuffer = *(sGfBlockA*) ((sGfSettings*) gpGameData);
 	g_unk0x569b1c = *(sGfBlockB*) (save + 0x1e34);
-	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &g_unk0x561b60, 0x7fb8);
+	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8);
 	g_unk0x56b94c = CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30);
 }
 
@@ -897,11 +897,11 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	if (g_unk0x569b18 != CalculateCheckSum((unsigned char*) &g_unk0x561b60, 0x7fb8)) {
+	if (g_unk0x569b18 != CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8)) {
 		return 0;
 	}
 
-	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &g_unk0x561b60;
+	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &LoadSaveDataBuffer;
 	if (g_unk0x56b94c != CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
 		return 0;
 	}
@@ -1223,8 +1223,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
 	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
-	int base = g_unk0x53ee48[((sGfRace*) gpRaceData)->m_unk0x0c];
-	int count = g_unk0x53ee34[((sGfRace*) gpRaceData)->m_unk0x0c];
+	int base = FirstCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
+	int count = NumCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int i;
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 2) {
@@ -1458,7 +1458,7 @@ void cSecondaryManager::LoadGame()
 	}
 
 	for (int i = 0; i < 0x277c; i++) {
-		g_unk0x561b60.m_d[i] = 0;
+		LoadSaveDataBuffer.m_d[i] = 0;
 	}
 }
 
@@ -1468,7 +1468,7 @@ void cSecondaryManager::FUN_004293b0()
 	m_secState = 3;
 	m_loadSaveState = 1;
 	for (int i = 0; i < 0x277c; i++) {
-		g_unk0x561b60.m_d[i] = 0;
+		LoadSaveDataBuffer.m_d[i] = 0;
 	}
 }
 
@@ -1502,7 +1502,7 @@ int cSecondaryManager::FUN_00429400()
 		cFile file(path.m_name, 0, 0);
 		int size = file.Size();
 		if (size == 0x9df0) {
-			result = file.Read(&g_unk0x561b60, size, 1);
+			result = file.Read(&LoadSaveDataBuffer, size, 1);
 			file.CloseFile();
 			if (result) {
 				result = FUN_004285a0();
@@ -1902,7 +1902,7 @@ void cSecondaryManager::LoadLanguageStrings()
 				m_keyboardLayoutLanguage[i] = 0;
 			}
 			else {
-				sprintf(path.m_name, "%s.%s", (const char*) &g_unk0x55dfe0, g_unk0x53e3c4[i]);
+				sprintf(path.m_name, "%s.%s", (const char*) &LocalisationFileRootName, LocalisationFileExtensions[i]);
 				cFile file(path.m_name, 0, 0);
 				int size = file.Size();
 				file.Read(data, size, 1);

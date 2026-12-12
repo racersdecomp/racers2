@@ -57,21 +57,21 @@ void cGeyserObject::Initialise()
 		part[i] = 0;
 	}
 	m_state = 0;
-	g_unk0x67a318.RegisterRenderer(this);
+	gParticleManager.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4777a0
 void cGeyserObject::Shutdown()
 {
 	for (int i = 0; i < 0x80; i++) {
-		g_unk0x67a318.FreeParticle(pParticles[i]);
+		gParticleManager.FreeParticle(pParticles[i]);
 		pParticles[i] = 0;
 	}
 	gpRenderer->UnloadTexture(m_texture[3], 1);
 	gpRenderer->UnloadTexture(m_texture[2], 1);
 	gpRenderer->UnloadTexture(m_texture[1], 1);
 	gpRenderer->UnloadTexture(m_texture[0], 1);
-	g_unk0x67a318.UnregisterRenderer(this);
+	gParticleManager.UnregisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x477830
@@ -227,7 +227,7 @@ void cGeyserObject::GetParticles(const Vector* p_pos, cBGRA p_color, float p_str
 	WaitingTime = 10.0f;
 
 	for (i = 0; i < 0x80; i++) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (node == 0) {
 			Fatal("Not enough Particals to generate the Geyser effect\r\n");
 		}

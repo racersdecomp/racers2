@@ -40,7 +40,7 @@ static sLightInit s_characterLights[2] = {
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
 // GLOBAL: LEGORACERS2 0x544b98
-sUnk0x544b98 g_unk0x544b98[5] = {
+sUnk0x544b98 CharacterBuilderMenuTiers[5] = {
 	{ 0, -1, 83, 1 },
 	{ 1, 0, 84, 1 },
 	{ 2, 1, 85, 1 },
@@ -442,7 +442,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	m_unk0x410.BeginBuild();
 	int i = 0;
 	if (0 < g_unk0x544be8) {
-		sUnk0x544b98* tier = g_unk0x544b98;
+		sUnk0x544b98* tier = CharacterBuilderMenuTiers;
 		do {
 			m_unk0x410.AddTier(tier);
 			i++;

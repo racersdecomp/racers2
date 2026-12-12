@@ -125,8 +125,8 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
 // character entry is a speaker's name and voice set followed by the next speaker's ids.
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
-extern int g_unk0x53ee34[5];
-extern int g_unk0x53ee48[5];
+extern int NumCarsPerWorld[5];
+extern int FirstCarsPerWorld[5];
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
@@ -151,15 +151,15 @@ struct sGfSaveBuf {
 struct sGfBlockB {
 	unsigned int m_d[0x78d];
 };
-extern sGfSaveBuf g_unk0x561b60; // the 0x9df0-byte GameSave file image
+extern sGfSaveBuf LoadSaveDataBuffer; // the 0x9df0-byte GameSave file image
 // 0x569b14 / 0x569b18 / 0x569b1c / 0x56b94c are fields of that image (the file is read into it whole), not
 // separate globals: +0x7fb4 the 0xf00cf00c magic (the settings block's last dwords), +0x7fb8 the settings
 // checksum, +0x7fbc the progress block, +0x9dec its checksum. As separate globals the checks of 0x4285a0 always
 // failed, so a saved game's settings (texture detail etc.) were never loaded.
-#define g_unk0x569b14 (*(unsigned int*) ((char*) &g_unk0x561b60 + 0x7fb4))
-#define g_unk0x569b18 (*(int*) ((char*) &g_unk0x561b60 + 0x7fb8))
-#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &g_unk0x561b60 + 0x7fbc))
-#define g_unk0x56b94c (*(int*) ((char*) &g_unk0x561b60 + 0x9dec))
+#define g_unk0x569b14 (*(unsigned int*) ((char*) &LoadSaveDataBuffer + 0x7fb4))
+#define g_unk0x569b18 (*(int*) ((char*) &LoadSaveDataBuffer + 0x7fb8))
+#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &LoadSaveDataBuffer + 0x7fbc))
+#define g_unk0x56b94c (*(int*) ((char*) &LoadSaveDataBuffer + 0x9dec))
 // g_unk0x554488: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554488 is a view.
 extern const char* g_unk0x53eecc;
 extern const char* g_unk0x53eed0;
@@ -304,10 +304,10 @@ typedef cGameManager cGfSaveSystem;
 // 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
 // g_unk0x554450: gmglobals.h.
 // g_unk0x554454: gmglobals.h.
-extern sFileName g_unk0x55dfe0; // the text file name (gamemgr.cpp)
+extern sFileName LocalisationFileRootName; // the text file name (gamemgr.cpp)
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
-extern const char* g_unk0x53ed54[10]; // followed in memory by g_unk0x53ed7c (gamemanager.h): the original indexes past 10
-extern char g_unk0x53e3c4[9][4];
+extern const char* g_unk0x53ed54[10]; // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
+extern char LocalisationFileExtensions[9][4];
 inline cGfSaveSystem* GfSave()
 {
 	return &g_unk0x5543f8;

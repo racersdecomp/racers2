@@ -124,7 +124,7 @@ void cGoldenBrick::ShutDownObject()
 
 	int i;
 	for (i = 0; i < m_count; i++) {
-		g_unk0x67a318.FreeParticle(m_nodes[i]);
+		gParticleManager.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -180,7 +180,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 			}
 
 			if (!*slot) {
-				*slot = g_unk0x67a318.GetParticle();
+				*slot = gParticleManager.GetParticle();
 			}
 
 			cParticle* node = *slot;

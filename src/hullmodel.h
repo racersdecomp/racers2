@@ -80,7 +80,7 @@ struct sTriCell {
 	int m_unk0x10;                 // 0x10 capacity
 	int m_unk0x14;                 // 0x14
 };
-extern sTriCell g_unk0x6fdfd8;
+extern sTriCell TriList;
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FUN_0050a110, the count is the first word
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the

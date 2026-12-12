@@ -48,7 +48,7 @@ void cStartLights::Initialise()
 
 	for (i = 0; i < 6; i++) {
 		if (m_nodes[i] == 0) {
-			if ((m_nodes[i] = g_unk0x67a318.GetParticle()) == 0) {
+			if ((m_nodes[i] = gParticleManager.GetParticle()) == 0) {
 				break;
 			}
 		}
@@ -169,7 +169,7 @@ void cStartLights::Shutdown()
 	cParticle** node = m_nodes;
 
 	for (int i = 0; i < m_count; i++, node++) {
-		g_unk0x67a318.FreeParticle(*node);
+		gParticleManager.FreeParticle(*node);
 		*node = 0;
 	}
 

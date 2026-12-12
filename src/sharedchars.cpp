@@ -139,7 +139,7 @@ int cActorFactory::NewSparky()
 cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
-		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
+		m_obj2 = new cStaticChar((sSkeletonDesc*) &MechInitSkel);
 		m_obj2->m_flags.m_bit22 = 1;
 		m_obj2->InitialiseObject();
 		sObjectFlags& flags = m_obj2->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified

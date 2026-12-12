@@ -52,7 +52,7 @@ const sVec2 CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
-const sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
+const sVec2 CircularThingIconSize(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630
@@ -176,20 +176,20 @@ void cCircularThing::GrabOverlays(int p_fade)
 			if (p_fade) {
 				m_pFadeOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pFadeOverlays[i]->SetLayer(4);
-				m_pFadeOverlays[i]->SetSize(&g_unk0x55e648);
+				m_pFadeOverlays[i]->SetSize(&CircularThingIconSize);
 				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pFadeShadowOverlays[i]->SetLayer(3);
-				m_pFadeShadowOverlays[i]->SetSize(&g_unk0x55e648);
+				m_pFadeShadowOverlays[i]->SetSize(&CircularThingIconSize);
 				sGfColour shadow(0, 0, 0, 0x80);
 				m_pFadeShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
 			else {
 				m_icons[i] = g_overlayManager.GetOverlay(&desc);
 				m_icons[i]->SetLayer(4);
-				m_icons[i]->SetSize(&g_unk0x55e648);
+				m_icons[i]->SetSize(&CircularThingIconSize);
 				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
 				m_pShadowOverlays[i]->SetLayer(3);
-				m_pShadowOverlays[i]->SetSize(&g_unk0x55e648);
+				m_pShadowOverlays[i]->SetSize(&CircularThingIconSize);
 				sGfColour shadow(0, 0, 0, 0x80);
 				m_pShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
@@ -404,7 +404,7 @@ void cCircularThing::Update(float p_time)
 						}
 						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
-					sVec2 size = g_unk0x55e648;
+					sVec2 size = CircularThingIconSize;
 					size *= scale;
 					m_icons[i]->SetSize(&size);
 					unsigned char a;

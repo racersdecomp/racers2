@@ -19,9 +19,9 @@
 // GLOBAL: LEGORACERS2 0x56c028
 const sVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
 // GLOBAL: LEGORACERS2 0x56c2d8
-const sVec2 g_unk0x56c2d8(0.1104f, 0.1224f);  // icon size
+const sVec2 TextBoxHeadSize(0.1104f, 0.1224f);  // icon size
 // GLOBAL: LEGORACERS2 0x56c020
-const sVec2 g_unk0x56c020(0.0146f, 0.0182f);  // icon offset
+const sVec2 TextBoxHeadOffset(0.0146f, 0.0182f);  // icon offset
 // GLOBAL: LEGORACERS2 0x56c2d0
 const sVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
 // GLOBAL: LEGORACERS2 0x56bfd0
@@ -166,7 +166,7 @@ int cTextBox::UpdateObject(float p_dt)
 			shown = m_maxLines - 1;
 		}
 		pos = m_pos;
-		pos.m_x += g_unk0x56c2d8.m_x + g_unk0x56c020.m_x;
+		pos.m_x += TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x;
 		pos += g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
 		m_lineTexts[next]->SetPosition(&pos, -1);
@@ -267,15 +267,15 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	} while (j != 0);
 
 	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + SplitUpText(p_text, &size.m_x);
-	if (height < (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y) {
-		height = (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y;
+	if (height < (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y) {
+		height = (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y;
 	}
 	if (size.m_y <= 0.0f) {
 		size.m_y = height;
 	}
 
 	sVec2 textPos = m_pos;
-	textPos.m_x = ((g_unk0x56c2d8.m_x + g_unk0x56c020.m_x) + textPos.m_x) + g_unk0x56c2d0.m_x;
+	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + g_unk0x56c2d0.m_x;
 	textPos.m_y = textPos.m_y + g_unk0x56c2d0.m_y;
 
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
@@ -304,9 +304,9 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	if (icon == -1) {
 		m_sprites[9]->SetVisibility(0);
 	} else {
-		sVec2 iconSize = g_unk0x56c2d8;
+		sVec2 iconSize = TextBoxHeadSize;
 		sVec2 iconPos = *p_pos;
-		iconPos += g_unk0x56c020;
+		iconPos += TextBoxHeadOffset;
 		m_sprites[9]->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(icon));
 		m_sprites[9]->SetPosition(&iconPos);
 		m_sprites[9]->SetSize(&iconSize);
@@ -396,7 +396,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 		return 0.0f;
 	}
 
-	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - g_unk0x56c020.m_x) - g_unk0x56c2d8.m_x;
+	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
 	cFont* font = g_unk0x5544c4->m_pFonts[0];
 	float lineHeight = font->GetHeight() + g_unk0x530a00;
 	float spaceWidth = font->GetSpaceWidth();

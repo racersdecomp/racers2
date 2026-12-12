@@ -8,7 +8,7 @@
 // Compilation unit 0x508d70 - 0x5095e0: the hull collision queries (0x508ee0 and on; only the
 // start is decompiled here). It opens with 0x508d70 (jmp thunk) / 0x508d80: the maths.h
 // initialiser of this unit's DOUBLE_PI (0x6fdff0); 0x508d90 is the compiler-generated dynamic
-// initialiser of g_unk0x6fdfd8 (calls the constructor, then registers the destructor with atexit
+// initialiser of TriList (calls the constructor, then registers the destructor with atexit
 // via 0x508e00). Not annotated.
 
 // Set by the destructor so that it frees the list only once.
@@ -17,7 +17,7 @@ unsigned char g_unk0x6fdff4;
 
 // The triangle cell list (a pool of u16 pairs); hullquery.cpp fills and walks it.
 // GLOBAL: LEGORACERS2 0x6fdfd8
-sTriCell g_unk0x6fdfd8;
+sTriCell TriList;
 
 // Inline: these are the bodies of the dynamic initialiser (0x508da0) and the atexit function
 // (0x508e10), so neither is annotated.

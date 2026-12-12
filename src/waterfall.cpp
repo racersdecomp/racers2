@@ -95,7 +95,7 @@ void cWaterFall::FreeParticles()
 	cParticle** particle = m_spray;
 	int n = 0x20;
 	do {
-		g_unk0x67a318.FreeParticle(*particle);
+		gParticleManager.FreeParticle(*particle);
 		*particle = 0;
 		particle++;
 		n--;
@@ -104,7 +104,7 @@ void cWaterFall::FreeParticles()
 	particle = m_drops;
 	n = 0x20;
 	do {
-		g_unk0x67a318.FreeParticle(*particle);
+		gParticleManager.FreeParticle(*particle);
 		*particle = 0;
 		particle++;
 		n--;
@@ -113,7 +113,7 @@ void cWaterFall::FreeParticles()
 	particle = m_splash;
 	n = 0x40;
 	do {
-		g_unk0x67a318.FreeParticle(*particle);
+		gParticleManager.FreeParticle(*particle);
 		*particle = 0;
 		particle++;
 		n--;
@@ -471,7 +471,7 @@ void cWaterFall::CreateWaterSplashes()
 	step = m_length / (float) (m_numSpray >> 1);
 	for (; i < m_numSpray; i++, slot++) {
 		if (*slot == 0) {
-			node = g_unk0x67a318.GetParticle();
+			node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
 				GetEdgePosition(position, &segment, &fraction);
@@ -511,7 +511,7 @@ void cWaterFall::CreateWaterSplashes()
 	step = m_length / (float) m_numDrops;
 	for (; i < m_numDrops; i++, slot++, position = step + position) {
 		if (*slot == 0) {
-			cParticle* node = g_unk0x67a318.GetParticle();
+			cParticle* node = gParticleManager.GetParticle();
 			*slot = node;
 			if (node) {
 				GetEdgePosition(position, &segment, &fraction);
@@ -561,7 +561,7 @@ void cWaterFall::UpdateWaterSplashes()
 				color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
 			}
 			else {
-				g_unk0x67a318.FreeParticle(node);
+				gParticleManager.FreeParticle(node);
 				*slot = 0;
 				continue;
 			}
@@ -600,7 +600,7 @@ void cWaterFall::CreateWaterDrops()
 	if (0 < m_numSplash) {
 		do {
 			if (*slot == 0) {
-				cParticle* node = g_unk0x67a318.GetParticle();
+				cParticle* node = gParticleManager.GetParticle();
 				*slot = node;
 				if (node) {
 					cRandom* rnd = cRandom::GetRandomWrapper();
@@ -654,7 +654,7 @@ void cWaterFall::UpdateWaterDrops()
 			cParticle* node = *slot;
 			if (node) {
 				if (node->GetPosition().m_y < node->m_userFloats[3]) {
-					g_unk0x67a318.FreeParticle(node);
+					gParticleManager.FreeParticle(node);
 					*slot = 0;
 				}
 				else {
@@ -855,7 +855,7 @@ void cSteamPoint::ShutDownObject()
 	cParticle** particle = m_particles;
 	if (0 < m_numParticles) {
 		do {
-			g_unk0x67a318.FreeParticle(*particle);
+			gParticleManager.FreeParticle(*particle);
 			*particle = 0;
 			i++;
 			particle++;
@@ -890,7 +890,7 @@ int cSteamPoint::UpdateObject(float p_time)
 		do {
 			cParticle** current = slot;
 			if (*slot == 0) {
-				cParticle* node = g_unk0x67a318.GetParticle();
+				cParticle* node = gParticleManager.GetParticle();
 				*current = node;
 				if (node) {
 					Vector pos = m_desc.m_pos;
@@ -953,7 +953,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->GetPosition().m_y = node->m_userFloats[2] + node->GetPosition().m_y;
 				}
 				else {
-					g_unk0x67a318.FreeParticle(node);
+					gParticleManager.FreeParticle(node);
 					*slot = 0;
 				}
 			}

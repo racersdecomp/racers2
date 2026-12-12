@@ -292,6 +292,6 @@ int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_unk0x5542f4[0x100];
 extern sFileName UniqueBrickNamesFile; // 0x5538c8 (uniquebricks.cpp)
-extern char g_unk0x53e3c4[9][4];
+extern char LocalisationFileExtensions[9][4];
 
 #endif // GAMEMGR_H

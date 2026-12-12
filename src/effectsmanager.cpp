@@ -27,8 +27,8 @@ cEffectsManager::~cEffectsManager()
 void cEffectsManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		if (g_unk0x67a318.m_flags.FUN_inline_Bits() & 1) {
-			g_unk0x67a318.InitialiseObject();
+		if (gParticleManager.m_flags.FUN_inline_Bits() & 1) {
+			gParticleManager.InitialiseObject();
 		}
 
 		m_pFXWind = new cEffectWind;

@@ -35,7 +35,7 @@ const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
-sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
+sBodyDescInit MechInitSkel = sBodyDescInit(
 	sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("BIG STOMPY MECH RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
@@ -65,7 +65,7 @@ void cLegoMechRacer::InitialiseObject()
 	int created = 0;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
-		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
+		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &MechInitSkel);
 		m_unk0x1f4->m_flags.m_bit22 = 1;
 		m_unk0x1f4->m_unk0x39c = this;
 		SetupFootsteps();

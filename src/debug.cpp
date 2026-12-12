@@ -22,7 +22,7 @@ int g_debugFileCleared;
 // The debug log's file name: a 0x100-byte buffer in .data, not a pooled literal (the original has 0xfc zero bytes
 // after "DBUG", D14).
 // GLOBAL: LEGORACERS2 0x549cb4
-char g_unk0x549cb4[0x100] = "DBUG";
+char gDebugFilename[0x100] = "DBUG";
 
 // FUNCTION: LEGORACERS2 0x4ab2a0
 void Fatal(const char* p_format, ...)
@@ -47,7 +47,7 @@ void WriteErrorMessage(const char* p_message, int p_fatal)
 {
 	if (cFile::UserFunc_GetFileSysMode() != 3) {
 		InitialiseErrorFile();
-		cFile file(g_unk0x549cb4, 3, NULL);
+		cFile file(gDebugFilename, 3, NULL);
 		file.Write(p_message, strlen(p_message));
 		file.Write("\r\n", 2);
 	}
@@ -57,7 +57,7 @@ void WriteErrorMessage(const char* p_message, int p_fatal)
 void InitialiseErrorFile()
 {
 	if (!g_debugFileCleared) {
-		cFile file(g_unk0x549cb4, 1, NULL);
+		cFile file(gDebugFilename, 1, NULL);
 		g_debugFileCleared = 1;
 	}
 }

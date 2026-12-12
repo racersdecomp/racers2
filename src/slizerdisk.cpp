@@ -505,7 +505,7 @@ void cWeaponSlizer::InitTrailParticles()
 	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (node) {
 			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
 			node->m_transparency = 2;
@@ -533,7 +533,7 @@ void cWeaponSlizer::InitTrailPolys()
 void cWeaponSlizer::FreeTrailParticles()
 {
 	for (int i = 0; i < 0x30; i++) {
-		g_unk0x67a318.FreeParticle(m_unk0x1e0[i]);
+		gParticleManager.FreeParticle(m_unk0x1e0[i]);
 		m_unk0x1e0[i] = 0;
 	}
 }

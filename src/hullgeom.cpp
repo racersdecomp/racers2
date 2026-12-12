@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
+		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &TriList)) {
 			hit = 1;
 		}
 	}

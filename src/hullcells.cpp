@@ -9,7 +9,7 @@
 // node whose first word is 0 is a leaf (count, then triangle ids); any other node's first word is a
 // bit mask of the children it has (2 per axis for one long axis, 4 for two, 8 for three), followed
 // by the u16 offset of each child from this node. The search keeps a queue of the nodes whose bounds
-// reach the query box and collects the triangle ids of the leaves it reaches in g_unk0x6fdfd8.
+// reach the query box and collects the triangle ids of the leaves it reaches in TriList.
 
 // The node queues of the one, two and three axis searches.
 // GLOBAL: LEGORACERS2 0x6ff540
@@ -39,7 +39,7 @@ int scAABBtree::Intersect(scOBox* p_box, void* p_out)
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_box, &g_unk0x6fdfd8, (int) p_out);
+	return m_mesh.Intersect(p_box, &TriList, (int) p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x509c40
@@ -58,16 +58,16 @@ int scAABBtree::Intersect(float* p_sphere, void* p_out)
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_sphere, &g_unk0x6fdfd8, (int) p_out);
+	return m_mesh.Intersect(p_sphere, &TriList, (int) p_out);
 }
 
-// The bounds p_min .. p_max against the cells: fills g_unk0x6fdfd8 with the triangle ids of the
+// The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(float* p_min, float* p_max)
 {
-	g_unk0x6fdfd8.m_unk0x0c = 0;
-	g_unk0x6fdfd8.m_first = 0xffff;
+	TriList.m_unk0x0c = 0;
+	TriList.m_first = 0xffff;
 
 	float minX = p_min[0];
 	if (minX > m_unk0xa8.m_x) {
@@ -100,14 +100,14 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 		float hi = p_max[0];
 		float lo = p_min[0];
 		if (*m_unk0x00 == 0) {
-			g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+			TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
 		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
-				g_unk0x6fdfd8.FUN_0050a110(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
+				TriList.FUN_0050a110(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
 			} else {
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
@@ -123,14 +123,14 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 		float hi = p_max[1];
 		float lo = p_min[1];
 		if (*m_unk0x00 == 0) {
-			g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+			TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
 		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
-				FUN_0050a300(&m_unk0x00[e->m_node + 1], &g_unk0x6fdfd8);
+				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
 			} else {
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
@@ -146,14 +146,14 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 		float hi = p_max[2];
 		float lo = p_min[2];
 		if (*m_unk0x00 == 0) {
-			FUN_0050a300(m_unk0x00 + 1, &g_unk0x6fdfd8);
+			FUN_0050a300(m_unk0x00 + 1, &TriList);
 			return 1;
 		}
 		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
-				FUN_0050a300(&m_unk0x00[e->m_node + 1], &g_unk0x6fdfd8);
+				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
 			} else {
 				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
 					return 1;
@@ -428,7 +428,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)
 {
 	if (*m_unk0x00 == 0) {
-		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 		return 1;
 	}
 
@@ -440,7 +440,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 		unsigned int node = e->m_node;
 		unsigned short bits = tree[node];
 		if (bits == 0) {
-			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
+			FUN_inline_AddLeaf(&tree[node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
@@ -599,7 +599,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 {
 	unsigned short* root = m_unk0x00;
 	if (*root == 0) {
-		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 		return 1;
 	}
 
@@ -609,7 +609,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 	e8 = g_unk0x6ff540.m_cur;
 	while (g_unk0x6ff540.m_head != g_unk0x6ff540.m_tail) {
 		if (m_unk0x00[e8->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[e8->m_node + 1], &g_unk0x6fdfd8);
+			FUN_inline_AddLeaf(&m_unk0x00[e8->m_node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x6ff540.m_tail - g_unk0x6ff540.m_head) + 8 > 0x100) {

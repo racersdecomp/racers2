@@ -137,7 +137,7 @@ void cGameManager::InitialiseInitRaceData()
 			slot->m_unk0x18 = 9;
 		}
 
-		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed7c[i]), &slot->m_unk0x20);
+		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_unk0x20);
 		slot->m_unk0x320 = &WheelData;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);

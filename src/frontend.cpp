@@ -1747,16 +1747,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				withExtras = 0;
 				first = 1;
 			} else {
-				ids[0] = g_unk0x53ee48[0];
-				counts[0] = g_unk0x53ee34[0];
-				ids[1] = g_unk0x53ee48[2];
-				counts[1] = g_unk0x53ee34[2];
-				ids[2] = g_unk0x53ee48[3];
-				counts[2] = g_unk0x53ee34[3];
-				ids[3] = g_unk0x53ee48[1];
-				counts[3] = g_unk0x53ee34[1];
-				ids[4] = g_unk0x53ee48[4];
-				counts[4] = g_unk0x53ee34[4];
+				ids[0] = FirstCarsPerWorld[0];
+				counts[0] = NumCarsPerWorld[0];
+				ids[1] = FirstCarsPerWorld[2];
+				counts[1] = NumCarsPerWorld[2];
+				ids[2] = FirstCarsPerWorld[3];
+				counts[2] = NumCarsPerWorld[3];
+				ids[3] = FirstCarsPerWorld[1];
+				counts[3] = NumCarsPerWorld[1];
+				ids[4] = FirstCarsPerWorld[4];
+				counts[4] = NumCarsPerWorld[4];
 			}
 			blob->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, first, 1, 1);
 			blob->m_needsMenuBox = 1;
