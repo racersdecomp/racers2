@@ -12,14 +12,13 @@
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct cGoldenBrickAwards {
-	int GetNumGoldenBricks() const; // PS2 name (no PC body; return type not attested)
 	cGoldenBrickAwards() { Reset(); }
 	void Reset();               // clear
-	void GetNumGoldenBricksRace();               // set every bit of set A
-	void AwardAll();               // set every bit of set B
-	int GetNumGoldenBricksHidden();                // count of bits in set B plus set A
-	int AwardAllRace();                // count of bits set in set A (5 x 4 bits)
-	int AwardAllHidden();                // count of bits set in set B (5 x 3 bits)
+	void AwardAllRace();           // set every bit of set A
+	void AwardAllHidden();         // set every bit of set B
+	int GetNumGoldenBricks() const;       // count of bits in set B plus set A
+	int GetNumGoldenBricksRace() const;   // count of bits set in set A (5 x 4 bits)
+	int GetNumGoldenBricksHidden() const; // count of bits set in set B (5 x 3 bits)
 	void AwardGoldenBrickRace(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
 	int HasGoldenBrickRace(int p_a, int p_b) const;  // test it
 	void AwardGoldenBrickHidden(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B

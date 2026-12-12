@@ -200,7 +200,7 @@ void cGameManager::InitialiseObject()
 		m_pLocalisationStringsManager = new cLocalisationStringsManager;
 		m_pLocalisationStringsManager->Initialise(LocalisationFileRootName, LocalisationFileExtensions[0], 9);
 		m_pLocalisationStringsManager->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
-		g_overlayManager.RegisterLocalisationManager((int) m_pLocalisationStringsManager);
+		g_overlayManager.RegisterLocalisationManager(m_pLocalisationStringsManager);
 		SetDefaultPlayerNames();
 		m_pFontManager = new cLegoFontManager;
 		m_pFontManager->Initialise();
@@ -466,7 +466,7 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_pLocalisationStringsManager) {
-		g_overlayManager.UnregisterLocalisationManager((int) m_pLocalisationStringsManager);
+		g_overlayManager.UnregisterLocalisationManager(m_pLocalisationStringsManager);
 		m_pLocalisationStringsManager->Destroy();
 		delete m_pLocalisationStringsManager;
 		m_pLocalisationStringsManager = 0;
@@ -898,7 +898,7 @@ void cGameManager::DestroyInGameManagers()
 		m_pBonusGameManager = 0;
 	}
 
-	g_unk0x554488->RemovePlayerFaceTextures((int*) &g_gmData->m_unk0x370);
+	g_unk0x554488->RemovePlayerFaceTextures((sCharacterInfo*) &g_gmData->m_unk0x370);
 	m_pNPCTextManager->DestroyNPCs(m_loadedWorldID);
 
 	if (m_pUniqueBlocksManager) {

@@ -10,10 +10,21 @@ class cBGRA {
 public:
 	cBGRA() {}
 	// Channels given red first, stored in member (memory) order blue, green, red, alpha (start lights 0x40f0e0,
-	// explosion debris 0x472900, the waterfall zero colour).
-	cBGRA(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	// explosion debris 0x472900, the waterfall zero colour; PS2 ThunderBall::ActivateWeapon stores its two colour
+	// members in this order too). int parameters so that literal arguments pick this overload, not the one below.
+	cBGRA(int p_r, int p_g, int p_b, int p_a)
 		: m_blue(p_b), m_green(p_g), m_red(p_r), m_alpha(p_a)
 	{
+	}
+	// Channels computed as unsigned values, stored in argument order red, green, blue, alpha (the skid mark colour,
+	// 0x44c340; PS2 AddSkidding stores its temporaries this way too). PS2 keeps no out-of-line copy, so the
+	// parameter type is inferred from the arguments.
+	cBGRA(unsigned int p_r, unsigned int p_g, unsigned int p_b, unsigned int p_a)
+	{
+		m_red = p_r;
+		m_green = p_g;
+		m_blue = p_b;
+		m_alpha = p_a;
 	}
 	// From a packed 0xAARRGGBB value: one dword store (the shockwave sparks' 0xffff8000, 0x48ae20; the PS2 caller
 	// also stores the packed word into the temporary).

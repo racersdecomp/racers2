@@ -89,7 +89,7 @@ public:
 	virtual int SpecialCameraControl(cCamera*, int&) { return 0; } // VTable0x44
 	virtual void LinkToOcclusion(cOcclusionDeterminer* p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void RelinkToOcclusion(int) {} // VTable0x4c
+	virtual void RelinkToOcclusion(cOcclusionDeterminer*) {} // VTable0x4c
 
 	void LinkToParent(cObject* p_parent, int p_flag);
 	void UnlinkFromParent(int p_flag);

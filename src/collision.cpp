@@ -46,7 +46,7 @@ cUnk0x4fa8f0* ciCollisionSystem::FixUpPointersInternal(cUnk0x4fa8f0* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cf0
-cCollisionObject* ciCollisionSystem::AddInternal(int p_model, cAtomPhysics* p_owner)
+cCollisionObject* ciCollisionSystem::AddInternal(cCollisionShell* p_model, cAtomPhysics* p_owner)
 {
 	if (p_model) {
 		return new cCollisionObject((cCollisionShell*) p_model, p_owner);

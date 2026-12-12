@@ -923,7 +923,8 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	Vector sum = section->m_quads[quad].m_dir;
+	Vector sum(0.0f, 0.0f, 0.0f); // PS2: zeroed, then += the first quad's direction
+	sum += section->m_quads[quad].m_dir;
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {
 			if (quad == 7) {

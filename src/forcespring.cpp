@@ -70,7 +70,7 @@ int cForceContact::UpdatePhysics()
 	GetWorldVelocityDiff(rel);
 
 	Vector push(0.0f, 0.0f, 0.0f);
-	float v = ((rel.m_y * dir->m_y) + (rel.m_z * dir->m_z)) + (rel.m_x * dir->m_x);
+	float v = (rel.m_x * dir->m_x) + (rel.m_y * dir->m_y) + (rel.m_z * dir->m_z);
 	Vector normal;
 	normal = *dir;
 	normal *= v;

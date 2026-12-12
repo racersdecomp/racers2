@@ -98,7 +98,7 @@ void cCinematicEvent::Initialise()
 	case 7:
 	case 8:
 	case 9:
-		m_shot.m_unk0x48 = MakePath(m_unk0x6c);
+		m_shot.m_unk0x48 = MakePath((cObject*) m_unk0x6c);
 		m_unk0x74 = 1;
 		m_shot.m_unk0x50 = gpNULLCamera;
 		break;
@@ -126,7 +126,7 @@ void cCinematicEvent::Initialise()
 	case 3:
 	case 6:
 	case 9:
-		m_shot.m_unk0x4c = MakePath(m_unk0x70);
+		m_shot.m_unk0x4c = MakePath((cObject*) m_unk0x70);
 		m_unk0x78 = 1;
 		break;
 	}
@@ -148,7 +148,7 @@ cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4807d0
-cEventBuffer* cCinematicEvent::MakePath(int p_a)
+cEventBuffer* cCinematicEvent::MakePath(cObject* p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
 	buffer->SetSpline((cObject*) p_a);
@@ -271,7 +271,7 @@ void cActorPositionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
-cActorMotionEvent::cActorMotionEvent(sEventDesc& p_desc) : cEvent(6, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c)
+cActorMotionEvent::cActorMotionEvent(sEventDesc& p_desc) : cEvent(6, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14((cSpline*) p_desc.m_unk0x0c)
 {
 }
 

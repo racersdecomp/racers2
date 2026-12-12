@@ -1072,7 +1072,9 @@ int cLegoMiniFig::SpecialCameraControl(cCamera* p_camera, int& p_result)
 // FUNCTION: LEGORACERS2 0x450e70
 void cLegoMiniFig::SetupLegodudeFootsteps()
 {
-	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
+	cLegoSkeleton* body = m_unk0x64;
+	float volume = 0.5f;
+	sSkelFootsteps* steps = &body->m_footsteps;
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x64->m_name;
@@ -1082,11 +1084,11 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
 	steps->m_voices[1] = sound->VTable0x44(m_unk0x64, &String24("MFStep2"));
-	steps->m_voices[0]->VTable0x18(0.5f, 0.5f);
+	steps->m_voices[0]->VTable0x18(volume, volume);
 	steps->m_voices[0]->VTable0x1c(1.0f);
 	steps->m_voices[0]->VTable0x08(0x80);
 	steps->m_voices[0]->VTable0x38();
-	steps->m_voices[1]->VTable0x18(0.5f, 0.5f);
+	steps->m_voices[1]->VTable0x18(volume, volume);
 	steps->m_voices[1]->VTable0x1c(1.0f);
 	steps->m_voices[1]->VTable0x08(0x80);
 	steps->m_voices[1]->VTable0x38();

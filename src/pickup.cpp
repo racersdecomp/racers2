@@ -92,7 +92,7 @@ void cLegoWeapon::SelectWeapon()
 void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
-	g_unk0x5544a4->WeaponIsInactive(this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
 	m_flags.FUN_inline_SetFlag(4);
 
 	SleepWeaponCollision();
@@ -106,12 +106,12 @@ int cLegoWeapon::StealWeapon()
 	}
 
 	m_state = 1;
-	g_unk0x5544a4->WeaponIsStolen(this, (int) m_unk0x190);
+	g_unk0x5544a4->WeaponIsStolen(this, (cLegoRacer*) m_unk0x190);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x481570
-void cLegoWeapon::StealWeaponFinish(int p_a)
+void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;

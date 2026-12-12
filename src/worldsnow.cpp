@@ -249,7 +249,8 @@ int cWorldSnow::Update()
 			node->GetVelocity() -= oldVel;
 			node->GetVelocity() += m_vel;
 			node = *flake;
-			node->GetPosition() += node->GetVelocity();
+			Vector& vel = node->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+			node->GetPosition() += vel;
 			(*flake)->m_colour = color;
 		}
 	}

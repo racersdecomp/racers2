@@ -172,7 +172,6 @@ public:
 	int CanCancelMenu();
 	void FinishMenu(int p_flag);
 	void CreateMenu(eMenuType p_screen, int p_selected);
-	static void FUN_00420bd0();
 	void RemoveMenu(int p_flag);
 	cMenuItem* GetMenuItem(int p_screen);
 	int SelectMenuItem();

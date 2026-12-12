@@ -312,9 +312,9 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
 					for (int half = 0; half < 2; half++, halfColumns++) {
-						sSeaHeight* height = &heights[half][row * stride];
-						for (column = 0; column < halfColumns; column++, height++) {
-							float depth = pos.m_y - (float) height->m_height * m_unk0x228;
+						sSeaHeight* line = &heights[half][row * stride];
+						for (column = 0; column < halfColumns; column++) {
+							float depth = pos.m_y - (float) line[column].m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_unk0x240.m_alpha = 0x40;
 							}

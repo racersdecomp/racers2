@@ -166,7 +166,7 @@ void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x4900a0
-void cWeaponsManager::RegisterPickup(int p_a)
+void cWeaponsManager::RegisterPickup(cWeaponPickup* p_a)
 {
 	if (m_unk0x394 < 0x40) {
 		m_unk0x398[m_unk0x394] = p_a;
@@ -225,7 +225,7 @@ void cWeaponsManager::WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
-void cWeaponsManager::WeaponIsInactive(cLegoWeapon* p_item, int p_unused)
+void cWeaponsManager::WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -247,7 +247,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x490210
-void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, int p_unused)
+void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {

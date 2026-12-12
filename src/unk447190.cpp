@@ -408,17 +408,17 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
 // is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
 // FUNCTION: LEGORACERS2 0x447e50
-void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
+void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 {
 	if (m_unk0x19c <= 0.0f) {
 		switch (p_a) {
 		case 1: {
 			cLegoCar* car = m_unk0x1f8;
 			if (m_currentMobile == car) {
-				switch (p_c[0]) {
+				switch (((int*) p_c)[0]) {
 				default: {
 					Vector vel = car->GetVel();
-					Vector dir = *(Vector*) (p_c + 2);
+					Vector dir = *(Vector*) ((int*) p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
 					car->SetVelocity(vel);

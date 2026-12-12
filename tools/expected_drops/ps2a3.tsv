@@ -1,4 +1,2 @@
-0x40c460	99.73	cCredits::InitText: references; GetStringHeight inlined where FUN_0040e430 was called
-0x446790	99.05	PS2 reference params: register reload order (tie)
-0x450e70	99.54	PS2 reference params: register reload order (tie)
-0x4c5bb0	98.86	PS2 reference params (ProduceShadowInfo)
+0x40c460	99.73	cCredits::InitText: PS2 reference params; GetStringHeight inlined where FUN_0040e430 was called
+0x4c5bb0	99.47	cModel::ProduceShadowInfo: PS2 reference params (register tie)

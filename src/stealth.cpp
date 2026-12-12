@@ -154,7 +154,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 				p_time = 0;
 				DeactivateWeapon();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->StealWeaponFinish((int) m_unk0x190);
+					m_unk0x1a4->StealWeaponFinish((cLegoRacer*) m_unk0x190);
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;

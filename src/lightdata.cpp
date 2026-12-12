@@ -81,20 +81,16 @@ void cAmbientLight::SetLightInfo()
 void cPointLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
-	Vector zero;
 
 	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
 	FUN_004beef0(light, this);
 	light->Type = D3DLIGHT_POINT;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
 	light->Range = m_unk0xa0.m_x;
 	light->Attenuation0 = 0.0f;
 	light->Attenuation1 = m_unk0xa0.m_z;
 	light->Attenuation2 = 0.0f;
 	light->Falloff = 1.0f;
-	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &zero, m_unk0xa0.m_x);
+	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_unk0xa0.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0
@@ -241,9 +237,8 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 			float range = lights[i].m_range;
 			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
-					sum.m_x += lights[i].m_light.Direction.x;
-					sum.m_z += lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
-					sum.m_y += lights[i].m_light.Direction.y;
+					// vector += (not three statements): gives the original's x, y, z x87 order
+					sum += *(Vector*) &lights[i].m_light.Direction;
 				}
 
 				p_lights.m_lightMask |= 1 << i;

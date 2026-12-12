@@ -136,15 +136,7 @@ cSpline::~cSpline()
 // FUNCTION: LEGORACERS2 0x4d0f60
 void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 {
-	int next = p_index + 1;
-	if (next >= m_count) {
-		if (m_closed != 0) {
-			next = 0;
-		}
-		else {
-			next = m_count - 1;
-		}
-	}
+	int next = GetNextIndex(p_index);
 
 	if (m_points[p_index].m_flags & 1) {
 		p_out = m_points[next].m_pos;
@@ -165,15 +157,7 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 		prev = 0;
 	}
 
-	int next2 = next + 1;
-	if (next2 >= m_count) {
-		if (m_closed != 0) {
-			next2 = 0;
-		}
-		else {
-			next2 = m_count - 1;
-		}
-	}
+	int next2 = GetNextIndex(next);
 
 	float* b = m_basis->m_m;
 	float w0 = b[0];
@@ -199,15 +183,7 @@ void cSpline::GetPoint(Vector& p_out, int p_index, float p_t) const
 // FUNCTION: LEGORACERS2 0x4d11c0
 void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 {
-	int next = p_index + 1;
-	if (next >= m_count) {
-		if (m_closed != 0) {
-			next = 0;
-		}
-		else {
-			next = m_count - 1;
-		}
-	}
+	int next = GetNextIndex(p_index);
 
 	if (m_points[p_index].m_flags & 1) {
 		p_out = m_points[next].m_pos;
@@ -226,15 +202,7 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 		prev = 0;
 	}
 
-	int next2 = next + 1;
-	if (next2 >= m_count) {
-		if (m_closed != 0) {
-			next2 = 0;
-		}
-		else {
-			next2 = m_count - 1;
-		}
-	}
+	int next2 = GetNextIndex(next);
 
 	float t2 = p_t * p_t;
 	float w0 = t2 * m_basis->m_d[3] + p_t * m_basis->m_d[2] + m_basis->m_d[1];
@@ -251,15 +219,7 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 // FUNCTION: LEGORACERS2 0x4d1390
 void cSpline::GetNormal(Vector& p_out, int p_index, float p_t)
 {
-	int next = p_index + 1;
-	if (next >= m_count) {
-		if (m_closed != 0) {
-			next = 0;
-		}
-		else {
-			next = m_count - 1;
-		}
-	}
+	int next = GetNextIndex(p_index);
 
 	if (m_points[p_index].m_flags & 1) {
 		p_out = m_points[next].m_up;
@@ -280,15 +240,7 @@ void cSpline::GetNormal(Vector& p_out, int p_index, float p_t)
 		prev = 0;
 	}
 
-	int next2 = next + 1;
-	if (next2 >= m_count) {
-		if (m_closed != 0) {
-			next2 = 0;
-		}
-		else {
-			next2 = m_count - 1;
-		}
-	}
+	int next2 = GetNextIndex(next);
 
 	float t2 = p_t;
 	t2 *= p_t;
@@ -510,15 +462,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	m_unk0x6c = p_index;
 	sSplinePoint* point = &m_points[p_index];
 	Vector delta = point->m_pos;
-	int next = p_index + 1;
-	if (next >= m_count) {
-		if (m_closed != 0) {
-			next = 0;
-		}
-		else {
-			next = m_count - 1;
-		}
-	}
+	int next = GetNextIndex(p_index);
 
 	if (next == p_index) {
 		if (p_store != 0) {
