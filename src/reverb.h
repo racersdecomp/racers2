@@ -49,6 +49,7 @@ public:
 	Vector m_normal;      // 0x94
 	int m_unk0xa0;       // 0xa0 1 = never crossed, 2 = always inside
 	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
+	int IsCrossed(const Vector&, const Vector&, const Vector&, float&); // PS2 (no PC body; return type assumed)
 };
 
 // A reverb region with the gateways that bound it (0x8c bytes).

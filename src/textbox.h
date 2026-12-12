@@ -122,6 +122,7 @@ public:
 	float ResetTextBoxCharTime();
 
 	cTextBox* m_boxes[1]; // 0x58
+	void EndAllTextBoxes(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // TEXTBOX_H

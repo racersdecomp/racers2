@@ -235,6 +235,8 @@ public:
 	void SaveController(int p_a, const char* p_name); // save it
 	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
 	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+	void SetPaused(int); // PS2 (no PC body; return type assumed)
+	void Shutdown(); // PS2 (no PC body; return type assumed)
 };
 
 extern cControlInterface* gpControlInterface;

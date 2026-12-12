@@ -405,6 +405,8 @@ public:
 	cTextureBlend m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
 	Vector m_unk0x18c;             // 0x18c
+	void SetForcedMaterial(int); // PS2 (no PC body; return type assumed)
+	void SetForcedTexture(cTextureBlend&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // MINIFIG_H

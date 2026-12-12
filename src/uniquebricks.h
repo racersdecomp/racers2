@@ -174,6 +174,7 @@ public:
 	cBrickCollisionData* m_collision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_unk0x27a0c;                    // 0x27a0c
+	void SetUniqueBlockMask(const sFileName&, int*, int); // PS2 (no PC body; return type assumed)
 };
 
 extern sFileName UniqueBrickNamesFile;

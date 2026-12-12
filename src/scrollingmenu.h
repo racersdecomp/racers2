@@ -73,6 +73,7 @@ public:
 	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200
 	int m_count;                     // 0x400
+	int GetOverlay(char*); // PS2 (no PC body; return type assumed)
 };
 
 // A text with its width, used for the two label slots. SIZE 0x0c
@@ -302,6 +303,7 @@ public:
 	int m_unk0x2300;                  // 0x2300
 	int m_unk0x2304;                  // 0x2304
 	int m_unk0x2308;                  // 0x2308
+	void ShowIcons(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // SCROLLINGMENU_H

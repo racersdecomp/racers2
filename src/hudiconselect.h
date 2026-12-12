@@ -53,6 +53,7 @@ public:
 	int m_lightHandles[2];            // 0x114
 	sHudVec2 m_size;                  // 0x11c
 	sHudVec2 m_pos;                   // 0x124
+	void PickMiniFigParts(int); // PS2 (no PC body; return type assumed)
 };
 
 #endif // HUDICONSELECT_H

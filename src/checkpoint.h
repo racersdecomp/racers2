@@ -157,6 +157,7 @@ public:
 	cCheckPointObjectInfo m_racers[8];      // 0x140
 	int m_finished;                  // 0x360
 	int m_unk0x364;                  // 0x364
+	void UnRegisterObject(cGeneralMobile*); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x536228

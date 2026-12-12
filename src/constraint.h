@@ -134,6 +134,7 @@ public:
 	Matrix m_unk0x8c;  // 0x8c inverse of m_unk0x68
 	char m_unk0xb0[0x0c]; // 0xb0
 	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics
+	int GetWorldForceToProduceAcceleration(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CONSTRAINT_H

@@ -173,6 +173,7 @@ public:
 	cEventList* m_unk0x150;       // 0x150
 	int m_unk0x154;              // 0x154
 	float m_unk0x158;            // 0x158
+	void FollowTheArrow(); // PS2 (no PC body; return type assumed)
 };
 
 // g_unk0x55447c (the Game Manager's m_unk0x84): gmglobals.h.
