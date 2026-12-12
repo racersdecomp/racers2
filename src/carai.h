@@ -100,6 +100,7 @@ public:
 	char m_unk0x324[0x32c - 0x324];  // 0x324
 
 	static int RefCount; // 0x56f818
+	void DumpAIStateToDebug(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CARAI_H

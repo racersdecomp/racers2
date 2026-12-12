@@ -53,6 +53,9 @@ public:
 	int m_pos;         // 0x0c read position relative to m_offset
 	int m_unk0x10;     // 0x10
 	BOOL m_compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
+	void ChangeFileExtension(const char*, const char*); // PS2 (no PC body; return type assumed)
+	int GetToEndOfFile(); // PS2 (no PC body; return type assumed)
+	int IsCatFile(); // PS2 (no PC body; return type assumed)
 };
 
 // One record of Compress.Inf

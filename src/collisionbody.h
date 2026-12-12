@@ -44,6 +44,9 @@ public:
 	Vector m_centre;  // 0x00
 	Vector m_axis[3]; // 0x0c
 	Vector m_half;    // 0x30
+	int FindMin(const Vector&, Vector*) const; // PS2 (no PC body; return type assumed)
+	int GetPmax() const; // PS2 (no PC body; return type assumed)
+	int GetPmin() const; // PS2 (no PC body; return type assumed)
 };
 
 // Position and orientation (constructor at 0x4f50e0).
@@ -176,6 +179,7 @@ public:
 	int m_unk0x08;              // 0x08 number of sub-bodies
 	cCollisionShell** m_unk0x0c;   // 0x0c models
 	int m_unk0x10;              // 0x10 number of models
+	void Write(char*, int&, int); // PS2 (no PC body; return type assumed)
 };
 
 // Bounding sphere radius and box corners of a model.

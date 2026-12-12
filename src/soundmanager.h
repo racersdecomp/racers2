@@ -259,6 +259,10 @@ public:
 	virtual void VTable0x9c(int p_format) = 0;
 	virtual void VTable0xa0() = 0;
 	virtual void VTable0xa4(const void* p_data, int p_size, int p_unused) = 0;
+	int GetSecondsPerFrame(); // PS2 (no PC body; return type assumed)
+	void ObjectGetFromName(String24); // PS2 (no PC body; return type assumed)
+	void ObjectHasPhysics(void*); // PS2 (no PC body; return type assumed)
+	void ObjectIsMobile(void*); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x5359f4

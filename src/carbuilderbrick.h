@@ -61,6 +61,10 @@ public:
 	float m_speed;                 // 0xf8
 	int m_phase;                   // 0xfc
 	float m_timer;                 // 0x100
+	void ChangeBrickProperties(char*); // PS2 (no PC body; return type assumed)
+	void HideBrick(int); // PS2 (no PC body; return type assumed)
+	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)
+	void UntagBrick(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CARBUILDERBRICK_H

@@ -179,6 +179,7 @@ public:
 	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548
 	unsigned char* m_voxels;                   // 0x54c
+	int GetCurrentChassisUniqueID(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CARBUILDER_H

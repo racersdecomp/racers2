@@ -28,6 +28,7 @@ public:
 	int m_fading;                 // 0x30
 	float m_timer;                // 0x34 time left of the fade
 	int m_TexturesLoaded;                // 0x38 sprites exist
+	void DisplayBackground(int); // PS2 (no PC body; return type assumed)
 };
 
 // Duration of the cross-fade, in seconds (defined in backdrop.cpp).

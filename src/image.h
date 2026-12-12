@@ -127,6 +127,8 @@ struct cBitmap {
 		unsigned short m_flagBits; // 0x0e bit 11 (0x800; byte 0x0f bit 3): has alpha
 	};
 	int m_kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
+	void ChangeTo4BitIfPossible(); // PS2 (no PC body; return type assumed)
+	int GetRequiredMemory(int); // PS2 (no PC body; return type assumed)
 };
 
 // A bitmap loaded from / saved to a .tga or .MIP file (PS2 cTGABitmap : cBitmap; PS2 cBitmap::cBitmap() and
