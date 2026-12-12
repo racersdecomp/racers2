@@ -203,8 +203,10 @@ void cCamera::SetCameraActive()
 	cCullingPlanes* local = &m_cullingPlanes;
 	local->m_normals[0] = Vector(0.0f, 0.0f, 1.0f);
 	m_cullingPlanes.m_points[0] = Vector(0.0f, 0.0f, m_near);
-	m_cullingPlanes.m_normals[5] = Vector(0.0f, 0.0f, -1.0f);
-	m_cullingPlanes.m_points[5] = Vector(0.0f, 0.0f, m_far);
+	Vector& farNormal = m_cullingPlanes.m_normals[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Vector& farPoint = m_cullingPlanes.m_points[5]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	farNormal = Vector(0.0f, 0.0f, -1.0f);
+	farPoint = Vector(0.0f, 0.0f, m_far);
 
 	cCullingPlanes* world = &m_transCullingPlanes;
 	world->m_normalsEnd = &world->m_normals[5];
