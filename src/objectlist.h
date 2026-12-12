@@ -51,12 +51,12 @@ public:
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
+	virtual void YouveBeenLinked() {}                 // VTable0x08: vtable+0x08: 0x4038d0 (folded ret)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x0c() {}                 // vtable+0x0c: 0x4038d0 (folded ret)
+	virtual void YouveBeenUnlinked() {}                 // VTable0x0c: vtable+0x0c: 0x4038d0 (folded ret)
 	virtual void InitialiseObject();                 // vtable+0x10
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x14() { return 1; }      // vtable+0x14: 0x403920 (folded return 1)
+	virtual int ReInitialisable() { return 1; }      // VTable0x14: vtable+0x14: 0x403920 (folded return 1)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int UpdateObject(float p_time) { return 0; } // VTable0x18: vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
 	virtual void ShutDownObject();                 // vtable+0x1c
@@ -68,7 +68,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x24() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x28() {}
+	virtual void UpdateCollision() {} // VTable0x28
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void PreRenderFunc() {}
 	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
@@ -76,16 +76,16 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RenderDirectly(void*) {} // VTable0x34
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x38() { return 0; }
+	virtual int GetSpecialType() { return 0; } // VTable0x38
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void ProcessMessage(const String24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x40() { return 0; }
+	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int SpecialCameraControl(int, int) { return 0; } // VTable0x44
 	virtual void LinkToOcclusion(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x4c(int) {}
+	virtual void RelinkToOcclusion(int) {} // VTable0x4c
 
 	void LinkToParent(cObject* p_parent, int p_flag);
 	void UnlinkFromParent(int p_flag);

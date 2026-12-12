@@ -163,7 +163,7 @@ void cObject::LinkToParent(cObject* p_parent, int p_flag)
 	m_parent = p_parent;
 
 	if (!p_flag) {
-		VTable0x08();
+		YouveBeenLinked();
 	}
 }
 
@@ -177,7 +177,7 @@ void cObject::UnlinkFromParent(int p_flag)
 	m_parent = 0;
 
 	if (!p_flag) {
-		VTable0x0c();
+		YouveBeenUnlinked();
 	}
 }
 
@@ -404,7 +404,7 @@ void cObjectList::ReInitialiseAllObjects()
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if (object->VTable0x14()) {
+		if (object->ReInitialisable()) {
 			sObjectFlags& flags = object->m_flags;
 			int ok = 1;
 			if (flags.FUN_inline_Bits() & 1) {
@@ -423,7 +423,7 @@ void cObjectList::ReInitialiseAllObjects()
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if ((object->m_flags.FUN_inline_Bits() & 1) && object->VTable0x14()) {
+		if ((object->m_flags.FUN_inline_Bits() & 1) && object->ReInitialisable()) {
 			cApplication::GetApp()->VTable0x10(&object->m_name);
 			object->InitialiseObject();
 		}
