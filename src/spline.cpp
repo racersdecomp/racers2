@@ -528,11 +528,11 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 		return 0.0f;
 	}
 
-	sSplinePoint* other = &m_points[next];
+	Vector end = m_points[next].m_pos;
 	Vector pos;
 	if (point->m_flags & 1) {
 		// A straight segment.
-		pos = other->m_pos;
+		pos = end;
 		pos -= delta;
 		pos *= p_t;
 		float length = sqrtf(pos.m_y * pos.m_y + pos.m_z * pos.m_z + pos.m_x * pos.m_x);
