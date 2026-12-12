@@ -420,7 +420,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
 		result = 0;
-		int r = m_pYesNoSubItem->Update(&choice, &rect);
+		int r = m_pYesNoSubItem->Update(choice, rect);
 		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
 		if (accept || (rect.m_pressed & 0x202) != 0) {
 			if (accept) {
@@ -2745,7 +2745,7 @@ int cMenuManager::SelectMenuItem()
 						slot++;
 					}
 					int changed;
-					((cLeagueTracks*) pMenuItems[17])->Update(&changed, &sFeInputClear());
+					((cLeagueTracks*) pMenuItems[17])->Update(changed, sFeInputClear());
 				} else {
 					list->SetControlsActive(1);
 					SetControlsActive(0);
@@ -2812,7 +2812,7 @@ int cMenuManager::SelectMenuItem()
 					DefaultNumberOfLapsPerTrack[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c] - 1];
 				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
-				((cLeagueTracks*) pMenuItems[17])->Update(&changed2, &sFeInputClear());
+				((cLeagueTracks*) pMenuItems[17])->Update(changed2, sFeInputClear());
 			}
 			if (gpRaceData->m_unk0x1a6c >= 10) {
 				Selected(m_depth) = 0;
@@ -3497,7 +3497,7 @@ int cMenuManager::UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& 
 				rect.m_buttons = 0;
 			}
 			changed = -1;
-			switch (item->Update(&changed, &rect)) {
+			switch (item->Update(changed, rect)) {
 			case 1:
 				if (Level(m_depth).m_transient == 0) {
 					PopMenu(1, 1);
@@ -3530,7 +3530,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 		case 0x1a: {
 			cMenuItem* item = pMenuItems[17];
 			int selected;
-			if (item->Update((int*) &selected, (sEdgeControlData*) &p_input) == 2) {
+			if (item->Update(*((int*) &selected), *((sEdgeControlData*) &p_input)) == 2) {
 				SelectMenuItem();
 			}
 			if (selected != -1) {
@@ -3548,7 +3548,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 			cMenuItem** page = &pMenuItems[14];
 			for (int i = 3; i != 0; i--, page++) {
 				if ((*page)->m_active) {
-					(*page)->Update((int*) &selected, (sEdgeControlData*) input);
+					(*page)->Update(*((int*) &selected), *((sEdgeControlData*) input));
 				}
 			}
 			if ((m_menuFlags & 1) &&
@@ -3977,7 +3977,7 @@ void cMenuManager::SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max)
 	for (i = 0; i < 18; i++) {
 		cMenuItem* page = pMenuItems[i];
 		if (page && page->m_active && page->m_separateFromMenu == 0 && page->m_needsMenuBox == 0 && page->m_needsTab == 0) {
-			page->SetClipWindow(&p_min, &p_max);
+			page->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -3992,7 +3992,7 @@ void cMenuManager::SetTabClipWindow(const sVec2& p_min, const sVec2& p_max)
 	m_sprite->SetClipWindow(p_min, p_max);
 	cMenuItem* page = pMenuItems[17];
 	if (page && page->m_active) {
-		page->SetClipWindow(&p_min, &p_max);
+		page->SetClipWindow(p_min, p_max);
 	}
 }
 

@@ -116,11 +116,11 @@ void cMiniFigSelect::SetCurrMiniFig(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cMiniFigSelect::Update(int* p_out, sEdgeControlData* p_input)
+int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 {
-	*p_out = -1;
+	p_out = -1;
 	if (!m_unk0x48) {
-		int step = UpdateArrows(*p_input, 1);
+		int step = UpdateArrows(p_input, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
@@ -150,7 +150,7 @@ int cMiniFigSelect::Update(int* p_out, sEdgeControlData* p_input)
 
 			if (m_current != start) {
 				FUN_0042c810(m_current);
-				*p_out = 3;
+				p_out = 3;
 			}
 		}
 	}
@@ -190,10 +190,10 @@ void cMiniFigSelect::FUN_0042c810(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
-void cMiniFigSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cMiniFigSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	float* min = (float*) p_min;
-	float* max = (float*) p_max;
+	float* min = (float*) &p_min;
+	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
 	sHudVec2 size = *(sHudVec2*) max;
 	size.m_x = size.m_x - min[0];

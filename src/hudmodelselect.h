@@ -15,8 +15,8 @@ public:
 	virtual void Initialise(cFont* p_font);                          // 0x42b710 slot 1
 	virtual void ShutDown();                                 // 0x42b770 slot 2
 	virtual void End();                                 // 0x42baa0 slot 3
-	virtual int Update(int* p_out, sEdgeControlData* p_a);               // 0x42b990 slot 4
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
+	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42b990 slot 4
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddCar(sCarBrickData* p_model);

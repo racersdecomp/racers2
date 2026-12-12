@@ -443,7 +443,7 @@ void cMenuBox::SetClipWindow()
 	}
 	case tMenuBoxModeMenuItem:
 	case tMenuBoxModeYesNoSubMenu:
-		((cMenuItem*) m_source)->SetClipWindow(&min, &max);
+		((cMenuItem*) m_source)->SetClipWindow(min, max);
 		break;
 	case tMenuBoxModeMessageBox:
 		((cMessageBox*) m_source)->SetClipWindow(min, max);

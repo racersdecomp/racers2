@@ -29,8 +29,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                            // 0x479030
 	virtual void End();                                              // 0x424b10: shut down
-	virtual int Update(int* p_changed, sEdgeControlData* p_input);   // 0x424d70
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);       // 0x425560: clip
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input);   // 0x424d70
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);       // 0x425560: clip
 
 	wchar_t m_name[10];            // 0x48
 	cTextString* m_nameText[8];   // 0x5c

@@ -112,15 +112,15 @@ void cLeagueTracks::End()
 }
 
 // FUNCTION: LEGORACERS2 0x416df0
-int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
+int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 {
-	*p_out = -1;
+	p_out = -1;
 	int active = m_active;
 	int pressed;
 	int result;
 	result = 0;
 	if (m_controlsActive != 0) {
-		if (p_input->m_pressed == 0) {
+		if (p_input.m_pressed == 0) {
 			m_controlsActive = 0;
 		}
 		else {
@@ -130,10 +130,10 @@ int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 	int sel = m_selected;
 	if (active != 0) {
 		int rows = gpRaceData->m_unk0x1a6c;
-		if (p_input->EdgeAxesBits & 4) {
+		if (p_input.EdgeAxesBits & 4) {
 			sel = sel - 1;
 		}
-		else if (p_input->EdgeAxesBits & 8) {
+		else if (p_input.EdgeAxesBits & 8) {
 			sel = sel + 1;
 		}
 		pressed = 0;
@@ -175,21 +175,21 @@ int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 				sel = rows - 1;
 			}
 		}
-		if ((p_input->m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
+		if ((p_input.m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
 			SetControlsActive(0);
 			result = 2;
-			*p_out = 0;
+			p_out = 0;
 		}
-		else if ((p_input->m_pressed & 0x202) != 0) {
+		else if ((p_input.m_pressed & 0x202) != 0) {
 			SetControlsActive(0);
 			sel = -1;
-			*p_out = 1;
+			p_out = 1;
 		}
 	}
 	if (sel != m_selected) {
 		m_selected = sel;
 		if (sel != -1) {
-			*p_out = 3;
+			p_out = 3;
 		}
 		SetTrackStrings();
 		return result;
@@ -312,15 +312,15 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x417300
-void cLeagueTracks::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cLeagueTracks::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuBase::SetClipWindow(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]) {
-			m_labels[i]->SetClipWindow(*p_min, *p_max);
+			m_labels[i]->SetClipWindow(p_min, p_max);
 		}
 		if (m_values[i]) {
-			m_values[i]->SetClipWindow(*p_min, *p_max);
+			m_values[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }

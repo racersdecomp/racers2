@@ -109,14 +109,14 @@ void cPostRaceInfo::End()
 }
 
 // FUNCTION: LEGORACERS2 0x426690
-void cPostRaceInfo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cPostRaceInfo::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 6;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(*p_min, *p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;

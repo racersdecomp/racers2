@@ -552,11 +552,11 @@ static inline int SamePair(const sCtlPair& p_a, const sCtlPair& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
+int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 {
-	sCtlInput* input = (sCtlInput*) p_input;
+	sCtlInput* input = (sCtlInput*) &p_input;
 	int device = 0;
-	*p_out = -1;
+	p_out = -1;
 	if (m_waiting != 0) {
 		if (input->m_flags0 & 1) {
 			return 0;
@@ -629,7 +629,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 				return 0;
 			}
 
-			*p_out = 2;
+			p_out = 2;
 			return 0;
 		}
 
@@ -697,14 +697,14 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 
 			m_editing = -1;
-			*p_out = 0;
+			p_out = 0;
 			return 0;
 		}
 	}
 
 	if (m_selected == 0) {
 		m_list1->Update(p_out, p_input);
-		if (*p_out != -1) {
+		if (p_out != -1) {
 			int selected = m_list1->m_selected;
 			int j = 0;
 			for (int k = 0; k < 3; k++) {
@@ -747,7 +747,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 	if (m_selected == 1) {
 		m_list2->Update(p_out, p_input);
-		if (*p_out != -1) {
+		if (p_out != -1) {
 			m_config.m_unk0x08 = m_list2->m_selected == 0;
 		}
 	}
@@ -776,7 +776,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 		HighlightOption(current, 0);
 		HighlightOption(next, 1);
 		m_selected = next;
-		*p_out = 3;
+		p_out = 3;
 	}
 
 	if (input->m_buttons & 1) {
@@ -795,11 +795,11 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 			((cGameManager*) &g_unk0x5543f8)->SetDefaultControllerMappings((sControllerConfig*) &m_config, m_config.m_mode, dev);
 			SetUpOptions();
-			*p_out = 0;
+			p_out = 0;
 			break;
 		}
 		case 0xe:
-			*p_out = 0;
+			p_out = 0;
 			return 2;
 		default:
 			if (m_selected >= 2 && m_selected <= 0xc) {
@@ -812,39 +812,39 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 					m_editing = m_selected - 2;
 					m_binds[m_editing]->SetText(-1, 0, 0);
 					m_waiting = 1;
-					*p_out = 0;
+					p_out = 0;
 				}
 			}
 		}
 	}
 
 	if ((input->m_buttons & 0x202) && m_editing == -1) {
-		*p_out = 1;
+		p_out = 1;
 		return 1;
 	}
 
-	if (*p_out == -1 && (input->m_buttons != 0 || input->m_nav != 0)) {
-		*p_out = 2;
+	if (p_out == -1 && (input->m_buttons != 0 || input->m_nav != 0)) {
+		p_out = 2;
 	}
 
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControllerConfig::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cControllerConfig::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
-			(*text)->SetClipWindow(*((sVec2*) p_min), *((sVec2*) p_max));
+			(*text)->SetClipWindow(*((sVec2*) &p_min), *((sVec2*) &p_max));
 		}
 	}
 
 	cTextString** bind = m_binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
-			(*bind)->SetClipWindow(*((sVec2*) p_min), *((sVec2*) p_max));
+			(*bind)->SetClipWindow(*((sVec2*) &p_min), *((sVec2*) &p_max));
 		}
 	}
 

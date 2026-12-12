@@ -360,9 +360,9 @@ void cNameEntry::HighlightUnderString(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x424d70
-int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
+int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 {
-	*p_out = -1;
+	p_out = -1;
 	int row = m_row;
 	int click = 0;
 	int col = m_col;
@@ -390,7 +390,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 					m_row = row;
 					m_col = col;
 					HighlightActiveChars(1);
-					*p_out = 3;
+					p_out = 3;
 				}
 			}
 			m_mouse.m_x = mouse.m_x;
@@ -398,7 +398,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 		}
 	}
 
-	unsigned int stick = p_input->EdgeAxesBits;
+	unsigned int stick = p_input.EdgeAxesBits;
 	if (stick & 0xc) {
 		row += (stick & 4) ? -1 : 1;
 		if (row < 0) {
@@ -420,7 +420,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 
 		if (row != m_row) {
 			if (row == 5) {
-				*p_out = 3;
+				p_out = 3;
 				col = 0;
 			}
 			else {
@@ -437,7 +437,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 						col += step;
 					} while (m_grid[row][col] == 0);
 				}
-				*p_out = 3;
+				p_out = 3;
 			}
 		}
 	}
@@ -473,17 +473,17 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 		} while (row != 5 && m_grid[row][col] == 0);
 
 		if (col != m_col) {
-			*p_out = 3;
+			p_out = 3;
 		}
 	}
 	else {
-		unsigned int pressed = p_input->m_pressed;
+		unsigned int pressed = p_input.m_pressed;
 		if ((pressed & 1) == 0 && (click == 0 || m_hoverRow != m_row || m_hoverCol != m_col)) {
 			if ((pressed & 0x202) != 0 || rightClick != 0) {
-				*p_out = 1;
+				p_out = 1;
 				return 1;
 			}
-			FUN_004251e0(p_out, &row, &col);
+			FUN_004251e0(&p_out, &row, &col);
 		}
 		else {
 			int typed = 0;
@@ -492,19 +492,19 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 				case 1:
 					if (m_len != 0) {
 						DeleteNameChar();
-						*p_out = 1;
+						p_out = 1;
 					}
 					else {
-						*p_out = 2;
+						p_out = 2;
 					}
 					break;
 				case 2:
 					if (m_len != 0) {
 						m_done = 1;
-						*p_out = 0;
+						p_out = 0;
 					}
 					else {
-						*p_out = 2;
+						p_out = 2;
 					}
 					break;
 				default:
@@ -517,7 +517,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 			}
 
 			if (typed) {
-				*p_out = 0;
+				p_out = 0;
 				AddNameChar(m_row, m_col);
 				if (m_len >= 8) {
 					row = 5;
@@ -527,7 +527,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 		}
 	}
 
-	if (*p_out != -1) {
+	if (p_out != -1) {
 		if (m_len < 8 || (row == 5 && col != 0)) {
 			HighlightActiveChars(0);
 			m_row = row;
@@ -535,7 +535,7 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 			HighlightActiveChars(1);
 		}
 		else {
-			*p_out = 2;
+			p_out = 2;
 		}
 	}
 
@@ -751,28 +751,28 @@ void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl*
 }
 
 // FUNCTION: LEGORACERS2 0x425560
-void cNameEntry::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cNameEntry::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	int i;
 	for (i = 0; i < 8; i++) {
 		if (m_nameText[i] != 0) {
-			m_nameText[i]->SetClipWindow(*p_min, *p_max);
+			m_nameText[i]->SetClipWindow(p_min, p_max);
 		}
 		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->SetClipWindow(*p_min, *p_max);
+			m_cursorText[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
 			if (m_keys[i][j] != 0) {
-				m_keys[i][j]->SetClipWindow(*p_min, *p_max);
+				m_keys[i][j]->SetClipWindow(p_min, p_max);
 			}
 		}
 	}
 	for (i = 0; i < 3; i++) {
 		if (m_sprites[i] != 0) {
-			m_sprites[i]->SetClipWindow(*p_min, *p_max);
+			m_sprites[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
