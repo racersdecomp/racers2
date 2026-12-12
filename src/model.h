@@ -158,7 +158,7 @@ struct sUnk0x4c06d0 : public sMaterialInfo {
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
 	void FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared);
 	int FUN_004c05e0(sMaterialInfo* p_desc);
-	int FUN_004c0670(tMaterialCallback p_callback);
+	int FUN_004c0670(tMaterialCallback p_callback); // PS2? cMultiFrameTexture::SetAnimationFrame
 	int FUN_004c06a0(tMaterialCallback p_callback);
 
 	char m_unk0x58;  // 0x58 in use
@@ -359,7 +359,7 @@ public:
 
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
-	int FUN_004bdf00(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
+	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
 	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void FUN_004be330();
@@ -367,28 +367,28 @@ public:
 	void InitialiseProjectedShadows();
 	void ShutdownProjectedShadows();
 	void RenderShadowTexture(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
-	int FUN_004bdf30(float p_dist);
+	int GetZOrder(float p_dist);
 	sUnk0x4c06d0* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
-	int FUN_004be050(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
+	int LoadMaterial(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
 	int LoadMaterial(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
-	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
-	cBGRA FUN_004be460(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
+	sUnk0x4c06d0* FUN_004c06f0(char* p_name); // PS2? cRenderer::GetMaterial
+	cBGRA FUN_004be460(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value // PS2? cRenderer::ConvertHSVToBGR
 	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* GetTextureBind(int p_id, unsigned int p_flags);
-	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object);
+	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object); // PS2? cRenderer::GetTextureBind
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
 	void FUN_004c0ec0(int p_id);
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cObject* p_object);
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers
 	void SetDelayedTextureLoading(int p_flag);
-	void FUN_004c0910(); // texture.cpp
+	void FUN_004c0910(); // texture.cpp // PS2? cRenderer::UpdateResources
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
 	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache
@@ -801,7 +801,7 @@ public:
 	void Render(cRenderObject* p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
-	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
+	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
 
 	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is a
 	// literal on PC (25.0 from the shared constant pool), not a static.

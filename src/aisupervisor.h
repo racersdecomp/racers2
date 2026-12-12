@@ -127,7 +127,7 @@ class cLegoRacer;
 class cAITilt {
 public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
-	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); }
+	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); } // PS2? cMagnaTrack::cMagnaTrack
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
 	void Update() { ((cMagnaTrack*) this)->Update(); }
 
@@ -177,7 +177,7 @@ struct sAIAnalogRec : public sAIAnalog {
 };
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
-	sAITiltRec() { FUN_0044cb80(); }
+	sAITiltRec() { FUN_0044cb80(); } // PS2? cMagnaTrack::cMagnaTrack
 };
 // The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
 // sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
@@ -378,7 +378,7 @@ public:
 	void ChangeMechMode(int p_mode);
 	void InitModeStanding();
 	void ModeStanding(float p_time);
-	void FUN_004464c0();
+	void FUN_004464c0(); // PS2? cLegoMechRacer::InitModeRunning
 	void ModeRunning(float p_time);
 	void InitModeJumping();
 	void SetupFootsteps();

@@ -31,7 +31,7 @@ wchar_t g_unk0x654c20[0x100];
 // GLOBAL: LEGORACERS2 0x654e20
 wchar_t g_unk0x654e20[0x100];
 
-// Text rebuilt by cTextString::FUN_004b3bb0.
+// Text rebuilt by cTextString::CatText.
 // GLOBAL: LEGORACERS2 0x655020
 wchar_t g_unk0x655020[0x100];
 
@@ -444,7 +444,7 @@ void cTextString::ReInitialise(int p_id, const sTextStringProps* p_desc)
 {
 	m_desc = *p_desc;
 	m_flags = 3;
-	FUN_004b3b10(p_id, m_desc.m_flags, m_desc.m_speed);
+	SetText(p_id, m_desc.m_flags, m_desc.m_speed);
 	SetPosition(&m_desc.m_pos, m_desc.m_flags);
 }
 
@@ -468,7 +468,7 @@ void cTextString::SetVisibility(int p_visible)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3980
-void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, float p_speed)
+void cTextString::SetText(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
 	const wchar_t* src = p_text;
 	int done = 0;
@@ -534,23 +534,23 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b10
-void cTextString::FUN_004b3b10(int p_id, unsigned int p_flags, float p_speed)
+void cTextString::SetText(int p_id, unsigned int p_flags, float p_speed)
 {
 	// The parameter's stack slot doubles as the empty string and as the string pointer.
 	if (p_id == -1) {
 		p_id = 0;
-		FUN_004b3980((const wchar_t*) &p_id, p_flags, p_speed);
+		SetText((const wchar_t*) &p_id, p_flags, p_speed);
 		return;
 	}
 
 	cLocalisationStringsManager* localisation = g_unk0x679b70;
 	if (localisation->GetString(p_id, (wchar_t**) &p_id)) {
-		FUN_004b3980((const wchar_t*) p_id, p_flags, p_speed);
+		SetText((const wchar_t*) p_id, p_flags, p_speed);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b70
-void cTextString::FUN_004b3b70(const char* p_text, unsigned int p_flags, float p_speed)
+void cTextString::SetText(const char* p_text, unsigned int p_flags, float p_speed)
 {
 	wchar_t* dst = g_unk0x654e20;
 	do {
@@ -558,11 +558,11 @@ void cTextString::FUN_004b3b70(const char* p_text, unsigned int p_flags, float p
 		dst++;
 	} while (*p_text++);
 
-	FUN_004b3980(g_unk0x654e20, p_flags, p_speed);
+	SetText(g_unk0x654e20, p_flags, p_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3bb0
-void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
+void cTextString::CatText(const wchar_t* p_text, int p_space)
 {
 	wchar_t* src = m_text;
 	wchar_t* dst = g_unk0x655020;
@@ -607,20 +607,20 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 		dst++;
 	} while (*suffix++);
 
-	FUN_004b3980(g_unk0x655020, m_desc.m_flags, m_desc.m_speed);
+	SetText(g_unk0x655020, m_desc.m_flags, m_desc.m_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3cc0
-void cTextString::FUN_004b3cc0(int p_id, int p_space)
+void cTextString::CatText(int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, (wchar_t**) &p_id)) {
-		FUN_004b3bb0((const wchar_t*) p_id, p_space);
+		CatText((const wchar_t*) p_id, p_space);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d00
-void cTextString::FUN_004b3d00(const char* p_text, int p_space)
+void cTextString::CatText(const char* p_text, int p_space)
 {
 	wchar_t* dst = g_unk0x654c20;
 	do {
@@ -628,7 +628,7 @@ void cTextString::FUN_004b3d00(const char* p_text, int p_space)
 		dst++;
 	} while (*p_text++);
 
-	FUN_004b3bb0(g_unk0x654c20, p_space);
+	CatText(g_unk0x654c20, p_space);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d40

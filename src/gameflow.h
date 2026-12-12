@@ -357,7 +357,7 @@ public:
 	void RestartMenu();
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
-	int FUN_00428620(unsigned char* p_data, int p_size);
+	int FUN_00428620(unsigned char* p_data, int p_size); // PS2? cSecondaryManager::CalculateCheckSum
 
 	int FUN_004285a0();
 	int FUN_00429400();

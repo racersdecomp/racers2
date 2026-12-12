@@ -68,7 +68,7 @@ public:
 	void Show();                              // show all
 	void Hide();                              // hide all
 	void Destroy();                              // free all
-	cOverlay* FUN_00460970(const char* p_name); // find by name
+	cOverlay* FUN_00460970(const char* p_name); // find by name // PS2? cScrollingMenu::cScrollingMenu
 
 	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200

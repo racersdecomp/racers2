@@ -381,7 +381,7 @@ void cWeaponSlizer::Render()
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
 		if (node && node->m_userInts[3]) {
-			int key = gpRenderer->FUN_004bdf00(&node->GetPosition());
+			int key = gpRenderer->GetZOrder(&node->GetPosition());
 			gpRenderer->m_caches[0]->VTable0x00(2, 0, node, key);
 		}
 	}
@@ -421,7 +421,7 @@ void cWeaponSlizer::Render()
 				pair[2].m_unk0x0c = colour2;
 				pair[3].m_unk0x0c = colour2;
 			}
-			int key = gpRenderer->FUN_004bdf00(&pair[0].m_unk0x00);
+			int key = gpRenderer->GetZOrder(&pair[0].m_unk0x00);
 			gpRenderer->m_caches[0]->VTable0x00(3, 0, vert, key);
 		}
 	}

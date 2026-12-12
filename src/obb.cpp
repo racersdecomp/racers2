@@ -148,7 +148,7 @@ static inline void FUN_inline_CountContact(scCollisionManager* p_manager)
 }
 
 // FUNCTION: LEGORACERS2 0x505630
-int scOBox::FUN_00505630(float* p_sphere, int p_flag)
+int scOBox::Intersect(float* p_sphere, int p_flag)
 {
 	float* f = (float*) this;
 	float radius = p_sphere[3];

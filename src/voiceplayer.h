@@ -72,8 +72,8 @@ public:
 		FUN_0045feb0(p_id, (const char*) &p_key, p_time, p_arg);
 	}
 	void FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg);
-	void FUN_00460050(int p_id);
-	void FUN_00460070();
+	void RemoveNPCText(int p_id);
+	void RemoveNPCText();
 	int* GetNPCList(int p_speaker, int* p_count);       // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this
 	void LoadNPCs(int p_speaker);

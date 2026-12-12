@@ -487,7 +487,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 void cWeaponThunderBall::Render()
 {
 	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_pos, m_radius)) {
-		int n = gpRenderer->FUN_004bdf00(&m_pos) - 10;
+		int n = gpRenderer->GetZOrder(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;
 		}

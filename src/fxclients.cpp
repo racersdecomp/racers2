@@ -74,7 +74,7 @@ int cExplosionFireball::Update()
 void cExplosionFireball::Render()
 {
 	if (m_node != 0) {
-		int key = gpRenderer->FUN_004bdf00(&m_pos);
+		int key = gpRenderer->GetZOrder(&m_pos);
 		gpRenderer->m_caches[0]->VTable0x00(2, 0, m_node, key);
 	}
 }
@@ -190,7 +190,7 @@ void cExplosionHotFragments::Render()
 			}
 		}
 
-		int key = gpRenderer->FUN_004bdf00(&m_pos);
+		int key = gpRenderer->GetZOrder(&m_pos);
 		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, key);
 	}
 }
@@ -443,7 +443,7 @@ void cExplosionBlastRing::Render()
 			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
 		}
 
-		int key = gpRenderer->FUN_004bdf00(&quad->m_v[0].m_pos);
+		int key = gpRenderer->GetZOrder(&quad->m_v[0].m_pos);
 		gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
 	}
 }
@@ -641,7 +641,7 @@ int cExplosionSmokingDebris::Update()
 // FUNCTION: LEGORACERS2 0x472490
 void cExplosionSmokingDebris::Render()
 {
-	int key = gpRenderer->FUN_004bdf00(m_host->FUN_inline_GetPos());
+	int key = gpRenderer->GetZOrder(m_host->FUN_inline_GetPos());
 	gpRenderer->m_caches[0]->VTable0x00(4, 0, this, key);
 }
 
@@ -926,7 +926,7 @@ void cBoulderObject::Render()
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {
-			int key = gpRenderer->FUN_004bdf00(FUN_inline_GetPos());
+			int key = gpRenderer->GetZOrder(FUN_inline_GetPos());
 			gpRenderer->m_caches[0]->VTable0x00(5, 0, this, key);
 		}
 	}
