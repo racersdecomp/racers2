@@ -387,7 +387,7 @@ cLightning::cLightning(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 // FUNCTION: LEGORACERS2 0x4fd730
 void cLightning::InitialiseObject()
 {
-	int i = 0;
+	int i;
 	sMaterialInfo material;
 
 	cObject::InitialiseObject();
@@ -407,19 +407,21 @@ void cLightning::InitialiseObject()
 					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	Vector delta = m_desc.m_end;
-	delta.m_x -= m_desc.m_start.m_x;
-	delta.m_y -= m_desc.m_start.m_y;
-	delta.m_z -= m_desc.m_start.m_z;
+	delta -= m_desc.m_start;
 	if (delta.GetLengthSquared() < 0.001f) {
 		m_desc.m_end = m_desc.m_start;
 		m_desc.m_end += Vector(1.0f, 0.0f, 0.0f); // y / z self-copies in the original (L3m)
 	}
 
-	for (; i < 2; i++) {
+	for (i = 0; i < 2; i++) {
 		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
 		if (m_unk0x20b8[i]) {
-			Vector* pos = &m_unk0x20b8[i]->GetPosition();
-			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
+			if (i == 0) {
+				m_unk0x20b8[i]->GetPosition() = m_desc.m_start;
+			}
+			else {
+				m_unk0x20b8[i]->GetPosition() = m_desc.m_end;
+			}
 			m_unk0x20b8[i]->m_texture = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
 			m_unk0x20b8[i]->m_transparency = 4;

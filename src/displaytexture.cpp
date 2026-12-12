@@ -1542,7 +1542,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				src += 2;
 			}
 		}
-		return 1;
+		break;
 	case 16:
 		for (y = 0; y < height; y++) {
 			unsigned short* src = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
@@ -1559,7 +1559,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				src += 2;
 			}
 		}
-		return 1;
+		break;
 	case 24:
 		for (y = 0; y < height; y++) {
 			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
@@ -1575,7 +1575,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				*dst++ = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
 			}
 		}
-		return 1;
+		break;
 	case 32:
 		for (y = 0; y < height; y++) {
 			unsigned int* src = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
@@ -1593,7 +1593,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				src += 2;
 			}
 		}
-		return 1;
+		break;
 	}
 	return 1;
 }
