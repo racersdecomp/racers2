@@ -106,6 +106,9 @@ public:
 		return *(float*) &bits - 1.0f;
 	}
 
+	// A value in [p_lo, p_hi) from the cosmetic stream (clouds: the wrapper is fetched before the bounds).
+	float FUN_inline_NcRange(float p_lo, float p_hi) { return GetNonCriticalRandFloat() * (p_hi - p_lo) + p_lo; }
+
 	// The "critical" float stream m_float0 is gated by m_unk0x48: while it is 0 the draws below return their
 	// floor without stepping the generator. No PS2 names (MW inlined them everywhere); one member per distinct body.
 
