@@ -64,9 +64,9 @@ inline int FUN_inline_VecNear(const Vector& p_a, const Vector& p_b)
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
-// shadow texture name (a char*), 0 = the renderer's default shadow texture.
+// shadow texture name, 0 = the renderer's default shadow texture.
 // FUNCTION: LEGORACERS2 0x4c5bb0
-void cModel::ProduceShadowInfo(int p_enable, int p_texture)
+void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 {
 	int retry = 0;
 	int type = 2;

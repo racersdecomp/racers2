@@ -3,6 +3,9 @@
 
 #include "stubs.h"
 #include "objflags.h"
+class cCamera;
+struct sFileName;
+struct Quaternion;
 class cOcclusionDeterminer; // occlusion.h
 
 // Set of up to 256 bits. The name is a guess.
@@ -83,7 +86,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int SpecialCameraControl(int, int) { return 0; } // VTable0x44
+	virtual int SpecialCameraControl(cCamera*, int&) { return 0; } // VTable0x44
 	virtual void LinkToOcclusion(cOcclusionDeterminer* p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RelinkToOcclusion(int) {} // VTable0x4c
@@ -95,7 +98,7 @@ public:
 	void DontUnlinkMe();
 	void SetFading(int p_a);
 	void UpdateCollObjectPosition();
-	void CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d);
+	void CreateRenderObject(const sFileName& p_a, const Vector* p_b, const Quaternion* p_c, int p_d);
 	void DeleteRenderObject();
 	int IsVisible();  // objectrender.cpp: visibility test, also sets the fade
 	void SwitchVisOnOff(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them

@@ -53,9 +53,9 @@ struct sUnk0x1cc {
 };
 
 // FUNCTION: LEGORACERS2 0x4aa410
-void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
+void cObject::CreateRenderObject(const sFileName& p_a, const Vector* p_b, const Quaternion* p_c, int p_d)
 {
-	m_pRenderObject = new cRenderObject(this, *(sFileName*) p_a, (Vector*) p_b, (Quaternion*) p_c, p_d);
+	m_pRenderObject = new cRenderObject(this, p_a, p_b, p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530

@@ -169,7 +169,7 @@ public:
 	void GetBackWheelPos(Vector* p_out);
 	void GetBackWheelOffset(Vector* p_out);
 	void CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot);
-	int SpecialCameraControl(int p_a, int p_b); // VTable0x44: slot 17: 0x443c00
+	int SpecialCameraControl(cCamera* p_camera, int& p_result); // VTable0x44: slot 17: 0x443c00
 	void DisableCar();
 	void EnableCar();
 	void SndCalcBestWheelSpeed();

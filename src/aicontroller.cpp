@@ -172,7 +172,7 @@ int cAIController::UpdateObject(float p_time)
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
+			m_supervisor->FindNextPoint(&m_section, &m_quad, *m_car->GetPos(), dir, m_forward, 0, 0);
 		}
 
 		if (m_vel.GetLengthSquared() < 0.001f) {
@@ -192,7 +192,7 @@ int cAIController::UpdateObject(float p_time)
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
 			float limit2 = *(float*) &m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
 				PinkMe();
@@ -282,7 +282,7 @@ void cAIController::DecideWhereToGo(float p_time)
 		Matrix* matrix = m_car->GetMatrix();
 		Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, target, 0, forward);
 		}
 		else {
 			target = m_dir;
@@ -410,7 +410,7 @@ void cAIController::DecideWhereToGo(float p_time)
 		if (m_unk0x2a8 > g_unk1p5) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
 			m_state = 7;
 		}
 	}
@@ -516,7 +516,7 @@ int cAIController::DoObstacleAvoid()
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
-		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, dir, 0, fwd);
 	}
 	else {
 		dir = fwd;
@@ -705,7 +705,7 @@ void cAIController::CheckpointTest(float p_time)
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
 	Vector pos = *cp->GetPos();
-	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
+	m_supervisor->FindWhereIAm(&sec, &quad, pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {
 		m_unk0x2b8 = p_time + m_unk0x2b8;
@@ -789,7 +789,7 @@ void cAIController::Recovering()
 			Vector fwd;
 			fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			Vector track;
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &track, 0, fwd);
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, track, 0, fwd);
 			track.m_x = (1.0f - dist) * track.m_x;
 			track.m_y = (1.0f - dist) * track.m_y;
 			track.m_z = (1.0f - dist) * track.m_z;

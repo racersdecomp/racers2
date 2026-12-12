@@ -308,15 +308,15 @@ public:
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is
 	// set) while the position is past the quad: at most 100 steps.
-	void FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7);
+	void FindNextPoint(cAISection** p_section, int* p_quad, const Vector& p_pos, Vector& p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7);
 	// Step to the next / previous section when the quad index overflows: picks the successor whose
 	// quad faces p_dir best (p_agent != 0: the one with the shortest route to the agent's section).
-	void AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent);
+	void AdvanceSection(cAISection*& p_section, const Vector& p_pos, Vector& p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent);
 	int RecurseDistToSection(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth); // route length in sections
 	// Average direction of the next four quads; written to p_out (x and z negated when not forward).
-	void GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, Vector p_dir);
+	void GetAverageCurve(cAISection** p_section, int* p_quad, const Vector& p_pos, int p_forward, Vector& p_out, int p_a6, Vector p_dir);
 	// Nearest quad to p_pos over all sections (starts from the current pair).
-	void FindWhereIAm(cAISection** p_section, int* p_quad, float* p_pos);
+	void FindWhereIAm(cAISection** p_section, int* p_quad, const Vector& p_pos);
 	int IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);
 	// Classify p_dir against the p_pos direction rotated 45 degrees either way about p_axis: a region
 	// number 0 - 4. The original is a thiscall that does not use `this` (it is stdcall-like: ret 0xc),
@@ -350,7 +350,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
 	// FUNCTION: LEGORACERS2 0x4b6cb0
-	int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
+	int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
