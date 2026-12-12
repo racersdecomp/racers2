@@ -49,6 +49,8 @@ public:
 	virtual void __cdecl VTable0x10(String24* p_name) {} // 0x10
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; }             // 0x14: nonzero = development build?
+	// PS2 cApplication::IsEditor() const (multidef, Terrain Generic.cpp): the development-build test.
+	int IsEditor() { return VTable0x14() != 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x18() { return 0; }             // 0x18
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
