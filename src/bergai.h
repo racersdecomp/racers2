@@ -120,7 +120,7 @@ public:
 	void StopPlayerMoving(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void KillPlayerMotion() {}
-	void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (shared with cLegoMechRacer)
+	void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void HitRacerWithWeapon(int p_a, float p_b, int* p_c) {}
 

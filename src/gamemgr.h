@@ -187,7 +187,7 @@ struct sGmWorldRecord {
 class cLegoWorld : public cWorld {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cLegoWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
 
 	void InitialiseObject(); // vtable+0x10, 0x49ae80: load the world file

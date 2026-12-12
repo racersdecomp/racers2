@@ -76,5 +76,5 @@ void MyPrintf(const char* p_format, ...)
 	}
 
 	FUN_004ab310(buffer, 0);
-	cApplication::GetApp()->VTable0x88(buffer);
+	cApplication::GetApp()->DisplayStringToWindow(buffer);
 }

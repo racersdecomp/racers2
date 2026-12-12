@@ -75,7 +75,7 @@ public:
 class cWaterFall : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWaterFall(sObjectDesc* p_desc);
 
 	void InitialiseObject();           // slot 4 (0x4ce500): create the textures, find the model, build the path
@@ -146,7 +146,7 @@ struct sSteamPointDesc : public sInitCObject {
 class cSteamPoint : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cSteamPoint(sObjectDesc* p_desc);
 
 	void InitialiseObject();           // slot 4 (0x4d02e0)

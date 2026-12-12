@@ -63,7 +63,7 @@ public:
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
-	void VTable0x4c(int p_a);
+	void RelinkToOcclusion(int p_a); // VTable0x4c
 
 	float FUN_inline_Unk0x50() { return cObject::m_radius; }
 

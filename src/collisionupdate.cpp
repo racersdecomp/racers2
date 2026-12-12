@@ -72,7 +72,7 @@ void cObjectList::MoveAllObjects(float p_time)
 
 	for (i = NumPhysicalObjects - 1; i >= 0; i--) {
 		cObject* object = MainpPhysicalList[i];
-		if (object->VTable0x38() == 1) {
+		if (object->GetSpecialType() == 1) {
 			break;
 		}
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
@@ -85,7 +85,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	do {
 		for (i = saved; i >= 0; i--) {
 			cObject* object = MainpPhysicalList[i];
-			if (object->VTable0x38() != 1) {
+			if (object->GetSpecialType() != 1) {
 				break;
 			}
 			if (!FUN_inline_ObjectFrozen(&object->m_flags)) {

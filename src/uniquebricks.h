@@ -115,7 +115,7 @@ class cLegoUniqueBlocks : public cObject {
 public:
 	static int FindStringInString(const char* p_needle, const char* p_haystack); // 0x4059a0 (PS2 cLegoUniqueBlocks::FindStringInString)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
 	// init list: the original stores m_unk0x279fc / m_unk0x27a00 after the bricks and BEFORE the vptr (hierscan).

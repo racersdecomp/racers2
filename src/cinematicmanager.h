@@ -190,7 +190,7 @@ class cCinematicDirector : public cObject {
 public:
 	static cCinematicDirector* m_pInstance; // PS2 cCinematicDirector::m_pInstance (0x56f988)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cCinematicDirector();
 	~cCinematicDirector();
 	virtual void InitialiseObject();

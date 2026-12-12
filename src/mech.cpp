@@ -281,7 +281,7 @@ void cLegoMechRacer::InitModeJumping()
 }
 
 // FUNCTION: LEGORACERS2 0x446630
-void cLegoMechRacer::VTable0x7c(int p_flag)
+void cLegoMechRacer::SetIgnorePlayerInputs(int p_flag)
 {
 	SetIgnoreControllerInputs(p_flag);
 }

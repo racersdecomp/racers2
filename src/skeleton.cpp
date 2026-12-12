@@ -90,7 +90,7 @@ int cSkeleton::VTable0x50()
 
 // PS2 cSkeleton::GetCameraMode (global): out of line, so it folds with cCar's into 0x4c8150 (car unit).
 // FUNCTION: LEGORACERS2 0x4c8150 FOLDED
-int cSkeleton::VTable0x40()
+int cSkeleton::GetCameraMode()
 {
 	return 2;
 }

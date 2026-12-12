@@ -16,7 +16,7 @@ public:
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0 in the original: xor eax, eax; ret 4
 	void ShutDownObject();

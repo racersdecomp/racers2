@@ -137,7 +137,7 @@ extern const float g_unk0x5302ac;
 class cMenuManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cMenuManager(sObjectDesc* p_desc);
 	virtual ~cMenuManager();
 	void InitialiseObject();

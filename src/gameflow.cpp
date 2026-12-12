@@ -220,7 +220,7 @@ void cSecondaryManager::InitialiseObject()
 	FUN_0042ab00();
 	FindAndStoreAvailableScreenReses();
 
-	if (cApplication::GetApp()->VTable0x7c()) {
+	if (cApplication::GetApp()->IsNTSCBuild()) {
 		if (pNVRResource == 0) {
 			pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
@@ -477,7 +477,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				eMenuType message = tMenuMainMenu;
 				if (m_bootState == 0) {
 					int unused;
-					if (cApplication::GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
+					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
@@ -1892,7 +1892,7 @@ void cSecondaryManager::LoadLanguageStrings()
 		sFileName path;
 		m_unk0x4d0 = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
 		unsigned int mask = 8;
-		if (cApplication::GetApp()->VTable0x7c() == 0) {
+		if (cApplication::GetApp()->IsNTSCBuild() == 0) {
 			mask = 0xfffffff7;
 		}
 

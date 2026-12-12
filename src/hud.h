@@ -162,7 +162,7 @@ public:
 	void InitialiseObject();          // 0x42e070: build the HUD (4289 bytes)
 	int UpdateObject(float p_time); // VTable0x18: 0x430300: update (1145 bytes)
 	void ShutDownObject();          // 0x42f3f0: shut down
-	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x4472f0 (shared with another class of size 0x208)
 
 	void StartHUD(cLegoRacer* p_car); // 0x42f490: attach to a car
 	void EndHUD();               // 0x42f600
