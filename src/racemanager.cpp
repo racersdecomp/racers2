@@ -785,7 +785,7 @@ void cCredits::InitText()
 	}
 
 	float fps = (float) (int) cAtomPhysics::PhysicsFPS;
-	m_unk0x2e8 = -(((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f)) / (fps * g_k0x52f798)); // match-only DOUBLE-PAREN: likely FADD(a, b)
+	m_unk0x2e8 = FNEG(FDIV(FSUM(((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430(), 0.5f), (fps * g_k0x52f798)));
 }
 
 // Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
