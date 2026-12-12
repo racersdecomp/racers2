@@ -359,6 +359,9 @@ inline cTextureBlend* FUN_inline_FindEntry(cTextureBlends* p_set, int p_id)
 	return 0;
 }
 
+// Opaque white with the given alpha (inferred helper: the expression is written three times below; no PS2 pair).
+inline int AlphaColour(int p_alpha) { return p_alpha << 24 | 0xffffff; }
+
 // Applies the render states of a pass and sets up its textures. Returns m_unk0x2c.
 // FUNCTION: LEGORACERS2 0x4e2160
 int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
@@ -398,20 +401,20 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 				{
 				alpha = FloatToInt(g_display.m_unk0x24538[3] * 255.0f);
 				state = rs->m_state;
-				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
 			case 5:
 				{
 				alpha = FloatToInt(g_display.GetAmbientAlpha() * g_display.m_unk0xc7a2c * 255.0f);
 				state = rs->m_state;
-				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
 			case 6:
 				g_display.SetRenderState(
 					(D3DRENDERSTATETYPE) rs->m_state,
-					FloatToInt((1.0f - g_display.GetFade()) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
+					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_unk0x24538[3] * 255.0f))
 				);
 				break;
 			}

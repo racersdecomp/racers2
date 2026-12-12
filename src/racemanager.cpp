@@ -424,14 +424,15 @@ int cRaceManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x40c460
 void cCredits::InitText()
 {
-	cLegoFontManager* fontHolder = g_unk0x5544c4;
-	cFont* font = fontHolder->m_pFonts[3];
+	cFont* font = g_unk0x5544c4->m_pFonts[3];
 
 	m_unk0x2d8 = sVec2(0.0f, 0.0f);
 	m_unk0x2e0 = sVec2(1.0f, 1.0f);
 	m_unk0x2d4 = 0.55f;
 
 	sTextStringProps red;
+	red.m_clip[0] = sVec2(0.0f, 0.0f);
+	red.m_clip[1] = sVec2(1.0f, 1.0f);
 	red.m_font = font;
 	red.m_pos = sVec2(0.5f, 0.0f);
 	red.m_color = cBGRA(0xff, 0x5a, 0x5a, 0xff);
@@ -442,6 +443,8 @@ void cCredits::InitText()
 	red.m_viewport = 0;
 
 	sTextStringProps blue;
+	blue.m_clip[0] = sVec2(0.0f, 0.0f);
+	blue.m_clip[1] = sVec2(1.0f, 1.0f);
 	blue.m_font = font;
 	blue.m_pos = sVec2(0.5f, 0.0f);
 	blue.m_color = cBGRA(0xc3, 0xc3, 0xff, 0xff);
@@ -452,6 +455,8 @@ void cCredits::InitText()
 	blue.m_viewport = 0;
 
 	sTextStringProps orange;
+	orange.m_clip[0] = sVec2(0.0f, 0.0f);
+	orange.m_clip[1] = sVec2(1.0f, 1.0f);
 	orange.m_font = font;
 	orange.m_pos = sVec2(0.5f, 0.0f);
 	orange.m_color = cBGRA(0xff, 0xa0, 0, 0xff);

@@ -4,7 +4,14 @@
   python tools/symsweep.py 0xADDR [0xADDR ...] [--addrs-file F] [--jobs N] [--tsv OUT] [--keep]
   python tools/symsweep.py --rng-all [--rng-min 0] [--rng-max 99.999]     (every function below 100% with a random-number
                                                                          inline site, from notes/diffsites.tsv + a source scan)
+  python tools/symsweep.py --inline-sites (0xADDR ... | --addrs-file F) [--tsv OUT]
   python tools/symsweep.py --selftest
+
+--inline-sites (son9): instead of dead locals, add N calls of an empty inline function at the END of the body (before the
+last top-level `return`, else before the closing brace): extra candidate inline sites, i.e. the inliner-budget state of the
+caller. Columns: decl (helper declared, 0 calls: the G10 control), then N = 1,2,3,4,6,8,10,12,16,20,24,32. A function that
+moves here while `decl` does not is one inline-site count away: find the REAL accessors / operators that supply the sites
+(the pads themselves are never a patch).
 
 Why (tie1, notes/workers/tie1.md): the operand order of the random-number inline's `imul` (and other hash-decided
 commutative compares) depends on the CALLING function's user-symbol count mod 8, so k = 0..7 extra dead `int` locals right
@@ -33,6 +40,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import fscore  # noqa: E402  (installs the pairing hook, provides Compiler / Scoring / snapshot)
 
 K_MAX = 8
+SITE_NS = [None, -1, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32]    # None = unchanged, -1 = helper declared, no call
 RNG_RE = re.compile(r'cRandomFloat|cRandomInt|GetRandomWrapper|\bFUN_inline_Random|\bNextRandom|\bRand\s*\(|\bRandom(?:Float|Int)\b')
 IDENT = re.compile(r'[A-Za-z_]')
 
@@ -87,6 +95,35 @@ def pad_text(text, addr, k):
     return text[:at] + ' ' + ' '.join('int symsweep_pad%d = 0;' % i for i in range(k)) + text[at:]
 
 
+def site_text(text, addr, n):
+    """--inline-sites variant: n = None unchanged; -1 helper only; n>0 n calls at the end of the body."""
+    if n is None:
+        return text
+    at = body_open(text, addr)
+    if at is None:
+        return None
+    depth, i, last_ret, end = 1, at, None, None
+    token = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{}]|\breturn\b', re.S)
+    for m in token.finditer(text, at):
+        t = m.group(0)
+        if t == '{':
+            depth += 1
+        elif t == '}':
+            depth -= 1
+            if depth == 0:
+                end = m.start()
+                break
+        elif t == 'return' and depth == 1:
+            last_ret = m.start()
+    if end is None:
+        return None
+    where = last_ret if last_ret is not None else end
+    calls = 'symsweep_site(); ' * max(n, 0)
+    ann = [m for m in fscore.ANN.finditer(text) if int(m.group(1), 16) == addr][0]
+    line = text.rfind('\n', 0, ann.start()) + 1
+    return (text[:line] + 'static inline void symsweep_site() {}\n' + text[line:where] + calls + text[where:])
+
+
 def rng_candidates(srcdir, ds_path, lo=0.0, hi=99.999):
     """addresses below 100% (diffsites.tsv) whose body, found by the annotation, contains a random-number inline site"""
     below = {}
@@ -115,10 +152,11 @@ def rng_candidates(srcdir, ds_path, lo=0.0, hi=99.999):
 def sweep_unit(unit, addrs, a, snap, base_text, comp, sc):
     """-> list of rows (dict) for the addresses of one unit"""
     jobs = []      # (addr, k, text)
-    rows = {ad: {'addr': ad, 'unit': unit, 'scores': [None] * K_MAX, 'note': ''} for ad in addrs}
+    nk = len(SITE_NS) if a.inline_sites else K_MAX
+    rows = {ad: {'addr': ad, 'unit': unit, 'scores': [None] * nk, 'note': ''} for ad in addrs}
     for ad in addrs:
-        for k in range(K_MAX):
-            t = pad_text(base_text, ad, k)
+        for k in range(nk):
+            t = site_text(base_text, ad, SITE_NS[k]) if a.inline_sites else pad_text(base_text, ad, k)
             if t is None:
                 rows[ad]['note'] = 'body not found'
                 break
@@ -143,7 +181,7 @@ def sweep_unit(unit, addrs, a, snap, base_text, comp, sc):
         if s[0] is None:
             continue
         row['base'] = s[0]
-        best = max(range(K_MAX), key=lambda k: (-9 if s[k] is None else s[k], -k))   # lowest k wins ties
+        best = max(range(nk), key=lambda k: (-9 if s[k] is None else s[k], -k))   # lowest k wins ties
         row['best_k'] = best
         row['best'] = s[best]
         row['others'] = []
@@ -225,7 +263,9 @@ def run(a):
     if a.tsv:
         with open(a.tsv, 'w', newline='') as f:
             w = csv.writer(f, delimiter='\t')
-            w.writerow(['addr', 'unit', 'base'] + ['k%d' % k for k in range(K_MAX)] + ['best_k', 'best', 'class', 'others'])
+            cols = ['n%s' % ('base' if n is None else 'decl' if n < 0 else n) for n in SITE_NS] if a.inline_sites else \
+                ['k%d' % k for k in range(K_MAX)]
+            w.writerow(['addr', 'unit', 'base'] + cols + ['best_k', 'best', 'class', 'others'])
             for r in rows:
                 if 'base' in r:
                     w.writerow(['0x%x' % r['addr'], r['unit'], '%.2f' % r['base']] + ['%.2f' % x for x in r['scores']] +
@@ -294,6 +334,7 @@ def main():
     ap.add_argument('addr', nargs='*')
     ap.add_argument('--addrs-file')
     ap.add_argument('--rng-all', action='store_true')
+    ap.add_argument('--inline-sites', action='store_true')
     ap.add_argument('--rng-min', type=float, default=0.0)
     ap.add_argument('--rng-max', type=float, default=99.999)
     ap.add_argument('--jobs', type=int, default=4)

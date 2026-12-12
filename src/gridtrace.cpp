@@ -35,7 +35,9 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 
 	p_normal.FUN_inline_Cross(edge0, edge1);
 	float lo = p_start.Dot(p_normal);
-	float hi = p_dir.Dot(p_normal) * p_t + lo;
+	float hi = p_dir.Dot(p_normal);
+	hi *= p_t;
+	hi += lo;
 	float plane = p_v0.Dot(p_normal);
 	if (lo > hi) {
 		SWAP_BITS(lo, hi);
