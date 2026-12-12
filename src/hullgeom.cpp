@@ -441,9 +441,9 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 // FUNCTION: LEGORACERS2 0x4f9d50
 int scShape::Intersect(scOBox* p_box)
 {
+	int i;
 	scColl hits;
 	int result = 0;
-	int i;
 
 	if (m_unk0x10 != 0) {
 		sUnk0x14* s = m_unk0x08;
@@ -477,10 +477,10 @@ int scShape::Intersect(scOBox* p_box)
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
-			int total = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (total != 0) {
+			i = hits.m_numC + hits.m_numB + hits.m_numA;
+			if (i != 0) {
 				int base = *count;
-				if (total + base <= 0x100) {
+				if (i + base <= 0x100) {
 
 					int added;
 
