@@ -464,9 +464,9 @@ scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeX = m_pool->New((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeX = m_pool->New(p_entry, m_head);
 	} else {
-		m_head = m_pool->New((int) p_entry, m_head);
+		m_head = m_pool->New(p_entry, m_head);
 		p_entry->m_nodeX = m_head;
 
 		node = m_head;
@@ -493,9 +493,9 @@ scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeZ = m_pool->New((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeZ = m_pool->New(p_entry, m_head);
 	} else {
-		m_head = m_pool->New((int) p_entry, m_head);
+		m_head = m_pool->New(p_entry, m_head);
 		p_entry->m_nodeZ = m_head;
 
 		node = m_head;

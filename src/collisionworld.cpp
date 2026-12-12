@@ -14,7 +14,7 @@ scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 // FUNCTION: LEGORACERS2 0x4f5160
 int scInfoList::AddInfo(scPartitionerInfo* p_item)
 {
-	return IndexOf(scListPtr::Add((int) p_item));
+	return IndexOf(scListPtr::Add(p_item));
 }
 
 // FUNCTION: LEGORACERS2 0x4f5180

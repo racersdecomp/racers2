@@ -44,8 +44,8 @@ void TimeBar_UserFunc_SetParams(float& p_scale, int& p_enabled, sFileName& p_fon
 // ---------------------------------------------------------------------------
 
 // SIZE 0x34
-struct sProfileTimer {
-	sProfileTimer() { m_used = 0; }
+struct sTimeBarHandle {
+	sTimeBarHandle() { m_used = 0; }
 
 	String24 m_name;        // 0x00
 	unsigned int m_sec;    // 0x18 start time
@@ -66,13 +66,14 @@ public:
 	void SetScale(float p_scale);
 	static cTimeBar* GetTimeBar(); // the timer bars (a local static), 0 when disabled
 
-	sProfileTimer m_timers[10];    // 0x000
+	sTimeBarHandle m_timers[10];    // 0x000
 	float m_scale;                 // 0x208 bar width in ms
 	cUnk0x4c3540* m_font;          // 0x20c
 	cOverlay* m_markers[0x14]; // 0x210
 };
 
-int TimeBar_Start(const String24& p_name); // start a timer, returns a handle
-void TimeBar_Stop(int p_handle);         // stop a timer
+struct sTimeBarHandle;
+sTimeBarHandle* TimeBar_Start(const String24& p_name); // start a timer, returns a handle
+void TimeBar_Stop(sTimeBarHandle* p_handle);         // stop a timer
 
 #endif // PROFILE_H

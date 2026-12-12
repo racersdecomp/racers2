@@ -215,9 +215,9 @@ void cObjectList::RenderAllObjects(float p_dt)
 	unsigned int idx;
 	unsigned int first;
 	int canRender;
-	int begin;
-	int timer;
-	int finish;
+	sTimeBarHandle* begin;
+	sTimeBarHandle* timer;
+	sTimeBarHandle* finish;
 
 	if (cObject::ObjectsNeedOccluding != 0) {
 		cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
