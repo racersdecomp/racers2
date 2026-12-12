@@ -156,14 +156,14 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                            // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4f82c0
-	virtual int ConvertInitDataToNewFormat(void* p_descV, int* p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
+	virtual int ConvertInitDataToNewFormat(void* p_descV, unsigned int& p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
 	{
 		sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
 		if (p_mode != 1 || p_avail < 0x1d4) {
 			return 0;
 		}
 
-		*p_size = 0x1d4;
+		p_size = 0x1d4;
 		sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
 		p_desc->m_unk0x16c = rec.m_unk0x14c;
 		p_desc->m_unk0x34 = rec.m_unk0x34;

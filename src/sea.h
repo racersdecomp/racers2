@@ -188,7 +188,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                                                              // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4ff8b0
-	virtual int ConvertInitDataToNewFormat(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;

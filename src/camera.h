@@ -183,10 +183,10 @@ public:
 		return new cCamera(desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4b9ae0
-	int ConvertInitDataToNewFormat(void* p_descV, int* p_bV, int p_c, unsigned int p_dV)
+	int ConvertInitDataToNewFormat(void* p_descV, unsigned int& p_bV, int p_c, unsigned int p_dV)
 	{
 		int p_desc = (int) p_descV;
-		int p_b = (int) p_bV;
+		int p_b = (int) &p_bV;
 		int p_d = (int) p_dV;
 		if (p_c) {
 			return 0;

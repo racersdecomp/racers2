@@ -58,7 +58,7 @@ void cLegoBergRacer::InitialiseObject()
 	if (created == 1) {
 		cRenderObject* instance = m_body->m_pRenderObject;
 		cModel* model = instance->m_pModel;
-		instance->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		instance->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
@@ -126,9 +126,9 @@ int cLegoBergRacer::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e450
-int cBergBody::SpecialCameraControl(int p_a, int p_b)
+int cBergBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_ai->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 8.0f, 1.0f);
+	m_ai->ProcessNormalRacerCamera(p_camera, p_result, 8.0f, 1.0f);
 	return 1;
 }
 

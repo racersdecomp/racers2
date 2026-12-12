@@ -542,7 +542,7 @@ int cWeaponBloodhound::TrackTarget()
 	Vector dir;
 	dir.FUN_inline_Set(m_matrix.FUN_inline_Get(2), m_matrix.FUN_inline_Get(5), m_matrix.FUN_inline_Get(8));
 	Vector pos = *GetPos();
-	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, (float*) &pos, (float*) &dir, 1, 0, target);
+	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, pos, dir, 1, 0, target);
 	sAIQuadRec* node = &m_unk0x4c4->m_quads[m_unk0x4c8];
 	Vector aim = node->m_pos;
 	dir = node->m_dir;

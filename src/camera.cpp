@@ -256,7 +256,7 @@ int cCamera::UpdatePhysics()
 {
 	if (m_pTarget) {
 		int result = 0;
-		if (m_pTarget->SpecialCameraControl((int) this, (int) &result)) {
+		if (m_pTarget->SpecialCameraControl(this, result)) {
 			return result;
 		}
 

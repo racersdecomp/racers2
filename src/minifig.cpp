@@ -173,7 +173,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x64->InitialiseObject();
 	if (created == 1) {
 		cModel* model = m_unk0x64->m_pRenderObject->m_pModel;
-		m_unk0x64->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		m_unk0x64->m_pRenderObject->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(*model->m_bounds, 1.75f, 3.5f);
 		InitialiseShield();
 	}
@@ -1063,9 +1063,9 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 }
 
 // FUNCTION: LEGORACERS2 0x450e40
-int cLegoMiniFig::SpecialCameraControl(int p_camera, int p_b)
+int cLegoMiniFig::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_unk0x5c->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, 6.0f, 1.0f);
+	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_result, 6.0f, 1.0f);
 	return 1;
 }
 

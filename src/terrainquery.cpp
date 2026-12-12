@@ -29,7 +29,7 @@ static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4c3f40
-int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
+int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 {
 	if (p_x < 0) {
 		return 0;
@@ -77,21 +77,21 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 		corners[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
 	}
 
-	p_out[0] = x0;
-	p_out[2] = z0;
-	p_out[1] = (float) corners[0]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x0;
-	p_out[2] = z1;
-	p_out[1] = (float) corners[1]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x1;
-	p_out[2] = z0;
-	p_out[1] = (float) corners[2]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x1;
-	p_out[2] = z1;
-	p_out[1] = (float) corners[3]->m_height * m_scaleY;
+	p_out->m_x = x0;
+	p_out->m_z = z0;
+	p_out->m_y = (float) corners[0]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x0;
+	p_out->m_z = z1;
+	p_out->m_y = (float) corners[1]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x1;
+	p_out->m_z = z0;
+	p_out->m_y = (float) corners[2]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x1;
+	p_out->m_z = z1;
+	p_out->m_y = (float) corners[3]->m_height * m_scaleY;
 	return !(corners[3]->m_flags & 1);
 }
 

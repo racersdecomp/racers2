@@ -1177,7 +1177,7 @@ void cModel::ReplaceTexture(int p_old, int p_new)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9630
-void cModel::SetShadowable(int p_a, int p_b, int p_c)
+void cModel::SetShadowable(int p_a, const char* p_b, int p_c)
 {
 	if (p_a) {
 		if (!gpRenderer->VTable0x190()) {
