@@ -491,7 +491,7 @@ void cWaterFall::CreateWaterSplashes()
 				if (i & 1) {
 					rnd = cRandom::GetRandomWrapper();
 					random = rnd->m_float1.rand();
-					rise = ((random * 2.0f) + 1.0f) * 0.04f; // match-only DOUBLE-PAREN: likely DOUBLE(x)
+					rise = FADD(FMUL(random, 2.0f), 1.0f) * 0.04f;
 				}
 				else {
 					rise = 0.0f;

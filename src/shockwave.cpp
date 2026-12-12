@@ -466,9 +466,9 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		float a = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float b = gRandom()->FUN_inline_Scaled(g_pi + g_pi);
 		float speed = gRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
-		v.m_x = sinf(a) * sinf(b) * speed;
-		v.m_y = -cosf(b) * speed;
-		v.m_z = cosf(a) * sinf(b) * speed;
+		v.m_x = FMUL(sinf(b), sinf(a)) * speed;
+		v.m_y = -(cosf(b) * speed);
+		v.m_z = FMUL(sinf(b), cosf(a)) * speed;
 		*(Vector*) node->m_userFloats = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);

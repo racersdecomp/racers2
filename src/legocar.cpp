@@ -714,6 +714,7 @@ int cLegoCar::UpdateObject(float p_time)
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
 		// paren layer)
 		float f3 = (float) ((input.m_bits >> 2) & 1) * 0.1f + ((float) (input.m_bits & 1) * -0.1f);
+		float w = m_unk0x1a4;
 		float f1 = m_unk0x1bc->m_unk0x194;
 		float f12 = m_unk0x218 + 1.0f;
 		if (f1 != 0.0f) {
@@ -724,7 +725,7 @@ int cLegoCar::UpdateObject(float p_time)
 			m_unk0x214 &= 0xfffffffb;
 		}
 		f13 = f12 * f13;
-		float w = m_unk0x1a4 * f12 * f3 * f13;
+		w = w * f12 * f3 * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
 		}
