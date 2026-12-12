@@ -717,10 +717,11 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 				break;
 			}
 			value = 0;
+			int levelOffset = i * 8;
 			int level = i;
 			for (i = 0; i < count; i++) {
 				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
-				unsigned int bits = FUN_inline_RowBits(&m_visibleList[i][level], x, p_y, level);
+				unsigned int bits = FUN_inline_RowBits((sOcclusionRow*) ((char*) m_visibleList[i] + levelOffset), x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}

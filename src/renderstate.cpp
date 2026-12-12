@@ -530,8 +530,9 @@ void cDisplay::VTable0x80(cRenderGroup& p_group)
 	}
 
 	if (m_detailLevel < 2) {
-		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffdff);
-		tex->FUN_inline_KeepKinds(tex->m_effects & 0xfffffffd);
+		unsigned int keep = tex->m_effects & 0xfffffdff;
+		tex->FUN_inline_KeepKinds(keep);
+		tex->FUN_inline_KeepKinds(keep & 0xfffffffd);
 	}
 
 	for (;;) {
