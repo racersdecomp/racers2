@@ -1221,7 +1221,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		float d = (up.m_z * m->m_m[2][1] + up.m_y * m->m_m[1][1]) + up.m_x * m->m_m[0][1];
+		Vector col; // the matrix up column, held in a local: the original keeps it on the x87 stack
+		col.m_x = m->m_m[0][1];
+		col.m_y = m->m_m[1][1];
+		col.m_z = m->m_m[2][1];
+		float d = up.Dot(col);
 		if (d < 0.0f) {
 			d = 0.0f;
 		}

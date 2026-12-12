@@ -108,31 +108,28 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 			i--;
 		} while (i);
 
-		sVec2 spritePos = *p_pos;
-		spritePos.m_x = spritePos.m_x + g_unk0x561a10.m_x;
-		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
-		float offsetX = MenuTabOffset.m_x;
-		float tmp = spritePos.m_x;
-		spritePos.m_x = tmp + offsetX;
-		spritePos.m_y = spritePos.m_y + MenuTabOffset.m_y;
+		// The three positions are declared then assigned and moved with sVec2 inline members: those inline sites
+		// are what push the sOverlayProps cTextureRect constructor out of line, as in the original.
+		sVec2 spritePos;
+		spritePos = *p_pos;
+		spritePos += g_unk0x561a10;
+		spritePos.Set(spritePos.m_x + MenuTabOffset.m_x, spritePos.m_y + MenuTabOffset.m_y);
 		m_sprite->SetPosition(&spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
 		m_sprite->SetSize(&spriteSize);
 
-		sVec2 textPos = *p_pos;
-		textPos.m_x = textPos.m_x + g_unk0x561a20.m_x;
-		textPos.m_y = textPos.m_y + g_unk0x561a20.m_y;
-		textPos.m_x = textPos.m_x + MenuTabOffset.m_x;
-		textPos.m_y = textPos.m_y + MenuTabOffset.m_y;
+		sVec2 textPos;
+		textPos = *p_pos;
+		textPos += g_unk0x561a20;
+		textPos += *(const sVec2*) &MenuTabOffset;
 		cTextString** text = &m_texts[8];
 		(*text)->SetPosition(&textPos, -1);
 		(*text)->SetScale(k_unk0x530434);
 
-		sVec2 labelPos = *p_pos;
-		labelPos.m_x = labelPos.m_x + g_unk0x561a08.m_x;
-		labelPos.m_y = labelPos.m_y + g_unk0x561a08.m_y;
-		labelPos.m_x = labelPos.m_x + MenuTabOffset.m_x;
-		labelPos.m_y = labelPos.m_y + MenuTabOffset.m_y;
+		sVec2 labelPos;
+		labelPos = *p_pos;
+		labelPos += g_unk0x561a08;
+		labelPos += *(const sVec2*) &MenuTabOffset;
 		m_texts[9]->SetPosition(&labelPos, -1);
 		m_texts[9]->SetScale(k_unk0x530438);
 
