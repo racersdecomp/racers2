@@ -158,7 +158,7 @@ public:
 	void StartLoadedAdventure();                          // restore the backup
 	int NewStoryWorldAvailable(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
-	int ShouldFireworksBeOn();
+	int ShouldFireworksBeOn() const;
 	int DoINeedToPlayTheCredits() const;
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);

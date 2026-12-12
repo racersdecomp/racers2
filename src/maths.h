@@ -199,7 +199,7 @@ struct Matrix {
 	Matrix& CreateSkewSymTransSquared(const Vector& p_v);                              // -[v]x^2 (point inertia)
 	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m // PS2? Matrix::operator +=
 	Matrix& Invert(Matrix& p_m);                          // this = inverse(m)
-	float Determinant() const;                                             // determinant
+	float Determinant();                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 	Matrix& TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
 

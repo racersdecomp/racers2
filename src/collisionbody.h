@@ -134,8 +134,8 @@ public:
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
-	Vector* GetPmin(Vector* p_out); // minimum corner
-	Vector* GetPmax(Vector* p_out); // maximum corner
+	Vector* GetPmin(Vector* p_out) const; // minimum corner
+	Vector* GetPmax(Vector* p_out) const; // maximum corner
 	void Allocate(int p_a, int p_b, int p_c, int p_d);
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
@@ -172,7 +172,7 @@ public:
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int Read(int p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
-	scPhysics* GetPhysics(int p_index);                   // placement of a sub-body
+	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
 
 	scPhysics* m_unk0x00;    // 0x00 placements PS2? Physics
 	int* m_unk0x04;             // 0x04 model index of each sub-body
@@ -293,7 +293,7 @@ public:
 	void Enable();
 	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out);
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
-	void GetOBox(scOBox& p_box); // world-space bounding box
+	void GetOBox(scOBox& p_box) const; // world-space bounding box
 	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
 

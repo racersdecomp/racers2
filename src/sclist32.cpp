@@ -127,7 +127,7 @@ int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 }
 
 // FUNCTION: LEGORACERS2 0x507a80
-void scList32::Intersect(const scList32& p_other)
+void scList32::Intersect(const scList32& p_other) const
 {
 	if (!m_count || !p_other.m_count) {
 		return;
@@ -170,7 +170,7 @@ void scList32::Intersect(const scList32& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x507bc0
-cCollisionObject* scList32::GetBody(int p_index)
+cCollisionObject* scList32::GetBody(int p_index) const
 {
 	return m_owner->FUN_004f51a0(p_index);
 }

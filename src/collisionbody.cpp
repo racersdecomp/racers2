@@ -208,7 +208,7 @@ void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quatern
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
-void cCollisionObject::GetOBox(scOBox& p_box)
+void cCollisionObject::GetOBox(scOBox& p_box) const
 {
 	cCollisionShell* model = m_model;
 	if (!model) {

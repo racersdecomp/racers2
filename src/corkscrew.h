@@ -131,7 +131,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x483ac0
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x483ad0
-	virtual float GetVersionNumber() { return m_CorkBuildTime + m_CorkFireTime; }
+	virtual float GetVersionNumber() const { return m_CorkBuildTime + m_CorkFireTime; }
 
 	static const float m_CorkBuildTime; // PS2 names
 	static const float m_CorkFireTime;

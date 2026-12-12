@@ -28,8 +28,8 @@ struct scEdge {
 
 	const sHullVertex* m_a;   // 0x00
 	const sHullVertex* m_b;   // 0x04
-	scTriangle* m_c; // 0x08
-	scTriangle* m_d; // 0x0c
+	const scTriangle* m_c; // 0x08
+	const scTriangle* m_d; // 0x0c
 };
 
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
@@ -46,12 +46,12 @@ struct scColl {
 	int FUN_0050ca30(const sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void RemoveSpuriousCollisions(sContact* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
-	void DeletePlaneLinks(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
-	sContact* AddPlaneCollision(scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
+	void DeletePlaneLinks(const scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
+	sContact* AddPlaneCollision(const scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
 	scEdge m_edges[0x20]; // 0x000
 	const sHullVertex* m_verts[0x20]; // 0x200
-	scTriangle* m_tris[0x10]; // 0x280
+	const scTriangle* m_tris[0x10]; // 0x280
 	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
 	sContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
@@ -62,7 +62,7 @@ struct scColl {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-inline int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
-inline int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
+inline int FUN_0050ba00(const scTriangle* p_tri, const Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
+inline int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
 
 #endif // HULLHITS_H

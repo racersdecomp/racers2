@@ -156,7 +156,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x489b40
 	virtual int GetObjectSize() { return sizeof(cWeaponShockwave); }
 	// FUNCTION: LEGORACERS2 0x489b50
-	virtual float GetVersionNumber()
+	virtual float GetVersionNumber() const
 	{
 		float r = m_ShockFireTime;
 		r += m_ShockBuildTime;

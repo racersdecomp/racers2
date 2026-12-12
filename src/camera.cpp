@@ -62,7 +62,7 @@ int cCamera::GetTargetCameraMode()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cCamera::GetTargetInterpolant()
+float cCamera::GetTargetInterpolant() const
 {
 	return 0.0f;
 }

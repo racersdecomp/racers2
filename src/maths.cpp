@@ -211,7 +211,7 @@ Matrix& Matrix::Invert(Matrix& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5250
-float Matrix::Determinant() const
+float Matrix::Determinant()
 {
 	float det = ((m_m[1][1] * m_m[2][2]) - (m_m[1][2] * m_m[2][1])) * m_m[0][0];
 	det += ((m_m[1][2] * m_m[2][0]) - (m_m[1][0] * m_m[2][2])) * m_m[0][1];

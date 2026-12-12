@@ -63,8 +63,8 @@ public:
 
 	void GetPoint(Vector& p_out, int p_index, float p_t) const;              // position on a segment
 	void GetDirection(Vector& p_out, int p_index, float p_t) const;              // tangent
-	void GetNormal(Vector& p_out, int p_index, float p_t);              // the up vector
-	void MakeSectionVertices(int& p_cursor, int p_index);                        // add the model samples of a segment
+	void GetNormal(Vector& p_out, int p_index, float p_t) const;              // the up vector
+	void MakeSectionVertices(int& p_cursor, int p_index) const;                        // add the model samples of a segment
 	float CalculateSplineLength();                                                 // m_length from the real segment lengths
 	float ReCalculateSplineLength();                                                 // m_length from the stored lengths
 	float CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
