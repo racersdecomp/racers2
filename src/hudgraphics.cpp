@@ -46,7 +46,7 @@ cOverlayTextureManager::cOverlayTextureManager() : m_flags(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
-void cOverlayTextureManager::LoadHUDTextures(void* p_owner)
+void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 {
 	int tex;
 
@@ -199,7 +199,7 @@ void cTextureRect::FUN_00434b00()
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
-void cOverlayTextureManager::RemoveHUDTextures(void* p_owner)
+void cOverlayTextureManager::RemoveHUDTextures(int p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;
@@ -608,7 +608,7 @@ void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x435bc0
-void cOverlayTextureManager::RemovePlayerFaceTextures(int* p_pos)
+void cOverlayTextureManager::RemovePlayerFaceTextures(const sCharacterInfo* p_pos)
 {
 	if (p_pos) {
 		if (m_slot[0] != -1) {

@@ -27,6 +27,8 @@
 // sGameSettings, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
 // cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gmglobals.h.
 
+enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonusGame = 2 };
+
 class cGreenHudArrowThing;
 class cHUDManager;
 
@@ -268,7 +270,7 @@ public:
 	cHUD* pHUDs[2];            // 0x58
 	int m_count;                // 0x60
 	cHUDPositions m_positions;  // 0x64
-	void* HUDMode;           // 0x3d0 (nonzero: front-end use, no race HUD)
+	eHUDMode HUDMode;        // 0x3d0 (nonzero: front-end use, no race HUD)
 	float m_cosTheta;           // 0x3d4
 	float m_sinTheta;           // 0x3d8
 	sVec2 m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin

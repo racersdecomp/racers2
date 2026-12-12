@@ -120,7 +120,7 @@ static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
 void cHUD::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	int owner = (int) m_manager->HUDMode;
+	int owner = m_manager->HUDMode;
 	if (owner == 0 || owner == 2) {
 		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
@@ -231,7 +231,7 @@ void cHUD::InitialiseObject()
 		m_sprites[9]->SetLayer(2);
 	}
 
-	if (m_manager->HUDMode == 0) {
+	if (m_manager->HUDMode == HUDModeRace) {
 		int position = gpRaceData->m_unk0x08 != 3 ? 0x14 : 0x3b;
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, position);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x15);
@@ -301,7 +301,7 @@ void cHUD::InitialiseObject()
 		}
 	}
 
-	if (m_manager->HUDMode == (void*) 1) {
+	if (m_manager->HUDMode == HUDModeBonusGame) {
 		sOverlayProps map;
 		sBonusGameHUDItems bonus;
 		map.m_rect[1] = map.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
@@ -393,7 +393,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 {
 	cCheckPointSupervisor* table;
 	float height;
-	if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
+	if (m_manager->HUDMode == HUDModeRace && g_unk0x554450 == 4) {
 		table = g_unk0x554474->m_unk0x64;
 		if (!table) {
 			return;
@@ -440,7 +440,7 @@ void cHUD::SetUpHUD()
 	float scale;
 	switch (m_hudState) {
 	case 4: {
-		if (m_manager->HUDMode != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
+		if (m_manager->HUDMode != HUDModeRace || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
 		cFont* font = g_unk0x5544c4->m_pFonts[3];
@@ -535,7 +535,7 @@ void cHUD::SetUpHUD()
 			m_texts[2]->SetScale(scale);
 			m_texts[3]->SetScale(scale);
 			SetUpCarUpgrades();
-			if (m_manager->HUDMode != (void*) 1 && gpRaceData->m_unk0x08 != 5) {
+			if (m_manager->HUDMode != HUDModeBonusGame && gpRaceData->m_unk0x08 != 5) {
 				for (i = 0; i < 5; i++) {
 					m_sprites[3 + i]->SetVisibility(1);
 				}
@@ -551,7 +551,7 @@ void cHUD::SetUpHUD()
 				m_texts[16]->SetScale(FUN_inline_HudPos(m_manager, 0x2e)->m_x);
 				UpdateGoldenBrick();
 			}
-			if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
+			if (m_manager->HUDMode == HUDModeRace && g_unk0x554450 == 4) {
 				m_texts[4]->SetFont(font);
 				m_texts[5]->SetFont(font);
 				m_texts[6]->SetFont(font);
@@ -813,7 +813,7 @@ int cHUD::UpdateObject(float p_time)
 		break;
 	case 2:
 		m_timer = p_time + m_timer;
-		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
+		if (m_manager->HUDMode == HUDModeRace && g_unk0x554450 == 4) {
 			int state = g_unk0x554474->m_unk0x6c->m_state;
 			if (state > 2 && state < 5) {
 				UpdateCPArrow(p_time);
@@ -831,7 +831,7 @@ int cHUD::UpdateObject(float p_time)
 		break;
 	case 3:
 		m_timer = p_time + m_timer;
-		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
+		if (m_manager->HUDMode == HUDModeRace && g_unk0x554450 == 4) {
 			int place = UpdateLap();
 			if (place <= gpRaceData->m_unk0x14) {
 				UpdateRaceTimes();
@@ -884,7 +884,7 @@ int cHUD::UpdateObject(float p_time)
 		result = 1;
 		break;
 	case 6:
-		if (m_manager->HUDMode != 0) {
+		if (m_manager->HUDMode != HUDModeRace) {
 			break;
 		}
 		if (m_pCPObjectInfo->GetLap() <= gpRaceData->m_unk0x14) {
@@ -903,7 +903,7 @@ int cHUD::UpdateObject(float p_time)
 		break;
 	case 4:
 		m_timer = p_time + m_timer;
-		if (m_manager->HUDMode == 0) {
+		if (m_manager->HUDMode == HUDModeRace) {
 			int done;
 			if (gpRaceData->m_unk0x00 == 2 && g_unk0x554450 == 4) {
 				UpdateNetworkRaceResultsText();
@@ -1576,7 +1576,7 @@ void cHUD::UpdateGoldenBrick()
 {
 	if (gpRaceData->m_unk0x04) {
 		cGoldenBrickAwards pair = g_unk0x554484->m_unlocks;
-		int count = pair.GetNumGoldenBricksHidden();
+		int count = pair.GetNumGoldenBricks();
 		String24 buffer;
 		sprintf(buffer.m_name, "%d/%d", count, 0x23);
 		m_texts[0x10]->SetText(buffer.m_name, 0xc, 0);
@@ -2005,7 +2005,7 @@ int cHUD::GetSTNDTHTextID(int p_place)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), HUDMode(*(void**) &p_desc->m_placement)
+	: cObject(9, p_desc, 0), HUDMode(*(eHUDMode*) &p_desc->m_placement)
 {
 	for (int i = 0; i < 2; i++) {
 		pHUDs[i] = 0;
@@ -2026,7 +2026,7 @@ void cHUDManager::InitialiseObject()
 	cObject::InitialiseObject();
 	m_positions.InitialiseHUDPositions();
 	g_unk0x554488->LoadHUDTextures(HUDMode);
-	if (HUDMode == 0) {
+	if (HUDMode == HUDModeRace) {
 		CalcMapParameters();
 	}
 

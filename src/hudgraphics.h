@@ -14,12 +14,13 @@
 // (players), 0x10 pause menu, 0x20 menu boxes, 0x40 backgrounds, 0x80 circular menu, 0x100 cursors,
 // 0x200 loading screen.
 // SIZE 0x15ec
+struct sCharacterInfo;
 class cOverlayTextureManager {
 public:
 	cOverlayTextureManager();                       // 0x434240
 	~cOverlayTextureManager();                      // empty (FOLDED 0x479030)
-	void LoadHUDTextures(void* p_owner);              // load the HUD graphics (numbers, weapon icons, map)
-	void RemoveHUDTextures(void* p_owner);              // release them
+	void LoadHUDTextures(int p_owner);              // load the HUD graphics (numbers, weapon icons, map)
+	void RemoveHUDTextures(int p_owner);              // release them
 	void LoadTextBoxTextures();                // load the text box pieces
 	void FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy);
 	void GetWorldCharacterFaceMask(int p_idx);       // whole texture for entry p_idx
@@ -31,7 +32,7 @@ public:
 	int GetPlayerFaceIndex(int* p_pos);       // face entry for a position
 	void FUN_00435a30(unsigned int p_idx); // load one player face quarter
 	void FUN_00435b40(int* p_pos);      // load the faces (0: all, else the one for a position)
-	void RemovePlayerFaceTextures(int* p_pos);      // release them
+	void RemovePlayerFaceTextures(const sCharacterInfo* p_pos);      // release them
 	void LoadMenuTextures(int p_a);         // load the pause menu graphics
 	void RemoveMenuTextures(int p_a);         // release them
 	void LoadMenuBoxTextures(int p_mode);      // load the menu boxes
