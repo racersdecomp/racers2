@@ -133,7 +133,7 @@ static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
 
 // FUNCTION: LEGORACERS2 0x4bbb70
-int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
+int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->FUN_inline_DistanceSquared(m_gate.m_centre);

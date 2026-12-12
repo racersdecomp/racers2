@@ -181,7 +181,7 @@ void cGoldenBrickAwards::AwardGoldenBrickRace(int p_world, int p_race)
 }
 
 // FUNCTION: LEGORACERS2 0x410d70
-int cGoldenBrickAwards::HasGoldenBrickRace(int p_world, int p_race)
+int cGoldenBrickAwards::HasGoldenBrickRace(int p_world, int p_race) const
 {
 	char bits = m_sets[0] >> (p_world * 4 + p_race - 1);
 	if (bits & 1) {
@@ -198,7 +198,7 @@ void cGoldenBrickAwards::AwardGoldenBrickHidden(int p_world, int p_brick)
 }
 
 // FUNCTION: LEGORACERS2 0x410dc0
-int cGoldenBrickAwards::HasGoldenBrickHidden(int p_world, int p_brick)
+int cGoldenBrickAwards::HasGoldenBrickHidden(int p_world, int p_brick) const
 {
 	char bits = m_sets[1] >> (p_world * 3 + p_brick);
 	if (bits & 1) {
@@ -244,7 +244,7 @@ void cCarUpgradeAwards::AwardCarUpgrade(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
-int cCarUpgradeAwards::HasCarUpgrade(int p_world)
+int cCarUpgradeAwards::HasCarUpgrade(int p_world) const
 {
 	char bits = m_bits >> (p_world * 5 + 4);
 	if (bits & 1) {
@@ -292,7 +292,7 @@ void cCarUpgradeAwards::FUN_00410f10(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int cCarUpgradeAwards::GetNumCarBonuses(int p_world)
+int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
 {
 	return (m_bits >> (p_world * 5)) & 0xf;
 }
@@ -300,7 +300,7 @@ int cCarUpgradeAwards::GetNumCarBonuses(int p_world)
 // GLOBAL: LEGORACERS2 0x52fa0c
 const float c_medalCountScale = 0.08f;
 // FUNCTION: LEGORACERS2 0x410f70
-float cCarUpgradeAwards::GetUpgradeValue(int p_world)
+float cCarUpgradeAwards::GetUpgradeValue(int p_world) const
 {
 	float bonus = 0.0f;
 	if (HasCarUpgrade(p_world)) {
@@ -599,7 +599,7 @@ int cStoryManager::ShouldFireworksBeOn()
 }
 
 // FUNCTION: LEGORACERS2 0x4117a0
-int cStoryManager::DoINeedToPlayTheCredits()
+int cStoryManager::DoINeedToPlayTheCredits() const
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;

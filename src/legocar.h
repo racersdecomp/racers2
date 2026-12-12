@@ -107,7 +107,7 @@ public:
 	cCarShellManager(); // 0x4451b0, out of line
 	~cCarShellManager(); // 0x4451d0, out of line (a tail jump to FatalIfInitialised)
 
-	void FatalIfInitialised();
+	void FatalIfInitialised() const;
 	void ShutDownObject();
 	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count); // PS2? cAtomPhysics::cAtomPhysics
 	void FatalIfShutdown();

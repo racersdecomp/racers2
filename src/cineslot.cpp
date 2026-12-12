@@ -446,7 +446,7 @@ int cCinematicOperator::UpdateShotPathPath(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d460
-float cCinematicOperator::GetBoundingRadius(cCineTarget* p_target)
+float cCinematicOperator::GetBoundingRadius(const cCineTarget* p_target)
 {
 	if (p_target != 0) {
 		return p_target->m_unk0x04->m_radius;

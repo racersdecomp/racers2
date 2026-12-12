@@ -139,21 +139,21 @@ public:
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
 	const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index); // 0x415570
-	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,
+	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, const sCtlConfig* p_other,
 	                  int p_wrap);
 	void SetUpOptions();
 	void HighlightOption(int p_index, int p_on);
 	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
 	void FUN_00416a80(sCtlConfig* p_out);
-	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type);
+	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type) const;
 
 	float m_posX;                 // 0x48
 	float m_posY;                 // 0x4c
 	float m_extentL;              // 0x50
 	float m_extentR;              // 0x54
 	sCtlConfig m_config;          // 0x58
-	sCtlConfig* m_other;          // 0x104 the other player's configuration
+	const sCtlConfig* m_other;    // 0x104 the other player's configuration
 	int m_index;                  // 0x108 player index
 	cTextString* m_texts[15];    // 0x10c
 	int m_selected;               // 0x148 selected row

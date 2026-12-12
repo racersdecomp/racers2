@@ -336,7 +336,7 @@ void cTrackLockData::UnlockAllBonuses()
 }
 
 // FUNCTION: LEGORACERS2 0x40b070
-int cTrackLockData::GetWorldUnlockOrder(int p_id)
+int cTrackLockData::GetWorldUnlockOrder(int p_id) const
 {
 	int i;
 	for (i = 0; i < 5; i++) {
@@ -372,7 +372,7 @@ void cTrackLockData::UnlockTrack(int p_world, int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x40b0f0
-int cTrackLockData::IsTrackUnlocked(int p_world, int p_track)
+int cTrackLockData::IsTrackUnlocked(int p_world, int p_track) const
 {
 	return (m_trackLockData & (1 << (p_world * 5 + 4 + p_track))) != 0;
 }
@@ -384,7 +384,7 @@ void cTrackLockData::FUN_0040b120(unsigned int p_bit)
 }
 
 // FUNCTION: LEGORACERS2 0x40b140
-int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit)
+int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit) const
 {
 	return (m_visitedWorlds & (1 << p_bit)) != 0;
 }
@@ -399,13 +399,13 @@ void cTrackLockData::UnlockBonus(int p_world, int p_bonus, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x40b1b0
-int cTrackLockData::IsBonusUnlocked(int p_world, int p_bonus)
+int cTrackLockData::IsBonusUnlocked(int p_world, int p_bonus) const
 {
 	return (m_bonusLockData & (1 << (p_bonus + p_world * 3))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b1e0
-int cTrackLockData::GetBonusUnlockOrder(int p_world)
+int cTrackLockData::GetBonusUnlockOrder(int p_world) const
 {
 	return ((int) m_bonusLockData >> (p_world * 3 + 2)) & 1;
 }
@@ -417,7 +417,7 @@ void cTrackLockData::SetBonusCompleted(int p_world, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40b220
-int cTrackLockData::IsBonusCompleted(int p_world, int p_index)
+int cTrackLockData::IsBonusCompleted(int p_world, int p_index) const
 {
 	return (m_bonusLockData & (1 << (p_index + 0xf + p_world * 2))) != 0;
 }
@@ -512,7 +512,7 @@ void cCarLockData::UnlockCar(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x40b390
-int cCarLockData::IsCarUnlocked(int p_id)
+int cCarLockData::IsCarUnlocked(int p_id) const
 {
 	int bit = -1;
 	switch (p_id) {
