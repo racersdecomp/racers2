@@ -903,8 +903,8 @@ void cCarAIObject::ExaminePerception()
 			if (type == PerceptPriority[j]) {
 				switch (type) {
 				case 4: {
-					cRandom* r = cRandom::GetRandomWrapper();
-					if (r->FUN_inline_RandFloat() >= m_unk0x250) {
+					float r = FUN_inline_ScaledRandFloat(1.0f);
+					if (r >= m_unk0x250) {
 						break;
 					}
 				}
@@ -961,8 +961,8 @@ void cCarAIObject::ExaminePerception()
 	if (m_target != saved) {
 		F(int, 0x328) = 0;
 		if (FUN_inline_IsCar(m_near[selected].m_body->m_owner)) {
-			cRandom* r = cRandom::GetRandomWrapper();
-			if (r->FUN_inline_RandFloat() < m_unk0x250) {
+			float r = FUN_inline_ScaledRandFloat(1.0f);
+			if (r < m_unk0x250) {
 				F(int, 0x328) = (int) m_target->m_owner;
 			}
 		}
