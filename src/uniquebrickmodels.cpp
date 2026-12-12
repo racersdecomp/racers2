@@ -185,7 +185,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 
 // Marks the bricks of the three lists of a world.
 // FUNCTION: LEGORACERS2 0x404f90
-void cLegoUniqueBlocks::SetWorldMask(int p_world, sFileName& p_generic, sFileName& p_list, sFileName& p_extra)
+void cLegoUniqueBlocks::SetWorldMask(int p_world, const sFileName& p_generic, const sFileName& p_list, const sFileName& p_extra)
 {
 	FUN_00404e70(p_generic.m_name, 0, p_world);
 	FUN_00404e70(p_list.m_name, 0, p_world);

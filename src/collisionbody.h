@@ -251,7 +251,7 @@ public:
 	void Reset(cTerrain2* p_terrain);
 	void Compact(cCollisionShell*& p_shell, int& p_size);
 
-	void ResetBoundingBox(scOBox& p_box); // set the box and recompute the bounds
+	void ResetBoundingBox(const scOBox& p_box); // set the box and recompute the bounds
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
 	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);

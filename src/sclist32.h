@@ -116,7 +116,7 @@ public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
-	void Intersect(scList32& p_other);                 // contacts for pairs in both lists
+	void Intersect(const scList32& p_other);                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 

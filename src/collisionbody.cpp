@@ -17,7 +17,7 @@ cCollisionShell::cCollisionShell(scOBox& p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
-void cCollisionShell::ResetBoundingBox(scOBox& p_box)
+void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {
 	m_unk0x04.m_unk0x14 = 1;
 	*m_unk0x04.m_unk0x0c = p_box;

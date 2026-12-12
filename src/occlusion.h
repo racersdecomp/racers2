@@ -67,8 +67,8 @@ public:
 	}
 	int SetViewpoint(cCamera& p_camera);
 	int GetGridCluster(int p_x, int p_y);
-	void SetupVisibleGridList(Vector& p_pos);
-	int GetOcclusionLink(Vector& p_pos, float p_radius, cOcclusionLink& p_out);
+	void SetupVisibleGridList(const Vector& p_pos);
+	int GetOcclusionLink(const Vector& p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int CreateViewingFrustumInformation(cCamera& p_camera);

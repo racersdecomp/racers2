@@ -32,7 +32,7 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x426460
-void cPostRaceInfo::Begin(int p_id, sVec2& p_pos)
+void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 {
 	cMenuItem::Begin();
 	int i = 0;

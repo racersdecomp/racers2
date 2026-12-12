@@ -802,7 +802,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_ce
 }
 
 // FUNCTION: LEGORACERS2 0x402680
-void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell& p_cell, int* p_out)
+void cBrickManager::GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, int* p_out)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
@@ -833,7 +833,7 @@ void cBrickManager::GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_ce
 }
 
 // FUNCTION: LEGORACERS2 0x402820
-void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, sBrickCell& p_cell)
+void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, const sBrickCell& p_cell)
 {
 	int dx = p_cell.m_x - m_originCell.m_x;
 	int dy = p_cell.m_y - m_originCell.m_y;
@@ -845,7 +845,7 @@ void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, sBrickCell& p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x4028b0
-void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell& p_cell)
+void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	int box[6];
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
@@ -885,7 +885,7 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell& p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x402a10
-void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell& p_cell)
+void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	int box[6];
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
@@ -928,7 +928,7 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell& p_ce
 }
 
 // FUNCTION: LEGORACERS2 0x402b70
-int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, sBrickCell& p_cell)
+int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	int result = 4;
 	int box[6];
@@ -1051,7 +1051,7 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, i
 
 // Counts the supported cells under the brick; returns 1 when there is at least one.
 // FUNCTION: LEGORACERS2 0x402eb0
-int cBrickManager::CheckBrickPins(int p_brick, int p_rot, sBrickCell& p_cell)
+int cBrickManager::CheckBrickPins(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	int box[6];

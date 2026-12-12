@@ -64,7 +64,7 @@ void cCarDisplay::ShutDown()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector& p_pos, Quaternion& p_rot, int p_d)
+void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
 {
 	Vector off = p_pos;
 	if (p_d != 0) {
@@ -207,7 +207,7 @@ void cCarDisplay::DestroyCar()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector& p_pos, Quaternion& p_rot, int p_d)
+void cCarDisplay::SetNewCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
 {
 	if (m_count > 0) {
 		DestroyCar();

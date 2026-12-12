@@ -406,7 +406,7 @@ void cExplosionManager::InitiateBlastRing(Vector& p_pos, float p_a, float p_b, f
 }
 
 // FUNCTION: LEGORACERS2 0x474070
-void cExplosionManager::InitiateSmokingDebris(Vector& p_pos, float p_a, int p_count, cModel* p_model)
+void cExplosionManager::InitiateSmokingDebris(const Vector& p_pos, float p_a, int p_count, cModel* p_model)
 {
 	if (p_model == 0) {
 		p_model = m_pRockModel;
@@ -450,7 +450,7 @@ void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos,
 }
 
 // FUNCTION: LEGORACERS2 0x474170
-void cExplosionManager::InitiateVolanicBoulder(Vector& p_pos, int p_a, int p_b, cModel* p_model)
+void cExplosionManager::InitiateVolanicBoulder(const Vector& p_pos, int p_a, int p_b, cModel* p_model)
 {
 	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;

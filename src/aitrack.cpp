@@ -1246,7 +1246,7 @@ float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAIObject::FindQuadrant(Vector& p_pos, Vector& p_dir, Vector& p_axis)
+int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis)
 {
 	float angle = g_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;

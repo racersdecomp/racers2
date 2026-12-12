@@ -410,7 +410,7 @@ inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-const wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair& p_binding)
+const wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sCtlPair& p_binding)
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
@@ -479,7 +479,7 @@ void cControllerConfig::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::Begin(int p_id, sHudVec2& p_pos, int p_index, sCtlConfig& p_config,
+void cControllerConfig::Begin(int p_id, const sHudVec2& p_pos, int p_index, const sCtlConfig& p_config,
                                   const sCtlConfig* p_other, int p_wrap)
 {
 	cMenuItem::Begin();

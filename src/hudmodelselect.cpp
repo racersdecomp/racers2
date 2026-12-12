@@ -70,7 +70,7 @@ void cCarSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cCarSelect::Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -286,7 +286,7 @@ void cCarSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cCarSelect::SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size)
+void cCarSelect::SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size)
 {
 	Vector target;
 	Vector eye;

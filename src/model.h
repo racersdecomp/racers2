@@ -619,7 +619,7 @@ public:
 	{
 	}
 
-	sShadowInfo* FUN_004c6d60(sShadowInfo& p_other); // copy, shadow unit
+	sShadowInfo* FUN_004c6d60(const sShadowInfo& p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow

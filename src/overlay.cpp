@@ -613,7 +613,7 @@ void cTextString::CatText(const wchar_t* p_text, int p_space)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3cc0
-void cTextString::CatText(int p_id, int p_space)
+void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, (wchar_t**) &p_id)) {

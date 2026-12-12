@@ -110,7 +110,7 @@ public:
 	void InitScoreHUDItems();
 	void UpdateHUD();
 	void FUN_00498100();
-	void GetMapDotPosition(sVec2& p_out, Vector& p_pos);
+	void GetMapDotPosition(sVec2& p_out, const Vector& p_pos);
 
 	// Members: PS2 DWARF names (ps2_types.md cBonusGameManager, size 0x15c; lint2).
 	int m_targetScore;            // 0x58 pickups needed

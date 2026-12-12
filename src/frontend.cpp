@@ -3474,7 +3474,7 @@ void cMenuManager::SaveMenuData()
 }
 
 // FUNCTION: LEGORACERS2 0x422b30
-int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData& p_rect, int& p_hit, int& p_item)
+int cMenuManager::UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& p_hit, int& p_item)
 {
 	int changed;
 	int result = 0;

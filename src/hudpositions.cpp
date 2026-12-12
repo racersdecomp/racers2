@@ -76,7 +76,7 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x42db40
-void cHUDPositions::ReadHUDPositionsFromFile(sFileName& p_name)
+void cHUDPositions::ReadHUDPositionsFromFile(const sFileName& p_name)
 {
 	cFile file(p_name.m_name, 0, 0);
 	int size = file.Size();

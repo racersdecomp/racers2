@@ -177,7 +177,7 @@ public:
 	int SelectMenuItem();
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
-	int UpdateLeftRightMenuItems(sEdgeControlData& p_rect, int& p_hit, int& p_item);
+	int UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& p_hit, int& p_item);
 	void UpdateDynamicMenuOptions(void* p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);

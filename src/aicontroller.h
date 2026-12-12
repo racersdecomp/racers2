@@ -82,7 +82,7 @@ public:
 	// Compiled into the AI supervisor unit (aitrack.cpp).
 	void PerceiveEnvironment();                                 // collect the objects near the car
 	float ApproxCollisionPredict(Vector& p_target, float p_radius); // lateral distance / width
-	int FindQuadrant(Vector& p_pos, Vector& p_dir, Vector& p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
+	int FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
 	// The AI subsystem's vector helpers, shared by the AI units (they were file-local twins in
 	// aicontroller.cpp / mechai.cpp / bonusai.cpp / carai.cpp). The PS2 build inlines them at every
