@@ -391,8 +391,6 @@ void cHUD::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x42f490
 void cHUD::StartHUD(cLegoRacer* p_car)
 {
-	cCamera* camera;
-	cGreenHudArrowThing* arrow;
 	cCheckPointSupervisor* table;
 	float height;
 	if (m_manager->HUDMode == HUDModeRace && g_unk0x554450 == 4) {
@@ -404,12 +402,10 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 		m_pCPObjectInfo = (sHudRacer*) table->FUN_inline_Find(racer);
 	}
 	m_pRacer = p_car;
-	camera = p_car->m_unk0xa8;
-	m_pCamera = camera;
-	SetOverlayCameraType(camera->m_viewOverlaysType);
-	arrow = pCPArrow;
-	if (arrow) {
-		FUN_inline_SetArrowCamera(arrow, 0, m_pCamera);
+	m_pCamera = p_car->m_unk0xa8;
+	SetOverlayCameraType(m_pCamera->m_viewOverlaysType);
+	if (pCPArrow) {
+		FUN_inline_SetArrowCamera(pCPArrow, 0, m_pCamera);
 	}
 	m_currentSpeed = 0.0f;
 	m_schmittTimer = 1.0f;

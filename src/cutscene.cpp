@@ -268,7 +268,7 @@ int cEventList::ProcessStateActive(float p_time)
 		}
 	}
 	else {
-		ProcessFastForward(&p_time);
+		ProcessFastForward(p_time);
 		m_time = p_time + m_time;
 		UpdateActors(p_time);
 		ExecutePendingEvents();
@@ -589,7 +589,7 @@ void cEventList::StartSound(int p_slot) const
 }
 
 // FUNCTION: LEGORACERS2 0x47fe60
-void cEventList::ProcessFastForward(float* p_time)
+void cEventList::ProcessFastForward(float& p_time)
 {
 	float u;
 	float t;
@@ -611,7 +611,7 @@ void cEventList::ProcessFastForward(float* p_time)
 		}
 
 		u = m_unk0xa18;
-		u += *p_time;
+		u += p_time;
 		m_unk0xa18 = u;
 		if (u > g_unk0x5332dc) {
 			m_unk0xa10 = 2;
@@ -629,7 +629,7 @@ void cEventList::ProcessFastForward(float* p_time)
 		}
 
 		t = m_unk0xa18;
-		t += *p_time;
+		t += p_time;
 		m_unk0xa18 = t;
 		if (t < g_unk0x5332e0) {
 			f = t / g_unk0x5332e0;
@@ -640,7 +640,7 @@ void cEventList::ProcessFastForward(float* p_time)
 			f = g_unk0x5332e4;
 		}
 
-		*p_time = f * *p_time;
+		p_time = f * p_time;
 		SetSpeed(f);
 		break;
 	}
