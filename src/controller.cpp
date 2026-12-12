@@ -190,7 +190,7 @@ void cController::AddNewData(const sRawInput* p_state, unsigned int p_from, unsi
 }
 
 // FUNCTION: LEGORACERS2 0x4b7f60
-cController* cControlInterface::GetController(void* p_owner, int p_device, int p_create, int p_record)
+cController* cControlInterface::GetController(cObject* p_owner, int p_device, int p_create, int p_record)
 {
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
@@ -213,13 +213,13 @@ cController* cControlInterface::GetController(void* p_owner, int p_device, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
-void cControlInterface::ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
+void cControlInterface::ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice)
 {
 	GetController(p_owner, p_device, 0, 1)->AssignObject(p_newOwner, p_newDevice, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
-void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record, int p_defaults)
+void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults)
 {
 	GetController(p_owner, p_device, 1, p_record)->m_pInputDevice = NULL;
 
@@ -281,13 +281,13 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 }
 
 // FUNCTION: LEGORACERS2 0x4b8220
-void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding& p_binding)
+void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const sControllerBinding& p_binding)
 {
 	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cControlInterface::ReadController(void* p_owner, sRawInput& p_state, int p_device, int p_live)
+void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live)
 {
 	static sRawInput NullData;
 

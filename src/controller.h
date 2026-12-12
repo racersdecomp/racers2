@@ -218,11 +218,11 @@ public:
 	void Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int Restart(int p_keep);
 	void FUN_004b7d40();
-	cController* GetController(void* p_owner, int p_device, int p_create, int p_record);
-	void ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
-	void AssignControls(void* p_owner, int p_device, int p_record, int p_defaults);
-	void AddNewMapping(void* p_owner, int p_device, const sControllerBinding& p_binding);
-	void ReadController(void* p_owner, sRawInput& p_state, int p_device, int p_live);
+	cController* GetController(cObject* p_owner, int p_device, int p_create, int p_record);
+	void ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice);
+	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
+	void AddNewMapping(cObject* p_owner, int p_device, const sControllerBinding& p_binding);
+	void ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live);
 	void GetTime(sControllerTime& p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();

@@ -229,7 +229,7 @@ public:
 	virtual void VTable0x28(float p_a, float p_b) = 0;
 	virtual void VTable0x2c(int p_flag) = 0;
 	virtual void VTable0x30(int, int) = 0;
-	virtual void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused) = 0;
+	virtual void SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, unsigned int p_unused) = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(cSoundVoice* p_voice) = 0;
 	virtual void VTable0x40(cObject* p_owner) = 0;
@@ -288,7 +288,7 @@ public:
 	void VTable0x2c(int p_flag);                                          // vtable+0x2c
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void VTable0x30(int, int) {}                                          // vtable+0x30
-	void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused);  // vtable+0x34 play
+	void SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, unsigned int p_unused);  // vtable+0x34 play
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x38() {}                                                  // vtable+0x38
 	void VTable0x3c(cSoundVoice* p_voice);                                // vtable+0x3c

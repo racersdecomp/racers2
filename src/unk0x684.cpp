@@ -97,7 +97,7 @@ void cEffectCameraShaker::Update(float p_time)
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
-						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
+						cController* record = gpControlInterface->GetController((cObject*) kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
 							if (device && device->VTable0x24()) {
@@ -131,7 +131,7 @@ void cEffectCameraShaker::Update(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46ff90
-void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
+void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c)
 {
 	sUnk0x684Item* item = GetNextShake();
 	if (item) {
@@ -148,7 +148,7 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, cLegoRacer* p_d)
 {
 	sUnk0x684Item* item = GetNextShake();
 	if (item) {
