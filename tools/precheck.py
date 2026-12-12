@@ -34,6 +34,7 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
   short  (WARN only, never FAILs) tools/dataaudit.py POSSIBLY-SHORT: tables our build declares shorter than the original's object;
          waivers in tools/dataaudit_waivers.txt. ~10 s, also in --quick.
+  readme (WARN only, never FAILs) a tools/*.py|*.sh (or kept subdirectory script) with no line in tools/README.md.
   order  (WARN only, never FAILs) tools/ordercheck.py on the functions whose source changed vs the base and are
      below 100%: a memory load/store that crossed a call in a different direction than in the original (automated
      statement moves can raise the score while contradicting the original's order; equiv.py cannot see it).
@@ -1095,6 +1096,34 @@ def check_lint():
 		report('lint', 'PASS', 'reccmp-decomplint errors %d (baseline %s)' % (count, base and base[0]))
 
 
+def check_readme():
+	"""readme (WARN only): every tools/*.py|*.sh (and every kept subdirectory tool) has a line in
+	tools/README.md. The README is the index of the directory; a tool that is not in it cannot be found. Archived
+	tools under tools/attic/ are indexed there too but are not checked (they are one line each)."""
+	rd = os.path.join(ROOT, 'tools', 'README.md')
+	try:
+		txt = open(rd, encoding='utf-8', errors='replace').read()
+	except OSError:
+		report('readme', 'WARN', 'tools/README.md is missing')
+		return
+	named = set(re.findall(r'`([^`]+)`', txt))
+	missing = []
+	tdir = os.path.join(ROOT, 'tools')
+	for root, dirs, files in os.walk(tdir):
+		dirs[:] = [d for d in dirs if d not in ('attic', '__pycache__')]
+		for f in sorted(files):
+			if not f.endswith(('.py', '.sh')):
+				continue
+			full = os.path.join(root, f)
+			rel = os.path.relpath(full, tdir).replace('\\', '/')
+			if rel not in named and f not in named:
+				missing.append(rel)
+	if missing:
+		report('readme', 'WARN', '%d tool(s) have no line in tools/README.md' % len(missing), sorted(missing))
+	else:
+		report('readme', 'PASS', 'every tools/ script is in the README index')
+
+
 def quick_scope(base_sha):
 	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
 	or at the base -, those files, changed headers)"""
@@ -1164,6 +1193,7 @@ def main():
 		stub_before = stub_text()
 		check_spec(args.base)
 		check_lint()
+		check_readme()
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
