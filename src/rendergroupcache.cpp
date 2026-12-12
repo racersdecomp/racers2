@@ -526,9 +526,9 @@ int cRenderer::InitialiseGeneric()
 // FUNCTION: LEGORACERS2 0x4be320
 sMaterialInfo* sMaterialInfo::FUN_004be320()
 {
-	m_unk0x48 = 0;
-	m_unk0x54 = 0;
-	m_unk0x4c = 0;
+	m_transparencyType = 0;
+	m_pCallback = 0;
+	m_animName = 0;
 	return this;
 }
 

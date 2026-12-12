@@ -796,7 +796,7 @@ void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 	// Width and length hold the half extents until they are scaled (PS2 store order).
 	m_width = (max.m_x - min.m_x) * 0.5f;
 	m_length = (max.m_z - min.m_z) * 0.5f;
-	*(Vector*) &m_unk0x1c = FUN_inline_Vec3(m_width + min.m_x, 0, m_length + min.m_z);
+	*(Vector*) &m_offset = FUN_inline_Vec3(m_width + min.m_x, 0, m_length + min.m_z);
 	m_width *= p_a;
 	m_length *= p_b;
 }
@@ -808,7 +808,7 @@ void sShadowInfo::SetNoOffset()
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
-	*(Vector*) &m_unk0x1c = zero;
+	*(Vector*) &m_offset = zero;
 }
 
 // The four corners of the projected shadow quad, in a strip order, around the centre (x and z) with
@@ -817,19 +817,19 @@ void sShadowInfo::SetNoOffset()
 void sShadowInfo::GetCorners(Vector* p_out)
 {
 	Vector* p = p_out;
-	p->m_x = *(float*) &m_unk0x1c - m_width;
+	p->m_x = *(float*) &m_offset - m_width;
 	p->m_y = 0;
 	p->m_z = m_length + *(float*) &m_unk0x24;
 	p++;
-	p->m_x = m_width + *(float*) &m_unk0x1c;
+	p->m_x = m_width + *(float*) &m_offset;
 	p->m_y = 0;
 	p->m_z = m_length + *(float*) &m_unk0x24;
 	p++;
-	p->m_x = *(float*) &m_unk0x1c - m_width;
+	p->m_x = *(float*) &m_offset - m_width;
 	p->m_y = 0;
 	p->m_z = *(float*) &m_unk0x24 - m_length;
 	p++;
-	p->m_x = m_width + *(float*) &m_unk0x1c;
+	p->m_x = m_width + *(float*) &m_offset;
 	p->m_y = 0;
 	p->m_z = *(float*) &m_unk0x24 - m_length;
 }

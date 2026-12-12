@@ -455,6 +455,6 @@ public:
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
-inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_pUniqueBlocksManager), m_count(0), m_unk0x0c(0) {}
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
 
 #endif // GAMEFLOW_H

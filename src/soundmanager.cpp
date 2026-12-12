@@ -112,7 +112,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	m_unk0x249f8 = 0;
 	m_unk0x249f4 = NULL;
 	m_unk0x24870 = 0;
-	m_unk0x08 = 0;
+	m_suspended = 0;
 	m_disabled = 0;
 	m_unk0x24b9c = 0;
 	VTable0x28(0.0f, 0.0f);
@@ -240,7 +240,7 @@ void cPS2SoundInterface::VTable0x2c(int p_flag)
 // FUNCTION: LEGORACERS2 0x4af810
 void cPS2SoundInterface::VTable0x1c(int p_time)
 {
-	if (!m_disabled && !m_unk0x08) {
+	if (!m_disabled && !m_suspended) {
 		m_dt = FUN_004f12e0();
 		FUN_004af980();
 		FUN_004af860();
@@ -1247,7 +1247,7 @@ void cSoundUnk0x34::FUN_004b1010()
 // FUNCTION: LEGORACERS2 0x4b1020
 void cPS2SoundInterface::Suspend()
 {
-	if (m_unk0x08 == 0 && m_disabled == 0) {
+	if (m_suspended == 0 && m_disabled == 0) {
 		if (m_unk0x24ba0 != 0 && m_unk0x24ba4 != 0) {
 			m_unk0x24ba4->FUN_004f2ea0();
 		}
@@ -1288,7 +1288,7 @@ void cPS2SoundInterface::Suspend()
 		}
 
 		cMemorySystem::GetMemorySys()->m_useCrt = 0;
-		m_unk0x08 = 1;
+		m_suspended = 1;
 	}
 }
 
@@ -1365,7 +1365,7 @@ void cPS2SoundInterface::Restore()
 			m_unk0x249f4->FUN_004f1c00((IDirectSound*) g_soundDriver->m_ds, 0x5622, 2);
 		}
 
-		m_unk0x08 = 0;
+		m_suspended = 0;
 	}
 }
 
@@ -1375,5 +1375,5 @@ void cPS2SoundInterface::Restore()
 // FUNCTION: LEGORACERS2 0x4b13d0
 inline int cPS2SoundInterface::IsSuspended()
 {
-	return m_unk0x08;
+	return m_suspended;
 }

@@ -69,10 +69,10 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
 	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
-	  m_unk0x13c(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+	  m_tilt(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_position(0.0f, 0.0f, 0.0f), m_orientation(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0)
 {
-	m_unk0x13c.Normalise();
+	m_tilt.Normalise();
 	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
 	m_unk0x90 = "cINVALIDAIObject";
 	for (int i = 0; i < 6; i++) {
@@ -243,10 +243,10 @@ void cLegoRacer::InitialiseObject()
 		m_unk0x8c->InitialiseObject();
 		sObjectFlags& flags = m_unk0x8c->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.FUN_inline_Or(0x400000);
-		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, 1);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, 1);
 	}
 	if (m_unk0xa8 != 0) {
-		AT(int, m_unk0xa8, 0x180) = (int) m_unk0x1e8;
+		AT(int, m_unk0xa8, 0x180) = (int) m_currentMobile;
 	}
 	int idx = m_unk0x58;
 	m_unk0xd8 = 0;
@@ -284,7 +284,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
 	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	(Quaternion&) m_unk0x13c = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
 		FreezePlayer(1);
@@ -314,7 +314,7 @@ void cLegoRacer::InitialiseObject()
 		SetPosition(&position, 1);
 		SetOrientation((Quaternion*) ((char*) start + 100), 1);
 		if (mode == 4) {
-			cGeneralMobile* driver = (cGeneralMobile*) m_unk0x1e8;
+			cGeneralMobile* driver = (cGeneralMobile*) m_currentMobile;
 			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
 		}
 	}
@@ -494,9 +494,9 @@ int cLegoRacer::UpdateObject(float p_time)
 		else {
 			bit2 = 0;
 		}
-		cGeneralMobile* car = (cGeneralMobile*) m_unk0x1e8;
+		cGeneralMobile* car = (cGeneralMobile*) m_currentMobile;
 		cLegoAIObject* ai = (cLegoAIObject*) m_unk0x88->GetAIObject(car);
-		Quaternion* rotation = ((cGeneralMobile*) m_unk0x1e8)->GetRot();
+		Quaternion* rotation = ((cGeneralMobile*) m_currentMobile)->GetRot();
 		Vector* position = car->GetPos();
 		ai->m_savedPos2 = *position;
 		ai->m_savedRot2 = *rotation;
@@ -572,7 +572,7 @@ void cLegoRacer::SetRacerControl(int p_mode)
 	}
 	m_unk0x68 = p_mode;
 	if (g_unk0x554450 != 3) {
-		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, 0);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, 0);
 	}
 }
 
@@ -595,7 +595,7 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 			FUN_inline_AIMode()->m_unk0x64->ChangeRegisteredObject(p_a, p_b);
 		}
 	}
-	m_unk0x1e8 = p_b;
+	m_currentMobile = p_b;
 }
 
 // FUNCTION: LEGORACERS2 0x449730
@@ -612,9 +612,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		return 0;
 	}
 	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
-	// The car (m_unk0x1e8) is re-read at every use in the original.
+	// The car (m_currentMobile) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		Vector position = *((cGeneralMobile*) m_unk0x1e8)->GetPos();
+		Vector position = *((cGeneralMobile*) m_currentMobile)->GetPos();
 		cReverbAreaManager* reverb = g_unk0x5544bc;
 		int blocked = (int) reverb->GetReverbArea(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
@@ -644,14 +644,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 				}
 			}
 			Vector target = position;
-			Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
+			Vector* vel = &((cGeneralMobile*) m_currentMobile)->GetVel();
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
 			p_camera->PointAtThereFromHere(target, position, dir);
-			Matrix* matrix = ((cGeneralMobile*) m_unk0x1e8)->GetMatrix();
+			Matrix* matrix = ((cGeneralMobile*) m_currentMobile)->GetMatrix();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			raise = (right.m_z * p_distance) * 0.5f;
@@ -705,8 +705,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		}
 		break;
 	}
-	Vector pos = *((cGeneralMobile*) m_unk0x1e8)->GetPos();
-	Matrix* matrix = ((cGeneralMobile*) m_unk0x1e8)->GetMatrix();
+	Vector pos = *((cGeneralMobile*) m_currentMobile)->GetPos();
+	Matrix* matrix = ((cGeneralMobile*) m_currentMobile)->GetMatrix();
 	Vector forward;
 	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector up;
@@ -756,7 +756,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	else {
 		offset -= current;
-		Vector* vel = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
+		Vector* vel = &((cGeneralMobile*) m_currentMobile)->GetVel();
 		float blend = 0.04f;
 		float along = forward.Dot(*vel);
 		if (along < 0.0f) {
@@ -794,7 +794,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
-		Vector* v = &((cGeneralMobile*) m_unk0x1e8)->GetVel();
+		Vector* v = &((cGeneralMobile*) m_currentMobile)->GetVel();
 		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
@@ -953,7 +953,7 @@ void cLegoRacer::SetIgnoreControllerInputs(int p_flag)
 		m_unk0xd8 = m_unk0xd8 & 0xfffffffe;
 	}
 	if (g_unk0x554450 != 3) {
-		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, p_flag);
+		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, p_flag);
 	}
 }
 
@@ -1186,26 +1186,26 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 // FUNCTION: LEGORACERS2 0x44ace0
 void cLegoRacer::SetForcedTexture(const cTextureBlend* p_texture)
 {
-	m_unk0x1c4 = *p_texture;
+	m_forcedTexture = *p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
 void cLegoRacer::SetForcedMaterial(int p_value)
 {
-	m_unk0x1cc = p_value;
+	m_forcedMaterial = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad10
 void cLegoRacer::ResetForcedTexture()
 {
-	m_unk0x1c4.m_effect = -1;
-	m_unk0x1c4.m_textureIndex = -1;
+	m_forcedTexture.m_effect = -1;
+	m_forcedTexture.m_textureIndex = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad30
 void cLegoRacer::ResetForcedMaterial()
 {
-	m_unk0x1cc = -1;
+	m_forcedMaterial = -1;
 }
 
 // A colour value of the shield material, built as a temporary and copied as one block.

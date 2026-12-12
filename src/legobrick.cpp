@@ -462,7 +462,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(11, p_desc), m_unk0x18c(((sBrickDesc*) p_desc)->m_owner), m_unk0x190(((sBrickDesc*) p_desc)->m_entry)
+	: cUnk0x5308d0(11, p_desc), m_unk0x18c(((sBrickDesc*) p_desc)->m_owner), m_initPosition(((sBrickDesc*) p_desc)->m_entry)
 {
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
@@ -628,15 +628,15 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			}
 		}
 
-		Vector pos = m_unk0x190->m_pos;
+		Vector pos = m_initPosition->m_pos;
 		Matrix matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
 		pos.m_x = base.m_x + pos.m_x;
 		pos.m_y = base.m_y + pos.m_y;
 		pos.m_z = base.m_z + pos.m_z;
-		if (m_unk0x190->m_rot != 0) {
-			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
+		if (m_initPosition->m_rot != 0) {
+			rot.FUN_004a5500(s_rotations.m_q[m_initPosition->m_rot]);
 		}
 		if (m_unk0x1b0 & 1) {
 			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
@@ -705,14 +705,14 @@ void cLegoCarBrick::FUN_0043ffe0()
 // FUNCTION: LEGORACERS2 0x440060
 int cLegoCarBrick::GetInitPosition()
 {
-	return (int) m_unk0x190;
+	return (int) m_initPosition;
 }
 
 // FUNCTION: LEGORACERS2 0x440070
 Quaternion* cLegoCarBrick::FUN_00440070()
 {
 	static sBrickRotations2 s_rotations;
-	int index = m_unk0x190->m_rot;
+	int index = m_initPosition->m_rot;
 	if (index < 0 || index >= 4) {
 		return &s_rotations.m_q[0];
 	}

@@ -93,9 +93,9 @@ public:
 	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them
 	// with cLegoRacer's bodies; the copies fold into cLegoRacer's.
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
-	Vector* GetPosition() { return &m_unk0x14c; }
+	Vector* GetPosition() { return &m_position; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
-	Quaternion* GetOrientation() { return &m_unk0x158; }
+	Quaternion* GetOrientation() { return &m_orientation; }
 	void SetOrientation(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 

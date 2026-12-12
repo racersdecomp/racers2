@@ -166,7 +166,7 @@ void cQuadRing::SetAlpha(unsigned char p_alpha)
 		Quad(i)->m_verts[2].m_color.m_a = p_alpha;
 		Quad(i)->m_verts[3].m_color.m_a = p_alpha;
 	}
-	m_unk0x380 = p_alpha;
+	m_alpha = p_alpha;
 }
 
 // FUNCTION: LEGORACERS2 0x4787e0

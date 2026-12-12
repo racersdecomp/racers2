@@ -46,7 +46,7 @@ public:
 	int m_active;                // 0x48
 	int m_selected;              // 0x4c
 	sPoint2 m_pos;               // 0x50
-	int m_unk0x58;               // 0x58
+	int m_controlsActive;               // 0x58
 	cTextString* m_labels[10];  // 0x5c
 	cTextString* m_values[10];  // 0x84
 	cTextString* m_title;       // 0xac

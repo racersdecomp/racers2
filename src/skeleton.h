@@ -113,7 +113,7 @@ public:
 	// Slot 20 (0x4c1f40): size getter
 	virtual int GetObjectSize(); // VTable0x50
 
-	unsigned int m_unk0x18c;     // 0x18c flags
+	unsigned int m_skeletonDisplayOff;     // 0x18c flags
 	int m_unk0x190;              // 0x190 number of bones
 	cBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
 	int m_unk0x198;              // 0x198 index of the controlled bone, -1 = none

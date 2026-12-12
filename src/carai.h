@@ -40,7 +40,7 @@ public:
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // VTable0x6c
+	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // VTable0x6c
 
 	void UpdateLockedState();
 	void DoWeaponUsage(cLegoWeapon* p_weapon);

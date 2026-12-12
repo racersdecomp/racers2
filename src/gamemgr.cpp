@@ -123,21 +123,21 @@ cGameManager::cGameManager(sInitCObject* p_desc)
 // FUNCTION: LEGORACERS2 0x4071f0
 sControllerConfig::sControllerConfig()
 {
-	int* pair = &m_unk0x0c[0][0];
+	int* pair = &m_keyboardAxisMappings[0][0];
 	for (int i = 0; i < 2; i++) {
 		pair[0] = 0;
 		pair[1] = 0;
 		pair += 2;
 	}
 
-	pair = &m_unk0x1c[0][0];
+	pair = &m_keyboardButtonMappings[0][0];
 	for (int j = 0; j < 9; j++) {
 		pair[0] = 0;
 		pair[1] = 0;
 		pair += 2;
 	}
 
-	pair = &m_unk0x64[0][0];
+	pair = &m_joystickButtonMappings[0][0];
 	for (int k = 0; k < 9; k++) {
 		pair[0] = 0;
 		pair[1] = 0;
@@ -1308,56 +1308,56 @@ void cGameManager::UnassignController(cLegoRacer* p_racer)
 // FUNCTION: LEGORACERS2 0x40a000
 void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index)
 {
-	p_config->m_unk0x00 = p_index;
+	p_config->m_joystickDeviceIndex = p_index;
 	p_config->m_mode = p_mode;
-	p_config->m_unk0x08 = 1;
+	p_config->m_analog = 1;
 
 	for (int i = 0; i < 9; i++) {
-		p_config->m_unk0x64[i][0] = 0;
-		p_config->m_unk0x1c[i][0] = 0;
+		p_config->m_joystickButtonMappings[i][0] = 0;
+		p_config->m_keyboardButtonMappings[i][0] = 0;
 	}
 
 	for (int j = 0; j < 2; j++) {
-		p_config->m_unk0x0c[j][0] = 0;
+		p_config->m_keyboardAxisMappings[j][0] = 0;
 	}
 
-	p_config->m_unk0x64[5][1] = 1;
-	p_config->m_unk0x64[7][1] = 1;
-	p_config->m_unk0x64[8][1] = 1;
-	p_config->m_unk0x64[0][1] = 0;
-	p_config->m_unk0x64[1][1] = 3;
-	p_config->m_unk0x64[2][1] = 4;
-	p_config->m_unk0x64[8][0] = 1;
-	p_config->m_unk0x64[3][1] = 6;
-	p_config->m_unk0x64[4][1] = 7;
-	p_config->m_unk0x64[6][1] = 2;
-	p_config->m_unk0x64[7][0] = 2;
+	p_config->m_joystickButtonMappings[5][1] = 1;
+	p_config->m_joystickButtonMappings[7][1] = 1;
+	p_config->m_joystickButtonMappings[8][1] = 1;
+	p_config->m_joystickButtonMappings[0][1] = 0;
+	p_config->m_joystickButtonMappings[1][1] = 3;
+	p_config->m_joystickButtonMappings[2][1] = 4;
+	p_config->m_joystickButtonMappings[8][0] = 1;
+	p_config->m_joystickButtonMappings[3][1] = 6;
+	p_config->m_joystickButtonMappings[4][1] = 7;
+	p_config->m_joystickButtonMappings[6][1] = 2;
+	p_config->m_joystickButtonMappings[7][0] = 2;
 
 	if (p_index == 0) {
-		p_config->m_unk0x0c[0][1] = 0xcb;
-		p_config->m_unk0x0c[1][1] = 0xcd;
-		p_config->m_unk0x1c[0][1] = 0xc8;
-		p_config->m_unk0x1c[1][1] = 0x39;
-		p_config->m_unk0x1c[2][1] = 0xd0;
-		p_config->m_unk0x1c[3][1] = 2;
-		p_config->m_unk0x1c[4][1] = 3;
-		p_config->m_unk0x1c[5][1] = 4;
-		p_config->m_unk0x1c[6][1] = 5;
-		p_config->m_unk0x1c[7][1] = 6;
-		p_config->m_unk0x1c[8][1] = 7;
+		p_config->m_keyboardAxisMappings[0][1] = 0xcb;
+		p_config->m_keyboardAxisMappings[1][1] = 0xcd;
+		p_config->m_keyboardButtonMappings[0][1] = 0xc8;
+		p_config->m_keyboardButtonMappings[1][1] = 0x39;
+		p_config->m_keyboardButtonMappings[2][1] = 0xd0;
+		p_config->m_keyboardButtonMappings[3][1] = 2;
+		p_config->m_keyboardButtonMappings[4][1] = 3;
+		p_config->m_keyboardButtonMappings[5][1] = 4;
+		p_config->m_keyboardButtonMappings[6][1] = 5;
+		p_config->m_keyboardButtonMappings[7][1] = 6;
+		p_config->m_keyboardButtonMappings[8][1] = 7;
 	}
 	else {
-		p_config->m_unk0x0c[0][1] = 0x4b;
-		p_config->m_unk0x0c[1][1] = 0x4d;
-		p_config->m_unk0x1c[0][1] = 0x48;
-		p_config->m_unk0x1c[1][1] = 0x4c;
-		p_config->m_unk0x1c[2][1] = 0x50;
-		p_config->m_unk0x1c[3][1] = 0xd2;
-		p_config->m_unk0x1c[4][1] = 0xc7;
-		p_config->m_unk0x1c[5][1] = 0xc9;
-		p_config->m_unk0x1c[6][1] = 0xd3;
-		p_config->m_unk0x1c[7][1] = 0xcf;
-		p_config->m_unk0x1c[8][1] = 0xd1;
+		p_config->m_keyboardAxisMappings[0][1] = 0x4b;
+		p_config->m_keyboardAxisMappings[1][1] = 0x4d;
+		p_config->m_keyboardButtonMappings[0][1] = 0x48;
+		p_config->m_keyboardButtonMappings[1][1] = 0x4c;
+		p_config->m_keyboardButtonMappings[2][1] = 0x50;
+		p_config->m_keyboardButtonMappings[3][1] = 0xd2;
+		p_config->m_keyboardButtonMappings[4][1] = 0xc7;
+		p_config->m_keyboardButtonMappings[5][1] = 0xc9;
+		p_config->m_keyboardButtonMappings[6][1] = 0xd3;
+		p_config->m_keyboardButtonMappings[7][1] = 0xcf;
+		p_config->m_keyboardButtonMappings[8][1] = 0xd1;
 	}
 }
 

@@ -2123,8 +2123,8 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_specular = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.5f);
 	material.m_emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
 	material.m_power = 10.0f;
-	material.m_unk0x44 = 0.0f;
-	material.m_unk0x48 = 7;
+	material.m_transparency = 0.0f;
+	material.m_transparencyType = 7;
 	m_materialIndex = gpRenderer->LoadMaterial(&material, 1);
 }
 
@@ -2138,7 +2138,7 @@ void cGreenHudArrowThing::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4332d0
 void cGreenHudArrowThing::Render()
 {
-	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
+	if (m_renderInAllCameras || gpCurrentCamera == m_pRenderCam) {
 		if (IsVisible() == 1) {
 			if (m_onTop == 1) {
 				SetZTesting(0);

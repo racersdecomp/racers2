@@ -147,7 +147,7 @@ public:
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
-	virtual int HasAIReachedTarget() { return m_unk0x2a4; } // 0x455d10 (folded with cCarAIObject's)
+	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // 0x455d10 (folded with cCarAIObject's)
 
 	int m_tick;                  // 0x1f8 frame counter; the work is spread over it
 	Vector m_savedPos;           // 0x1fc car position saved every 2 s
@@ -176,7 +176,7 @@ public:
 	Vector m_unk0x288;           // 0x288
 	Vector m_unk0x294;           // 0x294
 	int m_unk0x2a0;              // 0x2a0
-	int m_unk0x2a4;              // 0x2a4 nonzero: the AI reached its target
+	int m_aiReachedTarget;              // 0x2a4 nonzero: the AI reached its target
 };
 
 // SIZE 0x2e8

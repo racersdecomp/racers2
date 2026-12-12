@@ -35,7 +35,7 @@ float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
 float cScriptActor::m_Speed;
 
 // FUNCTION: LEGORACERS2 0x47c060
-cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
+cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesRequired(0), m_nameB()
 {
 }
 
@@ -81,9 +81,9 @@ void cScriptActor::Initialise()
 		m_owner = (cSkeleton*) cActorFactory::Instance()->NewActor(m_mode);
 	}
 
-	if (m_unk0x24) {
-		m_unk0x08 = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
-		int group = m_unk0x08->m_unk0x84;
+	if (m_faceTexturesRequired) {
+		m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
+		int group = m_nextExpression->m_unk0x84;
 		cBodypartManager* db = g_unk0x554494;
 		for (int i = 0; i < 8; i++) {
 			db->CacheFace(group, i, 1);
@@ -94,8 +94,8 @@ void cScriptActor::Initialise()
 // FUNCTION: LEGORACERS2 0x47c1f0
 void cScriptActor::Shutdown()
 {
-	if (m_unk0x24) {
-		int faceId = m_unk0x08->m_unk0x84;
+	if (m_faceTexturesRequired) {
+		int faceId = m_nextExpression->m_unk0x84;
 		cBodypartManager* bodyParts = g_unk0x554494;
 
 		if (bodyParts) {
@@ -127,7 +127,7 @@ void cScriptActor::SetSkeleton(cSkeleton* p_owner)
 // FUNCTION: LEGORACERS2 0x47c270
 void cScriptActor::SetFaceTexturesRequired()
 {
-	m_unk0x24 = 1;
+	m_faceTexturesRequired = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47c280
@@ -222,7 +222,7 @@ void cScriptActor::Update(float p_dt)
 					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 6;
 
-					m_unk0x08->PickExpression(m_toggle * v);
+					m_nextExpression->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
 						cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
@@ -242,7 +242,7 @@ void cScriptActor::Update(float p_dt)
 					v += 2;
 				}
 
-				m_unk0x08->PickExpression(v);
+				m_nextExpression->PickExpression(v);
 
 				if (m_toggle) {
 					rf = &cRandom::GetRandomWrapper()->m_float1;
@@ -253,7 +253,7 @@ void cScriptActor::Update(float p_dt)
 			}
 		} else {
 			m_state = 10;
-			m_unk0x08->PickExpression(0);
+			m_nextExpression->PickExpression(0);
 		}
 	}
 
@@ -303,16 +303,16 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 	m_state = p_state;
 	m_stateLength = p_length;
 	m_stateTime = 0.0f;
-	m_unk0x08 = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
+	m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
 		m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
-		m_unk0x08->PickExpression(0);
+		m_nextExpression->PickExpression(0);
 		return;
 	}
 
-	m_unk0x08->PickExpression(p_state);
+	m_nextExpression->PickExpression(p_state);
 }
 
 // FUNCTION: LEGORACERS2 0x47c900

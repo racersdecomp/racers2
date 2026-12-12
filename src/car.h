@@ -49,9 +49,9 @@ public:
 	float GetBrakeTorqueMagnitude(float p_a);
 	int DetachWheels();
 
-	float m_unk0x18c;       // 0x18c
-	float m_unk0x190;       // 0x190
-	float m_unk0x194;       // 0x194
+	float m_engineTorque;       // 0x18c
+	float m_steerAngle;       // 0x190
+	float m_brakeTorqueMagnitude;       // 0x194
 	float m_unk0x198;       // 0x198
 	float m_unk0x19c;       // 0x19c
 	float m_unk0x1a0;       // 0x1a0

@@ -205,7 +205,7 @@ public:
 	virtual int UpdateObject(float p_time); // VTable0x18: 0x45bcf0
 	int GetViewportState(int p_slot);
 
-	cCinematicDirectorImp* m_unk0x58; // 0x58
+	cCinematicDirectorImp* m_viewportState; // 0x58
 };
 
 #include "gmglobals.h" // g_unk0x5544dc

@@ -552,7 +552,7 @@ int cExplosionSmokingDebris::Update()
 	float a;
 	float b;
 	if (m_host->m_unk0x180 == 0) {
-		if (m_unk0x1dc != 0) {
+		if (m_newParticle != 0) {
 			Vector pos = *HostPart(m_host)->VTable0x14();
 			a = pos.m_x - m_unk0x1e8.m_x;
 			b = pos.m_y - m_unk0x1e8.m_y;
@@ -604,7 +604,7 @@ int cExplosionSmokingDebris::Update()
 				*np = 0;
 			}
 			else {
-				if (m_unk0x1dc == 0) {
+				if (m_newParticle == 0) {
 					node->GetPosition() += node->GetVelocity();
 					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.001f;
 				}
@@ -662,7 +662,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 		node++;
 	}
 
-	if (m_unk0x1dc == 0) {
+	if (m_newParticle == 0) {
 		if (i < 110) {
 			int left = 110 - i;
 			do {
@@ -743,7 +743,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 		rate = 0;
 	}
 
-	m_unk0x1dc = rate;
+	m_newParticle = rate;
 	m_unk0x1e0 = (p_c << 16) - 1;
 	m_unk0x1e4 = p_tex;
 	m_unk0x1c0 = 0.0f;
@@ -810,7 +810,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	m_nodes[i] = node;
 	Vector off;
 	cRandom* rnd;
-	if (m_unk0x1dc != 0) {
+	if (m_newParticle != 0) {
 		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
 								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, cRandom::GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_xSize = 1.0f;
@@ -835,7 +835,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float shade = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 	node->m_userInts[1] = FloatToInt((shade - 1.0f) * 127.0f + 128.0f);
 	node->m_userInts[2] = 0;
-	node->m_userInts[3] = m_unk0x1dc;
+	node->m_userInts[3] = m_newParticle;
 	SetupParticleTexture(node);
 	return node;
 }
@@ -844,7 +844,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 {
 	cTextureRect tex;
-	if (m_unk0x1dc != 0) {
+	if (m_newParticle != 0) {
 		tex.m_page = m_unk0x1e4;
 		int packed = p_node->m_userInts[2];
 		tex.m_uv[0].m_x = (float) ((packed >> 16) & 3) * 0.25f;

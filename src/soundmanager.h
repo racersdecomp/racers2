@@ -350,7 +350,7 @@ public:
 	int FUN_004ef630(HRESULT p_result); // DirectSound error check
 
 	int m_unk0x04;                    // 0x04
-	int m_unk0x08;                    // 0x08
+	int m_suspended;                    // 0x08
 	int m_mode;                       // 0x0c
 	int m_disabled;                   // 0x10
 	float m_dt;                       // 0x14

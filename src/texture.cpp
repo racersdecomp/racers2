@@ -344,7 +344,7 @@ void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 // FUNCTION: LEGORACERS2 0x4c04e0
 void sMaterialInfo::FUN_004c04e0(char* p_name)
 {
-	strcpy(&m_unk0x4c, p_name);
+	strcpy(&m_animName, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
@@ -790,8 +790,8 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	specular->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
 	specular->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
 	m_power = p_params.m_power;
-	m_unk0x44 = p_params.m_opacity;
-	m_unk0x48 = p_params.m_blend;
+	m_transparency = p_params.m_opacity;
+	m_transparencyType = p_params.m_blend;
 	m_specular.m_a = 0.0f;
 	m_ambient.m_a = 0.0f;
 	m_diffuse.m_a = 0.0f;
@@ -822,10 +822,10 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 		m_power = 0.0f;
 	}
 	if (p_params.m_opacity == 0.0f && p_params.m_blend == 1) {
-		m_unk0x48 = 0;
+		m_transparencyType = 0;
 	}
-	m_unk0x4c = 0;
-	m_unk0x54 = 0;
+	m_animName = 0;
+	m_pCallback = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c14f0
@@ -877,5 +877,5 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 		}
 	}
 	m_defaultSkyBox = 1;
-	m_unk0x4f8 = p_value;
+	m_defaultEnvironmentMap = p_value;
 }

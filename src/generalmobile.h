@@ -79,7 +79,7 @@ public:
 	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
 	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
-		: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
+		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
 	{
 	}
 
@@ -94,9 +94,9 @@ public:
 #endif
 	void Render();
 
-	float m_unk0x180; // 0x180 fade
-	int m_unk0x184;   // 0x184
-	cCamera* m_unk0x188;      // 0x188 compared with gpCurrentCamera (camera.h)
+	float m_fadeValue; // 0x180 fade
+	int m_renderInAllCameras;   // 0x184
+	cCamera* m_pRenderCam;      // 0x188 compared with gpCurrentCamera (camera.h)
 };
 
 // VTABLE: LEGORACERS2 0x536304

@@ -241,7 +241,7 @@ public:
 	cBGRA m_unk0x1d4;               // 0x1d4 colour (cBGRA: its empty inline ctor makes the SD ctor large enough to be
 	                                //   called in cExplosionManager::Initialise, as in the original; fx39)
 	int m_unk0x1d8;                 // 0x1d8
-	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
+	int m_newParticle;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
 	int m_unk0x1e4;                 // 0x1e4 texture
 	Vector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)

@@ -219,10 +219,10 @@ public:
 	virtual int GetObjectSize();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
-	virtual Vector* GetPosition() { return &m_unk0x14c; }
+	virtual Vector* GetPosition() { return &m_position; }
 	// rotation
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
-	virtual Quaternion* GetOrientation() { return &m_unk0x158; }
+	virtual Quaternion* GetOrientation() { return &m_orientation; }
 	virtual void SetPosition(Vector* p_pos, int p_flag) = 0;
 	virtual void SetOrientation(Quaternion* p_rot, int p_flag) = 0;
 	virtual void RepairRacer() = 0;
@@ -241,7 +241,7 @@ public:
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
-	cGeneralMobile* GetCurrentMobile() { return m_unk0x1e8; }
+	cGeneralMobile* GetCurrentMobile() { return m_currentMobile; }
 	void StartSequenceInitiated();
 	void UpdateRage(float p_time);
 	void CheckRage(float p_time);
@@ -264,7 +264,7 @@ public:
 	int CanHaveShield();
 	// Inline getters (legocar.cpp, legobrick.cpp and stealth.cpp each read 0x70 through one).
 	float FUN_inline_GetUnk0x70() { return m_unk0x70; }
-	Quaternion& FUN_inline_GetTilt() { return m_unk0x13c; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
+	Quaternion& FUN_inline_GetTilt() { return m_tilt; } // wheelie tilt (car2: cLegoWheel::StoreSubFrameState 0x44bde0)
 	float FUN_inline_GetUnk0x1b0() { return m_unk0x1b0; }
 	// Ticks one countdown timer (the identical 0x1a0 / 0x1a4 blocks in UpdateObject): returns 1 when it ran out.
 	int FUN_inline_CountDown(float& p_timer, float p_dt)
@@ -314,9 +314,9 @@ public:
 	float m_unk0x128;                  // 0x128
 	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
 	Vector m_unk0x130;                // 0x130
-	sAIQuat m_unk0x13c;                // 0x13c
-	Vector m_unk0x14c;                // 0x14c
-	sAIQuat m_unk0x158;                // 0x158
+	sAIQuat m_tilt;                // 0x13c
+	Vector m_position;                // 0x14c
+	sAIQuat m_orientation;                // 0x158
 	char m_unk0x168[0x190 - 0x168];    // 0x168
 	float m_unk0x190;                  // 0x190
 	float m_unk0x194;                  // 0x194
@@ -331,10 +331,10 @@ public:
 	int m_unk0x1b8;                    // 0x1b8
 	int m_unk0x1bc;                    // 0x1bc
 	int m_unk0x1c0;                    // 0x1c0
-	cTextureBlend m_unk0x1c4;          // 0x1c4 forced (shield) texture, applied to the model with m_unk0x1cc
-	int m_unk0x1cc;                    // 0x1cc
+	cTextureBlend m_forcedTexture;          // 0x1c4 forced (shield) texture, applied to the model with m_forcedMaterial
+	int m_forcedMaterial;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
-	cGeneralMobile* m_unk0x1e8;        // 0x1e8 the current mobile (ChangeCurrentMobile)
+	cGeneralMobile* m_currentMobile;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
 };
 

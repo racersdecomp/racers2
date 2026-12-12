@@ -66,7 +66,7 @@ int cLegoBrickObject::UpdateObject(float p_time)
 	}
 
 	if (m_state & 0x100) {
-		if (m_unk0xf4 && fabs(m_curY - m_destY) < 0.01f) {
+		if (m_newWireframeEffectPos && fabs(m_curY - m_destY) < 0.01f) {
 			m_phase = 1;
 			m_timer = g_unk0x52f314;
 		}
@@ -94,7 +94,7 @@ int cLegoBrickObject::UpdateObject(float p_time)
 				}
 
 				m_timer = g_unk0x52f314;
-				if (m_phase && !m_unk0xf4) {
+				if (m_phase && !m_newWireframeEffectPos) {
 					m_speed = (FUN_inline_GoalY() - m_curY) * (1.0f / g_unk0x52f314);
 				}
 			}
@@ -198,7 +198,7 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector* p_target, const 
 	m_target.m_y = m_offset.m_y + m_target.m_y;
 	m_curY = m_target.m_y;
 	m_destY = p_from->m_y + m_offset.m_y;
-	m_unk0xf4 = p_unk;
+	m_newWireframeEffectPos = p_unk;
 	m_phase = -1;
 	m_timer = g_unk0x52f314;
 	m_speed = (m_destY - m_curY) * (1.0f / g_unk0x52f314);
@@ -210,7 +210,7 @@ void cLegoBrickObject::SetNewWireframeEffectPos(const Vector* p_target, const Ve
 	m_target = *p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;
 	m_destY = p_from->m_y + m_offset.m_y;
-	m_unk0xf4 = p_unk;
+	m_newWireframeEffectPos = p_unk;
 
 	float scale;
 	if (m_timer > g_unk0x52f314 * 0.1f) {

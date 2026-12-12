@@ -191,7 +191,7 @@ void cCarAIObject::ResetObject()
 	m_unk0x2cc = 0.0f;
 	m_unk0x2ec = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x26c = 1;
-	m_unk0x2a4 = 1;
+	m_aiReachedTarget = 1;
 	m_unk0x2c0 = 10000.0f;
 	F(float, 0x2d8) = 0.0f;
 	m_unk0x2c4 = 0.0f;
@@ -1720,7 +1720,7 @@ void cCarAIObject::BeginCutScene(Vector* p_pos, Vector* p_dir)
 	m_unk0x2a0 = 1;
 	m_unk0x26c = 1;
 	m_unk0x2c8 = 9;
-	m_unk0x2a4 = 0;
+	m_aiReachedTarget = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4595c0
@@ -1775,7 +1775,7 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	else {
 		if (dist < 4.0f) {
 			m_input.SetBit1(1);
-			m_unk0x2a4 = 1;
+			m_aiReachedTarget = 1;
 		}
 	}
 }

@@ -119,9 +119,9 @@ int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 	int pressed;
 	int result;
 	result = 0;
-	if (m_unk0x58 != 0) {
+	if (m_controlsActive != 0) {
 		if (p_input->m_pressed == 0) {
-			m_unk0x58 = 0;
+			m_controlsActive = 0;
 		}
 		else {
 			active = 0;
@@ -208,7 +208,7 @@ void cLeagueTracks::SetControlsActive(int p_active)
 	if (p_active) {
 		m_selected = 0;
 		SetTrackStrings();
-		m_unk0x58 = 1;
+		m_controlsActive = 1;
 	}
 }
 

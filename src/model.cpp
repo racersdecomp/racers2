@@ -408,9 +408,9 @@ void sModelGroup::Delete()
 		m_meshes = 0;
 	}
 
-	if (m_unk0x0c) {
-		delete m_unk0x0c;
-		m_unk0x0c = 0;
+	if (m_pPositions) {
+		delete m_pPositions;
+		m_pPositions = 0;
 	}
 
 	m_numMeshes = 0;
@@ -1017,7 +1017,7 @@ cRenderGroup::cRenderGroup()
 }
 
 // FUNCTION: LEGORACERS2 0x4a8ec0
-sModelGroup::sModelGroup() : m_numMeshes(0), m_unk0x0c(0), m_meshes(0)
+sModelGroup::sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0)
 {
 }
 
