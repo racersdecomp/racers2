@@ -52,7 +52,7 @@ public:
 	void DrawPartitionInfo(cCollisionObject* p_object); // PS2 scDebug Output.cpp: debug drawing, no PC code
 
 	scPartitionerStatic* m_unk0x00; // 0x00
-	scPartitionerMobile* m_unk0x04;    // 0x04
+	scPartitionerMobile* m_unk0x04;    // 0x04 PS2? ClosestMobiles
 	scInfoList* m_unk0x08; // 0x08
 	scNodeBuffer* m_unk0x0c;      // 0x0c
 };

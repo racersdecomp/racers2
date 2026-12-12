@@ -605,7 +605,7 @@ struct sModelBounds {
 	}
 
 	Vector m_corners[8]; // 0x00
-	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x)
+	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x) PS2? Circular
 	Vector m_centre;     // 0x64
 	float m_radius;     // 0x70
 };
@@ -634,7 +634,7 @@ public:
 	float m_length; // 0x18 half depth of the projected shadow
 	float m_offset; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
 	float m_unk0x20; // 0x20 centre y
-	float m_unk0x24; // 0x24 centre z
+	float m_unk0x24; // 0x24 centre z PS2? Corners
 	int m_textureIndex;   // 0x28 texture id, -1 = the renderer's default
 	unsigned int m_projected; // 0x2c bit per user: the texture was loaded for that user
 	unsigned int m_volumes; // 0x30 bit per user: that user owns the edge / face data

@@ -128,7 +128,7 @@ public:
 	int m_unk0x4b8[3];               // 0x4b8 textures
 	cAISection* m_unk0x4c4;          // 0x4c4
 	int m_unk0x4c8;                  // 0x4c8
-	cLegoRacer* m_unk0x4cc;          // 0x4cc target racer
+	cLegoRacer* m_unk0x4cc;          // 0x4cc target racer PS2? WeaponTarget
 	Vector m_unk0x4d0;                // 0x4d0 aim point
 	float m_unk0x4dc;                // 0x4dc speed
 	int m_unk0x4e0;                  // 0x4e0

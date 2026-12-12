@@ -71,7 +71,7 @@ public:
 	int m_unk0x180;    // 0x180 hit count
 	Vector m_unk0x184;  // 0x184 hit normal
 	float m_unk0x190;  // 0x190 smallest distance
-	Vector m_unk0x194;  // 0x194 sweep direction
+	Vector m_unk0x194;  // 0x194 sweep direction PS2? SensorPosition
 };
 
 // Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobilePhysics vtable 0x533ca4 and is

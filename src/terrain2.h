@@ -216,7 +216,7 @@ public:
 	float m_unk0x158;                 // 0x158
 	int m_width;                      // 0x15c
 	int m_height;                     // 0x160
-	float m_unk0x164;                 // 0x164 offset of the grid origin
+	float m_unk0x164;                 // 0x164 offset of the grid origin PS2? CornerPoints
 	float m_unk0x168;                 // 0x168
 	int m_unk0x16c;                   // 0x16c lowest height (bounds)
 	int m_unk0x170;                   // 0x170 highest height (bounds)
@@ -233,7 +233,7 @@ public:
 	int m_tileH;                      // 0x1cc
 	sTerrainTile* m_tiles;            // 0x1d0
 	int m_unk0x1d4;                   // 0x1d4
-	int m_unk0x1d8;                   // 0x1d8
+	int m_unk0x1d8;                   // 0x1d8 PS2? TerrainHoles
 	float m_unk0x1dc[4];              // 0x1dc
 	float m_unk0x1ec;                 // 0x1ec
 	float m_unk0x1f0;                 // 0x1f0

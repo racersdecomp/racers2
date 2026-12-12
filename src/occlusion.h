@@ -112,7 +112,7 @@ public:
 	int m_tilesPerCell;                   // 0xe8
 	int m_unk0xec;                        // 0xec height - 1
 	int m_log2Height;                     // 0xf0
-	int m_unk0xf4;                        // 0xf4 log2 of m_tilesPerCell
+	int m_unk0xf4;                        // 0xf4 log2 of m_tilesPerCell PS2? Polygons
 	sOcclusionGrid* m_invisible;          // 0xf8
 	int m_invisibleCount;                 // 0xfc
 	sOcclusionRow** m_visibleList;        // 0x100 rows of the invisible grids that can be seen
