@@ -926,11 +926,11 @@ void cDisplay::VTable0x38(const Matrix* p_rot, const Vector* p_pos)
 {
 	Matrix transposed;
 	transposed.Transpose(*p_rot);
-	Vector negPos;
-	negPos.m_x = -p_pos->m_x;
-	negPos.m_y = -p_pos->m_y;
-	negPos.m_z = -p_pos->m_z;
-	negPos.FUN_004a4e00(transposed);
+	Vector position;
+	position.m_x = -p_pos->m_x;
+	position.m_y = -p_pos->m_y;
+	position.m_z = -p_pos->m_z;
+	position.FUN_004a4e00(transposed);
 	float* view = m_transforms.m_matrices[2].m_m;
 	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
 	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
@@ -941,17 +941,17 @@ void cDisplay::VTable0x38(const Matrix* p_rot, const Vector* p_pos)
 	FUN_inline_SetFloat(&view[8], transposed.m_m[0][2]);
 	FUN_inline_SetFloat(&view[9], transposed.m_m[1][2]);
 	FUN_inline_SetFloat(&view[10], transposed.m_m[2][2]);
-	view[12] = negPos.m_x;
-	view[13] = negPos.m_y;
-	view[14] = negPos.m_z;
+	view[12] = position.m_x;
+	view[13] = position.m_y;
+	view[14] = position.m_z;
 	view[11] = 0.0f;
 	view[7] = 0.0f;
 	view[3] = 0.0f;
 	view[15] = 1.0f;
 	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
 	float* world = m_transforms.m_matrices[0].m_m;
-	Vector zero(0.0f, 0.0f, 0.0f);
 	Vector angles(0.0f, 0.0f, 0.0f);
+	position = angles; // the world matrix is built at the origin
 	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
 	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
 	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
@@ -968,9 +968,10 @@ void cDisplay::VTable0x38(const Matrix* p_rot, const Vector* p_pos)
 	world[7] = 0.0f;
 	world[3] = 0.0f;
 	world[15] = 1.0f;
-	angles.m_x = zero.m_x;
-	angles.m_y = g_pi * 0.5f;
-	angles.m_z = zero.m_z;
+	float halfPi = g_pi * 0.5f;
+	angles.m_x = 0.0f;
+	angles.m_y = halfPi;
+	angles.m_z = 0.0f;
 	float rotation[16];
 	FUN_004dddc0(&angles, rotation);
 	FUN_004ddeb0(world, rotation);
