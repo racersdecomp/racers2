@@ -643,7 +643,7 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclu
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				cOcclusionGridInfo* cell = (cOcclusionGridInfo*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
-				Vector& centre = cell->m_centre;
+				Vector& centre = cell->m_centre; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				Vector min;
 				min.m_x = centre.m_x - cell->m_half.m_x;
 				min.m_y = centre.m_y - cell->m_half.m_y;

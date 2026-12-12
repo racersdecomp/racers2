@@ -272,7 +272,7 @@ int cLegoWheel::VTable0x20()
 	m_unk0x288 *= spin;
 	// rel += m_unk0x288, then the slip dot. The embedded z add (FP-A1) was a device: this plain
 	// operator statement scores the same and needs two fewer inline sites (svw1).
-	const Vector& s = m_unk0x288;
+	const Vector& s = m_unk0x288; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	rel += s;
 	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
 	rel.AddScaled(*normal, slip);

@@ -366,7 +366,7 @@ void cMobilePositionEvent::Execute()
 {
 	m_unk0x10->SetPos(&m_unk0x14->m_pos);
 	m_unk0x10->SetRot((Quaternion*) ((char*) m_unk0x14 + 0x64));
-	sObjectFlags& flags = m_unk0x10->m_flags;
+	sObjectFlags& flags = m_unk0x10->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if ((flags.FUN_inline_Bits() & 2) != 2) {
 		flags.FUN_inline_Or(2);
 	}

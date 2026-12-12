@@ -51,10 +51,10 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_coF)
 {
 	Matrix matrix;
-	const Quaternion& rot = p_desc->m_placement.m_rot;
+	const Quaternion& rot = p_desc->m_placement.m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	matrix.FUN_004a4d30(&rot);
 	m_unk0x64.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-	const Vector& pos = p_desc->m_placement.m_pos;
+	const Vector& pos = p_desc->m_placement.m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	m_unk0x58 = pos;
 	m_unk0x70 = pos;
 	m_unk0x70 += m_unk0x64;

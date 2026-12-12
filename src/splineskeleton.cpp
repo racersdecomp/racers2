@@ -161,7 +161,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		Vector delta = point;
 		delta -= *m_target->GetPos();
-		Vector& velocity = m_target->GetVel();
+		Vector& velocity = m_target->GetVel(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		delta *= 1.0f / p_time;
 		velocity = delta;
 		m_target->m_w = Vector(0.0f, 0.0f, 0.0f);

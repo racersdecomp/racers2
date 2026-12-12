@@ -418,7 +418,7 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 	int i = 0;
 	while (i < p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
-			const Vector& normal = p_contacts[i].m_unk0x0c;
+			const Vector& normal = p_contacts[i].m_unk0x0c; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {

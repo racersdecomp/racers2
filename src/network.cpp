@@ -468,7 +468,7 @@ char* cNetPacketPool::FUN_004f3a30(int p_size)
 	}
 
 	for (; slot < end; slot++) {
-		int & ref0 = slot->m_inUse;
+		int & ref0 = slot->m_inUse; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if (1 != ref0 && slot->m_size >= p_size) {
 			ref0 = 1;
 			result = slot->m_data;

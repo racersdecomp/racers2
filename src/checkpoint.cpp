@@ -144,7 +144,7 @@ int cCheckPoint::DoObjectToCPCheck(cCheckPointObjectInfo* p_racer, float p_time,
 	}
 
 	Vector p = p_racer->GetLastPos();
-	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject);
+	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector cur = pos;
 	float da = FUN_inline_GateSub(GetGateCentre(), p).FUN_inline_Dot3(GetGateNormal());
 	sGateVec db_v = FUN_inline_GateSub(m_gate.m_centre, cur);
@@ -336,7 +336,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 
 				racer->NearestCPIndex = best;
 				racer->m_distance = sqrtf(bestDist);
-				Vector& dir = racer->m_direction;
+				Vector& dir = racer->m_direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				dir = m_checkPoints[best - 1]->m_gate.m_centre;
 				Vector* pos = racer->m_racer->GetPos();
 				dir.m_x -= pos->m_x;
