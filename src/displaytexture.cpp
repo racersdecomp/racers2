@@ -1833,7 +1833,7 @@ void cDisplay::FUN_004dbbe0()
 	}
 	cTexture* texture = m_textures;
 	for (int n = 800; n != 0; n--, texture++) {
-		if ((texture->m_unk0x06 & 1) == 0 || texture->VTable0x18() == 0) {
+		if ((texture->m_unk0x06 & 1) == 0 || texture->UsesDefaultSkyBox() == 0) {
 			continue;
 		}
 		int index;

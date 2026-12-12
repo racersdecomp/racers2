@@ -89,7 +89,7 @@ public:
 	static float m_LaunchVelStep; // PS2 cWeaponBloodhound::m_LaunchVelStep (0x573228)
 	static float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
 	virtual void Body0x3c(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 

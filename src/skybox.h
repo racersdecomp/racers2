@@ -11,7 +11,7 @@
 class cSkyBox : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cSkyBox(sObjectDesc* p_desc);
 	virtual ~cSkyBox();
 	void InitialiseObject();

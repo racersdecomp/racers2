@@ -20,7 +20,7 @@
 class cSunFlare : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cSunFlare(sObjectDesc* p_desc); // 0x46ebc0
 
 	void InitialiseObject();           // 0x46ec10 init: textures, 22 sprites

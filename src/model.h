@@ -187,11 +187,11 @@ public:
 
 	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
 	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
-	virtual void VTable0x08() = 0;                   // per-frame update (- / 0x4c03c0)
+	virtual void Update() = 0;                   // VTable0x08: per-frame update (- / 0x4c03c0)
 	virtual void VTable0x0c() = 0;                   // release (0x4c0050 / 0x4c0450)
-	virtual int VTable0x10() = 0;                    // animated (0 / 1)
-	virtual void VTable0x14(unsigned int p_pos) = 0; // set the position (- / 0x4c04a0)
-	virtual int VTable0x18() = 0;                    // returns 0
+	virtual int IsAnimated() = 0;                    // VTable0x10: animated (0 / 1)
+	virtual void SetAnimationFrame(unsigned int p_pos) = 0; // VTable0x14: set the position (- / 0x4c04a0)
+	virtual int UsesDefaultSkyBox() = 0;                    // VTable0x18: returns 0
 
 	short m_id; // 0x04
 	union {

@@ -11,8 +11,8 @@ class cCinematicGameInterface {
 public:
 	cCinematicGameInterface() {}
 	virtual ~cCinematicGameInterface() {}
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
+	virtual void InitGameInterface() = 0; // VTable0x04
+	virtual void ShutdownGameInterface() = 0; // VTable0x08
 	virtual int GetNumViewports() = 0;
 	virtual int GetViewportCamera(int p_slot) = 0;
 	virtual int BuildShotList(int p_slot, int p_count, void* p_entries) = 0;
@@ -25,8 +25,8 @@ class cCinematicGameInterfaceLR2 : public cCinematicGameInterface {
 public:
 	cCinematicGameInterfaceLR2(); // 0x45c330
 	virtual ~cCinematicGameInterfaceLR2() {}
-	virtual void VTable0x04(); // 0x479030 (shared; cinecontroller.cpp)
-	virtual void VTable0x08(); // 0x479030 (shared)
+	virtual void InitGameInterface(); // VTable0x04: 0x479030 (shared; cinecontroller.cpp)
+	virtual void ShutdownGameInterface(); // VTable0x08: 0x479030 (shared)
 	virtual int GetNumViewports();
 	virtual int GetViewportCamera(int p_slot);
 	virtual int BuildShotList(int p_slot, int p_count, void* p_entries);
@@ -190,7 +190,7 @@ class cCinematicDirector : public cObject {
 public:
 	static cCinematicDirector* m_pInstance; // PS2 cCinematicDirector::m_pInstance (0x56f988)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cCinematicDirector();
 	~cCinematicDirector();
 	virtual void InitialiseObject();

@@ -59,7 +59,7 @@ cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4524b0
-int cWalkerSkeleton::VTable0x50()
+int cWalkerSkeleton::GetObjectSize()
 {
 	return sizeof(cWalkerSkeleton);
 }

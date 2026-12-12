@@ -93,7 +93,7 @@ public:
 class cWorldRainManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWorldRainManager(sObjectDesc* p_desc);
 
 	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains

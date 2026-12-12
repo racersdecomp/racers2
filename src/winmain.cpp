@@ -54,7 +54,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
-	cApplication::GetApp()->VTable0x44();
+	cApplication::GetApp()->PerformPreEngineInit();
 
 	if (!FUN_004b4690(hInstance, FUN_004c32c0, lpCmdLine)) {
 		return 0;
@@ -68,7 +68,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
-	cApplication::GetApp()->VTable0x48();
+	cApplication::GetApp()->PerformPostEngineInit();
 	cSoundInterface::GetSoundSystem(1);
 
 	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
@@ -86,7 +86,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	while (msg.message != WM_QUIT) {
 		BOOL got;
-		if (cApplication::GetApp()->VTable0x24()) {
+		if (cApplication::GetApp()->DoNotWaitForWindowsMessages()) {
 			got = PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE);
 		}
 		else {
@@ -94,13 +94,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		}
 
 		if (got) {
-			if (cApplication::GetApp()->VTable0x20(&msg)) {
+			if (cApplication::GetApp()->MessageIsNotASpecialCase(&msg)) {
 				TranslateMessage(&msg);
 				DispatchMessageA(&msg);
 			}
 		}
 
-		if (!got || cApplication::GetApp()->VTable0x18()) {
+		if (!got || cApplication::GetApp()->ForceMainLoop()) {
 			if (g_unk0x67a4a0.m_active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
 					FUN_004bb210();
@@ -129,7 +129,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
 // FUNCTION: LEGORACERS2 0x4c32c0
 LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
-	if (!cApplication::GetApp()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
+	if (!cApplication::GetApp()->WindowProcessor(p_hwnd, p_msg, p_wParam, p_lParam)) {
 		return 0;
 	}
 

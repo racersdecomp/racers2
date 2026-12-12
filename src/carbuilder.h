@@ -115,7 +115,7 @@ public:
 	}
 	virtual ~cBrickManager();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
 	// FUNCTION: LEGORACERS2 0x467da0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 
 	void InitialiseObject();                  // 0x4011b0 slot 4: create the bricks
 	void ShutDownObject();                  // 0x401420 slot 7: destroy the bricks

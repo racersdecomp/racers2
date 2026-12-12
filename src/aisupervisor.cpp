@@ -582,7 +582,7 @@ void cLegoRacer::FreezePlayer(int p_flag)
 	if (p_flag) {
 		KillPlayerMotion();
 	}
-	VTable0x7c(p_flag);
+	SetIgnorePlayerInputs(p_flag);
 	StopPlayerMoving(p_flag);
 }
 

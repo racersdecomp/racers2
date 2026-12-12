@@ -64,7 +64,7 @@ ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hInstance = instance;
-	wc.hIcon = LoadIconA(instance, MAKEINTRESOURCE(cApplication::GetApp()->VTable0x3c()));
+	wc.hIcon = LoadIconA(instance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainIconHandle()));
 	if (cApplication::GetApp()->VTable0x14()) {
 		wc.hCursor = NULL;
 	}
@@ -171,7 +171,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	g_unk0x67a4a0.m_view = view;
 
 	if (cApplication::GetApp()->VTable0x14()) {
-		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(cApplication::GetApp()->VTable0x40()));
+		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainKeyboardAccelerators()));
 	}
 
 	return 1;

@@ -88,7 +88,7 @@ inline unsigned int FUN_inline_ClampByte(unsigned int p_value)
 class cParticleManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 	void FUN_00479030(); // empty on PC (FOLDED; FUN_004e7080 calls it)
 

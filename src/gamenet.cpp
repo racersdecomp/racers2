@@ -42,7 +42,7 @@ static const float k_unk0x5342b8 = 2.0f;
 // FloatToInt (hand-written fistp): maths.h.
 
 // FUNCTION: LEGORACERS2 0x493550
-int cLegoRacer2Application::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	if (p_msg >= 7 && p_msg > 8 && p_msg == 0x102 && FUN_inline_Session() != 0 &&
 		(FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&

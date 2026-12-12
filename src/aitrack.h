@@ -67,7 +67,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); } // 0x45fa20 (shared)
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x45fa20 (shared)
 
 	void InitialiseObject();      // register with the supervisor
 	void ShutDownObject();      // unregister
@@ -116,9 +116,9 @@ public:
 	cKillSphereSupervisor(sObjectDesc* p_desc);
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; } // 0x403910
+	int ReInitialisable() { return 0; } // VTable0x14: 0x403910
 	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x48e510 (shared)
 
 	void InitialiseObject();      // clear the lists
 	void ShutDownObject();      // shut down every volume
@@ -293,7 +293,7 @@ public:
 	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; } // 0x403910
+	int ReInitialisable() { return 0; } // VTable0x14: 0x403910
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0
 

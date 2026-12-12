@@ -56,7 +56,7 @@ struct sWaterSheetSample {
 class cWaterSheet : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWaterSheet(sObjectDesc* p_desc); // 0x4f6f70, out of line
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
