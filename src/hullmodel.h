@@ -17,7 +17,7 @@ struct scTerrain;
 struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
 
-// Vector that zeroes itself; the vertex constructor copies two of these.
+// Vector that zeroes itself; scAABBtree's constructor copies one of these.
 struct sVec3Zero : public Vector {
 	sVec3Zero()
 	{
@@ -29,12 +29,10 @@ struct sVec3Zero : public Vector {
 
 // SIZE 0x18
 struct sHullVertex {
-	sHullVertex()
+	sHullVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0))
 	{
-		sVec3Zero first;
-		sVec3Zero second;
-		m_unk0x00 = second;
-		m_unk0x0c = first;
+		m_unk0x00 = p_pos;
+		m_unk0x0c = p_normal;
 	}
 	int FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t); // this = a * (1 - t) + b * t
 

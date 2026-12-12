@@ -73,7 +73,7 @@ public:
 
 
 	cObject* m_unk0x1f4;        // 0x1f4 the object the wheel is attached to
-	float m_unk0x1f8;           // 0x1f8
+	float m_unk0x1f8;           // 0x1f8 PS2? WheelDirection
 	float m_unk0x1fc;           // 0x1fc
 	float m_unk0x200;           // 0x200
 	Vector m_unk0x204;           // 0x204 axis (car frame)

@@ -59,8 +59,8 @@ public:
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();
 
-	cLegoMiniFig* m_unk0x1f4; // 0x1f4 the driver's figure
-	cLegoCar* m_unk0x1f8;      // 0x1f8 the car (PS2 CreateALegoCar)
+	cLegoMiniFig* m_unk0x1f4; // 0x1f4 the driver's figure PS2? ModeStanding
+	cLegoCar* m_unk0x1f8;      // 0x1f8 the car (PS2 CreateALegoCar) PS2? Orientation
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200
 	cSpotLight* m_unk0x204; // 0x204 headlight

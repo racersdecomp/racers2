@@ -809,7 +809,7 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 {
 	p_model->m_numGroups = p_count;
 	p_model->m_groups = new sModelGroup[p_count];
-	p_model->m_groups[0].m_unk0x00 = 1;
+	p_model->m_groups[0].m_type = 1;
 }
 
 static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)

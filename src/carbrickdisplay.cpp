@@ -203,7 +203,7 @@ void cCarDisplay::DestroyCar()
 	}
 
 	m_count = 0;
-	m_unk0x0c = 0;
+	m_newCar = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
@@ -214,5 +214,5 @@ void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_
 	}
 
 	BuildCar(p_data, p_pos, p_rot, p_d);
-	m_unk0x0c = p_data;
+	m_newCar = p_data;
 }

@@ -1826,7 +1826,7 @@ inline D3DCUBEMAP_FACES FUN_inline_CubeFace(int p_face)
 void cDisplay::FUN_004dbbe0()
 {
 	// With a sky box: refreshes every texture whose VTable0x18 says it mirrors the sky (cube
-	// textures from the six face textures m_unk0x4e0, others from m_unk0x4f8): same format as the
+	// textures from the six face textures m_unk0x4e0, others from m_defaultEnvironmentMap): same format as the
 	// source, then each mip level copied surface to surface.
 	if (m_defaultSkyBox != 1) {
 		return;
@@ -1844,7 +1844,7 @@ void cDisplay::FUN_004dbbe0()
 			source = &m_textures[index];
 		}
 		else {
-			index = m_unk0x4f8;
+			index = m_defaultEnvironmentMap;
 			if (index == -1) {
 				continue;
 			}
@@ -1899,7 +1899,7 @@ void cDisplay::FUN_004dbbe0()
 			}
 		}
 		else {
-			source = &m_textures[m_unk0x4f8];
+			source = &m_textures[m_defaultEnvironmentMap];
 			for (level = 0; level < (texture->m_shared >> 9); level++) {
 				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);

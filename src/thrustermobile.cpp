@@ -146,7 +146,7 @@ int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 			}
 
 			verts->Close(0);
-			gpRenderer->GetMaterial(mesh->m_material)->m_unk0x44 = 2.0f;
+			gpRenderer->GetMaterial(mesh->m_material)->m_transparency = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out->m_x = scale * p_out->m_x;
 			p_out->m_y = scale * p_out->m_y;

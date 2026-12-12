@@ -74,22 +74,22 @@ void cGeneralMobile::RelinkToOcclusion(int p_a)
 // FUNCTION: LEGORACERS2 0x4bcf60
 void cUnk0x5308d0::Render()
 {
-	if (m_pRenderObject && (m_unk0x184 || gpCurrentCamera == m_unk0x188)) {
+	if (m_pRenderObject && (m_renderInAllCameras || gpCurrentCamera == m_pRenderCam)) {
 		if (IsVisible() == 1) {
-			if (m_unk0x180 > 0.0f) {
-				FUN_inline_SetFade(m_pRenderObject, m_unk0x180);
+			if (m_fadeValue > 0.0f) {
+				FUN_inline_SetFade(m_pRenderObject, m_fadeValue);
 			}
 
-			if (m_unk0x180 < 1.0f) {
+			if (m_fadeValue < 1.0f) {
 				m_pRenderObject->Render();
 			}
 		}
 		else {
-			if (m_unk0x180 > 0.0f) {
-				FUN_inline_SetFade(m_pRenderObject, m_unk0x180);
+			if (m_fadeValue > 0.0f) {
+				FUN_inline_SetFade(m_pRenderObject, m_fadeValue);
 			}
 
-			if (m_unk0x180 < 1.0f) {
+			if (m_fadeValue < 1.0f) {
 				m_pRenderObject->RenderShadow();
 			}
 		}

@@ -65,7 +65,7 @@ struct cRaceManager : public cObject {
 	cStartOfRace* m_unk0x6c;          // 0x6c "Start of Race Manager"
 	sUnk0x554474Sub0x70* m_unk0x70;          // 0x70
 	cEventList* m_unk0x74;                    // 0x74
-	int m_unk0x78;                           // 0x78
+	int m_endOfRaceScript;                           // 0x78
 };
 
 #endif // RACEMANAGER_H

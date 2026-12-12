@@ -46,8 +46,8 @@ sWaterCourseDesc::sWaterCourseDesc()
 	sMaterialColourValue& em = m_material.m_emissive; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	m_material.m_power = 10.0f;
-	m_material.m_unk0x44 = 0.0f;
-	m_material.m_unk0x48 = 0;
+	m_material.m_transparency = 0.0f;
+	m_material.m_transparencyType = 0;
 	sFileName& tex = m_texture0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	tex.m_name[0] = 0;
 	m_scrollSpeed0 = 1.0f;
@@ -406,7 +406,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 // FUNCTION: LEGORACERS2 0x501230
 void cWaterCourse::Render()
 {
-	if (m_desc.m_material.m_unk0x48 == 0) {
+	if (m_desc.m_material.m_transparencyType == 0) {
 		RenderDirectly(0);
 		return;
 	}

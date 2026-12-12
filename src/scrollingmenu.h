@@ -236,7 +236,7 @@ public:
 		}
 
 		for (i = m_numUnk0x1e60; i < 8; i++) {
-			cCarDisplay* e = m_unk0x1e60[i];
+			cCarDisplay* e = m_tierIconPositions[i];
 			if (e) {
 				e->DestroyCar();
 			}
@@ -276,7 +276,7 @@ public:
 	cObject* m_objects[0x32];         // 0x1d90
 	int m_numObjects;                 // 0x1e58
 	int m_hasObjects;                 // 0x1e5c
-	cCarDisplay* m_unk0x1e60[8];      // 0x1e60
+	cCarDisplay* m_tierIconPositions[8];      // 0x1e60
 	int m_numUnk0x1e60;               // 0x1e80
 	int m_hasUnk0x1e60;               // 0x1e84
 	cTextString* m_texts[8];         // 0x1e88
@@ -286,7 +286,7 @@ public:
 	int m_arrowTex1;                  // 0x1eb8
 	int m_unk0x1ebc;                  // 0x1ebc
 	cCamera* m_camera;                // 0x1ec0
-	int m_unk0x1ec4;                  // 0x1ec4
+	int m_upCamera;                  // 0x1ec4
 	sMenuItem* m_current;             // 0x1ec8
 	int m_row;                        // 0x1ecc
 	int m_state;                      // 0x1ed0

@@ -128,6 +128,8 @@ public:
 	void WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer);
 	void WeaponIsInactive(cLegoWeapon* p_item, int p_unused);
 	void WeaponIsStolen(cLegoWeapon* p_item, int p_unused);
+	// PS2, unreferenced (dead-stripped there, no PC code found): complete PS2 member set (hdr27 rule).
+	void RemoveWeaponFromActiveList(cLegoWeapon* p_weapon);
 	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer);
 	void CreateAllWeaponsForThisGame();
 	void FUN_00490570();

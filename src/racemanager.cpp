@@ -276,7 +276,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 		else {
 			m_time = 0;
-			m_unk0x78 = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
+			m_endOfRaceScript = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->InformRaceHasFinished();
 		}
 
@@ -779,7 +779,7 @@ void cCredits::InitText()
 	slot++;
 	slot->FUN_0040e360(0x3bf, &blue, 0.0f, 0);
 
-	m_count = slot - (sGmTextSlot*) m_items + 1; // slot is the last text
+	m_count = &slot[1] - (sGmTextSlot*) m_items; // slot is the last text
 	if (m_count > 180) {
 		Fatal("Too Many Strings in credits.");
 	}
@@ -1045,7 +1045,7 @@ cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {
-			if (m_unk0x78 != 0) {
+			if (m_endOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
 		}

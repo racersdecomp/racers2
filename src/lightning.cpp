@@ -397,8 +397,8 @@ void cLightning::InitialiseObject()
 	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
-	material.m_unk0x44 = 0.0f;
-	material.m_unk0x48 = 4;
+	material.m_transparency = 0.0f;
+	material.m_transparencyType = 4;
 	m_unk0x20b4 = 1;
 	m_unk0x20a8 = gpRenderer->LoadMaterial(&material, 0);
 	m_unk0x20ac = gpRenderer

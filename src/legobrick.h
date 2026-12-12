@@ -82,7 +82,7 @@ public:
 	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
-	sBrickEntry* m_unk0x190;      // 0x190 the layout entry (from the description, +0xf4)
+	sBrickEntry* m_initPosition;      // 0x190 the layout entry (from the description, +0xf4)
 	Vector m_unk0x194;             // 0x194 pending force
 	Vector m_unk0x1a0;             // 0x1a0 pending velocity
 	unsigned int m_unk0x1ac;      // 0x1ac pending: bit 0 force, bit 1 velocity

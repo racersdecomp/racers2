@@ -94,12 +94,12 @@ struct sControllerConfig {
 	sControllerConfig(); // 0x4071f0
 	void MapController(cControlSink* p_sink); // send the configuration to the sink
 
-	int m_unk0x00;           // 0x00
+	int m_joystickDeviceIndex;           // 0x00
 	eDeviceType m_mode;      // 0x04 chosen device: keyboard or joystick
-	int m_unk0x08;           // 0x08
-	int m_unk0x0c[2][2];     // 0x0c two pairs { kind, value }
-	int m_unk0x1c[9][2];     // 0x1c nine pairs, used when m_mode is tKeyboard
-	int m_unk0x64[9][2];     // 0x64 nine pairs, used otherwise
+	int m_analog;           // 0x08
+	int m_keyboardAxisMappings[2][2];     // 0x0c two pairs { kind, value }
+	int m_keyboardButtonMappings[9][2];     // 0x1c nine pairs, used when m_mode is tKeyboard
+	int m_joystickButtonMappings[9][2];     // 0x64 nine pairs, used otherwise
 };
 
 // One 0x18 byte entry of the table that gpRaceData->m_unk0x0c points to.

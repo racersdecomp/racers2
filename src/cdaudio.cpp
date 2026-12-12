@@ -24,7 +24,7 @@ void cPS2SoundInterface::FUN_004eec30()
 // FUNCTION: LEGORACERS2 0x4eec50
 void cPS2SoundInterface::VTable0x5c(int p_track)
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 
@@ -69,7 +69,7 @@ void cPS2SoundInterface::VTable0x5c(int p_track)
 // FUNCTION: LEGORACERS2 0x4eed90
 void cPS2SoundInterface::VTable0x60()
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 
@@ -86,7 +86,7 @@ void cPS2SoundInterface::VTable0x60()
 // FUNCTION: LEGORACERS2 0x4eedf0
 void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 
@@ -164,7 +164,7 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 // FUNCTION: LEGORACERS2 0x4ef060
 void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 
@@ -234,7 +234,7 @@ void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 // FUNCTION: LEGORACERS2 0x4ef2a0
 void cPS2SoundInterface::VTable0x64(int p_pause)
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 
@@ -262,7 +262,7 @@ void cPS2SoundInterface::VTable0x64(int p_pause)
 // FUNCTION: LEGORACERS2 0x4ef360
 void cPS2SoundInterface::VTable0x58(const char* p_path, int p_unused)
 {
-	if (m_disabled || m_unk0x08) {
+	if (m_disabled || m_suspended) {
 		return;
 	}
 

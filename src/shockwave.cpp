@@ -279,8 +279,8 @@ void cShockwaveRing::Initialise()
 	mat.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	mat.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	mat.m_power = 0.0f;
-	mat.m_unk0x44 = 0.0f;
-	mat.m_unk0x48 = 4;
+	mat.m_transparency = 0.0f;
+	mat.m_transparencyType = 4;
 
 	m_count = 0;
 	m_material = gpRenderer->LoadMaterial(&mat, 0);

@@ -604,23 +604,23 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	cLegoRacer* params = m_unk0x1bc;
 	if (params) {
-		m_unk0x180 = params->FUN_inline_GetUnk0x70();
+		m_fadeValue = params->FUN_inline_GetUnk0x70();
 		int follow = params->m_unk0x80;
 		int camera = params->m_unk0x84;
 		if (follow != 0) {
-			m_unk0x184 = 1;
+			m_renderInAllCameras = 1;
 		}
 		else {
-			*(int*) &m_unk0x188 = camera;
-			m_unk0x184 = 0;
+			*(int*) &m_pRenderCam = camera;
+			m_renderInAllCameras = 0;
 		}
 		if (params->CanHaveShield() == 1) {
 			// The model named once for the store and the call (the original keeps it in ecx for the call;
 			// b349 95.66 -> 96.74, lever b330).
 			cRenderObject* model = m_pRenderObject;
-			model->m_materialIndex = (short) m_unk0x1bc->m_unk0x1cc;
+			model->m_materialIndex = (short) m_unk0x1bc->m_forcedMaterial;
 			model->FUN_0043ff70();
-			m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
+			m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_forcedTexture);
 			m_pRenderObject->m_flags |= 0x20;
 			params = m_unk0x1bc;
 			if (params->m_unk0x1ac > 0.0f) {
@@ -631,20 +631,20 @@ int cLegoCar::UpdateObject(float p_time)
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;
-			w->m_unk0x180 = m_unk0x1bc->FUN_inline_GetUnk0x70();
+			w->m_fadeValue = m_unk0x1bc->FUN_inline_GetUnk0x70();
 			cLegoRacer* p = m_unk0x1bc;
 			int wfollow = p->m_unk0x80;
 			int wcamera = p->m_unk0x84;
 			if (wfollow != 0) {
-				w->m_unk0x184 = 1;
+				w->m_renderInAllCameras = 1;
 			}
 			else {
-				*(int*) &w->m_unk0x188 = wcamera;
-				w->m_unk0x184 = 0;
+				*(int*) &w->m_pRenderCam = wcamera;
+				w->m_renderInAllCameras = 0;
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
 				cRenderObject* model = w->m_pRenderObject;
-				int index = (short) m_unk0x1bc->m_unk0x1cc;
+				int index = (short) m_unk0x1bc->m_forcedMaterial;
 				model->m_materialIndex = index;
 				if (index == -1 && model->m_textureBlend.m_effect == -1) {
 					model->m_flags &= 0xffffffef;
@@ -652,7 +652,7 @@ int cLegoCar::UpdateObject(float p_time)
 				else {
 					model->m_flags |= 0x10;
 				}
-				w->m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_unk0x1c4);
+				w->m_pRenderObject->SetForcedTexture(m_unk0x1bc->m_forcedTexture);
 				w->m_pRenderObject->m_flags |= 0x20;
 				params = m_unk0x1bc;
 				if (params->m_unk0x1ac > 0.0f) {
@@ -679,10 +679,10 @@ int cLegoCar::UpdateObject(float p_time)
 		m_unk0x1b0 = 0.0f;
 	}
 	if (m_unk0x1b0 > 0.0f) {
-		if (m_unk0x190 != 0.0f) {
+		if (m_steerAngle != 0.0f) {
 			changed = 1;
 		}
-		if (m_unk0x18c != 0.0f) {
+		if (m_engineTorque != 0.0f) {
 			changed = 1;
 		}
 		if (m_unk0x1f4 != 0.0f) {
@@ -697,14 +697,14 @@ int cLegoCar::UpdateObject(float p_time)
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
-	float oldSteer = m_unk0x190;
-	m_unk0x190 = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_steer * 0.007874016f;
+	float oldSteer = m_steerAngle;
+	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_steer * 0.007874016f;
 	if ((m_unk0x1bc->m_unk0xd8 & 1) == 1) {
-		m_unk0x190 = 0.0f;
+		m_steerAngle = 0.0f;
 	}
-	float oldSpeed = m_unk0x18c;
+	float oldSpeed = m_engineTorque;
 	if ((m_unk0x1ac & 2) == 2) {
-		m_unk0x18c = 0.0f;
+		m_engineTorque = 0.0f;
 	}
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
@@ -726,21 +726,21 @@ int cLegoCar::UpdateObject(float p_time)
 		}
 		f13 = f12 * f13;
 		w = w * f12 * f3 * f13;
-		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
-			m_unk0x18c = 0.0f;
+		if ((m_engineTorque > 0.0f && w < 0.0f) || (m_engineTorque < 0.0f && w > 0.0f)) {
+			m_engineTorque = 0.0f;
 		}
-		w = w + m_unk0x18c;
-		m_unk0x18c = w;
+		w = w + m_engineTorque;
+		m_engineTorque = w;
 		if (f3 == 0.0f) {
-			m_unk0x18c = w * 0.75f;
+			m_engineTorque = w * 0.75f;
 		}
-		if (m_unk0x18c > f13) {
-			m_unk0x18c = f13;
+		if (m_engineTorque > f13) {
+			m_engineTorque = f13;
 		}
-		if (-f13 > m_unk0x18c) {
-			m_unk0x18c = -f13;
+		if (-f13 > m_engineTorque) {
+			m_engineTorque = -f13;
 		}
-		if (f1 > 0.0f && m_unk0x18c != 0.0f) {
+		if (f1 > 0.0f && m_engineTorque != 0.0f) {
 			((cLegoNormalRacer*) m_unk0x1bc)->DoWheelie(p_time);
 		}
 	}
@@ -753,24 +753,24 @@ int cLegoCar::UpdateObject(float p_time)
 	if (speed < 28.0f) {
 		f2 = speed * 0.035714287f;
 	}
-	m_unk0x18c = (2.0f - f2 * m_unk0x1d4->m_unk0x04) * m_unk0x18c * 0.5f;
+	m_engineTorque = (2.0f - f2 * m_unk0x1d4->m_unk0x04) * m_engineTorque * 0.5f;
 	if ((m_unk0x1ac & 4) == 4) {
-		m_unk0x194 = m_unk0x1a8;
+		m_brakeTorqueMagnitude = m_unk0x1a8;
 	}
 	else {
-		m_unk0x194 = (float) ((input.m_bits >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((input.m_bits >> 1) & 1) * m_unk0x1a8;
 	}
-	if (m_unk0x194 != 0.0f) {
-		m_unk0x18c = 0.0f;
+	if (m_brakeTorqueMagnitude != 0.0f) {
+		m_engineTorque = 0.0f;
 	}
 	float scale = m_unk0x1bc->m_unk0x128;
-	float newSpeed = scale * m_unk0x18c;
-	m_unk0x18c = newSpeed;
-	m_unk0x194 = scale * m_unk0x194;
+	float newSpeed = scale * m_engineTorque;
+	m_engineTorque = newSpeed;
+	m_brakeTorqueMagnitude = scale * m_brakeTorqueMagnitude;
 	if (newSpeed != oldSpeed) {
 		changed = 1;
 	}
-	if (m_unk0x190 != oldSteer) {
+	if (m_steerAngle != oldSteer) {
 		changed = 1;
 	}
 	if (oldForward != m_unk0x1f4) {
@@ -881,7 +881,7 @@ int cLegoCar::VTable0x24()
 int cLegoCar::VTable0x20()
 {
 	unsigned int& flags = m_unk0x1ac; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	float throttle = m_unk0x18c;
+	float throttle = m_engineTorque;
 	flags &= ~8;
 	Vector* vel = &m_vel;
 	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {

@@ -54,7 +54,7 @@ void cLegoBergRacer::InitialiseObject()
 		SetupFootsteps();
 	}
 	m_body->InitialiseObject();
-	m_unk0x1e8 = m_body;
+	m_currentMobile = m_body;
 	if (created == 1) {
 		cRenderObject* instance = m_body->m_pRenderObject;
 		cModel* model = instance->m_pModel;
@@ -91,7 +91,7 @@ void cLegoBergRacer::InitialiseObject()
 void cLegoBergRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
-	((cBergBody*) m_unk0x1e8)->m_pRenderObject->SetShadowable(0, 0, 1);
+	((cBergBody*) m_currentMobile)->m_pRenderObject->SetShadowable(0, 0, 1);
 	m_body->ShutDownObject();
 	ShutdownFootsteps();
 	if (m_body) {
@@ -147,7 +147,7 @@ void cLegoBergRacer::SetDefaultMode()
 {
 	Quaternion rot = *GetOrientation();
 	m_body->SetForwardDirFromQuat(&rot);
-	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
+	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_body);
 	InitModeStanding();
 }
 
@@ -218,8 +218,8 @@ void cLegoBergRacer::SetOrientation(Quaternion* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
-		(Quaternion&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
-		m_unk0x158.FUN_004a5500(m_unk0x13c);
+		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
+		m_orientation.FUN_004a5500(m_tilt);
 	}
 }
 
@@ -273,7 +273,7 @@ void cLegoBergRacer::SetPosition(Vector* p_pos, int p_flag)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
 	if (p_flag) {
-		Vector* dst = &m_unk0x14c;
+		Vector* dst = &m_position;
 		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;

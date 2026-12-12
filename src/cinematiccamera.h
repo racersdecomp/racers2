@@ -56,7 +56,7 @@ public:
 	virtual void ShutDownObject();
 	virtual int CanFilmPosition(const Vector* p_pos); // in range and in front of the camera
 	// FUNCTION: LEGORACERS2 0x45b3c0
-	virtual int HasTrackSpline() { return m_unk0x80 != 0; }
+	virtual int HasTrackSpline() { return m_trackSpline != 0; }
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
@@ -66,8 +66,8 @@ public:
 	Vector m_unk0x58;           // 0x58
 	Vector m_unk0x64;           // 0x64 horizontal direction
 	Vector m_unk0x70;           // 0x70
-	cCinematicSpline* m_unk0x7c;   // 0x7c
-	cUnk0x45b5d0Obj* m_unk0x80; // 0x80
+	cCinematicSpline* m_spline;   // 0x7c
+	cUnk0x45b5d0Obj* m_trackSpline; // 0x80
 	Vector m_unk0x84;           // 0x84
 	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c
@@ -80,7 +80,7 @@ class cCinematicTarget : public cObject {
 public:
 	cCinematicTarget(sObjectDesc* p_desc);
 
-	Vector m_unk0x58; // 0x58
+	Vector m_trackPosition; // 0x58
 };
 
 // Statically constructed camera without a placement (g_unk0x56f888).

@@ -102,7 +102,7 @@ void cAIController::ResetObject()
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
-	m_unk0x2a4 = 1;
+	m_aiReachedTarget = 1;
 	m_unk0x2e4 = 10000.0f;
 	m_tick = 1;
 	m_state = 0;

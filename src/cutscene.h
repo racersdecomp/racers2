@@ -210,7 +210,7 @@ public:
 	int m_unk0x5c;                    // 0x5c
 	cLegoRacer* m_unk0x60;            // 0x60
 	int m_unk0x64;                    // 0x64
-	int m_unk0x68;                    // 0x68 an object (by name), else an actor index
+	int m_validTriggerObject;                    // 0x68 an object (by name), else an actor index
 	cScriptActor* m_actors;           // 0x6c array of 12
 	int m_actorCount;                 // 0x70
 	sCutsceneSlot m_sounds[8];        // 0x74

@@ -513,7 +513,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 
 	t.m_y = fy;
 	t.m_z = fz;
-	person->m_unk0x18c |= 0x40000;
+	person->m_skeletonDisplayOff |= 0x40000;
 	v.m_x = 0;
 	v.m_y = 2000.0f;
 	v.m_z = 0;

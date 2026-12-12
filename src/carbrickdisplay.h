@@ -38,7 +38,7 @@ struct sCarBrickData {
 class cCarDisplay {
 public:
 	cCarDisplay(); // inline, gameflow.h (reads the cSecondaryManager's unique-brick table)
-	cCarDisplay(class cLegoUniqueBlocks* p_bricks) : m_unk0x04((char*) p_bricks), m_count(0), m_unk0x0c(0) {} // the car builder's own bricks
+	cCarDisplay(class cLegoUniqueBlocks* p_bricks) : m_unk0x04((char*) p_bricks), m_count(0), m_newCar(0) {} // the car builder's own bricks
 
 
 	void Initialise();
@@ -50,7 +50,7 @@ public:
 	cObject** m_bricks; // 0x00 heap block of 36 pointers
 	char* m_unk0x04;    // 0x04 the unique-brick table (brick * 0x13c + rot * 0x28 + 0x2a4 is a position)
 	int m_count;        // 0x08
-	sCarBrickData* m_unk0x0c; // 0x0c
+	sCarBrickData* m_newCar; // 0x0c
 	cObject* m_objs[9][4]; // 0x10 the pegs, four per wheel model
 };
 
