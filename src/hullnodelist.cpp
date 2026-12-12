@@ -40,9 +40,9 @@ scChilds::~scChilds()
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
-int scChilds::FUN_004fa670(int p_dst, int* p_size, int p_arg)
+char* scChilds::FUN_004fa670(char* p_dst, int& p_size, int p_arg)
 {
-	int dst = p_dst;
+	char* dst = p_dst;
 
 	if (!m_unk0x10) {
 		return dst;
@@ -54,36 +54,36 @@ int scChilds::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 	src = m_unk0x00;
 	COPY_VARS(dst, src, count, copy0);
 	dst += count;
-	*p_size += count;
+	p_size += count;
 
 	count = m_unk0x08 * 4;
 	src = m_unk0x04;
 	COPY_VARS(dst, src, count, copy1);
 	dst += count;
-	*p_size += count;
+	p_size += count;
 
 	count = m_unk0x10 * 4;
 	src = m_unk0x0c;
 	COPY_VARS(dst, src, count, copy2);
 	dst += count;
-	*p_size += count;
+	p_size += count;
 
 	for (int i = 0; i < m_unk0x10; i++) {
-		dst = m_unk0x0c[i]->Write(dst, &count, p_arg);
-		*p_size += count;
+		dst = m_unk0x0c[i]->Write(dst, count, p_arg);
+		p_size += count;
 	}
 
 	return dst;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa790
-int scChilds::Read(int p_base)
+char* scChilds::Read(char* p_base)
 {
 	if (!m_unk0x10) {
 		return p_base;
 	}
 
-	int base = p_base;
+	char* base = p_base;
 	m_unk0x00 = (scPhysics*) base;
 	base += m_unk0x08 * 0x30;
 	m_unk0x04 = (int*) base;

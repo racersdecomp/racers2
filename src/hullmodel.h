@@ -138,8 +138,8 @@ struct scMesh {
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell& p_cell);
 	int RayIntersect(void* p_a, void* p_b, void* p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
-	int Read(int p_base);
-	int Write(int p_dst, int* p_size, int p_arg);
+	char* Read(char* p_base);
+	char* Write(char* p_dst, int& p_size, int p_arg);
 	Vector GetPmin() const; // PS2, unreferenced (no PC code)
 	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
@@ -165,8 +165,8 @@ struct scTerrain {
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);
 	int RayIntersect(float* p_a, float* p_b, sRayHit& p_c);
-	int FUN_004fad30(int p_base);
-	int FUN_004fade0(int p_dst, int* p_size, int p_arg);
+	char* FUN_004fad30(char* p_base);
+	char* FUN_004fade0(char* p_dst, int& p_size, int p_arg);
 
 	cTerrain2* m_unk0x00; // 0x00
 	scMesh m_mesh;          // 0x04
@@ -190,7 +190,7 @@ struct scAABBtree {
 		}
 		Reset();
 	}
-	int Read(int p_base);
+	char* Read(char* p_base);
 	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh
 	void Delete(); // 0x508e50 (PS2 name; PS2 inlines it into ~scAABBtree): release the list and the mesh, Reset
@@ -209,7 +209,7 @@ struct scAABBtree {
 		m_unk0x94[6] = 0;
 		m_unk0x94[7] = 0;
 	}
-	int Write(int p_dst, int* p_size, int p_arg);
+	char* Write(char* p_dst, int& p_size, int p_arg);
 	int Intersect(scOBox& p_box, scColl& p_coll);        // box vs the hull cells (0x5095e0 unit)
 	int Intersect(scSphere& p_sphere, scColl& p_coll);        // sphere vs the hull cells
 	int Intersect(const Vector& p_min, const Vector& p_max) const; // bounds overlap test

@@ -42,7 +42,7 @@ cUnk0x4fa8f0* ciCollisionSystem::FixUpPointersInternal(cUnk0x4fa8f0* p_buffer)
 		return 0;
 	}
 
-	return p_buffer->Read((int) p_buffer) ? p_buffer : 0;
+	return p_buffer->Read((char*) p_buffer) ? p_buffer : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cf0
@@ -65,8 +65,8 @@ cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(cTerrain2* p_source)
 	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x1894, "Creating a new terrain.");
 	cCollisionShell* builder = new cCollisionShell(p_source);
 	int offset = 0;
-	builder->Write((int) buffer, &offset, 0x1894);
-	buffer->Read((int) buffer);
+	builder->Write((char*) buffer, offset, 0x1894);
+	buffer->Read((char*) buffer);
 	delete builder;
 	return buffer;
 }
@@ -175,8 +175,8 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 		cCollisionShell* builder = new cCollisionShell(box);
 		*p_shell = builder;
 		p_d = 0;
-		builder->Write((int) shellBuffer, &p_d, 0x8c);
-		shellBuffer->Read((int) shellBuffer);
+		builder->Write((char*) shellBuffer, p_d, 0x8c);
+		shellBuffer->Read((char*) shellBuffer);
 		delete *p_shell;
 		*p_shell = shellBuffer;
 	}
