@@ -73,7 +73,7 @@ int cLegoWeapon::UpdateObject(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4814b0
-void cLegoWeapon::ActivateWeapon(int p_a)
+void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 {
 	m_state = 2;
 	m_timer = g_unk0x533498;
@@ -122,7 +122,7 @@ void cLegoWeapon::StealWeaponFinish(int p_a)
 
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
-// Slot 0x54: 0x4ba130 (cCamera::VTable0x58, `return 0.0f`).
+// Slot 0x54: 0x4ba130 (cCamera::GetTargetInterpolant, `return 0.0f`).
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
 float cLegoWeapon::GetVersionNumber()
 {

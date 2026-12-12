@@ -19,12 +19,12 @@ int cUnk0x4fa8f0::Write(int p_dst, int* p_size, int p_arg)
 	COPY_VARS(dst, this, count, copy);
 	*(int*) (p_dst + 0x4c) = 0;
 	*p_size += 0x50;
-	int next = m_unk0x04.FUN_004fab80(p_dst + 0x50, p_size, p_arg);
+	int next = m_unk0x04.Write(p_dst + 0x50, p_size, p_arg);
 	return m_unk0x38.FUN_004fa670(next, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fab80
-int scShape::FUN_004fab80(int p_dst, int* p_size, int p_arg)
+int scShape::Write(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 	int count;
@@ -58,7 +58,7 @@ int scShape::FUN_004fab80(int p_dst, int* p_size, int p_arg)
 	*p_size += count;
 
 	if (m_unk0x00) {
-		dst = m_unk0x00->FUN_004facd0(dst, p_size, p_arg);
+		dst = m_unk0x00->Write(dst, p_size, p_arg);
 	}
 
 	if (m_unk0x04) {
@@ -69,23 +69,23 @@ int scShape::FUN_004fab80(int p_dst, int* p_size, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x4facd0
-int scAABBtree::FUN_004facd0(int p_dst, int* p_size, int p_arg)
+int scAABBtree::Write(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 	int count = m_unk0x04 * 2;
 	COPY_ASM(dst, m_unk0x00, count, copy);
 	*p_size += count;
-	return m_mesh.FUN_004fad40(p_dst + count, p_size, p_arg);
+	return m_mesh.Write(p_dst + count, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fad30
 int scTerrain::FUN_004fad30(int p_base)
 {
-	return m_mesh.FUN_004faa90(p_base);
+	return m_mesh.Read(p_base);
 }
 
 // FUNCTION: LEGORACERS2 0x4fad40
-int scMesh::FUN_004fad40(int p_dst, int* p_size, int p_arg)
+int scMesh::Write(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 	int count = m_numTris * 0x1c;
@@ -104,5 +104,5 @@ int scMesh::FUN_004fad40(int p_dst, int* p_size, int p_arg)
 // FUNCTION: LEGORACERS2 0x4fade0
 int scTerrain::FUN_004fade0(int p_dst, int* p_size, int p_arg)
 {
-	return m_mesh.FUN_004fad40(p_dst, p_size, p_arg);
+	return m_mesh.Write(p_dst, p_size, p_arg);
 }

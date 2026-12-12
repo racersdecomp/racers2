@@ -23,6 +23,6 @@ int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tG
 int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_max);
 
 // Clips the segment (p_x, p_y) + t * (p_dx, p_dy), t in [0, 1], to the box [0, p_w] x [0, p_h].
-int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h);
+int Clip(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h);
 
 #endif // GRIDTRACE_H

@@ -13,15 +13,15 @@ class cMDTimer {
 public:
 	cMDTimer(); // no destructor: the atexit thunk 0x4b29a0 is an empty function
 
-	virtual void VTable0x00();                                       // push the current tick count
-	virtual __int64 VTable0x04();                                    // pop, returns ticks since the push
-	virtual unsigned long VTable0x08();                              // timeGetTime
-	virtual void VTable0x0c(unsigned int* p_sec, unsigned int* p_usec); // time since VTable0x14
-	virtual __int64 VTable0x10();                                    // microseconds since the last call
-	virtual void VTable0x14();                                       // reset
+	virtual void StartTiming();                                       // push the current tick count
+	virtual __int64 StopTiming();                                    // pop, returns ticks since the push
+	virtual unsigned long GetTimeInMilliSeconds();                              // timeGetTime
+	virtual void GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec); // time since VTable0x14
+	virtual __int64 GetRelativeTimeInMicroSeconds();                                    // microseconds since the last call
+	virtual void ResetTimers();                                       // reset
 	// FUNCTION: LEGORACERS2 0x4b2b50
 	virtual __int64 GetVFrame() { return 0; }
-	virtual int VTable0x1c();                                        // CPU speed score (m_speed)
+	virtual int GetCPURating();                                        // CPU speed score (m_speed)
 
 	__int64 FUN_004b2c00(); // read the time stamp counter
 

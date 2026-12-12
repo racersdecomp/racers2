@@ -23,7 +23,7 @@ void cCollisionShell::ResetBoundingBox(scOBox* p_box)
 	*m_unk0x04.m_unk0x0c = *p_box;
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -32,12 +32,12 @@ cCollisionShell::~cCollisionShell()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7be0
-cCollisionShell::cCollisionShell(int p_source)
+cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
 {
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.FUN_004f91f0(&tmp2), *m_unk0x04.FUN_004f9340(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
 	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
 	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp pDebugStaticObject / pDebugMobileObject /
 	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
@@ -121,11 +121,11 @@ cCollisionObject::~cCollisionObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c)
+void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c)
 {
-	m_placement.FUN_inline_Set(*p_pos, *p_rot);
-	m_unk0x3c.FUN_004fb740(p_c);
-	m_unk0x3c.FUN_004fb7a0();
+	m_placement.FUN_inline_Set(p_pos, p_rot);
+	m_unk0x3c.SetGroup((int*) &p_c);
+	m_unk0x3c.Update();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Update(
@@ -138,17 +138,17 @@ void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090
-void cCollisionObject::Update(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
+void cCollisionObject::Update(const scPhysics* p_parent, const scPhysics* p_local, const int& p_c)
 {
 	m_placement.FUN_inline_Combine(*p_parent, *p_local);
-	m_unk0x3c.FUN_004fb740(p_c);
-	m_unk0x3c.FUN_004fb7a0();
+	m_unk0x3c.SetGroup((int*) &p_c);
+	m_unk0x3c.Update();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
 void cCollisionObject::Disable()
 {
-	m_unk0x3c.FUN_004fb690();
+	m_unk0x3c.Disable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Disable();
@@ -159,7 +159,7 @@ void cCollisionObject::Disable()
 // FUNCTION: LEGORACERS2 0x4d8150
 void cCollisionObject::Enable()
 {
-	m_unk0x3c.FUN_004fb710();
+	m_unk0x3c.Enable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Enable();
@@ -176,7 +176,7 @@ int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* 
 // FUNCTION: LEGORACERS2 0x4d81b0
 int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out)
 {
-	cUnk0x4f50e0 inv;
+	scPhysics inv;
 	inv.FUN_inline_Invert(m_placement);
 
 	Vector start = *p_start;
@@ -200,10 +200,10 @@ int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, s
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
-void cCollisionObject::UpdateBox(int p_index, const Vector* p_pos, int p_unused)
+void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
-		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = *p_pos;
+		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = p_pos;
 	}
 }
 
@@ -284,7 +284,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 	FUN_inline_UpdatePriority();
 	Vector tmp1;
 	Vector tmp2;
-	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.FUN_004f91f0(&tmp2), *m_model->m_unk0x04.FUN_004f9340(&tmp1));
+	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.GetPmin(&tmp2), *m_model->m_unk0x04.GetPmax(&tmp1));
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();

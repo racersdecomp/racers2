@@ -29,7 +29,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		return 0;
 	}
 
-	if (gPauseMode.FUN_004bb910() != 0) {
+	if (gPauseMode.IsPauseTimeBlockOn() != 0) {
 		return 0;
 	}
 
@@ -90,7 +90,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 			goto done;
 		}
 
-		gPauseMode.PauseGame((int) player);
+		gPauseMode.PauseGame((cObject*) player);
 		result = 1;
 	}
 done:
@@ -137,7 +137,7 @@ void cLegoPauseController::VTable0x10(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x40b6f0
-void cLegoPauseController::BeginPauseMode(int p_a)
+void cLegoPauseController::BeginPauseMode(cObject* p_a)
 {
 	FUN_004bb9a0(p_a);
 	m_unk0x14 = 0;
@@ -166,7 +166,7 @@ void cLegoPauseController::BeginPauseMode(int p_a)
 // FUNCTION: LEGORACERS2 0x40b850
 void cLegoPauseController::EndPauseMode()
 {
-	g_unk0x5544bc->FUN_0043dbc0();
+	g_unk0x5544bc->ExitPauseMode();
 	if (m_sprite != 0) {
 		m_sprite->Free();
 		m_sprite = 0;

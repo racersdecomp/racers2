@@ -159,7 +159,7 @@ void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4fbf50
-int cContactForceController::VTable0x24()
+int cContactForceController::PreparePhysics()
 {
 	int i = 0;
 	if (m_count > 0) {
@@ -175,7 +175,7 @@ int cContactForceController::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbf90
-int cContactForceController::VTable0x20()
+int cContactForceController::UpdatePhysics()
 {
 	int i = 0;
 	if (m_count > 0) {

@@ -142,7 +142,7 @@ void cCinematicCamera::SetTrackSpline(const cUnk0x45b5d0Obj* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x45b660
-float cCinematicCamera::FUN_0045b660(const Vector* p_pos)
+float cCinematicCamera::GetTrackPosition(const Vector* p_pos)
 {
 	Vector delta = *p_pos;
 	delta -= m_unk0x84;

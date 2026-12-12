@@ -3,6 +3,7 @@
 
 #include "stubs.h"
 #include "objflags.h"
+class cOcclusionDeterminer; // occlusion.h
 
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {
@@ -64,9 +65,9 @@ public:
 	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
 	// trivial functions.
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x20() { return 0; }
+	virtual int UpdatePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x24() { return 0; }
+	virtual int PreparePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void UpdateCollision() {} // VTable0x28
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -83,7 +84,7 @@ public:
 	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int SpecialCameraControl(int, int) { return 0; } // VTable0x44
-	virtual void LinkToOcclusion(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
+	virtual void LinkToOcclusion(cOcclusionDeterminer* p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RelinkToOcclusion(int) {} // VTable0x4c
 
@@ -140,7 +141,7 @@ public:
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
-	void FUN_004e7ae0(int* p_frame); // platform.cpp
+	void DoNetworkStoreRecall(int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);
 	int GetNumWorldCameras();               // objectrender.cpp

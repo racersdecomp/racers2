@@ -2,7 +2,7 @@
 #include "generalmobile.h"
 #include "soundmanager.h"
 
-// Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs g_unk0x67a090
+// Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs gTheReplayChecker
 // (0x4bcde0) and registers its destructor (0x4bcdf0 / 0x4bce00); 0x4bd010/0x4bd020 build the
 // factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cAtomPhysics adjustor thunk
 // of the checkpoint unit's deleting destructor.
@@ -23,7 +23,7 @@ cUnk0x67a090::cUnk0x67a090()
 
 // Defined after its constructor: the initialiser 0x4bcde0 follows the constructor in the original.
 // GLOBAL: LEGORACERS2 0x67a090
-cUnk0x67a090 g_unk0x67a090;
+cUnk0x67a090 gTheReplayChecker;
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
@@ -54,13 +54,13 @@ void cGeneralMobile::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf10
-int cGeneralMobile::VTable0x20()
+int cGeneralMobile::UpdatePhysics()
 {
 	return StandardUpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf20
-int cGeneralMobile::VTable0x24()
+int cGeneralMobile::PreparePhysics()
 {
 	return StandardPreparePhysics();
 }

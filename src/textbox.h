@@ -118,7 +118,7 @@ public:
 	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
 	void FUN_00439030(); // PS2? cTextBoxManager::GetDefaultTextBoxCharTime
 	void FUN_00439040(float p_speed);
-	void FUN_00439050(float p_speed);
+	void OverrideTextBoxCharTime(float p_speed);
 	float ResetTextBoxCharTime();
 
 	cTextBox* m_boxes[1]; // 0x58

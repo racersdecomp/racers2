@@ -83,7 +83,9 @@ def main():
         return t
 
     names, lib = {}, set()
-    rj = os.path.join(SHARED, "notes", "reccmp.json")
+    rj = os.path.join("build", "reccmp.json")  # this tree's names; the shared copy lags renames
+    if not os.path.exists(rj):
+        rj = os.path.join(SHARED, "notes", "reccmp.json")
     for e in json.load(open(rj))["data"]:
         if e.get("type") == 1:
             ad = int(e["address"], 16)

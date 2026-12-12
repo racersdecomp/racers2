@@ -40,9 +40,9 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 void cRenderGroupCache::Shutdown()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_lookup);
+	mm->FreeMemory(m_lookup);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_order);
+	mm->FreeMemory(m_order);
 	delete m_entries;
 }
 
@@ -435,7 +435,7 @@ void cPrimitiveBuffer::SetRectangleStripIndices(int p_width, int p_height)
 // FUNCTION: LEGORACERS2 0x4be020
 void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 {
-	p_file.FUN_004a2290(m_currentIndices, p_count * 2, 1);
+	p_file.Read(m_currentIndices, p_count * 2, 1);
 	m_currentIndices += p_count;
 }
 
@@ -564,7 +564,7 @@ void cRenderer::FUN_004be330()
 	if (list != 0) {
 		if (list->m_data != 0) {
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(list->m_data);
+			mm->FreeMemory(list->m_data);
 			list->m_data = 0;
 		}
 
@@ -575,11 +575,11 @@ void cRenderer::FUN_004be330()
 	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
 	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pMaterialAnimators);
+	mm->FreeMemory(m_pMaterialAnimators);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pAnimatedMaterials);
+	mm->FreeMemory(m_pAnimatedMaterials);
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pAnimatedTextures);
+	mm->FreeMemory(m_pAnimatedTextures);
 	operator delete((void*) m_pMultiFrameTextures);
 	operator delete(m_pBaseTextures);
 	operator delete(m_pMaterials);
@@ -588,7 +588,7 @@ void cRenderer::FUN_004be330()
 // Hue (0 - 359), saturation and value (0 - 0x3ff) to a colour dword (b, g, r, a in memory order),
 // in 10 bit fixed point.
 // FUNCTION: LEGORACERS2 0x4be460
-cBGRA cRenderer::FUN_004be460(int p_hue, int p_saturation, int p_value)
+cBGRA cRenderer::ConvertHSVToBGR(int p_hue, int p_saturation, int p_value)
 {
 	int sector = (p_hue / 60) * 0x400;
 	int fraction = (p_hue * 0x400) / 60 - (p_hue / 60) * 0x400;
@@ -804,7 +804,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			}
 
 			indices->FUN_inline_AddIndices(tempIndices, indexCount);
-			cMemorySystem::GetMemorySys()->Free(tempIndices);
+			cMemorySystem::GetMemorySys()->FreeMemory(tempIndices);
 			vertices->Close(1);
 			indices->Close(1, 1);
 		}
@@ -821,7 +821,7 @@ void cRenderer::SetOptions(int p_level, int p_b, int p_c)
 	m_detailLevel = p_level;
 	m_qualityLevel = p_b;
 	m_compressionLevel = p_c;
-	cRenderObject::FUN_004aa300(p_level);
+	cRenderObject::ChangeDetailLevel(p_level);
 	int level = m_detailLevel;
 	if (level <= 2) {
 		cModel::MipScreenSize = 2147483648.0f;

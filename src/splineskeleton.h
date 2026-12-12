@@ -48,7 +48,7 @@ public:
 
 	void SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p_target);
 	void StartMotion();
-	void FUN_004d65a0(); // PS2? cSplineSkeleton::StopMotion
+	void StopMotion();
 	void ResetAnimParams();
 
 	String24 m_name;           // 0x58

@@ -438,20 +438,20 @@ int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x486a70 FOLDED
-int cWeaponIcespikes::VTable0x20()
+int cWeaponIcespikes::UpdatePhysics()
 {
 	return 1;
 }
 
 // Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponIcespikes::ActivateWeapon(int p_a)
+void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;
 }
 
-int cWeaponIcespikes::VTable0x34(sContact* p_contact)
+int cWeaponIcespikes::PreventCollisionImpulse(sContact* p_contact)
 {
 	return ((cIceCrystalBody*) FUN_inline_MobileBody())->PreventCollisionImpulse((sIceContact*) p_contact);
 }

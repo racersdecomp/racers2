@@ -49,7 +49,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_imageQuality = 8;
 	m_gameData.m_graphicsCompression = 3;
 
-	int speed = gpTimer()->VTable0x1c();
+	int speed = gpTimer()->GetCPURating();
 	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
 		speed += 10;
 	}
@@ -80,7 +80,7 @@ void cGameManager::InitialiseGameData()
 	}
 
 	m_gameData.m_trackLockData.UnlockWorld(0);
-	m_gameData.m_trackLockData.FUN_0040b2c0(1, 0);
+	m_gameData.m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 
 	for (int slot = 0; slot < 0x28; slot++) {
 		m_gameData.m_garageCars[slot].m_count = 0;
@@ -137,7 +137,7 @@ void cGameManager::InitialiseInitRaceData()
 			slot->m_unk0x18 = 9;
 		}
 
-		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed7c[i]), &slot->m_unk0x20);
+		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_unk0x20);
 		slot->m_unk0x320 = &WheelData;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);
@@ -303,7 +303,7 @@ sTableEntry* cBestTimes::GetBestBonusTime(int p_world, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40b000
-void cTrackLockData::FUN_0040b000()
+void cTrackLockData::LockAll()
 {
 	m_trackLockData = 0;
 	m_bonusLockData = 0;
@@ -378,7 +378,7 @@ int cTrackLockData::IsTrackUnlocked(int p_world, int p_track) const
 }
 
 // FUNCTION: LEGORACERS2 0x40b120
-void cTrackLockData::FUN_0040b120(unsigned int p_bit)
+void cTrackLockData::SetWorldVisited(unsigned int p_bit)
 {
 	m_visitedWorlds |= 1 << p_bit;
 }
@@ -459,7 +459,7 @@ void cTrackLockData::Merge(const cTrackLockData* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x40b2c0
-void cTrackLockData::FUN_0040b2c0(int p_a, int p_b)
+void cTrackLockData::UnlockAllTracksForUnlockedWorlds(int p_a, int p_b)
 {
 	for (int i = 0; i < 5; i++) {
 		if (IsControllerActive(i) != 0) {

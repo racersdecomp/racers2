@@ -32,7 +32,7 @@ struct sCarDesc : public sGeneralMobileDesc {
 class cCar : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int Body0x08() { return 0; }
+	int CanBePutToSleep() { return 0; }
 	virtual void ZeroKineticEnergy(); // cMobilePhysics slot 0x4c: zero the body (0x4c80d0)
 	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
 
@@ -41,7 +41,7 @@ public:
 	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	int UpdateObject(float p_time); // VTable0x18
 	int GetCameraMode(); // VTable0x40
-	virtual int VTable0x50();
+	virtual int GetObjectSize();
 	virtual void DamageChassis(float p_value);
 
 	float GetEngineTorque(float p_a, float p_b);

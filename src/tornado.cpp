@@ -385,7 +385,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x487e20
-int cWeaponNemesis::VTable0x24()
+int cWeaponNemesis::PreparePhysics()
 {
 	if (m_unk0x184 < 5) {
 		return StandardPreparePhysics();

@@ -35,7 +35,7 @@ void cExplosionFireball::Initialise()
 // FUNCTION: LEGORACERS2 0x471190
 void cExplosionFireball::Reinitialise()
 {
-	g_unk0x67a318.FreeParticle(m_node);
+	gParticleManager.FreeParticle(m_node);
 	m_node = 0;
 }
 
@@ -51,7 +51,7 @@ int cExplosionFireball::Update()
 
 	m_age++;
 	if (m_age == m_life) {
-		g_unk0x67a318.FreeParticle(node);
+		gParticleManager.FreeParticle(node);
 		m_node = 0;
 		return 0;
 	}
@@ -97,7 +97,7 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 	m_step = step;
 	m_limit = p_frames << 16;
 	m_tex = p_tex;
-	m_node = g_unk0x67a318.GetParticle();
+	m_node = gParticleManager.GetParticle();
 	if (m_node != 0) {
 		m_node->m_maxSize = 2.0f;
 		cParticle* node = m_node;
@@ -135,7 +135,7 @@ void cExplosionHotFragments::Reinitialise()
 {
 	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
-		g_unk0x67a318.FreeParticle(*node);
+		gParticleManager.FreeParticle(*node);
 		*node = 0;
 	}
 
@@ -150,7 +150,7 @@ int cExplosionHotFragments::Update()
 	if (m_time >= m_duration) {
 		cParticle** freeNode = m_nodes;
 		for (int j = 0; j < m_count; j++, freeNode++) {
-			g_unk0x67a318.FreeParticle(*freeNode);
+			gParticleManager.FreeParticle(*freeNode);
 			*freeNode = 0;
 		}
 
@@ -291,7 +291,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 
 	int i;
 	for (i = 0; i < p_d; i++) {
-		m_nodes[i] = g_unk0x67a318.GetParticle();
+		m_nodes[i] = gParticleManager.GetParticle();
 		if (m_nodes[i] == 0) {
 			break;
 		}
@@ -522,7 +522,7 @@ void cExplosionSmokingDebris::Initialise()
 void cExplosionSmokingDebris::Reinitialise()
 {
 	for (int i = 0; i < 110; i++) {
-		g_unk0x67a318.FreeParticle(m_nodes[i]);
+		gParticleManager.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
 
@@ -579,7 +579,7 @@ int cExplosionSmokingDebris::Update()
 		cParticle** freeNode = m_nodes;
 		for (int remaining = 110; remaining != 0; remaining--, freeNode++) {
 			if (*freeNode != 0) {
-				g_unk0x67a318.FreeParticle(*freeNode);
+				gParticleManager.FreeParticle(*freeNode);
 				*freeNode = 0;
 			}
 		}
@@ -600,7 +600,7 @@ int cExplosionSmokingDebris::Update()
 			node->m_userInts[0]++;
 			int count = node->m_userInts[0];
 			if (count >= 0x1e) {
-				g_unk0x67a318.FreeParticle(*np);
+				gParticleManager.FreeParticle(*np);
 				*np = 0;
 			}
 			else {
@@ -694,7 +694,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 void cExplosionSmokingDebris::Shutdown()
 {
 	for (int i = 0; i < 110; i++) {
-		g_unk0x67a318.FreeParticle(m_nodes[i]);
+		gParticleManager.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
 }
@@ -806,7 +806,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 		return 0;
 	}
 
-	cParticle* node = g_unk0x67a318.GetParticle();
+	cParticle* node = gParticleManager.GetParticle();
 	if (node == 0) {
 		return 0;
 	}

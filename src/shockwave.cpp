@@ -458,7 +458,7 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 	m_unk0x418 = 0.005f;
 
 	for (int i = 0; i < 0xfa; i++) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (!node) {
 			return;
 		}
@@ -580,7 +580,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 void cShockwaveParticles::Shutdown()
 {
 	for (int i = 0; i < m_count; i++) {
-		g_unk0x67a318.FreeParticle(m_nodes[i]);
+		gParticleManager.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
 
@@ -589,7 +589,7 @@ void cShockwaveParticles::Shutdown()
 
 // Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponShockwave::ActivateWeapon(int p_a)
+void cWeaponShockwave::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 }

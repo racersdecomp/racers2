@@ -63,12 +63,12 @@ public:
 	// Slot 13 (0x43bee0): the render queue callback; draws the dust sprites (cObject::VTable0x34(int)).
 	void RenderDirectly(void* p_a); // VTable0x34
 	// Slot 20 (0x43b540): returns 0x128.
-	virtual int VTable0x50();
+	virtual int GetObjectSize();
 
 	// cAtomPhysics slot 13 (0x43c100): collision response. In state 1 it notifies the other object.
 	// The original function is entered with this = the cAtomPhysics part (this - 0x58 is the brick); here
 	// the compiler generates an adjusting thunk instead.
-	int VTable0x34(sContact* p_contact);
+	int PreventCollisionImpulse(sContact* p_contact);
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
 	void FUN_0043c140(int p_collected); // PS2? cGoldenBrick::PreventCollisionImpulse

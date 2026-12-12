@@ -148,7 +148,7 @@ inline void cLegoWheel::FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
 // FUNCTION: LEGORACERS2 0x44b3d0
-int cLegoWheel::VTable0x20()
+int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_unk0x1bc;
@@ -345,7 +345,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 
 // Body slot 0x38: a contact with the ground.
 // FUNCTION: LEGORACERS2 0x44bf50
-void cLegoWheel::StoreSpecialContact(int p_contact)
+void cLegoWheel::StoreSpecialContact(sContact* p_contact)
 {
 	sContact* contact = (sContact*) p_contact;
 	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
@@ -374,14 +374,14 @@ void cLegoWheel::StoreSpecialContact(int p_contact)
 
 // Body slot 0x34: every contact of a wheel is told to both bodies.
 // FUNCTION: LEGORACERS2 0x44c040
-int cLegoWheel::VTable0x34(sContact* p_contact)
+int cLegoWheel::PreventCollisionImpulse(sContact* p_contact)
 {
 	p_contact->m_unk0x48 = 0x20;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x44c050
-int cLegoWheel::VTable0x24()
+int cLegoWheel::PreparePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
@@ -520,7 +520,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 	unsigned int a = (base.m_a * alpha) >> 8;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks;
 	if (m_unk0x00 == -1) {
-		m_unk0x00 = trails->FUN_0047a780(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
+		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
 	}
 	trails->AddSkidmark(m_unk0x00, &pos, &p_dir, (unsigned int*) &cBGRA(r, g, b, a));
@@ -579,7 +579,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks;
 	if (m_unk0x04 == -1) {
-		m_unk0x04 = trails->FUN_0047a780(life, p_pos, p_dir, colour);
+		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;
 	}
 	trails->AddSkidmark(m_unk0x04, &p_pos, &p_dir, (unsigned int*) &colour);
@@ -587,7 +587,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
 // FUNCTION: LEGORACERS2 0x44c630
-void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
+void cLegoWheel::CollisionEffectCallBack(sContact* p_contact_arg)
 {
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {

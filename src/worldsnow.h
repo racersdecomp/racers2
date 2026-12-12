@@ -11,7 +11,7 @@
 // "game data\arctic\textures\snowflakes\snowflake1.tga" / "snowflake2.tga", the pool block is
 // tagged "Snow particles"). cWorldSnowManager (vtable 0x532af4) is a game object that makes one cWorldSnow per
 // active camera (up to four), exactly like the rain's cWorldRainManager (worktree u4, worldrain.h); each
-// cWorldSnow keeps a cloud of flakes taken from the particle pool (g_unk0x67a318) in a 50 unit box
+// cWorldSnow keeps a cloud of flakes taken from the particle pool (gParticleManager) in a 50 unit box
 // around the camera, drawn as pool sprites in two halves (one texture per half), plus 15
 // screen-space overlay sprites ("snow on the lens") that spin and fade. The class names are guesses.
 

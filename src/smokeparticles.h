@@ -6,7 +6,7 @@
 #include "particlepool.h"
 #include "random.h"
 
-// Unit 0x4700f0 - 0x4706f0: a set of up to 256 particles from the pool g_unk0x67a318 that are
+// Unit 0x4700f0 - 0x4706f0: a set of up to 256 particles from the pool gParticleManager that are
 // drawn with "game data\common\effects\common\textures\smoke1.tga" (dust / smoke puffs). The
 // object is embedded in the game object whose factory is in the next unit (0x470710 constructs
 // the vtable pointer, so no constructor is here). The vtable (0x532d28) is shaped like the

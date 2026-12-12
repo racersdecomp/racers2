@@ -71,7 +71,7 @@ void cWeaponOilslick::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponOilslick::ActivateWeapon(int p_a)
+void cWeaponOilslick::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;

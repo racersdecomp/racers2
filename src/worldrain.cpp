@@ -694,7 +694,7 @@ void cWorldRain::Shutdown()
 
 	if (m_drops != 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_drops);
+		mm->FreeMemory(m_drops);
 	}
 }
 

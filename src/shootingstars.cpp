@@ -80,7 +80,7 @@ void cShootingStars::InitialiseObject()
 			base += 4;
 		}
 		ib->FUN_inline_AddIndices(indices, numIndices);
-		cMemorySystem::GetMemorySys()->Free(indices);
+		cMemorySystem::GetMemorySys()->FreeMemory(indices);
 		ib->Close(1, 1);
 	}
 

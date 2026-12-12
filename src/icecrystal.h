@@ -98,22 +98,22 @@ public:
 	static const float m_ShardVelMax; // PS2 cWeaponIcespikes::m_ShardVelMax (0x533758)
 	static const float m_ShardMaxRot; // PS2 cWeaponIcespikes::m_ShardMaxRot (0x53375c)
 	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
-	int VTable0x24() { return 0; }
+	int PreparePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
-	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
 
 	void InitialiseObject();           // slot 4: 0x485d40
 	int UpdateObject(float p_time);  // VTable0x18: slot 6: 0x486080
 	void ShutDownObject();           // slot 7: 0x485f90
-	int VTable0x20();              // slot 8: 0x486a70
+	int UpdatePhysics();              // slot 8: 0x486a70
 	void Render();             // slot 12: 0x4864c0
 	// FUNCTION: LEGORACERS2 0x485d20
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x485d30
 	virtual float GetVersionNumber() { return 1.0f; }
-	virtual void ActivateWeapon(int p_a); // 0x488b00 (not in this unit)
+	virtual void ActivateWeapon(cLegoRacer* p_a); // 0x488b00 (not in this unit)
 	virtual void UseWeapon();     // 0x485fb0
 	virtual void DeactivateWeapon();     // 0x486030
 

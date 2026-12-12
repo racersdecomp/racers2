@@ -113,7 +113,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 		}
 
 		indexBuffer->FUN_inline_AddIndices(indices, indexCount);
-		cMemorySystem::GetMemorySys()->Free(indices);
+		cMemorySystem::GetMemorySys()->FreeMemory(indices);
 		indexBuffer->Close(1, 1);
 	}
 
@@ -182,7 +182,7 @@ void cLightningThread::UpdateBezier(int p_init)
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
 				do {
-					FUN_0050d890(ControlPoints.m_points, 8, t, *older);
+					GetBezierPoint(ControlPoints.m_points, 8, t, *older);
 					t += step;
 					i++;
 					older++;
@@ -194,7 +194,7 @@ void cLightningThread::UpdateBezier(int p_init)
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
-			FUN_0050d890(ControlPoints.m_points, 8, t, *newer);
+			GetBezierPoint(ControlPoints.m_points, 8, t, *newer);
 			*(Vector*) &m_unk0x300[i] = *older;
 			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_unk0x480[i].m_y = 0.0f;
@@ -315,7 +315,7 @@ int cLightningThread::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd400
-void cLightningThread::FUN_004fd400()
+void cLightningThread::UpdateVertexBuffer()
 {
 	if (m_unk0x7c4 == 0) {
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_pVertexBuffer;
@@ -360,7 +360,7 @@ void cLightningThread::FUN_004fd400()
 void cLightningThread::Render()
 {
 	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_unk0x7a8, m_unk0x7b4)) {
-		FUN_004fd400();
+		UpdateVertexBuffer();
 		cRenderer* renderer = gpRenderer;
 		renderer->VTable0x4c(*m_unk0x7c8);
 	}
@@ -414,7 +414,7 @@ void cLightning::InitialiseObject()
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
+		m_unk0x20b8[i] = gParticleManager.GetParticle();
 		if (m_unk0x20b8[i]) {
 			if (i == 0) {
 				m_unk0x20b8[i]->GetPosition() = m_desc.m_start;
@@ -509,11 +509,11 @@ void cLightning::ShutDownObject()
 	}
 
 	if (m_unk0x20b8[1]) {
-		g_unk0x67a318.FreeParticle(m_unk0x20b8[1]);
+		gParticleManager.FreeParticle(m_unk0x20b8[1]);
 	}
 
 	if (m_unk0x20b8[0]) {
-		g_unk0x67a318.FreeParticle(m_unk0x20b8[0]);
+		gParticleManager.FreeParticle(m_unk0x20b8[0]);
 	}
 
 	cRenderer* renderer = gpRenderer;

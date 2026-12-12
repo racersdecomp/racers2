@@ -532,7 +532,7 @@ void cSea::CreateRequiredGrids()
 				cells++;
 			}
 
-			cMemorySystem::GetMemorySys()->Free(list);
+			cMemorySystem::GetMemorySys()->FreeMemory(list);
 			tilesX = m_unk0x248->m_tilesX >> 1;
 			tilesY = m_unk0x248->m_tilesY >> 1;
 

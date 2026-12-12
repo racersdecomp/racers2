@@ -37,7 +37,7 @@ static int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
 // GLOBAL: LEGORACERS2 0x53477c
 static const float k_unk0x53477c = 3.0f;
 
-// Indexed by m_timeGate: g_unk0x54934c (bonusgame.cpp).
+// Indexed by m_timeGate: TimeGateValues (bonusgame.cpp).
 
 // FUNCTION: LEGORACERS2 0x4985e0
 cSandyBonusGame::cSandyBonusGame()
@@ -128,7 +128,7 @@ int cSandyBonusGame::StateActive(float p_time)
 	float r = m_gameTimer - p_time;
 	m_gameTimer = r;
 
-	if (r < g_unk0x54934c[m_timeGate]) {
+	if (r < TimeGateValues[m_timeGate]) {
 		m_pTimerSound->VTable0x1c(2.0f);
 		m_pTimerSound->VTable0x34();
 		m_timeGate++;

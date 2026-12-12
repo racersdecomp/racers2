@@ -24,7 +24,7 @@ public:
 	void SetEngineShutDown();
 	void* GetMemory(size_t p_size, const char* p_tag);
 	void* GetMemoryHigh(size_t p_size, const char* p_tag);
-	void Free(void* p_ptr);
+	void FreeMemory(void* p_ptr);
 	void* InternalMalloc(unsigned int p_size, int p_front);
 	void InternalFree(void* p_ptr);
 	void InternalFixgpCurr();

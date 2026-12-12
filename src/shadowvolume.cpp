@@ -371,9 +371,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			}
 		}
 
-		cMemorySystem::GetMemorySys()->Free(vectors);
-		cMemorySystem::GetMemorySys()->Free(edges);
-		cMemorySystem::GetMemorySys()->Free(faces);
+		cMemorySystem::GetMemorySys()->FreeMemory(vectors);
+		cMemorySystem::GetMemorySys()->FreeMemory(edges);
+		cMemorySystem::GetMemorySys()->FreeMemory(faces);
 	}
 
 	if (user < 0x20) {
@@ -497,12 +497,12 @@ void cModel::DeleteShadowInfo()
 				if (m_shadow->m_volumes == 0) {
 					if (m_shadow->m_pEdges != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_pEdges);
+						mm->FreeMemory(m_shadow->m_pEdges);
 					}
 
 					if (m_shadow->m_pNormals != 0) {
 						cMemorySystem* mm = cMemorySystem::GetMemorySys();
-						mm->Free(m_shadow->m_pNormals);
+						mm->FreeMemory(m_shadow->m_pNormals);
 					}
 				}
 			}
@@ -534,7 +534,7 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 	m_volumes = 0;
 	m_instance = 0;
 	if (p_other->m_textureIndex != -1) {
-		gpRenderer->FUN_004c0ec0(m_textureIndex);
+		gpRenderer->LoadTexture(m_textureIndex);
 		m_projected |= 1 << m_instance;
 	}
 
@@ -561,21 +561,21 @@ void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 		if (gpRenderer->VTable0x190() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
-			p_file->FUN_004a2290(&m_shadow->m_numNormals, 4, 1);
+			p_file->Read(&m_shadow->m_numNormals, 4, 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pNormals = (char*) mm->GetMemory(m_shadow->m_numNormals * 12, "Shadow face info");
-			p_file->FUN_004a2290(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
-			p_file->FUN_004a2290(&m_shadow->m_numEdges, 4, 1);
+			p_file->Read(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
+			p_file->Read(&m_shadow->m_numEdges, 4, 1);
 			mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pEdges = (char*) mm->GetMemory(m_shadow->m_numEdges * 0x24, "Shadow edge info");
-			p_file->FUN_004a2290(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
+			p_file->Read(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
 			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
 			m_shadow->m_instance++;
 			m_globalLight = 1;
 			return;
 		}
 
-		p_file->FUN_004a22e0(p_size);
+		p_file->SeekCurrent(p_size);
 	}
 }
 

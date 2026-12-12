@@ -49,7 +49,7 @@ scShape::scShape()
 }
 
 // FUNCTION: LEGORACERS2 0x4f9110
-scShape::scShape(int p_source)
+scShape::scShape(cTerrain2* p_source)
 {
 	Reset();
 	Allocate(0, 0, 0, 1);
@@ -99,7 +99,7 @@ void FUN_004f91b0(float* p_max, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-Vector* scShape::FUN_004f91f0(Vector* p_out)
+Vector* scShape::GetPmin(Vector* p_out)
 {
 	Vector min;
 	min.m_x = 1e8f;
@@ -132,7 +132,7 @@ Vector* scShape::FUN_004f91f0(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-Vector* scShape::FUN_004f9340(Vector* p_out)
+Vector* scShape::GetPmax(Vector* p_out)
 {
 	Vector max;
 	max.m_x = -1e8f;
@@ -254,7 +254,7 @@ int scShape::Intersect(scShape* p_other)
 		scOBox* end = box + p_other->m_unk0x14;
 		if (box != end) {
 			do {
-				cUnk0x4f50e0* rel = &pCollisionManager->m_rel;
+				scPhysics* rel = &pCollisionManager->m_rel;
 				local = *box;
 				local.m_centre.FUN_004a4e00(rel->m_rot);
 				local.m_centre.m_x += rel->m_pos.m_x;
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
+		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &TriList)) {
 			hit = 1;
 		}
 	}

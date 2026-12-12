@@ -53,11 +53,11 @@ void cCarDisplay::ShutDown()
 	}
 
 	for (i = 35; i >= 0; i--) {
-		FUN_004042a0(((cObject**) m_bricks)[i]);
+		DestroyALegoBrick(((cObject**) m_bricks)[i]);
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_bricks);
+	mm->FreeMemory(m_bricks);
 }
 
 // Places the bricks of a car (p_data) in the display: each brick object is given its model and

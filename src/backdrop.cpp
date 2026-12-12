@@ -47,7 +47,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 {
 	if (m_mode != 0 && m_TexturesLoaded != 0) {
 		if (m_mode == 2) {
-			m_target = FUN_00426c00();
+			m_target = GetNextMenuBackGround();
 		}
 		cOverlayTextureManager* table = g_unk0x554488;
 		if (m_target != m_current) {
@@ -177,7 +177,7 @@ void cSecondaryBackGroundManager::ClearBackGround()
 }
 
 // FUNCTION: LEGORACERS2 0x426c00
-int cSecondaryBackGroundManager::FUN_00426c00()
+int cSecondaryBackGroundManager::GetNextMenuBackGround()
 {
 	int state = g_unk0x5544a8->m_target;
 	if (gpRaceData->m_unk0x00 != 1 || state == 1) {

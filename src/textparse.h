@@ -2,10 +2,10 @@
 #define TEXTPARSE_H
 
 // Text configuration file helpers (0x45dcb0 - 0x45dfd0), see textparse.cpp.
-int FUN_0045dda0(char p_c);
-int FUN_0045de00(char p_c);
+int IsValidAscii(char p_c);
+int IsWhiteSpace(char p_c);
 void FUN_0045df40(char* p_dst, char* p_src);
-void FUN_0045dfd0(char* p_dst, char* p_src);
+void PreCatString(char* p_dst, char* p_src);
 
 // PS2 cAsciiParser: a class of static helpers on PS2.
 class cAsciiParser {

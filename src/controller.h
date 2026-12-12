@@ -176,7 +176,7 @@ struct sUnk0x54a330Data {
 	unsigned int m_ticksPerFrame;        // 0x0c
 	int m_numRecords;                    // 0x10
 	int m_unk0x14;                       // 0x14
-	volatile unsigned int m_unk0x18;     // 0x18 frame counter, set by cObjectList::FUN_004e7ae0
+	volatile unsigned int m_unk0x18;     // 0x18 frame counter, set by cObjectList::DoNetworkStoreRecall
 	unsigned int m_frameOffset;          // 0x1c
 	float m_unk0x20;                     // 0x20 0.1, analogue key ramp per frame
 	float m_unk0x24;                     // 0x24 0.1, analogue key return per frame

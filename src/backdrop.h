@@ -18,7 +18,7 @@ public:
 	void End();                   // free the sprites
 	void SetMode(int p_mode);         // 0 off, 1 manual, 2 follow the state
 	void ClearBackGround();                   // hide the sprites
-	int FUN_00426c00();                    // picture for the current state, -1 none
+	int GetNextMenuBackGround();                    // picture for the current state, -1 none
 
 	cOverlay* m_sprites[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7
 	int m_current;                // 0x20 picture shown, -1 = none

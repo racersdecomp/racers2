@@ -38,12 +38,12 @@ class scPartitioner {
 public:
 	scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
-	int FUN_004f5260(scPartitionerInfo* p_item);
+	int AddStatic(scPartitionerInfo* p_item);
 	int AddMobile(scPartitionerInfo* p_item);
-	int FUN_004f52d0(scPartitionerInfo* p_item);
-	int FUN_004f52f0(scPartitionerInfo* p_item); // PS2? scPartitioner::RemoveStatic
-	void FUN_004f5330(scPartitionerInfo* p_item);
-	void FUN_004f5340(scPartitionerInfo* p_item);
+	int RemoveStatic(scPartitionerInfo* p_item);
+	int RemoveMobile(scPartitionerInfo* p_item);
+	void UpdateStatic(scPartitionerInfo* p_item);
+	void UpdateMobile(scPartitionerInfo* p_item);
 	void Intersect();
 	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
 	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);

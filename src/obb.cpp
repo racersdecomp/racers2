@@ -461,22 +461,21 @@ int scOBox::Overlap(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_dep
 // FUNCTION: LEGORACERS2 0x506580
 int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
 {
-	float axes[45];
+	Vector axes[15];
 	float depths[15];
 	float scale;
 	int i;
-	float* v;
 
-	if (Overlap(p_other, (Vector*) p_rel, (Vector*) axes, depths) == 0) {
+	if (Overlap(p_other, (Vector*) p_rel, axes, depths) == 0) {
 		return 0;
 	}
 
 	scale = 1.0f;
 	*p_depth = 1e6f;
-	for (i = 0, v = axes; i < 15; i++, v += 3) {
-		float z = v[2];
-		float y = v[1];
-		float x = v[0];
+	for (i = 0; i < 15; i++) {
+		float z = axes[i].m_z;
+		float y = axes[i].m_y;
+		float x = axes[i].m_x;
 		float lenSq = ((x * x) + (z * z)) + (y * y); // rt6: the original's grouping (race culprit)
 		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
@@ -490,7 +489,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	}
 	scale = RECIP(scale);
 	i = *p_index;
-	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
+	*(Vector*) p_axis = axes[i];
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
 	p_axis[2] = scale * p_axis[2];
@@ -794,7 +793,7 @@ void FUN_00507170(Vector* p_dst, Vector p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
-int sUnk0x5071c0::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
+int scEdge::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
 {
 	if (p_box == 0) {
 		return 0;

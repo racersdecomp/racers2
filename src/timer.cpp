@@ -26,16 +26,16 @@ cMDTimer::cMDTimer()
 
 	LARGE_INTEGER freq;
 	if (!QueryPerformanceFrequency(&freq)) {
-		unsigned long start = VTable0x08();
+		unsigned long start = GetTimeInMilliSeconds();
 		unsigned long now;
 		do {
-			now = VTable0x08();
+			now = GetTimeInMilliSeconds();
 		} while (now == start);
 
-		VTable0x00();
+		StartTiming();
 		now += 250;
 		while (start < now) {
-			start = VTable0x08();
+			start = GetTimeInMilliSeconds();
 		}
 	}
 	else {
@@ -47,21 +47,21 @@ cMDTimer::cMDTimer()
 			QueryPerformanceCounter(&b);
 		} while (b.QuadPart == a.QuadPart);
 
-		VTable0x00();
+		StartTiming();
 		__int64 end = b.QuadPart + freq.QuadPart / 4;
 		while (a.QuadPart < end) {
 			QueryPerformanceCounter(&a);
 		}
 	}
 
-	m_ticksPerSec = VTable0x04() * 4;
+	m_ticksPerSec = StopTiming() * 4;
 
 	float x = 1.0f;
 	float y = 2.0f;
 	float z = 3.0f;
 	float w = 4.0f;
 	float r;
-	VTable0x00();
+	StartTiming();
 	__asm {
 		mov ecx, 100000
 	speed_loop:
@@ -74,28 +74,28 @@ cMDTimer::cMDTimer()
 		jne speed_loop
 	}
 
-	__int64 ticks = VTable0x04();
+	__int64 ticks = StopTiming();
 	m_speed = ticks > 1000 ? (int) (10000000 / ticks) : 10000;
 
 	SetPriorityClass(GetCurrentProcess(), NORMAL_PRIORITY_CLASS);
-	VTable0x14();
+	ResetTimers();
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b60
-int cMDTimer::VTable0x1c()
+int cMDTimer::GetCPURating()
 {
 	return m_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b70
-void cMDTimer::VTable0x14()
+void cMDTimer::ResetTimers()
 {
 	m_last = FUN_004b2c00();
 	m_start = m_last;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b90
-void cMDTimer::VTable0x00()
+void cMDTimer::StartTiming()
 {
 	__asm {
 		mov ecx, 0x10
@@ -110,7 +110,7 @@ void cMDTimer::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2bc0
-__int64 cMDTimer::VTable0x04()
+__int64 cMDTimer::StopTiming()
 {
 	__int64 ticks;
 	__asm {
@@ -148,13 +148,13 @@ __int64 cMDTimer::FUN_004b2c00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c30
-unsigned long cMDTimer::VTable0x08()
+unsigned long cMDTimer::GetTimeInMilliSeconds()
 {
 	return timeGetTime();
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c40
-void cMDTimer::VTable0x0c(unsigned int* p_sec, unsigned int* p_usec)
+void cMDTimer::GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec)
 {
 	__int64 ticks = FUN_004b2c00() - m_start;
 	__int64 sec = ticks / m_ticksPerSec;
@@ -164,7 +164,7 @@ void cMDTimer::VTable0x0c(unsigned int* p_sec, unsigned int* p_usec)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2cc0
-__int64 cMDTimer::VTable0x10()
+__int64 cMDTimer::GetRelativeTimeInMicroSeconds()
 {
 	__int64 now = FUN_004b2c00();
 	__int64 usec = (now - m_last) * 1000000 / m_ticksPerSec;

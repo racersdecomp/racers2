@@ -200,7 +200,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	up.m_z = 0.0f;
 	m_unk0x1dc = up;
 	m_unk0x204 = -1;
-	FUN_00485270();
+	InitEngineEffect();
 }
 
 // FUNCTION: LEGORACERS2 0x4845b0
@@ -237,7 +237,7 @@ void cWeaponCorkScrew::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
-void cWeaponCorkScrew::ActivateWeapon(int p_owner)
+void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
 	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;
@@ -529,7 +529,7 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_pCorkFurrow;
 
 	if (m_unk0x204 == -1) {
-		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20));
+		m_unk0x204 = trails->StartSkidmark(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20));
 	}
 	else {
 		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
@@ -548,7 +548,7 @@ void cWeaponCorkScrew::StopFurrow()
 }
 
 // FUNCTION: LEGORACERS2 0x485270
-void cWeaponCorkScrew::FUN_00485270()
+void cWeaponCorkScrew::InitEngineEffect()
 {
 	int texture = m_unk0x218[0];
 	cBGRA col;
@@ -650,7 +650,7 @@ static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& 
 }
 
 // FUNCTION: LEGORACERS2 0x485520
-int cWeaponCorkScrew::VTable0x24()
+int cWeaponCorkScrew::PreparePhysics()
 {
 	if (m_unk0x1a0 == 3) {
 		CS_V3(0x160) = Vector(0.0f, 0.0f, 0.0f);
@@ -686,7 +686,7 @@ int cWeaponCorkScrew::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4857b0
-int cWeaponCorkScrew::VTable0x20()
+int cWeaponCorkScrew::UpdatePhysics()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
@@ -718,13 +718,13 @@ int cWeaponCorkScrew::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x485980
-void cWeaponCorkScrew::Body0x3c(int p_a, int p_b)
+void cWeaponCorkScrew::CollisionCallBack(int p_a, int p_b)
 {
 	m_unk0x1a4 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x485990
-int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
+int cWeaponCorkScrew::PreventCollisionImpulse(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {

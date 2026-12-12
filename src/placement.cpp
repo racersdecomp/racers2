@@ -5,7 +5,7 @@
 // initialiser of this unit's DOUBLE_PI (from maths.h), not annotated.
 
 // FUNCTION: LEGORACERS2 0x4f50e0
-cUnk0x4f50e0::cUnk0x4f50e0()
+scPhysics::scPhysics()
 {
 	m_pos.m_x = 0.0f;
 	m_pos.m_y = 0.0f;

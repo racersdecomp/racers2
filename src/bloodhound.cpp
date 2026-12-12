@@ -185,7 +185,7 @@ void cWeaponBloodhound::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x482180
-void cWeaponBloodhound::ActivateWeapon(int p_a)
+void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	m_physicsGroup = m_unk0x190->m_unk0x60;
@@ -391,7 +391,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 }
 
 // FUNCTION: LEGORACERS2 0x4828f0
-int cWeaponBloodhound::VTable0x24()
+int cWeaponBloodhound::PreparePhysics()
 {
 	if (m_unk0x188 < 3) {
 		m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -409,7 +409,7 @@ int cWeaponBloodhound::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4829a0
-int cWeaponBloodhound::VTable0x20()
+int cWeaponBloodhound::UpdatePhysics()
 {
 	if (m_unk0x184 >= 4) {
 		switch (m_unk0x188) {
@@ -428,7 +428,7 @@ int cWeaponBloodhound::VTable0x20()
 			break;
 		}
 	}
-	return cGeneralMobile::VTable0x20();
+	return cGeneralMobile::UpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x482b00
@@ -678,7 +678,7 @@ int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 	return 1;
 }
 
-void cWeaponBloodhound::Body0x3c(int p_a, int p_b)
+void cWeaponBloodhound::CollisionCallBack(int p_a, int p_b)
 {
 	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
 }

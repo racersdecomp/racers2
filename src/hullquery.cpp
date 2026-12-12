@@ -1,6 +1,6 @@
 // One compilation unit (0x50ad00 - 0x50b480): hull queries against a triangle cell. It opens with
 // the maths.h initialiser (0x50ad00 jmp -> 0x50ad10, copy at 0x6fdfd8+, pi at its own constant).
-// 0x50ad60 is a slab test of a ray against a box; 0x50b090 the search that fills g_unk0x6fdfd8.
+// 0x50ad60 is a slab test of a ray against a box; 0x50b090 the search that fills TriList.
 #include "speedconv.h"
 #include "maths.h"
 #include "hullquery.h"
@@ -26,7 +26,7 @@ sNodeQueue g_unk0x6fe000;
 int scAABBtree::RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	Intersect(p_a, p_b, p_c);
-	return m_mesh.RayIntersect(p_a, p_b, p_c, &g_unk0x6fdfd8);
+	return m_mesh.RayIntersect(p_a, p_b, p_c, &TriList);
 }
 
 // One axis of the slab test below: narrows p_tmin .. p_tmax to the part of the ray inside
@@ -95,16 +95,16 @@ int RayCubeIntersect(float* p_origin, float* p_dir, float* p_tmax, float* p_cent
 }
 
 // Walks the cell tree for the ray p_a + t * p_b (t up to the first float of p_c) and collects the
-// triangle ids of the leaves the ray reaches in g_unk0x6fdfd8. This object's box centre (0x18), half
+// triangle ids of the leaves the ray reaches in TriList. This object's box centre (0x18), half
 // extents (0x24), corner offsets (0x30) and axis mask (0x94) drive the descent.
 // FUNCTION: LEGORACERS2 0x50b090
 void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
-	g_unk0x6fdfd8.m_unk0x0c = 0;
-	g_unk0x6fdfd8.m_first = 0xffff;
+	TriList.m_unk0x0c = 0;
+	TriList.m_first = 0xffff;
 	float tmax = p_c->m_unk0x24.m_x;
 	if (*m_unk0x00 == 0) {
-		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 		return;
 	}
 
@@ -117,7 +117,7 @@ void scAABBtree::Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 		sNodeEntry* cur = g_unk0x6fe000.m_cur;
 		unsigned short node = cur->m_node;
 		if (m_unk0x00[g_unk0x6fe000.m_cur->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[node + 1], &g_unk0x6fdfd8);
+			FUN_inline_AddLeaf(&m_unk0x00[node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x6fe000.m_tail - g_unk0x6fe000.m_head) + 8 > 0x100) {

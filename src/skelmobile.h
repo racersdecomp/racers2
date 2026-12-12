@@ -56,10 +56,10 @@ public:
 	void SteerWalkerSkeletonByAngle(float p_time);
 	void ProcessFootsteps(int p_index);
 
-	int VTable0x20(); // 0x452fc0 (and the body's slot 11, thunk 0x43e9d0)
-	int VTable0x24(); // 0x452dd0 (and the body's slot 12, thunk 0x43e9e0)
+	int UpdatePhysics(); // 0x452fc0 (and the body's slot 11, thunk 0x43e9d0)
+	int PreparePhysics(); // 0x452dd0 (and the body's slot 12, thunk 0x43e9e0)
 	int GetObjectSize(); // VTable0x50: 0x4524b0: size
-	int VTable0x34(sContact* p_contact); // 0x452b30 (the body's slot 13)
+	int PreventCollisionImpulse(sContact* p_contact); // 0x452b30 (the body's slot 13)
 
 	cLegoRacer* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
 	unsigned int m_unk0x2a8;     // 0x2a8

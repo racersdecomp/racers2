@@ -50,10 +50,10 @@ public:
 	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x439a20 animate
 	void ShutDownObject();            // slot 7: 0x4399d0 release the textures
 	void Render();            // slot 12: 0x439bd0 compute the geometry and draw it
-	virtual int VTable0x50(); // slot 20: 0x439670
+	virtual int GetObjectSize(); // slot 20: 0x439670
 
 	// cAtomPhysics slot 13 (0x439b10): collision response. While active it notifies the other body.
-	int VTable0x34(sContact* p_contact);
+	int PreventCollisionImpulse(sContact* p_contact);
 
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
 	int m_unk0xb8;           // 0xb8 result of FUN_004112b0 (-2 .. 1)

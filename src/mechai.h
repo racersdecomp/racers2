@@ -23,12 +23,12 @@ public:
 	virtual void StartSequenceInitiated(); // 0x459ab0
 	virtual void PinkMe();                // 0x45ae60
 
-	void FUN_00459ed0(float p_time);      // steering decision, writes m_input
-	void FUN_0045a740();                  // choose the object to steer around
-	int FUN_0045a8c0();                   // avoid a car: 1 = a manoeuvre was started
-	int FUN_0045ab70();                   // avoid a bonus object
-	void FUN_0045b060(float p_time);      // choose the driving direction along the track
-	void FUN_0045a4e0();                  // state 7 handling (cAIController's identical copy is folded into it)
+	void DecideWhereToGo(float p_time);      // steering decision, writes m_input
+	void ExaminePerception();                  // choose the object to steer around
+	int DoObstacleAvoid();                   // avoid a car: 1 = a manoeuvre was started
+	int DoCheckpointInteraction();                   // avoid a bonus object
+	void CheckpointTest(float p_time);      // choose the driving direction along the track
+	void Recovering();                  // state 7 handling (cAIController's identical copy is folded into it)
 
 	// The same members as cAIController's (aicontroller.h).
 	float m_unk0x2a8;            // 0x2a8 manoeuvre timer

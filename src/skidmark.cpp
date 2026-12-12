@@ -123,7 +123,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		return 0;
 	}
 	float len = delta.GetLengthSquared();
-	float t = MADD(FDIV(sqrtf(len), m_width), p_skid->FUN_0047a990(), m_age);
+	float t = MADD(FDIV(sqrtf(len), m_width), p_skid->GetTextureAspectRatio(), m_age);
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;
@@ -336,7 +336,7 @@ int cEffectSkidmarks::GetNewQuadIndex()
 }
 
 // FUNCTION: LEGORACERS2 0x47a780
-int cEffectSkidmarks::FUN_0047a780(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
+int cEffectSkidmarks::StartSkidmark(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour)
 {
 	int used = m_used;
 	int i;
@@ -424,7 +424,7 @@ void cEffectSkidmarks::RenderDirectly(void*)
 }
 
 // FUNCTION: LEGORACERS2 0x47a990
-float cEffectSkidmarks::FUN_0047a990()
+float cEffectSkidmarks::GetTextureAspectRatio()
 {
 	switch (m_type) {
 	case tTyreSkidmarks:

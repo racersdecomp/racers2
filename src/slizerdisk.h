@@ -55,12 +55,12 @@ struct sSlizerVertex : public sSlizerVertexHead {
 class cWeaponSensor : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x20() { return 0; }
+	int UpdatePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x24() { return 0; }
+	int PreparePhysics() { return 0; }
 	void Render() {}
 	cWeaponSensor();
-	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
 	~cWeaponSensor();
 
 	void InitialiseObject();
@@ -109,18 +109,18 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
-	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
-	virtual void Body0x3c(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
+	virtual void CollisionCallBack(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	int VTable0x20();
-	int VTable0x24();
+	int UpdatePhysics();
+	int PreparePhysics();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x48b8c0
 	int GetObjectSize() { return sizeof(cWeaponSlizer); }
-	void ActivateWeapon(int p_a);
+	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();
 

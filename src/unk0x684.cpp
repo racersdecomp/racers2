@@ -27,7 +27,7 @@ void cEffectCameraShaker::Update(float p_time)
 	for (i = 0; i < m_count; i++, item++) {
 		item->m_unk0x14 -= p_time;
 		if (item->m_unk0x14 < 0.0f) {
-			FUN_004700b0(i);
+			StopAShake(i);
 			item--;
 			i--;
 		}
@@ -179,7 +179,7 @@ sUnk0x684Item* cEffectCameraShaker::GetNextShake()
 }
 
 // FUNCTION: LEGORACERS2 0x4700b0
-void cEffectCameraShaker::FUN_004700b0(int p_index)
+void cEffectCameraShaker::StopAShake(int p_index)
 {
 	m_count--;
 	m_items[p_index] = m_items[m_count];

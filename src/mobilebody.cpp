@@ -334,7 +334,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 void cAtomPhysics::TryToSleep()
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
-	if (self->Body0x08()) {
+	if (self->CanBePutToSleep()) {
 		if (self->m_vel.GetLengthSquared() <= cMobilePhysics::m_SleepingMinVelSq) {
 			float spin = self->m_w.GetLengthSquared();
 			if (spin < cMobilePhysics::m_SleepingMinwSq) {

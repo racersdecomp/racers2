@@ -158,7 +158,7 @@ void cWeaponSlizer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48baa0
-void cWeaponSlizer::ActivateWeapon(int p_a)
+void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
@@ -428,7 +428,7 @@ void cWeaponSlizer::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x48c540
-int cWeaponSlizer::VTable0x24()
+int cWeaponSlizer::PreparePhysics()
 {
 	if (m_unk0x184 == 4) {
 		m_t = Vector(0.0f, 0.0f, 0.0f);
@@ -457,7 +457,7 @@ int cWeaponSlizer::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x48c740
-int cWeaponSlizer::VTable0x20()
+int cWeaponSlizer::UpdatePhysics()
 {
 	if (m_unk0x184 == 4) {
 		Vector diff = m_unk0x1c0;
@@ -474,7 +474,7 @@ int cWeaponSlizer::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
-void cWeaponSlizer::Body0x3c(int p_a, int p_b)
+void cWeaponSlizer::CollisionCallBack(int p_a, int p_b)
 {
 	sContact* contact = (sContact*) p_a;
 	if (m_unk0x184 == 4) {
@@ -494,7 +494,7 @@ void cWeaponSlizer::Body0x3c(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x48c8f0
-int cWeaponSlizer::VTable0x34(sContact* p_contact)
+int cWeaponSlizer::PreventCollisionImpulse(sContact* p_contact)
 {
 	return m_unk0x184 != 4;
 }
@@ -505,7 +505,7 @@ void cWeaponSlizer::InitTrailParticles()
 	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (node) {
 			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
 			node->m_transparency = 2;
@@ -533,7 +533,7 @@ void cWeaponSlizer::InitTrailPolys()
 void cWeaponSlizer::FreeTrailParticles()
 {
 	for (int i = 0; i < 0x30; i++) {
-		g_unk0x67a318.FreeParticle(m_unk0x1e0[i]);
+		gParticleManager.FreeParticle(m_unk0x1e0[i]);
 		m_unk0x1e0[i] = 0;
 	}
 }
@@ -711,7 +711,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
 		cObject* other = p_contact->m_shapeB->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
-			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
+			if (((cMobilePhysics*) ((char*) other + 0x58))->PreventCollisionImpulse(p_contact) != 1) {
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
@@ -785,8 +785,8 @@ void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, 
 	FUN_0048d830();
 }
 
-int cWeaponSensor::VTable0x34(sContact* p_contact)
+int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 {
-	return ((cDiskSensorBody*) FUN_inline_MobileBody())->PreventCollisionImpulse(p_contact);
+	return ((cDiskSensorBody*) FUN_inline_MobileBody())->cDiskSensorBody::PreventCollisionImpulse(p_contact);
 }
 

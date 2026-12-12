@@ -209,12 +209,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int ts = TextureSize;
 	surf.SetWidth(ts);
 	surf.SetHeight(ts);
-	m_numGlyphs = image.GetWidth() / p_cellWidth;
+	int width = image.GetWidth();
+	m_numGlyphs = width / p_cellWidth;
 	surf.SetLevels(1);
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstRow(surf, src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
-	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
+	int top = FindFirstRow(surf, src, width, image.GetHeight() - 1, width);
+	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * width * bytes, -width, image.GetHeight() - 1, width);
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -282,7 +283,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 	}
 
-	cMemorySystem::GetMemorySys()->Free(bitmap);
+	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
 	image.FUN_004f59c0();
 
 	glyph = m_glyphs;
@@ -361,7 +362,7 @@ int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_widt
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	if (glyphs) {
 		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
-			*p_width = glyphs->FUN_004c5030(p_text, p_length, this);
+			*p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);
 			return 1;
 		}
 	}
@@ -378,6 +379,6 @@ void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
 	m_id = p_id;
 
 	for (int i = 0; i < NumTextures; i++) {
-		gpRenderer->FUN_004c0ec0(m_ids[i]);
+		gpRenderer->LoadTexture(m_ids[i]);
 	}
 }

@@ -220,15 +220,15 @@ void cScriptActor::Update(float p_dt)
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
 					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
-					int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 6;
+					float r = rf->FUN_inline_Next01();
+					int v = r < 0.65f ? 1 : 6;
 
 					m_nextExpression->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
-						cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
-						m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
+						m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.05f;
 					}
 				}
 			} else if (m_state == 9 && st > m_nextTime) {
@@ -248,7 +248,7 @@ void cScriptActor::Update(float p_dt)
 					rf = &cRandom::GetRandomWrapper()->m_float1;
 					m_nextTime = rf->FUN_inline_Next01() * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -326,7 +326,7 @@ void cScriptActor::StartMotion(int p_spline)
 // FUNCTION: LEGORACERS2 0x47c930
 void cScriptActor::StopMotion()
 {
-	m_camera->FUN_004d65a0();
+	m_camera->StopMotion();
 }
 
 // FUNCTION: LEGORACERS2 0x47c940
