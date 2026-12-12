@@ -6,6 +6,10 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
   headless.py newtag PREFIX [--note T]        reserve and print the next free tag for PREFIX (e.g. dfx -> dfx7)
   headless.py launch TAG --model opus|sonnet|fable|neon|neon-x|neon-m|savant|opencode/... --prompt-file F [--cwd DIR]
         start a detached worker; session id, pid and log path go to notes/headless/TAG.json; log = TAG.jsonl
+        A TASK SUMMARY IS REQUIRED (the dashboard's Task column, TAG.json "what"): --what TEXT, else a '# what: TEXT'
+        line in the brief's first 14 lines, else the newtag --note. No summary -> refused.
+  headless.py launch --spec S.json              same, from JSON: {"model", "what", "prompt" (text; '{{tag}}' = the tag)
+        or "prompt_file", "prefix" (reserves a fresh tag) or "tag", optional "cwd", "after", "after_timeout"}
         (neon* = Gemini via the agy CLI; savant and opencode/... run through notes/headless/qtools/ocrun.sh, which
         reads notes/headless/TAG.txt (F is copied there) and logs to TAG.oc.log)
       --after DEP[,DEP...]   do not start until every DEP has LANDED. DEP = tag ("mdh3"), branch ("w/mdh3") or merge
@@ -185,6 +189,8 @@ def start_oc(tag, st, prompt_file):
         rec = {"tag": tag, "model": st["model"].split("/")[-1].replace("-free", ""), "oc": True, "log": tag + ".oc.log",
                "runs": [{"at": datetime.now().isoformat(timespec="seconds"), "prompt": brief}]}
     rec["pid"] = p.pid
+    if st.get("what"):
+        rec["what"] = st["what"]
     save(tag, rec)
     print(f"{tag}: pid {p.pid} model {st['model']} (opencode, log {tag}.oc.log)")
 
@@ -401,12 +407,12 @@ def spawn_gate(tag):
                  stderr=subprocess.STDOUT, cwd=ROOT)
 
 
-def register_waiting(tag, model, prompt_file, want_cwd, deps, timeout_h, rows):
+def register_waiting(tag, model, prompt_file, want_cwd, deps, timeout_h, rows, what=None):
     os.makedirs(STATE, exist_ok=True)
     old = load(tag) if os.path.exists(path(tag, "json")) else {}
     st = {"tag": tag, "model": model, "session": str(uuid.uuid4()), "cwd": launch_cwd(tag, want_cwd), "pid": None,
           "status": "WAITING", "after": deps, "prompt_file": os.path.abspath(prompt_file), "want_cwd": want_cwd,
-          "runs": old.get("runs", [])}
+          "runs": old.get("runs", []), "what": what}
     if timeout_h:
         st["deadline"] = (datetime.now() + timedelta(hours=timeout_h)).isoformat(timespec="seconds")
     save(tag, st)
@@ -518,12 +524,74 @@ def show(tag):
         print("   last text:", s["text"][:200].replace("\n", " "))
 
 
+SPEC_KEYS = {"tag", "prefix", "model", "what", "prompt", "prompt_file", "cwd", "after", "after_timeout"}
+
+
+def apply_spec(a):
+    """Fill launch args from --spec JSON. Command-line flags win. With "prefix" a fresh tag is reserved (note = what);
+    with "prompt" (text) the brief is written to notes/headless/TAG.txt, '{{tag}}' replaced by the tag."""
+    if not a.spec:
+        return
+    try:
+        sp = json.load(open(a.spec, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        sys.exit(f"--spec {a.spec}: {e}")
+    bad = set(sp) - SPEC_KEYS
+    if bad:
+        sys.exit(f"--spec: unknown keys {sorted(bad)} (allowed: {sorted(SPEC_KEYS)})")
+    if ("prompt" in sp) == ("prompt_file" in sp) and not a.prompt_file:
+        sys.exit("--spec: give exactly one of prompt (text) or prompt_file")
+    a.model = a.model or sp.get("model")
+    a.what = a.what or sp.get("what")
+    a.cwd = a.cwd or sp.get("cwd")
+    if a.after_timeout is None:
+        a.after_timeout = sp.get("after_timeout")
+    if sp.get("after"):
+        a.after = (a.after or []) + ([sp["after"]] if isinstance(sp["after"], str) else list(sp["after"]))
+    if not a.tag:
+        if sp.get("tag"):
+            a.tag = sp["tag"]
+        elif sp.get("prefix"):
+            if not (a.what and a.what.strip()):
+                sys.exit("--spec: \"what\" is required")
+            a.tag = sp["prefix"] + "?" if a.dry_run else tagdb.new_tag(sp["prefix"], a.what.strip())
+    if not a.prompt_file and "prompt" in sp:
+        if a.dry_run:
+            a.prompt_file = a.spec
+        else:
+            os.makedirs(STATE, exist_ok=True)
+            a.prompt_file = path(a.tag, "txt")
+            with open(a.prompt_file, "w", encoding="utf-8", newline="\n") as f:
+                f.write(sp["prompt"].replace("{{tag}}", a.tag))
+    elif not a.prompt_file:
+        a.prompt_file = sp.get("prompt_file")
+
+
+def task_what(tag, prompt_file, given=None):
+    """The one-line task summary shown on the dashboard: --what / spec, else the brief's '# what:' line, else the
+    newtag --note. None if there is none (launch refuses)."""
+    if given and given.strip():
+        return " ".join(given.split())
+    try:
+        with open(prompt_file, encoding="utf-8", errors="replace") as f:
+            for line in f.read().splitlines()[:14]:
+                if line.startswith("# what:") and line[7:].strip():
+                    return " ".join(line[7:].split())
+    except OSError:
+        pass
+    return tagdb.note(tag) if tag and not tag.endswith("?") else None
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap =argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    l = sub.add_parser("launch"); l.add_argument("tag"); l.add_argument("--model", required=True)
-    l.add_argument("--prompt-file", required=True); l.add_argument("--cwd")
+    l = sub.add_parser("launch"); l.add_argument("tag", nargs="?"); l.add_argument("--model")
+    l.add_argument("--prompt-file"); l.add_argument("--cwd")
+    l.add_argument("--what", help="one-line task summary for the dashboard (REQUIRED unless the spec, a '# what:' "
+                                   "brief line or the newtag --note gives one)")
+    l.add_argument("--spec", help="JSON file: {model, what, prompt | prompt_file, tag | prefix, cwd?, after?, "
+                                  "after_timeout?}; '{{tag}}' in prompt is replaced by the tag")
     l.add_argument("--after", action="append", help="DEP[,DEP...]: start only when these have LANDED")
     l.add_argument("--after-timeout", type=float, help="hours; BLOCKED after that")
     l.add_argument("--dry-run", action="store_true", help="print what would happen; start nothing")
@@ -544,6 +612,13 @@ def main():
         print(tagdb.new_tag(a.prefix, a.note))
         return
     if a.cmd == "launch":
+        apply_spec(a)
+        if not a.tag or not a.model or not a.prompt_file:
+            sys.exit("launch needs a tag, --model and --prompt-file (or a --spec giving them)")
+        what = task_what(a.tag, a.prompt_file, a.what)
+        if not what:
+            sys.exit(f"{a.tag}: launch needs a task summary for the dashboard: --what TEXT, \"what\" in the --spec, "
+                     "a '# what: TEXT' line in the brief's first 14 lines, or `newtag PREFIX --note TEXT`")
         if os.path.exists(path(a.tag, "json")):
             st = load(a.tag)
             if st.get("pid") and alive(st["pid"]):
@@ -572,9 +647,9 @@ def main():
         refusal = tagdb.check_launch(a.tag, a.prompt_file, a.reuse, recent_same_prompt(a.tag, a.prompt_file))
         if refusal:
             sys.exit(refusal)
-        st = {"tag": a.tag, "model": model, "session": str(uuid.uuid4()), "cwd": launch_cwd(a.tag, a.cwd)}
+        st = {"tag": a.tag, "model": model, "session": str(uuid.uuid4()), "cwd": launch_cwd(a.tag, a.cwd), "what": what}
         if verdict == "wait":
-            register_waiting(a.tag, model, a.prompt_file, a.cwd, deps, a.after_timeout, rows)
+            register_waiting(a.tag, model, a.prompt_file, a.cwd, deps, a.after_timeout, rows, what)
         elif verdict == "blocked":
             block(a.tag, dict(st, after=deps), "; ".join(f"{d}: {why}" for d, v, why in rows if v == "blocked"))
             sys.exit(1)

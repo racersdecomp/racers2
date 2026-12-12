@@ -89,7 +89,7 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			if (inv * side * side > rem) {
 				return 0;
 			}
-			float dot = edge.m_x * rel.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z;
+			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
 			if (dot < 0.0f) {
 				float r2 = rel.GetLengthSquared();
 				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[prev], p_coll);
