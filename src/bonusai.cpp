@@ -114,7 +114,9 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 		else {
 			Vector velocity = m_car->GetVel();
-			if (velocity.m_x * velocity.m_x + velocity.m_y * velocity.m_y + velocity.m_z * velocity.m_z <
+			// The parens round the y product are a paren layer: they set the x87 term order (SUMWALK); the terms
+			// keep PS2's x, y, z order.
+			if (velocity.m_x * velocity.m_x + (velocity.m_y * velocity.m_y) + velocity.m_z * velocity.m_z <
 				0.001f) {
 				m_unk0x264 = 0;
 			}
