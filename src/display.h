@@ -183,7 +183,7 @@ struct sScreenVertex2 {
 	float m_v1;      // 0x20
 };
 
-// A triangle or quad handed to cDisplay::VTable0x140. m_type: 0 triangle, 2 quad (3 / 4
+// A triangle or quad handed to cDisplay::RenderPolygon. m_type: 0 triangle, 2 quad (3 / 4
 // sPrimVertex, D3DFVF 0x142); 1 / 3 the same with two textures (sPrimitive2); 4 / 6 and 5 / 7 the
 // same in screen space (z is turned into a depth and 1/z with the projection).
 // SIZE 0x70

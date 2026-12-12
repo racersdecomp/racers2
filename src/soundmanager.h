@@ -147,7 +147,7 @@ public:
 	float m_distance;            // 0xd4
 };
 
-// Description of a sound effect passed to cPS2SoundInterface::VTable0x34 (PS2 sInitSoundEffect, SfxAddSound's
+// Description of a sound effect passed to cPS2SoundInterface::SfxAddSound (PS2 sInitSoundEffect, SfxAddSound's
 // argument; PS2 has its constructor out of line in Rain.cpp, 488 bytes). The inline constructor is what
 // cCollisionSFXManager (0x43ca10) expands. The name enters the .bss order key of every function-local static of
 // this type (rule D17; cFireWork::Initialise's statics, b213).

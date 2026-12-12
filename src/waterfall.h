@@ -113,7 +113,7 @@ public:
 	int m_numSplash;                      // 0x4c4
 	cBGRA m_color;                   // 0x4c8
 	Vector m_centre;                       // 0x4cc
-	int m_unk0x4d8;                       // 0x4d8 result of cApplication::VTable0x14 (development build)
+	int m_unk0x4d8;                       // 0x4d8 result of cApplication::IsEditor (development build)
 };
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).

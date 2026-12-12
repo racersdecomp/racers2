@@ -13,7 +13,7 @@ cUnk0x53648c::cUnk0x53648c()
 // 0x4c1ce0: scalar deleting destructor, shared by both vtables (compiler-generated).
 
 // 0x4c1d00: in-class inline slot VTable0x08 (unk53648c.h): an inline-kind COMDAT never ICF-folds with its identical
-// extern twin 0x4ac0e0 (cDisplay::VTable0x15c), which the original keeps apart (D39).
+// extern twin 0x4ac0e0 (cDisplay::InitialisePlatformSpecificGeometry), which the original keeps apart (D39).
 
 // FUNCTION: LEGORACERS2 0x4c1d10
 int cUnk0x53648c::GetNVRStatusInfo(int, int, int, int)

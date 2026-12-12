@@ -165,9 +165,9 @@ void cEventList::InitialiseObject()
 class cUnk0x4af2f0Cutscene {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
+	virtual void Suspend();
+	virtual void IsSuspended();
+	virtual void Restore();
 	virtual void GetQuality();
 	virtual void SetQuality();
 	virtual void CreateSoundSample();

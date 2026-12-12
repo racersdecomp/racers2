@@ -408,3 +408,6 @@
 0x4525b0	cWalkerSkeleton::MoveWalkerSkeleton	100	effective match only (100%*, no longer exact)	w/ps2a1@5ffe0e02 2026-12-12	x87 term order of GetLengthSquared(v) under the reference form (effective match only)	PS2 signature Matrix(const Quaternion&) / SetExternalForce(const Vector&); source v.Dot(v); no behaviour change
 0x46dcd0	cWorldSnow::Update	98.83	97.85	w/son43 2026-12-12	cBGRA ctor parameter type uchar -> int (needed beside the r,g,b,a unsigned overload) rotates x87 order of delta.GetLength() and two commutative operand pairs	sum spellings (dx/dy/dz order, Dot, GetLengthSquared, explicit sqrt), velocity reference local (+0.39, kept)
 0x40c460	cCredits::InitText	100	99.73%	w/ps2a3@624f3bb6 2026-12-12	PS2 alignment: pointer parameters to references changes inlining	cCredits::InitText 100 -> 99.73, GetStringHeight inlined instead of FUN_0040e430 call
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/vtn2 2026-12-12	G10 header symbol shift from the virtual-slot renames; effective match only	PS2 vtable names (renderer/application/camera headers)
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	90.18	89.66	w/vtn2 2026-12-12	tie flip from the same header shift	renames only
+0x4e0db0	cDisplay::RenderPolygon	99.87	99.62	w/vtn2 2026-12-12	static-local pairing order shifted after the renames	renames only

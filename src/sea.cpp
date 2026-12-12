@@ -135,7 +135,7 @@ void cSea::InitialiseObject()
 	if (m_unk0x1c0->Open(0, 1, 0, 0) == 1) {
 		m_unk0x1c0->SetVertex(0);
 		m_unk0x1c0->SetColour(&m_unk0x240);
-		int* colour = m_unk0x1c0->VTable0x68();
+		int* colour = m_unk0x1c0->GetColour();
 		*(int*) &m_unk0x240 = *colour;
 		m_unk0x1c0->Close(0);
 	}

@@ -34,7 +34,7 @@ public:
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;
 	virtual void VTable0x64() = 0;
-	virtual int* VTable0x68() = 0; // current vertex colour
+	virtual int* GetColour() = 0; // current vertex colour
 	virtual void VTable0x6c() = 0;
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
