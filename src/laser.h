@@ -68,7 +68,7 @@ struct cQuadRing {
 
 	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)
 	sLaserQuad* Quad(int p_i) { return (sLaserQuad*) &m_quads[p_i]; }
-	unsigned char m_unk0x380; // 0x380
+	unsigned char m_alpha; // 0x380
 };
 
 // Eight points around a circle (a ring of the tube).

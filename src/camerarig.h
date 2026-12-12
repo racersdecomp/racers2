@@ -101,9 +101,9 @@ public:
 
 	cSkeleton* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player
-	cLegoMiniFig* m_unk0x08; // 0x08
+	cLegoMiniFig* m_nextExpression; // 0x08
 	String24 m_nameA;         // 0x0c
-	int m_unk0x24;           // 0x24
+	int m_faceTexturesRequired;           // 0x24
 	String24 m_nameB;         // 0x28
 	float m_unk0x40;         // 0x40
 	float m_unk0x44;         // 0x44

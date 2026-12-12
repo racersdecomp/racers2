@@ -384,9 +384,9 @@ void cEventList::KeywordGlobal()
 			m_unk0x9c8 = 0;
 			break;
 		case 0xe:
-			m_unk0x68 = (int) GetObject(0);
-			if (!m_unk0x68) {
-				m_unk0x68 = GetActor();
+			m_validTriggerObject = (int) GetObject(0);
+			if (!m_validTriggerObject) {
+				m_validTriggerObject = GetActor();
 			}
 			break;
 		case 0x2a:

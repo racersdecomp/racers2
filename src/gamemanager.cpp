@@ -167,27 +167,27 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 {
 	sInputEvent event;
 	p_sink->m_unk0x14 = 0;
-	event.FUN_inline_Init(m_mode, m_unk0x00);
+	event.FUN_inline_Init(m_mode, m_joystickDeviceIndex);
 	int i = 0;
 
 	if (m_mode == tJoystick) {
 		event.m_unk0x00 = 0;
 		event.m_unk0x04 = 0;
-		event.m_unk0x10 = m_unk0x08 ? 3 : 0;
+		event.m_unk0x10 = m_analog ? 3 : 0;
 		event.m_unk0x14 = 0;
 		p_sink->AddNewMapping(&event);
 	}
 	else {
-		int* pair = &m_unk0x0c[0][1];
+		int* pair = &m_keyboardAxisMappings[0][1];
 		do {
 			event.m_unk0x00 = (i & 1) ? 2 : 1;
 			event.m_unk0x04 = ((unsigned int) i >> 1) & 1;
 			switch (pair[-1]) {
 			case 1:
-				event.m_unk0x10 = (m_unk0x08 ? 3 : 0) + 2;
+				event.m_unk0x10 = (m_analog ? 3 : 0) + 2;
 				break;
 			case 2:
-				event.m_unk0x10 = (m_unk0x08 ? 3 : 0) + 1;
+				event.m_unk0x10 = (m_analog ? 3 : 0) + 1;
 				break;
 			default:
 				event.m_unk0x10 = 6;
@@ -202,9 +202,9 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		i = 0;
 	}
 
-	int* pair = &m_unk0x1c[0][0];
+	int* pair = &m_keyboardButtonMappings[0][0];
 	if (m_mode != tKeyboard) {
-		pair = &m_unk0x64[0][0];
+		pair = &m_joystickButtonMappings[0][0];
 	}
 
 	event.m_unk0x00 = 3;
@@ -213,10 +213,10 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		event.m_unk0x14 = pair[1];
 		switch (*pair) {
 		case 1:
-			event.m_unk0x10 = (m_unk0x08 ? 3 : 0) + 2;
+			event.m_unk0x10 = (m_analog ? 3 : 0) + 2;
 			break;
 		case 2:
-			event.m_unk0x10 = (m_unk0x08 ? 3 : 0) + 1;
+			event.m_unk0x10 = (m_analog ? 3 : 0) + 1;
 			break;
 		default:
 			event.m_unk0x10 = 6;

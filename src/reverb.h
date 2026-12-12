@@ -111,7 +111,7 @@ public:
 	cReverbArea* m_current[2];    // 0x8c area each listener is in
 	Vector m_lastPos[2];           // 0x94
 	cObject* m_listeners[2];      // 0xac
-	int m_unk0xb4;                // 0xb4
+	int m_unk0xb4;                // 0xb4 PS2? CutToNewPosition
 	int m_unk0xb8;                // 0xb8
 };
 

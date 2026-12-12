@@ -43,7 +43,7 @@ public:
 	cSplineObject* m_spline;      // 0x88
 	cGeneralMobile* m_target;     // 0x8c (PS2 FollowSpline(cSpline*, cGeneralMobile*, float))
 	float m_length;               // 0x90
-	float m_unk0x94;              // 0x94
+	float m_distOffsetReal;              // 0x94
 	float m_unk0x98;              // 0x98
 	unsigned int m_unk0x9c;       // 0x9c flags: 4, 2, 8, 0x10 from the description, 0x80 = finished
 	float m_unk0xa0;              // 0xa0

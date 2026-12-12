@@ -113,11 +113,11 @@ public:
 	// Slot 20 (0x4c1f40): size getter
 	virtual int GetObjectSize(); // VTable0x50
 
-	unsigned int m_unk0x18c;     // 0x18c flags
+	unsigned int m_skeletonDisplayOff;     // 0x18c flags
 	int m_unk0x190;              // 0x190 number of bones
-	cBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
+	cBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries) PS2? HeadPosAndOrient
 	int m_unk0x198;              // 0x198 index of the controlled bone, -1 = none
-	Vector m_unk0x19c;            // 0x19c target point
+	Vector m_unk0x19c;            // 0x19c target point PS2? HeadTarget
 	Vector m_unk0x1a8;            // 0x1a8 up vector for the look-at
 	int m_unk0x1b4;              // 0x1b4 look-at enabled
 	float m_unk0x1b8;            // 0x1b8 cos of the look-at limit angle

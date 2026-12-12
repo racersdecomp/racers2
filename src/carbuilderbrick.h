@@ -57,7 +57,7 @@ public:
 	Vector m_target;                // 0xe0
 	float m_destY;                 // 0xec
 	float m_curY;                  // 0xf0
-	int m_unk0xf4;                 // 0xf4
+	int m_newWireframeEffectPos;                 // 0xf4
 	float m_speed;                 // 0xf8
 	int m_phase;                   // 0xfc
 	float m_timer;                 // 0x100

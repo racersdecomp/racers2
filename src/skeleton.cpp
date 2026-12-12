@@ -29,7 +29,7 @@ cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
 // FUNCTION: LEGORACERS2 0x4c1da0
 int cSkeleton::UpdateObject(float p_time)
 {
-	if ((m_unk0x18c & 1) == 0) {
+	if ((m_skeletonDisplayOff & 1) == 0) {
 		return 0;
 	}
 
@@ -38,10 +38,10 @@ int cSkeleton::UpdateObject(float p_time)
 		CalculateHeadPoint(p_time);
 	}
 
-	m_unk0x18c |= 2;
+	m_skeletonDisplayOff |= 2;
 	if (m_unk0x284) {
 		m_unk0x284->m_unk0x14 = 1;
-		m_unk0x18c |= 0x2000;
+		m_skeletonDisplayOff |= 0x2000;
 	}
 
 	return 1;
@@ -52,18 +52,18 @@ void cSkeleton::SetSkeletonDisplayOff(int p_on)
 {
 	if (p_on) {
 		m_flags.FUN_inline_SetFlagNotify(8);
-		m_unk0x18c |= 4;
+		m_skeletonDisplayOff |= 4;
 	}
 	else {
 		m_flags.FUN_inline_ClearFlagNotify(8);
-		m_unk0x18c &= ~4;
+		m_skeletonDisplayOff &= ~4;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c1e70
 void cSkeleton::PreRenderFunc()
 {
-	unsigned int flags = (m_unk0x18c |= 0x4000);
+	unsigned int flags = (m_skeletonDisplayOff |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
 			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender((cRenderSkin*) m_unk0x284)) {
@@ -71,7 +71,7 @@ void cSkeleton::PreRenderFunc()
 				m_unk0x284->UpdateModel();
 			}
 		}
-		m_unk0x18c &= ~0x2000;
+		m_skeletonDisplayOff &= ~0x2000;
 	}
 }
 
@@ -79,7 +79,7 @@ void cSkeleton::PreRenderFunc()
 cSkeleton::cSkeleton(sSkeletonDesc* p_desc)
 	: cUnk0x5308d0(9, p_desc), m_unk0x1e4(0), m_params(*p_desc->FUN_inline_Params())
 {
-	m_unk0x18c = 0;
+	m_skeletonDisplayOff = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c1f40
@@ -127,7 +127,7 @@ void cSkeleton::InitialiseObject()
 	}
 
 	cGeneralMobile::InitialiseObject();
-	m_unk0x18c &= ~1;
+	m_skeletonDisplayOff &= ~1;
 	m_unk0x1ec = FUN_inline_Vec3(0, 0, 0);
 	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);
 	RefreshSkeletonForNewFrame();
@@ -136,7 +136,7 @@ void cSkeleton::InitialiseObject()
 	if (m_unk0x284) {
 		m_unk0x284->m_unk0x00 = (int) this;
 		m_unk0x284->m_unk0x14 = 1;
-		m_unk0x18c |= 0x1000;
+		m_skeletonDisplayOff |= 0x1000;
 	}
 
 	if (m_unk0x198 > 0) {
@@ -211,7 +211,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 void cSkeleton::SetExternalForce(const Vector* p_vec)
 {
 	m_unk0x288 = *p_vec;
-	m_unk0x18c |= 0x20000;
+	m_skeletonDisplayOff |= 0x20000;
 }
 
 // The sum of two vectors as a new vector (Vector operator+).
@@ -225,22 +225,22 @@ static inline Vector FUN_inline_Sum(const Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x4c24e0
 int cSkeleton::VTable0x20()
 {
-	if (!(m_unk0x18c & 0x400)) {
-		if (m_unk0x18c & 0x40000) {
-			m_unk0x18c &= ~0x40000;
+	if (!(m_skeletonDisplayOff & 0x400)) {
+		if (m_skeletonDisplayOff & 0x40000) {
+			m_skeletonDisplayOff &= ~0x40000;
 			FUN_inline_GetForce() = FUN_inline_Vec3(0, 0, 0);
 		}
 
-		if (m_unk0x18c & 0x20000) {
+		if (m_skeletonDisplayOff & 0x20000) {
 			FUN_inline_GetForce() = FUN_inline_Sum(FUN_inline_GetForce(), m_unk0x288);
-			m_unk0x18c &= ~0x20000;
+			m_skeletonDisplayOff &= ~0x20000;
 		}
 
 		return cMobilePhysics::StandardUpdatePhysics();
 	}
 
-	if (!(m_unk0x18c & 0x10000)) {
-		m_unk0x18c |= 0x10000;
+	if (!(m_skeletonDisplayOff & 0x10000)) {
+		m_skeletonDisplayOff |= 0x10000;
 		Vector* bodyPos = cObject::m_pPhysicsObject->GetPos();
 		m_unk0x298 = *bodyPos;
 		m_unk0x294 = 0;
@@ -264,7 +264,7 @@ int cSkeleton::VTable0x20()
 // FUNCTION: LEGORACERS2 0x4c26c0
 int cSkeleton::VTable0x24()
 {
-	if (!(m_unk0x18c & 0x400)) {
+	if (!(m_skeletonDisplayOff & 0x400)) {
 		return StandardPreparePhysics();
 	}
 

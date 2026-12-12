@@ -245,7 +245,7 @@ cOverlay* cStaticOverlayManager::FUN_00460970(const char* p_name)
 
 // FUNCTION: LEGORACERS2 0x4609e0
 cScrollingMenu::cScrollingMenu(int p_capacity)
-	: m_capacity(p_capacity), m_hasObjects(0), m_hasUnk0x1e60(0), m_unk0x1ebc(0), m_unk0x1ec4(-1),
+	: m_capacity(p_capacity), m_hasObjects(0), m_hasUnk0x1e60(0), m_unk0x1ebc(0), m_upCamera(-1),
 	  m_current(0), m_icons()
 {
 	int i;
@@ -255,7 +255,7 @@ cScrollingMenu::cScrollingMenu(int p_capacity)
 	}
 
 	for (i = 0; i < 8; i++) {
-		m_unk0x1e60[i] = 0;
+		m_tierIconPositions[i] = 0;
 	}
 
 	for (i = 0; i < 8; i++) {
@@ -482,8 +482,8 @@ void cScrollingMenu::Hide()
 	}
 
 	for (i = 0; i < 8; i++) {
-		if (m_unk0x1e60[i]) {
-			m_unk0x1e60[i]->DestroyCar();
+		if (m_tierIconPositions[i]) {
+			m_tierIconPositions[i]->DestroyCar();
 		}
 	}
 
@@ -497,8 +497,8 @@ void cScrollingMenu::Hide()
 // FUNCTION: LEGORACERS2 0x460fd0
 void cScrollingMenu::SetUpCamera()
 {
-	if (m_unk0x1ec4 == -1) {
-		m_unk0x1ec4 = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
+	if (m_upCamera == -1) {
+		m_upCamera = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
 	}
 
 	sDisplayOptions* options = gpDisplayChars;
@@ -525,10 +525,10 @@ void cScrollingMenu::SetUpCamera()
 // FUNCTION: LEGORACERS2 0x461110
 void cScrollingMenu::ReturnCamera()
 {
-	if (m_unk0x1ec4 != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_unk0x1ec4);
+	if (m_upCamera != -1) {
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_upCamera);
 		m_camera = 0;
-		m_unk0x1ec4 = -1;
+		m_upCamera = -1;
 	}
 }
 
@@ -585,7 +585,7 @@ void cScrollingMenu::Destroy()
 	m_icons.Destroy();
 	ShutDownArrows();
 
-	cCarDisplay** effect = &m_unk0x1e60[7];
+	cCarDisplay** effect = &m_tierIconPositions[7];
 
 	for (i = 8; i != 0; i--, effect--) {
 		if (*effect) {
@@ -1221,7 +1221,7 @@ void cScrollingMenu::InitIconObjects()
 void cScrollingMenu::InitIconCarDisplays()
 {
 	if (m_hasUnk0x1e60) {
-		cCarDisplay** effect = m_unk0x1e60;
+		cCarDisplay** effect = m_tierIconPositions;
 		int i;
 
 		for (i = 8; i != 0; i--) {
@@ -1372,7 +1372,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				}
 			}
 			else if (p_item->m_unk0x34 == 2) {
-				cCarDisplay* effect = m_unk0x1e60[m_numUnk0x1e60];
+				cCarDisplay* effect = m_tierIconPositions[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
 				Vector pos = g_unk0x570cc8;

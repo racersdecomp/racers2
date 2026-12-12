@@ -79,7 +79,7 @@ struct cMaterialPoint {
 
 	cUnk0x54RigidView* m_body; // 0x00
 	Vector m_local;         // 0x04 point in body space (world space when m_static)
-	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point
+	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point PS2? WorldAcceleration
 	Vector m_unk0x1c;           // 0x1c point relative to the body, in world orientation
 	int m_static;              // 0x28 the body does not move
 };
@@ -130,7 +130,7 @@ public:
 	void GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
-	Matrix m_unk0x68;  // 0x68
+	Matrix m_unk0x68;  // 0x68 PS2? WorldForceToProduceAccelerationInDirection
 	Matrix m_unk0x8c;  // 0x8c inverse of m_unk0x68
 	char m_unk0xb0[0x0c]; // 0xb0
 	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics

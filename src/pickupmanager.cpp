@@ -518,8 +518,8 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
-	material.m_unk0x44 = 0.0f;
-	material.m_unk0x48 = 1;
+	material.m_transparency = 0.0f;
+	material.m_transparencyType = 1;
 	m_unk0x08 = gpRenderer->LoadMaterial(&material, 0);
 	m_unk0x58 = gpRenderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
@@ -580,7 +580,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	}
 
 	cRenderer::Instance()->VTable0x48(*m_unk0x54);
-	material.m_unk0x48 = 2;
+	material.m_transparencyType = 2;
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(&material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
@@ -658,7 +658,7 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	m_unk0xc0->m_emissive = colour;
 	gpRenderer->VTable0x30(&m_unk0x30, mobile.GetPos());
 	gpRenderer->VTable0x4c(*m_unk0xbc);
-	m_unk0x58->m_unk0x44 = fade;
+	m_unk0x58->m_transparency = fade;
 	gpRenderer->VTable0x4c(*m_unk0x54);
 }
 
@@ -685,8 +685,8 @@ void cBonusPickupRenderer::Initialise()
 	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
-	material.m_unk0x44 = 0.5f;
-	material.m_unk0x48 = 2;
+	material.m_transparency = 0.5f;
+	material.m_transparencyType = 2;
 	m_unk0x04 = gpRenderer->LoadMaterial(&material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);

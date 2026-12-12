@@ -39,7 +39,7 @@ public:
 	sMemBlock* m_heap;          // 0x00
 	char* m_heapEnd;            // 0x04
 	sMemBlock* m_heapStart;     // 0x08
-	int m_unk0x0c;              // 0x0c
+	int m_engineShutDown;              // 0x0c
 	unsigned int m_heapSize;    // 0x10
 	unsigned int m_freeUnits;   // 0x14
 	int m_numFreeBlocks;        // 0x18

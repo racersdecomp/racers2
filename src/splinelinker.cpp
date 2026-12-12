@@ -6,7 +6,7 @@
 
 // FUNCTION: LEGORACERS2 0x4d6b00
 cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
-	: cObject(9, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
+	: cObject(9, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
 	  m_unk0xa4(p_desc->m_unk0x70), m_unk0xa8(p_desc->m_unk0x74), m_unk0xac(p_desc->m_unk0x78),
 	  m_unk0xb0(p_desc->m_unk0x7c)
 {
@@ -136,7 +136,7 @@ inline void FUN_inline_LinkMomenta(cGeneralMobile* p_target, const Vector& p_ang
 // FUNCTION: LEGORACERS2 0x4d6e60
 void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_target, float p_time)
 {
-	float distance = p_time * m_unk0x94 + m_unk0x98;
+	float distance = p_time * m_distOffsetReal + m_unk0x98;
 	if (distance >= m_length) {
 		distance = distance - m_length;
 	}
@@ -164,7 +164,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		}
 
 		p_spline->GetNormal(&up, segment, fraction);
-		if (m_unk0x94 < 0.0f) {
+		if (m_distOffsetReal < 0.0f) {
 			up *= -1.0f;
 		}
 
@@ -200,7 +200,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 // FUNCTION: LEGORACERS2 0x4d7260
 void cSplineLinker::SetDistOffsetReal(float p_speed)
 {
-	m_unk0x94 = p_speed;
+	m_distOffsetReal = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4d7270
@@ -212,7 +212,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_targe
 		m_unk0x9c = 0;
 	}
 
-	m_unk0x94 = p_speed;
+	m_distOffsetReal = p_speed;
 	m_spline = p_spline;
 	m_target = p_target;
 	FUN_inline_SyncBody((cAtomPhysics*) ((char*) p_target + 0x58));

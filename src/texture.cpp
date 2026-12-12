@@ -344,7 +344,7 @@ void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 // FUNCTION: LEGORACERS2 0x4c04e0
 void sMaterialInfo::FUN_004c04e0(char* p_name)
 {
-	strcpy(&m_unk0x4c, p_name);
+	strcpy(&m_animName, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
@@ -357,10 +357,10 @@ void sUnk0x4c06d0::FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared)
 	m_specular = p_desc->m_specular;
 	m_emissive = p_desc->m_emissive;
 	m_power = p_desc->m_power;
-	m_unk0x44 = p_desc->m_unk0x44;
-	m_unk0x48 = p_desc->m_unk0x48;
-	strcpy(&m_unk0x4c, &p_desc->m_unk0x4c);
-	m_unk0x54 = 0;
+	m_transparency = p_desc->m_transparency;
+	m_transparencyType = p_desc->m_transparencyType;
+	strcpy(&m_animName, &p_desc->m_animName);
+	m_pCallback = 0;
 	m_unk0x59 = p_shared;
 }
 
@@ -373,32 +373,32 @@ int sUnk0x4c06d0::FUN_004c05e0(sMaterialInfo* p_desc)
 	if (FindDifference(p_desc) != 0) {
 		return 0;
 	}
-	return strcmp(&m_unk0x4c, &p_desc->m_unk0x4c) == 0;
+	return strcmp(&m_animName, &p_desc->m_animName) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0670
 int sUnk0x4c06d0::FUN_004c0670(tMaterialCallback p_callback)
 {
-	if (m_unk0x4c == 0) {
+	if (m_animName == 0) {
 		return 0;
 	}
-	if (m_unk0x54 != 0) {
+	if (m_pCallback != 0) {
 		return 0;
 	}
-	m_unk0x54 = p_callback;
+	m_pCallback = p_callback;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c06a0
 int sUnk0x4c06d0::FUN_004c06a0(tMaterialCallback p_callback)
 {
-	if (m_unk0x4c == 0) {
+	if (m_animName == 0) {
 		return 0;
 	}
-	if (m_unk0x54 != p_callback) {
+	if (m_pCallback != p_callback) {
 		return 0;
 	}
-	m_unk0x54 = 0;
+	m_pCallback = 0;
 	return 1;
 }
 
@@ -412,7 +412,7 @@ sUnk0x4c06d0* cRenderer::GetMaterial(int p_id)
 sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
 {
 	int i = 0;
-	char* name = &m_pMaterials->m_unk0x4c;
+	char* name = &m_pMaterials->m_animName;
 	for (; i < 0x7d; i++, name += 0x5c) {
 		if (name[0xc] != 0) {
 			if (strcmp(name, p_name) == 0) {
@@ -450,15 +450,15 @@ int cRenderer::LoadMaterial(sMaterialInfo* p_desc, int p_shared)
 		if (m_pMaterials[i].m_unk0x58 == 0) {
 			m_pMaterials[i].FUN_004c0510(p_desc, p_shared);
 			FUN_inline_MatAddRef(&m_pMaterials[i]);
-			if (p_desc->m_unk0x4c != 0) {
+			if (p_desc->m_animName != 0) {
 				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
 				m_numAnimatedMaterials++;
 				for (j = 0; j < m_numMaterialAnimators; j++) {
-					if (strcmp(m_pMaterialAnimators[j].m_name, &m_pMaterials[i].m_unk0x4c) == 0) {
+					if (strcmp(m_pMaterialAnimators[j].m_name, &m_pMaterials[i].m_animName) == 0) {
 						m_pMaterials[i].FUN_004c0670(m_pMaterialAnimators[j].m_callback);
 						sUnk0x4c06d0* material = &m_pMaterials[i];
-						if (material->m_unk0x54 != 0) {
-							material->m_unk0x54(material, 2);
+						if (material->m_pCallback != 0) {
+							material->m_pCallback(material, 2);
 						}
 						break;
 					}
@@ -484,8 +484,8 @@ void cRenderer::FUN_004c0910()
 	if (0 < m_numAnimatedMaterials) {
 		do {
 			sUnk0x4c06d0* material = m_pAnimatedMaterials[i];
-			if (material->m_unk0x54 != 0) {
-				material->m_unk0x54(material, 3);
+			if (material->m_pCallback != 0) {
+				material->m_pCallback(material, 3);
 			}
 			i++;
 		} while (i < m_numAnimatedMaterials);
@@ -494,8 +494,8 @@ void cRenderer::FUN_004c0910()
 	if (0 < m_numAnimatedMaterials) {
 		do {
 			sUnk0x4c06d0* material = m_pAnimatedMaterials[i];
-			if (material->m_unk0x54 != 0) {
-				material->m_unk0x54(material, 1);
+			if (material->m_pCallback != 0) {
+				material->m_pCallback(material, 1);
 			}
 			i++;
 		} while (i < m_numAnimatedMaterials);
@@ -708,7 +708,7 @@ void cRenderer::UnloadMaterial(int p_id)
 	if (p_id != -1) {
 		sUnk0x4c06d0* material = &m_pMaterials[p_id];
 		if (material->m_unk0x58 != 0 && --material->m_unk0x5a == 0) {
-			if (material->m_unk0x4c != 0) {
+			if (material->m_animName != 0) {
 				for (int i = 0; i < m_numAnimatedMaterials; i++) {
 					if (m_pAnimatedMaterials[i] == material) {
 						m_numAnimatedMaterials--;
@@ -790,8 +790,8 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	specular->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
 	specular->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
 	m_power = p_params.m_power;
-	m_unk0x44 = p_params.m_opacity;
-	m_unk0x48 = p_params.m_blend;
+	m_transparency = p_params.m_opacity;
+	m_transparencyType = p_params.m_blend;
 	m_specular.m_a = 0.0f;
 	m_ambient.m_a = 0.0f;
 	m_diffuse.m_a = 0.0f;
@@ -822,10 +822,10 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 		m_power = 0.0f;
 	}
 	if (p_params.m_opacity == 0.0f && p_params.m_blend == 1) {
-		m_unk0x48 = 0;
+		m_transparencyType = 0;
 	}
-	m_unk0x4c = 0;
-	m_unk0x54 = 0;
+	m_animName = 0;
+	m_pCallback = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c14f0
@@ -877,5 +877,5 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 		}
 	}
 	m_defaultSkyBox = 1;
-	m_unk0x4f8 = p_value;
+	m_defaultEnvironmentMap = p_value;
 }

@@ -116,9 +116,9 @@ inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
 struct sMaterialInfo {
 	sMaterialInfo()
 	{
-		m_unk0x48 = 0;
-		m_unk0x54 = 0;
-		m_unk0x4c = 0;
+		m_transparencyType = 0;
+		m_pCallback = 0;
+		m_animName = 0;
 	}
 
 	void FUN_004c04e0(char* p_name);
@@ -129,7 +129,7 @@ struct sMaterialInfo {
 	{
 		int* a = (int*) this;
 		int* b = (int*) p_other;
-		int* end = (int*) &m_unk0x4c;
+		int* end = (int*) &m_animName;
 		while (a != end) {
 			if (*a != *b) {
 				return a;
@@ -145,11 +145,11 @@ struct sMaterialInfo {
 	sMaterialColourValue m_specular; // 0x20
 	sMaterialColourValue m_emissive; // 0x30
 	float m_power;                   // 0x40
-	float m_unk0x44;                 // 0x44 opacity
-	int m_unk0x48;                   // 0x48 nonzero = blended
-	char m_unk0x4c;                  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
+	float m_transparency;                 // 0x44 opacity
+	int m_transparencyType;                   // 0x48 nonzero = blended
+	char m_animName;                  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
 	char m_unk0x4d[7];
-	tMaterialCallback m_unk0x54;     // 0x54 callback
+	tMaterialCallback m_pCallback;     // 0x54 callback
 };
 
 // A material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
@@ -419,7 +419,7 @@ public:
 	int m_compressionLevel;             // 0x4d8
 	int m_defaultSkyBox;             // 0x4dc 1: sky box faces found
 	int m_defaultSkyBoxTextures[6];          // 0x4e0 sky box face texture ids
-	int m_unk0x4f8;             // 0x4f8
+	int m_defaultEnvironmentMap;             // 0x4f8
 	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code) (hdr28)
 	void UnloadAllTextures(); // PS2, unreferenced (no PC code) (hdr28)
 	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code) (hdr29)
@@ -541,10 +541,10 @@ struct sModelGroup {
 	sModelGroup();
 	void Delete();
 
-	int m_unk0x00;        // 0x00
-	int m_unk0x04;        // 0x04
+	int m_type;        // 0x00
+	int m_maxEdgeLength;        // 0x04
 	int m_numMeshes;      // 0x08
-	Vector* m_unk0x0c;     // 0x0c per-mesh offsets
+	Vector* m_pPositions;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
 };
 
@@ -605,7 +605,7 @@ struct sModelBounds {
 	}
 
 	Vector m_corners[8]; // 0x00
-	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x)
+	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x) PS2? Circular
 	Vector m_centre;     // 0x64
 	float m_radius;     // 0x70
 };
@@ -616,7 +616,7 @@ class sShadowInfo {
 public:
 	sShadowInfo()
 		: m_pEdges(0), m_pNormals(0), m_numEdges(0), m_numNormals(0), m_visible(1), m_width(1.0f), m_length(1.0f),
-		  m_unk0x1c(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
+		  m_offset(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
 	{
 	}
 
@@ -632,9 +632,9 @@ public:
 	int m_visible;   // 0x10 shadow enabled
 	float m_width; // 0x14 half width of the projected shadow
 	float m_length; // 0x18 half depth of the projected shadow
-	float m_unk0x1c; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
+	float m_offset; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
 	float m_unk0x20; // 0x20 centre y
-	float m_unk0x24; // 0x24 centre z
+	float m_unk0x24; // 0x24 centre z PS2? Corners
 	int m_textureIndex;   // 0x28 texture id, -1 = the renderer's default
 	unsigned int m_projected; // 0x2c bit per user: the texture was loaded for that user
 	unsigned int m_volumes; // 0x30 bit per user: that user owns the edge / face data
@@ -818,7 +818,7 @@ public:
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
 		for (int i = 0; i < m_numGroups; i++) {
-			if (m_groups[i].m_unk0x00 == p_type) {
+			if (m_groups[i].m_type == p_type) {
 				sModelGroup* group = &m_groups[i];
 				if (group != 0) {
 					return group;

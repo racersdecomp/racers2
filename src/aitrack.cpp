@@ -489,7 +489,7 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 {
 	p_model->m_numGroups = p_count;
 	p_model->m_groups = new sModelGroup[p_count];
-	p_model->m_groups[0].m_unk0x00 = 1;
+	p_model->m_groups[0].m_type = 1;
 }
 
 // Vertex writers of the source buffer.

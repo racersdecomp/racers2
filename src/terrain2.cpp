@@ -58,7 +58,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	m_unk0x4adc = desc->m_flags & 1;
 	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
 	for (int i = 0; i < 16; i++) {
-		m_unk0x4a90[i] = desc->m_unk0x124[i];
+		m_surfacePropsCoverage[i] = desc->m_unk0x124[i];
 	}
 }
 
@@ -1530,7 +1530,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 				float weight = (float) (int) nibble;
 				total = weight + total;
-				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_unk0x4a90[layer]);
+				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
 				nx = weight * surface->m_unk0x00 + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_unk0x08 + nz;

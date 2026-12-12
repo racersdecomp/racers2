@@ -64,7 +64,7 @@ public:
 	cLegoRacer* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
 	unsigned int m_unk0x2a8;     // 0x2a8
 	Vector m_unk0x2ac;            // 0x2ac
-	Vector m_unk0x2b8;            // 0x2b8
+	Vector m_unk0x2b8;            // 0x2b8 PS2? ForwardDirFromQuat
 	Vector m_unk0x2c4;            // 0x2c4
 	Vector m_unk0x2d0;            // 0x2d0
 	Vector m_unk0x2dc;            // 0x2dc

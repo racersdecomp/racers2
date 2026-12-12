@@ -126,9 +126,9 @@ void cCar::InitialiseObject()
 	m_unk0x1a0 = desc->FUN_inline_Floats()->m_unk0xf0;
 	m_unk0x1a4 = desc->FUN_inline_Floats()->m_unk0xf4;
 	m_unk0x1a8 = desc->m_unk0x100;
-	m_unk0x18c = 0;
-	m_unk0x190 = 0;
-	m_unk0x194 = 0;
+	m_engineTorque = 0;
+	m_steerAngle = 0;
+	m_brakeTorqueMagnitude = 0;
 	m_unk0x1b0 = 0;
 	m_unk0x1ac = 0;
 	m_unk0x1b4 = 0;
@@ -147,8 +147,8 @@ int cCar::UpdateObject(float p_time)
 	}
 
 	if (m_unk0x1b0 > 0.0f) {
-		float oldSteer = m_unk0x190;
-		float oldAccel = m_unk0x18c;
+		float oldSteer = m_steerAngle;
+		float oldAccel = m_engineTorque;
 		cMobilePhysics& body = *(cMobilePhysics*) ((char*) this + 0x58); // the cMobilePhysics base, without the null check
 		body.ZeroKineticEnergy();
 		if (oldSteer != 0.0f) {
@@ -168,59 +168,59 @@ int cCar::UpdateObject(float p_time)
 
 	unsigned char buttons = state.m_buttons[1];
 	float steer = state.GetAxis(0);
-	float oldSteer = m_unk0x190;
-	float sum = steer * m_unk0x19c + m_unk0x190;
-	m_unk0x190 = sum;
+	float oldSteer = m_steerAngle;
+	float sum = steer * m_unk0x19c + m_steerAngle;
+	m_steerAngle = sum;
 	if (steer == 0.0f) {
-		m_unk0x190 = sum * 0.5f;
+		m_steerAngle = sum * 0.5f;
 	}
 
-	if (m_unk0x190 > m_unk0x198) {
-		m_unk0x190 = m_unk0x198;
+	if (m_steerAngle > m_unk0x198) {
+		m_steerAngle = m_unk0x198;
 	}
 
-	if (-m_unk0x198 > m_unk0x190) {
-		m_unk0x190 = -m_unk0x198;
+	if (-m_unk0x198 > m_steerAngle) {
+		m_steerAngle = -m_unk0x198;
 	}
 
 	unsigned int flags = m_unk0x1ac;
-	float oldAccel = m_unk0x18c;
+	float oldAccel = m_engineTorque;
 	if ((flags & 2) == 2) {
-		m_unk0x18c = 0;
+		m_engineTorque = 0;
 	}
 	else {
 		float accel = (float) ((buttons >> 2) & 1) * 0.1f + ((float) (buttons & 1) * -0.1f);
-		float sum2 = m_unk0x1a4 * m_unk0x1a0 * accel + m_unk0x18c;
-		m_unk0x18c = sum2;
+		float sum2 = m_unk0x1a4 * m_unk0x1a0 * accel + m_engineTorque;
+		m_engineTorque = sum2;
 		if (accel == 0.0f) {
-			m_unk0x18c = sum2 * 0.75f;
+			m_engineTorque = sum2 * 0.75f;
 		}
 
-		if (m_unk0x18c > m_unk0x1a0) {
-			m_unk0x18c = m_unk0x1a0;
+		if (m_engineTorque > m_unk0x1a0) {
+			m_engineTorque = m_unk0x1a0;
 		}
 
-		if (-m_unk0x1a0 > m_unk0x18c) {
-			m_unk0x18c = -m_unk0x1a0;
+		if (-m_unk0x1a0 > m_engineTorque) {
+			m_engineTorque = -m_unk0x1a0;
 		}
 	}
 
 	if ((flags & 4) == 4) {
-		m_unk0x194 = m_unk0x1a8;
+		m_brakeTorqueMagnitude = m_unk0x1a8;
 	}
 	else {
-		m_unk0x194 = (float) ((buttons >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((buttons >> 1) & 1) * m_unk0x1a8;
 	}
 
-	if (m_unk0x194 != 0.0f) {
-		m_unk0x18c = 0;
+	if (m_brakeTorqueMagnitude != 0.0f) {
+		m_engineTorque = 0;
 	}
 
-	if (oldAccel != m_unk0x18c) {
+	if (oldAccel != m_engineTorque) {
 		changed = 1;
 	}
 
-	if (m_unk0x190 != oldSteer) {
+	if (m_steerAngle != oldSteer) {
 		changed = 1;
 	}
 
@@ -235,19 +235,19 @@ float cCar::GetEngineTorque(float p_a, float p_b)
 		p_b = 12.0f;
 	}
 
-	return m_unk0x18c / p_b * p_a;
+	return m_engineTorque / p_b * p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8010
 float cCar::GetSteerAngle(float p_a)
 {
-	return p_a * m_unk0x190;
+	return p_a * m_steerAngle;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8020
 float cCar::GetBrakeTorqueMagnitude(float p_a)
 {
-	return p_a * m_unk0x194;
+	return p_a * m_brakeTorqueMagnitude;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8030
@@ -275,7 +275,7 @@ void cCar::ZeroKineticEnergy()
 	m_vel = zero;
 	m_l = zero;
 	m_p = zero;
-	m_unk0x18c = 0;
+	m_engineTorque = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8150 FOLDED

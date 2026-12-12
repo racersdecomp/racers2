@@ -736,7 +736,7 @@ public:
 	int m_unk0x24520;                             // 0x24520
 	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
 	float m_unk0x24528[4];                        // 0x24528 D3DMATERIAL8 Diffuse
-	float m_unk0x24538[4];                        // 0x24538 Ambient
+	float m_unk0x24538[4];                        // 0x24538 Ambient PS2? AmbientAlpha
 	float m_unk0x24548[4];                        // 0x24548 Specular
 	float m_unk0x24558[4];                        // 0x24558 Emissive
 	int m_unk0x24568;                             // 0x24568 Power
