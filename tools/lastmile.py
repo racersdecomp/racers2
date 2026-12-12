@@ -798,11 +798,29 @@ def states():
 
 def cmd_status(a):
     tally = {}
+    moved = []
     for st in states():
         tally[st['status']] = tally.get(st['status'], 0) + 1
+        if (st.get('best') or 0) > (st.get('base') or 0) + 1e-9:
+            moved.append(st)
+        if a.site_moving:
+            continue
         if a.all or st['status'] in ('WIN', 'WIN-REVIEW', 'IMPROVED', 'APPLIED', 'REJECTED'):
             print('%s %-11s %6s -> %6s %5ss %-22s %s %s' % (st['addr'], st['status'], st.get('base'), st.get('best'), st.get('secs'),
                                                         st.get('unit', ''), ','.join(st.get('classes') or []), '+'.join(st.get('lineage') or [])))
+    if a.site_moving:
+        # The mining view: a variant that moved the target site (best > base) even when it was
+        # rejected or only partially improved - the source edit may still be worth repairing.
+        moved.sort(key=lambda st: -(st['best'] - st['base']))
+        for st in moved:
+            drops = st.get('neighbour_drops') or []
+            has_diff = os.path.exists(os.path.join(sdir(), st['addr'] + '.diff'))
+            print('%s %-11s %6.2f -> %6.2f (+%.2f) %-22s %-28s%s%s%s' % (
+                st['addr'], st['status'], st.get('base') or 0, st.get('best') or 0, st['best'] - st['base'],
+                st.get('unit', ''), '+'.join(st.get('lineage') or []),
+                '  drops: ' + ', '.join(drops[:4]) if drops else '',
+                '  diff' if has_diff else '', '  ' + st['note'][:80] if st.get('note') else ''))
+        print('%d site-moving states (best > base)' % len(moved))
     secs = [st['secs'] for st in states() if st.get('variants')]
     print(', '.join('%s %d' % kv for kv in sorted(tally.items())))
     if secs:
@@ -1092,6 +1110,7 @@ def main():
     r.add_argument('--no-review', action='store_true')
     s = sub.add_parser('status')
     s.add_argument('--all', action='store_true')
+    s.add_argument('--site-moving', action='store_true', help='only functions whose best variant moved the target site (best > base), with drops / diff / note')
     p = sub.add_parser('apply')
     p.add_argument('addr', nargs='*')
     p.add_argument('--commit', action='store_true')
