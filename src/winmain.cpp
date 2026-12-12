@@ -73,10 +73,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
 		if (FUN_004b4a60("/highqualitysound")) {
-			cSoundInterface::GetSoundSystem(1)->VTable0x14(2);
+			cSoundInterface::GetSoundSystem(1)->SetQuality(2);
 		}
 		else if (FUN_004b4a60("/lowqualitysound")) {
-			cSoundInterface::GetSoundSystem(1)->VTable0x14(0);
+			cSoundInterface::GetSoundSystem(1)->SetQuality(0);
 		}
 	}
 
@@ -176,7 +176,7 @@ void FUN_004c33f0(WPARAM p_wParam, LPARAM p_lParam)
 
 	switch (p_wParam) {
 	case MCI_NOTIFY_SUCCESSFUL:
-		cSoundInterface::GetSoundSystem(1)->VTable0x5c(-1);
+		cSoundInterface::GetSoundSystem(1)->CdPlayTrack(-1);
 		break;
 	case MCI_NOTIFY_SUPERSEDED:
 		status = 2;

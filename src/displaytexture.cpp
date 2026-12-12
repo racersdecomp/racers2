@@ -960,9 +960,9 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9cb0
-int cDisplay::VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_name)
+int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_name)
 {
-	VTable0x11c(p_id, p_id);
+	SetupTextureRedirection(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
 	if (!FUN_004d9970(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 0)) {
 		return 0;
@@ -981,7 +981,7 @@ int cDisplay::VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_nam
 		}
 	}
 	if (!FUN_004d9050(texture, bits)) {
-		texture->VTable0x0c();
+		texture->Remove();
 		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
@@ -997,9 +997,9 @@ int cDisplay::VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_nam
 }
 
 // FUNCTION: LEGORACERS2 0x4d9dc0
-int cDisplay::VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mode)
+int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, int p_mode)
 {
-	VTable0x11c(p_id, p_id);
+	SetupTextureRedirection(p_id, p_id);
 	cTexture* texture;
 	if (p_mode == 0) {
 		texture = &m_textures[p_id];
@@ -1027,7 +1027,7 @@ int cDisplay::VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mod
 			}
 		}
 		if (!FUN_004d9050(texture, bits)) {
-			texture->VTable0x0c();
+			texture->Remove();
 			texture->m_unk0x06 &= 0xfffe;
 			return 0;
 		}
@@ -1047,9 +1047,9 @@ int cDisplay::VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mod
 }
 
 // FUNCTION: LEGORACERS2 0x4d9f20
-int cDisplay::VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag)
+int cDisplay::CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag)
 {
-	VTable0x11c(p_id, p_id);
+	SetupTextureRedirection(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
 	if (!FUN_004d9970(texture, p_width, p_height, p_levels, p_flag, 0, 0)) {
 		return 0;
@@ -1070,7 +1070,7 @@ int cDisplay::VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned in
 		break;
 	}
 	if (!FUN_004d9050(texture, 0)) {
-		texture->VTable0x0c();
+		texture->Remove();
 		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
@@ -1133,7 +1133,7 @@ void cTexture::FUN_004da020()
 }
 
 // FUNCTION: LEGORACERS2 0x4da1e0
-void cDisplay::VTable0xe4(int p_index)
+void cDisplay::RemoveTexture(int p_index)
 {
 	if (p_index != -1) {
 		cTexture* texture = &m_textures[p_index];
@@ -1289,7 +1289,7 @@ void cTexture::FUN_004da540(cBitmap& p_bitmap)
 }
 
 // FUNCTION: LEGORACERS2 0x4da5e0
-int cDisplay::VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image)
+int cDisplay::CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p_image)
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
@@ -1634,7 +1634,7 @@ static inline float FUN_inline_AlphaHeight(const unsigned char* p_pixel)
 }
 
 // FUNCTION: LEGORACERS2 0x4db650
-int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
+int cDisplay::CreateNormalMap(const char* p_name, cTGABitmap* p_image)
 {
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
@@ -1695,7 +1695,7 @@ int cDisplay::VTable0xdc(const char* p_name, cTGABitmap* p_image)
 }
 
 // FUNCTION: LEGORACERS2 0x4db900
-void cDisplay::VTable0x11c(int p_index, int p_value)
+void cDisplay::SetupTextureRedirection(int p_index, int p_value)
 {
 	m_unk0x22cdc[p_index] = p_value;
 }
@@ -1766,7 +1766,7 @@ void cDisplay::FUN_004db9c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4dbab0
-int cDisplay::VTable0x08(int p_mode)
+int cDisplay::SetLoadingState(int p_mode)
 {
 	int result = 1;
 	if (m_unk0xc7ed4 == 0) {
@@ -1788,7 +1788,7 @@ int cDisplay::VTable0x08(int p_mode)
 			CreateVertexBuffers();
 			while (!FUN_004dc000()) {
 				FUN_004db9c0();
-				if (VTable0x18c() == 1) {
+				if (DegradeVideoRAMScheme() == 1) {
 					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
 						return result;
 					}
@@ -2042,7 +2042,7 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 }
 
 // FUNCTION: LEGORACERS2 0x4dc250
-int cDisplay::VTable0x18c()
+int cDisplay::DegradeVideoRAMScheme()
 {
 	// Out of video memory: steps down one quality setting per call (state in m_unk0x7ec) and
 	// returns 1 when the device has to be reset with the new settings. 0..2 no multisampling,
@@ -2094,7 +2094,7 @@ int cDisplay::VTable0x18c()
 							FUN_004aebb0();
 							FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 							sViewport rect(0, 0, m_mode.Width, m_mode.Height);
-							VTable0xb4(m_unk0x24520, rect);
+							SetViewport(m_unk0x24520, rect);
 							return 1;
 						}
 						if (refresh == 0) {
@@ -2126,7 +2126,7 @@ int cDisplay::VTable0x18c()
 }
 
 // FUNCTION: LEGORACERS2 0x4dc4c0
-int cDisplay::VTable0x178()
+int cDisplay::UseHighResolutionTextures()
 {
 	if ((int) m_totalPhys < 0x9600000) {
 		return 0;
@@ -2141,7 +2141,7 @@ int cDisplay::VTable0x178()
 }
 
 // FUNCTION: LEGORACERS2 0x4dc510
-void cDisplay::VTable0x188(int p_value)
+void cDisplay::SetVideoRAMScheme(int p_value)
 {
 	m_unk0x7ec = p_value;
 	for (int i = 0; i < 8; i++) {

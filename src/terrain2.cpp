@@ -90,6 +90,13 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
 // cTGABitmap::GetMipMapData(0), rep2).
+// match-only INLINE-PAD: the `!= 0` wrapper InitialiseObject was matched with (PS2 has only the virtual
+// cApplication::IsEditor; one more inline site here).
+static inline int FUN_inline_IsEditor()
+{
+	return cApplication::GetApp()->IsEditor() != 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -103,7 +110,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (cApplication::GetApp()->IsEditor()) {
+		if (FUN_inline_IsEditor()) {
 			load = 0;
 		}
 
@@ -811,7 +818,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int rows = ((m_height / 16) / 8) + 1;
 	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
-	cPrimitiveBuffer* ib = gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount);
+	cPrimitiveBuffer* ib = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int written = 0;
@@ -894,7 +901,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_material = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_pVertexBuffer = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_pPrimitiveBuffer = ib;
 		mesh->FUN_inline_GetLayers()->m_effects = 0;
 		mesh->FUN_inline_GetLayers()->m_numEffects = 0;
@@ -976,7 +983,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		vb->Close(1);
-		gpRenderer->VTable0x48(*mesh);
+		gpRenderer->FinaliseRenderGroup(*mesh);
 		slot++;
 	}
 
@@ -1411,7 +1418,7 @@ const float g_terrain2Base = 68.0f;
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
-	float size = gpRenderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
+	float size = gpRenderer->GetProjectedSize(max(m_scaleX, m_scaleZ), 1.0f);
 	int detail = gpRenderer->m_detailLevel;
 	float scale;
 	if (detail >= 8) {
@@ -1638,7 +1645,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 	else {
-		if (cApplication::GetApp()->VTable0x14() != 0) {
+		if (FUN_inline_IsEditor() != 0) {
 			unsigned short* p = m_unk0x4a88;
 			int x = 0;
 			if (m_width > 0) {
@@ -1658,7 +1665,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 
-	if (cApplication::GetApp()->VTable0x14() == 0) {
+	if (FUN_inline_IsEditor() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4a88);
 		m_unk0x4a88 = 0;

@@ -229,7 +229,7 @@ public:
 	virtual int GetVectorOffset();                                         // 0x3c 0x4ab5e0
 	virtual int GetNormalOffset();                                         // 0x40 0x4ab5f0
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (the same body as cLegoRacer2Application::VTable0x34)
+	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (the same body as cLegoRacer2Application::DrawOverdrawMap)
 	virtual int GetTextureCoordsOffset();                                  // 0x48 0x4ab600
 	virtual void SetVertex(int p_index);                                   // 0x4c 0x4ab610
 	virtual void SetNextVertex();                                          // 0x50 0x4ab630

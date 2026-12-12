@@ -16,24 +16,24 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 
 	cSkidVB* vb = (cSkidVB*) p_mesh->FUN_inline_GetVertices();
 	int bytes = m_id << 2;
-	if (!vb->VTable0x04(bytes, 4, 1, 0)) {
+	if (!vb->Open(bytes, 4, 1, 0)) {
 		return 0;
 	}
-	vb->VTable0x4c(bytes);
+	vb->SetVertex(bytes);
 
 	const Vector* pos = m_pos;
 	const sSkidUV* uv = m_uv;
 	const unsigned int* color = m_color;
 	for (int i = 4; i != 0; i--) {
-		vb->VTable0x78(pos);
-		vb->VTable0x88(color);
-		vb->VTable0x90(0, uv);
-		vb->VTable0x50();
+		vb->SetVector(pos);
+		vb->SetColour(color);
+		vb->SetTextureCoord(0, uv);
+		vb->SetNextVertex();
 		color++;
 		pos++;
 		uv++;
 	}
-	vb->VTable0x08(1);
+	vb->Close(1);
 	return 1;
 }
 
@@ -201,27 +201,27 @@ void cEffectSkidmarks::Reset()
 	m_counter = 0;
 	cSkidVB* vb = (cSkidVB*) m_mesh->FUN_inline_GetVertices();
 	int count = m_maxQuads * 4;
-	if (vb->VTable0x04(0, count, 1, 0) == 1) {
-		vb->VTable0x4c(0);
+	if (vb->Open(0, count, 1, 0) == 1) {
+		vb->SetVertex(0);
 		for (int i = count; i > 0; i--) {
 			Vector pos;
 			pos.m_x = 0;
 			pos.m_y = 0;
 			pos.m_z = 0;
-			vb->VTable0x78(&pos);
+			vb->SetVector(&pos);
 			sSkidColor color;
 			color.m_b = 0;
 			color.m_g = 0;
 			color.m_r = 0;
 			color.m_a = 0;
-			vb->VTable0x88((const unsigned int*) &color);
+			vb->SetColour((const unsigned int*) &color);
 			sSkidUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;
-			vb->VTable0x90(0, &uv);
-			vb->VTable0x50();
+			vb->SetTextureCoord(0, &uv);
+			vb->SetNextVertex();
 		}
-		vb->VTable0x08(1);
+		vb->Close(1);
 	}
 }
 
@@ -279,8 +279,8 @@ void cEffectSkidmarks::Initialise()
 	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_pVertexBuffer = cRenderer::Instance()->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_pPrimitiveBuffer = cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, numIndices);
+	m_mesh->m_pVertexBuffer = cRenderer::Instance()->CreateVertexBuffer(0xd, numVerts, 1, 1);
+	m_mesh->m_pPrimitiveBuffer = cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
 	m_mesh->FUN_inline_SetMaterial(m_tex);
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
@@ -301,7 +301,7 @@ void cEffectSkidmarks::Initialise()
 	}
 
 	Reset();
-	cRenderer::Instance()->VTable0x48(*m_mesh);
+	cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
@@ -404,20 +404,20 @@ void cEffectSkidmarks::Render()
 		int n = drawer2->m_tableSize - 1;
 		int sh = drawer->m_shift;
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->VTable0x00(4, 0, this, n << sh);
+		renderer->m_caches[0]->Add(4, 0, this, n << sh);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
 void cEffectSkidmarks::RenderDirectly(void*)
 {
-	gpRenderer->VTable0x34();
-	gpRenderer->VTable0x4c(*m_mesh);
+	gpRenderer->SetNoWorldMatrix();
+	gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 	if (m_type == tCorkScrewTrail) {
 		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex2);
-		gpRenderer->VTable0x4c(*m_mesh);
+		gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 		material[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex1);
 	}

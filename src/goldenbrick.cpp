@@ -295,7 +295,7 @@ void cGoldenBrick::Render()
 			} while (i < m_NumShards);
 
 			int group = gpRenderer->GetZOrder(GetPos());
-			cRenderer::Instance()->m_caches[0]->VTable0x00(5, 0, this, group);
+			cRenderer::Instance()->m_caches[0]->Add(5, 0, this, group);
 		}
 	}
 }
@@ -303,13 +303,13 @@ void cGoldenBrick::Render()
 // FUNCTION: LEGORACERS2 0x43bee0
 void cGoldenBrick::RenderDirectly(void* p_a)
 {
-	cRenderer::Instance()->VTable0x124(5);
+	cRenderer::Instance()->SetRenderPipeline(5);
 
 	cParticle** p = m_nodes;
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			gpRenderer->VTable0x144((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->SetupParticleRendering((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -323,12 +323,12 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_colour = color;
-				cRenderer::Instance()->VTable0x148(**p);
+				cRenderer::Instance()->RenderParticle(**p);
 			}
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(6);
+	cRenderer::Instance()->SetRenderPipeline(6);
 }
 
 // FUNCTION: LEGORACERS2 0x43c060

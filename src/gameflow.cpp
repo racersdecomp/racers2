@@ -222,11 +222,11 @@ void cSecondaryManager::InitialiseObject()
 
 	if (cApplication::GetApp()->IsNTSCBuild()) {
 		if (pNVRResource == 0) {
-			pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+			pNVRResource = ((cGfDisc*) FUN_004c1d30())->CreateResource("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
 	}
 	else if (pNVRResource == 0) {
-		pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+		pNVRResource = ((cGfDisc*) FUN_004c1d30())->CreateResource("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 	}
 
 	m_pControls = new cGfInput;
@@ -368,7 +368,7 @@ void cSecondaryManager::ShutDownObject()
 	}
 
 	if (pNVRResource) {
-		((cGfDisc*) FUN_004c1d30())->VTable0x0c(pNVRResource);
+		((cGfDisc*) FUN_004c1d30())->DestroyResource(pNVRResource);
 		pNVRResource = 0;
 	}
 
@@ -388,7 +388,7 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
 			desc.m_unk0x114 = 1;
 			sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
-			m_pSounds[i] = sound->VTable0x44(this, &g_secSounds[i]);
+			m_pSounds[i] = sound->SfxGetSound(this, &g_secSounds[i]);
 		}
 	}
 }
@@ -399,7 +399,7 @@ void cSecondaryManager::RemoveSounds()
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 9; i >= 0; i--) {
 		if (m_pSounds[i]) {
-			sound->VTable0x3c(m_pSounds[i]);
+			sound->SfxRemoveSound(m_pSounds[i]);
 			m_pSounds[i] = 0;
 		}
 	}
@@ -410,11 +410,11 @@ void cSecondaryManager::SetSoundSettings()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
-	sound->VTable0x20(volume, volume);
+	sound->MasterSetVolume(volume, volume);
 
 	sound = cSoundInterface::GetSoundSystem(1);
 	float cdVolume = ((sGfSettings*) gpGameData)->m_unk0x98;
-	sound->VTable0x68(cdVolume, cdVolume);
+	sound->CdSetVol(cdVolume, cdVolume);
 }
 
 // FUNCTION: LEGORACERS2 0x427970
@@ -426,7 +426,7 @@ void cSecondaryManager::SetSoundQuality()
 	}
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x14(mode);
+	sound->SetQuality(mode);
 }
 
 // FUNCTION: LEGORACERS2 0x4279b0
@@ -569,7 +569,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 			sound->Suspend();
 		}
 
-		GetVideoPlayer()->VTable0x00(m_videoName.m_name, 1);
+		GetVideoPlayer()->PlayVideo(m_videoName.m_name, 1);
 		sound->Restore();
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
@@ -869,7 +869,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			file.CloseFile();
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
 			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
-			app2->VTable0x84(app->VTable0x80(1));
+			app2->SetDisplayMode(app->GetDisplayMode(1));
 			m_loadSaveState = 10;
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
@@ -1649,20 +1649,20 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	m_frontEndStarted = 1;
 	m_minimalFrontEndWorldID = p_world;
-	gpRenderer->VTable0x188(((sGfSettings*) gpGameData)->m_unk0x21c);
-	gpRenderer->VTable0x08(0);
+	gpRenderer->SetVideoRAMScheme(((sGfSettings*) gpGameData)->m_unk0x21c);
+	gpRenderer->SetLoadingState(0);
 	g_overlayManager.SetNumLayersOnTop(2);
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	progress->Begin(1);
-	if (gpRenderer->VTable0x08(2) == 0) {
+	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
 	}
 
 	progress->Update(1);
-	gpRenderer->VTable0x08(1);
+	gpRenderer->SetLoadingState(1);
 	m_pCamera->SetCameraActive();
-	cSoundInterface::GetSoundSystem(1)->VTable0x70((String24*) ((char*) m_pCamera + 0x10), m_pCamera);
-	cSoundInterface::GetSoundSystem(1)->VTable0x28(0.0f, 0.0f);
+	cSoundInterface::GetSoundSystem(1)->ListenerAdd((String24*) ((char*) m_pCamera + 0x10), m_pCamera);
+	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0.0f, 0.0f);
 	if (g_unk0x5544bc) {
 		g_unk0x5544bc->Reset();
 	}
@@ -1778,18 +1778,18 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		LoadLanguageStrings();
 	}
 
-	cSoundInterface::GetSoundSystem(1)->VTable0x38();
+	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
 	progress->FUN_00502a10(1.0f);
 	progress->Update(0);
 	g_unk0x5544cc->End();
-	if (gpRenderer->VTable0x08(2) == 0) {
+	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
 	}
 
 	ResetCameraViewport();
 	((sGfSettings*) gpGameData)->m_unk0x21c = gpRenderer->GetUnk0x7ec();
 	m_pMouseControl->Begin();
-	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(0, 1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
@@ -1879,11 +1879,11 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 		((cGfG554494*) g_unk0x554494)->TrashAllTheThingsThatNeedTrashing();
 		g_unk0x554488->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
-		cSoundInterface::GetSoundSystem(1)->VTable0x74(m_pCamera);
+		cSoundInterface::GetSoundSystem(1)->ListenerRemove(m_pCamera);
 		m_pCamera->m_cameraIsActive = 0;
 		g_unk0x5544c0->Sleep();
-		cSoundInterface::GetSoundSystem(1)->VTable0x1c(-1);
-		cSoundInterface::GetSoundSystem(1)->VTable0x50(0);
+		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(-1);
+		cSoundInterface::GetSoundSystem(1)->FlushCache(0);
 	}
 }
 
@@ -1946,12 +1946,12 @@ void cSecondaryManager::SetNewLanguage(int p_index)
 void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cRenderer* display = gpRenderer;
-	display->VTable0x08(0);
+	display->SetLoadingState(0);
 	g_unk0x5543f8.m_pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
 	g_unk0x5544ac->LoadTextures();
 	m_pCamera->SetCameraActive();
 	display = gpRenderer;
-	if (display->VTable0x08(2) == 0) {
+	if (display->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
 	}
 }
@@ -2035,7 +2035,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 		}
 
 		int slow = 0;
-		int level = gpRenderer->VTable0x194();
+		int level = gpRenderer->GetTextureMemory();
 		if (level != 0 && level <= 0x18) {
 			slow = 1;
 		}

@@ -97,7 +97,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 
 		cTriggerPlayerObj* object = player->m_unk0x1e8;
 		Vector mine = m_pos;
-		Vector* pos = object->m_unk0x58.VTable0x14();
+		Vector* pos = object->m_unk0x58.GetPos();
 		float dx = mine.m_x - pos->m_x;
 		float dy = mine.m_y - pos->m_y;
 		float dz = mine.m_z - pos->m_z;
@@ -190,7 +190,7 @@ void cScriptTrigger::Render()
 			cRenderer* renderer = gpRenderer;
 			int light = renderer->GetZOrder(&pos);
 			renderer = gpRenderer;
-			renderer->m_caches[1]->VTable0x00(2, 0, node, light);
+			renderer->m_caches[1]->Add(2, 0, node, light);
 		}
 	}
 }

@@ -91,8 +91,8 @@ void cTriggerManager::InitialiseObject()
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
 		sound->SfxAddSound((sInitSoundEffect*) &g_unk0x572bf0, this, 0);
-		m_voice = sound->VTable0x44(this, &String24("FFSND"));
-		m_voice->VTable0x18(0.25f, 0.25f);
+		m_voice = sound->SfxGetSound(this, &String24("FFSND"));
+		m_voice->SetVol(0.25f, 0.25f);
 
 		m_node = gParticleManager.GetParticle();
 		m_node->m_colour = cBGRA(0xffffffff);
@@ -122,7 +122,7 @@ void cTriggerManager::ShutDownObject()
 	}
 
 	cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x40(this);
+	sound->SfxRemoveAllFromObj(this);
 	gpRenderer->UnloadTexture(m_texture, 1);
 	gParticleManager.FreeParticle(m_node);
 }
@@ -172,14 +172,14 @@ void cTriggerManager::SetFFEffectEnabled(int p_active)
 	}
 
 	if (p_active != 0) {
-		m_voice->VTable0x34();
+		m_voice->StartSound();
 	} else {
-		m_voice->VTable0x38();
+		m_voice->StopSound();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47e7c0
 void cTriggerManager::SetFFSoundPitch(float p_pitch)
 {
-	m_voice->VTable0x1c(p_pitch);
+	m_voice->SetPitch(p_pitch);
 }

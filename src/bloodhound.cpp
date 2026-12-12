@@ -115,21 +115,21 @@ void cWeaponBloodhound::InitialiseObject()
 		sm->SfxAddSound((sInitSoundEffect*) &launchDesc, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &flyDesc, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &explodeDesc, this, 0);
-		m_unk0x4e4 = sm->VTable0x44(this, &launchName);
-		m_unk0x4e4->VTable0x18(1.0f, 1.0f);
-		m_unk0x4e4->VTable0x1c(1.0f);
-		m_unk0x4e4->VTable0x08(0x1c0);
-		m_unk0x4e4->VTable0x38();
-		m_unk0x4e8 = sm->VTable0x44(this, &flyName);
-		m_unk0x4e8->VTable0x18(1.0f, 1.0f);
-		m_unk0x4e8->VTable0x1c(1.0f);
-		m_unk0x4e8->VTable0x08(0x5c0);
-		m_unk0x4e8->VTable0x38();
-		m_unk0x4ec = sm->VTable0x44(this, &explodeName);
-		m_unk0x4ec->VTable0x18(1.0f, 1.0f);
-		m_unk0x4ec->VTable0x1c(1.0f);
-		m_unk0x4ec->VTable0x08(0x1c0);
-		m_unk0x4ec->VTable0x38();
+		m_unk0x4e4 = sm->SfxGetSound(this, &launchName);
+		m_unk0x4e4->SetVol(1.0f, 1.0f);
+		m_unk0x4e4->SetPitch(1.0f);
+		m_unk0x4e4->SetFlags(0x1c0);
+		m_unk0x4e4->StopSound();
+		m_unk0x4e8 = sm->SfxGetSound(this, &flyName);
+		m_unk0x4e8->SetVol(1.0f, 1.0f);
+		m_unk0x4e8->SetPitch(1.0f);
+		m_unk0x4e8->SetFlags(0x5c0);
+		m_unk0x4e8->StopSound();
+		m_unk0x4ec = sm->SfxGetSound(this, &explodeName);
+		m_unk0x4ec->SetVol(1.0f, 1.0f);
+		m_unk0x4ec->SetPitch(1.0f);
+		m_unk0x4ec->SetFlags(0x1c0);
+		m_unk0x4ec->StopSound();
 	}
 	cWeapon::InitialiseObject();
 	if (fresh == 1) {
@@ -176,9 +176,9 @@ void cWeaponBloodhound::ShutDownObject()
 	m_pRenderObject->SetShadowable(0, 0, 1);
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_unk0x4ec);
-	sm->VTable0x3c(m_unk0x4e8);
-	sm->VTable0x3c(m_unk0x4e4);
+	sm->SfxRemoveSound(m_unk0x4ec);
+	sm->SfxRemoveSound(m_unk0x4e8);
+	sm->SfxRemoveSound(m_unk0x4e4);
 	for (int i = 2; i >= 0; i--) {
 		gpRenderer->UnloadTexture(m_unk0x4b8[i], 1);
 	}
@@ -229,9 +229,9 @@ void cWeaponBloodhound::UseWeapon()
 			list->SetBrightness(handle, 0.0f);
 		}
 	}
-	m_unk0x4e4->VTable0x34();
-	m_unk0x4e8->VTable0x34();
-	m_unk0x4e8->VTable0x18(1.0f, 1.0f);
+	m_unk0x4e4->StartSound();
+	m_unk0x4e8->StartSound();
+	m_unk0x4e8->SetVol(1.0f, 1.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x482380
@@ -239,7 +239,7 @@ void cWeaponBloodhound::DeactivateWeapon()
 {
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(2);
-	m_unk0x4e8->VTable0x38();
+	m_unk0x4e8->StopSound();
 	if (m_unk0x1e8 != -1) {
 		g_unk0x55449c->m_pFXFlares->StopFlare(m_unk0x1e8);
 		m_unk0x1e8 = -1;
@@ -285,7 +285,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		}
 		{
 			float level = m_unk0x1ec;
-			m_unk0x4e8->VTable0x18(level, level);
+			m_unk0x4e8->SetVol(level, level);
 		}
 		if (!(m_unk0x1d8 > 0.0f)) {
 			m_unk0x1d8 = 0;
@@ -329,7 +329,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		break;
 	case 5:
 		((cBhEffects*) g_unk0x55449c->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
-		m_unk0x4ec->VTable0x34();
+		m_unk0x4ec->StartSound();
 		DeactivateWeapon();
 	}
 	cRandom* rnd = cRandom::GetRandomWrapper();
@@ -509,7 +509,7 @@ void cWeaponBloodhound::Render()
 
 			for (i = 0; i < 8; i++) {
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
+				view->m_caches[0]->Add(3, 0, &m_unk0x1f8[i], 100);
 			}
 		}
 

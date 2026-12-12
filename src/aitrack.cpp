@@ -101,7 +101,7 @@ extern cRegisterAISupervisor g_aiSupervisorFactory;
 void cKillSphere::InitialiseObject()
 {
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
-		if (!cApplication::GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			m_flags.FUN_inline_SetFlag(4);
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
@@ -122,7 +122,7 @@ void cKillSphere::InitialiseObject()
 void cKillSphere::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveSphere(this);
@@ -133,7 +133,7 @@ void cKillSphere::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b50f0
 int cKillSphere::UpdateObject(float p_time)
 {
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
@@ -153,7 +153,7 @@ int cKillSphere::UpdateObject(float p_time)
 void cKillBox::InitialiseObject()
 {
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
-		if (cApplication::GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
@@ -175,7 +175,7 @@ void cKillBox::InitialiseObject()
 			}
 		}
 
-		if (!cApplication::GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			m_flags.FUN_inline_SetFlag(4);
 
 			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
@@ -192,14 +192,14 @@ void cKillBox::InitialiseObject()
 void cKillBox::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->RemoveBox(this);
 		}
 	}
 
-	if (cApplication::GetApp()->VTable0x14() && m_verts) {
+	if (cApplication::GetApp()->IsEditor() && m_verts) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_verts);
 	}
@@ -208,7 +208,7 @@ void cKillBox::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4b5330
 int cKillBox::UpdateObject(float p_time)
 {
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
@@ -387,7 +387,7 @@ void cAISection::InitialiseObject()
 		m_quads[i] = desc->m_quads[i];
 	}
 
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		unsigned char group = (unsigned char) (desc->m_flags >> 5);
 		cLayerMask mask;
 		unsigned int fill = 0;
@@ -432,7 +432,7 @@ cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 // FUNCTION: LEGORACERS2 0x4b5880
 void cAIQuad::InitialiseObject()
 {
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
 			(Vector&) m_corners[i] = desc->m_corners[i];
@@ -462,7 +462,7 @@ void cAIQuad::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::ShutDownObject()
 {
-	if (cApplication::GetApp()->VTable0x14() && m_pRenderObject) {
+	if (cApplication::GetApp()->IsEditor() && m_pRenderObject) {
 		m_pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(cAIQuad::MaterialIndex);
@@ -556,7 +556,7 @@ void cAIQuad::MakeModel()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
+	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
 	cSourceVertexBuffer source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
@@ -587,7 +587,7 @@ void cAIQuad::MakeModel()
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
-	mesh2->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
+	mesh2->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};

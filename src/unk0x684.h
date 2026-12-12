@@ -24,12 +24,12 @@ struct sUnk0x684Item {
 // (virtual 0x14), +0x330 receives the summed push.
 class cUnk0x684PosSource {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14(); // position
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos(); // position
 };
 
 struct sUnk0x684Car {

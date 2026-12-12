@@ -468,9 +468,9 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 		if ((mask & (1 << i))) {
 			for (int j = g_unk0x5436e0[i].m_count - 1; j >= 0; j--) {
 				sprintf(name.m_name, "%s%d", g_unk0x5436e0[i].m_key, j + 1);
-				cSoundVoice* voice = sound->VTable0x44(this, &name);
+				cSoundVoice* voice = sound->SfxGetSound(this, &name);
 				if (voice) {
-					sound->VTable0x3c(voice);
+					sound->SfxRemoveSound(voice);
 				}
 			}
 		}

@@ -42,7 +42,7 @@ public:
 	virtual void ShutDown();         // 0x40b680
 	virtual void BeginPauseMode(cObject* p_a);  // 0x40b6f0
 	virtual void EndPauseMode();         // 0x40b850
-	virtual void VTable0x10(float p_dt); // 0x40b6a0
+	virtual void UpdatePauseMode(float p_dt); // 0x40b6a0
 };
 
 // The "Pause Detector" object (its string is at 0x407367, in the previous unit): a cObject that

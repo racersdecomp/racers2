@@ -15,13 +15,13 @@ cControlInterface g_unk0x679d48;
 cControlInterface* gpControlInterface = &g_unk0x679d48;
 
 // FUNCTION: LEGORACERS2 0x4b94c0
-HANDLE cControlInterface::VTable0x08()
+HANDLE cControlInterface::LockControlInterface()
 {
 	return g_unk0x6e4e6c->FUN_004f4bb0("ATDControlInterfacePollMutex", 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4b94e0
-void cControlInterface::VTable0x0c(HANDLE p_mutex)
+void cControlInterface::UnlockControlInterface(HANDLE p_mutex)
 {
 	g_unk0x6e4e6c->FUN_004f4c00(&p_mutex);
 }
@@ -29,7 +29,7 @@ void cControlInterface::VTable0x0c(HANDLE p_mutex)
 void CALLBACK FUN_004b95b0(UINT p_id, UINT p_msg, DWORD p_user, DWORD p_dw1, DWORD p_dw2);
 
 // FUNCTION: LEGORACERS2 0x4b9500
-int cControlInterface::VTable0x00()
+int cControlInterface::InitialiseThread()
 {
 	cMMTimer::FUN_004f4a40();
 	g_unk0x6e4e6c->FUN_004f4b60("ATDControlInterfacePollMutex", &m_mutex);
@@ -39,15 +39,15 @@ int cControlInterface::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b9560
-void cControlInterface::VTable0x04()
+void cControlInterface::ShutdownThread()
 {
-	HANDLE mutex = VTable0x08();
+	HANDLE mutex = LockControlInterface();
 	while (!mutex) {
-		mutex = VTable0x08();
+		mutex = LockControlInterface();
 	}
 
 	g_unk0x6e4e6c->FUN_004f4b40(&m_timer);
-	VTable0x0c(mutex);
+	UnlockControlInterface(mutex);
 	g_unk0x6e4e6c->FUN_004f4b90(&m_mutex);
 	cMMTimer::FUN_004f4ad0();
 }

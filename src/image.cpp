@@ -49,7 +49,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	open.m_defaults.m_flag11 = 0;
 	file.Read(&header, 0x12, 1);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (header.m_imageType != 1 && header.m_imageType != 3 && header.m_imageType != 2) {
 			Fatal("'%s' is not an uncompressed palettised or true colour TGA", p_name);
 		}
@@ -63,7 +63,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	m_bpp = header.m_bpp;
 	m_flagBits = ((((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8) & 0x1ff) ^ (m_flagBits & 0xfe00);
 
-	if (cApplication::GetApp()->VTable0x14() && header.m_idLength > sizeof(id)) {
+	if (cApplication::GetApp()->IsEditor() && header.m_idLength > sizeof(id)) {
 		Fatal("ID field too large in TGA");
 	}
 	file.Read(id, header.m_idLength, 1);
@@ -118,7 +118,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		case 0x20:
 			break;
 		default:
-			if (cApplication::GetApp()->VTable0x14() && header.m_imageType != 3) {
+			if (cApplication::GetApp()->IsEditor() && header.m_imageType != 3) {
 				Fatal("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
 			}
 			break;

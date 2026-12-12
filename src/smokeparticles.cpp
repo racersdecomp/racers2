@@ -100,7 +100,7 @@ int cEffectCarSmoke::Update()
 void cEffectCarSmoke::Render()
 {
 	if (m_count != 0) {
-		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, 0);
+		gpRenderer->m_caches[0]->Add(4, 0, this, 0);
 	}
 }
 
@@ -109,15 +109,15 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 {
 	cParticle** slot = m_particles;
 
-	gpRenderer->VTable0x124(5);
+	gpRenderer->SetRenderPipeline(5);
 	cParticle* first = *slot;
-	gpRenderer->VTable0x144(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+	gpRenderer->SetupParticleRendering(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 
 	for (int i = 0; i < m_count; i++, slot++) {
-		gpRenderer->VTable0x148(**slot);
+		gpRenderer->RenderParticle(**slot);
 	}
 
-	gpRenderer->VTable0x124(6);
+	gpRenderer->SetRenderPipeline(6);
 }
 
 // FUNCTION: LEGORACERS2 0x470430

@@ -379,7 +379,7 @@ void cBonusVortex::Render()
 				quad->m_v[3].m_pos = WhorlPoints[r + 1][next];
 				quad->m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
 				cRenderer* renderer = gpRenderer;
-				renderer->m_caches[0]->VTable0x00(3, 0, quad, 100);
+				renderer->m_caches[0]->Add(3, 0, quad, 100);
 			}
 		}
 
@@ -393,7 +393,7 @@ void cBonusVortex::Render()
 				quad->m_v[2].m_pos = p[1];
 				quad->m_v[3].m_pos = p[3];
 				cRenderer* renderer = gpRenderer;
-				renderer->m_caches[0]->VTable0x00(3, 0, quad, 100);
+				renderer->m_caches[0]->Add(3, 0, quad, 100);
 				quad++;
 				p += 2;
 			}

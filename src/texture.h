@@ -25,21 +25,16 @@ public:
 	cMultiFrameTexture(); // inline, below
 
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
-	virtual int VTable0x00(char* p_name) { return Initialise(p_name); }
-	virtual int VTable0x04() { return Load(); }
-	virtual void Update() { FUN_004c03c0(); } // VTable0x08
-	virtual void VTable0x0c() { Remove(); }
+	virtual int Initialise(const char* p_name);            // 0x00: 0x4c0070
+	virtual int Load();                                    // 0x04: 0x4c00c0, load the .IFL file
+	virtual void Update();                                 // 0x08: 0x4c03c0
+	virtual void Remove();                                 // 0x0c: 0x4c0450
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int IsAnimated() { return 1; } // VTable0x10
-	virtual void SetAnimationFrame(unsigned int p_pos) { FUN_004c04a0(p_pos); } // VTable0x14
+	virtual void SetAnimationFrame(unsigned int p_pos);    // 0x14: 0x4c04a0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int UsesDefaultSkyBox() { return 0; } // VTable0x18
 
-	int Initialise(const char* p_name); // init (vtable slot 0)
-	int Load(); // load the .IFL file (vtable slot 1)
-	void FUN_004c03c0();
-	void Remove();
-	void FUN_004c04a0(unsigned int p_pos);
 
 	short m_frames[0x40];    // 0x88
 	short Intervals[0x40];     // 0x108 frame end times

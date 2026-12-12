@@ -11,8 +11,8 @@ class cKeyboardDevice : public cInputDevice {
 public:
 	cKeyboardDevice() { m_type = tKeyboard; }
 
-	int VTable0x00(int p_flag);                // poll
-	int VTable0x04(unsigned int p_key);        // key down
+	int UpdateFromHardware(int p_flag);                // poll
+	int IsButtonDown(unsigned int p_key);        // key down
 
 	unsigned char m_keys[0x100]; // 0xbc DirectInput key state
 };

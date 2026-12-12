@@ -377,7 +377,7 @@ cDisplay::cDisplay()
 	m_unk0x4fc[4] = 2;
 	m_unk0x4fc[8] = 2;
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		m_unk0xc7ed4 = 1;
 		m_unk0xc7ecc = 1;
 		m_unk0xc7ed0 = 1;
@@ -388,7 +388,7 @@ cDisplay::cDisplay()
 
 // cRenderer's slot 0xac, inherited by cDisplay; also cDisplay's slot 0x164 (identical, folded by the linker).
 // FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
-int cRenderer::VTable0xac(float, float, int*)
+int cRenderer::SunIsVisibleAt(float, float, int*)
 {
 	return 0;
 }
@@ -444,7 +444,7 @@ sMaterial::sMaterial()
 }
 
 // FUNCTION: LEGORACERS2 0x4abef0
-void* cDisplay::VTable0x40()
+void* cDisplay::GetGlobalLightDirection()
 {
 	return &m_lightDir;
 }
@@ -452,7 +452,7 @@ void* cDisplay::VTable0x40()
 // Recomputes the cached matrix products when they are stale: [5] = world * view,
 // [6] = [5] * projection, [7] = [6] * [4].
 // FUNCTION: LEGORACERS2 0x4abf00
-void cDisplay::VTable0x68()
+void cDisplay::CalculateMatrices()
 {
 	if (m_transforms.m_productsValid == 0) {
 		MultiplyMatrices(m_transforms.m_matrices[5].m_m, m_transforms.m_matrices[1].m_m, m_transforms.m_matrices[2].m_m);
@@ -471,7 +471,7 @@ sDisplayOptions* gpDisplayChars;
 // Out of line: the original's slot 0x78 is 0x406cd0, the extern cDemoManager::StateMenu group (PS2 global),
 // not the inline `return 1` (ret 4) group 0x49a640 of app's unit.
 // FUNCTION: LEGORACERS2 0x406cd0 FOLDED
-int cDisplay::VTable0x78(int p_a)
+int cDisplay::IsEffectAvailable(int p_a)
 {
 	return 1;
 }
@@ -501,7 +501,7 @@ void cDisplay::SetUnk0xc7a2c(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4ac080
-void cDisplay::VTable0x130(sDisplayStats* p_out)
+void cDisplay::GetPerformanceStats(sDisplayStats* p_out)
 {
 	m_unk0x245e8.FUN_004dd240(p_out);
 }
@@ -519,7 +519,7 @@ cVertexBuffer* cDisplay::GetUnk0xc7eec()
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0e0
-int cDisplay::VTable0x15c(cFile*, cModel*, int, int, int, int)
+int cDisplay::InitialisePlatformSpecificGeometry(cFile*, cModel*, int, int, int, int)
 {
 	return 0;
 }
@@ -631,7 +631,7 @@ int cDisplay::Init()
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		windowed = 1;
 	}
 	else {
@@ -694,7 +694,7 @@ int cDisplay::Init()
 			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
-			if (!cApplication::GetApp()->VTable0x14()) {
+			if (!cApplication::GetApp()->IsEditor()) {
 				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
@@ -720,7 +720,7 @@ int cDisplay::Init()
 		else {
 			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 		}
-		if (cApplication::GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 
@@ -812,17 +812,17 @@ int cDisplay::Init()
 
 		{
 			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
-			m_unk0x24520 = VTable0xb0(rect);
+			m_unk0x24520 = CreateViewport(rect);
 		}
 		if (m_unk0x24520 == -1) {
 			return 0;
 		}
-		VTable0xb8(m_unk0x24520);
+		SetCurrentViewport(m_unk0x24520);
 		ResetStates();
 
 		sColour4 black;
 		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FloatToInt(0.0f);
-		VTable0x1c(black);
+		SetBackgroundColour(black);
 		m_materialList.FUN_004e1960();
 		ResetStates();
 
@@ -830,15 +830,15 @@ int cDisplay::Init()
 		m_device->LightEnable(0x1f, FALSE);
 
 		for (i = 4; i != 0; i--) {
-			VTable0x20(7);
-			VTable0x24();
+			EraseBackSurface(7);
+			DisplayBackSurface();
 		}
 
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		cBitmap source;
 		m_unk0x22cd8 = LoadTexture(g_unk0x553888, 0, -1, 0, 1);
-		VTable0xd4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
+		CreateTexture(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_flagBits &= 0xfe00;
 		source.m_kind = 1;
 		source.m_width = 4;
@@ -848,10 +848,10 @@ int cDisplay::Init()
 		FILL_MEMORY(pixels, -1, 0x40, fillPixels);
 		GetTexture(m_unk0x22cd8)->FUN_004da540(source);
 
-		m_unk0xc7eec = VTable0x44(1, 12000, 0, 1);
+		m_unk0xc7eec = CreateVertexBuffer(1, 12000, 0, 1);
 		m_unk0xc7eec->SetDirectAccess(1);
 
-		m_unk0xc7ef0 = VTable0x100(tTriangleListPrimitive, 18000);
+		m_unk0xc7ef0 = CreatePrimitiveBuffer(tTriangleListPrimitive, 18000);
 		if (m_unk0xc7ef0->Open(0, 18000, 1) == 1) {
 			unsigned short* index = m_unk0xc7ef0->m_vertexIndices;
 			for (i = 0; i < 3000; i++) {
@@ -865,7 +865,7 @@ int cDisplay::Init()
 			m_unk0xc7ef0->Close(1, 1);
 		}
 
-		m_unk0xc7efc = VTable0x100(tTriangleListPrimitive, 0xc00);
+		m_unk0xc7efc = CreatePrimitiveBuffer(tTriangleListPrimitive, 0xc00);
 		if (m_unk0xc7efc->Open(0, 0xc00, 1) == 1) {
 			unsigned short* index = m_unk0xc7efc->m_vertexIndices;
 			for (i = 0; i < 0x200; i++) {
@@ -888,7 +888,7 @@ int cDisplay::Init()
 		cRenderGroup mesh;
 		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
 		FUN_inline_AddLayer(mesh.FUN_inline_GetLayers(), 0, 0, 0, 0);
-		VTable0x80(mesh);
+		CreateRenderSetup(mesh);
 
 		if (m_unk0xc7ed4 == 1) {
 			CreateVertexBuffers();
@@ -990,7 +990,7 @@ void cDisplay::Shutdown()
 	}
 
 	for (i = 0; i < 16; i++) {
-		VTable0xbc(i);
+		DeleteViewport(i);
 	}
 
 	if (m_device) {
@@ -1161,7 +1161,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 
 			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
-			VTable0xb4(m_unk0x24520, rect);
+			SetViewport(m_unk0x24520, rect);
 			break;
 		}
 
@@ -1195,13 +1195,13 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			}
 
 			for (int k = 0; k < 4; k++) {
-				VTable0x20(7);
+				EraseBackSurface(7);
 				if (m_unk0x810 != -1) {
-					VTable0x124(9);
-					VTable0xf4(&desc, state);
-					VTable0x124(10);
+					SetRenderPipeline(9);
+					RenderOverlay(&desc, state);
+					SetRenderPipeline(10);
 				}
-				VTable0x24();
+				DisplayBackSurface();
 			}
 
 			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_unk0x06 & 1)) {
@@ -1214,7 +1214,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				break;
 			}
 			FUN_004db9c0();
-			if (VTable0x18c() == 0) {
+			if (DegradeVideoRAMScheme() == 0) {
 				break;
 			}
 		}
@@ -1334,12 +1334,12 @@ void cDisplay::ResetStates()
 		}
 
 		FUN_004dc590(1);
-		VTable0x98(1);
-		VTable0xc8(0);
+		SetZBuffer(1);
+		SetTransparency(0);
 	}
 
 	ResetTextureStages();
-	VTable0x124(0);
+	SetRenderPipeline(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4ae010
@@ -1374,7 +1374,7 @@ void cDisplay::ResetTextureStages()
 }
 
 // FUNCTION: LEGORACERS2 0x4ae360
-int cDisplay::VTable0xb0(sViewport p_viewport)
+int cDisplay::CreateViewport(sViewport p_viewport)
 {
 	int i;
 
@@ -1388,12 +1388,12 @@ int cDisplay::VTable0xb0(sViewport p_viewport)
 	}
 
 	m_unk0x24360[i].m_used = 1;
-	VTable0xb4(i, p_viewport);
+	SetViewport(i, p_viewport);
 	return i;
 }
 
 // FUNCTION: LEGORACERS2 0x4ae3d0
-void cDisplay::VTable0xb4(int p_index, sViewport p_viewport)
+void cDisplay::SetViewport(int p_index, sViewport p_viewport)
 {
 	sViewportSlot* slot = &m_unk0x24360[p_index];
 
@@ -1408,7 +1408,7 @@ void cDisplay::VTable0xb4(int p_index, sViewport p_viewport)
 
 // Makes a viewport slot the current viewport.
 // FUNCTION: LEGORACERS2 0x4ae430
-void cDisplay::VTable0xb8(int p_index)
+void cDisplay::SetCurrentViewport(int p_index)
 {
 	sViewportSlot* slot = &m_unk0x24360[p_index];
 
@@ -1443,7 +1443,7 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 }
 
 // FUNCTION: LEGORACERS2 0x4ae5a0
-void cDisplay::VTable0xbc(int p_index)
+void cDisplay::DeleteViewport(int p_index)
 {
 	m_unk0x24360[p_index].m_used = 0;
 }
@@ -1451,7 +1451,7 @@ void cDisplay::VTable0xbc(int p_index)
 // Sets the material (and ambient colour) from a packed colour: diffuse / ambient / specular /
 // emissive colours of m_unk0x245a0 (a D3DMATERIAL8 with alpha 1).
 // FUNCTION: LEGORACERS2 0x4ae5c0
-void cDisplay::VTable0x1c(sColour4 p_colour)
+void cDisplay::SetBackgroundColour(sColour4 p_colour)
 {
 	D3DMATERIAL8* material = (D3DMATERIAL8*) ((char*) this + 0x245a0);
 	float* f = (float*) material;
@@ -1690,13 +1690,13 @@ int cDisplay::FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface
 
 // Whether the current adapter supports cube textures.
 // FUNCTION: LEGORACERS2 0x4aeb30
-int cDisplay::VTable0xe8()
+int cDisplay::AreCubeTexturesAvailable()
 {
 	return (m_curAdapter->m_caps.TextureCaps >> 11) & 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4aeb50
-unsigned int cDisplay::VTable0x110(unsigned char p_flags)
+unsigned int cDisplay::GetAdditionalVertexFlags(unsigned char p_flags)
 {
 	unsigned int result = 0;
 	if (p_flags & 8) {
@@ -1708,7 +1708,7 @@ unsigned int cDisplay::VTable0x110(unsigned char p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4aeb70
-int cDisplay::VTable0x190()
+int cDisplay::UsesShadowVolumes()
 {
 	if (IsHardwareTnL() && GetUnk0x24570() == 1 && m_detailLevel > 9 && m_qualityLevel > 8) {
 		return 1;
@@ -1747,7 +1747,7 @@ int cDisplay::FUN_004aebb0()
 
 // Texture memory in megabytes.
 // FUNCTION: LEGORACERS2 0x4aec60
-int cDisplay::VTable0x194()
+int cDisplay::GetTextureMemory()
 {
 	return (int) m_textureMem >> 20;
 }
@@ -1818,9 +1818,9 @@ cUnk0x245e8::~cUnk0x245e8()
 
 // Out of line and not annotated: the original's copy is folded into the shared function named in the comment
 // (an inline body folds into a different shared group in our link).
-// Slot 0x164: 0x4abdd0 (cRenderer::VTable0xac above).
+// Slot 0x164: 0x4abdd0 (cRenderer::SunIsVisibleAt above).
 // FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
-int cDisplay::VTable0x164(int, int, int)
+int cDisplay::GetPlatformSpecificGeometry(int, int, int)
 {
 	return 0;
 }

@@ -73,11 +73,11 @@ void cWeaponPickup::InitialiseObject()
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sInitSoundEffect desc(s_name, s_file, m_name);
 		sound->SfxAddSound(&desc, this, zero);
-		m_sound = sound->VTable0x44(this, &s_name);
-		m_sound->VTable0x18(1.0f, 1.0f);
-		m_sound->VTable0x1c(1.0f);
-		m_sound->VTable0x08(0x80);
-		m_sound->VTable0x38();
+		m_sound = sound->SfxGetSound(this, &s_name);
+		m_sound->SetVol(1.0f, 1.0f);
+		m_sound->SetPitch(1.0f);
+		m_sound->SetFlags(0x80);
+		m_sound->StopSound();
 		Vector* p = ((cAtomPhysics*) ((char*) this + 0x58))->GetPos();
 		Vector pos;
 		pos.m_x = p->m_x;
@@ -110,7 +110,7 @@ void cWeaponPickup::ShutDownObject()
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	m_child->ShutDownObject();
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
-	cSoundInterface::GetSoundSystem(1)->VTable0x3c(m_sound);
+	cSoundInterface::GetSoundSystem(1)->SfxRemoveSound(m_sound);
 	if (m_child) {
 		delete m_child;
 	}
@@ -189,7 +189,7 @@ void cWeaponPickup::SetStatus(int p_state)
 // FUNCTION: LEGORACERS2 0x489850
 void cWeaponPickup::PlayPickupSound()
 {
-	m_sound->VTable0x34();
+	m_sound->StartSound();
 }
 
 #ifndef FUN_INLINE_QUAT4
@@ -221,16 +221,16 @@ int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
 // declares cAtomPhysics::PreparePhysics without a parameter).
 class cPickupBodyView {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24(const void* p_rot);
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual void GetPos();
+	virtual void GetMatrix();
+	virtual void GetRot();
+	virtual void SetPos();
+	virtual void SetRot(const void* p_rot);
 };
 
 
@@ -247,7 +247,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.m_w = sinf(p_dt);
 	((cAtomPhysics*) ((char*) m_child + 0x58))->SetPos(&pos);
-	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
+	((cPickupBodyView*) ((char*) m_child + 0x58))->SetRot(&rot);
 }
 
 // FUNCTION: LEGORACERS2 0x489980

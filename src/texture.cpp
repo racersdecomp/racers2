@@ -34,7 +34,7 @@ int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 			return 0;
 		}
 		strcpy(suffix, "_NM.TGA");
-		gpRenderer->VTable0xdc(name, p_image);
+		gpRenderer->CreateNormalMap(name, p_image);
 		p_image->FUN_004f59c0();
 		return LoadMIPFile(name, *p_image);
 	}
@@ -52,7 +52,7 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 		if (p_image.LoadFile(p_name, 0) == 0) {
 			return 0;
 		}
-		gpRenderer->VTable0xd8(p_name, MIPExtention, &p_image);
+		gpRenderer->CreateMipMaps(p_name, MIPExtention, &p_image);
 		p_image.FUN_004f59c0();
 		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
@@ -91,7 +91,7 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 			item->m_unk0x06 |= 3;
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
-			if (p_load == 0 || item->VTable0x04() != 0) {
+			if (p_load == 0 || item->Load() != 0) {
 				m_pHashTable[hash] = item;
 				return item;
 			}
@@ -116,7 +116,7 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfd70
-int cTexture::VTable0x04()
+int cTexture::Load()
 {
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
@@ -128,7 +128,7 @@ int cTexture::VTable0x04()
 			}
 			m_shared = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_shared & 0xfffd);
 		}
-		if (m_mapType == 9 && gpRenderer->VTable0xe8() == 1) {
+		if (m_mapType == 9 && gpRenderer->AreCubeTexturesAvailable() == 1) {
 			char name[0x84];
 			FUN_inline_Memcpy(name, m_name, len + 1);
 			int face;
@@ -137,7 +137,7 @@ int cTexture::VTable0x04()
 				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
-				gpRenderer->VTable0xec(m_id, image, name, face);
+				gpRenderer->UploadCubeTexture(m_id, image, name, face);
 				image.FUN_004f59c0();
 			}
 		}
@@ -149,13 +149,13 @@ int cTexture::VTable0x04()
 				if (result != 1) {
 					return 0;
 				}
-				gpRenderer->VTable0xe0(m_id, image, m_mapType, m_name);
+				gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
 				image.FUN_004f59c0();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
 				if (result == 1) {
-					gpRenderer->VTable0xe0(m_id, image, m_mapType, m_name);
+					gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
 					image.FUN_004f59c0();
 				}
 				else {
@@ -191,9 +191,9 @@ int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType
 }
 
 // FUNCTION: LEGORACERS2 0x4c0050
-void cTexture::VTable0x0c()
+void cTexture::Remove()
 {
-	gpRenderer->VTable0xe4(m_id);
+	gpRenderer->RemoveTexture(m_id);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0070
@@ -280,7 +280,7 @@ done:
 	if (NumFrames > 0) {
 		scale = (float) (int) cAtomPhysics::PhysicsFPS * (1.0f / 30.0f);
 		scale *= cAtomPhysics::PhysicsDeltaMS;
-		gpRenderer->VTable0x11c(m_id, m_frames[0]);
+		gpRenderer->SetupTextureRedirection(m_id, m_frames[0]);
 		for (i = 1; i < NumFrames; i++) {
 			Intervals[i] += Intervals[i - 1];
 		}
@@ -295,7 +295,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4c03c0
-void cMultiFrameTexture::FUN_004c03c0()
+void cMultiFrameTexture::Update()
 {
 	int i;
 	unsigned int time;
@@ -310,7 +310,7 @@ void cMultiFrameTexture::FUN_004c03c0()
 					i++;
 					end++;
 				} else {
-					gpRenderer->VTable0x11c(m_id, m_frames[i]);
+					gpRenderer->SetupTextureRedirection(m_id, m_frames[i]);
 					return;
 				}
 			} while (i < NumFrames);
@@ -336,9 +336,9 @@ void cMultiFrameTexture::Remove()
 }
 
 // FUNCTION: LEGORACERS2 0x4c04a0
-void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
+void cMultiFrameTexture::SetAnimationFrame(unsigned int p_pos)
 {
-	gpRenderer->VTable0x11c(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
+	gpRenderer->SetupTextureRedirection(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
@@ -516,9 +516,9 @@ cTextureObject* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_loa
 		if ((list[i].m_flags & 1) == 0) {
 			cMultiFrameTexture* sequence = &list[i];
 			sequence->m_unk0x06 |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
-			sequence->VTable0x00((char*) p_name);
+			sequence->Initialise((char*) p_name);
 			if (p_load != 0) {
-				sequence->VTable0x04();
+				sequence->Load();
 			}
 			return sequence;
 		}
@@ -603,7 +603,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 		ext = name;
 	}
 	if (*ext == 0 || strcmp(ext, ".TGA") == 0) {
-		if (VTable0x6c(p_mapType) == 1) {
+		if (DoesMapTypeUseAlphaChannel(p_mapType) == 1) {
 			if (p_b != -1) {
 				cTexture* item = GetTexture(p_b);
 				item->m_alphaMapType = p_mapType;
@@ -612,7 +612,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 			return -1;
 		}
 
-		if (VTable0x178() == 1) {
+		if (UseHighResolutionTextures() == 1) {
 			int i = strlen(name);
 			while (i >= 0 && name[i] != '\\') {
 				i--;
@@ -636,7 +636,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 		return GetTextureIndex(CreateMultiFrameTexture(name, load), p_d);
 	}
 	if (strcmp(ext, ".AVI") == 0) {
-		return GetTextureIndex(VTable0x118(name, load), p_d);
+		return GetTextureIndex(CreateAVIVideoFile(name, load), p_d);
 	}
 	return -1;
 }
@@ -682,7 +682,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 			if (*slot == object) {
 				*slot = 0;
 			}
-			object->VTable0x0c();
+			object->Remove();
 			entry = GetTextureBind(p_id, p_flag);
 			entry->m_object->m_unk0x06 &= 0xfffe;
 		}
@@ -837,7 +837,7 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 		do {
 			cTextureObject* object = m_pBaseTextures[i].m_object;
 			if ((object->m_flags & 2) == 2) {
-				object->VTable0x04();
+				object->Load();
 			}
 			i++;
 		} while (i < m_numBaseTextures);

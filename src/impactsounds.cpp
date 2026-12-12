@@ -39,10 +39,10 @@ void cCollisionSFXManager::InitialiseObject()
 			sound->SfxAddSound(&desc, this, 0);
 
 			String24 voiceName(name);
-			m_voices[i] = sound->VTable0x44(this, &voiceName);
-			m_voices[i]->VTable0x18(0.9f, 0.9f);
-			m_voices[i]->VTable0x1c(1.0f);
-			m_voices[i]->VTable0x08(0x1c0);
+			m_voices[i] = sound->SfxGetSound(this, &voiceName);
+			m_voices[i]->SetVol(0.9f, 0.9f);
+			m_voices[i]->SetPitch(1.0f);
+			m_voices[i]->SetFlags(0x1c0);
 		}
 	}
 
@@ -56,7 +56,7 @@ void cCollisionSFXManager::ShutDownObject()
 
 	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = m_count - 1; i >= 0; i--) {
-		sound->VTable0x3c(m_voices[i]);
+		sound->SfxRemoveSound(m_voices[i]);
 	}
 }
 
@@ -68,9 +68,9 @@ void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_spee
 		if (volume >= 0.001f) {
 			p_index--;
 			cSoundInterface::GetSoundSystem(1);
-			m_voices[p_index]->VTable0x20(p_pos->m_x, p_pos->m_y, p_pos->m_z);
-			m_voices[p_index]->VTable0x18(volume, volume);
-			m_voices[p_index]->VTable0x34();
+			m_voices[p_index]->SetPosition(p_pos->m_x, p_pos->m_y, p_pos->m_z);
+			m_voices[p_index]->SetVol(volume, volume);
+			m_voices[p_index]->StartSound();
 		}
 	}
 }

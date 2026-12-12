@@ -128,14 +128,14 @@ void cObject::UpdateCollObjectPosition()
 	if (unk->m_unk0x0c.m_bit0) {
 		handle = -2;
 	}
-	else if (unk->VTable0x00(0) && FUN_inline_ObjectFrozen(&unk->m_owner->m_flags)) {
+	else if (unk->IsMobile(0) && FUN_inline_ObjectFrozen(&unk->m_owner->m_flags)) {
 		handle = -1;
 	}
 	else {
-		handle = unk->VTable0x04();
+		handle = unk->GetPhysicsGroup();
 	}
 
-	unk->m_body->Update(*(const Vector*) unk->VTable0x14(), *(const Matrix*) unk->VTable0x18(), handle);
+	unk->m_body->Update(*(const Vector*) unk->GetPos(), *(const Matrix*) unk->GetMatrix(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0

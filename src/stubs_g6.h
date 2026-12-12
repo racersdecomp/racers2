@@ -114,24 +114,24 @@ class cEventList;
 // destructor.
 class cShotTarget {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
+	virtual void IsMobile() = 0;
+	virtual void GetPhysicsGroup() = 0;
+	virtual void CanBePutToSleep() = 0;
+	virtual void GetSurfacePropsAtPos() = 0;
+	virtual void CollisionEffectCallBack() = 0;
+	virtual void GetPos() = 0;
+	virtual void GetMatrix() = 0;
+	virtual void GetRot() = 0;
+	virtual void SetPos() = 0;
+	virtual void SetRot() = 0;
+	virtual void GetpParentPhysics() = 0;
+	virtual void UpdatePhysics() = 0;
+	virtual void PreparePhysics() = 0;
+	virtual void PreventCollisionImpulse() = 0;
+	virtual void StoreSpecialContact() = 0;
+	virtual void CollisionCallBack() = 0;
+	virtual void StoreOldPQ() = 0;
+	virtual void GetOldPQ() = 0;
 	virtual ~cShotTarget() {}
 };
 

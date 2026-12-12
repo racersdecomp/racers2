@@ -239,7 +239,7 @@ int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, 
 			cursorX = 0;
 		}
 		if (cellH + cursorY > TextureSize) {
-			ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
+			ok = gpRenderer->CreateTexture(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 			if (!ok) {
 				return 0;
 			}
@@ -276,7 +276,7 @@ int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, 
 			} while (height < cellH + cursorY);
 		}
 		surf.SetHeight((short) height);
-		ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
+		ok = gpRenderer->CreateTexture(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 		if (!ok) {
 			return 0;
 		}

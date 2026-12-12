@@ -185,10 +185,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x4be2f0
 	cTextureObject(int p_flags) { m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000); }
 
-	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
-	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
+	virtual int Initialise(const char* p_name) = 0;  // init (0x49a640 / 0x4c0070)
+	virtual int Load() = 0;                    // load (0x4bfd70 / 0x4c00c0)
 	virtual void Update() = 0;                   // VTable0x08: per-frame update (- / 0x4c03c0)
-	virtual void VTable0x0c() = 0;                   // release (0x4c0050 / 0x4c0450)
+	virtual void Remove() = 0;                   // release (0x4c0050 / 0x4c0450)
 	virtual int IsAnimated() = 0;                    // VTable0x10: animated (0 / 1)
 	virtual void SetAnimationFrame(unsigned int p_pos) = 0; // VTable0x14: set the position (- / 0x4c04a0)
 	virtual int UsesDefaultSkyBox() = 0;                    // VTable0x18: returns 0
@@ -255,109 +255,109 @@ public:
 
 	virtual int Init() = 0; // 0x000
 	virtual void Shutdown() = 0; // 0x004
-	virtual int VTable0x08(int p_mode) = 0; // 0x008
-	virtual int VTable0x0c() = 0; // 0x00c
-	virtual void VTable0x10() = 0; // 0x010
-	virtual void VTable0x14() {} // 0x014
-	virtual void VTable0x18() {} // 0x018
-	virtual void VTable0x1c(sColour4) = 0; // 0x01c
-	virtual int VTable0x20(int p_flags) = 0; // 0x020
-	virtual int VTable0x24() = 0; // 0x024
-	virtual void VTable0x28(float, float, float, float, float, int) = 0; // 0x028
-	virtual void VTable0x2c(const Quaternion* p_rot, const Vector* p_pos) = 0; // 0x02c
-	virtual void VTable0x30(const Matrix*, const Vector*) = 0; // 0x030
-	virtual void VTable0x34() = 0; // 0x034
-	virtual void VTable0x38(const Matrix*, const Vector*) = 0; // 0x038
-	virtual void VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights) = 0; // 0x03c PS2 SetupLights
-	virtual void* VTable0x40() = 0; // 0x040
-	virtual cVertexBuffer* VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044 PS2 CreateVertexBuffer
-	virtual void VTable0x48(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
-	virtual void VTable0x4c(cRenderGroup& p_group) = 0; // 0x04c PS2 ProcessAndRenderGeometry
-	virtual void VTable0x50(cRenderGroup& p_group) = 0; // 0x050 PS2 ProcessAndRenderGeometryNoSetup
-	virtual int VTable0x54(const float* p_in, float* p_out) = 0; // 0x054
-	virtual float VTable0x58(float p_a, float p_b) = 0; // 0x058
-	virtual void VTable0x5c(const float* p_in, float* p_out) = 0; // 0x05c
-	virtual float VTable0x60(const Vector* p_pos, float* p_out) = 0; // 0x060
-	virtual float VTable0x64(const float* p_in, float* p_out) = 0; // 0x064
-	virtual void VTable0x68() = 0; // 0x068
-	virtual int VTable0x6c(int p_value) = 0; // 0x06c
-	virtual int VTable0x70(int p_value) = 0; // 0x070
-	virtual int VTable0x74(int p_value) = 0; // 0x074
-	virtual int VTable0x78(int) = 0; // 0x078
+	virtual int SetLoadingState(int p_mode) = 0; // 0x008
+	virtual int BeginRendering() = 0; // 0x00c
+	virtual void FinishRendering() = 0; // 0x010
+	virtual void SyncDraw() {} // 0x014
+	virtual void FilterScreen() {} // 0x018
+	virtual void SetBackgroundColour(sColour4) = 0; // 0x01c
+	virtual int EraseBackSurface(int p_flags) = 0; // 0x020
+	virtual int DisplayBackSurface() = 0; // 0x024
+	virtual void SetProjectionMatrix(float, float, float, float, float, int) = 0; // 0x028
+	virtual void SetWorldMatrix(const Matrix*, const Vector*) = 0; // 0x030
+	virtual void SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos) = 0; // 0x02c
+	virtual void SetNoWorldMatrix() = 0; // 0x034
+	virtual void SetViewMatrix(const Matrix*, const Vector*) = 0; // 0x038
+	virtual void SetupLights(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights) = 0; // 0x03c PS2 SetupLights
+	virtual void* GetGlobalLightDirection() = 0; // 0x040
+	virtual cVertexBuffer* CreateVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044 PS2 CreateVertexBuffer
+	virtual void FinaliseRenderGroup(cRenderGroup& p_group) = 0; // 0x048 PS2 FinaliseRenderGroup
+	virtual void ProcessAndRenderGeometry(cRenderGroup& p_group) = 0; // 0x04c PS2 ProcessAndRenderGeometry
+	virtual void ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group) = 0; // 0x050 PS2 ProcessAndRenderGeometryNoSetup
+	virtual int ProcessPoint(const float* p_in, float* p_out) = 0; // 0x054
+	virtual float GetProjectedSize(float p_a, float p_b) = 0; // 0x058
+	virtual void TransformVector(const float* p_in, float* p_out) = 0; // 0x05c
+	virtual float TransformAndProject(const Vector* p_pos, float* p_out) = 0; // 0x060
+	virtual float TransformProjectAndScale(const float* p_in, float* p_out) = 0; // 0x064
+	virtual void CalculateMatrices() = 0; // 0x068
+	virtual int DoesMapTypeUseAlphaChannel(int p_value) = 0; // 0x06c
+	virtual int DoesMapTypeHaveCoordSet(int p_value) = 0; // 0x070
+	virtual int DoesMapTypeModifyVertices(int p_value) = 0; // 0x074
+	virtual int IsEffectAvailable(int) = 0; // 0x078
 	virtual int GetUnk0x24570() { return 0; } // 0x07c
-	virtual void VTable0x80(cRenderGroup& p_group) = 0; // 0x080 PS2 CreateRenderSetup
-	virtual void VTable0x84(cRenderGroup& p_group) = 0; // 0x084 PS2 CreateBumpMapDirections
-	virtual void VTable0x88(int) = 0; // 0x088
-	virtual void VTable0x8c(int) = 0; // 0x08c
-	virtual void VTable0x90(unsigned int) = 0; // 0x090
-	virtual void VTable0x94(int, unsigned int, int) = 0; // 0x094
-	virtual void VTable0x98(int) = 0; // 0x098
-	virtual void VTable0x9c(unsigned int) = 0; // 0x09c
-	virtual void VTable0xa0() = 0; // 0x0a0
-	virtual void VTable0xa4(int) = 0; // 0x0a4
-	virtual int VTable0xa8() = 0; // 0x0a8
-	virtual int VTable0xac(float p_x, float p_y, int* p_visible); // 0x0ac: 0x4abdd0 screen point visibility (returns 0; cDisplay keeps it)
-	virtual int VTable0xb0(sViewport p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
-	virtual void VTable0xb4(int p_handle, sViewport p_viewport) = 0; // 0x0b4 move a viewport
-	virtual void VTable0xb8(int) = 0; // 0x0b8
-	virtual void VTable0xbc(int) = 0; // 0x0bc
-	virtual void VTable0xc0(sColour4 p_colour) = 0; // 0x0c0
-	virtual void VTable0xc4() = 0; // 0x0c4
-	virtual void VTable0xc8(int) = 0; // 0x0c8
-	virtual void VTable0xcc(int) = 0; // 0x0cc
-	virtual void VTable0xd0() = 0; // 0x0d0
-	virtual int VTable0xd4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
-	virtual int VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
-	virtual int VTable0xdc(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
-	virtual int VTable0xe0(int p_id, cTGABitmap& p_source, int p_type, char* p_name) = 0; // 0x0e0
-	virtual void VTable0xe4(int p_index) = 0; // 0x0e4
-	virtual int VTable0xe8() = 0; // 0x0e8
-	virtual int VTable0xec(int p_id, cTGABitmap& p_source, char* p_name, int p_mode) = 0; // 0x0ec
-	virtual void VTable0xf0(cTexture*) = 0; // 0x0f0
-	virtual void VTable0xf4(sOverlayProps* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
-	virtual void VTable0xf8(cTerrain2* p_terrain) = 0; // 0x0f8
-	virtual void VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
-	virtual cPrimitiveBuffer* VTable0x100(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
-	virtual void VTable0x104(int) = 0; // 0x104
-	virtual void VTable0x108(sColour3 p_colour) = 0; // 0x108
-	virtual void VTable0x10c(int, int) = 0; // 0x10c
-	virtual unsigned int VTable0x110(unsigned char p_flags) = 0; // 0x110
+	virtual void CreateRenderSetup(cRenderGroup& p_group) = 0; // 0x080 PS2 CreateRenderSetup
+	virtual void CreateBumpMapDirections(cRenderGroup& p_group) = 0; // 0x084 PS2 CreateBumpMapDirections
+	virtual void SetStencilBuffer(int) = 0; // 0x088
+	virtual void SetStencilWrites(int) = 0; // 0x08c
+	virtual void SetStencilTestOp(unsigned int) = 0; // 0x090
+	virtual void SetStencilWriteOp(int, unsigned int, int) = 0; // 0x094
+	virtual void SetZBuffer(int) = 0; // 0x098
+	virtual void SetZBufferBias(unsigned int) = 0; // 0x09c
+	virtual void SetZBufferWriteOnly() = 0; // 0x0a0
+	virtual void SetSkyBoxClearsZBuffer(int) = 0; // 0x0a4
+	virtual int SkyBoxClearsZBuffer() = 0; // 0x0a8
+	virtual int SunIsVisibleAt(float p_x, float p_y, int* p_visible); // 0x0ac: 0x4abdd0 screen point visibility (returns 0; cDisplay keeps it)
+	virtual int CreateViewport(sViewport p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
+	virtual void SetViewport(int p_handle, sViewport p_viewport) = 0; // 0x0b4 move a viewport
+	virtual void SetCurrentViewport(int) = 0; // 0x0b8
+	virtual void DeleteViewport(int) = 0; // 0x0bc
+	virtual void SetMaterialColourOverride(sColour4 p_colour) = 0; // 0x0c0
+	virtual void RemoveMaterialColourOverride() = 0; // 0x0c4
+	virtual void SetTransparency(int) = 0; // 0x0c8
+	virtual void SetTransparencyOverride(int) = 0; // 0x0cc
+	virtual void RemoveTransparencyOverride() = 0; // 0x0d0
+	virtual int CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
+	virtual int CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
+	virtual int CreateNormalMap(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
+	virtual int UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_name) = 0; // 0x0e0
+	virtual void RemoveTexture(int p_index) = 0; // 0x0e4
+	virtual int AreCubeTexturesAvailable() = 0; // 0x0e8
+	virtual int UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, int p_mode) = 0; // 0x0ec
+	virtual void SetRenderTarget(cTexture*) = 0; // 0x0f0
+	virtual void RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
+	virtual void RenderTerrain(cTerrain2* p_terrain) = 0; // 0x0f8
+	virtual void GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
+	virtual cPrimitiveBuffer* CreatePrimitiveBuffer(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
+	virtual void SetFog(int) = 0; // 0x104
+	virtual void SetFogColour(sColour3 p_colour) = 0; // 0x108
+	virtual void SetFogRange(int, int) = 0; // 0x10c
+	virtual unsigned int GetAdditionalVertexFlags(unsigned char p_flags) = 0; // 0x110
 	virtual cTexture* GetTexture(int p_index) = 0; // 0x114
-	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // 0x118
-	virtual void VTable0x11c(int p_index, int p_value) = 0; // 0x11c
-	virtual int VTable0x120(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
-	virtual void VTable0x124(int p_mode) = 0; // 0x124
+	virtual cTextureObject* CreateAVIVideoFile(char* p_name, int p_load) = 0; // 0x118
+	virtual void SetupTextureRedirection(int p_index, int p_value) = 0; // 0x11c
+	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
+	virtual void SetRenderPipeline(int p_mode) = 0; // 0x124
 	virtual float GetUnk0xc7a2c() = 0; // 0x128
 	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
-	virtual void VTable0x130(sDisplayStats* p_out) = 0; // 0x130
+	virtual void GetPerformanceStats(sDisplayStats* p_out) = 0; // 0x130
 	virtual unsigned int GetMaxTextureSize() = 0; // 0x134
-	virtual void VTable0x138(const void*, int) = 0; // 0x138
-	virtual void VTable0x13c(const void*, int) = 0; // 0x13c
-	virtual void VTable0x140(sPrimitive* p_prim) = 0; // 0x140
-	virtual void VTable0x144(int, int, float, float) = 0; // 0x144
-	virtual void VTable0x148(cParticle& p_particle) = 0; // 0x148 PS2 RenderParticle
-	virtual void VTable0x14c(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup
-	virtual void VTable0x150(int) = 0; // 0x150
-	virtual void VTable0x154() = 0; // 0x154
+	virtual void RenderLineList(const void*, int) = 0; // 0x138
+	virtual void RenderTriangleList(const void*, int) = 0; // 0x13c
+	virtual void RenderPolygon(sPrimitive* p_prim) = 0; // 0x140
+	virtual void SetupParticleRendering(int, int, float, float) = 0; // 0x144
+	virtual void RenderParticle(cParticle& p_particle) = 0; // 0x148 PS2 RenderParticle
+	virtual void RenderParticleSetup(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup
+	virtual void RenderShadowVolume(int) = 0; // 0x150
+	virtual void RenderShadow() = 0; // 0x154
 	virtual cVertexBuffer* GetUnk0xc7eec() = 0; // 0x158 PS2 GetShadowBuffer
-	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
-	virtual void VTable0x160(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
-	virtual int VTable0x164(int, int, int) = 0; // 0x164
-	virtual void VTable0x168(int, const Matrix*, const Vector*) = 0; // 0x168
+	virtual int InitialisePlatformSpecificGeometry(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
+	virtual void DeletePlatformSpecificGeometry(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
+	virtual int GetPlatformSpecificGeometry(int, int, int) = 0; // 0x164
+	virtual void SetMapTypeTransform(int, const Matrix*, const Vector*) = 0; // 0x168
 	virtual unsigned int GetModeCount() = 0; // 0x16c
 	virtual void GetMode(unsigned int p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
-	virtual int VTable0x178() { return 0; } // 0x178
+	virtual int UseHighResolutionTextures() { return 0; } // 0x178
 	virtual void SetUnk0x80c(int) {} // 0x17c
 	virtual void SetUnk0x810(int) {} // 0x180
 	virtual int GetUnk0x7ec() { return 1; } // 0x184
-	virtual void VTable0x188(int) {} // 0x188
-	virtual int VTable0x18c() { return 0; } // 0x18c
-	virtual int VTable0x190() { return 0; } // 0x190
-	virtual int VTable0x194() { return 0; } // 0x194
+	virtual void SetVideoRAMScheme(int) {} // 0x188
+	virtual int DegradeVideoRAMScheme() { return 0; } // 0x18c
+	virtual int UsesShadowVolumes() { return 0; } // 0x190
+	virtual int GetTextureMemory() { return 0; } // 0x194
 	virtual int IsHardwareTnL() { return 0; } // 0x198
 
-	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
+	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
 	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry

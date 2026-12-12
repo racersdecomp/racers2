@@ -221,11 +221,11 @@ void cLegoRacer::InitialiseObject()
 		if (record) {
 			cInputDevice* device = record->GetRealDevice();
 			if (device) {
-				device->VTable0x18(1);
+				device->SwitchForceFeedBack(1);
 			}
 		}
 		if (g_unk0x5544b0->m_mode != 3) {
-			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
+			gpNetworkManager->RegisterController(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
 			m_unk0x8c = m_unk0x88->RegisterObject(GetCurrentMobile(), m_unk0x90, 1);
@@ -350,7 +350,7 @@ void cLegoRacer::InitialiseObject()
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	AF(cInputDevice*, 0x1f0) = device->VTable0x24() ? device : 0;
+	AF(cInputDevice*, 0x1f0) = device->IsAForceFeedbackDevice() ? device : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x448f40
@@ -366,8 +366,8 @@ void cLegoRacer::ShutDownObject()
 	if (record) {
 		cInputDevice* device = record->GetRealDevice();
 		if (device) {
-			device->VTable0x44();
-			device->VTable0x18(0);
+			device->RemoveAllForces();
+			device->SwitchForceFeedBack(0);
 		}
 	}
 	g_unk0x5543f8.UnassignController(this);
@@ -479,7 +479,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (cLegoRacer::m_CDMutedForFanfare <= 0.0f) {
 			cLegoRacer::m_CDMutedForFanfare = 0.0f;
 			cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-			sound->VTable0x68(cLegoRacer::m_CDOrigVolBeforeMute, cLegoRacer::m_CDOrigVolBeforeMute);
+			sound->CdSetVol(cLegoRacer::m_CDOrigVolBeforeMute, cLegoRacer::m_CDOrigVolBeforeMute);
 			cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
 			cLegoRacer::m_CDMuteLastRacer = 0;
 		}
@@ -1107,15 +1107,15 @@ void cLegoRacer::LoadSounds()
 			sFileName file(s_files[i]);
 			sInitSoundEffect desc(s_names[i], file, m_name);
 			sound->SfxAddSound(&desc, this, 0);
-			cSoundVoice* voice = sound->VTable0x44(this, &s_names[i]);
+			cSoundVoice* voice = sound->SfxGetSound(this, &s_names[i]);
 			m_unk0x1d0[i] = voice;
 			float volume = 0.75f;
 			if (i != 0) {
 				volume = 1.0f;
 			}
-			voice->VTable0x04(6);
-			m_unk0x1d0[i]->VTable0x18(volume, volume);
-			m_unk0x1d0[i]->VTable0x08(0x100);
+			voice->SetPriority(6);
+			m_unk0x1d0[i]->SetVol(volume, volume);
+			m_unk0x1d0[i]->SetFlags(0x100);
 		}
 	}
 }
@@ -1128,7 +1128,7 @@ void cLegoRacer::RemoveSounds()
 	int i = 6;
 	do {
 		if (*voice != 0) {
-			sound->VTable0x3c(*voice);
+			sound->SfxRemoveSound(*voice);
 			*voice = 0;
 		}
 		voice--;
@@ -1141,7 +1141,7 @@ void cLegoRacer::PlaySound(int p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
-		voice->VTable0x34();
+		voice->StartSound();
 	}
 	float level;
 	switch (p_index) {
@@ -1167,14 +1167,14 @@ void cLegoRacer::PlaySound(int p_index) const
 		cLegoRacer::m_CDMutedForFanfare = level;
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		float left;
-		sound->VTable0x6c(&left, &left);
+		sound->CdGetVol(&left, &left);
 		float volume = 0.11f;
 		cLegoRacer::m_CDOrigVolBeforeMute = left;
 		if (left < 0.11f) {
 			volume = left;
 		}
 		cLegoRacer::m_CDMuteLastRacer = (cLegoRacer*) this;
-		sound->VTable0x68(volume, volume);
+		sound->CdSetVol(volume, volume);
 		return;
 	}
 	if (level > cLegoRacer::m_CDMutedForFanfare) {

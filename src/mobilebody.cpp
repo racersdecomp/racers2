@@ -106,7 +106,7 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_des
 // FUNCTION: LEGORACERS2 0x4a6190
 void cMobilePhysics::ResetPhysicsValues()
 {
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		MobilePhysicsGroupValue = MobilePhysicsGroupValueMin;
 	}
 }

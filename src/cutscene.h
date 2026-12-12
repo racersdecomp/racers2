@@ -67,16 +67,16 @@ struct sCutscenePlaced {
 // slot 0x24 the rotation.
 class cCutsceneNodeInner {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20(Vector* p_pos);
-	virtual void VTable0x24(Quaternion* p_rot);
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual void GetPos();
+	virtual void GetMatrix();
+	virtual void GetRot();
+	virtual void SetPos(Vector* p_pos);
+	virtual void SetRot(Quaternion* p_rot);
 };
 
 class cCutsceneNode : public cObject {

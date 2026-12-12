@@ -64,7 +64,7 @@ void cBonusCollectGame::ProcessPickup(cBonusPickup* p_pickup)
 		if (!p_pickup->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
 			p_pickup->SetState(2, 0, 0);
-			m_pScoreSound->VTable0x34();
+			m_pScoreSound->StartSound();
 		}
 	}
 }

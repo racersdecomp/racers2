@@ -307,7 +307,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	if (idx != -1) {
 		cSoundVoice* sound = g_unk0x554470->m_pSounds[idx];
 		if (sound) {
-			sound->VTable0x34();
+			sound->StartSound();
 		}
 	}
 

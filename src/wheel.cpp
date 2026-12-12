@@ -88,7 +88,7 @@ void cWheel::StoreSpecialContact(sContact* p_contact)
 	if (m_parent) {
 		cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
 		cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
-		if (shapeA->VTable0x00(0) && shapeB->VTable0x00(0)) {
+		if (shapeA->IsMobile(0) && shapeB->IsMobile(0)) {
 			return;
 		}
 
@@ -173,7 +173,7 @@ int cWheel::UpdatePhysics()
 
 	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_pPhysicsObject;
 	Vector axis = m_unk0x204;
-	axis.FUN_004a4e00(*body->VTable0x18());
+	axis.FUN_004a4e00(*body->GetMatrix());
 	int other = 0;
 	if (m_ends[0].m_body == body) {
 		other = 1;
@@ -184,8 +184,8 @@ int cWheel::UpdatePhysics()
 	m_ends[other].GetWorldPos(groundPoint);
 
 	Vector p = m_unk0x268;
-	p.FUN_004a4e00(*body->VTable0x18());
-	p += *body->VTable0x14();
+	p.FUN_004a4e00(*body->GetMatrix());
+	p += *body->GetPos();
 	p -= groundPoint;
 
 	float compression = axis.Dot(p);
@@ -224,7 +224,7 @@ int cWheel::UpdatePhysics()
 	float friction = m_unk0x22c;
 	Quaternion q;
 	GetWheelDirection(q, 0);
-	q.FUN_004a5500(*body->VTable0x1c());
+	q.FUN_004a5500(*body->GetRot());
 	Matrix m;
 	m.FUN_004a4d30(q);
 

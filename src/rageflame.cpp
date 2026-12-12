@@ -97,8 +97,8 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
-	m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(0xd, 0x30, 1, 1);
-	m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0xb4);
+	m_mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xd, 0x30, 1, 1);
+	m_mesh->m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0xb4);
 	if (m_mesh->m_pPrimitiveBuffer->Open(0, 0, 1) == 1) {
 		int base = 0;
 		unsigned short* index = m_mesh->FUN_inline_GetIndices()->m_vertexIndices;
@@ -120,7 +120,7 @@ void cEffectFlameTrails::Initialise()
 		m_mesh->m_pPrimitiveBuffer->Close(1, 1);
 	}
 
-	gpRenderer->VTable0x48(*m_mesh);
+	gpRenderer->FinaliseRenderGroup(*m_mesh);
 	Reset();
 }
 
@@ -228,7 +228,7 @@ void cEffectFlameTrails::Render()
 		cRenderGroupCache* sub = gpRenderer->m_caches[0];
 		int mask = ((sub->m_tableSize - 1) << sub->m_shift) - 1;
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->VTable0x00(4, 0, this, mask);
+		renderer->m_caches[0]->Add(4, 0, this, mask);
 	}
 }
 
@@ -264,16 +264,16 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 	}
 
 	lights.m_lightMask = 0;
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0, 0, lights);
+	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0, 0, lights);
 	cRenderer* renderer = gpRenderer;
-	renderer->VTable0x34();
+	renderer->SetNoWorldMatrix();
 	sRageFlameTrail* trail = m_Trails;
 	for (i = 0; i < m_count; i++, trail++) {
 		if (trail->m_count < 2) {
 			continue;
 		}
 
-		if (vb->VTable0x04(0, trail->m_count * 3, 1, 1) != 1) {
+		if (vb->Open(0, trail->m_count * 3, 1, 1) != 1) {
 			continue;
 		}
 
@@ -283,7 +283,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		uvB[0] = u;
 		uvA[0] = u;
 		float size = (float) trail->m_unk0x206 * cEffectFlameTrails::m_MaxSectionHeight;
-		vb->VTable0x4c(0);
+		vb->SetVertex(0);
 		sRageFlamePoint* point = trail->m_points;
 		for (int k = trail->m_count - 1; k >= 0; k--) {
 			// Both arms start with 1.0f: the original loads it once before the branch.
@@ -297,27 +297,27 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			colour.FUN_inline_Scale(alpha);
 
 			Vector dir = point->m_dir;
-			vb->VTable0x78(&point->m_pos);
-			vb->VTable0x88(&colour);
-			vb->VTable0x90(0, uvA);
-			vb->VTable0x50();
+			vb->SetVector(&point->m_pos);
+			vb->SetColour(&colour);
+			vb->SetTextureCoord(0, uvA);
+			vb->SetNextVertex();
 
 			Vector side;
 			float ilm = dir.m_x;
 			side.m_x = ilm + point->m_pos.m_x;
 			side.m_y = height + point->m_pos.m_y;
 			side.m_z = dir.m_z + point->m_pos.m_z;
-			vb->VTable0x78(&side);
-			vb->VTable0x88(&colour);
-			vb->VTable0x90(0, uvB);
-			vb->VTable0x50();
+			vb->SetVector(&side);
+			vb->SetColour(&colour);
+			vb->SetTextureCoord(0, uvB);
+			vb->SetNextVertex();
 
 			side.m_x = point->m_pos.m_x - dir.m_x;
 			side.m_z = point->m_pos.m_z - dir.m_z;
-			vb->VTable0x78(&side);
-			vb->VTable0x88(&colour);
-			vb->VTable0x90(0, uvB);
-			vb->VTable0x50();
+			vb->SetVector(&side);
+			vb->SetColour(&colour);
+			vb->SetTextureCoord(0, uvB);
+			vb->SetNextVertex();
 
 			uvA[0] = sRageFlameTrail::TextureScalar * point[1].m_dist + uvA[0];
 			uvB[0] = uvA[0];
@@ -328,11 +328,11 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			}
 		}
 
-		vb->VTable0x08(1);
+		vb->Close(1);
 		m_mesh->m_numVertices = (short) (trail->m_count * 3);
 		m_mesh->m_numFaces = (short) ((trail->m_count + 0x3fff) << 2);
 		renderer = gpRenderer;
-		renderer->VTable0x4c(*m_mesh);
+		renderer->ProcessAndRenderGeometry(*m_mesh);
 	}
 }
 

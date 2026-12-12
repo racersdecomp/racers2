@@ -49,7 +49,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4abdb0
 	cRenderGroupCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
 
-	virtual void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key) = 0; // add
+	virtual void Add(int p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
 
 	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
@@ -71,7 +71,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358d4
 class cRenderGroupCacheA : public cRenderGroupCache {
 public:
-	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
+	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
 	void Render();                                           // 0x4bd870
 };
 
@@ -80,7 +80,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358cc
 class cRenderGroupCacheB : public cRenderGroupCache {
 public:
-	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
+	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
 	void Render();                                           // 0x4bd8c0
 };
 
@@ -88,7 +88,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358c4
 class cRenderGroupCacheC : public cRenderGroupCache {
 public:
-	void VTable0x00(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
+	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
 	void Render();                                           // 0x4bd900, not decompiled yet
 };
 

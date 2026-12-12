@@ -646,7 +646,7 @@ void cTextBox::SetTextSpeed(float p_speed)
 		} else {
 			pitch = p_speed;
 		}
-		m_voice->VTable0x1c(pitch);
+		m_voice->SetPitch(pitch);
 	}
 
 	cTextString** text = &m_lineTexts[0];
@@ -688,8 +688,8 @@ void cTextBox::StartJibber()
 	EndJibber();
 	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
 		m_voice = GetRandomJibber(m_speaker, m_variant);
-		m_voice->VTable0x1c(m_speed);
-		m_voice->VTable0x34();
+		m_voice->SetPitch(m_speed);
+		m_voice->StartSound();
 	}
 }
 
@@ -697,7 +697,7 @@ void cTextBox::StartJibber()
 void cTextBox::EndJibber()
 {
 	if (m_voice != 0) {
-		m_voice->VTable0x38();
+		m_voice->StopSound();
 		m_voice = 0;
 	}
 	m_voiceTime = 0;
@@ -717,8 +717,8 @@ void cTextBox::UpdateJibber(float p_dt)
 			return;
 		}
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-		int id = m_voice->VTable0x30();
-		if (sound->VTable0x48(id) != 0) {
+		int id = m_voice->GetSoundIndex();
+		if (sound->GetSoundStatus(id) != 0) {
 			return;
 		}
 		EndJibber();
@@ -726,8 +726,8 @@ void cTextBox::UpdateJibber(float p_dt)
 
 	if (m_done == 0) {
 		m_voice = GetRandomJibber(m_speaker, m_variant);
-		m_voice->VTable0x1c(m_speed);
-		m_voice->VTable0x34();
+		m_voice->SetPitch(m_speed);
+		m_voice->StartSound();
 	}
 }
 
@@ -760,7 +760,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 	String24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
 	cObject* owner = (cObject*) g_unk0x554490;
-	return sound->VTable0x44(owner, &name);
+	return sound->SfxGetSound(owner, &name);
 }
 
 // FUNCTION: LEGORACERS2 0x438e50
