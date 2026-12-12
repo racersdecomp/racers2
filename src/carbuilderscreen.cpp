@@ -468,7 +468,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_unk0x14 = p_c;
 	m_state = 0;
 	m_unk0x0c = p_a;
-	p_b = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
+	int bNew = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
@@ -479,18 +479,18 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	i = 0;
 	if (limit > 0) {
 		do {
-			m_menuB.SetItemEnabled(1, i, i < numTotal, p_b);
+			m_menuB.SetItemEnabled(1, i, i < numTotal, bNew);
 			i++;
 		} while (i < limit);
 	}
 	i = 1;
 	do {
 		if (i != 2) {
-			m_menuB.SetCurrList(i, p_b);
+			m_menuB.SetCurrList(i, bNew);
 		}
 		i++;
 	} while (i <= 8);
-	m_menuB.SetCurrList(0xb, p_b);
+	m_menuB.SetCurrList(0xb, bNew);
 	m_menuA.Show();
 	m_menuB.Show(m_unk0x279c, 1);
 	m_menuB.HideText();
