@@ -373,7 +373,8 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
-	Quaternion rot = *GetRot();
+	const Quaternion& current = *GetRot(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Quaternion rot = current;
 	rot.CreateLineOfSightOri(look, *GetPos(), Vector(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
