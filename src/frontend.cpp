@@ -829,22 +829,20 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		title->SetText(id, 9, 0);
 		title->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
-		sGameState* state = gpRaceData;
-		tex = *table->FUN_inline_Entry(0x106 + state->m_unk0x0c);
+		tex = *table->FUN_inline_Entry(0x106 + gpRaceData->m_unk0x0c);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		at.m_y += 0.18666667f;
-		int type = state->m_unk0x08;
-		if (type != 3) {
+		if (gpRaceData->m_unk0x08 != 3) {
 			char digits[4];
 			digits[0] = 0;
-			if (type == 4) {
-				id = (state->m_unk0x10 != 1) + 0xad;
+			if (gpRaceData->m_unk0x08 == 4) {
+				id = (gpRaceData->m_unk0x10 != 1) + 0xad;
 			} else {
 				int base;
-				switch (state->m_unk0x0c) {
+				switch (gpRaceData->m_unk0x0c) {
 				case 1:
 					base = 0x8d;
 					break;
@@ -861,9 +859,9 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 					base = 0x92;
 					break;
 				}
-				id = base - 1 + state->m_unk0x10;
-				if (type != 5) {
-					int value = ((int*) gpGameData)[state->m_unk0x10 + (state->m_unk0x0c + 2) * 5];
+				id = base - 1 + gpRaceData->m_unk0x10;
+				if (gpRaceData->m_unk0x08 != 5) {
+					int value = ((int*) gpGameData)[gpRaceData->m_unk0x10 + (gpRaceData->m_unk0x0c + 2) * 5];
 					digits[0] = (char) (value / 10 % 10 + '0');
 					digits[1] = (char) (value % 10 + '0');
 					digits[2] = 0;
