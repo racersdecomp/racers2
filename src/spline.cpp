@@ -596,25 +596,22 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 // FUNCTION: LEGORACERS2 0x4d1d90
 float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 {
-	float dist = p_distance;
-	float d = dist;
-	if (d > m_length) {
+	if (p_distance > m_length) {
 		if (m_closed) {
-			d -= m_length;
+			p_distance -= m_length;
 		}
 		else {
-			d = m_length;
+			p_distance = m_length;
 		}
 	}
-	else if (d < 0.0f) {
+	else if (p_distance < 0.0f) {
 		if (m_closed) {
-			d += m_length;
+			p_distance += m_length;
 		}
 		else {
-			d = 0.0f;
+			p_distance = 0.0f;
 		}
 	}
-	dist = d;
 
 	int count = m_count;
 	float acc = 0;
@@ -623,10 +620,11 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 		count--;
 	}
 
-	// The start of the found segment lives in p_distance: when the search is skipped the original
-	// subtracts the parameter itself.
-	while (acc <= dist) {
-		p_distance = acc;
+	// PS2 form: p_distance is wrapped/clamped in place; the found segment's start is its own local, set
+	// only by the search loop.
+	float start;
+	while (acc <= p_distance) {
+		start = acc;
 		acc += m_points[index].m_length;
 		index++;
 		if (index == count) {
@@ -634,7 +632,7 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 		}
 	}
 
-	dist = dist - p_distance;
+	float dist = p_distance - start;
 	index--;
 	float invLength = 1.0f / m_points[index].m_length;
 	float t = invLength * dist;
