@@ -1951,9 +1951,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
 		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).VTable0x14();
 		Vector* camPos = (*m_pCamera).GetPos();
-		delta.m_x = delta.m_x - camPos->m_x;
-		delta.m_y = delta.m_y - camPos->m_y;
-		delta.m_z = delta.m_z - camPos->m_z;
+		delta -= *camPos;
 		Matrix transposed;
 		transposed.Transpose(*(*m_pCamera).GetMatrix());
 		Vector local = delta;

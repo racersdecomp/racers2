@@ -365,7 +365,8 @@ void cMechBody::ProcessMessage(const String24* p_name, void* p_data)
 // FUNCTION: LEGORACERS2 0x446790
 void cLegoMechRacer::SetupFootsteps()
 {
-	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
+	cMechBody* body = m_unk0x1f4; // same local as ShutdownFootsteps
+	sSkelFootsteps* steps = &body->m_footsteps;
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_unk0x1f4->m_name;

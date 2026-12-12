@@ -241,9 +241,8 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 			float range = lights[i].m_range;
 			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
-					sum.m_x += lights[i].m_light.Direction.x;
-					sum.m_z += lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
-					sum.m_y += lights[i].m_light.Direction.y;
+					// vector += (not three statements): gives the original's x, y, z x87 order
+					sum += *(Vector*) &lights[i].m_light.Direction;
 				}
 
 				p_lights.m_lightMask |= 1 << i;
