@@ -58,7 +58,7 @@ void cLegoBergRacer::InitialiseObject()
 	if (created == 1) {
 		cRenderObject* instance = m_body->m_pRenderObject;
 		cModel* model = instance->m_pModel;
-		instance->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		instance->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}

@@ -149,7 +149,7 @@ void cCarBrickManager::InitialiseObject()
 					sFileName* name = unique->GetName(entry->m_brickId, &category);
 					cRenderObject* inst = m_unk0x58->m_pRenderObject;
 					int length = strlen(name->m_name);
-					const char* shadow = 0;
+					char* shadow = 0;
 					m_unk0x68 = (int) inst->m_pModel;
 					inst->m_pModel = model;
 					int index = length;
@@ -171,7 +171,7 @@ void cCarBrickManager::InitialiseObject()
 							i++;
 						}
 					}
-					inst->SetShadowable(1, (int) shadow, 1);
+					inst->SetShadowable(1, shadow, 1);
 
 					sVec3Ext lo;
 					sVec3Ext hi;

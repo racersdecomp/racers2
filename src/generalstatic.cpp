@@ -10,7 +10,7 @@
 cGeneralStatic::cGeneralStatic(cTypeId p_type, sObjectDesc* p_desc)
 	: cObject(p_type, p_desc, this), cAtomPhysics(this, &p_desc->m_placement)
 {
-	CreateRenderObject(p_desc->m_unk0x5c, &m_pos.m_x, &m_rot.m_x, 0);
+	CreateRenderObject(*(sFileName*) p_desc->m_unk0x5c, &m_pos, &m_rot, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3db0

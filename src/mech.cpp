@@ -98,7 +98,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_currentMobile = m_unk0x1f4;
 	if (created == 1) {
 		cModel* model = m_unk0x1f4->m_pRenderObject->m_pModel;
-		m_unk0x1f4->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		m_unk0x1f4->m_pRenderObject->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->SetDimensions(*model->m_bounds, 1.5f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}

@@ -94,7 +94,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		CreateRenderObject((char*) &g_splineModelName, &zero.m_x, &g_splineIdentity.m_x, 1);
+		CreateRenderObject(g_splineModelName, &zero, &g_splineIdentity, 1);
 		cModel* model = new cModel;
 		m_model = model;
 		FUN_004d2670(model);

@@ -440,7 +440,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_model = 0;
-		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &Vector(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
+		CreateRenderObject(g_aiQuadModelName, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
 		m_model = new cModel;
 		MakeModel();
 		m_pRenderObject->m_pModel = m_model;
