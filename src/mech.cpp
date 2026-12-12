@@ -365,6 +365,8 @@ void cMechBody::ProcessMessage(const String24* p_name, void* p_data)
 void cLegoMechRacer::SetupFootsteps()
 {
 	cMechBody* body = m_unk0x1f4; // same local as ShutdownFootsteps
+	float volume = 0.5f;          // as in cLegoMiniFig::SetupLegodudeFootsteps
+	int numVoices = 6;
 	sSkelFootsteps* steps = &body->m_footsteps;
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -387,9 +389,9 @@ void cLegoMechRacer::SetupFootsteps()
 	steps->m_voices[3] = sound->VTable0x44(m_unk0x1f4, &String24("Thud2"));
 	steps->m_voices[4] = sound->VTable0x44(m_unk0x1f4, &String24("Piston2"));
 	steps->m_voices[5] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel2"));
-	steps->m_numVoices = 6;
+	steps->m_numVoices = numVoices;
 	for (int i = 0; i < 6; i++) {
-		steps->m_voices[i]->VTable0x18(0.5f, 0.5f);
+		steps->m_voices[i]->VTable0x18(volume, volume);
 		steps->m_voices[i]->VTable0x1c(1.0f);
 		steps->m_voices[i]->VTable0x08(0x80);
 		steps->m_voices[i]->VTable0x38();
