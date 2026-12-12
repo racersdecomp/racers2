@@ -179,8 +179,10 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 		return 0;
 	}
 
-	if (pos.m_x - verts[0].m_x <= 0.0001f
-		|| (pos.m_z - verts[0].m_z) / (pos.m_x - verts[0].m_x)
+	float dx = pos.m_x - verts[0].m_x;
+	float dz = pos.m_z - verts[0].m_z;
+	if (dx <= 0.0001f
+		|| dz / dx
 			<= (verts[3].m_z - verts[0].m_z) / (verts[3].m_x - verts[0].m_x)) {
 		verts[1] = verts[3];
 	}
