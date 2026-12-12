@@ -1250,9 +1250,11 @@ void cHUD::UpdateCPArrow(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
+	cFoyerManager* foyer;
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
-		if (g_unk0x55447c->GetTargetPos(&targetPos)) {
+		foyer = g_unk0x55447c;
+		if (foyer->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 			dist = delta.GetLength();
@@ -1309,7 +1311,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			limit = 0.0f;
 			Vector axis;
 			axis.FUN_inline_Set(targetMatrix.m_m[0][2], targetMatrix.m_m[1][2], targetMatrix.m_m[2][2]);
-			if ((delta.m_z * axis.m_z + delta.m_y * axis.m_y) + delta.m_x * axis.m_x < 0.0f) {
+			if (delta.Dot(axis) < 0.0f) {
 				axis.m_x = -axis.m_x;
 				axis.m_y = -axis.m_y;
 				axis.m_z = -axis.m_z;

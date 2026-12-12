@@ -312,9 +312,9 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::Intersect(scSphere* p_sphere)
 {
+	int i;
 	scColl hits;
 	int result = 0;
-	int i;
 
 	if (m_unk0x10 != 0) {
 		scSphere* s = (scSphere*) m_unk0x08;
@@ -348,10 +348,10 @@ int scShape::Intersect(scSphere* p_sphere)
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
-			int total = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (total != 0) {
+			i = hits.m_numC + hits.m_numB + hits.m_numA;
+			if (i != 0) {
 				int base = *count;
-				if (total + base <= 0x100) {
+				if (i + base <= 0x100) {
 
 					int added;
 
