@@ -480,7 +480,7 @@ void cControllerConfig::ShutDown()
 
 // FUNCTION: LEGORACERS2 0x415930
 void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
-                                  sCtlConfig* p_other, int p_wrap)
+                                  const sCtlConfig* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -1199,7 +1199,7 @@ void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
-int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type)
+int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type) const
 {
 	if (p_type != tJoystick) {
 		int i;

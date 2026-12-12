@@ -38,7 +38,7 @@ struct sInitMobilePhysics {
 // VTABLE: LEGORACERS2 0x535398
 class cMobilePhysics : public cAtomPhysics {
 public:
-	cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc); // 0x4a6070
+	cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc); // 0x4a6070
 
 	// Tuning constants and the group counter (PS2 cMobilePhysics statics, Rigid Physics.cpp; mobilebody.cpp).
 	static const float MaxPhysicsSpeed;
@@ -126,9 +126,9 @@ public:
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
-	Vector* GetAttachedPos();                 // world position of an attached body (static result)
-	Matrix* GetAttachedMat();             // world matrix of an attached body (static result)
-	Quaternion* GetAttachedQ();                 // world rotation of an attached body (static result)
+	Vector* GetAttachedPos() const;                 // world position of an attached body (static result)
+	Matrix* GetAttachedMat() const;             // world matrix of an attached body (static result)
+	Quaternion* GetAttachedQ() const;                 // world rotation of an attached body (static result)
 	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
 	void SetAttachedQ(const Quaternion* p_rot); // set the rotation of an attached body
 
