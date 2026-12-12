@@ -588,7 +588,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	}
 	axis.Normalise();
 	target.Normalise();
-	float dot = cAIObject::FUN_inline_Dot(axis, target);
+	float dot = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -605,7 +605,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		axis = Vector(1.0f, 0.0f, 0.0f);
 	}
 	axis.Normalise();
-	float side = cAIObject::FUN_inline_Dot(axis, target);
+	float side = axis.m_y * target.m_y + axis.m_z * target.m_z + axis.m_x * target.m_x;
 	if (steer < 0.2f) {
 		m_unk0x2e0 += p_time;
 	}
@@ -633,7 +633,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		else {
 			cross.Normalise();
 		}
-		float lat = cAIObject::FUN_inline_Dot(axis, cross);
+		float lat = axis.m_y * cross.m_y + axis.m_z * cross.m_z + axis.m_x * cross.m_x;
 		float right18 = node->m_width0;
 		float right1c = node->m_width1;
 		float absLat;

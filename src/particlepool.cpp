@@ -66,7 +66,9 @@ void cParticleManager::Render()
 	renderer->VTable0x124(0);
 	renderer->m_lastRenderPipeState = 0;
 	renderer->m_pLastRenderObject = 0;
-	renderer->m_caches[1]->Render();
+	// match-only: reference to the pointer member keeps the load below the two zero stores (Q6)
+	cRenderGroupCache*& r2 = renderer->m_caches[1];
+	r2->Render();
 	if (renderer->m_lastRenderPipeState) {
 		renderer->VTable0x124(0xe);
 	}
