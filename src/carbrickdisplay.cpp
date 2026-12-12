@@ -64,9 +64,9 @@ void cCarDisplay::ShutDown()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_rot, int p_d)
+void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector& p_pos, Quaternion& p_rot, int p_d)
 {
-	Vector off = *p_pos;
+	Vector off = p_pos;
 	if (p_d != 0) {
 		Vector centre = p_data->m_min;
 		centre.m_x += p_data->m_max.m_x;
@@ -100,7 +100,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 		pos.m_z += off.m_z;
 		cAtomPhysics* base = (cAtomPhysics*) ((char*) brick + 0x58);
 		base->SetPos(&pos);
-		base->SetRot(p_rot);
+		base->SetRot(&p_rot);
 		brick->Activate();
 	}
 
@@ -122,7 +122,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 		pos.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 		*(Vector*) &flipped = pos;
 		flipped.m_w = 0.0f;
-		flipped.FUN_004a5500(*p_rot);
+		flipped.FUN_004a5500(p_rot);
 		for (int j = 0; j < 4; j++) {
 			if (info->m_type >= 2 && info->m_type <= 8) {
 				switch (j) {
@@ -176,7 +176,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 			cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
 			pegBase->SetPos(&pos);
 			if (j & 1) {
-				pegBase->SetRot(p_rot);
+				pegBase->SetRot(&p_rot);
 			}
 			else {
 				pegBase->SetRot(&flipped);
@@ -207,7 +207,7 @@ void cCarDisplay::DestroyCar()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_rot, int p_d)
+void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector& p_pos, Quaternion& p_rot, int p_d)
 {
 	if (m_count > 0) {
 		DestroyCar();

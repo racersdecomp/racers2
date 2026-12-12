@@ -29,7 +29,7 @@ cUnk0x67a090 gTheReplayChecker;
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
 	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &p_desc->m_placement)
 {
-	CreateRenderObject(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
+	CreateRenderObject(p_desc->m_model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_mobileFlags & 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcea0
@@ -68,7 +68,7 @@ int cGeneralMobile::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4bcf30
 void cGeneralMobile::RelinkToOcclusion(int p_a)
 {
-	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(&m_pRenderObject->m_pos, FUN_inline_Unk0x50(), m_occlusion);
+	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(m_pRenderObject->m_pos, FUN_inline_Unk0x50(), m_occlusion);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60

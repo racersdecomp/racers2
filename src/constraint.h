@@ -75,7 +75,7 @@ struct cMaterialPoint {
 	void GetWorldVel(Vector* p_out);                                     // velocity of the point
 	void CacheAccelVec();                                                 // update m_unk0x10
 	void GetWorldAcceleration(Vector* p_out);                                     // acceleration of the point
-	void GetEffectiveInvMassMatrix(Matrix* p_out);                                 // inverse effective mass
+	void GetEffectiveInvMassMatrix(Matrix& p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
 	Vector m_local;         // 0x04 point in body space (world space when m_static)

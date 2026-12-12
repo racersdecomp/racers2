@@ -206,7 +206,7 @@ void cWeaponSlizer::Launch()
 	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
-	ownerMat.FUN_004a4d30(m_unk0x190->GetOrientation());
+	ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
 	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
@@ -226,7 +226,7 @@ void cWeaponSlizer::Launch()
 	m_unk0x1dc->m_physicsGroup = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
 	next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_vel);
+	m_unk0x1dc->SetSensorPosition(next, m_unk0x1b0, m_vel);
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
 	m_unk0x1bc = g_unk0x533bd4;
@@ -236,8 +236,8 @@ void cWeaponSlizer::Launch()
 
 // Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
 // (pooled constants, X2). The original loads both -0.25 factors from 0x52f7a4 (racemanager.cpp's
-// constant); m_f[4] is written as a literal (only the constant's symbol differs, cr8), m_f[8] keeps
-// the named constant (a literal there folds 3.0 * -0.25).
+// constant): the two diagonal angles are one and three quarter-pi steps, (pi * n) * k (a literal k
+// there would fold n * k; the parenthesised n also gives the load order for n = 1).
 extern const float g_k0x52f7a4; // -0.25 (racemanager.cpp)
 struct sSlizerAngles {
 	sSlizerAngles()
@@ -252,7 +252,7 @@ struct sSlizerAngles {
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
 		m_f[1] = g_pi * 0.5f;
-		m_f[4] = g_pi * -0.25f;
+		m_f[4] = (g_pi * 1.0f) * g_k0x52f7a4; // UNSURE: * 1.0f mirrors m_f[8]'s * 3.0f
 		m_f[5] = g_unk0x52f49c * g_pi;
 		m_f[7] = -g_pi;
 		m_f[8] = (g_pi * 3.0f) * g_k0x52f7a4;
@@ -287,7 +287,7 @@ void cWeaponSlizer::DeactivateWeapon()
 		colour.m_green = 0x40;
 		colour.m_red = 0xff;
 		colour.m_alpha = 0;
-		g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
+		g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
@@ -467,7 +467,7 @@ int cWeaponSlizer::UpdatePhysics()
 		m_p = m_vel;
 		Vector next = m_pos;
 		next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_vel);
+		m_unk0x1dc->SetSensorPosition(next, m_unk0x1b0, m_vel);
 		return 1;
 	}
 	return 0;
@@ -546,7 +546,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	m_unk0x2a0++;
 	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
 	Matrix mat;
-	mat.FUN_004a4d30(&m_rot);
+	mat.FUN_004a4d30(m_rot);
 	Vector up;
 	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	if (node) {
@@ -692,7 +692,7 @@ void cWeaponSensor::InitialiseObject()
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
-	((cCollisionObject*) GetCollisionObject())->SetupAsRay(&zero, &up, g_unk0x533bd0);
+	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_unk0x533bd0);
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe03fff) | 0x2000);
 }
 
@@ -717,7 +717,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				Quaternion inv;
 				FUN_inline_Conjugate(&inv, m_rot);
 				Matrix rot;
-				rot.FUN_004a4d30(&inv);
+				rot.FUN_004a4d30(inv);
 				dir.FUN_004a4e00(rot);
 				float dist = FUN_inline_AbsBits(dir.m_y);
 				if (m_unk0x138 > dist) {
@@ -769,17 +769,17 @@ static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
 #define VDOT(a, b) (((a).m_x * (b).m_x) + ((a).m_y * (b).m_y) + ((a).m_z * (b).m_z))
 
 // FUNCTION: LEGORACERS2 0x48d8d0
-void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel)
+void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel)
 {
 	Vector up(0.0f, 1.0f, 0.0f);
 	Vector side;
-	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
+	side.FUN_inline_Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();
-	float facing = VDOT(*p_dir, side); // PS2 operand order
-	m_unk0x194 = *p_dir;
+	float facing = VDOT(p_dir, side); // PS2 operand order
+	m_unk0x194 = p_dir;
 	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.Normalise();
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)
 	m_rot.CreateReorientationQuat(up, m_unk0x194);
 	FUN_0048d830();

@@ -504,7 +504,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (*track != 0) {
 			ai->m_lastSection = *track;
 			ai->m_lastQuad = ai->m_quad;
-			ai->m_supervisor->FindWhereIAm(track, &ai->m_quad, (float*) ai->m_car->GetPos());
+			ai->m_supervisor->FindWhereIAm(track, &ai->m_quad, *ai->m_car->GetPos());
 			Matrix* matrix = ai->m_car->GetMatrix();
 			int index = ai->m_quad;
 			cAISection* t = *track;
@@ -606,7 +606,7 @@ void cLegoRacer::StartSequenceInitiated()
 }
 
 // FUNCTION: LEGORACERS2 0x449750
-int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height)
+int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float p_distance, float p_height)
 {
 	if (cCinematicDirector::Instance()->GetViewportState(m_unk0x58) == 1) {
 		return 0;
@@ -684,7 +684,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			Vector* delta = &AF(Vector, 0x168);
 			*delta = target;
 			*delta -= position;
-			*p_result = 1;
+			p_result = 1;
 			return 1;
 		}
 	}
@@ -805,14 +805,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		Vector* delta = &AF(Vector, 0x168);
 		*delta = want;
 		*delta -= pos;
-		*p_result = 1;
+		p_result = 1;
 		return 1;
 	}
 	p_camera->m_fov = 90.0f;
 	Vector* delta = &AF(Vector, 0x168);
 	*delta = want;
 	*delta -= pos;
-	*p_result = 1;
+	p_result = 1;
 	return 1;
 }
 

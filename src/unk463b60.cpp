@@ -154,7 +154,7 @@ int g_unk0x5445f4 = 25;
 
 static inline cOverlay* CbCreateSprite(sOverlayProps* p_desc)
 {
-	return g_overlayManager.GetOverlay(p_desc);
+	return g_overlayManager.GetOverlay(*p_desc);
 }
 
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
@@ -169,18 +169,18 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	sTextStringProps textDesc;
 	textDesc.m_font = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
-	m_unk0x2774 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2774 = g_overlayManager.GetTextString(textDesc, -1);
 	m_unk0x2774->SetLayer(6);
-	m_unk0x2778 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2778 = g_overlayManager.GetTextString(textDesc, -1);
 	m_unk0x2778->SetLayer(5);
 	m_unk0x2778->SetColour(cBGRA(0, 0, 0, 0x80));
-	m_unk0x277c = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x277c = g_overlayManager.GetTextString(textDesc, -1);
 	m_unk0x277c->SetLayer(6);
-	m_unk0x2780 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2780 = g_overlayManager.GetTextString(textDesc, -1);
 	m_unk0x2780->SetLayer(5);
 	m_unk0x2780->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
-	m_unk0x2784 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2784 = g_overlayManager.GetTextString(textDesc, -1);
 	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->SetLayer(6);
 	m_unk0x2784->SetScale(0.6857143f);
@@ -216,7 +216,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->IsControllerActive(i)) {
-				input.MergeControlData(p_input->GetEdgeControlData(i));
+				input.MergeControlData(*p_input->GetEdgeControlData(i));
 			}
 		}
 	}
@@ -231,10 +231,10 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		cScrollingMenu* menu = &m_unk0x410;
 		if (menu->Update(p_time)) {
 			sMenuSelection selection;
-			menu->GetCurrentSelection(&selection);
+			menu->GetCurrentSelection(selection);
 			if (m_unk0x27ac) {
 				m_unk0x27ac = 0;
-				ApplyBodyPart((sUnk0x4653b0Msg*) &selection);
+				ApplyBodyPart(*(sUnk0x4653b0Msg*) &selection);
 			}
 
 			int select = input.m_pressed & 1;
@@ -274,7 +274,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				}
 			}
 			else if (select) {
-				idx = SelectBodyPart((sUnk0x4653b0Msg*) &selection);
+				idx = SelectBodyPart(*(sUnk0x4653b0Msg*) &selection);
 			}
 			else if (input.m_pressed & 0x202) {
 				idx = 2;
@@ -342,7 +342,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x275c->SetVisibility(1);
 	m_unk0x274c = 0;
 	sMenuSelection selection;
-	m_unk0x410.GetCurrentSelection(&selection);
+	m_unk0x410.GetCurrentSelection(selection);
 	m_unk0x2764 = selection.m_unk0x0c;
 	m_unk0x2768 = -1;
 	m_unk0x275c->SetTexturePage(selection.m_unk0x0c);
@@ -453,7 +453,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	if (0 < g_unk0x5454f8) {
 		sUnk0x544bf0* item = g_unk0x544bf0;
 		do {
-			m_unk0x410.AddItem(item, 1);
+			m_unk0x410.AddItem(*item, 1);
 			i++;
 			item++;
 		} while (i < g_unk0x5454f8);
@@ -641,7 +641,7 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 			m_unk0x2768 = m_unk0x2764;
 			m_unk0x2754 = 1.0f / m_unk0x2750;
 			sMenuSelection selection;
-			m_unk0x410.GetCurrentSelection(&selection);
+			m_unk0x410.GetCurrentSelection(selection);
 			m_unk0x2764 = selection.m_unk0x0c;
 		}
 	}
@@ -701,7 +701,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		}
 	}
 	p_sprite->SetPosition(&pos);
-	p_sprite->SetSize(&size);
+	p_sprite->SetSize(size);
 	p_sprite->SetTexture(&uv0, &uv1, -1);
 	p_sprite->SetVisibility(1);
 }
@@ -719,10 +719,10 @@ void cCharacterBuilderManager::InitScrollingState(int p_a, float p_b)
 
 
 // FUNCTION: LEGORACERS2 0x465240
-int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
+int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg& p_msg)
 {
 	int result = 5;
-	switch (p_msg->m_type) {
+	switch (p_msg.m_type) {
 	case 0:
 		m_unk0x271c->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
@@ -744,7 +744,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
 		break;
 	case 4:
-		switch (p_msg->m_value) {
+		switch (p_msg.m_value) {
 		case 0:
 			result = 0;
 			m_unk0x271c->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
@@ -771,31 +771,31 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4653b0
-void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
+void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg& p_msg)
 {
 	int part;
-	switch (p_msg->m_type) {
+	switch (p_msg.m_type) {
 	case 0:
-		part = m_unk0x2794 + p_msg->m_value;
+		part = m_unk0x2794 + p_msg.m_value;
 		m_unk0x271c->PickFace(part);
 		m_unk0x271c->PickExpression(0);
 		m_unk0x279c = part;
-		m_unk0x27a8 = p_msg->m_value < 5;
+		m_unk0x27a8 = p_msg.m_value < 5;
 		return;
 	case 1:
-		part = m_unk0x2790 + p_msg->m_value;
+		part = m_unk0x2790 + p_msg.m_value;
 		m_unk0x271c->PickHead(part);
 		m_unk0x271c->PickFace(m_unk0x279c);
 		m_unk0x271c->PickExpression(0);
 		m_unk0x2798 = part;
 		return;
 	case 2:
-		part = m_unk0x2788 + p_msg->m_value;
+		part = m_unk0x2788 + p_msg.m_value;
 		m_unk0x271c->PickTorso(part, 0);
 		m_unk0x27a0 = part;
 		return;
 	case 3:
-		part = m_unk0x278c + p_msg->m_value;
+		part = m_unk0x278c + p_msg.m_value;
 		m_unk0x271c->PickLegs(part);
 		m_unk0x27a4 = part;
 	}

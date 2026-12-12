@@ -236,7 +236,7 @@ public:
 
 	cLegoRacer(sObjectDesc* p_desc);
 
-	int ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height); // follow camera
+	int ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float p_distance, float p_height); // follow camera
 	void LoadSounds();
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);

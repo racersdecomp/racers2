@@ -366,7 +366,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			((cAISupervisor*) m_supervisor)->FindNextPoint((cAISection**) &m_section, &m_quad,
-													 (float*) m_car->GetPos(), (float*) &facing,
+													 *m_car->GetPos(), facing,
 													 m_unk0x2b0, F(int, 0x2ac), F(cGeneralMobile*, 0x328));
 		}
 	}
@@ -379,7 +379,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad,
-													 (float*) m_car->GetPos());
+													 *m_car->GetPos());
 			limit = m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit - 100.0f) {
 				PinkMe();
@@ -568,8 +568,8 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			ref = m_unk0x2ec;
 		}
 		if (m_supervisor->m_count > 0 && m_section != 0) {
-			((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos(), m_unk0x2b0,
-									(float*) &target, F(int, 0x2ac), ref);
+			((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, *m_car->GetPos(), m_unk0x2b0,
+									target, F(int, 0x2ac), ref);
 		}
 		else {
 			target = m_dir;
@@ -730,7 +730,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		if (m_unk0x2c0 > k_unk0x532074) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos());
+			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, *m_car->GetPos());
 			m_unk0x2c8 = 7;
 		}
 	}
@@ -790,7 +790,7 @@ void cCarAIObject::UpdateDesiredPathOffset()
 			if (FUN_inline_IsCar(m_near[i].m_body->m_owner) && m_near[i].m_dist < g_unk0x56f7c8) {
 				Vector toOther = *m_near[i].m_body->GetPos();
 				toOther -= *m_car->GetPos();
-				int quadrant = FindQuadrant(&right, &toOther, &up);
+				int quadrant = FindQuadrant(right, toOther, up);
 				if ((left && quadrant == 3) || (!left && quadrant == 1)) {
 					found = 1;
 				}
@@ -829,7 +829,7 @@ void cCarAIObject::Recovering()
 				float t = (dist - smaller) / (smaller * 3.0f);
 				Matrix* matrix = m_car->GetMatrix();
 				Vector out;
-				((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos(), m_unk0x2b0, (float*) &out, 0,
+				((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, *m_car->GetPos(), m_unk0x2b0, out, 0,
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest;
 				out.m_x *= (rest = 1.0f - t);
@@ -983,7 +983,7 @@ int cCarAIObject::DoObstacleAvoid()
 	Vector position = *m_target->GetPos();
 	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
 	float closeness = m_target->m_owner->m_radius;
-	float hitFrac = ApproxCollisionPredict(&position, closeness);
+	float hitFrac = ApproxCollisionPredict(position, closeness);
 	if (hitFrac > 1.0f) {
 		return 0;
 	}
@@ -1001,7 +1001,7 @@ int cCarAIObject::DoObstacleAvoid()
 		{ float t = matrix->m_m[1][2]; forward.m_y = t; }
 		{ float t = matrix->m_m[2][2]; forward.m_z = t; }
 		if (m_unk0x2c8 == 1 && m_supervisor->m_count > 0 && m_section != 0) {
-			((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos(), m_unk0x2b0, (float*) &aim, 0, forward);
+			((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, *m_car->GetPos(), m_unk0x2b0, aim, 0, forward);
 		}
 		else {
 			aim = forward;
@@ -1061,7 +1061,7 @@ int cCarAIObject::DoCarInteraction()
 	}
 	Vector other = *m_target->GetPos();
 	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
-	r = ApproxCollisionPredict(&other, r);
+	r = ApproxCollisionPredict(other, r);
 	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
 	Vector own = *velocity;
@@ -1131,7 +1131,7 @@ int cCarAIObject::DoCheckpointInteraction()
 	toTarget.m_x = toTarget.m_x - position->m_x;
 	toTarget.m_y = toTarget.m_y - position->m_y;
 	toTarget.m_z = toTarget.m_z - position->m_z;
-	if (FindQuadrant(&right, &toTarget, &up) == 0) {
+	if (FindQuadrant(right, toTarget, up) == 0) {
 		matrix = m_target->GetMatrix();
 		Vector right2;
 		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
@@ -1150,10 +1150,10 @@ int cCarAIObject::DoCheckpointInteraction()
 		back.m_x = -toTarget.m_x;
 		back.m_y = -toTarget.m_y;
 		back.m_z = -toTarget.m_z;
-		if (FindQuadrant(&right2, &back, &up) == 0) {
+		if (FindQuadrant(right2, back, up) == 0) {
 			Vector other = *m_target->GetPos();
 			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
-			distance = ApproxCollisionPredict(&other, distance);
+			distance = ApproxCollisionPredict(other, distance);
 			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
 			}
@@ -1187,7 +1187,7 @@ int cCarAIObject::DoPowerupCollect()
 	cAISection* track = m_section;
 	int index = m_quad;
 	Vector position = *m_target->GetPos();
-	((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &track, &index, (float*) &position);
+	((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &track, &index, position);
 	if (((cAISupervisor*) m_supervisor)->IsPointInFront((cAISection*) m_section, m_quad, (cAISection*) track, index, m_unk0x2b0, 1) != 0) {
 		sAIQuadRec* node = &track->m_quads[index];
 		Vector d = node->m_pos;
@@ -1340,7 +1340,7 @@ void cCarAIObject::PinkMe()
 		if (m_section != 0) {
 			m_lastQuad = m_quad;
 			m_lastSection = m_section;
-			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos());
+			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, *m_car->GetPos());
 		}
 	}
 	m_unk0x2c8 = 1;
@@ -1382,7 +1382,7 @@ void cCarAIObject::CheckpointTest(float p_time)
 	int index = m_quad;
 	cGeneralMobile* ahead = AT(cGeneralMobile*, supervisor, 0x68 + slot * 4);
 	Vector position = *ahead->GetPos();
-	((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &track, &index, (float*) &position);
+	((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &track, &index, position);
 	int inFront = ((cAISupervisor*) m_supervisor)->IsPointInFront((cAISection*) m_section, m_quad, (cAISection*) track, index, m_unk0x2b0, 0);
 	if ((m_unk0x2b0 != 0 && inFront == 0) || (m_unk0x2b0 == 0 && inFront != 0)) {
 		m_unk0x2d0 = p_time + m_unk0x2d0;
@@ -1435,7 +1435,7 @@ void cCarAIObject::SwitchingToAIControl()
 		if (m_section != 0) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, (float*) m_car->GetPos());
+			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad, *m_car->GetPos());
 		}
 	}
 	m_unk0x2c8 = 1;
@@ -1638,7 +1638,7 @@ void cCarAIObject::StandardProjectileUsage()
 	for (i = 0; i < FUN_inline_AIGame()->m_unk0x18; i++) {
 		cGeneralMobile* car = (cGeneralMobile*) AT(cObject*, FUN_inline_AIGame()->m_unk0x28[i], 0x1e8);
 		Vector position = *car->GetPos();
-		int blocked = FindQuadrant(&forward, &position, &up);
+		int blocked = FindQuadrant(forward, position, up);
 		int alive = 1;
 		cLegoRacer* player = FUN_inline_AIGame()->m_unk0x28[i];
 		int type = AT(int, player, 0x64);

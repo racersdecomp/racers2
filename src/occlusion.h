@@ -22,7 +22,7 @@ struct cRenderGroup;
 // SIZE 0x20
 struct cOcclusionGridInfo {
 	void SetupCorners(float* p_out);                      // the 8 corners, 0x4d5cd0
-	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
+	void SetupCornersWithIncrement(Vector* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
 	Vector m_centre;     // 0x00
 	float m_radius;     // 0x0c
@@ -56,7 +56,7 @@ struct sOcclusionGrid {
 class cOcclusionDeterminer {
 public:
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
-	cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
+	cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
 	void SetupGridInformation(cTerrain2* p_terrain);
@@ -65,20 +65,20 @@ public:
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
-	int SetViewpoint(cCamera* p_camera);
+	int SetViewpoint(cCamera& p_camera);
 	int GetGridCluster(int p_x, int p_y);
-	void SetupVisibleGridList(Vector* p_pos);
-	int GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out);
+	void SetupVisibleGridList(Vector& p_pos);
+	int GetOcclusionLink(Vector& p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
-	int CreateViewingFrustumInformation(cCamera* p_camera);
+	int CreateViewingFrustumInformation(cCamera& p_camera);
 	void CreateViewingFrustumInformation(int p_level, int p_x, int p_y);
-	void CreateStaticInformation(cTerrain2* p_terrain);
-	void CreateStaticInformation(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
-	int CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
+	void CreateStaticInformation(cTerrain2& p_terrain);
+	void CreateStaticInformation(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
+	int CreateStaticInformation2(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
 	int IsPolygonBackFacing(int p_quad, float* p_point);
-	int GetWorldGridCoordinates(int p_x, int p_y, float* p_out);
+	int GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out);
 	void SaveInformation(const char* p_file);
 	int LoadInformation(const char* p_file);
 

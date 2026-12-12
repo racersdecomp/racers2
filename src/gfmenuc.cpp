@@ -174,22 +174,22 @@ void cCircularThing::GrabOverlays(int p_fade)
 	for (int i = 0; i < 6; i++) {
 		if (m_IconAngles[i] >= 0.0f) {
 			if (p_fade) {
-				m_pFadeOverlays[i] = g_overlayManager.GetOverlay(&desc);
+				m_pFadeOverlays[i] = g_overlayManager.GetOverlay(desc);
 				m_pFadeOverlays[i]->SetLayer(4);
-				m_pFadeOverlays[i]->SetSize(&CircularThingIconSize);
-				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
+				m_pFadeOverlays[i]->SetSize(CircularThingIconSize);
+				m_pFadeShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
 				m_pFadeShadowOverlays[i]->SetLayer(3);
-				m_pFadeShadowOverlays[i]->SetSize(&CircularThingIconSize);
+				m_pFadeShadowOverlays[i]->SetSize(CircularThingIconSize);
 				sGfColour shadow(0, 0, 0, 0x80);
 				m_pFadeShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
 			else {
-				m_icons[i] = g_overlayManager.GetOverlay(&desc);
+				m_icons[i] = g_overlayManager.GetOverlay(desc);
 				m_icons[i]->SetLayer(4);
-				m_icons[i]->SetSize(&CircularThingIconSize);
-				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(&desc);
+				m_icons[i]->SetSize(CircularThingIconSize);
+				m_pShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
 				m_pShadowOverlays[i]->SetLayer(3);
-				m_pShadowOverlays[i]->SetSize(&CircularThingIconSize);
+				m_pShadowOverlays[i]->SetSize(CircularThingIconSize);
 				sGfColour shadow(0, 0, 0, 0x80);
 				m_pShadowOverlays[i]->SetColour(*(const cBGRA*) &shadow);
 			}
@@ -200,21 +200,21 @@ void cCircularThing::GrabOverlays(int p_fade)
 	if (p_fade == 0 && created > 0) {
 		desc.m_transparency = 1;
 		if (m_icons[6] == 0) {
-			m_icons[6] = g_overlayManager.GetOverlay(&desc);
+			m_icons[6] = g_overlayManager.GetOverlay(desc);
 			m_icons[6]->SetLayer(2);
 			m_icons[6]->SetPosition(&CircularThingPos);
-			m_icons[6]->SetSize(&CircularThingSize);
+			m_icons[6]->SetSize(CircularThingSize);
 			m_icons[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
-			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(&desc);
+			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(desc);
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = CircularThingSize;
 			offset *= CircularThingShadowOffsetMult;
 			pos += offset;
 			m_pShadowOverlays[6]->SetPosition(&pos);
-			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
+			m_pShadowOverlays[6]->SetSize(CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
 			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
 			m_pShadowOverlays[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
@@ -406,7 +406,7 @@ void cCircularThing::Update(float p_time)
 					}
 					sVec2 size = CircularThingIconSize;
 					size *= scale;
-					m_icons[i]->SetSize(&size);
+					m_icons[i]->SetSize(size);
 					unsigned char a;
 					if (m_fading) {
 						a = (unsigned char) (255 - alpha);
@@ -421,7 +421,7 @@ void cCircularThing::Update(float p_time)
 					off.m_y *= my;
 					pos += off;
 					m_pShadowOverlays[i]->SetPosition(&pos);
-					m_pShadowOverlays[i]->SetSize(&size);
+					m_pShadowOverlays[i]->SetSize(size);
 					m_pShadowOverlays[i]->SetAlpha((unsigned char) (a >> 1));
 				}
 			}
@@ -484,15 +484,15 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 		for (int i = 0; i < 6; i++) {
 			if (m_IconAngles[i] >= 0.0f) {
 				sVec2 size;
-				m_icons[i]->GetSize(&size);
-				m_pFadeOverlays[i]->SetSize(&size);
+				m_icons[i]->GetSize(size);
+				m_pFadeOverlays[i]->SetSize(size);
 				sVec2 pos = m_icons[i]->GetPosition();
 				sVec2 half = size;
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
 				m_pFadeOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
-				m_pFadeShadowOverlays[i]->SetSize(&size);
+				m_pFadeShadowOverlays[i]->SetSize(size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
@@ -595,7 +595,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 				sVec2 centre(0.5f, 0.5f);
 				m_icons[i]->SetPosition(&centre);
 				sVec2 size(0.2f, 0.2f);
-				m_icons[i]->SetSize(&size);
+				m_icons[i]->SetSize(size);
 			}
 		}
 	}

@@ -40,18 +40,18 @@ void Vector::LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t
 }
 
 // FUNCTION: LEGORACERS2 0x4a4d30
-Matrix& Matrix::FUN_004a4d30(const Quaternion* p_rot)
+Matrix& Matrix::FUN_004a4d30(const Quaternion& p_rot)
 {
-	float xx = (p_rot->m_x * p_rot->m_x) * 2.0f;
-	float yy = (p_rot->m_y * p_rot->m_y) * 2.0f;
-	float zz = (p_rot->m_z * p_rot->m_z) * 2.0f;
-	float w2 = p_rot->m_w * 2.0f;
-	float wx = w2 * p_rot->m_x;
-	float wy = w2 * p_rot->m_y;
-	float wz = w2 * p_rot->m_z;
-	float xy = (p_rot->m_x * p_rot->m_y) * 2.0f;
-	float xz = (p_rot->m_x * p_rot->m_z) * 2.0f;
-	float yz = (p_rot->m_y * p_rot->m_z) * 2.0f;
+	float xx = (p_rot.m_x * p_rot.m_x) * 2.0f;
+	float yy = (p_rot.m_y * p_rot.m_y) * 2.0f;
+	float zz = (p_rot.m_z * p_rot.m_z) * 2.0f;
+	float w2 = p_rot.m_w * 2.0f;
+	float wx = w2 * p_rot.m_x;
+	float wy = w2 * p_rot.m_y;
+	float wz = w2 * p_rot.m_z;
+	float xy = (p_rot.m_x * p_rot.m_y) * 2.0f;
+	float xz = (p_rot.m_x * p_rot.m_z) * 2.0f;
+	float yz = (p_rot.m_y * p_rot.m_z) * 2.0f;
 
 	m_m[0][0] = 1.0f - yy - zz;
 	m_m[0][1] = xy - wz;
@@ -224,7 +224,7 @@ void Matrix::CreateReorientationMatrix(const Vector& p_a, const Vector& p_b)
 {
 	Quaternion q;
 	q.CreateReorientationQuat(p_a, p_b);
-	FUN_004a4d30(&q);
+	FUN_004a4d30(q);
 }
 
 // FUNCTION: LEGORACERS2 0x4a52c0
@@ -325,7 +325,7 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 		if (m11 > m00) {
 			i = 1;
 		}
-		if (m[i][i] < m[2][2]) {
+		if (((m[2][2])) > ((m[i][i]))) { // paren layers: operand load order of the original compare
 			i = 2;
 		}
 
@@ -493,7 +493,7 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 	(Vector&) q = axis;
 	q.m_w = cosf(half);
 	Matrix m;
-	m.FUN_004a4d30(&q);
+	m.FUN_004a4d30(q);
 	p_v->FUN_004a4e00(m);
 }
 

@@ -315,7 +315,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_he
 		rot.Normalise();
 
 		Matrix rotMatrix;
-		rotMatrix.FUN_004a4d30(&rot);
+		rotMatrix.FUN_004a4d30(rot);
 		vizPhysics.Transform(&pos, &rotMatrix);
 
 		Vector local = vizCameraPos;
@@ -324,7 +324,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_he
 		scale.m_y = p_height;
 		scale.m_z = p_radius;
 		vzPhysics transform(pos, rotMatrix, scale);
-		transform.InverseTransform(&local);
+		transform.InverseTransform(local);
 
 		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
 			return 1;
@@ -350,7 +350,7 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 		fmemset(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);
-		transform.InverseTransform(&local);
+		transform.InverseTransform(local);
 
 		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {
 			return 1;

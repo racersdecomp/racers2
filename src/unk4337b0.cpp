@@ -186,13 +186,13 @@ void cLoadingScreensManager::InitialiseOverlays()
 	sVec2 Size(0.5f, 0.5f);
 	ppOverlay = m_sprites;
 	for (i = 0; i < 4; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + i));
 		Pos.m_x = (float) (i & 1) * Size.m_x;
 		Pos.m_y = (float) ((i >> 1) & 1) * Size.m_y;
 		pOverlay->SetPosition(&Pos);
-		pOverlay->SetSize(&Size);
+		pOverlay->SetSize(Size);
 		pOverlay->SetVisibility(1);
 	}
 
@@ -200,16 +200,16 @@ void cLoadingScreensManager::InitialiseOverlays()
 	OverlayProps.m_layer = 7;
 	ppOverlay = &m_sprites[4];
 	for (i = 0; i < 3; i++, ppOverlay++) {
-		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 4 + i));
 		pOverlay->SetPosition(&sVec2(0.0f, 0.0f));
-		pOverlay->SetSize(&g_unk0x56be60);
+		pOverlay->SetSize(g_unk0x56be60);
 		pOverlay->SetVisibility(1);
 	}
 
 	OverlayProps.m_layer = 8;
-	m_sprites[7] = g_overlayManager.GetOverlay(&OverlayProps);
+	m_sprites[7] = g_overlayManager.GetOverlay(OverlayProps);
 	cOverlay* pOverlay = m_sprites[7];
 	pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 7));
 	Pos = g_unk0x56be80;
@@ -220,20 +220,20 @@ void cLoadingScreensManager::InitialiseOverlays()
 	Pos.m_x -= LoadingWordSize.m_x * 0.5f;
 	Pos.m_y -= LoadingWordSize.m_y * 0.5f;
 	pOverlay->SetPosition(&Pos);
-	pOverlay->SetSize(&LoadingWordSize);
+	pOverlay->SetSize(LoadingWordSize);
 	pOverlay->SetVisibility(1);
 
 	// The five bars, each a body and a cap.
 	OverlayProps.m_layer = 7;
 	ppOverlay = &m_sprites[8];
 	for (i = 0; i < 5; i++) {
-		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 8));
 		pOverlay->SetVisibility(1);
 		ppOverlay++;
 
-		*ppOverlay = g_overlayManager.GetOverlay(&OverlayProps);
+		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 9));
 		pOverlay->SetVisibility(1);
@@ -251,7 +251,7 @@ void cLoadingScreensManager::SetOverlayPositions()
 	Pos.m_x = g_unk0x56be60.m_x + Pos.m_x;
 	sVec2 Size(g_unk0x5309bc * m_loadProgress, g_unk0x56be60.m_y);
 	m_sprites[5]->SetPosition(&Pos);
-	m_sprites[5]->SetSize(&Size);
+	m_sprites[5]->SetSize(Size);
 	Pos.m_x = Size.m_x + Pos.m_x;
 	m_sprites[6]->SetPosition(&Pos);
 	for (int i = 0; i < 5; i++) {
@@ -270,13 +270,13 @@ void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 	int Index = BrickIndex * 2 + 9;
 	cOverlay* pOverlay = m_sprites[Index];
 	pOverlay->SetPosition(&Pos);
-	pOverlay->SetSize(&Size);
+	pOverlay->SetSize(Size);
 	sVec2 TopSize(g_unk0x56be68.m_x, g_unk0x5309c0);
 	sVec2 TopPos(Pos);
 	TopPos.m_y = TopPos.m_y - TopSize.m_y;
 	pOverlay = m_sprites[Index - 1];
 	pOverlay->SetPosition(&TopPos);
-	pOverlay->SetSize(&TopSize);
+	pOverlay->SetSize(TopSize);
 }
 
 // The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
