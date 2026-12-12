@@ -209,12 +209,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int ts = TextureSize;
 	surf.SetWidth(ts);
 	surf.SetHeight(ts);
-	m_numGlyphs = image.GetWidth() / p_cellWidth;
+	int width = image.GetWidth();
+	m_numGlyphs = width / p_cellWidth;
 	surf.SetLevels(1);
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstRow(surf, src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
-	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
+	int top = FindFirstRow(surf, src, width, image.GetHeight() - 1, width);
+	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * width * bytes, -width, image.GetHeight() - 1, width);
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
