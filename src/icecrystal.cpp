@@ -202,7 +202,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 		case 2: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
-			m_unk0x9d8 = (time * (1.0f / cWeaponIcespikes::m_RiseTime)) * cWeaponIcespikes::m_MaxHeight;
+			float rise = time * (1.0f / cWeaponIcespikes::m_RiseTime);
+			m_unk0x9d8 = rise * cWeaponIcespikes::m_MaxHeight;
 
 			if (time > cWeaponIcespikes::m_RiseTime) {
 				m_unk0x18c = 0.0f;
@@ -227,7 +228,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 		case 4: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
-			float frac = (1.0f / cWeaponIcespikes::m_MeltTime) * time;
+			float invMelt = 1.0f / cWeaponIcespikes::m_MeltTime;
+			float frac = invMelt * time;
 			m_unk0x9d8 = (1.0f - frac) * cWeaponIcespikes::m_MaxHeight;
 
 			if (time > cWeaponIcespikes::m_MeltTime) {
