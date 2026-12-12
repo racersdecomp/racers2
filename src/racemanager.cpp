@@ -1090,7 +1090,7 @@ void cRaceManager::StopRacersAndWeapons()
 		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->RepairRacer();
 		racer->FreezePlayer(1);
-		racer->SetPosition(&Vector(0, 0, 0), 1);
+		racer->SetPosition(Vector(0, 0, 0), 1);
 	}
 }
 

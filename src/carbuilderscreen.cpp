@@ -1402,7 +1402,7 @@ void cCarBuilderManager::ReturnLights()
 void cCarBuilderManager::SetUpCameras()
 {
 	for (int i = 0; i < 2; i++) {
-		m_handles2[i] = g_unk0x554470->GetCamera3D((cObject**) &m_handles2[i + 2]);
+		m_handles2[i] = g_unk0x554470->GetCamera3D(*((cObject**) &m_handles2[i + 2]));
 	}
 	float width = (float) gpDisplayChars->m_width;
 	cCamera* camera = (cCamera*) m_ptrs2[0];
@@ -1435,7 +1435,7 @@ void cCarBuilderManager::ReturnCameras()
 	for (int i = 1; i >= 0; i--) {
 		if (m_handles2[i] != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->ReturnCamera3D((cObject**) &m_ptrs2[i], m_handles2[i]);
+			mgr->ReturnCamera3D(*((cObject**) &m_ptrs2[i]), m_handles2[i]);
 			m_handles2[i] = -1;
 			m_ptrs2[i] = 0;
 		}

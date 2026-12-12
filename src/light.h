@@ -140,9 +140,9 @@ public:
 	void SetLightInfo();
 
 	// FUNCTION: LEGORACERS2 0x4ffd40
-	virtual void SetDirection(const Vector* p_direction) // vtable+0x50
+	virtual void SetDirection(const Vector& p_direction) // vtable+0x50
 	{
-		m_direction = *p_direction;
+		m_direction = p_direction;
 	}
 
 	// FUNCTION: LEGORACERS2 0x4ffd60
@@ -183,9 +183,9 @@ public:
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
 	// FUNCTION: LEGORACERS2 0x4fff70
-	virtual void SetDirection(const Vector* p_direction)
+	virtual void SetDirection(const Vector& p_direction)
 	{
-		m_direction = *p_direction;
+		m_direction = p_direction;
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
 		m_pRenderObject->SetOrientation(m_rotation);
 	}

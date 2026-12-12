@@ -53,7 +53,7 @@ cMiniFigSelect::cMiniFigSelect()
 void cMiniFigSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -77,7 +77,7 @@ void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p
 	cHudResources* figs = g_unk0x554470;
 	m_spriteHandle = figs->GetMiniFig(m_sprite);
 	cHudResources* cams = g_unk0x554470;
-	m_cameraHandle = cams->GetCamera3D((cObject**) &m_camera);
+	m_cameraHandle = cams->GetCamera3D(*((cObject**) &m_camera));
 	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -89,7 +89,7 @@ void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p
 
 	SetUpViewPort(m_pos, m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->SetPos((const Vector*) &g_unk0x56ba60);
+	m_sprite->m_unk0x64->SetPos(*((const Vector*) &g_unk0x56ba60));
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sHudVec2 centre = HudMin();
@@ -167,7 +167,7 @@ void cMiniFigSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 

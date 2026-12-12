@@ -497,7 +497,7 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 		int length = 1;
 
 		if (glyphs) {
-			if (glyphs->IsCharASpecialCharString(src, &length, &dst)) {
+			if (glyphs->IsCharASpecialCharString(src, length, dst)) {
 				goto next;
 			}
 
@@ -546,7 +546,7 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 	}
 
 	cLocalisationStringsManager* localisation = g_unk0x679b70;
-	if (localisation->GetString(p_id, (wchar_t**) &p_id)) {
+	if (localisation->GetString(p_id, *((wchar_t**) &p_id))) {
 		SetText((wchar_t*) p_id, p_flags, p_speed);
 	}
 }
@@ -616,7 +616,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
-	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, (wchar_t**) &p_id)) {
+	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, *((wchar_t**) &p_id))) {
 		CatText((wchar_t*) p_id, p_space);
 	}
 }

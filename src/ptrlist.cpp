@@ -108,25 +108,25 @@ int scNodeBuffer::Remove(void* p_data, scNodePtr*& p_head)
 		p_head = p_head->m_next;
 	}
 
-	return Free(&node);
+	return Free(node);
 }
 
 // FUNCTION: LEGORACERS2 0x5074b0
-int scNodeBuffer::Free(scNodePtr** p_node)
+int scNodeBuffer::Free(scNodePtr*& p_node)
 {
-	if (*p_node) {
-		(*p_node)->Unlink();
+	if (p_node) {
+		(p_node)->Unlink();
 	}
 
-	(*p_node)->m_next = m_free;
-	m_free = *p_node;
+	(p_node)->m_next = m_free;
+	m_free = p_node;
 	m_used--;
 
 	if (m_used == 0) {
 		m_free = 0;
 	}
 
-	*p_node = 0;
+	p_node = 0;
 	return 1;
 }
 
@@ -274,7 +274,7 @@ int scListPtr::RemoveNode(scNodePtr* p_node)
 		m_head = m_head->m_next;
 	}
 
-	return m_pool->Free(&p_node);
+	return m_pool->Free(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x507770

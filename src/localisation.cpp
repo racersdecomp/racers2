@@ -146,19 +146,19 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 }
 
 // FUNCTION: LEGORACERS2 0x4b78c0
-int cLocalisationStringsManager::GetString(int p_index, wchar_t** p_string)
+int cLocalisationStringsManager::GetString(int p_index, wchar_t*& p_string)
 {
 	if (p_index >= 0 && p_index < m_numStrings) {
-		*p_string = m_strings + *(int*) (m_records + m_StringLookupEntrySize * (p_index + 1) - 4);
+		p_string = m_strings + *(int*) (m_records + m_StringLookupEntrySize * (p_index + 1) - 4);
 		return 1;
 	}
 
-	*p_string = m_NotAString;
+	p_string = m_NotAString;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7910
-int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t** p_string)
+int cLocalisationStringsManager::GetString(const String24& p_key, wchar_t*& p_string)
 {
 	int lo = 0;
 	int hi = m_numStrings - 1;

@@ -116,7 +116,7 @@ public:
 	int ReInitialisable() { return 1; } // VTable0x14
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	void ProcessMessage(const String24* p_name, void* p_data); // event handler
+	void ProcessMessage(const String24& p_name, void* p_data); // event handler
 	// FUNCTION: LEGORACERS2 0x48fe60
 	virtual int GetObjectSize() { return sizeof(*this); }
 

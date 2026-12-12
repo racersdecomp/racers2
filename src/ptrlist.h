@@ -51,7 +51,7 @@ public:
 	void Reset();                                                   // 0x507410
 	scNodePtr* New(void* p_data, scNodePtr* p_next);      // 0x507420
 	int Remove(void* p_data, scNodePtr*& p_head);                   // 0x507470
-	int Free(scNodePtr** p_node);                                   // 0x5074b0
+	int Free(scNodePtr*& p_node);                                   // 0x5074b0
 	int IndexOf(scNodePtr* p_node);                                 // 0x5074f0
 	scNodePtr* GetNode(int p_index);                                // 0x507510
 	int GetData(int p_index);                                     // 0x507520

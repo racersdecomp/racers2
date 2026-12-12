@@ -32,7 +32,7 @@ public:
 	virtual void SwitchingToAIControl();                   // 0x458cf0
 	virtual void StartSequenceInitiated();                   // 0x456010
 	virtual void PinkMe();                   // 0x4586b0 (puts the car back on the track)
-	virtual void BeginCutScene(Vector* p_a, Vector* p_b); // 0x4594f0
+	virtual void BeginCutScene(Vector& p_a, Vector& p_b); // 0x4594f0
 	// FUNCTION: LEGORACERS2 0x455cf0
 	virtual void EndCutScene()
 	{

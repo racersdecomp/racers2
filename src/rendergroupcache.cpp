@@ -731,7 +731,7 @@ void cRenderer::ShutdownProjectedShadows()
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
-void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale)
+void cRenderer::MakeSphere(cRenderGroup*& p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale)
 {
 	int segments = p_count * 2;
 	int rings = p_count & 0xfffffffe;
@@ -739,17 +739,17 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 	int rowVertices = segments + 1;
 	int vertexCount = (rings + 1) * rowVertices;
 
-	*p_out = new cRenderGroup;
-	(*p_out)->FUN_inline_SetMaterial(p_material);
-	(*p_out)->FUN_inline_SetNumPrims(indexCount - 3);
-	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
-	(*p_out)->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
-	(*p_out)->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount));
-	(*p_out)->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	(*p_out)->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
+	p_out = new cRenderGroup;
+	(p_out)->FUN_inline_SetMaterial(p_material);
+	(p_out)->FUN_inline_SetNumPrims(indexCount - 3);
+	(p_out)->FUN_inline_SetNumVertices(vertexCount);
+	(p_out)->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, vertexCount, 1, 0));
+	(p_out)->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount));
+	(p_out)->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	(p_out)->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	int i;
-	cVertexBuffer* vertices = (*p_out)->FUN_inline_GetVertices();
+	cVertexBuffer* vertices = (p_out)->FUN_inline_GetVertices();
 	if (vertices->Open(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
 		float azimuthStep = (g_pi + g_pi) / fsegments;
@@ -776,7 +776,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 			}
 		}
 
-		cPrimitiveBuffer* indices = (*p_out)->FUN_inline_GetIndices();
+		cPrimitiveBuffer* indices = (p_out)->FUN_inline_GetIndices();
 		if (indices->Open(0, indexCount, 1) == 1) {
 			unsigned short* tempIndices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
 			unsigned short* out = tempIndices;
@@ -810,7 +810,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 		}
 	}
 
-	gpRenderer->VTable0x48(**p_out);
+	gpRenderer->VTable0x48(*p_out);
 }
 
 // The original unit ends with this cRenderer member (0x4bec30, before lightdata at 0x4becd0; PS2 cRenderer::SetOptions).

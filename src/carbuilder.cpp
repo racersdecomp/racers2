@@ -400,12 +400,12 @@ found:
 				pos.m_z = base.m_z + pos.m_z;
 				cLegoBrickObject* peg = m_pegs[info->m_row][j];
 				cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
-				pegBase->SetPos(&pos);
+				pegBase->SetPos(pos);
 				if (j & 1) {
-					pegBase->SetRot(&identity);
+					pegBase->SetRot(identity);
 				}
 				else {
-					pegBase->SetRot(&flipped);
+					pegBase->SetRot(flipped);
 				}
 				peg->m_flags.FUN_inline_ClearFlagNotify(8);
 			}

@@ -121,13 +121,13 @@ sSpecialGlyph* cSpecialCharManager::GetSpecialCharIconCode(int p_glyph)
 }
 
 // FUNCTION: LEGORACERS2 0x4c5110
-int cSpecialCharManager::IsCharASpecialCharString(wchar_t* p_text, int* p_length, wchar_t** p_out)
+int cSpecialCharManager::IsCharASpecialCharString(wchar_t* p_text, int& p_length, wchar_t*& p_out)
 {
 	for (int i = 0; i < m_numStrings; i++) {
-		if (FUN_004c4f30(m_strings[i]->m_name, p_text, p_length)) {
+		if (FUN_004c4f30(m_strings[i]->m_name, p_text, &p_length)) {
 			for (const wchar_t* s = m_strings[i]->m_text; *s; s++) {
-				**p_out = *s;
-				(*p_out)++;
+				*p_out = *s;
+				(p_out)++;
 			}
 			return 1;
 		}

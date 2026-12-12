@@ -4093,7 +4093,7 @@ int cMenuManager::GetCCData(int p_id, sFrontEndBlob& p_out)
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->GetCCData((sCarBrickData**) &blob);
+			int result = ((cCarSelect*) item)->GetCCData(*((sCarBrickData**) &blob));
 			if (blob == 0) {
 				return result;
 			}

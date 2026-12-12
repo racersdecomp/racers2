@@ -156,7 +156,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		zero.m_z = 0.0f;
 		Quaternion q;
 		q.CreateLineOfSightOri(m_unk0x2b8, zero, m_unk0x2c4, 0);
-		SetRot(&q);
+		SetRot(q);
 	}
 
 	m_unk0x2f8 -= cMobilePhysics::DeltaTime;

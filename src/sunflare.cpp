@@ -215,7 +215,7 @@ void cSunFlare::Render()
 			if (edge > 0.0f) {
 				if (gpRenderer->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
-					m_visible = pCollisionSystem->RayIntersect(camPos, &dir, &hit) != 1;
+					m_visible = pCollisionSystem->RayIntersect(*camPos, dir, hit) != 1;
 				}
 				if (occlusion && occlusion->m_hidden == 1) {
 					m_visible = 0;

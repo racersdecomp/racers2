@@ -60,7 +60,7 @@ void cCarSelect::Initialise(cFont* p_font)
 void cCarSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -78,7 +78,7 @@ void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_fla
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
+	m_cameraHandle = g_unk0x554470->GetCamera3D(*((cObject**) &m_camera));
 	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -171,7 +171,7 @@ void cCarSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -233,9 +233,9 @@ void cCarSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cCarSelect::GetCCData(sCarBrickData** p_out)
+int cCarSelect::GetCCData(sCarBrickData*& p_out)
 {
-	*p_out = m_models[m_current];
+	p_out = m_models[m_current];
 	return m_current;
 }
 

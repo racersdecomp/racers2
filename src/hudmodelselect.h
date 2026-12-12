@@ -21,7 +21,7 @@ public:
 	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddCar(sCarBrickData* p_model);
 	void SetCurrCar(int p_index);
-	int GetCCData(sCarBrickData** p_out);
+	int GetCCData(sCarBrickData*& p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);

@@ -245,10 +245,10 @@ void cWeaponShockwave::Render()
 
 		for (int i = 0; i < 6; i++) {
 			float scale = FMUL(FADD(FMUL(FMUL(m_unk0x670[i], 0.0125f), 0.5f), 0.5f), 30.0f);
-			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(m_unk0x670[i]), m_unk0x688[i], &top);
+			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(m_unk0x670[i]), m_unk0x688[i], top);
 		}
 
-		m_sparks.Render(&raw);
+		m_sparks.Render(raw);
 	}
 }
 
@@ -401,7 +401,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_angle, const Vector* p_pos)
+void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_angle, const Vector& p_pos)
 {
 	float size = p_size * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -412,9 +412,9 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_
 	entry->m_unk0x14 = p_radius;
 	entry->m_unk0x10 = size;
 	entry->m_unk0x0c = p_angle;
-	entry->m_unk0x00 = *p_pos;
+	entry->m_unk0x00 = p_pos;
 	entry->m_unk0x18 = p_height;
-	int depth = gpRenderer->GetZOrder((Vector*) p_pos);
+	int depth = gpRenderer->GetZOrder((Vector*) &p_pos);
 	gpRenderer->m_caches[0]->VTable0x00(4, entry, this, depth);
 	m_count++;
 }
@@ -540,9 +540,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x48b2e0
-void cShockwaveParticles::Render(const Vector* p_pos)
+void cShockwaveParticles::Render(const Vector& p_pos)
 {
-	m_unk0x400 = *p_pos;
+	m_unk0x400 = p_pos;
 	int z = gpRenderer->GetZOrder(&m_unk0x400);
 	cRenderer* view = gpRenderer;
 	view->m_caches[0]->VTable0x00(4, 0, this, z);

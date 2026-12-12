@@ -430,7 +430,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 
 		if (src[0] == '~' && !inMacro) {
 			const wchar_t* text = 0;
-			int length = CheckForButtonString(src, &text);
+			int length = CheckForButtonString(src, text);
 			if (length != 0) {
 				inMacro = 1;
 				saved = src + length;
@@ -575,7 +575,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 			}
 			else {
 				expanded = g_unk0x56c234;
-				if (glyphs->IsCharASpecialCharString(src, &length, &expanded)) {
+				if (glyphs->IsCharASpecialCharString(src, length, expanded)) {
 					*expanded = 0;
 					inside = 1;
 					saved = src + length;
@@ -607,7 +607,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 }
 
 // FUNCTION: LEGORACERS2 0x438ac0
-int cTextBox::CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out)
+int cTextBox::CheckForButtonString(const wchar_t* p_text, const wchar_t*& p_out)
 {
 	// The count of the control codes, named: its uses fold, the constant itself stays in .rdata (0x530a0c, after
 	// the unit's named floats; arc3). The name is not known (PS2 folds it; no dead data in Text Box.cpp).
@@ -627,7 +627,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out)
 		}
 		if (match) {
 			cControllerConfig* cfg = (cControllerConfig*) g_unk0x554470;
-			*p_out = cfg->FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
+			p_out = cfg->FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
 			return length;
 		}
 		index++;

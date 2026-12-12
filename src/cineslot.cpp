@@ -175,7 +175,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 		g_unk0x5544bc->ListenerHasCutToNewPosition();
 	}
 	m_unk0x04->StoreCamVel();
-	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(&m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
+	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
 		p_dt = p_dt + m_unk0x78;
 		m_unk0x78 = p_dt;
 		if (p_dt < m_entry.m_unk0x54) {
@@ -605,7 +605,7 @@ int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
 	ciCollisionSystem* collision = pCollisionSystem;
-	if (collision->RayIntersect(const_cast<Vector*>(&p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
+	if (collision->RayIntersect(*(const_cast<Vector*>(&p_pos)), end, *(reinterpret_cast<sUnk0x4f53e0*>(&hit))) != 0) {
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}
 	return 0;

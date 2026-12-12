@@ -248,8 +248,8 @@ int cEventList::ProcessStateActive(float p_time)
 				m_unk0xa00 = *rot;
 			}
 
-			m_unk0x60->SetPosition(&m_unk0x9d4->m_pos, 0);
-			m_unk0x60->SetOrientation(&m_unk0x9d4->m_rot, 0);
+			m_unk0x60->SetPosition(m_unk0x9d4->m_pos, 0);
+			m_unk0x60->SetOrientation(m_unk0x9d4->m_rot, 0);
 			m_unk0x60->FreezePlayer(1);
 			if (m_unk0x9ec != 0) {
 				if (m_unk0x64 != 2) {
@@ -526,8 +526,8 @@ void cEventList::DeActivate()
 			}
 
 			if (m_unk0x9f0 != 0) {
-				m_unk0x60->SetPosition(&m_unk0x9f4, 1);
-				m_unk0x60->SetOrientation(&m_unk0xa00, 1);
+				m_unk0x60->SetPosition(m_unk0x9f4, 1);
+				m_unk0x60->SetOrientation(m_unk0xa00, 1);
 			}
 		}
 	}

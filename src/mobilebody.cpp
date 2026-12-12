@@ -159,18 +159,18 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63b0
-void cAtomPhysics::SetPos(const Vector* p_pos)
+void cAtomPhysics::SetPos(const Vector& p_pos)
 {
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
-void cAtomPhysics::SetRot(const Quaternion* p_rot)
+void cAtomPhysics::SetRot(const Quaternion& p_rot)
 {
-	m_rot = *p_rot;
+	m_rot = p_rot;
 	m_matrix.FUN_004a4d30(m_rot);
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);

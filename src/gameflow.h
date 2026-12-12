@@ -364,8 +364,8 @@ public:
 	void SetUpStuffAfterLoadingGameData();
 	int FUN_00429620(const sDisplayMode* p_mode);
 	int GetButtonPressed(int p_mask);
-	int GetCamera3D(cObject** p_out);
-	void ReturnCamera3D(cObject** p_out, int p_id);
+	int GetCamera3D(cObject*& p_out);
+	void ReturnCamera3D(cObject*& p_out, int p_id);
 	int GetMiniFig(cLegoMiniFig*& p_out);
 	void ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused);
 	int GetAmbientLight(cAmbientLight*& p_out);

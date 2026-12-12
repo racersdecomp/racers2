@@ -257,7 +257,7 @@ int cSkeleton::UpdatePhysics()
 	pos.m_x += vel.m_x;
 	pos.m_y += vel.m_y;
 	pos.m_z += vel.m_z;
-	cObject::m_pPhysicsObject->SetPos(&pos);
+	cObject::m_pPhysicsObject->SetPos(pos);
 	return 1;
 }
 

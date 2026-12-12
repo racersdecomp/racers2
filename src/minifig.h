@@ -184,7 +184,7 @@ public:
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
-	virtual void ProcessMessage(const String24* p_name, void* p_value); // 0x451960 (cObject slot 15)
+	virtual void ProcessMessage(const String24& p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0
 

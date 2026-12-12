@@ -162,7 +162,7 @@ public:
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
 	int UpdatePhysics(); // slot 8: 0x4431a0
-	void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
+	void ProcessMessage(const String24& p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void PutWheelsBackOn(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void PlayDetatchBrickSound(); // slot 0x34 of the object at 0x288 (original 0x4447e0)

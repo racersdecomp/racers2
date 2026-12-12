@@ -303,7 +303,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 
-		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9e8);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(m_unk0x9e8);
 		result = 1;
 	}
 
@@ -361,14 +361,14 @@ int cWeaponIcespikes::DropASpike()
 	m_unk0x9dc = spikePos;
 	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
 	m_unk0x9d8 = 0.0f;
-	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
+	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(m_unk0x9dc);
 
 	static const sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
 	static const sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
 	Quaternion rot;
 	rot.CreateLineOfSightOri(ForwardDir, Empty, direction, 0);
-	((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
+	((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
 	return 1;
 }
 
@@ -432,7 +432,7 @@ int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
 		return 1;
 	}
 
-	other->ProcessMessage(&g_hitAnIceSpike, FUN_inline_Crystal());
+	other->ProcessMessage(g_hitAnIceSpike, FUN_inline_Crystal());
 	FUN_inline_Crystal()->ShatterSpike();
 	return 0;
 }

@@ -72,10 +72,10 @@ cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(cTerrain2* p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4dc0
-int ciCollisionSystem::DeleteInternal(cCollisionObject** p_body)
+int ciCollisionSystem::DeleteInternal(cCollisionObject*& p_body)
 {
-	delete *p_body;
-	*p_body = 0;
+	delete *&p_body;
+	p_body = 0;
 	return 0;
 }
 
@@ -96,22 +96,22 @@ void ciCollisionSystem::EnableObjectInternal(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e10
-int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0** p_buffer)
+int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0*& p_buffer)
 {
-	if (*p_buffer) {
+	if (p_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(*p_buffer);
+		mm->FreeMemory(p_buffer);
 	}
 
-	*p_buffer = 0;
+	p_buffer = 0;
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int ciCollisionSystem::FindCollision(scCollisionManager** p_out)
+int ciCollisionSystem::FindCollision(scCollisionManager*& p_out)
 {
 	pPartitioner->Intersect();
-	*p_out = pCollisionManager;
+	p_out = pCollisionManager;
 	return pCollisionManager->m_count;
 }
 
@@ -122,16 +122,16 @@ int ciCollisionSystem::GetClosestMobiles(const Vector& p_centre, float p_radius,
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
-int ciCollisionSystem::RayIntersect(const Vector* p_start, const Vector* p_end, sUnk0x4f53e0* p_result)
+int ciCollisionSystem::RayIntersect(const Vector& p_start, const Vector& p_end, sUnk0x4f53e0& p_result)
 {
-	return pPartitioner->RayIntersect(*p_start, *p_end, *p_result);
+	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }
 
 
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
+float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, const Vector& p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;
@@ -150,12 +150,12 @@ float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float
 		if (!FUN_004047a0(p_object)) {
 			do {
 				distance += step;
-				pos->AddScaled(*p_dir, -step);
+				pos->AddScaled(p_dir, -step);
 			} while (!FUN_004047a0(p_object));
 		}
 
 		distance -= step;
-		pos->AddScaled(*p_dir, -step);
+		pos->AddScaled(p_dir, -step);
 		step *= 0.5f;
 	}
 

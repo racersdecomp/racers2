@@ -384,7 +384,7 @@ inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type
 		text = p_entry->m_text;
 	}
 	else {
-		g_unk0x679b70->GetString(p_entry->m_id, &text);
+		g_unk0x679b70->GetString(p_entry->m_id, text);
 		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == 3 && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = s_keyName;

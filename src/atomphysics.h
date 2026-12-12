@@ -88,8 +88,8 @@ public:
 	virtual Matrix* GetMatrix() const { return (Matrix*) &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
 	virtual Quaternion* GetRot() const { return (Quaternion*) &m_rot; }       // 0x1c: 0x403960
-	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
-	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
+	virtual void SetPos(const Vector& p_pos);         // 0x20: 0x4a63b0
+	virtual void SetRot(const Quaternion& p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

@@ -107,7 +107,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 
 	wchar_t* letters;
 	cLocalisationStringsManager* loc = g_unk0x679b70;
-	if (loc->GetString(0xb5, &letters) != 0) {
+	if (loc->GetString(0xb5, letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
 			end++;

@@ -383,8 +383,8 @@ void cLegoCar::InitialiseObject()
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
 	Vector origin(0.0f, 0.0f, 0.0f);
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	SetPos(&origin);
-	SetRot(&rot);
+	SetPos(origin);
+	SetRot(rot);
 	FUN_inline_BodyOf(this)->m_physicsGroup = m_unk0x1bc->m_unk0x60;
 	m_unk0x1d0 = (int*) gpRaceData->m_slots[m_unk0x1bc->m_unk0x58].m_unk0x320;
 	m_unk0x224 = 0.3f;
@@ -1060,40 +1060,40 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4439f0
-void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
+void cLegoCar::ProcessMessage(const String24& p_name, void* p_data)
 {
 	int p_value = (int) p_data;
-	String24* name = (String24*) p_name;
+	String24* name = (String24*) &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
-		m_unk0x1bc->ProcessMessage(&g_hitAPickup, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
-		m_unk0x1bc->ProcessMessage(&LRMSG_HitRacer, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(LRMSG_HitRacer, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
-		m_unk0x1bc->ProcessMessage(&g_hitAGoldenBrick, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitAGoldenBrick, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
-		m_unk0x1bc->ProcessMessage(&g_hitABonusVortex, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitABonusVortex, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
-		m_unk0x1bc->ProcessMessage(&g_hitByCorkScrew, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitByCorkScrew, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
-		m_unk0x1bc->ProcessMessage(&g_hitBySlizer, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitBySlizer, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
-		m_unk0x1bc->ProcessMessage(&LRMSG_HitByBloodhound, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(LRMSG_HitByBloodhound, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
-		m_unk0x1bc->ProcessMessage(&g_hitABonusPickup, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitABonusPickup, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
-		m_unk0x1bc->ProcessMessage(&g_hitAnIceSpike, (void*) p_value);
+		m_unk0x1bc->ProcessMessage(g_hitAnIceSpike, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_pitSurfaceContact)) {
 		NotifyPitFix(*(float*) p_value);
@@ -1251,7 +1251,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
-	body->SetRot(&rot);
+	body->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x444280
@@ -1332,8 +1332,8 @@ void cLegoCar::EnableCar()
 		FUN_004b9850(*(cCollisionObject**) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
-	body->SetRot(m_unk0x1bc->GetOrientation());
-	body->SetPos(m_unk0x1bc->GetPosition());
+	body->SetRot(*m_unk0x1bc->GetOrientation());
+	body->SetPos(*m_unk0x1bc->GetPosition());
 	DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 
@@ -1568,7 +1568,7 @@ void cLegoCar::CollisionCallBack(int p_a, int p_b)
 			}
 			if (mode == 6 && m_unk0x1bc->m_unk0x68 == 1) {
 				if (touching) {
-					other->m_owner->ProcessMessage(&LRMSG_HitRacer, 0);
+					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
 				else {
 					FUN_inline_CarGame()->VTable0x70(speed);
@@ -1601,7 +1601,7 @@ int cLegoCar::PreventCollisionImpulse(sContact* p_contact)
 	if (this == other) {
 		other = contact->m_b->m_owner;
 	}
-	other->ProcessMessage(&LRMSG_HitRacer, (void*) params);
+	other->ProcessMessage(LRMSG_HitRacer, (void*) params);
 	return 0;
 }
 

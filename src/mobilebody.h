@@ -66,8 +66,8 @@ public:
 	virtual Vector* GetPos() const;
 	virtual Matrix* GetMatrix() const;
 	virtual Quaternion* GetRot() const;
-	virtual void SetPos(const Vector* p_pos);
-	virtual void SetRot(const Quaternion* p_rot);
+	virtual void SetPos(const Vector& p_pos);
+	virtual void SetRot(const Quaternion& p_rot);
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_pParentPhys` shared with
 	// cGameManager::FUN_00496120 (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
@@ -195,25 +195,25 @@ inline Quaternion* cMobilePhysics::GetRot() const
 }
 
 // FUNCTION: LEGORACERS2 0x42f310
-inline void cMobilePhysics::SetPos(const Vector* p_pos)
+inline void cMobilePhysics::SetPos(const Vector& p_pos)
 {
 	if (!m_pParentPhys) {
-		m_pos = *p_pos;
+		m_pos = p_pos;
 	}
 	else {
-		SetAttachedPos(*p_pos);
+		SetAttachedPos(p_pos);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42f350
-inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
+inline void cMobilePhysics::SetRot(const Quaternion& p_rot)
 {
 	if (!m_pParentPhys) {
-		m_rot = *p_rot;
+		m_rot = p_rot;
 		m_matrix.FUN_004a4d30(m_rot);
 	}
 	else {
-		SetAttachedQ(*p_rot);
+		SetAttachedQ(p_rot);
 	}
 }
 

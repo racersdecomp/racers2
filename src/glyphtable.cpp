@@ -95,7 +95,7 @@ void cSpecialCharManager::Initialise()
 		wchar_t* text;
 		dst = str->m_text;
 		cLocalisationStringsManager* loc = g_unk0x55446c;
-		if (loc->GetString(sdef->m_string, &text)) {
+		if (loc->GetString(sdef->m_string, text)) {
 			do {
 				*dst++ = *text;
 			} while (*text++ != 0);

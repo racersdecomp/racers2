@@ -84,7 +84,7 @@ void cWeaponPickup::InitialiseObject()
 		pos.m_y = p->m_y;
 		pos.m_z = p->m_z;
 		pos.m_y = pos.m_y + 0.5f;
-		((cAtomPhysics*) ((char*) this + 0x58))->SetPos(&pos);
+		((cAtomPhysics*) ((char*) this + 0x58))->SetPos(pos);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -213,7 +213,7 @@ int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
 	if (this == other) {
 		other = hit->m_b->m_owner;
 	}
-	other->ProcessMessage(&g_hitAPickup, this);
+	other->ProcessMessage(g_hitAPickup, this);
 	return 1;
 }
 
@@ -246,7 +246,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	Quaternion rot;
 	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.m_w = sinf(p_dt);
-	((cAtomPhysics*) ((char*) m_child + 0x58))->SetPos(&pos);
+	((cAtomPhysics*) ((char*) m_child + 0x58))->SetPos(pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }
 
