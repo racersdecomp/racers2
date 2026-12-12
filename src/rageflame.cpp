@@ -345,14 +345,14 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 
 // Adds a point to the trail of an owner (or starts one): the owner passes its pointer as an id.
 // FUNCTION: LEGORACERS2 0x4766c0
-void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag)
+void cEffectFlameTrails::DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag)
 {
 	int i = 0;
 	UpdateIntensities = 1;
 	sRageFlameTrail* trail = m_Trails;
 	for (; i < m_count; i++, trail++) {
 		if (trail->m_state == 1 && trail->m_id == (int) p_owner) {
-			Vector delta = *p_pos;
+			Vector delta = p_pos;
 			short count = trail->m_count;
 			delta -= trail->m_points[count - 1].m_pos;
 			if (delta.GetLengthSquared() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
@@ -383,7 +383,7 @@ inline void FUN_inline_FlameHalve(float& p_f)
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
-void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev)
+void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev)
 {
 	if (m_count == 0x20) {
 		return;
@@ -413,7 +413,7 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysi
 		trail->m_unk0x208 = (float) fmod(trail->m_unk0x208, 1.0);
 	}
 
-	point->m_pos = *p_pos;
+	point->m_pos = p_pos;
 	point->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
 		FUN_inline_FlameHalve(point->m_life);
@@ -423,7 +423,7 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysi
 		trail->m_count = 2;
 		sRageFlamePoint* last = &p_prev->m_points[p_prev->m_count - 1];
 		trail->m_points[0] = *last;
-		Vector delta = *p_pos;
+		Vector delta = p_pos;
 		delta -= last->m_pos;
 		if (IsFlameVertical(delta) == 1) {
 			m_count--;
@@ -457,13 +457,13 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysi
 
 // Appends a point to an existing trail, or replaces its last one when it is close.
 // FUNCTION: LEGORACERS2 0x476a90
-void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sRageFlameTrail* p_trail)
 {
 	short count = p_trail->m_count;
 	sRageFlamePoint* second = &p_trail->m_points[count - 2];
 	Vector delta;
 	if (count > 1) {
-		delta = *p_pos;
+		delta = p_pos;
 		delta -= second->m_pos;
 		float len = delta.GetLength();
 		if (len > 0.01f && len < cEffectFlameTrails::m_MaxSectionLength) {
@@ -472,7 +472,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 				return;
 			}
 
-			second->m_pos = *p_pos;
+			second->m_pos = p_pos;
 			second->m_dist = len;
 			second->m_life = cEffectFlameTrails::m_MaxSectionTime;
 			if (p_flag != 0) {
@@ -485,13 +485,13 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	}
 
 	sRageFlamePoint* next = &p_trail->m_points[count];
-	delta = *p_pos;
+	delta = p_pos;
 	delta -= next[-1].m_pos;
 	if (IsFlameVertical(delta) == 1) {
 		return;
 	}
 
-	next->m_pos = *p_pos;
+	next->m_pos = p_pos;
 	next->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
 		FUN_inline_FlameHalve(next->m_life);
@@ -548,7 +548,7 @@ static inline void FUN_inline_FlameCross(Vector& p_t, const Vector& p_a, const V
 	p_t.m_x = x;
 }
 // FUNCTION: LEGORACERS2 0x476dd0
-void cEffectFlameTrails::UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trail)
 {
 	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
 	Vector delta = point->m_pos;

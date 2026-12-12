@@ -202,10 +202,10 @@ void cScriptActor::Update(float p_dt)
 
 		if (m_unk0x48) {
 			m_unk0x48 = 0;
-			SetNextAnim(&m_nameB, m_unk0x40, m_unk0x44);
+			SetNextAnim(m_nameB, m_unk0x40, m_unk0x44);
 		}
 	} else {
-		SetNextAnim(&m_nameA, 1.0f, 3.4028235e38f);
+		SetNextAnim(m_nameA, 1.0f, 3.4028235e38f);
 	}
 
 	display->SetManualSpeed(0, cScriptActor::m_Speed * m_scale[0]);
@@ -261,7 +261,7 @@ void cScriptActor::Update(float p_dt)
 		Quaternion* rot = m_target->FUN_GetRot();
 		Vector v = m_offset;
 		Matrix m;
-		m.FUN_004a4d30(rot);
+		m.FUN_004a4d30(*rot);
 		v.FUN_004a4e00(m);
 		const Vector* pos = m_target->FUN_GetPos();
 		v += *pos;
@@ -271,10 +271,10 @@ void cScriptActor::Update(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
-void cScriptActor::SetNextAnim(String24* p_name, float p_speed, float p_duration)
+void cScriptActor::SetNextAnim(String24& p_name, float p_speed, float p_duration)
 {
 	if (m_elapsed < g_unk0x5331b8) {
-		m_nameB = *p_name;
+		m_nameB = p_name;
 		m_unk0x40 = p_speed;
 		m_unk0x44 = p_duration;
 		m_unk0x48 = 1;
@@ -282,7 +282,7 @@ void cScriptActor::SetNextAnim(String24* p_name, float p_speed, float p_duration
 	}
 
 	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
-	display->InitAnimIntoSlot(p_name->m_name, m_slot);
+	display->InitAnimIntoSlot(p_name.m_name, m_slot);
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
 	if (p_duration == 0.0f) {
@@ -347,7 +347,7 @@ void cScriptActor::SetOrientation(const Quaternion* p_rot)
 	forward.m_y = 0.0f;
 	forward.m_z = 1.0f;
 	Matrix matrix;
-	matrix.FUN_004a4d30(p_rot);
+	matrix.FUN_004a4d30(*p_rot);
 	forward.FUN_004a4e00(matrix);
 }
 

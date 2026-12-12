@@ -222,16 +222,16 @@ void cTextBoxEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0
-cAnimationEvent::cAnimationEvent(sEventDesc* p_desc)
-	: cEvent(3, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_name(*(String24*) &p_desc->m_unk0x0c),
-	  m_unk0x2c(p_desc->m_unk0x24.m_x), m_unk0x30(p_desc->m_unk0x24.m_y)
+cAnimationEvent::cAnimationEvent(sEventDesc& p_desc)
+	: cEvent(3, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
+	  m_unk0x2c(p_desc.m_unk0x24.m_x), m_unk0x30(p_desc.m_unk0x24.m_y)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480a30
 void cAnimationEvent::Execute()
 {
-	m_unk0x10->SetNextAnim(&m_name, m_unk0x30, m_unk0x2c);
+	m_unk0x10->SetNextAnim(m_name, m_unk0x30, m_unk0x2c);
 }
 
 // FUNCTION: LEGORACERS2 0x480a50
@@ -242,7 +242,7 @@ void cAnimationEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480a70
-cExpressionEvent::cExpressionEvent(sEventDesc* p_desc) : cEvent(4, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(float*) &p_desc->m_unk0x10)
+cExpressionEvent::cExpressionEvent(sEventDesc& p_desc) : cEvent(4, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c), m_unk0x18(*(float*) &p_desc.m_unk0x10)
 {
 }
 

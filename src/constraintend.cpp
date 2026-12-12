@@ -125,10 +125,10 @@ void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce300
-void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
+void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix& p_out)
 {
 	if (m_static) {
-		FUN_inline_SetDiagonal(p_out, 0.0f);
+		FUN_inline_SetDiagonal(&p_out, 0.0f);
 		return;
 	}
 
@@ -136,10 +136,10 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
 	cUnk0x54RigidView* body = m_body;
 	Matrix skew;
 	skew.CreateSkewSymTransSquared(offset);
-	p_out->GetMatMul(body->m_unk0xd8, skew);
+	p_out.GetMatMul(body->m_unk0xd8, skew);
 
 	float invMass = body->m_unk0x124;
-	p_out->m_m[0][0] += invMass;
-	p_out->m_m[1][1] += invMass;
-	p_out->m_m[2][2] += invMass;
+	p_out.m_m[0][0] += invMass;
+	p_out.m_m[1][1] += invMass;
+	p_out.m_m[2][2] += invMass;
 }

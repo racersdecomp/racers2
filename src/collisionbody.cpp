@@ -13,14 +13,14 @@ cCollisionShell::cCollisionShell(scOBox* p_box)
 {
 	m_unk0x04.Reset();
 	m_unk0x04.Allocate(0, 1, 0, 0);
-	ResetBoundingBox(p_box);
+	ResetBoundingBox(*p_box);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
-void cCollisionShell::ResetBoundingBox(scOBox* p_box)
+void cCollisionShell::ResetBoundingBox(scOBox& p_box)
 {
 	m_unk0x04.m_unk0x14 = 1;
-	*m_unk0x04.m_unk0x0c = *p_box;
+	*m_unk0x04.m_unk0x0c = p_box;
 	Vector tmp1;
 	Vector tmp2;
 	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
@@ -263,11 +263,11 @@ inline float FUN_inline_MatAt(const Matrix& p_m, int p_row, int p_col)
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
-void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale)
+void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale)
 {
 	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
 	Matrix rot;
-	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), *p_axis);
+	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
 	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);
 	box->m_axis[0].m_y = FUN_inline_MatAt(rot, 1, 0);
@@ -278,7 +278,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 	box->m_axis[2].m_x = FUN_inline_MatAt(rot, 0, 2);
 	box->m_axis[2].m_y = FUN_inline_MatAt(rot, 1, 2);
 	box->m_axis[2].m_z = FUN_inline_MatAt(rot, 2, 2);
-	box->m_centre = *p_pos;
+	box->m_centre = p_pos;
 	box->m_half = Vector(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();

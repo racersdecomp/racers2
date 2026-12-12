@@ -135,7 +135,7 @@ void cWeaponBloodhound::InitialiseObject()
 	if (fresh == 1) {
 		m_pRenderObject->SetShadowable(1, 0, 0);
 		cModel* model = m_pRenderObject->m_pModel;
-		model->m_shadow->SetDimensions(model->m_bounds, 1.3f, 1.3f);
+		model->m_shadow->SetDimensions(*model->m_bounds, 1.3f, 1.3f);
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(4);
@@ -216,14 +216,14 @@ void cWeaponBloodhound::UseWeapon()
 	float speed = sqrtf(m_vel.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
-	m_matrix.FUN_004a4d30(&m_rot);
+	m_matrix.FUN_004a4d30(m_rot);
 	SetPos(m_unk0x190->GetPosition());
 	{
 		cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
 		sFlareDesc flare;
 		flare.m_attach = this;
 		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
-		int handle = list->StartFlare(&flare);
+		int handle = list->StartFlare(flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
 			list->SetBrightness(handle, 0.0f);
@@ -269,7 +269,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
 		SetPos(&pos);
 		SetRot(&rot);
-		m_matrix.FUN_004a4d30(&m_rot);
+		m_matrix.FUN_004a4d30(m_rot);
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
 		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_section;
@@ -293,7 +293,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
 		SetRot(FUN_inline_Mobile(m_unk0x190)->GetRot());
-		m_matrix.FUN_004a4d30(&m_rot);
+		m_matrix.FUN_004a4d30(m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {
 			cWeapon::WakeWeaponCollision();
@@ -476,12 +476,12 @@ void cWeaponBloodhound::Render()
 				base.m_z -= m_unk0x1f0 * 3.0f;
 				{
 					Matrix rotA;
-					rotA.FUN_004a4d30(&rot);
+					rotA.FUN_004a4d30(rot);
 					top.FUN_004a4e00(rotA);
 				}
 				{
 					Matrix rotB;
-					rotB.FUN_004a4d30(&rot);
+					rotB.FUN_004a4d30(rot);
 					base.FUN_004a4e00(rotB);
 				}
 				top += pos;
@@ -554,7 +554,7 @@ int cWeaponBloodhound::TrackTarget()
 	// rt6: the original's grouping (race culprit)
 	BhAddTwice(aim, m_unk0x1dc);
 	BhAddTwice(aim, dir);
-	FlyTowardsPoint(&aim, 0);
+	FlyTowardsPoint(aim, 0);
 	if (target != 0) {
 		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
@@ -575,7 +575,7 @@ int cWeaponBloodhound::AttackTarget()
 	}
 	Vector aim = *((cGeneralMobile*) m_unk0x4cc->GetCurrentMobile())->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
-	FlyTowardsPoint(&aim, 1);
+	FlyTowardsPoint(aim, 1);
 	Vector toAim = aim;
 	toAim -= m_pos;
 	float distSq = toAim.GetLengthSquared();
@@ -587,13 +587,13 @@ int cWeaponBloodhound::AttackTarget()
 }
 
 // FUNCTION: LEGORACERS2 0x483110
-void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
+void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
 	Vector fwd;
 	fwd.FUN_inline_Set(matrix[2], matrix[5], matrix[8]);
-	m_unk0x4d0 = *p_target;
-	Vector dir = *p_target;
+	m_unk0x4d0 = p_target;
+	Vector dir = p_target;
 	Vector* mine = GetPos();
 	dir -= *mine;
 	dir.Normalise();
@@ -624,7 +624,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	Vector up(0.0f, 1.0f, 0.0f);
 	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&ori);
-	m_matrix.FUN_004a4d30(&m_rot);
+	m_matrix.FUN_004a4d30(m_rot);
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;
 	if (p_mode != 0) {

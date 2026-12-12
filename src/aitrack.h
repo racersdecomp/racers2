@@ -113,7 +113,7 @@ public:
 // VTABLE: LEGORACERS2 0x535d18
 class cKillSphereSupervisor : public cObject {
 public:
-	cKillSphereSupervisor(sObjectDesc* p_desc);
+	cKillSphereSupervisor(sObjectDesc& p_desc);
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14: 0x403910
@@ -173,7 +173,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6f70
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	{
-		return new cKillSphereSupervisor(p_desc);
+		return new cKillSphereSupervisor(*p_desc);
 	}
 };
 

@@ -271,19 +271,19 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 		}
 
 		for (i = 0; i < 2; i++) {
-			AddNewMapping(p_owner, p_device, &axes[i]);
+			AddNewMapping(p_owner, p_device, axes[i]);
 		}
 
 		for (i = 0; i < 12; i++) {
-			AddNewMapping(p_owner, p_device, &buttons[i]);
+			AddNewMapping(p_owner, p_device, buttons[i]);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b8220
-void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding)
+void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding& p_binding)
 {
-	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
+	GetController(p_owner, p_device, 0, 1)->AddNewMapping(&p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
@@ -978,12 +978,12 @@ void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
-void sEdgeControlData::MergeControlData(const sEdgeControlData* p_other)
+void sEdgeControlData::MergeControlData(const sEdgeControlData& p_other)
 {
-	m_buttons |= p_other->m_buttons;
-	m_pressed |= p_other->m_pressed;
-	AxesBits |= p_other->AxesBits;
-	EdgeAxesBits |= p_other->EdgeAxesBits;
+	m_buttons |= p_other.m_buttons;
+	m_pressed |= p_other.m_pressed;
+	AxesBits |= p_other.AxesBits;
+	EdgeAxesBits |= p_other.EdgeAxesBits;
 }
 
 // Empty on PC (cControlInterface::Restart calls it on every record; no PS2 call there: compiled out).

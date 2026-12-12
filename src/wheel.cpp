@@ -226,7 +226,7 @@ int cWheel::UpdatePhysics()
 	GetWheelDirection(&q, 0);
 	q.FUN_004a5500(*body->VTable0x1c());
 	Matrix m;
-	m.FUN_004a4d30(&q);
+	m.FUN_004a4d30(q);
 
 	Vector rel;
 	GetWorldVelocityDiff(&rel);

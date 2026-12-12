@@ -125,7 +125,7 @@ int cActorFactory::NewSparky()
 		InitSparky.m_unk0x40 = InitSparky.m_unk0x3c;
 		InitSparky.m_unk0x44 = table->GetTorsoID("sparky", &local);
 		InitSparky.m_unk0x48 = table->GetLegsID("sparky");
-		m_obj1 = new cCharacter(&InitSparky);
+		m_obj1 = new cCharacter(InitSparky);
 		m_obj1->m_flags.m_bit22 = 1;
 		FUN_inline_Place(m_obj1, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj1->InitialiseObject();
@@ -139,7 +139,7 @@ int cActorFactory::NewSparky()
 cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
-		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
+		m_obj2 = new cStaticChar(*(sSkeletonDesc*) &g_unk0x56e2a0);
 		m_obj2->m_flags.m_bit22 = 1;
 		m_obj2->InitialiseObject();
 		sObjectFlags& flags = m_obj2->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -164,7 +164,7 @@ int cActorFactory::NewAlienQueen()
 		InitAlienQueen.m_unk0x3c = table->GetHeadID("rigel", &local);
 		InitAlienQueen.m_unk0x44 = table->GetTorsoID("rigel", &local);
 		InitAlienQueen.m_unk0x40 = -1;
-		m_obj3 = new cCharacter(&InitAlienQueen);
+		m_obj3 = new cCharacter(InitAlienQueen);
 		m_obj3->m_flags.m_bit22 = 1;
 		FUN_inline_Place(m_obj3, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj3->InitialiseObject();
@@ -187,7 +187,7 @@ int cActorFactory::NewRocketRacer()
 		InitRocketRacer.m_unk0x40 = InitRocketRacer.m_unk0x3c;
 		InitRocketRacer.m_unk0x44 = table->GetTorsoID("rocket racer", &local);
 		InitRocketRacer.m_unk0x48 = table->GetLegsID("rocket racer");
-		m_obj4 = new cCharacter(&InitRocketRacer);
+		m_obj4 = new cCharacter(InitRocketRacer);
 		m_obj4->m_flags.m_bit22 = 1;
 		FUN_inline_Place(m_obj4, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj4->InitialiseObject();
@@ -212,7 +212,7 @@ sBodyDescInit InitBerg = sBodyDescInit(
 cStaticChar* cActorFactory::NewBerg()
 {
 	if (!m_obj5) {
-		m_obj5 = new cStaticChar((sSkeletonDesc*) &InitBerg);
+		m_obj5 = new cStaticChar(*(sSkeletonDesc*) &InitBerg);
 		m_obj5->InitialiseObject();
 		sObjectFlags& flags = m_obj5->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.FUN_inline_Or(0x400000);
@@ -235,7 +235,7 @@ int cActorFactory::NewSanister()
 		InitSanister.m_unk0x40 = InitSanister.m_unk0x3c;
 		InitSanister.m_unk0x44 = table->GetTorsoID("sam sanister", &local);
 		InitSanister.m_unk0x48 = table->GetLegsID("sam sanister");
-		m_obj6 = new cCharacter(&InitSanister);
+		m_obj6 = new cCharacter(InitSanister);
 		m_obj6->m_flags.m_bit22 = 1;
 		FUN_inline_Place(m_obj6, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj6->InitialiseObject();

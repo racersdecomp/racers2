@@ -370,7 +370,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 	}
 
 	GetMapDotPosition(pos, m_pRacer->GetPosition());
-	rot.FUN_004a4d30(m_pRacer->GetOrientation());
+	rot.FUN_004a4d30(*m_pRacer->GetOrientation());
 	m_pPlayerOverlay->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - g_pi * 0.5f));
 	m_pPlayerOverlay->SetPosition(pos);
 	m_pPlayerOverlay->SetVisibility(1);
@@ -399,7 +399,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	seat.m_x = seat.m_x + 1.2f;
 	seat.m_y = seat.m_y + 0.2f;
 	seat.m_z = seat.m_z - 0.1f;
-	m.FUN_004a4d30(rot);
+	m.FUN_004a4d30(*rot);
 	seat.FUN_004a4e00(m);
 
 	Vector* pos = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetPos();
@@ -408,7 +408,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	seat.m_z = seat.m_z + pos->m_z;
 	person->SetPos(&seat);
 	person->SetRot(rot);
-	person->SetForwardDirFromQuat(rot);
+	person->SetForwardDirFromQuat(*rot);
 	person->m_unk0x2e8 = 0;
 	cMobilePhysics* body = (cMobilePhysics*) ((char*) person + 0x58);
 	FUN_004b9830((cCollisionObject*) body->GetCollisionObject());
@@ -459,7 +459,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 	v.m_x = 0.5f;
 	v.m_y = -0.2f;
 	v.m_z = 1.5f;
-	rot.FUN_004a4d30(target->GetRot());
+	rot.FUN_004a4d30(*target->GetRot());
 	v.FUN_004a4e00(rot);
 
 	Vector* pos = target->GetPos();
@@ -471,7 +471,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 
 	person->SetPos(&v);
 	person->SetRot(target->GetRot());
-	person->SetForwardDirFromQuat(target->GetRot());
+	person->SetForwardDirFromQuat(*target->GetRot());
 }
 
 // FUNCTION: LEGORACERS2 0x499280
@@ -520,7 +520,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	t.m_x = fx + fx;
 	t.m_y = t.m_y + t.m_y;
 	t.m_z = t.m_z + t.m_z;
-	person->SetExternalForce(&v);
+	person->SetExternalForce(v);
 
 	Vector w = *body->GetPos();
 

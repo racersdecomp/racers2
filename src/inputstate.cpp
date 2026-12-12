@@ -73,7 +73,7 @@ void cSecondaryControls::Initialise()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = g_inputKeysB[j - 2];
 					}
-					gpControlInterface->AddNewMapping(game, device, &binding);
+					gpControlInterface->AddNewMapping(game, device, binding);
 				}
 				break;
 			}
@@ -93,12 +93,12 @@ void cSecondaryControls::Initialise()
 						binding.m_targetIndex = j - 4;
 						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
-					gpControlInterface->AddNewMapping(game, 2, &binding);
+					gpControlInterface->AddNewMapping(game, 2, binding);
 				}
 				binding.m_target = 3;
 				binding.m_targetIndex = 9;
 				binding.m_inputIndex = 1;
-				gpControlInterface->AddNewMapping(game, 2, &binding);
+				gpControlInterface->AddNewMapping(game, 2, binding);
 				break;
 			}
 			case 3: {
@@ -118,7 +118,7 @@ void cSecondaryControls::Initialise()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = j - 2;
 					}
-					gpControlInterface->AddNewMapping(game, 3, &binding);
+					gpControlInterface->AddNewMapping(game, 3, binding);
 				}
 				break;
 			}

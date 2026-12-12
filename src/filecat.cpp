@@ -180,11 +180,11 @@ void sFileName::FUN_004a2460()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2480
-void sFileName::GetFileName(sFileName* p_out, const char* p_name)
+void sFileName::GetFileName(sFileName& p_out, const char* p_name)
 {
-	strcpy(p_out->m_name, m_name);
-	strcat(p_out->m_name, "\\");
-	strcat(p_out->m_name, p_name);
+	strcpy(p_out.m_name, m_name);
+	strcat(p_out.m_name, "\\");
+	strcat(p_out.m_name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2500

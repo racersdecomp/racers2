@@ -51,7 +51,7 @@ void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
 			sTextStringProps desc;
 			desc.m_font = g_unk0x5544c4->m_pFonts[1];
 			desc.m_layer = 0xb;
-			*text = g_overlayManager.GetTextString(&desc, -1);
+			*text = g_overlayManager.GetTextString(desc, -1);
 		}
 		(*text)->SetText(-1, 0, 0);
 		text++;

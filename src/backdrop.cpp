@@ -124,7 +124,7 @@ void cSecondaryBackGroundManager::Begin()
 		desc.m_transparency = 7;
 		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
-			m_sprites[i] = g_overlayManager.GetOverlay(&desc);
+			m_sprites[i] = g_overlayManager.GetOverlay(desc);
 			m_sprites[i]->SetVisibility(0);
 			sPoint2 pos;
 			pos.m_x = 0.5f;

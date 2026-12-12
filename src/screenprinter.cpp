@@ -10,7 +10,7 @@
 // Static initialisers of this unit: 0x45f750/0x45f760 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x45f770
-cScreenPrint::cScreenPrint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cScreenPrint::cScreenPrint(sObjectDesc& p_desc) : cObject(9, &p_desc, 0)
 {
 }
 
@@ -31,7 +31,7 @@ void cScreenPrint::InitialiseObject()
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
 		FUN_inline_SetPos(desc, 0.1f, y + 0.7f);
-		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
 		y = y + 0.04f;
 	}
 }
