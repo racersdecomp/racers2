@@ -78,7 +78,7 @@ void cCinematicDirector::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_unk0x58->m_unk0x000 = new cCinematicGameInterfaceLR2;
-		m_unk0x58->m_unk0x000->VTable0x04();
+		m_unk0x58->m_unk0x000->InitGameInterface();
 		cCinematicOperator::m_pGame = m_unk0x58->m_unk0x000;
 	}
 
@@ -93,7 +93,7 @@ void cCinematicDirector::InitialiseObject()
 void cCinematicDirector::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	m_unk0x58->m_unk0x000->VTable0x08();
+	m_unk0x58->m_unk0x000->ShutdownGameInterface();
 	delete m_unk0x58->m_unk0x000;
 	m_unk0x58->m_unk0x000 = 0;
 }

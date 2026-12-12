@@ -55,7 +55,7 @@ class cPauseModeController {
 public:
 	cPauseModeController() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
 
-	virtual void VTable0x00() = 0;
+	virtual void Initialise() = 0; // VTable0x00
 	virtual void ShutDown() = 0;
 	virtual void BeginPauseMode(int p_a) = 0;     // paused
 	virtual void EndPauseMode() = 0;            // unpaused

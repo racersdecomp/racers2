@@ -98,7 +98,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x40b670
-void cLegoPauseController::VTable0x00()
+void cLegoPauseController::Initialise()
 {
 	FUN_004bb980();
 }

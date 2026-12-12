@@ -423,7 +423,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				int param = track->m_param;
 				sModelTextureEntry* entry = gpRenderer->GetTextureBind(param, 1);
 				if (entry != 0) {
-					entry->m_object->VTable0x14(track->m_acc);
+					entry->m_object->SetAnimationFrame(track->m_acc);
 					return 1;
 				}
 				return 1;

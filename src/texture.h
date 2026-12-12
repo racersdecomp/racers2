@@ -27,13 +27,13 @@ public:
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
 	virtual int VTable0x00(char* p_name) { return Initialise(p_name); }
 	virtual int VTable0x04() { return Load(); }
-	virtual void VTable0x08() { FUN_004c03c0(); }
+	virtual void Update() { FUN_004c03c0(); } // VTable0x08
 	virtual void VTable0x0c() { Remove(); }
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x10() { return 1; }
-	virtual void VTable0x14(unsigned int p_pos) { FUN_004c04a0(p_pos); }
+	virtual int IsAnimated() { return 1; } // VTable0x10
+	virtual void SetAnimationFrame(unsigned int p_pos) { FUN_004c04a0(p_pos); } // VTable0x14
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x18() { return 0; }
+	virtual int UsesDefaultSkyBox() { return 0; } // VTable0x18
 
 	int Initialise(char* p_name); // init (vtable slot 0)
 	int Load(); // load the .IFL file (vtable slot 1)
