@@ -162,7 +162,7 @@ public:
 		r += m_ShockBuildTime;
 		return r;
 	}
-	virtual void ActivateWeapon(int p_a);  // 0x48e020 (stealth's copy, folded)
+	virtual void ActivateWeapon(cLegoRacer* p_a);  // 0x48e020 (stealth's copy, folded)
 	virtual void UseWeapon();     // 0x48a260
 	virtual void DeactivateWeapon();     // 0x48a2b0
 

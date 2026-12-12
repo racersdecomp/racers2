@@ -189,7 +189,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0
 
 	// Body slot 4 (0x451640): compiled with this = the body, like the original.
-	virtual void CollisionEffectCallBack(int p_contact);
+	virtual void CollisionEffectCallBack(sContact* p_contact);
 
 	void FUN_00451800(float p_speed); // PS2? cSecondaryControls::AreControllersPresent
 

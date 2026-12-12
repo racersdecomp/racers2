@@ -346,7 +346,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 
 // Body slot 0x38: a contact with the ground.
 // FUNCTION: LEGORACERS2 0x44bf50
-void cLegoWheel::StoreSpecialContact(int p_contact)
+void cLegoWheel::StoreSpecialContact(sContact* p_contact)
 {
 	sContact* contact = (sContact*) p_contact;
 	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
@@ -588,7 +588,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
 // FUNCTION: LEGORACERS2 0x44c630
-void cLegoWheel::CollisionEffectCallBack(int p_contact_arg)
+void cLegoWheel::CollisionEffectCallBack(sContact* p_contact_arg)
 {
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {

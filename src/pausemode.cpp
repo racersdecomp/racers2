@@ -29,7 +29,7 @@ void cPauseMode::UnregisterPMController(cPauseModeController* p_listener)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb760
-void cPauseMode::PauseGame(int p_a)
+void cPauseMode::PauseGame(cObject* p_a)
 {
 	m_pauseRequested = 1;
 	m_pauseArg = p_a;
@@ -149,7 +149,7 @@ void cPauseModeController::FUN_004bb990()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0
-void cPauseModeController::FUN_004bb9a0(int p_a)
+void cPauseModeController::FUN_004bb9a0(cObject* p_a)
 {
 	m_unk0x04 = p_a;
 }

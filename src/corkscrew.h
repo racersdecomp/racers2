@@ -135,7 +135,7 @@ public:
 
 	static const float m_CorkBuildTime; // PS2 names
 	static const float m_CorkFireTime;
-	virtual void ActivateWeapon(int p_owner); // 0x4846c0: take the kart (a cLegoRacer*)
+	virtual void ActivateWeapon(cLegoRacer* p_owner); // 0x4846c0: take the kart (a cLegoRacer*)
 	virtual void UseWeapon();       // 0x484750
 	virtual void DeactivateWeapon();       // 0x484960
 

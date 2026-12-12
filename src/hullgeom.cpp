@@ -49,7 +49,7 @@ scShape::scShape()
 }
 
 // FUNCTION: LEGORACERS2 0x4f9110
-scShape::scShape(int p_source)
+scShape::scShape(cTerrain2* p_source)
 {
 	Reset();
 	Allocate(0, 0, 0, 1);

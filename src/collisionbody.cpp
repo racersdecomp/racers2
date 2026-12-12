@@ -32,7 +32,7 @@ cCollisionShell::~cCollisionShell()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7be0
-cCollisionShell::cCollisionShell(int p_source)
+cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
 {
 	Vector tmp1;

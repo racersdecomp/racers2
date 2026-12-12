@@ -33,7 +33,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x481400
 	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual float GetVersionNumber(); // 0x4ba130 (folded: return 0.0f; pickup.cpp)
-	virtual void ActivateWeapon(int p_a);
+	virtual void ActivateWeapon(cLegoRacer* p_a);
 	virtual void UseWeapon(); // empty (pickup.cpp; the vtable slot holds the shared ret 0x479030)
 	virtual void DeactivateWeapon();
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED

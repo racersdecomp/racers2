@@ -15,6 +15,7 @@ class cCollisionObject;
 struct sContact;
 struct scSphere;
 class cUnk0x4f50e0;
+class cTerrain2;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -122,7 +123,7 @@ struct scTerrain;
 class scShape {
 public:
 	scShape();               // 0x4f9100
-	scShape(int p_source);   // 0x4f9110
+	scShape(cTerrain2* p_source);   // 0x4f9110
 	~scShape() { Delete(); } // PS2: never out of line (unreferenced); ~cCollisionShell calls Delete
 	void Delete();           // 0x4f9640 (PS2 name; Allocate calls it first)
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
@@ -241,7 +242,7 @@ class cCollisionShell {
 public:
 	cCollisionShell(scOBox* p_box); // 0x4d78b0
 	~cCollisionShell();                   // 0x4d7bc0
-	cCollisionShell(int p_source);        // 0x4d7be0
+	cCollisionShell(cTerrain2* p_source);        // 0x4d7be0
 	// PS2 members, unreferenced (no PC code):
 	cCollisionShell();
 	cCollisionShell(scShape& p_shape);

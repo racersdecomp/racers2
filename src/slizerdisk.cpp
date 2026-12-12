@@ -158,7 +158,7 @@ void cWeaponSlizer::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48baa0
-void cWeaponSlizer::ActivateWeapon(int p_a)
+void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());

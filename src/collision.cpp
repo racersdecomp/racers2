@@ -56,7 +56,7 @@ cCollisionObject* ciCollisionSystem::AddInternal(int p_model, cAtomPhysics* p_ow
 }
 
 // FUNCTION: LEGORACERS2 0x4f4d30
-cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(int p_source)
+cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(cTerrain2* p_source)
 {
 	if (!p_source) {
 		return 0;

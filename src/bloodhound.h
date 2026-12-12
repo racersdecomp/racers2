@@ -105,7 +105,7 @@ public:
 	float GetVersionNumber() { return m_LaunchTime; }
 
 	static const float m_LaunchTime; // PS2 name
-	void ActivateWeapon(int p_a);
+	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();
 	int GetWeaponTarget(cLegoRacer*& p_target);

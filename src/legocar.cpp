@@ -1967,7 +1967,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 }
 
 // FUNCTION: LEGORACERS2 0x445990
-void cLegoCar::CollisionEffectCallBack(int p_a)
+void cLegoCar::CollisionEffectCallBack(sContact* p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cMobilePhysics* other = contact->m_b;
