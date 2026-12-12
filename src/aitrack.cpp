@@ -849,10 +849,11 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		float* scratch = m_scratch;
 		float best = scratch[0];
 		bestIndex = list[0];
-		for (i = 1; i < 8; i++) {
+		int* entry = list + 1;
+		for (i = 1; i < 8; i++, entry++) {
 			if (scratch[i] >= 0.0f && best > scratch[i]) {
 				best = scratch[i];
-				bestIndex = list[i];
+				bestIndex = *entry;
 			}
 		}
 	}
