@@ -63,7 +63,7 @@ class cRegisterSpotLightLinker : public cObjectFactory {
 public:
 	cRegisterSpotLightLinker() : cObjectFactory("cSpotLightLinker") {}
 	// FUNCTION: LEGORACERS2 0x501d80
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSpotLightLinker(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLightLinker((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9bc8

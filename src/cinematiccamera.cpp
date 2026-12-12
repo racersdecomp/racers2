@@ -23,7 +23,7 @@ class cRegisterCinematicCamera : public cObjectFactory {
 public:
 	cRegisterCinematicCamera() : cObjectFactory("cCinematicCamera") {}
 	// FUNCTION: LEGORACERS2 0x45b220
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCinematicCamera(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cCinematicCamera((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
@@ -37,7 +37,7 @@ class cRegisterCinematicTarget : public cObjectFactory {
 public:
 	cRegisterCinematicTarget() : cObjectFactory("cCinematicTarget") {}
 	// FUNCTION: LEGORACERS2 0x45b280
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCinematicTarget(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cCinematicTarget((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f930

@@ -55,7 +55,7 @@ public:
 	cRegisterAwardDisplay(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x439120
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAwardDisplay(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sObjectDesc*) p_desc); }
 };
 
 #endif // AWARDDISPLAY_H

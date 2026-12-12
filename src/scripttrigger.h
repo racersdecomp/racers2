@@ -99,7 +99,7 @@ public:
 	cRegisterScriptTrigger(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x47ee00
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cScriptTrigger((sScriptTriggerDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cScriptTrigger((sScriptTriggerDesc*) p_desc); }
 };
 
 #endif // SCRIPTTRIGGER_H

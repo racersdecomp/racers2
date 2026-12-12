@@ -35,13 +35,13 @@ public:
 	cRegisterMapMarker(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x42d1e0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((p_desc->m_flags & 4) != 4) {
-			p_desc->m_flags |= 4;
+		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
+			((sObjectDesc*) p_desc)->m_flags |= 4;
 		}
 
-		return new cMapMarker(p_desc);
+		return new cMapMarker((sObjectDesc*) p_desc);
 	}
 };
 

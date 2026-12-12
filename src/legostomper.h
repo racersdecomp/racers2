@@ -88,7 +88,7 @@ public:
 	cRegisterLegoStomperMech(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4933f0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cLegoStomperMech((sSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoStomperMech((sSkeletonDesc*) p_desc); }
 };
 
 #endif // LEGOSTOMPER_H

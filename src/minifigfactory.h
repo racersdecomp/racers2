@@ -8,7 +8,7 @@ class cRegisterMiniFig : public cObjectFactory {
 public:
 	cRegisterMiniFig(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 #endif // MINIFIGFACTORY_H

@@ -514,7 +514,7 @@ public:
 	cRegisterWorldProperties() : cObjectFactory("cWorldProperties") {}
 
 	// FUNCTION: LEGORACERS2 0x4a7200
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWorldProperties(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldProperties((sObjectDesc*) p_desc); }
 };
 
 // Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.

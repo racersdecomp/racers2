@@ -223,7 +223,7 @@ public:
 	cRegisterBergAIObject(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x453450
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAIController(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAIController((sObjectDesc*) p_desc); }
 };
 
 #endif // AICONTROLLER_H

@@ -46,7 +46,7 @@ public:
 	cRegisterGeyser(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x477520
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		char* desc = (char*) p_desc;
 		g_unk0x55449c->m_pGeysers->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40)); // PS2? cRegisterGeyser::MakeGameObj

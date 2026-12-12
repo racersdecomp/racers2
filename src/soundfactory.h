@@ -12,7 +12,7 @@ public:
 	cRegisterSound(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4ff930
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		char* name = (char*) p_desc + 0x34;
 

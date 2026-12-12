@@ -116,7 +116,7 @@ class cRegisterCarAIObject : public cObjectFactory {
 public:
 	cRegisterCarAIObject(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x455c70
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCarAIObject(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cCarAIObject((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0

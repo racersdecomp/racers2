@@ -156,7 +156,7 @@ public:
 	cRegisterFlare(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43c600
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cFlare(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlare((sObjectDesc*) p_desc); }
 };
 
 // VTABLE: LEGORACERS2 0x5310a4
@@ -165,7 +165,7 @@ public:
 	cRegisterFlareCircle(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43c750
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cFlareCircle(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlareCircle((sObjectDesc*) p_desc); }
 };
 
 #endif // FLARE_H

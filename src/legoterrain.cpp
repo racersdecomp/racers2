@@ -34,7 +34,7 @@ class cRegisterLegoTerrain : public cObjectFactory {
 public:
 	cRegisterLegoTerrain() : cObjectFactory("cLegoTerrain") {}
 	// FUNCTION: LEGORACERS2 0x44b220
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cLegoTerrain(p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoTerrain((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50

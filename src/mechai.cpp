@@ -70,11 +70,11 @@ cRegisterMechAIObject g_mechAIObjectFactory = cRegisterMechAIObject("cMechAIObje
 cObjectFactory* g_unk0x5435a8 = &g_mechAIObjectFactory;
 
 // FUNCTION: LEGORACERS2 0x4598e0
-cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, void* p_desc)
 {
 	// The original object is 0x2e0 bytes (no weapon timer / threshold at 0x2e0 / 0x2e4).
 	void* mem = operator new(0x2e0);
-	return mem ? new (mem) cMechAIObject(p_desc) : 0;
+	return mem ? new (mem) cMechAIObject((sObjectDesc*) p_desc) : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x459910

@@ -165,9 +165,9 @@ public:
 	cRegisterCheckPointSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4bcc40
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cCheckPointSupervisor(*p_desc);
+		return new cCheckPointSupervisor(*(sObjectDesc*) p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
@@ -190,7 +190,7 @@ public:
 	cRegisterCheckPoint(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4bcce0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		return new cCheckPoint(*(sCheckPointDesc*) p_desc);
 	}
