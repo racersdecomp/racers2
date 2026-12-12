@@ -2,6 +2,7 @@
      w<hit>:<reg>=<hex>           at that hit of the breakpoint set the register (eax ebx ecx edx esi edi)
      w<hit>:abs+<hexaddr>=<hex>   at that hit write the 32-bit value at the absolute address
      w<hit>:mcx+<hexoff>=<hex>    at that hit write the 32-bit value at [ecx+off] (max mbx mcx mdx msi mdi; spl1)
+     w<hit>:pcx+<o1>+..+<on>=<hex> op32: pointer chain, write at [[ecx+o1]+..]+on (up to 4 derefs; pax..pdi)
      L<hit>                      at that hit walk c2's instruction list of the function record in ecx (local pass entry
                                  0x107336f4: first = [[[ecx+8]]+0x1c], next = +0) and print "REC idx addr w0..w11"
      M<hit>:<x>:<w>              at that hit unlink list record x and relink it after record w (indexes as printed by L;
@@ -31,7 +32,7 @@
 #define MAXDEREF 6
 typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } DUMP;
 #define MAXW 16
-typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; } WR;
+typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; int nch; DWORD ch[4]; } WR;   /* op32: ch = pointer chain */
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
                  int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
 static HANDLE hp;
@@ -117,6 +118,11 @@ int main(int argc, char** argv) {
                 WR* w = &b->w[b->nw < MAXW ? b->nw++ : MAXW - 1]; char* q = strchr(t, ':') + 1;
                 memset(w, 0, sizeof *w); w->hit = atoi(t + 1); strncpy(w->reg, q, 3);
                 if (!strcmp(w->reg, "abs") || w->reg[0] == 'm') w->addr = strtoul(q + 4, 0, 16);
+                if (w->reg[0] == 'p') {   /* op32: pcx+20+0+8 = write at [[ecx+0x20]+0]+8 (chain of up to 4 derefs) */
+                    char* r = q + 3;
+                    while (*r == '+' && w->nch < 4) { w->ch[w->nch++] = strtoul(r + 1, &r, 16); }
+                    if (w->nch) w->addr = w->ch[--w->nch];
+                }
                 w->val = strtoul(strchr(t, '=') + 1, 0, 16);
             }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
@@ -179,6 +185,13 @@ int main(int argc, char** argv) {
                     for (k = 0; k < b->nw; k++) {
                         WR* w = &b->w[k]; DWORD old = 0, *r = 0;
                         if (w->hit != b->hits) continue;
+                        if (w->reg[0] == 'p') {   /* op32: pointer chain */
+                            DWORD rb = w->reg[1] == 'a' ? c.Eax : (w->reg[1] == 'b' && w->reg[2] == 'p') ? c.Ebp : w->reg[1] == 'b' ? c.Ebx : w->reg[1] == 'c' ? c.Ecx :
+                                       w->reg[1] == 's' ? c.Esi : w->reg[2] == 'i' ? c.Edi : c.Edx;
+                            int q2; for (q2 = 0; q2 < w->nch; q2++) { DWORD pp = 0; ReadProcessMemory(hp, (void*) (rb + w->ch[q2]), &pp, 4, &n); rb = pp; }
+                            ReadProcessMemory(hp, (void*) (rb + w->addr), &old, 4, &n);
+                            WriteProcessMemory(hp, (void*) (rb + w->addr), &w->val, 4, &n);
+                        } else
                         if (w->reg[0] == 'm') {   /* memory at register + offset: mcx+c = [ecx+0xc] */
                             DWORD rb = w->reg[1] == 'a' ? c.Eax : (w->reg[1] == 'b' && w->reg[2] == 'p') ? c.Ebp /* mbp (fr1) */ : w->reg[1] == 'b' ? c.Ebx : w->reg[1] == 'c' ? c.Ecx :
                                        w->reg[1] == 's' ? c.Esi : w->reg[2] == 'i' ? c.Edi : c.Edx;
