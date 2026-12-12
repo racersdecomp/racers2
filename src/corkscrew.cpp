@@ -515,7 +515,7 @@ void cWeaponCorkScrew::Render()
 	if (m_unk0x1a0 == 3) {
 
 		for (int i = 8; i != 0; i--) {
-			int key = gpRenderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
+			int key = gpRenderer->GetZOrder(&quad->m_verts[0].m_unk0x00);
 			gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
 			quad++;
 		}

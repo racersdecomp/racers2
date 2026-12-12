@@ -85,7 +85,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
 	// the exit test, no down-counter) reproduce the original frame (0x424430 81.6 -> 89.7).
 	sVec2 pos;
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 
@@ -147,11 +147,11 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 					letter++;
 					text[1] = 0;
 					m_keys[row][col]->SetPosition(&pos, -1);
-					m_keys[row][col]->FUN_004b3980(text, 1, 0);
+					m_keys[row][col]->SetText(text, 1, 0);
 				}
 				else {
 					m_grid[row][col] = 0;
-					m_keys[row][col]->FUN_004b3b10(-1, 0, 0);
+					m_keys[row][col]->SetText(-1, 0, 0);
 				}
 				pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 			}
@@ -168,7 +168,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			text[0] = m_grid[m_rows][digit];
 			text[1] = 0;
 			m_keys[m_rows][digit]->SetPosition(&pos, -1);
-			m_keys[m_rows][digit]->FUN_004b3980(text, 1, 0);
+			m_keys[m_rows][digit]->SetText(text, 1, 0);
 			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
 
@@ -220,7 +220,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			else {
 				text[0] = 0;
 			}
-			m_nameText[i]->FUN_004b3980(text, 1, 0);
+			m_nameText[i]->SetText(text, 1, 0);
 			m_nameText[i]->SetScale(k_unk0x5303f0);
 			m_nameText[i]->SetPosition(&pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
@@ -229,7 +229,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		pos.m_y = pos.m_y + k_unk0x5303f4;
 		pos.m_x = rowX;
 		for (i = 0; i < 8; i++) {
-			m_cursorText[i]->FUN_004b3b70("-", 1, 0);
+			m_cursorText[i]->SetText("-", 1, 0);
 			m_cursorText[i]->SetScale(k_unk0x5303f8);
 			m_cursorText[i]->SetPosition(&pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
@@ -301,7 +301,7 @@ void cNameEntry::AddNameChar(int p_row, int p_col)
 	wchar_t text[2];
 	text[0] = ch;
 	text[1] = 0;
-	m_nameText[m_len]->FUN_004b3980(text, 9, 0);
+	m_nameText[m_len]->SetText(text, 9, 0);
 	m_len++;
 	HighlightUnderString(1);
 }
@@ -312,7 +312,7 @@ void cNameEntry::DeleteNameChar()
 	HighlightUnderString(0);
 	m_len--;
 	m_name[m_len] = 0;
-	m_nameText[m_len]->FUN_004b3b10(-1, 0, 0);
+	m_nameText[m_len]->SetText(-1, 0, 0);
 	HighlightUnderString(1);
 }
 

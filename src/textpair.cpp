@@ -69,7 +69,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 			desc.m_layer = 0xb;
 			*text = g_overlayManager.GetTextString(&desc, -1);
 		}
-		(*text)->FUN_004b3b10(-1, 0, 0);
+		(*text)->SetText(-1, 0, 0);
 		text++;
 		i--;
 	} while (i);
@@ -81,7 +81,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 		float scale = k_unk0x5303b8;
 		m_texts[0]->SetScale(scale);
 		m_texts[0]->SetPosition((sVec2*) &pos, -1);
-		m_texts[0]->FUN_004b3980(str, 9, 0);
+		m_texts[0]->SetText(str, 9, 0);
 		if (m_texts[0]->m_width > p_maxWidth) {
 			int len = 0;
 			wchar_t* p = str;
@@ -98,7 +98,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 			*dst = 0;
 			dst++;
 			m_texts[0]->SetScale(scale);
-			m_texts[0]->FUN_004b3980(g_unk0x561760, 9, 0);
+			m_texts[0]->SetText(g_unk0x561760, 9, 0);
 			float w0 = m_texts[0]->m_width;
 			if (w0 > p_maxWidth) {
 				scale = (p_maxWidth / w0) * scale;
@@ -109,18 +109,18 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 			}
 			*dst = 0;
 			m_texts[1]->SetScale(scale);
-			m_texts[1]->FUN_004b3980(second, 9, 0);
+			m_texts[1]->SetText(second, 9, 0);
 			float w1 = m_texts[1]->m_width;
 			if (w1 > p_maxWidth) {
 				scale = (p_maxWidth / w1) * scale;
 			}
 			m_texts[0]->SetScale(scale);
 			m_texts[0]->SetPosition((sVec2*) &pos, -1);
-			m_texts[0]->FUN_004b3980(g_unk0x561760, 9, 0);
+			m_texts[0]->SetText(g_unk0x561760, 9, 0);
 			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
 			m_texts[1]->SetScale(scale);
 			m_texts[1]->SetPosition((sVec2*) &pos, -1);
-			m_texts[1]->FUN_004b3980(second, 9, 0);
+			m_texts[1]->SetText(second, 9, 0);
 		}
 	}
 }

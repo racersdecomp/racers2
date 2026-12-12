@@ -68,7 +68,7 @@ public:
 		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, p_owner);
 	}
 	void StartMotion() { ((cSplineSkeleton*) this)->StartMotion(); }
-	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); }
+	void FUN_004d65a0() { ((cSplineSkeleton*) this)->FUN_004d65a0(); } // PS2? cSplineSkeleton::StopMotion
 
 	int m_unk0x04;
 	unsigned int m_flags; // 0x08

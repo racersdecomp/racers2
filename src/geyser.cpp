@@ -250,7 +250,7 @@ void cGeyserObject::GetParticles(const Vector* p_pos, cBGRA p_color, float p_str
 void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
-		int distance = gpRenderer->FUN_004bdf00(&m_pos);
+		int distance = gpRenderer->GetZOrder(&m_pos);
 		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, distance);
 	}
 }
