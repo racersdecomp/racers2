@@ -138,8 +138,8 @@ public:
 	int PlaceCurrentBrick();
 	void RemoveCurrentBrick();
 	void PositionCurrentBrickInBestPos(const Vector& p_pos, int p_flag);
-	void FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell, int p_add);
-	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_cellA, int p_brickB, int p_rotB, sBrickCell& p_cellB);
+	void FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add);
+	int BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellA, int p_brickB, int p_rotB, const sBrickCell& p_cellB);
 	void GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, int* p_out);
 	void GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_cell);
 	void GetWorldPosFromGridPos(Vector& p_pos, const sBrickCell& p_cell);

@@ -145,7 +145,7 @@ void vizStartup(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8720
-void vizAddMesh(Vector& p_pos, Matrix& p_rot, Vector& p_scale, int p_unused)
+void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale, int p_unused)
 {
 	if (vizEnabled()) {
 		vzPhysics transform(p_pos, p_rot, p_scale);
@@ -204,7 +204,7 @@ void vizReset()
 }
 
 // FUNCTION: LEGORACERS2 0x4e8890
-void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+void FUN_004e8890(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
 	if (vizEnabled()) {
 		vizShutDown((int) p_vertices, p_vertexCount, 0xc);
@@ -238,7 +238,7 @@ void FUN_004e8900(int p_dataA, int p_dataB, int p_sizeA, int p_sizeB)
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
-void vizAddCylinder(Vector& p_pos, Vector& p_dir, float p_radius, float p_height)
+void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, float p_height)
 {
 	if (vizEnabled()) {
 		Vector scale;
@@ -257,7 +257,7 @@ void vizAddCylinder(Vector& p_pos, Vector& p_dir, float p_radius, float p_height
 }
 
 // FUNCTION: LEGORACERS2 0x4e8a80
-void vizAddSphere(Vector& p_pos, float p_radius)
+void vizAddSphere(const Vector& p_pos, float p_radius)
 {
 	if (vizEnabled()) {
 		Matrix identity;
@@ -305,7 +305,7 @@ void vizSetToDefault(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8c00
-int vizCameraInCylinder(Vector& p_pos, Vector& p_dir, float p_radius, float p_height)
+int vizCameraInCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, float p_height)
 {
 	if (p_radius >= 0.0001f && p_height >= 0.0001f) {
 		Vector pos = p_pos;
@@ -335,7 +335,7 @@ int vizCameraInCylinder(Vector& p_pos, Vector& p_dir, float p_radius, float p_he
 }
 
 // FUNCTION: LEGORACERS2 0x4e8d60
-int vizCameraInSphere(Vector& p_pos, float p_radius)
+int vizCameraInSphere(const Vector& p_pos, float p_radius)
 {
 	if (p_radius >= 0.0001f) {
 		Vector pos = p_pos;

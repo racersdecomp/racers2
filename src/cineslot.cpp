@@ -600,7 +600,7 @@ struct sCineHit {
 };
 
 // FUNCTION: LEGORACERS2 0x45da90
-int cCinematicOperator::ObjectStaticRayCast(const Vector& p_pos)
+int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 {
 	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;

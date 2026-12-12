@@ -101,8 +101,8 @@ public:
 	void Shutdown();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
-	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
-	void Render(float p_a, float p_b, float p_c, unsigned int p_d, const Vector* p_pos);
+	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, int p_d);
+	void Render(float p_a, float p_b, float p_c, int p_d, const Vector* p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
 	int m_tex;                      // 0x08

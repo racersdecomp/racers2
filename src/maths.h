@@ -198,7 +198,7 @@ struct Matrix {
 	Matrix& Transpose(const Matrix& p_m);                          // this = transpose(m)
 	Matrix& CreateSkewSymTransSquared(const Vector& p_v);                              // -[v]x^2 (point inertia)
 	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m // PS2? Matrix::operator +=
-	Matrix& Invert(const Matrix& p_m);                          // this = inverse(m)
+	Matrix& Invert(Matrix& p_m);                          // this = inverse(m)
 	float Determinant() const;                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 	Matrix& TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
@@ -240,7 +240,7 @@ struct MatDiag {
 	float m_diag[3]; // 0x00
 };
 
-void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, int p_normalise);
+void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, unsigned int p_normalise);
 int Power2(int p_n);
 int Power2Shift(int p_n);
 void InitSineTable(float* p_table, int p_count);

@@ -440,7 +440,7 @@ cTerrain2::~cTerrain2()
 }
 
 // FUNCTION: LEGORACERS2 0x4c9260
-void cTerrain2::CalcSurfaceNormal(Vector& p_out, unsigned int p_x, int p_y)
+void cTerrain2::CalcSurfaceNormal(Vector& p_out, int p_x, int p_y)
 {
 	sTerrainPoint* point = m_points + (m_width * p_y + p_x);
 	unsigned int centre = point->m_height;

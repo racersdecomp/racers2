@@ -49,8 +49,8 @@ public:
 	void SetupAllAnimsInSkeleton(); // load the animation list
 	void ActivateAllAnims(); // reference every animation
 	void FreeAllAnims(); // release every animation
-	int FindAnimationID(const char* p_name, int p_unused);    // cache index of a named animation, -1 if none
-	void InitAnimIntoSlot(const char* p_name, int p_track);    // play a named animation
+	int FindAnimationID(char* p_name, int p_unused);    // cache index of a named animation, -1 if none
+	void InitAnimIntoSlot(char* p_name, int p_track);    // play a named animation
 	void InitAnimIDIntoSlot(int p_anim, int p_track);            // play by cache index
 	void StopAnim(int p_track);                        // stop
 	void SetManualParameters(int p_track, float p_speed, float p_weight, float p_unused);

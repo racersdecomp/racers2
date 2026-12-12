@@ -123,7 +123,7 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 }
 
 // FUNCTION: LEGORACERS2 0x4fa8b0
-scPhysics* scChilds::GetPhysics(unsigned int p_index)
+scPhysics* scChilds::GetPhysics(int p_index)
 {
 	return m_unk0x00 + p_index;
 }

@@ -143,7 +143,7 @@ char* sFileName::GetFileExtension() const
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
-void sFileName::SetName(const char* p_name)
+void sFileName::SetName(char* p_name)
 {
 	memset(m_name, 0, sizeof(m_name));
 	strcpy(m_name, p_name);

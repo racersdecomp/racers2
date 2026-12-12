@@ -47,7 +47,7 @@ public:
 	static cAnimHandler* GetHandler(); // acquire the shared instance
 	static void FreeHandler();       // release it
 
-	int SetupAnimation(const char* p_path, const String24* p_name, int p_load); // find or add, returns the index or -1
+	int SetupAnimation(char* p_path, String24* p_name, int p_load); // find or add, returns the index or -1
 	void ActivateAnim(int p_index);   // add a reference, loading the file on the first one
 	void FreeAnim(int p_index);   // drop a reference, freeing the data on the last one
 

@@ -26,8 +26,8 @@ struct sSatAxis {
 struct scEdge {
 	int ComputeDepthAndNormal(scOBox* p_box, sContact* p_out);
 
-	sHullVertex* m_a;   // 0x00
-	sHullVertex* m_b;   // 0x04
+	const sHullVertex* m_a;   // 0x00
+	const sHullVertex* m_b;   // 0x04
 	scTriangle* m_c; // 0x08
 	scTriangle* m_d; // 0x0c
 };
@@ -35,22 +35,22 @@ struct scEdge {
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
 // SIZE 0x1a9c
 struct scColl {
-	sContact* AddPointCollision(sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
-	int FUN_0050bbd0(sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
-	int FUN_0050bc00(sHullVertex* p_v);                       // vertex slot of p_v, -1
+	sContact* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+	int FUN_0050bbd0(const sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
+	int FUN_0050bc00(const sHullVertex* p_v);                       // vertex slot of p_v, -1
 	void FUN_0050bc30(int p_i);                               // free edge slot p_i
 	void FreeEdgeCollision(sContact* p_rec);                  // free the edge slot whose contact record is p_rec (inline; match-only NESTED-WRAPPER)
 	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
 	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
-	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
+	int FUN_0050ca30(const sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void RemoveSpuriousCollisions(sContact* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
 	void DeletePlaneLinks(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 	sContact* AddPlaneCollision(scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
 	scEdge m_edges[0x20]; // 0x000
-	sHullVertex* m_verts[0x20]; // 0x200
+	const sHullVertex* m_verts[0x20]; // 0x200
 	scTriangle* m_tris[0x10]; // 0x280
 	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)

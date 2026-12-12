@@ -241,7 +241,7 @@ public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
 	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
-	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	int RayIntersect(scPartitionerInfo* p_box, const void* p_a, const void* p_b, void* p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
 	scXSpanList m_x;              // 0x00

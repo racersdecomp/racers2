@@ -348,7 +348,7 @@ void sMaterialInfo::SetAnimName(char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
-void sUnk0x4c06d0::FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared)
+void sUnk0x4c06d0::FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared)
 {
 	m_unk0x58 = 1;
 	m_unk0x5a = 0;
@@ -365,7 +365,7 @@ void sUnk0x4c06d0::FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared)
 }
 
 // FUNCTION: LEGORACERS2 0x4c05e0
-int sUnk0x4c06d0::FUN_004c05e0(sMaterialInfo* p_desc)
+int sUnk0x4c06d0::FUN_004c05e0(const sMaterialInfo* p_desc)
 {
 	if (m_unk0x58 == 0 || m_unk0x59 == 0) {
 		return 0;
@@ -434,7 +434,7 @@ static inline sUnk0x4c06d0* FUN_inline_MatAddRef(sUnk0x4c06d0* p_material)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0770
-int cRenderer::LoadMaterial(sMaterialInfo& p_desc, int p_shared)
+int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 {
 	int i;
 	int j;
@@ -550,7 +550,7 @@ int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ae0
-sModelTextureEntry* cRenderer::GetTextureBind(int p_id, unsigned int p_flags)
+sModelTextureEntry* cRenderer::GetTextureBind(int p_id, int p_flags)
 {
 	int i = 0;
 	int count = m_numBaseTextures;
@@ -847,7 +847,7 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
 // found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
-void cRenderer::SetDefaultEnvironmentMap(cModelResources& p_resources, int p_value)
+void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int p_value)
 {
 	for (int face = 0; face < 6; face++) {
 		int i;

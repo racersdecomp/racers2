@@ -25,7 +25,7 @@ public:
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* GetModelPointer();                                // previous unit: current model
-	void MoveThisBrick(const Vector& p_delta);                      // previous unit: move by
+	void MoveThisBrick(Vector& p_delta);                      // previous unit: move by
 	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to // PS2? cLegoBrickObject::PositionThisBrick
 
 	void Activate();

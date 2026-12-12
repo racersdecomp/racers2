@@ -49,7 +49,7 @@ public:
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
-	void Initiate(Vector& p_pos, float p_speed, int p_frames, int p_tex);
+	void Initiate(const Vector& p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
 	Vector m_pos;              // 0x0c
@@ -75,7 +75,7 @@ public:
 	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void Initiate(Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
+	void Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
@@ -134,7 +134,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 
-	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08

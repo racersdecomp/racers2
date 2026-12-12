@@ -189,7 +189,7 @@ Matrix& Matrix::FUN_004a5110(const Matrix& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5150
-Matrix& Matrix::Invert(const Matrix& p_m)
+Matrix& Matrix::Invert(Matrix& p_m)
 {
 	float det = p_m.Determinant();
 	float inv = 0.0f;
@@ -477,7 +477,7 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5d20
-void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, int p_normalise)
+void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, unsigned int p_normalise)
 {
 	Vector axis = p_axis;
 	if (p_normalise) {

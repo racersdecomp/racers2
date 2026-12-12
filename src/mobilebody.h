@@ -125,7 +125,7 @@ public:
 	void FUN_004a6710();                   // sleep test
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
-	void GetOffsetFromParentVelWS(const Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
+	void GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	Vector* GetAttachedPos() const;                 // world position of an attached body (static result)
 	Matrix* GetAttachedMat() const;             // world matrix of an attached body (static result)
 	Quaternion* GetAttachedQ() const;                 // world rotation of an attached body (static result)

@@ -58,7 +58,7 @@ cAnimHandler::~cAnimHandler()
 }
 
 // FUNCTION: LEGORACERS2 0x4f64d0
-int cAnimHandler::SetupAnimation(const char* p_path, const String24* p_name, int p_load)
+int cAnimHandler::SetupAnimation(char* p_path, String24* p_name, int p_load)
 {
 	int i;
 	sAnmEntry* entry = m_entries;

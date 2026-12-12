@@ -250,7 +250,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
-	void CalcMapPosition(const Vector& p_pos, sVec2& p_out); // 0x42d5f0 (mapmarker.cpp)
+	void CalcMapPosition(Vector& p_pos, sVec2& p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cLegoRacer* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
 	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0

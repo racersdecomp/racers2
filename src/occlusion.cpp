@@ -124,7 +124,7 @@ inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
-cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
+cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
 {
 	m_mesh = 0;
 	m_vbA = 0;
@@ -1330,7 +1330,7 @@ void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraH
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
 // FUNCTION: LEGORACERS2 0x4d5e50
-void cOcclusionDeterminer::SaveInformation(const char* p_file)
+void cOcclusionDeterminer::SaveInformation(char* p_file)
 {
 	int result;
 	cFile file(p_file, 1, &result);
@@ -1351,7 +1351,7 @@ void cOcclusionDeterminer::SaveInformation(const char* p_file)
 
 // Loads the map; returns 0 if the file is missing or does not match.
 // FUNCTION: LEGORACERS2 0x4d5f30
-int cOcclusionDeterminer::LoadInformation(const char* p_file)
+int cOcclusionDeterminer::LoadInformation(char* p_file)
 {
 	int result;
 	cFile file(p_file, 0, &result);

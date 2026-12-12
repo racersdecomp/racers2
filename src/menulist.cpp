@@ -213,7 +213,7 @@ void cLeagueTracks::SetControlsActive(int p_active)
 }
 
 // Writes a space and two digits.
-inline const char* FUN_inline_FormatNumber(char* p_text, int p_number)
+inline char* FUN_inline_FormatNumber(char* p_text, int p_number)
 {
 	p_text[0] = ' ';
 	p_text[3] = 0;

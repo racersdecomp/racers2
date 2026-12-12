@@ -101,7 +101,7 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdb00
-void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
+void cPassiveForceObject::SetupContactPoints(sUnk0x4cdb00Desc* p_desc)
 {
 	for (int i = 0; i < 2; i++) {
 		cUnk0x54RigidView* body = p_desc->m_body[i];

@@ -124,7 +124,7 @@ inline void FUN_inline_FreeVert(scColl* p_h, int p_i)
 
 // A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
 // FUNCTION: LEGORACERS2 0x50b910
-inline sContact* scColl::AddPointCollision(sHullVertex* p_v)
+inline sContact* scColl::AddPointCollision(const sHullVertex* p_v)
 {
 	if (FUN_0050bc00(p_v) >= 0) {
 		return 0;
@@ -174,7 +174,7 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 }
 
 // FUNCTION: LEGORACERS2 0x50bbd0
-inline int scColl::FUN_0050bbd0(sHullVertex* p_v)
+inline int scColl::FUN_0050bbd0(const sHullVertex* p_v)
 {
 	int n = m_numC;
 	scEdge* edge = m_edges;
@@ -187,9 +187,9 @@ inline int scColl::FUN_0050bbd0(sHullVertex* p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x50bc00
-inline int scColl::FUN_0050bc00(sHullVertex* p_v)
+inline int scColl::FUN_0050bc00(const sHullVertex* p_v)
 {
-	sHullVertex** v = m_verts;
+	const sHullVertex** v = m_verts;
 	int n = m_numB;
 	for (; n > 0; n--, v++) {
 		if (*v == p_v) {
@@ -622,7 +622,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll)
 
 // The triangle slot that has p_v as a corner.
 // FUNCTION: LEGORACERS2 0x50ca30
-inline int scColl::FUN_0050ca30(sHullVertex* p_v)
+inline int scColl::FUN_0050ca30(const sHullVertex* p_v)
 {
 	scTriangle** t = m_tris;
 	int n = m_numA;

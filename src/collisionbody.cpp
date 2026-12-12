@@ -8,7 +8,7 @@
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 
 // FUNCTION: LEGORACERS2 0x4d78b0
-cCollisionShell::cCollisionShell(scOBox& p_box)
+cCollisionShell::cCollisionShell(const scOBox& p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
 	m_unk0x04.Reset();

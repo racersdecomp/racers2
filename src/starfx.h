@@ -22,7 +22,7 @@ public:
 	void RenderDirectly(void* p_a); // 0x47abc0 draw (sprites)
 	void Shutdown();        // 0x47aa10 shut down
 
-	void StartSparkle(const Vector& p_pos); // spawn a star
+	void StartSparkle(Vector& p_pos); // spawn a star
 
 	cParticle* m_nodes[500]; // 0x04
 	int m_count;                    // 0x7d4
