@@ -247,7 +247,7 @@ int cFireWork::Update()
 			m_voices[2]->VTable0x34();
 			m_voices[3]->VTable0x34();
 			m_stage = 2;
-			g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
+			g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = 1;
 			break;
 		case 2:

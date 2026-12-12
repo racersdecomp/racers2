@@ -76,8 +76,8 @@ void cSkeleton::PreRenderFunc()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1ee0
-cSkeleton::cSkeleton(sSkeletonDesc* p_desc)
-	: cUnk0x5308d0(9, p_desc), m_unk0x1e4(0), m_params(*p_desc->FUN_inline_Params())
+cSkeleton::cSkeleton(sSkeletonDesc& p_desc)
+	: cUnk0x5308d0(9, &p_desc), m_unk0x1e4(0), m_params(*p_desc.FUN_inline_Params())
 {
 	m_skeletonDisplayOff = 0;
 }
@@ -142,7 +142,7 @@ void cSkeleton::InitialiseObject()
 	if (m_unk0x198 > 0) {
 		cBone* root = &m_unk0x194[m_unk0x198];
 		Matrix matrix;
-		matrix.FUN_004a4d30(&root->m_worldRot);
+		matrix.FUN_004a4d30(root->m_worldRot);
 		Vector axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
 		Quaternion parentInv = root->m_parent->m_worldRot;
@@ -150,7 +150,7 @@ void cSkeleton::InitialiseObject()
 		parentInv.m_y = -parentInv.m_y;
 		parentInv.m_z = -parentInv.m_z;
 		Matrix parentMatrix;
-		parentMatrix.FUN_004a4d30(&parentInv);
+		parentMatrix.FUN_004a4d30(parentInv);
 		axis.FUN_004a4e00(parentMatrix);
 
 		m_unk0x1a8 = axis;
@@ -195,7 +195,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 				pos = parent->m_worldPos;
 			}
 			Matrix matrix;
-			matrix.FUN_004a4d30(&rot);
+			matrix.FUN_004a4d30(rot);
 			offset.FUN_004a4e00(matrix);
 			offset += pos;
 			rot.FUN_004a5500(bone->m_rot);
@@ -208,9 +208,9 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 }
 
 // FUNCTION: LEGORACERS2 0x4c24b0
-void cSkeleton::SetExternalForce(const Vector* p_vec)
+void cSkeleton::SetExternalForce(const Vector& p_vec)
 {
-	m_unk0x288 = *p_vec;
+	m_unk0x288 = p_vec;
 	m_skeletonDisplayOff |= 0x20000;
 }
 
@@ -250,7 +250,7 @@ int cSkeleton::UpdatePhysics()
 	Vector pos = *body->GetPos();
 	Vector vel = m_unk0x1f8;
 	Matrix matrix;
-	matrix.FUN_004a4d30(body->GetRot());
+	matrix.FUN_004a4d30(*body->GetRot());
 	vel.FUN_004a4e00(matrix);
 	float scale = cMobilePhysics::DeltaTime;
 	vel *= scale;
@@ -313,7 +313,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	inv.m_y = -inv.m_y;
 	inv.m_z = -inv.m_z;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&inv);
+	matrix.FUN_004a4d30(inv);
 	target.FUN_004a4e00(matrix);
 
 	Quaternion result;
@@ -324,14 +324,14 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	parentInv.m_x = -parentInv.m_x;
 	parentInv.m_y = -parentInv.m_y;
 	parentInv.m_z = -parentInv.m_z;
-	matrix.FUN_004a4d30(&parentInv);
+	matrix.FUN_004a4d30(parentInv);
 	target.FUN_004a4e00(matrix);
 	target.Normalise();
 
 	result.CreateLineOfSightOri(target, Vector(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
 
 	Vector forward(0.0f, 0.0f, 1.0f);
-	matrix.FUN_004a4d30(&parentInv);
+	matrix.FUN_004a4d30(parentInv);
 	forward.FUN_004a4e00(matrix);
 
 	float dot = target.Dot(forward);
@@ -384,7 +384,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 
 	Vector offset = root->m_worldPos;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&bodyRot);
+	matrix.FUN_004a4d30(bodyRot);
 	offset.FUN_004a4e00(matrix);
 	Vector* pos = body->GetPos();
 	offset.m_x += pos->m_x;
@@ -392,7 +392,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	offset.m_z += pos->m_z;
 
 	Matrix headMatrix;
-	headMatrix.FUN_004a4d30(&combined);
+	headMatrix.FUN_004a4d30(combined);
 	Vector column0(headMatrix.m_m[0][0], headMatrix.m_m[1][0], headMatrix.m_m[2][0]);
 	Vector column1(headMatrix.m_m[0][1], headMatrix.m_m[1][1], headMatrix.m_m[2][1]);
 	Vector column2(headMatrix.m_m[0][2], headMatrix.m_m[1][2], headMatrix.m_m[2][2]);

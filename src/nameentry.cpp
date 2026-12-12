@@ -79,7 +79,7 @@ cNameEntry::cNameEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x424430
-void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap)
+void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int p_wrap)
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
@@ -96,12 +96,12 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 	int i;
 	int j;			// also the letters-per-row count below: the original shares one variable (res5, ilsolve E1)
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = g_overlayManager.GetTextString(&desc, -1);
-		m_cursorText[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_nameText[i] = g_overlayManager.GetTextString(desc, -1);
+		m_cursorText[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (j = 0; j < 10; j++) {
-			m_keys[i][j] = g_overlayManager.GetTextString(&desc, -1);
+			m_keys[i][j] = g_overlayManager.GetTextString(desc, -1);
 		}
 	}
 
@@ -119,8 +119,8 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
-		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
-		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
+		float startX = p_pos.m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
+		pos.m_y = k_unk0x5303e0 + p_pos.m_y;
 		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;
 
@@ -177,7 +177,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_transparency = 7;
 		for (i = 0; i < 3; i++) {
-			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
+			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);
 			m_sprites[i] = sprite;
 			sprite->SetTextureRect(*table->FUN_inline_Entry(0xaf + i));
 			m_sprites[i]->SetLayer(9);
@@ -187,16 +187,16 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			}
 		}
 
-		pos.m_x = p_pos->m_x;
+		pos.m_x = p_pos.m_x;
 		pos.m_y = pos.m_y + k_unk0x5303e4;
 		m_sprites[0]->SetPosition(&pos);
-		m_sprites[0]->SetSize(&g_unk0x5619e0);
+		m_sprites[0]->SetSize(g_unk0x5619e0);
 		pos.m_x = pos.m_x + g_unk0x5619f0;
 		m_sprites[1]->SetPosition(&pos);
-		m_sprites[1]->SetSize(&g_unk0x5619f8);
+		m_sprites[1]->SetSize(g_unk0x5619f8);
 		pos.m_x = pos.m_x + g_unk0x5619f4;
 		m_sprites[2]->SetPosition(&pos);
-		m_sprites[2]->SetSize(&g_unk0x5619f8);
+		m_sprites[2]->SetSize(g_unk0x5619f8);
 
 		m_len = 0;
 		wchar_t* dest = m_name;
@@ -208,7 +208,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		} while (*src++ != 0);
 		m_len--;
 
-		float rowX = p_pos->m_x - k_unk0x5303e8 * 3.5f;
+		float rowX = p_pos.m_x - k_unk0x5303e8 * 3.5f;
 		pos.m_x = rowX;
 		pos.m_y = pos.m_y + k_unk0x5303ec;
 		wchar_t text[2];
@@ -639,7 +639,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		sCtlPair pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
-		const wchar_t* text = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, &pair);
+		const wchar_t* text = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, pair);
 		if (text == 0) {
 			return;
 		}

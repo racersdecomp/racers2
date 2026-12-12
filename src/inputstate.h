@@ -64,7 +64,7 @@ struct sEdgeControlData {
 	sEdgeControlData() { m_buttons = m_pressed = AxesBits = EdgeAxesBits = 0; }
 
 	void CalculateEdgeValues(const sRawInput* p_raw);       // update from the raw input
-	void MergeControlData(const sEdgeControlData* p_other); // or the other record in
+	void MergeControlData(const sEdgeControlData& p_other); // or the other record in
 
 	unsigned int m_buttons;      // 0x00
 	unsigned int m_pressed;      // 0x04 newly pressed buttons

@@ -40,7 +40,7 @@ public:
 	void SetTrackStrings();                                        // refresh the rows
 	void HighlightString(int p_row, int p_selected);               // row colour
 	void GetMouseActiveOption(int* p_row, const cMouseControl* p_cursor);      // row under the pointer
-	void SetNewPosition(const sVec2* p_pos);                      // move
+	void SetNewPosition(const sVec2& p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
 	int m_active;                // 0x48

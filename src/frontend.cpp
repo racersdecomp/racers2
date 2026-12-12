@@ -186,7 +186,7 @@ void cMenuManager::InitialiseObject()
 	desc.m_font = 0;
 	desc.m_layer = 9;
 	for (int i = 0; i < 14; i++) {
-		m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 }
 
@@ -214,7 +214,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_mode = 1;
 	desc.m_layer = 8;
-	m_sprite = g_overlayManager.GetOverlay(&desc);
+	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(0);
 }
 
@@ -392,12 +392,12 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if (p_input != 0) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->IsControllerActive(i)) {
-				rect.MergeControlData(p_input->GetEdgeControlData(i));
+				rect.MergeControlData(*p_input->GetEdgeControlData(i));
 			}
 		}
 	}
 	if (p_extra != 0) {
-		rect.MergeControlData(p_extra);
+		rect.MergeControlData(*p_extra);
 	}
 	cMouseControl* mouse = g_unk0x554470->m_cursor;
 	if (mouse != 0) {
@@ -787,14 +787,15 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	case 0x1a: {
 		cLeagueTracks* page = (cLeagueTracks*) pMenuItems[17];
 		sVec2 min = page->m_boundsMin;
-		*(sVec2*) p_size = page->m_boundsMax;
+		sVec2 max = page->m_boundsMax;
+		*(sVec2*) p_size = max;
 		p_size[0] = p_size[0] - min.m_x;
 		p_size[1] = p_size[1] - min.m_y;
 		top = p_size[1] + p_pos[1];
 		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
-		page->SetNewPosition((sVec2*) &at);
+		page->SetNewPosition(*(sVec2*) &at);
 		goto measure;
 	}
 	case 0x22: {
@@ -895,7 +896,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition((sVec2*) &at);
-			m_sprite->SetSize((sVec2*) &ext);
+			m_sprite->SetSize(*(sVec2*) &ext);
 			m_sprite->SetTextureRect(tex);
 			m_sprite->SetVisibility(1);
 		} else {
@@ -1688,7 +1689,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->SetText(0xb1, 0, 0);
 		sPageFlag* flag = (sPageFlag*) GetMenuItem(0xc);
 		if (flag != 0) {
-			flag->Begin(0, &sVec2(0.5f, 0.25f),
+			flag->Begin(0, sVec2(0.5f, 0.25f),
 				(const wchar_t*) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0x14 + 4), 1);
 		}
 		break;
@@ -3985,16 +3986,16 @@ void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423710
-void cMenuManager::SetTabClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cMenuManager::SetTabClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	int i;
 	for (i = 9; i < 14; i++) {
-		m_texts[i]->SetClipWindow(p_min, p_max);
+		m_texts[i]->SetClipWindow(&p_min, &p_max);
 	}
-	m_sprite->SetClipWindow(p_min, p_max);
+	m_sprite->SetClipWindow(&p_min, &p_max);
 	cMenuItem* page = pMenuItems[17];
 	if (page && page->m_active) {
-		page->SetClipWindow(p_min, p_max);
+		page->SetClipWindow(&p_min, &p_max);
 	}
 }
 

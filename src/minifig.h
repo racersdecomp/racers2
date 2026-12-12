@@ -297,14 +297,14 @@ public:
 	static const float m_FigRunSpeedHigh; // PS2 cLegoMiniFig::m_FigRunSpeedHigh (0x531b34)
 	static const float m_FigRunSpeedHighest; // PS2 cLegoMiniFig::m_FigRunSpeedHighest (0x531b38)
 	void ModeNoAnimation(float p_time); // PS2 name (no PC body; return type not attested)
-	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
+	cLegoMiniFig(sMiniFigDesc& p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
 	int UpdateObject(float p_time);   // VTable0x18: vtable+0x18 (0x44f250)
 	void InitialiseObject();            // vtable+0x10 (0x44ec50)
 	void ShutDownObject();            // vtable+0x1c (0x44f0d0)
 	void SetupLegodudeFootsteps();
 	void InitialiseShield();
-	int SpecialCameraControl(int p_a, int p_b); // VTable0x44: vtable+0x44 (0x450e40)
+	int SpecialCameraControl(cCamera* p_camera, int& p_result); // VTable0x44: vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
 	virtual int GetObjectSize() { return sizeof(*this); } // vtable+0x50
 
@@ -315,7 +315,7 @@ public:
 	void PickFace(int p_a);
 	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b);
 	void ChangeMiniFigMode(int p_state);
-	void ForceMinifigPosition(const Vector* p_pos);
+	void ForceMinifigPosition(const Vector& p_pos);
 	void DoSeatPositionThing(const Vector* p_pos);
 	void PositionFigHead();
 	void ModeInitDriving();

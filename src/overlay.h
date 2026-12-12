@@ -101,8 +101,8 @@ struct cOverlay {
 	void SetPosition(const sVec2* p_pos);
 	const sVec2& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
 	void MovePosition(const sVec2* p_delta);
-	void SetSize(const sVec2* p_size);                               // negative components are kept
-	void GetSize(sVec2* p_size);
+	void SetSize(const sVec2& p_size);                               // negative components are kept
+	void GetSize(sVec2& p_size);
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max) const;
 	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
@@ -217,7 +217,7 @@ public:
 	virtual void Update(float p_dt);                        // 0x4b43d0: update
 	virtual void Render(cTextureBlends& p_blends);     // 0x4b3fd0: draw (PS2 Render(cTextureBlends&))
 
-	void ReInitialise(int p_id, const sTextStringProps* p_desc); // init
+	void ReInitialise(int p_id, const sTextStringProps& p_desc); // init
 	void Free();                                         // free
 	void SetVisibility(int p_visible);
 	void SetText(const wchar_t* p_text, unsigned int p_flags, float p_speed);
@@ -273,9 +273,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b3320
 	virtual int GetObjectSize() { return sizeof(cOverlayManager); }
 
-	cOverlay* GetOverlay(const sOverlayProps* p_desc);     // allocate
+	cOverlay* GetOverlay(const sOverlayProps& p_desc);     // allocate
 	void UpdateOverlayLists(const cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
-	cTextString* GetTextString(const sTextStringProps* p_desc, int p_id);
+	cTextString* GetTextString(const sTextStringProps& p_desc, int p_id);
 	void UpdateTextStringLists(const cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw

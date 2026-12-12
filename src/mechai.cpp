@@ -172,7 +172,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
+			m_supervisor->FindNextPoint(&m_section, &m_quad, *m_car->GetPos(), dir, m_forward, 0, 0);
 		}
 
 		if (m_vel.GetLengthSquared() < 0.001f) {
@@ -192,7 +192,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
 			float limit2 = *(float*) &m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
 				PinkMe();
@@ -280,7 +280,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		Matrix* matrix = m_car->GetMatrix();
 		Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, target, 0, forward);
 		}
 		else {
 			target = m_dir;
@@ -408,7 +408,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		if (m_unk0x2a8 > g_unk1p5) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
 			m_state = 7;
 		}
 	}
@@ -452,7 +452,7 @@ void cMechAIObject::Recovering()
 			Vector fwd;
 			fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			Vector track;
-			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &track, 0, fwd);
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, track, 0, fwd);
 			track.m_x = (1.0f - dist) * track.m_x;
 			track.m_y = (1.0f - dist) * track.m_y;
 			track.m_z = (1.0f - dist) * track.m_z;
@@ -541,7 +541,7 @@ int cMechAIObject::DoObstacleAvoid()
 
 	Vector tp = *m_target->GetPos();
 	float radius = m_target->m_owner->m_radius;
-	float d = ApproxCollisionPredict(&tp, radius);
+	float d = ApproxCollisionPredict(tp, radius);
 	if (d > 1.0f) {
 		return 0;
 	}
@@ -557,7 +557,7 @@ int cMechAIObject::DoObstacleAvoid()
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
-		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, dir, 0, fwd);
 	}
 	else {
 		dir = fwd;
@@ -606,7 +606,7 @@ int cMechAIObject::DoCheckpointInteraction()
 	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
-	if (FindQuadrant(&fwd, &diff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
+	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
 		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
@@ -622,10 +622,10 @@ int cMechAIObject::DoCheckpointInteraction()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		if (FindQuadrant(&tf, &negDiff, &Vector(0.0f, 1.0f, 0.0f)) == 0) {
+		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
 			Vector tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_radius;
-			float d = ApproxCollisionPredict(&tp, radius);
+			float d = ApproxCollisionPredict(tp, radius);
 			if (d > 1.0f) {
 				d = 1.0f;
 			}
@@ -744,7 +744,7 @@ void cMechAIObject::CheckpointTest(float p_time)
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
 	Vector pos = *((cAtomPhysics*) ((char*) cp + 0x58))->GetPos();
-	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
+	m_supervisor->FindWhereIAm(&sec, &quad, pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {
 		m_unk0x2b8 = p_time + m_unk0x2b8;

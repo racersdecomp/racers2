@@ -267,7 +267,7 @@ void cGoldenBrick::Render()
 			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(&m_rot);
+			matrix.FUN_004a4d30(m_rot);
 			offset.FUN_004a4e00(matrix);
 
 			Quaternion q = m_rot;
@@ -281,13 +281,13 @@ void cGoldenBrick::Render()
 
 				Quaternion shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
-				RenderShard(&shardPos, &shardRot, m_shards[i & 1]);
+				RenderShard(shardPos, shardRot, m_shards[i & 1]);
 
 				if (i == 5) {
 					break;
 				}
 
-				matrix.FUN_004a4d30(&m_spin);
+				matrix.FUN_004a4d30(m_spin);
 				offset.FUN_004a4e00(matrix);
 				q.FUN_004a5500(m_spin);
 				angle = cGoldenBrick::m_ShardBounceDeltaAng + angle;
@@ -332,12 +332,12 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43c060
-void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model)
+void cGoldenBrick::RenderShard(const Vector& p_pos, const Quaternion& p_rot, cModel* p_model)
 {
 	cRenderObject* saved = m_pRenderObject;
 	m_pRenderObject = m_inst;
-	m_pRenderObject->SetPosition(*p_pos);
-	m_pRenderObject->SetOrientation(*p_rot);
+	m_pRenderObject->SetPosition(p_pos);
+	m_pRenderObject->SetOrientation(p_rot);
 	m_pRenderObject->m_pModel = p_model;
 
 	if (IsVisible() == 1) {

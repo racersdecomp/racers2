@@ -195,7 +195,7 @@ public:
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate
 	void AddTier(sRowDesc* p_desc);            // set up a row
-	void AddItem(sItemDesc* p_desc, int p_mask); // add an item
+	void AddItem(sItemDesc& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
 	void FindCarDisplayOffset(sMenuBox* p_box, Vector* p_out);
@@ -214,7 +214,7 @@ public:
 	void MoveUp();
 	void MoveDown(int p_a);
 	void MakeSureCurrentItemIsEnabled();
-	int GetCurrentSelection(sMenuSelection* p_out);
+	int GetCurrentSelection(sMenuSelection& p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void SetCurrList(int p_row, int p_dir);
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);

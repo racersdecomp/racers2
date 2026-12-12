@@ -173,8 +173,8 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x64->InitialiseObject();
 	if (created == 1) {
 		cModel* model = m_unk0x64->m_pRenderObject->m_pModel;
-		m_unk0x64->m_pRenderObject->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->SetDimensions(model->m_bounds, 1.75f, 3.5f);
+		m_unk0x64->m_pRenderObject->SetShadowable(1, "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		model->m_shadow->SetDimensions(*model->m_bounds, 1.75f, 3.5f);
 		InitialiseShield();
 	}
 
@@ -349,10 +349,10 @@ int cLegoMiniFig::UpdateObject(float p_time)
 
 
 // FUNCTION: LEGORACERS2 0x44f450
-cLegoMiniFig::cLegoMiniFig(sMiniFigDesc* p_desc)
-	: cObject(10, (sObjectDesc*) p_desc, 0), m_state(p_desc->m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc->m_unk0x34),
-	  m_unk0x70(p_desc->m_unk0x3c), m_unk0x74(p_desc->m_unk0x40), m_unk0x78(p_desc->m_unk0x44),
-	  m_unk0x7c(p_desc->m_unk0x48), m_unk0xa4(p_desc->m_unk0x4c)
+cLegoMiniFig::cLegoMiniFig(sMiniFigDesc& p_desc)
+	: cObject(10, (sObjectDesc*) &p_desc, 0), m_state(p_desc.m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc.m_unk0x34),
+	  m_unk0x70(p_desc.m_unk0x3c), m_unk0x74(p_desc.m_unk0x40), m_unk0x78(p_desc.m_unk0x44),
+	  m_unk0x7c(p_desc.m_unk0x48), m_unk0xa4(p_desc.m_unk0x4c)
 {
 }
 
@@ -456,15 +456,15 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x44f7c0
-void cLegoMiniFig::ForceMinifigPosition(const Vector* p_pos)
+void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 {
-	Vector pos = *p_pos;
+	Vector pos = p_pos;
 	if (m_state == 1) {
 		DoSeatPositionThing(&pos);
 		PositionFigHead();
 	}
 	else {
-		m_unk0x64->FUN_inline_Body()->SetPos(p_pos);
+		m_unk0x64->FUN_inline_Body()->SetPos(&p_pos);
 		PositionFigHead();
 	}
 }
@@ -479,7 +479,7 @@ void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 	off.FUN_inline_Set(0.0f, 0.2f, -0.1f);
 	pos += off;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&rot);
+	matrix.FUN_004a4d30(rot);
 	pos.FUN_004a4e00(matrix);
 	if (!p_pos) {
 		p_pos = m_unk0x5c->GetPosition();
@@ -807,7 +807,7 @@ const float g_unk0x531c8c = -0.4f;
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
-	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(&driverPos);
+	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
@@ -833,7 +833,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
-	matrix.FUN_004a4d30(&rot);
+	matrix.FUN_004a4d30(rot);
 	Vector dir;
 	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
 	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
@@ -847,7 +847,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_x = 0.0f;
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
-	m_unk0x64->SetExternalForce(&up);
+	m_unk0x64->SetExternalForce(up);
 	m_unk0x64->GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_p = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
@@ -941,13 +941,13 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(&m_unk0x64->m_pRenderObject->m_rot);
+			matrix.FUN_004a4d30(m_unk0x64->m_pRenderObject->m_rot);
 			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
 				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;
-				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(&pos, &dir, m_pPhysicsObject, 1);
+				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(pos, dir, m_pPhysicsObject, 1);
 			}
 		}
 		else {
@@ -1016,7 +1016,7 @@ void cLegoMiniFig::ModeInitStanding()
 
 	body->m_unk0x0cBits.m_bit0 = ok;
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
-	m_unk0x64->SetForwardDirFromQuat(&m_unk0xc8);
+	m_unk0x64->SetForwardDirFromQuat(m_unk0xc8);
 }
 
 // FUNCTION: LEGORACERS2 0x450d10
@@ -1063,9 +1063,9 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 }
 
 // FUNCTION: LEGORACERS2 0x450e40
-int cLegoMiniFig::SpecialCameraControl(int p_camera, int p_b)
+int cLegoMiniFig::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_unk0x5c->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, 6.0f, 1.0f);
+	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_result, 6.0f, 1.0f);
 	return 1;
 }
 

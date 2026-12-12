@@ -144,7 +144,7 @@ public:
 	static char* m_pEnd; // PS2 cEventList::m_pEnd (0x572f8c)
 	static float m_TimeStamp; // PS2 cEventList::m_TimeStamp (0x572f90)
 	static int m_bAnyScriptActive; // PS2 cEventList::m_bAnyScriptActive (0x572f94)
-	cEventList(sFileName* p_name); // 0x47efa0
+	cEventList(sFileName& p_name); // 0x47efa0
 	~cEventList();                 // 0x47f0a0
 
 	void InitialiseObject();          // 0x47f0b0 slot 4: initialise

@@ -1049,9 +1049,9 @@ void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 	Matrix rotMat;
 	Matrix bodyMat;
 	GetBackWheelOffset(&offset);
-	rotMat.FUN_004a4d30(p_rot);
+	rotMat.FUN_004a4d30(*p_rot);
 	offset.FUN_004a4e00(rotMat);
-	bodyMat.FUN_004a4d30(FUN_inline_BodyOf(this)->GetRot());
+	bodyMat.FUN_004a4d30(*(FUN_inline_BodyOf(this)->GetRot()));
 	offset.FUN_004a4e00(bodyMat);
 	GetBackWheelPos(&mid);
 	mid -= *FUN_inline_BodyOf(this)->GetPos();
@@ -1101,7 +1101,7 @@ void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x443c00
-int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
+int cLegoCar::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
 	float limit = cLegoCar::m_CloseCamDist;
 	if (m_unk0x214 & 4) {
@@ -1121,7 +1121,7 @@ int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 			m_unk0x240 = limit;
 		}
 	}
-	m_unk0x1bc->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, m_unk0x240, scale);
+	m_unk0x1bc->ProcessNormalRacerCamera(p_camera, p_result, m_unk0x240, scale);
 	return 1;
 }
 
@@ -1756,7 +1756,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
-		rotMat.FUN_004a4d30(p_bricks[i]->FUN_00440070());
+		rotMat.FUN_004a4d30(*p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
@@ -1824,7 +1824,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
-	rotMat.FUN_004a4d30(rot);
+	rotMat.FUN_004a4d30(*rot);
 	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	SetShellSize();

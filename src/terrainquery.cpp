@@ -29,7 +29,7 @@ static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4c3f40
-int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
+int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 {
 	if (p_x < 0) {
 		return 0;
@@ -77,21 +77,21 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 		corners[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
 	}
 
-	p_out[0] = x0;
-	p_out[2] = z0;
-	p_out[1] = (float) corners[0]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x0;
-	p_out[2] = z1;
-	p_out[1] = (float) corners[1]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x1;
-	p_out[2] = z0;
-	p_out[1] = (float) corners[2]->m_height * m_scaleY;
-	p_out += 3;
-	p_out[0] = x1;
-	p_out[2] = z1;
-	p_out[1] = (float) corners[3]->m_height * m_scaleY;
+	p_out->m_x = x0;
+	p_out->m_z = z0;
+	p_out->m_y = (float) corners[0]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x0;
+	p_out->m_z = z1;
+	p_out->m_y = (float) corners[1]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x1;
+	p_out->m_z = z0;
+	p_out->m_y = (float) corners[2]->m_height * m_scaleY;
+	p_out++;
+	p_out->m_x = x1;
+	p_out->m_z = z1;
+	p_out->m_y = (float) corners[3]->m_height * m_scaleY;
 	return !(corners[3]->m_flags & 1);
 }
 
@@ -212,7 +212,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 // Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
 // g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
 // FUNCTION: LEGORACERS2 0x4c46e0
-int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
 	sMapGrid* mip;
 	sTerrainTile* tile;
@@ -225,8 +225,8 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 	int x;
 	int z;
 
-	p_hull->m_mesh.m_numVerts = (p_x1 - p_x0 + 1) * (p_z1 - p_z0 + 1);
-	vert = p_hull->m_mesh.m_verts;
+	p_hull.m_mesh.m_numVerts = (p_x1 - p_x0 + 1) * (p_z1 - p_z0 + 1);
+	vert = p_hull.m_mesh.m_verts;
 	float scaleX = m_scaleX;
 	float scaleY = m_scaleY;
 	float scaleZ = m_scaleZ;
@@ -381,10 +381,10 @@ void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, f
 
 // Builds the triangles of the cells x0..x1, z0..z1 (at most 9 x 8 of them) into the hull's mesh.
 // FUNCTION: LEGORACERS2 0x4c4bf0
-void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+void cTerrain2::BuildCollisionMesh(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
-	p_hull->m_mesh.m_numTris = 0;
-	p_hull->m_mesh.m_numVerts = 0;
+	p_hull.m_mesh.m_numTris = 0;
+	p_hull.m_mesh.m_numVerts = 0;
 	int nx = p_x1 - p_x0;
 	int nz = p_z1 - p_z0;
 
@@ -403,12 +403,12 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 	}
 
 	if (!BuildCollisionVertices(p_hull, p_x0, p_z0, p_x1, p_z1, p_minY)) {
-		p_hull->m_mesh.m_numVerts = 0;
-		p_hull->m_mesh.m_numTris = 0;
+		p_hull.m_mesh.m_numVerts = 0;
+		p_hull.m_mesh.m_numTris = 0;
 		return;
 	}
 
-	BuildCollisionTriangles(p_hull, nx, nz, p_minY);
+	BuildCollisionTriangles(&p_hull, nx, nz, p_minY);
 }
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
@@ -426,7 +426,7 @@ void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_centre, int p_r
 	terrain->GetTerrainCoverage(pos, radius, &xMin, &zMin, &xMax, &zMax);
 
 	if (xMax > xMin && zMax > zMin) {
-		terrain->BuildCollisionMesh(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
+		terrain->BuildCollisionMesh(*p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
 		return;
 	}
 

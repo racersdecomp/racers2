@@ -41,8 +41,8 @@ struct sHudPos {
 class cHUDPositions {
 public:
 	void InitialiseHUDPositions();
-	void GetHUDPosFileName(sFileName* p_name);
-	void ReadHUDPositionsFromFile(sFileName* p_name);
+	void GetHUDPosFileName(sFileName& p_name);
+	void ReadHUDPositionsFromFile(sFileName& p_name);
 	float ConvertStringToFloat(const char* p_str); // parse a decimal number (does not use this)
 	sVec2* GetHUDPosition(int p_index);
 
@@ -147,8 +147,8 @@ public:
 
 inline void FUN_inline_SetArrowCamera(cGreenHudArrowThing* p_arrow, int p_visible, cCamera* p_camera)
 {
-	p_arrow->m_renderInAllCameras = p_visible;
 	p_arrow->m_pRenderCam = p_camera;
+	p_arrow->m_renderInAllCameras = p_visible;
 }
 
 
