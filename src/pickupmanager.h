@@ -148,7 +148,7 @@ public:
 	cWeaponPickupBandRenderer m_fxA;              // 0x220
 	cBonusPickupRenderer m_fxB;              // 0x2f8
 	int m_unk0x394;                // 0x394
-	int m_unk0x398[64];            // 0x398
+	cWeaponPickup* m_unk0x398[64];  // 0x398
 };
 
 // The weapon event names 0x576f80 / 0x576ff8 / 0x577010: eventnames.h.

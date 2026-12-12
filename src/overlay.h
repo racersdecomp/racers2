@@ -293,8 +293,8 @@ public:
 	sOverlayTextNode* m_textLayers[16];     // 0x24900
 	int m_numFrontLayers;                   // 0x24940 layers drawn by RenderOverlay(1)
 	int m_bSplitScreenHorizontal;                       // 0x24944
-	int m_pLocalisationManager;                       // 0x24948
-	int m_pSpecialCharManager;                       // 0x2494c
+	cLocalisationStringsManager* m_pLocalisationManager;// 0x24948
+	cSpecialCharManager* m_pSpecialCharManager;   // 0x2494c
 	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, unreferenced (no PC code) (hdr28)
 };
 
@@ -309,7 +309,7 @@ extern cOverlayManager g_overlayManager;
 // 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay
 // manager's setters write its members): null localisation in the standalone build (notes/workers/sb1.md).
 #define g_unk0x679b6c (g_overlayManager.m_bSplitScreenHorizontal)
-#define g_unk0x679b70 ((cLocalisationStringsManager*) g_overlayManager.m_pLocalisationManager)
-#define g_unk0x679b74 ((cSpecialCharManager*) g_overlayManager.m_pSpecialCharManager)
+#define g_unk0x679b70 (g_overlayManager.m_pLocalisationManager)
+#define g_unk0x679b74 (g_overlayManager.m_pSpecialCharManager)
 
 #endif // OVERLAY_H

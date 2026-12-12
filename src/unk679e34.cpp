@@ -85,7 +85,7 @@ cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 int FUN_004b9810(int p_a, cAtomPhysics* p_b)
 {
 	InitCollisionSystem();
-	return (int) pCollisionSystem->AddInternal(p_a, p_b);
+	return (int) pCollisionSystem->AddInternal((cCollisionShell*) p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830

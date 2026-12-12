@@ -13,6 +13,7 @@
 
 // Description of an event as built by the parser: the owning list, the time, then fields that
 // depend on the type. SIZE 0x4c
+class cSpline;
 struct sEventDesc {
 	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event // PS2? sInitCinematicEvent::sInitCinematicEvent
 
@@ -34,7 +35,6 @@ struct sEventDesc {
 // Base of the events, vtable 0x53335c (slot 0 is pure).
 // SIZE 0x10
 // VTABLE: LEGORACERS2 0x53335c
-class cSpline;
 class cEvent {
 public:
 	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}

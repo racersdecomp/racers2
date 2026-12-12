@@ -98,7 +98,7 @@ void cCinematicEvent::Initialise()
 	case 7:
 	case 8:
 	case 9:
-		m_shot.m_unk0x48 = MakePath(m_unk0x6c);
+		m_shot.m_unk0x48 = MakePath((cObject*) m_unk0x6c);
 		m_unk0x74 = 1;
 		m_shot.m_unk0x50 = gpNULLCamera;
 		break;
@@ -126,7 +126,7 @@ void cCinematicEvent::Initialise()
 	case 3:
 	case 6:
 	case 9:
-		m_shot.m_unk0x4c = MakePath(m_unk0x70);
+		m_shot.m_unk0x4c = MakePath((cObject*) m_unk0x70);
 		m_unk0x78 = 1;
 		break;
 	}
