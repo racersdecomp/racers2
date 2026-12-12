@@ -243,7 +243,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_state = 0;
 	}
 	else {
-		g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
+		g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
 		m_state = 1;
 		m_pRacer->FreezePlayer(1);
 		m_debounced = 0;
@@ -274,7 +274,7 @@ void cBonusGameManager::Restart()
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-	g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
+	g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
 	m_state = 1;
 	m_debounced = 0;
 	m_pRacer->FreezePlayer(1);
@@ -319,7 +319,7 @@ int cBonusGameManager::StateIntro(float p_time)
 		m_state = 1;
 		m_debounced = 0;
 		m_pRacer->FreezePlayer(1);
-		g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
+		g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
 		return 1;
 	}
 	return 0;

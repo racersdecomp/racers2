@@ -148,7 +148,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
 				cNPCTextManager* voice = g_unk0x554490;
-				voice->FUN_0045feb0(0, (const char*) &String24("BONUS_ARC1"), 7.5f, 0);
+				voice->StartNPCText(0, (const char*) &String24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;

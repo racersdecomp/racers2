@@ -182,7 +182,7 @@ const float g_unk0x532624 = 0.0f;
 
 // Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
 // FUNCTION: LEGORACERS2 0x45faf0
-void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_time, int p_arg)
 {
 	int textId;
 	sVec2 bubblePos;
@@ -330,7 +330,7 @@ int mywcslen(const short* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x45feb0
-void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
@@ -349,7 +349,7 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 }
 
 // FUNCTION: LEGORACERS2 0x45ffb0
-void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(int p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
