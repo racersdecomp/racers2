@@ -438,13 +438,13 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a scrolling texture: model instance, body, texture id.
 // FUNCTION: LEGORACERS2 0x45edf0
-void cGameManager::AddToTankTrackAnimator(int p_model, cMobilePhysics* p_body, int p_param)
+void cGameManager::AddToTankTrackAnimator(cRenderObject* p_model, cMobilePhysics* p_body, int p_param)
 {
 	int count = NumTankTrackLinks;
 	if (count != 0x10) {
 		sFxTrack* entry = &TankTrackLinks[count];
 		NumTankTrackLinks = count + 1;
-		entry->m_key = (cRenderObject*) p_model;
+		entry->m_key = p_model;
 		entry->m_body = p_body;
 		entry->m_param = p_param;
 		entry->m_acc = 0;
@@ -453,11 +453,11 @@ void cGameManager::AddToTankTrackAnimator(int p_model, cMobilePhysics* p_body, i
 
 // Removes the scrolling textures of a model instance.
 // FUNCTION: LEGORACERS2 0x45ee30
-void cGameManager::RemoveFromTankTrackAnimator(int p_model)
+void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 {
 	int i;
 	for (i = 0; i < NumTankTrackLinks; i++) {
-		if (TankTrackLinks[i].m_key == (cRenderObject*) p_model) {
+		if (TankTrackLinks[i].m_key == p_model) {
 			NumTankTrackLinks--;
 			TankTrackLinks[i] = TankTrackLinks[NumTankTrackLinks];
 			i--;

@@ -232,7 +232,7 @@ public:
 	virtual void StopPlayerMoving(int p_flag) = 0;
 	virtual void KillPlayerMotion() = 0;
 	virtual void SetIgnorePlayerInputs(int p_flag) = 0; // VTable0x7c
-	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c) = 0;
+	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c) = 0;
 
 	cLegoRacer(sObjectDesc* p_desc);
 
@@ -367,7 +367,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void KillPlayerMotion() {}
 	virtual void SetIgnorePlayerInputs(int p_flag);           // VTable0x7c: 0x446630
-	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x4466b0
+	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c); // 0x4466b0
 
 	// Run animation scale (PS2 cLegoMechRacer statics, the Lego Mech Racer.cpp dead-data list; mech.cpp)
 	static const float m_MinRunScale;

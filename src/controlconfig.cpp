@@ -664,20 +664,18 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 			for (; row < 0xb; row++) {
 				if (row != m_editing) {
-					// ho34: an UNSIGNED slot index (a signed one with two `row - 2` defs becomes its own SR IV, LS21)
+					// op34 (SR-WALKER-BASE): y = the pairs1/pairs2 row, the pairs0 slot written as y + 2 (= row). c2's IV
+					// merge keeps the walker with more copy uses, ties go to row*8; a y-family default gives the
+					// original's (row-2)*8 walker with y still eliminated. UNSURE-IVMERGE: author form unverified.
 					sCtlPair* other;
-					unsigned int other_slot = row - 2;
-					if (type == tKeyboard) {
-						if ((int) other_slot < 0) {
-							other = m_config.m_pairs0;
-							other_slot = row;
-						}
-						else {
-							other = m_config.m_pairs1;
-						}
+					int y = row - 2;
+					int other_slot = y + 2;
+					if (type == tKeyboard && row < 2) {
+						other = m_config.m_pairs0;
 					}
 					else {
-						other = m_config.m_pairs2;
+						other = type == tKeyboard ? m_config.m_pairs1 : m_config.m_pairs2;
+						other_slot = y;
 					}
 
 					if (SamePair(other[other_slot], replacement)) {

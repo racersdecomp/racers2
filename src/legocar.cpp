@@ -2008,10 +2008,10 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 			sUnk0x4c06d0* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_enable == 1) {
-					g_unk0x5543f8.AddToTankTrackAnimator((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
+					g_unk0x5543f8.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
 				else {
-					g_unk0x5543f8.RemoveFromTankTrackAnimator((int) p_model);
+					g_unk0x5543f8.RemoveFromTankTrackAnimator((cRenderObject*) p_model);
 				}
 				return;
 			}

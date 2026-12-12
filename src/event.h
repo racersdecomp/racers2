@@ -13,6 +13,7 @@
 
 // Description of an event as built by the parser: the owning list, the time, then fields that
 // depend on the type. SIZE 0x4c
+class cSpline;
 struct sEventDesc {
 	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event // PS2? sInitCinematicEvent::sInitCinematicEvent
 
@@ -75,7 +76,7 @@ public:
 	void Stretch(float p_scale);
 
 	cAtomPhysics* MakePhysics(cObject* p_object);
-	cEventBuffer* MakePath(int p_a);
+	cEventBuffer* MakePath(cObject* p_a);
 
 	sShotState m_shot; // 0x10
 	unsigned int m_unk0x6c; // 0x6c
@@ -143,7 +144,7 @@ public:
 	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
-	int m_unk0x14;          // 0x14
+	cSpline* m_unk0x14;     // 0x14
 };
 
 // Type 7.

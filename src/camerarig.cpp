@@ -316,7 +316,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
-void cScriptActor::StartMotion(int p_spline)
+void cScriptActor::StartMotion(cSpline* p_spline)
 {
 	m_camera->SetSplineAndSkeleton(p_spline, m_owner);
 	m_camera->StartMotion();

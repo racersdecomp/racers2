@@ -122,7 +122,7 @@ public:
 	void KillPlayerMotion() {}
 	void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	void HitRacerWithWeapon(int p_a, float p_b, int* p_c) {}
+	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}
 
 	cBergBody* m_body;    // 0x1f4
 	cUnk0x1e4Anim* m_anim; // 0x1f8

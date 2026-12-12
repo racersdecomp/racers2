@@ -174,7 +174,12 @@ def bp_text():
 
 def compile_unit(unit, variant=None, tag='rw'):
     unit = os.path.abspath(unit)
-    dbg = tp.build_dbg()
+    if os.environ.get('REGPRIO_POKE'):     # op32: operand-order force (--poke) needs the c2force logger
+        import c2replay as _C
+        import c2replay_force as _CF
+        dbg = _CF.debugger(_C)
+    else:
+        dbg = tp.build_dbg()
     base = os.path.join(ROOT, 'build', 'regwhatif')
     os.makedirs(base, exist_ok=True)
     import tempfile
@@ -193,7 +198,7 @@ def compile_unit(unit, variant=None, tag='rw'):
         src = os.path.join(tmp, os.path.basename(unit))
         open(src, 'w', encoding='latin-1', newline='').write(text)
     bp = os.path.join(tmp, 'bp.txt')
-    open(bp, 'w').write(bp_text())
+    open(bp, 'w').write(bp_text() + rp.poke_line())   # op32: --poke comparator writes
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
@@ -2494,6 +2499,10 @@ def main():
     ap.add_argument('--batch')
     ap.add_argument('--out')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--poke', action='append', default=[], metavar='HIT:REG+OFF=HEX',
+                    help='op32 chained force: write an operand rank key at comparator hit HIT before the model runs '
+                         '(tools/tiepredict.py --poke syntax; numbers from tiepredict --all log), so the TARGET / '
+                         'NEEDED / MINCAUSE analysis is of the operand-order-forced compile')
     ap.add_argument('--target', help='pri2: override target registers, DESC[/PRI]=REG,... (REG mem / - = no register)')
     ap.add_argument('--old-votes', action='store_true', help='tfix1: pre-tfix1 target votes (line vote, old hyp rule)')
     ap.add_argument('--no-pairs', action='store_true', help='pri2: skip the two-edit search')
@@ -2507,6 +2516,8 @@ def main():
     ap.add_argument('--selftest', nargs='+', metavar='UNIT', help='gcol1: model == compiler on every function')
     ap.add_argument('--events', type=int, default=3, help='gcol2: source-event report for the first N mismatching picks')
     a = ap.parse_args()
+    if a.poke:
+        os.environ['REGPRIO_POKE'] = ','.join(a.poke)
     EVENTS_MAX[0] = a.events
     if a.selftest:
         selftest(a.selftest, a.v)
