@@ -263,16 +263,9 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		}
 	}
 
+	lights.m_lightMask = 0;
+	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0, 0, lights);
 	cRenderer* renderer = gpRenderer;
-	{
-		Vector origin;
-		origin.m_x = 0.0f;
-		origin.m_y = 0.0f;
-		origin.m_z = 0.0f;
-		lights.m_lightMask = 0;
-		renderer->VTable0x3c(&origin, 0, 0, lights);
-	}
-	renderer = gpRenderer;
 	renderer->VTable0x34();
 	sRageFlameTrail* trail = m_Trails;
 	for (i = 0; i < m_count; i++, trail++) {
