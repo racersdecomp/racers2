@@ -99,10 +99,8 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 	m_tex = p_tex;
 	m_node = gParticleManager.GetParticle();
 	if (m_node != 0) {
+		m_node->FUN_inline_SetSize(5.0f, 5.0f);
 		m_node->m_maxSize = 2.0f;
-		cParticle* node = m_node;
-		node->m_xSize = 5.0f;
-		node->m_ySize = 5.0f;
 		int c = FloatToInt(255.0f);
 		cBGRA col;
 		col.m_alpha = (unsigned char) c;
