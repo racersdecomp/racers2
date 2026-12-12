@@ -21,9 +21,9 @@ struct cGoldenBrickAwards {
 	int AwardAllRace();                // count of bits set in set A (5 x 4 bits)
 	int AwardAllHidden();                // count of bits set in set B (5 x 3 bits)
 	void AwardGoldenBrickRace(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
-	int HasGoldenBrickRace(int p_a, int p_b);  // test it
+	int HasGoldenBrickRace(int p_a, int p_b) const;  // test it
 	void AwardGoldenBrickHidden(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
-	int HasGoldenBrickHidden(int p_a, int p_b);  // test it
+	int HasGoldenBrickHidden(int p_a, int p_b) const;  // test it
 
 	int m_sets[2]; // 0x00 set A, 0x04 set B
 };
@@ -37,13 +37,13 @@ struct cCarUpgradeAwards {
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
-	int HasCarUpgrade(int p_i);    // test flag i
+	int HasCarUpgrade(int p_i) const;    // test flag i
 	void AwardCarBonus(int p_id);  // set flag of FUN_00410de0(p_id)
 	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
 	int GetNumCarUpgrades();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
-	int GetNumCarBonuses(int p_i);    // count i
-	float GetUpgradeValue(int p_i);  // count * 0.08 plus 0.2 when the flag is set
+	int GetNumCarBonuses(int p_i) const;    // count i
+	float GetUpgradeValue(int p_i) const;  // count * 0.08 plus 0.2 when the flag is set
 
 	int m_bits; // 0x00
 };
@@ -160,7 +160,7 @@ public:
 	int NewStoryWorldAvailable(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
 	int ShouldFireworksBeOn();
-	int DoINeedToPlayTheCredits();
+	int DoINeedToPlayTheCredits() const;
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);
 	int GetJumpPointScript(int p_i);

@@ -252,7 +252,7 @@ public:
 	void SetIgnoreControllerInputs(int p_flag);
 	int GetCinematicInterestRating();
 	void RemoveSounds();
-	void PlaySound(int p_index);
+	void PlaySound(int p_index) const;
 	void SetForcedTexture(const cTextureBlend* p_texture);
 	void SetForcedMaterial(int p_value);
 	void ResetForcedTexture();

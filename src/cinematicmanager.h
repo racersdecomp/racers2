@@ -119,7 +119,7 @@ struct cCinematicOperator {
 	int UpdateShotNULL(float p_dt);
 	int UpdateShotPathObject(float p_dt);
 	int UpdateShotPathPath(float p_dt);
-	float GetBoundingRadius(cCineTarget* p_target);
+	float GetBoundingRadius(const cCineTarget* p_target);
 	void UpdateCamTargetPosition(float p_dt);
 	void InitializeCamTargetPosition();
 	void GetObjectBoundCameraPosition(Vector* p_out, float p_dt);
@@ -202,7 +202,7 @@ public:
 	void SetViewportReplaySpeed(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
 	virtual int UpdateObject(float p_time); // VTable0x18: 0x45bcf0
-	int GetViewportState(int p_slot);
+	int GetViewportState(int p_slot) const;
 
 	cCinematicDirectorImp* m_viewportState; // 0x58
 };

@@ -398,7 +398,7 @@ inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha
 // Draws the shadow volume of an instance: for every edge on the silhouette (one face towards the
 // light, the other away) a quad from the edge to the edge pushed 50 units along the light.
 // FUNCTION: LEGORACERS2 0x4c6980
-void cModel::BuildShadowVolume(cRenderObject* p_inst)
+void cModel::BuildShadowVolume(cRenderObject* p_inst) const
 {
 	Matrix matrix;
 	Quaternion* rot = &p_inst->m_rot;

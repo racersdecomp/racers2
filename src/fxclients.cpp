@@ -457,9 +457,9 @@ static inline unsigned int FUN_inline_FxZeroColor()
 
 // FUNCTION: LEGORACERS2 0x471f40
 void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-							unsigned int p_col1, unsigned int p_col2, Vector* p_follow)
+							unsigned int p_col1, unsigned int p_col2, const Vector* p_follow)
 {
-	m_unk0xac4 = p_follow;
+	m_unk0xac4 = (Vector*) p_follow;
 	if (p_follow == 0) {
 		p_follow = p_pos;
 	}
@@ -1014,7 +1014,7 @@ void cExplosionScreenFlash::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range)
+void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade, const Vector* p_pos, float p_range)
 {
 	m_sprite->SetColour(p_color);
 	m_alpha = p_alpha;

@@ -126,8 +126,8 @@ public:
 	static cObjectList* GetpObjList(); // GetMemorySys
 
 	void ReallocList(unsigned int p_capacity);
-	void AddObjectToList(cObject* p_object);
-	void RemoveObjectFromList(cObject* p_object);
+	void AddObjectToList(const cObject* p_object);
+	void RemoveObjectFromList(const cObject* p_object);
 	void EnsureHeirarchyOrder();
 	void ValidatePhysicalAndCollidables();
 	void InitialiseAllObjects();

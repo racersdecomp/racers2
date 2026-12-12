@@ -126,7 +126,7 @@ void sFileName::MakeNameTemporary()
 }
 
 // FUNCTION: LEGORACERS2 0x4a23c0
-char* sFileName::GetFileExtension()
+char* sFileName::GetFileExtension() const
 {
 	int i;
 	for (i = 0; i < 0x80; i++) {
@@ -139,7 +139,7 @@ char* sFileName::GetFileExtension()
 		return NULL;
 	}
 
-	return &m_name[i + 1];
+	return (char*) &m_name[i + 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0

@@ -103,7 +103,7 @@ struct cOverlay {
 	void MovePosition(const sVec2* p_delta);
 	void SetSize(const sVec2* p_size);                               // negative components are kept
 	void GetSize(sVec2* p_size);
-	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
+	void GetOverlayBounds(sVec2* p_min, sVec2* p_max) const;
 	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetTextureRect(const cTextureRect& p_rect) { m_desc.m_texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
@@ -233,11 +233,11 @@ public:
 	void SetLayer(int p_layer);
 	void SetFont(cFont* p_font);
 	void SetScale(float p_scale);
-	float GetScale();                                        // scale
-	float GetStringHeight();                                        // height
+	float GetScale() const;                                        // scale
+	float GetStringHeight() const;                                        // height
 	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
-	int GetNumChars();                                          // length
-	void GetStringBounds(sVec2* p_min, sVec2* p_max);               // bounds
+	int GetNumChars() const;                                          // length
+	void GetStringBounds(sVec2* p_min, sVec2* p_max) const;               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
 	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
@@ -274,9 +274,9 @@ public:
 	virtual int GetObjectSize() { return sizeof(cOverlayManager); }
 
 	cOverlay* GetOverlay(const sOverlayProps* p_desc);     // allocate
-	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
+	void UpdateOverlayLists(const cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
 	cTextString* GetTextString(const sTextStringProps* p_desc, int p_id);
-	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
+	void UpdateTextStringLists(const cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw
 	void RegisterLocalisationManager(int p_unk);

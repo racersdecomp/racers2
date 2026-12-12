@@ -132,9 +132,9 @@ cCinematicSpline* cCinematicCamera::FUN_0045b5c0()
 }
 
 // FUNCTION: LEGORACERS2 0x45b5d0
-void cCinematicCamera::SetTrackSpline(cUnk0x45b5d0Obj* p_target)
+void cCinematicCamera::SetTrackSpline(const cUnk0x45b5d0Obj* p_target)
 {
-	m_trackSpline = p_target;
+	m_trackSpline = (cUnk0x45b5d0Obj*) p_target;
 	m_unk0x84 = p_target->m_unk0x58->m_unk0x00;
 	m_unk0x90 = p_target->m_unk0x58->m_unk0x20;
 	m_unk0x90 -= m_unk0x84;

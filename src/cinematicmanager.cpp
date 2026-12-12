@@ -357,7 +357,7 @@ int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x45c210
-int cCinematicDirector::GetViewportState(int p_slot)
+int cCinematicDirector::GetViewportState(int p_slot) const
 {
 	return m_viewportState->m_slots[p_slot].m_unk0x00;
 }

@@ -1137,7 +1137,7 @@ void cLegoRacer::RemoveSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cLegoRacer::PlaySound(int p_index)
+void cLegoRacer::PlaySound(int p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -1173,13 +1173,13 @@ void cLegoRacer::PlaySound(int p_index)
 		if (left < 0.11f) {
 			volume = left;
 		}
-		cLegoRacer::m_CDMuteLastRacer = this;
+		cLegoRacer::m_CDMuteLastRacer = (cLegoRacer*) this;
 		sound->VTable0x68(volume, volume);
 		return;
 	}
 	if (level > cLegoRacer::m_CDMutedForFanfare) {
 		cLegoRacer::m_CDMutedForFanfare = level;
-		cLegoRacer::m_CDMuteLastRacer = this;
+		cLegoRacer::m_CDMuteLastRacer = (cLegoRacer*) this;
 	}
 }
 

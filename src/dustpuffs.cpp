@@ -33,7 +33,7 @@ void cEffectDustPuffs::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
-int cEffectDustPuffs::IsInitialised()
+int cEffectDustPuffs::IsInitialised() const
 {
 	return m_texture != -1;
 }
@@ -184,7 +184,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_colo
 }
 
 // FUNCTION: LEGORACERS2 0x470ba0
-int cEffectDustPuffs::ParticleIsValid(cParticle* p_node)
+int cEffectDustPuffs::ParticleIsValid(cParticle* p_node) const
 {
 	return p_node != 0;
 }

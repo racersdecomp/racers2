@@ -372,7 +372,7 @@ public:
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int LoadMaterial(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
 	int LoadMaterial(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
-	cTextureObject* CreateMultiFrameTexture(char* p_name, int p_load);     // find or create an .IFL sequence
+	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* GetMaterial(char* p_name);
@@ -713,7 +713,7 @@ struct cModelResources {
 	void UnloadResources();
 	void Reset();
 	int GetTexture(int p_index);
-	int GetMaterial(int p_index);
+	int GetMaterial(int p_index) const;
 	void SetTexture(int p_index, int p_id);
 	void SetMaterial(int p_index, int p_id);
 
@@ -814,7 +814,7 @@ public:
 	cModel& FUN_004a9070(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
 	void SetShadowable(int p_a, int p_b, int p_c);
-	void RenderShadowVolume(cRenderObject* p_instance);
+	void RenderShadowVolume(cRenderObject* p_instance) const;
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
 		for (int i = 0; i < m_numGroups; i++) {
@@ -832,7 +832,7 @@ public:
 	}
 	void ProduceShadowInfo(int p_a, int p_b);                              // shadow unit
 	void DeleteShadowInfo();                                              // shadow unit
-	void BuildShadowVolume(cRenderObject* p_inst);                              // draw the shadow volume, shadow unit
+	void BuildShadowVolume(cRenderObject* p_inst) const;                              // draw the shadow volume, shadow unit
 	void ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
 	// FPU (rule X58), so the original stored it through a float parameter.

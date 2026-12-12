@@ -24,10 +24,10 @@ public:
 	void End();                       // free it
 	void Update(const sRawInput* p_input);
 	void SetCursorPosition(const sVec2* p_pos);
-	void GetCursorPosition(sVec2* p_pos);           // position of the hot spot
+	void GetCursorPosition(sVec2* p_pos) const;           // position of the hot spot
 	void SetCursorActive(int p_pressed);          // select the texture
-	int IsCursorWithinStringBounds(cTextString* p_text);    // is the pointer over the text
-	int IsCursorWithinOverlayBounds(cOverlay* p_sprite);
+	int IsCursorWithinStringBounds(const cTextString* p_text) const;    // is the pointer over the text
+	int IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const;
 
 	int m_enabled;               // 0x00
 	cOverlay* m_sprite;    // 0x04

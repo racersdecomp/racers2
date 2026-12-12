@@ -1194,7 +1194,7 @@ void cModel::SetShadowable(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9680
-void cModel::RenderShadowVolume(cRenderObject* p_instance)
+void cModel::RenderShadowVolume(cRenderObject* p_instance) const
 {
 	if (m_shadow) {
 		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance->m_pos, m_radius + 50.0f)) {
@@ -1257,7 +1257,7 @@ int cModelResources::GetTexture(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4a97f0
-int cModelResources::GetMaterial(int p_index)
+int cModelResources::GetMaterial(int p_index) const
 {
 	return m_ids[NumTextureIndices + p_index];
 }

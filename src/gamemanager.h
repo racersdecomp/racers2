@@ -129,17 +129,17 @@ struct cTrackLockData {
 	cTrackLockData() { LockAll(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
-	int GetWorldUnlockOrder(int p_id);          // index of p_id in the list, or -1
+	int GetWorldUnlockOrder(int p_id) const;          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
 	void UnlockTrack(int p_a, int p_b);
-	int IsTrackUnlocked(int p_a, int p_b);
+	int IsTrackUnlocked(int p_a, int p_b) const;
 	void SetWorldVisited(unsigned int p_bit);
-	int HasWorldBeenVisited(unsigned int p_bit);
+	int HasWorldBeenVisited(unsigned int p_bit) const;
 	void UnlockBonus(int p_a, int p_b, int p_c);
-	int IsBonusUnlocked(int p_a, int p_b);
-	int GetBonusUnlockOrder(int p_a);
+	int IsBonusUnlocked(int p_a, int p_b) const;
+	int GetBonusUnlockOrder(int p_a) const;
 	void SetBonusCompleted(int p_a, int p_b);
-	int IsBonusCompleted(int p_a, int p_b);
+	int IsBonusCompleted(int p_a, int p_b) const;
 	void Merge(const cTrackLockData* p_other); // merge
 	void UnlockAllTracksForUnlockedWorlds(int p_a, int p_b);
 	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
@@ -168,7 +168,7 @@ struct cCarLockData {
 	void LockAll(); // reset
 	void UnlockAll();
 	void UnlockCar(int p_id);
-	int IsCarUnlocked(int p_id);
+	int IsCarUnlocked(int p_id) const;
 	void Merge(const unsigned int* p_other);
 
 	unsigned int m_flags; // 0x00

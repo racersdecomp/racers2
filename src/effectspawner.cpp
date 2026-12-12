@@ -439,7 +439,7 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, Vector* p_pos, float p_speed, float p_range)
+void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_explosionScreenFlash;
 	cExplosionScreenFlash* sprite = (cExplosionScreenFlash*) GetElement(pool);

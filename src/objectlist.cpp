@@ -259,7 +259,7 @@ void cObjectList::ReallocList(unsigned int p_capacity)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3290
-void cObjectList::AddObjectToList(cObject* p_object)
+void cObjectList::AddObjectToList(const cObject* p_object)
 {
 	if (StaticBuff && cMemorySystem::GetMemorySys()->MemorySystemOK == 1) {
 		ReallocList(0);
@@ -282,13 +282,13 @@ void cObjectList::AddObjectToList(cObject* p_object)
 		MainpObjectList[j] = MainpObjectList[j - 1];
 	}
 
-	MainpObjectList[i] = p_object;
+	MainpObjectList[i] = (cObject*) p_object;
 	NumOfWorldObjects++;
 	PhysicalAndCollidablesValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3350
-void cObjectList::RemoveObjectFromList(cObject* p_object)
+void cObjectList::RemoveObjectFromList(const cObject* p_object)
 {
 	unsigned int i;
 	for (i = 0; i < NumOfWorldObjects; i++) {

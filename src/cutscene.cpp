@@ -583,7 +583,7 @@ void cEventList::UpdateActors(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47fe40
-void cEventList::StartSound(int p_slot)
+void cEventList::StartSound(int p_slot) const
 {
 	m_sounds[p_slot].m_sound->VTable0x34();
 }
@@ -706,13 +706,13 @@ void cEventList::StartSplineLinker(int p_index, int p_a, int p_b, int p_c, float
 }
 
 // FUNCTION: LEGORACERS2 0x4801a0
-cObject* cEventList::GetActorSkeleton(int p_actor)
+cObject* cEventList::GetActorSkeleton(int p_actor) const
 {
 	return (cObject*) m_actors[p_actor].m_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x4801c0
-int cEventList::IsRunning()
+int cEventList::IsRunning() const
 {
 	if (m_state == 1 || m_state == 2 || m_state == 3 || m_state == 4) {
 		return 1;
@@ -733,7 +733,7 @@ unsigned int cEventList::GetTriggerObject()
 }
 
 // FUNCTION: LEGORACERS2 0x480200
-int cEventList::HasValidTriggerObject()
+int cEventList::HasValidTriggerObject() const
 {
 	return m_validTriggerObject != 0;
 }
