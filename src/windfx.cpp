@@ -28,11 +28,10 @@ void cEffectWind::Update()
 	m_timer = m_timer - cAtomPhysics::PhysicsDeltaTime;
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * cAtomPhysics::PhysicsDeltaTime;
-		Vector gust;
 		float gx = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
 		float gy = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(range);
 		float gz = cRandom::GetRandomWrapper()->m_float1.FUN_inline_SignedScale(2.0f * range);
-		gust = Vector(gx, gy, gz);
+		Vector gust(gx, gy, gz);
 		m_gust = gust;
 		m_timer = FUN_inline_NonCriticalScaled(m_interval) + 0.3f;
 	}
