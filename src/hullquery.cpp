@@ -26,7 +26,7 @@ sNodeQueue g_unk0x6fe000;
 int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c)
 {
 	Intersect(p_a, p_b, p_c);
-	return m_mesh.RayIntersect(p_a, p_b, &p_c, TriList);
+	return m_mesh.RayIntersect(p_a, p_b, *(sUnk0x4d81b0*) &p_c, TriList);
 }
 
 // One axis of the slab test below: narrows p_tmin .. p_tmax to the part of the ray inside
@@ -70,20 +70,20 @@ inline int FUN_inline_Slab(float p_o, float p_d, float p_lo, float p_hi, float& 
 // Slab test of the ray p_origin + t * p_dir against the box p_centre +- p_half for t from 0 to
 // *p_tmax, one axis after the other. Returns whether the ray reaches the box.
 // FUNCTION: LEGORACERS2 0x50ad60
-int RayCubeIntersect(float* p_origin, float* p_dir, float& p_tmax, float* p_centre, float* p_half)
+int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax, const Vector& p_centre, const Vector& p_half)
 {
-	float* half = p_half;
+	const float* half = &p_half.m_x;
 	float tmax = p_tmax;
 	float tmin = 0.0f;
-	if (!FUN_inline_Slab(p_origin[0], p_dir[0], p_centre[0] - half[0], p_centre[0] + half[0], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin.m_x, p_dir.m_x, p_centre.m_x - half[0], p_centre.m_x + half[0], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin[1], p_dir[1], p_centre[1] - half[1], p_centre[1] + half[1], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin.m_y, p_dir.m_y, p_centre.m_y - half[1], p_centre.m_y + half[1], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin[2], p_dir[2], p_centre[2] - half[2], p_centre[2] + half[2], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin.m_z, p_dir.m_z, p_centre.m_z - half[2], p_centre.m_z + half[2], tmin, tmax)) {
 		return 0;
 	}
 
@@ -141,7 +141,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 					o->m_x = step * corner->m_x + o->m_x;
 					o->m_y = step * corner->m_y + o->m_y;
 					o->m_z = step * corner->m_z + o->m_z;
-					if (RayCubeIntersect((float*) &p_a, (float*) &p_b, tmax, &o->m_x, &half.m_x)) {
+					if (RayCubeIntersect(p_a, p_b, tmax, *o, half)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
 						out = FUN_inline_Advance(&g_unk0x6fe000);

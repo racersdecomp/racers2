@@ -67,17 +67,18 @@ int scTerrain::FUN_004faf40(int p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit& p_hit)
+int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_info)
 {
-	Vector end = *(Vector*) p_start;
+	sRayHit& p_hit = *(sRayHit*) &p_info;
+	Vector end = p_start;
 	float hitFraction = 1.0f;
 	float length = p_hit.m_unk0x24;
-	end.m_x = length * p_dir[0] + end.m_x;
-	end.m_y = length * p_dir[1] + end.m_y;
-	end.m_z = length * p_dir[2] + end.m_z;
+	end.m_x = length * p_dir.m_x + end.m_x;
+	end.m_y = length * p_dir.m_y + end.m_y;
+	end.m_z = length * p_dir.m_z + end.m_z;
 	Vector out1;
 	Vector out2;
-	if (!m_unk0x00->RayOccluded(*(Vector*) p_start, end, hitFraction, out1, out2)) {
+	if (!m_unk0x00->RayOccluded(p_start, end, hitFraction, out1, out2)) {
 		return 0;
 	}
 

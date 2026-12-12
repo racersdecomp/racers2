@@ -555,7 +555,7 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 			childHit = m_unk0x00->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
 		}
 		else {
-			childHit = m_unk0x04->RayIntersect((float*) &p_start, (float*) &p_dir, *((sRayHit*) &p_out));
+			childHit = m_unk0x04->RayIntersect(p_start, p_dir, p_out);
 		}
 		if (childHit) {
 			return 1;
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, TriList)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
+		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out)) {
 			return 1;
 		}
 	}
