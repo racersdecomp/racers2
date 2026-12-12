@@ -512,7 +512,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		if (i > 1) {
 			id = 0x395;
 		}
-		*text = g_overlayManager.GetTextString(&desc, -1);
+		*text = g_overlayManager.GetTextString(desc, -1);
 		(*text)->SetText(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
@@ -537,11 +537,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_texts[3]->SetPosition(&sVec2(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
 	desc.m_scale = 1.0f;
-	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
+	m_counters[0] = g_overlayManager.GetTextString(desc, -1);
 	m_counters[0]->SetPosition((const sVec2*) &CarBuilderString3DPos, -1);
 	m_counters[0]->SetLayer(6);
 	m_counters[0]->SetText(0x61, 2, 0.0f);
-	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
+	m_counters[1] = g_overlayManager.GetTextString(desc, -1);
 	m_counters[1]->SetPosition((const sVec2*) &CarBuilderStringBricksLeftPos, -1);
 	m_counters[1]->SetLayer(6);
 	m_counters[1]->SetScale(g_unk0x532918);
@@ -566,7 +566,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		int i = 0;
 		do {
 			if (p_input->IsControllerActive(i)) {
-				input.MergeControlData(p_input->GetEdgeControlData(i));
+				input.MergeControlData(*p_input->GetEdgeControlData(i));
 			}
 			i++;
 		} while (i <= 2);
@@ -610,7 +610,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			break;
 		}
 		sMenuSelection sel;
-		m_menuB.GetCurrentSelection(&sel);
+		m_menuB.GetCurrentSelection(sel);
 		if (sel.m_row == 3 && m_object->m_numActive == 0) {
 			bBack = 1;
 		}
@@ -668,7 +668,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
 						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
-						m_unk0x24->SetNewCar((sCarBrickData*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+						m_unk0x24->SetNewCar((sCarBrickData*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
@@ -722,7 +722,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 				m_state = 3;
 				g_unk0x554490->StartNPCText(0u, 3, -1.0f, m_unk0x0c);
 			}
@@ -738,7 +738,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else {
 				sound = 7;
 				((cBrickManager*) m_object)->ActivateANewBrick(sel.m_id, 0);
-				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
 				m_state = 2;
 				m_menuB.HideText();
 			}
@@ -825,20 +825,20 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			}
 		if (bSlot || bBack || bList) {
 			sMenuSelection sel2;
-			m_menuB.GetCurrentSelection(&sel2);
+			m_menuB.GetCurrentSelection(sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				m_unk0x24->SetNewCar((sCarBrickData*) m_list[sel2.m_id], (Vector*) &CarDisplayCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) m_list[sel2.m_id], *(Vector*) &CarDisplayCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 			}
 			else if (bList) {
-				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], (Vector*) &CarBuilderCarPosition, &Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0);
+				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 			}
 			else {
 				if (m_object->m_numActive != 0) {
 					((cBrickManager*) m_object)->DeactivateCurrentBrick();
 				}
 				((cBrickManager*) m_object)->ActivateANewBrick(sel2.m_id, 0);
-				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
 			}
 		}
 		break;
@@ -855,7 +855,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				}
 				else {
 					((cBrickManager*) m_object)->ActivateANewBrick(brick, 0);
-					((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
+					((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}
@@ -994,7 +994,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 		m_menuB.AddTier(&CarBuilderMenuTiers[i]);
 	}
 	for (i = 0; i < g_unk0x545fc4; i++) {
-		m_menuB.AddItem(&g_unk0x545c50[i], 1);
+		m_menuB.AddItem(g_unk0x545c50[i], 1);
 	}
 
 	sel = -1;
@@ -1016,16 +1016,16 @@ void cCarBuilderManager::BuildScrollingMenu()
 			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_pCarCreationData;
 			for (i = first; i <= last; i++) {
 				MakePreBuiltCarMenuItem(i - first, i, ids[i], desc);
-				m_menuB.AddItem((sItemDesc*) &desc, mask);
+				m_menuB.AddItem(*(sItemDesc*) &desc, mask);
 			}
 
 			int n = last - first + 1;
 			for (first = 0; first < 8; first++, n++) {
 				sBrickCreationWrapper* save = &gpGameData->m_garageCars[world * 8 + first];
 				MakePreBuiltCarMenuItem(n, first + 0x25, save, desc);
-				m_menuB.AddItem((sItemDesc*) &desc, mask);
+				m_menuB.AddItem(*(sItemDesc*) &desc, mask);
 				MakeGarageCarMenuItem(first, save, desc);
-				m_menuB.AddItem((sItemDesc*) &desc, mask);
+				m_menuB.AddItem(*(sItemDesc*) &desc, mask);
 			}
 		}
 	}
@@ -1085,12 +1085,12 @@ void cCarBuilderManager::BuildScrollingMenu()
 			if (brickMask != 0) {
 				name = *bricks->GetName(i, &cat);
 				if (cat == category) {
-					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, &desc);
+					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, desc);
 					unsigned int visible = 1;
 					if (m_unk0x00 == -1) {
 						visible = brickMask;
 					}
-					m_menuB.AddItem((sItemDesc*) &desc, visible);
+					m_menuB.AddItem(*(sItemDesc*) &desc, visible);
 
 					unsigned int rowEnd = 0;
 					for (k = 0; k < 5; k++) {
@@ -1114,8 +1114,8 @@ void cCarBuilderManager::BuildScrollingMenu()
 					}
 
 					if (rowEnd != 0 && category != 0) {
-						MakeTickMenuItem(cat + 3, &desc);
-						m_menuB.AddItem((sItemDesc*) &desc, rowEnd);
+						MakeTickMenuItem(cat + 3, desc);
+						m_menuB.AddItem(*(sItemDesc*) &desc, rowEnd);
 						unsigned int done = 0; // never read (as in the original)
 						for (k = 0; k < 5; k++) {
 							unsigned int kbit = 1 << k;
@@ -1145,21 +1145,21 @@ void cCarBuilderManager::BuildScrollingMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void cCarBuilderManager::MakeTickMenuItem(int p_type, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::MakeTickMenuItem(int p_type, sCarBuilderItemDesc& p_desc)
 {
-	p_desc->m_type = p_type;
-	p_desc->m_unk0x04 = 9;
-	p_desc->m_id = 999;
-	p_desc->m_unk0x0c = (int) "Game Data\\Frontend\\Ch Builder Bits\\tick.tga";
-	p_desc->m_unk0x10 = 0;
-	p_desc->m_unk0x14 = 0;
-	p_desc->m_unk0x18 = 0;
-	p_desc->m_unk0x1c = 0x57;
-	p_desc->m_unk0x20 = -1;
-	p_desc->m_unk0x24 = 0;
-	p_desc->m_unk0x28 = 0;
-	p_desc->m_unk0x2c = 0;
-	sCarBuilderIds::FUN_inline_Clear(&p_desc->m_unk0x30);
+	p_desc.m_type = p_type;
+	p_desc.m_unk0x04 = 9;
+	p_desc.m_id = 999;
+	p_desc.m_unk0x0c = (int) "Game Data\\Frontend\\Ch Builder Bits\\tick.tga";
+	p_desc.m_unk0x10 = 0;
+	p_desc.m_unk0x14 = 0;
+	p_desc.m_unk0x18 = 0;
+	p_desc.m_unk0x1c = 0x57;
+	p_desc.m_unk0x20 = -1;
+	p_desc.m_unk0x24 = 0;
+	p_desc.m_unk0x28 = 0;
+	p_desc.m_unk0x2c = 0;
+	sCarBuilderIds::FUN_inline_Clear(&p_desc.m_unk0x30);
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
@@ -1202,27 +1202,27 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 }
 
 // FUNCTION: LEGORACERS2 0x469590
-void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc)
 {
-	p_desc->m_type = p_flag + 3;
-	p_desc->m_unk0x04 = 9;
-	p_desc->m_id = p_id;
-	p_desc->m_unk0x1c = -1;
-	p_desc->m_unk0x0c = 0;
-	p_desc->m_unk0x10 = (int) p_name;
-	p_desc->m_unk0x14 = 0;
-	p_desc->m_unk0x18 = 1;
-	*(float*) &p_desc->m_unk0x24 = p_bricks->GetBrickScale(p_id);
-	p_desc->m_unk0x28 = p_bricks->GetBrickOriIndex(p_id);
-	*(float*) &p_desc->m_unk0x2c = p_bricks->GetBrickOffset(p_id);
+	p_desc.m_type = p_flag + 3;
+	p_desc.m_unk0x04 = 9;
+	p_desc.m_id = p_id;
+	p_desc.m_unk0x1c = -1;
+	p_desc.m_unk0x0c = 0;
+	p_desc.m_unk0x10 = (int) p_name;
+	p_desc.m_unk0x14 = 0;
+	p_desc.m_unk0x18 = 1;
+	*(float*) &p_desc.m_unk0x24 = p_bricks->GetBrickScale(p_id);
+	p_desc.m_unk0x28 = p_bricks->GetBrickOriIndex(p_id);
+	*(float*) &p_desc.m_unk0x2c = p_bricks->GetBrickOffset(p_id);
 	if (p_flag == 0) {
-		p_desc->m_unk0x20 = GetChassisIndexFromChassisName(p_name);
+		p_desc.m_unk0x20 = GetChassisIndexFromChassisName(p_name);
 	}
 	else {
-		p_desc->m_unk0x20 = -1;
+		p_desc.m_unk0x20 = -1;
 	}
 	for (int i = 0; i < 5; i++) {
-		p_desc->m_unk0x30.m_ids[i] = -1;
+		p_desc.m_unk0x30.m_ids[i] = -1;
 	}
 }
 
@@ -1230,7 +1230,7 @@ void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const ch
 void cCarBuilderManager::GoBackToScrollingMenu()
 {
 	int info[7];
-	m_menuB.GetCurrentSelection((sMenuSelection*) info);
+	m_menuB.GetCurrentSelection(*(sMenuSelection*) info);
 	DisableMenuItems();
 	int level = m_object->m_numActive;
 	if ((info[0] == 3 && level > 0) || (info[0] >= 2 && info[0] <= 8 && level == 0)) {
@@ -1556,7 +1556,7 @@ int cCarBuilderManager::GetChooseBrickState()
 {
 	int info[7];
 	int result = -1;
-	m_menuB.GetCurrentSelection((sMenuSelection*) info);
+	m_menuB.GetCurrentSelection(*(sMenuSelection*) info);
 	switch (info[0]) {
 	case 0:
 		result = 1;
@@ -1590,25 +1590,25 @@ int cCarBuilderManager::GetChooseBrickState()
 }
 
 // FUNCTION: LEGORACERS2 0x46a100
-void cCarBuilderManager::GetDriverPos(Vector* p_out)
+void cCarBuilderManager::GetDriverPos(Vector& p_out)
 {
 	int info[7];
 	int ok;
 	if (m_unk0x10 & 4) {
-		m_menuB.GetCurrentSelection((sMenuSelection*) info);
+		m_menuB.GetCurrentSelection(*(sMenuSelection*) info);
 		if ((info[0] == 0xb) && (info[5] != 0)) {
 			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) info[5];
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 			int brick = rec->m_a;
 			int rotation = rec->m_b;
-			ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, *p_out, 1);
+			ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
 		}
 		else {
-			ok = m_object->GetCurrentChassisSeatPos(p_out, 1);
+			ok = m_object->GetCurrentChassisSeatPos(&p_out, 1);
 		}
-		p_out->m_x = CarBuilderCarPosition.m_x + p_out->m_x;
-		p_out->m_y = CarBuilderCarPosition.m_y + p_out->m_y;
-		p_out->m_z = CarBuilderCarPosition.m_z + p_out->m_z;
+		p_out.m_x = CarBuilderCarPosition.m_x + p_out.m_x;
+		p_out.m_y = CarBuilderCarPosition.m_y + p_out.m_y;
+		p_out.m_z = CarBuilderCarPosition.m_z + p_out.m_z;
 	}
 	else {
 		ok = 0;
@@ -1618,19 +1618,19 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 				sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 				int brick = rec->m_a;
 				int rotation = rec->m_b;
-				ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, *p_out, 1);
-				p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
-				p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
-				p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;
+				ok = m_object->m_uniqueBricks->FindSeatPosition(brick, rotation, p_out, 1);
+				p_out.m_x = CarDisplayCarPosition.m_x + p_out.m_x;
+				p_out.m_y = CarDisplayCarPosition.m_y + p_out.m_y;
+				p_out.m_z = CarDisplayCarPosition.m_z + p_out.m_z;
 			}
 		}
 	}
 	if (ok) {
 		return;
 	}
-	p_out->m_x = NowhereVec.m_x;
-	p_out->m_y = NowhereVec.m_y;
-	p_out->m_z = NowhereVec.m_z;
+	p_out.m_x = NowhereVec.m_x;
+	p_out.m_y = NowhereVec.m_y;
+	p_out.m_z = NowhereVec.m_z;
 }
 
 // GLOBAL: LEGORACERS2 0x546b94

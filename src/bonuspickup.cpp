@@ -148,7 +148,7 @@ void cBonusPickup::StateInAir(float p_time)
 
 	if (m_unk0x188 > k_unk0x534488) {
 		SetState(0, 0, 0);
-		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->InitiateHotFragments(m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 

@@ -117,10 +117,10 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 		if (fast || moving) {
 			cGeneralMobile* driver = params->GetCurrentMobile();
 			Matrix mat;
-			mat.FUN_004a4d30(&driver->m_pRenderObject->m_rot);
+			mat.FUN_004a4d30(driver->m_pRenderObject->m_rot);
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
-				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(&groundPoint, &dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
+				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
 		}
 	}
@@ -257,7 +257,7 @@ int cLegoWheel::UpdatePhysics()
 		q.FUN_004a5500(bodyRot);
 	}
 	Matrix m;
-	m.FUN_004a4d30(&q);
+	m.FUN_004a4d30(q);
 
 	Vector rel;
 	GetWorldVelocityDiff(&rel);
@@ -335,7 +335,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	pos += m_unk0x294;
 	pos -= m_unk0x2a0;
 	Matrix matrix;
-	matrix.FUN_004a4d30(&model->m_rot);
+	matrix.FUN_004a4d30(model->m_rot);
 	pos.FUN_004a4e00(matrix);
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;

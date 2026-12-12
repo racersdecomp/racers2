@@ -90,7 +90,7 @@ void cSunFlare::InitialiseObject()
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
 		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
-		m_sprite[i] = g_overlayManager.GetOverlay(&desc);
+		m_sprite[i] = g_overlayManager.GetOverlay(desc);
 		m_sprite[i]->SetVisibility(0);
 	}
 
@@ -103,7 +103,7 @@ void cSunFlare::InitialiseObject()
 	desc.m_texture.m_page = -1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
-	m_sprite[i] = g_overlayManager.GetOverlay(&desc);
+	m_sprite[i] = g_overlayManager.GetOverlay(desc);
 	m_sprite[i]->SetVisibility(0);
 
 	m_maxFade = 1.0f;
@@ -204,7 +204,7 @@ void cSunFlare::Render()
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
 			Matrix matrix;
-			matrix.FUN_004a4d30(&m_rot);
+			matrix.FUN_004a4d30(m_rot);
 			dir.FUN_004a4e00(matrix);
 		}
 		m_visible = 0;
@@ -244,7 +244,7 @@ void cSunFlare::Render()
 						sSunFlareColor c = scale;
 						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
 						m_sprite[i]->SetPosition(&pos[i]);
-						m_sprite[i]->SetSize(&size);
+						m_sprite[i]->SetSize(size);
 						m_sprite[i]->SetColour(*(const cBGRA*) &c);
 						m_sprite[i]->SetVisibility(1);
 						scale = scale2;

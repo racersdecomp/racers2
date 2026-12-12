@@ -4,29 +4,29 @@
 #include "memmanager.h"
 
 // FUNCTION: LEGORACERS2 0x4e7f10
-cRenderSkin::cRenderSkin(cModel* p_model, cFile* p_file)
+cRenderSkin::cRenderSkin(cModel* p_model, cFile& p_file)
 {
 	m_unk0x00 = 0;
 	m_model = p_model;
 	m_unk0x08 = 1;
-	p_file->Read(&m_unk0x0c, 4, 1);
+	p_file.Read(&m_unk0x0c, 4, 1);
 
 	int size;
-	p_file->Read(&size, 4, 1);
+	p_file.Read(&size, 4, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_blend = mm->GetMemory(size, "blend vertices");
-	p_file->Read(m_blend, size, 1);
+	p_file.Read(m_blend, size, 1);
 
 	int* count = &m_numVertices;
-	p_file->Read(count, 4, 1);
+	p_file.Read(count, 4, 1);
 	sBlendVertex* vertex = m_vertices = (sBlendVertex*) operator new(*count * sizeof(sBlendVertex));
 
 	for (int i = 0; i < *count; vertex++, i++) {
-		p_file->Read(vertex, 4, 1);
-		p_file->Read(&size, 4, 1);
+		p_file.Read(vertex, 4, 1);
+		p_file.Read(&size, 4, 1);
 		mm = cMemorySystem::GetMemorySys();
 		vertex->m_lookup = (short*) mm->GetMemory(size, "BlendVertex lookup array");
-		p_file->Read(vertex->m_lookup, size, 1);
+		p_file.Read(vertex->m_lookup, size, 1);
 		mm = cMemorySystem::GetMemorySys();
 		vertex->m_positions = (Vector*) mm->GetMemory(vertex->m_count * sizeof(Vector), "Vector positions");
 	}
@@ -68,7 +68,7 @@ void cRenderSkin::ProcessBlendVertices()
 	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
-		rot->FUN_004a4d30(&bone->m_rot);
+		rot->FUN_004a4d30(bone->m_rot);
 		*tr = bone->m_pos;
 	}
 

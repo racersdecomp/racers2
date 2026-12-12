@@ -45,7 +45,7 @@ void cTerrain2::eWriteDataToDisk(int p_a)
 	}
 
 	sFileName path;
-	m_dir.GetFileName(&path, "ModData.hmd");
+	m_dir.GetFileName(path, "ModData.hmd");
 	if (m_unk0x4adc != 0) {
 		path.MakeNameTemporary();
 	}

@@ -95,7 +95,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		g_unk0x56cc30.m_unk0x40 = result == 1 ? -1 : -2;
 	}
 
-	cLegoMiniFig* fig = new cLegoMiniFig(&g_unk0x56cc30);
+	cLegoMiniFig* fig = new cLegoMiniFig(g_unk0x56cc30);
 	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
 	(Vector&) fig->m_unk0xbc = params->m_unk0x38;
 	(Quaternion&) fig->m_unk0xc8 = params->m_unk0x44;

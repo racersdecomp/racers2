@@ -24,7 +24,7 @@ public:
 	void RenderDirectly(void* p_a); // 0x477f50 draw
 	void Shutdown();        // 0x4777a0 shut down
 
-	void GetParticles(const Vector* p_pos, cBGRA p_color, float p_strength); // start
+	void GetParticles(const Vector& p_pos, cBGRA p_color, float p_strength); // start
 
 	float m_ParticleLife;                 // 0x004 particle lifetime
 	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying

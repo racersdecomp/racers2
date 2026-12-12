@@ -70,10 +70,10 @@ float cEventList::m_TimeStamp = 0.0f;
 int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
-cEventList::cEventList(sFileName* p_name)
+cEventList::cEventList(sFileName& p_name)
 	: cObject(7, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
 	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
-	  m_unk0xa2c(), m_name(*p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
+	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
 }
 
@@ -401,7 +401,7 @@ cEventList* cEventList::Create(const char* p_name)
 		}
 	}
 
-	cEventList* scene = new cEventList((sFileName*) p_name);
+	cEventList* scene = new cEventList(*(sFileName*) p_name);
 	scene->m_flags.FUN_inline_Or(0x400000);
 	scene->InitialiseObject();
 	scene->m_flags.FUN_inline_SetFlag(4);

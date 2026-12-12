@@ -104,10 +104,10 @@ public:
 
 	void Reset();
 	int IsFlameVertical(Vector p_dir);                           // direction is too steep
-	void DropTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag);  // add a point to the owner's trail
-	void StartANewTrail(Vector* p_pos, Vector* p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
-	void ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
-	void UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
+	void DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag);  // add a point to the owner's trail
+	void StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
+	void ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
+	void UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
 	sRageFlameTrail m_Trails[c_flameTrails]; // 0x0008

@@ -137,7 +137,7 @@ void cBonusGameManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sTextStringProps textDesc;
-		m_pEndString = g_overlayManager.GetTextString(&textDesc, -1);
+		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(&pos, -1);
 		m_pEndString->SetFont(g_unk0x5544c4->m_pFonts[1]);
@@ -438,7 +438,7 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m.FUN_004a4d30(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot());
+				m.FUN_004a4d30(*(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot()));
 				up.FUN_004a4e00(m);
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
@@ -618,7 +618,7 @@ void cBonusGameManager::InitScoreHUDItems()
 	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);
 	m_scoreStringScale = *scale;
 	m_pScoreOverlay->SetPosition(hud->m_positions.GetHUDPosition(0x43));
-	m_pScoreOverlay->SetSize(hud->m_positions.GetHUDPosition(0x44));
+	m_pScoreOverlay->SetSize(*hud->m_positions.GetHUDPosition(0x44));
 	m_pScoreOverlay->SetTexturePage(m_pickupIconOn);
 }
 
@@ -640,7 +640,7 @@ void cBonusGameManager::InitCarriedHUDItems()
 		cOverlay* sprite = m_ppCarriedOverlays[i];
 		sprite->SetTexturePage(m_pickupIconOff);
 		sprite->SetPosition((sVec2*) step.m_pos);
-		sprite->SetSize((sVec2*) step.m_size);
+		sprite->SetSize(*(sVec2*) step.m_size);
 		sprite->SetVisibility(0);
 		step.m_pos[0] = step.m_size[0] + step.m_pos[0] + c_unk0x534564;
 	}
@@ -679,7 +679,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 	}
 
 	GetMapDotPosition((sVec2*) screen, m_pRacer->GetPosition());
-	m.FUN_004a4d30(m_pRacer->GetOrientation());
+	m.FUN_004a4d30(*m_pRacer->GetOrientation());
 	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
 	m_pPlayerOverlay->SetPosition((sVec2*) screen);
 	m_pPlayerOverlay->SetVisibility(1);
@@ -727,16 +727,16 @@ void cBonusGameManager::LoadTextures()
 	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
 	m_pPlayerOverlay->SetColour(*(const cBGRA*) &g_unk0x578254);
-	m_pPlayerOverlay->SetSize(&g_unk0x5784a8);
+	m_pPlayerOverlay->SetSize(g_unk0x5784a8);
 	m_pPlayerOverlay->SetTexturePage(m_playerTexture);
 	m_pTargetOverlay->SetColour(*(const cBGRA*) &g_unk0x57849c);
-	m_pTargetOverlay->SetSize(&g_unk0x5784a8);
+	m_pTargetOverlay->SetSize(g_unk0x5784a8);
 	m_pTargetOverlay->SetTexturePage(m_targetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
 		sprite->SetColour(*(const cBGRA*) &g_unk0x578498);
-		sprite->SetSize(&g_unk0x5784a8);
+		sprite->SetSize(g_unk0x5784a8);
 		sprite->SetTexturePage(m_pickupTexture);
 		sprite->SetVisibility(0);
 	}

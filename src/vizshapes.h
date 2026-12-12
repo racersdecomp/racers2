@@ -36,7 +36,7 @@ class vzPhysics {
 public:
 	vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale); // 0x502b30
 	void Transform(Vector* p_vector, Matrix* p_matrix);
-	void InverseTransform(Vector* p_vector);
+	void InverseTransform(Vector& p_vector);
 	void Transform(Vector* p_vector);
 
 	Vector m_translation;  // 0x00

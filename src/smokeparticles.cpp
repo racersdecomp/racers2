@@ -121,7 +121,7 @@ void cEffectCarSmoke::RenderDirectly(void* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470430
-int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned int p_color)
 {
 	int count = m_count;
 	if (count == 0x100) {
@@ -140,7 +140,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	float size = random->FUN_inline_Scaled(0.5f);
 	node->m_colour = cBGRA(p_color);
 	node->m_colourStore = cBGRA(p_color);
-	node->GetPosition() = *p_pos;
+	node->GetPosition() = p_pos;
 	node->m_transparency = 2;
 	size = size + 0.5f;
 	node->m_xSize = size;
@@ -181,7 +181,7 @@ void cEffectCarSmoke::MakeSmokeCloud(Vector* p_center)
 		Vector pos = *p_center;
 		pos.m_x = sinf(angle) * 3.0f + pos.m_x;
 		pos.m_z = cosf(angle) * 3.0f + pos.m_z;
-		StartSmokeParticle(&pos, 0.0f, 0x7f7f7f7f);
+		StartSmokeParticle(pos, 0.0f, 0x7f7f7f7f);
 		angle = step + angle;
 	}
 }
@@ -189,5 +189,5 @@ void cEffectCarSmoke::MakeSmokeCloud(Vector* p_center)
 // FUNCTION: LEGORACERS2 0x4706d0
 int cEffectCarSmoke::FUN_004706d0(Vector* p_pos, float p_life, unsigned int p_color)
 {
-	return StartSmokeParticle(p_pos, p_life, p_color);
+	return StartSmokeParticle(*p_pos, p_life, p_color);
 }

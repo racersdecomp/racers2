@@ -110,7 +110,7 @@ unsigned char* cBrickCollisionData::FUN_004036d0(int p_brick, int p_rot, sBrickC
 }
 
 // FUNCTION: LEGORACERS2 0x403770
-unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, sBrickCell* p_cell)
+unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, sBrickCell& p_cell)
 {
-	return *FUN_004036d0(p_brick, p_rot, p_cell);
+	return *FUN_004036d0(p_brick, p_rot, &p_cell);
 }

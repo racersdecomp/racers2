@@ -101,7 +101,7 @@ public:
 // VTABLE: LEGORACERS2 0x53338c
 class cAnimationEvent : public cEvent {
 public:
-	cAnimationEvent(sEventDesc* p_desc);
+	cAnimationEvent(sEventDesc& p_desc);
 	void Execute();
 	void Stretch(float p_scale);
 
@@ -115,7 +115,7 @@ public:
 // VTABLE: LEGORACERS2 0x53339c
 class cExpressionEvent : public cEvent {
 public:
-	cExpressionEvent(sEventDesc* p_desc);
+	cExpressionEvent(sEventDesc& p_desc);
 	void Execute();
 	void Stretch(float p_scale);
 

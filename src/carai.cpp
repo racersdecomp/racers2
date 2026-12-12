@@ -790,7 +790,7 @@ void cCarAIObject::UpdateDesiredPathOffset()
 			if (FUN_inline_IsCar(m_near[i].m_body->m_owner) && m_near[i].m_dist < g_unk0x56f7c8) {
 				Vector toOther = *m_near[i].m_body->GetPos();
 				toOther -= *m_car->GetPos();
-				int quadrant = FindQuadrant(&right, &toOther, &up);
+				int quadrant = FindQuadrant(right, toOther, up);
 				if ((left && quadrant == 3) || (!left && quadrant == 1)) {
 					found = 1;
 				}
@@ -983,7 +983,7 @@ int cCarAIObject::DoObstacleAvoid()
 	Vector position = *m_target->GetPos();
 	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
 	float closeness = m_target->m_owner->m_radius;
-	float hitFrac = ApproxCollisionPredict(&position, closeness);
+	float hitFrac = ApproxCollisionPredict(position, closeness);
 	if (hitFrac > 1.0f) {
 		return 0;
 	}
@@ -1061,7 +1061,7 @@ int cCarAIObject::DoCarInteraction()
 	}
 	Vector other = *m_target->GetPos();
 	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
-	r = ApproxCollisionPredict(&other, r);
+	r = ApproxCollisionPredict(other, r);
 	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
 	Vector own = *velocity;
@@ -1131,7 +1131,7 @@ int cCarAIObject::DoCheckpointInteraction()
 	toTarget.m_x = toTarget.m_x - position->m_x;
 	toTarget.m_y = toTarget.m_y - position->m_y;
 	toTarget.m_z = toTarget.m_z - position->m_z;
-	if (FindQuadrant(&right, &toTarget, &up) == 0) {
+	if (FindQuadrant(right, toTarget, up) == 0) {
 		matrix = m_target->GetMatrix();
 		Vector right2;
 		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
@@ -1150,10 +1150,10 @@ int cCarAIObject::DoCheckpointInteraction()
 		back.m_x = -toTarget.m_x;
 		back.m_y = -toTarget.m_y;
 		back.m_z = -toTarget.m_z;
-		if (FindQuadrant(&right2, &back, &up) == 0) {
+		if (FindQuadrant(right2, back, up) == 0) {
 			Vector other = *m_target->GetPos();
 			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
-			distance = ApproxCollisionPredict(&other, distance);
+			distance = ApproxCollisionPredict(other, distance);
 			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
 			}
@@ -1638,7 +1638,7 @@ void cCarAIObject::StandardProjectileUsage()
 	for (i = 0; i < FUN_inline_AIGame()->m_unk0x18; i++) {
 		cGeneralMobile* car = (cGeneralMobile*) AT(cObject*, FUN_inline_AIGame()->m_unk0x28[i], 0x1e8);
 		Vector position = *car->GetPos();
-		int blocked = FindQuadrant(&forward, &position, &up);
+		int blocked = FindQuadrant(forward, position, up);
 		int alive = 1;
 		cLegoRacer* player = FUN_inline_AIGame()->m_unk0x28[i];
 		int type = AT(int, player, 0x64);
