@@ -12,6 +12,10 @@
 #define FSQRT(x) ((float) sqrt(x))
 
 #define FADD(a, b) ((a) + (b))
+// Two layers, no argument layers: the `return ((a + b));` body of an original inline helper,
+// seen at the DOUBLE-PAREN sites (racemanager 0x40bb20, shootingstars 0x479540, uniquebrickmodels 0x404a40).
+#define FSUM(a, b) ((a + b))
+#define FDIFF(a, b) ((a - b))
 #define FSUB(a, b) ((a) - (b))
 #define FMUL(a, b) ((a) * (b))
 #define FDIV(a, b) ((a) / (b))
