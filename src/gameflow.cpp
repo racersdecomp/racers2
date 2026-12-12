@@ -1685,7 +1685,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
 		m_pCamera3D[i]->InitialiseObject();
-		sObjectFlags& flags = m_pCamera3D[i]->m_flags;
+		sObjectFlags& flags = m_pCamera3D[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.m_bit22 = 1;
 		m_pCamera3D[i]->m_viewOverlaysType = -1;
 		m_pCamera3D[i]->m_cameraIsActive = 0;

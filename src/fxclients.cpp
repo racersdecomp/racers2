@@ -173,7 +173,7 @@ int cExplosionHotFragments::Update()
 void cExplosionHotFragments::Render()
 {
 	if (m_count > 0) {
-		const Vector& pos = m_pos;
+		const Vector& pos = m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		Vector delta = pos;
 		cParticle* node = m_nodes[0];
 		delta -= node->GetPosition();
@@ -314,7 +314,7 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		// match-only REF-LOCAL: the velocity getter read directly is one inline site over the loop's budget
 		// (its first NonCritical goes out of line, 89.45); through a named reference the original's cut holds
 		// (96.08, same as a direct member write). The position getter alone is within budget.
-		Vector& velocity = m_nodes[i]->GetVelocity();
+		Vector& velocity = m_nodes[i]->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		velocity = dir;
 	}
 
@@ -721,8 +721,8 @@ inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	FUN_inline_BodyOf(p_fx->m_host)->SetVelocity(p_vel);
-	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
+	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
 	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);
 	Vector spin;
 	spin.FUN_inline_Set(spinX, spinY, spinZ);

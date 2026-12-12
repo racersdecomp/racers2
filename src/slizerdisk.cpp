@@ -213,7 +213,7 @@ void cWeaponSlizer::Launch()
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
-	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags;
+	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (sensorFlags.FUN_inline_Bits() & 2) {
 		sensorFlags.FUN_inline_SetMask(~2, 0);
 	}
@@ -221,7 +221,7 @@ void cWeaponSlizer::Launch()
 	m_unk0x184 = 4;
 	FUN_004b9850(FUN_inline_BodyOf(this)->GetCollisionObject());
 	FUN_004b9850(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
-	int& group = m_physicsGroup;
+	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_physicsGroup = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
@@ -292,7 +292,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(2);
-	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags;
+	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if ((sensorFlags.FUN_inline_Bits() & 2) != 2) {
 		sensorFlags.FUN_inline_Or(2);
 	}

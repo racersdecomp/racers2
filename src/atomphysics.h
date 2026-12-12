@@ -132,6 +132,10 @@ public:
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
 	int GetCollisionObject() { return m_pCollObject; }
+	// PS2 cAtomPhysics inline accessors (multidef in Terrain Generic.cpp): forward to the virtuals.
+	Vector* GetPosition() { return GetPos(); }
+	Quaternion* GetQuaternion() { return GetRot(); }
+	Matrix* GetRotationMat() { return GetMatrix(); }
 	// Sets bit 0 (PS2 cAtomPhysics::PathedMobile). The `!= 0` normalisation keeps a load / and / store through a
 	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
 	// Inline everywhere on PS2 (no symbol), so the name is ours.

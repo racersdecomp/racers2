@@ -729,13 +729,13 @@ int cLegoCarBrick::VTable0x20()
 	}
 	if (m_unk0x1ac != 0) {
 		if (m_unk0x1ac & 1) {
-			Vector& dst = m_f;
-			Vector& src = m_unk0x194;
+			Vector& dst = m_f; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			Vector& src = m_unk0x194; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			dst = src;
 		}
 		if (m_unk0x1ac & 2) {
-			Vector& src = m_unk0x1a0;
-			Vector& dst = m_vel;
+			Vector& src = m_unk0x1a0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			Vector& dst = m_vel; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			Vector v = src;
 			dst = v;
 			v *= m_mass;

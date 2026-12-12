@@ -403,7 +403,7 @@ int cWeaponNemesis::VTable0x24()
 			d -= m_unk0x198;
 			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
-				float& stun = racer->m_unk0x110;
+				float& stun = racer->m_unk0x110; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				stun = stun + 0.05f;
 				if (stun > 1.0f) {
 					stun = 1.0f;
@@ -552,12 +552,12 @@ void cWeaponNemesis::Render()
 				step = step * 15.0f;
 				int n = 0;
 				for (j = 0; j < 7; j++) {
-					Vector& v = CirclePoints.m_p[k][n];
+					Vector& v = CirclePoints.m_p[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 					v.m_x = cosf(b1) * rad * 1.1f + c->m_x;
 					v.m_y = cosf(b2) * rad * 0.1f + c->m_y;
 					v.m_z = sinf(b1) * rad * 1.1f + c->m_z;
 					n++;
-					Vector& u = CirclePoints.m_p[k][n];
+					Vector& u = CirclePoints.m_p[k][n]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 					u = CirclePoints.m_p[k][n - 1];
 					u.m_y = lift + u.m_y;
 					n++;

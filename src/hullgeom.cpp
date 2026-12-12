@@ -197,12 +197,7 @@ void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 		m_unk0x00 = 0;
 	}
 
-	if (p_d) {
-		m_unk0x04 = new scTerrain;
-	}
-	else {
-		m_unk0x04 = 0;
-	}
+	m_unk0x04 = p_d ? new scTerrain : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640
@@ -423,7 +418,7 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 	int i = 0;
 	while (i < p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
-			const Vector& normal = p_contacts[i].m_unk0x0c;
+			const Vector& normal = p_contacts[i].m_unk0x0c; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {

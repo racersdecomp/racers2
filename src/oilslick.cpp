@@ -47,7 +47,7 @@ void cWeaponOilslick::InitialiseObject()
 	cLegoWeapon::InitialiseObject();
 	sOilColour col;
 	col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(255.0f);
-	sOilQuad& q = m_quad;
+	sOilQuad& q = m_quad; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	q.m_unk0x0c = m_unk0x194;
 	q.m_v[1].m_uv[0].m_x = 1.0f;
 	q.m_v[3].m_uv[0].m_x = 1.0f;

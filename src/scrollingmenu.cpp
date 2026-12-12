@@ -1209,7 +1209,7 @@ void cScrollingMenu::InitIconObjects()
 		for (i = 0x32; i != 0; i--) {
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->InitialiseObject();
-			sObjectFlags& flags = (*object)->m_flags;
+			sObjectFlags& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.FUN_inline_Or(0x400000);
 			object++;
 		}

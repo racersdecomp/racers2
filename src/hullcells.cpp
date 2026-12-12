@@ -358,7 +358,7 @@ static inline void FUN_inline_InsertMany(sTriCell* p_cell, unsigned short* p_ite
 		}
 
 		node->m_id = *p_items;
-		unsigned short& nextNode = node->m_next; // match-only: second alias base for the store pair
+		unsigned short& nextNode = node->m_next; // UNSURE-REF: reference local reproduces original order; author intent unverified (second alias base for the store pair)
 		nextNode = (unsigned short) oldFirst;
 		p_cell->m_unk0x0c++;
 		return;

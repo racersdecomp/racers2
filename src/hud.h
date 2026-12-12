@@ -108,7 +108,7 @@ struct sHudObjectFlags {
 // Shows or hides an object by bit 3 of its flags.
 inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 {
-	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->m_flags;
+	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	unsigned int hidden = p_visible == 0;
 	if (flags.m_hidden != hidden) {
 		flags.m_hidden = hidden;
@@ -260,8 +260,9 @@ public:
 		p.m_x = p_x;
 		p.m_y = p_z;
 		p -= m_origin;
-		p_out->m_x = p.m_x * m_cosTheta + p.m_y * m_sinTheta;
-		p_out->m_y = p.m_x * m_sinTheta - p.m_y * m_cosTheta;
+		// match-only DOUBLE-PAREN: product layers reproduce the original's x87 sum-term order (0x42d5f0)
+		p_out->m_x = (p.m_x * m_cosTheta) + (p.m_y * m_sinTheta);
+		p_out->m_y = (p.m_x * m_sinTheta) - (p.m_y * m_cosTheta);
 	}
 
 	cHUD* pHUDs[2];            // 0x58

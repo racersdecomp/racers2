@@ -169,7 +169,7 @@ int cD3DVertexBuffer::Open(int p_first, int p_count, int p_mode, int p_discard)
 // FUNCTION: LEGORACERS2 0x4e9810
 void cD3DVertexBuffer::Close(int p_flag)
 {
-	unsigned int& flags = *(unsigned int*) &m_flags;
+	unsigned int& flags = *(unsigned int*) &m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
 	if (flags & 0x30) {
 		if ((flags & 2) == 2) {

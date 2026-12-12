@@ -155,7 +155,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
-	m_unk0xec = p_terrain->m_tilesY - 1;
+	m_unk0xec = tilesY - 1;
 	m_log2Height = Power2Shift(p_terrain->m_tilesY);
 	m_unk0xf4 = Power2Shift(p_terrain->m_tilesX) - Power2Shift(m_width);
 
@@ -643,7 +643,7 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclu
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				cOcclusionGridInfo* cell = (cOcclusionGridInfo*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
-				Vector& centre = cell->m_centre;
+				Vector& centre = cell->m_centre; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				Vector min;
 				min.m_x = centre.m_x - cell->m_half.m_x;
 				min.m_y = centre.m_y - cell->m_half.m_y;
@@ -717,10 +717,11 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 				break;
 			}
 			value = 0;
+			int levelOffset = i * 8;
 			int level = i;
 			for (i = 0; i < count; i++) {
 				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
-				unsigned int bits = FUN_inline_RowBits(&m_visibleList[i][level], x, p_y, level);
+				unsigned int bits = FUN_inline_RowBits((sOcclusionRow*) ((char*) m_visibleList[i] + levelOffset), x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}

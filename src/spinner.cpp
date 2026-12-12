@@ -74,7 +74,7 @@ void cSpinner::InitialiseObject()
 				Vector* pos = body->VTable0x14();
 				m_basePos = *pos;
 				p = *pos;
-				Vector& dir = FUN_inline_Desc()->m_direction;
+				Vector& dir = FUN_inline_Desc()->m_direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				p.AddScaled(dir, m_offset);
 				body->VTable0x20(&p);
 			}
@@ -114,8 +114,8 @@ int cSpinner::UpdateObject(float p_dt)
 			}
 
 			if (FUN_inline_Body()->VTable0x00(0)) {
-				Vector& spin = body->m_unk0xcc;
-				Vector& move = body->m_unk0xc0;
+				Vector& spin = body->m_unk0xcc; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				Vector& move = body->m_unk0xc0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				spin = desc->m_axis;
 				spin *= ((g_pi * 2.0f) * (1.0f / 60.0f)) * desc->m_speed;
 				move = desc->m_direction;
