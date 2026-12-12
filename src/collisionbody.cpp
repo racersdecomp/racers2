@@ -112,7 +112,7 @@ cCollisionObject::~cCollisionObject()
 {
 	if (m_children) {
 		for (int i = m_numChildren - 1; i >= 0; i--) {
-			FUN_004b9870((int*) &m_children[i]);
+			FUN_004b9870(m_children[i]);
 		}
 
 		delete m_children;

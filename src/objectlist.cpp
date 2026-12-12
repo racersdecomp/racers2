@@ -114,7 +114,7 @@ void cObject::InitialiseObject()
 	cModel* inner;
 	if (m_pRenderObject && m_pPhysicsObject && (inner = m_pRenderObject->m_pModel) != 0) {
 		if (first) {
-			int handle = FUN_004b9810((int) inner->m_pCollData, m_pPhysicsObject);
+			cCollisionObject* handle = FUN_004b9810((cCollisionShell*) inner->m_pCollData, m_pPhysicsObject);
 			m_pPhysicsObject->m_pCollObject = handle;
 		}
 
@@ -139,9 +139,9 @@ void cObject::InitialiseObject()
 void cObject::ShutDownObject()
 {
 	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
-		int handle = m_pPhysicsObject->GetCollisionObject();
+		cCollisionObject* handle = m_pPhysicsObject->GetCollisionObject();
 		if (handle) {
-			FUN_004b9870(&handle);
+			FUN_004b9870(handle);
 		}
 	}
 }

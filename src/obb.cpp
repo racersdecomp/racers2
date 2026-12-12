@@ -668,10 +668,10 @@ float scOBox::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) co
 }
 
 // FUNCTION: LEGORACERS2 0x506e60
-void scOBox::BuildBoundingBox(int p_list, int p_count, int p_min, int p_d)
+void scOBox::BuildBoundingBox(cCollisionObject** p_list, int p_count, const Vector* p_min, const Vector* p_max)
 {
-	Vector* pmin = (Vector*) p_min;
-	Vector* pmax = (Vector*) p_d;
+	const Vector* pmin = p_min;
+	const Vector* pmax = p_max;
 	Vector lo;
 	Vector hi;
 	lo.m_x = 1e6f;
@@ -682,7 +682,7 @@ void scOBox::BuildBoundingBox(int p_list, int p_count, int p_min, int p_d)
 	hi.m_z = -1e6f;
 
 	if (0 < p_count) {
-		cCollisionObject** list = (cCollisionObject**) p_list;
+		cCollisionObject** list = p_list;
 		int count = p_count;
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {

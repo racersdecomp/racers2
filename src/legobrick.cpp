@@ -289,9 +289,9 @@ void cCarBrickManager::ShutDownObject()
 			if (gpRenderer->VTable0x190() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
-			int handle = *(int*) ((char*) brick->cObject::m_pPhysicsObject + 8);
+			cCollisionObject* handle = *(cCollisionObject**) ((char*) brick->cObject::m_pPhysicsObject + 8);
 			if (handle) {
-				FUN_004b9870(&handle);
+				FUN_004b9870(handle);
 			}
 			inst->m_pModel = 0;
 			brick->ShutDownObject();

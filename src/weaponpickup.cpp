@@ -155,7 +155,7 @@ int cWeaponPickup::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4896e0
 void cWeaponPickup::SetStatus(int p_state)
 {
-	int handle = m_pCollObject;
+	cCollisionObject* handle = m_pCollObject;
 	switch (p_state) {
 	default:
 		m_state = 0;

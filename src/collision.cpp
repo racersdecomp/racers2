@@ -116,9 +116,9 @@ int ciCollisionSystem::FindCollision(scCollisionManager** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70
-int ciCollisionSystem::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
+int ciCollisionSystem::GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a)
 {
-	return pPartitioner->GetClosestMobiles(*p_centre, p_radius, p_a);
+	return pPartitioner->GetClosestMobiles(p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
@@ -164,24 +164,24 @@ float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ff0
-void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
+void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d)
 {
 	scOBox box;
 	box.BuildBoundingBox(p_a, p_b, p_c, p_d);
 
-	if (!*p_shell) {
+	if (!p_shell) {
 		cUnk0x4fa8f0* shellBuffer =
 			(cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
 		cCollisionShell* builder = new cCollisionShell(box);
-		*p_shell = builder;
-		p_d = 0;
-		builder->Write((char*) shellBuffer, p_d, 0x8c);
+		p_shell = builder;
+		*(int*) &p_d = 0;
+		builder->Write((char*) shellBuffer, *(int*) &p_d, 0x8c);
 		shellBuffer->Read((char*) shellBuffer);
-		delete *p_shell;
-		*p_shell = shellBuffer;
+		delete p_shell;
+		p_shell = shellBuffer;
 	}
 	else {
-		(*p_shell)->ResetBoundingBox(box);
+		(p_shell)->ResetBoundingBox(box);
 	}
 }
 

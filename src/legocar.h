@@ -118,10 +118,10 @@ public:
 	void SetShellSize();
 
 	int m_count;           // 0x00 number of entries in m_items
-	int* m_items;          // 0x04
-	int m_unk0x08;         // 0x08
-	int m_unk0x0c;         // 0x0c
-	int m_unk0x10;         // 0x10
+	cCollisionObject** m_items; // 0x04
+	cCollisionObject* m_unk0x08; // 0x08
+	cCollisionShell* m_unk0x0c; // 0x0c
+	cCollisionObject* m_unk0x10; // 0x10
 	cUnk0x4fa8f0* m_unk0x14; // 0x14
 	Vector m_unk0x18;       // 0x18
 	Vector m_unk0x24;       // 0x24

@@ -111,7 +111,7 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 	cCollisionObject** objects = (cCollisionObject**) operator new(count * 4);
 	for (int i = 0; i < m_unk0x08; i++) {
 		cAtomPhysics* owner = p_owner->m_owner;
-		cCollisionObject* object = (cCollisionObject*) FUN_004b9810((int) m_unk0x0c[m_unk0x04[i]], owner);
+		cCollisionObject* object = FUN_004b9810(m_unk0x0c[m_unk0x04[i]], owner);
 		objects[i] = object;
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;

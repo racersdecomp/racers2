@@ -35,7 +35,7 @@ public:
 	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
 	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
-	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
+	void BuildBoundingBox(cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d); // bounds of a list of bodies (list, count, min, max)
 	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
 	// PS2 scDebug Output.cpp: the collision library's debug drawing, compiled out of the release build (no PS2
 	// caller, no PC code); left as an empty inline. Its dead call sites still count toward the caller's inline budget.

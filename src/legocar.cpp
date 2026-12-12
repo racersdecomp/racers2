@@ -1320,7 +1320,7 @@ void cLegoCar::EnableCar()
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
 	m_flags.FUN_inline_ClearFlag(4);
-	FUN_004b9850(*(int*) ((char*) this + 0x60));
+	FUN_004b9850(*(cCollisionObject**) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
@@ -1329,7 +1329,7 @@ void cLegoCar::EnableCar()
 		}
 		thisWheel->m_flags.FUN_inline_ClearFlag(2);
 		thisWheel->m_flags.FUN_inline_ClearFlag(4);
-		FUN_004b9850(*(int*) ((char*) thisWheel + 0x60));
+		FUN_004b9850(*(cCollisionObject**) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->GetOrientation());
@@ -1752,14 +1752,14 @@ void cCarShellManager::ShutDownObject()
 void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 {
 	m_count = p_count + 1;
-	m_items = (int*) operator new(m_count * 4);
+	m_items = (cCollisionObject**) operator new(m_count * 4);
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
 		rotMat.FUN_004a4d30(*p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
-		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
+		pCollisionSystem->UpdatePosition(*(cCollisionObject**) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
+		m_items[i] = *(cCollisionObject**) ((char*) p_bricks[i] + 0x60);
 	}
 }
 
@@ -1775,15 +1775,15 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	FatalIfInitialised();
 	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
-	m_unk0x08 = *(int*) ((char*) p_car + 0x60);
-	m_unk0x0c = *(int*) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
+	m_unk0x08 = *(cCollisionObject**) ((char*) p_car + 0x60);
+	m_unk0x0c = *(cCollisionShell**) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
 	m_unk0x10 = FUN_004b9810(m_unk0x0c, 0);
 	FUN_004b9830((cCollisionObject*) m_unk0x10);
 	cCarBrickManager* sub = p_car->m_unk0x298;
 	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
-	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_004b98d0(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
-	pCollisionSystem->ChangeShell((int*) m_unk0x08, (int) m_unk0x14);
+	pCollisionSystem->ChangeShell(m_unk0x08, m_unk0x14);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);
 }
@@ -1794,8 +1794,8 @@ void cCarShellManager::DeleteBricks()
 	ShutDownObject();
 	FUN_004b9890(&m_unk0x14);
 	FatalIfShutdown();
-	FUN_004b9870(&m_unk0x10);
-	pCollisionSystem->ChangeShell((int*) m_unk0x08, m_unk0x0c);
+	FUN_004b9870(m_unk0x10);
+	pCollisionSystem->ChangeShell(m_unk0x08, m_unk0x0c);
 	m_unk0x14 = 0;
 	m_items = 0;
 	m_count = 0;
@@ -1811,7 +1811,7 @@ void cCarShellManager::DetachBrick(int p_index)
 		Fatal("Bad Brick Index.");
 	}
 	m_items[p_index] = 0;
-	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_004b98d0(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
 }
 
@@ -1821,12 +1821,12 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	if (p_index < 0 || p_index > m_count + 1) {
 		Fatal("Bad Brick Index.");
 	}
-	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
+	m_items[p_index] = *(cCollisionObject**) ((char*) p_brick + 0x60);
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat.FUN_004a4d30(*rot);
-	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
-	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	pCollisionSystem->UpdatePosition(m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
+	FUN_004b98d0(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);

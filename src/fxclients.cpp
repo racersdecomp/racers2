@@ -872,7 +872,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
-	int id = host->GetCollisionObject();
+	cCollisionObject* id = host->GetCollisionObject();
 	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
 		host->m_flags.FUN_inline_ClearFlagNotify(8);
@@ -910,7 +910,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		ptr->FUN_inline_SetBits(flags | 2);
 	}
 
-	FUN_004b9830((cCollisionObject*) id);
+	FUN_004b9830(id);
 }
 
 // FUNCTION: LEGORACERS2 0x472d60
