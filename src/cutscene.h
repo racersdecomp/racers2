@@ -162,7 +162,7 @@ public:
 	void End();
 	void UpdateActors(float p_time);
 	void StartSound(int p_slot) const;
-	void ProcessFastForward(float* p_time);
+	void ProcessFastForward(float& p_time);
 	void SetSpeed(float p_speed);
 	void EnterYesNoState();
 	void EnterSparkyMenuState();
