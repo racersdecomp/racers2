@@ -159,6 +159,9 @@ public:
 	int m_pickupTexture;          // 0x150
 	int m_targetTexture;          // 0x154
 	int m_debounced;              // 0x158
+	int GetPickupIndex(cGeneralMobile*); // PS2 (no PC body; return type assumed)
+	void NotifyBonusHasBeenAwarded(); // PS2 (no PC body; return type assumed)
+	void StatePostRaceMenu(float); // PS2 (no PC body; return type assumed)
 };
 
 // Slot 0x68 (0x4984f0, in the unit of cMarsBonusGame) is shared by several bonus games. The original

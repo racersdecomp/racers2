@@ -30,6 +30,7 @@ public:
 	scPartitionerInfo* GetInfo(int p_index);           // 0x4f5190 (PS2 name; const there)
 	cCollisionObject* FUN_004f51a0(int p_index);       // PS2 GetObject(int) const (that name is a windows.h macro): GetInfo(p_index)->m_body
 	cCollisionObject** BuildObjectList(int& p_count);  // PS2, unreferenced (no PC code)
+	int GetObject(int) const; // PS2 (no PC body; return type assumed)
 };
 
 // The collision world, created by 0x4b95e0 and kept in pPartitioner.

@@ -52,6 +52,7 @@ public:
 	float m_unk0xac;              // 0xac
 	float m_unk0xb0;              // 0xb0
 	Vector m_unk0xb4;              // 0xb4
+	void SetVelocity(float); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x536b10

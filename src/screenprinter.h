@@ -29,6 +29,7 @@ public:
 	void PrintSpec(int p_slot, const char* p_format, ...); // printf into one text
 
 	cTextString* m_texts[4]; // 0x58
+	void Print(char*, ...); // PS2 (no PC body; return type assumed)
 };
 
 #endif // SCREENPRINTER_H

@@ -174,6 +174,7 @@ public:
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
 	cGoldenBrick* m_tracked[3];       // 0x3c68
+	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
 };
 
 // 0x53eb08: the five movies of the career.

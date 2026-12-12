@@ -41,6 +41,15 @@ public:
 	cFile m_dataFile;           // 0x2c
 	int m_dataPos;              // 0x44
 	unsigned int m_flags;       // 0x48
+	void AddFileToConcatBuild(const char*, int); // PS2 (no PC body; return type assumed)
+	void ConvertMipToNomip(char*); // PS2 (no PC body; return type assumed)
+	void ConvertNomipToMip(char*); // PS2 (no PC body; return type assumed)
+	int IsMipFile(char*); // PS2 (no PC body; return type assumed)
+	int IsNomipFile(char*); // PS2 (no PC body; return type assumed)
+	void ReadFlags(); // PS2 (no PC body; return type assumed)
+	void RemoveFileFromConcatBuild(const char*); // PS2 (no PC body; return type assumed)
+	void SetFlags(unsigned int, int); // PS2 (no PC body; return type assumed)
+	void StartANewConcatBuild(); // PS2 (no PC body; return type assumed)
 };
 
 extern const char* gCompressInfName; // "Compress.Inf"
