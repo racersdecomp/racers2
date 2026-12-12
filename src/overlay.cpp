@@ -383,8 +383,10 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			sOverlayProps quad = sprite->m_desc;
-			float endX = quad.m_rect[1].m_x - quad.m_tile.m_x * 0.5f;
-			float endY = quad.m_rect[1].m_y - quad.m_tile.m_y * 0.5f;
+			float halfX = quad.m_tile.m_x * 0.5f;
+			float halfY = quad.m_tile.m_y * 0.5f;
+			float endX = quad.m_rect[1].m_x - halfX;
+			float endY = quad.m_rect[1].m_y - halfY;
 
 			sVec2 pos;
 			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tile.m_x) {

@@ -74,7 +74,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i + 4]->m_desc.m_texture = *table->FUN_inline_Entry(base + i);
+					m_sprites[i + 4]->SetTexture(*table->FUN_inline_Entry(base + i));
 					m_sprites[i + 4]->SetAlpha(alpha);
 					m_sprites[i + 4]->SetVisibility(1);
 				}
@@ -98,7 +98,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				int alpha = FloatToInt(p_dt);
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i + 0]->m_desc.m_texture = *table->FUN_inline_Entry(base + i);
+					m_sprites[i + 0]->SetTexture(*table->FUN_inline_Entry(base + i));
 					m_sprites[i + 0]->SetAlpha(alpha);
 					m_sprites[i + 0]->SetVisibility(1);
 				}

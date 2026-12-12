@@ -105,6 +105,7 @@ struct cOverlay {
 	void GetSize(sVec2* p_size);
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
 	void SetTexture(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
+	void SetTexture(const cTextureRect& p_texture) { m_desc.m_texture = p_texture; }
 	void SetTexturePage(int p_texture);
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);

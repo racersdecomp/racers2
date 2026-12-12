@@ -613,10 +613,10 @@ void cHUD::SetUpHUD()
 					return;
 				}
 				m_sprites[14]->SetVisibility(1);
-				m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				m_sprites[14]->SetTexture(*g_unk0x554488->FUN_inline_Entry(7));
 				m_sprites[14]->SetAlpha(0xff);
 				m_sprites[15]->SetVisibility(1);
-				m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				m_sprites[15]->SetTexture(*g_unk0x554488->FUN_inline_Entry(7));
 				m_sprites[15]->SetAlpha(0);
 				return;
 			}
@@ -630,10 +630,10 @@ void cHUD::SetUpHUD()
 					m_sprites[18 + i]->SetAlpha(0);
 				}
 				m_sprites[14]->SetVisibility(1);
-				m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				m_sprites[14]->SetTexture(*g_unk0x554488->FUN_inline_Entry(7));
 				m_sprites[14]->SetAlpha(0xff);
 				m_sprites[15]->SetVisibility(1);
-				m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				m_sprites[15]->SetTexture(*g_unk0x554488->FUN_inline_Entry(7));
 				m_sprites[15]->SetAlpha(0);
 				m_texts[11]->SetFont(font);
 				m_texts[11]->SetLayer(4);
@@ -732,7 +732,7 @@ void cHUD::SetUpCarUpgrades()
 			if (count.HasCarUpgrade(key) == 0) {
 				rect++;
 			}
-			m_sprites[sprite]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
+			m_sprites[sprite]->SetTexture(*g_unk0x554488->FUN_inline_Entry(rect));
 			m_sprites[sprite]->SetVisibility(1);
 		}
 	}
@@ -1158,7 +1158,7 @@ void cHUD::UpdateRacePosition()
 			index = m_pCPObjectInfo->GetRacePosition();
 		}
 		cTextureRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
-		m_sprites[13]->m_desc.m_texture = *rect;
+		m_sprites[13]->SetTexture(*rect);
 		m_sprites[13]->SetVisibility(1);
 		int id = GetSTNDTHTextID(index);
 		m_texts[11]->SetText(id, 8, 0);
@@ -1193,7 +1193,7 @@ void cHUD::UpdateSpeedo()
 	cOverlayTextureManager* table = g_unk0x554488;
 	for (int digit = 2; digit >= 0; digit--) {
 		cOverlay** sprite = &m_sprites[10 + digit];
-		(*sprite)->m_desc.m_texture = *table->FUN_inline_Entry(30 + value % 10);
+		(*sprite)->SetTexture(*table->FUN_inline_Entry(30 + value % 10));
 		(*sprite)->SetVisibility(1);
 		if (digit <= 0) {
 			break;
@@ -1539,11 +1539,11 @@ void cHUD::UpdateRageGauge(float p_time)
 		for (int i = 0; i < 5; i++) {
 			if (fill >= 0.2f) {
 				m_sprites[3 + i]->SetSize(&size);
-				m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
+				m_sprites[3 + i]->SetTexture(*g_unk0x554488->FUN_inline_Entry(22 + i));
 			}
 			else if (fill <= 0.0f) {
 				m_sprites[3 + i]->SetSize(&size);
-				m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
+				m_sprites[3 + i]->SetTexture(*g_unk0x554488->FUN_inline_Entry(21));
 			}
 			else {
 				float frac = fill * 5.0f;
@@ -1553,7 +1553,7 @@ void cHUD::UpdateRageGauge(float p_time)
 				cTextureRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
 				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac;
 				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
-				m_sprites[3 + i]->m_desc.m_texture = rect;
+				m_sprites[3 + i]->SetTexture(rect);
 				sVec2 rest = pos;
 				float partWidth = frac * size.m_x;
 				rest.m_x = partWidth + pos.m_x;
@@ -1563,7 +1563,7 @@ void cHUD::UpdateRageGauge(float p_time)
 				m_sprites[8]->SetSize(&restSize);
 				rect = *g_unk0x554488->FUN_inline_Entry(21);
 				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac + rect.m_uv[0].m_x;
-				m_sprites[8]->m_desc.m_texture = rect;
+				m_sprites[8]->SetTexture(rect);
 				m_sprites[8]->SetVisibility(1);
 			}
 			m_sprites[3 + i]->SetVisibility(1);
@@ -1820,11 +1820,11 @@ void cHUD::UpdateWeaponIcon(float p_time)
 
 	if (rectA != -1) {
 		cTextureRect* entry = g_unk0x554488->FUN_inline_Entry(rectA);
-		m_sprites[14]->m_desc.m_texture = *entry;
+		m_sprites[14]->SetTexture(*entry);
 	}
 	if (rectB != -1) {
 		cTextureRect* entry = g_unk0x554488->FUN_inline_Entry(rectB);
-		m_sprites[15]->m_desc.m_texture = *entry;
+		m_sprites[15]->SetTexture(*entry);
 	}
 	m_sprites[14]->SetAlpha((int) (alphaA * 255.0f));
 	m_sprites[15]->SetAlpha((int) (alphaB * 255.0f));
@@ -1891,7 +1891,7 @@ void cHUD::UpdateStealWeaponIcons()
 					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
 					sprite->SetSize(&size);
-					sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
+					sprite->SetTexture(*g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180));
 					sprite->SetAlpha(0x7f);
 					show = 1;
 				}

@@ -78,12 +78,6 @@ float g_unk0x55e650 = g_pi * 1.5f;
 // GLOBAL: LEGORACERS2 0x55e620
 const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
-// Sets the five dwords of a sprite's texture and uv rectangle from a template.
-inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const cTextureRect* p_template)
-{
-	p_sprite->m_desc.m_texture = *p_template;
-}
-
 inline cTextureRect* FUN_inline_Template(int p_index)
 {
 	return g_unk0x554488->FUN_inline_Entry(p_index);
@@ -210,7 +204,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_icons[6]->SetLayer(2);
 			m_icons[6]->SetPosition(&CircularThingPos);
 			m_icons[6]->SetSize(&CircularThingSize);
-			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
+			m_icons[6]->SetTexture(*entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
 			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(&desc);
@@ -223,7 +217,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
 			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
-			FUN_inline_SetTemplate(m_pShadowOverlays[6], entries->FUN_inline_Entry(249));
+			m_pShadowOverlays[6]->SetTexture(*entries->FUN_inline_Entry(249));
 		}
 	}
 }
@@ -497,14 +491,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeOverlays[i], &m_icons[i]->m_desc.m_texture);
+				m_pFadeOverlays[i]->SetTexture(m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_pFadeShadowOverlays[i]->SetPosition(&pos);
-				FUN_inline_SetTemplate(m_pFadeShadowOverlays[i], &m_icons[i]->m_desc.m_texture);
+				m_pFadeShadowOverlays[i]->SetTexture(m_icons[i]->m_desc.m_texture);
 			}
 		}
 	}
@@ -592,10 +586,10 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 	for (i = 0; i < 6; i++) {
 		if (m_IconAngles[i] != -1.0f) {
 			if (m_icons[i]) {
-				FUN_inline_SetTemplate(m_icons[i], entries->FUN_inline_Entry(ids[i]));
+				m_icons[i]->SetTexture(*entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_pShadowOverlays[i]) {
-				FUN_inline_SetTemplate(m_pShadowOverlays[i], entries->FUN_inline_Entry(ids[i]));
+				m_pShadowOverlays[i]->SetTexture(*entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_icons[i]) {
 				sVec2 centre(0.5f, 0.5f);
