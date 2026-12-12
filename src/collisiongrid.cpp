@@ -19,7 +19,7 @@ Vector* g_unk0x6fd7bcnz;
 // GLOBAL: LEGORACERS2 0x6fd7c0
 int g_unk0x6fd7c00a;
 
-// Entry indices already seen by FUN_00508520.
+// Entry indices already seen by Intersect.
 // GLOBAL: LEGORACERS2 0x6fd7c4
 int g_unk0x6fd7c40w[0x200];
 
@@ -63,7 +63,7 @@ sGridCell* scPartitionerStatic::GetVoxel(int p_x, int p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x508520
-void scPartitionerStatic::FUN_00508520(scPartitionerInfo* p_entry)
+void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 {
 	cCollisionObject* body = p_entry->m_body;
 	float inv = m_invCellSize;
@@ -190,14 +190,14 @@ void scPartitionerStatic::Move(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x5088b0
-void scPartitionerStatic::FUN_005088b0(scPartitionerMobile* p_broadPhase)
+void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 {
 	for (scNodePtr* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
 		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_data;
 		int type = entry->m_type;
 
 		if (type != -1 && type != -2 && type != -3) {
-			FUN_00508520(entry);
+			Intersect(entry);
 		}
 	}
 }
@@ -328,7 +328,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		pDebugMobileObject = m_b;
 		pDebugStaticPhysics = &m_a->m_placement;
 		pDebugMobilePhysics = &m_b->m_placement;
-		int result = shapeA->FUN_004f96a0(shapeB);
+		int result = shapeA->Intersect(shapeB);
 		pDebugStaticObject = 0;
 		pDebugMobileObject = 0;
 

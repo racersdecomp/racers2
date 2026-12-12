@@ -367,7 +367,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
-			g_unk0x554490->FUN_00460070();
+			g_unk0x554490->RemoveNPCText();
 			FreezePlayers(0);
 			m_state = 1;
 		}

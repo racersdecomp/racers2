@@ -261,7 +261,7 @@ void cEffectSkidmarks::Initialise()
 	desc.m_opacity = 1.0f;
 	desc.m_blend = 6;
 	desc.m_power = 0.0f;
-	m_tex = gpRenderer->FUN_004be050((sMaterialParams*) &desc, 0);
+	m_tex = gpRenderer->LoadMaterial((sMaterialParams*) &desc, 0);
 
 	switch (m_type) {
 	case tIceCracks:

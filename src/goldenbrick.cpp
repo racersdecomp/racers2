@@ -294,7 +294,7 @@ void cGoldenBrick::Render()
 				i++;
 			} while (i < m_NumShards);
 
-			int group = gpRenderer->FUN_004bdf00(GetPos());
+			int group = gpRenderer->GetZOrder(GetPos());
 			cRenderer::Instance()->m_caches[0]->VTable0x00(5, 0, this, group);
 		}
 	}

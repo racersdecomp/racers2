@@ -685,7 +685,7 @@ void cWaterFall::Render()
 			int detail = 1;
 			cRenderObject* instance = m_target->m_pRenderObject;
 			if (instance) {
-				detail = gpRenderer->FUN_004bdf00(&instance->m_pos) - 2;
+				detail = gpRenderer->GetZOrder(&instance->m_pos) - 2;
 			}
 
 			if (second) {
@@ -974,7 +974,7 @@ void cSteamPoint::Render()
 			return;
 		}
 
-		int detail = gpRenderer->FUN_004bdf00(&m_desc.m_pos);
+		int detail = gpRenderer->GetZOrder(&m_desc.m_pos);
 		cRenderer* renderer = gpRenderer;
 		renderer->m_caches[0]->VTable0x00(5, 0, this, detail);
 	}

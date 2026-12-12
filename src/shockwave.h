@@ -127,7 +127,7 @@ public:
 	void RenderDirectly(void* p_a);  // 0x48b330 draw
 	void Shutdown();         // 0x48b440 shut down
 
-	void FUN_0048ae20(float p_a, float p_b);  // create the sparks
+	void Initialise(float p_a, float p_b);  // create the sparks
 	int Update(float p_t, float p_total); // update them
 	void Render(const Vector* p_pos);
 

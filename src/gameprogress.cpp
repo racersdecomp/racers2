@@ -657,7 +657,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 			g_unk0x554490->StartNPCText(0, 0x14f, -1.0f, 0);
 			return;
 		}
-		g_unk0x554490->FUN_00460050(0);
+		g_unk0x554490->RemoveNPCText(0);
 		g_unk0x55447c->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;

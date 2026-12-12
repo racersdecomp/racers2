@@ -72,7 +72,7 @@ void cCarSelect::ShutDown()
 // FUNCTION: LEGORACERS2 0x42b7c0
 void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 	m_unk0x48 = p_flag;

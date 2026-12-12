@@ -110,7 +110,7 @@ void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
 void scPartitioner::Intersect()
 {
 	pCollisionManager->m_count = 0;
-	m_unk0x00->FUN_005088b0(m_unk0x04);
+	m_unk0x00->Intersect(m_unk0x04);
 	m_unk0x04->Update();
 }
 

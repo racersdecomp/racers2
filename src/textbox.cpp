@@ -148,7 +148,7 @@ int cTextBox::UpdateObject(float p_dt)
 			if (index < 0) {
 				index += m_maxLines;
 			}
-			m_lineTexts[index]->FUN_004b3980(m_lines[line], 0, 0);
+			m_lineTexts[index]->SetText(m_lines[line], 0, 0);
 		}
 
 		sVec2 pos;
@@ -170,10 +170,10 @@ int cTextBox::UpdateObject(float p_dt)
 		pos += g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
 		m_lineTexts[next]->SetPosition(&pos, -1);
-		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0, 0);
+		m_lineTexts[next]->SetText(m_lines[m_curLine], 0, 0);
 		int length = m_lineTexts[next]->GetNumChars();
 		m_wait = (float) length * m_baseSpeed;
-		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0x10, m_baseSpeed / m_speed);
+		m_lineTexts[next]->SetText(m_lines[m_curLine], 0x10, m_baseSpeed / m_speed);
 		m_last = next;
 		m_curLine++;
 		if (m_curLine >= m_numLines) {
@@ -286,9 +286,9 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		}
 		char buffer[8];
 		strcpy(buffer, name);
-		m_text->FUN_004b3b70(buffer, 0, 0);
+		m_text->SetText(buffer, 0, 0);
 	} else {
-		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
+		m_text->SetText(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
 	m_text->SetPosition(&textPos, -1);
 	m_text->SetColour(*(const cBGRA*) &NiceRedColour);

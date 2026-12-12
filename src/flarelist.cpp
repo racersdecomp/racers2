@@ -71,7 +71,7 @@ void cEffectFlares::Render()
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
 				node->m_angle = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cRenderer* view = cRenderer::Instance();
-				int depth = view->FUN_004bdf00(&node->GetPosition());
+				int depth = view->GetZOrder(&node->GetPosition());
 				cRenderer* view2 = cRenderer::Instance();
 				view2->m_caches[0]->VTable0x00(2, 0, node, depth);
 				i++;

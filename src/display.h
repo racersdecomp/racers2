@@ -360,7 +360,7 @@ public:
 	virtual void FUN_004da500(int p_unused);                             // 0x20
 	virtual void FUN_004da540(cBitmap& p_bitmap);                               // 0x24
 
-	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
+	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
 	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame

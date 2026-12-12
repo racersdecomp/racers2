@@ -1419,7 +1419,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(&tpos, -1);
-				text->FUN_004b3b70((const char*) &name, 9, 0);
+				text->SetText((const char*) &name, 9, 0);
 			}
 		}
 		float limit = 1.1f - step;
@@ -1791,7 +1791,7 @@ void cScrollingTextString::SetFontAndSize(cFont* p_font, float p_scale)
 void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed)
 {
 	if (p_id == -1) {
-		m_text->FUN_004b3b10(-1, 0, 0);
+		m_text->SetText(-1, 0, 0);
 	}
 	else {
 		cLocalisationStringsManager* localisation = g_unk0x679b70;
@@ -1813,7 +1813,7 @@ void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed
 // FUNCTION: LEGORACERS2 0x463a60
 void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
-	m_text->FUN_004b3980(p_text, p_flags, p_speed);
+	m_text->SetText(p_text, p_flags, p_speed);
 	m_text->SetScale(m_scale);
 
 	int count = 0;
@@ -1824,7 +1824,7 @@ void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_fl
 	}
 
 	for (int i = 0; i < count; i++) {
-		m_text->FUN_004b3bb0(p_text, 0);
+		m_text->CatText(p_text, 0);
 		m_text->SetScale(m_scale);
 	}
 }
