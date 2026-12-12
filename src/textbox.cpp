@@ -307,7 +307,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 		sVec2 iconSize = g_unk0x56c2d8;
 		sVec2 iconPos = *p_pos;
 		iconPos += g_unk0x56c020;
-		m_sprites[9]->SetTexture(*g_unk0x554488->FUN_inline_Entry(icon));
+		m_sprites[9]->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(icon));
 		m_sprites[9]->SetPosition(&iconPos);
 		m_sprites[9]->SetSize(&iconSize);
 	}

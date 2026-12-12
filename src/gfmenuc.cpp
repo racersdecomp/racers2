@@ -204,7 +204,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_icons[6]->SetLayer(2);
 			m_icons[6]->SetPosition(&CircularThingPos);
 			m_icons[6]->SetSize(&CircularThingSize);
-			m_icons[6]->SetTexture(*entries->FUN_inline_Entry(249));
+			m_icons[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
 			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(&desc);
@@ -217,7 +217,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
 			m_pShadowOverlays[6]->SetColour(*(const cBGRA*) &shadow);
-			m_pShadowOverlays[6]->SetTexture(*entries->FUN_inline_Entry(249));
+			m_pShadowOverlays[6]->SetTextureRect(*entries->FUN_inline_Entry(249));
 		}
 	}
 }
@@ -491,14 +491,14 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(&pos);
-				m_pFadeOverlays[i]->SetTexture(m_icons[i]->m_desc.m_texture);
+				m_pFadeOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_pFadeShadowOverlays[i]->SetPosition(&pos);
-				m_pFadeShadowOverlays[i]->SetTexture(m_icons[i]->m_desc.m_texture);
+				m_pFadeShadowOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
 			}
 		}
 	}
@@ -586,10 +586,10 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 	for (i = 0; i < 6; i++) {
 		if (m_IconAngles[i] != -1.0f) {
 			if (m_icons[i]) {
-				m_icons[i]->SetTexture(*entries->FUN_inline_Entry(ids[i]));
+				m_icons[i]->SetTextureRect(*entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_pShadowOverlays[i]) {
-				m_pShadowOverlays[i]->SetTexture(*entries->FUN_inline_Entry(ids[i]));
+				m_pShadowOverlays[i]->SetTextureRect(*entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_icons[i]) {
 				sVec2 centre(0.5f, 0.5f);

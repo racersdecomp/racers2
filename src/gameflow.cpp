@@ -1063,7 +1063,7 @@ void cSecondaryManager::SetRaceData()
 
 	int pad = 0;
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_type == 1 && pad <= 1) {
+		if (GfPlayer(i)->m_type == 1 && pad < 2) {
 			GfPlayer(i)->m_unk0x1c = gpGameData->m_unk0xa8[pad];
 			((sControllerConfig*) gpGameData->m_unk0xb4)[pad].MapController((cControlSink*) g_unk0x5544e8[i]);
 			pad++;
