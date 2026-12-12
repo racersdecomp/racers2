@@ -220,9 +220,10 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 	p_box->m_centre.m_z += model->m_bounds.m_min.m_z;
 	p_box->m_centre *= 0.5f;
 
-	p_box->m_half = model->m_bounds.m_max;
-	p_box->m_half -= model->m_bounds.m_min;
-	p_box->m_half *= 0.5f;
+	Vector* half = &p_box->m_half;
+	*half = model->m_bounds.m_max;
+	*half -= model->m_bounds.m_min;
+	*half *= 0.5f;
 
 	Matrix* axes = (Matrix*) p_box->m_axis;
 	for (unsigned int i = 0; i < 3; i++) {

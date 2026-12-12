@@ -184,7 +184,8 @@ void cHUD::InitialiseObject()
 	sVec2 size = *FUN_inline_HudPos(m_manager, 7);
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
-	desc.m_rect[1] += size;
+	desc.m_rect[1].m_x += size.m_x;
+	desc.m_rect[1].m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -206,7 +207,8 @@ void cHUD::InitialiseObject()
 	sVec2 size3 = *FUN_inline_HudPos(m_manager, 0x13);
 	size3.m_x *= (1.0f / 3.0f);
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x12);
-	desc.m_rect[1] += size3;
+	desc.m_rect[1].m_x += size3.m_x;
+	desc.m_rect[1].m_y += size3.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
 		m_sprites[10 + i] = g_overlayManager.GetOverlay(&desc);
@@ -1316,9 +1318,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			limit = 0.65f;
-			float dz = delta.m_z; // match-only: named field (numbering tie of the dot product)
-			float dy = delta.m_y; // match-only: named field (numbering tie, as dz above)
-			alignment = (dz * view.m_z + dy * view.m_y) + view.m_x * delta.m_x;
+			// match-only: named fields + accumulator chain (X16/FX-N1)
+			float dy = delta.m_y;
+			float dz = delta.m_z;
+			alignment = dz * view.m_z;
+			alignment += dy * view.m_y;
+			alignment += view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1376,7 +1381,13 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		float along = delta.m_z * up.m_z + (delta.m_y * up.m_y + delta.m_x * up.m_x);
+		// match-only: up.m_x referenced before up.m_z (FX-N1) + named delta fields (X16)
+		float along = up.m_x;
+		float dx2 = delta.m_x;
+		float dy2 = delta.m_y;
+		float dz2 = delta.m_z;
+		along = dy2 * up.m_y + dz2 * up.m_z;
+		along += dx2 * up.m_x;
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
