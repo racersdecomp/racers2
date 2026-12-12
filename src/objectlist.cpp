@@ -266,7 +266,7 @@ void cObjectList::AddObjectToList(cObject* p_object)
 	}
 
 	if (NumOfWorldObjects >= MaxObjects) {
-		if (cApplication::GetApp()->VTable0x68()) {
+		if (cApplication::GetApp()->AllowListRealloc()) {
 			ReallocList(MaxObjects + 0x100);
 		}
 	}
@@ -382,7 +382,7 @@ void cObjectList::InitialiseAllObjects()
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->m_flags.FUN_inline_Bits() & 1) {
-			cApplication::GetApp()->VTable0x10(&object->m_name);
+			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -424,7 +424,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if ((object->m_flags.FUN_inline_Bits() & 1) && object->ReInitialisable()) {
-			cApplication::GetApp()->VTable0x10(&object->m_name);
+			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -585,7 +585,7 @@ void AppMainLoop()
 	float time;
 	int total = TimeBar_Start(String24("Total Time"));
 
-	if (cApplication::GetApp()->VTable0x1c()) {
+	if (cApplication::GetApp()->DoNotProcessAppMainLoop()) {
 		return;
 	}
 
@@ -634,7 +634,7 @@ void AppMainLoop()
 	}
 
 	list->RenderAllObjects(dt);
-	cApplication::GetApp()->VTable0x28();
+	cApplication::GetApp()->EndAppMainLoop();
 	g_unk0x5499c0 = 0;
 	TimeBar_Stop(total);
 }
