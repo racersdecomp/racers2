@@ -83,7 +83,7 @@ class cSkeleton : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int CanBePutToSleep() { return 0; }
-	cSkeleton(sSkeletonDesc* p_desc); // 0x4c1ee0, out of line
+	cSkeleton(sSkeletonDesc& p_desc); // 0x4c1ee0, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
@@ -97,7 +97,7 @@ public:
 
 	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
-	void SetExternalForce(const Vector* p_vec);
+	void SetExternalForce(const Vector& p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
 	void GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot);
@@ -144,7 +144,7 @@ public:
 	cRegisterSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4c2d90
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSkeleton((sSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSkeleton(*(sSkeletonDesc*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x4c2dc0
 	int ConvertInitDataToNewFormat(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 	{

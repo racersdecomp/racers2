@@ -64,7 +64,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		);
 		place.m_placement.m_pos = offsets[i];
 		Matrix rot;
-		rot.FUN_004a4d30((Quaternion*) &((char*) desc)[0x40]);
+		rot.FUN_004a4d30(*(Quaternion*) &((char*) desc)[0x40]);
 		place.m_placement.m_pos.FUN_004a4e00(rot);
 		place.m_placement.m_pos.m_x += *(float*) ((char*) desc + 0x34);
 		place.m_placement.m_pos.m_y += *(float*) ((char*) desc + 0x38);

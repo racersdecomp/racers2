@@ -37,11 +37,11 @@ cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0
-scPartitioner::scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, int p_d, int p_unused)
+scPartitioner::scPartitioner(int p_a, Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused)
 {
 	m_unk0x0c = new scNodeBuffer(p_poolSize);
 	m_unk0x08 = new scInfoList(m_unk0x0c);
-	m_unk0x00 = new scPartitionerStatic(p_a, p_b, p_c, p_d, m_unk0x0c);
+	m_unk0x00 = new scPartitionerStatic(p_a, &p_b, p_c, p_d, m_unk0x0c);
 	m_unk0x04 = new scPartitionerMobile(0x200, m_unk0x0c, m_unk0x08);
 }
 

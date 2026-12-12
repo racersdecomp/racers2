@@ -29,4 +29,3 @@
 0x491ab0:0x577ddc cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x577f10 cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x578028 cLegoStomperMech: same .bss static order (b342)
-0x4e2850:0x67c0d0  two separate function-local statics (0x67c040[9] ends at 0x67c0d0, 0x67c0d0[5] starts there): only their .bss placement differs (inherited since hdr29; surfaced when the function reached 100%)

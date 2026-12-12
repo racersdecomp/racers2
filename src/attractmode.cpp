@@ -77,7 +77,7 @@ int cDemoManager::StateActive(float p_dt)
 		desc.m_pos = sVec2(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
 		desc.m_font = g_unk0x5544c4->m_pFonts[1];
-		m_text = g_overlayManager.GetTextString(&desc, -1);
+		m_text = g_overlayManager.GetTextString(desc, -1);
 		m_text->SetText(0x2b, 9, 0);
 		m_text->SetVisibility(1);
 		return 1;

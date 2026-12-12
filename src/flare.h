@@ -62,7 +62,7 @@ public:
 			flare.m_color.m_bytes.m_a = params->m_a;
 			flare.m_texture = params->m_unk0x48;
 			cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
-			m_handle = list->StartFlare(&flare);
+			m_handle = list->StartFlare(flare);
 		}
 
 		cObject::InitialiseObject();
@@ -127,7 +127,7 @@ public:
 				flare.m_pos.m_x += cosf(angle) * params->m_radius;
 				flare.m_pos.m_z += sinf(angle) * params->m_radius;
 				cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
-				m_handles[i] = list->StartFlare(&flare);
+				m_handles[i] = list->StartFlare(flare);
 			}
 		}
 

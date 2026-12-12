@@ -50,7 +50,7 @@ static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 
 // FUNCTION: LEGORACERS2 0x452460
 cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc* p_desc)
-	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
+	: cSkeleton(*p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
 {
 	m_footsteps.m_on = 0;
 	m_footsteps.m_next = 0;
@@ -98,10 +98,10 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
 	Vector v = m_unk0x1f8;
 	Matrix mat;
-	mat.FUN_004a4d30(GetRot());
+	mat.FUN_004a4d30(*GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
-	if (v.GetLengthSquared() < 0.001f) {
+	if (v.Dot(v) < 0.001f) {
 		m_unk0x2a8 |= 8;
 	}
 
@@ -128,7 +128,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 
-	SetExternalForce(&w);
+	SetExternalForce(w);
 	m_unk0x2a8 |= 0x10;
 	{
 	Vector a = m_unk0x2b8;
@@ -166,7 +166,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x452a40
-void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion* p_rot)
+void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion& p_rot)
 {
 	Matrix matrix;
 	matrix.FUN_004a4d30(p_rot);
@@ -192,7 +192,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	(Vector&) q = v;
 	q.m_w = c;
 	Matrix m;
-	m.FUN_004a4d30(&q);
+	m.FUN_004a4d30(q);
 	m_unk0x2b8.FUN_004a4e00(m);
 }
 

@@ -366,7 +366,7 @@ public:
 	void AddTerrainToShadowList(cObject* p_object);
 	void InitialiseProjectedShadows();
 	void ShutdownProjectedShadows();
-	void RenderShadowTexture(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
+	void RenderShadowTexture(cRenderObject& p_inst); // draw the projected shadow of an instance (shadow unit)
 	int GetZOrder(float p_dist);
 	sUnk0x4c06d0* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
@@ -620,8 +620,8 @@ public:
 	{
 	}
 
-	sShadowInfo* FUN_004c6d60(sShadowInfo* p_other); // copy, shadow unit
-	void SetDimensions(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
+	sShadowInfo* FUN_004c6d60(sShadowInfo& p_other); // copy, shadow unit
+	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
 
@@ -688,7 +688,7 @@ struct sSkinVertex {
 // SIZE 0x20
 class cRenderSkin {
 public:
-	cRenderSkin(cModel* p_model, cFile* p_file);
+	cRenderSkin(cModel* p_model, cFile& p_file);
 	~cRenderSkin();
 	void ProcessBlendVertices();
 	void UpdateModel();
@@ -803,18 +803,19 @@ public:
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
 
-	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is a
-	// literal on PC (25.0 from the shared constant pool), not a static.
+	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is
+	// declared as there; PC code takes 25.0 from the shared constant pool, so no definition here.
+	static const float MAX_RADIUS;
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
-	int ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size);
-	void ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk);
+	int ReadCollisionData(cFile& p_file, int p_tag, unsigned int p_size);
+	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
 	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
 	cModel& FUN_004a9070(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
 	void SetShadowable(int p_a, int p_b, int p_c);
-	void RenderShadowVolume(cRenderObject* p_instance) const;
+	void RenderShadowVolume(cRenderObject& p_instance) const;
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
 		for (int i = 0; i < m_numGroups; i++) {
@@ -832,8 +833,8 @@ public:
 	}
 	void ProduceShadowInfo(int p_a, int p_b);                              // shadow unit
 	void DeleteShadowInfo();                                              // shadow unit
-	void BuildShadowVolume(cRenderObject* p_inst) const;                              // draw the shadow volume, shadow unit
-	void ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
+	void BuildShadowVolume(cRenderObject& p_inst) const;                              // draw the shadow volume, shadow unit
+	void ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
 	// FPU (rule X58), so the original stored it through a float parameter.
 	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }

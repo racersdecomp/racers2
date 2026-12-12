@@ -124,7 +124,7 @@ inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
-cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
+cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
 {
 	m_mesh = 0;
 	m_vbA = 0;
@@ -133,18 +133,18 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		cOcclusionDeterminer::pOcclusionDeter = this;
 	}
 	m_unk0xcc = 10.0f;
-	m_terrain = p_terrain;
+	m_terrain = &p_terrain;
 	m_hidden = 0;
 	m_unk0xc8 = 5.0f;
 
 	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
-	Vector* pos = TERRAIN_PART(p_terrain)->S14();
+	Vector* pos = TERRAIN_PART(&p_terrain)->S14();
 	m_origin = *pos;
-	m_rot = *TERRAIN_PART(p_terrain)->S18();
+	m_rot = *TERRAIN_PART(&p_terrain)->S18();
 
-	int tilesX = p_terrain->m_tilesX;
+	int tilesX = p_terrain.m_tilesX;
 	m_width = tilesX;
-	int tilesY = p_terrain->m_tilesY;
+	int tilesY = p_terrain.m_tilesY;
 	m_height = tilesY;
 	int big = tilesY;
 	if (tilesX > tilesY) {
@@ -156,16 +156,16 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_height = m_height - excess;
 	}
 	m_unk0xec = tilesY - 1;
-	m_log2Height = Power2Shift(p_terrain->m_tilesY);
-	m_unk0xf4 = Power2Shift(p_terrain->m_tilesX) - Power2Shift(m_width);
+	m_log2Height = Power2Shift(p_terrain.m_tilesY);
+	m_unk0xf4 = Power2Shift(p_terrain.m_tilesX) - Power2Shift(m_width);
 
 	m_visibleList = 0;
 	m_invisible = 0;
 	m_invisibleCount = 0;
 	m_visibleCount = 0;
 	int i;
-	for (int tile = 0; tile < p_terrain->m_tileCount; tile++) {
-		if ((p_terrain->m_tiles[tile].m_flags & 0xfe) != 0xe) {
+	for (int tile = 0; tile < p_terrain.m_tileCount; tile++) {
+		if ((p_terrain.m_tiles[tile].m_flags & 0xfe) != 0xe) {
 			m_invisibleCount++;
 		}
 	}
@@ -176,10 +176,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 
 		int y = 0;
 		int count = 0;
-		for (; y < p_terrain->m_tilesY; y++) {
+		for (; y < p_terrain.m_tilesY; y++) {
 			int x;
-			for (x = 0; x < p_terrain->m_tilesX; x++) {
-				if ((p_terrain->GetGridInfo(x, y)->m_flags & 0xfe) != 0xe) {
+			for (x = 0; x < p_terrain.m_tilesX; x++) {
+				if ((p_terrain.GetGridInfo(x, y)->m_flags & 0xfe) != 0xe) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -223,15 +223,15 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		smaller = m_height;
 	}
 	if (smaller >= 2) {
-		int tiles = p_terrain->m_tilesX / m_width;
+		int tiles = p_terrain.m_tilesX / m_width;
 		m_tilesPerCell = tiles;
-		m_cellSizeX = (float) ((p_terrain->m_tileW - 1) * tiles) * p_terrain->m_scaleX;
-		m_cellSizeZ = (float) ((p_terrain->m_tileH - 1) * tiles) * p_terrain->m_scaleZ;
+		m_cellSizeX = (float) ((p_terrain.m_tileW - 1) * tiles) * p_terrain.m_scaleX;
+		m_cellSizeZ = (float) ((p_terrain.m_tileH - 1) * tiles) * p_terrain.m_scaleZ;
 		m_invSizeX = 1.0f / m_cellSizeX;
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
 		Matrix matrix;
-		matrix.FUN_004a4d30(&m_rot);
+		matrix.FUN_004a4d30(m_rot);
 		m_matrix.Transpose(matrix);
 		int identity;
 		float w = m_rot.m_w;
@@ -299,12 +299,12 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		if (p_generate == 0) {
 			m_ready = LoadInformation(p_file);
 			if (m_ready == 0) {
-				SetupGridInformation(p_terrain);
+				SetupGridInformation(&p_terrain);
 				return;
 			}
 		}
 		else {
-			SetupGridInformation(p_terrain);
+			SetupGridInformation(&p_terrain);
 			CreateStaticInformation(p_terrain);
 			SaveInformation(p_file);
 			m_ready = 1;
@@ -466,7 +466,7 @@ struct sOccVec : public Vector {
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
 // the map and not hidden.
 // FUNCTION: LEGORACERS2 0x4d3a60
-int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
+int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 {
 	m_visibleCount = 0;
 	m_unk0xb0 = m_unk0xb4;
@@ -476,7 +476,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		return 0;
 	}
 
-	Vector pos = p_camera->m_pos;
+	Vector pos = p_camera.m_pos;
 	if (m_rotated == 1) {
 		pos -= m_origin;
 		pos.FUN_004a4e00(m_matrix);
@@ -502,7 +502,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
 			float ray[3];
-			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera->m_pos, 1, *m_mesh, 1);
+			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {
@@ -532,7 +532,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		}
 		CreateViewingFrustumInformation(p_camera);
 		if (m_hidden == 1) {
-			SetupVisibleGridList(&pos);
+			SetupVisibleGridList(pos);
 			return 0;
 		}
 		return 1;
@@ -579,10 +579,10 @@ int __cdecl ExitGridCheck(int p_x, int p_y)
 
 // Lists the rows of the invisible grids that can be seen from p_pos.
 // FUNCTION: LEGORACERS2 0x4d3f00
-void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
+void cOcclusionDeterminer::SetupVisibleGridList(Vector& p_pos)
 {
-	float px = m_invSizeX * p_pos->m_x;
-	float pz = m_invSizeZ * p_pos->m_z;
+	float px = m_invSizeX * p_pos.m_x;
+	float pz = m_invSizeZ * p_pos.m_z;
 	gpTerrain = m_terrain;
 	g_unk0x67b854 = this;
 	m_visibleCount = 0;
@@ -615,7 +615,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 // Finds the level and the 2-bit cell that hold p_pos (within p_radius). Writes a 4-byte
 // reference (the object's m_unk0x4c..) to p_out; returns 1 if the position is in the map.
 // FUNCTION: LEGORACERS2 0x4d40a0
-int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out)
+int cOcclusionDeterminer::GetOcclusionLink(Vector& p_pos, float p_radius, cOcclusionLink& p_out)
 {
 	int level = 0;
 	int cellX;
@@ -624,7 +624,7 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, cOcclu
 	p_out.m_bitShift = 0;
 	p_out.m_index = 0;
 	if (m_ready == 1) {
-		Vector pos = *p_pos;
+		Vector pos = p_pos;
 		if (m_rotated == 1) {
 			pos -= m_origin;
 			pos.FUN_004a4e00(m_matrix);
@@ -793,16 +793,16 @@ inline void FUN_inline_SetFrustumCount(cCullingPlanes* p_frustum, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4d46a0
-int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera* p_camera)
+int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 {
 	int level = m_numLevels - 1;
 	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
 	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
-	Vector pos = p_camera->m_pos;
+	Vector pos = p_camera.m_pos;
 	Matrix camera;
-	camera.FUN_004a4d30(&p_camera->m_rot);
+	camera.FUN_004a4d30(p_camera.m_rot);
 	pos -= m_origin;
 	pos.FUN_004a4e00(m_matrix);
 	Matrix product;
@@ -810,7 +810,7 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera* p_camera)
 
 	cCullingPlanes* dst = &m_frustum;
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
-	cCullingPlanes* src = (cCullingPlanes*) &p_camera->m_cullingPlanes;
+	cCullingPlanes* src = (cCullingPlanes*) &p_camera.m_cullingPlanes;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
@@ -898,7 +898,7 @@ inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int
 // Generates the visibility data: for every viewer cell, the 2-bit visibility of every cell, then
 // the upper levels from the lower ones. Reports progress through the application.
 // FUNCTION: LEGORACERS2 0x4d4a50
-void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain)
+void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain)
 {
 	cApplication* app = cApplication::GetApp();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
@@ -999,14 +999,14 @@ int __cdecl InvisibleGridCheck(int p_x, int p_y)
 // to the second is blocked by the terrain, 1 if they are only partly visible (checked against the
 // quads), 0 if visible.
 // FUNCTION: LEGORACERS2 0x4d4f40
-void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
+void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	sOcclusionRow* row = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * p_y2 + p_x2) * m_numLevels * 8);
 	if (p_x2 == p_x1 && p_y2 == p_y1) {
 		FUN_inline_SetVisibility(row, p_x1, p_y1, 0);
 	}
 	else {
-		gpTerrain = p_terrain;
+		gpTerrain = &p_terrain;
 		Vector dir;
 		dir.m_y = 0.0f;
 		int result = CreateStaticInformation2(p_terrain, p_x1, p_y1, p_x2, p_y2);
@@ -1023,8 +1023,8 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 					dir.m_x = (float) ((p_x1 + (a >> 1)) << m_unk0xf4);
 					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
 					dir -= start;
-					Rasterise(start.m_x, start.m_z, dir.m_x, dir.m_z, p_terrain->m_tilesX,
-						p_terrain->m_tilesY, InvisibleGridCheck);
+					Rasterise(start.m_x, start.m_z, dir.m_x, dir.m_z, p_terrain.m_tilesX,
+						p_terrain.m_tilesY, InvisibleGridCheck);
 				}
 			}
 
@@ -1068,7 +1068,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 							Vector out1;
 							Vector out2;
 							if (p_terrain
-									->RayOccluded(&boxB[outer * 3], &boxG[inner * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+									.RayOccluded(&boxB[outer * 3], &boxG[inner * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 								break;
 							}
 						}
@@ -1098,7 +1098,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2* p_terrain, int p_x
 }
 
 // FUNCTION: LEGORACERS2 0x4d5310
-int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
+int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	float boxB[24];
 	float boxA[24];
@@ -1115,7 +1115,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
 			hitT = 1.0f;
-			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
+			if (p_terrain.RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
 				break;
 			}
 		}
@@ -1131,8 +1131,8 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
 			hitT = 1.0f;
-			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
-				GetPolygons(p_terrain, p_x1, p_y1, &count);
+			if (p_terrain.RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
+				GetPolygons(&p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int corner = 0; corner < 8; corner++) {
 						if (IsPolygonBackFacing(quad, &boxB[corner * 3]) == 0) {
@@ -1290,7 +1290,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 	int i;
 	for (i = 0; i < 8; i++) {
 		Matrix matrix;
-		matrix.FUN_004a4d30(&m_rot);
+		matrix.FUN_004a4d30(m_rot);
 		((Vector*) (p_out + i * 3))->FUN_004a4e00(matrix);
 		p_out[i * 3] = p_out[i * 3] + m_origin.m_x;
 		p_out[i * 3 + 1] = p_out[i * 3 + 1] + m_origin.m_y;

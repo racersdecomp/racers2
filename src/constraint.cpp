@@ -156,8 +156,8 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector*
 void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
 	Matrix otherInvMass;
-	m_ends[0].GetEffectiveInvMassMatrix(&m_unk0x68);
-	m_ends[1].GetEffectiveInvMassMatrix(&otherInvMass);
+	m_ends[0].GetEffectiveInvMassMatrix(m_unk0x68);
+	m_ends[1].GetEffectiveInvMassMatrix(otherInvMass);
 	m_unk0x68.FUN_004a5110(otherInvMass);
 	if (p_invert) {
 		m_unk0x8c.Invert(m_unk0x68);

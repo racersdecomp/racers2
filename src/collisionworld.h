@@ -36,7 +36,7 @@ public:
 // SIZE 0x10
 class scPartitioner {
 public:
-	scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
+	scPartitioner(int p_a, Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
 	int AddStatic(scPartitionerInfo* p_item);
 	int AddMobile(scPartitionerInfo* p_item);

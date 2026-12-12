@@ -87,36 +87,36 @@ void cOverlay::MovePosition(const sVec2* p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f30
-void cOverlay::SetSize(const sVec2* p_size)
+void cOverlay::SetSize(const sVec2& p_size)
 {
-	if (p_size->m_x >= 0.0f) {
+	if (p_size.m_x >= 0.0f) {
 		if (m_desc.m_mode & 1) {
-			float half = (p_size->m_x - (m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x)) * 0.5f;
+			float half = (p_size.m_x - (m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x)) * 0.5f;
 			m_desc.m_rect[0].m_x -= half;
 			m_desc.m_rect[1].m_x += half;
 		}
 		else {
-			m_desc.m_rect[1].m_x = m_desc.m_rect[0].m_x + p_size->m_x;
+			m_desc.m_rect[1].m_x = m_desc.m_rect[0].m_x + p_size.m_x;
 		}
 	}
 
-	if (p_size->m_y >= 0.0f) {
+	if (p_size.m_y >= 0.0f) {
 		if (m_desc.m_mode & 1) {
-			float half = (p_size->m_y - (m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y)) * 0.5f;
+			float half = (p_size.m_y - (m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y)) * 0.5f;
 			m_desc.m_rect[0].m_y -= half;
 			m_desc.m_rect[1].m_y += half;
 		}
 		else {
-			m_desc.m_rect[1].m_y = m_desc.m_rect[0].m_y + p_size->m_y;
+			m_desc.m_rect[1].m_y = m_desc.m_rect[0].m_y + p_size.m_y;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fb0
-void cOverlay::GetSize(sVec2* p_size)
+void cOverlay::GetSize(sVec2& p_size)
 {
-	p_size->m_x = m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x;
-	p_size->m_y = m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y;
+	p_size.m_x = m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x;
+	p_size.m_y = m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
@@ -223,16 +223,16 @@ int cOverlayManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b33b0
-cOverlay* cOverlayManager::GetOverlay(const sOverlayProps* p_desc)
+cOverlay* cOverlayManager::GetOverlay(const sOverlayProps& p_desc)
 {
 	sOverlaySpriteNode* node = m_spriteFree;
 	if (!node) {
 		return 0;
 	}
 
-	UpdateOverlayLists(node->m_item, -1, p_desc->m_layer);
+	UpdateOverlayLists(node->m_item, -1, p_desc.m_layer);
 	cOverlay* item = node->m_item;
-	item->ReInitialise(p_desc);
+	item->ReInitialise(&p_desc);
 	return item;
 }
 
@@ -267,14 +267,14 @@ void cOverlayManager::UpdateOverlayLists(const cOverlay* p_item, int p_from, int
 }
 
 // FUNCTION: LEGORACERS2 0x4b3470
-cTextString* cOverlayManager::GetTextString(const sTextStringProps* p_desc, int p_id)
+cTextString* cOverlayManager::GetTextString(const sTextStringProps& p_desc, int p_id)
 {
 	sOverlayTextNode* node = m_textFree;
 	if (!node) {
 		return 0;
 	}
 
-	UpdateTextStringLists(node->m_item, -1, p_desc->m_layer);
+	UpdateTextStringLists(node->m_item, -1, p_desc.m_layer);
 	cTextString* item = node->m_item;
 	item->ReInitialise(p_id, p_desc);
 	return item;
@@ -442,9 +442,9 @@ void cOverlayManager::RegisterSpecialCharManager(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38c0
-void cTextString::ReInitialise(int p_id, const sTextStringProps* p_desc)
+void cTextString::ReInitialise(int p_id, const sTextStringProps& p_desc)
 {
-	m_desc = *p_desc;
+	m_desc = p_desc;
 	m_flags = 3;
 	SetText(p_id, m_desc.m_flags, m_desc.m_speed);
 	SetPosition(&m_desc.m_pos, m_desc.m_flags);
