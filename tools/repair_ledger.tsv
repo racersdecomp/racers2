@@ -399,3 +399,4 @@
 0x41d360	cMenuManager::SetUpMenuTab	95.63	99.52%	w/rep12 2026-12-12	REPAIRED (dropped to 95.31 by w/land1): case 0x22 reads gpRaceData directly, no state/type locals	SetScale site stays exact; left: tex-copy eax/esi and one lea operand order [rep12]
 0x446790	cLegoMechRacer::SetupFootsteps	100	effective match only (100%*, no longer exact)	w/fnm4@28ad0027 2026-12-12	tie (G10 header shift): effective match only, mov edi/esi order	equiv EQUIVALENT 200 trials; renames only, no call-shape change
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/fnm4@28ad0027 2026-12-12	tie (G10 header shift): effective match only	same tie fnm2 recorded; renames only, no call-shape change
+0x461c20	cScrollingMenu::SetItemEnabled	66.09	35.09%	w/son36 2026-12-12	if/else |= &= mask update (PS2); registers item/bit/this/index/step rotate	original store sequence; forced 98.25 with 5 pins + p_id==m_id; 94.74 pins only (notes/workers/son36.md)
