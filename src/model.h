@@ -814,7 +814,7 @@ public:
 	void FinaliseRenderGroups();
 	cModel& FUN_004a9070(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
-	void SetShadowable(int p_a, int p_b, int p_c);
+	void SetShadowable(int p_a, const char* p_b, int p_c);
 	void RenderShadowVolume(cRenderObject& p_instance) const;
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
@@ -831,7 +831,7 @@ public:
 
 		return 0;
 	}
-	void ProduceShadowInfo(int p_a, int p_b);                              // shadow unit
+	void ProduceShadowInfo(int p_a, const char* p_b);                              // shadow unit
 	void DeleteShadowInfo();                                              // shadow unit
 	void BuildShadowVolume(cRenderObject& p_inst) const;                              // draw the shadow volume, shadow unit
 	void ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit

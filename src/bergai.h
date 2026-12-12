@@ -69,7 +69,7 @@ public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
-	int SpecialCameraControl(int p_a, int p_b);                         // VTable0x44: 0x43e450
+	int SpecialCameraControl(cCamera* p_camera, int& p_result);                         // VTable0x44: 0x43e450
 
 	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
 	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }

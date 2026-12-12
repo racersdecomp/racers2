@@ -110,7 +110,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 			float fz = matrix->m_m[2][2];
 			dir.m_z = fz;
 			m_supervisor->FindNextPoint(&m_section, &m_quad,
-													   (float*) m_car->GetPos(), (float*) &dir, 1, 0, 0);
+													   *m_car->GetPos(), dir, 1, 0, 0);
 		}
 		else {
 			Vector velocity = m_car->GetVel();
@@ -143,7 +143,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 			m_unk0x258 -= p_time;
 			if (m_unk0x258 < 0.0f) {
 				m_supervisor->FindWhereIAm(&m_section, &m_quad,
-														   (float*) m_car->GetPos());
+														   *m_car->GetPos());
 				m_unk0x260 = 1;
 			}
 		}
@@ -173,7 +173,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	Vector heading;
 	if (m_unk0x260 == 1) {
 		m = m_car->GetMatrix();
-		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), 1, (float*) &target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), 1, target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
 	}
 	else {
 		target = m_dir;

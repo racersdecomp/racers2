@@ -513,7 +513,7 @@ void cSea::CreateRequiredGrids()
 					float highest = -2.1474836e+09f;
 					static sSeaCorners corners;
 					for (i = 0; i < 4; i++) {
-						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, (float*) corners.m_points);
+						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, corners.m_points);
 						for (int e = 0; e < 8; e++) {
 							if (highest < corners.m_points[e].m_y) {
 								highest = corners.m_points[e].m_y;

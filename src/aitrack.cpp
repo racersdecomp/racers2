@@ -440,7 +440,7 @@ void cAIQuad::InitialiseObject()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_model = 0;
-		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &Vector(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
+		CreateRenderObject(g_aiQuadModelName, &Vector(0.0f, 0.0f, 0.0f), &g_splineIdentity, 1);
 		m_model = new cModel;
 		MakeModel();
 		m_pRenderObject->m_pModel = m_model;
@@ -686,7 +686,7 @@ cAIObject* cAISupervisor::GetAIObject(cGeneralMobile* p_car)
 // X62: each difference is an in-place `-=` on a named copy read by the member LengthSqZyx(); that keeps the
 // original's store of the last piece (fst [e.z]) - a by-value Diff helper or a free LenSq forwards it away.
 // FUNCTION: LEGORACERS2 0x4b6230
-void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7)
+void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vector& p_pos, Vector& p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7)
 {
 	int quad = *p_quad;
 	cAISection* section = *p_section;
@@ -699,7 +699,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 		lastSection = section;
 		if (p_forward) {
 			if (quad == 7) {
-				AdvanceSection(&section, p_pos, p_dir, 1, p_a6, p_a7);
+				AdvanceSection(section, p_pos, p_dir, 1, p_a6, p_a7);
 				quad = 0;
 			}
 			else {
@@ -707,7 +707,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 			}
 		}
 		else if (quad == 0) {
-			AdvanceSection(&section, p_pos, p_dir, 0, p_a6, p_a7);
+			AdvanceSection(section, p_pos, p_dir, 0, p_a6, p_a7);
 			quad = 7;
 		}
 		else {
@@ -720,13 +720,13 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 			width = rec->m_width1;
 		}
 
-		Vector d = *(Vector*) p_pos;
+		Vector d = p_pos;
 		d -= rec->m_pos;
 		float distSq = d.GetLengthSquared();
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
 			sAIQuadRec* next = &section->m_quads[quad];
-			Vector e = *(Vector*) p_pos;
+			Vector e = p_pos;
 			e -= next->m_pos;
 			float nextSq = e.GetLengthSquared();
 			if (nextSq < distSq) {
@@ -751,7 +751,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4b6450
-void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent)
+void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, Vector& p_dir, int p_forward, int p_flag, cGeneralMobile* p_agent)
 {
 	int agentSection = 0;
 	int* list;
@@ -759,28 +759,28 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 	int i;
 
 	if (p_forward != 0) {
-		list = (*p_section)->m_next;
+		list = p_section->m_next;
 		for (n = 0; n < 8; n++) {
-			if ((*p_section)->m_next[n] == 0) {
+			if (p_section->m_next[n] == 0) {
 				break;
 			}
 		}
 
 		if (n < 2) {
-			*p_section = m_sections[list[0] - 1];
+			p_section = m_sections[list[0] - 1];
 			return;
 		}
 	}
 	else {
-		list = (*p_section)->m_prev;
+		list = p_section->m_prev;
 		for (n = 0; n < 8; n++) {
-			if ((*p_section)->m_prev[n] == 0) {
+			if (p_section->m_prev[n] == 0) {
 				break;
 			}
 		}
 
 		if (n < 2) {
-			*p_section = m_sections[list[0] - 1];
+			p_section = m_sections[list[0] - 1];
 			return;
 		}
 	}
@@ -793,7 +793,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		for (i = 0; i < 8; i++) {
 			if (list[i] != 0) {
 				cAISection* candidate = m_sections[list[i] - 1];
-				((Vector*) p_dir)->Normalise();
+				p_dir.Normalise();
 				Vector dir;
 				float x;
 				float z;
@@ -808,7 +808,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 					z = -dir.m_z;
 				}
 
-				float dot = x * p_dir[0] + (dir.m_y * p_dir[1] + z * p_dir[2]);
+				float dot = x * p_dir.m_x + (dir.m_y * p_dir.m_y + z * p_dir.m_z);
 				if (dot < 0.0f) {
 					dot = 0.0f;
 				}
@@ -858,7 +858,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		}
 	}
 
-	*p_section = m_sections[bestIndex - 1];
+	p_section = m_sections[bestIndex - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b66f0
@@ -919,7 +919,7 @@ int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, in
 }
 
 // FUNCTION: LEGORACERS2 0x4b67f0
-void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, Vector p_dir)
+void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const Vector& p_pos, int p_forward, Vector& p_out, int p_a6, Vector p_dir)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
@@ -927,7 +927,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* 
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {
 			if (quad == 7) {
-				AdvanceSection(&section, p_pos, (float*) &p_dir, 1, p_a6, 0);
+				AdvanceSection(section, p_pos, p_dir, 1, p_a6, 0);
 				quad = 0;
 			}
 			else {
@@ -936,7 +936,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* 
 		}
 		else {
 			if (quad == 0) {
-				AdvanceSection(&section, p_pos, (float*) &p_dir, 0, p_a6, 0);
+				AdvanceSection(section, p_pos, p_dir, 0, p_a6, 0);
 				quad = 7;
 			}
 			else {
@@ -954,7 +954,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* 
 		sum.m_z = -sum.m_z;
 	}
 
-	*(Vector*) p_out = sum;
+	p_out = sum;
 }
 
 // Squared length with the three components kept on the FPU stack (double parameters).
@@ -970,15 +970,15 @@ inline float FUN_inline_AITrackDistSq(Vector p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4b6930
-void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, float* p_pos)
+void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, const Vector& p_pos)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	float bestDistSq = FUN_inline_AITrackDistSq(*(Vector*) p_pos, section->m_quads[quad].m_pos);
+	float bestDistSq = FUN_inline_AITrackDistSq(p_pos, section->m_quads[quad].m_pos);
 	for (int i = 0; i < m_count; i++) {
 		cAISection* candidate = m_sections[i];
 		for (int j = 0; j < 8; j++) {
-			float distSq = FUN_inline_AITrackDistSq(*(Vector*) p_pos, candidate->m_quads[j].m_pos);
+			float distSq = FUN_inline_AITrackDistSq(p_pos, candidate->m_quads[j].m_pos);
 			if (distSq < bestDistSq) {
 				bestDistSq = distSq;
 				quad = j;

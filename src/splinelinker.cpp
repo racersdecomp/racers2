@@ -240,10 +240,10 @@ cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLink
 cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7390
-int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, int* p_bV, int p_command, unsigned int p_dV)
+int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
-	int p_b = (int) p_bV;
+	int p_b = (int) &p_bV;
 	int p_d = (int) p_dV;
 	sSplineLinkerDesc* desc = (sSplineLinkerDesc*) p_a;
 	switch (p_command) {

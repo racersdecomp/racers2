@@ -48,7 +48,7 @@ public:
 	Vector* GetCentreOffset() const;        // centre
 	void SetPosition(const Vector& p_pos);
 	void SetOrientation(const Quaternion& p_rot);
-	void SetShadowable(int p_a, int p_b, int p_c);
+	void SetShadowable(int p_a, char* p_b, int p_c);
 	void SetForcedTexture(cTextureBlend& p_texture); // PS2 signature
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_materialIndex / m_textureBlend
 	void SetFading(int p_a);

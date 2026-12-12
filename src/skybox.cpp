@@ -14,7 +14,7 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 	}
 
 	Quaternion rot(Vector(0, 0, 0), 1.0f);
-	CreateRenderObject((char*) &p_desc->m_placement, (float*) &Vector(0, 0, 0), &rot.m_x, 1);
+	CreateRenderObject(*(sFileName*) &p_desc->m_placement, &Vector(0, 0, 0), &rot, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60

@@ -296,7 +296,7 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa260
-void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
+void cRenderObject::SetShadowable(int p_a, char* p_b, int p_c)
 {
 	m_flags = (m_flags & ~2) | ((p_a & 1) << 1);
 

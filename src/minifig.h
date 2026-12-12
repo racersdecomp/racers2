@@ -304,7 +304,7 @@ public:
 	void ShutDownObject();            // vtable+0x1c (0x44f0d0)
 	void SetupLegodudeFootsteps();
 	void InitialiseShield();
-	int SpecialCameraControl(int p_a, int p_b); // VTable0x44: vtable+0x44 (0x450e40)
+	int SpecialCameraControl(cCamera* p_camera, int& p_result); // VTable0x44: vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
 	virtual int GetObjectSize() { return sizeof(*this); } // vtable+0x50
 
