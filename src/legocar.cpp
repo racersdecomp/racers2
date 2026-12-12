@@ -1221,7 +1221,11 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		float d = (up.m_z * m->m_m[2][1] + up.m_y * m->m_m[1][1]) + up.m_x * m->m_m[0][1];
+		Vector col; // the matrix up column, held in a local: the original keeps it on the x87 stack
+		col.m_x = m->m_m[0][1];
+		col.m_y = m->m_m[1][1];
+		col.m_z = m->m_m[2][1];
+		float d = up.Dot(col);
 		if (d < 0.0f) {
 			d = 0.0f;
 		}
@@ -1754,7 +1758,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat.FUN_004a4d30(p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), brick->GetInitPosition(), (int) &rotMat, 1);
+		pCollisionSystem->UpdatePosition((cCollisionObject*) *(int*) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
 	}
 }
@@ -1821,7 +1825,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat.FUN_004a4d30(rot);
-	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], p_brick->GetInitPosition(), (int) &rotMat, 1);
+	pCollisionSystem->UpdatePosition((cCollisionObject*) m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	SetShellSize();
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
@@ -1967,7 +1971,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 }
 
 // FUNCTION: LEGORACERS2 0x445990
-void cLegoCar::CollisionEffectCallBack(int p_a)
+void cLegoCar::CollisionEffectCallBack(sContact* p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cMobilePhysics* other = contact->m_b;

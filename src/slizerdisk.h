@@ -120,7 +120,7 @@ public:
 	void Render();
 	// FUNCTION: LEGORACERS2 0x48b8c0
 	int GetObjectSize() { return sizeof(cWeaponSlizer); }
-	void ActivateWeapon(int p_a);
+	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();
 

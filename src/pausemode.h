@@ -27,7 +27,7 @@ public:
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener
 	void UnregisterPMController(cPauseModeController* p_listener); // clear the listener (argument unused)
-	void PauseGame(int p_a);                   // request pause
+	void PauseGame(cObject* p_a);                   // request pause
 	void UnpauseGame(int p_a);                   // request unpause
 	void ProcessPause();                          // pause now
 	void ProcessUnpause();                          // unpause now
@@ -41,7 +41,7 @@ public:
 	int m_paused;                 // 0x58
 	int m_pauseRequested;         // 0x5c
 	int m_unpauseRequested;       // 0x60
-	int m_pauseArg;               // 0x64 passed to the listener's pause slot
+	cObject* m_pauseArg;          // 0x64 passed to the listener's pause slot
 	int m_unpauseArg;             // 0x68 nonzero: also resume sound
 	float m_time;                 // 0x6c time of the last update
 	float m_timerEnd;             // 0x70 -1 when no timer is running
@@ -56,16 +56,16 @@ public:
 
 	virtual void Initialise() = 0; // VTable0x00
 	virtual void ShutDown() = 0;
-	virtual void BeginPauseMode(int p_a) = 0;     // paused
+	virtual void BeginPauseMode(cObject* p_a) = 0;     // paused
 	virtual void EndPauseMode() = 0;            // unpaused
 	virtual void VTable0x10(float p_dt) = 0;  // update while paused
 
 	void FUN_004bb980();           // register with gPauseMode // PS2? cPauseModeController::Initialise
 	void FUN_004bb990();           // unregister // PS2? cPauseModeController::ShutDown
-	void FUN_004bb9a0(int p_a); // PS2? cPauseModeController::BeginPauseMode
+	void FUN_004bb9a0(cObject* p_a); // PS2? cPauseModeController::BeginPauseMode
 	void UpdatePauseMode(float p_dt); // update the 2D overlays
 
-	int m_unk0x04; // 0x04
+	cObject* m_unk0x04; // 0x04
 };
 
 #endif // PAUSEMODE_H

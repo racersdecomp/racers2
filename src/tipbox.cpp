@@ -330,7 +330,7 @@ void cMenuBox::Update(float p_time)
 			if (m_extraSize.m_y < 0.0f) {
 				m_extraSize.m_y = 0.0f;
 			}
-			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_extraSize, 1);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_menuBoxMainStart) {
@@ -353,7 +353,7 @@ void cMenuBox::Update(float p_time)
 			if (m_size.m_y < 0.0f) {
 				m_size.m_y = 0.0f;
 			}
-			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
+			SetUpMenuBoxOverlays(m_style, m_pos, m_size, 0);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_menuBoxExpandTime) {
@@ -379,7 +379,7 @@ void cMenuBox::Update(float p_time)
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_size += v;
-			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
+			SetUpMenuBoxOverlays(m_style, m_pos, m_size, 0);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_menuBoxGrowEndTime) {
@@ -396,7 +396,7 @@ void cMenuBox::Update(float p_time)
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_extraSize += v;
-			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_extraSize, 1);
 		}
 		if (m_timer <= 0.0f) {
 			m_phase = tMenuBoxFadeModeOff;
@@ -509,7 +509,7 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 }
 
 // FUNCTION: LEGORACERS2 0x418ba0
-void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
+void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPoint2& p_size, int p_second)
 {
 	sVec2 corner;
 	sVec2 origin;
@@ -522,7 +522,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		corner = MenuBoxTabCornerSize;
 		mainp = &m_extra[0];
 		shadowp = &m_pTabShadowOverlays[0];
-		origin = *p_pos;
+		origin = p_pos;
 		base = p_style == 1 ? 0xe0 : 0xd7;
 	}
 	else {
@@ -539,9 +539,9 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		}
 		mainp = &m_pOverlays[0];
 		shadowp = &m_shadow[0];
-		origin = *p_size;
+		origin = p_size;
 		origin *= -0.5f;
-		origin += *p_pos;
+		origin += p_pos;
 		switch (p_style) {
 		case 1:
 			base = 0xbc;
@@ -557,29 +557,29 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 			break;
 		}
 	}
-	if (corner.m_x > p_size->m_x * 0.5f) {
-		corner.m_x = p_size->m_x * 0.5f;
+	if (corner.m_x > p_size.m_x * 0.5f) {
+		corner.m_x = p_size.m_x * 0.5f;
 	}
-	if (corner.m_y > p_size->m_y * 0.5f) {
-		corner.m_y = p_size->m_y * 0.5f;
+	if (corner.m_y > p_size.m_y * 0.5f) {
+		corner.m_y = p_size.m_y * 0.5f;
 	}
-	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
-	entry = g_unk0x554488->FUN_inline_Entry(base);
-	sVec2 shadow = *p_size;
+	sVec2 inner(p_size.m_x - (corner.m_x + corner.m_x), p_size.m_y - (corner.m_y + corner.m_y));
 	sVec2 pos(0.0f, 0.0f);
 	sVec2 size(0.0f, 0.0f);
+	sVec2 shadow = p_size;
 	shadow.m_x = MenuBoxShadowOffsetMult.m_x * shadow.m_x;
 	shadow.m_y = MenuBoxShadowOffsetMult.m_y * shadow.m_y;
-	for (i = 0; i < 9; i++) {
+	cOverlayTextureManager* mgr = g_unk0x554488;
+	for (i = 0; i < 9; i++, mainp++, shadowp++) {
 		switch (i) {
 		case 1:
-			pos.m_x = (p_size->m_x - corner.m_x) + pos.m_x;
+			pos.m_x = (p_size.m_x - corner.m_x) + pos.m_x;
 			break;
 		case 2:
-			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
+			pos.m_y = (p_size.m_y - corner.m_y) + pos.m_y;
 			break;
 		case 3:
-			pos.m_x = pos.m_x - (p_size->m_x - corner.m_x);
+			pos.m_x = pos.m_x - (p_size.m_x - corner.m_x);
 			break;
 		case 4:
 			pos = origin;
@@ -589,7 +589,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 			break;
 		case 5:
 			pos = origin;
-			pos.m_x = (p_size->m_x - corner.m_x) + origin.m_x;
+			pos.m_x = (p_size.m_x - corner.m_x) + origin.m_x;
 			size.m_x = corner.m_x;
 			size.m_y = inner.m_y;
 			pos.m_y += corner.m_y;
@@ -597,7 +597,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		case 6:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
-			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
+			pos.m_y = (p_size.m_y - corner.m_y) + pos.m_y;
 			size.m_x = inner.m_x;
 			size.m_y = corner.m_y;
 			break;
@@ -620,6 +620,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		}
 		(*mainp)->SetPosition(&pos);
 		(*mainp)->SetSize(&size);
+		entry = mgr->FUN_inline_Entry(base + i);
 		*(cTextureRect*) ((char*) *mainp + 0x30) = *entry;
 		(*mainp)->SetVisibility(1);
 		if (m_CurrMenuTrans != 0) {
@@ -634,9 +635,6 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		(*shadowp)->SetSize(&size);
 		*(cTextureRect*) ((char*) *shadowp + 0x30) = *entry;
 		(*shadowp)->SetVisibility(1);
-		entry++;
-		mainp++;
-		shadowp++;
 	}
 }
 

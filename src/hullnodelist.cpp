@@ -116,7 +116,7 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int*
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;
 		int local = p_owner->m_unk0x3c.m_type;
-		objects[i]->Update(&p_owner->m_placement, (scPhysics*) ((char*) m_unk0x00 + i * 0x30), &local);
+		objects[i]->Update(&p_owner->m_placement, (scPhysics*) ((char*) m_unk0x00 + i * 0x30), local);
 	}
 
 	return objects;

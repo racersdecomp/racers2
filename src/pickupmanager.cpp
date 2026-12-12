@@ -399,7 +399,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 
 		roll -= weights[type];
 		if (found) {
-			found->ActivateWeapon((int) p_racer);
+			found->ActivateWeapon((cLegoRacer*) p_racer);
 			return 1;
 		}
 
@@ -418,7 +418,7 @@ void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 	for (int i = 0; i < m_count; i++) {
 		cLegoWeapon* item = m_items[i];
 		if (item->m_unk0x180 == p_type && item->m_state == 0) {
-			item->ActivateWeapon((int) p_racer);
+			item->ActivateWeapon((cLegoRacer*) p_racer);
 			return;
 		}
 	}

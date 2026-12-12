@@ -32,7 +32,7 @@ cCollisionShell::~cCollisionShell()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7be0
-cCollisionShell::cCollisionShell(int p_source)
+cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
 {
 	Vector tmp1;
@@ -121,10 +121,10 @@ cCollisionObject::~cCollisionObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c)
+void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c)
 {
-	m_placement.FUN_inline_Set(*p_pos, *p_rot);
-	m_unk0x3c.SetGroup(p_c);
+	m_placement.FUN_inline_Set(p_pos, p_rot);
+	m_unk0x3c.SetGroup((int*) &p_c);
 	m_unk0x3c.Update();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
@@ -138,10 +138,10 @@ void cCollisionObject::Update(const Vector* p_pos, const Matrix* p_rot, int* p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090
-void cCollisionObject::Update(const scPhysics* p_parent, const scPhysics* p_local, int* p_c)
+void cCollisionObject::Update(const scPhysics* p_parent, const scPhysics* p_local, const int& p_c)
 {
 	m_placement.FUN_inline_Combine(*p_parent, *p_local);
-	m_unk0x3c.SetGroup(p_c);
+	m_unk0x3c.SetGroup((int*) &p_c);
 	m_unk0x3c.Update();
 }
 
@@ -200,10 +200,10 @@ int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, s
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
-void cCollisionObject::UpdateBox(int p_index, const Vector* p_pos, int p_unused)
+void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
-		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = *p_pos;
+		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = p_pos;
 	}
 }
 

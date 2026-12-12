@@ -109,7 +109,7 @@ public:
 	static const int m_NumVectors;
 	static const float m_GV_UDelta;
 	static const float m_GV_VDelta;
-	virtual void ActivateWeapon(int p_a);  // 0x48f060
+	virtual void ActivateWeapon(cLegoRacer* p_a);  // 0x48f060
 	virtual void UseWeapon();      // 0x48f0d0
 	virtual void DeactivateWeapon();      // 0x48f190
 

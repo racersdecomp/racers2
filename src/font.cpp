@@ -204,14 +204,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.SetPalette(image.GetPalette());
 	surf.SetKind(image.GetKind());
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
-	surf.SetData(bitmap);
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
+	surf.SetData(bitmap);
 	int ts = TextureSize;
 	surf.SetWidth(ts);
 	surf.SetHeight(ts);
 	m_numGlyphs = image.GetWidth() / p_cellWidth;
 	surf.SetLevels(1);
-	unsigned char* data = surf.GetData();
 
 	unsigned char* src = image.GetMipMapData(0);
 	int top = FindFirstRow(surf, src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
@@ -244,7 +243,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 				return 0;
 			}
 			gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
-			MemSet(data, 0, TextureSize * TextureSize * bytes);
+			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
@@ -255,7 +254,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
 			unsigned char* from = src + (image.GetWidth() * (lastRow - k) + first) * bytes;
-			unsigned char* to = data + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
+			unsigned char* to = surf.GetData() + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 
@@ -283,7 +282,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
 	}
 
-	cMemorySystem::GetMemorySys()->FreeMemory(surf.GetData());
+	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
 	image.FUN_004f59c0();
 
 	glyph = m_glyphs;

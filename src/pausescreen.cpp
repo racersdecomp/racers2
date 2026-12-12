@@ -90,7 +90,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 			goto done;
 		}
 
-		gPauseMode.PauseGame((int) player);
+		gPauseMode.PauseGame((cObject*) player);
 		result = 1;
 	}
 done:
@@ -137,7 +137,7 @@ void cLegoPauseController::VTable0x10(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x40b6f0
-void cLegoPauseController::BeginPauseMode(int p_a)
+void cLegoPauseController::BeginPauseMode(cObject* p_a)
 {
 	FUN_004bb9a0(p_a);
 	m_unk0x14 = 0;

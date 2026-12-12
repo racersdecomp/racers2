@@ -21,6 +21,8 @@
 // (0x572e1c, count 0x572f80) holds the instances by name (0x47f820 finds or creates one).
 
 class cLegoRacer;
+class cSpline;
+class cGeneralMobile;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
@@ -100,7 +102,7 @@ public:
 	cUnk0x4d6b00(sObjectDesc* p_desc);
 	// = cSplineLinker (splinelinker.h, engine)
 	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void StartMotion(int p_a, int p_b, int p_c, float p_d)
+	void StartMotion(cSpline* p_a, cGeneralMobile* p_b, int p_c, float p_d)
 	{
 		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
 	}
@@ -164,7 +166,7 @@ public:
 	void SetSpeed(float p_speed);
 	void EnterYesNoState();
 	void EnterSparkyMenuState();
-	void StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f);
+	void StartSplineLinker(int p_i, cGeneralMobile* p_a, cSpline* p_b, int p_c, float p_f);
 	cObject* GetActorSkeleton(int p_i) const;
 	int IsRunning() const;
 	unsigned int GetTriggerObject();

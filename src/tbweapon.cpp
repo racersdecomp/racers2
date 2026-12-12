@@ -175,7 +175,7 @@ void cWeaponThunderBall::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48f060
-void cWeaponThunderBall::ActivateWeapon(int p_a)
+void cWeaponThunderBall::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	m_radius = 2.0f;

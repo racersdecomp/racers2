@@ -237,7 +237,7 @@ void cWeaponCorkScrew::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
-void cWeaponCorkScrew::ActivateWeapon(int p_owner)
+void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
 	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;

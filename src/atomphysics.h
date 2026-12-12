@@ -8,6 +8,7 @@
 
 class cObject;
 struct sSurface; // surfacemanager.h
+struct sContact;
 
 // Placement part of an object description: PS2 sInitAtomPhysics (Pos, Q, CoF, CoR, SurfaceIndex) with its
 // constructor sInitAtomPhysics(const Vector&, const Quaternion&, float, float, int) (PS2 Lego Car.cpp).
@@ -79,7 +80,7 @@ public:
 	// surface m_surfaceIndex and ignores the position and radius.
 	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void CollisionEffectCallBack(int) {}                  // 0x10: 0x403930
+	virtual void CollisionEffectCallBack(sContact*) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
 	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
@@ -97,7 +98,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int PreventCollisionImpulse(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void StoreSpecialContact(int) {}                  // VTable0x38: 0x38: 0x403930
+	virtual void StoreSpecialContact(sContact*) {}                  // VTable0x38: 0x38: 0x403930
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void CollisionCallBack(int, int) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

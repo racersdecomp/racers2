@@ -15,6 +15,9 @@ class cCollisionObject;
 struct sContact;
 struct scSphere;
 class scPhysics;
+class cTerrain2;
+struct Quaternion;
+struct Matrix;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -122,7 +125,7 @@ struct scTerrain;
 class scShape {
 public:
 	scShape();               // 0x4f9100
-	scShape(int p_source);   // 0x4f9110
+	scShape(cTerrain2* p_source);   // 0x4f9110
 	~scShape() { Delete(); } // PS2: never out of line (unreferenced); ~cCollisionShell calls Delete
 	void Delete();           // 0x4f9640 (PS2 name; Allocate calls it first)
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
@@ -241,7 +244,7 @@ class cCollisionShell {
 public:
 	cCollisionShell(scOBox* p_box); // 0x4d78b0
 	~cCollisionShell();                   // 0x4d7bc0
-	cCollisionShell(int p_source);        // 0x4d7be0
+	cCollisionShell(cTerrain2* p_source);        // 0x4d7be0
 	// PS2 members, unreferenced (no PC code):
 	cCollisionShell();
 	cCollisionShell(scShape& p_shape);
@@ -280,12 +283,12 @@ public:
 	cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
-	void Update(const Vector* p_pos, const Matrix* p_rot, int* p_c);
-	void Update(const scPhysics* p_parent, const scPhysics* p_local, int* p_c);
+	void Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c);
+	void Update(const scPhysics* p_parent, const scPhysics* p_local, const int& p_c);
 	void Disable();
 	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
-	void UpdateBox(int p_index, const Vector* p_pos, int p_unused);
+	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox* p_box); // world-space bounding box
 	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)

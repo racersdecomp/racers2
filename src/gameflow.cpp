@@ -758,29 +758,31 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		((cGfG554474*) g_unk0x554474)->RestartRace(1);
 		idle = 1;
 		break;
-	case 0xd:
+	case 0xd: {
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(0);
 		}
 
+		int mode = g_unk0x554450;
 		if (g_unk0x5544b0->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}
-		else if (g_unk0x554450 == 5) {
+		else if (mode == 5) {
 			g_unk0x554478->QuitBattle();
 		}
-		else if (g_unk0x554450 == 4) {
+		else if (mode == 4) {
 			((cGfG554474*) g_unk0x554474)->QuitRace(1);
 		}
-		else if (g_unk0x554450 == 3) {
+		else if (mode == 3) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (g_unk0x554450 == 6) {
+		else if (mode == 6) {
 			g_unk0x5544b4->QuitBonus(1);
 		}
 
 		idle = 1;
 		break;
+	}
 	case 0xe:
 		idle = 1;
 		break;

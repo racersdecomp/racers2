@@ -223,7 +223,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 		cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 		if (map != 0) {
 			for (i = 0; i < NumOfWorldObjects; i++) {
-				MainpObjectList[i]->LinkToOcclusion((int) map);
+				MainpObjectList[i]->LinkToOcclusion((cOcclusionDeterminer*) map);
 			}
 		}
 

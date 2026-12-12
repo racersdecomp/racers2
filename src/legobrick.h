@@ -74,7 +74,7 @@ public:
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x43f910
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
-	void CollisionEffectCallBack(int p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
+	void CollisionEffectCallBack(sContact* p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
 
 	void FUN_0043ffe0();               // clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model

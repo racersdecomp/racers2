@@ -135,7 +135,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->Update((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
+	unk->m_body->Update(*(const Vector*) unk->VTable0x14(), *(const Matrix*) unk->VTable0x18(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -235,8 +235,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				c->m_unk0x48 &= 0x40;
 			}
 			else {
-				a->CollisionEffectCallBack((int) c);
-				b->CollisionEffectCallBack((int) c);
+				a->CollisionEffectCallBack(c);
+				b->CollisionEffectCallBack(c);
 				if (c->m_unk0x48 == 1) {
 					sUnk0x4fc050Body bodyA;
 					sUnk0x4fc050Body bodyB;

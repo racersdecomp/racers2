@@ -52,9 +52,9 @@ public:
 	virtual void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x44c100
 	// FUNCTION: LEGORACERS2 0x44b350
 	virtual int GetObjectSize() { return sizeof(*this); } // slot 20
-	virtual void CollisionEffectCallBack(int p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
+	virtual void CollisionEffectCallBack(sContact* p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
 	virtual int PreventCollisionImpulse(sContact* p_contact);      // cMobilePhysics slot 0x34: 0x44c040
-	virtual void StoreSpecialContact(int p_contact);           // VTable0x38: cMobilePhysics slot 0x38: 0x44bf50
+	virtual void StoreSpecialContact(sContact* p_contact);           // VTable0x38: cMobilePhysics slot 0x38: 0x44bf50
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 

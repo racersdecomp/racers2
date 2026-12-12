@@ -73,7 +73,7 @@ int cLegoWeapon::UpdateObject(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4814b0
-void cLegoWeapon::ActivateWeapon(int p_a)
+void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 {
 	m_state = 2;
 	m_timer = g_unk0x533498;

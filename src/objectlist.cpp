@@ -182,7 +182,7 @@ void cObject::UnlinkFromParent(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a30e0
-void cObject::LinkToOcclusion(int p_a)
+void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 {
 	if (m_pRenderObject && m_pRenderObject->m_pModel) {
 		float tmp = m_pRenderObject->m_pModel->m_radius;
