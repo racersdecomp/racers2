@@ -13,6 +13,8 @@
   tools/queue.sh run [--once] [--push] [--ship-every N] [--loop SEC] [--no-ship] [--no-build]
   tools/queue.sh retry <id|branch>                 put a FAILED entry back in the queue (a new submit also works)
   tools/queue.sh cancel <id|branch>
+  tools/queue.sh stranded [--gains]                worker src/ commits that never reached integration (--gains: claimed
+                 score above build/reccmp.json; re-measure before porting, it may be a removed device)
   tools/queue.sh front <id|branch>                 move a PENDING entry to the front (lowest seq; works with any runner)
 
 `run` (one runner at a time; lock with heartbeat and stale takeover) takes PENDING entries oldest first and
@@ -899,10 +901,50 @@ def cmd_run(a):
     return 0
 
 
+def cmd_stranded(a):
+    """Worker src/ commits that never reached integration (matched by author time + subject, so merged-and-rewritten
+    history is not reported). Branches with an open queue entry are skipped. --gains: only commits whose message
+    claims "0xADDR a->b" with b above that function's score in ./build/reccmp.json (run tools/cmp.sh first)."""
+    have = set()
+    for line in git('log', '--no-merges', '--format=%at%x09%s', 'integration')[1].splitlines():
+        have.add(line)
+        have.add(line.split('\t', 1)[1])
+    es = sorted(load_all(), key=lambda e: e['seq'])
+    last = {e['branch']: e['status'] for e in es}
+    today = {}
+    if '--gains' in a:
+        for r in json.load(open(os.path.join('build', 'reccmp.json')))['data']:
+            if r.get('type') == 1 and not r.get('effective'):
+                today[int(r['address'], 16)] = r['matching'] * 100
+    out = git('log', '--no-merges', '--source', '--format=%x01%h%x09%S%x09%at%x09%cs%x09%s%x02%b',
+              '--branches=w/*', '--not', 'integration', '--', 'src')[1]
+    n = 0
+    for rec in out.split('\x01')[1:]:
+        head, _, body = rec.partition('\x02')
+        h, ref, at, date, subj = head.split('\t', 4)
+        branch = ref.replace('refs/heads/', '')
+        if at + '\t' + subj in have or subj in have or last.get(branch) in ('PENDING', 'RUNNING'):
+            continue
+        claims = ''
+        if '--gains' in a:
+            got = []
+            for m in re.finditer(r'(0x[45][0-9a-f]{5})\b[^;\n]{0,60}?[\d.]+\s*%?\s*->\s*([\d.]+\d)', subj + '\n' + body):
+                t = today.get(int(m.group(1), 16))
+                if t is not None and t < 100 and float(m.group(2)) > t + 0.05:
+                    got.append('%s %.2f<%s' % (m.group(1), t, m.group(2)))
+            if not got:
+                continue
+            claims = ' [%s]' % ', '.join(sorted(set(got)))
+        n += 1
+        print('%s %s %-16s %-10s %s%s' % (h, date, branch, last.get(branch, 'never-sub'), subj[:80], claims))
+    print('%d commits' % n)
+    return 0
+
+
 def main():
     a = sys.argv[1:]
     f = {'submit': cmd_submit, 'status': cmd_status, 'run': cmd_run, 'retry': cmd_retry, 'cancel': cmd_cancel,
-         'front': cmd_front}.get(a[0]) if a else None
+         'front': cmd_front, 'stranded': cmd_stranded}.get(a[0]) if a else None
     if not f:
         print(__doc__)
         return 2

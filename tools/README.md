@@ -69,7 +69,7 @@ status 1 if anything FAILs; a WARN is advisory.
 `tools/queue.sh submit w/<tag> --note "one line: units, scores, caveats"`
 records your committed tip; the runner lands it on `integration` with
 precheck + build + the 100%-regression gate. Also `status`, `run`, `retry`,
-`cancel`. Resubmitting a newer tip replaces a still-pending entry.
+`cancel`. Resubmitting a newer tip replaces a still-pending entry. `stranded --gains` lists worker commits with a measured gain that never landed.
 
 ### `equiv.py` - differential equivalence
 `python tools/equiv.py 0xADDR [0xADDR ...]` runs the ORIGINAL bytes and OUR
