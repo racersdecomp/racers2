@@ -352,9 +352,9 @@ void cScriptActor::SetOrientation(const Quaternion* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0
-void cScriptActor::LinkToMobile(cCamTarget* p_target, const Vector* p_offset)
+void cScriptActor::LinkToMobile(const cCamTarget* p_target, const Vector* p_offset)
 {
-	m_target = p_target;
+	m_target = (cCamTarget*) p_target;
 	m_offset = *p_offset;
 	m_following = 1;
 	StopMotion();

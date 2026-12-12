@@ -1,3 +1,11 @@
+// match-only: this unit's 2 pi copy is named for its .bss place (rule D10): in the original it sits between
+// SetupFootsteps' BlueSound2 and BlueSound6 (0x56e7e0); "DOUBLE_PI" hashes after BlueSound6.
+// GLOBAL: LEGORACERS2 0x531690
+static const float c_mechPi = 3.1415927f;
+#define LR2_UNIT_PI c_mechPi
+// GLOBAL: LEGORACERS2 0x56e7e0
+static const float c_mechTau = c_mechPi * 2.0f;
+#define LR2_UNIT_TWOPI c_mechTau
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
@@ -6,6 +14,21 @@
 
 #include "eventnames.h"
 #include "maths.h"
+
+// match-only GUARD-PAD (rule D37): class-static declarations advance the unit's $S counter from 105 to 147, which
+// puts SetupFootsteps' guard where the original has it (between NoName and BlueSound1, 0x56e918). Remove when real
+// header declarations move the counter.
+// FRAGILE: the pad size also decides a symbol-count tie (G10) in 0x446790 (100 vs 100*), so it must be re-picked
+// when the headers mech.cpp includes change: size = n - 105 with n in 146 147 152 153 187 193 (guard bucket), then
+// keep one that gives exact 100 (42 now; 41 did until the 2026-12-12 morning lands).
+struct sMechGuardPad {
+	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07;
+	static int s_pad08, s_pad09, s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15;
+	static int s_pad16, s_pad17, s_pad18, s_pad19, s_pad20, s_pad21, s_pad22, s_pad23;
+	static int s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29, s_pad30, s_pad31;
+	static int s_pad32, s_pad33, s_pad34, s_pad35, s_pad36, s_pad37, s_pad38, s_pad39;
+	static int s_pad40, s_pad41;
+};
 
 // The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
 enum eMechMode {

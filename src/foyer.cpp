@@ -144,28 +144,28 @@ void cFoyerManager::Begin()
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
-void cFoyerManager::RegisterHotSpot(cFoyerHotSpot* p_spot)
+void cFoyerManager::RegisterHotSpot(const cFoyerHotSpot* p_spot)
 {
-	m_hotSpots[p_spot->m_index] = p_spot;
+	m_hotSpots[p_spot->m_index] = (cFoyerHotSpot*) p_spot;
 }
 
 // FUNCTION: LEGORACERS2 0x43a420
-void cFoyerManager::UnregisterHotSpot(cFoyerHotSpot* p_spot)
+void cFoyerManager::UnregisterHotSpot(const cFoyerHotSpot* p_spot)
 {
 	m_hotSpots[p_spot->m_index] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43a440
-void cFoyerManager::RegisterStartPos(cFoyerStartPos* p_pos)
+void cFoyerManager::RegisterStartPos(const cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {
-		m_startPos[slot] = p_pos;
+		m_startPos[slot] = (cFoyerStartPos*) p_pos;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43a460
-void cFoyerManager::UnregisterStartPos(cFoyerStartPos* p_pos)
+void cFoyerManager::UnregisterStartPos(const cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {

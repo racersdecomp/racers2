@@ -27,11 +27,11 @@ public:
 		return tail - head < 0x200 ? tail : head + 0x200;
 	}
 
-	int IsInitialised(); // is initialised
+	int IsInitialised() const; // is initialised
 	void FreeAllParticles(); // remove all puffs
 	int UpdateParticle(cParticle* p_node); // update one puff, 0 when it has expired
 	void MakeDustParticle(const Vector& p_pos, const cBGRA& p_color, float p_size, float p_unused); // add a puff (the last float is not read)
-	int ParticleIsValid(cParticle* p_node); // node is valid
+	int ParticleIsValid(cParticle* p_node) const; // node is valid
 	int FreeParticle(unsigned int p_index); // release one slot
 	cParticle* GetFreeParticle(); // allocate a slot
 

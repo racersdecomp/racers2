@@ -1447,7 +1447,7 @@ void cTerrain2::SetupDynamicMipDists()
 }
 
 // FUNCTION: LEGORACERS2 0x4cb630
-sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y)
+sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
 {
 	sTerrainTile* tile = GetHeightMapGrid(p_x, p_y);
 	sMapGrid* mip = &tile->m_mip[0];
@@ -1458,7 +1458,7 @@ sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb680
-sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
+sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y) const
 {
 	int tx = m_tilesX * p_x / m_width;
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
