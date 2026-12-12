@@ -420,7 +420,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
 		result = 0;
-		int r = m_pYesNoSubItem->Update(&choice, &rect);
+		int r = m_pYesNoSubItem->Update(choice, rect);
 		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
 		if (accept || (rect.m_pressed & 0x202) != 0) {
 			if (accept) {
@@ -593,7 +593,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		}
 	}
 finish:
-	UpdateDynamicMenuOptions(&rect);
+	UpdateDynamicMenuOptions(rect);
 	result = 0;
 	if (m_state != 0) {
 		result = UpdateMenuFade(p_dt);
@@ -2320,7 +2320,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 5:
 			m_yesNoSubMenuCurrTask = 0;
-			StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
+			StartYesNoSubMenu(sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
 			break;
 		default:
 			result = 0;
@@ -2533,7 +2533,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x11:
 		if (item == 0
-			&& GetControllerConfigMapping(0, (int) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0xac + 0xb4)) != 0) {
+			&& GetControllerConfigMapping(0, *(sCtlConfig*) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0xac + 0xb4)) != 0) {
 			PopMenu(1, 1);
 		} else {
 			result = 0;
@@ -2705,7 +2705,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 1:
 			m_yesNoSubMenuCurrTask = 1;
-			StartYesNoSubMenu((int) &sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
+			StartYesNoSubMenu(sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -2720,7 +2720,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 			if (demos->StateMenu(3) != 0) {
 				m_yesNoSubMenuCurrTask = 2;
-				StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
+				StartYesNoSubMenu(sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -2745,7 +2745,7 @@ int cMenuManager::SelectMenuItem()
 						slot++;
 					}
 					int changed;
-					((cLeagueTracks*) pMenuItems[17])->Update(&changed, &sFeInputClear());
+					((cLeagueTracks*) pMenuItems[17])->Update(changed, sFeInputClear());
 				} else {
 					list->SetControlsActive(1);
 					SetControlsActive(0);
@@ -2812,7 +2812,7 @@ int cMenuManager::SelectMenuItem()
 					DefaultNumberOfLapsPerTrack[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c] - 1];
 				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
-				((cLeagueTracks*) pMenuItems[17])->Update(&changed2, &sFeInputClear());
+				((cLeagueTracks*) pMenuItems[17])->Update(changed2, sFeInputClear());
 			}
 			if (gpRaceData->m_unk0x1a6c >= 10) {
 				Selected(m_depth) = 0;
@@ -2979,10 +2979,10 @@ int cMenuManager::SelectMenuItem()
 	case 0x1f:
 		result = 0;
 		if (item == 0) {
-			int name;
-			if (GetNameEntryString(0, &name) != 0) {
+			wchar_t* name;
+			if (GetNameEntryString(0, name) != 0) {
 				gpGameData->m_controls.SetPlayerName(
-					*(buf.FUN_0040af30((const wchar_t*) name)),
+					*(buf.FUN_0040af30(name)),
 					~(unsigned int) m_activePlayers & 1
 				);
 				if (gpRaceData->m_unk0x04 != 0) {
@@ -3447,7 +3447,7 @@ void cMenuManager::SaveMenuData()
 	case 0x20: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, (int) &rec->m_unk0x324);
+		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, *(sHudIconEntry*) &rec->m_unk0x324);
 		if (rec->m_unk0x328 < 5) {
 			rec->m_unk0x334 = 1;
 		} else {
@@ -3458,7 +3458,7 @@ void cMenuManager::SaveMenuData()
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		int value = GetCCData(0, rec->m_unk0x20);
+		int value = GetCCData(0, *(sFrontEndBlob*) rec->m_unk0x20);
 		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
 			gpGameData->m_unk0x7f94[player] = value;
 		}
@@ -3497,7 +3497,7 @@ int cMenuManager::UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& 
 				rect.m_buttons = 0;
 			}
 			changed = -1;
-			switch (item->Update(&changed, &rect)) {
+			switch (item->Update(changed, rect)) {
 			case 1:
 				if (Level(m_depth).m_transient == 0) {
 					PopMenu(1, 1);
@@ -3523,17 +3523,18 @@ int cMenuManager::UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& 
 }
 
 // FUNCTION: LEGORACERS2 0x422c60
-void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
+void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 {
 	if (m_depth != 0 && m_state == 0) {
 		switch (m_screen) {
 		case 0x1a: {
 			cMenuItem* item = pMenuItems[17];
-			if (item->Update((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
+			int selected;
+			if (item->Update(*((int*) &selected), *((sEdgeControlData*) &p_input)) == 2) {
 				SelectMenuItem();
 			}
-			if ((int) p_input != -1) {
-				PlayMenuSound((int) p_input);
+			if (selected != -1) {
+				PlayMenuSound(selected);
 			}
 			if ((m_menuFlags & 1) && ((int*) item)[0x12] == 0) {
 				SetControlsActive(1);
@@ -3542,11 +3543,12 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 			break;
 		}
 		case 0x17: {
-			void* input = p_input;
+			int selected;
+			const sEdgeControlData* input = &p_input;
 			cMenuItem** page = &pMenuItems[14];
 			for (int i = 3; i != 0; i--, page++) {
 				if ((*page)->m_active) {
-					(*page)->Update((int*) &p_input, (sEdgeControlData*) input);
+					(*page)->Update(*((int*) &selected), *((sEdgeControlData*) input));
 				}
 			}
 			if ((m_menuFlags & 1) &&
@@ -3956,10 +3958,10 @@ void cMenuManager::HighlightItem(int p_index, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x423640
-void cMenuManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+void cMenuManager::StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	if (m_yesNoSubMenuActive == 0) {
-		m_pYesNoSubItem->Begin(-1, *((const sVec2*) p_a), p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
+		m_pYesNoSubItem->Begin(-1, p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
 		m_yesNoSubMenuActive = 1;
 		m_deBounce = 1;
 	}
@@ -3975,7 +3977,7 @@ void cMenuManager::SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max)
 	for (i = 0; i < 18; i++) {
 		cMenuItem* page = pMenuItems[i];
 		if (page && page->m_active && page->m_separateFromMenu == 0 && page->m_needsMenuBox == 0 && page->m_needsTab == 0) {
-			page->SetClipWindow(&p_min, &p_max);
+			page->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -3990,7 +3992,7 @@ void cMenuManager::SetTabClipWindow(const sVec2& p_min, const sVec2& p_max)
 	m_sprite->SetClipWindow(p_min, p_max);
 	cMenuItem* page = pMenuItems[17];
 	if (page && page->m_active) {
-		page->SetClipWindow(&p_min, &p_max);
+		page->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -4067,13 +4069,13 @@ int cMenuManager::GetStringValue(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4238a0
-int cMenuManager::GetMiniFigInfo(int p_id, int p_value)
+int cMenuManager::GetMiniFigInfo(int p_id, sHudIconEntry& p_value)
 {
 	int result = -1;
 	for (int i = 10; i < 11; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			result = ((cMiniFigSelect*) item)->GetMiniFigInfo(*((sHudIconEntry*) p_value));
+			result = ((cMiniFigSelect*) item)->GetMiniFigInfo(p_value);
 			break;
 		}
 	}
@@ -4085,17 +4087,17 @@ struct sFrontEndBlob {
 };
 
 // FUNCTION: LEGORACERS2 0x4238e0
-int cMenuManager::GetCCData(int p_id, int* p_out)
+int cMenuManager::GetCCData(int p_id, sFrontEndBlob& p_out)
 {
 	for (int i = 11; i < 12; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->GetCCData((sCarBrickData**) &blob);
+			int result = ((cCarSelect*) item)->GetCCData(*((sCarBrickData**) &blob));
 			if (blob == 0) {
 				return result;
 			}
-			*(sFrontEndBlob*) p_out = *blob;
+			p_out = *blob;
 			return result;
 		}
 	}
@@ -4103,13 +4105,13 @@ int cMenuManager::GetCCData(int p_id, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423940
-int cMenuManager::GetNameEntryString(int p_id, int* p_out)
+int cMenuManager::GetNameEntryString(int p_id, wchar_t*& p_out)
 {
 	for (int i = 12; i < 13; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			int value = (int) ((sPageFlag*) item)->GetName();
-			*p_out = value;
+			wchar_t* value = (wchar_t*) ((sPageFlag*) item)->GetName();
+			p_out = value;
 			return value != 0;
 		}
 	}
@@ -4117,14 +4119,14 @@ int cMenuManager::GetNameEntryString(int p_id, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423980
-int cMenuManager::GetControllerConfigMapping(int p_id, int p_value)
+int cMenuManager::GetControllerConfigMapping(int p_id, sCtlConfig& p_value)
 {
 	for (int i = 13; i < 14; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			cControllerConfig* mode = (cControllerConfig*) item;
 			if (mode->m_selected == 0xe) {
-				mode->FUN_00416a80((sCtlConfig*) p_value);
+				mode->FUN_00416a80(&p_value);
 
 				return 1;
 			}

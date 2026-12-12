@@ -1500,8 +1500,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
 	}
-	FUN_inline_BodyOf(pCPArrow)->SetPos(&arrowPos);
-	FUN_inline_BodyOf(pCPArrow)->SetRot(&rotation);
+	FUN_inline_BodyOf(pCPArrow)->SetPos(arrowPos);
+	FUN_inline_BodyOf(pCPArrow)->SetRot(rotation);
 	pCPArrow->m_onTop = m_arrowMode == 0;
 }
 

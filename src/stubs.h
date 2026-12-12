@@ -54,8 +54,9 @@ class cCollisionShell;
 cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b);
 void FUN_004b9850(cCollisionObject* p_a);
 void FUN_004b9870(cCollisionObject*& p_a);
-int TimeBar_Start(const String24& p_name); // profiler: start timing
-void TimeBar_Stop(int p_handle);         // profiler: stop timing
+struct sTimeBarHandle;
+sTimeBarHandle* TimeBar_Start(const String24& p_name); // profiler: start timing
+void TimeBar_Stop(sTimeBarHandle* p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
 

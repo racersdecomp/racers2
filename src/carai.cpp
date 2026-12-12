@@ -1320,18 +1320,18 @@ void cCarAIObject::PinkMe()
 	cLegoCar* car = (cLegoCar*) m_car;
 	char* driver;
 	if (!FUN_inline_IsCar(car)) {
-		m_car->FUN_inline_MobileBody()->SetPos(&position);
-		m_car->FUN_inline_MobileBody()->SetRot(&rotation);
+		m_car->FUN_inline_MobileBody()->SetPos(position);
+		m_car->FUN_inline_MobileBody()->SetRot(rotation);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 		driver = AT(char*, AT(char*, m_car, 0x39c), 0x5c);
 	}
 	else {
 		cLegoRacer* ai = (cLegoRacer*) car->m_unk0x1bc;
 		driver = (char*) ai;
-		ai->SetPosition(&position, 0);
-		ai->SetOrientation(&rotation, 0);
-		car->FUN_inline_MobileBody()->SetPos(&position);
-		car->FUN_inline_MobileBody()->SetRot(&rotation);
+		ai->SetPosition(position, 0);
+		ai->SetOrientation(rotation, 0);
+		car->FUN_inline_MobileBody()->SetPos(position);
+		car->FUN_inline_MobileBody()->SetRot(rotation);
 		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
@@ -1698,8 +1698,8 @@ void cCarAIObject::MrHatesHatesYouAll()
 		sCarAIEventRecord rec;
 		rec.m_unk0x00 = ((cLegoCar*) m_car)->m_unk0x1bc;
 		rec.m_unk0x04 = 8;
-		FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerDemandsWeapon, &rec);
-		FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_unk0x1bc);
+		FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerDemandsWeapon, &rec);
+		FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_unk0x1bc);
 	}
 	float scale = m_unk0x320 - 0.05f;
 	m_unk0x31c = 0;
@@ -1710,11 +1710,11 @@ void cCarAIObject::MrHatesHatesYouAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4594f0
-void cCarAIObject::BeginCutScene(Vector* p_pos, Vector* p_dir)
+void cCarAIObject::BeginCutScene(Vector& p_pos, Vector& p_dir)
 {
-	Vector dir = *p_dir;
-	m_unk0x294 = *p_pos;
-	m_unk0x288 = *p_pos;
+	Vector dir = p_dir;
+	m_unk0x294 = p_pos;
+	m_unk0x288 = p_pos;
 	m_unk0x294.m_y = 0.0f;
 	m_unk0x288.m_y = 0.0f;
 	dir.Normalise();

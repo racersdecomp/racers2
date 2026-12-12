@@ -75,8 +75,8 @@ public:
 	virtual void ShutDown() {}                                            // 0x4038d0
 	virtual void End();                                              // 0x419760: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int Update(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);       // 0x419a00: clip
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);       // 0x419a00: clip
 
 	cOverlay* m_brackets[2]; // 0x04
 	int m_active;                  // 0x0c
@@ -107,8 +107,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x419fa0
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x419ff0
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41a120
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x419ff0
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41a120
 
 	float m_value;               // 0x48
 	float m_step;                // 0x4c
@@ -137,8 +137,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x41a760
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41a810
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41aa50
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41a810
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41aa50
 
 	sVec2 m_pos;                  // 0x48
 	float m_width;                // 0x50
@@ -166,8 +166,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x41ae40
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41ae70
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41afd0
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ae70
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41afd0
 
 	int m_state;          // 0x48
 	cTextString* m_text; // 0x4c
@@ -190,8 +190,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x41b510
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41b550
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41b740
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41b550
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41b740
 
 	int m_selected;               // 0x48
 	cTextString* m_texts[5];     // 0x4c
@@ -213,8 +213,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x41ba00
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41ba30
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41bab0
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ba30
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bab0
 
 	int m_min;            // 0x48
 	int m_max;            // 0x4c
@@ -239,8 +239,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x41be00
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x41be30
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);     // 0x41bec0
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41be30
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bec0
 
 	int m_labels[10];     // 0x48
 	int m_numbers[10];    // 0x70

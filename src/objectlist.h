@@ -82,7 +82,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetSpecialType() { return 0; } // VTable0x38
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void ProcessMessage(const String24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
+	virtual void ProcessMessage(const String24& p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
@@ -141,7 +141,7 @@ public:
 	cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 	void MoveAllObjects(float p_time);
-	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
+	int RespondToCollisions(class scCollisionManager*& p_out); // collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void DoNetworkStoreRecall(int* p_frame); // platform.cpp

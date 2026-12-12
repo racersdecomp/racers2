@@ -59,7 +59,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 	} while (i);
 
 	wchar_t* str = 0;
-	g_unk0x55446c->GetString(p_id, &str);
+	g_unk0x55446c->GetString(p_id, str);
 	if (str) {
 		pos = p_pos;
 		float scale = k_unk0x5303b8;

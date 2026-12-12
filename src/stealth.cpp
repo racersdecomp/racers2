@@ -144,7 +144,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
 	if (m_unk0x184 >= 5) {
-		SetPos(m_unk0x190->GetPosition());
+		SetPos(*m_unk0x190->GetPosition());
 		int one = 1;
 		switch (m_unk0x188) {
 		case 2:
@@ -213,10 +213,10 @@ float cWeaponStealth::CalcFadeValue(float p_from, float p_to, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
-void cWeaponStealth::ProcessMessage(const String24* p_event, void* p_data)
+void cWeaponStealth::ProcessMessage(const String24& p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
-		const char* name = p_event->m_name;
+		const char* name = p_event.m_name;
 		const char* expected = LRMSG_HitRacer.m_name;
 		int i = 0;
 		do {

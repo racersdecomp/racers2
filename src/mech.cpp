@@ -309,7 +309,7 @@ void cLegoMechRacer::SetIgnorePlayerInputs(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
-void cLegoMechRacer::SetPosition(Vector* p_pos, int p_flag)
+void cLegoMechRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
 	m_unk0x1f4->SetPos(p_pos);
 	if (p_flag) {
@@ -324,7 +324,7 @@ void cLegoMechRacer::SetPosition(Vector* p_pos, int p_flag)
 
 // 0x43e710 (the code is identical to the 0x43e0e0 class's, which the linker folded: not annotated here)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
+void cLegoMechRacer::SetOrientation(const Quaternion& p_rot, int p_flag)
 {
 	m_unk0x1f4->SetRot(p_rot);
 	if (p_flag) {
@@ -342,20 +342,20 @@ void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4466c0
-void cMechBody::ProcessMessage(const String24* p_name, void* p_data)
+void cMechBody::ProcessMessage(const String24& p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
 	if (driver && driver->m_unk0x64 == 2) {
-		if (p_name->FUN_inline_Equals(&g_hitByCorkScrew)) {
+		if (p_name.FUN_inline_Equals(&g_hitByCorkScrew)) {
 			driver->HitRacerWithWeapon(4, 255.0f, 0);
 		}
 
-		if (p_name->FUN_inline_Equals(&g_hitBySlizer)) {
+		if (p_name.FUN_inline_Equals(&g_hitBySlizer)) {
 			m_unk0x2a4->HitRacerWithWeapon(5, 0.0f, 0);
 			((cLegoWeapon*) p_data)->DeactivateWeapon();
 		}
 
-		if (p_name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+		if (p_name.FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
 			m_unk0x2a4->HitRacerWithWeapon(3, 170.0f, 0);
 		}
 	}

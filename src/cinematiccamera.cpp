@@ -102,9 +102,9 @@ void cCinematicCamera::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45b4c0
-int cCinematicCamera::CanFilmPosition(const Vector* p_pos)
+int cCinematicCamera::CanFilmPosition(const Vector& p_pos)
 {
-	Vector delta = *p_pos;
+	Vector delta = p_pos;
 	delta -= m_unk0x58;
 	float lengthSq = delta.GetLengthSquared();
 	if (lengthSq <= cCinematicCamera::MAX_DISTANCE_TO_CAMERA && lengthSq >= cCinematicCamera::MIN_DISTANCE_TO_CAMERA) {

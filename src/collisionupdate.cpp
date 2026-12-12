@@ -37,7 +37,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	{
 		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.
 		scCollisionManager* contacts;
-		int count = RespondToCollisions(&contacts);
+		int count = RespondToCollisions(contacts);
 		g_forceList.ClearAll();
 		g_forceList.AddContacts((sContact*) contacts, count);
 	}
@@ -159,14 +159,14 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* 
 
 
 // FUNCTION: LEGORACERS2 0x4e6ad0
-int cObjectList::RespondToCollisions(scCollisionManager** p_out)
+int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 {
 	if (!pCollisionSystem) {
 		return 0;
 	}
 
 	int count = pCollisionSystem->FindCollision(p_out);
-	sContact* contacts = (sContact*) *p_out;
+	sContact* contacts = (sContact*) *&p_out;
 	int i;
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
@@ -191,7 +191,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	unsigned int pass;
 	for (pass = 0; pass < 2; pass++) {
 		int changed = 0;
-		contacts = (sContact*) *p_out;
+		contacts = (sContact*) *&p_out;
 		if (count <= 0) {
 			break;
 		}

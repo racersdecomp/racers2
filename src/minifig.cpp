@@ -183,8 +183,8 @@ void cLegoMiniFig::InitialiseObject()
 	ResetForcedMaterial();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
 	m_unk0x64->m_unk0x39c = this;
-	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
-	m_unk0x64->FUN_inline_Body()->SetRot(&m_unk0xc8);
+	m_unk0x64->FUN_inline_Body()->SetPos(m_unk0xbc);
+	m_unk0x64->FUN_inline_Body()->SetRot(m_unk0xc8);
 	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
@@ -464,7 +464,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 		PositionFigHead();
 	}
 	else {
-		m_unk0x64->FUN_inline_Body()->SetPos(&p_pos);
+		m_unk0x64->FUN_inline_Body()->SetPos(p_pos);
 		PositionFigHead();
 	}
 }
@@ -486,8 +486,8 @@ void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 	}
 
 	pos += *p_pos;
-	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
-	m_unk0x64->FUN_inline_Body()->SetRot(&rot);
+	m_unk0x64->FUN_inline_Body()->SetPos(pos);
+	m_unk0x64->FUN_inline_Body()->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f920
@@ -496,8 +496,8 @@ void cLegoMiniFig::PositionFigHead()
 	Vector pos;
 	Quaternion rot;
 	m_unk0x64->GetHeadPosAndOrient(pos, rot);
-	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
-	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
+	m_unk0x68->FUN_inline_Body()->SetPos(pos);
+	m_unk0x68->FUN_inline_Body()->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f960
@@ -669,7 +669,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	m_unk0x64->FUN_inline_Body()->SetPos(&Vector(0.0f, 0.0f, 0.0f));
+	m_unk0x64->FUN_inline_Body()->SetPos(Vector(0.0f, 0.0f, 0.0f));
 	PositionFigHead();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -795,7 +795,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
-	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
+	m_unk0x64->FUN_inline_Body()->SetPos(pos);
 	PositionFigHead();
 	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
@@ -810,7 +810,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
-	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
+	m_unk0x64->FUN_inline_Body()->SetPos(driverPos);
 	PositionFigHead();
 }
 
@@ -830,7 +830,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x128 = 0;
 	Vector pos = *m_unk0x5c->GetPosition();
 	pos.m_y += 1.0f;
-	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
+	m_unk0x64->FUN_inline_Body()->SetPos(pos);
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
 	matrix.FUN_004a4d30(rot);
@@ -1356,25 +1356,25 @@ int cLegoSkeleton::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x451960
-void cLegoSkeleton::ProcessMessage(const String24* p_name, void* p_value_arg)
+void cLegoSkeleton::ProcessMessage(const String24& p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
-	if (p_name->FUN_inline_Equals(&g_pitSurfaceContact)) {
+	if (p_name.FUN_inline_Equals(&g_pitSurfaceContact)) {
 		m_unk0x39c->m_unk0x5c->HitThePits(*(float*) p_value);
 	}
-	else if (p_name->FUN_inline_Equals(&g_hitAPickup)) {
+	else if (p_name.FUN_inline_Equals(&g_hitAPickup)) {
 	}
-	else if (p_name->FUN_inline_Equals(&LRMSG_HitRacer)) {
+	else if (p_name.FUN_inline_Equals(&LRMSG_HitRacer)) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
 		if (car) {
-			car->ProcessMessage(&LRMSG_HitRacer, p_value);
+			car->ProcessMessage(LRMSG_HitRacer, p_value);
 		}
 	}
-	else if (p_name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
-		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitAGoldenBrick, p_value);
+	else if (p_name.FUN_inline_Equals(&g_hitAGoldenBrick)) {
+		m_unk0x39c->m_unk0x5c->ProcessMessage(g_hitAGoldenBrick, p_value);
 	}
-	else if (p_name->FUN_inline_Equals(&g_hitABonusVortex)) {
-		m_unk0x39c->m_unk0x5c->ProcessMessage(&g_hitABonusVortex, p_value);
+	else if (p_name.FUN_inline_Equals(&g_hitABonusVortex)) {
+		m_unk0x39c->m_unk0x5c->ProcessMessage(g_hitABonusVortex, p_value);
 	}
 }
 

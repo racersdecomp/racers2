@@ -639,8 +639,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			rot.FUN_004a5500(s_rotations.m_q[m_initPosition->m_rot]);
 		}
 		if (m_unk0x1b0 & 1) {
-			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
-			((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
 			return 1;
 		}
 
@@ -664,8 +664,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_z = pz + offset.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
-		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
-		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
 		g_unk0x55449c->m_pFXSparkles->StartSparkle(pos);
 	}
 end:

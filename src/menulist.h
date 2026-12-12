@@ -32,8 +32,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                // 0x479030 (a ret)
 	virtual void End();                                  // 0x416da0: free the texts
-	virtual int Update(int* p_out, sMenuInput* p_input);    // 0x416df0: update
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max); // 0x417300: clip
+	virtual int Update(int& p_out, const sMenuInput& p_input);    // 0x416df0: update
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max); // 0x417300: clip
 
 	void Begin(int p_a, const sVec2& p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);

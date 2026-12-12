@@ -195,13 +195,13 @@ void cLobbyDetailsDisplay::End()
 }
 
 // FUNCTION: LEGORACERS2 0x425dc0
-int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
+int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	int i;
 	int k;
 	int n;
 	cTextString* last;
-	*p_changed = -1;
+	p_changed = -1;
 	cNetworkControl* session = FUN_inline_Session();
 	i = 0;
 	k = 0;

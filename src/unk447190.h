@@ -40,8 +40,8 @@ public:
 	virtual int GetObjectSize();
 	virtual void ShutDownObject();
 	virtual int UpdateObject(float p_time); // VTable0x18
-	virtual void SetPosition(Vector* p_a, int p_b);  // 0x447a40
-	virtual void SetOrientation(Quaternion* p_a, int p_b);  // 0x447ac0
+	virtual void SetPosition(const Vector& p_a, int p_b);  // 0x447a40
+	virtual void SetOrientation(const Quaternion& p_a, int p_b);  // 0x447ac0
 	virtual void RepairRacer();                     // 0x447b90
 	virtual void HitThePits(float p_a);            // 0x447c10
 	virtual void TurboBoost(float p_a);            // 0x447bb0

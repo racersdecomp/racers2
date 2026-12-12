@@ -85,9 +85,9 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x5054d0
-void scOBox::FindMax(float* p_dir, float* p_out) const
+void scOBox::FindMax(const Vector& p_dir, Vector* p_out) const
 {
-	Vector* dir = (Vector*) p_dir;
+	const Vector* dir = &p_dir;
 	float proj0 = FUN_inline_BoxDot(*dir, m_axis[0]);
 	float proj1 = FUN_inline_BoxDot(*dir, m_axis[1]);
 	float proj2 = FUN_inline_BoxDot(*dir, m_axis[2]);
@@ -120,7 +120,7 @@ void scOBox::FindMax(float* p_dir, float* p_out) const
 		proj2 = 0.0f;
 	}
 
-	Vector* out = (Vector*) p_out;
+	Vector* out = p_out;
 	*out = m_centre;
 	out->m_x = proj0 * m_axis[0].m_x + out->m_x;
 	out->m_y = proj0 * m_axis[0].m_y + out->m_y;
@@ -520,7 +520,7 @@ int scOBox::Intersect(scOBox& p_other)
 	case 0:
 	case 1:
 	case 2: {
-		p_other.FindMax((float*) &axis, (float*) c);
+		p_other.FindMax(*(const Vector*) &axis, (Vector*) c);
 		c->m_unk0x4a &= 0xfffd;
 		n = &c->m_unk0x0c;
 		*n = axis;
@@ -562,7 +562,7 @@ int scOBox::Intersect(scOBox& p_other)
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
 		FUN_00505370((float*) n, (float*) &pA);
-		p_other.FindMax((float*) n, (float*) &pB);
+		p_other.FindMax(*(const Vector*) n, (Vector*) &pB);
 		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
 		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
 		// Both locals declared together: the cross product's fmul operand order (X16 temp ids) follows.

@@ -777,7 +777,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
 	FUN_inline_FxLaunch(this, dir, 10.0f);
-	FUN_inline_BodyOf(m_host)->SetPos(&p_pos);
+	FUN_inline_BodyOf(m_host)->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
 	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
 	m_host->cObject::m_radius = radius;

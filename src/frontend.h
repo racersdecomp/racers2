@@ -132,6 +132,9 @@ extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern const float g_unk0x5302ac;
 
+struct sCtlConfig;
+struct sFrontEndBlob;
+
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
 class cMenuManager : public cObject {
@@ -178,7 +181,7 @@ public:
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
 	int UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& p_hit, int& p_item);
-	void UpdateDynamicMenuOptions(void* p_input);
+	void UpdateDynamicMenuOptions(const sEdgeControlData& p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);
 	void SetWaitForKeyPress(int p_flag);
@@ -196,7 +199,7 @@ public:
 	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
 	float FUN_00423540(float p_a, float p_b);
 	void HighlightItem(int p_index, int p_selected);
-	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max);
 	void SetTabClipWindow(const sVec2& p_min, const sVec2& p_max);
 	float GetDialValue(int p_id);
@@ -205,10 +208,10 @@ public:
 	int GetYesNoValue(int p_id);
 	int GetNumberValue(int p_id);
 	int GetStringValue(int p_id);
-	int GetMiniFigInfo(int p_id, int p_value);
-	int GetCCData(int p_id, int* p_out);
-	int GetNameEntryString(int p_id, int* p_out);
-	int GetControllerConfigMapping(int p_id, int p_value);
+	int GetMiniFigInfo(int p_id, sHudIconEntry& p_value);
+	int GetCCData(int p_id, sFrontEndBlob& p_out);
+	int GetNameEntryString(int p_id, wchar_t*& p_out);
+	int GetControllerConfigMapping(int p_id, sCtlConfig& p_value);
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
 	int m_depth;                  // 0x198 number of levels

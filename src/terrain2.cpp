@@ -42,8 +42,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 {
 	sTerrainDesc* desc = (sTerrainDesc*) p_desc;
 
-	cAtomPhysics::SetPos(&p_desc->m_placement.m_pos);
-	cAtomPhysics::SetRot(&p_desc->m_placement.m_rot);
+	cAtomPhysics::SetPos(p_desc->m_placement.m_pos);
+	cAtomPhysics::SetRot(p_desc->m_placement.m_rot);
 
 	// scale and its reciprocal are vectors in the original (a struct copy, then a vector temporary)
 	*(Vector*) &m_scaleX = *(Vector*) desc->m_scale;

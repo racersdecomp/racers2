@@ -120,7 +120,7 @@ public:
 	virtual void Render()
 	{
 		String24 name(m_unk0xe4->m_name.m_name);
-		int handle = TimeBar_Start(name);
+		sTimeBarHandle* handle = TimeBar_Start(name);
 		gpRenderer->RenderTerrain((cTerrain2*) m_unk0xe4);
 		TimeBar_Stop(handle);
 	}

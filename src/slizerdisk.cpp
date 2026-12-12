@@ -209,7 +209,7 @@ void cWeaponSlizer::Launch()
 	ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
+	FUN_inline_BodyOf(this)->SetRot(*m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
@@ -350,7 +350,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
-		body->SetRot(&rot);
+		body->SetRot(rot);
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (m_unk0x194f > g_unk0x533bdc) {
@@ -482,7 +482,7 @@ void cWeaponSlizer::CollisionCallBack(int p_a, int p_b)
 		if (other == this) {
 			other = contact->m_shapeB->m_owner;
 		}
-		other->ProcessMessage(&g_hitBySlizer, this);
+		other->ProcessMessage(g_hitBySlizer, this);
 	}
 	if (m_unk0x184 == 4) {
 		if (++m_unk0x1d8 == 0x32) {

@@ -1470,9 +1470,9 @@ void cGameManager::SetDefaultPlayerNames()
 	wchar_t* text;
 	sPlayerName name;
 
-	m_pLocalisationStringsManager->GetString(0x391, &text);
+	m_pLocalisationStringsManager->GetString(0x391, text);
 	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 0);
-	m_pLocalisationStringsManager->GetString(0x392, &text);
+	m_pLocalisationStringsManager->GetString(0x392, text);
 	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 1);
 }
 

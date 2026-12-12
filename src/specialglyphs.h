@@ -51,7 +51,7 @@ public:
 	float GetSpecialCharIconWidth(int p_glyph, cFont* p_font);                    // glyph width
 	int GetSpecialCharIconIndex(wchar_t* p_text, int& p_length);            // glyph index or -1
 	sSpecialGlyph* GetSpecialCharIconCode(int p_glyph);
-	int IsCharASpecialCharString(wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
+	int IsCharASpecialCharString(wchar_t* p_text, int& p_length, wchar_t*& p_out); // expand a string
 
 	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
 	{

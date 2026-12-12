@@ -30,8 +30,8 @@ public:
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x426660: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int Update(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max); // 0x426690
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max); // 0x426690
 
 	cTextString* m_texts[6]; // 0x48
 };
@@ -53,7 +53,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void ShutDown() {}                                 // 0x479030
 	virtual void End();                                   // 0x425d70: shut down
-	virtual int Update(int* p_changed, sEdgeControlData* p_input); // 0x425dc0
+	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x425dc0
 
 	int m_state;               // 0x48
 	sPoint2 m_pos;             // 0x4c

@@ -382,7 +382,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	switch (m_unk0x1a0) {
 	case 1:
-		CS_BODY.SetRot(m_unk0x190->GetOrientation());
+		CS_BODY.SetRot(*m_unk0x190->GetOrientation());
 		m_unk0x1a0 = 2;
 		if (device) {
 			device->ApplyJolt(1.0f);
@@ -457,7 +457,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		Quaternion rot;
 		rot = mat;
-		CS_BODY.SetRot(&rot);
+		CS_BODY.SetRot(rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
@@ -473,8 +473,8 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
-				m_unk0x190->SetPosition(&back, 0);
-				m_unk0x190->SetOrientation(&saved, 0);
+				m_unk0x190->SetPosition(back, 0);
+				m_unk0x190->SetOrientation(saved, 0);
 			}
 		} else {
 			m_unk0x1a8 = 1;
@@ -731,7 +731,7 @@ int cWeaponCorkScrew::PreventCollisionImpulse(sContact* p_contact)
 		other = p_contact->m_shapeB->m_owner;
 	}
 
-	other->ProcessMessage(&g_hitByCorkScrew, this);
+	other->ProcessMessage(g_hitByCorkScrew, this);
 
 	if (other->m_pPhysicsObject->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed

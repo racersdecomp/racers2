@@ -583,7 +583,7 @@ void AppMainLoop()
 {
 	float dt;
 	float time;
-	int total = TimeBar_Start(String24("Total Time"));
+	sTimeBarHandle* total = TimeBar_Start(String24("Total Time"));
 
 	if (cApplication::GetApp()->DoNotProcessAppMainLoop()) {
 		return;
@@ -602,7 +602,7 @@ void AppMainLoop()
 	FUN_004e7b10();
 
 	while (frameTimer->UpdateNewFrame(dt)) {
-		int handle = TimeBar_Start(String24("Move All Time"));
+		sTimeBarHandle* handle = TimeBar_Start(String24("Move All Time"));
 		list->DoNetworkStoreRecall((int*) &frameTimer->m_ticks);
 
 		if (cObjectList::PhysicalAndCollidablesValid != 1) {
@@ -624,7 +624,7 @@ void AppMainLoop()
 		TimeBar_Stop(handle);
 	}
 
-	int handle = TimeBar_Start(String24("Update Sound Time"));
+	sTimeBarHandle* handle = TimeBar_Start(String24("Update Sound Time"));
 	cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();

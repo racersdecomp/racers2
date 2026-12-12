@@ -96,7 +96,7 @@ public:
 	Vector* GetPosition() { return &m_position; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
 	Quaternion* GetOrientation() { return &m_orientation; }
-	void SetOrientation(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
+	void SetOrientation(const Quaternion& p_rot, int p_update);   // slot 24 (0x43e710)
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
 	void ChangeBergMode(int p_state);
@@ -109,7 +109,7 @@ public:
 	void* GetLastGroundContact();
 	void* GetSurfaceNormal();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
-	void SetPosition(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
+	void SetPosition(const Vector& p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED

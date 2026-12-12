@@ -251,7 +251,7 @@ public:
 
 	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
 	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
-	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale);
+	void MakeSphere(cRenderGroup*& p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale);
 
 	virtual int Init() = 0; // 0x000
 	virtual void Shutdown() = 0; // 0x004

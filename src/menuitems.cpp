@@ -174,11 +174,11 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 }
 
 // FUNCTION: LEGORACERS2 0x419a00
-void cMenuItem::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cMenuItem::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	for (int i = 0; i < 2; i++) {
 		if (m_brackets[i]) {
-			m_brackets[i]->SetClipWindow(*p_min, *p_max);
+			m_brackets[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -346,11 +346,11 @@ void cDial::End()
 }
 
 // FUNCTION: LEGORACERS2 0x419ff0
-int cDial::Update(int* p_changed, sEdgeControlData* p_input)
+int cDial::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
+	p_changed = -1;
 	float old = m_value;
-	int dir = UpdateArrows(*p_input, 0);
+	int dir = UpdateArrows(p_input, 0);
 	if (dir) {
 		m_value = (float) dir * m_step + m_value;
 	}
@@ -370,7 +370,7 @@ int cDial::Update(int* p_changed, sEdgeControlData* p_input)
 			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
 			sound->MasterSetVolume(m_value, m_value);
 		}
-		*p_changed = 3;
+		p_changed = 3;
 	}
 	return 0;
 }
@@ -392,17 +392,17 @@ void cDial::SetDotPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
-void cDial::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cDial::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(*p_min, *p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 	cOverlay** sprite = m_sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->SetClipWindow(*p_min, *p_max);
+			(*sprite)->SetClipWindow(p_min, p_max);
 		}
 		sprite++;
 		i--;
@@ -598,9 +598,9 @@ void cSlider::SetSliderPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
-int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
+int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
+	p_changed = -1;
 	float value = m_value;
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
@@ -641,7 +641,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 	}
 	if (!m_dragging) {
-		int dir = UpdateArrows(*p_input, 1);
+		int dir = UpdateArrows(p_input, 1);
 		if (dir) {
 			value = (float) dir * m_step + value;
 		}
@@ -655,7 +655,7 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 	if (value != m_value) {
 		m_value = value;
 		if (!m_dragging) {
-			*p_changed = 3;
+			p_changed = 3;
 		}
 		SetMessageText();
 	}
@@ -683,14 +683,14 @@ int cSlider::Update(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41aa50
-void cSlider::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cSlider::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 3;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(*p_min, *p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -699,7 +699,7 @@ void cSlider::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 	i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->SetClipWindow(*p_min, *p_max);
+			(*sprite)->SetClipWindow(p_min, p_max);
 		}
 		sprite++;
 		i--;
@@ -849,10 +849,10 @@ void cOnOff::End()
 }
 
 // FUNCTION: LEGORACERS2 0x41ae70
-int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
+int cOnOff::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
-	int dir = UpdateArrows(*p_input, 1);
+	p_changed = -1;
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
 		if (m_wrap != 0) {
@@ -863,7 +863,7 @@ int cOnOff::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 		if (m_state != old) {
 			m_text->SetText(m_state == 0, 1, 0);
-			*p_changed = 3;
+			p_changed = 3;
 		}
 	}
 	return 0;
@@ -898,11 +898,11 @@ void cOnOff::FindMaxOnOffStringBounds(sVec2& p_min, sVec2& p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x41afd0
-void cOnOff::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cOnOff::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(*p_min, *p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1078,12 +1078,12 @@ void cYesNo::End()
 
 
 // FUNCTION: LEGORACERS2 0x41b550
-int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
+int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
+	p_changed = -1;
 	int old = m_selected;
 	int result = 0;
-	int dir = UpdateArrows(*p_input, 1);
+	int dir = UpdateArrows(p_input, 1);
 	if (dir == -1) {
 		m_selected = 1;
 	}
@@ -1129,7 +1129,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 		(*other)->SetColour(*(const cBGRA*) &old);
 		m_texts[index]->m_desc.m_flags = 0x40;
 		(*other)->m_desc.m_flags = 0;
-		*p_changed = 3;
+		p_changed = 3;
 	}
 	return result;
 }
@@ -1148,14 +1148,14 @@ void cYesNo::GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor)
 }
 
 // FUNCTION: LEGORACERS2 0x41b740
-void cYesNo::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cYesNo::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
 	int i = 5;
 	do {
 		if (*text) {
-			(*text)->SetClipWindow(*p_min, *p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -1258,10 +1258,10 @@ void cNumberSelect::End()
 }
 
 // FUNCTION: LEGORACERS2 0x41ba30
-int cNumberSelect::Update(int* p_changed, sEdgeControlData* p_input)
+int cNumberSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
-	int dir = UpdateArrows(*p_input, 1);
+	p_changed = -1;
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		int min = m_min;
 		int old = m_value;
@@ -1287,18 +1287,18 @@ int cNumberSelect::Update(int* p_changed, sEdgeControlData* p_input)
 			FUN_0041b840();
 			cTextString* text = m_text;
 			text->SetText(m_digits, 1, 0);
-			*p_changed = 3;
+			p_changed = 3;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x41bab0
-void cNumberSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cNumberSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(*p_min, *p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1412,10 +1412,10 @@ void cStringSelect::End()
 }
 
 // FUNCTION: LEGORACERS2 0x41be30
-int cStringSelect::Update(int* p_changed, sEdgeControlData* p_input)
+int cStringSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	*p_changed = -1;
-	int dir = UpdateArrows(*p_input, 1);
+	p_changed = -1;
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		int old = m_selected;
 		int selected = dir + m_selected;
@@ -1436,18 +1436,18 @@ int cStringSelect::Update(int* p_changed, sEdgeControlData* p_input)
 		}
 		if (m_selected != old) {
 			SetText(m_selected);
-			*p_changed = 3;
+			p_changed = 3;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x41bec0
-void cStringSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cStringSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	if (m_text) {
-		m_text->SetClipWindow(*p_min, *p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 

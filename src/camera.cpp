@@ -37,8 +37,8 @@ cCamera::cCamera(sCameraDesc* p_desc)
 	m_near = 0.1f;
 	m_far = 8192.0f;
 	m_windowCoords = p_desc->m_viewport;
-	SetPos(&p_desc->m_pos);
-	SetRot(&p_desc->m_rot);
+	SetPos(p_desc->m_pos);
+	SetRot(p_desc->m_rot);
 	StoreOldPQ();
 	m_cameraIsActive = 1;
 	m_perspective = (p_desc->m_unk0x60 >> 7) & 1;
@@ -310,8 +310,8 @@ int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 		rot = *p_target->GetRot();
 	}
 
-	SetRot(&rot);
-	SetPos(p_target->GetPos());
+	SetRot(rot);
+	SetPos(*p_target->GetPos());
 	return 1;
 }
 
@@ -343,8 +343,8 @@ int cCamera::CameraOnPole(cMobilePhysics* p_target)
 	pos.m_y += up.m_y * height;
 	pos.m_z += up.m_z * height;
 	FUN_inline_AddTo(pos, *p_target->GetPos());
-	SetPos(&pos);
-	SetRot(p_target->GetRot());
+	SetPos(pos);
+	SetRot(*p_target->GetRot());
 	return 1;
 }
 
@@ -369,14 +369,14 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	Vector pos = FUN_inline_Mul(dir, back);
 	pos.AddScaled(Vector(0.0f, 1.0f, 0.0f), height);
 	pos += *p_target->GetPos();
-	SetPos(&pos);
+	SetPos(pos);
 
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
 	const Quaternion& current = *GetRot(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Quaternion rot = current;
 	rot.CreateLineOfSightOri(look, *GetPos(), Vector(0.0f, 1.0f, 0.0f), 0);
-	SetRot(&rot);
+	SetRot(rot);
 	return 1;
 }
 
@@ -413,7 +413,7 @@ int cCamera::FlyCamera()
 
 	Vector pos = *GetPos();
 	pos.AddScaled(dir, speed);
-	SetPos(&pos);
+	SetPos(pos);
 
 	m_rotAngles.m_y -= yaw;
 	m_rotAngles.m_x += pitch;
@@ -424,7 +424,7 @@ int cCamera::FlyCamera()
 	transposed.Transpose(euler);
 	Quaternion rot;
 	rot = transposed;
-	SetRot(&rot);
+	SetRot(rot);
 	return 1;
 }
 
@@ -444,7 +444,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 		pos.m_z += offset.m_z;
 	}
 
-	SetPos(&pos);
+	SetPos(pos);
 
 	Vector look = *p_target->GetPos();
 	Quaternion rot = *GetRot();
@@ -452,17 +452,17 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	rot.CreateLineOfSightOri(look, pos, Vector(0.0f, 1.0f, 0.0f), 0);
 	float t = GetTargetInterpolant();
 	rot.LinearInterpolatation(rot, current, t);
-	SetRot(&rot);
+	SetRot(rot);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb120
 int cCamera::PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c)
 {
-	SetPos(&p_a);
+	SetPos(p_a);
 	Quaternion rot = *GetRot();
 	rot.CreateLineOfSightOri(p_b, p_a, p_c, 0);
-	SetRot(&rot);
+	SetRot(rot);
 	return 1;
 }
 

@@ -443,7 +443,7 @@ void cBonusGameManager::DropAllPickups()
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
 				spawn.m_z += up.m_z;
-				pickup->SetPos(&spawn);
+				pickup->SetPos(spawn);
 
 				Vector velocity;
 				float vy = c_unk0x534570;

@@ -33,7 +33,7 @@ public:
 	void UseWeapon();
 	void DeactivateWeapon();
 
-	void ProcessMessage(const String24* p_event, void* p_data);
+	void ProcessMessage(const String24& p_event, void* p_data);
 	float CalcFadeValue(float p_a, float p_b, float p_t);
 
 	float m_unk0x194;             // timer 0x194
