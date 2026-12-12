@@ -71,10 +71,10 @@ public:
 	int GetOcclusionLink(Vector* p_pos, float p_radius, cOcclusionLink& p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
-	int FUN_004d46a0(cCamera* p_camera);
-	void FUN_004d48e0(int p_level, int p_x, int p_y);
-	void FUN_004d4a50(cTerrain2* p_terrain);
-	void FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
+	int CreateViewingFrustumInformation(cCamera* p_camera);
+	void CreateViewingFrustumInformation(int p_level, int p_x, int p_y);
+	void CreateStaticInformation(cTerrain2* p_terrain);
+	void CreateStaticInformation(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	int CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
 	int FUN_004d5720(int p_quad, float* p_point);

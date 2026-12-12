@@ -63,7 +63,7 @@ struct sBrickRotations {
 class cLegoCarBrick : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cLegoCarBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
 
 	void InitialiseObject();               // slot 4: 0x43f920
@@ -73,7 +73,7 @@ public:
 	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x43f910
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 	void CollisionEffectCallBack(int p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
 
 	void FUN_0043ffe0();               // clear the pending impulse

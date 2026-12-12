@@ -141,7 +141,7 @@ public:
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
 class cUnk0x5430f8 {
 public:
-	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark
+	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
 };
 
 extern cUnk0x5430f8* g_unk0x5430f8;
@@ -186,12 +186,12 @@ public:
 	virtual int VTable0x20();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(const String24* p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); } // 0x445ee0
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0
 
 	// Body slot 4 (0x451640): compiled with this = the body, like the original.
 	virtual void CollisionEffectCallBack(int p_contact);
 
-	void FUN_00451800(float p_speed);
+	void FUN_00451800(float p_speed); // PS2? cSecondaryControls::AreControllersPresent
 
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
 };
@@ -333,7 +333,7 @@ public:
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
-	void FUN_00451540(float p_a);
+	void FUN_00451540(float p_a); // PS2? cBGRA::operator *=
 	void ShutdownFootsteps();
 
 	void TriggerShield(const cTextureBlend* p_a);

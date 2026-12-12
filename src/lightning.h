@@ -92,7 +92,7 @@ public:
 	void Initialise(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
 	void UpdateBezier(int p_init);                                              // next set of random control points
 	int Update();                                                         // update the points, 1
-	void FUN_004fd400();                                                        // write the vertices
+	void FUN_004fd400();                                                        // write the vertices // PS2? cLightningThread::UpdateVertexBuffer
 	void Render();                                                        // cull and draw
 	void Shutdown();                                                        // free the mesh
 
@@ -123,7 +123,7 @@ public:
 class cLightning : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
 
 	virtual void InitialiseObject();           // 0x4fd730

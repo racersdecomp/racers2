@@ -219,12 +219,12 @@ public:
 	void ReInitialise(int p_id, const sTextStringProps* p_desc); // init
 	void Free();                                         // free
 	void SetVisibility(int p_visible);
-	void FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, float p_speed);
-	void FUN_004b3b10(int p_id, unsigned int p_flags, float p_speed);
-	void FUN_004b3b70(const char* p_text, unsigned int p_flags, float p_speed);
-	void FUN_004b3bb0(const wchar_t* p_text, int p_space);       // append
-	void FUN_004b3cc0(int p_id, int p_space);
-	void FUN_004b3d00(const char* p_text, int p_space);
+	void SetText(const wchar_t* p_text, unsigned int p_flags, float p_speed);
+	void SetText(int p_id, unsigned int p_flags, float p_speed);
+	void SetText(const char* p_text, unsigned int p_flags, float p_speed);
+	void CatText(const wchar_t* p_text, int p_space);       // append
+	void CatText(int p_id, int p_space);
+	void CatText(const char* p_text, int p_space);
 	void SetPosition(const sVec2* p_pos, int p_align);          // align -1: keep
 	void MovePosition(const sVec2* p_delta);
 	void SetColour(const cBGRA& p_color);

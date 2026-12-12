@@ -37,7 +37,7 @@ public:
 	void ShutDownObject();
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x4391b0
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 
 	int IsAwardOn();
 

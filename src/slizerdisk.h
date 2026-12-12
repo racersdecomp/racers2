@@ -107,7 +107,7 @@ public:
 	static int m_ParticleTextureIndex; // PS2 cWeaponSlizer::m_ParticleTextureIndex (0x548c80)
 	static int m_PolygonTextureIndex; // PS2 cWeaponSlizer::m_PolygonTextureIndex (0x548c84)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
 	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
 	virtual void Body0x3c(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack

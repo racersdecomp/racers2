@@ -15,20 +15,20 @@ scTerrain::~scTerrain()
 }
 
 // FUNCTION: LEGORACERS2 0x4fae40
-int scTerrain::FUN_004fae40(void* p_sphere)
+int scTerrain::Intersect(void* p_sphere)
 {
 	m_unk0x00->BuildCollisionTerrain(this, p_sphere, ((int*) p_sphere)[3]);
 	return m_mesh.m_numTris > 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fae70
-int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
+int scTerrain::Intersect(float* p_sphere, int p_b)
 {
-	if (!FUN_004fae40(p_sphere)) {
+	if (!Intersect(p_sphere)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb2c0(p_sphere, p_b);
+	return m_mesh.Intersect(p_sphere, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4faea0
@@ -36,11 +36,11 @@ int scTerrain::Intersect(scOBox& p_box, scColl& p_coll)
 {
 	scSphere sphere;
 	p_box.GetBoundingSphere(sphere);
-	if (!FUN_004fae40(&sphere)) {
+	if (!Intersect(&sphere)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb380(p_box, p_coll);
+	return m_mesh.Intersect(p_box, p_coll);
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0

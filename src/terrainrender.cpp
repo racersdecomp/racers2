@@ -503,7 +503,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 									FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 								}
 
-								if (cApplication::GetApp()->VTable0x30() != 0) {
+								if (cApplication::GetApp()->DrawLines() != 0) {
 									SetRenderState((D3DRENDERSTATETYPE) 8, 2);
 									// Yellow as one dword (the original pushes it from a register; a byte-wise
 									// sColour4 local costs a frame slot it does not have).

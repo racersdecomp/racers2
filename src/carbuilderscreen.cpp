@@ -513,7 +513,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 			id = 0x395;
 		}
 		*text = g_overlayManager.GetTextString(&desc, -1);
-		(*text)->FUN_004b3b10(id, 0xa, 0.0f);
+		(*text)->SetText(id, 0xa, 0.0f);
 		int odd = i & 1;
 		(*text)->SetLayer(odd ? 5 : 6);
 		if (odd) {
@@ -540,7 +540,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	m_counters[0] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[0]->SetPosition((const sVec2*) &CarBuilderString3DPos, -1);
 	m_counters[0]->SetLayer(6);
-	m_counters[0]->FUN_004b3b10(0x61, 2, 0.0f);
+	m_counters[0]->SetText(0x61, 2, 0.0f);
 	m_counters[1] = g_overlayManager.GetTextString(&desc, -1);
 	m_counters[1]->SetPosition((const sVec2*) &CarBuilderStringBricksLeftPos, -1);
 	m_counters[1]->SetLayer(6);
@@ -920,7 +920,7 @@ void cCarBuilderManager::End()
 {
 	m_state = -1;
 	if (g_unk0x554490->m_id == 0) {
-		g_unk0x554490->FUN_00460050(0);
+		g_unk0x554490->RemoveNPCText(0);
 	}
 	m_object->ClearBrickManager();
 	m_unk0x24->DestroyCar();
@@ -1442,14 +1442,9 @@ void cCarBuilderManager::ReturnCameras()
 	}
 }
 
-// A file-local max helper: the by-value float parameters are what the original's compare keeps on the x87 stack.
-static inline float MaxF(float p_a, float p_b)
-{
-	if (p_a > p_b) {
-		return p_a;
-	}
-	return p_b;
-}
+// A file-local max macro: the original re-evaluates its operands (the compare loads box[6] and the
+// taken arm loads it again), which a by-value inline cannot do.
+#define MaxF(p_a, p_b) ((p_a) > (p_b) ? (p_a) : (p_b))
 
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderManager::UpdateCameras(float p_dt)
@@ -1484,8 +1479,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 				}
 			}
 			scale = dist;
-			float w = -box[3];
-			w = MaxF(box[6], w);
+			float w = MaxF(box[6], -box[3]);
 			if (w > 2.2f) {
 				dist = (w * 0.45454544f) * dist;
 			}
@@ -1533,7 +1527,7 @@ void cCarBuilderManager::SetBricksLeftText()
 {
 	char buffer[12];
 	sprintf(buffer, "x%d", 0x14 - m_object->m_numActive);
-	m_counters[1]->FUN_004b3b70(buffer, 8, 0);
+	m_counters[1]->SetText(buffer, 8, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x46a000

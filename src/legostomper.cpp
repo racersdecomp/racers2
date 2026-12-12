@@ -40,7 +40,7 @@ cLegoStomperMech::cLegoStomperMech(sSkeletonDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x491aa0
-int cLegoStomperMech::VTable0x50()
+int cLegoStomperMech::GetObjectSize()
 {
 	return sizeof(cLegoStomperMech);
 }

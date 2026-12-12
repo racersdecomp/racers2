@@ -16,12 +16,12 @@
 class cScreenPrint : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cScreenPrint(sObjectDesc* p_desc); // 0x45f770, out of line
 	void InitialiseObject();                 // slot 4 (0x45f7a0): create the texts
 	int UpdateObject(float p_time);        // VTable0x18: slot 6 (0x45f8a0): clear the texts
 	void ShutDownObject();                 // slot 7 (0x45f870): free the texts
-	int VTable0x50() { return sizeof(*this); } // 0x410380 (shared)
+	int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x410380 (shared)
 
 	void FixUpFonts();                              // give every text the current font
 	void SetStringText(const char* p_text, int p_slot); // set one text

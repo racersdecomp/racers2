@@ -93,7 +93,7 @@ int cObject::IsVisible()
 
 	cOcclusionDeterminer* map = cOcclusionDeterminer::pOcclusionDeter;
 	if (map) {
-		VTable0x4c((int) map);
+		RelinkToOcclusion((int) map);
 		int row = m_occlusion.m_layer;
 		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
 			return 0;

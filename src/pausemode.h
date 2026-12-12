@@ -34,7 +34,7 @@ public:
 	void ProcessUnpause();                          // unpause now
 	void UpdatePauseMode();                          // per-frame update
 	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
-	int FUN_004bb910();                           // timer still running
+	int FUN_004bb910();                           // timer still running // PS2? cPauseMode::GetCurrentTimeInSeconds
 	void CleanupPossiblePauseLock();                          // cancel a pause request
 
 	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
@@ -55,15 +55,15 @@ class cPauseModeController {
 public:
 	cPauseModeController() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
 
-	virtual void VTable0x00() = 0;
+	virtual void Initialise() = 0; // VTable0x00
 	virtual void ShutDown() = 0;
 	virtual void BeginPauseMode(int p_a) = 0;     // paused
 	virtual void EndPauseMode() = 0;            // unpaused
 	virtual void VTable0x10(float p_dt) = 0;  // update while paused
 
-	void FUN_004bb980();           // register with gPauseMode
-	void FUN_004bb990();           // unregister
-	void FUN_004bb9a0(int p_a);
+	void FUN_004bb980();           // register with gPauseMode // PS2? cPauseModeController::Initialise
+	void FUN_004bb990();           // unregister // PS2? cPauseModeController::ShutDown
+	void FUN_004bb9a0(int p_a); // PS2? cPauseModeController::BeginPauseMode
 	void UpdatePauseMode(float p_dt); // update the 2D overlays
 
 	int m_unk0x04; // 0x04

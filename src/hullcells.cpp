@@ -20,7 +20,7 @@ sNodeQueue g_unk0x700560;
 sNodeQueue g_unk0x701580;
 
 // FUNCTION: LEGORACERS2 0x509a90
-int scAABBtree::FUN_00509a90(scOBox* p_box, void* p_out)
+int scAABBtree::Intersect(scOBox* p_box, void* p_out)
 {
 	float ex = FUN_inline_AbsBits(p_box->m_axis[0].m_x) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
 	float ey = FUN_inline_AbsBits(p_box->m_axis[0].m_y) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
@@ -35,15 +35,15 @@ int scAABBtree::FUN_00509a90(scOBox* p_box, void* p_out)
 	hi.m_y += ey;
 	hi.m_z += ez;
 
-	if (!FUN_00509d00((float*) &lo, (float*) &hi)) {
+	if (!Intersect((float*) &lo, (float*) &hi)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb240(p_box, &g_unk0x6fdfd8, (int) p_out);
+	return m_mesh.Intersect(p_box, &g_unk0x6fdfd8, (int) p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x509c40
-int scAABBtree::FUN_00509c40(float* p_sphere, void* p_out)
+int scAABBtree::Intersect(float* p_sphere, void* p_out)
 {
 	Vector hi = *(Vector*) p_sphere;
 	Vector lo = *(Vector*) p_sphere;
@@ -54,17 +54,17 @@ int scAABBtree::FUN_00509c40(float* p_sphere, void* p_out)
 	hi.m_y += p_sphere[3];
 	hi.m_z += p_sphere[3];
 
-	if (!FUN_00509d00((float*) &lo, (float*) &hi)) {
+	if (!Intersect((float*) &lo, (float*) &hi)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb180(p_sphere, &g_unk0x6fdfd8, (int) p_out);
+	return m_mesh.Intersect(p_sphere, &g_unk0x6fdfd8, (int) p_out);
 }
 
 // The bounds p_min .. p_max against the cells: fills g_unk0x6fdfd8 with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
 // FUNCTION: LEGORACERS2 0x509d00
-int scAABBtree::FUN_00509d00(float* p_min, float* p_max)
+int scAABBtree::Intersect(float* p_min, float* p_max)
 {
 	g_unk0x6fdfd8.m_unk0x0c = 0;
 	g_unk0x6fdfd8.m_first = 0xffff;
@@ -422,7 +422,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 	FUN_inline_InsertMany(p_cell, p_items + 1, *p_items);
 }
 
-// Two long axes: the same walk as FUN_00509d00 with entries that carry two coordinates. p_c1 and
+// Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
 // p_c2 are the root node's position.
 // FUNCTION: LEGORACERS2 0x50a470
 int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)

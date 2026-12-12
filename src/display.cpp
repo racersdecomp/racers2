@@ -420,7 +420,7 @@ cTexture::cTexture() : cTextureObject(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4abe80
-int cTexture::VTable0x18()
+int cTexture::UsesDefaultSkyBox()
 {
 	return m_mip.m_bit1;
 }

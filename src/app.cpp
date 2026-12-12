@@ -86,7 +86,7 @@ int cLegoRacer2Application::memGetHeapSize()
 }
 
 // FUNCTION: LEGORACERS2 0x49a7f0
-int cLegoRacer2Application::VTable0x3c()
+int cLegoRacer2Application::GetMainIconHandle()
 {
 	return 101;
 }
@@ -619,7 +619,7 @@ void cLegoRacer2Application::SaveConfigFile()
 
 // Slot 0x7c: `return 1`, folded with icecrystal.cpp's identical 0x486a70.
 // FUNCTION: LEGORACERS2 0x486a70 FOLDED
-int cLegoRacer2Application::VTable0x7c()
+int cLegoRacer2Application::IsNTSCBuild()
 {
 	return 1;
 }
@@ -1218,11 +1218,11 @@ int cLegoRacer2Application::VTable0x7c()
 // (an inline body folds into a different shared group in our link).
 // Slots 0x44 and 0x48: the shared empty function 0x479030.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoRacer2Application::VTable0x44()
+void cLegoRacer2Application::PerformPreEngineInit()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoRacer2Application::VTable0x48()
+void cLegoRacer2Application::PerformPostEngineInit()
 {
 }

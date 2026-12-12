@@ -14,7 +14,7 @@ typedef cEffectScreenFades cUnk0x478bc0;
 class cSecondaryEffectsManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int VTable0x14() { return 0; }
+	int ReInitialisable() { return 0; } // VTable0x14
 	cSecondaryEffectsManager(sObjectDesc* p_desc);
 	~cSecondaryEffectsManager();
 

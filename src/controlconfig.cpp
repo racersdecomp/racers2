@@ -482,7 +482,7 @@ void cControllerConfig::ShutDown()
 void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
                                   sCtlConfig* p_other, int p_wrap)
 {
-	FUN_00419740();
+	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
 	m_posX = p_pos->m_x;
@@ -684,7 +684,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 						other[other_slot] = old;
 						const wchar_t* oldName = cControllerConfig::GetUnicodeStringFromMapping(type, &old);
 						if (oldName != 0) {
-							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
+							m_binds[row]->SetText(oldName, 0xd, 0);
 						}
 
 						break;
@@ -695,7 +695,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			base[slot] = replacement;
 			const wchar_t* newName = cControllerConfig::GetUnicodeStringFromMapping(type, &replacement);
 			if (newName != 0) {
-				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
+				m_binds[m_editing]->SetText(newName, 0xd, 0);
 			}
 
 			m_editing = -1;
@@ -812,7 +812,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 				if (gpInputSystem->VTable0x10(dev, m_config.m_mode)) {
 					m_editing = m_selected - 2;
-					m_binds[m_editing]->FUN_004b3b10(-1, 0, 0);
+					m_binds[m_editing]->SetText(-1, 0, 0);
 					m_waiting = 1;
 					*p_out = 0;
 				}
@@ -883,11 +883,11 @@ void cControllerConfig::SetUpOptions()
 {
 	eDeviceType type = m_config.m_mode;
 	for (int i = 0; i < 15; i++) {
-		m_texts[i]->FUN_004b3b10(-1, 0, 0);
+		m_texts[i]->SetText(-1, 0, 0);
 	}
 
 	for (int j = 0; j < 11; j++) {
-		m_binds[j]->FUN_004b3b10(-1, 0, 0);
+		m_binds[j]->SetText(-1, 0, 0);
 	}
 
 	float left = m_posX - m_extentL;
@@ -898,8 +898,8 @@ void cControllerConfig::SetUpOptions()
 	cTextString* title = m_texts[0];
 	sHudVec2 pos(left, m_posY);
 	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
-	title->FUN_004b3b10(0xa9, 0xd, 0);
-	title->FUN_004b3bb0(number, 1);
+	title->SetText(0xa9, 0xd, 0);
+	title->CatText(number, 1);
 	title->SetPosition((sVec2*) &pos, -1);
 	pos.m_x = right;
 
@@ -958,7 +958,7 @@ void cControllerConfig::SetUpOptions()
 		cTextString* text = m_texts[1];
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
-		text->FUN_004b3b10(0x33d, 9, 0);
+		text->SetText(0x33d, 9, 0);
 		text->SetPosition((sVec2*) &pos, -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
@@ -983,14 +983,14 @@ void cControllerConfig::SetUpOptions()
 			}
 
 			cTextString* text = m_texts[textIndex];
-			text->FUN_004b3b10(label, 9, 0);
+			text->SetText(label, 9, 0);
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->SetPosition((sVec2*) &pos, -1);
 			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, &m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
-				bind->FUN_004b3980(name, 9, 0);
+				bind->SetText(name, 9, 0);
 			}
 
 			pos.m_x = right;
@@ -1042,14 +1042,14 @@ void cControllerConfig::SetUpOptions()
 		}
 
 		cTextString* text = m_texts[row + 4];
-		text->FUN_004b3b10(label, 9, 0);
+		text->SetText(label, 9, 0);
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->SetPosition((sVec2*) &pos, -1);
 		const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, pair);
 		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
-			bind->FUN_004b3980(name, 0xd, 0);
+			bind->SetText(name, 0xd, 0);
 		}
 
 		pos.m_x = right;
@@ -1057,12 +1057,12 @@ void cControllerConfig::SetUpOptions()
 	}
 
 	cTextString* text = m_texts[13];
-	text->FUN_004b3b10(0x39c, 9, 0);
+	text->SetText(0x39c, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
 	text->SetPosition((sVec2*) &pos, -1);
 	text = m_texts[14];
-	text->FUN_004b3b10(6, 9, 0);
+	text->SetText(6, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
 	text->SetPosition((sVec2*) &pos, -1);
@@ -1115,9 +1115,9 @@ float cControllerConfig::GetMaxOptionStringWidth()
 	cTextString* text = m_texts[14];
 	float width = 0.0f;
 	for (int i = 0; i < 15; i++) {
-		text->FUN_004b3b10(g_unk0x52fa8c[i], 0xc, 0);
+		text->SetText(g_unk0x52fa8c[i], 0xc, 0);
 		if (i == 0) {
-			text->FUN_004b3d00("1", 1);
+			text->CatText("1", 1);
 		}
 
 		float itemWidth = text->m_width;
@@ -1138,7 +1138,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	for (i = 0; i < 16; i++) {
 		wchar_t* text = FUN_inline_KeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
-			measure->FUN_004b3980(text, 0xc, 0);
+			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->m_width;
 			if (textWidth > widest) {
 				widest = textWidth;
@@ -1151,7 +1151,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		for (i = 0; i < 256; i++) {
 			wchar_t* text = FUN_inline_KeyName(&keys[i], i, 0);
 			if (*text != 0) {
-				measure->FUN_004b3980(text, 8, 0);
+				measure->SetText(text, 8, 0);
 				float textWidth = measure->m_width;
 				if (textWidth > widest) {
 					widest = textWidth;
@@ -1163,7 +1163,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	for (i = 0; i < 2; i++) {
 		wchar_t* text = FUN_inline_KeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
-			measure->FUN_004b3980(text, 0xc, 0);
+			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->m_width;
 			if (textWidth > widest) {
 				widest = textWidth;
@@ -1173,9 +1173,9 @@ float cControllerConfig::GetMaxButtonStringWidth()
 
 	m_unk0x184 = 0.0f;
 	for (i = 0; i < 4; i++) {
-		measure->FUN_004b3b10(g_unk0x52facc[i], 0xc, 0);
+		measure->SetText(g_unk0x52facc[i], 0xc, 0);
 		if (i == 1) {
-			measure->FUN_004b3d00("1", 1);
+			measure->CatText("1", 1);
 		}
 
 		float textWidth = measure->m_width;

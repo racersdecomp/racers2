@@ -86,14 +86,14 @@ public:
 	cSkeleton(sSkeletonDesc* p_desc); // 0x4c1ee0, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int VTable0x14() { return 1; } // 0x403920
+	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	int UpdateObject(float p_time); // VTable0x18
 	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
 	void PreRenderFunc();
-	int VTable0x40(); // 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
+	int GetCameraMode(); // VTable0x40: 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
 
 	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
@@ -111,7 +111,7 @@ public:
 	}
 
 	// Slot 20 (0x4c1f40): size getter
-	virtual int VTable0x50();
+	virtual int GetObjectSize(); // VTable0x50
 
 	unsigned int m_unk0x18c;     // 0x18c flags
 	int m_unk0x190;              // 0x190 number of bones

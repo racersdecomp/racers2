@@ -158,7 +158,7 @@ int cLocalisationStringsManager::GetString(int p_index, wchar_t** p_string)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7910
-int cLocalisationStringsManager::FUN_004b7910(const char* p_key, wchar_t** p_string)
+int cLocalisationStringsManager::GetString(const char* p_key, wchar_t** p_string)
 {
 	int lo = 0;
 	int hi = m_numStrings - 1;

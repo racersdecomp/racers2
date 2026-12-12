@@ -553,7 +553,7 @@ void cSandyBonusGame::Render()
 		sBonusListener* listener = (sBonusListener*) cTriggerManager::Instance()->m_node;
 
 		listener->m_unk0x10 = pos;
-		int h = gpRenderer->FUN_004bdf00(&pos);
+		int h = gpRenderer->GetZOrder(&pos);
 
 		gpRenderer->m_caches[1]->VTable0x00(2, 0, listener, h);
 	}

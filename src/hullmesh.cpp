@@ -42,7 +42,7 @@ void scMesh::Allocate(int p_numVerts, int p_numTris)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb180
-int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_collisions)
+int scMesh::Intersect(float* p_sphere, sTriCell* p_cell, int p_collisions)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
@@ -56,7 +56,7 @@ int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_collisions)
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere[3] && tri->Intersect(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
 				hit = 1;
 			}
 
@@ -68,14 +68,14 @@ int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb240
-int scMesh::FUN_004fb240(void* p_shape, sTriCell* p_cell, int p_collisions)
+int scMesh::Intersect(void* p_shape, sTriCell* p_cell, int p_collisions)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int triIndex = node[0];
-		if (m_tris[triIndex].FUN_0050c410(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
+		if (m_tris[triIndex].Intersect(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
 			hit = 1;
 		}
 
@@ -86,7 +86,7 @@ int scMesh::FUN_004fb240(void* p_shape, sTriCell* p_cell, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb2c0
-int scMesh::FUN_004fb2c0(float* p_sphere, int p_collisions)
+int scMesh::Intersect(float* p_sphere, int p_collisions)
 {
 	if (!m_numTris) {
 		return 0;
@@ -105,7 +105,7 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_collisions)
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere[3] && tri->Intersect(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
 				hit = 1;
 			}
 
@@ -118,7 +118,7 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb380
-int scMesh::FUN_004fb380(scOBox& p_box, scColl& p_coll)
+int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 {
 	if (!m_numTris) {
 		return 0;
@@ -128,7 +128,7 @@ int scMesh::FUN_004fb380(scOBox& p_box, scColl& p_coll)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->FUN_0050c410(p_box, p_coll)) {
+		if (tri->Intersect(p_box, p_coll)) {
 			hit = 1;
 		}
 	}
@@ -155,7 +155,7 @@ int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell* p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4fb460
-int scMesh::FUN_004fb460(void* p_start, void* p_dir, void* p_hit)
+int scMesh::RayIntersect(void* p_start, void* p_dir, void* p_hit)
 {
 	if (!m_numTris) {
 		return 0;

@@ -355,7 +355,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 		gpInputSystem->VTable0x00(1);
 		m_state = 2;
 		m_pRacer->FreezePlayer(0);
-		g_unk0x554490->FUN_00460070();
+		g_unk0x554490->RemoveNPCText();
 		return 1;
 	}
 	return 0;
@@ -490,7 +490,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 	}
 
 	m_state = 3;
-	m_pEndString->FUN_004b3b10(p_a, 1, 0);
+	m_pEndString->SetText(p_a, 1, 0);
 	sVec2 pos(0.5f, 0.5f);
 	m_pEndString->SetPosition(&pos, -1);
 	m_timer = 0;
@@ -651,7 +651,7 @@ void cBonusGameManager::FUN_00497d20()
 {
 	char text[16];
 	sprintf(text, "%d/%d", m_score, m_targetScore);
-	m_pScoreString->FUN_004b3b70(text, 0, 0);
+	m_pScoreString->SetText(text, 0, 0);
 	m_pScoreString->SetScale(m_scoreStringScale);
 	m_pScoreOverlay->SetVisibility(1);
 }

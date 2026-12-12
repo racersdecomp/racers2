@@ -73,7 +73,7 @@ public:
 	cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)
+	virtual int ReInitialisable() { return 1; } // VTable0x14: slot 5, 0x403920 (shared, not annotated)
 	virtual int UpdateObject(float p_time) = 0; // VTable0x18: slot 6: the per-frame update
 	// New slots (PS2 cAIObject vtable).
 	virtual void ResetObject() = 0;        // slot 20 (VTable0x50)
