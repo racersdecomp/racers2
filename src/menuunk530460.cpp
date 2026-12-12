@@ -84,14 +84,14 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	cTextString** slot = m_texts;
 	int i = 12;
 	do {
-		*slot = g_overlayManager.GetTextString(&textDesc, -1);
+		*slot = g_overlayManager.GetTextString(textDesc, -1);
 		slot++;
 		i--;
 	} while (i);
 
 	sOverlayProps spriteDesc;
 	spriteDesc.m_mode = 1;
-	m_sprite = g_overlayManager.GetOverlay(&spriteDesc);
+	m_sprite = g_overlayManager.GetOverlay(spriteDesc);
 	m_sprite->SetVisibility(0);
 	m_sprite->SetLayer(8);
 
@@ -116,7 +116,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		spritePos.Set(spritePos.m_x + MenuTabOffset.m_x, spritePos.m_y + MenuTabOffset.m_y);
 		m_sprite->SetPosition(&spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
-		m_sprite->SetSize(&spriteSize);
+		m_sprite->SetSize(spriteSize);
 
 		sVec2 textPos;
 		textPos = *p_pos;

@@ -188,7 +188,7 @@ void cObject::LinkToOcclusion(cOcclusionDeterminer* p_a)
 		float tmp = m_pRenderObject->m_pModel->m_radius;
 		float radius = tmp;
 		m_radius = radius;
-		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_pRenderObject->m_pos, radius, m_occlusion);
+		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(m_pRenderObject->m_pos, radius, m_occlusion);
 	}
 }
 

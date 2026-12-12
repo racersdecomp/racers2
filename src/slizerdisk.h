@@ -66,7 +66,7 @@ public:
 	void InitialiseObject();
 	void FUN_0048d830();           // reset the result
 	int GetSensorInfo(sContact* p_out); // copy the result out, 0 if there is none
-	void SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel);
+	void SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel);
 
 	int m_unk0x180;    // 0x180 hit count
 	Vector m_unk0x184;  // 0x184 hit normal

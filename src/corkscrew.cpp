@@ -278,7 +278,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1d0.m_y = 2.0f;
 
 	Matrix mat;
-	mat.FUN_004a4d30(m_unk0x190->GetOrientation());
+	mat.FUN_004a4d30(*m_unk0x190->GetOrientation());
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
 	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
@@ -393,7 +393,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Vector* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
-		ownerMat.FUN_004a4d30(m_unk0x190->GetOrientation());
+		ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
 		pos->FUN_004a4e00(ownerMat);
 
 		Vector* ownerPos = m_unk0x190->GetPosition();
@@ -423,7 +423,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		probe.m_x = p_time * vel->m_x + probe.m_x;
 		probe.m_y = p_time * vel->m_y + probe.m_y;
 		probe.m_z = p_time * vel->m_z + probe.m_z;
-		m_unk0x208->SetSensorPosition(&probe, &m_unk0x1ac, vel);
+		m_unk0x208->SetSensorPosition(probe, m_unk0x1ac, *vel);
 	}
 		// fall through
 	case 3: {
@@ -710,7 +710,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 
 		Vector ahead = m_pos;
 		ahead.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_vel);
+		m_unk0x208->SetSensorPosition(ahead, m_unk0x1ac, m_vel);
 		return 1;
 	}
 

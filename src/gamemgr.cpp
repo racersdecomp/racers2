@@ -237,7 +237,7 @@ void cGameManager::InitialiseObject()
 		m_pSecondaryManager->InitialiseObject();
 
 		sInitCObject killDesc(sObjectFlags(2), &String24("KillSphereSupervisor"), &String24(g_unk0x553888));
-		m_pKillSphereSupervisor = new cKillSphereSupervisor((sObjectDesc*) &killDesc);
+		m_pKillSphereSupervisor = new cKillSphereSupervisor(*(sObjectDesc*) &killDesc);
 		m_pKillSphereSupervisor->m_flags.m_bit22 = 1;
 		m_pKillSphereSupervisor->InitialiseObject();
 
@@ -300,7 +300,7 @@ void cGameManager::InitialiseObject()
 		m_pLoadingScreensManager->Initialise();
 
 		sInitCObject printerDesc = FUN_inline_ManagerDesc(2, String24("ScreenPrinter"), String24(g_unk0x553888));
-		m_unk0x9bdc = new cScreenPrint((sObjectDesc*) &printerDesc);
+		m_unk0x9bdc = new cScreenPrint(*(sObjectDesc*) &printerDesc);
 		m_unk0x9bdc->m_flags.m_bit22 = 1;
 		m_unk0x9bdc->InitialiseObject();
 

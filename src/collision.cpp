@@ -181,7 +181,7 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 		*p_shell = shellBuffer;
 	}
 	else {
-		(*p_shell)->ResetBoundingBox(&box);
+		(*p_shell)->ResetBoundingBox(box);
 	}
 }
 

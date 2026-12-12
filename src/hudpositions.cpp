@@ -32,12 +32,12 @@ char g_unk0x56bb68[16];
 void cHUDPositions::InitialiseHUDPositions()
 {
 	sFileName name;
-	GetHUDPosFileName(&name);
-	ReadHUDPositionsFromFile(&name);
+	GetHUDPosFileName(name);
+	ReadHUDPositionsFromFile(name);
 }
 
 // FUNCTION: LEGORACERS2 0x42da00
-void cHUDPositions::GetHUDPosFileName(sFileName* p_name)
+void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 {
 	g_unk0x56bb58[0] = 0;
 	g_unk0x56bb68[0] = 0;
@@ -72,13 +72,13 @@ void cHUDPositions::GetHUDPosFileName(sFileName* p_name)
 		break;
 	}
 
-	sprintf(p_name->m_name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", g_unk0x56bb58, g_unk0x56bb68);
+	sprintf(p_name.m_name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", g_unk0x56bb58, g_unk0x56bb68);
 }
 
 // FUNCTION: LEGORACERS2 0x42db40
-void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
+void cHUDPositions::ReadHUDPositionsFromFile(sFileName& p_name)
 {
-	cFile file(p_name->m_name, 0, 0);
+	cFile file(p_name.m_name, 0, 0);
 	int size = file.Size();
 	char* buf = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "HUD positions read-in");
 	file.Read(buf, size, 1);

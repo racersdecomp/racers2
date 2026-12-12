@@ -45,20 +45,20 @@ int g_unk0x67a048[8];
 int cCheckPointSupervisor::VisualisationOn;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
-cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
-	: cGeneralStatic(9, p_desc), m_index(p_desc->m_index), m_progress(p_desc->m_progress), m_gate(p_desc->m_gate),
-	  m_radius(p_desc->m_radius), m_model(0), m_activeModel(0)
+cCheckPoint::cCheckPoint(sCheckPointDesc& p_desc)
+	: cGeneralStatic(9, &p_desc), m_index(p_desc.m_index), m_progress(p_desc.m_progress), m_gate(p_desc.m_gate),
+	  m_radius(p_desc.m_radius), m_model(0), m_activeModel(0)
 {
 	int i;
 	for (i = 3; i >= 0; i--) {
-		m_next[i] = p_desc->m_next[i];
+		m_next[i] = p_desc.m_next[i];
 	}
 
 	for (i = 3; i >= 0; i--) {
-		m_weight[i] = p_desc->m_weight[i];
+		m_weight[i] = p_desc.m_weight[i];
 	}
 
-	unsigned char group = p_desc->m_flags >> 5;
+	unsigned char group = p_desc.m_flags >> 5;
 	cLayerMask mask;
 	unsigned int fill = 0;
 	if (group == 0xfc) {
@@ -73,7 +73,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
 		mask.FlipLayer(group);
 	}
 
-	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(&p_desc->m_parentName, 1, &mask);
+	m_supervisor = (cCheckPointSupervisor*) cObject::GetcObject(&p_desc.m_parentName, 1, &mask);
 	m_supervisor->RegisterCheckPoint(this);
 }
 
@@ -195,9 +195,9 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 }
 
 // FUNCTION: LEGORACERS2 0x4bbf60
-cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
-	  m_count(*(int*) &p_desc->m_placement.m_pos.m_y), m_start(*(int*) &p_desc->m_placement.m_pos.m_x),
+cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc& p_desc)
+	: cObject(9, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
+	  m_count(*(int*) &p_desc.m_placement.m_pos.m_y), m_start(*(int*) &p_desc.m_placement.m_pos.m_x),
 	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
 {
 	for (int i = 0; i < 50; i++) {

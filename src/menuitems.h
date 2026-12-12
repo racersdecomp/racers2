@@ -62,9 +62,9 @@ public:
 	~cMenuItem();
 
 	void Begin();                                                                   // begin init
-	void SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
+	void SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
 	void RemoveArrowOverlays();                                                                   // free the brackets
-	int UpdateArrows(sEdgeControlData* p_input, int p_axis);                             // -1 / 0 / 1 from input
+	int UpdateArrows(sEdgeControlData& p_input, int p_axis);                             // -1 / 0 / 1 from input
 
 	virtual void FindMenuItemBounds();                                              // 0x419a30: bounds
 	// Initialise on the PS2, multidef there (an in-class definition); kept apart from the derived items'

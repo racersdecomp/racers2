@@ -80,10 +80,10 @@ void cExplosionFireball::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4712c0
-void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex)
+void cExplosionFireball::Initiate(Vector& p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	int life = FloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) cAtomPhysics::PhysicsFPS);
 	m_phase = 0;
 	m_life = life;
@@ -951,7 +951,7 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
 	desc.m_transparency = 3;
-	m_sprite = g_overlayManager.GetOverlay(&desc);
+	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(0);
 }
 
