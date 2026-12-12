@@ -243,8 +243,7 @@ int cLegoWheel::VTable0x20()
 	}
 	Vector* normal = &m_unk0x240;
 	if (force.Dot(*normal) <= 0.0f) {
-		Vector zeroForce(0, 0, 0);
-		force = zeroForce;
+		force = Vector(0, 0, 0);
 		f = 0.0f;
 		compression = m_unk0x228;
 	}

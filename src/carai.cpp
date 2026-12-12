@@ -315,11 +315,16 @@ int cCarAIObject::UpdateObject(float p_time)
 		if (mode == 4 && !flags) {
 			if (g_unk0x554450 != 4) {
 				Matrix* matrix = m_car->GetMatrix();
-				// Built with the inline Vector constructor: the inlined call also sets the x87 operand tie of the
-				// velocity length-squared below (matching_rules X15).
-				Vector up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+				// Matrix column 1, element by element (like `facing` below).
+				Vector up;
+				float ux = matrix->m_m[0][1];
+				up.m_x = ux;
+				float uy = matrix->m_m[1][1];
+				up.m_y = uy;
+				float uz = matrix->m_m[2][1];
+				up.m_z = uz;
 				up.Normalise();
-				if (up.m_y > 0.95f) {
+				if (up.Dot(Vector(0.0f, 1.0f, 0.0f)) > 0.95f) {
 					m_savedPos = *m_car->GetPos();
 					m_savedRot = *m_car->GetRot();
 				}

@@ -1115,7 +1115,8 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 			m_pVertexBuffer->AddVertices(*p_other.m_pVertexBuffer, 0);
 
 			if (m_pVertexBuffer->Open(0, m_pVertexBuffer->GetNumVertices(), 0, 0) == 1) {
-				m_pVertexBuffer->SetVertex(0);
+				cVertexBuffer* pVertexBuffer = m_pVertexBuffer;
+				pVertexBuffer->SetVertex(0);
 				for (int i = 0; i < m_pVertexBuffer->GetNumVertices(); i++) {
 					Vector* v = m_pVertexBuffer->GetVector();
 					v->m_x += p_offset.m_x;
@@ -1193,7 +1194,7 @@ void cModel::SetShadowable(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9680
-void cModel::RenderShadowVolume(cRenderObject* p_instance)
+void cModel::RenderShadowVolume(cRenderObject* p_instance) const
 {
 	if (m_shadow) {
 		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance->m_pos, m_radius + 50.0f)) {
@@ -1256,7 +1257,7 @@ int cModelResources::GetTexture(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4a97f0
-int cModelResources::GetMaterial(int p_index)
+int cModelResources::GetMaterial(int p_index) const
 {
 	return m_ids[NumTextureIndices + p_index];
 }

@@ -35,7 +35,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int UsesDefaultSkyBox() { return 0; } // VTable0x18
 
-	int Initialise(char* p_name); // init (vtable slot 0)
+	int Initialise(const char* p_name); // init (vtable slot 0)
 	int Load(); // load the .IFL file (vtable slot 1)
 	void FUN_004c03c0();
 	void Remove();
