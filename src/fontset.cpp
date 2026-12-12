@@ -88,7 +88,7 @@ static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y
 }
 
 // FUNCTION: LEGORACERS2 0x42cef0
-void cLegoFontManager::LoadFonts(int FontMode)
+void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;
@@ -113,7 +113,7 @@ void cLegoFontManager::LoadFonts(int FontMode)
 }
 
 // FUNCTION: LEGORACERS2 0x42d020
-void cLegoFontManager::DestroyFonts(int FontMode)
+void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;

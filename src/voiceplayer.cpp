@@ -156,7 +156,7 @@ int cNPCTextManager::UpdateObject(float p_time)
 	if (m_id != -1 && m_time >= 0.0f) {
 		m_time = m_time - p_time * m_speed;
 		if (m_time <= 0.0f) {
-			RemoveNPCText(m_id);
+			RemoveNPCText((eNPCType) m_id);
 		}
 		return 1;
 	}
@@ -182,7 +182,7 @@ const float g_unk0x532624 = 0.0f;
 
 // Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
 // FUNCTION: LEGORACERS2 0x45faf0
-void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p_time, int p_arg)
 {
 	int textId;
 	sVec2 bubblePos;
@@ -193,7 +193,7 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 	bubbleSize.m_y = 0.0f;
 	eTextBoxJibberFlags flag = tTextBoxJibberFlagNormal;
 
-	if (p_flags != 0) {
+	if (p_type != tNPCType0) {
 		return;
 	}
 
@@ -244,7 +244,7 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 		break;
 	case 3: {
 		cGfScreen6c* screen = g_unk0x554470->m_pCarBuilder;
-		switch (screen->GetState(*((int*) &p_flags))) {
+		switch (screen->GetState(*((int*) &p_type))) {
 		case 0:
 			if (gpRaceData->m_unk0x04 != 0) {
 				switch (gpRaceData->m_unk0x0c) {
@@ -270,28 +270,28 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 			}
 			break;
 		case 1:
-			textId = (p_flags & 0x10) ? 0x3e : 0x3d;
+			textId = (p_type & 0x10) ? 0x3e : 0x3d;
 			break;
 		case 2:
-			textId = (p_flags & 0x20) ? 0x40 : 0x3f;
+			textId = (p_type & 0x20) ? 0x40 : 0x3f;
 			break;
 		case 3:
-			textId = (p_flags & 0x80) ? 0x44 : 0x43;
+			textId = (p_type & 0x80) ? 0x44 : 0x43;
 			break;
 		case 4:
-			textId = (p_flags & 0x400) ? 0x46 : 0x45;
+			textId = (p_type & 0x400) ? 0x46 : 0x45;
 			break;
 		case 5:
-			textId = (p_flags & 0x800) ? 0x48 : 0x47;
+			textId = (p_type & 0x800) ? 0x48 : 0x47;
 			break;
 		case 6:
-			textId = (p_flags & 0x800) ? 0x4a : 0x49;
+			textId = (p_type & 0x800) ? 0x4a : 0x49;
 			break;
 		case 7:
-			textId = (p_flags & 4) ? 0x4b : 0x41;
+			textId = (p_type & 4) ? 0x4b : 0x41;
 			break;
 		case 10:
-			textId = (p_flags & 4) ? 0x4c : 0x42;
+			textId = (p_type & 4) ? 0x4c : 0x42;
 			break;
 		case 8:
 			textId = 0x219;
@@ -316,7 +316,7 @@ void cNPCTextManager::StartNPCText(unsigned int p_flags, int p_kind, float p_tim
 	g_unk0x55446c->GetString(textId, &text);
 	m_time = p_time;
 	m_id = 0;
-	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, 0, flag, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, tNPCType0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
@@ -330,7 +330,7 @@ int mywcslen(const short* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x45feb0
-void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
@@ -349,7 +349,7 @@ void cNPCTextManager::StartNPCText(int p_id, const char* p_key, float p_time, in
 }
 
 // FUNCTION: LEGORACERS2 0x45ffb0
-void cNPCTextManager::StartNPCText(int p_id, int p_textId, float p_time, int p_arg)
+void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
@@ -363,7 +363,7 @@ void cNPCTextManager::StartNPCText(int p_id, int p_textId, float p_time, int p_a
 }
 
 // FUNCTION: LEGORACERS2 0x460050
-void cNPCTextManager::RemoveNPCText(int p_id)
+void cNPCTextManager::RemoveNPCText(eNPCType p_id)
 {
 	if (m_id == p_id) {
 		RemoveNPCText();

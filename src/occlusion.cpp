@@ -1331,7 +1331,7 @@ void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraH
 void cOcclusionDeterminer::SaveInformation(char* p_file)
 {
 	int result;
-	cFile file(p_file, 1, &result);
+	cFile file(p_file, tFileWrite, &result);
 	int width = m_width;
 	int height = m_height;
 	int version = 3;
@@ -1352,7 +1352,7 @@ void cOcclusionDeterminer::SaveInformation(char* p_file)
 int cOcclusionDeterminer::LoadInformation(char* p_file)
 {
 	int result;
-	cFile file(p_file, 0, &result);
+	cFile file(p_file, tFileRead, &result);
 	int version;
 	int width;
 	int height;

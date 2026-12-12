@@ -28,14 +28,14 @@ public:
 
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
-	int Intersect(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
+	int Intersect(scSphere& p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const; // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_axis, float& p_depth, int& p_index) const;
 	int Intersect(scOBox& p_other);              // box vs box: adds a contact
 	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
 	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
-	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
+	void BuildBoundingBox(cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d); // bounds of a list of bodies (list, count, min, max)
 	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
 	// PS2 scDebug Output.cpp: the collision library's debug drawing, compiled out of the release build (no PS2
 	// caller, no PC code); left as an empty inline. Its dead call sites still count toward the caller's inline budget.
@@ -141,8 +141,8 @@ public:
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
 	int Intersect(scOBox& p_box);                            // contacts with a box
 	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out); // ray test
-	int Read(int p_base);                                    // unpack (hullnode.cpp)
-	int Write(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
+	char* Read(char* p_base);                                    // unpack (hullnode.cpp)
+	char* Write(char* p_dst, int& p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out);           // contacts with a box
 
 	scAABBtree* m_unk0x00;    // 0x00
@@ -169,8 +169,8 @@ public:
 	int HasATerrain();
 	int IsEmpty();
 
-	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
-	int Read(int p_base);                                       // unpack
+	char* FUN_004fa670(char* p_dst, int& p_size, int p_arg);                // pack
+	char* Read(char* p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
 	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
 
@@ -256,8 +256,8 @@ public:
 	void Compact(cCollisionShell*& p_shell, int& p_size);
 
 	void ResetBoundingBox(const scOBox& p_box); // set the box and recompute the bounds
-	int Read(int p_base);                         // unpack in place (hullnode.cpp)
-	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
+	char* Read(char* p_base);                         // unpack in place (hullnode.cpp)
+	char* Write(char* p_dst, int& p_size, int p_arg);  // pack (hullpack.cpp)
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);
 
 	int m_unk0x00;                // 0x00

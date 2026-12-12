@@ -47,7 +47,7 @@ void WriteErrorMessage(const char* p_message, int p_fatal)
 {
 	if (cFile::UserFunc_GetFileSysMode() != 3) {
 		InitialiseErrorFile();
-		cFile file(gDebugFilename, 3, NULL);
+		cFile file(gDebugFilename, tFileAppend, NULL);
 		file.Write(p_message, strlen(p_message));
 		file.Write("\r\n", 2);
 	}
@@ -57,7 +57,7 @@ void WriteErrorMessage(const char* p_message, int p_fatal)
 void InitialiseErrorFile()
 {
 	if (!g_debugFileCleared) {
-		cFile file(gDebugFilename, 1, NULL);
+		cFile file(gDebugFilename, tFileWrite, NULL);
 		g_debugFileCleared = 1;
 	}
 }

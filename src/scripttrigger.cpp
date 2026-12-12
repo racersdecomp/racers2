@@ -45,12 +45,12 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 void cScriptTrigger::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		m_cutscene1 = cEventList::Create((const char*) &m_name1);
+		m_cutscene1 = cEventList::Create(m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
 		}
 
-		m_cutscene2 = cEventList::Create((const char*) &m_name2);
+		m_cutscene2 = cEventList::Create(m_name2);
 	}
 
 	cObject::InitialiseObject();
@@ -75,8 +75,8 @@ void cScriptTrigger::InitialiseObject()
 void cScriptTrigger::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	cEventList::Destroy((const char*) &m_name2);
-	cEventList::Destroy((const char*) &m_name1);
+	cEventList::Destroy(m_name2);
+	cEventList::Destroy(m_name1);
 }
 
 // FUNCTION: LEGORACERS2 0x47eab0

@@ -1,4 +1,5 @@
 #include "hullmodel.h"
+#include "sphere.h"
 
 #include "maths.h"
 #include "memmanager.h"
@@ -42,7 +43,7 @@ void scMesh::Allocate(int p_numVerts, int p_numTris)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb180
-int scMesh::Intersect(float* p_sphere, const sTriCell& p_cell, int p_collisions)
+int scMesh::Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
@@ -50,13 +51,13 @@ int scMesh::Intersect(float* p_sphere, const sTriCell& p_cell, int p_collisions)
 	if (node != p_cell.m_end) {
 		do {
 			scTriangle* tri = &m_tris[node[0]];
-			float dist = tri->m_normal.m_z * p_sphere[2] + tri->m_normal.m_y * p_sphere[1] +
-					  tri->m_normal.m_x * p_sphere[0] - tri->m_d;
+			float dist = tri->m_normal.m_z * p_sphere.m_centre.m_z + tri->m_normal.m_y * p_sphere.m_centre.m_y +
+					  tri->m_normal.m_x * p_sphere.m_centre.m_x - tri->m_d;
 			float absDist = dist;
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->Intersect(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere.m_radius && tri->Intersect(p_sphere, dist, p_coll)) {
 				hit = 1;
 			}
 
@@ -68,14 +69,14 @@ int scMesh::Intersect(float* p_sphere, const sTriCell& p_cell, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb240
-int scMesh::Intersect(void* p_shape, const sTriCell& p_cell, int p_collisions)
+int scMesh::Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
 	unsigned short* node = (unsigned short*) (p_cell.m_pool + p_cell.m_first);
 	while (node != p_cell.m_end) {
 		int triIndex = node[0];
-		if (m_tris[triIndex].Intersect(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
+		if (m_tris[triIndex].Intersect(p_box, p_coll)) {
 			hit = 1;
 		}
 
@@ -86,7 +87,7 @@ int scMesh::Intersect(void* p_shape, const sTriCell& p_cell, int p_collisions)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb2c0
-int scMesh::Intersect(float* p_sphere, int p_collisions)
+int scMesh::Intersect(scSphere& p_sphere, scColl& p_coll)
 {
 	if (!m_numTris) {
 		return 0;
@@ -100,12 +101,12 @@ int scMesh::Intersect(float* p_sphere, int p_collisions)
 		float* plane = &tri->m_normal.m_y;
 		do {
 			float nz = plane[1];
-			float dist = nz * p_sphere[2] + plane[-1] * p_sphere[0] + plane[0] * p_sphere[1] - plane[2];
+			float dist = nz * p_sphere.m_centre.m_z + plane[-1] * p_sphere.m_centre.m_x + plane[0] * p_sphere.m_centre.m_y - plane[2];
 			float absDist = dist;
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->Intersect(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere.m_radius && tri->Intersect(p_sphere, dist, p_coll)) {
 				hit = 1;
 			}
 

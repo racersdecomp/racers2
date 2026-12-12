@@ -87,9 +87,9 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 			continue;
 		}
 
-		int category;
+		tBrickType category;
 		brick->m_unk0x00 = 1;
-		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, &category), 1, 0, 1);
+		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, category), 1, 0, 1);
 		brick->m_unk0x84 = i;
 		CentreUniqueModel(brick);
 		cModel* model = FUN_inline_Variants(brick)[0].m_model;
@@ -152,7 +152,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 		return 0;
 	}
 
-	cFile file(p_name, 0, 0);
+	cFile file(p_name, tFileRead, 0);
 	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for Unique Blocks mask");
 	file.Read(buffer, size, 1);
@@ -167,7 +167,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 	do {
 		done = ParseUniqueBricksLine(&cursor, end, &info, 1);
 		if (info.m_name.m_name[0]) {
-			int id = GetUniqueIDFromName(info.m_name.m_name);
+			int id = GetUniqueIDFromName(info.m_name);
 			if (id > -1) {
 				if (p_mask) {
 					p_mask[id] |= 0xf;

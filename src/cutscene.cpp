@@ -389,19 +389,19 @@ static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x47f820
-cEventList* cEventList::Create(const char* p_name)
+cEventList* cEventList::Create(sFileName& p_name)
 {
-	if (*p_name == '\0') {
+	if (p_name.m_name[0] == '\0') {
 		return 0;
 	}
 
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (FUN_inline_NameEq(p_name, cEventList::m_pEventTable[i]->m_name.m_name)) {
+		if (FUN_inline_NameEq(p_name.m_name, cEventList::m_pEventTable[i]->m_name.m_name)) {
 			return cEventList::m_pEventTable[i];
 		}
 	}
 
-	cEventList* scene = new cEventList(*(sFileName*) p_name);
+	cEventList* scene = new cEventList(p_name);
 	scene->m_flags.FUN_inline_Or(0x400000);
 	scene->InitialiseObject();
 	scene->m_flags.FUN_inline_SetFlag(4);
@@ -412,11 +412,11 @@ cEventList* cEventList::Create(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47f910
-void cEventList::Destroy(const char* p_name)
+void cEventList::Destroy(sFileName& p_name)
 {
-	if (*p_name != '\0') {
+	if (p_name.m_name[0] != '\0') {
 		cEventList* scene = cEventList::m_pEventTable[cEventList::m_numLoaded - 1];
-		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
+		if (!FUN_inline_NameEq(p_name.m_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 			return;
 		}
 

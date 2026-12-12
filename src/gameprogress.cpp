@@ -654,15 +654,15 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
 			m_unk0x1de8 = 4;
 			g_unk0x554470->StartMenu(tMenuJumpPoint);
-			g_unk0x554490->StartNPCText(0, 0x14f, -1.0f, 0);
+			g_unk0x554490->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
 			return;
 		}
-		g_unk0x554490->RemoveNPCText(0);
+		g_unk0x554490->RemoveNPCText(tNPCType0);
 		g_unk0x55447c->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
 	case 4:
-		g_unk0x554490->StartNPCText(0, 0x150, 8.0f, 0);
+		g_unk0x554490->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
 		g_unk0x55447c->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
@@ -810,18 +810,18 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411d40
-void cStoryManager::GetFoyerTarget(int* p_stage, int& p_b)
+void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
 	if (gpRaceData->m_unk0x0c == 0) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
-			*p_stage = stage;
+			p_stage = (eStoryScript) stage;
 		} else {
-			*p_stage = -1;
+			p_stage = tStoryScriptNone;
 		}
 		p_b = m_unk0x1dec;
 	} else {
-		*p_stage = -1;
+		p_stage = tStoryScriptNone;
 		p_b = -1;
 	}
 }
@@ -856,7 +856,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 	g_unk0x55447c->FreezePlayers(1);
 	m_unk0x1de8 = 3;
 	g_unk0x554470->StartMenu(tMenuSparkySaveGame);
-	g_unk0x554490->StartNPCText(0, 0x35, -1.0f, 0);
+	g_unk0x554490->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411e90

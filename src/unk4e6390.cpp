@@ -21,7 +21,7 @@ void cWorld::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	cFile file(m_fileName.m_name, 0, 0);
+	cFile file(m_fileName.m_name, tFileRead, 0);
 
 	file.Read(&unk1, 4, 1);
 	file.Read(&unk2, 4, 1);
@@ -38,7 +38,7 @@ void cWorld::InitialiseObject()
 		file.Read(s_buffer, size, 1);
 
 		if ((unsigned char) (s_buffer->m_flags >> 5) != 0xff) {
-			g_objectFactoryList.ObjectFactory(header.m_name.m_name, size, s_buffer, 1);
+			g_objectFactoryList.ObjectFactory(header.m_name, size, s_buffer, 1);
 		}
 	}
 }

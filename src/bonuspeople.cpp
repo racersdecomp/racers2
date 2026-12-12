@@ -265,7 +265,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 			if (m_unk0x1ac) {
 				m_unk0x1ac->Activate(m_pRacer, 1);
 				g_unk0x5544a0->m_pScreenFades->ScreenFade(1, 0);
-				g_unk0x554490->StartNPCText(MyNPCs[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
+				g_unk0x554490->StartNPCText((eNPCType) MyNPCs[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
 				MakeThePassengerSitDown();
 				m_pRacer->FreezePlayer(1);
 				m_unk0x1b4 = 1;
@@ -302,7 +302,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 			if (m_unk0x1b0) {
 				m_unk0x1b0->Activate(m_pRacer, 1);
 				g_unk0x5544a0->m_pScreenFades->ScreenFade(1, 0);
-				g_unk0x554490->StartNPCText(MyNPCs[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
+				g_unk0x554490->StartNPCText((eNPCType) MyNPCs[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
 				MakeThePassengerStandUpAgain();
 				PutThePassengerByTheStopSign();
 				m_pRacer->FreezePlayer(1);

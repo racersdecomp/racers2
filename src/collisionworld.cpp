@@ -115,7 +115,7 @@ void scPartitioner::Intersect()
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0
-int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, int p_a)
+int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
 	int result = m_unk0x04->GetMobilesInArea(&volume, (sCollisionShape**) p_a);

@@ -28,7 +28,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	cObject::InitialiseObject();
 	m_count = 0;
 
-	cFile file(m_fileName.m_name, 0, 0);
+	cFile file(m_fileName.m_name, tFileRead, 0);
 	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for ubnames");
 	file.Read(buffer, size, 1);
@@ -251,21 +251,21 @@ void cLegoUniqueBlocks::AddName(const sBrickInfo& p_info)
 }
 
 // FUNCTION: LEGORACERS2 0x404830
-sFileName* cLegoUniqueBlocks::GetName(int p_id, int* p_category)
+sFileName* cLegoUniqueBlocks::GetName(int p_id, tBrickType& p_category)
 {
 	if (p_id >= m_count) {
 		Fatal("invalid name ID in uniqueblocknames");
 	}
 
-	*p_category = m_bricks[p_id].m_category;
+	p_category = (tBrickType) m_bricks[p_id].m_category;
 	return &m_bricks[p_id].m_name;
 }
 
 // FUNCTION: LEGORACERS2 0x404870
-int cLegoUniqueBlocks::GetUniqueIDFromName(const char* p_name)
+int cLegoUniqueBlocks::GetUniqueIDFromName(const sFileName& p_name)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (!strcmp(m_bricks[i].m_name.m_name, p_name)) {
+		if (!strcmp(m_bricks[i].m_name.m_name, p_name.m_name)) {
 			return i;
 		}
 	}

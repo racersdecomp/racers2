@@ -461,7 +461,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	model = new cModel;
 
 	int result;
-	cFile file(p_name, 0, &result);
+	cFile file(p_name, tFileRead, &result);
 	if (!result) {
 		return 0;
 	}

@@ -3,6 +3,9 @@
 
 #include <windows.h>
 
+// cFile access modes. PS2 names the type (FileAccessType); the enumerator names are ours.
+enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 };
+
 // File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file
 // can live inside GAMEDATA.DAT); the raw methods at 0x4a4570 - 0x4a4b80 talk to Win32 directly.
 // SIZE 0x18
@@ -20,10 +23,10 @@ public:
 	}
 
 	// 0x4a21b0 - 0x4a2300 (filecat.cpp)
-	cFile(const char* p_name, int p_mode, int* p_result); // 0x4a21b0
+	cFile(const char* p_name, FileAccessType p_mode, int* p_result); // 0x4a21b0
 	~cFile();                                              // 0x4a22d0, a jmp to CloseFile
 
-	void OpenFile(const char* p_name, int p_mode, int* p_result); // Open
+	void OpenFile(const char* p_name, FileAccessType p_mode, int* p_result); // Open
 	int Read(void* p_buf, int p_size, int p_flag);
 	void CloseFile();
 	int Size();

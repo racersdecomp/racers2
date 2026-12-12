@@ -44,6 +44,9 @@ extern sTextBoxVoiceSet g_textBoxVoices[];
 struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
+// Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
+enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 };
+
 // Voice mode of a text box (PS2 Text Box.h).
 enum eTextBoxJibberFlags {
 	tTextBoxJibberFlagNormal = 0,
@@ -115,7 +118,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	cTextBox* StartTextBox(wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
 	void FUN_00439030(); // PS2? cTextBoxManager::GetDefaultTextBoxCharTime
 	void FUN_00439040(float p_speed);
 	void OverrideTextBoxCharTime(float p_speed);

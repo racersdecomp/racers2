@@ -425,7 +425,7 @@ int cWeaponNemesis::PreparePhysics()
 		}
 	}
 	Vector* centre = &m_unk0x198;
-	int count = pCollisionSystem->GetClosestMobiles(centre, cWeaponNemesis::m_EffectRadius, (int) g_unk0x575698);
+	int count = pCollisionSystem->GetClosestMobiles(*centre, cWeaponNemesis::m_EffectRadius, g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
 		int left = count;

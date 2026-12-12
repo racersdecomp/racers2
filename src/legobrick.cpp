@@ -145,8 +145,8 @@ void cCarBrickManager::InitialiseObject()
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
 					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
-					int category;
-					sFileName* name = unique->GetName(entry->m_brickId, &category);
+					tBrickType category;
+					sFileName* name = unique->GetName(entry->m_brickId, category);
 					cRenderObject* inst = m_unk0x58->m_pRenderObject;
 					int length = strlen(name->m_name);
 					char* shadow = 0;
@@ -289,9 +289,9 @@ void cCarBrickManager::ShutDownObject()
 			if (gpRenderer->UsesShadowVolumes() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
-			int handle = *(int*) ((char*) brick->cObject::m_pPhysicsObject + 8);
+			cCollisionObject* handle = *(cCollisionObject**) ((char*) brick->cObject::m_pPhysicsObject + 8);
 			if (handle) {
-				FUN_004b9870(&handle);
+				FUN_004b9870(handle);
 			}
 			inst->m_pModel = 0;
 			brick->ShutDownObject();

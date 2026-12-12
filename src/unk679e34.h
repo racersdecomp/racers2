@@ -17,7 +17,7 @@ cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer);
 void FUN_004b9830(cCollisionObject* p_body);
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
 cUnk0x4fa8f0* FUN_004b98b0(int p_source);
-void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d);
+void FUN_004b98d0(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
 // ChangeShell: ciCollisionSystem::ChangeShell (collision.h)
 
 #endif // UNK679E34_H

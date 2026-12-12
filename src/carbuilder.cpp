@@ -331,8 +331,8 @@ found:
 	if (m_uniqueBricks->m_bricks[p_brick].m_category == 0) {
 		m_held = m_current;
 		m_heldBrick = m_currentBrick;
-		int category;
-		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
+		tBrickType category;
+		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
@@ -1126,13 +1126,13 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 		saved->m_rot = brick->m_unk0xd0;
 	}
 
-	int category;
+	tBrickType category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
-	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
+	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, category);
 	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
-		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
+		cFile file("Game Data\\Car Builder\\saved.ccd", tFileWrite, 0);
 		file.Write(&m_saved, 0x2f4);
 		file.CloseFile();
 	}
@@ -1188,7 +1188,7 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 // FUNCTION: LEGORACERS2 0x403380
 void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
-	cFile file(p_file.m_name, 0, 0);
+	cFile file(p_file.m_name, tFileRead, 0);
 	file.Read(p_data, 0x2f4, 1);
 	file.CloseFile();
 }

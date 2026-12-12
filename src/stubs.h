@@ -49,9 +49,11 @@ class cRenderer; // model.h
 // The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
 #include "timer.h" // cMDTimer, gpTimer (decompiled in timer.cpp)
-int FUN_004b9810(int p_a, cAtomPhysics* p_b);
-void FUN_004b9850(int p_a);
-void FUN_004b9870(int* p_a);
+class cCollisionObject;
+class cCollisionShell;
+cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b);
+void FUN_004b9850(cCollisionObject* p_a);
+void FUN_004b9870(cCollisionObject*& p_a);
 int TimeBar_Start(const String24& p_name); // profiler: start timing
 void TimeBar_Stop(int p_handle);         // profiler: stop timing
 

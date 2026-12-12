@@ -330,7 +330,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
-			if (b->Intersect((float*) &p_sphere, 0)) {
+			if (b->Intersect(p_sphere, 0)) {
 				result = 1;
 			}
 		}
@@ -344,7 +344,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect((float*) &p_sphere, &hits) : m_unk0x04->Intersect((float*) &p_sphere, (int) &hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect(p_sphere, hits) : m_unk0x04->Intersect(p_sphere, hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -449,7 +449,7 @@ int scShape::Intersect(scOBox& p_box)
 		sUnk0x14* s = m_unk0x08;
 		sUnk0x14* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (p_box.Intersect((float*) s, 1)) {
+			if (p_box.Intersect(*(scSphere*) s, 1)) {
 				result = 1;
 			}
 		}
@@ -473,7 +473,7 @@ int scShape::Intersect(scOBox& p_box)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, &hits) : m_unk0x04->Intersect(p_box, hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, hits) : m_unk0x04->Intersect(p_box, hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(&probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
+		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
 			return 1;
 		}
 	}

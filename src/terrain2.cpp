@@ -82,7 +82,7 @@ inline int FUN_inline_LoadTexture(const char* p_name)
 
 inline void FUN_inline_Probe(const char* p_name, int* p_found)
 {
-	cFile(p_name, 0, p_found);
+	cFile(p_name, tFileRead, p_found);
 }
 
 // The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
@@ -164,7 +164,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -279,7 +279,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -350,7 +350,7 @@ void cTerrain2::ShutDownObject()
 			Fatal("Terrain should have a collision shell.");
 		}
 
-		FUN_004b9870(&cObject::m_pPhysicsObject->m_pCollObject);
+		FUN_004b9870(cObject::m_pPhysicsObject->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
 		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;
@@ -1623,7 +1623,7 @@ void cTerrain2::ApplyOffsetHeights()
 	int size = m_width * m_height * 2;
 	m_unk0x4a88 = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(size, "Terrain Mod Data");
 	int result = 1;
-	cFile file(path.m_name, 0, &result);
+	cFile file(path.m_name, tFileRead, &result);
 	if (result != 0) {
 		file.Read(m_unk0x4a88, size, 1);
 		int x = 0;
@@ -1760,7 +1760,7 @@ void cTerrain2::WriteTerrainData()
 	int levelData[4];
 	sFileName path;
 	m_dir.GetFileName(path, "TerrData.tdf");
-	cFile file(path.m_name, 1, 0);
+	cFile file(path.m_name, tFileWrite, 0);
 
 	int magic = 0x31464454;
 	file.Write(&magic, 4);
@@ -1865,7 +1865,7 @@ void cTerrain2::ReadTerrainData()
 	}
 	sFileName path;
 	m_dir.GetFileName(path, "TerrData.tdf");
-	cFile file(path.m_name, 0, 0);
+	cFile file(path.m_name, tFileRead, 0);
 
 	int magic = 0;
 	file.Read(&magic, 4, 1);

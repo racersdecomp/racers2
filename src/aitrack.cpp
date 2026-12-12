@@ -640,7 +640,7 @@ cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_classNa
 {
 	sInitCObject desc(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
 	desc.m_name = p_className;
-	cObject* object = g_objectFactoryList.ObjectFactory((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
+	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, (sObjectDesc*) &desc, 1);
 	m_agents[m_agentCount] = (cAIObject*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
 	m_agents[m_agentCount]->m_car = p_car;

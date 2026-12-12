@@ -106,6 +106,9 @@ struct sInitLegoUniqueBlocks {
 	float m_unk0x27a00;       // 0x1d0
 };
 
+// PS2 names the type; the enumerators are ours.
+enum tBrickType { tBrickTypeChassis = 0 };
+
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
 // "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
 // The name is a guess.
@@ -135,8 +138,8 @@ public:
 
 	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
 	void AddName(const sBrickInfo& p_info);
-	sFileName* GetName(int p_id, int* p_category);
-	int GetUniqueIDFromName(const char* p_name);
+	sFileName* GetName(int p_id, tBrickType& p_category);
+	int GetUniqueIDFromName(const sFileName& p_name);
 	int IsBlockActive(int p_id);
 	float GetBrickScale(int p_id);
 	int GetBrickOriIndex(int p_id);

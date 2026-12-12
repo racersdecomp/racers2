@@ -7,6 +7,7 @@
 #include "maths.h"
 
 class cObject;
+class cCollisionObject;
 struct sSurface; // surfacemanager.h
 struct sContact;
 
@@ -110,7 +111,7 @@ public:
 	virtual void ZeroKineticEnergy() {}                     // 0x4c: 0x4038d0
 
 	cObject* m_owner;                   // 0x04
-	int m_pCollObject;                      // 0x08
+	cCollisionObject* m_pCollObject;                      // 0x08
 	union {
 		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
 		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
@@ -132,7 +133,7 @@ public:
 	static unsigned int UniqueFrameID;   // frame counter
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
-	int GetCollisionObject() { return m_pCollObject; }
+	cCollisionObject* GetCollisionObject() { return m_pCollObject; }
 	// PS2 cAtomPhysics inline accessors (multidef in Terrain Generic.cpp): forward to the virtuals.
 	Vector* GetPosition() { return GetPos(); }
 	Quaternion* GetQuaternion() { return GetRot(); }

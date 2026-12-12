@@ -110,7 +110,7 @@ void cAnimHandler::ActivateAnim(int p_index)
 	strcpy(fileName + strlen(fileName), entry->m_name.m_name);
 	strcpy(fileName + strlen(fileName), ".bsa");
 
-	cFile file(fileName, 0, 0);
+	cFile file(fileName, tFileRead, 0);
 	int size = file.Size();
 
 	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x20, "ANM Header");

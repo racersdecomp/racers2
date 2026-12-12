@@ -219,7 +219,7 @@ int cMultiFrameTexture::Load()
 	float scale;
 	int i;
 
-	cFile file(m_name, 0, 0);
+	cFile file(m_name, tFileRead, 0);
 	cMemorySystem* memory = cMemorySystem::GetMemorySys();
 	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
 	end = buf + file.Size();
