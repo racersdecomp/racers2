@@ -194,7 +194,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		SetTargetPos(1);
 		m_unk0x150 = 0;
 		cStoryManager* save = g_unk0x554484;
-		int scene = save->FUN_00411a30(gpRaceData->m_unk0x0c);
+		int scene = save->GetJumpPointScript(gpRaceData->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {

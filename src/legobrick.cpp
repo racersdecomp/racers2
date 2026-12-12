@@ -225,7 +225,7 @@ void cCarBrickManager::InitialiseObject()
 			}
 		}
 		m_unk0x58->m_unk0x29c = new cCarShellManager;
-		m_unk0x58->m_unk0x29c->FUN_004452f0(m_unk0x58);
+		m_unk0x58->m_unk0x29c->InitialiseObject(m_unk0x58);
 	}
 
 	cObject::InitialiseObject();
