@@ -144,6 +144,9 @@ public:
 	cLegoMiniFig* m_unk0x27d8;          // 0x27d8
 	int m_unk0x27dc;                    // 0x27dc
 	cModel** m_wheelModels;             // 0x27e0
+	int GetBrickRootName(char*, char*); // PS2 (no PC body; return type assumed)
+	int GetCarBuilderWorldDir(int, char*); // PS2 (no PC body; return type assumed)
+	void SaveCarToGarage(int); // PS2 (no PC body; return type assumed)
 };
 
 

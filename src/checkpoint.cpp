@@ -278,7 +278,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		int i;
 
 		for (i = 0; i < m_racerCount; i++, racer++) {
-			racer->m_flags = 0;
+			racer->FUN_inline_ResetFlags(); // inline setter: keeps the store before the lap load
 
 			int lap = racer->GetLap();
 			if (lap > racer->GetNumLaps()) {

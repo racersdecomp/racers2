@@ -180,7 +180,8 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						b -= q;
 						Vector cross;
 						cross.FUN_inline_Cross(a, b);
-						if (m_normal.Dot(cross) < 0.0f) {
+						float side = cross.Dot(m_normal);
+						if (side < 0.0f) {
 							return 0;
 						}
 					}

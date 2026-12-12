@@ -41,6 +41,7 @@ public:
 	float m_time;            // 0x5c seconds in the current state
 	sBattleSlot m_slots[8];  // 0x60
 	float m_nextScore;       // 0xc0 score of the next player to go out
+	int GetLoser(cLegoRacer*); // PS2 (no PC body; return type assumed)
 };
 
 #endif // BATTLEMANAGER_H

@@ -62,6 +62,7 @@ public:
 	unsigned int m_flags; // 0x00
 	cTextureRect TextureInfo[280];  // 0x04
 	int m_slot[2];        // 0x15e4
+	int GetPlayerFaceFileName(sFileName&, int); // PS2 (no PC body; return type assumed)
 };
 
 #endif // HUDGRAPHICS_H

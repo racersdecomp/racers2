@@ -48,6 +48,8 @@ public:
 	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
 	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, unreferenced (no PC code) (hdr29)
 	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
+	void InternalBlockInit(unsigned char*, unsigned char*, unsigned int); // PS2 (no PC body; return type assumed)
+	void ReadAllMemory(); // PS2 (no PC body; return type assumed)
 };
 
 #endif
