@@ -115,7 +115,7 @@ void cGoldenBrickAwards::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x410c40
-void cGoldenBrickAwards::GetNumGoldenBricksRace()
+void cGoldenBrickAwards::AwardAllRace()
 {
 	for (int i = 0; i < 5; i++) {
 		for (int race = 0; race < 4; race++) {
@@ -127,7 +127,7 @@ void cGoldenBrickAwards::GetNumGoldenBricksRace()
 }
 
 // FUNCTION: LEGORACERS2 0x410c80
-void cGoldenBrickAwards::AwardAll()
+void cGoldenBrickAwards::AwardAllHidden()
 {
 	for (int i = 0; i < 5; i++) {
 		for (int j = 0; j < 3; j++) {
@@ -139,14 +139,14 @@ void cGoldenBrickAwards::AwardAll()
 }
 
 // FUNCTION: LEGORACERS2 0x410cb0
-int cGoldenBrickAwards::GetNumGoldenBricksHidden()
+int cGoldenBrickAwards::GetNumGoldenBricks() const
 {
-	int hidden = AwardAllHidden();
-	return AwardAllRace() + hidden;
+	int hidden = GetNumGoldenBricksHidden();
+	return GetNumGoldenBricksRace() + hidden;
 }
 
 // FUNCTION: LEGORACERS2 0x410cd0
-int cGoldenBrickAwards::AwardAllRace()
+int cGoldenBrickAwards::GetNumGoldenBricksRace() const
 {
 	int n = 0;
 	for (int i = 0; i < 5; i++) {
@@ -160,7 +160,7 @@ int cGoldenBrickAwards::AwardAllRace()
 }
 
 // FUNCTION: LEGORACERS2 0x410d10
-int cGoldenBrickAwards::AwardAllHidden()
+int cGoldenBrickAwards::GetNumGoldenBricksHidden() const
 {
 	int n = 0;
 	for (int i = 0; i < 5; i++) {
@@ -505,8 +505,8 @@ void cStoryManager::SetNewUnlockedTracks()
 		return;
 	}
 	cGoldenBrickAwards* awards = &m_unlocks;
-	int raceBricks = awards->AwardAllRace();
-	int hiddenBricks = awards->GetNumGoldenBricksHidden();
+	int raceBricks = awards->GetNumGoldenBricksRace();
+	int hiddenBricks = awards->GetNumGoldenBricks();
 	int upgrades = m_medals.GetNumCarUpgrades();
 	for (int i = 0; i < 5; i++) {
 		if (!m_raceBits.IsControllerActive(i) && raceBricks >= WorldAccess[i][0] && hiddenBricks >= WorldAccess[i][1]
@@ -595,7 +595,7 @@ int cStoryManager::ShouldFireworksBeOn()
 	if (!m_unk0x1e00) {
 		return 0;
 	}
-	return m_unlocks.GetNumGoldenBricksHidden() >= 0x23;
+	return m_unlocks.GetNumGoldenBricks() >= 0x23;
 }
 
 // FUNCTION: LEGORACERS2 0x4117a0
@@ -715,7 +715,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 			if (!m_unk0x1e00) {
 				result = 0xd;
 			}
-		} else if (m_unlocks.GetNumGoldenBricksHidden() < 0x23) {
+		} else if (m_unlocks.GetNumGoldenBricks() < 0x23) {
 			result = 0xd;
 		}
 	} else if (!m_raceBits.HasWorldBeenVisited(p_world)) {
@@ -797,10 +797,10 @@ int cStoryManager::HasBossBeenDefeated(int p_world)
 int cStoryManager::GetStartOfFoyerScript(int p_world)
 {
 	cGoldenBrickAwards* unlocks = &m_unlocks;
-	if (unlocks->AwardAllRace() < WorldAccess[p_world][0]) {
+	if (unlocks->GetNumGoldenBricksRace() < WorldAccess[p_world][0]) {
 		return 9;
 	}
-	if (unlocks->GetNumGoldenBricksHidden() < WorldAccess[p_world][1]) {
+	if (unlocks->GetNumGoldenBricks() < WorldAccess[p_world][1]) {
 		return 10;
 	}
 	if (m_medals.GetNumCarUpgrades() < WorldAccess[p_world][2]) {
@@ -937,10 +937,10 @@ int cStoryManager::ActivateCheat(int p_i)
 		m_unk0x1e24.UnlockAll();
 	}
 	if (bSetA) {
-		m_unlocks.GetNumGoldenBricksRace();
+		m_unlocks.AwardAllRace();
 	}
 	if (bSetB) {
-		m_unlocks.AwardAll();
+		m_unlocks.AwardAllHidden();
 		for (i = 0; i < 3; i++) {
 			if (m_tracked[i] && m_tracked[i]->m_state) {
 				m_tracked[i]->GoldenBrickCollected();
@@ -965,7 +965,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	if (stage != -1) {
 		for (int a = 1; a < 4; a++) {
 			for (int b = 1; b < 5; b++) {
-				if (m_unlocks.GetNumGoldenBricksHidden() < WorldAccess[stage][1]) {
+				if (m_unlocks.GetNumGoldenBricks() < WorldAccess[stage][1]) {
 					m_unlocks.AwardGoldenBrickRace(a, b);
 				}
 			}

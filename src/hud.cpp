@@ -1576,7 +1576,7 @@ void cHUD::UpdateGoldenBrick()
 {
 	if (gpRaceData->m_unk0x04) {
 		cGoldenBrickAwards pair = g_unk0x554484->m_unlocks;
-		int count = pair.GetNumGoldenBricksHidden();
+		int count = pair.GetNumGoldenBricks();
 		String24 buffer;
 		sprintf(buffer.m_name, "%d/%d", count, 0x23);
 		m_texts[0x10]->SetText(buffer.m_name, 0xc, 0);
