@@ -323,6 +323,7 @@ void cBonusVortex::Render()
 		float scale = m_scale;
 		for (i = 0; i < 6; i++) {
 			Vector* c = &WhorlCentreLevels[i];
+			float* w = &m_whisp[i];
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
 			float aB = m_angleB;
@@ -339,12 +340,12 @@ void cBonusVortex::Render()
 			}
 
 			if (i != 5) {
+				Vector* p = CirclePoints[i * 7];
 				float r2 = radius * 1.1f + 0.2f;
-				float aW = m_whisp[i];
+				float aW = *w;
 				float aY = m_angleC;
 				float lift = r2 * 0.2f;
 				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
-				Vector* p = CirclePoints[i * 7];
 				for (n = 0; n < 7; n++) {
 					p->m_x = cosf(aW) * r2 * 1.1f + c->m_x;
 					p->m_y = cosf(aY) * r2 * 0.1f + c->m_y;

@@ -1381,27 +1381,21 @@ void cTerrain2::SetupMipDists()
 	int count = m_tileCount;
 	float diagonal = 0.0f;
 	float flat = 0.0f;
-	if (count > 0) {
-		float* p = &m_tiles->m_corner[0].m_pos.m_x;
-		do {
-			float dx = p[0x1c] - p[0];
-			float dy = p[0x1d] - p[1];
-			float dz = p[0x1e] - p[2];
-			float z2 = dz * dz;
-			float x2 = dx * dx;
-			float len = sqrtf(dy * dy + x2 + z2);
-			if (diagonal < len) {
-				diagonal = len;
-			}
+	for (int i = 0; i < count; i++) {
+		float dx = m_tiles[i].m_corner[7].m_pos.m_x - m_tiles[i].m_corner[0].m_pos.m_x;
+		float dy = m_tiles[i].m_corner[7].m_pos.m_y - m_tiles[i].m_corner[0].m_pos.m_y;
+		float dz = m_tiles[i].m_corner[7].m_pos.m_z - m_tiles[i].m_corner[0].m_pos.m_z;
+		float z2 = dz * dz;
+		float x2 = dx * dx;
+		float len = sqrtf(dy * dy + x2 + z2);
+		if (diagonal < len) {
+			diagonal = len;
+		}
 
-			len = sqrtf(x2 + z2);
-			if (flat < len) {
-				flat = len;
-			}
-
-			p += 0x48;
-			count--;
-		} while (count != 0);
+		len = sqrtf(x2 + z2);
+		if (flat < len) {
+			flat = len;
+		}
 	}
 
 	m_unk0x1f4 = flat;
