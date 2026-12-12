@@ -89,6 +89,12 @@ struct cCinematicOperator {
 	static const float MIN_ZOOM_FACTOR; // PS2 cCinematicOperator::MIN_ZOOM_FACTOR (0x5324d0)
 	static const float MAX_ZOOM_FACTOR; // PS2 cCinematicOperator::MAX_ZOOM_FACTOR (0x5324d4)
 	static const float ZOOM_FACTOR_RANGE; // PS2 cCinematicOperator::ZOOM_FACTOR_RANGE (0x5324d8)
+	// PS2 statics with no PC body that uses them (never defined here). Names from the PS2 map; types from their
+	// sections and sizes (12-byte read-only vectors, a pointer-sized zero object).
+	static const Vector WORLD_FORWARD_VECTOR;
+	static const Vector WORLD_RIGHT_VECTOR;
+	static const Vector WORLD_UP_VECTOR;
+	static cCinematicCamera* m_pNULLCam; // UNSURE type: pointee not recorded
 	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
 	~cCinematicOperator(); // 0x479030
