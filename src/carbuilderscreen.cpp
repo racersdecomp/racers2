@@ -1442,14 +1442,9 @@ void cCarBuilderManager::ReturnCameras()
 	}
 }
 
-// A file-local max helper: the by-value float parameters are what the original's compare keeps on the x87 stack.
-static inline float MaxF(float p_a, float p_b)
-{
-	if (p_a > p_b) {
-		return p_a;
-	}
-	return p_b;
-}
+// A file-local max helper. It must be a double-evaluating macro: the original's compare re-reads
+// the chosen operand after fcomp instead of reloading a spilled by-value parameter (0x469c50).
+#define MaxF(p_a, p_b) ((p_a) > (p_b) ? (p_a) : (p_b))
 
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderManager::UpdateCameras(float p_dt)
