@@ -282,7 +282,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					menu->MoveUp();
 					InitScrollingState(3, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
-					g_unk0x554490->StartNPCText(0u, idx, -1.0f, m_unk0x04);
+					g_unk0x554490->StartNPCText(tNPCType0, (eNPCTextType) idx, -1.0f, m_unk0x04);
 				}
 				else {
 					result = -1;
@@ -333,7 +333,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = p_player;
-	g_unk0x554490->StartNPCText(0u, 2, -1.0f, p_player);
+	g_unk0x554490->StartNPCText(tNPCType0, tNPCText2, -1.0f, p_player);
 	m_unk0x0c.Show();
 	SetUpCamera();
 	SetUpLights();
@@ -404,7 +404,7 @@ void cCharacterBuilderManager::End()
 	m_unk0x00 = -1;
 	cUnk0x554490* mgr = g_unk0x554490;
 	if (!mgr->m_id) {
-		mgr->RemoveNPCText(0);
+		mgr->RemoveNPCText(tNPCType0);
 	}
 	m_unk0x0c.Hide();
 	m_unk0x410.Hide();
@@ -766,7 +766,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg& p_msg)
 	}
 	m_unk0x00++;
 done:
-	g_unk0x554490->StartNPCText(0u, 2, -1.0f, m_unk0x04);
+	g_unk0x554490->StartNPCText(tNPCType0, tNPCText2, -1.0f, m_unk0x04);
 	return result;
 }
 

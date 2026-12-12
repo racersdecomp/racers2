@@ -654,15 +654,15 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
 			m_unk0x1de8 = 4;
 			g_unk0x554470->StartMenu(tMenuJumpPoint);
-			g_unk0x554490->StartNPCText(0, 0x14f, -1.0f, 0);
+			g_unk0x554490->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
 			return;
 		}
-		g_unk0x554490->RemoveNPCText(0);
+		g_unk0x554490->RemoveNPCText(tNPCType0);
 		g_unk0x55447c->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
 	case 4:
-		g_unk0x554490->StartNPCText(0, 0x150, 8.0f, 0);
+		g_unk0x554490->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
 		g_unk0x55447c->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
@@ -856,7 +856,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 	g_unk0x55447c->FreezePlayers(1);
 	m_unk0x1de8 = 3;
 	g_unk0x554470->StartMenu(tMenuSparkySaveGame);
-	g_unk0x554490->StartNPCText(0, 0x35, -1.0f, 0);
+	g_unk0x554490->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411e90
