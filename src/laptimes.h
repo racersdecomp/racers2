@@ -10,7 +10,7 @@
 // Time formatted as "MM:SS:HH" (the separator is chosen by the caller).
 // SIZE 0x09
 struct cTimerText {
-	cTimerText(float p_time, char p_separator);
+	cTimerText(float p_time, unsigned char p_separator);
 	void SetBlankTime(char p_c);    // fill all digits with p_c
 	void ConvertTimeToText(float p_time); // format
 

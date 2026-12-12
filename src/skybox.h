@@ -28,7 +28,7 @@ public:
 	cRegisterSkyBox(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4e93d0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSkyBox(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSkyBox((sObjectDesc*) p_desc); }
 };
 
 #endif // SKYBOX_H

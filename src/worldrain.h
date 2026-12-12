@@ -112,7 +112,7 @@ public:
 	cRegisterWorldRain(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46d7a0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWorldRainManager(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldRainManager((sObjectDesc*) p_desc); }
 };
 
 #endif // WORLDRAIN_H

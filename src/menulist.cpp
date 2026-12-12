@@ -49,7 +49,7 @@ void cLeagueTracks::Initialise(cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x416b90
-void cLeagueTracks::Begin(int p_a, sVec2& p_pos, int p_b)
+void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 {
 	cMenuItem::Begin();
 	m_id = p_a;

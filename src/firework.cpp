@@ -524,7 +524,7 @@ void cFireWork::RenderDirectly(void* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
-void cFireWork::GetParticles(Vector& p_pos)
+void cFireWork::GetParticles(const Vector& p_pos)
 {
 	m_state = 0;
 	m_pos = p_pos;

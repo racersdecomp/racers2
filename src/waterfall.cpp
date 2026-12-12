@@ -742,7 +742,7 @@ class cRegisterWaterFall : public cObjectFactory {
 public:
 	cRegisterWaterFall(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4cfe30
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterFall(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterFall((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
@@ -1036,7 +1036,7 @@ class cRegisterSteamPoint : public cObjectFactory {
 public:
 	cRegisterSteamPoint(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4d0b10
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSteamPoint(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSteamPoint((sObjectDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8

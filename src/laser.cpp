@@ -281,7 +281,7 @@ void PerpendicularVector(Vector& p_out, const Vector& p_axis)
 }
 
 // FUNCTION: LEGORACERS2 0x478b60
-cObject* cRegisterLaser::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLaser::MakeGameObj(int p_unused, void* p_desc)
 {
 	return new cLaserEffect((sLaserDesc*) p_desc);
 }

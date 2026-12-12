@@ -66,7 +66,7 @@ void cMiniFigSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42c510
-void cMiniFigSelect::Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -102,7 +102,7 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2& p_pos, float p_scale, int p_flag,
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
-void cMiniFigSelect::AddMiniFig(sHudIconEntry& p_entry)
+void cMiniFigSelect::AddMiniFig(const sHudIconEntry& p_entry)
 {
 	m_entries[m_count] = p_entry;
 	m_count = m_count + 1;
@@ -296,7 +296,7 @@ void cMiniFigSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42cca0
-void cMiniFigSelect::SetUpViewPort(sHudVec2& p_pos, sHudVec2& p_size)
+void cMiniFigSelect::SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size)
 {
 	Vector target;
 	Vector eye;

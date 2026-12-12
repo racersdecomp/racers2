@@ -130,8 +130,8 @@ struct scMesh {
 	void Reset();
 	void Delete(); // 0x4fb050 (PS2 name)
 	void Allocate(int p_numVerts, int p_numTris);
-	int Intersect(float* p_sphere, sTriCell& p_cell, int p_arg);
-	int Intersect(void* p_a, sTriCell& p_cell, int p_arg);
+	int Intersect(float* p_sphere, const sTriCell& p_cell, int p_arg);
+	int Intersect(void* p_a, const sTriCell& p_cell, int p_arg);
 	int Intersect(float* p_sphere, int p_arg);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell& p_cell);

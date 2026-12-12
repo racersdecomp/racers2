@@ -31,7 +31,7 @@ public:
 	void Shutdown();        // 0x474d20 shut down
 
 	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail
-	void GetParticles(Vector& p_pos);  // launch from a position
+	void GetParticles(const Vector& p_pos);  // launch from a position
 
 	Vector m_pos;                       // 0x04 launch position
 	Vector m_rocketPos;                 // 0x10
@@ -73,7 +73,7 @@ public:
 	cRegisterFireWork(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x474300
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		char* desc = (char*) p_desc;
 		g_unk0x55449c->m_pFireWorks->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));

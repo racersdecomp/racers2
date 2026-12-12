@@ -134,7 +134,7 @@ public:
 	virtual int GetObjectSize();             // 0x409180: returns sizeof (not in this unit)
 
 	static int ParseUniqueBricksLine(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
-	void AddName(sBrickInfo& p_info);
+	void AddName(const sBrickInfo& p_info);
 	sFileName* GetName(int p_id, int* p_category);
 	int GetUniqueIDFromName(const char* p_name);
 	int IsBlockActive(int p_id);
@@ -148,9 +148,9 @@ public:
 	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void CentreUniqueModel(sUniqueBrick* p_brick);             // bounding box of rotation 0
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
-	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
+	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vector& p_out);   // a mesh's stud position
 	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
-	void SetWorldMask(int p_world, sFileName& p_generic, sFileName& p_list, sFileName& p_extra); // next unit: loads the lists of a world
+	void SetWorldMask(int p_world, const sFileName& p_generic, const sFileName& p_list, const sFileName& p_extra); // next unit: loads the lists of a world
 	void InitialiseUniqueModelBlocks(int p_a); // next unit
 	void ShutDownUniqueModelBlocks();        // next unit
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)

@@ -660,7 +660,7 @@ inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
-void cSpline::AddVerticesForCrossSection(int& p_cursor, Vector& p_pos, Vector& p_tangent, Vector& p_up) const
+void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, const Vector& p_tangent, const Vector& p_up) const
 {
 	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	Vector side;

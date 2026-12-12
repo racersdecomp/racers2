@@ -102,7 +102,7 @@ public:
 	cRegisterWorldSnow(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46eb70
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWorldSnowManager(p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldSnowManager((sObjectDesc*) p_desc); }
 };
 
 extern cRegisterWorldSnow g_worldSnowFactory; // 0x571ba0

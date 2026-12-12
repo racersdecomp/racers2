@@ -224,7 +224,7 @@ public:
 	void SetText(int p_id, unsigned int p_flags, float p_speed);
 	void SetText(const char* p_text, unsigned int p_flags, float p_speed);
 	void CatText(const wchar_t* p_text, int p_space);       // append
-	void CatText(int p_id, int p_space);
+	void CatText(const int p_id, int p_space);
 	void CatText(const char* p_text, int p_space);
 	void SetPosition(const sVec2& p_pos, int p_align);          // align -1: keep
 	void MovePosition(const sVec2& p_delta);

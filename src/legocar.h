@@ -30,7 +30,7 @@ class cRegisterLegoCar : public cObjectFactory {
 public:
 	cRegisterLegoCar(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // The car's driver (description 0x104, cLegoCar::m_unk0x1bc) is aisupervisor.h cLegoRacer (PS2 CreateALegoCar(cLegoRacer*, ...)).
@@ -234,7 +234,7 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x440830
-inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
 	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);

@@ -524,7 +524,7 @@ void cModel::DeleteShadowInfo()
 // Makes this shadow data a user of the other model's: the counts and the texture are copied, the
 // edge and face lists are duplicated.
 // FUNCTION: LEGORACERS2 0x4c6d60
-sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo& p_other)
+sShadowInfo* sShadowInfo::FUN_004c6d60(const sShadowInfo& p_other)
 {
 	m_numEdges = p_other.m_numEdges;
 	m_numNormals = p_other.m_numNormals;

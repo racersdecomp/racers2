@@ -127,7 +127,7 @@ public:
 	void AddBox(cKillBox* p_box);        // add
 	void RemoveSphere(cKillSphere* p_sphere);  // remove
 	void RemoveBox(cKillBox* p_box);        // remove
-	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
+	int TestPosition(const Vector& p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
 	cKillBox* m_boxes[64];      // 0x158
@@ -139,10 +139,10 @@ public:
 	cRegisterKillSphere(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6df0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((p_desc->m_flags & 4) != 4) {
-			p_desc->m_flags |= 4;
+		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
+			((sObjectDesc*) p_desc)->m_flags |= 4;
 		}
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
@@ -155,10 +155,10 @@ public:
 	cRegisterKillBox(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6ea0
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((p_desc->m_flags & 4) != 4) {
-			p_desc->m_flags |= 4;
+		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
+			((sObjectDesc*) p_desc)->m_flags |= 4;
 		}
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
@@ -171,9 +171,9 @@ public:
 	cRegisterKillSphereSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6f70
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cKillSphereSupervisor(*p_desc);
+		return new cKillSphereSupervisor(*(sObjectDesc*) p_desc);
 	}
 };
 
@@ -343,9 +343,9 @@ public:
 	cRegisterAISupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6c80
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cAISupervisor(p_desc);
+		return new cAISupervisor((sObjectDesc*) p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
@@ -368,13 +368,13 @@ public:
 	cRegisterAISection(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6d20
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((p_desc->m_flags & 4) != 4) {
-			p_desc->m_flags |= 4;
+		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
+			((sObjectDesc*) p_desc)->m_flags |= 4;
 		}
 
-		return new cAISection(p_desc);
+		return new cAISection((sObjectDesc*) p_desc);
 	}
 };
 
@@ -384,9 +384,9 @@ public:
 	cRegisterAIQuad(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4b6d90
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cAIQuad(p_desc);
+		return new cAIQuad((sObjectDesc*) p_desc);
 	}
 };
 

@@ -523,7 +523,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
 	}
-	trails->AddSkidmark(m_unk0x00, pos, p_dir, (unsigned int*) &cBGRA(r, g, b, a));
+	trails->AddSkidmark(m_unk0x00, pos, p_dir, cBGRA(r, g, b, a));
 }
 
 // FUNCTION: LEGORACERS2 0x44c4b0
@@ -582,7 +582,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;
 	}
-	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, (unsigned int*) &colour);
+	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, colour);
 }
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.

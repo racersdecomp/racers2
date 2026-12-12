@@ -162,11 +162,11 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, const char* p_name)
 class cRegisterThrusterMobile : public cObjectFactory {
 public:
 	cRegisterThrusterMobile() : cObjectFactory("cThrusterMobile") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x4522f0
-cObject* cRegisterThrusterMobile::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterThrusterMobile::MakeGameObj(int p_unused, void* p_desc)
 {
 	return new cThrusterMobile((sThrusterMobileDesc*) p_desc);
 }

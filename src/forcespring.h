@@ -72,7 +72,7 @@ class cRegisterForceSpring : public cObjectFactory {
 public:
 	cRegisterForceSpring(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return 0; } // 0x4038f0
 };
 
 // VTABLE: LEGORACERS2 0x537218
@@ -80,7 +80,7 @@ class cRegisterForceUniJoint : public cObjectFactory {
 public:
 	cRegisterForceUniJoint(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return 0; } // 0x4038f0
 };
 
 #endif // FORCESPRING_H

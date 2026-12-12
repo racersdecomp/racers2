@@ -31,7 +31,7 @@ void cGeneralStatic::InitialiseObject()
 class cGeneralStaticFactory : public cObjectFactory {
 public:
 	cGeneralStaticFactory(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x578c18
@@ -56,13 +56,13 @@ cObjectFactory* g_unk0x549a74 = &g_generalStaticFactory;
 cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;
 
 // FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, void* p_desc)
 {
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
+	if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
+		((sObjectDesc*) p_desc)->m_flags |= 4;
 	}
 
-	return new cGeneralStatic(9, p_desc);
+	return new cGeneralStatic(9, (sObjectDesc*) p_desc);
 }
 
 // Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical

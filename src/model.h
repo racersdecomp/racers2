@@ -619,7 +619,7 @@ public:
 	{
 	}
 
-	sShadowInfo* FUN_004c6d60(sShadowInfo& p_other); // copy, shadow unit
+	sShadowInfo* FUN_004c6d60(const sShadowInfo& p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
@@ -707,7 +707,7 @@ public:
 struct cModelResources {
 	cModelResources() : m_ids(0), NumTextureIndices(0), m_count1(0) {}
 
-	void Initialise(short p_count0, short p_count1);
+	void Initialise(int p_count0, int p_count1);
 	void Shutdown();
 	void UnloadResources();
 	void Reset();

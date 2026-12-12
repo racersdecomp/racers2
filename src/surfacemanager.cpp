@@ -21,7 +21,7 @@ class cRegisterSurfaceManager : public cObjectFactory {
 public:
 	cRegisterSurfaceManager() : cObjectFactory("cSurfaceManager") {}
 	// FUNCTION: LEGORACERS2 0x4e7e20
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6843c0

@@ -143,8 +143,9 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 	}
 	case 1: {
 		float c = m_unk0x18.m_y;
-		float hi = p_max[2];
-		float lo = p_min[2];
+		// UNSURE-INIT (KILLED-DEF-KEY)
+		float lo = 0.0f, hi = p_max[2];
+		lo = p_min[2];
 		if (*m_unk0x00 == 0) {
 			FUN_0050a300(m_unk0x00 + 1, &TriList);
 			return 1;

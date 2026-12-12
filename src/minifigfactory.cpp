@@ -76,14 +76,14 @@ const char* g_unk0x541f10[] = {
 sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x43c470
-cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
 	cBodypartManager* db = g_unk0x554494;
-	const char* name = g_unk0x541f10[((sMiniFigParams*) &p_desc->m_placement)->m_character];
+	const char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
 
-	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
-	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(p_desc->m_name);
+	g_unk0x56cc30.m_layer = (unsigned char) (((sObjectDesc*) p_desc)->m_flags >> 5);
+	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(((sObjectDesc*) p_desc)->m_name);
 	g_unk0x56cc30.m_unk0x3c = db->GetHeadID(name, result);
 	g_unk0x56cc30.m_unk0x44 = db->GetTorsoID(name, result);
 
@@ -96,7 +96,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	}
 
 	cLegoMiniFig* fig = new cLegoMiniFig(g_unk0x56cc30);
-	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
+	sMiniFigParams* params = (sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement;
 	(Vector&) fig->m_unk0xbc = params->m_unk0x38;
 	(Quaternion&) fig->m_unk0xc8 = params->m_unk0x44;
 	return fig;

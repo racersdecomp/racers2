@@ -36,7 +36,7 @@ public:
 // SIZE 0x10
 class scPartitioner {
 public:
-	scPartitioner(int p_a, Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused);
+	scPartitioner(int p_a, const Vector& p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
 	int AddStatic(scPartitionerInfo* p_item);
 	int AddMobile(scPartitionerInfo* p_item);
@@ -45,7 +45,7 @@ public:
 	void UpdateStatic(scPartitionerInfo* p_item);
 	void UpdateMobile(scPartitionerInfo* p_item);
 	void Intersect();
-	int GetClosestMobiles(Vector& p_centre, float p_radius, int p_a);
+	int GetClosestMobiles(const Vector& p_centre, float p_radius, int p_a);
 	int RayIntersect(Vector& p_start, Vector& p_end, sUnk0x4f53e0& p_result);
 	cCollisionObject** BuildObjectList(int& p_count); // PS2, unreferenced (no PC code)
 	~scPartitioner();                                 // PS2, unreferenced (no PC code)

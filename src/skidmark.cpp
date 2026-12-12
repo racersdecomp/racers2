@@ -114,7 +114,7 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color, cEffectSkidmarks* p_skid)
 {
 	Vector delta;
 	Vector side;
@@ -132,8 +132,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	p_quad.m_pos[3] += side;
 	p_quad.m_color[0] = *(unsigned int*) &m_color;
 	p_quad.m_color[1] = *(unsigned int*) &m_color;
-	p_quad.m_color[2] = *p_color;
-	p_quad.m_color[3] = *p_color;
+	p_quad.m_color[2] = *((const unsigned int*) &p_color);
+	p_quad.m_color[3] = *((const unsigned int*) &p_color);
 	p_quad.m_uv[0] = sSkidUVC(0.0f, m_age);
 	p_quad.m_uv[1] = sSkidUVC(1.0f, m_age);
 	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
@@ -365,7 +365,7 @@ int cEffectSkidmarks::FUN_0047a810()
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
-void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const unsigned int* p_color)
+void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color)
 {
 	sSkidQuad quad;
 	if (gpRenderer->m_detailLevel > 5 && p_index >= 0) {
