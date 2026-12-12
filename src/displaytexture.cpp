@@ -1495,14 +1495,18 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 static inline unsigned char* FUN_inline_TgaLevel(const cTGABitmap* p_image, int p_level)
 {
 	int bytes = p_image->GetBitsPerPixel() >> 3;
+	unsigned char* data;
 	if (p_image->GetLevels() > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
 			offset += (p_image->GetHeight() >> i) * (p_image->GetWidth() >> i) * bytes;
 		}
-		return p_image->GetData() + offset;
+		data = p_image->GetData() + offset;
 	}
-	return p_image->GetData();
+	else {
+		data = p_image->GetData();
+	}
+	return data;
 }
 
 // FUNCTION: LEGORACERS2 0x4dac90
