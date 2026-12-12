@@ -79,9 +79,9 @@ void cHUDPositions::GetHUDPosFileName(sFileName* p_name)
 void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 {
 	cFile file(p_name->m_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	char* buf = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "HUD positions read-in");
-	file.FUN_004a2290(buf, size, 1);
+	file.Read(buf, size, 1);
 
 	char* end = buf + size - 1;
 	char* cursor = buf;
@@ -135,7 +135,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 		}
 	}
 
-	cMemorySystem::GetMemorySys()->Free(buf);
+	cMemorySystem::GetMemorySys()->FreeMemory(buf);
 }
 
 // FUNCTION: LEGORACERS2 0x42dcb0

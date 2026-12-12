@@ -56,7 +56,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	for (i = 0; i < p_numLanguages; i++) {
 		SetFileExtension(i);
 		cFile file(m_fileName.m_name, 0, NULL);
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		if (size > m_MaxFileSize) {
 			m_MaxFileSize = size;
 		}
@@ -68,10 +68,10 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	SetFileExtension(0);
 	cFile file(m_fileName.m_name, 0, NULL);
 	int offset;
-	file.FUN_004a2290(&offset, 4, 1);
+	file.Read(&offset, 4, 1);
 	offset = offset * 4 + 8;
-	file.FUN_004a2290(m_data, offset + 4, 1);
-	file.Size();
+	file.Read(m_data, offset + 4, 1);
+	file.CloseFile();
 
 	int count = *(int*) ((char*) m_data + offset);
 	m_lookup = (sLocalisationLookup*) cMemorySystem::GetMemorySys()->GetMemory(
@@ -85,19 +85,19 @@ void cLocalisationStringsManager::Destroy()
 {
 	if (m_lookup) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_lookup);
+		mm->FreeMemory(m_lookup);
 		m_lookup = NULL;
 	}
 
 	if (m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_data);
+		mm->FreeMemory(m_data);
 		m_data = NULL;
 	}
 
 	if (m_extensions) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_extensions);
+		mm->FreeMemory(m_extensions);
 		m_extensions = NULL;
 	}
 
@@ -124,9 +124,9 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 	else {
 		SetFileExtension(p_language);
 		cFile file(m_fileName.m_name, 0, NULL);
-		int size = file.FUN_004a22c0();
-		file.FUN_004a2290(m_data, size, 1);
-		file.Size();
+		int size = file.Size();
+		file.Read(m_data, size, 1);
+		file.CloseFile();
 	}
 
 	int* p = m_data;

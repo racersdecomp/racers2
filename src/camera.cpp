@@ -50,19 +50,19 @@ cCamera::cCamera(sCameraDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4ba100
-int cCamera::VTable0x50()
+int cCamera::GetObjectSize()
 {
 	return sizeof(cCamera);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba120
-int cCamera::VTable0x54()
+int cCamera::GetTargetCameraMode()
 {
 	return m_pTarget->GetCameraMode();
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cCamera::VTable0x58()
+float cCamera::GetTargetInterpolant()
 {
 	return 0.0f;
 }
@@ -145,7 +145,7 @@ void cCamera::Use()
 			fov = m_fov;
 		}
 
-		cRenderObject::FUN_004aa3c0(fov, 90.0f);
+		cRenderObject::SetDistanceScalar(fov, 90.0f);
 	}
 }
 
@@ -252,7 +252,7 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4ba930
-int cCamera::VTable0x20()
+int cCamera::UpdatePhysics()
 {
 	if (m_pTarget) {
 		int result = 0;
@@ -262,7 +262,7 @@ int cCamera::VTable0x20()
 
 		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_pPhysicsObject;
 		if (target) {
-			switch (VTable0x54()) {
+			switch (GetTargetCameraMode()) {
 			case 0:
 				return LookFromObjectCentre(target);
 			case 1:
@@ -283,7 +283,7 @@ int cCamera::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba9f0
-void cCamera::FUN_004ba9f0()
+void cCamera::StoreCamVel()
 {
 	if (m_justTeleported) {
 		m_justTeleported--;
@@ -299,12 +299,12 @@ void cCamera::FUN_004ba9f0()
 // FUNCTION: LEGORACERS2 0x4baa90
 int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 {
-	Quaternion* other = VTable0x5c();
+	Quaternion* other = GetRequiredQuat();
 	Quaternion rot;
 
 	if (other) {
 		rot = *GetRot();
-		rot.LinearInterpolatation(*other, rot, VTable0x60());
+		rot.LinearInterpolatation(*other, rot, GetRequiredQuatInterpolant());
 	}
 	else {
 		rot = *p_target->GetRot();
@@ -316,7 +316,7 @@ int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x4bab40
-void cCamera::VTable0x68(float* p_back, float* p_up)
+void cCamera::GetPoleParams(float* p_back, float* p_up)
 {
 	*p_back = -4.0f;
 	*p_up = 1.5f;
@@ -331,7 +331,7 @@ int cCamera::CameraOnPole(cMobilePhysics* p_target)
 
 	float back;
 	float height;
-	VTable0x68(&back, &height);
+	GetPoleParams(&back, &height);
 
 	// Written per component like the lines below (the Mul helper's three no-code float entries moved the
 	// 81-entry scheduling window cut, Q25).
@@ -349,7 +349,7 @@ int cCamera::CameraOnPole(cMobilePhysics* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x4bac60
-void cCamera::VTable0x64(float* p_back, float* p_up)
+void cCamera::GetBackAndAboveParams(float* p_back, float* p_up)
 {
 	*p_back = -7.0f;
 	*p_up = 2.5f;
@@ -364,7 +364,7 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 
 	float back;
 	float height;
-	VTable0x64(&back, &height);
+	GetBackAndAboveParams(&back, &height);
 
 	Vector pos = FUN_inline_Mul(dir, back);
 	pos.AddScaled(Vector(0.0f, 1.0f, 0.0f), height);
@@ -449,7 +449,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	Quaternion rot = *GetRot();
 	Quaternion current = *GetRot();
 	rot.CreateLineOfSightOri(look, pos, Vector(0.0f, 1.0f, 0.0f), 0);
-	float t = VTable0x58();
+	float t = GetTargetInterpolant();
 	rot.LinearInterpolatation(rot, current, t);
 	SetRot(&rot);
 	return 1;

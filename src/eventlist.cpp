@@ -30,9 +30,9 @@ void cEventList::__NewEvent(cEvent* p_event)
 void cEventList::Build()
 {
 	cFile file(m_name.m_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	cEventList::m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "cEventList::Build - temp mem buffer");
-	file.FUN_004a2290(cEventList::m_pBuffer, size, 1);
+	file.Read(cEventList::m_pBuffer, size, 1);
 	cEventList::m_pEnd = cEventList::m_pBuffer + size - 1;
 	cEventList::m_pCurrent = cEventList::m_pBuffer;
 	cEventList::m_TimeStamp = 0.0f;
@@ -44,40 +44,40 @@ void cEventList::Build()
 			KeywordGlobal();
 			break;
 		case 1:
-			FUN_0047dce0();
+			KeywordTime();
 			break;
 		case 2:
-			KeywordJibber();
+			KeywordSound();
 			break;
 		case 5:
-			FUN_0047d420();
+			KeywordCinematic();
 			break;
 		case 4:
 			KeywordActor();
 			break;
 		case 3:
-			KeywordRenderSleep();
+			KeywordSubtitle();
 			break;
 		default:
 			FUN_00479030();
 			break;
 		case 0x1b:
-			FUN_0047dcf0();
+			KeywordYesNo();
 			break;
 		case 0x1d:
-			FUN_0047dd40();
+			KeywordEffect();
 			break;
 		case 0x22:
-			FUN_0047de80();
+			KeywordSpinner();
 			break;
 		case 0x25:
-			FUN_0047dee0();
+			KeywordMobile();
 			break;
 		case 0x26:
-			FUN_0047e020();
+			KeywordJibber();
 			break;
 		case 0x28:
-			FUN_0047e080();
+			KeywordRenderSleep();
 			break;
 		case 0x29:
 			KeywordSparkyMenu();
@@ -88,7 +88,7 @@ void cEventList::Build()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(cEventList::m_pBuffer);
+	mm->FreeMemory(cEventList::m_pBuffer);
 }
 
 // FUNCTION: LEGORACERS2 0x47cee0
@@ -262,7 +262,7 @@ void cEventList::KeywordActor()
 }
 
 // FUNCTION: LEGORACERS2 0x47d420
-void cEventList::FUN_0047d420()
+void cEventList::KeywordCinematic()
 {
 	sDesc0x480440 desc;
 	((sEventDesc*) &desc)->FUN_00480440();
@@ -439,7 +439,7 @@ void cEventList::KeywordSetSound()
 }
 
 // FUNCTION: LEGORACERS2 0x47db60
-void cEventList::KeywordJibber()
+void cEventList::KeywordSound()
 {
 	sDesc0x480400 desc;
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
@@ -465,7 +465,7 @@ void cEventList::KeywordJibber()
 }
 
 // FUNCTION: LEGORACERS2 0x47dc30
-void cEventList::KeywordRenderSleep()
+void cEventList::KeywordSubtitle()
 {
 	sDesc0x480880 desc;
 	desc.m_time = cEventList::m_TimeStamp;
@@ -478,13 +478,13 @@ void cEventList::KeywordRenderSleep()
 }
 
 // FUNCTION: LEGORACERS2 0x47dce0
-void cEventList::FUN_0047dce0()
+void cEventList::KeywordTime()
 {
 	cEventList::m_TimeStamp = GetFloat();
 }
 
 // FUNCTION: LEGORACERS2 0x47dcf0
-void cEventList::FUN_0047dcf0()
+void cEventList::KeywordYesNo()
 {
 	sDesc0x480c10 desc;
 	desc.m_list = this;
@@ -493,23 +493,23 @@ void cEventList::FUN_0047dcf0()
 }
 
 // FUNCTION: LEGORACERS2 0x47dd40
-void cEventList::FUN_0047dd40()
+void cEventList::KeywordEffect()
 {
 	switch (GetValue(1)) {
 	case 0x1e:
-		FUN_0047dd70();
+		KeywordFade();
 		break;
 	case 0x1f:
-		FUN_0047ddd0();
+		KeywordShake();
 		break;
 	case 0x20:
-		FUN_0047de20();
+		KeywordSmoke();
 		break;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47dd70
-void cEventList::FUN_0047dd70()
+void cEventList::KeywordFade()
 {
 	sDesc0x480c50 desc;
 	desc.m_list = this;
@@ -519,7 +519,7 @@ void cEventList::FUN_0047dd70()
 }
 
 // FUNCTION: LEGORACERS2 0x47ddd0
-void cEventList::FUN_0047ddd0()
+void cEventList::KeywordShake()
 {
 	sDesc0x480c10 desc;
 	desc.m_list = this;
@@ -528,7 +528,7 @@ void cEventList::FUN_0047ddd0()
 }
 
 // FUNCTION: LEGORACERS2 0x47de20
-void cEventList::FUN_0047de20()
+void cEventList::KeywordSmoke()
 {
 	sDesc0x480e50 desc;
 	desc.m_list = this;
@@ -538,7 +538,7 @@ void cEventList::FUN_0047de20()
 }
 
 // FUNCTION: LEGORACERS2 0x47de80
-void cEventList::FUN_0047de80()
+void cEventList::KeywordSpinner()
 {
 	sDesc0x480cf0 desc;
 	desc.m_list = this;
@@ -549,7 +549,7 @@ void cEventList::FUN_0047de80()
 }
 
 // FUNCTION: LEGORACERS2 0x47dee0
-void cEventList::FUN_0047dee0()
+void cEventList::KeywordMobile()
 {
 	cObject* obj = GetObject(1);
 
@@ -597,7 +597,7 @@ void cEventList::FUN_0047dee0()
 }
 
 // FUNCTION: LEGORACERS2 0x47e020
-void cEventList::FUN_0047e020()
+void cEventList::KeywordJibber()
 {
 	sDesc0x480e50 desc;
 	desc.m_time = cEventList::m_TimeStamp;
@@ -607,7 +607,7 @@ void cEventList::FUN_0047e020()
 }
 
 // FUNCTION: LEGORACERS2 0x47e080
-void cEventList::FUN_0047e080()
+void cEventList::KeywordRenderSleep()
 {
 	sDesc0x480e90 desc;
 	desc.m_time = cEventList::m_TimeStamp;

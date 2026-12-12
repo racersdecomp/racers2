@@ -82,9 +82,9 @@ public:
 class cCorkTrailView {
 public:
 	cEffectSkidmarks* FUN_inline_Real() { return (cEffectSkidmarks*) this; }
-	int FUN_0047a780(float p_life, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
+	int StartSkidmark(float p_life, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
-		return FUN_inline_Real()->FUN_0047a780(p_life, *p_pos, *p_dir, *(const cBGRA*) p_colour);
+		return FUN_inline_Real()->StartSkidmark(p_life, *p_pos, *p_dir, *(const cBGRA*) p_colour);
 	}
 	void AddSkidmark(int p_handle, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
@@ -123,11 +123,11 @@ public:
 	void InitialiseObject();             // slot 4: 0x483b20
 	int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x484a60
 	void ShutDownObject();             // slot 7: 0x4845b0
-	int VTable0x20();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
-	int VTable0x24();                // slot 9: 0x485520 (and the body's slot 0x30)
+	int UpdatePhysics();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
+	int PreparePhysics();                // slot 9: 0x485520 (and the body's slot 0x30)
 	void Render();             // slot 12: 0x485110
-	int VTable0x34(sContact* p_contact);  // body slot 0x34: 0x485990
-	void Body0x3c(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
+	int PreventCollisionImpulse(sContact* p_contact);  // body slot 0x34: 0x485990
+	void CollisionCallBack(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
 	// FUNCTION: LEGORACERS2 0x483ac0
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x483ad0
@@ -141,7 +141,7 @@ public:
 
 	void AddFurrow(Vector* p_pos, int p_flag);
 	void StopFurrow();
-	void FUN_00485270();
+	void InitEngineEffect();
 	void UpdateEngineEffect();
 
 	int m_unk0x194;                 // 0x194

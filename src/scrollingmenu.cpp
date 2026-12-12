@@ -105,7 +105,7 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x460560 / 0x460570
 // GLOBAL: LEGORACERS2 0x570cc8
-const Vector g_unk0x570cc8(100.0f, -100.0f, 0.0f);
+const Vector IconObjectCentrePos(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
@@ -515,8 +515,8 @@ void cScrollingMenu::SetUpCamera()
 	m_camera->m_fov = fov;
 	m_camera->SetCameraActive();
 
-	Vector target = g_unk0x570cc8;
-	Vector position = g_unk0x570cc8;
+	Vector target = IconObjectCentrePos;
+	Vector position = IconObjectCentrePos;
 
 	target += g_unk0x570cd8;
 	m_camera->PointAtThereFromHere(target, position, g_unk0x570c70);
@@ -633,7 +633,7 @@ void cScrollingMenu::Destroy()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_items);
+	mm->FreeMemory(m_items);
 }
 
 // FUNCTION: LEGORACERS2 0x461410
@@ -1016,12 +1016,12 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 }
 
 // FUNCTION: LEGORACERS2 0x461de0
-int cScrollingMenu::FUN_00461de0(float p_dt)
+int cScrollingMenu::Update(float p_dt)
 {
 	int i;
 	cScrollingTextString** label = m_labels;
 	for (i = 2; i != 0; i--) {
-		(*label)->FUN_00463af0(p_dt);
+		(*label)->Update(p_dt);
 		label++;
 	}
 	m_numSprites = 0;
@@ -1272,8 +1272,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				fx -= 0.5f;
 				m_numObjects++;
 				((int*) obj->m_pRenderObject)[2] = (int) p_item->m_model;
-				Vector pos = g_unk0x570cc8;
-				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				Vector pos = IconObjectCentrePos;
+				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
@@ -1375,8 +1375,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cCarDisplay* effect = m_tierIconPositions[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
-				Vector pos = g_unk0x570cc8;
-				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				Vector pos = IconObjectCentrePos;
+				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
@@ -1830,7 +1830,7 @@ void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_fl
 }
 
 // FUNCTION: LEGORACERS2 0x463af0
-void cScrollingTextString::FUN_00463af0(float p_dt)
+void cScrollingTextString::Update(float p_dt)
 {
 	float delta[2];
 

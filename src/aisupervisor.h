@@ -139,7 +139,7 @@ public:
 
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
-	void FUN_004c04e0(const char* p_name) { ((sUnk0x4c06d0*) this)->FUN_004c04e0((char*) p_name); } // 0x4c04e0 (model.h)
+	void SetAnimName(const char* p_name) { ((sUnk0x4c06d0*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
@@ -252,7 +252,7 @@ public:
 	void SetIgnoreControllerInputs(int p_flag);
 	int GetCinematicInterestRating();
 	void RemoveSounds();
-	void FUN_0044abd0(int p_index) const;
+	void PlaySound(int p_index) const;
 	void SetForcedTexture(const cTextureBlend* p_texture);
 	void SetForcedMaterial(int p_value);
 	void ResetForcedTexture();

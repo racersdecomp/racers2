@@ -256,13 +256,13 @@ void cTerrain2::InitialiseObject()
 			k = 16;
 			do {
 				mm = cMemorySystem::GetMemorySys();
-				mm->Free(*level);
+				mm->FreeMemory(*level);
 				level--;
 				k--;
 			} while (k != 0);
 
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_points);
+			mm->FreeMemory(m_points);
 			m_points = 0;
 			SetupMipDists();
 			CreateMipLevels();
@@ -373,7 +373,7 @@ void cTerrain2::ShutDownObject()
 			do {
 				sMapGrid* mip = (sMapGrid*) ((char*) m_tiles + offset + 0x90);
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				mm->Free(mip->m_edges);
+				mm->FreeMemory(mip->m_edges);
 				offset -= 0x20;
 				count--;
 			} while (count != 0);
@@ -384,16 +384,16 @@ void cTerrain2::ShutDownObject()
 			int offset = i * 0x20;
 			int count = i;
 			do {
-				cMemorySystem::GetMemorySys()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
+				cMemorySystem::GetMemorySys()->FreeMemory(*(void**) ((char*) m_tiles + offset + 0x90));
 				offset -= 0x20;
 				count--;
 			} while (count != 0);
 		}
 
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4a7c);
+		mm->FreeMemory(m_unk0x4a7c);
 		mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4ae4);
+		mm->FreeMemory(m_unk0x4ae4);
 		delete m_tiles;
 		i = m_unk0x134 - 1;
 		if (i >= 0) {
@@ -413,13 +413,13 @@ void cTerrain2::ShutDownObject()
 			}
 
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_unk0x4a8c);
+			mm->FreeMemory(m_unk0x4a8c);
 			m_unk0x4a8c = 0;
 		}
 
 		if (m_unk0x4a88 != 0) {
 			mm = cMemorySystem::GetMemorySys();
-			mm->Free(m_unk0x4a88);
+			mm->FreeMemory(m_unk0x4a88);
 			m_unk0x4a88 = 0;
 		}
 
@@ -860,7 +860,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	COPY_VARS(dest, indices, bytes, copyIndices);
 	ib->m_currentIndices += indexCount;
 	ib->Close(1, 1);
-	cMemorySystem::GetMemorySys()->Free(indices);
+	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
 	sMaterialParams params;
 	params.m_blend = 0;
@@ -882,7 +882,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	if (p_file != 0) {
 		int size = rows * cols << 13;
 		cursor = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "Temporary file Mip4 data");
-		p_file->FUN_004a2290(cursor, size, 1);
+		p_file->Read(cursor, size, 1);
 		data = cursor;
 	}
 
@@ -981,7 +981,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	}
 
 	if (p_file != 0) {
-		cMemorySystem::GetMemorySys()->Free(data);
+		cMemorySystem::GetMemorySys()->FreeMemory(data);
 	}
 }
 
@@ -1381,27 +1381,21 @@ void cTerrain2::SetupMipDists()
 	int count = m_tileCount;
 	float diagonal = 0.0f;
 	float flat = 0.0f;
-	if (count > 0) {
-		float* p = &m_tiles->m_corner[0].m_pos.m_x;
-		do {
-			float dx = p[0x1c] - p[0];
-			float dy = p[0x1d] - p[1];
-			float dz = p[0x1e] - p[2];
-			float z2 = dz * dz;
-			float x2 = dx * dx;
-			float len = sqrtf(dy * dy + x2 + z2);
-			if (diagonal < len) {
-				diagonal = len;
-			}
+	for (int i = 0; i < count; i++) {
+		float dx = m_tiles[i].m_corner[7].m_pos.m_x - m_tiles[i].m_corner[0].m_pos.m_x;
+		float dy = m_tiles[i].m_corner[7].m_pos.m_y - m_tiles[i].m_corner[0].m_pos.m_y;
+		float dz = m_tiles[i].m_corner[7].m_pos.m_z - m_tiles[i].m_corner[0].m_pos.m_z;
+		float z2 = dz * dz;
+		float x2 = dx * dx;
+		float len = sqrtf(dy * dy + x2 + z2);
+		if (diagonal < len) {
+			diagonal = len;
+		}
 
-			len = sqrtf(x2 + z2);
-			if (flat < len) {
-				flat = len;
-			}
-
-			p += 0x48;
-			count--;
-		} while (count != 0);
+		len = sqrtf(x2 + z2);
+		if (flat < len) {
+			flat = len;
+		}
 	}
 
 	m_unk0x1f4 = flat;
@@ -1624,7 +1618,7 @@ void cTerrain2::ApplyOffsetHeights()
 	int result = 1;
 	cFile file(path.m_name, 0, &result);
 	if (result != 0) {
-		file.FUN_004a2290(m_unk0x4a88, size, 1);
+		file.Read(m_unk0x4a88, size, 1);
 		int x = 0;
 		if (m_width > 0) {
 			do {
@@ -1666,7 +1660,7 @@ void cTerrain2::ApplyOffsetHeights()
 
 	if (cApplication::GetApp()->VTable0x14() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_unk0x4a88);
+		mm->FreeMemory(m_unk0x4a88);
 		m_unk0x4a88 = 0;
 	}
 }
@@ -1867,22 +1861,22 @@ void cTerrain2::ReadTerrainData()
 	cFile file(path.m_name, 0, 0);
 
 	int magic = 0;
-	file.FUN_004a2290(&magic, 4, 1);
-	file.FUN_004a2290(&m_unk0x134, 4, 1);
-	file.FUN_004a2290(&m_width, 4, 1);
-	file.FUN_004a2290(&m_height, 4, 1);
+	file.Read(&magic, 4, 1);
+	file.Read(&m_unk0x134, 4, 1);
+	file.Read(&m_width, 4, 1);
+	file.Read(&m_height, 4, 1);
 	m_unk0x164 = (float) (m_width >> 1);
 	m_unk0x168 = (float) (m_height >> 1);
 	m_tileW = (m_width - 1) / m_tilesX + 1;
 	m_tileH = (m_height - 1) / m_tilesY + 1;
 	float ratio;
-	file.FUN_004a2290(&ratio, 4, 1);
+	file.Read(&ratio, 4, 1);
 	*(Vector*) &m_unk0x150 = *(Vector*) &m_scaleX;
 	m_scaleY = ratio * m_scaleY;
 	m_unk0x148 = 1.0f / m_scaleY;
-	file.FUN_004a2290(&m_unk0x4aec, 4, 1);
-	file.FUN_004a2290(&m_unk0x1d4, 4, 1);
-	file.FUN_004a2290(&m_unk0x4ae8, 4, 1);
+	file.Read(&m_unk0x4aec, 4, 1);
+	file.Read(&m_unk0x1d4, 4, 1);
+	file.Read(&m_unk0x4ae8, 4, 1);
 
 	int tilesSize = m_tileCount * 0x120;
 	m_tiles = new sTerrainTile[m_tileCount];
@@ -1902,14 +1896,14 @@ void cTerrain2::ReadTerrainData()
 	}
 
 	levelData[0] = (int) m_unk0x4ae4;
-	file.FUN_004a2290(m_unk0x4ae4, mip0Size, 1);
+	file.Read(m_unk0x4ae4, mip0Size, 1);
 
 	w = m_width / m_tilesX + 1;
 	h = m_height / m_tilesY + 1;
 	for (k = 1; k < m_unk0x4aec; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
-		file.FUN_004a2290((void*) levelData[k], m_tileCount * h * w * 8, 1);
+		file.Read((void*) levelData[k], m_tileCount * h * w * 8, 1);
 	}
 
 	int edgeData[4];
@@ -1927,12 +1921,12 @@ void cTerrain2::ReadTerrainData()
 		int size = (w + h) * m_tileCount * 4;
 		void* edges = cMemorySystem::GetMemorySys()->GetMemory(size, "Terrain Edge Mip Data - loaded");
 		edgeData[k] = (int) edges;
-		file.FUN_004a2290(edges, size, 1);
+		file.Read(edges, size, 1);
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
 	}
 
-	file.FUN_004a2290(m_tiles, tilesSize, 1);
+	file.Read(m_tiles, tilesSize, 1);
 
 	int j;
 	for (j = 0; j < m_unk0x1d4; j++) {
@@ -1946,7 +1940,7 @@ void cTerrain2::ReadTerrainData()
 		}
 	}
 
-	file.FUN_004a2290(m_unk0x4a7c, m_tileCount * 4, 1);
+	file.Read(m_unk0x4a7c, m_tileCount * 4, 1);
 	int base = (int) m_tiles;
 	for (j = 0; j < m_tileCount; j++) {
 		((int*) m_unk0x4a7c)[j] += base;

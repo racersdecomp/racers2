@@ -116,7 +116,7 @@ void cWeaponThunderBall::InitialiseObject()
 				base += (m_XComplexity + 1);
 			} while (base < 0x110);
 			ib->FUN_inline_AddIndices(idx, 0x600);
-			cMemorySystem::GetMemorySys()->Free(idx);
+			cMemorySystem::GetMemorySys()->FreeMemory(idx);
 			ib->Close(1, 1);
 		}
 		cRenderer::Instance()->VTable0x48(*m_mesh);

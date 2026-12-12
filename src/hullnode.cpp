@@ -36,7 +36,7 @@ int scShape::Read(int p_base)
 	m_unk0x0c = (scOBox*) (m_unk0x14 ? next : 0);
 	int end = next + m_unk0x14 * 0x3c;
 	if (m_unk0x00) {
-		end = m_unk0x00->FUN_004fa9a0(end);
+		end = m_unk0x00->Read(end);
 	}
 
 	if (m_unk0x04) {
@@ -47,11 +47,11 @@ int scShape::Read(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa9a0
-int scAABBtree::FUN_004fa9a0(int p_base)
+int scAABBtree::Read(int p_base)
 {
 	m_unk0x00 = (unsigned short*) (m_unk0x04 ? p_base : 0);
-	int end = m_mesh.FUN_004faa90(p_base + m_unk0x04 * 2);
-	FUN_00508ee0();
+	int end = m_mesh.Read(p_base + m_unk0x04 * 2);
+	GetSubdivisionInfo();
 	return end;
 }
 
@@ -72,7 +72,7 @@ void scMesh::ResetTriangleIndices(sHullVertex* p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x4faa90
-int scMesh::FUN_004faa90(int p_base)
+int scMesh::Read(int p_base)
 {
 	m_tris = (scTriangle*) (m_numTris ? p_base : 0);
 	int next = p_base + m_numTris * 0x1c;

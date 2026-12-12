@@ -83,7 +83,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 
 	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
-	m_life = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f + 150.0f);
+	m_life = FloatToInt(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(150.0f, 250.0f));
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
@@ -122,7 +122,7 @@ void cWorldSnow::Initialise()
 	// Take the flakes from the pool; an odd number is trimmed so that both halves are equal.
 	int got;
 	for (got = 0; got < m_numFlakes; got++) {
-		cParticle* node = g_unk0x67a318.GetParticle();
+		cParticle* node = gParticleManager.GetParticle();
 		if (node == 0) {
 			break;
 		}
@@ -130,7 +130,7 @@ void cWorldSnow::Initialise()
 	}
 	if (got & 1) {
 		got--;
-		g_unk0x67a318.FreeParticle(m_flakes[got]);
+		gParticleManager.FreeParticle(m_flakes[got]);
 	}
 	m_numFlakes = got;
 	SetupParticles();
@@ -395,13 +395,13 @@ void cWorldSnow::Shutdown()
 
 	cParticle** flake = m_flakes;
 	for (i = 0; i < m_numFlakes; i++, flake++) {
-		g_unk0x67a318.FreeParticle(*flake);
+		gParticleManager.FreeParticle(*flake);
 	}
 	m_numFlakes = 0;
 
 	if (m_flakes != 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(m_flakes);
+		mm->FreeMemory(m_flakes);
 	}
 	m_flakes = 0;
 

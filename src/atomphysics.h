@@ -75,7 +75,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetPhysicsGroup() { return 0; }           // 0x04: 0x403910
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
+	virtual int CanBePutToSleep() { return 1; }             // 0x08: 0x403920
 	// PS2 GetSurfacePropsAtPos(sPhysicalSurfaceProps&, const Vector&, float); the base version copies the
 	// surface m_surfaceIndex and ignores the position and radius.
 	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
@@ -92,15 +92,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x20() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
+	virtual int UpdatePhysics() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x24() { return 0; }           // 0x30: 0x403910 (same name as cObject's slot 9)
+	virtual int PreparePhysics() { return 0; }           // 0x30: 0x403910 (same name as cObject's slot 9)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
+	virtual int PreventCollisionImpulse(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void StoreSpecialContact(sContact*) {}                  // VTable0x38: 0x38: 0x403930
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void Body0x3c(int, int) {}               // 0x3c: 0x4038e0
+	virtual void CollisionCallBack(int, int) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void StoreOldPQ() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED

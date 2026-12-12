@@ -77,7 +77,7 @@ public:
 	void CreateStaticInformation(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	int CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
-	int FUN_004d5720(int p_quad, float* p_point);
+	int IsPolygonBackFacing(int p_quad, float* p_point);
 	int GetWorldGridCoordinates(int p_x, int p_y, float* p_out);
 	void SaveInformation(const char* p_file);
 	int LoadInformation(const char* p_file);

@@ -668,7 +668,7 @@ void cTextString::SetColour(const cBGRA& p_color)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e00
-void cTextString::FUN_004b3e00(unsigned char p_alpha)
+void cTextString::SetAlpha(unsigned char p_alpha)
 {
 	m_desc.m_color.m_alpha = p_alpha;
 }
@@ -953,7 +953,7 @@ float cTextString::CalcStringWidth()
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 			if (glyphs) {
-				charWidth = glyphs->FUN_004c5090(*text - 0xd903, m_desc.m_font);
+				charWidth = glyphs->GetSpecialCharIconWidth(*text - 0xd903, m_desc.m_font);
 			}
 		}
 		else if (*text == ' ') {

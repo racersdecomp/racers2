@@ -87,7 +87,7 @@ void cSplineSkeleton::StartMotion()
 }
 
 // FUNCTION: LEGORACERS2 0x4d65a0
-void cSplineSkeleton::FUN_004d65a0()
+void cSplineSkeleton::StopMotion()
 {
 	if (m_target && m_spline) {
 		cAtomPhysics* body = m_target->cObject::m_pPhysicsObject;

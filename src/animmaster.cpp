@@ -58,7 +58,7 @@ void cAnimMaster::ShutDownObject()
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_pose.m_rots);
+	mm->FreeMemory(m_pose.m_rots);
 	cObject::ShutDownObject();
 }
 
@@ -100,9 +100,9 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 	char* list;
 	if (!m_animList) {
 		cFile file(m_owner->m_animFile, 0, 0);
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		list = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "ANIMMASTER buffer");
-		file.FUN_004a2290(list, size, 1);
+		file.Read(list, size, 1);
 	}
 	else {
 		list = (char*) m_animList;
@@ -132,7 +132,7 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 	}
 
 	if (!m_animList) {
-		cMemorySystem::GetMemorySys()->Free(list);
+		cMemorySystem::GetMemorySys()->FreeMemory(list);
 	}
 
 	m_animList = 0;

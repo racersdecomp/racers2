@@ -68,7 +68,7 @@ cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x440950
-int cLegoCar::VTable0x50()
+int cLegoCar::GetObjectSize()
 {
 	return sizeof(cLegoCar);
 }
@@ -811,7 +811,7 @@ int cLegoCar::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x442f20
-int cLegoCar::VTable0x24()
+int cLegoCar::PreparePhysics()
 {
 	cLegoRacer* params = m_unk0x1bc;
 	params->m_unk0xe4.FUN_inline_ResetGrip();
@@ -878,7 +878,7 @@ int cLegoCar::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4431a0
-int cLegoCar::VTable0x20()
+int cLegoCar::UpdatePhysics()
 {
 	unsigned int& flags = m_unk0x1ac; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float throttle = m_engineTorque;
@@ -893,7 +893,7 @@ int cLegoCar::VTable0x20()
 		m_w = FUN_inline_Vec3(0, 0, 0);
 		flags |= 8;
 	}
-	return cGeneralMobile::VTable0x20();
+	return cGeneralMobile::UpdatePhysics();
 }
 
 // The description of a "cLegoCar" is built by 0x443360 in five function-local statics, each with an (empty)
@@ -1343,7 +1343,7 @@ void cLegoCar::FUN_00444530(float p_amount)
 	m_unk0x2bc -= p_amount;
 	if (m_unk0x2bc <= 0.0f) {
 		m_unk0x2bc = 0;
-		m_unk0x298->FUN_0043f4a0(5.0f);
+		m_unk0x298->DetatchAllBricks(5.0f);
 		m_voices[8]->VTable0x34();
 	}
 }
@@ -1501,7 +1501,7 @@ void cLegoCar::DamageChassis(float p_value)
 const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 
 // FUNCTION: LEGORACERS2 0x444a00
-void cLegoCar::Body0x3c(int p_a, int p_b)
+void cLegoCar::CollisionCallBack(int p_a, int p_b)
 {
 	const int& mode = g_unk0x554450;
 	sLegoCarContact* p_contact = (sLegoCarContact*) p_a;
@@ -1593,7 +1593,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x444d30
-int cLegoCar::VTable0x34(sContact* p_contact)
+int cLegoCar::PreventCollisionImpulse(sContact* p_contact)
 {
 	int params = (int) m_unk0x1bc;
 	sLegoCarContact* contact = (sLegoCarContact*) p_contact;

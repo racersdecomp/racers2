@@ -106,9 +106,6 @@ public:
 		return *(float*) &bits - 1.0f;
 	}
 
-	// A value in [p_lo, p_hi) from the cosmetic stream (clouds: the wrapper is fetched before the bounds).
-	float FUN_inline_NcRange(float p_lo, float p_hi) { return GetNonCriticalRandFloat() * (p_hi - p_lo) + p_lo; }
-
 	// The "critical" float stream m_float0 is gated by m_unk0x48: while it is 0 the draws below return their
 	// floor without stepping the generator. No PS2 names (MW inlined them everywhere); one member per distinct body.
 
@@ -214,6 +211,13 @@ inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = g
 	}
 	float v = p_random->m_float0.rand() * p_scale;
 	return (v + v) - p_scale;
+}
+
+// A value in [p_lo, p_hi) from the cosmetic stream, the wrapper fetched first (clouds: the bounds are read after
+// the wrapper call).
+inline float FUN_inline_NonCriticalRange(float p_lo, float p_hi, cRandom* p_random = gRandom())
+{
+	return p_random->m_float1.FUN_inline_Range(p_lo, p_hi);
 }
 
 // A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx, worldsnow, fxclients). A computed

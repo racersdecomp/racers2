@@ -91,13 +91,13 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
-	virtual void Body0x3c(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
+	virtual void CollisionCallBack(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
-	int VTable0x20();
-	int VTable0x24();
+	int UpdatePhysics();
+	int PreparePhysics();
 	void Render();
 	// FUNCTION: LEGORACERS2 0x4819d0
 	int GetObjectSize() { return sizeof(cWeaponBloodhound); }

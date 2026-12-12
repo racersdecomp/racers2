@@ -262,8 +262,8 @@ int cFoyerManager::UpdateObject(float p_time)
 			case 7:
 				break;
 			case 8: {
-				int index = g_unk0x554484->FUN_00411cb0(0);
-				cEventList* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
+				int index = g_unk0x554484->GetStartOfFoyerScript(0);
+				cEventList* scene = m_jumps[0][index - 7]; // GetStartOfFoyerScript returns 7 - 11
 				if (scene) {
 					scene->Activate(m_unk0x64, 1);
 					m_unk0x154 = index;
@@ -589,8 +589,8 @@ void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 // FUNCTION: LEGORACERS2 0x43b000
 void cFoyerManager::ActivateJumpPointScript(int p_world)
 {
-	int trigger = g_unk0x554484->FUN_00411cb0(p_world);
-	cEventList* cutscene = m_jumps[p_world][trigger - 7]; // FUN_00411cb0 returns 7 - 11
+	int trigger = g_unk0x554484->GetStartOfFoyerScript(p_world);
+	cEventList* cutscene = m_jumps[p_world][trigger - 7]; // GetStartOfFoyerScript returns 7 - 11
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
 			cutscene->Activate(m_unk0x64, 1);

@@ -101,7 +101,7 @@ void cLegoNormalRacer::ShutDownObject()
 {
 	cLegoRacer::ShutDownObject();
 	if (m_unk0x204) {
-		m_unk0x204->FUN_004bed30(0);
+		m_unk0x204->SwitchLight(0);
 		delete m_unk0x204;
 		m_unk0x204 = 0;
 	}
@@ -228,8 +228,8 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
 			m_unk0x204->m_position = pos;
-			m_unk0x204->FUN_004befe0();
-			m_unk0x204->FUN_004bed30(lit);
+			m_unk0x204->SetLightInfo();
+			m_unk0x204->SwitchLight(lit);
 		}
 	}
 	return 1;

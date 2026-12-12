@@ -140,7 +140,7 @@ void FUN_004bb210()
 			file.Write(&infoHeader, sizeof(infoHeader));
 			file.Write(pixels, infoHeader.biHeight * infoHeader.biWidth * 3);
 		}
-		file.Size();
+		file.CloseFile();
 	}
 
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);

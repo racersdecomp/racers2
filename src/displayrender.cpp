@@ -1134,7 +1134,7 @@ void cDisplay::VTable0x84(cRenderGroup& p_group)
 		*out++ = t;
 		*out++ = b;
 	}
-	cMemorySystem::GetMemorySys()->Free(faces);
+	cMemorySystem::GetMemorySys()->FreeMemory(faces);
 }
 
 // Texture coordinates copied as one block.
@@ -1538,6 +1538,22 @@ static inline int FloatBits(float p_f)
 	return *(int*) &p_f;
 }
 
+// Axis-aligned sprite quad corners (0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right). The by-value
+// parameters stay x87 variables in the caller (left, top and right on the FPU, bottom homed): that only happens with
+// computed arguments (a named local argument is folded, FR-13) and with this parameter order (bound last to first:
+// left, right, top, bottom are loaded in that order in the original). UNSURE: parameter order taken from the code.
+static inline void FUN_inline_SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
+{
+	p_v[0].m_x = p_left;
+	p_v[0].m_y = p_top;
+	p_v[1].m_x = p_right;
+	p_v[1].m_y = p_top;
+	p_v[2].m_x = p_left;
+	p_v[2].m_y = p_bottom;
+	p_v[3].m_x = p_right;
+	p_v[3].m_y = p_bottom;
+}
+
 // Projects a sprite (camera-facing quad) with the world * view * projection matrix
 // (m_transforms.m_matrices[7]) and appends it to the sprite vertex batch; rotation by a 256-step sine table
 // angle. The two transforms are hand-written x87 code in the original.
@@ -1629,34 +1645,26 @@ void cDisplay::VTable0x148(cParticle& p_particle)
 		halfW = f * halfW;
 		halfH = f * halfH;
 	}
-	float right = halfW + screen.m_x;
-	t = right;
+	t = halfW + screen.m_x;
 	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_x)) {
 		return;
 	}
-	float bottom = halfH + screen.m_y;
-	t = bottom;
+	t = halfH + screen.m_y;
 	if (FLOAT_BITS(t) <= FLOAT_BITS(m_view.m_pos.m_y)) {
 		return;
 	}
-	float left = screen.m_x - halfW;
-	t = left;
+	t = screen.m_x - halfW;
 	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_x)) {
 		return;
 	}
-	float top = screen.m_y - halfH;
-	t = top;
+	t = screen.m_y - halfH;
 	if (FLOAT_BITS(t) >= FLOAT_BITS(m_view.m_max.m_y)) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
 	int angle = p_particle.m_angle;
 	if (angle == 0) {
-		// The corners and texture coordinates are copied as bit patterns, like the compares above.
-		FLOAT_BITS(v[2].m_x) = FLOAT_BITS(v[0].m_x) = FLOAT_BITS(left);
-		FLOAT_BITS(v[3].m_x) = FLOAT_BITS(v[1].m_x) = FLOAT_BITS(right);
-		FLOAT_BITS(v[1].m_y) = FLOAT_BITS(v[0].m_y) = FLOAT_BITS(top);
-		FLOAT_BITS(v[3].m_y) = FLOAT_BITS(v[2].m_y) = FLOAT_BITS(bottom);
+		FUN_inline_SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
 	}
 	else {
 		float sn = SineLookup(angle);

@@ -552,8 +552,6 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	int i = 0;
 	int inRange = 1;
 	if (p_t0 < p_t) {
-		Vector* cache = m_cache;
-		float* cacheLen = m_cacheLen;
 		do {
 			s = step + s;
 			if (s > p_t) {
@@ -562,8 +560,8 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 			}
 
 			if (i <= m_unk0x70 && inRange) {
-				pos = *cache;
-				total = total + *cacheLen;
+				pos = m_cache[i];
+				total = total + m_cacheLen[i];
 			}
 			else {
 				Vector cur;
@@ -574,15 +572,13 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				float seg = sqrtf(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 				total = seg + total;
 				if (inRange) {
-					*cache = cur;
-					*cacheLen = seg;
+					m_cache[i] = cur;
+					m_cacheLen[i] = seg;
 					m_unk0x70 = i;
 				}
 			}
 
 			i++;
-			cacheLen++;
-			cache++;
 		} while (s < p_t);
 	}
 
@@ -796,7 +792,7 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->Free(source.m_data);
+		mm->FreeMemory(source.m_data);
 	}
 }
 

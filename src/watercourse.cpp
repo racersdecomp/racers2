@@ -169,7 +169,7 @@ void cWaterCourse::InitialiseObject()
 		}
 
 		pathIndices->FUN_inline_AddIndices(temp, numIndices);
-		cMemorySystem::GetMemorySys()->Free(temp);
+		cMemorySystem::GetMemorySys()->FreeMemory(temp);
 		pathIndices->Close(1, 1);
 	}
 
@@ -273,7 +273,7 @@ void cWaterCourse::ShutDownObject()
 
 			if (m_segments[i].m_heights) {
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				mm->Free(m_segments[i].m_heights);
+				mm->FreeMemory(m_segments[i].m_heights);
 				m_segments[i].m_heights = 0;
 			}
 		}

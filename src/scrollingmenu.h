@@ -82,7 +82,7 @@ public:
 	cScrollingTextString();                     // 0x463870 (out of line)
 	~cScrollingTextString();                    // empty, out of line (FOLDED 0x479030)
 	void Initialise();             // create the text
-	void FUN_00463af0(float p_dt);   // scroll
+	void Update(float p_dt);   // scroll
 	void ShutDown();             // free the text
 	void MovePosition(const sVec2* p_pos);
 	void SetFontAndSize(cFont* p_font, float p_scale);
@@ -219,7 +219,7 @@ public:
 	void SetCurrList(int p_row, int p_dir);
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);
 	int CheckMouseActivation(class cMouseControl* p_in);
-	int FUN_00461de0(float p_dt);
+	int Update(float p_dt);
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
 	{
 		int i;
@@ -265,7 +265,6 @@ public:
 	void DoTextCrossFade(float p_alpha);
 	void InitArrows();
 	void ShutDownArrows();
-	void FUN_00463af0(float p_dt);
 
 	int m_table[0x40][0x1d];          // 0x0000
 	sMenuItem* m_items;               // 0x1d00 block of m_capacity items

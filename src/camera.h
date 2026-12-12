@@ -98,26 +98,26 @@ public:
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04: set position and rotation
 	void InitialiseObject();                     // vtable+0x10
 	void ShutDownObject();                     // vtable+0x1c
-	int VTable0x20();                        // vtable+0x20 (also slot 0x2c of the body)
+	int UpdatePhysics();                        // vtable+0x20 (also slot 0x2c of the body)
 	// In-class (PS2 cCamera::GetCameraMode multidef): the original folds it with the inline register
 	// VTable0x08s at 0x4ba110, apart from the out-of-line UserFunc_GetFileSysMode 0x49ada0.
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetCameraMode() { return 3; }           // VTable0x40: vtable+0x40
 
-	virtual int VTable0x50();                                // 0x50: sizeof(cCamera)
-	virtual int VTable0x54();                                // 0x54: mode, from m_pTarget
-	virtual float VTable0x58();                              // 0x58
+	virtual int GetObjectSize();                                // 0x50: sizeof(cCamera)
+	virtual int GetTargetCameraMode();                                // 0x54: mode, from m_pTarget
+	virtual float GetTargetInterpolant();                              // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual Quaternion* VTable0x5c() { return 0; }                // 0x5c: 0x403910
-	virtual float VTable0x60() { return 0.0f; }              // 0x60: folded with 0x4ba130
-	virtual void VTable0x64(float* p_back, float* p_up);     // 0x64: offsets for mode 2
-	virtual void VTable0x68(float* p_back, float* p_up);     // 0x68: offsets for mode 1
+	virtual Quaternion* GetRequiredQuat() { return 0; }                // 0x5c: 0x403910
+	virtual float GetRequiredQuatInterpolant() { return 0.0f; }              // 0x60: folded with 0x4ba130
+	virtual void GetBackAndAboveParams(float* p_back, float* p_up);     // 0x64: offsets for mode 2
+	virtual void GetPoleParams(float* p_back, float* p_up);     // 0x68: offsets for mode 1
 
 	void Use();
 	float GetZOrder(const Vector* p_point);
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
-	void FUN_004ba9f0();
+	void StoreCamVel();
 	int LookFromObjectCentre(cMobilePhysics* p_target);
 	int CameraOnPole(cMobilePhysics* p_target);
 	int CameraBackAbove(cMobilePhysics* p_target);

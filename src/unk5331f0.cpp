@@ -94,7 +94,7 @@ void cTriggerManager::InitialiseObject()
 		m_voice = sound->VTable0x44(this, &String24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
-		m_node = g_unk0x67a318.GetParticle();
+		m_node = gParticleManager.GetParticle();
 		m_node->m_colour = cBGRA(0xffffffff);
 		m_node->m_colour.m_alpha = 0xff;
 		cTextureRect tex;
@@ -124,7 +124,7 @@ void cTriggerManager::ShutDownObject()
 	cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 	sound->VTable0x40(this);
 	gpRenderer->UnloadTexture(m_texture, 1);
-	g_unk0x67a318.FreeParticle(m_node);
+	gParticleManager.FreeParticle(m_node);
 }
 
 // FUNCTION: LEGORACERS2 0x47e680

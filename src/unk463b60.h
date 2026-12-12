@@ -61,7 +61,7 @@ struct sUnk0x53e3bcEntry {
 // Object behind 0x554490: cUnk0x554490 (unk554490.h; +0x5c: an int).
 
 extern int g_unk0x544be8;
-extern sUnk0x544b98 g_unk0x544b98[];
+extern sUnk0x544b98 CharacterBuilderMenuTiers[];
 extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 

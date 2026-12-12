@@ -40,10 +40,10 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 				}
 				first = 0;
 			}
-			if (FUN_0045dda0(c)) {
+			if (IsValidAscii(c)) {
 				hasWord = 1;
 			}
-			else if (FUN_0045de00(c)) {
+			else if (IsWhiteSpace(c)) {
 				hasBlank = 1;
 			}
 			++p_pos;
@@ -64,7 +64,7 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 
 // Characters allowed in a word.
 // FUNCTION: LEGORACERS2 0x45dda0
-int FUN_0045dda0(char p_c)
+int IsValidAscii(char p_c)
 {
 	if ((p_c >= 'A' && p_c <= 'Z') || (p_c >= 'a' && p_c <= 'z') || (p_c >= '0' && p_c <= '9') ||
 		p_c == '.' || p_c == '\\' || p_c == '"' || p_c == '/' || p_c == '-' || p_c == '_' ||
@@ -75,7 +75,7 @@ int FUN_0045dda0(char p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x45de00
-int FUN_0045de00(char p_c)
+int IsWhiteSpace(char p_c)
 {
 	if (p_c == ' ' || p_c == '\t') {
 		return 1;
@@ -87,7 +87,7 @@ int FUN_0045de00(char p_c)
 // the wrapper's parameter slot and pushes that dword.
 static inline int FUN_inline_IsBlank(char p_c)
 {
-	return FUN_0045de00(p_c);
+	return IsWhiteSpace(p_c);
 }
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
@@ -133,7 +133,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 			}
 			continue;
 		}
-		if (FUN_0045de00(c)) {
+		if (IsWhiteSpace(c)) {
 			if (started) {
 				if (p_keepBlanks == 0) {
 					break;
@@ -145,7 +145,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 				p_pos++;
 			}
 		}
-		else if (FUN_0045dda0(c)) {
+		else if (IsValidAscii(c)) {
 			started = 1;
 			p_out[n++] = c;
 			p_pos++;
@@ -176,7 +176,7 @@ void FUN_0045df40(char* p_dst, char* p_src)
 
 // Appends p_src to p_dst.
 // FUNCTION: LEGORACERS2 0x45dfd0
-void FUN_0045dfd0(char* p_dst, char* p_src)
+void PreCatString(char* p_dst, char* p_src)
 {
 	strcpy(p_dst + strlen(p_dst), p_src);
 }

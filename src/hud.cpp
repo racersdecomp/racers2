@@ -801,7 +801,7 @@ int cHUD::UpdateObject(float p_time)
 		}
 		for (i = 0; i < 0x11; i++) {
 			if (m_texts[i]) {
-				m_texts[i]->FUN_004b3e00(FloatToInt(p_time * 255.0f));
+				m_texts[i]->SetAlpha(FloatToInt(p_time * 255.0f));
 			}
 		}
 		for (i = 0; i < 0x3b; i++) {
@@ -900,7 +900,7 @@ int cHUD::UpdateObject(float p_time)
 		SetUpHUD();
 		for (i = 0; i < 0x11; i++) {
 			if (m_texts[i]) {
-				m_texts[i]->FUN_004b3e00(0xff);
+				m_texts[i]->SetAlpha(0xff);
 			}
 		}
 		result = 1;

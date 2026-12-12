@@ -321,8 +321,8 @@ void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, f
 	int i;
 	int j;
 
-	for (i = p_nx; i > 0; i--) {
-		for (j = p_nz; j > 0; j--) {
+	for (i = p_nx; i > 0; i--, v00++, v01++, v11++, v10++, flag++) {
+		for (j = p_nz; j > 0; j--, v00++, v01++, v11++, v10++, flag++) {
 			if (*flag != 0) {
 				p_hull->m_mesh.m_numTris -= 2;
 			} else {
@@ -375,19 +375,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain* p_hull, int p_nx, int p_nz, f
 				tri->m_normal.m_z = nz;
 				tri++;
 			}
-
-			v00++;
-			v01++;
-			v11++;
-			v10++;
-			flag++;
 		}
-
-		v00++;
-		v01++;
-		v11++;
-		v10++;
-		flag++;
 	}
 }
 

@@ -105,7 +105,7 @@ cCar::cCar(sCarDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4c7c90
-int cCar::VTable0x50()
+int cCar::GetObjectSize()
 {
 	return sizeof(cCar);
 }

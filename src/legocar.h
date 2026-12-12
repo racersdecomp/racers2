@@ -145,22 +145,22 @@ public:
 
 	void InitialiseObject(); // slot 4: 0x4409a0
 	int UpdateObject(float p_time); // VTable0x18: slot 6: 0x442730
-	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
+	int PreparePhysics(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
 	void FXSmoke(); // empty on PC (legocar.cpp; folded into the shared ret 0x479030)
 	void SetFeedback(float p_a); // 0x445640
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
 	virtual void CollisionEffectCallBack(sContact* p_a);            // slot 4: 0x445990, contact response
-	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
-	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
+	virtual int PreventCollisionImpulse(sContact* p_contact); // slot 13: 0x444d30
+	virtual void CollisionCallBack(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
 	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
 	void DamageChassis(float p_value);   // 0x4449e0
-	int VTable0x50(); // 0x440950
+	int GetObjectSize(); // 0x440950
 
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
-	int VTable0x20(); // slot 8: 0x4431a0
+	int UpdatePhysics(); // slot 8: 0x4431a0
 	void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void PutWheelsBackOn(); // slot 0x34 of the object at 0x284 (original 0x4447d0)

@@ -55,16 +55,16 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int ReInitialisable() { return 1; } // VTable0x14: 0x403920
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int Body0x08() { return 0; }   // cMobilePhysics slot 0x08 (0x403910)
+	virtual int CanBePutToSleep() { return 0; }   // cMobilePhysics slot 0x08 (0x403910)
 	virtual void YouveBeenLinked();             // VTable0x08: 0x4cca10: remember the parent and its offset
 	virtual void YouveBeenUnlinked();             // VTable0x0c: 0x4cca40: forget the parent
 	virtual void InitialiseObject();           // 0x4cc940
-	virtual int VTable0x20();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
-	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
-	virtual int VTable0x34(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
+	virtual int UpdatePhysics();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
+	virtual int PreparePhysics();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
+	virtual int PreventCollisionImpulse(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
 	virtual void StoreSpecialContact(sContact* p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
 	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
-	virtual int VTable0x50();                    // 0x4cc930 size getter
+	virtual int GetObjectSize();                    // 0x4cc930 size getter
 
 	cMobilePhysics& FUN_inline_Body() { return *(cMobilePhysics*) ((char*) this + 0x58); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)

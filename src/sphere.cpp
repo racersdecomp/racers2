@@ -120,7 +120,7 @@ float scSphere::FindCollisionDepth(const Vector* p_origin, const Vector* p_dir) 
 	return farHit;
 }
 // FUNCTION: LEGORACERS2 0x509a40
-void scSphere::Transform(const cUnk0x4f50e0* p_placement)
+void scSphere::Transform(const scPhysics* p_placement)
 {
 	p_placement->FUN_inline_Transform(m_centre);
 }

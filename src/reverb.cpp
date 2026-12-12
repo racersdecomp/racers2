@@ -406,7 +406,7 @@ void cReverbAreaManager::EnterPauseMode()
 }
 
 // FUNCTION: LEGORACERS2 0x43dbc0
-void cReverbAreaManager::FUN_0043dbc0()
+void cReverbAreaManager::ExitPauseMode()
 {
 	cReverbArea* area = m_current[0];
 	if (area != 0) {

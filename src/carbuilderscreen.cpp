@@ -275,7 +275,7 @@ sLightInit CarBuilderDirLightInit[3] = {
 };
 
 // The rows and items of the menu and their counts (unk4654c0.cpp).
-extern sRowDesc g_unk0x545b70[12];
+extern sRowDesc CarBuilderMenuTiers[12];
 extern int g_unk0x545c30;
 extern sItemDesc g_unk0x545c50[13];
 extern int g_unk0x545fc4;
@@ -380,7 +380,7 @@ void cCarBuilderManager::DestroyWheelModels()
 		}
 	}
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_wheelModels);
+	mm->FreeMemory(m_wheelModels);
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0
@@ -389,16 +389,16 @@ int cCarBuilderManager::GetStoredWheelModel(int p_index)
 	return (int) m_wheelModels[p_index];
 }
 
-extern int g_unk0x53ee34[];
-extern int g_unk0x53ee48[];
+extern int NumCarsPerWorld[];
+extern int FirstCarsPerWorld[];
 
 // FUNCTION: LEGORACERS2 0x467eb0
 void cCarBuilderManager::LoadPreBuiltCars()
 {
 	m_countA = 0;
 	m_countB = 0;
-	int first = g_unk0x53ee48[m_player];
-	int last = g_unk0x53ee34[m_player] - 1 + first;
+	int first = FirstCarsPerWorld[m_player];
+	int last = NumCarsPerWorld[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
 		int* src = (int*) g_unk0x554470->m_pCarCreationData;
@@ -577,7 +577,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	}
 	int result = 0;
 	int sound = -1;
-	int active = m_menuB.FUN_00461de0(p_time);
+	int active = m_menuB.Update(p_time);
 
 	switch (m_state) {
 	case 0:
@@ -991,7 +991,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 
 	m_menuB.BeginBuild();
 	for (i = 0; i < g_unk0x545c30; i++) {
-		m_menuB.AddTier(&g_unk0x545b70[i]);
+		m_menuB.AddTier(&CarBuilderMenuTiers[i]);
 	}
 	for (i = 0; i < g_unk0x545fc4; i++) {
 		m_menuB.AddItem(&g_unk0x545c50[i], 1);
@@ -1011,8 +1011,8 @@ void cCarBuilderManager::BuildScrollingMenu()
 				mask = 1;
 			}
 
-			int first = g_unk0x53ee48[world];
-			int last = g_unk0x53ee34[world] - 1 + first;
+			int first = FirstCarsPerWorld[world];
+			int last = NumCarsPerWorld[world] - 1 + first;
 			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_pCarCreationData;
 			for (i = first; i <= last; i++) {
 				MakePreBuiltCarMenuItem(i - first, i, ids[i], desc);
@@ -1373,7 +1373,7 @@ void cCarBuilderManager::SetUpLights()
 			light->m_diffuse = lt->m_diffuse;
 			light->m_specular = lt->m_specular;
 			light->m_direction = lt->m_direction;
-			light->FUN_004bed30(1);
+			light->SwitchLight(1);
 			light->SetLightInfo();
 		}
 	}
@@ -1471,7 +1471,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 					index = 0x25;
 				}
 				else {
-					index = g_unk0x53ee48[m_player] + m_selected;
+					index = FirstCarsPerWorld[m_player] + m_selected;
 				}
 				zoom = ((float*) CarDisplayInfo)[index * 2];
 				if (zoom > 0.001f) {

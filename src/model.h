@@ -14,7 +14,7 @@
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
 #include "textureblend.h"
-#include "bgra.h" // cBGRA (SetBGRA, FUN_004be460)
+#include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
 
 class cModel;
 struct cRenderGroup;
@@ -121,7 +121,7 @@ struct sMaterialInfo {
 		m_animName = 0;
 	}
 
-	void FUN_004c04e0(char* p_name);
+	void SetAnimName(char* p_name);
 	void Convert(sMaterialParams p_params);
 	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
@@ -375,15 +375,15 @@ public:
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
-	sUnk0x4c06d0* FUN_004c06f0(char* p_name); // PS2? cRenderer::GetMaterial
-	cBGRA FUN_004be460(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value // PS2? cRenderer::ConvertHSVToBGR
+	sUnk0x4c06d0* GetMaterial(char* p_name);
+	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* GetTextureBind(int p_id, unsigned int p_flags);
-	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object); // PS2? cRenderer::GetTextureBind
+	sModelTextureEntry* GetTextureBind(cTextureObject* p_object);
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
-	void FUN_004c0ec0(int p_id);
+	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cObject* p_object);
 	int LoadMaterial(void* p_desc, int p_a) { return LoadMaterial((sMaterialInfo*) p_desc, p_a); } // game callers

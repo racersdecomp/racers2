@@ -47,13 +47,13 @@ public:
 
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot);  // slot 1: 0x44bde0
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0
-	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
-	virtual int VTable0x24();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)
+	virtual int UpdatePhysics();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
+	virtual int PreparePhysics();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)
 	virtual void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x44c100
 	// FUNCTION: LEGORACERS2 0x44b350
-	virtual int VTable0x50() { return sizeof(*this); } // slot 20
+	virtual int GetObjectSize() { return sizeof(*this); } // slot 20
 	virtual void CollisionEffectCallBack(sContact* p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
-	virtual int VTable0x34(sContact* p_contact);      // cMobilePhysics slot 0x34: 0x44c040
+	virtual int PreventCollisionImpulse(sContact* p_contact);      // cMobilePhysics slot 0x34: 0x44c040
 	virtual void StoreSpecialContact(sContact* p_contact);           // VTable0x38: cMobilePhysics slot 0x38: 0x44bf50
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position

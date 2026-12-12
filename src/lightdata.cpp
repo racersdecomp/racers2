@@ -26,7 +26,7 @@ inline void sLightSlot::FUN_inline_SwitchOn()
 }
 
 // FUNCTION: LEGORACERS2 0x4bece0
-void cLightData::FUN_004bece0()
+void cLightData::CreateLight()
 {
 	m_unk0x38 = GetDisplay()->FUN_004bf0a0();
 }
@@ -41,7 +41,7 @@ cLightData::~cLightData()
 }
 
 // FUNCTION: LEGORACERS2 0x4bed30
-void cLightData::FUN_004bed30(int p_enable)
+void cLightData::SwitchLight(int p_enable)
 {
 	if (p_enable == 1) {
 		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
@@ -78,7 +78,7 @@ void cAmbientLight::SetLightInfo()
 
 // Light colours of a light object (its cLightData at 0x58) into a D3DLIGHT8.
 // FUNCTION: LEGORACERS2 0x4bee30
-void cPointLight::FUN_004bee30()
+void cPointLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
 	Vector zero;
@@ -131,7 +131,7 @@ void cDirectionalLight::SetLightInfo()
 }
 
 // FUNCTION: LEGORACERS2 0x4befe0
-void cSpotLight::FUN_004befe0()
+void cSpotLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
 

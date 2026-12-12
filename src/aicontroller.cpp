@@ -64,7 +64,7 @@ const float g_unk20 = 20.0f;
 // GLOBAL: LEGORACERS2 0x531f14
 const float g_unk5 = 5.0f;
 
-// Object classes (cObject flags >> 13) that FUN_00454070 tries to avoid, in order of preference:
+// Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // 5 (bonus objects), 0 (cars).
 // GLOBAL: LEGORACERS2 0x531f18
 const int g_unk0x531f18[2] = {5, 0};
@@ -206,19 +206,19 @@ int cAIController::UpdateObject(float p_time)
 
 	if (m_tick == 9) {
 		if (g_unk0x554450 == 4) {
-			FUN_00454990(m_unk0x2bc);
+			CheckpointTest(m_unk0x2bc);
 		}
 
 		m_unk0x2bc = 0.0f;
 	}
 
 	if (m_tick == 0x11 && m_unk0x26c == 0) {
-		FUN_00454070();
+		ExaminePerception();
 	}
 
 	switch (m_state) {
 	case 7:
-		FUN_0045a4e0();
+		Recovering();
 		break;
 	case 2:
 	case 5:
@@ -255,7 +255,7 @@ int cAIController::UpdateObject(float p_time)
 		m_unk0x2c0 = 0.0f;
 	}
 	else {
-		FUN_00453a60(p_time);
+		DecideWhereToGo(p_time);
 	}
 
 	if (m_unk0x2d8 > 0.0f) {
@@ -270,7 +270,7 @@ int cAIController::UpdateObject(float p_time)
 // Decide the steering from the car's heading, the direction to follow and the lateral position in
 // the current quad, and update the button bits. Writes m_input.
 // FUNCTION: LEGORACERS2 0x453a60
-void cAIController::FUN_00453a60(float p_time)
+void cAIController::DecideWhereToGo(float p_time)
 {
 	sAIQuadRec* quad = 0;
 	if (m_supervisor->m_count > 0 && m_section != 0) {
@@ -429,7 +429,7 @@ void cAIController::FUN_00453a60(float p_time)
 // Choose which nearby object to avoid: sort the list by m_dot, then look for an object of each
 // class in g_unk0x531f18 that is close enough and for which an avoidance manoeuvre can be started.
 // FUNCTION: LEGORACERS2 0x454070
-void cAIController::FUN_00454070()
+void cAIController::ExaminePerception()
 {
 	if ((unsigned char) (m_car->m_flags.FUN_inline_Bits() >> 13) == 3 && m_nearCount != 0) {
 		if (m_nearCount > 1) {
@@ -459,12 +459,12 @@ void cAIController::FUN_00454070()
 					switch (cls) {
 					case 5:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-							found = FUN_004544a0();
+							found = DoCheckpointInteraction();
 						}
 						break;
 					case 0:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-							found = FUN_004541f0();
+							found = DoObstacleAvoid();
 						}
 						break;
 					default:
@@ -492,7 +492,7 @@ void cAIController::FUN_00454070()
 
 // Start an avoidance manoeuvre around the car m_target (class 0). Returns 1 if one was started.
 // FUNCTION: LEGORACERS2 0x4541f0
-int cAIController::FUN_004541f0()
+int cAIController::DoObstacleAvoid()
 {
 	if (m_speed < g_unk5) {
 		return 0;
@@ -555,7 +555,7 @@ int cAIController::FUN_004541f0()
 
 // Same for a bonus object (class 5). Returns 1 if a manoeuvre was started.
 // FUNCTION: LEGORACERS2 0x4544a0
-int cAIController::FUN_004544a0()
+int cAIController::DoCheckpointInteraction()
 {
 	int result = 0;
 	Matrix* matrix = m_car->GetMatrix();
@@ -670,7 +670,7 @@ void cAIController::PinkMe()
 // Choose the direction of travel (m_forward) in a race: reverse it when the next checkpoint is
 // behind the car and the car has been heading away from it for 1.5 s.
 // FUNCTION: LEGORACERS2 0x454990
-void cAIController::FUN_00454990(float p_time)
+void cAIController::CheckpointTest(float p_time)
 {
 	if (m_supervisor->m_count <= 0) {
 		return;
@@ -764,7 +764,7 @@ void cAIController::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45a4e0 FOLDED
-void cAIController::FUN_0045a4e0()
+void cAIController::Recovering()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];

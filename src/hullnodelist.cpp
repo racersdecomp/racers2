@@ -84,7 +84,7 @@ int scChilds::Read(int p_base)
 	}
 
 	int base = p_base;
-	m_unk0x00 = (cUnk0x4f50e0*) base;
+	m_unk0x00 = (scPhysics*) base;
 	base += m_unk0x08 * 0x30;
 	m_unk0x04 = (int*) base;
 	base += m_unk0x08 * 4;
@@ -116,14 +116,14 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int*
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;
 		int local = p_owner->m_unk0x3c.m_type;
-		objects[i]->Update(&p_owner->m_placement, (cUnk0x4f50e0*) ((char*) m_unk0x00 + i * 0x30), local);
+		objects[i]->Update(&p_owner->m_placement, (scPhysics*) ((char*) m_unk0x00 + i * 0x30), local);
 	}
 
 	return objects;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa8b0
-cUnk0x4f50e0* scChilds::GetPhysics(unsigned int p_index)
+scPhysics* scChilds::GetPhysics(unsigned int p_index)
 {
 	return m_unk0x00 + p_index;
 }

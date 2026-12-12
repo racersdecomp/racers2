@@ -50,7 +50,7 @@ struct scTriangle {
 	sHullVertex* FUN_0050c390(float* p_dir); // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
-	void Draw(const cUnk0x4f50e0* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
+	void Draw(const scPhysics* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
 	// PS2 members with no PC code (the PS2 link map lists them as unreferenced; this is their declaration):
 	void ComputePlane();
 	void Reset(sHullVertex* p_verts, int p_a, int p_b, int p_c);
@@ -68,7 +68,7 @@ struct scTriangle {
 struct sTriCell {
 	sTriCell();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~sTriCell(); // inline in hulllist.cpp (the atexit function 0x508e10)
-	void FUN_0050a110(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
+	void InsertSortedArray(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
 	int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
 	void FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
 
@@ -80,8 +80,8 @@ struct sTriCell {
 	int m_unk0x10;                 // 0x10 capacity
 	int m_unk0x14;                 // 0x14
 };
-extern sTriCell g_unk0x6fdfd8;
-void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FUN_0050a110, the count is the first word
+extern sTriCell TriList;
+void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::InsertSortedArray, the count is the first word
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
 // size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
@@ -137,8 +137,8 @@ struct scMesh {
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
 	int RayIntersect(void* p_a, void* p_b, void* p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
-	int FUN_004faa90(int p_base); // PS2? scAABBtree::Read
-	int FUN_004fad40(int p_dst, int* p_size, int p_arg);
+	int Read(int p_base);
+	int Write(int p_dst, int* p_size, int p_arg);
 	Vector GetPmin() const; // PS2, unreferenced (no PC code)
 	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
@@ -187,8 +187,8 @@ struct scAABBtree {
 		}
 		Reset();
 	}
-	int FUN_004fa9a0(int p_base);
-	void FUN_00508ee0();
+	int Read(int p_base);
+	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh
 	void Delete(); // 0x508e50 (PS2 name; PS2 inlines it into ~scAABBtree): release the list and the mesh, Reset
 	// PS2 multidef inline (scShape.cpp copy; called by scShape::Allocate's new hull and ~scAABBtree).
@@ -206,21 +206,21 @@ struct scAABBtree {
 		m_unk0x94[6] = 0;
 		m_unk0x94[7] = 0;
 	}
-	int FUN_004facd0(int p_dst, int* p_size, int p_arg); // PS2? scTerrain::Write
+	int Write(int p_dst, int* p_size, int p_arg);
 	int Intersect(scOBox* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
 	int Intersect(float* p_sphere, void* p_out);              // sphere vs the hull cells
 	int Intersect(float* p_min, float* p_max);                // bounds overlap test
 	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
 	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
 	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
-	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
+	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
 	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void Intersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
 	void SubdivideBox(const scAABBox& p_box, scAABBox* p_out) const; // PS2, unreferenced (no PC code)
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
 	// debug drawing, no PC code.
-	void DrawBranch(const sNodeEntry* p_branch, const cUnk0x4f50e0* p_physics) const;
+	void DrawBranch(const sNodeEntry* p_branch, const scPhysics* p_physics) const;
 
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
@@ -229,7 +229,7 @@ struct scAABBtree {
 	Vector m_unk0x24;           // 0x24 box half extents
 	Vector m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
 	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
-	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by FUN_00508ee0
+	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by GetSubdivisionInfo
 	union {
 		int m_unk0x94[8];
 		struct {

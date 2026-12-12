@@ -97,7 +97,7 @@ struct sMiniFigShieldDesc {
 		m_data[0x12] = 1;
 	}
 
-	void FUN_004c04e0(const char* p_name) { ((sAIShieldName*) this)->FUN_004c04e0(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
+	void SetAnimName(const char* p_name) { ((sAIShieldName*) this)->SetAnimName(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
 
 	int m_data[0x16];
 };
@@ -183,7 +183,7 @@ public:
 
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
-	virtual int VTable0x20();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
+	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(const String24* p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0

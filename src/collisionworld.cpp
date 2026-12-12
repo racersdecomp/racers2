@@ -46,7 +46,7 @@ scPartitioner::scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, in
 }
 
 // FUNCTION: LEGORACERS2 0x4f5260
-int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
+int scPartitioner::AddStatic(scPartitionerInfo* p_item)
 {
 	int handle = m_unk0x08->AddInfo(p_item);
 	if (handle != -1) {
@@ -70,14 +70,14 @@ int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f52d0
-int scPartitioner::FUN_004f52d0(scPartitionerInfo* p_item)
+int scPartitioner::RemoveStatic(scPartitionerInfo* p_item)
 {
 	m_unk0x00->Remove(p_item);
 	return m_unk0x08->Remove(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f52f0
-int scPartitioner::FUN_004f52f0(scPartitionerInfo* p_item)
+int scPartitioner::RemoveMobile(scPartitionerInfo* p_item)
 {
 	scPartitionerMobile* other = m_unk0x04;
 
@@ -93,13 +93,13 @@ int scPartitioner::FUN_004f52f0(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5330
-void scPartitioner::FUN_004f5330(scPartitionerInfo* p_item)
+void scPartitioner::UpdateStatic(scPartitionerInfo* p_item)
 {
 	m_unk0x00->Move(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5340
-void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
+void scPartitioner::UpdateMobile(scPartitionerInfo* p_item)
 {
 	scPartitionerMobile* other = m_unk0x04;
 	other->m_x.Update(p_item->m_nodeX);
@@ -118,7 +118,7 @@ void scPartitioner::Intersect()
 int scPartitioner::GetClosestMobiles(Vector* p_centre, float p_radius, int p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
-	int result = m_unk0x04->Query(&volume, (sCollisionShape**) p_a);
+	int result = m_unk0x04->GetMobilesInArea(&volume, (sCollisionShape**) p_a);
 	return result;
 }
 
@@ -132,6 +132,6 @@ int scPartitioner::RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_
 	dir.m_z -= p_start->m_z;
 	p_result->m_unk0x24 = 1.0f;
 	int hitMobile = m_unk0x04->RayIntersect(&volume, p_start, &dir, p_result);
-	int hitStatic = m_unk0x00->FUN_005088f0(&volume, p_start, &dir, p_result);
+	int hitStatic = m_unk0x00->RayIntersect(&volume, p_start, &dir, p_result);
 	return hitMobile | hitStatic;
 }
