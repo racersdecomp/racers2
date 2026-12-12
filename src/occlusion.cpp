@@ -140,7 +140,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
 	Vector* pos = TERRAIN_PART(p_terrain)->S14();
 	m_origin = *pos;
-	m_rot = *TERRAIN_PART(p_terrain)->S18();
+	Matrix* rot = TERRAIN_PART(p_terrain)->S18();
+	m_rot = *rot;
 
 	int tilesX = p_terrain->m_tilesX;
 	m_width = tilesX;
