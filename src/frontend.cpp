@@ -787,7 +787,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	case 0x1a: {
 		cLeagueTracks* page = (cLeagueTracks*) pMenuItems[17];
 		sVec2 min = page->m_boundsMin;
-		*(sVec2*) p_size = page->m_boundsMax;
+		sVec2 max = page->m_boundsMax;
+		*(sVec2*) p_size = max;
 		p_size[0] = p_size[0] - min.m_x;
 		p_size[1] = p_size[1] - min.m_y;
 		top = p_size[1] + p_pos[1];
