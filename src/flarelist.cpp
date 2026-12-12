@@ -10,7 +10,7 @@ void cEffectFlares::Initialise()
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		LoadFlareTexture(i, 1);
+		LoadFlareTexture((FlareEnum) i, 1);
 	}
 
 	m_count = 0;
@@ -35,7 +35,7 @@ void cEffectFlares::Shutdown()
 	m_count = 0;
 
 	for (i = 2; i >= 0; i--) {
-		LoadFlareTexture(i, 0);
+		LoadFlareTexture((FlareEnum) i, 0);
 	}
 }
 
@@ -81,17 +81,17 @@ void cEffectFlares::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4770d0
-void cEffectFlares::LoadFlareTexture(int p_index, int p_load)
+void cEffectFlares::LoadFlareTexture(FlareEnum p_index, int p_load)
 {
 	if (p_load) {
 		switch (p_index) {
-		case 0:
+		case tFlareBH:
 			m_textures[0] = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
 			break;
-		case 1:
+		case tFlareLight:
 			m_textures[1] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
 			break;
-		case 2:
+		case tFlareFloaty:
 			m_textures[2] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
 			break;
 		}
@@ -134,7 +134,7 @@ int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 	entry->m_attach = p_desc.m_attach;
 
 	if (m_textures[p_desc.m_texture] == -1) {
-		LoadFlareTexture(p_desc.m_texture, 1);
+		LoadFlareTexture((FlareEnum) p_desc.m_texture, 1);
 	}
 
 	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc.m_color);

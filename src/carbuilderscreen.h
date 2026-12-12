@@ -105,7 +105,7 @@ public:
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
 	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
 	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
-	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc);
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, tBrickType p_flag, int p_id, sCarBuilderItemDesc& p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();

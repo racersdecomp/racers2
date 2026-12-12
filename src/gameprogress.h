@@ -130,6 +130,9 @@ class cBonusVortex;
 struct sUnk0x554474Sub0x70;
 typedef sUnk0x554474Sub0x70 sProgressUnk70;
 
+// PS2 names the type; the enumerators are ours.
+enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0 };
+
 // The Game Manager's m_unk0x8c (g_unk0x554484).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
 class cStoryManager : public sSaveData {
@@ -166,7 +169,7 @@ public:
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int GetStartOfFoyerScript(int p_i);
-	void GetFoyerTarget(int* p_a, int& p_b);
+	void GetFoyerTarget(eStoryScript& p_a, int& p_b);
 	void TeleportToWorld(int p_i);
 	void AtJumpPointNotTeleporting();
 	void SetTargetJumpPoint(int p_i);

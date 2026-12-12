@@ -986,7 +986,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 	int k;
 	int world;
 	int category;
-	int cat;
+	tBrickType cat;
 	int sel;
 
 	m_menuB.BeginBuild();
@@ -1042,7 +1042,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 		for (i = 0; i < count; i++) {
 			unsigned int brickMask = bricks->GetWorldMask(i) & m_unk0x00;
 			if (brickMask != 0) {
-				name = *bricks->GetName(i, &cat);
+				name = *bricks->GetName(i, cat);
 				if (cat == category) {
 					for (k = 0; k < 5; k++) {
 						if (brickMask & (1 << k)) {
@@ -1083,7 +1083,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 		for (i = 0; i < count; i++) {
 			unsigned int brickMask = bricks->GetWorldMask(i) & m_unk0x00;
 			if (brickMask != 0) {
-				name = *bricks->GetName(i, &cat);
+				name = *bricks->GetName(i, cat);
 				if (cat == category) {
 					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, desc);
 					unsigned int visible = 1;
@@ -1202,7 +1202,7 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 }
 
 // FUNCTION: LEGORACERS2 0x469590
-void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc& p_desc)
+void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, tBrickType p_flag, int p_id, sCarBuilderItemDesc& p_desc)
 {
 	p_desc.m_type = p_flag + 3;
 	p_desc.m_unk0x04 = 9;

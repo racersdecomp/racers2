@@ -1373,7 +1373,7 @@ void cGameManager::SetHumanInputRecorded(cLegoRacer* p_racer, int p_value)
 // FUNCTION: LEGORACERS2 0x40a170
 void cGameManager::LoadEverPresentThings(int p_a)
 {
-	m_pFontManager->LoadFonts(p_a != 0);
+	m_pFontManager->LoadFonts((eLegoFontMode) (p_a != 0));
 	FixUpFonts();
 	m_pSpecialCharManager->LoadTextures();
 	m_pSecondaryManager->LoadSounds(p_a);
@@ -1388,7 +1388,7 @@ void cGameManager::DestroyEverPresentThings(int p_a)
 	g_unk0x554488->RemoveTextBoxTextures();
 	m_pSecondaryManager->RemoveSounds();
 	m_pSpecialCharManager->UnloadTextures();
-	m_pFontManager->DestroyFonts(p_a != 0);
+	m_pFontManager->DestroyFonts((eLegoFontMode) (p_a != 0));
 }
 
 // FUNCTION: LEGORACERS2 0x40a230

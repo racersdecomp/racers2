@@ -86,8 +86,8 @@ void cBrickCollisionData::ReadBrickCollisionData()
 			m_headers[i] = (sBrickCollisionHeader*) buffer;
 			m_cells[i] = (unsigned char*) buffer + sizeof(sBrickCollisionHeader);
 
-			int category;
-			sFileName name = *m_bricks->GetName(i, &category);
+			tBrickType category;
+			sFileName name = *m_bricks->GetName(i, category);
 			strcpy(name.GetFileExtension(), "BCD");
 
 			cFile file(name.m_name, tFileRead, 0);

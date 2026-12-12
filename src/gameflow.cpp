@@ -1947,7 +1947,7 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cRenderer* display = gpRenderer;
 	display->VTable0x08(0);
-	g_unk0x5543f8.m_pFontManager->LoadFonts(2);
+	g_unk0x5543f8.m_pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
 	g_unk0x5544ac->LoadTextures();
 	m_pCamera->SetCameraActive();
 	display = gpRenderer;
@@ -1961,7 +1961,7 @@ void cSecondaryManager::DestroyStuffNeededForCDCheck()
 {
 	m_pCamera->m_cameraIsActive = 0;
 	g_unk0x5544ac->UnloadTextures();
-	g_unk0x5543f8.m_pFontManager->DestroyFonts(2);
+	g_unk0x5543f8.m_pFontManager->DestroyFonts(tLegoFontModeBootCDCheck);
 }
 
 // FUNCTION: LEGORACERS2 0x42a770

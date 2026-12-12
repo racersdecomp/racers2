@@ -810,18 +810,18 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411d40
-void cStoryManager::GetFoyerTarget(int* p_stage, int& p_b)
+void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
 	if (gpRaceData->m_unk0x0c == 0) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
-			*p_stage = stage;
+			p_stage = (eStoryScript) stage;
 		} else {
-			*p_stage = -1;
+			p_stage = tStoryScriptNone;
 		}
 		p_b = m_unk0x1dec;
 	} else {
-		*p_stage = -1;
+		p_stage = tStoryScriptNone;
 		p_b = -1;
 	}
 }

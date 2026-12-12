@@ -331,8 +331,8 @@ found:
 	if (m_uniqueBricks->m_bricks[p_brick].m_category == 0) {
 		m_held = m_current;
 		m_heldBrick = m_currentBrick;
-		int category;
-		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
+		tBrickType category;
+		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
@@ -1126,9 +1126,9 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 		saved->m_rot = brick->m_unk0xd0;
 	}
 
-	int category;
+	tBrickType category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
-	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
+	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, category);
 	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {

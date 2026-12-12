@@ -87,9 +87,9 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 			continue;
 		}
 
-		int category;
+		tBrickType category;
 		brick->m_unk0x00 = 1;
-		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, &category), 1, 0, 1);
+		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, category), 1, 0, 1);
 		brick->m_unk0x84 = i;
 		CentreUniqueModel(brick);
 		cModel* model = FUN_inline_Variants(brick)[0].m_model;

@@ -472,7 +472,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
 		if (p_a != 0) {
 			m_hasPos = 1;
-			g_unk0x554484->GetFoyerTarget(&p_a, other);
+			g_unk0x554484->GetFoyerTarget(*(eStoryScript*) &p_a, other);
 			if (p_a != -1) {
 				SetFoyerTargetTrigger(p_a);
 				return;

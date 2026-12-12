@@ -11,14 +11,17 @@
 // (g_unk0x5544c4, PS2 pFontManager); index 0 is the screen printer's font, 1 the normal one, 2 the large one,
 // 3 the HUD's.
 
+// PS2 DWARF eLegoFontMode.
+enum eLegoFontMode { tLegoFontModeRace = 0, tLegoFontModeSecondaries = 1, tLegoFontModeBootCDCheck = 2 };
+
 class cLegoFontManager {
 public:
 	cLegoFontManager();                     // 0x42ce60
 	~cLegoFontManager();                    // empty (FOLDED 0x479030)
 	void Initialise(); // PS2 name (no PC body; return type not attested)
 	void ShutDown();            // release all four fonts
-	void LoadFonts(unsigned int p_mode); // create the selected fonts
-	void DestroyFonts(int p_mode);          // release the selected fonts
+	void LoadFonts(eLegoFontMode p_mode); // create the selected fonts
+	void DestroyFonts(eLegoFontMode p_mode);          // release the selected fonts
 
 	cFont* m_pFonts[4];        // 0x00
 	int m_FontCharOrderIndex[4];           // 0x10 character set index of each font
