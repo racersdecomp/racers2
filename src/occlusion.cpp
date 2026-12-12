@@ -764,7 +764,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	static int ClipFlagsAnd;
 	ClipFlagsOr = 0;
 	ClipFlagsAnd = -1;
-	p_info->SetupCorners((float*) Corners.m_corner);
+	p_info->SetupCorners((Vector*) Corners.m_corner);
 	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
 		for (i = 0; i < frustum->m_count; i++) {
 			float dist = DIST(frustum->m_normals[i], frustum->m_points[i], pCorner);
@@ -1301,18 +1301,18 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_ou
 }
 
 // FUNCTION: LEGORACERS2 0x4d5cd0
-void cOcclusionGridInfo::SetupCorners(float* p_out)
+void cOcclusionGridInfo::SetupCorners(Vector* p_out)
 {
 	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
 	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
-	((Vector*) p_out)[2] = lo;
-	((Vector*) p_out)[5] = hi;
-	p_out[0] = p_out[12] = p_out[18] = lo.m_x;
-	p_out[3] = p_out[9] = p_out[21] = hi.m_x;
-	p_out[13] = p_out[19] = p_out[22] = hi.m_y;
-	p_out[1] = p_out[4] = p_out[10] = lo.m_y;
-	p_out[11] = p_out[20] = p_out[23] = lo.m_z;
-	p_out[2] = p_out[5] = p_out[14] = hi.m_z;
+	((Vector*) ((float*) p_out))[2] = lo;
+	((Vector*) ((float*) p_out))[5] = hi;
+	((float*) p_out)[0] = ((float*) p_out)[12] = ((float*) p_out)[18] = lo.m_x;
+	((float*) p_out)[3] = ((float*) p_out)[9] = ((float*) p_out)[21] = hi.m_x;
+	((float*) p_out)[13] = ((float*) p_out)[19] = ((float*) p_out)[22] = hi.m_y;
+	((float*) p_out)[1] = ((float*) p_out)[4] = ((float*) p_out)[10] = lo.m_y;
+	((float*) p_out)[11] = ((float*) p_out)[20] = ((float*) p_out)[23] = lo.m_z;
+	((float*) p_out)[2] = ((float*) p_out)[5] = ((float*) p_out)[14] = hi.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4d5da0

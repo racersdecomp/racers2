@@ -127,7 +127,7 @@ public:
 	void AddBox(cKillBox* p_box);        // add
 	void RemoveSphere(cKillSphere* p_sphere);  // remove
 	void RemoveBox(cKillBox* p_box);        // remove
-	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
+	int TestPosition(const Vector& p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
 	cKillBox* m_boxes[64];      // 0x158

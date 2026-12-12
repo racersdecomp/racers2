@@ -647,7 +647,7 @@ void cMenuManager::UpdateMenuTab(int p_flag)
 			max.m_y = 0.0f;
 			for (int i = 0; i <= 5; i++) {
 				if (m_texts[i]->m_text[0] != 0) {
-					SetUpMenuTab(0, m_screen, i, (float*) &pos, (float*) &size);
+					SetUpMenuTab(0, m_screen, i, *(sVec2*) &pos, *(sVec2*) &size);
 					if (size.m_x > max.m_x) {
 						max.m_x = size.m_x;
 					}
@@ -665,7 +665,7 @@ void cMenuManager::UpdateMenuTab(int p_flag)
 			size.m_x = size.m_x - m_menuTabBoundMin.m_x;
 			size.m_y = size.m_y - m_menuTabBoundMin.m_y;
 		}
-		SetUpMenuTab(1, m_screen, Selected(m_depth), (float*) &pos, (float*) &size);
+		SetUpMenuTab(1, m_screen, Selected(m_depth), *(sVec2*) &pos, *(sVec2*) &size);
 	}
 }
 
@@ -677,14 +677,14 @@ struct sFeRecord24 {
 };
 
 // FUNCTION: LEGORACERS2 0x41d360
-void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, float* p_size)
+void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_pos, sVec2& p_size)
 {
 	if (m_menuHasTab == 0) {
 		return;
 	}
 	cOverlayTextureManager* table = g_unk0x554488;
 	if (p_a == 0) {
-		*(sVec2*) p_size = sVec2(0.0f, 0.0f);
+		*(sVec2*) ((float*) &p_size) = sVec2(0.0f, 0.0f);
 	}
 	float top = 0.0f;
 	sFrontEndPoint ext;
@@ -698,8 +698,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	switch (m_screen) {
 	case 0x1c: {
 		sFrontEndPoint at;
-		at = *(sVec2*) p_pos;
-		at.m_x = p_size[0] * 0.5f + at.m_x;
+		at = *(sVec2*) ((float*) &p_pos);
+		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 		count = 10;
 		cTextString* title = m_texts[9];
 		switch (gpRaceData->m_unk0x08) {
@@ -731,9 +731,9 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
-			at = *(sVec2*) p_pos;
+			at = *(sVec2*) ((float*) &p_pos);
 			float ilm = at.m_x;
-			at.m_x = p_size[0] * 0.5f + ilm;
+			at.m_x = ((float*) &p_size)[0] * 0.5f + ilm;
 			at.m_y += 0.18666667f;
 			cTextString* label = m_texts[10];
 			label->SetText(0xa6, 5, 0);
@@ -768,8 +768,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		yoff = 0.0f;
 		if (p_c >= 0 && p_c <= 4) {
 			sFrontEndPoint at;
-			at = *(sVec2*) p_pos;
-			at.m_x = p_size[0] * 0.5f + at.m_x;
+			at = *(sVec2*) ((float*) &p_pos);
+			at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 			at.m_y = at.m_y + 0.16666667f;
 			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_unk0x0c, p_c);
 			cTimerText timeText(*(float*) &name.m_v[5], ':');
@@ -788,20 +788,20 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		cLeagueTracks* page = (cLeagueTracks*) pMenuItems[17];
 		sVec2 min = page->m_boundsMin;
 		sVec2 max = page->m_boundsMax;
-		*(sVec2*) p_size = max;
-		p_size[0] = p_size[0] - min.m_x;
-		p_size[1] = p_size[1] - min.m_y;
-		top = p_size[1] + p_pos[1];
+		*(sVec2*) ((float*) &p_size) = max;
+		((float*) &p_size)[0] = ((float*) &p_size)[0] - min.m_x;
+		((float*) &p_size)[1] = ((float*) &p_size)[1] - min.m_y;
+		top = ((float*) &p_size)[1] + ((float*) &p_pos)[1];
 		sFrontEndPoint at;
-		at = *(sVec2*) p_pos;
-		at.m_x = p_size[0] * 0.5f + at.m_x;
+		at = *(sVec2*) ((float*) &p_pos);
+		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 		page->SetNewPosition(*(sVec2*) &at);
 		goto measure;
 	}
 	case 0x22: {
 		sFrontEndPoint at;
-		at = *(sVec2*) p_pos;
-		at.m_x = p_size[0] * 0.5f + at.m_x;
+		at = *(sVec2*) ((float*) &p_pos);
+		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 		count = 10;
 		cTextString* title = m_texts[9];
 		switch (gpRaceData->m_unk0x08) {
@@ -833,8 +833,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		tex = *table->FUN_inline_Entry(0x106 + gpRaceData->m_unk0x0c);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
-		at = *(sVec2*) p_pos;
-		at.m_x = p_size[0] * 0.5f + at.m_x;
+		at = *(sVec2*) ((float*) &p_pos);
+		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 		at.m_y += 0.18666667f;
 		if (gpRaceData->m_unk0x08 != 3) {
 			char digits[4];
@@ -890,18 +890,18 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 	}
 	if (tex.m_page != -1) {
 		sFrontEndPoint at;
-		at = *(sVec2*) p_pos;
+		at = *(sVec2*) ((float*) &p_pos);
 		float y = at.m_y + yoff;
 		if (p_a != 0) {
-			at.m_x = p_size[0] * 0.5f + at.m_x;
+			at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->SetPosition(*((sVec2*) &at));
 			m_sprite->SetSize(*(sVec2*) &ext);
 			m_sprite->SetTextureRect(tex);
 			m_sprite->SetVisibility(1);
 		} else {
-			if (ext.m_x > p_size[0]) {
-				p_size[0] = ext.m_x;
+			if (ext.m_x > ((float*) &p_size)[0]) {
+				((float*) &p_size)[0] = ext.m_x;
 			}
 			float bottom = y + ext.m_y;
 			if (bottom > 0.0f) {
@@ -917,15 +917,15 @@ measure:
 			sFrontEndPoint hi;
 			text->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
 			float width = hi.m_x - lo.m_x;
-			if (width > p_size[0]) {
-				p_size[0] = width;
+			if (width > ((float*) &p_size)[0]) {
+				((float*) &p_size)[0] = width;
 			}
 			if (hi.m_y > top) {
 				top = hi.m_y;
 			}
 		}
 	}
-	p_size[1] = top - p_pos[1];
+	((float*) &p_size)[1] = top - ((float*) &p_pos)[1];
 }
 
 // FUNCTION: LEGORACERS2 0x41dbf0
@@ -3740,12 +3740,12 @@ int cMenuManager::FindMenuMaxStringWidth(float* p_pos, float* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4230d0
-void cMenuManager::GetMenuBounds(float* p_pos, float* p_size)
+void cMenuManager::GetMenuBounds(sVec2& p_pos, sVec2& p_size)
 {
-	p_pos[0] = m_menuTabBoundMin.m_x;
-	p_pos[1] = m_menuTabBoundMin.m_y;
-	p_size[0] = m_menuTabBoundMax.m_x;
-	p_size[1] = m_menuTabBoundMax.m_y;
+	((float*) &p_pos)[0] = m_menuTabBoundMin.m_x;
+	((float*) &p_pos)[1] = m_menuTabBoundMin.m_y;
+	((float*) &p_size)[0] = m_menuTabBoundMax.m_x;
+	((float*) &p_size)[1] = m_menuTabBoundMax.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x423100

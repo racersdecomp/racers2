@@ -359,7 +359,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	for (int meshIndex = 0; meshIndex < meshCount; meshIndex++) {
 		cRenderGroup* mesh = &model->m_groups->m_meshes[meshIndex];
 		Vector pos;
-		if (UniquePinTypeTextureExists(mesh) && GetPointOnGridFromRenderGroup(mesh, &pos.m_x)) {
+		if (UniquePinTypeTextureExists(mesh) && GetPointOnGridFromRenderGroup(mesh, pos)) {
 			pos.m_x = pos.m_x - centre.m_x;
 			pos.m_y = pos.m_y - min.m_y;
 			pos.m_z = pos.m_z - centre.m_z;
@@ -547,7 +547,7 @@ int cLegoUniqueBlocks::UniquePinTypeTextureExists(cRenderGroup* p_mesh)
 // The centre of a pin mesh's footprint when it is a whole number of grid cells wide (or narrower
 // than one cell); writes x, the top y and z to p_out.
 // FUNCTION: LEGORACERS2 0x405ab0
-int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out)
+int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vector& p_out)
 {
 	cVertexBuffer* vb = p_mesh->m_pVertexBuffer;
 	int n = vb->GetNumVertices();
@@ -596,27 +596,27 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 			return 0;
 		}
 		if (cellsX < 0.9f) {
-			p_out[0] = m_unk0x58 * 0.5f + centre.m_x;
+			((float*) &p_out)[0] = m_unk0x58 * 0.5f + centre.m_x;
 		}
 		else {
 			if (fabs(cellsX - (float) FloatToInt(cellsX)) >= 0.05f) {
 				return 0;
 			}
-			p_out[0] = min.m_x;
+			((float*) &p_out)[0] = min.m_x;
 		}
-		p_out[1] = max.m_y;
+		((float*) &p_out)[1] = max.m_y;
 		float cellsZ = (1.0f / m_unk0x58) * size.m_z;
 		if (cellsZ < 0.02f) {
 			return 0;
 		}
 		if (cellsZ < 0.9f) {
-			p_out[2] = m_unk0x58 * 0.5f + centre.m_z;
+			((float*) &p_out)[2] = m_unk0x58 * 0.5f + centre.m_z;
 			return 1;
 		}
 		if (fabs(cellsZ - (float) FloatToInt(cellsZ)) >= 0.05f) {
 			return 0;
 		}
-		p_out[2] = min.m_z;
+		((float*) &p_out)[2] = min.m_z;
 		return 1;
 	}
 	return 0;

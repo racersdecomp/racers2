@@ -304,14 +304,14 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a model to the fade table (value = the opacity as raw float bits).
 // FUNCTION: LEGORACERS2 0x45e930
-void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_value)
+void cGameManager::AddToShieldAnimator(cRenderObject* p_model, float p_value)
 {
 	int count = NumShieldLinks;
 	if (count != 0xbe) {
 		sFxFade* fade = &ShieldLinks[count];
 		NumShieldLinks++;
 		fade->m_key = p_model;
-		*(int*) &fade->m_value = p_value;
+		fade->m_value = p_value;
 	}
 }
 

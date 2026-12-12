@@ -9,7 +9,7 @@
 // 0x4c1630 / 0x4c1640: maths.h initialiser thunk (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4c1650
-cTimerText::cTimerText(float p_time, char p_separator)
+cTimerText::cTimerText(float p_time, unsigned char p_separator)
 {
 	m_text[5] = p_separator;
 	m_text[2] = p_separator;

@@ -332,14 +332,14 @@ void cKillSphereSupervisor::RemoveBox(cKillBox* p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4b55c0
-int cKillSphereSupervisor::TestPosition(float* p_pos)
+int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 {
 	int found = 0;
 	int i;
 	for (i = 0; i < 0x40 && !found; i++) {
 		cKillSphere* sphere = m_spheres[i];
 		if (sphere) {
-			Vector offset = *(Vector*) p_pos;
+			Vector offset = *(Vector*) ((float*) &p_pos);
 			offset -= sphere->m_pos;
 			float distSq = offset.GetLengthSquared();
 			if (distSq < sphere->m_radiusSq) {
@@ -350,7 +350,7 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 	}
 
 	for (i = 0; i < 0x40 && !found; i++) {
-		if (m_boxes[i] && m_boxes[i]->PointInBox(p_pos)) {
+		if (m_boxes[i] && m_boxes[i]->PointInBox(((float*) &p_pos))) {
 			found = 1;
 		}
 	}

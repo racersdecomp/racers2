@@ -1205,7 +1205,7 @@ void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 }
 
 // FUNCTION: LEGORACERS2 0x4a9710
-void cModelResources::Initialise(short p_count0, short p_count1)
+void cModelResources::Initialise(int p_count0, int p_count1)
 {
 	NumTextureIndices = p_count0;
 	m_count1 = p_count1;

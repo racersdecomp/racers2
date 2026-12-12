@@ -70,7 +70,7 @@ public:
 	void Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
-	float SplitUpText(const wchar_t* p_text, float* p_width);                // lay out; returns the height
+	float SplitUpText(const wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
 	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
 	int CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);

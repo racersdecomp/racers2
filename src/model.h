@@ -707,7 +707,7 @@ public:
 struct cModelResources {
 	cModelResources() : m_ids(0), NumTextureIndices(0), m_count1(0) {}
 
-	void Initialise(short p_count0, short p_count1);
+	void Initialise(int p_count0, int p_count1);
 	void Shutdown();
 	void UnloadResources();
 	void Reset();

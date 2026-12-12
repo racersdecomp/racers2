@@ -162,7 +162,7 @@ public:
 	unsigned int UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
 	int UpdateMenuFade(float p_dt);
 	void UpdateMenuTab(int p_flag);
-	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, float* p_size);
+	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_pos, sVec2& p_size);
 	void PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
 	void ClearMenuStack();
@@ -188,7 +188,7 @@ public:
 	int IsOptionValid(int p_index);
 	void FindNumMenuOptions();
 	int FindMenuMaxStringWidth(float* p_pos, float* p_size);
-	void GetMenuBounds(float* p_pos, float* p_size);
+	void GetMenuBounds(sVec2& p_pos, sVec2& p_size);
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();
 	int GetGrannyMenuType();

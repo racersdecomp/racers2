@@ -9,8 +9,8 @@ struct sBoulderSpitterParams {
 	float m_unk0x00;  // 0x98 (unused)
 	Vector m_center;   // 0x9c
 	float m_radius;   // 0xa8
-	int m_unk0x14;    // 0xac
-	int m_unk0x18;    // 0xb0
+	float m_unk0x14;    // 0xac
+	float m_unk0x18;    // 0xb0
 	float m_rate;     // 0xb4 (sObjectDesc::m_unk0x5c)
 };
 

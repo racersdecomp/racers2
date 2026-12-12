@@ -17,7 +17,7 @@
 
 inline int cAIWorld::TestPosition(Vector* p_pos)
 {
-	return ((cKillSphereSupervisor*) this)->TestPosition((float*) p_pos);
+	return ((cKillSphereSupervisor*) this)->TestPosition(*p_pos);
 }
 
 class cGeneralMobile;

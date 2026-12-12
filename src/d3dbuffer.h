@@ -123,7 +123,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b5f10
-	void Setup(unsigned int p_flags, short p_count, int p_texCount, int p_align) // lay out the vertex (aitrack.cpp)
+	void Setup(unsigned int p_flags, int p_count, int p_texCount, int p_align) // lay out the vertex (aitrack.cpp)
 	{
 		m_stride = 0;
 		m_numVertices = p_count;

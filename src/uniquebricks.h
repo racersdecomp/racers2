@@ -148,7 +148,7 @@ public:
 	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void CentreUniqueModel(sUniqueBrick* p_brick);             // bounding box of rotation 0
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
-	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
+	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vector& p_out);   // a mesh's stud position
 	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
 	void SetWorldMask(int p_world, const sFileName& p_generic, const sFileName& p_list, const sFileName& p_extra); // next unit: loads the lists of a world
 	void InitialiseUniqueModelBlocks(int p_a); // next unit
