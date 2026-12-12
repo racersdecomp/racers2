@@ -197,7 +197,7 @@ void cTexture::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x4c0070
-int cMultiFrameTexture::Initialise(char* p_name)
+int cMultiFrameTexture::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
 	m_id = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 0);
@@ -503,7 +503,7 @@ void cRenderer::FUN_004c0910()
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
-cTextureObject* cRenderer::CreateMultiFrameTexture(char* p_name, int p_load)
+cTextureObject* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 {
 	cMultiFrameTexture* list = (cMultiFrameTexture*) m_pMultiFrameTextures;
 	int i;
@@ -516,7 +516,7 @@ cTextureObject* cRenderer::CreateMultiFrameTexture(char* p_name, int p_load)
 		if ((list[i].m_flags & 1) == 0) {
 			cMultiFrameTexture* sequence = &list[i];
 			sequence->m_unk0x06 |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
-			sequence->VTable0x00(p_name);
+			sequence->VTable0x00((char*) p_name);
 			if (p_load != 0) {
 				sequence->VTable0x04();
 			}

@@ -438,7 +438,7 @@ float cEffectSkidmarks::FUN_0047a990()
 }
 
 // FUNCTION: LEGORACERS2 0x47a9b0
-int cEffectSkidmarks::IsInitialised()
+int cEffectSkidmarks::IsInitialised() const
 {
 	return WheelTracks != 0;
 }

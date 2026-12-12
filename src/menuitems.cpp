@@ -1135,7 +1135,7 @@ int cYesNo::Update(int* p_changed, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41b6f0
-void cYesNo::GetMouseActiveOption(int* p_out, cMouseControl* p_cursor)
+void cYesNo::GetMouseActiveOption(int* p_out, const cMouseControl* p_cursor)
 {
 	*p_out = -1;
 	if (p_cursor->IsCursorWithinStringBounds(m_texts[0])) {
