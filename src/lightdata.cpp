@@ -230,17 +230,20 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 	p_lights.m_lightMask = 0;
 	count = 0;
 	numOn = 0;
-	slot = m_lights;
+	// The original's loop pointer to the light data is built from the same register as `slot` (lea [esi+0x50]):
+	// the array is indexed through a local copy of m_lights (op28).
+	sLightSlot* lights = m_lights;
+	slot = lights;
 	for (i = 0; i < m_numLights; i++, slot++) {
 		if ((slot->m_flags & 2) == 2) {
 			// A range of 2^31 means "always on". Read into a float local: compared in place, c2 turns the
 			// literal compare into an integer `cmp [m], 0x4f000000`; the original fcomps the pooled 2^31.
-			float range = m_lights[i].m_range;
+			float range = lights[i].m_range;
 			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
-					sum.m_x += m_lights[i].m_light.Direction.x;
-					sum.m_z += m_lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
-					sum.m_y += m_lights[i].m_light.Direction.y;
+					sum.m_x += lights[i].m_light.Direction.x;
+					sum.m_z += lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
+					sum.m_y += lights[i].m_light.Direction.y;
 				}
 
 				p_lights.m_lightMask |= 1 << i;
@@ -250,23 +253,25 @@ void cDisplay::VTable0x3c(const Vector* p_pos, float p_range, int p_computeDir, 
 			}
 			else {
 				d = *p_pos;
-				d.m_x = d.m_x - m_lights[i].m_light.Position.x;
-				d.m_y = d.m_y - m_lights[i].m_light.Position.y;
-				d.m_z = d.m_z - m_lights[i].m_light.Position.z;
+				d.m_x = d.m_x - lights[i].m_light.Position.x;
+				d.m_y = d.m_y - lights[i].m_light.Position.y;
+				d.m_z = d.m_z - lights[i].m_light.Position.z;
 				float distSq = d.GetLengthSquared();
-				float range = m_lights[i].m_range;
+				float range = lights[i].m_range;
 				float reach = range + p_range;
 				float reachSq = reach * reach;
 				if (reachSq > distSq) {
-					if (p_computeDir == 1 && distSq > 0.001f) {
-						float weight = 1.0f - distSq / reachSq;
-						if (m_lights[i].m_light.Type == 2) {
-							weight = weight * 0.25f;
+					// The length is evaluated again here (XR1: the original keeps the first evaluation on the x87
+					// stack for this compare and pops it on the side exits), and distSq is reused for the weight.
+					if (p_computeDir == 1 && d.GetLengthSquared() > 0.001f) {
+						distSq = 1.0f - distSq / reachSq;
+						if (lights[i].m_light.Type == 2) {
+							distSq = distSq * 0.25f;
 						}
 
 						dir = d;
 						dir.Normalise();
-						dir *= weight;
+						dir *= distSq;
 						sum += dir;
 					}
 

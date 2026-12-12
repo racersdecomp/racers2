@@ -32,6 +32,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
      must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
      clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
+  data  referenced-data mismatches (tools/datacheck.py) in functions at 100%: all of them (~1 min), so a change that
+     shifts data or lifts a function to 100% elsewhere is caught; --quick without header changes: changed units only
   short  (WARN only, never FAILs) tools/dataaudit.py POSSIBLY-SHORT: tables our build declares shorter than the original's object;
          waivers in tools/dataaudit_waivers.txt. ~10 s, also in --quick.
   readme (WARN only, never FAILs) a tools/*.py|*.sh (or kept subdirectory script) with no line in tools/README.md.
@@ -918,7 +920,7 @@ def branch_functions(base_sha):
 
 
 def check_data(bdir, addrs):
-	"""data: tools/datacheck.py on the functions of the changed units - the data (statics, pooled constants, description
+	"""data: tools/datacheck.py on every function at 100% (--quick without header changes: the changed units') - the data (statics, pooled constants, description
 	structs) that original and ours reference through ALIGNED instructions must hold the same initial bytes at the same
 	offsets; reccmp pairs it by alignment and scores a function 100% regardless (b50: 0x47f0b0, 0x405ab0).
 	Waive runtime-only differences in tools/datacheck_waivers.txt."""
@@ -1246,7 +1248,9 @@ def main():
 				# 2026-11-16: check_data was defined (dv1) but never called; b56 found the gap
 				# only functions at 100%: below that, misaligned instructions pair unrelated operands (noise)
 				cur100 = {a for a, v in load_funcs(cur_json).items() if v[1] >= 1.0}
-				check_data(bdir, (data_scope if data_scope is not None else branch_functions(base_sha)) & cur100)
+				# 2026-12-12 (dck1): a land, and any header edit, can shift data under functions nobody touched (fnm1 took
+				# 0x446790 to 100% and exposed a .bss order mismatch), so check EVERY function at 100% there
+				check_data(bdir, cur100 if data_scope is None or hdr_full else data_scope & cur100)
 			try:
 				with stage('order check'):
 					check_order(base_sha, cur_json)
