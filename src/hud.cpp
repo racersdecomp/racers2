@@ -133,7 +133,7 @@ void cHUD::InitialiseObject()
 		desc.m_head.m_flags = sObjectFlags(0x200e);
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
-		sObjectFlags& flags = pCPArrow->m_flags;
+		sObjectFlags& flags = pCPArrow->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.m_bit22 = 1;
 	}
 
@@ -2050,7 +2050,7 @@ void cHUDManager::InitialiseObject()
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
-		sObjectFlags& flags = pHUDs[i]->m_flags;
+		sObjectFlags& flags = pHUDs[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.m_bit22 = 1;
 	}
 }

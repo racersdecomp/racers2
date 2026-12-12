@@ -3837,8 +3837,8 @@ void cMenuManager::FindMenuBounds()
 {
 	*(sVec2*) &m_menuBoundMin.m_x = sVec2(1.0f, 1.0f);
 	*(sVec2*) &m_menuBoundMax.m_x = sVec2(0.0f, 0.0f);
-	sVec2& mn = *(sVec2*) &m_menuBoundMin.m_x;
-	sVec2& mx = *(sVec2*) &m_menuBoundMax.m_x;
+	sVec2& mn = *(sVec2*) &m_menuBoundMin.m_x; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	sVec2& mx = *(sVec2*) &m_menuBoundMax.m_x; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	cTextString** text = m_texts;
 	int i;
 	for (i = 8; i != 0; i--, text++) {

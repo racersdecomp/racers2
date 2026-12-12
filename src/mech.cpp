@@ -80,7 +80,7 @@ void cLegoMechRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 
-	sObjectFlags& flags = m_unk0x1f4->m_flags;
+	sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;

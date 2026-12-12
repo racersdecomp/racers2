@@ -636,7 +636,7 @@ void cStartOfRace::InitialiseObject()
 
 	cObject::InitialiseObject();
 	m_lights->InitialiseObject();
-	sObjectFlags& flags = m_lights->m_flags;
+	sObjectFlags& flags = m_lights->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.m_bit22 = 1;
 }
 

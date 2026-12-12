@@ -126,14 +126,14 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 	if (slot->m_unk0x00 != p_mode) {
 		slot->m_unk0x00 = p_mode;
 		if (!p_mode) {
-			sObjectFlags& flags = slot->m_unk0x04->m_flags;
+			sObjectFlags& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			if (flags.FUN_inline_Bits() & 4) {
 				flags.FUN_inline_SetMask(~4, 0);
 			}
 			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
 		}
 		else {
-			sObjectFlags& flags = slot->m_unk0x04->m_flags;
+			sObjectFlags& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			slot->m_unk0x0c = 100.0f;
 			if ((flags.FUN_inline_Bits() & 4) != 4) {
 				flags.FUN_inline_Or(4);

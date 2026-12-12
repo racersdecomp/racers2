@@ -166,7 +166,7 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	sObjectFlags& flags = m_flags;
+	sObjectFlags& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;

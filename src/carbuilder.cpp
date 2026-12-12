@@ -1150,7 +1150,7 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 	hi.m_y = -3.4028235e+38f;
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
-		sBrickCreationInfo& info = p_car->m_bricks[i];
+		sBrickCreationInfo& info = p_car->m_bricks[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		Vector mn = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x28c);
 		mn += info.m_pos;
 		Vector mx = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x298);

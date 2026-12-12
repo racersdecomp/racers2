@@ -241,7 +241,7 @@ void cLegoRacer::InitialiseObject()
 	ResetForcedMaterial();
 	if (m_unk0x88 != 0) {
 		m_unk0x8c->InitialiseObject();
-		sObjectFlags& flags = m_unk0x8c->m_flags;
+		sObjectFlags& flags = m_unk0x8c->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.FUN_inline_Or(0x400000);
 		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_unk0x1e8, 1);
 	}

@@ -1108,8 +1108,8 @@ static inline void SetupCpSupervisor(cGmCpSupervisor* p_cp, int p_laps, int p_ba
 void cGameManager::LoadTrack()
 {
 	cRandom* random = cRandom::GetRandomWrapper();
-	cRandomFloat& floatGen = random->m_float0;
-	cRandomInt& intGen = random->m_int0;
+	cRandomFloat& floatGen = random->m_float0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cRandomInt& intGen = random->m_int0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	random->m_unk0x40 = floatGen.m_seed;
 	random->m_unk0x44 = intGen.m_seed;
 	random->m_unk0x48 = 0;

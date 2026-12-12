@@ -365,7 +365,7 @@ void cTerrain2::ShutDownObject()
 		gpRenderer->UnloadMaterial(m_unk0x4a10);
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer->Delete();
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer = 0;
-		int& cnt = m_unk0x4ae8;
+		int& cnt = m_unk0x4ae8; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		i = cnt - 1;
 		if (i >= 0) {
 			int offset = i * 0x20;
@@ -1803,7 +1803,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sMapGrid& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			*(int*) &mip.m_data -= data;
 			*(int*) &mip.m_edges -= edges;
 		}
@@ -1816,7 +1816,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sMapGrid& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			*(int*) &mip.m_data += data;
 			*(int*) &mip.m_edges += edges;
 		}
