@@ -95,6 +95,7 @@ public:
 	int m_material;             // 0x4a4
 	int m_texture0;             // 0x4a8
 	int m_texture1;             // 0x4ac
+	int GetObjectSize(); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x53748c

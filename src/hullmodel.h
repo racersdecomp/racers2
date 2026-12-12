@@ -61,6 +61,7 @@ struct scTriangle {
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
 	float m_d;               // 0x18
+	int FindMin(const Vector&) const; // PS2 (no PC body; return type assumed)
 };
 
 // Ring list of u16 (triangle index, next offset) pairs used to visit the triangles of one cell.
@@ -169,6 +170,8 @@ struct scTerrain {
 
 	cTerrain2* m_unk0x00; // 0x00
 	scMesh m_mesh;          // 0x04
+	int GetPmax() const; // PS2 (no PC body; return type assumed)
+	int GetPmin() const; // PS2 (no PC body; return type assumed)
 };
 
 // SIZE 0x100

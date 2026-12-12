@@ -65,6 +65,8 @@ public:
 	int m_numStrings;               // 0x98
 	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by Initialise
 	sSpecialString* m_stringStore;  // 0xa0
+	void CompareCodeWithString(unsigned short*, unsigned short*, int&); // PS2 (no PC body; return type assumed)
+	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
 };
 
 class cLocalisationStringsManager;

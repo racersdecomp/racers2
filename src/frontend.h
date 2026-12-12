@@ -243,6 +243,7 @@ public:
 	cOverlay* m_sprite;     // 0x268
 	cMenuItem* pMenuItems[18];       // 0x26c
 	void GetMenuTabBounds(sVec2& p_min, sVec2& p_max); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+	int GetMenuPos(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // FRONTEND_H

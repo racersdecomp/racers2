@@ -28,6 +28,7 @@ public:
 
 	int m_count;                  // 0x58
 	cSoundVoice* m_voices[0x20];  // 0x5c
+	void CalculateSlideVolume(float); // PS2 (no PC body; return type assumed)
 };
 
 #endif // IMPACTSOUNDS_H
