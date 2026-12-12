@@ -1101,7 +1101,7 @@ void cLegoCar::ProcessMessage(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x443c00
-int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
+int cLegoCar::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
 	float limit = cLegoCar::m_CloseCamDist;
 	if (m_unk0x214 & 4) {
@@ -1121,7 +1121,7 @@ int cLegoCar::SpecialCameraControl(int p_camera, int p_b)
 			m_unk0x240 = limit;
 		}
 	}
-	m_unk0x1bc->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, m_unk0x240, scale);
+	m_unk0x1bc->ProcessNormalRacerCamera(p_camera, p_result, m_unk0x240, scale);
 	return 1;
 }
 

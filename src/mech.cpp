@@ -196,9 +196,9 @@ int cLegoMechRacer::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x446350
-int cMechBody::SpecialCameraControl(int p_a, int p_b)
+int cMechBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_unk0x39c->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
+	m_unk0x39c->ProcessNormalRacerCamera(p_camera, p_result, 20.0f, 1.0f);
 	return 1;
 }
 

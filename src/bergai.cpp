@@ -126,9 +126,9 @@ int cLegoBergRacer::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e450
-int cBergBody::SpecialCameraControl(int p_a, int p_b)
+int cBergBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_ai->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 8.0f, 1.0f);
+	m_ai->ProcessNormalRacerCamera(p_camera, p_result, 8.0f, 1.0f);
 	return 1;
 }
 

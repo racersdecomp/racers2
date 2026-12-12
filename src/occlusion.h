@@ -22,7 +22,7 @@ struct cRenderGroup;
 // SIZE 0x20
 struct cOcclusionGridInfo {
 	void SetupCorners(float* p_out);                      // the 8 corners, 0x4d5cd0
-	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
+	void SetupCornersWithIncrement(Vector* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
 	Vector m_centre;     // 0x00
 	float m_radius;     // 0x0c
@@ -78,7 +78,7 @@ public:
 	int CreateStaticInformation2(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
 	int IsPolygonBackFacing(int p_quad, float* p_point);
-	int GetWorldGridCoordinates(int p_x, int p_y, float* p_out);
+	int GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out);
 	void SaveInformation(const char* p_file);
 	int LoadInformation(const char* p_file);
 

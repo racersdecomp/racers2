@@ -1063,9 +1063,9 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 }
 
 // FUNCTION: LEGORACERS2 0x450e40
-int cLegoMiniFig::SpecialCameraControl(int p_camera, int p_b)
+int cLegoMiniFig::SpecialCameraControl(cCamera* p_camera, int& p_result)
 {
-	m_unk0x5c->ProcessNormalRacerCamera((cCamera*) p_camera, (int*) p_b, 6.0f, 1.0f);
+	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_result, 6.0f, 1.0f);
 	return 1;
 }
 
