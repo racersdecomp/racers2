@@ -49,7 +49,7 @@ public:
 	virtual void StopPlayerMoving(int p_a);              // 0x447b20
 	virtual void KillPlayerMotion();                     // 0x447b70
 	virtual void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (same code as cLegoMechRacer's)
-	virtual void HitRacerWithWeapon(int p_a, float p_b, int* p_c); // 0x447e50
+	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c); // 0x447e50
 
 	void SetModeOnFoot();
 	void SetModeDriving();

@@ -43,7 +43,7 @@ public:
 	void WakeWeaponCollision();
 	void SelectWeapon();
 	int StealWeapon();
-	void StealWeaponFinish(int p_a);
+	void StealWeaponFinish(cLegoRacer* p_a);
 
 	int m_unk0x180;   // 0x180 kind (5 slizer disk, 7 stealth, 9 ice crystal)
 	union {

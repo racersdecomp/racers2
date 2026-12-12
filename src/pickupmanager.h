@@ -15,6 +15,7 @@
 // sprite (cBonusPickupRenderer, 0x5341a4). All names are guesses from behaviour.
 
 class cWeaponsManager;
+class cWeaponPickup;
 
 // The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state 4 = used up).
 class cLegoWeapon;
@@ -119,15 +120,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x48fe60
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void RegisterPickup(int p_a);
+	void RegisterPickup(cWeaponPickup* p_a);
 	int GiveRacerAWeapon(cObject* p_racer);
 	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
 	cLegoWeapon* DoesRacerHaveAWeapon(cObject* p_racer);
 	// ARG-CONVERT-OVERLOAD: the racers' own callers (AI, IsStealthy) copy the racer pointer before loading the manager.
 	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer) { return DoesRacerHaveAWeapon((cObject*) p_racer); }
 	void WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer);
-	void WeaponIsInactive(cLegoWeapon* p_item, int p_unused);
-	void WeaponIsStolen(cLegoWeapon* p_item, int p_unused);
+	void WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused);
+	void WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused);
 	// PS2, unreferenced (dead-stripped there, no PC code found): complete PS2 member set (hdr27 rule).
 	void RemoveWeaponFromActiveList(cLegoWeapon* p_weapon);
 	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer);

@@ -322,7 +322,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
 				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
-				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
+				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
@@ -419,7 +419,7 @@ int cWeaponNemesis::PreparePhysics()
 				force.m_x = d.m_x;
 				force.m_y = d.m_y;
 				force.m_z = d.m_z;
-				racer->HitRacerWithWeapon(m_unk0x180, 0, (int*) &force);
+				racer->HitRacerWithWeapon(m_unk0x180, 0, &force);
 			}
 		}
 	}

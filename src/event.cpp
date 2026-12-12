@@ -148,7 +148,7 @@ cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4807d0
-cEventBuffer* cCinematicEvent::MakePath(int p_a)
+cEventBuffer* cCinematicEvent::MakePath(cObject* p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
 	buffer->SetSpline((cObject*) p_a);
@@ -271,7 +271,7 @@ void cActorPositionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
-cActorMotionEvent::cActorMotionEvent(sEventDesc* p_desc) : cEvent(6, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+cActorMotionEvent::cActorMotionEvent(sEventDesc* p_desc) : cEvent(6, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14((cSpline*) p_desc->m_unk0x0c)
 {
 }
 

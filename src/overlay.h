@@ -279,9 +279,9 @@ public:
 	void UpdateTextStringLists(const cTextString* p_item, int p_from, int p_to);
 	void SetNumLayersOnTop(int p_count);
 	void RenderOverlay(int p_front);                                     // draw
-	void RegisterLocalisationManager(int p_unk);
-	void UnregisterLocalisationManager(int p_unk);
-	void RegisterSpecialCharManager(int p_unk);
+	void RegisterLocalisationManager(cLocalisationStringsManager* p_unk);
+	void UnregisterLocalisationManager(cLocalisationStringsManager* p_unk);
+	void RegisterSpecialCharManager(cSpecialCharManager* p_unk);
 
 	cOverlay m_sprites[300];          // 0x00058
 	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778

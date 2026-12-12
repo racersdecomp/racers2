@@ -34,6 +34,7 @@ struct sEventDesc {
 // Base of the events, vtable 0x53335c (slot 0 is pure).
 // SIZE 0x10
 // VTABLE: LEGORACERS2 0x53335c
+class cSpline;
 class cEvent {
 public:
 	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}
@@ -75,7 +76,7 @@ public:
 	void Stretch(float p_scale);
 
 	cAtomPhysics* MakePhysics(cObject* p_object);
-	cEventBuffer* MakePath(int p_a);
+	cEventBuffer* MakePath(cObject* p_a);
 
 	sShotState m_shot; // 0x10
 	unsigned int m_unk0x6c; // 0x6c
@@ -143,7 +144,7 @@ public:
 	void Execute();
 
 	cEventActor* m_unk0x10; // 0x10
-	int m_unk0x14;          // 0x14
+	cSpline* m_unk0x14;     // 0x14
 };
 
 // Type 7.

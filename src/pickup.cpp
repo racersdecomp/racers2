@@ -111,7 +111,7 @@ int cLegoWeapon::StealWeapon()
 }
 
 // FUNCTION: LEGORACERS2 0x481570
-void cLegoWeapon::StealWeaponFinish(int p_a)
+void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;

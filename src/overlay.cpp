@@ -422,13 +422,13 @@ void cOverlayManager::RenderOverlay(int p_front)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
-void cOverlayManager::RegisterLocalisationManager(int p_unk)
+void cOverlayManager::RegisterLocalisationManager(cLocalisationStringsManager* p_unk)
 {
 	m_pLocalisationManager = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3890
-void cOverlayManager::UnregisterLocalisationManager(int p_unk)
+void cOverlayManager::UnregisterLocalisationManager(cLocalisationStringsManager* p_unk)
 {
 	if (m_pLocalisationManager == p_unk) {
 		m_pLocalisationManager = 0;
@@ -436,7 +436,7 @@ void cOverlayManager::UnregisterLocalisationManager(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38b0
-void cOverlayManager::RegisterSpecialCharManager(int p_unk)
+void cOverlayManager::RegisterSpecialCharManager(cSpecialCharManager* p_unk)
 {
 	m_pSpecialCharManager = p_unk;
 }

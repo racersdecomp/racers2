@@ -54,7 +54,7 @@ public:
 	void UpdateBox(cCollisionObject* p_body, int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c);
 	cUnk0x4fa8f0* FixUpPointersInternal(cUnk0x4fa8f0* p_buffer);
-	cCollisionObject* AddInternal(int p_model, cAtomPhysics* p_owner);
+	cCollisionObject* AddInternal(cCollisionShell* p_model, cAtomPhysics* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(cTerrain2* p_source);                // "Creating a new terrain."
 	int DeleteInternal(cCollisionObject** p_body);                  // delete
 	void DisableObjectInternal(cCollisionObject* p_body);

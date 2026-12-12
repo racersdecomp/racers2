@@ -63,7 +63,7 @@ public:
 	virtual void ShutDownObject() {} // 0x1c
 
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
-	void SetSplineAndSkeleton(int p_a, cSkeleton* p_owner)
+	void SetSplineAndSkeleton(cSpline* p_a, cSkeleton* p_owner)
 	{
 		((cSplineSkeleton*) this)->SetSplineAndSkeleton((cSplineObject*) p_a, p_owner);
 	}
@@ -89,7 +89,7 @@ public:
 	void Update(float p_dt);
 	void SetNextAnim(String24& p_name, float p_a, float p_b);
 	void SetNextExpression(int p_state, float p_length);
-	void StartMotion(int p_a);
+	void StartMotion(cSpline* p_a);
 	void StopMotion();
 	void SetPosition(const Vector* p_pos);
 	void SetOrientation(const Quaternion* p_rot);

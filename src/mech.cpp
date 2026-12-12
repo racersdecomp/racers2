@@ -336,7 +336,7 @@ void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4466b0
-void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, int* p_c)
+void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 {
 	TriggerShield(5.0f);
 }
