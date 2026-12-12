@@ -1,2 +1,2 @@
-0x40c460	99.73	cCredits::InitText: PS2 reference params; GetStringHeight inlined where FUN_0040e430 was called
-0x4c5bb0	99.47	cModel::ProduceShadowInfo: PS2 reference params (register tie)
+0x40c460	100	PS2 alignment: pointer parameters to references changes inlining	cCredits::InitText 100 -> 99.73, GetStringHeight inlined instead of FUN_0040e430 call
+0x4c5bb0	99.64	tie: register assignment after PS2 reference parameters	cModel::ProduceShadowInfo 99.65 -> 99.47
