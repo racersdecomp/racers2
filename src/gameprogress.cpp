@@ -923,10 +923,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 
 	if (bBasics) {
-		// `i <= 4` is a lever, not the original spelling (orig compares against 5):
-		// it keeps constant 5 out of the switch dispatch block, which breaks the
-		// bRace / loop-temp register tie the original's way (notes/workers/fx7.md).
-		for (i = 0; i <= 4; i++) {
+		for (i = 0; i < 5; i++) {
 			if (m_raceBits.IsControllerActive(i) == 0) {
 				m_raceBits.UnlockWorld(i);
 			}
