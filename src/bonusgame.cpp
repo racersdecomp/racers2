@@ -647,7 +647,7 @@ void cBonusGameManager::InitCarriedHUDItems()
 }
 
 // FUNCTION: LEGORACERS2 0x497d20
-void cBonusGameManager::FUN_00497d20()
+void cBonusGameManager::UpdateHUD()
 {
 	char text[16];
 	sprintf(text, "%d/%d", m_score, m_targetScore);
@@ -759,7 +759,7 @@ void cBonusGameManager::FreeTextures()
 // FUNCTION: LEGORACERS2 0x498100
 void cBonusGameManager::FUN_00498100()
 {
-	FUN_00497d20();
+	UpdateHUD();
 	UpdateMapHUDItems();
 	UpdateCarriedHUDItems();
 }

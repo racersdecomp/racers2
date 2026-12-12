@@ -323,7 +323,7 @@ cStoryManager::cStoryManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4110e0
-void cStoryManager::FUN_004110e0()
+void cStoryManager::StartAdventure()
 {
 	SetDefaultValues();
 	m_raceBits.UnlockWorld(0);
@@ -548,7 +548,7 @@ void cStoryManager::SetNewUnlockedTracks()
 // FUNCTION: LEGORACERS2 0x411670
 void cStoryManager::ResetStoryData()
 {
-	FUN_004110e0();
+	StartAdventure();
 	gpRaceData->m_unk0x0c = 0;
 }
 
@@ -701,7 +701,7 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 }
 
 // FUNCTION: LEGORACERS2 0x411a30
-int cStoryManager::FUN_00411a30(int p_world)
+int cStoryManager::GetJumpPointScript(int p_world)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return -1;

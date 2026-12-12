@@ -108,7 +108,7 @@ public:
 	void SetUpHUD(sBonusGameHUDItems& p_items);
 	void InitMapHUDItems();
 	void InitScoreHUDItems();
-	void FUN_00497d20();
+	void UpdateHUD();
 	void FUN_00498100();
 	void GetMapDotPosition(sVec2* p_out, Vector* p_pos);
 
