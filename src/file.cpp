@@ -121,7 +121,7 @@ cCompressedChunkCache::cCompressedChunkCache()
 	m_buffer = NULL;
 
 	if (cFile::UserFunc_GetFileSysMode() >= 2) {
-		cFile file(gCompressInfName, 0, 0);
+		cFile file(gCompressInfName, tFileRead, 0);
 		m_numChunks = file.Size() / sizeof(sCompressedChunkInfo);
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_chunks = (sCompressedChunkInfo*) mm->GetMemory(file.Size(), "sCompressedChunkInfo array");

@@ -152,7 +152,7 @@ int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, in
 		return 0;
 	}
 
-	cFile file(p_name, 0, 0);
+	cFile file(p_name, tFileRead, 0);
 	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for Unique Blocks mask");
 	file.Read(buffer, size, 1);

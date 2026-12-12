@@ -99,7 +99,7 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 {
 	char* list;
 	if (!m_animList) {
-		cFile file(m_owner->m_animFile, 0, 0);
+		cFile file(m_owner->m_animFile, tFileRead, 0);
 		int size = file.Size();
 		list = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "ANIMMASTER buffer");
 		file.Read(list, size, 1);

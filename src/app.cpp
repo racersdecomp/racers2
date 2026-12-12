@@ -274,7 +274,7 @@ void cLegoWorld::InitialiseObject()
 	sGmWorldRecord* layerRecord;
 	int layerDescSize;
 
-	cFile file(m_fileName.m_name, 0, 0);
+	cFile file(m_fileName.m_name, tFileRead, 0);
 	int fileSize = file.Size();
 
 	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
@@ -575,7 +575,7 @@ void cLegoRacer2Application::LoadConfigFile()
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
 
 	if (cFile::FileExists(path.m_name)) {
-		cFile file(path.m_name, 0, 0);
+		cFile file(path.m_name, tFileRead, 0);
 
 		int size = file.Size();
 		if (size == 0x10) {
@@ -610,7 +610,7 @@ void cLegoRacer2Application::SaveConfigFile()
 	s_record.m_magic = m_ConfigMagicNumber;
 	s_record.m_mode = m_mode;
 
-	cFile file(path.m_name, 1, 0);
+	cFile file(path.m_name, tFileWrite, 0);
 	file.Write(&s_record, 0x10);
 	file.CloseFile();
 

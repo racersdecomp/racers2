@@ -879,7 +879,7 @@ void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 void cControlInterface::SaveController(int p_a, const char* p_name)
 {
 	int result;
-	cFile file(p_name, 1, &result);
+	cFile file(p_name, tFileWrite, &result);
 	if (result != 0) {
 		int header[4];
 		header[0] = 0x12344321;
@@ -913,7 +913,7 @@ void cControlInterface::SaveController(int p_a, const char* p_name)
 void cControlInterface::LoadController(int p_a, const char* p_name)
 {
 	int result;
-	cFile file(p_name, 0, &result);
+	cFile file(p_name, tFileRead, &result);
 	if (result != 0) {
 		int header[4];
 		file.Read(header, 0x10, 1);

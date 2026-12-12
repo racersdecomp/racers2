@@ -101,7 +101,7 @@ void cSkeleton::InitialiseObject()
 	cBone* bones;
 
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
-		cFile file((const char*) &m_params, 0, 0);
+		cFile file((const char*) &m_params, tFileRead, 0);
 		int size = file.Size();
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
 		file.Read(header, size, 1);

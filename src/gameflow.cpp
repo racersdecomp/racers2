@@ -864,7 +864,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			CreateDirectoryA(path.m_name, 0);
 			strcat(path.m_name, "\\");
 			strcat(path.m_name, g_unk0x53eed0);
-			cFile file(path.m_name, 1, 0);
+			cFile file(path.m_name, tFileWrite, 0);
 			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
@@ -1501,7 +1501,7 @@ int cSecondaryManager::FUN_00429400()
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, g_unk0x53eed0);
 	if (cFile::FileExists(path.m_name)) {
-		cFile file(path.m_name, 0, 0);
+		cFile file(path.m_name, tFileRead, 0);
 		int size = file.Size();
 		if (size == 0x9df0) {
 			result = file.Read(&LoadSaveDataBuffer, size, 1);
@@ -1905,7 +1905,7 @@ void cSecondaryManager::LoadLanguageStrings()
 			}
 			else {
 				sprintf(path.m_name, "%s.%s", (const char*) &LocalisationFileRootName, LocalisationFileExtensions[i]);
-				cFile file(path.m_name, 0, 0);
+				cFile file(path.m_name, tFileRead, 0);
 				int size = file.Size();
 				file.Read(data, size, 1);
 				file.CloseFile();

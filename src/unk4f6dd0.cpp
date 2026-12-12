@@ -51,6 +51,6 @@ void cTerrain2::eWriteDataToDisk(int p_a)
 	}
 
 	int size = m_height * m_width * 2;
-	cFile file(path.m_name, 1, 0);
+	cFile file(path.m_name, tFileWrite, 0);
 	file.Write(m_unk0x4a88, size);
 }

@@ -1433,7 +1433,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 		}
 		if (cFile::FileExists(path) == 1) {
 			int ok;
-			cFile file(path, 0, &ok);
+			cFile file(path, tFileRead, &ok);
 			if (ok == 1) {
 				int size = file.Size();
 				char* text = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 1, "Temporary bitmap info");

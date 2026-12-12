@@ -37,7 +37,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag10 = 1;
 	open.m_defaults.m_flag11 = 0;
-	cFile file(p_name, 0, &open.m_result);
+	cFile file(p_name, tFileRead, &open.m_result);
 	if (open.m_result == 0) {
 		return 0;
 	}
@@ -176,7 +176,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 	info.m_flag9 = 0;
 	info.m_flag10 = 1;
 	info.m_flag11 = 0;
-	cFile file(p_name, 1, &result);
+	cFile file(p_name, tFileWrite, &result);
 	mip = 0;
 	int len = strlen(p_name);
 	if (len > 4 && strcmp(p_name + len - 4, ".MIP") == 0) {

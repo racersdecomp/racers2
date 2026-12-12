@@ -29,7 +29,7 @@ cFileCat* g_fileCat = 0;
 int g_fileCatInitialised = 0;
 
 // FUNCTION: LEGORACERS2 0x4a21b0
-cFile::cFile(const char* p_name, int p_mode, int* p_result)
+cFile::cFile(const char* p_name, FileAccessType p_mode, int* p_result)
 {
 	m_handle = 0;
 	m_size = -1;
@@ -41,12 +41,12 @@ cFile::cFile(const char* p_name, int p_mode, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x4a21f0
-void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
+void cFile::OpenFile(const char* p_name, FileAccessType p_mode, int* p_result)
 {
 	int result;
 
 	switch (p_mode) {
-	case 0:
+	case tFileRead:
 		if (!cFileCat::GetFileCat()->OpenReleaseFile(p_name, result, this)) {
 			result = OpenFileForReading(p_name);
 			if (result) {
@@ -54,13 +54,13 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 			}
 		}
 		break;
-	case 1:
+	case tFileWrite:
 		result = OpenFileForWriting(p_name);
 		break;
-	case 2:
+	case tFileAll:
 		result = OpenFileForAll(p_name);
 		break;
-	case 3:
+	case tFileAppend:
 		result = OpenFileForAppending(p_name);
 		break;
 	}
@@ -232,11 +232,11 @@ void cFileCat::Initialise(int p_force)
 
 		int exists = FileExists(m_dataName) && FileExists(m_listName);
 		if (!exists) {
-			cFile data(m_dataName, 1, 0);
-			cFile list(m_listName, 1, 0);
+			cFile data(m_dataName, tFileWrite, 0);
+			cFile list(m_listName, tFileWrite, 0);
 		}
 		else {
-			cFile list(m_listName, 0, 0);
+			cFile list(m_listName, tFileRead, 0);
 			int size = list.Size();
 			m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
 			list.Read(m_entries, size, 1);
@@ -256,7 +256,7 @@ void cFileCat::Initialise(int p_force)
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			mm->FreeMemory(m_entries);
 
-			cFile data(m_dataName, 0, 0);
+			cFile data(m_dataName, tFileRead, 0);
 			m_dataSize = data.Size();
 
 			if (m_dataSize & 0x7ff) {
@@ -267,7 +267,7 @@ void cFileCat::Initialise(int p_force)
 	}
 	case 2:
 	case 3: {
-		cFile list(m_listName, 0, 0);
+		cFile list(m_listName, tFileRead, 0);
 		int size = list.Size();
 		m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
 		list.Read(m_entries, size, 1);
@@ -277,7 +277,7 @@ void cFileCat::Initialise(int p_force)
 			m_entries[i].FUN_004a2460();
 		}
 
-		m_dataFile.OpenFile(m_dataName, 0, 0);
+		m_dataFile.OpenFile(m_dataName, tFileRead, 0);
 		break;
 	}
 	}
@@ -320,7 +320,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 			entry.m_offset = m_dataSize;
 			entry.m_size = size;
 
-			cFile list(m_listName, 3, 0);
+			cFile list(m_listName, tFileAppend, 0);
 			list.Write(&entry, sizeof(entry));
 
 			int padded = (size + 0x7ff) & ~0x7ff;
@@ -333,7 +333,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 			p_file->Read(buf, size, 1);
 			p_file->Seek(pos);
 
-			cFile data(m_dataName, 3, 0);
+			cFile data(m_dataName, tFileAppend, 0);
 			data.Write(buf, padded);
 			cMemorySystem::GetMemorySys()->FreeMemory(buf);
 			m_dataSize += padded;

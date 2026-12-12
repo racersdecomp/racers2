@@ -1132,7 +1132,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
-		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
+		cFile file("Game Data\\Car Builder\\saved.ccd", tFileWrite, 0);
 		file.Write(&m_saved, 0x2f4);
 		file.CloseFile();
 	}
@@ -1188,7 +1188,7 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 // FUNCTION: LEGORACERS2 0x403380
 void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
-	cFile file(p_file.m_name, 0, 0);
+	cFile file(p_file.m_name, tFileRead, 0);
 	file.Read(p_data, 0x2f4, 1);
 	file.CloseFile();
 }

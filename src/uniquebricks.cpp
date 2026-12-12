@@ -28,7 +28,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 	cObject::InitialiseObject();
 	m_count = 0;
 
-	cFile file(m_fileName.m_name, 0, 0);
+	cFile file(m_fileName.m_name, tFileRead, 0);
 	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for ubnames");
 	file.Read(buffer, size, 1);

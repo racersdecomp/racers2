@@ -1005,7 +1005,7 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 {
 	m_name = p_name;
 	int result = 0;
-	cFile file(p_name.m_name, 0, &result);
+	cFile file(p_name.m_name, tFileRead, &result);
 	if (result == 0) {
 		return 0;
 	}

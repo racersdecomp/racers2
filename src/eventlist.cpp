@@ -29,7 +29,7 @@ void cEventList::__NewEvent(cEvent* p_event)
 // FUNCTION: LEGORACERS2 0x47cd00
 void cEventList::Build()
 {
-	cFile file(m_name.m_name, 0, 0);
+	cFile file(m_name.m_name, tFileRead, 0);
 	int size = file.Size();
 	cEventList::m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "cEventList::Build - temp mem buffer");
 	file.Read(cEventList::m_pBuffer, size, 1);

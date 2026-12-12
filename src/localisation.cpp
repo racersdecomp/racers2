@@ -55,7 +55,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	m_MaxFileSize = 0;
 	for (i = 0; i < p_numLanguages; i++) {
 		SetFileExtension(i);
-		cFile file(m_fileName.m_name, 0, NULL);
+		cFile file(m_fileName.m_name, tFileRead, NULL);
 		int size = file.Size();
 		if (size > m_MaxFileSize) {
 			m_MaxFileSize = size;
@@ -66,7 +66,7 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	m_data = (int*) mm->GetMemory(m_MaxFileSize, "Localisation strings buffer");
 
 	SetFileExtension(0);
-	cFile file(m_fileName.m_name, 0, NULL);
+	cFile file(m_fileName.m_name, tFileRead, NULL);
 	int offset;
 	file.Read(&offset, 4, 1);
 	offset = offset * 4 + 8;
@@ -123,7 +123,7 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 	}
 	else {
 		SetFileExtension(p_language);
-		cFile file(m_fileName.m_name, 0, NULL);
+		cFile file(m_fileName.m_name, tFileRead, NULL);
 		int size = file.Size();
 		file.Read(m_data, size, 1);
 		file.CloseFile();
