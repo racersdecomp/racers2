@@ -911,13 +911,17 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 		break;
 	}
 	case 16: {
-		int count = 0;
+		int total = 0;
 		int levels = p_source->GetLevels();
 		for (int i = 0; i < levels; i++) {
-			count += (p_source->GetHeight() >> (short) i) * (p_source->GetWidth() >> (short) i);
+			int h = p_source->GetHeight();
+			int w = p_source->GetWidth();
+			total += (w >> (short) i) * (h >> (short) i);
 		}
+		int count;
 		short* src;
 		unsigned int* dst;
+		count = total;
 		src = (short*) FUN_inline_TexLevel(p_source, 0) + count - 1;
 		dst = (unsigned int*) FUN_inline_TexLevel(p_source, 0) + count - 1;
 		// original hand-written asm
