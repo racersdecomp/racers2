@@ -325,7 +325,7 @@ Quaternion& Quaternion::operator=(const Matrix& p_m)
 		if (m11 > m00) {
 			i = 1;
 		}
-		if (m[i][i] < m[2][2]) {
+		if (((m[2][2])) > ((m[i][i]))) { // paren layers: operand load order of the original compare
 			i = 2;
 		}
 
