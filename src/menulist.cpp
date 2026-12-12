@@ -349,7 +349,7 @@ void cLeagueTracks::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x417410
-void cLeagueTracks::GetMouseActiveOption(int* p_row, cMouseControl* p_cursor)
+void cLeagueTracks::GetMouseActiveOption(int* p_row, const cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	for (int i = 0; i < 10; i++) {

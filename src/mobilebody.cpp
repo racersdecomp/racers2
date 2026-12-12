@@ -89,7 +89,7 @@ void cMobilePhysics::ChangeGravity(float p_gravity)
 float cMobilePhysics::DeltaTime = 1.0f / (float) (int) cAtomPhysics::PhysicsFPS; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
-cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, (sPlacementDesc*) p_desc)
+cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, (sPlacementDesc*) p_desc)
 {
 	m_delayedWakeup = 0;
 	m_delayedSleep = 0;
@@ -99,7 +99,7 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, sInitMobilePhysics* p_desc) : c
 	m_invMass = 1.0f / m_mass;
 	m_invIBody = *(Vector*) &p_desc->m_unitInvIBody;
 	m_invIBody *= m_invMass;
-	m_pInitDataStore = p_desc;
+	m_pInitDataStore = (sInitMobilePhysics*) p_desc;
 	InitMobilePhysics(p_owner);
 }
 
@@ -406,7 +406,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
-Vector* cMobilePhysics::GetAttachedPos()
+Vector* cMobilePhysics::GetAttachedPos() const
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
 	Vector rel = m_offsetPos;
@@ -454,7 +454,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
-Matrix* cMobilePhysics::GetAttachedMat()
+Matrix* cMobilePhysics::GetAttachedMat() const
 {
 	static cMatrix33Static Temp; // original: PS2 name Temp; atexit stub 0x4a7030
 	Temp.FUN_004a4d30(GetAttachedQ());
@@ -462,7 +462,7 @@ Matrix* cMobilePhysics::GetAttachedMat()
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
-Quaternion* cMobilePhysics::GetAttachedQ()
+Quaternion* cMobilePhysics::GetAttachedQ() const
 {
 	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
 	*(Quaternion*) &Temp = *m_pParentPhys->GetRot();

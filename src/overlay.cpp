@@ -120,7 +120,7 @@ void cOverlay::GetSize(sVec2* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
-void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max)
+void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max) const
 {
 	*p_min = m_desc.m_rect[0];
 	*p_max = m_desc.m_rect[1];
@@ -237,7 +237,7 @@ cOverlay* cOverlayManager::GetOverlay(const sOverlayProps* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b33f0
-void cOverlayManager::UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to)
+void cOverlayManager::UpdateOverlayLists(const cOverlay* p_item, int p_from, int p_to)
 {
 	sOverlaySpriteNode** head = p_from == -1 ? &m_spriteFree : &m_spriteLayers[p_from];
 
@@ -281,7 +281,7 @@ cTextString* cOverlayManager::GetTextString(const sTextStringProps* p_desc, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4b34b0
-void cOverlayManager::UpdateTextStringLists(cTextString* p_item, int p_from, int p_to)
+void cOverlayManager::UpdateTextStringLists(const cTextString* p_item, int p_from, int p_to)
 {
 	sOverlayTextNode** head = p_from == -1 ? &m_textFree : &m_textLayers[p_from];
 
@@ -701,7 +701,7 @@ void cTextString::SetScale(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ea0
-float cTextString::GetScale()
+float cTextString::GetScale() const
 {
 	if (m_desc.m_flags & 8) {
 		return m_desc.m_scale;
@@ -711,7 +711,7 @@ float cTextString::GetScale()
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ec0
-float cTextString::GetStringHeight()
+float cTextString::GetStringHeight() const
 {
 	cFont* font = m_desc.m_font;
 	return GetScale() * (font->m_maxHeight * font->m_yScale); // plain product (orig keeps the grouping after the call; the accessor would flatten it)
@@ -725,7 +725,7 @@ void cTextString::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f10
-int cTextString::GetNumChars()
+int cTextString::GetNumChars() const
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
@@ -738,7 +738,7 @@ int cTextString::GetNumChars()
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f30
-void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max)
+void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max) const
 {
 	if (!m_text[0]) {
 		*p_min = sVec2(1.0f, 1.0f);

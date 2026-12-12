@@ -1729,7 +1729,7 @@ cCarShellManager::~cCarShellManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4451e0
-void cCarShellManager::FatalIfInitialised()
+void cCarShellManager::FatalIfInitialised() const
 {
 	if (m_items || m_count || m_unk0x14 || m_unk0x0c) {
 		Fatal("cCarShellManager Is Not Shutdown.");

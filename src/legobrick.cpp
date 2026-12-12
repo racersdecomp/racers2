@@ -703,7 +703,7 @@ void cLegoCarBrick::FUN_0043ffe0()
 }
 
 // FUNCTION: LEGORACERS2 0x440060
-int cLegoCarBrick::GetInitPosition()
+int cLegoCarBrick::GetInitPosition() const
 {
 	return (int) m_initPosition;
 }

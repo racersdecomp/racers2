@@ -704,7 +704,7 @@ wchar_t* cNameEntry::GetName()
 }
 
 // FUNCTION: LEGORACERS2 0x425480
-void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cursor)
+void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, const cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	*p_col = -1;
