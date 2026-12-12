@@ -60,7 +60,7 @@ public:
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
-	void SetTrackSpline(cUnk0x45b5d0Obj* p_target);
+	void SetTrackSpline(const cUnk0x45b5d0Obj* p_target);
 	float FUN_0045b660(const Vector* p_pos);
 
 	Vector m_unk0x58;           // 0x58

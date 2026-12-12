@@ -231,6 +231,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `g10budget.py` - BEFORE a header edit: which symbol-count changes are free and which functions a given change puts at risk.
 - `g10hdr.py` - before landing a HEADER change: which functions in other units it disturbs.
 - `g10predict.py` - file-context ties (rule G10) measured, predicted and solved for one unit.
+- `hdrfaith.py` - header faithfulness against the PS2 symbols (class member sets); `--sigs` diffs compiled signatures (our PDB) with PS2 params / const.
 - `g10solve.py` - G10 edit search with per-gap symbol numbers; `--system` hands the header system to `g10system.py`.
 - `g10system.py` - the G10 headers as a SYSTEM: classes, observed table, and what a planned header change does (`--plan`, `--diff`).
 - `g10watch.py` - state of the G10 / S watch list between two reccmp JSONs.
@@ -432,7 +433,6 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `gyscan.py` - decide per unit whether the ORIGINAL object was compiled with `/Gy` (function-level COMDATs). - notes: layout_rules.md; queue.md; state_of_the_art.md
 - `gytry.sh` - build one `/Gy` variant in a private build dir and print what moves against the main build. - notes: layout_rules.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md
 - `gytry_diff.py` - diff the 100% lists of two saved `cmp.sh` outputs. - notes: workers/fx8.md; workers/tcon1.md
-- `hdrfaith.py` - header faithfulness against the PS2 symbols. - notes: queue.md; tooling.md; workers/b230.md
 - `hdrsyms.py` - which SDK / CRT headers each game unit sees, and what each adds to the front-end symbol count. - notes: library_versions.md; queue.md; workers/lv1.md
 - `hiddenret.py` - hidden return slots written as out-pointer parameters (`hiddenret_retn.py` is its PS2/PDB helper). - notes: research/TRACKS.md; workers/fr1.md; workers/fr2.md [fr1]
 - `hiddenret_retn.py` - return-count evidence for `hiddenret.py` (needs the PS2 PCDB). - notes: queue.md; state_of_the_art.md; research/REGISTRY.md

@@ -135,7 +135,7 @@ public:
 	void Reinitialise() {}
 
 	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-					  unsigned int p_col1, unsigned int p_col2, Vector* p_follow);
+					  unsigned int p_col1, unsigned int p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08
 	char m_unk0xa88[0xc];                 // 0xa88
@@ -262,7 +262,7 @@ public:
 	void Shutdown();                    // 0x4730d0
 	void Reinitialise();                    // 0x472f70
 
-	void Initiate(cBGRA p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range);
+	void Initiate(cBGRA p_color, float p_alpha, float p_fade, const Vector* p_pos, float p_range);
 
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c
