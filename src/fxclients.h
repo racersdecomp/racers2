@@ -49,7 +49,7 @@ public:
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
-	void Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex);
+	void Initiate(Vector& p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
 	Vector m_pos;              // 0x0c

@@ -149,7 +149,7 @@ void cCarBrickManager::InitialiseObject()
 					sFileName* name = unique->GetName(entry->m_brickId, &category);
 					cRenderObject* inst = m_unk0x58->m_pRenderObject;
 					int length = strlen(name->m_name);
-					const char* shadow = 0;
+					char* shadow = 0;
 					m_unk0x68 = (int) inst->m_pModel;
 					inst->m_pModel = model;
 					int index = length;
@@ -171,7 +171,7 @@ void cCarBrickManager::InitialiseObject()
 							i++;
 						}
 					}
-					inst->SetShadowable(1, (int) shadow, 1);
+					inst->SetShadowable(1, shadow, 1);
 
 					sVec3Ext lo;
 					sVec3Ext hi;
@@ -201,7 +201,7 @@ void cCarBrickManager::InitialiseObject()
 					else if (depth > 5.0f) {
 						depth = 5.0f;
 					}
-					model->m_shadow->SetDimensions(model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
+					model->m_shadow->SetDimensions(*model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
 												  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
 				}
 				else {
@@ -630,7 +630,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 
 		Vector pos = m_initPosition->m_pos;
 		Matrix matrix;
-		matrix.FUN_004a4d30(&rot);
+		matrix.FUN_004a4d30(rot);
 		pos.FUN_004a4e00(matrix);
 		pos.m_x = base.m_x + pos.m_x;
 		pos.m_y = base.m_y + pos.m_y;

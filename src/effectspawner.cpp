@@ -383,16 +383,16 @@ void cExplosionManager::InitiateFireball(Vector* p_pos, float p_scale)
 {
 	cExplosionFireball* flip = (cExplosionFireball*) GetElement(&m_explosionFireballs);
 	if (flip != 0) {
-		flip->Initiate(p_pos, 80.0f, 0x10, m_fireballTexture);
+		flip->Initiate(*p_pos, 80.0f, 0x10, m_fireballTexture);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d)
+void cExplosionManager::InitiateHotFragments(Vector& p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d)
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) GetElement(&m_explosionHotFragments);
 	if (burst != 0) {
-		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
+		burst->Initiate(&p_pos, p_a * 0.15f, (float) (int) cAtomPhysics::PhysicsFPS * p_b, m_hotFragmentsTexture, p_c, p_colour, p_d);
 	}
 }
 
@@ -406,7 +406,7 @@ void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, f
 }
 
 // FUNCTION: LEGORACERS2 0x474070
-void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_count, cModel* p_model)
+void cExplosionManager::InitiateSmokingDebris(Vector& p_pos, float p_a, int p_count, cModel* p_model)
 {
 	if (p_model == 0) {
 		p_model = m_pRockModel;
@@ -430,7 +430,7 @@ void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_co
 			do {
 				cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) GetElement(pool);
 				if (item != 0) {
-					item->Initiate(*p_pos, p_model, 0.0f, 1, m_hotFragmentsTexture, 20.0f, 1.0f);
+					item->Initiate(p_pos, p_model, 0.0f, 1, m_hotFragmentsTexture, 20.0f, 1.0f);
 				}
 				n--;
 			} while (n != 0);
@@ -473,13 +473,13 @@ void cExplosionManager::Initiate(Vector* p_pos, float p_scale, int p_type)
 		InitiateFireball(p_pos, p_scale);
 	}
 	if (type & 2) {
-		InitiateHotFragments(p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
+		InitiateHotFragments(*p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
 	}
 	if (type & 4) {
 		InitiateBlastRing(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
 	}
 	if (type & 0x10) {
-		InitiateSmokingDebris(p_pos, p_scale, 5, 0);
+		InitiateSmokingDebris(*p_pos, p_scale, 5, 0);
 	}
 	if (type & 0x20) {
 		InitiateScreenFlash(cBGRA(0xffff8000), 0, 1.0f, 1.0f);

@@ -60,7 +60,7 @@ void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
-		m_unk0x1f4 = new cLegoMiniFig(&desc);
+		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
 		strcpy(name, m_name.m_name);
 		strcat(name, " Car");
@@ -211,7 +211,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		}
 		if (m_unk0x204) {
 			Matrix m;
-			m.FUN_004a4d30(GetOrientation());
+			m.FUN_004a4d30(*GetOrientation());
 			Vector aim;
 			aim.m_x = 0.0f;
 			aim.m_y = -0.39f;
@@ -278,7 +278,7 @@ void cLegoNormalRacer::SetModeStanding()
 void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
 {
 	m_unk0x1f8->SetPos(p_pos);
-	m_unk0x1f4->ForceMinifigPosition(p_pos);
+	m_unk0x1f4->ForceMinifigPosition(*p_pos);
 	if (p_b) {
 		Vector* dst = &m_position;
 		Vector* pos = m_unk0x1f8->GetPos();

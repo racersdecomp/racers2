@@ -178,7 +178,7 @@ public:
 	cModelAndSpotLight(sObjectDesc* p_desc)
 		: cSpotLight(p_desc), m_rotation(Vector(0.0f, 0.0f, 0.0f), 1.0f)
 	{
-		CreateRenderObject(((sLightDesc*) p_desc)->m_model, &m_position.m_x, &m_rotation.m_x, 0);
+		CreateRenderObject(*(sFileName*) ((sLightDesc*) p_desc)->m_model, &m_position, &m_rotation, 0);
 	}
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 

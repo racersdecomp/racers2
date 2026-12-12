@@ -77,7 +77,7 @@ int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit* p_hit)
 	end.m_z = length * p_dir[2] + end.m_z;
 	Vector out1;
 	Vector out2;
-	if (!m_unk0x00->RayOccluded(p_start, &end.m_x, &hitFraction, &out1.m_x, &out2.m_x)) {
+	if (!m_unk0x00->RayOccluded(*(Vector*) p_start, end, hitFraction, out1, out2)) {
 		return 0;
 	}
 

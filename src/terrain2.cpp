@@ -118,7 +118,7 @@ void cTerrain2::InitialiseObject()
 			m_unk0x134 = 0;
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
-				m_dir.GetFileName(&path, name);
+				m_dir.GetFileName(path, name);
 				FUN_inline_Probe(path.m_name, &found);
 
 				if (found == 0) {
@@ -126,7 +126,7 @@ void cTerrain2::InitialiseObject()
 				}
 
 				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
-				m_dir.GetFileName(&path, name);
+				m_dir.GetFileName(path, name);
 				FUN_inline_Probe(path.m_name, &found);
 
 				if (found == 0) {
@@ -141,12 +141,12 @@ void cTerrain2::InitialiseObject()
 			}
 		}
 
-		m_dir.GetFileName(&path, "DRILLER_ROCK.TGA");
+		m_dir.GetFileName(path, "DRILLER_ROCK.TGA");
 		m_unk0x4a58 = FUN_inline_LoadTexture(path.m_name);
 
 		for (int i = 0; i < m_unk0x134; i++) {
 			sprintf(name, "Texture%i.tga", i + 1);
-			m_dir.GetFileName(&path, name);
+			m_dir.GetFileName(path, name);
 			m_layerIds[i] = FUN_inline_LoadTexture(path.m_name);
 		}
 
@@ -161,15 +161,15 @@ void cTerrain2::InitialiseObject()
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
-			m_dir.GetFileName(&occName, "Occlusion Data");
-			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
+			m_dir.GetFileName(occName, "Occlusion Data");
+			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, *this, 0x20, 0);
 			m_unk0x4a84 = occ;
 			SetupMipDists();
 		}
 		else {
 			cTGABitmap tga;
 			sFileName mapName;
-			m_dir.GetFileName(&mapName, "HeightMap.tga");
+			m_dir.GetFileName(mapName, "HeightMap.tga");
 			tga.LoadFile(mapName.m_name, 1);
 			m_width = tga.GetWidth();
 			m_height = tga.GetHeight();
@@ -226,7 +226,7 @@ void cTerrain2::InitialiseObject()
 			for (x = 0; x < m_width; x++) {
 				int y;
 				for (y = 0; y < m_height; y++) {
-					CalcSurfaceNormal(&normal, x, y);
+					CalcSurfaceNormal(normal, x, y);
 					normal *= 127.0f;
 					sTerrainPoint* point = FUN_inline_Point(this, x, y);
 					point->m_unk0x02 = (char) (int) normal.m_x;
@@ -276,8 +276,8 @@ void cTerrain2::InitialiseObject()
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
-			m_dir.GetFileName(&occName, "Occlusion Data");
-			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
+			m_dir.GetFileName(occName, "Occlusion Data");
+			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, *this, 0x20, 0);
 			m_unk0x4a84 = occ;
 			WriteTerrainData();
 		}
@@ -440,7 +440,7 @@ cTerrain2::~cTerrain2()
 }
 
 // FUNCTION: LEGORACERS2 0x4c9260
-void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
+void cTerrain2::CalcSurfaceNormal(Vector& p_out, unsigned int p_x, int p_y)
 {
 	sTerrainPoint* point = m_points + (m_width * p_y + p_x);
 	unsigned int centre = point->m_height;
@@ -485,9 +485,9 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 	// loads the x edge's y first (X16 whole-id leaf order).
 	Vector edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
 	Vector edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
-	p_out->FUN_inline_Cross(edgeZ, edgeX);
-	p_out->Normalise();
-	if (p_out->m_y < 0.0f) {
+	p_out.FUN_inline_Cross(edgeZ, edgeX);
+	p_out.Normalise();
+	if (p_out.m_y < 0.0f) {
 		Fatal("Negative y?");
 	}
 }
@@ -501,7 +501,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 		char name[0x80];
 		sprintf(name, "Alpha%i.tga", i + 1);
 		sFileName path;
-		m_dir.GetFileName(&path, name);
+		m_dir.GetFileName(path, name);
 		layers[i].LoadFile(path.m_name, 1);
 	}
 
@@ -875,7 +875,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	char fileName[0x80];
 	strcpy(fileName, "TerrainMipped.tga");
 	sFileName path;
-	m_dir.GetFileName(&path, fileName);
+	m_dir.GetFileName(path, fileName);
 
 	char* cursor = 0;
 	char* data = 0;
@@ -1608,7 +1608,7 @@ int FUN_004cbb50(unsigned short* p_value, short p_delta)
 void cTerrain2::ApplyOffsetHeights()
 {
 	sFileName path;
-	m_dir.GetFileName(&path, "ModData.hmd");
+	m_dir.GetFileName(path, "ModData.hmd");
 	if (m_unk0x4adc != 0) {
 		path.MakeNameTemporary();
 	}
@@ -1678,7 +1678,7 @@ inline float FUN_inline_Coverage(const sTgaRgba& p_colour)
 void cTerrain2::GetTerrainHoles()
 {
 	sFileName path;
-	m_dir.GetFileName(&path, "newholes.tga");
+	m_dir.GetFileName(path, "newholes.tga");
 	if (m_unk0x4ae0 != 0) {
 		path.MakeNameTemporary();
 	}
@@ -1752,7 +1752,7 @@ void cTerrain2::WriteTerrainData()
 {
 	int levelData[4];
 	sFileName path;
-	m_dir.GetFileName(&path, "TerrData.tdf");
+	m_dir.GetFileName(path, "TerrData.tdf");
 	cFile file(path.m_name, 1, 0);
 
 	int magic = 0x31464454;
@@ -1857,7 +1857,7 @@ void cTerrain2::ReadTerrainData()
 		levelData[k] = 0;
 	}
 	sFileName path;
-	m_dir.GetFileName(&path, "TerrData.tdf");
+	m_dir.GetFileName(path, "TerrData.tdf");
 	cFile file(path.m_name, 0, 0);
 
 	int magic = 0;
@@ -1953,6 +1953,6 @@ void cTerrain2::ReadTerrainData()
 int cTerrain2::DataFileExists()
 {
 	sFileName path;
-	m_dir.GetFileName(&path, "TerrData.tdf");
+	m_dir.GetFileName(path, "TerrData.tdf");
 	return cFile::FileExists(path.m_name);
 }

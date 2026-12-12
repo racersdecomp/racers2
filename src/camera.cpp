@@ -119,7 +119,7 @@ void cCamera::Use()
 	SetCameraActive();
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(&m_rot);
+	matrix.FUN_004a4d30(m_rot);
 	Vector pos = m_pos;
 	cRenderer::Instance()->VTable0x38(&matrix, &pos);
 
@@ -135,7 +135,7 @@ void cCamera::Use()
 
 	if (m_bViewObjects) {
 		if (cOcclusionDeterminer::pOcclusionDeter) {
-			cOcclusionDeterminer::pOcclusionDeter->SetViewpoint(this);
+			cOcclusionDeterminer::pOcclusionDeter->SetViewpoint(*this);
 		}
 
 		if (m_perspective == 1) {
@@ -178,7 +178,7 @@ void cCamera::SetCameraActive()
 	cRenderer::Instance()->VTable0xb8(m_viewport);
 
 	Matrix unused;
-	unused.FUN_004a4d30(&m_rot);
+	unused.FUN_004a4d30(m_rot);
 
 	int i;
 	if (m_perspective) {
@@ -213,7 +213,7 @@ void cCamera::SetCameraActive()
 	world->m_count = 5;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(&m_rot);
+	matrix.FUN_004a4d30(m_rot);
 
 	for (i = 0; i < world->m_count; i++) {
 		Vector normal = local->m_normals[i];
@@ -245,7 +245,7 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	pos.m_z += m_shakeDelta.m_z;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
+	matrix.FUN_004a4d30(*rot);
 	m_rot = *rot;
 	m_pos = pos;
 	FUN_inline_Set(m_zDirection, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
@@ -256,7 +256,7 @@ int cCamera::UpdatePhysics()
 {
 	if (m_pTarget) {
 		int result = 0;
-		if (m_pTarget->SpecialCameraControl((int) this, (int) &result)) {
+		if (m_pTarget->SpecialCameraControl(this, result)) {
 			return result;
 		}
 
@@ -436,7 +436,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_hostOffset;
 		Matrix matrix;
-		matrix.FUN_004a4d30(p_other->GetRot());
+		matrix.FUN_004a4d30(*p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
 		pos.m_x = pos.m_x + offset.m_x;
 		pos.m_y += offset.m_y;

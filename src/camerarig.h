@@ -87,7 +87,7 @@ public:
 	void StartScript();
 	void EndScript();
 	void Update(float p_dt);
-	void SetNextAnim(String24* p_name, float p_a, float p_b);
+	void SetNextAnim(String24& p_name, float p_a, float p_b);
 	void SetNextExpression(int p_state, float p_length);
 	void StartMotion(int p_a);
 	void StopMotion();

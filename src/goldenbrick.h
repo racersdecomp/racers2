@@ -79,7 +79,7 @@ public:
 	void CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis, float p_angle);
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
-	void RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model);
+	void RenderShard(const Vector& p_pos, const Quaternion& p_rot, cModel* p_model);
 	// SwitchVisOnOff (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
 	int m_state;                 // 0xb4

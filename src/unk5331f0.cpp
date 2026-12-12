@@ -81,7 +81,7 @@ void cTriggerManager::InitialiseObject()
 		desc.m_texture.m_page = -1;
 
 		for (i = 0; i < 3; i++) {
-			cOverlay* s = g_overlayManager.GetOverlay(&desc);
+			cOverlay* s = g_overlayManager.GetOverlay(desc);
 			s->SetVisibility(0);
 			s->SetLayer(0);
 			m_sprites[i] = s;

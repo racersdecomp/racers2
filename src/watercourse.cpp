@@ -242,7 +242,7 @@ void cWaterCourse::InitialiseObject()
 
 		uv += FUN_inline_GetExtent(seg);
 		FUN_inline_SetGrid(seg, m_grid);
-		seg->CentreGeometry(&m_desc.m_origin);
+		seg->CentreGeometry(m_desc.m_origin);
 		seg->UpdateUVCoords(1, i, 0, m_desc.m_rippleBuild * 0.05f);
 	}
 
@@ -433,7 +433,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 	cWaterCourseGrid* seg;
 	if (map && m_segments[0].m_cell == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, *(cOcclusionLink*) &seg->m_cell);
+			((cUnk0x4d40a0*) map)->GetOcclusionLink(seg->m_centre, seg->m_radius, *(cOcclusionLink*) &seg->m_cell);
 		}
 	}
 
@@ -557,7 +557,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void cWaterCourseGrid::CentreGeometry(const Vector* p_offset)
+void cWaterCourseGrid::CentreGeometry(const Vector& p_offset)
 {
 	Vector min;
 	Vector max;
@@ -619,9 +619,9 @@ void cWaterCourseGrid::CentreGeometry(const Vector* p_offset)
 
 		Vector* centre = &m_centre;
 		*centre = min;
-		centre->m_x = centre->m_x + p_offset->m_x;
-		centre->m_y = p_offset->m_y + centre->m_y;
-		centre->m_z = p_offset->m_z + centre->m_z;
+		centre->m_x = centre->m_x + p_offset.m_x;
+		centre->m_y = p_offset.m_y + centre->m_y;
+		centre->m_z = p_offset.m_z + centre->m_z;
 		m_radius = max.GetLength() * 1.2f;
 		m_vertices->Close(1);
 	}

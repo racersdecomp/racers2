@@ -251,7 +251,7 @@ public:
 	void Reset(cTerrain2* p_terrain);
 	void Compact(cCollisionShell*& p_shell, int& p_size);
 
-	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
+	void ResetBoundingBox(scOBox& p_box); // set the box and recompute the bounds
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
 	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);
@@ -290,7 +290,7 @@ public:
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox* p_box); // world-space bounding box
-	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
+	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);
 	const Vector& GetPosition() const; // PS2, unreferenced (no PC code)
 
 	// Bounding-sphere radius of the shell (no PS2 symbol: an author-plausible accessor, dfx2 lead).

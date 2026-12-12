@@ -128,7 +128,7 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->IsControllerActive(i)) {
-				rec.MergeControlData(p_input->GetEdgeControlData(i));
+				rec.MergeControlData(*p_input->GetEdgeControlData(i));
 			}
 		}
 		if (rec.EdgeAxesBits != 0) {

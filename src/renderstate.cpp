@@ -646,7 +646,9 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		return FUN_004e5f30(material, p_group, 1);
 	}
 	case 0x200: {
-		static sRenderState s_0067c040[9] = {
+		// match-only NAME-FIT: the name (unverified, no PS2 counterpart) puts this array's hash bucket directly before
+		// s_0067c0d0 (case 0x241), as in the original .bss (0x67c040 + 9 states = 0x67c0d0). Original address 0x67c040.
+		static sRenderState s_baseStageStates[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -663,7 +665,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067c040, 9);
+		FUN_004e5eb0(material, 0, s_baseStageStates, 9);
 		FUN_004e5eb0(material, 1, s_0067cd00, 1);
 		material->m_passes[0].FUN_004e4ea0(9, 0);
 		material->m_passes[1].m_unk0x2c = 0;

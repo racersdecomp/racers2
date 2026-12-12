@@ -33,7 +33,7 @@ void cMouseControl::Begin()
 	desc.m_rect[1] += g_cursorSize;
 	desc.m_texture = *table->FUN_inline_Entry(0x10d);
 	desc.m_layer = 0xf;
-	m_sprite = g_overlayManager.GetOverlay(&desc);
+	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(m_enabled);
 }
 
