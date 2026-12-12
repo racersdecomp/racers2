@@ -22,10 +22,10 @@ public:
 	void EnterFunction();
 	void ExitFunction();
 	void SetEngineShutDown();
-	void* GetMemory(size_t p_size, const char* p_tag);
-	void* GetMemoryHigh(size_t p_size, const char* p_tag);
+	void* GetMemory(size_t p_size, char* p_tag);
+	void* GetMemoryHigh(size_t p_size, char* p_tag);
 	void FreeMemory(void* p_ptr);
-	void* InternalMalloc(unsigned int p_size, int p_front);
+	void* InternalMalloc(unsigned int p_size, unsigned int p_front);
 	void InternalFree(void* p_ptr);
 	void InternalFixgpCurr();
 	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
@@ -48,6 +48,8 @@ public:
 	void ShrinkBlock(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
 	void InternalShrinkBlock(void* p_ptr, unsigned int p_size, unsigned int p_high); // PS2, unreferenced (no PC code) (hdr29)
 	void ShrinkBlockHigh(void* p_ptr, unsigned int p_size); // PS2, unreferenced (no PC code) (hdr29)
+	void InternalBlockInit(unsigned char*, unsigned char*, unsigned int); // PS2 (no PC body; return type assumed)
+	void ReadAllMemory(); // PS2 (no PC body; return type assumed)
 };
 
 #endif

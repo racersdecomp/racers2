@@ -82,9 +82,9 @@ public:
 	void CacheAllHeadsThatNeedIt();                                   // load the human head models
 	void ClearHeadCache();                                   // release them
 	cModel* GetHeadModel(int p_index);                     // loaded head model or 0
-	int GetHeadID(const char* p_name, int& p_result);   // find a head
-	int GetTorsoID(const char* p_name, int& p_result);   // find a torso
-	int GetLegsID(const char* p_name);                  // find legs
+	int GetHeadID(char* p_name, int& p_result);   // find a head
+	int GetTorsoID(char* p_name, int& p_result);   // find a torso
+	int GetLegsID(char* p_name);                  // find legs
 	void GetCharacterInfo(char* p_name, sCharacterInfo& p_info); // PS2 signature
 	void CacheLegs(int p_index, int p_load);            // legs texture load / release
 	void CacheTorso(int p_index, int p_kind, int p_load); // torso texture load / release

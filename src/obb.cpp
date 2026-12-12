@@ -296,12 +296,12 @@ int scOBox::Intersect(float* p_sphere, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x505ae0
-int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths)
+int scOBox::Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const
 {
 	p_rel = p_other.m_centre;
 	p_rel -= m_centre;
-	Vector* A = m_axis;
-	Vector* B = p_other.m_axis;
+	const Vector* A = m_axis;
+	const Vector* B = p_other.m_axis;
 
 	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
 	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
@@ -309,9 +309,9 @@ int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_dep
 	// c00 stays written out: through FUN_inline_Dot VC6 regroups this first one to y + (z + x) (fporder; the
 	// original is (z + y) + x, which the dot gives for c01 / c02).
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
-	Vector* b1 = &B[1];
+	const Vector* b1 = &B[1];
 	float c01 = FUN_inline_AbsBits(B[1].Dot(A[0]));
-	Vector* b2 = &B[2];
+	const Vector* b2 = &B[2];
 	float c02 = FUN_inline_AbsBits(B[2].Dot(A[0]));
 	*p_axes = A[0];
 	*p_depths = ((((c02 * p_other.m_half.m_z) + c01 * p_other.m_half.m_y) + (c00 * p_other.m_half.m_x)) + m_half.m_x) -
@@ -322,7 +322,7 @@ int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_dep
 	p_axes++;
 	p_depths++;
 
-	Vector* a1 = &A[1];
+	const Vector* a1 = &A[1];
 	float c10 = FUN_inline_AbsBits(((a1->m_z * B[0].m_z) + (a1->m_y * B[0].m_y)) + (B[0].m_x * a1->m_x));
 	float c11 = FUN_inline_AbsBits(((a1->m_z * b1->m_z) + (a1->m_y * b1->m_y)) + (a1->m_x * b1->m_x));
 	float c12 = FUN_inline_AbsBits(((a1->m_z * b2->m_z) + (a1->m_y * b2->m_y)) + (b2->m_x * a1->m_x));
@@ -335,7 +335,7 @@ int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_dep
 	p_axes++;
 	p_depths++;
 
-	Vector* a2 = &A[2];
+	const Vector* a2 = &A[2];
 	float c20 = FUN_inline_AbsBits(((a2->m_z * B[0].m_z) + (a2->m_y * B[0].m_y)) + (B[0].m_x * a2->m_x));
 	float c21 = FUN_inline_AbsBits(((a2->m_z * b1->m_z) + (a2->m_y * b1->m_y)) + (a2->m_x * b1->m_x));
 	float c22 = FUN_inline_AbsBits(((a2->m_z * b2->m_z) + (a2->m_y * b2->m_y)) + (a2->m_x * b2->m_x));
@@ -459,14 +459,14 @@ int scOBox::Overlap(scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_dep
 }
 
 // FUNCTION: LEGORACERS2 0x506580
-int scOBox::FindMinBoxOverlap(scOBox& p_other, float* p_rel, float* p_axis, float& p_depth, int& p_index)
+int scOBox::FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_axis, float& p_depth, int& p_index) const
 {
 	Vector axes[15];
 	float depths[15];
 	float scale;
 	int i;
 
-	if (Overlap(p_other, *((Vector*) p_rel), axes, depths) == 0) {
+	if (Overlap(p_other, p_rel, axes, depths) == 0) {
 		return 0;
 	}
 
@@ -489,14 +489,14 @@ int scOBox::FindMinBoxOverlap(scOBox& p_other, float* p_rel, float* p_axis, floa
 	}
 	scale = RECIP(scale);
 	i = p_index;
-	*(Vector*) p_axis = axes[i];
-	p_axis[0] = scale * p_axis[0];
-	p_axis[1] = scale * p_axis[1];
-	p_axis[2] = scale * p_axis[2];
-	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) > 0.0f) {
-		p_axis[0] = p_axis[0] * -1.0f;
-		p_axis[1] = p_axis[1] * -1.0f;
-		p_axis[2] = p_axis[2] * -1.0f;
+	p_axis = axes[i];
+	p_axis.m_x = scale * p_axis.m_x;
+	p_axis.m_y = scale * p_axis.m_y;
+	p_axis.m_z = scale * p_axis.m_z;
+	if (((p_axis.m_z * p_rel.m_z) + (p_axis.m_y * p_rel.m_y)) + (p_axis.m_x * p_rel.m_x) > 0.0f) {
+		p_axis.m_x = p_axis.m_x * -1.0f;
+		p_axis.m_y = p_axis.m_y * -1.0f;
+		p_axis.m_z = p_axis.m_z * -1.0f;
 	}
 	return 1;
 }
@@ -511,7 +511,7 @@ int scOBox::Intersect(scOBox& p_other)
 	int index;
 	Vector* n;
 
-	if (FindMinBoxOverlap(p_other, (float*) &rel, (float*) &axis, depth, index) == 0) {
+	if (FindMinBoxOverlap(p_other, rel, axis, depth, index) == 0) {
 		return 0;
 	}
 

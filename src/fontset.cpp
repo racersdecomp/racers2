@@ -10,7 +10,7 @@
 // Description of one font: either loaded from a file with a character set (m_parent == -1) or
 // derived from another font of the set.
 struct sFontDef {
-	const char* m_file; // 0x00
+	char* m_file;       // 0x00
 	int m_parent;       // 0x04
 	int m_kind;         // 0x08 character set index
 	int m_a;            // 0x0c
@@ -20,7 +20,7 @@ struct sFontDef {
 };
 
 // GLOBAL: LEGORACERS2 0x53fa18
-const char* g_unk0x53fa18[2] = {
+char* g_unk0x53fa18[2] = {
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"?,.+=()[]#*\\'`;-/:\xc0\xc1\xc2\xc4\xc5\xc6\xdf\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd6\xd8\x8c\xd9\xda\xdb\xdc\xa1\xbf\xba\xbd\xb4\xa8^<$&\xb2_@\xa7",
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"?,.+=()[]#*\\'`;-/:\xc0\xc1\xc2\xc4\xc5\xc6\xdf\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd6\xd8\x8c\xd9\xda\xdb\xdc\xa1\xbf\xba"
 };
@@ -88,7 +88,7 @@ static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y
 }
 
 // FUNCTION: LEGORACERS2 0x42cef0
-void cLegoFontManager::LoadFonts(unsigned int FontMode)
+void cLegoFontManager::LoadFonts(int FontMode)
 {
 	int FirstFont;
 	int LastFont;

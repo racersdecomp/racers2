@@ -111,7 +111,7 @@ void cMemorySystem::SetEngineShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
-void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -137,7 +137,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a40d0
-void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemoryHigh(size_t p_size, char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -188,7 +188,7 @@ void operator delete(void* p_ptr)
 }
 
 // FUNCTION: LEGORACERS2 0x4a41d0
-void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
+void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 {
 	unsigned int units = ((p_size + 15) >> 4) + 1;
 	sMemBlock* block;

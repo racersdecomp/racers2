@@ -155,7 +155,7 @@ public:
 	void Render();           // slot 12 (0x4d0890): queue for drawing
 	void RenderDirectly(void* p_a);      // VTable0x34: slot 13 (0x4d0940): draw the particles
 
-	void AttachToObject(cAtomPhysics* p_object, const Vector& p_offset); // attach to the physics part of an object
+	void AttachToObject(cAtomPhysics* p_object, Vector& p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
 	sSteamPointDesc m_desc;               // 0x058

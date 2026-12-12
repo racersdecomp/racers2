@@ -48,6 +48,7 @@ public:
 	int m_dirty;           // 0x244
 	int m_unk0x248;        // 0x248
 	cKeyQueue m_keys;      // 0x24c
+	void ScrollEmUp(); // PS2 (no PC body; return type assumed)
 };
 
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.
@@ -58,6 +59,8 @@ public:
 
 	int m_slots[0x80];       // 0x000
 	char m_used[0x80];       // 0x200
+	void Initialise(); // PS2 (no PC body; return type assumed)
+	void Shutdown(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CHATBOX_H

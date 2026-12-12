@@ -35,6 +35,7 @@ struct cCheckPointObjectInfo {
 	// without PS2 evidence; PS2 has no accessor symbols because it inlines fully). In-class inline
 	// members of the class that owns the data.
 	int GetLap() const { return m_lap; }
+	void FUN_inline_ResetFlags() { m_flags = 0; }
 	int GetNumLaps() const { return m_laps; }
 	int GetRacePosition() const { return m_place; }
 	unsigned int GetStateFlags() const { return m_flags; }
@@ -157,6 +158,7 @@ public:
 	cCheckPointObjectInfo m_racers[8];      // 0x140
 	int m_finished;                  // 0x360
 	int m_unk0x364;                  // 0x364
+	void UnRegisterObject(cGeneralMobile*); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x536228

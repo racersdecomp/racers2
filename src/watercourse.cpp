@@ -557,7 +557,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void cWaterCourseGrid::CentreGeometry(const Vector& p_offset)
+void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 {
 	Vector min;
 	Vector max;

@@ -503,7 +503,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_shown = p_value;
 	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 	m_dragging = 0;
-	m_labels = (const char*) p_labels;
+	m_labels = (char*) p_labels;
 
 	cOverlayTextureManager* table = g_unk0x554488;
 	sOverlayProps desc;

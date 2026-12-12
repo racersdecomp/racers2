@@ -56,7 +56,7 @@ int cSpecialCharManager::FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_te
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f70
-int cSpecialCharManager::IsCharASpecialCharIcon(const wchar_t* p_text, int& p_length)
+int cSpecialCharManager::IsCharASpecialCharIcon(wchar_t* p_text, int& p_length)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		if (FUN_004c4f30(m_glyphs[i]->m_name, p_text, &p_length)) {
@@ -83,7 +83,7 @@ void cSpecialCharManager::SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4c5030
-float cSpecialCharManager::GetSpecialCharIconWidth(const wchar_t* p_text, int& p_length, cFont* p_font)
+float cSpecialCharManager::GetSpecialCharIconWidth(wchar_t* p_text, int& p_length, cFont* p_font)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		sSpecialGlyph* glyph = m_glyphs[i];
@@ -102,7 +102,7 @@ float cSpecialCharManager::GetSpecialCharIconWidth(int p_glyph, cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x4c50b0
-int cSpecialCharManager::GetSpecialCharIconIndex(const wchar_t* p_text, int& p_length)
+int cSpecialCharManager::GetSpecialCharIconIndex(wchar_t* p_text, int& p_length)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		sSpecialGlyph* glyph = m_glyphs[i];
@@ -121,7 +121,7 @@ sSpecialGlyph* cSpecialCharManager::GetSpecialCharIconCode(int p_glyph)
 }
 
 // FUNCTION: LEGORACERS2 0x4c5110
-int cSpecialCharManager::IsCharASpecialCharString(const wchar_t* p_text, int* p_length, wchar_t** p_out)
+int cSpecialCharManager::IsCharASpecialCharString(wchar_t* p_text, int* p_length, wchar_t** p_out)
 {
 	for (int i = 0; i < m_numStrings; i++) {
 		if (FUN_004c4f30(m_strings[i]->m_name, p_text, p_length)) {

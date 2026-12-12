@@ -584,7 +584,7 @@ void cStoryManager::FUN_00411740()
 }
 
 // FUNCTION: LEGORACERS2 0x411760
-int cStoryManager::ShouldFireworksBeOn()
+int cStoryManager::ShouldFireworksBeOn() const
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;

@@ -150,7 +150,7 @@ void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
 				}
 
 				cForceContact* constraint = &m_constraints[m_count++];
-				constraint->SetupContactPoints((const sUnk0x4cdb00Desc*)contact);
+				constraint->SetupContactPoints((sUnk0x4cdb00Desc*)contact);
 				constraint->m_unk0xc0 = contact->m_unk0x0c;
 				constraint->m_force = Vector(0, 0, 0);
 			}

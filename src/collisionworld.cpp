@@ -123,7 +123,7 @@ int scPartitioner::GetClosestMobiles(const Vector& p_centre, float p_radius, int
 }
 
 // FUNCTION: LEGORACERS2 0x4f53e0
-int scPartitioner::RayIntersect(Vector& p_start, Vector& p_end, sUnk0x4f53e0& p_result)
+int scPartitioner::RayIntersect(const Vector& p_start, const Vector& p_end, sUnk0x4f53e0& p_result)
 {
 	scPartitionerInfo volume(p_start, p_end);
 	Vector dir = p_end;

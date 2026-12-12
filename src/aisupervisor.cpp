@@ -6,7 +6,7 @@
 #include "aisupervisor.h"
 #include "gamenet.h"
 #include "inputstate.h"
-inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((const sRawInput*) p_state)); }
+inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((sRawInput*) p_state)); }
 #include "bergai.h"
 
 #include <math.h>

@@ -397,6 +397,7 @@ public:
 		unsigned int m_d3dFlags;          // 0x9c
 		sTextureD3DFlags m_d3d;           // 0x9c
 	};
+	void LoadNormalMapFile(const char*, cTGABitmap&); // PS2 (no PC body; return type assumed)
 };
 
 // cDisplay+0x28768: 5000 cD3DVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 cD3DPrimitiveBuffer

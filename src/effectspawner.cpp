@@ -379,7 +379,7 @@ cFxClient* cExplosionManager::GetElement(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
-void cExplosionManager::InitiateFireball(Vector& p_pos, float p_scale)
+void cExplosionManager::InitiateFireball(const Vector& p_pos, float p_scale)
 {
 	cExplosionFireball* flip = (cExplosionFireball*) GetElement(&m_explosionFireballs);
 	if (flip != 0) {
@@ -388,7 +388,7 @@ void cExplosionManager::InitiateFireball(Vector& p_pos, float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cExplosionManager::InitiateHotFragments(Vector& p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d)
+void cExplosionManager::InitiateHotFragments(const Vector& p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d)
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) GetElement(&m_explosionHotFragments);
 	if (burst != 0) {
@@ -397,11 +397,11 @@ void cExplosionManager::InitiateHotFragments(Vector& p_pos, float p_a, float p_b
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::InitiateBlastRing(Vector& p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) GetElement(&m_explosionBlastRings);
 	if (trail != 0) {
-		trail->Initiate(&p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
 	}
 }
 
@@ -466,7 +466,7 @@ void cExplosionManager::InitiateVolanicBoulder(const Vector& p_pos, float p_a, f
 }
 
 // FUNCTION: LEGORACERS2 0x4741d0
-void cExplosionManager::Initiate(Vector& p_pos, float p_scale, int p_type)
+void cExplosionManager::Initiate(const Vector& p_pos, float p_scale, int p_type)
 {
 	unsigned char type = p_type;
 	if (type & 1) {

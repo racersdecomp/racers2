@@ -6,10 +6,10 @@
 
 // A bounding sphere as the tests at 0x509600 - 0x509a40 see it (the name is a guess). SIZE 0x14
 struct scSphere {
-	int Intersect(const scSphere& p_other);                                         // sphere vs sphere, adds a contact
+	int Intersect(scSphere& p_other);                                         // sphere vs sphere, adds a contact
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_contact); // ray hit, adds the contact
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const;                    // nearest ray hit distance
-	void Transform(const scPhysics* p_placement);                               // centre to world space
+	void Transform(scPhysics* p_placement);                               // centre to world space
 
 	Vector m_centre;      // 0x00
 	float m_radius;      // 0x0c

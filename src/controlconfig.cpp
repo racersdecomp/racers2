@@ -410,13 +410,13 @@ inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-const wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sCtlPair& p_binding)
+wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sCtlPair& p_binding)
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
 	int index = p_binding.m_value;
 	int kind = p_binding.m_kind;
-	const wchar_t* result = 0;
+	wchar_t* result = 0;
 	if (kind != 0) {
 		result = FUN_inline_KeyName(&g_axisLookupNames[kind - 1], kind - 1, 0);
 	}
@@ -432,7 +432,7 @@ const wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type
 	sKeyMap* map = g_keyMapsTable;
 	for (int i = 0; (int) map < (int) &g_keyMapsTable[28]; i++, map++) {
 		if (map->m_key == index) {
-			return (const wchar_t*) &g_keyMapsTable[i].m_chars[language];
+			return (wchar_t*) &g_keyMapsTable[i].m_chars[language];
 		}
 	}
 
@@ -657,7 +657,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			replacement.m_kind = kind;
 			replacement.m_value = pressed;
 			sCtlPair old = base[slot];
-			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
+			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
 			if (name == 0 || *name == 0) {
 				return 0;
 			}
@@ -680,7 +680,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 
 					if (SamePair(other[other_slot], replacement)) {
 						other[other_slot] = old;
-						const wchar_t* oldName = cControllerConfig::GetUnicodeStringFromMapping(type, old);
+						wchar_t* oldName = cControllerConfig::GetUnicodeStringFromMapping(type, old);
 						if (oldName != 0) {
 							m_binds[row]->SetText(oldName, 0xd, 0);
 						}
@@ -691,7 +691,7 @@ int cControllerConfig::Update(int* p_out, sEdgeControlData* p_input)
 			}
 
 			base[slot] = replacement;
-			const wchar_t* newName = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
+			wchar_t* newName = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
 			if (newName != 0) {
 				m_binds[m_editing]->SetText(newName, 0xd, 0);
 			}
@@ -985,7 +985,7 @@ void cControllerConfig::SetUpOptions()
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->SetPosition(*((sVec2*) &pos), -1);
-			const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_pairs0[row]);
+			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->SetText(name, 9, 0);
@@ -1044,7 +1044,7 @@ void cControllerConfig::SetUpOptions()
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->SetPosition(*((sVec2*) &pos), -1);
-		const wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, *pair);
+		wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, *pair);
 		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
 			bind->SetText(name, 0xd, 0);

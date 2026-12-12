@@ -555,7 +555,7 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(const sShadowInfo& p_other)
 // Reads the "SHA0" chunk of a model file: the face normals and the edges. Any other chunk is
 // skipped.
 // FUNCTION: LEGORACERS2 0x4c6e80
-void cModel::ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size)
+void cModel::ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size)
 {
 	if (p_tag == 0x30414853) {
 		if (gpRenderer->UsesShadowVolumes() == 1) {

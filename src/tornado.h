@@ -69,7 +69,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x486c30
 	int GetObjectSize() { return sizeof(cWeaponNemesis); }
 	// FUNCTION: LEGORACERS2 0x486c40
-	float GetVersionNumber()
+	float GetVersionNumber() const
 	{
 		float total = m_FadeTime;
 		total += m_ReleaseTime;

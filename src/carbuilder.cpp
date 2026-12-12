@@ -725,7 +725,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 }
 
 // FUNCTION: LEGORACERS2 0x402350
-void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell, int p_add)
+void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add)
 {
 	int step = (p_add != 0) ? 1 : -1;
 	int box[6];
@@ -759,9 +759,9 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell
 }
 
 // FUNCTION: LEGORACERS2 0x402470
-int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_cellARef, int p_brickB, int p_rotB, sBrickCell& p_cellB)
+int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellARef, int p_brickB, int p_rotB, const sBrickCell& p_cellB)
 {
-	sBrickCell* p_cellA = &p_cellARef;
+	const sBrickCell* p_cellA = &p_cellARef;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	for (int n = 0; n < 0x69; n++) {
 		((int*) g_unk0x553640)[n] = 0;

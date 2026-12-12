@@ -7,7 +7,7 @@
 // thunk) / 0x4cdd60: the compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cdd70
-void cMaterialPoint::InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_static)
+void cMaterialPoint::InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static)
 {
 	if (!p_attach) {
 		m_body = 0;
@@ -27,7 +27,7 @@ void cMaterialPoint::InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_stat
 }
 
 // FUNCTION: LEGORACERS2 0x4cde00
-void cMaterialPoint::Initialise(const sUnk0x4cdd70Attach* p_attach)
+void cMaterialPoint::Initialise(sUnk0x4cdd70Attach* p_attach)
 {
 	if (p_attach) {
 		InitialiseWR(p_attach, 0);

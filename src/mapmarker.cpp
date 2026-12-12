@@ -135,7 +135,7 @@ void cHUDManager::CalcMapParameters()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHUDManager::CalcMapPosition(const Vector& p_pos, sVec2& p_out)
+void cHUDManager::CalcMapPosition(Vector& p_pos, sVec2& p_out)
 {
 	FUN_inline_Rotate(p_pos.m_x, p_pos.m_y, p_pos.m_z, &p_out);
 	p_out.m_x = m_scaleX * p_out.m_x;

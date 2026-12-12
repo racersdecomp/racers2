@@ -82,6 +82,7 @@ struct scPartitionerInfo {
 	float m_maxZ;           // 0x28
 	scNodePtr* m_nodeX;     // 0x2c node in scXSpanList
 	scNodePtr* m_nodeZ;     // 0x30 node in scZSpanList
+	void Map(const Vector&, float, int); // PS2 (no PC body; return type assumed)
 };
 
 // Two 16-bit indices packed into one key, the smaller one in the low half.
@@ -116,8 +117,8 @@ public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
-	void Intersect(const scList32& p_other);                 // contacts for pairs in both lists
-	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
+	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
+	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 
 	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
@@ -208,6 +209,11 @@ public:
 	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
+	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetXmax(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetXmin(scNodePtr*); // PS2 (no PC body; return type assumed)
+	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 };
 
 // Entries sorted by m_minZ.
@@ -222,6 +228,11 @@ public:
 	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
+	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetZmax(scNodePtr*); // PS2 (no PC body; return type assumed)
+	int GetZmin(scNodePtr*); // PS2 (no PC body; return type assumed)
+	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
 };
 
 // SIZE 0x70
@@ -230,7 +241,7 @@ public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
 	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
-	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	int RayIntersect(scPartitionerInfo* p_box, const void* p_a, const void* p_b, void* p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
 	scXSpanList m_x;              // 0x00

@@ -91,7 +91,7 @@ void cEffectSparkles::RenderDirectly(void*)
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cEffectSparkles::StartSparkle(const Vector& p_pos)
+void cEffectSparkles::StartSparkle(Vector& p_pos)
 {
 	if (gpRenderer->m_detailLevel > 3 && m_count != 500) {
 		cParticle* node = gParticleManager.GetParticle();

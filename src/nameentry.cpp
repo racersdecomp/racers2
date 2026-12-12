@@ -79,7 +79,7 @@ cNameEntry::cNameEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x424430
-void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int p_wrap)
+void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap)
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and

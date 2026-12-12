@@ -148,7 +148,7 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::MakeAShake(int p_kind, const Vector& p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, float p_d)
 {
 	sUnk0x684Item* item = GetNextShake();
 	if (item) {

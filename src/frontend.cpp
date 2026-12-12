@@ -750,7 +750,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			at.m_y = at.m_y + 0.03f;
 			count = 0xd;
 			cTextString* who = m_texts[12];
-			who->SetText((const wchar_t*) name.m_v, 1, 0);
+			who->SetText((wchar_t*) name.m_v, 1, 0);
 			who->SetScale(g_unk0x5302ac);
 			who->SetPosition(*((sVec2*) &at), -1);
 		} else {
@@ -1690,7 +1690,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		sPageFlag* flag = (sPageFlag*) GetMenuItem(0xc);
 		if (flag != 0) {
 			flag->Begin(0, sVec2(0.5f, 0.25f),
-				(const wchar_t*) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0x14 + 4), 1);
+				(wchar_t*) ((char*) gpGameData + (~(unsigned int) m_activePlayers & 1) * 0x14 + 4), 1);
 		}
 		break;
 	}
@@ -1802,7 +1802,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_menuHasTab = 1;
 		}
 		unsigned int who = ~m_activePlayers & 1;
-		m_texts[0]->SetText((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
+		m_texts[0]->SetText((wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
 		m_texts[8]->SetText(0xb7, 0, 0);
 		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
 		cMiniFigSelect* choice = (cMiniFigSelect*) GetMenuItem(10);

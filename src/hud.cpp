@@ -967,7 +967,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			}
 		}
 		m_texts[3 + i]->SetFont(*font);
-		m_texts[3 + i]->SetText((const wchar_t*) name, 1, 0);
+		m_texts[3 + i]->SetText((wchar_t*) name, 1, 0);
 		m_texts[3 + i]->SetPosition(namePos, -1);
 		m_texts[3 + i]->SetLayer(4);
 		namePos.m_y += 0.05f;
@@ -1127,7 +1127,7 @@ void cHUD::SetRecordText()
 		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
 		cTimerText time(record.m_unk0x14, 0x3a);
 		m_texts[13]->SetText(time.m_text, 0xc, 0);
-		m_texts[12]->SetText((const wchar_t*) &record, 8, 0);
+		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
 		float width = m_texts[12]->m_width;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
@@ -1136,7 +1136,7 @@ void cHUD::SetRecordText()
 		m_texts[12]->SetScale(scale);
 		m_texts[12]->SetText(-1, 0, 0);
 		if (!(record.m_unk0x14 < 0.0f)) {
-			m_texts[12]->SetText((const wchar_t*) &record, 8, 0);
+			m_texts[12]->SetText((wchar_t*) &record, 8, 0);
 		}
 	}
 }

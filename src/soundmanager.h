@@ -63,21 +63,21 @@ public:
 class cSoundVoiceBase {
 public:
 	virtual ~cSoundVoiceBase() {}
-	virtual void SetPriority(unsigned int p_priority) = 0;
-	virtual void SetFlags(unsigned int p_flags) = 0;
-	virtual void SetOffTimes(float p_min, float p_max) = 0;
-	virtual void SetOnTimes(float p_min, float p_max) = 0;
-	virtual void SetFadeTimes(float p_fadeIn, float p_fadeOut) = 0;
-	virtual void SetVol(float p_volume, float p_pan) = 0;
-	virtual void SetPitch(float p_pitch) = 0;
-	virtual void SetPosition(float p_x, float p_y, float p_z) = 0;
-	virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;
-	virtual void SetDirection(float p_x, float p_y, float p_z) = 0;
-	virtual void SetObjectDistances(float p_unused, float p_minDist) = 0;
-	virtual int GetSoundIndex() = 0;
-	virtual void StartSound() = 0;
-	virtual void StopSound() = 0;
-	virtual void AllowReverb(int p_flag) = 0;
+	virtual void VTable0x04(unsigned int p_priority) = 0;
+	virtual void VTable0x08(unsigned int p_flags) = 0;
+	virtual void VTable0x0c(float p_min, float p_max) = 0;
+	virtual void VTable0x10(float p_min, float p_max) = 0;
+	virtual void VTable0x14(float p_fadeIn, float p_fadeOut) = 0;
+	virtual void VTable0x18(float p_volume, float p_pan) = 0;
+	virtual void VTable0x1c(float p_pitch) = 0;
+	virtual void VTable0x20(float p_x, float p_y, float p_z) = 0;
+	virtual void VTable0x24(float p_x, float p_y, float p_z) = 0;
+	virtual void VTable0x28(float p_x, float p_y, float p_z) = 0;
+	virtual void VTable0x2c(float p_unused, float p_minDist) = 0;
+	virtual int VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c(int p_flag) = 0;
 };
 
 // One of the 0x200 voices in cPS2SoundInterface.
@@ -88,21 +88,21 @@ public:
 	cSoundVoice();
 	~cSoundVoice();
 
-	void SetPriority(unsigned int p_priority);           // vtable+0x04
-	void SetFlags(unsigned int p_flags);              // vtable+0x08
-	void SetOffTimes(float p_min, float p_max);          // vtable+0x0c
-	void SetOnTimes(float p_min, float p_max);          // vtable+0x10
-	void SetFadeTimes(float p_fadeIn, float p_fadeOut);   // vtable+0x14
-	void SetVol(float p_volume, float p_pan);       // vtable+0x18
-	void SetPitch(float p_pitch);                     // vtable+0x1c
-	void SetPosition(float p_x, float p_y, float p_z);   // vtable+0x20
-	void SetVelocity(float p_x, float p_y, float p_z);   // vtable+0x24
-	void SetDirection(float p_x, float p_y, float p_z);   // vtable+0x28
-	void SetObjectDistances(float p_unused, float p_minDist);   // vtable+0x2c
-	int GetSoundIndex();                                   // vtable+0x30
-	void StartSound();                                  // vtable+0x34 play
-	void StopSound();                                  // vtable+0x38 stop
-	void AllowReverb(int p_flag);                        // vtable+0x3c
+	void VTable0x04(unsigned int p_priority);           // vtable+0x04
+	void VTable0x08(unsigned int p_flags);              // vtable+0x08
+	void VTable0x0c(float p_min, float p_max);          // vtable+0x0c
+	void VTable0x10(float p_min, float p_max);          // vtable+0x10
+	void VTable0x14(float p_fadeIn, float p_fadeOut);   // vtable+0x14
+	void VTable0x18(float p_volume, float p_pan);       // vtable+0x18
+	void VTable0x1c(float p_pitch);                     // vtable+0x1c
+	void VTable0x20(float p_x, float p_y, float p_z);   // vtable+0x20
+	void VTable0x24(float p_x, float p_y, float p_z);   // vtable+0x24
+	void VTable0x28(float p_x, float p_y, float p_z);   // vtable+0x28
+	void VTable0x2c(float p_unused, float p_minDist);   // vtable+0x2c
+	int VTable0x30();                                   // vtable+0x30
+	void VTable0x34();                                  // vtable+0x34 play
+	void VTable0x38();                                  // vtable+0x38 stop
+	void VTable0x3c(int p_flag);                        // vtable+0x3c
 
 	void FUN_004b03b0(); // reset
 	void FUN_004b04e0(); // release and reset
@@ -147,7 +147,7 @@ public:
 	float m_distance;            // 0xd4
 };
 
-// Description of a sound effect passed to cPS2SoundInterface::SfxAddSound (PS2 sInitSoundEffect, SfxAddSound's
+// Description of a sound effect passed to cPS2SoundInterface::VTable0x34 (PS2 sInitSoundEffect, SfxAddSound's
 // argument; PS2 has its constructor out of line in Rain.cpp, 488 bytes). The inline constructor is what
 // cCollisionSFXManager (0x43ca10) expands. The name enters the .bss order key of every function-local static of
 // this type (rule D17; cFireWork::Initialise's statics, b213).
@@ -220,45 +220,49 @@ public:
 	virtual int IsSuspended() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Restore() {}
-	virtual void GetQuality(int* p_mode) = 0;
-	virtual void SetQuality(int p_mode) = 0;
-	virtual void CreateSoundSample() = 0;
-	virtual void UpdateSoundSystem(int p_time) = 0;
-	virtual void MasterSetVolume(float p_volume, float p_unk) = 0;
-	virtual void MasterGetVolume(float* p_volume, float* p_unk) = 0;
-	virtual void MasterSetReverb(float p_a, float p_b) = 0;
-	virtual void MasterPauseSounds(int p_flag) = 0;
-	virtual void MasterStopSounds(int, int) = 0;
-	virtual void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, int p_unused) = 0;
-	virtual void UpLoadAllSounds() = 0;
-	virtual void SfxRemoveSound(cSoundVoice* p_voice) = 0;
-	virtual void SfxRemoveAllFromObj(cObject* p_owner) = 0;
-	virtual cSoundVoice* SfxGetSound(cObject* p_owner, const String24* p_name) = 0;
-	virtual int GetSoundStatus(int p_index) = 0;
-	virtual void SetCacheSizes(int, int, int) = 0;
-	virtual void FlushCache(int) = 0;
-	virtual void SetFileRootPath(const char* p_path) = 0;
-	virtual void CdSetStreamingMusic(const char* p_path, int p_unused) = 0;
-	virtual void CdPlayTrack(int p_track) = 0;
-	virtual void CdStopTrack() = 0;
-	virtual void CdPauseTrack(int p_pause) = 0;
-	virtual void CdSetVol(float p_left, float p_right) = 0;
-	virtual void CdGetVol(float* p_left, float* p_right) = 0;
-	virtual void ListenerAdd(String24* p_name, cObject* p_owner) = 0; // registers a camera as listener
-	virtual void ListenerRemove(cObject* p_object) = 0; // takes the camera that was registered
-	virtual void ListenerPause(cObject* p_object, int p_value) = 0;
-	virtual void ListenerReverb(cObject* p_object, int p_value) = 0;
-	virtual void ListenerVol(cObject* p_object, float p_a, float p_b) = 0;
-	virtual void StreamingSFXInit(int p_a, int p_unused1, int p_unused2) = 0;
-	virtual void StreamingSFXVol(int p_a) = 0;
-	virtual void StreamingSFXPlay(int p_a, int p_b) = 0;
-	virtual void StreamingSFXStop(int p_flush) = 0;
-	virtual void StreamingSFXShutDown() = 0;
+	virtual void VTable0x10(int* p_mode) = 0;
+	virtual void VTable0x14(int p_mode) = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c(int p_time) = 0;
+	virtual void VTable0x20(float p_volume, float p_unk) = 0;
+	virtual void VTable0x24(float* p_volume, float* p_unk) = 0;
+	virtual void VTable0x28(float p_a, float p_b) = 0;
+	virtual void VTable0x2c(int p_flag) = 0;
+	virtual void VTable0x30(int, int) = 0;
+	virtual void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused) = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c(cSoundVoice* p_voice) = 0;
+	virtual void VTable0x40(cObject* p_owner) = 0;
+	virtual cSoundVoice* VTable0x44(cObject* p_owner, const String24* p_name) = 0;
+	virtual int VTable0x48(int p_index) = 0;
+	virtual void VTable0x4c(int, int, int) = 0;
+	virtual void VTable0x50(int) = 0;
+	virtual void VTable0x54(const char* p_path) = 0;
+	virtual void VTable0x58(const char* p_path, int p_unused) = 0;
+	virtual void VTable0x5c(int p_track) = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64(int p_pause) = 0;
+	virtual void VTable0x68(float p_left, float p_right) = 0;
+	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
+	virtual void VTable0x70(String24* p_name, cObject* p_owner) = 0; // registers a camera as listener
+	virtual void VTable0x74(cObject* p_object) = 0; // takes the camera that was registered
+	virtual void VTable0x78(cObject* p_object, int p_value) = 0;
+	virtual void VTable0x7c(cObject* p_object, int p_value) = 0;
+	virtual void VTable0x80(cObject* p_object, float p_a, float p_b) = 0;
+	virtual void VTable0x84(int p_a, int p_unused1, int p_unused2) = 0;
+	virtual void VTable0x88(int p_a) = 0;
+	virtual void VTable0x8c(int p_a, int p_b) = 0;
+	virtual void VTable0x90(int p_flush) = 0;
+	virtual void VTable0x94() = 0;
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void StreamingSFXMainLoop() {} // VTable0x98
-	virtual void MediaStreamInit(int p_format) = 0;
-	virtual void MediaStreamShutdown() = 0;
-	virtual void MediaStreamSample(const void* p_data, int p_size, int p_unused) = 0;
+	virtual void VTable0x9c(int p_format) = 0;
+	virtual void VTable0xa0() = 0;
+	virtual void VTable0xa4(const void* p_data, int p_size, int p_unused) = 0;
+	int GetSecondsPerFrame(); // PS2 (no PC body; return type assumed)
+	void ObjectGetFromName(String24); // PS2 (no PC body; return type assumed)
+	void ObjectHasPhysics(void*); // PS2 (no PC body; return type assumed)
+	void ObjectIsMobile(void*); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x5359f4
@@ -273,51 +277,51 @@ public:
 	void Suspend();                                                       // vtable+0x04 0x4b1020 shut the driver down
 	int IsSuspended();                                                    // vtable+0x08 0x4b13d0: inline, defined last in soundmanager.cpp
 	void Restore();                                                       // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
-	void GetQuality(int* p_mode);                                         // vtable+0x10
-	void SetQuality(int p_mode);                                          // vtable+0x14
+	void VTable0x10(int* p_mode);                                         // vtable+0x10
+	void VTable0x14(int p_mode);                                          // vtable+0x14
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void CreateSoundSample() {}                                                  // vtable+0x18
-	void UpdateSoundSystem(int p_time);                                          // vtable+0x1c update
-	void MasterSetVolume(float p_volume, float p_unk);                         // vtable+0x20
-	void MasterGetVolume(float* p_volume, float* p_unk);                       // vtable+0x24
-	void MasterSetReverb(float p_a, float p_b);                                // vtable+0x28
-	void MasterPauseSounds(int p_flag);                                          // vtable+0x2c
+	void VTable0x18() {}                                                  // vtable+0x18
+	void VTable0x1c(int p_time);                                          // vtable+0x1c update
+	void VTable0x20(float p_volume, float p_unk);                         // vtable+0x20
+	void VTable0x24(float* p_volume, float* p_unk);                       // vtable+0x24
+	void VTable0x28(float p_a, float p_b);                                // vtable+0x28
+	void VTable0x2c(int p_flag);                                          // vtable+0x2c
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	void MasterStopSounds(int, int) {}                                          // vtable+0x30
-	void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, int p_unused);  // vtable+0x34 play
+	void VTable0x30(int, int) {}                                          // vtable+0x30
+	void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused);  // vtable+0x34 play
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void UpLoadAllSounds() {}                                                  // vtable+0x38
-	void SfxRemoveSound(cSoundVoice* p_voice);                                // vtable+0x3c
-	void SfxRemoveAllFromObj(cObject* p_owner);                                    // vtable+0x40
-	cSoundVoice* SfxGetSound(cObject* p_owner, const String24* p_name);     // vtable+0x44
-	int GetSoundStatus(int p_index);                                          // vtable+0x48
+	void VTable0x38() {}                                                  // vtable+0x38
+	void VTable0x3c(cSoundVoice* p_voice);                                // vtable+0x3c
+	void VTable0x40(cObject* p_owner);                                    // vtable+0x40
+	cSoundVoice* VTable0x44(cObject* p_owner, const String24* p_name);     // vtable+0x44
+	int VTable0x48(int p_index);                                          // vtable+0x48
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	void SetCacheSizes(int, int, int) {}                                     // vtable+0x4c
+	void VTable0x4c(int, int, int) {}                                     // vtable+0x4c
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void FlushCache(int) {}                                               // vtable+0x50 0x4ef550 (empty)
+	void VTable0x50(int) {}                                               // vtable+0x50 0x4ef550 (empty)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void SetFileRootPath(const char*) {}                                         // vtable+0x54 0x403930 (empty)
-	void CdSetStreamingMusic(const char* p_path, int p_unused);                    // vtable+0x58 music directory
-	void CdPlayTrack(int p_track);                                         // vtable+0x5c play CD track
-	void CdStopTrack();                                                    // vtable+0x60 stop CD
-	void CdPauseTrack(int p_pause);                                         // vtable+0x64 pause / resume CD
-	void CdSetVol(float p_left, float p_right);                         // vtable+0x68 set CD volume
-	void CdGetVol(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
-	void ListenerAdd(String24* p_name, cObject* p_owner);                   // vtable+0x70 0x4b0c20 add a listener
-	void ListenerRemove(cObject* p_object);                                   // vtable+0x74 0x4b0c60 remove it
-	void ListenerPause(cObject* p_object, int p_value);                      // vtable+0x78 0x4b0ca0
-	void ListenerReverb(cObject* p_object, int p_value);                      // vtable+0x7c 0x4b0cc0
-	void ListenerVol(cObject* p_object, float p_a, float p_b);             // vtable+0x80 0x4b0ce0
-	void StreamingSFXInit(int p_a, int p_unused1, int p_unused2);               // vtable+0x84 start commentary
-	void StreamingSFXVol(int p_a);                                             // vtable+0x88
-	void StreamingSFXPlay(int p_a, int p_b);                                    // vtable+0x8c queue a sample
-	void StreamingSFXStop(int p_flush);                                         // vtable+0x90 stop
-	void StreamingSFXShutDown();                                                    // vtable+0x94 end commentary
+	void VTable0x54(const char*) {}                                         // vtable+0x54 0x403930 (empty)
+	void VTable0x58(const char* p_path, int p_unused);                    // vtable+0x58 music directory
+	void VTable0x5c(int p_track);                                         // vtable+0x5c play CD track
+	void VTable0x60();                                                    // vtable+0x60 stop CD
+	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
+	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
+	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
+	void VTable0x70(String24* p_name, cObject* p_owner);                   // vtable+0x70 0x4b0c20 add a listener
+	void VTable0x74(cObject* p_object);                                   // vtable+0x74 0x4b0c60 remove it
+	void VTable0x78(cObject* p_object, int p_value);                      // vtable+0x78 0x4b0ca0
+	void VTable0x7c(cObject* p_object, int p_value);                      // vtable+0x7c 0x4b0cc0
+	void VTable0x80(cObject* p_object, float p_a, float p_b);             // vtable+0x80 0x4b0ce0
+	void VTable0x84(int p_a, int p_unused1, int p_unused2);               // vtable+0x84 start commentary
+	void VTable0x88(int p_a);                                             // vtable+0x88
+	void VTable0x8c(int p_a, int p_b);                                    // vtable+0x8c queue a sample
+	void VTable0x90(int p_flush);                                         // vtable+0x90 stop
+	void VTable0x94();                                                    // vtable+0x94 end commentary
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void StreamingSFXMainLoop() {}                                                  // VTable0x98: vtable+0x98 0x4038d0 (empty)
-	void MediaStreamInit(int p_format);                                        // vtable+0x9c create stream buffer
-	void MediaStreamShutdown();                                                    // vtable+0xa0 release stream buffer
-	void MediaStreamSample(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
+	void VTable0x9c(int p_format);                                        // vtable+0x9c create stream buffer
+	void VTable0xa0();                                                    // vtable+0xa0 release stream buffer
+	void VTable0xa4(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
 
 	void FUN_004af4e0(); // init
 	void FUN_004af860();

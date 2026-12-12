@@ -125,7 +125,7 @@ struct sMaterialInfo {
 	void Convert(sMaterialParams p_params);
 	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
-	int* FindDifference(sMaterialInfo* p_other)
+	int* FindDifference(const sMaterialInfo* p_other)
 	{
 		int* a = (int*) this;
 		int* b = (int*) p_other;
@@ -156,8 +156,8 @@ struct sMaterialInfo {
 // SIZE 0x5c
 struct sUnk0x4c06d0 : public sMaterialInfo {
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
-	void FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared);
-	int FUN_004c05e0(sMaterialInfo* p_desc);
+	void FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared);
+	int FUN_004c05e0(const sMaterialInfo* p_desc);
 	int FUN_004c0670(tMaterialCallback p_callback); // PS2? cMultiFrameTexture::SetAnimationFrame
 	int FUN_004c06a0(tMaterialCallback p_callback);
 
@@ -251,7 +251,7 @@ public:
 
 	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
 	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
-	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale);
+	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale);
 
 	virtual int Init() = 0; // 0x000
 	virtual void Shutdown() = 0; // 0x004
@@ -370,17 +370,17 @@ public:
 	int GetZOrder(float p_dist);
 	sUnk0x4c06d0* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
-	int LoadMaterial(sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
-	int LoadMaterial(sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
+	int LoadMaterial(const sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
+	int LoadMaterial(const sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
-	void SetDefaultEnvironmentMap(struct cModelResources& p_resources, int p_value); // find the six sky box faces
+	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* GetMaterial(char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
-	sModelTextureEntry* GetTextureBind(int p_id, unsigned int p_flags);
+	sModelTextureEntry* GetTextureBind(int p_id, int p_flags);
 	sModelTextureEntry* GetTextureBind(cTextureObject* p_object);
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
 	void LoadTexture(int p_id);
@@ -711,7 +711,7 @@ struct cModelResources {
 	void Shutdown();
 	void UnloadResources();
 	void Reset();
-	int GetTexture(int p_index);
+	int GetTexture(int p_index) const;
 	int GetMaterial(int p_index) const;
 	void SetTexture(int p_index, int p_id);
 	void SetMaterial(int p_index, int p_id);
@@ -807,7 +807,7 @@ public:
 	static const float MAX_RADIUS;
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
-	int ReadCollisionData(cFile& p_file, int p_tag, unsigned int p_size);
+	int ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size);
 	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
 	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
@@ -833,7 +833,7 @@ public:
 	void ProduceShadowInfo(int p_a, const char* p_b);                              // shadow unit
 	void DeleteShadowInfo();                                              // shadow unit
 	void BuildShadowVolume(cRenderObject& p_inst) const;                              // draw the shadow volume, shadow unit
-	void ReadShadowInfo(cFile& p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
+	void ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size); // "SHA0" chunk, shadow unit
 	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
 	// FPU (rule X58), so the original stored it through a float parameter.
 	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }

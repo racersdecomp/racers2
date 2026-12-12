@@ -217,7 +217,7 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
-void cSpline::GetNormal(Vector& p_out, int p_index, float p_t)
+void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 {
 	int next = GetNextIndex(p_index);
 
@@ -391,7 +391,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980
-void cSpline::MakeSectionVertices(int& p_cursor, int p_index)
+void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 {
 	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;

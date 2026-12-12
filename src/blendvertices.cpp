@@ -78,7 +78,7 @@ void cRenderSkin::ProcessBlendVertices()
 		Matrix& r = rots[inf->m_bone];
 		Vector& t = trans[inf->m_bone];
 		Vector out;
-		out.m_x = ((r.m_m[0][1] * inf->m_y + r.m_m[0][2] * inf->m_z) + r.m_m[0][0] * inf->m_x) + t.m_x;
+		out.m_x = ((((r.m_m[0][1] * inf->m_y)) + (r.m_m[0][2] * inf->m_z)) + r.m_m[0][0] * inf->m_x) + t.m_x; // match-only DOUBLE-PAREN: SUMWALK temp ids (r01*y loads first)
 		out.m_y = ((r.m_m[1][0] * inf->m_x + r.m_m[1][1] * inf->m_y) + r.m_m[1][2] * inf->m_z) + t.m_y;
 		out.m_z = ((r.m_m[2][0] * inf->m_x + r.m_m[2][1] * inf->m_y) + r.m_m[2][2] * inf->m_z) + t.m_z;
 		if (vertex->m_count > 1) {

@@ -215,7 +215,7 @@ void sObjectDesc::FlipEditorSleepAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3170
-void cObjectList::ReallocList(unsigned int p_capacity)
+void cObjectList::ReallocList(int p_capacity)
 {
 	if (!StaticBuff) {
 		if (!p_capacity) {

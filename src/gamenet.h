@@ -182,7 +182,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void ClearNetPlayerData();
-	void DeadPlayerCallback(int p_id, int p_frames);
+	void DeadPlayerCallback(int p_id, unsigned int p_frames);
 	int StartServer();
 	void StartTheRace();
 	int StartClient();

@@ -179,7 +179,7 @@ public:
 	void BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, float p_unused);
 	void BuildCollisionMesh(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	int GetTerrainCoverage(const Vector& p_pos, float p_radius, int& p_xMin, int& p_zMin, int& p_xMax, int& p_zMax);
-	void CalcSurfaceNormal(Vector& p_out, unsigned int p_x, int p_y);   // normal at a cell
+	void CalcSurfaceNormal(Vector& p_out, int p_x, int p_y);   // normal at a cell
 	void CreateLayerAlphaTempInf(unsigned char** p_out);                      // 0x4c9370
 	void GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector& p_out);
 	void CreateMipLevels();

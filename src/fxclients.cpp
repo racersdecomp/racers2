@@ -80,7 +80,7 @@ void cExplosionFireball::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4712c0
-void cExplosionFireball::Initiate(Vector& p_pos, float p_speed, int p_frames, int p_tex)
+void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
 	m_pos = p_pos;
@@ -267,7 +267,7 @@ void cExplosionHotFragments::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
-void cExplosionHotFragments::Initiate(Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
+void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
@@ -454,12 +454,12 @@ static inline unsigned int FUN_inline_FxZeroColor()
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
-void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 							unsigned int p_col1, unsigned int p_col2, const Vector* p_follow)
 {
 	m_unk0xac4 = (Vector*) p_follow;
 	if (p_follow == 0) {
-		p_follow = p_pos;
+		p_follow = &p_pos;
 	}
 
 	*(Vector*) ((char*) this + 0xa88) = *p_follow;

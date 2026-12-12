@@ -61,7 +61,7 @@ void cCollisionSFXManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43ccc0
-void cCollisionSFXManager::StartCollSFX(int p_index, const Vector* p_pos, float p_speed)
+void cCollisionSFXManager::StartCollSFX(int p_index, Vector* p_pos, float p_speed)
 {
 	if (p_index > 0 && p_index <= m_count) {
 		float volume = CalculateImpactVolume(p_speed);

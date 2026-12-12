@@ -97,13 +97,11 @@ public:
 	float FUN_inline_Range(float p_lo, float p_hi) { return (p_hi - p_lo) * m_float1.rand() + p_lo; }
 
 	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(),
-	// inline, 80 bytes, returns the value). The step is written on the wrapper's fields, so callers address them from
-	// the wrapper pointer (`imul [eax + 0x14]`, no `add eax, 0x14`).
+	// inline, 80 bytes, returns the value). The generator's own inline step; callers still address the fields from the
+	// wrapper pointer (`imul [eax + 0x14]`, no `add eax, 0x14`).
 	float GetNonCriticalRandFloat()
 	{
-		m_float1.m_seed = m_float1.m_mul * m_float1.m_seed + m_float1.m_add;
-		unsigned int bits = (m_float1.m_seed & m_float1.m_mask) | *(unsigned int*) &m_float1.m_scale;
-		return *(float*) &bits - 1.0f;
+		return m_float1.FUN_inline_Next01();
 	}
 
 	// The "critical" float stream m_float0 is gated by m_unk0x48: while it is 0 the draws below return their

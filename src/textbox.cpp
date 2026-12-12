@@ -199,7 +199,7 @@ static inline float FUN_inline_Span(float p_size, float p_piece)
 }
 
 // FUNCTION: LEGORACERS2 0x437dc0
-void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker,
+void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker,
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = p_size;
@@ -390,7 +390,7 @@ void cTextBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x4385c0
-float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
+float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 {
 	if (p_text == 0) {
 		return 0.0f;
@@ -407,7 +407,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
 
 	int numWords = 0;
 	m_numLines = 0;
-	const wchar_t* next = p_text + consumed;
+	wchar_t* next = p_text + consumed;
 	wchar_t* line = m_lines[0];
 	wchar_t* word = g_unk0x56bfd8;
 	wchar_t* src = g_unk0x56c030;
@@ -529,9 +529,9 @@ float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
 }
 
 // FUNCTION: LEGORACERS2 0x438940
-void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
+void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
 {
-	const wchar_t* src = p_text;
+	wchar_t* src = p_text;
 	wchar_t* out = p_out;
 	int limit = p_max - (p_max >> 2);
 	int hardLimit = limit + 0x10;
@@ -539,7 +539,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 		hardLimit = p_max - 1;
 	}
 
-	const wchar_t* saved;
+	wchar_t* saved;
 	wchar_t* expanded;
 	int remaining = 0;
 	int length;
@@ -809,7 +809,7 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {

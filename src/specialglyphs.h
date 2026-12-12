@@ -45,13 +45,13 @@ public:
 	void AddSpecialCharString(sSpecialString* p_string);                       // add a string
 	void SetNewSpecialCharString(int p_index, sSpecialString* p_string);          // replace a string
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
-	int IsCharASpecialCharIcon(const wchar_t* p_text, int& p_length);            // any glyph at p_text
+	int IsCharASpecialCharIcon(wchar_t* p_text, int& p_length);            // any glyph at p_text
 	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps& p_quad, float& p_width);
-	float GetSpecialCharIconWidth(const wchar_t* p_text, int& p_length, cFont* p_font); // width of the glyph at p_text
+	float GetSpecialCharIconWidth(wchar_t* p_text, int& p_length, cFont* p_font); // width of the glyph at p_text
 	float GetSpecialCharIconWidth(int p_glyph, cFont* p_font);                    // glyph width
-	int GetSpecialCharIconIndex(const wchar_t* p_text, int& p_length);            // glyph index or -1
+	int GetSpecialCharIconIndex(wchar_t* p_text, int& p_length);            // glyph index or -1
 	sSpecialGlyph* GetSpecialCharIconCode(int p_glyph);
-	int IsCharASpecialCharString(const wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
+	int IsCharASpecialCharString(wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
 
 	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
 	{
@@ -65,6 +65,8 @@ public:
 	int m_numStrings;               // 0x98
 	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by Initialise
 	sSpecialString* m_stringStore;  // 0xa0
+	void CompareCodeWithString(unsigned short*, unsigned short*, int&); // PS2 (no PC body; return type assumed)
+	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
 };
 
 class cLocalisationStringsManager;

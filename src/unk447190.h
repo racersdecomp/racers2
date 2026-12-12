@@ -64,6 +64,7 @@ public:
 	float m_unk0x1fc; // 0x1fc
 	float m_unk0x200; // 0x200
 	cSpotLight* m_unk0x204; // 0x204 headlight
+	void DumpCarPhysics(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // UNK447190_H
