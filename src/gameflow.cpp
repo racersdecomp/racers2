@@ -872,7 +872,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
 
-		m_pMessageBox->FUN_00423a30(message, (sVec2*) &g_unkHalves, 0.8f);
+		m_pMessageBox->Begin(message, (sVec2*) &g_unkHalves, 0.8f);
 		break;
 	}
 	}
