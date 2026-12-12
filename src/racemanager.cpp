@@ -779,7 +779,7 @@ void cCredits::InitText()
 	slot++;
 	slot->FUN_0040e360(0x3bf, &blue, 0.0f, 0);
 
-	m_count = slot - (sGmTextSlot*) m_items + 1; // slot is the last text
+	m_count = &slot[1] - (sGmTextSlot*) m_items; // slot is the last text
 	if (m_count > 180) {
 		Fatal("Too Many Strings in credits.");
 	}
