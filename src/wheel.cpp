@@ -81,7 +81,7 @@ int cWheel::VTable0x34(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x4cca80
-void cWheel::StoreSpecialContact(int p_contact)
+void cWheel::StoreSpecialContact(sContact* p_contact)
 {
 	sContact* contact = (sContact*) p_contact;
 

@@ -40,22 +40,6 @@ void cMessageBox::End()
 	} while (i);
 }
 
-// Index of the space nearest the middle of the string (the middle itself when there is none). An inline with
-// three returns in the original: its result lives in a stack temporary that is stored on both arms and reloaded.
-inline int FUN_inline_FindSplit(wchar_t* p_str, int p_len)
-{
-	int split = p_len >> 1;
-	for (int j = 0; j <= split; j++) {
-		if (p_str[split + j] == 0x20) {
-			return split + j;
-		}
-		if (p_str[split - j] == 0x20) {
-			return split - j;
-		}
-	}
-	return split;
-}
-
 // FUNCTION: LEGORACERS2 0x423a30
 void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
 {
@@ -88,7 +72,19 @@ void cMessageBox::Begin(int p_id, sVec2* p_pos, float p_maxWidth)
 			while (*p++ != 0) {
 				len++;
 			}
-			int split = FUN_inline_FindSplit(str, len);
+			// Break the line at the space nearest the middle (at the middle itself when there is none).
+			int split = len >> 1;
+			wchar_t* mid = &str[len >> 1];
+			for (int j = 0; j <= (len >> 1); j++) {
+				if (mid[j] == 0x20) {
+					split = (len >> 1) + j;
+					break;
+				}
+				if (mid[-j] == 0x20) {
+					split = (len >> 1) - j;
+					break;
+				}
+			}
 			wchar_t* src = str;
 			wchar_t* dst = g_unk0x561760;
 			int i;

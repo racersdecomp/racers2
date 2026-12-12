@@ -29,7 +29,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x48db80
 	int GetObjectSize() { return sizeof(cWeaponStealth); }
 	float GetVersionNumber();
-	void ActivateWeapon(int p_a);
+	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();
 

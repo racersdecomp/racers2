@@ -104,7 +104,7 @@ void cWeaponStealth::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponStealth::ActivateWeapon(int p_a)
+void cWeaponStealth::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 }

@@ -694,7 +694,7 @@ void cEventList::EnterSparkyMenuState()
 }
 
 // FUNCTION: LEGORACERS2 0x480140
-void cEventList::StartSplineLinker(int p_index, int p_a, int p_b, int p_c, float p_duration)
+void cEventList::StartSplineLinker(int p_index, cGeneralMobile* p_a, cSpline* p_b, int p_c, float p_duration)
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;

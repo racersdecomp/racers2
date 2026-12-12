@@ -38,8 +38,8 @@ public:
 	virtual int FindCollision(scCollisionManager** p_out) = 0;
 	virtual int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a) = 0;
 	virtual int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result) = 0;
-	virtual void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
-	virtual void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
+	virtual void UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c) = 0;
+	virtual void UpdateBox(cCollisionObject* p_body, int p_index, const Vector& p_pos, const Quaternion& p_rot) = 0;
 	virtual void ClearAll() = 0;
 	virtual float RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon) = 0;
 
@@ -51,11 +51,11 @@ public:
 class ciCollisionSystem : public cUnk0x535fc0 {
 public:
 	void ClearAll();
-	void UpdateBox(cCollisionObject* p_body, int p_a, int p_b, int p_c);
-	void UpdatePosition(cCollisionObject* p_body, int p_a, int p_b, int p_c);
+	void UpdateBox(cCollisionObject* p_body, int p_index, const Vector& p_pos, const Quaternion& p_rot);
+	void UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c);
 	cUnk0x4fa8f0* FixUpPointersInternal(cUnk0x4fa8f0* p_buffer);
 	cCollisionObject* AddInternal(int p_model, cAtomPhysics* p_owner);
-	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
+	cUnk0x4fa8f0* AddTerrainInternal(cTerrain2* p_source);                // "Creating a new terrain."
 	int DeleteInternal(cCollisionObject** p_body);                  // delete
 	void DisableObjectInternal(cCollisionObject* p_body);
 	void EnableObjectInternal(cCollisionObject* p_body);

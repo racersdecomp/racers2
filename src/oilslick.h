@@ -73,7 +73,7 @@ public:
 	int UpdateObject(float p_dt);          // VTable0x18: slot 6: 0x488bb0
 	// FUNCTION: LEGORACERS2 0x4889e0
 	virtual int GetObjectSize() { return sizeof(*this); }
-	virtual void ActivateWeapon(int p_a);    // 0x488b00
+	virtual void ActivateWeapon(cLegoRacer* p_a);    // 0x488b00
 	virtual void UseWeapon();           // 0x488b20
 	virtual void DeactivateWeapon();           // 0x488b70
 	void Render();                 // slot 12: 0x488d60

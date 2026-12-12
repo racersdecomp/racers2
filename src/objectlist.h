@@ -3,6 +3,7 @@
 
 #include "stubs.h"
 #include "objflags.h"
+class cOcclusionDeterminer; // occlusion.h
 
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {
@@ -83,7 +84,7 @@ public:
 	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int SpecialCameraControl(int, int) { return 0; } // VTable0x44
-	virtual void LinkToOcclusion(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
+	virtual void LinkToOcclusion(cOcclusionDeterminer* p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RelinkToOcclusion(int) {} // VTable0x4c
 
