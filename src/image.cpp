@@ -42,12 +42,12 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		return 0;
 	}
 
-	remaining = file.FUN_004a22c0() - 0x12;
+	remaining = file.Size() - 0x12;
 	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag10 = 1;
 	open.m_defaults.m_levels = 1;
 	open.m_defaults.m_flag11 = 0;
-	file.FUN_004a2290(&header, 0x12, 1);
+	file.Read(&header, 0x12, 1);
 
 	if (cApplication::GetApp()->VTable0x14()) {
 		if (header.m_imageType != 1 && header.m_imageType != 3 && header.m_imageType != 2) {
@@ -66,7 +66,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	if (cApplication::GetApp()->VTable0x14() && header.m_idLength > sizeof(id)) {
 		Fatal("ID field too large in TGA");
 	}
-	file.FUN_004a2290(id, header.m_idLength, 1);
+	file.Read(id, header.m_idLength, 1);
 	remaining -= header.m_idLength;
 
 	sTgaMipInfo* info = &open.m_defaults;
@@ -88,7 +88,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		fb = (fb & 0xfe00) ^ 0x100;
 		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
 		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
-		file.FUN_004a2290(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
+		file.Read(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
 		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
 		switch (header.m_mapEntrySize) {
 		case 0x18: {
@@ -123,7 +123,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			}
 			break;
 		}
-		file.FUN_004a2290(GetMipMapData(0), min(remaining, FUN_inline_DataSize()), 1);
+		file.Read(GetMipMapData(0), min(remaining, FUN_inline_DataSize()), 1);
 	}
 	else {
 		m_flagBits &= 0xfe00;
@@ -135,7 +135,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			m_flags.m_bit11 = 1;
 		}
 		int bytes = m_bpp >> 3;
-		file.FUN_004a2290(GetMipMapData(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
+		file.Read(GetMipMapData(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
 	}
 	return 1;
 }

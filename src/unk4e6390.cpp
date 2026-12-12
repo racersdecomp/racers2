@@ -23,19 +23,19 @@ void cWorld::InitialiseObject()
 
 	cFile file(m_fileName.m_name, 0, 0);
 
-	file.FUN_004a2290(&unk1, 4, 1);
-	file.FUN_004a2290(&unk2, 4, 1);
+	file.Read(&unk1, 4, 1);
+	file.Read(&unk2, 4, 1);
 
 	sObjectRecordHeader header;
-	while (file.FUN_004a2290(&header, 0x20, 0)) {
-		file.FUN_004a2290(&size, 4, 1);
+	while (file.Read(&header, 0x20, 0)) {
+		file.Read(&size, 4, 1);
 
 		static sObjectDesc* s_buffer = (sObjectDesc*) cMemorySystem::GetMemorySys()->GetMemory(
 			0x20000,
 			"Load Temp Buffer this memory can be reclaimed with double ended memory system"
 		);
 
-		file.FUN_004a2290(s_buffer, size, 1);
+		file.Read(s_buffer, size, 1);
 
 		if ((unsigned char) (s_buffer->m_flags >> 5) != 0xff) {
 			g_objectFactoryList.ObjectFactory(header.m_name.m_name, size, s_buffer, 1);

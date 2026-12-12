@@ -29,10 +29,10 @@ void cLegoUniqueBlocks::InitialiseObject()
 	m_count = 0;
 
 	cFile file(m_fileName.m_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for ubnames");
-	file.FUN_004a2290(buffer, size, 1);
-	file.Size();
+	file.Read(buffer, size, 1);
+	file.CloseFile();
 
 	char* end = buffer + size - 1;
 	char* cursor = buffer;

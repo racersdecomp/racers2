@@ -21,8 +21,8 @@ public:
 	void RegisterFileForReading(const char* p_name, cFile* p_file);
 	int OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file);
 	int ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag);
-	void FUN_004a2c20(cFile* p_file);
-	int FUN_004a2c40(cFile* p_file);
+	void CloseFile(cFile* p_file);
+	int GetFileSize(cFile* p_file);
 	int FileExists(const char* p_name);
 	int SeekCurrent(cFile* p_file, int p_delta);
 	void FUN_004a2d80(unsigned int p_mask, int p_set);

@@ -916,15 +916,15 @@ void cControlInterface::LoadController(int p_a, const char* p_name)
 	cFile file(p_name, 0, &result);
 	if (result != 0) {
 		int header[4];
-		file.FUN_004a2290(header, 0x10, 1);
+		file.Read(header, 0x10, 1);
 		if (header[0] == 0x12344321 && header[1] == 1 && header[2] == m_numRecords) {
 			Restart(0);
 			for (int i = 0; i < m_numRecords; i++) {
 				int flag;
-				file.FUN_004a2290(&flag, 4, 1);
+				file.Read(&flag, 4, 1);
 				if (flag == 1) {
 					m_records[i]->m_record = 0;
-					file.FUN_004a2290(m_records[i]->m_history, 0x10000, 1);
+					file.Read(m_records[i]->m_history, 0x10000, 1);
 				}
 			}
 		}

@@ -561,21 +561,21 @@ void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 		if (gpRenderer->VTable0x190() == 1) {
 			gpRenderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
-			p_file->FUN_004a2290(&m_shadow->m_numNormals, 4, 1);
+			p_file->Read(&m_shadow->m_numNormals, 4, 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pNormals = (char*) mm->GetMemory(m_shadow->m_numNormals * 12, "Shadow face info");
-			p_file->FUN_004a2290(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
-			p_file->FUN_004a2290(&m_shadow->m_numEdges, 4, 1);
+			p_file->Read(m_shadow->m_pNormals, m_shadow->m_numNormals * 12, 1);
+			p_file->Read(&m_shadow->m_numEdges, 4, 1);
 			mm = cMemorySystem::GetMemorySys();
 			m_shadow->m_pEdges = (char*) mm->GetMemory(m_shadow->m_numEdges * 0x24, "Shadow edge info");
-			p_file->FUN_004a2290(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
+			p_file->Read(m_shadow->m_pEdges, m_shadow->m_numEdges * 0x24, 1);
 			m_shadow->m_volumes |= 1 << m_shadow->m_instance;
 			m_shadow->m_instance++;
 			m_globalLight = 1;
 			return;
 		}
 
-		p_file->FUN_004a22e0(p_size);
+		p_file->SeekCurrent(p_size);
 	}
 }
 

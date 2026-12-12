@@ -864,7 +864,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			strcat(path.m_name, g_unk0x53eed0);
 			cFile file(path.m_name, 1, 0);
 			m_loadSaveSuccess = file.Write(&g_unk0x561b60, 0x9df0);
-			file.Size();
+			file.CloseFile();
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
 			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
 			app2->VTable0x84(app->VTable0x80(1));
@@ -1500,10 +1500,10 @@ int cSecondaryManager::FUN_00429400()
 	strcat(path.m_name, g_unk0x53eed0);
 	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		if (size == 0x9df0) {
-			result = file.FUN_004a2290(&g_unk0x561b60, size, 1);
-			file.Size();
+			result = file.Read(&g_unk0x561b60, size, 1);
+			file.CloseFile();
 			if (result) {
 				result = FUN_004285a0();
 			}
@@ -1904,9 +1904,9 @@ void cSecondaryManager::LoadLanguageStrings()
 			else {
 				sprintf(path.m_name, "%s.%s", (const char*) &g_unk0x55dfe0, g_unk0x53e3c4[i]);
 				cFile file(path.m_name, 0, 0);
-				int size = file.FUN_004a22c0();
-				file.FUN_004a2290(data, size, 1);
-				file.Size();
+				int size = file.Size();
+				file.Read(data, size, 1);
+				file.CloseFile();
 				m_keyboardLayoutLanguage[i] = data;
 				data += 120000;
 			}

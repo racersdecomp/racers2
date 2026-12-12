@@ -435,7 +435,7 @@ void cPrimitiveBuffer::SetRectangleStripIndices(int p_width, int p_height)
 // FUNCTION: LEGORACERS2 0x4be020
 void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 {
-	p_file.FUN_004a2290(m_currentIndices, p_count * 2, 1);
+	p_file.Read(m_currentIndices, p_count * 2, 1);
 	m_currentIndices += p_count;
 }
 

@@ -1357,14 +1357,14 @@ int cOcclusionDeterminer::LoadInformation(const char* p_file)
 	int version;
 	int width;
 	int height;
-	if (result != 0 && (file.FUN_004a2290(&version, 4, 1), version == 3)) {
-		file.FUN_004a2290(&width, 4, 1);
-		file.FUN_004a2290(&height, 4, 1);
+	if (result != 0 && (file.Read(&version, 4, 1), version == 3)) {
+		file.Read(&width, 4, 1);
+		file.Read(&height, 4, 1);
 		if (width == m_width && height == m_height) {
-			file.FUN_004a2290(m_visData, m_visSize, 1);
+			file.Read(m_visData, m_visSize, 1);
 			int i;
 			for (i = 0; i < m_numLevels; i++) {
-				file.FUN_004a2290(m_grid[i], height * width * 0x20, 1);
+				file.Read(m_grid[i], height * width * 0x20, 1);
 				width = width >> 1;
 				height = height >> 1;
 			}

@@ -30,9 +30,9 @@ void cEventList::__NewEvent(cEvent* p_event)
 void cEventList::Build()
 {
 	cFile file(m_name.m_name, 0, 0);
-	int size = file.FUN_004a22c0();
+	int size = file.Size();
 	cEventList::m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "cEventList::Build - temp mem buffer");
-	file.FUN_004a2290(cEventList::m_pBuffer, size, 1);
+	file.Read(cEventList::m_pBuffer, size, 1);
 	cEventList::m_pEnd = cEventList::m_pBuffer + size - 1;
 	cEventList::m_pCurrent = cEventList::m_pBuffer;
 	cEventList::m_TimeStamp = 0.0f;

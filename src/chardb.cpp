@@ -24,58 +24,58 @@ void cBodypartManager::InitialiseObject()
 		switch (list) {
 		case 1: {
 			cFile file(m_names[1].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "torso texture names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 2: {
 			cFile file(m_names[2].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "leg texture names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 3: {
 			cFile file(m_names[3].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "face texture names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 4: {
 			cFile file(m_names[4].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "alienhead names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 5: {
 			cFile file(m_names[5].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "alientorso names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 6: {
 			cFile file(m_names[6].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "Ramahead names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		case 7: {
 			cFile file(m_names[7].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "Ramatorso names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 			break;
 		}
 		default: {
 			cFile file(m_names[0].m_name, 0, 0);
-			size = file.FUN_004a22c0();
+			size = file.Size();
 			buffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 0x40, "head model names");
-			file.FUN_004a2290(buffer, size, 1);
+			file.Read(buffer, size, 1);
 		}
 		}
 

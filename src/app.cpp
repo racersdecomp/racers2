@@ -275,12 +275,12 @@ void cLegoWorld::InitialiseObject()
 	int layerDescSize;
 
 	cFile file(m_fileName.m_name, 0, 0);
-	int fileSize = file.FUN_004a22c0();
+	int fileSize = file.Size();
 
 	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
 
 	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(fileSize, s_tag);
-	file.FUN_004a2290(data, fileSize, 1);
+	file.Read(data, fileSize, 1);
 
 	char* first = data + 8; // after the file header ('RC2W', version)
 	int keptSize = 0;
@@ -577,11 +577,11 @@ void cLegoRacer2Application::LoadConfigFile()
 	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
 
-		int size = file.FUN_004a22c0();
+		int size = file.Size();
 		if (size == 0x10) {
 			sAppSettingsRecord record;
-			file.FUN_004a2290(&record, size, 1);
-			file.Size();
+			file.Read(&record, size, 1);
+			file.CloseFile();
 
 			if (record.m_magic == m_ConfigMagicNumber) {
 				m_mode = record.m_mode;
@@ -612,7 +612,7 @@ void cLegoRacer2Application::SaveConfigFile()
 
 	cFile file(path.m_name, 1, 0);
 	file.Write(&s_record, 0x10);
-	file.Size();
+	file.CloseFile();
 
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 }

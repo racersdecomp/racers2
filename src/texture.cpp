@@ -221,15 +221,15 @@ int cMultiFrameTexture::Load()
 
 	cFile file(m_name, 0, 0);
 	cMemorySystem* memory = cMemorySystem::GetMemorySys();
-	buf = (char*) memory->GetMemoryHigh(file.FUN_004a22c0(), "Temporary IFL file");
-	end = buf + file.FUN_004a22c0();
+	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
+	end = buf + file.Size();
 	cursor = buf;
 	m_unk0x06 &= 0xfffd;
 	name = path;
 	m_pos = 0;
 	NumFrames = 0;
-	file.FUN_004a2290(buf, file.FUN_004a22c0(), 1);
-	file.Size();
+	file.Read(buf, file.Size(), 1);
+	file.CloseFile();
 	strcpy(path, m_name);
 	for (i = strlen(m_name) - 1; i > 0; i--) {
 		if (path[i] == '\\') {
