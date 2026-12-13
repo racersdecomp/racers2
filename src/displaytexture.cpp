@@ -565,18 +565,6 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 	return 1;
 }
 
-// Bytes of all the mip levels together.
-inline int FUN_inline_TexSize(const cBitmap* p_image)
-{
-	int bytes = p_image->GetBitsPerPixel() >> 3;
-	int size = 0;
-	for (int i = 0; i < p_image->GetLevels(); i++) {
-		size += FUN_inline_TexHeight(p_image, i) * FUN_inline_TexWidth(p_image, i) * bytes;
-	}
-
-	return size;
-}
-
 // FUNCTION: LEGORACERS2 0x4d92a0
 int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 {
@@ -617,7 +605,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			}
 
 			image.m_levels = levels;
-			image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_TexSize(&image), "Temporary scaled bitmap");
+			image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(image.GetRequiredMemory(0), "Temporary scaled bitmap");
 			FUN_004d8950(p_source, &image);
 		}
 	}
@@ -669,7 +657,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			surface->Release();
 		}
 	}
-	if (image.GetData() != FUN_inline_TexLevel(p_source, 0)) {
+	if (image.GetData() != p_source->GetMipMapData(0)) {
 		cMemorySystem::GetMemorySys()->FreeMemory(image.GetData());
 	}
 	return 1;
