@@ -527,3 +527,13 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	93.73	90.10%	w/sco12 2026-12-13	G10 constant-store register shuffle	body unchanged (notes/workers/sco12.md)
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22%	w/sco12 2026-12-13	G10 register tie	sRaceData header change (notes/workers/sco12.md)
 0x43cf40	cRegisterReverbGateway::MakeGameObj	98.97	93.64%	w/sco12@237a4ac8 2026-12-13	inline budget: Vector::FUN_inline_Set now called out of line (-> 93.64)	EQUIVALENT when forced inline (notes/workers/sco12.md)
+0x44b3d0	cLegoWheel::UpdatePhysics(void)	96.41	65.23%	w/op65 2026-12-13	inline budget: WheelDot (x+z)+y sums written out at 3 sites (decision 2); WheelDelta -> Vector::operator- byte-identical	keeping WheelDot gives 97.94 (op65 probe); rtgate --race-div PASS
+0x44bda0	cRGBA::cRGBA	100	missing	w/op65 2026-12-13	out-of-line copy no longer emitted: legowheel's call site now expands it (same budget cause as 0x44b3d0)	original calls it at 0x44b55b
+0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 evidence), IL size changes the cuts	equiv EQUIVALENT
+0x50cdb0	scTriangle::FastOverlap	75.05	41.42%	w/op65 2026-12-13	inline budget: original calls Vector::Cross / Dot out of line; ours expands them (was a declared call to 0x4d5be0)	equiv garbage; rtgate PASS
+0x4fc050	FUN_004fc050	90.78	81.56%	w/op65 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross	equiv EQUIVALENT
+0x4fc1f0	FUN_004fc1f0	93.42	93.00%	w/op65 2026-12-13	inline budget: same	equiv EQUIVALENT
+0x4bbb70	cCheckPoint::DoObjectToCPCheck	98.28	95.22%	w/op65 2026-12-13	sGateVec/GateSub/GateCross written out (copy then -=, (x+y)+z sums, Cross into a local)	equiv EQUIVALENT
+0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65 2026-12-13	AnimAccum -> Vector::AddScaled (same body)	equiv EQUIVALENT
+0x50a8b0	scAABBtree::FUN_0050a8b0	86.71	86.25%	w/op65 2026-12-13	HcAddScaled written out	equiv EQUIVALENT
+0x4e2850	cMaterialList::FUN_004e2850	99.76	95.19%	w/op65 2026-12-13	G10: maths.h / camera.h declaration counts	no code change
