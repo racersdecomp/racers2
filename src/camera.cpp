@@ -366,7 +366,10 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	float height;
 	GetBackAndAboveParams(&back, &height);
 
-	Vector pos = FUN_inline_Mul(dir, back);
+	Vector pos;
+	pos.m_x = dir.m_x * back;
+	pos.m_y = dir.m_y * back;
+	pos.m_z = dir.m_z * back;
 	pos.AddScaled(Vector(0.0f, 1.0f, 0.0f), height);
 	pos += *p_target->GetPos();
 	SetPos(pos);

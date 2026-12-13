@@ -307,12 +307,22 @@ void cWeaponSlizer::DeactivateWeapon()
 inline Vector FUN_inline_SdCross(const Vector& p_a, const Vector& p_b)
 {
 	Vector r;
-	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
-	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+	r.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	r.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	r.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 	return r;
 }
 
+
+// Sets the three columns; called with the cross product as an argument temporary, so it is evaluated before
+// the column stores (XT1, op51). Fully bracketed products here and in the update give the scheduler entries
+// that put the 81-entry window cut where the original's is (SCHED-WINDOW-81 natural form, op52).
+inline void FUN_inline_SdSetColumns(Matrix& p_m, const Vector& p_a, const Vector& p_b, const Vector& p_c)
+{
+	p_m.FUN_inline_SetColumn(0, p_a.m_x, p_a.m_y, p_a.m_z);
+	p_m.FUN_inline_SetColumn(1, p_b.m_x, p_b.m_y, p_b.m_z);
+	p_m.FUN_inline_SetColumn(2, p_c);
+}
 
 // FUNCTION: LEGORACERS2 0x48c060
 int cWeaponSlizer::UpdateObject(float p_time)
@@ -332,21 +342,19 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		}
 		m_unk0x198f = (g_unk0x576218 * g_pi * m_unk0x19cf) * 2.0f;
 		Vector* dir = &m_unk0x1b0;
-		m_unk0x1b0.m_x = (m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time * 1e+01f + m_unk0x1b0.m_x;
-		m_unk0x1b0.m_y = (m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time * 1e+01f + m_unk0x1b0.m_y;
-		m_unk0x1b0.m_z = (m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time * 1e+01f + m_unk0x1b0.m_z;
+		m_unk0x1b0.m_x = (((m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time) * 1e+01f) + m_unk0x1b0.m_x;
+		m_unk0x1b0.m_y = (((m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time) * 1e+01f) + m_unk0x1b0.m_y;
+		m_unk0x1b0.m_z = (((m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time) * 1e+01f) + m_unk0x1b0.m_z;
 		dir->Normalise();
 		float s = (float) sin(m_unk0x198f);
 		float c = (float) cos(m_unk0x198f);
 		Vector w;
 		w.m_z = -(s * dir->m_y);
 		w.m_x = c * dir->m_y;
-		w.m_y = s * dir->m_z - c * dir->m_x;
+		w.m_y = (s * dir->m_z) - (c * dir->m_x);
 		w.Normalise();
 		Matrix mat;
-		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
-		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
-		mat.FUN_inline_SetColumn(2, FUN_inline_SdCross(w, *dir));
+		FUN_inline_SdSetColumns(mat, w, *dir, FUN_inline_SdCross(w, *dir));
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
