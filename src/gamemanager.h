@@ -10,10 +10,6 @@
 #include "inputstate.h"
 #include "brickcreation.h"
 
-class cController;
-struct sControllerBinding;
-class cSpecialCharManager;
-
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
 // implements. None of the names are known; this header only holds what these functions touch.

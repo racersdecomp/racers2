@@ -1,7 +1,7 @@
 #ifndef HUDGRAPHICS_H
 #define HUDGRAPHICS_H
 
-#include "overlay.h"
+#include "overlayprops.h"
 
 // The HUD / frontend graphics table (unit 0x4341a0 - 0x4377b0), owned by the game manager
 // (cGameManager::m_unk0x90, allocated with 0x15ec bytes in 0x407250). A flat table of 280 sprite

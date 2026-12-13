@@ -1,12 +1,11 @@
 #include "speedconv.h"
 #include "startlights.h"
 #include "maths.h"
-#include "generalmobile.h"
 
 #include "bonusvortex.h"
 #include "eventnames.h"
 #include "gameprogress.h"
-#include "model.h"
+#include "renderer.h"
 #include "random.h"
 #include "collisiongrid.h"
 
@@ -46,11 +45,6 @@ cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
-
-// TEMP-HEADER-PAD: 5 (neo1: was 14; splitting quadprim.h out of oilslick.h and trimming occlusion.h from terrain2.h
-// dropped 31 extraneous $S statics from bonusvortex.h, moving $S122 -> $S91, so +5 reaches valid $S96 between
-// WhorlPoints and VortexColourEasy).
-struct sBvPad { static int s0, s1, s2, s3, s4; };
 
 // Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of
@@ -210,7 +204,7 @@ void cBonusVortex::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4399d0
 void cBonusVortex::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
+	cGeneralStatic::ShutDownObject();
 
 	int* tex = &m_coneTex[5];
 	int i = 6;

@@ -1,7 +1,7 @@
 #ifndef STARTLIGHTS_H
 #define STARTLIGHTS_H
 
-#include "particlepool.h"
+#include "particle.h"
 #include "posobject.h"
 #include "objectfactory.h"
 

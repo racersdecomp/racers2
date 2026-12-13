@@ -6,6 +6,7 @@
 
 #include "eventnames.h"
 #include "goldenbrick.h"
+#include "particlepool.h"
 #include "memmanager.h"
 #include "random.h"
 

@@ -3,9 +3,9 @@
 #include "display.h"
 #include "maths.h"
 #include "memmanager.h"
-#include "renderer.h"
-#include "overlay.h"
-#include "particlepool.h" // cParticle (RenderParticle / RenderParticleSetup)
+#include "model.h"
+#include "overlayprops.h"
+#include "particle.h" // cParticle (RenderParticle / RenderParticleSetup)
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 
@@ -2102,13 +2102,6 @@ inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
 		m_device->SetTexture(p_stage, m_textures[slot].m_d3dTextures[1]);
 	}
 }
-
-// TEMP-HEADER-PAD: bss-order ($S guard bucket of VTable0x140's statics; see tools/header_pads.tsv). 2 since hsolve2's
-// cAtomPhysics::RewindFrameID supplies the third.
-struct sTempHeaderPadGuard {
-	static int m_pad0;
-	static int m_pad1;
-};
 
 // FUNCTION: LEGORACERS2 0x4e0db0
 void cDisplay::RenderPolygon(sPrimitive* p_prim)

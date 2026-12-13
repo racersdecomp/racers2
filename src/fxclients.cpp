@@ -11,6 +11,7 @@
 #include <math.h>
 #include "objflags.h"
 #include "camera.h"
+#include "overlay.h"
 #include "rgba.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
