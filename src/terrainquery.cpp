@@ -325,8 +325,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				float x0 = v00->m_unk0x00.m_x;
 				float y0 = v00->m_unk0x00.m_y;
 				float z0 = v00->m_unk0x00.m_z;
-				// match-only DOUBLE-PAREN: the paren layers here and on the second triangle add scheduler entries so the
-				// 81-entry window cuts fall where the original's do (the second tri++ is issued last, op50).
+				// Every product is bracketed in both triangles: the scheduler's 81-entry window cuts depend on it.
 				float ax = (v10->m_unk0x00.m_x - x0);
 				float ay = (v10->m_unk0x00.m_y - y0);
 				float az = (v10->m_unk0x00.m_z - z0);
@@ -360,7 +359,6 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				tri->m_verts[0] = v00;
 				tri->m_verts[1] = v11;
 				tri->m_verts[2] = v10;
-				// match-only DOUBLE-PAREN (window cut, see above)
 				nx = (cy * az) - (cz * ay);
 				ny = (cz * ax) - (cx * az);
 				nz = (cx * ay) - (cy * ax);

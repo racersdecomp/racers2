@@ -561,13 +561,13 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = g_pi + g_pi;
-		g_unk0x570c34 = ((((twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8))) + g_unk0x570c34)); // match-only DOUBLE-PAREN: likely FLOAT(x)
+		g_unk0x570c34 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_unk0x570c34;
 		g_unk0x570c38 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_unk0x570c38;
 		g_unk0x570c3c = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 14) + g_unk0x570c3c;
-		g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
-		g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
-		g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
-		p_material->m_transparency = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
+		g_unk0x543640 = (((0.5f * sinf(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
+		g_unk0x570c40 = (0.5f * sinf(g_unk0x570c38)) * (1.0f - g_unk0x543640);
+		g_unk0x570c44 = (0.5f * sinf(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
+		p_material->m_transparency = (sinf(g_unk0x570c34) * 0.2f) + 0.4f;
 		return 1;
 	}
 	if (p_mode == 2) {

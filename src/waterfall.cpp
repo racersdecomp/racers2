@@ -895,14 +895,14 @@ int cSteamPoint::UpdateObject(float p_time)
 				if (node) {
 					Vector pos = m_desc.m_pos;
 					cRandom* random = cRandom::GetRandomWrapper();
-					float twoPi = (((g_pi + g_pi))); // DOUBLE-PAREN (SUMWALK temp count)
-					float angle = random->m_float1.rand() * twoPi;
+					float twoPi = g_pi + g_pi;
+					float angle = (random->m_float1.rand() * twoPi);
 					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
-					float distance = (random2->m_float1.rand() * radius); // DOUBLE-PAREN
+					float distance = (random2->m_float1.rand() * radius);
 					node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-					pos.m_x = sinf(angle) * distance + pos.m_x;
-					pos.m_z = cosf(angle) * distance + pos.m_z;
+					pos.m_x = (sinf(angle) * distance) + pos.m_x;
+					pos.m_z = (cosf(angle) * distance) + pos.m_z;
 					node->GetPosition() = pos;
 					node->GetVelocity() = m_velocity;
 					node->FUN_0048b0c0(0);

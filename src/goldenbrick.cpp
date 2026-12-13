@@ -187,15 +187,15 @@ int cGoldenBrick::UpdateObject(float p_time)
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = cRandom::GetRandomWrapper();
-				float twoPi = g_pi * 2.0f;
+				float twoPi = (g_pi * 2.0f);
 				float phi = (random->m_float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
 				float theta = FUN_inline_RandScaled(TWO_PI, cRandom::GetRandomWrapper());
-				float sinTheta = (float) ((sin(theta))); // match-only DOUBLE-PAREN: likely FSIN(x)
+				float sinTheta = sinf(theta);
 
 				Vector offset;
-				offset.m_x = ((float) sin(phi) * sinTheta) * 1.5f; // match-only DOUBLE-PAREN: likely FSIN(x)
-				offset.m_y = (float) cos(theta) * -1.5f;
-				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
+				offset.m_x = (sinf(phi) * sinTheta) * 1.5f;
+				offset.m_y = (cosf(theta) * -1.5f);
+				offset.m_z = (cosf(phi) * sinTheta) * 1.5f;
 
 				offset += *GetPos();
 
