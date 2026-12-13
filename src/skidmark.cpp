@@ -23,7 +23,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 	vb->SetVertex(bytes);
 
 	const Vector* pos = m_pos;
-	const sSkidUV* uv = m_uv;
+	const cTextureUV* uv = m_uv;
 	const sSkidColor* color = m_color;
 	for (int i = 4; i != 0; i--) {
 		vb->SetVector(pos);
@@ -106,7 +106,7 @@ void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const s
 }
 
 // A texture coordinate pair built in place (the original builds each one in a stack temporary).
-struct sSkidUVC : public sSkidUV {
+struct sSkidUVC : public cTextureUV {
 	sSkidUVC(float p_u, float p_v)
 	{
 		m_u = p_u;
@@ -216,7 +216,7 @@ void cEffectSkidmarks::Reset()
 			color.m_r = 0;
 			color.m_a = 0;
 			vb->SetColour(&color);
-			sSkidUV uv;
+			cTextureUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;
 			vb->SetTextureCoord(0, &uv);
@@ -227,6 +227,7 @@ void cEffectSkidmarks::Reset()
 }
 
 #include "profile.h"
+#include "textureuv.h"
 
 // The material parameters as this unit fills them (layout of sMaterialParams: the three colours as
 // byte quads built as temporaries).

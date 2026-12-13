@@ -16,49 +16,55 @@
 // constants); every object description head builds its flags with it (op61). Member set and names: PS2 DWARF.
 // SIZE 0x04
 struct cObjectControl {
-	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
-	unsigned int& FUN_inline_BitsRef() { return *(unsigned int*) this; } // the word as an lvalue (raw RMW code)
-	void FUN_inline_SetBits(unsigned int p_bits) { *(unsigned int*) this = p_bits; }
-	// The word updated as a whole (the object units kept these as file-local twins; no PS2 member name survives).
-	void FUN_inline_Or(unsigned int p_bits) { *(unsigned int*) this |= p_bits; }
-	void FUN_inline_SetMask(unsigned int p_clear, unsigned int p_set) { *(unsigned int*) this = *(unsigned int*) this & p_clear | p_set; }
-	// Set / clear one bit. In the original the helper received the ADDRESS of the word (hst4); the member
-	// operates on *this through a pointer, which is the same thing at every call site.
-	void FUN_inline_SetFlag(unsigned int p_flag)
+	// Readers (UNSURE-NAME; PS2 emits cObjectControl::GetEditorSleepAll, so the class reads through getters).
+	unsigned int GetNeedsIniting() const { return NeedsIniting; }
+	unsigned int GetPhysicsSleep() const { return PhysicsSleep; }
+	unsigned int GetUpdateSleep() const { return UpdateSleep; }
+	unsigned int GetRenderSleep() const { return RenderSleep; }
+	unsigned int GetNoRenderInterp() const { return NoRenderInterp; }
+	unsigned int GetNoAutoDelete() const { return NoAutoDelete; }
+	unsigned int GetMemAlloced() const { return MemAlloced; }
+	unsigned int GetAIData() const { return AIData; }
+	void SetAIData(int p_value) { AIData = p_value; }
+	void SetNoAutoDelete(int p_value) { NoAutoDelete = p_value; }
+	// Guarded setters (the bit is written only when it changes; an int parameter gives the original's
+	// `and ecx,4; cmp cl,4`). Names are ours, UNSURE-NAME: PS2 emits no copy. sco16.
+	void SetNeedsIniting(int p_value)
 	{
-		unsigned int* p_flags = (unsigned int*) this;
-		if ((*p_flags & p_flag) != p_flag) {
-			*p_flags |= p_flag;
+		if (NeedsIniting != p_value) {
+			NeedsIniting = p_value;
 		}
 	}
-	void FUN_inline_ClearFlag(unsigned int p_flag)
+	void SetPhysicsSleep(int p_value)
 	{
-		unsigned int* p_flags = (unsigned int*) this;
-		if (*p_flags & p_flag) {
-			*p_flags &= ~p_flag;
+		if (PhysicsSleep != p_value) {
+			PhysicsSleep = p_value;
 		}
 	}
-	// Flag set / clear that notify (0x2000000 is set when the flag ends up clear).
-	void FUN_inline_SetFlagNotify(unsigned int p_flag)
+	void SetUpdateSleep(int p_value)
 	{
-		unsigned int* p_flags = (unsigned int*) this;
-		if ((*p_flags & p_flag) != p_flag) {
-			*p_flags |= p_flag;
-			if (!(*p_flags & p_flag)) {
-				*p_flags |= 0x2000000;
+		if (UpdateSleep != p_value) {
+			UpdateSleep = p_value;
+		}
+	}
+	// A render-sleep flag that ends up clear drops the interpolation for the next frame.
+	void SetRenderSleep(int p_value)
+	{
+		if (RenderSleep != p_value) {
+			RenderSleep = p_value;
+			if (!RenderSleep) {
+				NoRenderInterp = 1;
 			}
 		}
 	}
-	void FUN_inline_ClearFlagNotify(unsigned int p_flag)
+	void SetNoRenderInterp(int p_value)
 	{
-		unsigned int* p_flags = (unsigned int*) this;
-		if (*p_flags & p_flag) {
-			*p_flags &= ~p_flag;
-			if (!(*p_flags & p_flag)) {
-				*p_flags |= 0x2000000;
-			}
+		if (NoRenderInterp != p_value) {
+			NoRenderInterp = p_value;
 		}
 	}
+	unsigned int GetEditorSleepAll(); // 0x4a3140 (PS2 cObjectControl::GetEditorSleepAll), objectlist.cpp
+	void FlipEditorSleepAll();        // 0x4a3150, objectlist.cpp. UNSURE-NAME
 	cObjectControl(int p_PhysicsSleep, int p_RenderSleep, int p_UpdateSleep, int p_NeedsIniting, unsigned char p_LayerNumber, int p_EditorSleepAll, unsigned char p_AIData, int p_NoAutoDelete, int p_MemAlloced, int p_NoRenderInterp);
 
 	unsigned int NeedsIniting : 1;

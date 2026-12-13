@@ -338,7 +338,7 @@ class cCamera;
 // cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
 class cUnk0x496120;
 class cLegoRacer;
-struct sViewport;
+struct cRect;
 
 // The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
 // cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it.
@@ -472,7 +472,7 @@ public:
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);
 	void CreateCameras();
-	void CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
+	void CreateCamera(int p_index, const cRect& p_viewport, int p_a, int p_flag);
 	void ResetCameraViewports();
 	void DestroyFoyer();
 	void StopMusic(); // does not use this

@@ -102,7 +102,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43a200
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cFoyerStartPos((sObjectDesc*) p_desc);
 	}

@@ -51,11 +51,11 @@ int cSkeleton::UpdateObject(float p_time)
 void cSkeleton::SetSkeletonDisplayOff(int p_on)
 {
 	if (p_on) {
-		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.SetRenderSleep(1);
 		m_skeletonDisplayOff |= 4;
 	}
 	else {
-		m_flags.FUN_inline_ClearFlagNotify(8);
+		m_flags.SetRenderSleep(0);
 		m_skeletonDisplayOff &= ~4;
 	}
 }
@@ -100,7 +100,7 @@ void cSkeleton::InitialiseObject()
 {
 	cBone* bones;
 
-	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
+	if (!m_flags.GetMemAlloced()) {
 		cFile file((const char*) &m_params, tFileRead, 0);
 		int size = file.Size();
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
@@ -121,7 +121,7 @@ void cSkeleton::InitialiseObject()
 		m_unk0x1e4 = new cAnimMaster(this, (unsigned char*) header);
 		m_unk0x1e4->InitialiseObject();
 		cObjectControl* flags = &m_unk0x1e4->m_flags;
-		flags->FUN_inline_Or(0x400000);
+		flags->SetNoAutoDelete(1);
 
 		cMemorySystem::GetMemorySys()->FreeMemory(header);
 	}

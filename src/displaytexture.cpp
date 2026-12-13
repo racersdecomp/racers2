@@ -2042,7 +2042,7 @@ int cDisplay::DegradeVideoRAMScheme()
 							m_presentParams.BackBufferFormat = m_mode.Format;
 							FUN_004aebb0();
 							gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
-							sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+							cRect rect(0, 0, m_mode.Width, m_mode.Height);
 							SetViewport(m_unk0x24520, rect);
 							return 1;
 						}

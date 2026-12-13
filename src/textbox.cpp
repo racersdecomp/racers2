@@ -784,7 +784,7 @@ cTextBoxManager::~cTextBoxManager()
 // FUNCTION: LEGORACERS2 0x438ec0
 void cTextBoxManager::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 		sInitCObject desc = tmp;
 		{
@@ -795,7 +795,7 @@ void cTextBoxManager::InitialiseObject()
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->InitialiseObject();
 		cObjectControl* boxFlags = &m_boxes[0]->m_flags;
-		boxFlags->NoAutoDelete = 1;
+		boxFlags->SetNoAutoDelete(1);
 	}
 	cObject::InitialiseObject();
 }

@@ -25,7 +25,7 @@ public:
 	bool FUN_inline_IsFrozen()
 	{
 		cObjectControl& flags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		return ((flags.FUN_inline_Bits() >> 3) & 2) | (flags.FUN_inline_Bits() & 2);
+		return flags.EditorSleepAll | flags.GetPhysicsSleep();
 	}
 
 	cObject* m_owner;          // 0x04

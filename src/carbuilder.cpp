@@ -111,7 +111,7 @@ void cBrickManager::InitialiseObject()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_pegs[wheel][corner] = (cLegoBrickObject*) object;
 			object->InitialiseObject();
-			m_pegs[wheel][corner]->m_flags.FUN_inline_Or(0x400000);
+			m_pegs[wheel][corner]->m_flags.SetNoAutoDelete(1);
 		}
 	}
 
@@ -312,7 +312,7 @@ found:
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
-				m_pegs[row][corner]->m_flags.FUN_inline_SetFlagNotify(8);
+				m_pegs[row][corner]->m_flags.SetRenderSleep(1);
 			}
 		}
 
@@ -380,7 +380,7 @@ found:
 				else {
 					pegBase->SetRot(flipped);
 				}
-				peg->m_flags.FUN_inline_ClearFlagNotify(8);
+				peg->m_flags.SetRenderSleep(0);
 			}
 		}
 	}
@@ -435,7 +435,7 @@ int cBrickManager::DeactivateCurrentBrick()
 		m_heldBrick = 0;
 		for (int i = 0; i < 9; i++) {
 			for (int j = 0; j < 4; j++) {
-				m_pegs[i][j]->m_flags.FUN_inline_SetFlagNotify(8);
+				m_pegs[i][j]->m_flags.SetRenderSleep(1);
 			}
 		}
 	}
@@ -556,7 +556,7 @@ void cBrickManager::ClearBrickManager()
 
 	for (i = 0; i < 9; i++) {
 		for (j = 0; j < 4; j++) {
-			m_pegs[i][j]->m_flags.FUN_inline_SetFlagNotify(8);
+			m_pegs[i][j]->m_flags.SetRenderSleep(1);
 		}
 	}
 

@@ -202,7 +202,7 @@ cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 
 	m_videoName.m_name[0] = 0;
 	for (i = 0; i < 3; i++) {
-		m_memCardCheckOK[i] = 0;
+		m_MCWarnString[i] = 0;
 	}
 
 	for (i = 0; i < 2; i++) {
@@ -245,11 +245,11 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl->Initialise();
 
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
-	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
 	cObjectControl* flags = &m_pCamera->m_flags;
-	flags->NoAutoDelete = 1;
+	flags->SetNoAutoDelete(1);
 	m_pCamera->m_bViewObjects = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
@@ -818,10 +818,10 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 	switch (m_loadSaveState) {
 	case tSecLSFinish: {
 		for (int i = 0; i < 3; i++) {
-			cTextString* text = (cTextString*) m_memCardCheckOK[i];
+			cTextString* text = m_MCWarnString[i];
 			if (text) {
 				text->Free();
-				m_memCardCheckOK[i] = 0;
+				m_MCWarnString[i] = 0;
 			}
 		}
 
@@ -1613,32 +1613,20 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // per argument, like sQuatC / Vector).
 
 // The directional lights' description: the header (the original copies g_unk0x67a418 into a
-// header local first and that into the description) and what cLightData and
+// header local first and that into the description) and what cLight and
 // cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
 struct sGfLightDesc {
-	sGfLightDesc(const sInitCObject& p_head, const sVec4& p_ambient, const sVec4& p_diffuse, const sVec4& p_specular,
+	sGfLightDesc(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse, const sColour& p_specular,
 		const Vector& p_direction)
 		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
 	{
 	}
 
 	sInitCObject m_head; // 0x00
-	sVec4 m_ambient;          // 0x34
-	sVec4 m_diffuse;          // 0x44
-	sVec4 m_specular;         // 0x54
+	sColour m_ambient;          // 0x34
+	sColour m_diffuse;          // 0x44
+	sColour m_specular;         // 0x54
 	Vector m_direction;        // 0x64
-};
-
-// The ambient light's description (sAmbientLightDesc layout), flags from an cObjectControl temporary
-// and a 4-byte colour built byte by byte.
-struct sGfAmbientLightDesc : public sInitCObject {
-	sGfAmbientLightDesc(cRGBA p_colour)
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
-		  m_colour(p_colour)
-	{
-	}
-
-	cRGBA m_colour; // 0x34
 };
 
 // FUNCTION: LEGORACERS2 0x4297d0
@@ -1682,12 +1670,12 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The three cameras.
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
-	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
 		m_pCamera3D[i]->InitialiseObject();
 		cObjectControl& flags = m_pCamera3D[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.NoAutoDelete = 1;
+		flags.SetNoAutoDelete(1);
 		m_pCamera3D[i]->m_viewOverlaysType = -1;
 		m_pCamera3D[i]->m_cameraIsActive = 0;
 		m_pCamera3D[i]->m_variableAspect = 0;
@@ -1705,16 +1693,16 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The ambient light.
-	sGfAmbientLightDesc ambient(cRGBA(0x96, 0x96, 0x96, 0xff));
+	sInitAmbientLight ambient(String24("NoName"), String24(g_unk0x553888), cRGBA(0x96, 0x96, 0x96, 0xff));
 	m_pAmbLight = new cAmbientLight((sObjectDesc*) &ambient);
 	m_pAmbLight->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
-	// two-argument constructor (sLightInit), which swapped cLightData's 0x10 and 0x20 colours against the
+	// two-argument constructor (sLightInit), which swapped cLight's 0x10 and 0x20 colours against the
 	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
 	sInitCObject head = g_unk0x67a418;
-	sGfLightDesc lightDesc(head, sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec4(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
+	sGfLightDesc lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
 		m_pDirLight[i] = new cDirectionalLight((sObjectDesc*) &lightDesc);
 		m_pDirLight[i]->InitialiseObject();
@@ -1795,13 +1783,13 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 // FUNCTION: LEGORACERS2 0x42a2e0
 void cDirectionalLight::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	SwitchLight(!((m_flags.FUN_inline_Bits() >> 1 & 8) | (m_flags.FUN_inline_Bits() & 8)));
+	SwitchLight(!(m_flags.EditorSleepAll | m_flags.GetRenderSleep()));
 }
 
 // 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
@@ -1810,7 +1798,7 @@ void cDirectionalLight::InitialiseObject()
 void cAmbientLight::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
+	if (m_flags.GetEditorSleepAll() == 0) {
 		SetLightInfo();
 	}
 }
@@ -2112,7 +2100,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 // FUNCTION: LEGORACERS2 0x42aac0
 void cSecondaryManager::ResetCameraViewport()
 {
-	m_pCamera->SetDimensions(sViewport(0, 0, gpDisplayChars->m_width, gpDisplayChars->m_height));
+	m_pCamera->SetDimensions(cRect(0, 0, gpDisplayChars->m_width, gpDisplayChars->m_height));
 }
 
 // FUNCTION: LEGORACERS2 0x42ab00
@@ -2201,11 +2189,10 @@ int cSecondaryManager::DoCDCheck(int p_a)
 	int result = gTheGameManager.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
-			cTextString** texts = (cTextString**) m_pCDCheckStrings;
 			for (int i = 0; i < 2; i++) {
-				if (texts[i]) {
-					texts[i]->Free();
-					texts[i] = 0;
+				if (m_pCDCheckStrings[i]) {
+					m_pCDCheckStrings[i]->Free();
+					m_pCDCheckStrings[i] = 0;
 				}
 			}
 
@@ -2216,32 +2203,32 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				sTextStringProps desc;
 				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 				desc.m_layer = 0xf;
-				m_pCDCheckStrings[0] = (int) g_overlayManager.GetTextString(desc, -1);
-				m_pCDCheckStrings[1] = (int) g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[0] = g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[1] = g_overlayManager.GetTextString(desc, -1);
 
 				float scale = 0.5f;
-				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
-				float width0 = ((cTextString*) m_pCDCheckStrings[0])->m_width;
+				m_pCDCheckStrings[0]->SetScale(scale);
+				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
+				float width0 = m_pCDCheckStrings[0]->StringWidth;
 				if (width0 > 0.8f) {
 					scale = (0.8f / width0) * 0.5f;
 				}
 
-				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[0])->SetPosition(sVec2(0.5f, 0.45f), -1);
-				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
+				m_pCDCheckStrings[0]->SetScale(scale);
+				m_pCDCheckStrings[0]->SetPosition(sVec2(0.5f, 0.45f), -1);
+				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
-				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
-				float width1 = ((cTextString*) m_pCDCheckStrings[1])->m_width;
+				m_pCDCheckStrings[1]->SetScale(scale);
+				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
+				float width1 = m_pCDCheckStrings[1]->StringWidth;
 				if (width1 > 0.8f) {
 					scale = (0.8f / width1) * 0.5f;
 				}
 
-				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[1])->SetPosition(sVec2(0.5f, 0.52f), -1);
-				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
+				m_pCDCheckStrings[1]->SetScale(scale);
+				m_pCDCheckStrings[1]->SetPosition(sVec2(0.5f, 0.52f), -1);
+				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
 			}
 
 			m_cdCheckActive = 1;

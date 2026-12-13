@@ -259,7 +259,7 @@ const float c_volumeBracketY = 0.145f;
 
 static inline float VolWidth(cTextString* p_text)
 {
-	return p_text->m_width;
+	return p_text->StringWidth;
 }
 
 // The sprite table (a cGameManager member, read through an inline accessor).
@@ -421,7 +421,7 @@ void cDial::FindMenuItemBounds()
 	sPoint2 max;
 	max = pos;
 	sPoint2 size;
-	size.m_x = text->m_width;
+	size.m_x = text->StringWidth;
 	max.m_x += size.m_x;
 	size.m_y = text->GetStringHeight();
 	max.m_y += size.m_y;
@@ -972,14 +972,14 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
 	m_texts[3]->SetScale(1.0f);
 	m_texts[3]->SetText(p_textA, 8, 0);
-	float widthA = m_texts[3]->m_width;
+	float widthA = m_texts[3]->StringWidth;
 	if (widthA > p_width) {
 		m_texts[3]->SetScale(p_width / widthA);
 		m_texts[3]->SetText(p_textA, 8, 0);
 	}
 	m_texts[4]->SetScale(1.0f);
 	m_texts[4]->SetText(p_textB, 8, 0);
-	float widthB = m_texts[4]->m_width;
+	float widthB = m_texts[4]->StringWidth;
 	if (widthB > p_width) {
 		m_texts[4]->SetScale(p_width / widthB);
 		m_texts[4]->SetText(p_textB, 8, 0);
@@ -1024,7 +1024,7 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	float widths[3];
 	float total = 0.0f;
 	for (i = 0; i < 3; i++) {
-		widths[i] = m_texts[i]->m_width;
+		widths[i] = m_texts[i]->StringWidth;
 		total += widths[i];
 	}
 
@@ -1176,7 +1176,7 @@ void cYesNo::FindMenuItemBounds()
 			sPoint2 min = item->m_desc.m_pos;
 			sPoint2 max = min;
 			sPoint2 size;
-			size.m_x = item->m_width;
+			size.m_x = item->StringWidth;
 			max.m_x += size.m_x;
 			size.m_y = item->GetStringHeight();
 			max.m_y += size.m_y;
@@ -1316,7 +1316,7 @@ void cNumberSelect::FindMenuItemBounds()
 	sPoint2 min = item->m_desc.m_pos;
 	sPoint2 max = min;
 	sPoint2 size;
-	size.m_x = item->m_width;
+	size.m_x = item->StringWidth;
 	max.m_x += size.m_x;
 	size.m_y = item->GetStringHeight();
 	max.m_y += size.m_y;
@@ -1462,7 +1462,7 @@ void cStringSelect::FindMenuItemBounds()
 		sPoint2 pos;
 		pos = m_text->m_desc.m_pos;
 		float height = m_text->GetStringHeight();
-		float width = m_text->m_width;
+		float width = m_text->StringWidth;
 		if (width < m_width) {
 			float extra = m_width - width;
 			pos.m_x = pos.m_x - extra * 0.5f;

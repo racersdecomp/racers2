@@ -22,9 +22,6 @@ public:
 
 // Object description passed to constructors.
 struct sObjectDesc {
-	unsigned int GetEditorSleepAll();
-	void FlipEditorSleepAll();
-
 	cObjectControl m_flags;     // 0x00 PS2 State (the sInitCObject head)
 	String24 m_name;             // 0x04
 	String24 m_parentName;       // 0x1c

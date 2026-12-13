@@ -58,9 +58,9 @@ cWeaponPickup::~cWeaponPickup()
 void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
-		m_child->m_flags.NoAutoDelete = 1;
+		m_child->m_flags.SetNoAutoDelete(1);
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
@@ -83,7 +83,7 @@ void cWeaponPickup::InitialiseObject()
 	cGeneralStatic::InitialiseObject();
 	cObject::m_radius = 1.0f;
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
-	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe05fff) | 0x4000);
+	m_flags.SetAIData(2);
 	m_child->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;
@@ -153,20 +153,20 @@ void cWeaponPickup::SetStatus(int p_state)
 	default:
 		m_state = 0;
 		m_timer = 0.0f;
-		m_flags.FUN_inline_SetFlagNotify(8);
-		m_child->m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.SetRenderSleep(1);
+		m_child->m_flags.SetRenderSleep(1);
 		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 3:
-		m_flags.FUN_inline_SetFlagNotify(8);
-		m_child->m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.SetRenderSleep(1);
+		m_child->m_flags.SetRenderSleep(1);
 		m_timer = cWeaponPickup::m_WaitTime;
 		m_state = 3;
 		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 2:
-		m_flags.FUN_inline_ClearFlagNotify(8);
-		m_child->m_flags.FUN_inline_ClearFlagNotify(8);
+		m_flags.SetRenderSleep(0);
+		m_child->m_flags.SetRenderSleep(0);
 		m_timer = 0.0f;
 		m_state = 2;
 		FUN_004b9850(handle);

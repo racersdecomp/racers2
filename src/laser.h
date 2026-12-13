@@ -6,6 +6,7 @@
 #include "wave.h"
 #include "clouds.h"
 #include "objectfactory.h"
+#include "textureuv.h"
 
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
@@ -13,13 +14,6 @@
 // FloatToInt (hand-written fistp): maths.h.
 
 // Texture coordinates (an empty constructor: 0x409190 in the original, a shared COMDAT).
-struct sLaserUV {
-	sLaserUV() {}
-
-	float m_u; // 0x00
-	float m_v; // 0x04
-};
-
 // Colour as stored in a Direct3D colour dword (b, g, r, a in memory order).
 // SIZE 0x04
 struct sLaserColor {
@@ -42,7 +36,7 @@ struct sLaserColor {
 struct sLaserVert {
 	Vector m_pos;        // 0x00
 	sLaserColor m_color; // 0x0c
-	sLaserUV m_uv;      // 0x10
+	cTextureUV m_uv;      // 0x10
 };
 
 // One drawable quad, as the laser code sees it. The storage is sCloudMesh (clouds.h): the original uses one quad type

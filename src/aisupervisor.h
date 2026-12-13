@@ -126,8 +126,8 @@ class cInputDevice; // inputdevice.h
 class cLegoRacer;
 class cAITilt {
 public:
-	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
-	void FUN_0044cb80() { ((sUnk0x44cb80*) this)->sUnk0x44cb80::sUnk0x44cb80(); } // PS2? cMagnaTrack::cMagnaTrack
+	// unk44ca50.cpp: 0x44cb80 is the cMagnaTrack constructor, 0x44cb90 / 0x44cbe0 the reset / update.
+	void FUN_0044cb80() { ((cMagnaTrack*) this)->cMagnaTrack::cMagnaTrack(); }
 	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
 	void Update() { ((cMagnaTrack*) this)->Update(); }
 
@@ -139,7 +139,7 @@ public:
 
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
-	void SetAnimName(const char* p_name) { ((sUnk0x4c06d0*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
+	void SetAnimName(const char* p_name) { ((cMaterial*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)

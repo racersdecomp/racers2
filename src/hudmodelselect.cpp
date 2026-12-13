@@ -7,6 +7,7 @@
 #include "camera.h"
 #include "gamemanager.h"
 #include "gameflow.h"
+#include "vec2.h"
 
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -16,7 +17,7 @@
 // GLOBAL: LEGORACERS2 0x53063c
 const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
-const sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
+const sVec2 CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
 const Vector CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
@@ -26,19 +27,19 @@ const Vector g_unk0x56ba10 = Vector((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
 cRGBA g_unk0x56b968(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56b998
-const sVec4 g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56b998(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b980
-const sVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b970
-const sVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9e0
 const Vector g_unk0x56b9e0(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56b958
-const sVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9f0
-const sVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
-const sVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
 const Vector g_unk0x56ba00 = Vector(-0.707f, 0.0f, -0.707f);
 
@@ -76,7 +77,7 @@ void cCarSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -98,7 +99,7 @@ void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_fla
 	SetUpViewPort(m_pos, m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
-		sHudVec2 centre = HudMin();
+		sVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
 		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
@@ -191,7 +192,7 @@ void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 	float* min = (float*) &p_min;
 	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
-	sHudVec2 size = *(sHudVec2*) max;
+	sVec2 size = *(sVec2*) max;
 	size.m_x = size.m_x - min[0];
 	size.m_y = size.m_y - min[1];
 	if (size.m_x > m_size.m_x) {
@@ -208,8 +209,8 @@ void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x42bb90
 void cCarSelect::FindMenuItemBounds()
 {
-	sHudVec2 min;
-	sHudVec2 max;
+	sVec2 min;
+	sVec2 max;
 	cMenuItem::FindMenuItemBounds();
 	min.m_x = (float) gpDisplayChars->m_width;
 	max.m_x = (float) gpDisplayChars->m_height;
@@ -218,7 +219,7 @@ void cCarSelect::FindMenuItemBounds()
 		max.m_x = 1.0f / max.m_x;
 		min.m_x = m_camera->m_windowCoords.m_x * invW;
 		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
-		sHudVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
+		sVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
 		size += min;
 		if (min.m_x < HudMin().m_x) {
 			HudMin().m_x = min.m_x;
@@ -292,19 +293,19 @@ void cCarSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cCarSelect::SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size)
+void cCarSelect::SetUpViewPort(const sVec2& p_pos, const sVec2& p_size)
 {
 	Vector target;
 	Vector eye;
 	if (m_camera) {
 		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
 			{
-				sHudVec2 corner = p_size;
+				sVec2 corner = p_size;
 				corner *= -0.5f;
 				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
+				m_camera->SetDimensions(cRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
 					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
 			}
 			float fov = g_unk0x53063c;

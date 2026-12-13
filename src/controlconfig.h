@@ -6,6 +6,7 @@
 
 #include "menuitems.h"
 #include "hudwidget.h"
+#include "vec2.h"
 
 struct cFont;
 class cTextString;
@@ -122,7 +123,7 @@ public:
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
 	const wchar_t* FUN_00415570(sLegoControllerMappings* p_config, int p_index); // 0x415570
-	void Begin(int p_id, const sHudVec2& p_pos, int p_index, const sLegoControllerMappings& p_config, const sLegoControllerMappings* p_other,
+	void Begin(int p_id, const sVec2& p_pos, int p_index, const sLegoControllerMappings& p_config, const sLegoControllerMappings* p_other,
 	                  int p_wrap);
 	void SetUpOptions();
 	void HighlightOption(int p_index, int p_on);

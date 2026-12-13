@@ -35,10 +35,10 @@ static cRGBA g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
 // original (it ends at 0x570e08 = carbuilderscreen's chassis table; 0x464aa0 loop end).
 // GLOBAL: LEGORACERS2 0x570d88
 static sLightInit s_characterLights[2] = {
-	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
-	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
+	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
+	sLightInit(sColour(0.7f, 0.7f, 0.7f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
@@ -354,8 +354,8 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x2778->SetText(0x396, 10, 0);
 	m_unk0x277c->SetText(0x397, 10, 0);
 	m_unk0x2780->SetText(0x397, 10, 0);
-	float firstWidth = m_unk0x2774->m_width;
-	float secondWidth = m_unk0x277c->m_width;
+	float firstWidth = m_unk0x2774->StringWidth;
+	float secondWidth = m_unk0x277c->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
 	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;

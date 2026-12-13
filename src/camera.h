@@ -26,7 +26,7 @@ struct sQuatC : public Quaternion {
 };
 
 
-// sViewport: viewport.h.
+// cRect: viewport.h.
 
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68
@@ -34,7 +34,7 @@ struct sCameraDesc {
 	cObjectControl m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
-	sViewport m_viewport;   // 0x34
+	cRect m_viewport;   // 0x34
 	Quaternion m_rot;            // 0x44
 	Vector m_pos;            // 0x54
 	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
@@ -80,7 +80,7 @@ public:
 	void Use();
 	float GetZOrder(const Vector* p_point);
 	void SetCameraActive();
-	void SetDimensions(sViewport p_viewport);
+	void SetDimensions(cRect p_viewport);
 	void StoreCamVel();
 	int LookFromObjectCentre(cMobilePhysics* p_target);
 	int CameraOnPole(cMobilePhysics* p_target);
@@ -96,7 +96,7 @@ public:
 	float m_fov;                // 0x1a4 degrees
 	float m_near;               // 0x1a8
 	float m_far;                // 0x1ac
-	sViewport m_windowCoords;       // 0x1b0
+	cRect m_windowCoords;       // 0x1b0
 	int m_cameraIsActive;             // 0x1c0 frustum needs updating
 	int m_viewport;             // 0x1c4 viewport handle
 	int m_viewOverlaysType;             // 0x1c8
@@ -140,7 +140,7 @@ public:
 			}
 
 			CamInited = 1;
-			desc->m_viewport = sViewport(0, 0, 0, 0);
+			desc->m_viewport = cRect(0, 0, 0, 0);
 			desc->m_unk0x60 &= ~0x1f;
 		}
 

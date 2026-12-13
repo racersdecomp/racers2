@@ -250,7 +250,7 @@ cStartLightsManager::~cStartLightsManager()
 {
 }
 
-struct sSlVec4 : public sVec4 {
+struct sSlVec4 : public sColour {
 	sSlVec4(float p_x, float p_y, float p_z, float p_w)
 	{
 		m_x = p_x;
@@ -263,11 +263,11 @@ struct sSlVec4 : public sVec4 {
 struct sSlLightDesc {
 	sSlLightDesc(
 		const sInitCObject& p_head,
-		const sVec4& p_ambient,
-		const sVec4& p_diffuse,
-		const sVec4& p_specular,
+		const sColour& p_ambient,
+		const sColour& p_diffuse,
+		const sColour& p_specular,
 		const Vector& p_unk0x64,
-		const sVec4& p_unk0x70
+		const sColour& p_unk0x70
 	)
 		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_unk0x64(p_unk0x64),
 		  m_unk0x70(p_unk0x70)
@@ -275,17 +275,17 @@ struct sSlLightDesc {
 	}
 
 	sInitCObject m_head; // 0x00
-	sVec4 m_ambient;          // 0x34
-	sVec4 m_diffuse;          // 0x44
-	sVec4 m_specular;         // 0x54
+	sColour m_ambient;          // 0x34
+	sColour m_diffuse;          // 0x44
+	sColour m_specular;         // 0x54
 	Vector m_unk0x64;          // 0x64
-	sVec4 m_unk0x70;          // 0x70
+	sColour m_unk0x70;          // 0x70
 };
 
 // FUNCTION: LEGORACERS2 0x40f3d0
 void cStartLightsManager::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_unk0x553888));
@@ -312,13 +312,13 @@ void cStartLightsManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x40f740
 void cPointLight::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	SwitchLight(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
+	SwitchLight(!(m_flags.GetRenderSleep() | m_flags.EditorSleepAll));
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
@@ -371,7 +371,7 @@ void cStartLightsManager::RemoveStartSounds()
 	}
 }
 
-struct sSlVec4B : public sVec4 {
+struct sSlVec4B : public sColour {
 	sSlVec4B(float p_x, float p_y, float p_z, float p_w)
 	{
 		m_x = p_x;
@@ -389,13 +389,13 @@ void cStartLightsManager::Begin(int p_a)
 		m_unk0x8c[1] = gpRenderer->GetMaterial((unsigned char*) "LIGHT2");
 		m_unk0x8c[2] = gpRenderer->GetMaterial((unsigned char*) "LIGHT3");
 
-		sUnk0x4c06d0** slot = m_unk0x8c;
+		cMaterial** slot = m_unk0x8c;
 		for (int i = 0; i < 3; i++, slot++) {
-			sUnk0x4c06d0* material = *slot;
+			cMaterial* material = *slot;
 			if (material) {
-				*(sVec4*) &(*slot)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
-				*(sVec4*) &(*slot)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
-				*(sVec4*) &(*slot)->m_emissive = sSlVec4B(0.1f, 0.1f, 0.1f, 0.0f);
+				*(sColour*) &(*slot)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sColour*) &(*slot)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sColour*) &(*slot)->m_emissive = sSlVec4B(0.1f, 0.1f, 0.1f, 0.0f);
 			}
 		}
 	}
@@ -425,7 +425,7 @@ void cStartLightsManager::Begin(int p_a)
 }
 
 // A light colour built as a temporary and copied into the light as one block.
-struct sStartLightsColour : public sVec4 {
+struct sStartLightsColour : public sColour {
 	sStartLightsColour(float p_x, float p_y, float p_z, float p_w)
 	{
 		m_x = p_x;
@@ -537,34 +537,34 @@ void cStartLightsManager::FUN_00410040()
 // FUNCTION: LEGORACERS2 0x410090
 void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 {
-	sVec4 col;
+	sColour col;
 
 	if (p_mode == 0) {
-		col = sVec4(0.1f, 0.1f, 0.1f, 0.0f);
+		col = sColour(0.1f, 0.1f, 0.1f, 0.0f);
 		m_unk0xac->SwitchLight(0);
 	}
 	else {
 		if (p_mode == 2) {
-			col = sVec4(0.0f, 1.0f, 0.0f, 0.0f);
-			m_unk0xac->m_diffuse = sVec4(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
+			col = sColour(0.0f, 1.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sColour(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
 		}
 		else {
-			col = sVec4(1.0f, 0.0f, 0.0f, 0.0f);
-			m_unk0xac->m_diffuse = sVec4(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
+			col = sColour(1.0f, 0.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sColour(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
 		m_unk0xac->SetLightInfo();
 		m_unk0xac->SwitchLight(1);
 	}
 
-	sUnk0x4c06d0* material = m_unk0x8c[p_which];
+	cMaterial* material = m_unk0x8c[p_which];
 	if (material) {
 		float scale;
 		col.m_x = col.m_x * (scale = m_unk0xb4);
 		col.m_y = col.m_y * scale;
 		col.m_z = col.m_z * scale;
 		col.m_w = col.m_w * scale;
-		*(sVec4*) &material->m_emissive = col;
+		*(sColour*) &material->m_emissive = col;
 	}
 }
 
@@ -621,7 +621,7 @@ cStartOfRace::~cStartOfRace()
 // FUNCTION: LEGORACERS2 0x4103c0
 void cStartOfRace::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_unk0x553888));
 		sInitCObject desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
@@ -630,7 +630,7 @@ void cStartOfRace::InitialiseObject()
 	cObject::InitialiseObject();
 	m_lights->InitialiseObject();
 	cObjectControl& flags = m_lights->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.NoAutoDelete = 1;
+	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x410470

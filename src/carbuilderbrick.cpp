@@ -59,10 +59,10 @@ void cLegoBrickObject::ShutDownObject()
 int cLegoBrickObject::UpdateObject(float p_time)
 {
 	if (m_state & 0x80) {
-		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.SetRenderSleep(1);
 	}
 	else {
-		m_flags.FUN_inline_ClearFlagNotify(8);
+		m_flags.SetRenderSleep(0);
 	}
 
 	if (m_state & 0x100) {
@@ -157,7 +157,7 @@ void cLegoBrickObject::Activate()
 {
 	m_unk0xdc = 0;
 	m_state |= 0x30;
-	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.SetRenderSleep(0);
 	if (m_flags.UpdateSleep) {
 		m_flags.UpdateSleep = 0;
 	}
@@ -167,8 +167,8 @@ void cLegoBrickObject::Activate()
 void cLegoBrickObject::Deactivate()
 {
 	m_state &= ~0x10;
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetUpdateSleep(1);
 	DeselectBrick();
 }
 
@@ -183,10 +183,10 @@ void cLegoBrickObject::DeselectBrick()
 {
 	m_state &= ~0x20;
 	if (m_state & 0x10) {
-		m_flags.FUN_inline_ClearFlagNotify(8);
+		m_flags.SetRenderSleep(0);
 	}
 	else {
-		m_flags.FUN_inline_SetFlagNotify(8);
+		m_flags.SetRenderSleep(1);
 	}
 }
 

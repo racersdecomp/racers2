@@ -86,7 +86,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcpy(g_unk0x573a80.m_head.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
 	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		String24 launch("Launch");
 		String24 flyLoop("FlyLoop");
@@ -132,10 +132,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x5ac[3]->StopSound();
 
 		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
-		m_unk0x1f4->m_flags.NoAutoDelete = 1;
+		m_unk0x1f4->m_flags.SetNoAutoDelete(1);
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);
-		m_unk0x1f8->m_flags.NoAutoDelete = 1;
+		m_unk0x1f8->m_flags.SetNoAutoDelete(1);
 
 		if (m_unk0x218[0] == -1) {
 			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
@@ -145,58 +145,50 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
-		m_unk0x208->m_flags.NoAutoDelete = 1;
+		m_unk0x208->m_flags.SetNoAutoDelete(1);
 	}
 
 	cWeapon::InitialiseObject();
 	m_unk0x208->InitialiseObject();
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	cObjectControl& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.FUN_inline_SetMask(0xffe09fff, 0x8000);
+	flags.SetAIData(4);
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1f8->InitialiseObject();
 
 	{
 		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 8) != 8) {
-			flags.FUN_inline_Or(8);
+		if (flags.GetRenderSleep() != 1) {
+			flags.RenderSleep = 1;
 
-			if (!(flags.FUN_inline_Bits() & 8)) {
-				flags.FUN_inline_Or(0x2000000);
+			if (!(flags.GetRenderSleep())) {
+				flags.NoRenderInterp = 1;
 			}
 		}
 	}
 	{
 		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 4) != 4) {
-			flags.FUN_inline_Or(4);
-		}
+		flags.SetUpdateSleep(1);
 	}
 	{
 		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 2) != 2) {
-			flags.FUN_inline_Or(2);
-		}
+		flags.SetPhysicsSleep(1);
 	}
 	{
 		cObjectControl& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 2) != 2) {
-			flags.FUN_inline_Or(2);
-		}
+		flags.SetPhysicsSleep(1);
 	}
 	{
 		cObjectControl& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 4) != 4) {
-			flags.FUN_inline_Or(4);
-		}
+		flags.SetUpdateSleep(1);
 	}
 
 	Vector up;
@@ -271,12 +263,12 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1e8 = 50.0f;
 	m_unk0x1a0 = 1;
 
-	m_flags.FUN_inline_ClearFlagNotify(8);
-	m_flags.FUN_inline_ClearFlag(2);
-	m_unk0x1f4->m_flags.FUN_inline_ClearFlagNotify(8);
-	m_unk0x1f4->m_flags.FUN_inline_ClearFlag(2);
-	m_unk0x208->m_flags.FUN_inline_ClearFlag(2);
-	m_unk0x208->m_flags.FUN_inline_ClearFlag(4);
+	m_flags.SetRenderSleep(0);
+	m_flags.SetPhysicsSleep(0);
+	m_unk0x1f4->m_flags.SetRenderSleep(0);
+	m_unk0x1f4->m_flags.SetPhysicsSleep(0);
+	m_unk0x208->m_flags.SetPhysicsSleep(0);
+	m_unk0x208->m_flags.SetUpdateSleep(0);
 
 	m_unk0x1d0.m_z = 0.0f;
 	m_unk0x1d0.m_x = 0.0f;
@@ -312,37 +304,33 @@ void cWeaponCorkScrew::DeactivateWeapon()
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 
 	cObjectControl* drillFlags = &m_unk0x1f4->m_flags;
-	if ((drillFlags->FUN_inline_Bits() & 8) != 8) {
-		drillFlags->FUN_inline_Or(8);
+	if (drillFlags->GetRenderSleep() != 1) {
+		drillFlags->RenderSleep = 1;
 
-		if (!(drillFlags->FUN_inline_Bits() & 8)) {
-			drillFlags->FUN_inline_Or(0x2000000);
+		if (!(drillFlags->GetRenderSleep())) {
+			drillFlags->NoRenderInterp = 1;
 		}
 	}
 
 	drillFlags = &m_unk0x1f4->m_flags;
-	if ((drillFlags->FUN_inline_Bits() & 2) != 2) {
-		drillFlags->FUN_inline_Or(2);
-	}
+	drillFlags->SetPhysicsSleep(1);
 
 	cObjectControl* sensorFlags = &m_unk0x208->m_flags;
-	if ((sensorFlags->FUN_inline_Bits() & 8) != 8) {
-		sensorFlags->FUN_inline_Or(8);
+	if (sensorFlags->GetRenderSleep() != 1) {
+		sensorFlags->RenderSleep = 1;
 
-		if (!(sensorFlags->FUN_inline_Bits() & 8)) {
-			sensorFlags->FUN_inline_Or(0x2000000);
+		if (!(sensorFlags->GetRenderSleep())) {
+			sensorFlags->NoRenderInterp = 1;
 		}
 	}
 
 	sensorFlags = &m_unk0x208->m_flags;
-	if ((sensorFlags->FUN_inline_Bits() & 2) != 2) {
-		sensorFlags->FUN_inline_Or(2);
-	}
+	sensorFlags->SetPhysicsSleep(1);
 
 	cWeapon::DeactivateWeapon();
 	m_unk0x5ac[1]->StopSound();

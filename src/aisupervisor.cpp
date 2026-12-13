@@ -176,7 +176,7 @@ struct sAIAnalogC : sAIAnalog {
 // FUNCTION: LEGORACERS2 0x448980
 void cLegoRacer::InitialiseObject()
 {
-	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
+	if (!m_flags.GetMemAlloced()) {
 		m_unk0x88 = 0;
 		if (cGameManager::GetGameState() == tGSRace) {
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
@@ -219,7 +219,7 @@ void cLegoRacer::InitialiseObject()
 	if (m_unk0x88 != 0) {
 		m_unk0x8c->InitialiseObject();
 		cObjectControl& flags = m_unk0x8c->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.FUN_inline_Or(0x400000);
+		flags.SetNoAutoDelete(1);
 		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, 1);
 	}
 	if (m_unk0xa8 != 0) {

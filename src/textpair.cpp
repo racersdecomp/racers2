@@ -67,7 +67,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 		m_texts[0]->SetScale(scale);
 		m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
 		m_texts[0]->SetText(str, 9, 0);
-		if (m_texts[0]->m_width > p_maxWidth) {
+		if (m_texts[0]->StringWidth > p_maxWidth) {
 			int len = 0;
 			wchar_t* p = str;
 			while (*p++ != 0) {
@@ -96,7 +96,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			dst++;
 			m_texts[0]->SetScale(scale);
 			m_texts[0]->SetText(g_unk0x561760, 9, 0);
-			float w0 = m_texts[0]->m_width;
+			float w0 = m_texts[0]->StringWidth;
 			if (w0 > p_maxWidth) {
 				scale = (p_maxWidth / w0) * scale;
 			}
@@ -107,7 +107,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			*dst = 0;
 			m_texts[1]->SetScale(scale);
 			m_texts[1]->SetText(second, 9, 0);
-			float w1 = m_texts[1]->m_width;
+			float w1 = m_texts[1]->StringWidth;
 			if (w1 > p_maxWidth) {
 				scale = (p_maxWidth / w1) * scale;
 			}

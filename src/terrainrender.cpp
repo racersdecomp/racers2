@@ -220,7 +220,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		material.m_v[1] = 1.0f;
 		material.m_v[2] = 1.0f;
 		material.m_v[3] = 1.0f;
-		sUnk0x4c06d0* mat = GetMaterial(m_unk0xc7ed8);
+		cMaterial* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
 			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU

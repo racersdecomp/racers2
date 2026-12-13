@@ -92,8 +92,8 @@ public:
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c == 0 && p_size == 4 && p_bufferSize >= 0x38) {
-			sAmbientLightDesc* desc = (sAmbientLightDesc*) p_buffer;
-			sAmbientLightDesc local(
+			sInitAmbientLight* desc = (sInitAmbientLight*) p_buffer;
+			sInitAmbientLight local(
 				String24("NoName"),
 				String24(g_unk0x553888),
 				*(cRGBA*) p_buffer);

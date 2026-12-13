@@ -33,6 +33,7 @@
 #include "soundmanager.h"
 #include "aisupervisor.h"
 #include "gameflow.h"
+#include "vec2.h"
 
 
 // 0x42dd50 / 0x42dd60: DOUBLE_PI initialiser from maths.h. The other compiler-generated initialiser
@@ -121,11 +122,11 @@ void cHUD::InitialiseObject()
 			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_head.m_flags.AIData = 1; // PS2: AIData = 1, a bitfield store into the built head
+		desc.m_head.m_flags.SetAIData(1); // PS2: AIData = 1, a bitfield store into the built head
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
 		cObjectControl& flags = pCPArrow->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.NoAutoDelete = 1;
+		flags.SetNoAutoDelete(1);
 	}
 
 	sTextStringProps textDesc;
@@ -415,7 +416,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 		m_newRecordTimer = -1.0f;
 	}
 	m_weaponMode = -1;
-	m_flags.FUN_inline_ClearFlag(4);
+	m_flags.SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -578,7 +579,7 @@ void cHUD::SetUpHUD()
 				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_spaceWidth * font->m_xScale); // plain: the accessor adds an inline site the original lacks (99.08)
 				sVec2 pos = last->m_desc.m_pos;
-				float lastWidth = last->m_width;
+				float lastWidth = last->StringWidth;
 				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
 				m_texts[10]->SetFont(*font);
 				m_texts[10]->SetLayer(4);
@@ -931,7 +932,7 @@ int cHUD::UpdateObject(float p_time)
 }
 
 // Seconds on a lap clock (the fraction added to the whole seconds).
-inline float GetClockSeconds(const sLapClock* p_clock)
+inline float GetClockSeconds(const sLapTime* p_clock)
 {
 	return p_clock->m_frac + p_clock->m_sec;
 }
@@ -1120,7 +1121,7 @@ void cHUD::SetRecordText()
 		cTimerText time(record.m_time, 0x3a);
 		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
 		m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
-		float width = m_texts[12]->m_width;
+		float width = m_texts[12]->StringWidth;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
 			scale = (available / width) * scale;
@@ -1863,7 +1864,7 @@ void cHUD::UpdateStealWeaponIcons()
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
 			cLegoWeapon* player;
-			sHudScreenPos pos;
+			sVec2 pos;
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->GetCurrentMobile();
@@ -1902,7 +1903,7 @@ void cHUD::UpdateTarget()
 	if (player) {
 		cLegoRacer* car;
 		if (player->GetWeaponTarget(car)) {
-			sHudScreenPos pos;
+			sVec2 pos;
 			float distance;
 			cObject* target = car->GetCurrentMobile();
 			if (CalcScreenPosOfObject(target, *((sVec2*) &pos), distance)) {
@@ -2040,7 +2041,7 @@ void cHUDManager::InitialiseObject()
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
 		cObjectControl& flags = pHUDs[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.NoAutoDelete = 1;
+		flags.SetNoAutoDelete(1);
 	}
 }
 

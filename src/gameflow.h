@@ -1,6 +1,7 @@
 #ifndef GAMEFLOW_H
 #define GAMEFLOW_H
 
+class cTextString;
 #include "app.h"
 
 #include "carbrickdisplay.h"
@@ -398,11 +399,11 @@ public:
 	int m_newFileCreated;                   // 0x24c
 	int m_memCard1NotPresent;                   // 0x250
 	int m_memCardFull;                   // 0x254
-	int m_memCardCheckOK[3];                // 0x258
+	cTextString* m_MCWarnString[3];     // 0x258 PS2 (PC lacks PS2's m_MemCardCheckOK / m_MemCardFoundSave before it)
 	sDisplayMode m_unk0x264[0x32];    // 0x264
 	int m_numAvailableScreenReses;                   // 0x4bc
 	int m_cdCheckActive;                   // 0x4c0
-	int m_pCDCheckStrings[2];                // 0x4c4
+	cTextString* m_pCDCheckStrings[2];                // 0x4c4
 	eLanguageType m_keyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4

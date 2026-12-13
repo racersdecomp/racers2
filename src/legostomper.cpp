@@ -50,7 +50,7 @@ int cLegoStomperMech::GetObjectSize()
 void cLegoStomperMech::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		created = 1;
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 

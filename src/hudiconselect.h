@@ -6,6 +6,7 @@ class cDirectionalLight;
 
 #include "characterinfo.h"
 #include "hudwidget.h"
+#include "vec2.h"
 
 class cLegoMiniFig; // minifig.h
 
@@ -23,14 +24,14 @@ public:
 	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42c6d0 slot 4
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42c880 slot 5
 
-	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddMiniFig(const sCharacterInfo& p_entry);
 	void SetCurrMiniFig(int p_index);
 	void FUN_0042c810(int p_index);
 	int GetMiniFigInfo(sCharacterInfo& p_out);
 	void SetUpLights();
 	void RemoveLights();
-	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);
+	void SetUpViewPort(const sVec2& p_pos, const sVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
 	sCharacterInfo m_entries[10];      // 0x4c
@@ -44,8 +45,8 @@ public:
 	int m_sceneHandle;                // 0x108
 	cDirectionalLight* m_lights[2]; // 0x10c
 	int m_lightHandles[2];            // 0x114
-	sHudVec2 m_size;                  // 0x11c
-	sHudVec2 m_pos;                   // 0x124
+	sVec2 m_size;                  // 0x11c
+	sVec2 m_pos;                   // 0x124
 	void PickMiniFigParts(int); // PS2 (no PC body; return type assumed)
 };
 

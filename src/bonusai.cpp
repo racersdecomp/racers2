@@ -374,7 +374,7 @@ void cBonusAIObject::PinkMe()
 	pos = m_savedPos;
 	rot = m_savedRot;
 	cLegoCar* car = (cLegoCar*) m_car;
-	if ((char) (car->m_flags.FUN_inline_Bits() >> 13) != 3) {
+	if ((char) car->m_flags.GetAIData() != 3) {
 		m_car->FUN_inline_MobileBody()->SetPos(pos);
 		m_car->FUN_inline_MobileBody()->SetRot(rot);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();

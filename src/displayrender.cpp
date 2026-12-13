@@ -8,6 +8,7 @@
 #include "particle.h" // cParticle (RenderParticle / RenderParticleSetup)
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
+#include "textureuv.h"
 
 #include <math.h>
 #include <string.h>
@@ -371,7 +372,7 @@ void cDisplay::SetTransparency(eTransparencyType p_mode)
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 {
-	sUnk0x4c06d0* material = GetMaterial(p_group.m_material);
+	cMaterial* material = GetMaterial(p_group.m_material);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -406,7 +407,7 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::FUN_004dd0b0(int p_index)
 {
-	sUnk0x4c06d0* material = GetMaterial(p_index);
+	cMaterial* material = GetMaterial(p_index);
 	material->FUN_004fb7f0(m_unk0x24528);
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	int value;
@@ -576,7 +577,7 @@ inline HRESULT cDisplay::DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_ind
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
 // PS2 SetMaterialColourOverride(cRGBA)).
-static inline sColour4 EmissiveColour(sUnk0x4c06d0* p_material)
+static inline sColour4 EmissiveColour(cMaterial* p_material)
 {
 	sMaterialColourValue emissive = p_material->m_emissive;
 	sColour4 colour;
@@ -617,7 +618,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	}
 	if (p_group.GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
-		sUnk0x4c06d0* material = GetMaterial(p_group.m_material);
+		cMaterial* material = GetMaterial(p_group.m_material);
 		SetMaterialColourOverride(EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30(p_group);
@@ -1125,11 +1126,6 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 }
 
 // Texture coordinates copied as one block.
-struct sUVPair {
-	float m_u;
-	float m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x4de990
 void cDisplay::FUN_004de990(cRenderGroup* p_call)
 {
@@ -1236,7 +1232,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 				float* b = vectors;
 				vectors += 3;
 				float t = dir.Dot(*(Vector*) b);
-				sUVPair uv = *(sUVPair*) source->GetTextureCoord(baseSet);
+				cTextureUV uv = *(cTextureUV*) source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;
 				uv.m_v = t * scaleV + uv.m_v;
@@ -1871,7 +1867,7 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 		m_device->SetVertexShader(0x12);
 	}
 	FUN_004e1e60(-1);
-	sUnk0x4c06d0* material = GetMaterial(0);
+	cMaterial* material = GetMaterial(0);
 	material->FUN_004fb7f0(m_unk0x24528);
 	sFloat4 zero;
 	zero.m_v[0] = 0.0f;

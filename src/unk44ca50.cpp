@@ -16,11 +16,11 @@ const float cMagnaTrack::m_MaxTimer = 1.0f;
 float cMagnaTrack::m_MaxTimerInv = 1.0f / cMagnaTrack::m_MaxTimer;
 
 // FUNCTION: LEGORACERS2 0x44cb80
-sUnk0x44cb80::sUnk0x44cb80()
+cMagnaTrack::cMagnaTrack()
 {
-	m_x = 0;
-	m_y = 0;
-	m_z = 0;
+	m_timer = 0;
+	m_fade = 0;
+	m_owner = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x44cb90
