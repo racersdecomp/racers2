@@ -37,9 +37,9 @@ struct sGamePlayerSlot {
 	void* m_unk0x320;             // 0x320
 	sInt4 m_unk0x324;             // 0x324
 	int m_unk0x334;               // 0x334
-	int m_unk0x338;               // 0x338
-	int m_unk0x33c;               // 0x33c
-	int m_unk0x340;               // 0x340
+	float m_unk0x338;             // 0x338 WheelUpgrade (PS2)
+	float m_unk0x33c;             // 0x33c ShieldUpgrade (PS2)
+	float m_unk0x340;             // 0x340 EngineUpgrade (PS2)
 };
 
 // The "Game Manager" data (pointer at 0x53e3c0).
