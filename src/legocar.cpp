@@ -3,6 +3,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "legocar.h"
 #include "mathmacros.h"
 #include <math.h>

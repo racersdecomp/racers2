@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "gameprogress.h"
 #include "scripttrigger.h"
 #include "cutscene.h"

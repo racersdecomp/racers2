@@ -32,6 +32,7 @@ extern cPauseMode gPauseMode;
 // pair is a jmp thunk plus the initialiser; the globals are at 0x561238 - 0x561758.
 #include "gamestatics.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "aisupervisor.h"
 
 // ci-ui merge: views forward inline to the real classes (gamenet.h cNetworkControl, controlconfig.h cControllerConfig).

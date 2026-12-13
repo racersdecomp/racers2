@@ -2,6 +2,7 @@
 #include "hud.h"
 #include "gamestatics.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "cutscene.h"
 
 #include "unk447190.h"

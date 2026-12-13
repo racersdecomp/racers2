@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "descinit.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "gamestatics.h"
 #include "cheatinput.h"
 #include "gamemgr.h"

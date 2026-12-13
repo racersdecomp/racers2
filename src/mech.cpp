@@ -9,6 +9,7 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "racestart.h"
+#include "startlights.h"
 #include "mech.h"
 #include "descinit.h"
 

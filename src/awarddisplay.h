@@ -4,7 +4,16 @@
 #include "generalstatic.h"
 #include "hud.h"
 #include "model.h"
-#include "startlights.h"
+#include "gmglobals.h"
+#include "gameprogress.h"
+#include "camera.h"
+#include "particlepool.h"
+#include "name.h"
+#include "light.h"
+#include "soundmanager.h"
+#include "posobject.h"
+#include "terrain.h"
+#include "racemanager.h"
 #include "objectfactory.h"
 
 // The model loader (cModel::FUN_004a7d40) and the model cache ModelTracker (0x579168): model.h.
