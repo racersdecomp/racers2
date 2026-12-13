@@ -82,10 +82,6 @@ public:
 // GLOBAL: LEGORACERS2 0x54225c
 int gDefaultReverb = 1; // the default reverb effect
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-static inline void FUN_inline_PadDot() {}
-
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x34),
@@ -137,16 +133,16 @@ cLayerMask::cLayerMask(unsigned char p_group)
 // FUNCTION: LEGORACERS2 0x43d2d0
 int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
-	Vector q;
 	Vector d;
-	Vector e;
-	Vector e1;
 
 	if (m_unk0xa0 != 1) {
 		d = *p_start;
 		d -= m_pos;
 		if (d.GetLengthSquared() <= m_radiusSq) {
-			FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x5 (dot1: the t1 Dot, AddScaled and corner Dot are real sites and replaced 5)
+			Vector q;
+			Vector e;
+			Vector e1;
+
 			e = m_pos;
 			e -= *p_start;
 			float t0 = e.Dot(m_normal);
@@ -174,11 +170,13 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 					Vector* cur = &m_corners[0];
 					Vector* prev = &m_corners[3];
 					for (int i = 0; i < 4; prev = cur, i++, cur++) {
-						Vector a = *prev;
-						a -= q;
-						Vector b = *cur;
-						b -= q;
+						Vector a;
+						Vector b;
 						Vector cross;
+						a = *prev;
+						a -= q;
+						b = *cur;
+						b -= q;
 						cross.FUN_inline_Cross(a, b);
 						float side = cross.Dot(m_normal);
 						if (side < 0.0f) {
